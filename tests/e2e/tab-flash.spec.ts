@@ -13,9 +13,24 @@ test('a newly carried item flashes the Satchel tab until it is opened', async ({
   await page.getByRole('button', { name: /Of course/ }).click();
   await page.getByRole('button', { name: /I’ll bring the net/ }).click();
   await expect(satchel).not.toHaveClass(/tab-flash/);
+  // Drops count what the journey actually gained: nothing for agreeing to help, then the
+  // net itself and the journal memory that records it.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { gainDrops: string[] }).gainDrops = seen;
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof HTMLElement && node.classList.contains('gain-drop'))
+            seen.push(node.textContent ?? '');
+    }).observe(document.querySelector('.gain-drops')!, { childList: true });
+  });
   await travel('nets');
   await page.getByRole('button', { name: /Take the mended net/ }).click();
   await expect(satchel).toHaveClass(/tab-flash/);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { gainDrops: string[] }).gainDrops))
+    .toEqual(['+1 Memory', '+1 Item']);
   await satchel.click();
   await expect(page.getByRole('heading', { name: 'Mended fishing net' })).toBeVisible();
   await expect(satchel).not.toHaveClass(/tab-flash/);
