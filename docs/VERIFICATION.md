@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Dog's coat · 2026-12-03
+
+The dog's sandy coat nearly matched the trodden paths it keeps to, so it all but vanished on them from the game camera. It is now ginger; the model is the same 62,760 bytes. Viewed on a lane path.
+
 ## Butterflies · 2026-12-03
 
 Up to six butterflies per outdoor region flutter over flowers chosen from the ground-cover scatter. They are drawn in code as one thin-instanced mesh, so the catalog and every regional download are unchanged. The first version jumped about two metres once per cycle, because the wandering clock skipped the time spent sitting; the unit test that compares each frame with the one before caught it, and the clock now counts flown time only.

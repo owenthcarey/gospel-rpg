@@ -58,7 +58,8 @@ ANIMAL_PALETTE = {
     'duck_wing': ('duck_wing', (.24, .20, .16)),
     'duck_tail': ('duck_tail', (.05, .045, .04)),
     'duck_patch': ('duck_speculum', (.05, .11, .34)),
-    'dog': ('dog_coat', (.62, .43, .20)),
+    # Ginger, so it stands out from the trodden paths it keeps to.
+    'dog': ('dog_coat', (.34, .185, .075)),
     'dog_pale': ('dog_chest', (.80, .72, .56)),
     'dog_dark': ('dog_ear', (.22, .13, .065)),
     'gull': ('gull_breast', (.80, .80, .76)),
