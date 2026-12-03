@@ -730,6 +730,10 @@ export class Interface {
         });
     }
   }
+  /** The region's animals, drawn on the next frame's minimap. */
+  setCreatures(points: readonly Point[]): void {
+    this.minimap.setCreatures(points);
+  }
   frame(
     position: Point,
     labels: ScreenLabel[],

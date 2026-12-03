@@ -1275,6 +1275,7 @@ async function boot(): Promise<void> {
       ui.setRun(run.on, run.energy);
     },
     runState: () => lastRun,
+    creatures: (points) => ui.setCreatures(points),
     frame: (position, labels, heading, nearest, destination, walkTarget, head) => {
       audio.movement(
         position,

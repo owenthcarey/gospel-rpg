@@ -31,6 +31,14 @@
 :root .minimap [data-map-kind='person'] {
   fill: #ffe435;
 }
+:root .minimap .minimap-creatures circle {
+  r: calc(var(--map-symbol-unit) * 1.5);
+  fill: #ffe435;
+  stroke: #292015;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 :root .minimap .map-target {
   r: calc(var(--map-symbol-unit) * 3);
   stroke: #fff3a8;

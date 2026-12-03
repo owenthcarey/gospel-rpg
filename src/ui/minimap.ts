@@ -40,6 +40,7 @@ export class MinimapControls {
   private center: Point = { x: 0, z: 0 };
   private paused = false;
   private symbolScale = 1;
+  private creatures: readonly Point[] = [];
   private resize: ResizeObserver;
   constructor(
     private wrap: HTMLElement,
@@ -134,6 +135,7 @@ export class MinimapControls {
       svg.append(flag);
     }
     flag.style.display = target ? '' : 'none';
+    this.drawCreatures(svg, bounds);
     // Place icons turn back against the map, so they stay upright like the flag.
     for (const glyph of svg.querySelectorAll<SVGGElement>('.map-icon-glyph'))
       glyph.setAttribute(
@@ -149,6 +151,30 @@ export class MinimapControls {
         `translate(${p.x},${p.y}) rotate(${(-this.bearing * 180) / Math.PI}) scale(${this.symbolScale})`,
       );
     }
+  }
+  /** Wandering animals show as the radar's small yellow dots; they are not destinations. */
+  setCreatures(points: readonly Point[]) {
+    this.creatures = points;
+  }
+  private drawCreatures(svg: Element, bounds: MapBounds) {
+    let group = svg.querySelector<SVGGElement>('.minimap-creatures');
+    if (!group) {
+      if (!this.creatures.length) return;
+      group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      group.classList.add('minimap-creatures');
+      group.setAttribute('aria-hidden', 'true');
+      // Beneath the traveler and the destination flag, above the ground.
+      svg.insertBefore(group, svg.querySelector('#minimap-player'));
+    }
+    while (group.childElementCount > this.creatures.length) group.lastElementChild!.remove();
+    while (group.childElementCount < this.creatures.length)
+      group.append(document.createElementNS('http://www.w3.org/2000/svg', 'circle'));
+    this.creatures.forEach((creature, i) => {
+      const p = mapPoint(creature, bounds);
+      const dot = group.children[i]!;
+      dot.setAttribute('cx', p.x.toFixed(2));
+      dot.setAttribute('cy', p.y.toFixed(2));
+    });
   }
   clearDestination() {
     const flag = this.wrap.querySelector<SVGGElement>('.minimap-destination');
