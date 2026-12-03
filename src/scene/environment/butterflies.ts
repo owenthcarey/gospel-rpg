@@ -94,7 +94,8 @@ export function butterflyPose(i: number, time: number, still = false): Butterfly
 
 /**
  * Butterflies over the flowers: two thin-instanced wings each, one draw for the whole
- * meadow. Cosmetic and unsaved; Reduce motion sits them on their flowers.
+ * meadow, lit like everything else. Cosmetic and unsaved; Reduce motion sits them on their
+ * flowers.
  */
 export class Butterflies {
   readonly mesh: Mesh;
@@ -114,8 +115,11 @@ export class Butterflies {
     data.normals = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
     data.applyToMesh(this.mesh);
     const material = new StandardMaterial('butterfly-wing', scene);
-    material.disableLighting = true;
-    material.emissiveColor = Color3.White();
+    // Lit from either side, so they dim with the evening instead of glowing through it.
+    material.diffuseColor = Color3.White();
+    material.emissiveColor = new Color3(0.2, 0.2, 0.2);
+    material.specularColor = Color3.Black();
+    material.twoSidedLighting = true;
     material.backFaceCulling = false;
     this.mesh.material = material;
     this.mesh.isPickable = false;
