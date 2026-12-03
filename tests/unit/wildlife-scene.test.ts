@@ -4,9 +4,9 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
-import { CREATURE_KINDS, regionWildlife, waters } from '../../src/content/wildlife';
+import { CREATURE_CALLS, CREATURE_KINDS, regionWildlife, waters } from '../../src/content/wildlife';
 import type { Settings } from '../../src/game/types';
-import { FLIGHT } from '../../src/game/wildlife';
+import { CALL, FLIGHT, callAt } from '../../src/game/wildlife';
 import { WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
@@ -84,6 +84,68 @@ describe('animals in the scene', () => {
     expect(cat.position.z).toBe(placement!.z);
     expect(cat.rotation.y).toBeCloseTo(Math.PI + placement!.heading!, 9);
     expect(bakehouse.owner(cat.getChildMeshes()[0])).toEqual({ id: placement!.id, asset: 'cat' });
+  });
+
+  it('reports who is giving voice within earshot, nearest first, moving or held', () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const placed = regionWildlife('roadside-farm');
+    const near = { x: -11.5, z: 7 };
+    const clock = { now: 0 };
+    const heardIds = new Set<string>();
+    const step = () => {
+      farm.tick(1 / 10);
+      clock.now += 1 / 10;
+      const heard = farm.calls(near);
+      expect(heard.length).toBeLessThanOrEqual(CALL.most);
+      const places = farm.positions();
+      const far = heard.map(({ id }) => {
+        const at = places[placed.findIndex((c) => c.id === id)]!;
+        return Math.hypot(at.x - near.x, at.z - near.z);
+      });
+      for (const [i, line] of heard.entries()) {
+        const c = placed.find((creature) => creature.id === line.id)!;
+        const voice = CREATURE_CALLS[c.asset]!;
+        expect(far[i]).toBeLessThanOrEqual(CALL.range);
+        if (i > 0) expect(far[i]).toBeGreaterThanOrEqual(far[i - 1]!);
+        expect([...voice.calls, voice.alarm]).toContain(line.text);
+        // The word sits over the animal, clear of its back.
+        const root = roots.get(line.id)!;
+        expect(line.at.x).toBe(root.position.x);
+        expect(line.at.z).toBe(root.position.z);
+        expect(line.at.y).toBeGreaterThan(root.position.y + CREATURE_KINDS[c.asset].middle);
+        heardIds.add(line.id);
+      }
+    };
+    for (let i = 0; i < 1200; i++) step();
+    // The hens by the house are heard from their yard; the goats across the farm are not.
+    expect([...heardIds].some((id) => id.startsWith('farm-hen'))).toBe(true);
+    expect([...heardIds].some((id) => id.startsWith('farm-goat'))).toBe(false);
+    expect(farm.calls({ x: 400, z: 400 })).toEqual([]);
+
+    // Held still, the clock still runs: a word is not motion.
+    farm.settings({ reducedMotion: true } as Settings);
+    const held = farm.positions();
+    heardIds.clear();
+    for (let i = 0; i < 1200; i++) step();
+    expect(farm.positions()).toEqual(held);
+    expect(heardIds.size).toBeGreaterThan(0);
+    // And what is heard is exactly what each animal's own clock says.
+    const hen = placed.find((c) => c.id === 'farm-hen-1')!;
+    const quiet = farm.calls(near).every((line) => line.id !== hen.id);
+    expect(quiet).toBe(callAt(hen.id, clock.now) === undefined);
+  });
+
+  it('gives a hen its alarm while it hurries out of the way, and a gull no word at all', () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const hen = regionWildlife('roadside-farm').find((c) => c.asset === 'hen')!;
+    expect(farm.startle(hen.id, { x: hen.x + 0.3, z: hen.z })).toBe(true);
+    const heard = farm.calls({ x: hen.x, z: hen.z });
+    expect(heard[0]).toMatchObject({ id: hen.id, text: CREATURE_CALLS.hen!.alarm });
+    const lake = new WildlifeActivity(library, 'galilee-water', everywhere, flat);
+    for (let i = 0; i < 900; i++) {
+      lake.tick(1 / 10);
+      expect(lake.calls(lake.positions()[0]!)).toEqual([]);
+    }
   });
 
   it('puts a held gull out of view only while it hangs across a line of sight', () => {

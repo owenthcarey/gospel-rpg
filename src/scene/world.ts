@@ -1,5 +1,6 @@
 import { ActionFeedback } from './presentation/action';
-import { InteractionFeedback } from './interaction';
+import { InteractionFeedback, examinable } from './interaction';
+import { clearSight } from './sight';
 import { examineText } from '../content/examine';
 import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
@@ -148,6 +149,8 @@ export interface WorldCallbacks {
   ) => void;
   /** Where the region's animals stand, for the minimap's yellow dots. */
   creatures?: (points: Point[]) => void;
+  /** What nearby animals are saying and where on the canvas, for yellow overhead text. */
+  calls?: (lines: { id: string; text: string; x: number; y: number }[]) => void;
 }
 /** The shared lifecycle of optional exploration controllers. Ticks keep their own inputs. */
 interface WorldActivity {
@@ -248,6 +251,8 @@ export class World {
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
   private wildlife?: WildlifeActivity;
+  /** Whether each calling animal was last found in view, and when that was looked at. */
+  private callSight = new Map<string, { at: number; clear: boolean }>();
   /** The animal the traveler is walking over to pet. */
   private petting?: string;
   private pendingRotation = 0;
@@ -1851,6 +1856,28 @@ export class World {
   flushFrame(): void {
     if (this.active && this.player) this.publishFrame();
   }
+  /**
+   * A word over an animal behind a house would hang on the roof, so one is shown only while
+   * no scenery stands between the camera and the animal. Looked at a few times a second.
+   */
+  private callInSight(id: string, at: Vector3): boolean {
+    const now = performance.now();
+    let sight = this.callSight.get(id);
+    if (!sight || now - sight.at > 300) {
+      sight = {
+        at: now,
+        clear: clearSight(
+          this.scene,
+          this.camera.globalPosition,
+          at,
+          // Drawn scenery only: the undrawn targets of small effects hide nothing.
+          (mesh) => mesh.isVisible && Boolean(examinable(mesh)) && !this.wildlife?.owner(mesh),
+        ),
+      };
+      this.callSight.set(id, sight);
+    }
+    return sight.clear;
+  }
   /** Hand the HUD this frame's position, labels and heading; every 45 ms while rendering. */
   private publishFrame(): void {
     this.lastFrame = performance.now();
@@ -1904,6 +1931,20 @@ export class World {
       this.camera.viewport.toGlobal(width, height),
     );
     this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
+    this.callbacks.calls?.(
+      (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, at }) => {
+        const v = Vector3.Project(
+          at,
+          Matrix.Identity(),
+          this.scene.getTransformMatrix(),
+          this.camera.viewport.toGlobal(width, height),
+        );
+        const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
+        return onScreen && this.callInSight(id, at)
+          ? [{ id, text, x: (v.x / width) * rect.width, y: (v.y / height) * rect.height }]
+          : [];
+      }),
+    );
     const animal = this.wildlife?.nearest(this.position);
     if (animal) {
       const at = Vector3.Project(

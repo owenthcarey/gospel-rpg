@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { BUTTERFLY_EXAMINE, sceneryExamine } from '../../src/content/scenery-examine';
-import { CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
+import { CREATURE_CALLS, CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
 import { newGame } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
 import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
@@ -115,6 +115,11 @@ test('a cat keeps its place by the bakehouse oven and lets itself be stroked', a
   const canvas = page.locator('#game-canvas');
   await expect(canvas).toHaveAttribute('data-nearest-animal', /^cat /);
   const first = await dots(page);
+  // Now and then it says so, in yellow over its head, as the classic games show it.
+  const call = page.locator('.overhead-chat .animal-call');
+  await expect(call).toHaveText(CREATURE_CALLS.cat!.calls[0]!, { timeout: 60_000 });
+  await expect(call).toHaveCSS('color', 'rgb(255, 255, 0)');
+  await expect(call).toHaveCount(0, { timeout: 10_000 });
   if (!isMobile) {
     const [, x, y] = (await canvas.getAttribute('data-nearest-animal'))!.split(' ').map(Number);
     const menu = page.getByRole('menu', { name: 'Choose Option' });

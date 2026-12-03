@@ -277,6 +277,8 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
+  private animalCalls: readonly { id: string; text: string; x: number; y: number }[] = [];
+  private callNodes = new Map<string, HTMLElement>();
   private overhead!: HTMLElement;
 
   constructor(
@@ -734,6 +736,10 @@ export class Interface {
   setCreatures(points: readonly Point[]): void {
     this.minimap.setCreatures(points);
   }
+  /** What nearby animals are saying, shown over them on the next frame. */
+  setCalls(lines: readonly { id: string; text: string; x: number; y: number }[]): void {
+    this.animalCalls = lines;
+  }
   frame(
     position: Point,
     labels: ScreenLabel[],
@@ -839,6 +845,7 @@ export class Interface {
       node.hidden = !label.visible;
     }
     this.speakOverhead(placed, states);
+    this.voiceAnimals();
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,
@@ -1236,13 +1243,7 @@ export class Interface {
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
-    const exploring =
-      this.active &&
-      !this.panel &&
-      !this.worldPaused &&
-      !this.graphicsPaused &&
-      !this.root.classList.contains('scene-mode') &&
-      !this.root.classList.contains('conversing');
+    const exploring = this.exploring;
     if (!exploring) this.chatter.quiet();
     const eligible = exploring
       ? placed
@@ -1272,6 +1273,39 @@ export class Interface {
       }
       if (node.textContent !== line.text) node.textContent = line.text;
       node.style.transform = `translate(${label.x}px,${label.y - anchor.offsetHeight - 2}px) translate(-50%,-100%)`;
+    }
+  }
+  /** Walking about with nothing open: the only time overhead words are shown. */
+  private get exploring(): boolean {
+    return (
+      this.active &&
+      !this.panel &&
+      !this.worldPaused &&
+      !this.graphicsPaused &&
+      !this.root.classList.contains('scene-mode') &&
+      !this.root.classList.contains('conversing')
+    );
+  }
+  /** A sheep's "Baa!" over its head in yellow, as the classic games show it. Decorative. */
+  private voiceAnimals(): void {
+    if (!this.overhead || !this.callNodes) return;
+    const lines = this.exploring ? this.animalCalls : [];
+    const calling = new Set(lines.map((line) => line.id));
+    for (const [id, node] of this.callNodes)
+      if (!calling.has(id)) {
+        node.remove();
+        this.callNodes.delete(id);
+      }
+    for (const line of lines) {
+      let node = this.callNodes.get(line.id);
+      if (!node) {
+        node = document.createElement('span');
+        node.className = 'overhead-line animal-call';
+        this.overhead.append(node);
+        this.callNodes.set(line.id, node);
+      }
+      if (node.textContent !== line.text) node.textContent = line.text;
+      node.style.transform = `translate(${line.x}px,${line.y}px) translate(-50%,-100%)`;
     }
   }
   /** New memories and items, counted from the journey itself, rise as drops. */

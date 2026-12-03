@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { CreatureAsset, CreatureClip } from '../../content/assets';
 import {
+  CREATURE_CALLS,
   CREATURE_KINDS,
   regionWildlife,
   type CreaturePlacement,
@@ -11,6 +12,8 @@ import {
 import type { ExplorationRegion } from '../../game/campaign/types';
 import type { Point, Settings } from '../../game/types';
 import {
+  CALL,
+  callAt,
   keepApart,
   newCompanion,
   newCreature,
@@ -64,6 +67,8 @@ export class WildlifeActivity {
   /** Each animal's meshes, so asking whose a mesh is costs one lookup. */
   private meshes = new Map<unknown, Creature>();
   private still = false;
+  /** Seconds the animals have been about, which times their calls. */
+  private clock = 0;
   constructor(
     library: AssetLibrary,
     region: ExplorationRegion,
@@ -224,6 +229,35 @@ export class WildlifeActivity {
       if (c.model.root.isEnabled() === hidden) c.model.root.setEnabled(!hidden);
     }
   }
+  /**
+   * The animals within earshot of a point that are giving voice now, nearest first, and
+   * where above each the word belongs. One that is hurrying out of the way gives its alarm.
+   */
+  calls(near: Point): { id: string; text: string; at: Vector3 }[] {
+    const heard: { id: string; text: string; at: Vector3; far: number }[] = [];
+    for (const c of this.creatures) {
+      const { id, asset, scale = 1 } = c.placement;
+      const voice = CREATURE_CALLS[asset];
+      if (!voice) continue;
+      const far = Math.hypot(c.state.x - near.x, c.state.z - near.z);
+      if (far > CALL.range) continue;
+      const turn = callAt(id, this.clock);
+      const text =
+        c.state.startled && voice.alarm
+          ? voice.alarm
+          : turn === undefined
+            ? undefined
+            : voice.calls[turn % voice.calls.length];
+      if (!text) continue;
+      const at = c.model.root.position.clone();
+      at.y += CREATURE_KINDS[asset].middle * 2 * scale + 0.3;
+      heard.push({ id, text, at, far });
+    }
+    return heard
+      .sort((a, b) => a.far - b.far)
+      .slice(0, CALL.most)
+      .map(({ id, text, at }) => ({ id, text, at }));
+  }
   /** A soft ring on the water round each swimmer, wider while it paddles. */
   ripples(): { x: number; z: number; radius: number; strength: number }[] {
     return this.creatures
@@ -240,6 +274,8 @@ export class WildlifeActivity {
     if (this.still) for (const c of this.creatures) this.pose(c, 0);
   }
   tick(dt: number, traveler?: Point): void {
+    // A held animal still gives voice: a word over its head is not motion.
+    if (dt > 0) this.clock += dt;
     if (this.still) return;
     for (const c of this.creatures) {
       const before = c.state;

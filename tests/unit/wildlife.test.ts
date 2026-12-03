@@ -5,6 +5,7 @@ import { explorationAssets } from '../../src/content/inventories';
 import { isLand, obstacles } from '../../src/content/region';
 import { sceneryExamine } from '../../src/content/scenery-examine';
 import {
+  CREATURE_CALLS,
   CREATURE_KINDS,
   CREATURE_TOUCH,
   regionWildlife,
@@ -18,8 +19,10 @@ import { smoothPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import {
+  CALL,
   FLIGHT,
   FOLLOW,
+  callAt,
   clearWalk,
   clearWay,
   creatureSeed,
@@ -445,6 +448,77 @@ describe('a cat at rest', () => {
     expect(far(end, hearth.home)).toBe(0);
     expect(CREATURE_KINDS.cat.patience).toBeGreaterThan(1);
     expect(CREATURE_KINDS.cat.settle).toBeGreaterThan(0.22);
+  });
+});
+
+describe('an animal giving voice', () => {
+  const ids = (Object.values(wildlife) as CreaturePlacement[][]).flat().map((c) => c.id);
+  it('calls briefly on its own clock and is quiet the rest of the time', () => {
+    for (const id of ids) {
+      // Ten minutes at ten looks a second: every call lasts as long as the last, and the
+      // gaps between them never vary for one animal.
+      const starts: number[] = [];
+      let calling = 0;
+      let before: number | undefined;
+      for (let i = 0; i < 6000; i++) {
+        const turn = callAt(id, i / 10);
+        if (turn !== undefined) {
+          calling++;
+          // One already under way when the region opens has no start to measure from.
+          if (before === undefined && i > 0) starts.push(i / 10);
+          else if (before !== undefined) expect(turn, id).toBe(before);
+        }
+        before = turn;
+      }
+      const gaps = starts.slice(1).map((start, i) => start - starts[i]!);
+      expect(starts.length, id).toBeGreaterThanOrEqual(12);
+      for (const gap of gaps) {
+        expect(gap, id).toBeCloseTo(gaps[0]!, 9);
+        expect(gap, id).toBeGreaterThanOrEqual(CALL.every);
+        expect(gap, id).toBeLessThan(CALL.every + CALL.spread);
+      }
+      expect(calling / 6000, id).toBeLessThan(CALL.lasts / CALL.every + 0.01);
+      // Each call is the next in its turn.
+      expect(callAt(id, starts[1]!)).toBe(callAt(id, starts[0]!)! + 1);
+    }
+    expect(callAt('market-donkey', 12.5)).toBe(callAt('market-donkey', 12.5));
+    expect(callAt('market-donkey', -1e6)).toBeUndefined();
+    expect(callAt('market-donkey', Number.NaN)).toBeUndefined();
+  });
+  it('keeps a flock from calling in chorus', () => {
+    for (const [region, placed] of Object.entries(wildlife) as [string, CreaturePlacement[]][]) {
+      const voiced = placed.filter((c) => CREATURE_CALLS[c.asset]);
+      const spoke = voiced.map((c) =>
+        Array.from({ length: 6000 }, (_, i) => callAt(c.id, i / 10) !== undefined),
+      );
+      // Any two that could be heard from one spot speak apart far more often than together.
+      spoke.forEach((a, i) =>
+        spoke.slice(i + 1).forEach((b, j) => {
+          if (far(voiced[i]!, voiced[i + 1 + j]!) > CALL.range * 2) return;
+          const alone = a.filter(Boolean).length;
+          const together = a.filter((on, t) => on && b[t]).length;
+          expect(together, `${region} ${voiced[i]!.id}/${voiced[i + 1 + j]!.id}`).toBeLessThan(
+            alone / 2,
+          );
+        }),
+      );
+    }
+  });
+  it('gives every kind within earshot a short word of its own, and the gull none', () => {
+    for (const asset of CREATURE_ASSETS) {
+      const voice = CREATURE_CALLS[asset];
+      expect(Boolean(voice), asset).toBe(!CREATURE_KINDS[asset].flies);
+      if (!voice) continue;
+      expect(voice.calls.length).toBeGreaterThan(0);
+      for (const text of [...voice.calls, ...(voice.alarm ? [voice.alarm] : [])]) {
+        expect(text, asset).toMatch(/^[A-Z][a-z -]+[.!]$/);
+        expect(text.length, asset).toBeLessThanOrEqual(12);
+      }
+      // Only an animal that can be made to hurry has an alarm.
+      if (voice.alarm) expect(CREATURE_KINDS[asset].shy).toBeGreaterThan(0);
+    }
+    const words = CREATURE_ASSETS.flatMap((asset) => CREATURE_CALLS[asset]?.calls ?? []);
+    expect(new Set(words).size).toBe(words.length);
   });
 });
 

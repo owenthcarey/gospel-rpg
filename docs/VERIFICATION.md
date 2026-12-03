@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Animal calls · 2026-12-03
+
+Animals now give voice as overhead text, in the yellow the interface already uses for neighbours' remarks. Live review at the Capernaum pasture showed “Baa!”, “Hee-haw!” and, in the bakehouse, “Meow.” over the right animals, and caught one fault: a “Woof!” hanging on a roof because the dog was behind the house. Calls are now dropped while scenery stands between the camera and the animal; the same capture then showed the word only once the dog had stepped out.
+
+New unit tests cover the pure clock (ten minutes for every placed animal: fixed gaps of 24 to 46 s, calls of 2.4 s, turns that count up, no chorus between animals within earshot of each other), the words themselves (every kind but the gull, short, distinct, an alarm only for a kind that can be made to hurry), the scene's report on a null engine (range, two at most, nearest first, the hen's alarm, the clock running under Reduce motion, gulls silent) and the sight line (blocked only by what counts and stands between; a material is required, since Babylon otherwise falls back to bounding boxes and ignores the ray's length). The bakehouse case in `tests/e2e/wildlife.spec.ts` waits for the cat's “Meow.” in yellow and for it to clear; it passes on desktop and phone Chromium. The full local check passes with **1,904 unit tests / 116 files**.
+
 ## Cat · 2026-12-03
 
 A grey cat with a white bib and socks was modelled and reviewed through Blender MCP (standing, mid-stride, seated from both sides, the back and above, and washing) and rebuilt headlessly: **63,432 bytes**, bringing the catalog to **106 models and 6,367,464 bytes (6.07 MiB)**. Review rejected two seated poses before the present one: hind legs laid flat on the ground looked detached from the body, and the tail stood up behind it. The thighs are now drawn up into the haunch with the shins slanting down to the paws, and the tail is rolled flat and swept round the left flank. At life size it was hard to pick out from the game camera, so it is grown 1.3 times, as the duck is. The first coat rendered nearly black and was lightened to slate.
@@ -40,7 +46,7 @@ Goats, sheep, donkeys, hens and ducks were modelled and reviewed through Blender
 
 The full local check passes evidence, types, lint, **1,863 unit tests / 113 files** and the production build. New unit tests cover the wandering rule (determinism, pace, turning, tethering, stepping aside, blocked ground and keeping apart), every placement in every region on its real walk grid or water for ten simulated minutes, the creature asset contract and clip motion. `tests/e2e/wildlife.spec.ts` passes on desktop and phone Chromium (about 11 s each): minimap dots match the region's animals, some of them move, Examine on the tethered donkey reads its line without moving the traveler, Reduce motion holds every dot still and the exported journey is unchanged.
 
-Thirteen desktop rendering-budget cases (`-g "budget|one settled scene|static scenery|diagnostic"`) pass locally with the land animals present; they were repeated with ducks, dogs and gulls present (see above). Hosted Linux CI for the animals and ducks at **ee0bf05** passed all **238** checks. Each region was also viewed at full resolution beside every flock; two flocks hidden under an olive grove and behind a house were moved into the open, and a hen placed against a tree trunk was moved after the placement test rejected it.
+Thirteen desktop rendering-budget cases (`-g "budget|one settled scene|static scenery|diagnostic"`) pass locally with the land animals present; they were repeated with ducks, dogs and gulls present (see above). Hosted Linux CI for the animals and ducks at **ee0bf05** passed all **238** checks. The dog, click-to-pet and gulls passed all **238** again at **c4bf6e7**. Each region was also viewed at full resolution beside every flock; two flocks hidden under an olive grove and behind a house were moved into the open, and a hen placed against a tree trunk was moved after the placement test rejected it.
 
 ## Minimap after a pause, and the full local desktop run · 2026-10-09
 

@@ -474,6 +474,32 @@ export function stepFlight(
   };
 }
 
+/** How animals give voice: one short call every so often, heard only from nearby. */
+export const CALL = {
+  /** Seconds between one animal's calls, at least, and how much longer some wait. */
+  every: 24,
+  spread: 23,
+  /** Seconds a call stays up. */
+  lasts: 2.4,
+  /** Meters within which the traveler hears it, and how many are heard at once. */
+  range: 9,
+  most: 2,
+} as const;
+
+/**
+ * Which of its calls the animal named `id` is giving at `time`, counted from zero, or
+ * nothing while it is quiet. Pure, and on each animal's own clock so a flock never calls
+ * in chorus.
+ */
+export function callAt(id: string, time: number): number | undefined {
+  const seed = creatureSeed(id);
+  const period = CALL.every + (seed % CALL.spread);
+  const t = time + ((seed >>> 8) % period);
+  if (!(t >= 0)) return undefined;
+  const turn = Math.floor(t / period);
+  return t - turn * period < CALL.lasts ? turn : undefined;
+}
+
 /**
  * Keep an animal out of its neighbours: ground within `gap` of another is closed, unless
  * the step takes it further from that neighbour, so two that meet can always part again.
