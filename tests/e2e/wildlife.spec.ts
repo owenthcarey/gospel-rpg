@@ -56,6 +56,15 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
       timeout: 30_000,
     });
     await expect(player).not.toHaveAttribute('transform', position!);
+
+    // As with a person, hovering names the plain click and the plain click does it.
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    const [, hx, hy] = (await canvas.getAttribute('data-nearest-animal'))!.split(' ').map(Number);
+    await page.mouse.move(hx! + 3, hy! + 3);
+    await page.mouse.move(hx!, hy!);
+    await expect(page.locator('.world-action-hint')).toHaveText('Pet Donkey');
+    await page.mouse.click(hx!, hy!);
+    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text);
   }
 
   // Reduce motion holds every animal where it stands.

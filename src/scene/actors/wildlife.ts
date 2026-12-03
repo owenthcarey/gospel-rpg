@@ -54,6 +54,8 @@ interface Creature {
  */
 export class WildlifeActivity {
   private creatures: Creature[] = [];
+  /** Each animal's meshes, so asking whose a mesh is costs one lookup. */
+  private meshes = new Map<unknown, Creature>();
   private still = false;
   constructor(
     library: AssetLibrary,
@@ -118,6 +120,7 @@ export class WildlifeActivity {
       // Each animal starts somewhere different in its idle loop.
       creature.elapsed = (creature.state.seed % 320) / 100;
       this.creatures.push(creature);
+      for (const mesh of model.root.getChildMeshes()) this.meshes.set(mesh, creature);
       if (!kind.swims) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
       this.pose(creature, 0);
     }
@@ -141,12 +144,9 @@ export class WildlifeActivity {
     return { id, asset, middle };
   }
   /** Which animal a picked mesh belongs to, if any. */
-  owner(mesh: { parent: unknown } | null): { id: string; asset: CreatureAsset } | undefined {
-    for (let node = mesh; node; node = node.parent as { parent: unknown } | null) {
-      const found = this.creatures.find((c) => c.model.root === node);
-      if (found) return { id: found.placement.id, asset: found.placement.asset };
-    }
-    return undefined;
+  owner(mesh: unknown): { id: string; asset: CreatureAsset } | undefined {
+    const found = this.meshes.get(mesh);
+    return found && { id: found.placement.id, asset: found.placement.asset };
   }
   kind(id: string): CreatureAsset | undefined {
     return this.creatures.find((creature) => creature.placement.id === id)?.placement.asset;
@@ -276,5 +276,6 @@ export class WildlifeActivity {
       c.model.root.dispose();
     }
     this.creatures = [];
+    this.meshes.clear();
   }
 }

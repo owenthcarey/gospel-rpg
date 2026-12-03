@@ -36,6 +36,8 @@ interface InteractionOptions {
   examine?: (place: Interactable) => string;
   /** A second thing to do with living scenery, such as petting an animal. */
   touch?: (mesh: AbstractMesh) => { verb: string; act: (click?: ScreenClick) => void } | undefined;
+  /** A cheap test for the few meshes `touch` answers, so a hover need not pick all scenery. */
+  touchable?: (mesh: AbstractMesh) => boolean;
   notice: (message: string) => void;
   cancelTap: () => void;
 }
@@ -208,11 +210,24 @@ export class InteractionFeedback {
     }
     if (performance.now() - this.lastPick < 80) return;
     this.lastPick = performance.now();
-    const picked = label ? undefined : this.pick(e.clientX, e.clientY)?.pickedMesh?.metadata;
+    const hit = label ? undefined : this.pick(e.clientX, e.clientY);
+    const picked = hit?.pickedMesh?.metadata;
     const id = label?.dataset.value ?? picked?.interactionId;
     const place = typeof id === 'string' ? this.input.place(id) : undefined;
     if (!place) {
       this.clearHover();
+      const living = label
+        ? undefined
+        : this.touchAt(e.clientX, e.clientY, hit?.hit ? hit.distance : undefined);
+      if (living) {
+        // As with a person: the plain click does what the hint says.
+        this.hoverView = this.captureView();
+        this.input.canvas.style.cursor = 'pointer';
+        this.describe(this.hint, { name: living.name, kind: 'person' }, living.verb);
+        this.hint.hidden = false;
+        this.position(this.hint, e.clientX + 16, e.clientY + 18);
+        return;
+      }
       if (picked?.ground) {
         this.hoverView = this.captureView();
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
@@ -340,6 +355,27 @@ export class InteractionFeedback {
       return undefined;
     const examine = examinable(hit.pickedMesh);
     return examine && { examine, mesh: hit.pickedMesh };
+  }
+  /**
+   * The living thing under a screen point that offers a touch, if nothing stands in front
+   * of it and it is nearer than `within` along the view.
+   */
+  touchAt(
+    x: number,
+    y: number,
+    within?: number,
+  ): { name: string; verb: string; act: (click?: ScreenClick) => void } | undefined {
+    const { touch, touchable } = this.input;
+    if (!touch || !touchable || this.input.paused()) return undefined;
+    const rect = this.input.canvas.getBoundingClientRect();
+    const near = this.input.scene.pick(x - rect.left, y - rect.top, touchable);
+    if (!near?.hit || !near.pickedMesh) return undefined;
+    if (within !== undefined && near.distance > within + 0.05) return undefined;
+    // Only now is the slower look through all scenery worth it: a wall may hide the animal.
+    const found = this.scenery(x, y, within);
+    if (found?.mesh !== near.pickedMesh) return undefined;
+    const offer = touch(found.mesh);
+    return offer && { ...offer, name: found.examine.name };
   }
   private open(x: number, y: number, target: EventTarget | null, click?: ScreenClick) {
     const label = this.label(target);

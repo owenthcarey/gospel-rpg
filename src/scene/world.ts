@@ -1073,6 +1073,10 @@ export class World {
           },
         };
       },
+      touchable: (mesh) => {
+        const animal = this.travelerBoat ? undefined : this.wildlife?.owner(mesh);
+        return !!animal && !!CREATURE_TOUCH[animal.asset];
+      },
       notice: this.callbacks.notice,
       cancelTap: () => this.explorationInput?.cancelTap(),
     });
@@ -1084,6 +1088,11 @@ export class World {
       navigate,
       manualMove: this.callbacks.manualMove,
       walk,
+      touch: (click, within) => {
+        const living = this.interactionFeedback?.touchAt(click.x, click.y, within);
+        living?.act(click);
+        return !!living;
+      },
       nearest: () => this.nearest()?.id,
       resetCamera: () => this.resetCamera(),
       notice: this.callbacks.notice,
