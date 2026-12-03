@@ -1,0 +1,538 @@
+"""Village animals: a goat, a sheep, a donkey and a hen, with short looping clips.
+
+Every creature is a handful of faceted parts, rigidly skinned to a small skeleton
+and coloured from the shared palette with the same baked shading as the people.
+Three clips are authored here, pose by pose: Idle, Walk (in place; the runtime
+moves the animal) and Graze, which the hen spends pecking. Run through Blender MCP
+or headlessly with `python3 tools/build_assets.py --animals`. Existing user scenes
+are preserved. All dimensions are meters, Z up, front toward -Y.
+"""
+import hashlib
+import importlib
+import json
+import math
+import os
+import random
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+ROOT = Path(os.environ.get('GOSPEL_RPG_ROOT') or Path(__file__).resolve().parents[2])
+OUT = Path(os.environ.get('GOSPEL_MODEL_OUTPUT', ROOT / 'public/assets/models'))
+REPORT = ROOT / 'artifacts/animals'
+sys.path.insert(0, str(ROOT / 'tools/blender'))
+import kit_common
+import shading
+for module in (shading, kit_common):
+    importlib.reload(module)
+from kit_common import box, cone, ico, beam, finish, parts, STATE
+from shading import bake_vertex_shading
+
+# Linear colours, as in kit_common.PALETTE.
+ANIMAL_PALETTE = {
+    'goat_coat': ('goat_coat', (.115, .075, .045)),
+    'goat_light': ('goat_ear', (.30, .20, .115)),
+    'horn': ('horn', (.44, .38, .27)),
+    'hoof': ('hoof', (.045, .04, .035)),
+    'wool': ('wool', (.80, .72, .55)),
+    'wool_shade': ('wool_shade', (.64, .56, .40)),
+    'sheep_face': ('awassi_face', (.19, .115, .065)),
+    'donkey': ('donkey_coat', (.30, .26, .215)),
+    'donkey_pale': ('donkey_muzzle', (.68, .63, .54)),
+    'donkey_dark': ('donkey_stripe', (.085, .07, .06)),
+    'hen': ('hen_feather', (.43, .19, .075)),
+    'hen_dark': ('hen_tail', (.13, .075, .04)),
+    'hen_wing': ('hen_wing', (.30, .125, .05)),
+    'hen_pale': ('hen_breast', (.58, .34, .15)),
+    'comb': ('comb', (.56, .05, .04)),
+    'beak': ('beak', (.74, .50, .15)),
+}
+# Frames at 30 per second; looping clips end on the pose they start from.
+CLIPS = {'Idle': 96, 'Walk': 32, 'Graze': 120}
+X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+
+
+def loft(name, rings, material, sides=8, x=0.0, turn=None):
+    """A faceted tube through (y, z, half_width, half_height) rings in the YZ plane.
+
+    Cross-sections stand perpendicular to the path, so necks and heads keep their
+    girth as they rise. `turn` rotates the cross-section; the default gives a flat
+    back and belly.
+    """
+    turn = math.pi / sides if turn is None else turn
+    centres = [Vector((x, y, z)) for y, z, _, _ in rings]
+    verts, faces = [], []
+    for i, (_, _, rx, rz) in enumerate(rings):
+        tangent = (centres[min(i + 1, len(rings) - 1)] - centres[max(i - 1, 0)]).normalized()
+        up = Vector((0, -tangent.z, tangent.y))
+        for s in range(sides):
+            a = turn + s * math.tau / sides
+            verts.append(centres[i] + X * math.cos(a) * rx + up * math.sin(a) * rz)
+    for r in range(len(rings) - 1):
+        for s in range(sides):
+            a, b = r * sides + s, r * sides + (s + 1) % sides
+            faces.append((a, b, b + sides, a + sides))
+    faces.append(tuple(range(sides)))
+    faces.append(tuple(range((len(rings) - 1) * sides, len(rings) * sides)))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(work, faces=work.faces)
+    work.to_mesh(mesh)
+    work.free()
+    mesh.update()
+    o = bpy.data.objects.new(name, mesh)
+    STATE['scene'].collection.objects.link(o)
+    return finish(o, name, material)
+
+
+def tilt(obj, axis, angle, pivot=None):
+    """Turn a part about its own origin, or about `pivot` for parts modelled in place."""
+    turn = Quaternion(axis, angle)
+    if pivot is None:
+        obj.rotation_mode = 'QUATERNION'
+        obj.rotation_quaternion = turn @ obj.rotation_quaternion
+        return obj
+    bpy.context.view_layer.update()
+    obj.data.transform(obj.matrix_world)
+    obj.matrix_world = Matrix.Identity(4)
+    pivot = Vector(pivot)
+    for v in obj.data.vertices:
+        v.co = pivot + turn @ (v.co - pivot)
+    obj.data.update()
+    return obj
+
+
+def ridge(name, rings, material, lift=.004, width=.03, depth=.012):
+    """A thin strip of colour along the flat top of a default eight-sided loft."""
+    return loft(name, [(y, z + rz * .924 + lift, width, depth) for y, z, _, rz in rings], material, 4,
+                0, math.pi / 4)
+
+
+def roughen(obj, rng, amount):
+    for v in obj.data.vertices:
+        v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * amount
+    obj.data.update()
+    return obj
+
+
+def leg(tag, x, y, top, knee, radius, coat, hoof='hoof', knee_y=0.0, foot=.05):
+    """One stiff leg: an upper and a lower taper and a dark hoof, all on one bone."""
+    beam(tag + '_upper', (x, y, top), (x, y + knee_y, knee), radius, coat, 5, .72)
+    beam(tag + '_lower', (x, y + knee_y, knee + .02), (x, y, foot), radius * .66, coat, 5, .8)
+    cone(tag + '_hoof', (x, y - .008, foot / 2), radius * .78, radius * .6, foot, hoof, 5)
+
+
+def settle(bones, drop, top):
+    """Shorten the legs by `drop` from a hip at `top`, lowering everything they carry."""
+    bpy.context.view_layer.update()
+    squash = (top - drop) / top
+    for obj in parts:
+        obj.data.transform(obj.matrix_world)
+        obj.matrix_world = Matrix.Identity(4)
+        carried = not obj.name.startswith('leg')
+        for v in obj.data.vertices:
+            v.co.z = v.co.z - drop if carried else v.co.z * squash
+        obj.data.update()
+    lowered = []
+    for name, head, tail, parent in bones:
+        head, tail = Vector(head), Vector(tail)
+        if name.startswith('leg'):
+            head.z -= drop
+        elif name != 'root':
+            head.z -= drop
+            tail.z -= drop
+        lowered.append((name, tuple(head), tuple(tail), parent))
+    return lowered
+
+
+def quadruped_bones(shoulder, hip, height, neck, head, muzzle, tail, ears, stance):
+    """root → body → neck → head (ears), four legs and a tail."""
+    bones = [
+        ('root', (0, 0, 0), (0, 0, .12), None),
+        ('body', (0, hip, height), (0, shoulder, height), 'root'),
+        ('neck', neck, head, 'body'),
+        ('head', head, muzzle, 'neck'),
+        ('tail', tail[0], tail[1], 'body'),
+    ]
+    for side, sign in (('l', -1), ('r', 1)):
+        bones.append(('leg_f' + side, (sign * stance, shoulder + .04, height - .08),
+                      (sign * stance, shoulder + .04, 0), 'body'))
+        bones.append(('leg_b' + side, (sign * stance, hip - .04, height - .08),
+                      (sign * stance, hip - .04, 0), 'body'))
+        bones.append(('ear_' + side, (sign * ears[0].x, ears[0].y, ears[0].z),
+                      (sign * ears[1].x, ears[1].y, ears[1].z), 'head'))
+    return bones
+
+
+def goat():
+    rng = random.Random(4101)
+    roughen(loft('body_barrel', [(-.31, .50, .07, .09), (-.24, .515, .125, .155), (-.02, .52, .15, .17),
+                                 (.19, .515, .14, .155), (.29, .52, .095, .115), (.33, .53, .045, .06)],
+                 'goat_coat'), rng, .006)
+    loft('neck_column', [(-.21, .56, .08, .10), (-.31, .69, .066, .082), (-.365, .80, .056, .066)],
+         'goat_coat', 6)
+    loft('head_skull', [(-.30, .845, .04, .045), (-.355, .86, .074, .078), (-.45, .825, .064, .064),
+                        (-.545, .775, .042, .042)], 'goat_coat', 6)
+    loft('head_muzzle', [(-.535, .78, .041, .04), (-.585, .757, .033, .03)], 'goat_light', 6)
+    cone('head_beard', (0, -.50, .715), .022, .004, .11, 'goat_coat', 4)
+    for sign in (-1, 1):
+        beam('head_horn', (sign * .034, -.365, .915), (sign * .058, -.30, 1.02), .02, 'horn', 5, .7)
+        beam('head_horn_tip', (sign * .058, -.30, 1.015), (sign * .082, -.215, 1.035), .014, 'horn', 5, .35)
+        box('head_eye', (sign * .069, -.40, .862), (.012, .024, .024), 'eye')
+        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .125, -.345, .80), (.11, .055, .016), 'goat_light')
+        tilt(ear, Y, sign * .95)
+        for tag, y in (('leg_f', -.20), ('leg_b', .22)):
+            leg(tag + ('l' if sign < 0 else 'r'), sign * .085, y, .47, .24, .052, 'goat_coat')
+    beam('tail_tuft', (0, .32, .56), (0, .375, .67), .028, 'goat_coat', 4, .4)
+    return settle(quadruped_bones(-.24, .24, .52, (0, -.21, .56), (0, -.34, .81), (0, -.585, .757),
+                                  ((0, .32, .56), (0, .375, .67)),
+                                  (Vector((.07, -.345, .83)), Vector((.17, -.345, .76))), .085), .06, .44)
+
+
+def sheep():
+    rng = random.Random(4203)
+    roughen(loft('body_fleece', [(-.30, .51, .09, .11), (-.23, .53, .165, .185), (-.02, .545, .19, .20),
+                                 (.20, .535, .18, .19), (.30, .52, .12, .14), (.34, .51, .06, .07)],
+                 'wool'), rng, .016)
+    roughen(ico('body_fleece_top', (0, -.02, .64), (.15, .25, .10), 'wool', 1), rng, .014)
+    roughen(ico('body_fleece_chest', (0, -.25, .50), (.12, .09, .13), 'wool_shade', 1), rng, .01)
+    loft('neck_column', [(-.22, .58, .09, .10), (-.31, .68, .072, .08), (-.355, .765, .06, .065)],
+         'wool_shade', 6)
+    loft('head_skull', [(-.30, .80, .045, .05), (-.35, .82, .072, .074), (-.44, .785, .062, .06),
+                        (-.53, .735, .043, .04), (-.565, .72, .034, .03)], 'sheep_face', 6)
+    roughen(ico('head_poll', (0, -.33, .855), (.066, .055, .04), 'wool', 1), rng, .006)
+    for sign in (-1, 1):
+        box('head_eye', (sign * .067, -.395, .822), (.012, .022, .022), 'eye')
+        ear = box('ear_l' if sign < 0 else 'ear_r', (sign * .118, -.335, .775), (.10, .05, .016), 'sheep_face')
+        tilt(ear, Y, sign * .8)
+        for tag, y in (('leg_f', -.19), ('leg_b', .22)):
+            leg(tag + ('l' if sign < 0 else 'r'), sign * .095, y, .46, .23, .05, 'sheep_face')
+    # The broad Awassi tail hangs over the hocks.
+    roughen(loft('tail_fat', [(.31, .56, .055, .05), (.365, .47, .075, .05), (.37, .36, .05, .035)],
+                 'wool_shade', 6), rng, .006)
+    return settle(quadruped_bones(-.23, .24, .53, (0, -.22, .58), (0, -.33, .78), (0, -.565, .72),
+                                  ((0, .31, .56), (0, .37, .36)),
+                                  (Vector((.07, -.335, .80)), Vector((.16, -.335, .74))), .095), .09, .45)
+
+
+def donkey():
+    rng = random.Random(4307)
+    barrel = [(-.50, .78, .11, .15), (-.42, .80, .19, .24), (-.12, .785, .225, .255),
+              (.22, .79, .22, .245), (.44, .81, .175, .21), (.52, .82, .09, .11)]
+    roughen(loft('body_barrel', barrel, 'donkey'), rng, .007)
+    loft('body_belly', [(-.36, .62, .13, .07), (-.05, .585, .165, .08), (.30, .62, .13, .07)],
+         'donkey_pale', 6)
+    # The dark stripe along the spine and across the shoulders that every donkey carries.
+    ridge('body_stripe', barrel[1:5], 'donkey_dark')
+    for sign in (-1, 1):
+        tilt(box('body_cross', (sign * .125, -.37, .985), (.21, .05, .014), 'donkey_dark'), Y, sign * .62)
+    loft('neck_column', [(-.36, .86, .14, .19), (-.52, 1.02, .105, .145), (-.62, 1.17, .088, .11)],
+         'donkey', 6)
+    loft('neck_mane', [(-.37, 1.05, .022, .05), (-.50, 1.185, .024, .06), (-.585, 1.30, .02, .045)],
+         'donkey_dark', 4, 0, math.pi / 4)
+    loft('head_skull', [(-.55, 1.22, .06, .07), (-.62, 1.245, .11, .125), (-.77, 1.165, .10, .105),
+                        (-.93, 1.055, .072, .072)], 'donkey', 6)
+    loft('head_muzzle', [(-.915, 1.066, .072, .07), (-1.0, 1.008, .066, .058), (-1.03, .99, .046, .04)],
+         'donkey_pale', 6)
+    for sign in (-1, 1):
+        box('head_eye', (sign * .104, -.69, 1.235), (.014, .034, .034), 'eye')
+        ear = loft('ear_l' if sign < 0 else 'ear_r',
+                   [(-.575, 1.30, .04, .02), (-.555, 1.44, .058, .024), (-.535, 1.62, .014, .008)],
+                   'donkey', 4, sign * .07, 0)
+        tilt(ear, Y, sign * .26, (sign * .07, -.575, 1.30))
+        for tag, y in (('leg_f', -.36), ('leg_b', .40)):
+            leg(tag + ('l' if sign < 0 else 'r'), sign * .13, y, .70, .36, .078, 'donkey', 'donkey_dark', 0, .07)
+    beam('tail_dock', (0, .52, .84), (0, .60, .50), .03, 'donkey', 5, .7)
+    roughen(cone('tail_tuft', (0, .615, .39), .046, .012, .24, 'donkey_dark', 5), rng, .004)
+    return settle(quadruped_bones(-.42, .44, .79, (0, -.36, .86), (0, -.58, 1.20), (0, -1.03, .99),
+                                  ((0, .52, .84), (0, .61, .28)),
+                                  (Vector((.07, -.575, 1.30)), Vector((.115, -.535, 1.62))), .13), .07, .71)
+
+
+def hen():
+    rng = random.Random(4409)
+    roughen(loft('body_breast', [(-.13, .215, .035, .045), (-.085, .215, .078, .09), (.01, .225, .09, .10),
+                                 (.09, .245, .07, .075), (.14, .275, .035, .04)], 'hen', 6, 0, 0), rng, .004)
+    loft('body_front', [(-.135, .20, .03, .035), (-.10, .185, .05, .05)], 'hen_pale', 5)
+    for sign in (-1, 1):
+        wing = roughen(ico('wing_l' if sign < 0 else 'wing_r', (sign * .082, .01, .235), (.022, .095, .06),
+                           'hen_wing', 1), rng, .003)
+        tilt(wing, X, -.12)
+    for lift, spread in ((.15, 0), (.125, -.032), (.125, .032)):
+        feather = box('tail_feather', (spread, .15, .268 + lift * .4), (.03, .07, lift), 'hen_dark')
+        tilt(feather, X, -.6)
+        tilt(feather, Z, -spread * 9, (0, .13, .27))
+    loft('neck_column', [(-.085, .26, .042, .046), (-.115, .33, .032, .034), (-.125, .385, .028, .03)],
+         'hen_pale', 5)
+    roughen(ico('head_skull', (0, -.135, .405), (.034, .042, .036), 'hen', 1), rng, .002)
+    cone_obj = cone('head_beak', (0, -.188, .398), .016, .002, .05, 'beak', 4)
+    tilt(cone_obj, X, math.pi / 2)
+    box('head_comb', (0, -.135, .448), (.012, .055, .028), 'comb')
+    box('head_comb_front', (0, -.158, .44), (.012, .02, .02), 'comb')
+    box('head_wattle', (0, -.165, .37), (.014, .016, .026), 'comb')
+    for sign in (-1, 1):
+        box('head_eye', (sign * .031, -.148, .412), (.008, .012, .012), 'eye')
+        side = 'l' if sign < 0 else 'r'
+        beam('leg_' + side + '_shank', (sign * .04, .01, .14), (sign * .04, .0, .012), .009, 'beak', 4, .9)
+        box('leg_' + side + '_foot', (sign * .04, -.03, .008), (.045, .075, .014), 'beak')
+    bones = [
+        ('root', (0, 0, 0), (0, 0, .06), None),
+        ('body', (0, .10, .22), (0, -.10, .22), 'root'),
+        ('neck', (0, -.085, .26), (0, -.125, .385), 'body'),
+        ('head', (0, -.125, .385), (0, -.20, .398), 'neck'),
+        ('tail', (0, .13, .27), (0, .20, .40), 'body'),
+    ]
+    for side, sign in (('l', -1), ('r', 1)):
+        bones.append(('leg_' + side, (sign * .04, .01, .15), (sign * .04, .01, 0), 'root'))
+        bones.append(('wing_' + side, (sign * .08, -.06, .27), (sign * .08, .10, .22), 'body'))
+    return settle(bones, .05, .14)
+
+
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def pulse(phase, start, end):
+    """0 → 1 → 0 across [start, end], eased at both ends."""
+    if phase <= start or phase >= end:
+        return 0.0
+    return math.sin((phase - start) / (end - start) * math.pi) ** 2
+
+
+def quadruped_pose(turn, move, clip, phase, graze=(1.9, -1.1), stride=.42):
+    """Pose a four-legged animal. `turn(bone, axis, angle)` and `move(bone, offset)`.
+
+    `graze` is how far the neck drops and the head lifts back so the muzzle meets the grass.
+    """
+    wave = math.sin(phase * math.tau)
+    if clip == 'Walk':
+        for bone, sign in (('leg_fl', 1), ('leg_br', 1), ('leg_fr', -1), ('leg_bl', -1)):
+            turn(bone, X, -sign * wave * stride)
+        move('body', Z * (math.cos(phase * 2 * math.tau) * .008))
+        turn('body', Y, wave * .02)
+        turn('neck', X, .06 + math.sin(phase * 2 * math.tau + .6) * .05)
+        turn('head', X, -math.sin(phase * 2 * math.tau + .6) * .04)
+        turn('tail', X, math.sin(phase * math.tau + 1) * .12)
+        for side, sign in (('l', -1), ('r', 1)):
+            turn('ear_' + side, Y, sign * wave * .05)
+        return
+    if clip == 'Graze':
+        down = ease(phase / .2) - ease((phase - .82) / .18)
+        nibble = math.sin(phase * math.tau * 9) * .035 * down
+        turn('neck', X, down * graze[0] + nibble)
+        turn('head', X, down * graze[1] - nibble * 1.4)
+        turn('body', X, down * .035)
+        turn('tail', X, pulse(phase, .35, .55) * .5 - pulse(phase, .6, .72) * .3)
+        turn('tail', Z, math.sin(phase * math.tau * 3) * .25 * pulse(phase, .3, .75))
+        for side, sign in (('l', -1), ('r', 1)):
+            turn('ear_' + side, Y, sign * pulse(phase, .44 if sign > 0 else .5, .56 if sign > 0 else .62) * .45)
+        return
+    # Idle: breathing, an unhurried look to one side and back, an ear flick and a tail swish.
+    breath = math.sin(phase * math.tau * 2)
+    move('body', Z * (breath * .003))
+    look = pulse(phase, .12, .52) * .32 - pulse(phase, .58, .94) * .22
+    turn('neck', Z, look * .6)
+    turn('head', Z, look * .7)
+    turn('neck', X, breath * .012 + pulse(phase, .58, .94) * .06)
+    turn('tail', Z, math.sin(phase * math.tau * 4) * .35 * pulse(phase, .62, .88))
+    turn('tail', X, pulse(phase, .62, .88) * .25)
+    for side, sign in (('l', -1), ('r', 1)):
+        turn('ear_' + side, Y, sign * pulse(phase, .30 if sign > 0 else .72, .38 if sign > 0 else .80) * .55)
+
+
+def hen_pose(turn, move, clip, phase):
+    wave = math.sin(phase * math.tau)
+    if clip == 'Walk':
+        turn('leg_l', X, -wave * .7)
+        turn('leg_r', X, wave * .7)
+        move('root', Z * (abs(math.cos(phase * math.tau)) * .006))
+        # The head holds still, then darts forward with each step.
+        dart = (abs(wave) ** .5) * .022
+        move('neck', -Y * dart + Z * (dart * .25))
+        turn('body', X, .04 + math.cos(phase * 2 * math.tau) * .03)
+        turn('tail', X, -math.cos(phase * 2 * math.tau) * .08)
+        for side, sign in (('l', -1), ('r', 1)):
+            turn('wing_' + side, Y, sign * abs(wave) * .05)
+        return
+    if clip == 'Graze':
+        # Two quick pecks, a pause to look about, then a third.
+        peck = max(pulse(phase, .08, .22), pulse(phase, .26, .40), pulse(phase, .68, .84))
+        turn('body', X, peck * .3)
+        move('body', Z * (peck * .022))
+        turn('neck', X, peck * 1.05)
+        turn('head', X, peck * .3)
+        turn('tail', X, -peck * .3)
+        look = pulse(phase, .44, .62)
+        turn('head', Z, look * .7)
+        turn('neck', Z, look * .25)
+        return
+    # Idle: a hen never looks at anything for long.
+    yaw = 0.0
+    for start, end, angle in ((.06, .26, .55), (.30, .46, -.4), (.56, .70, .3), (.76, .92, -.6)):
+        if start <= phase < end:
+            yaw = angle * min(1.0, (phase - start) / .03, (end - phase) / .03)
+    turn('head', Z, yaw)
+    turn('neck', Z, yaw * .3)
+    turn('neck', X, pulse(phase, .30, .46) * .12)
+    turn('tail', X, -pulse(phase, .48, .56) * .35)
+    for side, sign in (('l', -1), ('r', 1)):
+        turn('wing_' + side, Y, sign * pulse(phase, .94, 1.0) * .12)
+    move('body', Z * (math.sin(phase * math.tau * 3) * .0015))
+
+
+def bone_for(part_name):
+    """Parts are named for the bone that carries them: `leg_fl_upper` follows `leg_fl`."""
+    for prefix in ('leg_fl', 'leg_fr', 'leg_bl', 'leg_br', 'leg_l', 'leg_r', 'ear_l', 'ear_r',
+                   'wing_l', 'wing_r', 'head', 'neck', 'tail', 'body'):
+        if part_name.startswith(prefix):
+            return prefix
+    raise ValueError('No bone for part ' + part_name)
+
+
+def export_creature(name, bones, pose, scene, index, shaded):
+    bpy.ops.object.select_all(action='DESELECT')
+    arm = bpy.data.armatures.new(name + '_skeleton')
+    rig = bpy.data.objects.new(name + '_rig', arm)
+    scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    for bone_name, head, tail, parent in bones:
+        bone = arm.edit_bones.new(bone_name)
+        bone.head, bone.tail = head, tail
+        bone.roll = 0
+        if parent:
+            bone.parent = arm.edit_bones[parent]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.context.view_layer.update()
+    for obj in parts:
+        group = obj.vertex_groups.new(name=bone_for(obj.name.split('.')[0]))
+        group.add(list(range(len(obj.data.vertices))), 1, 'REPLACE')
+        for poly in obj.data.polygons:
+            poly.use_smooth = False
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in parts:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    skin = bpy.context.object
+    skin.name = name + '_skin'
+    # A long-lived workshop session must not leak numbered datablock names into the export.
+    skin.data.name = name + '_mesh'
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    skin.parent = rig
+    kit_common.palette_colors(skin)
+    shaded.append(bake_vertex_shading(skin, name, reach=.22, strength=.3, grounded=False, jitter=.02))
+    modifier = skin.modifiers.new('Creature skeleton', 'ARMATURE')
+    modifier.object = rig
+    rest = {bone.name: bone.bone.matrix_local.to_3x3().inverted() for bone in rig.pose.bones}
+    for bone in rig.pose.bones:
+        bone.rotation_mode = 'QUATERNION'
+
+    def turn(bone, axis, angle):
+        # Axes are the animal's own: X to its right side, Y toward the tail, Z up.
+        local = (rest[bone] @ axis).normalized()
+        target = rig.pose.bones[bone]
+        target.rotation_quaternion = Quaternion(local, angle) @ target.rotation_quaternion
+
+    def move(bone, offset):
+        rig.pose.bones[bone].location += rest[bone] @ offset
+
+    def reset():
+        for bone in rig.pose.bones:
+            bone.rotation_quaternion = Quaternion()
+            bone.location = (0, 0, 0)
+            bone.scale = (1, 1, 1)
+
+    scene.render.fps = 30
+    rig.animation_data_create()
+    for clip, duration in CLIPS.items():
+        rig.animation_data.action = None
+        for track in rig.animation_data.nla_tracks:
+            track.mute = True
+        action = None
+        # A key on every other frame; the export samples the same frames.
+        for step in range(duration // 2 + 1):
+            rig.animation_data.action = None
+            reset()
+            pose(turn, move, clip, (step * 2 / duration) % 1.0)
+            rig.animation_data.action = action
+            for bone in rig.pose.bones:
+                bone.keyframe_insert('rotation_quaternion', frame=1 + step * 2, group=bone.name)
+                bone.keyframe_insert('location', frame=1 + step * 2, group=bone.name)
+            action = rig.animation_data.action
+        action.name = name + '_' + clip
+        slot = getattr(rig.animation_data, 'action_slot', None)
+        track = rig.animation_data.nla_tracks.new()
+        track.name = clip
+        strip = track.strips.new(clip, 1, action)
+        if slot is not None:
+            strip.action_slot = slot
+        rig.animation_data.action = None
+    reset()
+    for track in rig.animation_data.nla_tracks:
+        track.mute = False
+    scene.frame_set(1)
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in (rig, skin):
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.export_scene.gltf(
+        filepath=str(OUT / (name + '.glb')), export_format='GLB', use_selection=True,
+        use_active_scene=True, export_cameras=False, export_lights=False, export_yup=True,
+        export_animations=True, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
+        export_frame_step=2,
+    )
+    rig.location = (index * 2.5, 0, 0)
+    parts.clear()
+    return rig
+
+
+CREATURES = (
+    ('goat', goat, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.9, -1.1), stride=.42)),
+    ('sheep', sheep, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.85, -1.05), stride=.36)),
+    ('donkey', donkey, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.75, -.88), stride=.34)),
+    ('hen', hen, hen_pose),
+)
+
+
+def build(names=None):
+    """Build every creature into one workshop scene; `names` limits the exported GLBs."""
+    for folder in (OUT, REPORT):
+        folder.mkdir(parents=True, exist_ok=True)
+    prior = bpy.context.window.scene
+    original = sorted(o.name for o in prior.objects)
+    built, shaded = [], []
+    try:
+        scene = kit_common.begin('The Way - animals workshop')
+        for key, (name, color) in ANIMAL_PALETTE.items():
+            kit_common.M[key] = kit_common.mat(name, color)
+        for index, (name, shape, pose) in enumerate(CREATURES):
+            if names and name not in names:
+                continue
+            export_creature(name, shape(), pose, scene, index, shaded)
+            built.append(name)
+        bpy.data.libraries.write(str(ROOT / 'assets/source/animals-kit.blend'), {scene},
+                                 fake_user=True, compress=True)
+        report = {
+            'blender': bpy.app.version_string,
+            'exports': [{'id': n, 'bytes': (OUT / (n + '.glb')).stat().st_size,
+                         'sha256': hashlib.sha256((OUT / (n + '.glb')).read_bytes()).hexdigest()}
+                        for n in built],
+            'shading': shaded,
+        }
+        (REPORT / 'animals.json').write_text(json.dumps(report, indent=2) + '\n')
+    finally:
+        bpy.context.window.scene = prior
+        assert sorted(o.name for o in prior.objects) == original
+    return built
+
+
+if __name__ == '__main__':
+    print(json.dumps(build()))

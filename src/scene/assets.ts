@@ -8,7 +8,7 @@ import '@babylonjs/loaders/glTF/2.0/glTFLoader';
 import '@babylonjs/loaders/glTF/glTFFileLoader';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
-import { isActorAsset, type AssetId } from '../content/assets';
+import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { ContactShadows } from './environment/contact';
 
@@ -84,7 +84,7 @@ export class AssetLibrary {
     visual.parent = root;
     // Preserve the established authored presentation orientation. In the final imported
     // geometry the face points toward -Z; Actor.face owns that heading correction.
-    if (isActorAsset(id)) visual.rotation.y = Math.PI;
+    if (isActorAsset(id) || isCreatureAsset(id)) visual.rotation.y = Math.PI;
     for (const node of instance.rootNodes) node.parent = visual;
     for (const group of instance.animationGroups) group.stop();
     for (const mesh of root.getChildMeshes()) {

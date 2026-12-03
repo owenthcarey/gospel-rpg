@@ -16,6 +16,8 @@ __pycache__/
 /test-results-compat/
 /.compat-dist/
 
+/artifacts/animals/
+
 /artifacts/audio/
 
 /artifacts/browser-plan/

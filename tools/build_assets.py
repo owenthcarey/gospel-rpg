@@ -33,7 +33,7 @@ scripts = {
     '--inspect-lake': 'inspect_crossing.py', '--inspect-connection': 'inspect_connection.py',
     '--capernaum': 'capernaum.py', '--inspect-capernaum': 'inspect_capernaum.py',
     '--presence': 'presence.py', '--inspect-presence': 'inspect_presence.py',
-    '--items': 'item_icons.py',
+    '--items': 'item_icons.py', '--animals': 'animals.py',
 }
 if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1] not in scripts and sys.argv[1] != '--rfc011'):
     sys.exit('Usage: build_assets.py ['+' | '.join([*scripts, '--rfc011'])+']')
@@ -53,13 +53,24 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
         env['GOSPEL_CONNECTION_POSES']=poses
     if sys.argv[1:] != ['--rfc011']:
         subprocess.run([blender, "--background", "--python", str(root / "tools/blender" / script)], env=env, check=True)
+    if sys.argv[1:] == ['--animals']:
+        # The four animals are their own kit: finish only what this pass exported.
+        sys.path.insert(0, str(root / 'tools/blender'))
+        from pack_palette import pack_palette
+        from prune_channels import prune_channels
+        from compact_glb import compact
+        for name in ['goat', 'sheep', 'donkey', 'hen']:
+            path = root / 'public/assets/models' / (name + '.glb')
+            pack_palette(path)
+            prune_channels(path)
+            compact(path)
 
 if not sys.argv[1:] or sys.argv[1] == '--rfc011':
     # The membership file is generated in this invocation, never a cached ledger.
     with tempfile.TemporaryDirectory(prefix='the-way-villager-source-') as output:
         membership_path = pathlib.Path(output) / 'villager-membership.json'
         # Order matters: later passes replace earlier exports with the same name.
-        for recipe in ['capernaum.py', 'presence.py', 'characters.py', 'vegetation.py', 'architecture.py']:
+        for recipe in ['capernaum.py', 'presence.py', 'characters.py', 'vegetation.py', 'architecture.py', 'animals.py']:
             if sys.argv[1:] and recipe == 'capernaum.py':
                 continue
             recipe_env = dict(env, GOSPEL_RUN_CHARACTERS='1')
