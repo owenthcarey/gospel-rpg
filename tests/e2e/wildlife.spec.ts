@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { sceneryExamine } from '../../src/content/scenery-examine';
+import { BUTTERFLY_EXAMINE, sceneryExamine } from '../../src/content/scenery-examine';
 import { CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
 import { newGame } from '../../src/game/types';
 import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
@@ -75,6 +75,16 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
   const held = await dots(page);
   await page.waitForTimeout(6_000);
   expect(await dots(page)).toEqual(held);
+
+  // Butterflies are no dots; held still, each sits on its flower and answers a right-click.
+  const [count, bx, by] = (await canvas.getAttribute('data-butterflies'))!.split(' ').map(Number);
+  expect(count).toBeGreaterThan(0);
+  if (!isMobile) {
+    const menu = page.getByRole('menu', { name: 'Choose Option' });
+    await page.mouse.click(bx!, by!, { button: 'right' });
+    await menu.getByRole('menuitem', { name: 'Examine Butterfly', exact: true }).click();
+    await expect(page.locator('#toast')).toContainText(BUTTERFLY_EXAMINE.text);
+  }
 
   const after = await exported(page);
   // Only the clock and where the traveler stands may differ: animals change no journey data.

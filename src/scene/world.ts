@@ -39,7 +39,8 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
 import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline } from './environment/occlusion';
-import { GroundCover, type CoverOptions } from './environment/cover';
+import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
+import { Butterflies, butterflyHomes } from './environment/butterflies';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
@@ -204,6 +205,7 @@ export class World {
   private shadow: ShadowGenerator;
   private stage: StageEnvironment;
   private cover?: GroundCover;
+  private butterflies?: Butterflies;
   private floor?: GroundMesh;
   private actorGround = (x: number, z: number): number => this.renderedActorHeight(x, z);
   private renderedActorHeight(x: number, z: number): number {
@@ -623,7 +625,20 @@ export class World {
     this.update(this.state);
     this.setPosition(this.position, true);
     const cover = this.coverOptions();
-    if (cover) this.cover = new GroundCover(this.library, cover);
+    if (cover) {
+      this.cover = new GroundCover(this.library, cover);
+      // Butterflies keep to the same flowers at either quality, so they are chosen from the
+      // full scatter and only inside the ground the traveler can reach.
+      const flowers = coverPlacements(cover, 'high').flowers.map((m) => {
+        const at = m.getTranslation();
+        return { x: at.x, z: at.z };
+      });
+      this.butterflies = new Butterflies(
+        this.scene,
+        butterflyHomes(flowers, (p) => this.grid.walkable(p)),
+        (p) => groundHeight(this.state.region, p),
+      );
+    }
     await this.scene.whenReadyAsync();
   }
   /** Ground cover grows on open land only: never on paths, water, sand or blocked cells. */
@@ -1771,6 +1786,7 @@ export class World {
     }
     this.water?.tick(this.time, this.reducedMotion);
     this.fishingSpot?.tick(this.time, this.reducedMotion);
+    this.butterflies?.tick(this.time, this.reducedMotion);
     this.water?.setRipples([
       ...this.hullRipples(),
       ...(this.fishingSpot ? [this.fishingSpot.ripple()] : []),
@@ -1902,6 +1918,28 @@ export class World {
         `${animal.asset} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('nearestAnimal', '');
+    const butterfly = this.butterflies?.targets.reduce<Vector3 | undefined>(
+      (best, target) =>
+        !best ||
+        Vector3.DistanceSquared(target.position, this.player.position) <
+          Vector3.DistanceSquared(best, this.player.position)
+          ? target.position
+          : best,
+      undefined,
+    );
+    if (butterfly) {
+      const at = Vector3.Project(
+        butterfly,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // How many butterflies the region has, and where the nearest is on the page.
+      this.setData(
+        'butterflies',
+        `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('butterflies', '0');
     this.callbacks.frame(
       this.position,
       labels,
@@ -2071,6 +2109,7 @@ export class World {
     this.cleanup.forEach((fn) => fn());
     for (const activity of this.activities()) activity.dispose?.();
     this.cover?.dispose();
+    this.butterflies?.dispose();
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();

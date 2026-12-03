@@ -5,6 +5,7 @@ import type { Point } from '../game/types';
 import type { Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
+  BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
   sceneryExamine,
   type SceneryExamine,
@@ -49,7 +50,10 @@ export function examinable(mesh: {
   isEnabled(): boolean;
   hasThinInstances?: boolean;
 }): SceneryExamine | undefined {
+  // Undrawn targets stand in for effects too small or too scattered to pick themselves.
   if (mesh.metadata?.examine === 'fishing-spot') return FISHING_SPOT_EXAMINE;
+  if (mesh.metadata?.examine === 'butterfly')
+    return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
   // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.
   if (!mesh.isEnabled() || !mesh.isVisible || mesh.hasThinInstances) return undefined;
   if (mesh.metadata?.interactionId) return undefined;

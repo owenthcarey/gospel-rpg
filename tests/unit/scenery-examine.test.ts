@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assets } from '../../src/content/assets';
 import {
+  BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
   sceneryExaminations,
   sceneryExamine,
@@ -24,6 +25,8 @@ describe('scenery examine', () => {
       expect(Object.values(examinations), id).not.toContain(line!.text);
     }
     expect(FISHING_SPOT_EXAMINE.text).toMatch(/[.]$/);
+    expect(BUTTERFLY_EXAMINE.text).toMatch(/^[A-Z].{8,70}[.]$/);
+    expect(BUTTERFLY_EXAMINE.living).toBe(true);
   });
 
   it('leaves the traveler and story people to their own options', () => {
@@ -44,5 +47,8 @@ describe('scenery examine', () => {
     expect(examinable({ ...mesh({ assetId: 'boat' }), hasThinInstances: true })).toBeUndefined();
     // The spot's pick target is never drawn; the bubbles above it are too small to aim at.
     expect(examinable(mesh({ examine: 'fishing-spot' }, false))).toBe(FISHING_SPOT_EXAMINE);
+    // A butterfly's target is undrawn too, and goes with the butterflies when they are off.
+    expect(examinable(mesh({ examine: 'butterfly' }, false))).toBe(BUTTERFLY_EXAMINE);
+    expect(examinable(mesh({ examine: 'butterfly' }, false, false))).toBeUndefined();
   });
 });

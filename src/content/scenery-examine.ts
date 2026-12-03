@@ -92,6 +92,13 @@ export function sceneryExamine(id: string | undefined): SceneryExamine | undefin
   return id ? sceneryExaminations[id as AssetId] : undefined;
 }
 
+/** Butterflies are drawn in code, not loaded, and answer Examine like any animal. */
+export const BUTTERFLY_EXAMINE: SceneryExamine = {
+  name: 'Butterfly',
+  text: 'It cannot settle on one flower for long.',
+  living: true,
+};
+
 /** The bubbling fishing spot in the lake is not an asset but answers Examine too. */
 export const FISHING_SPOT_EXAMINE: SceneryExamine = {
   name: 'Fishing spot',

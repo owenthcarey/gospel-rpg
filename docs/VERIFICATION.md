@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Butterflies · 2026-12-03
+
+Up to six butterflies per outdoor region flutter over flowers chosen from the ground-cover scatter. They are drawn in code as one thin-instanced mesh, so the catalog and every regional download are unchanged. The first version jumped about two metres once per cycle, because the wandering clock skipped the time spent sitting; the unit test that compares each frame with the one before caught it, and the clock now counts flown time only.
+
+New unit tests cover the choice of flowers (spread, reach, order-independence, empty cases), a minute of each butterfly at 60 frames a second (bounds, no jumps, sitting exactly on the flower on a held heading, distinct phases), the Reduce motion pose, and the scene object on a null engine (two mirrored wings per butterfly, targets that follow and answer Examine, disposal, an empty region). `tests/e2e/wildlife.spec.ts` now also reads the count in Capernaum and, on desktop under Reduce motion, right-clicks the nearest seated butterfly for its Examine line. The full local check passes with **1,890 unit tests / 115 files**, and the thirteen desktop rendering-budget cases pass with the extra draw. Butterflies were watched at the roadside farm and in Capernaum.
+
 ## Gulls · 2026-12-03
 
 A gull was modelled and reviewed through Blender MCP (glide, both ends of the wingbeat and the look down, from above and from the side) and rebuilt headlessly: **28,364 bytes**, bringing the catalog to **105 models and 6,304,032 bytes (6.01 MiB)**. Its first export was 32,384 bytes, 1,788 more than Capernaum's regional allowance had left, so wing and tail channels that did not need to move in each clip were held still; Capernaum now adds **784,200 bytes** over the RFC-010 inventory against 786,432 allowed.
