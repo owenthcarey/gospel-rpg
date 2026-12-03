@@ -1171,6 +1171,7 @@ export class World {
     if (touch.flees) this.wildlife?.startle(id, this.position);
     else {
       this.wildlife?.hold(id, 5);
+      this.wildlife?.speak(id);
       // Stoop for the small ones; a donkey's nose is at hand height.
       this.emote(animal === 'donkey' ? 'Use' : 'PickUp');
     }

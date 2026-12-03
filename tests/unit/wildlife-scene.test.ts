@@ -148,6 +148,34 @@ describe('animals in the scene', () => {
     }
   });
 
+  it('has a petted animal answer at once, and a dog speak when it takes to the traveler', () => {
+    const bakehouse = new WildlifeActivity(library, 'bakehouse', everywhere, flat);
+    const [cat] = regionWildlife('bakehouse');
+    const beside = { x: cat!.x + 1, z: cat!.z };
+    // Whatever its own clock says, a friendly hand gets its answer for as long as a call lasts.
+    bakehouse.speak(cat!.id);
+    expect(bakehouse.calls(beside)).toMatchObject([{ id: cat!.id, text: 'Purr.' }]);
+    for (let i = 0; i < CALL.lasts * 10 - 1; i++) bakehouse.tick(1 / 10);
+    expect(bakehouse.calls(beside)[0]?.text).toBe(CREATURE_CALLS.cat!.answer);
+    bakehouse.tick(0.3);
+    expect(bakehouse.calls(beside).some((line) => line.text === 'Purr.')).toBe(false);
+    bakehouse.speak('nobody');
+    expect(bakehouse.calls(beside).some((line) => line.text === 'Purr.')).toBe(false);
+
+    const lanes = new WildlifeActivity(library, 'capernaum-lanes', everywhere, flat);
+    const dog = regionWildlife('capernaum-lanes').find((c) => c.asset === 'dog')!;
+    const traveler = { x: dog.x + 2.5, z: dog.z };
+    let greeted = -1;
+    for (let i = 0; i < 300 && greeted < 0; i++) {
+      lanes.tick(1 / 10, traveler);
+      const line = lanes.calls(traveler).find(({ id }) => id === dog.id);
+      // Its own clock is quiet in these first seconds, so this word is the greeting.
+      if (line && callAt(dog.id, (i + 1) / 10) === undefined) greeted = i;
+    }
+    expect(greeted).toBeGreaterThanOrEqual(0);
+    expect(lanes.calls(traveler).find(({ id }) => id === dog.id)?.text).toBe('Woof!');
+  });
+
   it('puts a held gull out of view only while it hangs across a line of sight', () => {
     const lake = new WildlifeActivity(library, 'galilee-water', everywhere, flat);
     const gull = roots.get('lake-gull-2')!;

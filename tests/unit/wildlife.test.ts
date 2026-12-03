@@ -510,12 +510,16 @@ describe('an animal giving voice', () => {
       expect(Boolean(voice), asset).toBe(!CREATURE_KINDS[asset].flies);
       if (!voice) continue;
       expect(voice.calls.length).toBeGreaterThan(0);
-      for (const text of [...voice.calls, ...(voice.alarm ? [voice.alarm] : [])]) {
+      const others = [voice.alarm, voice.answer].filter((text) => text !== undefined);
+      for (const text of [...voice.calls, ...others]) {
         expect(text, asset).toMatch(/^[A-Z][a-z -]+[.!]$/);
         expect(text.length, asset).toBeLessThanOrEqual(12);
       }
-      // Only an animal that can be made to hurry has an alarm.
+      // Only an animal that can be made to hurry has an alarm, and only one that can be
+      // touched has an answer.
       if (voice.alarm) expect(CREATURE_KINDS[asset].shy).toBeGreaterThan(0);
+      if (voice.answer) expect(CREATURE_TOUCH[asset]?.flees).toBeUndefined();
+      if (voice.answer) expect(CREATURE_TOUCH[asset]).toBeDefined();
     }
     const words = CREATURE_ASSETS.flatMap((asset) => CREATURE_CALLS[asset]?.calls ?? []);
     expect(new Set(words).size).toBe(words.length);

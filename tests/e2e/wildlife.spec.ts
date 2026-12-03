@@ -132,6 +132,8 @@ test('a cat keeps its place by the bakehouse oven and lets itself be stroked', a
     await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.cat!.text, {
       timeout: 30_000,
     });
+    // And it answers.
+    await expect(call).toHaveText(CREATURE_CALLS.cat!.answer!);
   }
   // It sits and washes, and never gets up: its dot stays where it was.
   await page.waitForTimeout(6_000);

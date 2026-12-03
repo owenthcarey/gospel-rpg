@@ -56,6 +56,8 @@ interface Creature {
   companion?: Companion;
   /** A gull's height and lean. */
   flight?: Flight;
+  /** A word it was moved to say just now, and the clock time it stays up until. */
+  said?: { text: string; until: number };
 }
 
 /**
@@ -245,9 +247,11 @@ export class WildlifeActivity {
       const text =
         c.state.startled && voice.alarm
           ? voice.alarm
-          : turn === undefined
-            ? undefined
-            : voice.calls[turn % voice.calls.length];
+          : c.said && c.said.until > this.clock
+            ? c.said.text
+            : turn === undefined
+              ? undefined
+              : voice.calls[turn % voice.calls.length];
       if (!text) continue;
       const at = c.model.root.position.clone();
       at.y += CREATURE_KINDS[asset].middle * 2 * scale + 0.3;
@@ -257,6 +261,13 @@ export class WildlifeActivity {
       .sort((a, b) => a.far - b.far)
       .slice(0, CALL.most)
       .map(({ id, text, at }) => ({ id, text, at }));
+  }
+  /** Have one animal speak now: its answer to a friendly hand, or else its usual word. */
+  speak(id: string): void {
+    const c = this.creatures.find((creature) => creature.placement.id === id);
+    const voice = c && CREATURE_CALLS[c.placement.asset];
+    if (!c || !voice) return;
+    c.said = { text: voice.answer ?? voice.calls[0]!, until: this.clock + CALL.lasts };
   }
   /** A soft ring on the water round each swimmer, wider while it paddles. */
   ripples(): { x: number; z: number; radius: number; strength: number }[] {
@@ -288,6 +299,8 @@ export class WildlifeActivity {
         c.flight = next.flight;
       } else if (c.companion) {
         const next = stepCompanion(before, c.traits, c.companion, dt, c.walkable, this.route, near);
+        // The moment it takes to the traveler, it says so.
+        if (c.companion.interest <= 0 && next.companion.interest > 0) this.speak(c.placement.id);
         c.state = next.state;
         c.companion = next.companion;
       } else c.state = stepCreature(before, c.traits, dt, c.walkable, near);

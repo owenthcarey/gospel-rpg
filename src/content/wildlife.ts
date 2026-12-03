@@ -110,11 +110,11 @@ export const CREATURE_TOUCH: Readonly<
 
 /**
  * What each kind says now and then, shown over its head in yellow as the classic games show
- * a sheep's. `alarm` is what one that hurries out of the way says instead. A gull is too far
- * up to be heard.
+ * a sheep's. `alarm` is what one that hurries out of the way says instead, and `answer` what
+ * one says to a friendly hand rather than its usual word. A gull is too far up to be heard.
  */
 export const CREATURE_CALLS: Readonly<
-  Partial<Record<CreatureAsset, { calls: readonly string[]; alarm?: string }>>
+  Partial<Record<CreatureAsset, { calls: readonly string[]; alarm?: string; answer?: string }>>
 > = {
   goat: { calls: ['Maa!'] },
   sheep: { calls: ['Baa!'] },
@@ -122,7 +122,7 @@ export const CREATURE_CALLS: Readonly<
   hen: { calls: ['Cluck.', 'Cluck cluck.'], alarm: 'Bwark!' },
   duck: { calls: ['Quack!'] },
   dog: { calls: ['Woof!'] },
-  cat: { calls: ['Meow.'] },
+  cat: { calls: ['Meow.'], answer: 'Purr.' },
 };
 
 /** Where a region's ducks may paddle, and how high its water lies. */
