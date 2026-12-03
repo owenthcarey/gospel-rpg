@@ -12,9 +12,12 @@ import type { ExplorationRegion } from '../../game/campaign/types';
 import type { Point, Settings } from '../../game/types';
 import {
   keepApart,
+  newCompanion,
   newCreature,
   stepAside,
+  stepCompanion,
   stepCreature,
+  type Companion,
   type CreatureState,
   type CreatureTraits,
 } from '../../game/wildlife';
@@ -41,6 +44,8 @@ interface Creature {
   ground: (x: number, z: number) => number;
   /** Seconds it will still stand quietly for the traveler's hand. */
   calm: number;
+  /** A dog's interest in the traveler. */
+  companion?: Companion;
 }
 
 /**
@@ -57,6 +62,8 @@ export class WildlifeActivity {
     ground: (x: number, z: number) => number,
     shadow?: (root: TransformNode, radius: number, length: number) => void,
     water?: Water,
+    /** A way round obstacles for an animal that follows; empty when there is none. */
+    private route: (from: Point, to: Point) => Point[] = () => [],
   ) {
     for (const placement of regionWildlife(region)) {
       const kind = CREATURE_KINDS[placement.asset];
@@ -89,6 +96,7 @@ export class WildlifeActivity {
         walkable,
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
+        ...(kind.follows ? { companion: newCompanion() } : {}),
       };
       const room = kind.shadow[0] * scale * 1.3;
       creature.walkable = keepApart(
@@ -196,7 +204,12 @@ export class WildlifeActivity {
       const before = c.state;
       c.calm = Math.max(0, c.calm - dt);
       // A calmed animal lets the traveler come right up to it.
-      c.state = stepCreature(before, c.traits, dt, c.walkable, c.calm > 0 ? undefined : traveler);
+      const near = c.calm > 0 ? undefined : traveler;
+      if (c.companion) {
+        const next = stepCompanion(before, c.traits, c.companion, dt, c.walkable, this.route, near);
+        c.state = next.state;
+        c.companion = next.companion;
+      } else c.state = stepCreature(before, c.traits, dt, c.walkable, near);
       const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
       this.pose(c, dt, moved);
     }

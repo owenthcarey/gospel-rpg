@@ -539,6 +539,7 @@ export class World {
       this.actorGround,
       (root, radius, length) => this.stage.contact.add(root, radius, length),
       waters[this.state.region as ExplorationRegion],
+      (from, to) => smoothPath(this.grid, from, findPath(this.grid, from, to)),
     );
     this.workView = new WorkPresentation(this.scene, this.camera, this.canvas);
     this.player = new TransformNode('player', this.scene);

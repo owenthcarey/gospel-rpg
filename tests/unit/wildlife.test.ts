@@ -14,16 +14,22 @@ import {
   type CreaturePlacement,
 } from '../../src/content/wildlife';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
-import { WalkGrid } from '../../src/game/pathfinding';
+import { smoothPath } from '../../src/game/navigation';
+import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import {
+  FOLLOW,
   clearWalk,
+  clearWay,
   creatureSeed,
   keepApart,
+  newCompanion,
   newCreature,
   nextRandom,
   stepAside,
+  stepCompanion,
   stepCreature,
+  type Companion,
   type CreatureState,
   type CreatureTraits,
 } from '../../src/game/wildlife';
@@ -205,6 +211,122 @@ describe('how an animal spends its morning', () => {
   });
 });
 
+describe('a dog that takes to the traveler', () => {
+  const dog = traits({ roam: 3, speed: 1, shy: 0, appetite: 0.35 });
+  const straight = (_: Point, to: Point) => [to];
+  /** Run a dog beside a traveler whose position may change with time. */
+  function follow(
+    seconds: number,
+    traveler: (t: number) => Point | undefined,
+    start: { state: CreatureState; companion: Companion } = {
+      state: newCreature('dog-1', dog),
+      companion: newCompanion(),
+    },
+    walkable: (p: Point) => boolean = open,
+    route: (from: Point, to: Point) => Point[] = straight,
+    each?: (state: CreatureState, companion: Companion, t: number) => void,
+  ) {
+    let now = start;
+    for (let i = 0; i < seconds * 30; i++) {
+      now = stepCompanion(now.state, dog, now.companion, 1 / 30, walkable, route, traveler(i / 30));
+      each?.(now.state, now.companion, i / 30);
+    }
+    return now;
+  }
+  it('leaves a distant traveler alone and behaves like any other animal', () => {
+    const lone = follow(120, () => undefined);
+    const afar = follow(120, () => ({ x: 30, z: 0 }));
+    expect(lone.companion.interest).toBe(0);
+    expect(afar.companion.interest).toBe(0);
+    expect(far(lone.state, dog.home)).toBeLessThanOrEqual(dog.roam + 1e-6);
+    expect(afar.state).toEqual(lone.state);
+  });
+  it('notices someone passing, trots after them and waits at their heel', () => {
+    // The traveler strolls past and away along x, then stops.
+    const walk = (t: number) => ({ x: Math.min(8, 1 + Math.max(0, t - 6.5) * 2), z: 1 });
+    let followed = false;
+    let fastest = 0;
+    let last: CreatureState | undefined;
+    const end = follow(14, walk, undefined, open, straight, (s, c) => {
+      followed ||= c.interest > 0;
+      if (last) fastest = Math.max(fastest, far(s, last) * 30);
+      last = s;
+    });
+    expect(followed).toBe(true);
+    expect(end.companion.interest).toBeGreaterThan(0);
+    expect(far(end.state, walk(14))).toBeLessThanOrEqual(FOLLOW.near + 0.05);
+    expect(far(end.state, walk(14))).toBeGreaterThan(1);
+    expect(end.state.mood).toBe('idle');
+    // It trots faster than it ambles, and looks at the traveler once it has caught up.
+    expect(fastest).toBeGreaterThan(dog.speed * 1.5);
+    expect(fastest).toBeLessThanOrEqual(dog.speed * FOLLOW.pace + 1e-6);
+    const toward = Math.atan2(walk(14).x - end.state.x, walk(14).z - end.state.z);
+    expect(Math.cos(toward - end.state.heading)).toBeGreaterThan(0.95);
+  });
+  it('loses interest after a while, goes home and stays indifferent for a time', () => {
+    const beside = () => ({ x: 6, z: 0 });
+    // Brought to the traveler's side beyond its own ground, with its interest nearly spent.
+    const led = {
+      state: { ...newCreature('dog-2', dog), x: 4.5, z: 0 },
+      companion: { ...newCompanion(), rest: 0, interest: 0.5 },
+    };
+    const bored = follow(1, beside, led);
+    expect(bored.companion.interest).toBe(0);
+    expect(bored.companion.rest).toBeGreaterThan(FOLLOW.rest - 1);
+    expect(bored.companion.route.length).toBeGreaterThan(0);
+    const home = follow(12, beside, bored);
+    expect(far(home.state, dog.home)).toBeLessThanOrEqual(dog.roam);
+    expect(home.companion.route).toEqual([]);
+    // Still indifferent although the traveler stands close by.
+    const near = follow(10, () => ({ x: home.state.x + 1, z: home.state.z }), home);
+    expect(near.companion.interest).toBe(0);
+    const later = follow(10, () => ({ x: near.state.x + 1, z: near.state.z }), near);
+    expect(later.companion.interest).toBeGreaterThan(0);
+  });
+  it('will not be led far from its own ground', () => {
+    const away = (t: number) => ({ x: 1 + t * 2.5, z: 0 });
+    let furthest = 0;
+    const end = follow(40, away, undefined, open, straight, (s) => {
+      furthest = Math.max(furthest, far(s, dog.home));
+    });
+    expect(furthest).toBeLessThanOrEqual(dog.roam + FOLLOW.leash + 0.5);
+    expect(end.companion.interest).toBe(0);
+    expect(far(end.state, dog.home)).toBeLessThanOrEqual(dog.roam);
+  });
+  it('goes round a wall by the way it is given and never through it', () => {
+    // A wall along x = 2 from z = -3 to z = 3, with the traveler waiting behind it.
+    const wall = (p: Point) => !(Math.abs(p.x - 2) < 0.3 && Math.abs(p.z) < 3);
+    const round = (from: Point, to: Point) =>
+      from.x < 2 === to.x < 2 ? [to] : [{ x: 2, z: 3.8 }, to];
+    const waiting = () => ({ x: 4, z: 0 });
+    const start = {
+      state: { ...newCreature('dog-3', dog), x: 0.5, z: 0 },
+      companion: { ...newCompanion(), rest: 0 },
+    };
+    const end = follow(12, waiting, start, wall, round, (s) => {
+      if (!wall(s)) throw new Error(`through the wall at ${s.x},${s.z}`);
+    });
+    expect(end.state.x).toBeGreaterThan(2.3);
+    expect(far(end.state, waiting())).toBeLessThanOrEqual(FOLLOW.near + 0.05);
+    // A line that passes within a body's width of the wall's corner is no clear way.
+    expect(clearWay({ x: 1.89, z: 3.58 }, waiting(), wall)).toBe(false);
+    expect(clearWay({ x: 3, z: 3 }, waiting(), wall)).toBe(true);
+    expect(clearWay(waiting(), waiting(), wall)).toBe(true);
+    // With no way round at all it simply waits where it is.
+    const stuck = follow(6, waiting, start, wall, () => []);
+    expect(stuck.state.x).toBeLessThan(1.8);
+  });
+  it('is the same every time and ignores a frame with no time in it', () => {
+    const walk = (t: number) => ({ x: 1 + t * 0.4, z: 0.5 });
+    expect(follow(30, walk)).toEqual(follow(30, walk));
+    const state = newCreature('dog-4', dog);
+    const companion = newCompanion();
+    const still = stepCompanion(state, dog, companion, 0, open, straight, { x: 1, z: 0 });
+    expect(still.state).toBe(state);
+    expect(still.companion).toBe(companion);
+  });
+});
+
 describe('where the animals are', () => {
   const regions = Object.keys(wildlife) as ExplorationRegion[];
   it('keeps interiors and open water empty, and every name its own', () => {
@@ -268,6 +390,68 @@ describe('where the animals are', () => {
       // A roaming animal that can never find a clear way is a bad placement.
       if (c.roam > 0) expect(wandered, c.id).toBeGreaterThan(0.6);
     }
+  });
+  it('lets each dog follow a walk through its village on real ground, then go home', () => {
+    let dogs = 0;
+    for (const region of regions)
+      for (const c of regionWildlife(region).filter((p) => CREATURE_KINDS[p.asset].follows)) {
+        dogs++;
+        const land = grid(region);
+        const walkable = (p: Point) => land.walkable(p);
+        const way = (from: Point, to: Point) => smoothPath(land, from, findPath(land, from, to));
+        const t = kindTraits(c);
+        // The traveler arrives beside the dog, then walks to the far side of its leash and back.
+        const start = { x: Math.round(c.x) + 1, z: Math.round(c.z) + 1 };
+        expect(walkable(start), c.id).toBe(true);
+        const far1 = [
+          { x: Math.round(c.x) - 7, z: Math.round(c.z) },
+          { x: Math.round(c.x) + 7, z: Math.round(c.z) },
+          { x: Math.round(c.x), z: Math.round(c.z) - 7 },
+          { x: Math.round(c.x), z: Math.round(c.z) + 7 },
+        ].find((p) => walkable(p) && way(start, p).length > 0);
+        expect(far1, c.id).toBeDefined();
+        const line = [start, ...way(start, far1!)];
+        const along = (meters: number): Point => {
+          let left = meters;
+          for (let i = 1; i < line.length; i++) {
+            const leg = far(line[i - 1]!, line[i]!);
+            if (left <= leg && leg > 0)
+              return {
+                x: line[i - 1]!.x + ((line[i]!.x - line[i - 1]!.x) * left) / leg,
+                z: line[i - 1]!.z + ((line[i]!.z - line[i - 1]!.z) * left) / leg,
+              };
+            left -= leg;
+          }
+          return line.at(-1)!;
+        };
+        let state = newCreature(c.id, t);
+        let companion = newCompanion();
+        let noticed: number | undefined;
+        let closest = Infinity;
+        for (let i = 0; i < 40 * 30 && (noticed === undefined || i < noticed + 12 * 30); i++) {
+          // Stands until it is noticed, strolls off at an easy pace, then waits at the far end.
+          const traveler = along(noticed === undefined ? 0 : ((i - noticed) / 30) * 1.6);
+          const next = stepCompanion(state, t, companion, 1 / 30, walkable, way, traveler);
+          state = next.state;
+          companion = next.companion;
+          if (!walkable(state)) throw new Error(`${c.id} left the ground at ${state.x},${state.z}`);
+          if (noticed === undefined && companion.interest > 0) noticed = i;
+          if (noticed !== undefined && i > noticed + 8 * 30)
+            closest = Math.min(closest, far(state, traveler));
+        }
+        const followed = noticed !== undefined;
+        expect(followed, c.id).toBe(true);
+        expect(closest, c.id).toBeLessThanOrEqual(FOLLOW.near + 0.05);
+        // The traveler leaves the region; the dog is home again within a minute.
+        for (let i = 0; i < 60 * 30; i++) {
+          const next = stepCompanion(state, t, companion, 1 / 30, walkable, way, undefined);
+          state = next.state;
+          companion = next.companion;
+          if (!walkable(state)) throw new Error(`${c.id} left the ground at ${state.x},${state.z}`);
+        }
+        expect(far(state, t.home), c.id).toBeLessThanOrEqual(c.roam + 1e-6);
+      }
+    expect(dogs).toBeGreaterThanOrEqual(3);
   });
   it('keeps ducks to regions with water, clear of the land', () => {
     for (const region of regions) {

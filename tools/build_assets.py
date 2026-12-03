@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
         from pack_palette import pack_palette
         from prune_channels import prune_channels
         from compact_glb import compact
-        for name in ['goat', 'sheep', 'donkey', 'hen', 'duck']:
+        for name in ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog']:
             path = root / 'public/assets/models' / (name + '.glb')
             pack_palette(path)
             prune_channels(path)

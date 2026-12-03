@@ -57,7 +57,7 @@ export const ACTOR_ASSETS = [
 ] as const;
 export type ActorAsset = (typeof ACTOR_ASSETS)[number];
 /** Village animals: small rigid skins with their own short clips, never part of a story. */
-export const CREATURE_ASSETS = ['goat', 'sheep', 'donkey', 'hen', 'duck'] as const;
+export const CREATURE_ASSETS = ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog'] as const;
 export type CreatureAsset = (typeof CREATURE_ASSETS)[number];
 export const CREATURE_CLIPS = ['Idle', 'Walk', 'Graze'] as const;
 export type CreatureClip = (typeof CREATURE_CLIPS)[number];

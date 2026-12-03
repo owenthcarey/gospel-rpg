@@ -1,4 +1,4 @@
-"""Village animals: a goat, a sheep, a donkey, a hen and a duck, with short looping clips.
+"""Village animals: a goat, a sheep, a donkey, a hen, a duck and a dog, with short looping clips.
 
 Every creature is a handful of faceted parts, rigidly skinned to a small skeleton
 and coloured from the shared palette with the same baked shading as the people.
@@ -57,6 +57,9 @@ ANIMAL_PALETTE = {
     'duck_wing': ('duck_wing', (.24, .20, .16)),
     'duck_tail': ('duck_tail', (.05, .045, .04)),
     'duck_patch': ('duck_speculum', (.05, .11, .34)),
+    'dog': ('dog_coat', (.62, .43, .20)),
+    'dog_pale': ('dog_chest', (.80, .72, .56)),
+    'dog_dark': ('dog_ear', (.22, .13, .065)),
 }
 # Frames at 30 per second; looping clips end on the pose they start from.
 CLIPS = {'Idle': 96, 'Walk': 32, 'Graze': 120}
@@ -354,6 +357,36 @@ def duck():
     return grow(bones, 1.3)
 
 
+def dog():
+    """A village dog: deep chest, tucked waist, pricked ears and a tail curled over its back."""
+    rng = random.Random(6007)
+    roughen(loft('body_barrel', [(-.27, .47, .06, .08), (-.20, .465, .105, .14), (-.03, .475, .105, .13),
+                                 (.13, .495, .082, .098), (.24, .485, .092, .11), (.30, .475, .045, .055)],
+                 'dog'), rng, .004)
+    loft('body_chest', [(-.27, .435, .055, .05), (-.17, .395, .08, .055), (-.03, .40, .066, .045)],
+         'dog_pale', 6)
+    loft('neck_column', [(-.19, .52, .078, .09), (-.27, .615, .066, .076), (-.31, .685, .058, .064)],
+         'dog', 6)
+    loft('head_skull', [(-.25, .705, .045, .05), (-.31, .722, .082, .08), (-.39, .705, .072, .066),
+                        (-.43, .69, .052, .048)], 'dog', 6)
+    loft('head_muzzle', [(-.42, .684, .046, .04), (-.50, .668, .036, .031), (-.53, .664, .024, .021)],
+         'dog_pale', 6)
+    box('head_nose', (0, -.534, .672), (.028, .022, .022), 'hoof')
+    for sign in (-1, 1):
+        side = 'l' if sign < 0 else 'r'
+        box('head_eye', (sign * .074, -.365, .732), (.012, .024, .024), 'eye')
+        ear = cone('ear_' + side, (sign * .052, -.30, .815), .036, .003, .095, 'dog_dark', 4)
+        tilt(ear, Y, sign * .22)
+        for tag, y, top in (('leg_f', -.19, .43), ('leg_b', .22, .45)):
+            leg(tag + side, sign * .072, y, top, .22, .05, 'dog', 'dog_pale', .03 if tag == 'leg_b' else 0, .05)
+    beam('tail_base', (0, .29, .50), (0, .36, .63), .03, 'dog', 5, .8)
+    beam('tail_curl', (0, .36, .625), (0, .315, .715), .024, 'dog', 5, .7)
+    beam('tail_tip', (0, .318, .71), (0, .262, .725), .018, 'dog_pale', 4, .5)
+    return settle(quadruped_bones(-.20, .22, .48, (0, -.19, .52), (0, -.30, .69), (0, -.53, .664),
+                                  ((0, .29, .50), (0, .34, .70)),
+                                  (Vector((.052, -.30, .77)), Vector((.062, -.30, .87))), .072), .11, .44)
+
+
 def ease(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -487,6 +520,15 @@ def duck_pose(turn, move, clip, phase):
         turn('wing_' + side, Y, sign * pulse(phase, .44, .54) * .16)
 
 
+def dog_pose(turn, move, clip, phase):
+    """A quadruped that sniffs where the others graze, and whose tail is seldom still."""
+    quadruped_pose(turn, move, clip, phase, graze=(1.45, -.6), stride=.5)
+    if clip == 'Idle':
+        turn('tail', Z, math.sin(phase * math.tau * 8) * .4 * (1 - pulse(phase, .62, .88)))
+    elif clip == 'Walk':
+        turn('tail', Z, math.sin(phase * math.tau * 2) * .3)
+
+
 def bone_for(part_name):
     """Parts are named for the bone that carries them: `leg_fl_upper` follows `leg_fl`."""
     for prefix in ('leg_fl', 'leg_fr', 'leg_bl', 'leg_br', 'leg_l', 'leg_r', 'ear_l', 'ear_r',
@@ -604,6 +646,7 @@ CREATURES = (
     ('donkey', donkey, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.75, -.88), stride=.34)),
     ('hen', hen, hen_pose),
     ('duck', duck, duck_pose),
+    ('dog', dog, dog_pose),
 )
 
 

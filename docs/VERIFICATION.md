@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Village dog · 2026-12-03
+
+A lean village dog was modelled and reviewed through Blender MCP and rebuilt headlessly with the other animals; a first version with long thin legs read as a deer from the game camera and was reshaped. The **104-model catalog totals 6,275,668 bytes (5.98 MiB)**. With all six kinds Capernaum exceeded the 768 KiB regional allowance by 31,432 bytes, so its meadow goats became a ewe and lamb: the region now adds **755,836 bytes** over the RFC-010 inventory and goats are first met on the road.
+
+The full local check passes with **1,873 unit tests / 113 files**. New tests cover noticing, following, standing near, losing interest, the leash, going home, rounding a wall, and each of the three placed dogs following a walking traveler and returning home on its region's real walk grid. `tests/e2e/wildlife.spec.ts` passes on desktop and phone Chromium. The Capernaum dog was watched following a keyboard walk down the market street, and the lane and gate dogs and the meadow sheep were viewed in place.
+
 ## Village animals and ducks · 2026-12-03
 
 Goats, sheep, donkeys, hens and ducks were modelled and reviewed through Blender MCP (Blender 5.2.1 LTS), then rebuilt headlessly with `npm run assets:build:animals`; the shipped files are the headless exports. The **103-model catalog totals 6,212,908 bytes (5.93 MiB)** against the unchanged 7.5 MiB cap.
