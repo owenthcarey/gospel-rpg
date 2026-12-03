@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Village animals and ducks · 2026-12-03
+
+Goats, sheep, donkeys, hens and ducks were modelled and reviewed through Blender MCP (Blender 5.2.1 LTS), then rebuilt headlessly with `npm run assets:build:animals`; the shipped files are the headless exports. The **103-model catalog totals 6,212,908 bytes (5.93 MiB)** against the unchanged 7.5 MiB cap.
+
+The full local check passes evidence, types, lint, **1,863 unit tests / 113 files** and the production build. New unit tests cover the wandering rule (determinism, pace, turning, tethering, stepping aside, blocked ground and keeping apart), every placement in every region on its real walk grid or water for ten simulated minutes, the creature asset contract and clip motion. `tests/e2e/wildlife.spec.ts` passes on desktop and phone Chromium (about 11 s each): minimap dots match the region's animals, some of them move, Examine on the tethered donkey reads its line without moving the traveler, Reduce motion holds every dot still and the exported journey is unchanged.
+
+Thirteen desktop rendering-budget cases (`-g "budget|one settled scene|static scenery|diagnostic"`) pass locally with the land animals present; they were not repeated after the ducks were added, and hosted Linux results are not yet recorded here. Each region was also viewed at full resolution beside every flock; two flocks hidden under an olive grove and behind a house were moved into the open, and a hen placed against a tree trunk was moved after the placement test rejected it.
+
 ## Minimap after a pause, and the full local desktop run · 2026-10-09
 
 A complete local desktop Chromium run passed **219** cases, skipped **7** and failed **3**. Two of the failures, in `lane-navigation` and `capernaum-navigation`, read the minimap after opening the journal and found it **about 0.1 m** further on 350 ms later. The cause was real, but it only showed locally: the HUD republishes every 45 ms, and a paused world renders only on its slow cadence, so the minimap kept the position from the last tick and then jumped to where the traveler had stopped. `git bisect` placed the first local failure at the larger traveler export of the Emotes commit, which slows frames enough to expose the gap. Pausing now publishes the HUD at once (`World.flushFrame`, called from the app's pause paths rather than `setPaused`, so world test doubles are unaffected). Both cases then pass on an idle machine, along with `navigation-pause`.
