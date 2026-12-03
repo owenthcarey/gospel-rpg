@@ -1,6 +1,6 @@
 # Asset production
 
-The 98 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
+The 102 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
 
 `tools/blender/generate_kit.py` creates a separate workshop scene, preserves unrelated scenes, and writes only the workshop and its dependencies to `assets/source/galilee-kit.blend`. `rigging.py` supplies character skeletons and clips. Geometry uses meters, flat shading and matte materials, applied mesh transforms, selected-object export, and glTF Y-up coordinates.
 
@@ -14,7 +14,7 @@ BLENDER_BIN=/path/to/blender npm run assets:build
 
 The recipe uses Blender 4.2+ APIs; the checked-in exports were verified with 5.2.1. Rebuilding with another version requires the asset tests and visual checks below.
 
-`npm run assets:build` runs, in order, `generate_kit.py`, `capernaum.py`, `presence.py`, `characters.py`, `vegetation.py` and `architecture.py` headlessly, then the pure-Python finalize: `pack_palette.py`, `prune_channels.py` and `compact_glb.py` over every model, followed by `villager_stance.py` on the villager only. Fresh source-part membership and the actual exported socket name are transferred from the character build through one temporary file. The stance pass runs exactly once after compaction. `item_icons.py` renders the finalized props afterward. Later recipes replace earlier exports with the same name. `npm run assets:build -- --rfc011` reruns only the RFC-011 recipes, the finalize and the item sprites.
+`npm run assets:build` runs, in order, `generate_kit.py`, `capernaum.py`, `presence.py`, `characters.py`, `vegetation.py`, `architecture.py` and `animals.py` headlessly, then the pure-Python finalize: `pack_palette.py`, `prune_channels.py` and `compact_glb.py` over every model, followed by `villager_stance.py` on the villager only. Fresh source-part membership and the actual exported socket name are transferred from the character build through one temporary file. The stance pass runs exactly once after compaction. `item_icons.py` renders the finalized props afterward. Later recipes replace earlier exports with the same name. `npm run assets:build -- --rfc011` reruns only the RFC-011 recipes, the finalize and the item sprites.
 
 Via Blender MCP's Python execution tool (the RFC-011 production path), run each recipe in the live session; every recipe creates its own workshop scene and restores the scene that was open:
 
@@ -263,3 +263,19 @@ The resulting **94 models total 6,706,812 bytes (6.40 MiB)** against the explici
 **Supported bench poses.** Only traveler and villager gain `BenchSit` and a revised `SitDown`: the robe folds across the lap and drapes over the knees, accessories clear the plank, and the finite transition bakes sandal grounding. Life bench/table guests start directly in `BenchSit`; the player approaches around the bench and settles backward using a cosmetic offset that preserves the navigation root. Standing geometry, palette colors and all eighteen control clips, including `Sit` and `Row`, remain unchanged. `tests/unit/bench-support.test.ts` checks the final packed skins against finite bench/table geometry and the neighbor, including zero-time guest startup, dense transition phases and eight approach/retreat routes; `tests/unit/clip-motion.test.ts` covers pause, cancellation, reset and reduced motion.
 
 After this selective seating rebuild, the current **98 GLBs total 5,796,864 bytes (5.53 MiB)** against the unchanged 7.5 MiB cap. Traveler is 245,768 bytes and villager is 250,580 bytes; the other 96 models retain their preceding bytes.
+
+## Village animals
+
+`tools/blender/animals.py` builds the goat, fat-tailed sheep, donkey and hen in their own workshop scene and saves it to `assets/source/animals-kit.blend`. The four were modelled and reviewed through Blender MCP with Blender 5.2.1 LTS, then rebuilt headlessly from the same recipe:
+
+```sh
+npm run assets:build:animals
+```
+
+That command exports the four GLBs and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on those files only; the full `npm run assets:build` includes the recipe after `architecture.py`. A build report goes to ignored `artifacts/animals/`.
+
+**Shape.** Bodies, necks and heads are faceted eight-sided lofts through hand-placed rings, with boxes and ridges for ears, horns, combs and tails, so each animal reads from the game camera by silhouette: the goat's beard and swept horns, the sheep's wool block and heavy tail, the donkey's long ears, pale muzzle and dark shoulder stripe, the hen's comb and tail fan. They share the kit palette conventions, corner colours and the deterministic baked shading in `shading.py`.
+
+**Rig and clips.** Quadrupeds use eleven rigid joints (`root`, `body`, `neck`, `head`, `tail`, four legs and two ears); the hen uses nine, with two legs and two wings. Each exports exactly `Idle`, `Walk` and `Graze` at 30 fps, keyed every other frame. One `Walk` cycle covers the stride recorded in `content/wildlife.ts`, so the game advances it by ground actually covered. `Graze` lowers the head to the ground and raises it again; the hen pecks.
+
+**Contract.** `src/content/assets.ts` lists them as `kind: 'creature'` with a 900-triangle cap. `tests/unit/assets.test.ts` requires one skin, one primitive, the three clips, a mesh named `<id>_mesh`, moving legs in `Walk`, a lowered head in `Graze` and still legs in `Idle`. The models are 62,028 (goat), 65,244 (sheep), 67,832 (donkey) and 49,032 (hen) bytes; the **102-model catalog totals 6,162,960 bytes (5.88 MiB)** against the unchanged 7.5 MiB cap.
