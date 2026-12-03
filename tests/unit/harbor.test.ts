@@ -200,14 +200,17 @@ describe('ordinary village activity and budgets', () => {
       const cover = ['galilee-water', 'gathering-house', 'bakehouse'].includes(id)
         ? []
         : GROUND_COVER;
-      if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id))
+      if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
+        // The evening cove alone also keeps a fire, listed among its scenery.
+        const fire = id === 'sheltered-cove' ? ['campfire'] : [];
+        const now = explorationAssets(id as ExplorationRegion);
+        for (const asset of fire) expect(now, id).toContain(asset);
         // Animals join the outdoor regions that show them, after the ground cover.
-        expect(explorationAssets(id as ExplorationRegion), id).toEqual([
-          ...old.assets,
-          ...cover,
-          ...wildlifeAssets(id as ExplorationRegion),
-        ]);
-      else
+        expect(
+          now.filter((asset) => !fire.includes(asset)),
+          id,
+        ).toEqual([...old.assets, ...cover, ...wildlifeAssets(id as ExplorationRegion)]);
+      } else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
           expect.arrayContaining(old.assets),
         );

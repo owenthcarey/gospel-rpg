@@ -63,6 +63,7 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { x: -6, z: 10, width: 5, depth: 4 },
       { x: 11, z: -2, width: 4, depth: 8 },
       { x: 9, z: 9, width: 2.5, depth: 2.5 },
+      { x: -1.5, z: 8.5, width: 1.2, depth: 1.2 },
     ],
     paths: [
       [{ x: 0, z: -8 }, { x: 0, z: 6 }, 2.2],
@@ -74,6 +75,8 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'farm_shelter', x: -6, z: 10 },
       { asset: 'cove_headland', x: 11, z: -2, scale: 1.2 },
       { asset: 'amphora', x: -8, z: 9 },
+      // A fisherman's driftwood fire, lit for the evening.
+      { asset: 'campfire', x: -1.5, z: 8.5, rotation: 2.2 },
       { asset: 'reed_bank', x: -8, z: -9 },
     ],
   },

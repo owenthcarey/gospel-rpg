@@ -154,6 +154,7 @@ export const PROP_ASSETS = [
   'shrub',
   'flowers',
   'pebbles',
+  'campfire',
 ] as const;
 /** RFC-011 ground cover, scattered with thin instances outside walkable space. */
 export const GROUND_COVER = ['grass_tuft', 'shrub', 'flowers', 'pebbles'] as const;

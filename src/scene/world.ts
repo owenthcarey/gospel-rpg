@@ -42,6 +42,7 @@ import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte'
 import { ScenerySightline } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
+import { Fire } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
@@ -209,6 +210,7 @@ export class World {
   private stage: StageEnvironment;
   private cover?: GroundCover;
   private butterflies?: Butterflies;
+  private fires?: Fire[];
   private floor?: GroundMesh;
   private actorGround = (x: number, z: number): number => this.renderedActorHeight(x, z);
   private renderedActorHeight(x: number, z: number): number {
@@ -490,6 +492,10 @@ export class World {
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
         if (p.asset === 'oven')
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 1.25, p.z), 0.7);
+        if (p.asset === 'campfire') {
+          (this.fires ??= []).push(new Fire(this.scene, p, node.position.y));
+          this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);
+        }
       }
     } else {
       for (const p of [...buildings, ...trees, ...props]) this.place(p);
@@ -668,6 +674,7 @@ export class World {
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
+    const hearths = layout.decor.filter((d) => d.asset === 'campfire');
     return {
       radius: 26,
       seed: region.length,
@@ -677,6 +684,8 @@ export class World {
       allowed: (p) => {
         if (shore && this.floor && floorHeight(this.floor, p) < -0.01) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
+        // Nothing grows on the trodden, scorched ground round a fire.
+        if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -1793,6 +1802,7 @@ export class World {
     this.water?.tick(this.time, this.reducedMotion);
     this.fishingSpot?.tick(this.time, this.reducedMotion);
     this.butterflies?.tick(this.time, this.reducedMotion);
+    for (const fire of this.fires ?? []) fire.tick(this.time, this.reducedMotion);
     this.water?.setRipples([
       ...this.hullRipples(),
       ...(this.fishingSpot ? [this.fishingSpot.ripple()] : []),
@@ -2152,6 +2162,8 @@ export class World {
     for (const activity of this.activities()) activity.dispose?.();
     this.cover?.dispose();
     this.butterflies?.dispose();
+    for (const fire of this.fires ?? []) fire.dispose();
+    this.fires = undefined;
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();

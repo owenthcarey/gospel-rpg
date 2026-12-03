@@ -46,6 +46,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   rock: { name: 'Rocks', text: 'Rocks worn smooth by the lake.' },
   split_rock: { name: 'Rock', text: 'A boulder cracked clean in two.' },
   cove_headland: { name: 'Headland', text: 'A rocky point sheltering the cove.' },
+  campfire: { name: 'Fire', text: 'Driftwood, well alight. Someone means to cook supper.' },
   quay_stones: { name: 'Quay', text: 'Dressed stones where boats can come alongside.' },
   landing_pier: { name: 'Jetty', text: 'A wooden jetty reaching out over the water.' },
   harbor_bollard: { name: 'Bollard', text: 'A post for tying up boats.' },

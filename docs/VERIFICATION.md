@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Shore fire · 2026-12-03
+
+The evening cove gains a fisherman's driftwood fire. The prop was modelled and reviewed through Blender MCP (from the game's angle and from the side) and rebuilt headlessly with `npm run assets:build:fire`: **37,056 bytes**, bringing the catalog to **107 models and 6,404,520 bytes (6.11 MiB)**. Flames, ground light and smoke are drawn in code. Live review in the cove caught three things: the ground light did not draw at all until its fan was made two-sided; a shrub from the ground-cover scatter grew through the ring of stones, so cover now keeps 1.8 m clear of a fire; and the spare log happened to point at the camera and read as a post, so the prop is turned.
+
+New unit tests burn each tongue for a minute at 60 frames a second (always alight, inside the ring, no frame jumps, never in step), hold the Reduce motion pose, bound the wavering of the light, and check the scene object on a null engine and the cove's placement. The placement test caught the fire's obstacle having been added to the reed landing instead of the cove. The older inventory test now allows the cove its one extra prop. The full local check passes with **1,911 unit tests / 117 files**, and thirty desktop browser cases pass with the fire burning: the thirteen rendering-budget cases and every cove, lake-crossing and moored-boat case.
+
 ## Animal calls · 2026-12-03
 
 Animals now give voice as overhead text, in the yellow the interface already uses for neighbours' remarks. Live review at the Capernaum pasture showed “Baa!”, “Hee-haw!” and, in the bakehouse, “Meow.” over the right animals, and caught one fault: a “Woof!” hanging on a roof because the dog was behind the house. Calls are now dropped while scenery stands between the camera and the animal; the same capture then showed the word only once the dog had stepped out.
