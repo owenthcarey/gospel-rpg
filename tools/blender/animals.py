@@ -1,9 +1,10 @@
-"""Village animals: a goat, a sheep, a donkey and a hen, with short looping clips.
+"""Village animals: a goat, a sheep, a donkey, a hen and a duck, with short looping clips.
 
 Every creature is a handful of faceted parts, rigidly skinned to a small skeleton
 and coloured from the shared palette with the same baked shading as the people.
 Three clips are authored here, pose by pose: Idle, Walk (in place; the runtime
-moves the animal) and Graze, which the hen spends pecking. Run through Blender MCP
+moves the animal) and Graze, which the hen spends pecking and the duck dabbling. The
+duck is modelled afloat, with the waterline at Z = 0. Run through Blender MCP
 or headlessly with `python3 tools/build_assets.py --animals`. Existing user scenes
 are preserved. All dimensions are meters, Z up, front toward -Y.
 """
@@ -49,6 +50,13 @@ ANIMAL_PALETTE = {
     'hen_pale': ('hen_breast', (.58, .34, .15)),
     'comb': ('comb', (.56, .05, .04)),
     'beak': ('beak', (.74, .50, .15)),
+    'duck_body': ('duck_flank', (.46, .42, .35)),
+    'duck_breast': ('duck_breast', (.17, .08, .05)),
+    'duck_head': ('duck_head', (.025, .11, .07)),
+    'duck_ring': ('duck_ring', (.78, .76, .68)),
+    'duck_wing': ('duck_wing', (.24, .20, .16)),
+    'duck_tail': ('duck_tail', (.05, .045, .04)),
+    'duck_patch': ('duck_speculum', (.05, .11, .34)),
 }
 # Frames at 30 per second; looping clips end on the pose they start from.
 CLIPS = {'Idle': 96, 'Walk': 32, 'Graze': 120}
@@ -148,6 +156,18 @@ def settle(bones, drop, top):
             tail.z -= drop
         lowered.append((name, tuple(head), tuple(tail), parent))
     return lowered
+
+
+def grow(bones, factor):
+    """Scale a finished animal about the origin, bones and all."""
+    bpy.context.view_layer.update()
+    for obj in parts:
+        obj.data.transform(obj.matrix_world)
+        obj.matrix_world = Matrix.Identity(4)
+        obj.data.transform(Matrix.Scale(factor, 4))
+        obj.data.update()
+    return [(name, tuple(Vector(head) * factor), tuple(Vector(tail) * factor), parent)
+            for name, head, tail, parent in bones]
 
 
 def quadruped_bones(shoulder, hip, height, neck, head, muzzle, tail, ears, stance):
@@ -293,6 +313,47 @@ def hen():
     return settle(bones, .05, .14)
 
 
+def duck():
+    """A drake afloat. Z = 0 is the waterline; the hull below it never shows."""
+    rng = random.Random(5521)
+    roughen(loft('body_hull', [(.235, .075, .028, .022), (.15, .05, .088, .062), (.02, .04, .118, .088),
+                               (-.11, .045, .104, .084), (-.185, .055, .058, .058)], 'duck_body', 8), rng, .003)
+    loft('body_breast', [(-.215, .058, .034, .04), (-.185, .05, .07, .066), (-.125, .042, .104, .084)],
+         'duck_breast', 8)
+    for sign in (-1, 1):
+        side = 'l' if sign < 0 else 'r'
+        wing = roughen(ico('wing_' + side, (sign * .092, .035, .088), (.03, .14, .058), 'duck_wing', 1),
+                       rng, .003)
+        tilt(wing, X, .1)
+        box('wing_' + side + '_patch', (sign * .112, .075, .082), (.012, .06, .026), 'duck_patch')
+        box('tail_edge', (sign * .034, .225, .078), (.028, .07, .012), 'duck_ring')
+    feather = box('tail_feather', (0, .245, .092), (.05, .09, .018), 'duck_tail')
+    tilt(feather, X, -.38, (0, .20, .08))
+    curl = box('tail_curl', (0, .225, .118), (.022, .04, .02), 'duck_tail')
+    tilt(curl, X, -.9, (0, .21, .10))
+    loft('neck_ring', [(-.165, .105, .05, .05), (-.172, .126, .046, .046)], 'duck_ring', 6, 0, 0)
+    loft('neck_column', [(-.172, .123, .044, .044), (-.186, .16, .04, .04), (-.195, .192, .038, .038)],
+         'duck_head', 6, 0, 0)
+    roughen(ico('head_skull', (0, -.212, .222), (.05, .062, .047), 'duck_head', 1), rng, .002)
+    bill = box('head_bill', (0, -.292, .206), (.038, .075, .016), 'beak')
+    tilt(bill, X, .12, (0, -.255, .21))
+    box('head_bill_tip', (0, -.33, .198), (.032, .012, .014), 'duck_tail')
+    for sign in (-1, 1):
+        box('head_eye', (sign * .046, -.228, .236), (.008, .012, .012), 'eye')
+    bones = [
+        ('root', (0, 0, 0), (0, 0, .05), None),
+        # The body pivots about its middle, so a dabble sends the breast down and the tail up.
+        ('body', (0, .03, .03), (0, -.17, .03), 'root'),
+        ('neck', (0, -.165, .105), (0, -.195, .192), 'body'),
+        ('head', (0, -.195, .192), (0, -.29, .206), 'neck'),
+        ('tail', (0, .20, .08), (0, .29, .10), 'body'),
+    ]
+    for side, sign in (('l', -1), ('r', 1)):
+        bones.append(('wing_' + side, (sign * .09, -.08, .10), (sign * .09, .12, .08), 'body'))
+    # A little larger than life, so it still reads as a duck from the far bank.
+    return grow(bones, 1.3)
+
+
 def ease(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -386,6 +447,46 @@ def hen_pose(turn, move, clip, phase):
     move('body', Z * (math.sin(phase * math.tau * 3) * .0015))
 
 
+def duck_pose(turn, move, clip, phase):
+    wave = math.sin(phase * math.tau)
+    if clip == 'Walk':
+        # Paddling: the body wags over the unseen feet and the head nods with each stroke.
+        turn('body', Z, wave * .07)
+        turn('body', Y, wave * .05)
+        turn('body', X, -.03 + math.cos(phase * 2 * math.tau) * .02)
+        nod = (abs(wave) ** .6) * .014
+        move('neck', -Y * (nod * 1.3))
+        turn('neck', Z, -wave * .05)
+        turn('tail', Z, math.sin(phase * 2 * math.tau) * .22)
+        move('root', Z * (math.cos(phase * 2 * math.tau) * .003))
+        return
+    if clip == 'Graze':
+        # Dabbling: tip forward until only the tail shows, paddle to hold it, then right again.
+        down = ease((phase - .1) / .14) - ease((phase - .72) / .14)
+        hold = pulse(phase, .22, .74)
+        turn('body', X, down * 1.22 + math.sin(phase * math.tau * 7) * .05 * hold)
+        move('body', Z * (-down * .045))
+        turn('neck', X, down * 1.1)
+        turn('head', X, down * .35)
+        turn('tail', Z, math.sin(phase * math.tau * 9) * .3 * hold)
+        turn('tail', X, -down * .2)
+        # A shake of the head and tail once it is upright again.
+        shake = pulse(phase, .86, .98)
+        turn('head', Z, math.sin(phase * math.tau * 16) * .35 * shake)
+        turn('tail', Z, math.sin(phase * math.tau * 16) * .4 * shake)
+        return
+    # Idle: riding the ripples, a look about, a wag of the tail and a settle of the wings.
+    move('root', Z * (math.sin(phase * math.tau * 2) * .004))
+    turn('body', Y, math.sin(phase * math.tau * 2 + .8) * .03)
+    turn('body', X, math.sin(phase * math.tau) * .02)
+    look = pulse(phase, .10, .42) * .7 - pulse(phase, .50, .78) * .55
+    turn('head', Z, look * .7)
+    turn('neck', Z, look * .3)
+    turn('tail', Z, math.sin(phase * math.tau * 6) * .4 * pulse(phase, .80, .96))
+    for side, sign in (('l', -1), ('r', 1)):
+        turn('wing_' + side, Y, sign * pulse(phase, .44, .54) * .16)
+
+
 def bone_for(part_name):
     """Parts are named for the bone that carries them: `leg_fl_upper` follows `leg_fl`."""
     for prefix in ('leg_fl', 'leg_fr', 'leg_bl', 'leg_br', 'leg_l', 'leg_r', 'ear_l', 'ear_r',
@@ -424,6 +525,9 @@ def export_creature(name, bones, pose, scene, index, shaded):
     skin = bpy.context.object
     skin.name = name + '_skin'
     # A long-lived workshop session must not leak numbered datablock names into the export.
+    stale = bpy.data.meshes.get(name + '_mesh')
+    if stale is not None and stale is not skin.data and stale.users == 0:
+        bpy.data.meshes.remove(stale)
     skin.data.name = name + '_mesh'
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     skin.parent = rig
@@ -499,6 +603,7 @@ CREATURES = (
     ('sheep', sheep, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.85, -1.05), stride=.36)),
     ('donkey', donkey, lambda t, m, c, p: quadruped_pose(t, m, c, p, graze=(1.75, -.88), stride=.34)),
     ('hen', hen, hen_pose),
+    ('duck', duck, duck_pose),
 )
 
 

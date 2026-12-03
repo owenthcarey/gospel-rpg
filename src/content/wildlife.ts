@@ -2,11 +2,12 @@ import type { Point } from '../game/types';
 import type { CreatureTraits } from '../game/wildlife';
 import type { CreatureAsset } from './assets';
 import type { ExplorationRegion } from '../game/campaign/types';
+import { shoreline } from './region';
 
 /**
  * The animals of an ordinary Galilean morning: hens about the doorways, goats and sheep on
- * open ground, a donkey waiting by its work. They are imagined scenery, like the houses and
- * trees, and belong to no story.
+ * open ground, a donkey waiting by its work, ducks off the shore. They are imagined scenery,
+ * like the houses and trees, and belong to no story.
  */
 export interface CreaturePlacement extends Point {
   id: string;
@@ -24,10 +25,12 @@ export const CREATURE_KINDS: Readonly<
     Pick<CreatureTraits, 'speed' | 'shy' | 'appetite'> & {
       /** Meters covered by one Walk cycle at full size, so hooves do not slide. */
       stride: number;
-      /** Blob shadow radius and its stretch along the body. */
+      /** Blob shadow radius and its stretch along the body; the radius also keeps animals apart. */
       shadow: readonly [radius: number, length: number];
       /** Meters from the ground to the middle of the body at full size. */
       middle: number;
+      /** Lives on open water rather than on the walk grid, and casts no ground shadow. */
+      swims?: true;
     }
   >
 > = {
@@ -35,6 +38,39 @@ export const CREATURE_KINDS: Readonly<
   sheep: { speed: 0.6, shy: 0.9, appetite: 0.55, stride: 0.62, shadow: [0.34, 1.4], middle: 0.45 },
   donkey: { speed: 0.6, shy: 0, appetite: 0.45, stride: 0.95, shadow: [0.44, 1.7], middle: 0.7 },
   hen: { speed: 0.55, shy: 0.8, appetite: 0.6, stride: 0.2, shadow: [0.17, 1.2], middle: 0.16 },
+  duck: {
+    speed: 0.45,
+    shy: 0,
+    appetite: 0.5,
+    stride: 0.5,
+    shadow: [0.26, 1],
+    middle: 0.1,
+    swims: true,
+  },
+};
+
+/** Where a region's ducks may paddle, and how high its water lies. */
+export interface Water {
+  open: (p: Point) => boolean;
+  level: number;
+}
+/** South of a lake landing, clear of the pier, the moored boat and the reeds on the bank. */
+const landingWater: Water = {
+  level: -0.12,
+  open: (p) => p.z < -10.8 && p.z > -15.5 && Math.abs(p.x) > 3.2 && Math.abs(p.x) < 13.5,
+};
+export const waters: Readonly<Partial<Record<ExplorationRegion, Water>>> = {
+  capernaum: {
+    level: -0.18,
+    // Off the bank, and away from the jetty, the hulls and the fishing spot.
+    open: (p) =>
+      p.x > shoreline(p.z) + 1.6 &&
+      p.x < 19 &&
+      Math.abs(p.z) < 19 &&
+      !(p.x < 17.5 && p.z > -7 && p.z < 9),
+  },
+  'reed-landing': landingWater,
+  'sheltered-cove': landingWater,
 };
 
 const flock = (
@@ -75,6 +111,11 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [-0.6, 1.5, 0.6],
       ]),
       { id: 'market-donkey', asset: 'donkey', x: -9, z: -7.5, roam: 0 },
+      ...flock('shore-duck', 'duck', { x: 14.5, z: 13.5 }, 2.4, [
+        [0, 0],
+        [1.1, 0.7],
+      ]),
+      { id: 'south-duck', asset: 'duck', x: 12.5, z: -12.5, roam: 2.2 },
     ],
     'capernaum-lanes': [
       ...flock('lane-hen', 'hen', { x: -8, z: -11 }, 2.4, [
@@ -130,16 +171,27 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
       { id: 'gate-donkey', asset: 'donkey', x: 11, z: -4, roam: 0 },
     ],
-    'reed-landing': flock('landing-goat', 'goat', { x: -10, z: 10.5 }, 2, [
-      [0, 0],
-      [1.2, 0.8],
-    ]),
+    'reed-landing': [
+      ...flock('landing-goat', 'goat', { x: -10, z: 10.5 }, 2, [
+        [0, 0],
+        [1.2, 0.8],
+      ]),
+      ...flock('reed-duck', 'duck', { x: -7, z: -12.6 }, 1.7, [
+        [0, 0],
+        [1.1, -0.6],
+        [-0.9, 0.5],
+      ]),
+    ],
     'sheltered-cove': [
       ...flock('cove-hen', 'hen', { x: -11, z: 9.5 }, 1.5, [
         [0, 0],
         [0.7, -1],
       ]),
       { id: 'cove-goat', asset: 'goat', x: 4, z: 11, roam: 2.2 },
+      ...flock('cove-duck', 'duck', { x: 7, z: -12.6 }, 1.7, [
+        [0, 0],
+        [-1, 0.6],
+      ]),
     ],
   };
 

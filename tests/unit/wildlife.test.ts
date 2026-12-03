@@ -7,6 +7,7 @@ import { sceneryExamine } from '../../src/content/scenery-examine';
 import {
   CREATURE_KINDS,
   regionWildlife,
+  waters,
   wildlife,
   wildlifeAssets,
   type CreaturePlacement,
@@ -17,6 +18,7 @@ import { newGame, type Point } from '../../src/game/types';
 import {
   clearWalk,
   creatureSeed,
+  keepApart,
   newCreature,
   nextRandom,
   stepCreature,
@@ -149,6 +151,50 @@ describe('how an animal spends its morning', () => {
     expect(blocked.mood).not.toBe('walk');
     expect(far(blocked, walking)).toBeLessThan(0.05);
   });
+  it('keeps out of a neighbour, yet can always step away from one', () => {
+    let here = { x: 0, z: 0 };
+    const neighbour = { x: 1, z: 0, gap: 0.8 };
+    const free = keepApart(
+      open,
+      () => here,
+      () => [neighbour],
+    );
+    expect(free({ x: 0.5, z: 0 })).toBe(false);
+    expect(free({ x: 0.1, z: 0 })).toBe(true);
+    expect(free({ x: 1, z: 1.2 })).toBe(true);
+    // Already too close: toward is closed, away is open.
+    here = { x: 0.6, z: 0 };
+    expect(free({ x: 0.7, z: 0 })).toBe(false);
+    expect(free({ x: 0.5, z: 0 })).toBe(true);
+    expect(
+      keepApart(
+        () => false,
+        () => here,
+        () => [],
+      )({ x: 5, z: 5 }),
+    ).toBe(false);
+    // Two that share ground never end a long morning on top of each other.
+    const t = traits({ roam: 1.6 });
+    const pair = [newCreature('pair-1', t), newCreature('pair-2', t, { x: 0.9, z: 0 })];
+    const rules = pair.map((_, i) =>
+      keepApart(
+        open,
+        () => pair[i]!,
+        () => [{ ...pair[1 - i]!, gap: 0.7 }],
+      ),
+    );
+    let closest = Infinity;
+    let moved = 0;
+    for (let frame = 0; frame < 600 * 30; frame++)
+      for (const i of [0, 1]) {
+        const before = pair[i]!;
+        pair[i] = stepCreature(before, t, 1 / 30, rules[i]!);
+        moved += far(pair[i]!, before);
+        closest = Math.min(closest, far(pair[0]!, pair[1]!));
+      }
+    expect(closest).toBeGreaterThan(0.6);
+    expect(moved).toBeGreaterThan(20);
+  });
   it('ignores a frame with no time in it', () => {
     const t = traits();
     const state = newCreature('hen-2', t);
@@ -172,20 +218,28 @@ describe('where the animals are', () => {
     const shown = new Set(regionWildlife(region).map((c) => c.asset));
     expect(new Set(wildlifeAssets(region))).toEqual(shown);
     expect(explorationAssets(region).filter(isCreatureAsset).sort()).toEqual([...shown].sort());
-    // The blob-shadow pool is shared with people and props.
-    expect(regionWildlife(region).length).toBeLessThanOrEqual(12);
+    // The blob-shadow pool is shared with people and props; swimmers cast none.
+    const shadows = regionWildlife(region).filter((c) => !CREATURE_KINDS[c.asset].swims);
+    expect(shadows.length).toBeLessThanOrEqual(12);
   });
-  it.each(regions)('%s starts every animal on open ground with room to turn', (region) => {
+  /** Open ground for a walker; open water for a swimmer. */
+  const footing = (region: ExplorationRegion) => {
     const walk = grid(region);
+    return (c: CreaturePlacement) =>
+      CREATURE_KINDS[c.asset].swims ? waters[region]!.open : (p: Point) => walk.walkable(p);
+  };
+  it.each(regions)('%s starts every animal on open ground or water with room to turn', (region) => {
+    const under = footing(region);
     for (const c of regionWildlife(region)) {
-      expect(walk.walkable(c), c.id).toBe(true);
+      const open = under(c);
+      expect(open(c), c.id).toBe(true);
       for (const [dx, dz] of [
         [0.5, 0],
         [-0.5, 0],
         [0, 0.5],
         [0, -0.5],
       ] as const)
-        expect(walk.walkable({ x: c.x + dx, z: c.z + dz }), c.id).toBe(true);
+        expect(open({ x: c.x + dx, z: c.z + dz }), c.id).toBe(true);
       if (c.scale !== undefined) {
         expect(c.scale).toBeGreaterThan(0.4);
         expect(c.scale).toBeLessThan(1);
@@ -194,20 +248,38 @@ describe('where the animals are', () => {
         if (other !== c) expect(far(c, other), c.id + '/' + other.id).toBeGreaterThan(0.6);
     }
   });
-  it.each(regions)('%s animals stay on walkable ground through ten minutes', (region) => {
-    const walk = grid(region);
-    const walkable = (p: Point) => walk.walkable(p);
+  it.each(regions)('%s animals keep to their ground or water through ten minutes', (region) => {
+    const under = footing(region);
+    const land = grid(region);
     for (const c of regionWildlife(region)) {
       const t = kindTraits(c);
+      const open = under(c);
+      const swims = CREATURE_KINDS[c.asset].swims;
       let wandered = 0;
-      run(newCreature(c.id, t), t, 600, walkable, undefined, (s) => {
-        if (!walkable(s)) throw new Error(`${c.id} left the ground at ${s.x},${s.z}`);
+      run(newCreature(c.id, t), t, 600, open, undefined, (s) => {
+        if (!open(s)) throw new Error(`${c.id} left its place at ${s.x},${s.z}`);
+        // No duck ever comes ashore, and no walker wades.
+        if (swims && land.walkable(s)) throw new Error(`${c.id} came ashore at ${s.x},${s.z}`);
         wandered = Math.max(wandered, far(s, t.home));
       });
       expect(wandered, c.id).toBeLessThanOrEqual(c.roam + 1e-6);
-      // A roaming animal that can never find a clear walk is a bad placement.
+      // A roaming animal that can never find a clear way is a bad placement.
       if (c.roam > 0) expect(wandered, c.id).toBeGreaterThan(0.6);
     }
+  });
+  it('keeps ducks to regions with water, clear of the land', () => {
+    for (const region of regions) {
+      const ducks = regionWildlife(region).filter((c) => CREATURE_KINDS[c.asset].swims);
+      if (!waters[region]) expect(ducks, region).toEqual([]);
+      else {
+        const land = grid(region);
+        for (let x = -24; x <= 24; x += 0.5)
+          for (let z = -24; z <= 24; z += 0.5)
+            if (waters[region].open({ x, z }))
+              expect(land.walkable({ x, z }), `${region} ${x},${z}`).toBe(false);
+      }
+    }
+    expect(Object.keys(waters).sort()).toEqual(['capernaum', 'reed-landing', 'sheltered-cove']);
   });
   it('gives every kind its habits and a living Examine line', () => {
     for (const asset of CREATURE_ASSETS) {

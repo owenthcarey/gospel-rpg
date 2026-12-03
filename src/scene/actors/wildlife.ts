@@ -2,10 +2,16 @@ import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { CreatureAsset, CreatureClip } from '../../content/assets';
-import { CREATURE_KINDS, regionWildlife, type CreaturePlacement } from '../../content/wildlife';
+import {
+  CREATURE_KINDS,
+  regionWildlife,
+  type CreaturePlacement,
+  type Water,
+} from '../../content/wildlife';
 import type { ExplorationRegion } from '../../game/campaign/types';
 import type { Point, Settings } from '../../game/types';
 import {
+  keepApart,
   newCreature,
   stepCreature,
   type CreatureState,
@@ -29,6 +35,9 @@ interface Creature {
   /** The pose the last clip left behind, fading out over BLEND seconds. */
   previous: { node: TransformNode; position: Vector3; rotation: Quaternion }[];
   blend: number;
+  /** Open ground for a walker, open water for a swimmer. */
+  walkable: (p: Point) => boolean;
+  ground: (x: number, z: number) => number;
 }
 
 /**
@@ -41,12 +50,14 @@ export class WildlifeActivity {
   constructor(
     library: AssetLibrary,
     region: ExplorationRegion,
-    private walkable: (p: Point) => boolean,
-    private ground: (x: number, z: number) => number,
+    walkable: (p: Point) => boolean,
+    ground: (x: number, z: number) => number,
     shadow?: (root: TransformNode, radius: number, length: number) => void,
+    water?: Water,
   ) {
     for (const placement of regionWildlife(region)) {
       const kind = CREATURE_KINDS[placement.asset];
+      if (kind.swims && !water) continue;
       const scale = placement.scale ?? 1;
       const traits: CreatureTraits = {
         home: { x: placement.x, z: placement.z },
@@ -72,11 +83,30 @@ export class WildlifeActivity {
         elapsed: 0,
         previous: [],
         blend: BLEND,
+        walkable,
+        ground: kind.swims ? () => water!.level : ground,
       };
+      const room = kind.shadow[0] * scale * 1.3;
+      creature.walkable = keepApart(
+        kind.swims ? water!.open : walkable,
+        () => creature.state,
+        () =>
+          this.creatures
+            .filter((other) => other !== creature)
+            .map((other) => ({
+              x: other.state.x,
+              z: other.state.z,
+              gap:
+                room +
+                CREATURE_KINDS[other.placement.asset].shadow[0] *
+                  (other.placement.scale ?? 1) *
+                  1.3,
+            })),
+      );
       // Each animal starts somewhere different in its idle loop.
       creature.elapsed = (creature.state.seed % 320) / 100;
       this.creatures.push(creature);
-      shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
+      if (!kind.swims) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
       this.pose(creature, 0);
     }
   }
@@ -98,6 +128,17 @@ export class WildlifeActivity {
     middle.y += CREATURE_KINDS[asset].middle * scale;
     return { id, asset, middle };
   }
+  /** A soft ring on the water round each swimmer, wider while it paddles. */
+  ripples(): { x: number; z: number; radius: number; strength: number }[] {
+    return this.creatures
+      .filter((c) => CREATURE_KINDS[c.placement.asset].swims)
+      .map((c) => ({
+        x: c.state.x,
+        z: c.state.z,
+        radius: 0.26,
+        strength: this.still ? 0 : c.state.mood === 'idle' ? 0.16 : 0.3,
+      }));
+  }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
     if (this.still) for (const c of this.creatures) this.pose(c, 0);
@@ -106,14 +147,14 @@ export class WildlifeActivity {
     if (this.still) return;
     for (const c of this.creatures) {
       const before = c.state;
-      c.state = stepCreature(before, c.traits, dt, this.walkable, traveler);
+      c.state = stepCreature(before, c.traits, dt, c.walkable, traveler);
       const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
       this.pose(c, dt, moved);
     }
   }
   private pose(c: Creature, dt: number, moved = 0): void {
     const { state, model } = c;
-    model.root.position.set(state.x, this.ground(state.x, state.z), state.z);
+    model.root.position.set(state.x, c.ground(state.x, state.z), state.z);
     // As Actor.face: the imported models look toward -Z at rest.
     model.root.rotation.y = Math.PI + state.heading;
     const clip = this.still ? 'Idle' : CLIP_OF[state.mood];

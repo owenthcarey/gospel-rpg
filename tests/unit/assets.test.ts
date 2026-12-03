@@ -122,7 +122,7 @@ describe('the complete original asset manifest', () => {
     } else if (asset.kind === 'creature') {
       // Animals are small skinned models with their own three clips and no sockets.
       expect(gltf.skins).toHaveLength(1);
-      expect(gltf.skins![0]!.joints.length).toBeGreaterThanOrEqual(8);
+      expect(gltf.skins![0]!.joints.length).toBeGreaterThanOrEqual(7);
       expect(gltf.animations!.map((clip) => clip.name).sort()).toEqual([...CREATURE_CLIPS].sort());
       expect(asset.clips).toEqual(CREATURE_CLIPS);
       expect(gltf.meshes).toHaveLength(1);
@@ -165,7 +165,7 @@ describe('the complete original asset manifest', () => {
     const walk = values('Walk');
     expect(new Set(walk.map((value) => value.toFixed(3))).size).toBeGreaterThan(6);
   });
-  it.each(CREATURE_ASSETS)('%s lowers its head to graze and moves its legs to walk', (id) => {
+  it.each(CREATURE_ASSETS)('%s lowers its head to graze and moves to walk', (id) => {
     const { bytes, gltf, binaryOffset } = model(id);
     const spread = (clip: string, node: string) => {
       const animation = gltf.animations!.find((a) => a.name === clip)!;
@@ -179,6 +179,11 @@ describe('the complete original asset manifest', () => {
       const values = Array.from({ length: accessor.count * 4 }, (_, i) =>
         bytes.readFloatLE(offset + i * 4),
       );
+      // q and -q are the same turn: bring every key to the first key's side before comparing.
+      for (let i = 4; i < values.length; i += 4) {
+        const dot = [0, 1, 2, 3].reduce((sum, k) => sum + values[k]! * values[i + k]!, 0);
+        if (dot < 0) for (let k = 0; k < 4; k++) values[i + k] = -values[i + k]!;
+      }
       // The widest swing of any quaternion component across the clip.
       return Math.max(
         ...[0, 1, 2, 3].map((k) => {
@@ -188,9 +193,10 @@ describe('the complete original asset manifest', () => {
       );
     };
     const names = gltf.nodes.map((node) => node.name);
-    const leg = names.find((name) => name.startsWith('leg_'))!;
-    expect(leg).toBeDefined();
-    expect(spread('Walk', leg)).toBeGreaterThan(0.15);
+    // The duck has no legs to show: it wags over its unseen feet instead.
+    const leg = names.find((name) => name.startsWith('leg_')) ?? 'body';
+    expect(names).toContain(leg);
+    expect(spread('Walk', leg)).toBeGreaterThan(leg === 'body' ? 0.04 : 0.15);
     expect(
       spread('Graze', 'neck') + spread('Graze', 'head') + spread('Graze', 'body'),
     ).toBeGreaterThan(0.3);

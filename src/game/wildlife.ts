@@ -182,3 +182,23 @@ export function stepCreature(
   if (!walkable(next)) return rest({ ...s, heading }, traits);
   return { ...s, ...next, heading };
 }
+
+/**
+ * Keep an animal out of its neighbours: ground within `gap` of another is closed, unless
+ * the step takes it further from that neighbour, so two that meet can always part again.
+ */
+export function keepApart(
+  walkable: (p: Point) => boolean,
+  self: () => Point,
+  others: () => readonly (Point & { gap: number })[],
+): (p: Point) => boolean {
+  return (p) => {
+    if (!walkable(p)) return false;
+    const here = self();
+    for (const other of others()) {
+      const next = Math.hypot(p.x - other.x, p.z - other.z);
+      if (next < other.gap && next <= Math.hypot(here.x - other.x, here.z - other.z)) return false;
+    }
+    return true;
+  };
+}

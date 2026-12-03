@@ -54,12 +54,12 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
     if sys.argv[1:] != ['--rfc011']:
         subprocess.run([blender, "--background", "--python", str(root / "tools/blender" / script)], env=env, check=True)
     if sys.argv[1:] == ['--animals']:
-        # The four animals are their own kit: finish only what this pass exported.
+        # The animals are their own kit: finish only what this pass exported.
         sys.path.insert(0, str(root / 'tools/blender'))
         from pack_palette import pack_palette
         from prune_channels import prune_channels
         from compact_glb import compact
-        for name in ['goat', 'sheep', 'donkey', 'hen']:
+        for name in ['goat', 'sheep', 'donkey', 'hen', 'duck']:
             path = root / 'public/assets/models' / (name + '.glb')
             pack_palette(path)
             prune_channels(path)

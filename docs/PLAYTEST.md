@@ -72,7 +72,7 @@ On a desktop with a mouse, play a few minutes as you would a classic browser RPG
 3. Press Enter, say something, then switch the chatbox between All, Game and Public. Reload: the filter you chose should remain.
 4. Complete a story (`tests/e2e/story-scroll.spec.ts` shows a quick setup one conversation from the end of Ezra's). Expect the scroll, a short fanfare with the music dipping, fireworks over the traveler and drops rising beside the orbs. With Reduce motion, the fireworks are absent and the drops fade in place.
 5. Open the local map: the fishing spot, well and bakery carry round icons that stay upright as the minimap turns.
-6. Walk among the hens, goats, sheep and donkeys in any outdoor region. They should stand, graze and amble on open ground, step aside rather than block the traveler, never walk through walls or water, and appear as small yellow dots on the minimap. Right-click one for its Examine line. With Reduce motion they stand still.
+6. Walk among the hens, goats, sheep and donkeys in any outdoor region, and watch the ducks off the Capernaum shore and both lake landings: they paddle, tip up to dabble and leave rings on the water. They should stand, graze and amble on open ground, step aside rather than block the traveler, never walk through walls or water, and appear as small yellow dots on the minimap. Right-click one for its Examine line. With Reduce motion they stand still.
 
 ## Review observations to record
 

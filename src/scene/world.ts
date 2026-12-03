@@ -113,6 +113,7 @@ import { VILLAGE_PATHS } from '../content/terrain';
 import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
+import { waters } from '../content/wildlife';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -535,6 +536,7 @@ export class World {
       (p) => this.grid.walkable(p),
       this.actorGround,
       (root, radius, length) => this.stage.contact.add(root, radius, length),
+      waters[this.state.region as ExplorationRegion],
     );
     this.workView = new WorkPresentation(this.scene, this.camera, this.canvas);
     this.player = new TransformNode('player', this.scene);
@@ -1685,6 +1687,8 @@ export class World {
     this.water?.setRipples([
       ...this.hullRipples(),
       ...(this.fishingSpot ? [this.fishingSpot.ripple()] : []),
+      // Ducks take whatever ripple slots the hulls leave.
+      ...(this.wildlife?.ripples() ?? []),
     ]);
     this.actionFeedback?.tick(
       Math.min(elapsed, 0.1),

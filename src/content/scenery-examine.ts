@@ -22,6 +22,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   sheep: { name: 'Sheep', text: 'A fat-tailed sheep, wearing next winter’s cloak.', living: true },
   donkey: { name: 'Donkey', text: 'Patient, sturdy and in no hurry at all.', living: true },
   hen: { name: 'Hen', text: 'She is quite sure something here is worth eating.', living: true },
+  duck: { name: 'Duck', text: 'It paddles about as though the lake were its own.', living: true },
   house: { name: 'House', text: 'A small stone house with a flat roof.' },
   house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },
   market: { name: 'Market stall', text: 'A striped awning keeps the sun off the goods.' },
