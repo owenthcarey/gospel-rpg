@@ -6,8 +6,9 @@ import { shoreline } from './region';
 
 /**
  * The animals of an ordinary Galilean morning: hens about the doorways, goats and sheep on
- * open ground, a donkey waiting by its work, ducks off the shore, a dog in the street. They are imagined scenery,
- * like the houses and trees, and belong to no story.
+ * open ground, a donkey waiting by its work, ducks off the shore, a dog in the street and
+ * gulls over the water. They are imagined scenery, like the houses and trees, and belong to
+ * no story.
  */
 export interface CreaturePlacement extends Point {
   id: string;
@@ -33,6 +34,11 @@ export const CREATURE_KINDS: Readonly<
       swims?: true;
       /** Takes to the traveler and trots along behind for a while. */
       follows?: true;
+      /**
+       * Wheels overhead and never lands: `speed` is its airspeed, `stride` the meters one
+       * wingbeat covers, `roam` the reach of its marks, and it casts no ground shadow.
+       */
+      flies?: true;
     }
   >
 > = {
@@ -57,6 +63,15 @@ export const CREATURE_KINDS: Readonly<
     shadow: [0.27, 1.6],
     middle: 0.34,
     follows: true,
+  },
+  gull: {
+    speed: 3.6,
+    shy: 0,
+    appetite: 0.4,
+    stride: 1.7,
+    shadow: [0.3, 1],
+    middle: 0,
+    flies: true,
   },
 };
 
@@ -147,6 +162,10 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
       { id: 'south-duck', asset: 'duck', x: 12.5, z: -12.5, roam: 2.2 },
       { id: 'market-dog', asset: 'dog', x: -10, z: -1, roam: 4 },
+      ...flock('shore-gull', 'gull', { x: 13, z: 1 }, 9, [
+        [0, 0],
+        [4, -6],
+      ]),
     ],
     'capernaum-lanes': [
       ...flock('lane-hen', 'hen', { x: -8, z: -11 }, 2.4, [
@@ -184,7 +203,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [1.3, 0.6],
         [-0.8, 0.9, 0.62],
       ]),
-      ...flock('farm-sheep', 'sheep', { x: 10, z: 11 }, 2, [
+      ...flock('farm-sheep', 'sheep', { x: 0, z: 11 }, 1.8, [
         [0, 0],
         [1.2, -0.6],
       ]),
@@ -204,6 +223,11 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       { id: 'gate-donkey', asset: 'donkey', x: 11, z: -4, roam: 0 },
       { id: 'gate-dog', asset: 'dog', x: 2, z: 6, roam: 3.5 },
     ],
+    'galilee-water': [
+      { id: 'lake-gull-1', asset: 'gull', x: -10, z: -8, roam: 10 },
+      { id: 'lake-gull-2', asset: 'gull', x: 3, z: 1, roam: 11 },
+      { id: 'lake-gull-3', asset: 'gull', x: 12, z: -5, roam: 9 },
+    ],
     'reed-landing': [
       ...flock('landing-goat', 'goat', { x: -10, z: 10.5 }, 2, [
         [0, 0],
@@ -214,6 +238,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [1.1, -0.6],
         [-0.9, 0.5],
       ]),
+      { id: 'reed-gull', asset: 'gull', x: 2, z: -13, roam: 8 },
     ],
     'sheltered-cove': [
       ...flock('cove-hen', 'hen', { x: -11, z: 9.5 }, 1.5, [
@@ -225,10 +250,11 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [0, 0],
         [-1, 0.6],
       ]),
+      { id: 'cove-gull', asset: 'gull', x: -2, z: -13, roam: 8 },
     ],
   };
 
-/** The animals a region shows; interiors and open water have none. */
+/** The animals a region shows; interiors have none, and the open lake only its gulls. */
 export function regionWildlife(region: ExplorationRegion): readonly CreaturePlacement[] {
   return wildlife[region] ?? [];
 }

@@ -1703,6 +1703,7 @@ export class World {
         !this.travelerBoat && !this.workView?.active
           ? this.conversationView?.occlusionAnchors
           : undefined;
+    this.wildlife?.clearSight(cameraPoint, participants);
     for (const o of this.occluders) {
       const blocks = participants
         ? participants.some((point) => this.scenerySightline.blocks(o.meshes, cameraPoint, point))

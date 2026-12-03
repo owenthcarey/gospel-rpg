@@ -18,6 +18,7 @@ import { smoothPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import {
+  FLIGHT,
   FOLLOW,
   clearWalk,
   clearWay,
@@ -25,10 +26,12 @@ import {
   keepApart,
   newCompanion,
   newCreature,
+  newFlight,
   nextRandom,
   stepAside,
   stepCompanion,
   stepCreature,
+  stepFlight,
   type Companion,
   type CreatureState,
   type CreatureTraits,
@@ -327,13 +330,98 @@ describe('a dog that takes to the traveler', () => {
   });
 });
 
+describe('a gull on the wing', () => {
+  const gull = traits({ roam: 9, speed: 3.6, shy: 0, appetite: 0.4, grazeTime: 64 / 30 });
+  /** Fly one bird, handing each moment and the one before it to `each`. */
+  const fly = (
+    id: string,
+    seconds: number,
+    each?: (now: ReturnType<typeof stepFlight>, before: ReturnType<typeof stepFlight>) => void,
+  ) => {
+    const state = newCreature(id, gull);
+    let now = { state, flight: newFlight(state) };
+    for (let i = 0; i < seconds * 30; i++) {
+      const before = now;
+      now = stepFlight(now.state, gull, now.flight, 1 / 30);
+      each?.(now, before);
+    }
+    return now;
+  };
+  it('never stops, never turns sharply and keeps to its stretch of sky', () => {
+    const moods = new Set<string>();
+    const marks = new Set<string>();
+    let furthest = 0;
+    fly('gull-1', 600, ({ state, flight }, before) => {
+      const moved = far(state, before.state);
+      expect(moved).toBeCloseTo(gull.speed / 30, 9);
+      const turned = Math.abs(
+        Math.atan2(
+          Math.sin(state.heading - before.state.heading),
+          Math.cos(state.heading - before.state.heading),
+        ),
+      );
+      expect(turned).toBeLessThanOrEqual(FLIGHT.turn / 30 + 1e-9);
+      expect(flight.height).toBeGreaterThanOrEqual(FLIGHT.low);
+      expect(flight.height).toBeLessThanOrEqual(FLIGHT.high);
+      expect(Math.abs(flight.bank)).toBeLessThanOrEqual(FLIGHT.bank);
+      expect(state.startled).toBe(false);
+      moods.add(state.mood);
+      marks.add(state.target!.x.toFixed(3) + ',' + state.target!.z.toFixed(3));
+      expect(far(state.target!, gull.home)).toBeLessThanOrEqual(gull.roam + 1e-9);
+      furthest = Math.max(furthest, far(state, gull.home));
+    });
+    // It may swing wide of a mark by its turning circle, and no further.
+    expect(furthest).toBeLessThanOrEqual(gull.roam + (2 * gull.speed) / FLIGHT.turn);
+    expect(furthest).toBeGreaterThan(gull.roam * 0.5);
+    expect(moods).toEqual(new Set(['idle', 'walk', 'graze']));
+    // Ten minutes of marks: it arrives, or gives one up, rather than circling it for ever.
+    expect(marks.size).toBeGreaterThan(40);
+  });
+  it('climbs while it beats its wings, sinks on set ones and leans into its turns', () => {
+    let rose = 0;
+    let sank = 0;
+    let leaned = 0;
+    fly('gull-2', 300, ({ state, flight }, before) => {
+      const change = flight.height - before.flight.height;
+      if (state.mood === 'walk') expect(change).toBeGreaterThanOrEqual(0);
+      else expect(change).toBeLessThanOrEqual(0);
+      if (change > 0) rose++;
+      if (change < 0) sank++;
+      const turn = Math.atan2(
+        Math.sin(state.heading - before.state.heading),
+        Math.cos(state.heading - before.state.heading),
+      );
+      // After a moment in a steady turn the lean has the turn's sign.
+      if (Math.abs(turn) > FLIGHT.turn / 30 - 1e-9 && Math.abs(flight.bank) > FLIGHT.bank * 0.6) {
+        expect(Math.sign(flight.bank)).toBe(Math.sign(turn));
+        leaned++;
+      }
+    });
+    expect(rose).toBeGreaterThan(300);
+    expect(sank).toBeGreaterThan(300);
+    expect(leaned).toBeGreaterThan(100);
+  });
+  it('is the same every time, differs between birds and ignores a frame with no time', () => {
+    expect(fly('gull-3', 120)).toEqual(fly('gull-3', 120));
+    expect(fly('gull-4', 120).state).not.toEqual(fly('gull-3', 120).state);
+    const state = newCreature('gull-5', gull);
+    const flight = newFlight(state);
+    const still = stepFlight(state, gull, flight, 0);
+    expect(still.state).toBe(state);
+    expect(still.flight).toBe(flight);
+    expect(newFlight(state).height).toBeGreaterThanOrEqual(FLIGHT.low);
+    expect(newFlight(state).height).toBeLessThanOrEqual(FLIGHT.high);
+  });
+});
+
 describe('where the animals are', () => {
   const regions = Object.keys(wildlife) as ExplorationRegion[];
-  it('keeps interiors and open water empty, and every name its own', () => {
-    for (const region of ['gathering-house', 'bakehouse', 'galilee-water'] as const) {
+  it('keeps interiors empty and the open lake to its gulls, and every name its own', () => {
+    for (const region of ['gathering-house', 'bakehouse'] as const) {
       expect(regionWildlife(region)).toEqual([]);
       expect(explorationAssets(region).some(isCreatureAsset)).toBe(false);
     }
+    expect(wildlifeAssets('galilee-water')).toEqual(['gull']);
     const ids = regions.flatMap((region) => regionWildlife(region).map((c) => c.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(regions.length).toBeGreaterThanOrEqual(7);
@@ -342,15 +430,21 @@ describe('where the animals are', () => {
     const shown = new Set(regionWildlife(region).map((c) => c.asset));
     expect(new Set(wildlifeAssets(region))).toEqual(shown);
     expect(explorationAssets(region).filter(isCreatureAsset).sort()).toEqual([...shown].sort());
-    // The blob-shadow pool is shared with people and props; swimmers cast none.
-    const shadows = regionWildlife(region).filter((c) => !CREATURE_KINDS[c.asset].swims);
+    // The blob-shadow pool is shared with people and props; swimmers and fliers cast none.
+    const shadows = regionWildlife(region).filter(
+      (c) => !CREATURE_KINDS[c.asset].swims && !CREATURE_KINDS[c.asset].flies,
+    );
     expect(shadows.length).toBeLessThanOrEqual(12);
   });
-  /** Open ground for a walker; open water for a swimmer. */
+  /** Open ground for a walker; open water for a swimmer; anywhere at all for a flier. */
   const footing = (region: ExplorationRegion) => {
     const walk = grid(region);
     return (c: CreaturePlacement) =>
-      CREATURE_KINDS[c.asset].swims ? waters[region]!.open : (p: Point) => walk.walkable(p);
+      CREATURE_KINDS[c.asset].flies
+        ? open
+        : CREATURE_KINDS[c.asset].swims
+          ? waters[region]!.open
+          : (p: Point) => walk.walkable(p);
   };
   it.each(regions)('%s starts every animal on open ground or water with room to turn', (region) => {
     const under = footing(region);
@@ -377,6 +471,17 @@ describe('where the animals are', () => {
     const land = grid(region);
     for (const c of regionWildlife(region)) {
       const t = kindTraits(c);
+      if (CREATURE_KINDS[c.asset].flies) {
+        // A flier needs no ground, only to stay over its own stretch of the region.
+        const start = newCreature(c.id, t);
+        let now = { state: start, flight: newFlight(start) };
+        for (let i = 0; i < 600 * 30; i++) {
+          now = stepFlight(now.state, t, now.flight, 1 / 30);
+          expect(far(now.state, t.home), c.id).toBeLessThanOrEqual(c.roam + 7);
+          expect(Math.max(Math.abs(now.state.x), Math.abs(now.state.z)), c.id).toBeLessThan(40);
+        }
+        continue;
+      }
       const open = under(c);
       const swims = CREATURE_KINDS[c.asset].swims;
       let wandered = 0;
@@ -470,8 +575,10 @@ describe('where the animals are', () => {
   it('lets the traveler pet what can be reached, and only that', () => {
     for (const asset of CREATURE_ASSETS) {
       const touch = CREATURE_TOUCH[asset];
-      // A duck on the water is out of reach; everything on land can be approached.
-      expect(Boolean(touch), asset).toBe(!CREATURE_KINDS[asset].swims);
+      // A duck on the water and a gull overhead are out of reach; the rest can be approached.
+      expect(Boolean(touch), asset).toBe(
+        !CREATURE_KINDS[asset].swims && !CREATURE_KINDS[asset].flies,
+      );
       if (!touch) continue;
       expect(touch.verb).toBe('Pet');
       expect(touch.text).toMatch(/^(You|The) .+\.$/);
@@ -490,7 +597,8 @@ describe('where the animals are', () => {
     for (const asset of CREATURE_ASSETS) {
       const kind = CREATURE_KINDS[asset];
       expect(kind.speed).toBeGreaterThan(0.3);
-      expect(kind.speed).toBeLessThan(1.2);
+      // Nothing on foot or afloat hurries; a bird on the wing keeps a gull's easy airspeed.
+      expect(kind.speed).toBeLessThan(kind.flies ? 5 : 1.2);
       expect(kind.stride).toBeGreaterThan(0);
       expect(kind.appetite).toBeGreaterThan(0);
       expect(kind.appetite).toBeLessThan(1);

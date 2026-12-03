@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Gulls · 2026-12-03
+
+A gull was modelled and reviewed through Blender MCP (glide, both ends of the wingbeat and the look down, from above and from the side) and rebuilt headlessly: **28,364 bytes**, bringing the catalog to **105 models and 6,304,032 bytes (6.01 MiB)**. Its first export was 32,384 bytes, 1,788 more than Capernaum's regional allowance had left, so wing and tail channels that did not need to move in each clip were held still; Capernaum now adds **784,200 bytes** over the RFC-010 inventory against 786,432 allowed.
+
+The full local check passes with **1,885 unit tests / 114 files**; one lane-clearance case timed out once while browser captures were running beside it and passed alone and on the next full run. New tests fly a gull for ten minutes (constant airspeed, bounded turn rate, height band, marks inside its roam, all three moods, no endless circling), check that it climbs only while beating, that its lean has the sign of its turn, that flights repeat exactly, and that every placed gull stays over its own stretch of its region. Scene tests on a null engine check the height and lean the models are given, that a gull across a conversation's line of sight is put out of view and returned, that fliers and swimmers ask for no blob shadow, and that walkers ignore a gull overhead. `tests/e2e/wildlife.spec.ts` passes on desktop and phone Chromium and the thirteen desktop rendering-budget cases pass with gulls over Capernaum. Gulls were watched over the Capernaum fishing spot, the reed landing and the open crossing.
+
 ## Village dog · 2026-12-03
 
 A lean village dog was modelled and reviewed through Blender MCP and rebuilt headlessly with the other animals; a first version with long thin legs read as a deer from the game camera and was reshaped. The **104-model catalog totals 6,275,668 bytes (5.98 MiB)**. With all six kinds Capernaum exceeded the 768 KiB regional allowance by 31,432 bytes, so its meadow goats became a ewe and lamb: the region now adds **755,836 bytes** over the RFC-010 inventory and goats are first met on the road.
@@ -16,7 +22,7 @@ Goats, sheep, donkeys, hens and ducks were modelled and reviewed through Blender
 
 The full local check passes evidence, types, lint, **1,863 unit tests / 113 files** and the production build. New unit tests cover the wandering rule (determinism, pace, turning, tethering, stepping aside, blocked ground and keeping apart), every placement in every region on its real walk grid or water for ten simulated minutes, the creature asset contract and clip motion. `tests/e2e/wildlife.spec.ts` passes on desktop and phone Chromium (about 11 s each): minimap dots match the region's animals, some of them move, Examine on the tethered donkey reads its line without moving the traveler, Reduce motion holds every dot still and the exported journey is unchanged.
 
-Thirteen desktop rendering-budget cases (`-g "budget|one settled scene|static scenery|diagnostic"`) pass locally with the land animals present; they were not repeated after the ducks were added, and hosted Linux results are not yet recorded here. Each region was also viewed at full resolution beside every flock; two flocks hidden under an olive grove and behind a house were moved into the open, and a hen placed against a tree trunk was moved after the placement test rejected it.
+Thirteen desktop rendering-budget cases (`-g "budget|one settled scene|static scenery|diagnostic"`) pass locally with the land animals present; they were repeated with ducks, dogs and gulls present (see above). Hosted Linux CI for the animals and ducks at **ee0bf05** passed all **238** checks. Each region was also viewed at full resolution beside every flock; two flocks hidden under an olive grove and behind a house were moved into the open, and a hen placed against a tree trunk was moved after the placement test rejected it.
 
 ## Minimap after a pause, and the full local desktop run · 2026-10-09
 

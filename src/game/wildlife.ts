@@ -362,6 +362,116 @@ export function stepCompanion(
   return { state: stepCreature(state, traits, dt, walkable, traveler), companion: c };
 }
 
+/** A bird on the wing never lands, so it carries a height and a lean as well as a place. */
+export interface Flight {
+  /** Meters above the region's datum. */
+  height: number;
+  /** Lean into the turn in radians; positive when it is turning toward a greater heading. */
+  bank: number;
+  /** Seconds it will still hold for its present mark before choosing another. */
+  leg: number;
+}
+export const FLIGHT = {
+  /** Meters: it sinks toward `low` on set wings and climbs toward `high` when it beats them. */
+  low: 4.6,
+  high: 6.6,
+  sink: 0.18,
+  climb: 0.5,
+  /** Radians per second it can turn, and the lean a full turn gives it. */
+  turn: 1.1,
+  bank: 0.6,
+  /** Meters from its mark at which it has arrived. */
+  arrive: 1.2,
+} as const;
+export function newFlight(state: CreatureState): Flight {
+  // Each bird starts at its own height, so a pair is never wingtip to wingtip.
+  return {
+    height: FLIGHT.low + ((state.seed % 100) / 100) * (FLIGHT.high - FLIGHT.low),
+    bank: 0,
+    leg: 0,
+  };
+}
+
+/**
+ * One moment of a gull's wheeling. It always flies forward at its pace and steers for a mark
+ * somewhere within `roam` of home, taking a new one when it arrives or has circled too long.
+ * It glides (`idle`), beats its wings to climb (`walk`) or looks down at the water (`graze`).
+ */
+export function stepFlight(
+  state: CreatureState,
+  traits: CreatureTraits,
+  flight: Flight,
+  dt: number,
+): { state: CreatureState; flight: Flight } {
+  if (!(dt > 0)) return { state, flight };
+  let { seed, target, mood, time } = state;
+  let leg = flight.leg - dt;
+  if (!target || leg <= 0 || apart(state, target) < FLIGHT.arrive) {
+    // The farthest of three marks: a near one would only be circled.
+    let best: Point | undefined;
+    for (let i = 0; i < 3; i++) {
+      let roll = nextRandom(seed);
+      const angle = roll.value * Math.PI * 2;
+      roll = nextRandom(roll.seed);
+      const reach = Math.sqrt(roll.value) * traits.roam;
+      seed = roll.seed;
+      const mark = {
+        x: traits.home.x + Math.sin(angle) * reach,
+        z: traits.home.z + Math.cos(angle) * reach,
+      };
+      if (!best || apart(state, mark) > apart(state, best)) best = mark;
+    }
+    target = best!;
+    leg = apart(state, target) / Math.max(0.1, traits.speed) + 4;
+  }
+  const want = Math.atan2(target.x - state.x, target.z - state.z);
+  const reach = FLIGHT.turn * dt;
+  const turn = Math.max(-reach, Math.min(reach, angleDelta(state.heading, want)));
+  const heading = state.heading + turn;
+  time -= dt;
+  if (time <= 0) {
+    let roll = nextRandom(seed);
+    if (mood !== 'idle') {
+      mood = 'idle';
+      time = 3 + roll.value * 3;
+    } else if (roll.value < traits.appetite) {
+      mood = 'graze';
+      time = traits.grazeTime;
+    } else {
+      roll = nextRandom(roll.seed);
+      mood = 'walk';
+      time = 1.2 + roll.value;
+    }
+    seed = roll.seed;
+  }
+  // Low birds beat their wings and high ones rest them, whatever the dice said.
+  if (mood !== 'walk' && flight.height <= FLIGHT.low) {
+    mood = 'walk';
+    time = 1.6;
+  } else if (mood === 'walk' && flight.height >= FLIGHT.high) {
+    mood = 'idle';
+    time = 3;
+  }
+  const height = Math.max(
+    FLIGHT.low,
+    Math.min(FLIGHT.high, flight.height + (mood === 'walk' ? FLIGHT.climb : -FLIGHT.sink) * dt),
+  );
+  const lean = (turn / reach) * FLIGHT.bank;
+  return {
+    state: {
+      x: state.x + Math.sin(heading) * traits.speed * dt,
+      z: state.z + Math.cos(heading) * traits.speed * dt,
+      heading,
+      mood,
+      time,
+      target,
+      startled: false,
+      seed,
+    },
+    flight: { height, leg, bank: flight.bank + (lean - flight.bank) * Math.min(1, dt * 2.5) },
+  };
+}
+
 /**
  * Keep an animal out of its neighbours: ground within `gap` of another is closed, unless
  * the step takes it further from that neighbour, so two that meet can always part again.

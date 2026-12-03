@@ -1,10 +1,11 @@
-"""Village animals: a goat, a sheep, a donkey, a hen, a duck and a dog, with short looping clips.
+"""Village animals: a goat, a sheep, a donkey, a hen, a duck, a dog and a gull, with short looping clips.
 
 Every creature is a handful of faceted parts, rigidly skinned to a small skeleton
 and coloured from the shared palette with the same baked shading as the people.
 Three clips are authored here, pose by pose: Idle, Walk (in place; the runtime
 moves the animal) and Graze, which the hen spends pecking and the duck dabbling. The
-duck is modelled afloat, with the waterline at Z = 0. Run through Blender MCP
+duck is modelled afloat, with the waterline at Z = 0. The gull is modelled on the wing:
+its Idle is a glide, its Walk one wingbeat and its Graze a look down at the water. Run through Blender MCP
 or headlessly with `python3 tools/build_assets.py --animals`. Existing user scenes
 are preserved. All dimensions are meters, Z up, front toward -Y.
 """
@@ -60,9 +61,14 @@ ANIMAL_PALETTE = {
     'dog': ('dog_coat', (.62, .43, .20)),
     'dog_pale': ('dog_chest', (.80, .72, .56)),
     'dog_dark': ('dog_ear', (.22, .13, .065)),
+    'gull': ('gull_breast', (.80, .80, .76)),
+    'gull_back': ('gull_mantle', (.36, .40, .45)),
+    'gull_tip': ('gull_wingtip', (.04, .04, .045)),
 }
 # Frames at 30 per second; looping clips end on the pose they start from.
 CLIPS = {'Idle': 96, 'Walk': 32, 'Graze': 120}
+# A bird on the wing repeats itself sooner, and a short loop keeps a small model small.
+FLIGHT_CLIPS = {'Idle': 48, 'Walk': 16, 'Graze': 64}
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
 
@@ -387,6 +393,49 @@ def dog():
                                   (Vector((.052, -.30, .77)), Vector((.062, -.30, .87))), .072), .11, .44)
 
 
+def narrow(obj, sign, factor):
+    """Draw the outer end of a wing panel in toward its leading edge, so the wing tapers."""
+    xs = [v.co.x * sign for v in obj.data.vertices]
+    front = min(v.co.y for v in obj.data.vertices)
+    for v in obj.data.vertices:
+        if v.co.x * sign > (min(xs) + max(xs)) / 2:
+            v.co.y = front + (v.co.y - front) * factor
+    obj.data.update()
+    return obj
+
+
+def gull():
+    """A gull on the wing, seen mostly from above: grey mantle, white head and tail, black tips."""
+    loft('body_hull', [(-.21, .0, .026, .026), (-.12, .0, .058, .052), (.0, .0, .068, .058),
+                       (.13, .006, .046, .036), (.21, .012, .022, .016)], 'gull', 6)
+    box('body_mantle', (0, .01, .052), (.092, .2, .02), 'gull_back')
+    ico('head_skull', (0, -.245, .02), (.044, .054, .042), 'gull', 1)
+    bill = box('head_bill', (0, -.31, .008), (.017, .052, .018), 'beak')
+    tilt(bill, X, .12, (0, -.285, .012))
+    loft('tail_fan', [(.19, .012, .03, .012), (.27, .014, .062, .007), (.33, .014, .078, .005)],
+         'gull', 4, 0, 0)
+    bones = [
+        ('root', (0, 0, 0), (0, 0, .05), None),
+        ('body', (0, .05, 0), (0, -.15, 0), 'root'),
+        ('head', (0, -.2, .012), (0, -.3, .012), 'body'),
+        ('tail', (0, .19, .012), (0, .3, .012), 'body'),
+    ]
+    for side, sign in (('l', -1), ('r', 1)):
+        # The arm sweeps a little forward and the hand back again, as a gull's wing does.
+        arm = narrow(box('wing_' + side + '_arm', (sign * .2, -.004, .034), (.3, .17, .016),
+                         'gull_back'), sign, .8)
+        tilt(arm, Z, sign * .1, (sign * .06, 0, .034))
+        hand = narrow(box('tip_' + side + '_hand', (sign * .45, -.012, .034), (.24, .136, .012),
+                          'gull_back'), sign, .6)
+        tilt(hand, Z, -sign * .2, (sign * .34, -.02, .034))
+        end = narrow(box('tip_' + side + '_end', (sign * .6, -.039, .034), (.085, .082, .01),
+                         'gull_tip'), sign, .45)
+        tilt(end, Z, -sign * .2, (sign * .34, -.02, .034))
+        bones.append(('wing_' + side, (sign * .06, 0, .034), (sign * .34, -.02, .034), 'body'))
+        bones.append(('tip_' + side, (sign * .34, -.02, .034), (sign * .62, .03, .034), 'wing_' + side))
+    return bones
+
+
 def ease(t):
     t = max(0.0, min(1.0, t))
     return t * t * (3 - 2 * t)
@@ -529,16 +578,44 @@ def dog_pose(turn, move, clip, phase):
         turn('tail', Z, math.sin(phase * math.tau * 2) * .3)
 
 
+def gull_pose(turn, move, clip, phase):
+    wave = math.sin(phase * math.tau)
+
+    def wings(arm, hand):
+        # Positive lifts a wing; the hand follows the arm.
+        for side, sign in (('l', -1), ('r', 1)):
+            turn('wing_' + side, Y, -sign * arm)
+            turn('tip_' + side, Y, -sign * hand)
+
+    if clip == 'Walk':
+        # One beat: the arm leads, the hand lags, and the body rides up as the wings come down.
+        wings(.1 + wave * .5, -.1 + math.sin(phase * math.tau - .9) * .55)
+        turn('body', X, math.cos(phase * math.tau) * .07)
+        move('root', Z * (-wave * .018))
+        return
+    if clip == 'Graze':
+        # Watching the water on set wings: the head drops and turns, one side, then the other.
+        wings(.16, -.3)
+        down = ease(phase / .15) - ease((phase - .8) / .15)
+        turn('head', X, down * .75)
+        turn('head', Y, down * math.sin(phase * math.tau) * .5)
+        turn('body', Y, down * math.sin(phase * math.tau) * .1)
+        return
+    # Gliding: arms raised and hands drooped into a shallow M, the hands and tail trimming.
+    wings(.16, -.3 + math.sin(phase * math.tau * 2) * .04)
+    turn('tail', Z, math.sin(phase * math.tau * 2 + 1) * .07)
+
+
 def bone_for(part_name):
     """Parts are named for the bone that carries them: `leg_fl_upper` follows `leg_fl`."""
     for prefix in ('leg_fl', 'leg_fr', 'leg_bl', 'leg_br', 'leg_l', 'leg_r', 'ear_l', 'ear_r',
-                   'wing_l', 'wing_r', 'head', 'neck', 'tail', 'body'):
+                   'wing_l', 'wing_r', 'tip_l', 'tip_r', 'head', 'neck', 'tail', 'body'):
         if part_name.startswith(prefix):
             return prefix
     raise ValueError('No bone for part ' + part_name)
 
 
-def export_creature(name, bones, pose, scene, index, shaded):
+def export_creature(name, bones, pose, scene, index, shaded, clips=CLIPS):
     bpy.ops.object.select_all(action='DESELECT')
     arm = bpy.data.armatures.new(name + '_skeleton')
     rig = bpy.data.objects.new(name + '_rig', arm)
@@ -598,7 +675,7 @@ def export_creature(name, bones, pose, scene, index, shaded):
 
     scene.render.fps = 30
     rig.animation_data_create()
-    for clip, duration in CLIPS.items():
+    for clip, duration in clips.items():
         rig.animation_data.action = None
         for track in rig.animation_data.nla_tracks:
             track.mute = True
@@ -647,6 +724,7 @@ CREATURES = (
     ('hen', hen, hen_pose),
     ('duck', duck, duck_pose),
     ('dog', dog, dog_pose),
+    ('gull', gull, gull_pose, FLIGHT_CLIPS),
 )
 
 
@@ -661,10 +739,10 @@ def build(names=None):
         scene = kit_common.begin('The Way - animals workshop')
         for key, (name, color) in ANIMAL_PALETTE.items():
             kit_common.M[key] = kit_common.mat(name, color)
-        for index, (name, shape, pose) in enumerate(CREATURES):
+        for index, (name, shape, pose, *clips) in enumerate(CREATURES):
             if names and name not in names:
                 continue
-            export_creature(name, shape(), pose, scene, index, shaded)
+            export_creature(name, shape(), pose, scene, index, shaded, *clips)
             built.append(name)
         bpy.data.libraries.write(str(ROOT / 'assets/source/animals-kit.blend'), {scene},
                                  fake_user=True, compress=True)

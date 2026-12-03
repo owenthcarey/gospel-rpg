@@ -14,10 +14,13 @@ import {
   keepApart,
   newCompanion,
   newCreature,
+  newFlight,
   stepAside,
   stepCompanion,
   stepCreature,
+  stepFlight,
   type Companion,
+  type Flight,
   type CreatureState,
   type CreatureTraits,
 } from '../../game/wildlife';
@@ -46,6 +49,8 @@ interface Creature {
   calm: number;
   /** A dog's interest in the traveler. */
   companion?: Companion;
+  /** A gull's height and lean. */
+  flight?: Flight;
 }
 
 /**
@@ -80,6 +85,7 @@ export class WildlifeActivity {
         appetite: kind.appetite,
         grazeTime: 4,
       };
+      const state = newCreature(placement.id, traits);
       const model = library.instantiate(placement.asset, 'wildlife-' + placement.id);
       model.root.scaling.setAll(scale);
       const clips = new Map<CreatureClip, AnimationGroup>();
@@ -88,7 +94,7 @@ export class WildlifeActivity {
       const creature: Creature = {
         placement,
         traits,
-        state: newCreature(placement.id, traits),
+        state,
         model,
         clips,
         clip: 'Idle',
@@ -99,14 +105,17 @@ export class WildlifeActivity {
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
         ...(kind.follows ? { companion: newCompanion() } : {}),
+        ...(kind.flies ? { flight: newFlight(state) } : {}),
       };
+      if (creature.flight) creature.ground = () => creature.flight!.height;
       const room = kind.shadow[0] * scale * 1.3;
       creature.walkable = keepApart(
         kind.swims ? water!.open : walkable,
         () => creature.state,
         () =>
           this.creatures
-            .filter((other) => other !== creature)
+            // A bird overhead is in nobody's way.
+            .filter((other) => other !== creature && !other.flight)
             .map((other) => ({
               x: other.state.x,
               z: other.state.z,
@@ -119,9 +128,14 @@ export class WildlifeActivity {
       );
       // Each animal starts somewhere different in its idle loop.
       creature.elapsed = (creature.state.seed % 320) / 100;
+      // A bird looks down for exactly one turn of its own, shorter clip.
+      const scan = clips.get('Graze');
+      if (kind.flies && scan)
+        traits.grazeTime =
+          (scan.to - scan.from) / (scan.targetedAnimations[0]?.animation.framePerSecond ?? 30);
       this.creatures.push(creature);
       for (const mesh of model.root.getChildMeshes()) this.meshes.set(mesh, creature);
-      if (!kind.swims) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
+      if (!kind.swims && !kind.flies) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
       this.pose(creature, 0);
     }
   }
@@ -183,6 +197,28 @@ export class WildlifeActivity {
     if (away) c.state = away;
     return !!away;
   }
+  /**
+   * A conversation holds the world still, and a bird held still between the camera and a
+   * speaker would hide a face: any that hangs within a wingspan of a line of sight is put
+   * out of view until the lines are clear again.
+   */
+  clearSight(eye: Readonly<Vector3>, faces?: readonly Readonly<Vector3>[]): void {
+    for (const c of this.creatures) {
+      if (!c.flight) continue;
+      const at = c.model.root.position;
+      const hidden =
+        !!faces &&
+        faces.some((face) => {
+          const along = face.subtract(eye);
+          const t = Math.max(
+            0,
+            Math.min(1, Vector3.Dot(at.subtract(eye), along) / along.lengthSquared()),
+          );
+          return Vector3.Distance(at, eye.add(along.scale(t))) < 1.3;
+        });
+      if (c.model.root.isEnabled() === hidden) c.model.root.setEnabled(!hidden);
+    }
+  }
   /** A soft ring on the water round each swimmer, wider while it paddles. */
   ripples(): { x: number; z: number; radius: number; strength: number }[] {
     return this.creatures
@@ -205,7 +241,11 @@ export class WildlifeActivity {
       c.calm = Math.max(0, c.calm - dt);
       // A calmed animal lets the traveler come right up to it.
       const near = c.calm > 0 ? undefined : traveler;
-      if (c.companion) {
+      if (c.flight) {
+        const next = stepFlight(before, c.traits, c.flight, dt);
+        c.state = next.state;
+        c.flight = next.flight;
+      } else if (c.companion) {
         const next = stepCompanion(before, c.traits, c.companion, dt, c.walkable, this.route, near);
         c.state = next.state;
         c.companion = next.companion;
@@ -219,6 +259,7 @@ export class WildlifeActivity {
     model.root.position.set(state.x, c.ground(state.x, state.z), state.z);
     // As Actor.face: the imported models look toward -Z at rest.
     model.root.rotation.y = Math.PI + state.heading;
+    if (c.flight) model.root.rotation.z = c.flight.bank;
     const clip = this.still ? 'Idle' : CLIP_OF[state.mood];
     if (clip !== c.clip) {
       this.capture(c);
