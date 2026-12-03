@@ -20,6 +20,8 @@ export interface CreatureTraits {
   appetite: number;
   /** Seconds one Graze clip lasts. */
   grazeTime: number;
+  /** How many times longer than most it rests between walks; 1 if unset. */
+  patience?: number;
 }
 
 export interface CreatureState {
@@ -83,7 +85,7 @@ function rest(s: CreatureState, traits: CreatureTraits): CreatureState {
   return {
     ...s,
     mood: graze ? 'graze' : 'idle',
-    time: graze ? traits.grazeTime : 1.5 + roll.value * 4,
+    time: graze ? traits.grazeTime : (1.5 + roll.value * 4) * (traits.patience ?? 1),
     target: undefined,
     startled: false,
     seed: roll.seed,

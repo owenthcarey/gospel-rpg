@@ -68,6 +68,24 @@ describe('animals in the scene', () => {
     expect(lake.owner(first.getChildMeshes()[0])).toBeUndefined();
   });
 
+  it('seats the bakehouse cat facing the room and keeps it there', () => {
+    const shadows: TransformNode[] = [];
+    const bakehouse = new WildlifeActivity(library, 'bakehouse', everywhere, flat, (root) =>
+      shadows.push(root),
+    );
+    const [placement] = regionWildlife('bakehouse');
+    const cat = roots.get(placement!.id)!;
+    expect(bakehouse.count).toBe(1);
+    expect(shadows).toEqual([cat]);
+    expect(cat.rotation.y).toBeCloseTo(Math.PI + placement!.heading!, 9);
+    for (let i = 0; i < 60 * 30; i++)
+      bakehouse.tick(1 / 30, { x: placement!.x + 0.3, z: placement!.z });
+    expect(cat.position.x).toBe(placement!.x);
+    expect(cat.position.z).toBe(placement!.z);
+    expect(cat.rotation.y).toBeCloseTo(Math.PI + placement!.heading!, 9);
+    expect(bakehouse.owner(cat.getChildMeshes()[0])).toEqual({ id: placement!.id, asset: 'cat' });
+  });
+
   it('puts a held gull out of view only while it hangs across a line of sight', () => {
     const lake = new WildlifeActivity(library, 'galilee-water', everywhere, flat);
     const gull = roots.get('lake-gull-2')!;

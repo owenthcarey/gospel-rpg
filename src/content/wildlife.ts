@@ -6,9 +6,9 @@ import { shoreline } from './region';
 
 /**
  * The animals of an ordinary Galilean morning: hens about the doorways, goats and sheep on
- * open ground, a donkey waiting by its work, ducks off the shore, a dog in the street and
- * gulls over the water. They are imagined scenery, like the houses and trees, and belong to
- * no story.
+ * open ground, a donkey waiting by its work, ducks off the shore, a dog in the street, a
+ * cat by the oven and gulls over the water. They are imagined scenery, like the houses and
+ * trees, and belong to no story.
  */
 export interface CreaturePlacement extends Point {
   id: string;
@@ -17,13 +17,15 @@ export interface CreaturePlacement extends Point {
   roam: number;
   /** Young animals are simply smaller. */
   scale?: number;
+  /** The way it looks when the region opens, for one that sits in its place. */
+  heading?: number;
 }
 
 /** How each kind moves and how it sits on the ground. */
 export const CREATURE_KINDS: Readonly<
   Record<
     CreatureAsset,
-    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite'> & {
+    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite' | 'patience'> & {
       /** Meters covered by one Walk cycle at full size, so hooves do not slide. */
       stride: number;
       /** Blob shadow radius and its stretch along the body; the radius also keeps animals apart. */
@@ -39,6 +41,8 @@ export const CREATURE_KINDS: Readonly<
        * wingbeat covers, `roam` the reach of its marks, and it casts no ground shadow.
        */
       flies?: true;
+      /** Seconds it takes to change clips, for one whose rest is a different posture. */
+      settle?: number;
     }
   >
 > = {
@@ -73,6 +77,17 @@ export const CREATURE_KINDS: Readonly<
     middle: 0,
     flies: true,
   },
+  // Its rest is sitting down, so it rests long and takes a moment to get up.
+  cat: {
+    speed: 0.7,
+    shy: 0,
+    appetite: 0.45,
+    patience: 3.5,
+    stride: 0.34,
+    shadow: [0.2, 1.7],
+    middle: 0.24,
+    settle: 0.5,
+  },
 };
 
 /**
@@ -90,6 +105,7 @@ export const CREATURE_TOUCH: Readonly<
   },
   hen: { verb: 'Pet', text: 'The hen will have none of it.', flees: true },
   dog: { verb: 'Pet', text: 'You scratch the dog behind the ears. Its tail thumps the dust.' },
+  cat: { verb: 'Pet', text: 'You stroke the cat. It allows this, for now.' },
 };
 
 /** Where a region's ducks may paddle, and how high its water lies. */
@@ -179,7 +195,10 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
       { id: 'lane-donkey', asset: 'donkey', x: 8, z: -12, roam: 0 },
       { id: 'lane-dog', asset: 'dog', x: 5, z: -3, roam: 3.5 },
+      { id: 'doorway-cat', asset: 'cat', x: -4.2, z: 8, roam: 2.2 },
     ],
+    // Where the oven keeps the floor warm.
+    bakehouse: [{ id: 'oven-cat', asset: 'cat', x: -0.9, z: 4.3, roam: 0, heading: 2.6 }],
     'galilean-road': [
       ...flock('road-sheep', 'sheep', { x: -10, z: -11.5 }, 1.8, [
         [0, 0],
@@ -208,6 +227,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [1.2, -0.6],
       ]),
       { id: 'farm-donkey', asset: 'donkey', x: -12, z: -2, roam: 0 },
+      { id: 'farm-cat', asset: 'cat', x: -2.5, z: 7, roam: 2 },
     ],
     'nain-gate': [
       ...flock('gate-sheep', 'sheep', { x: -9, z: -9 }, 2.8, [
@@ -254,7 +274,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
     ],
   };
 
-/** The animals a region shows; interiors have none, and the open lake only its gulls. */
+/** The animals a region shows: a cat in the bakehouse, and only gulls on the open lake. */
 export function regionWildlife(region: ExplorationRegion): readonly CreaturePlacement[] {
   return wildlife[region] ?? [];
 }

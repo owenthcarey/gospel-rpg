@@ -12,13 +12,13 @@ import { villageAssets } from './harbor/scenery';
 import { wildlifeAssets } from './wildlife';
 
 /**
- * RFC-011: outdoor spaces also scatter the shared ground-cover kit. Anywhere under the sky
- * loads its animals too, which on the open lake means the gulls.
+ * RFC-011: outdoor spaces also scatter the shared ground-cover kit. Every region loads the
+ * animals it shows: on the open lake the gulls, and indoors only the bakehouse cat.
  */
 export function explorationAssets(region: ExplorationRegion): AssetId[] {
   const base = regionAssets(region);
-  if (region === 'gathering-house' || region === 'bakehouse') return base;
-  const cover = region === 'galilee-water' ? [] : GROUND_COVER;
+  const inside = region === 'gathering-house' || region === 'bakehouse';
+  const cover = inside || region === 'galilee-water' ? [] : GROUND_COVER;
   return [...new Set([...base, ...cover, ...wildlifeAssets(region)])];
 }
 /** Interiors only load their own architecture, actors and activity props. */

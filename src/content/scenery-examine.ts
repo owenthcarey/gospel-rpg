@@ -24,6 +24,11 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   hen: { name: 'Hen', text: 'She is quite sure something here is worth eating.', living: true },
   duck: { name: 'Duck', text: 'It paddles about as though the lake were its own.', living: true },
   gull: { name: 'Gull', text: 'It hangs on the wind with one eye on the nets.', living: true },
+  cat: {
+    name: 'Cat',
+    text: 'It keeps the mice out of the grain, when it feels like it.',
+    living: true,
+  },
   dog: { name: 'Dog', text: 'Nobody’s dog, and everybody’s.', living: true },
   house: { name: 'House', text: 'A small stone house with a flat roof.' },
   house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },

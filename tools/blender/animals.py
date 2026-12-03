@@ -1,4 +1,5 @@
-"""Village animals: a goat, a sheep, a donkey, a hen, a duck, a dog and a gull, with short looping clips.
+"""Village animals: a goat, a sheep, a donkey, a hen, a duck, a dog, a gull and a cat, with short
+looping clips.
 
 Every creature is a handful of faceted parts, rigidly skinned to a small skeleton
 and coloured from the shared palette with the same baked shading as the people.
@@ -65,6 +66,10 @@ ANIMAL_PALETTE = {
     'gull': ('gull_breast', (.80, .80, .76)),
     'gull_back': ('gull_mantle', (.36, .40, .45)),
     'gull_tip': ('gull_wingtip', (.04, .04, .045)),
+    'cat': ('cat_coat', (.27, .262, .275)),
+    'cat_pale': ('cat_bib', (.74, .72, .66)),
+    'cat_dark': ('cat_stripe', (.075, .07, .078)),
+    'cat_eye': ('cat_eye', (.50, .52, .07)),
 }
 # Frames at 30 per second; looping clips end on the pose they start from.
 CLIPS = {'Idle': 96, 'Walk': 32, 'Graze': 120}
@@ -394,6 +399,41 @@ def dog():
                                   (Vector((.052, -.30, .77)), Vector((.062, -.30, .87))), .072), .11, .44)
 
 
+# Drawn at life size and then grown, so it can be picked out from across a courtyard.
+CAT_SIZE = 1.3
+
+
+def cat():
+    """A grey house cat with a white bib and socks, a dark stripe down its back and a long tail."""
+    rng = random.Random(7411)
+    barrel = [(-.17, .25, .036, .046), (-.12, .25, .06, .072), (.0, .255, .058, .068),
+              (.11, .258, .064, .074), (.17, .255, .052, .06), (.20, .25, .026, .032)]
+    roughen(loft('body_barrel', barrel, 'cat'), rng, .002)
+    ridge('body_stripe', barrel[1:5], 'cat_dark', width=.02, depth=.008)
+    loft('body_bib', [(-.17, .236, .032, .034), (-.11, .204, .044, .034), (-.02, .198, .034, .024)],
+         'cat_pale', 6)
+    loft('neck_column', [(-.12, .268, .046, .05), (-.165, .312, .042, .046), (-.19, .345, .04, .042)],
+         'cat', 6)
+    roughen(ico('head_skull', (0, -.222, .366), (.058, .06, .052), 'cat', 1), rng, .002)
+    box('head_muzzle', (0, -.276, .35), (.05, .034, .034), 'cat_pale')
+    box('head_nose', (0, -.295, .358), (.014, .01, .01), 'comb')
+    for sign in (-1, 1):
+        side = 'l' if sign < 0 else 'r'
+        box('head_eye', (sign * .03, -.268, .381), (.015, .01, .013), 'cat_eye')
+        ear = cone('ear_' + side, (sign * .036, -.212, .43), .027, .002, .058, 'cat', 4)
+        tilt(ear, Y, sign * .18)
+        for tag, y in (('leg_f', -.12), ('leg_b', .14)):
+            leg(tag + side, sign * .043, y, .225, .11, .027, 'cat', 'cat_pale',
+                .02 if tag == 'leg_b' else 0, .034)
+    beam('tail_base', (0, .19, .262), (0, .27, .30), .02, 'cat', 5, .85)
+    beam('tail_mid', (0, .268, .298), (0, .33, .375), .017, 'cat', 5, .85)
+    beam('tail_tip', (0, .329, .372), (0, .348, .455), .014, 'cat_dark', 4, .6)
+    return grow(quadruped_bones(-.12, .14, .25, (0, -.12, .268), (0, -.19, .345), (0, -.295, .35),
+                                ((0, .19, .262), (0, .30, .36)),
+                                (Vector((.036, -.212, .405)), Vector((.042, -.212, .465))), .043),
+                CAT_SIZE)
+
+
 def narrow(obj, sign, factor):
     """Draw the outer end of a wing panel in toward its leading edge, so the wing tapers."""
     xs = [v.co.x * sign for v in obj.data.vertices]
@@ -579,6 +619,54 @@ def dog_pose(turn, move, clip, phase):
         turn('tail', Z, math.sin(phase * math.tau * 2) * .3)
 
 
+def cat_pose(turn, move, clip, phase):
+    """A cat walks like the rest, but it rests sitting down and spends its Graze washing a paw."""
+    if clip == 'Walk':
+        quadruped_pose(turn, move, clip, phase, stride=.5)
+        # Tail carried high, its tip swaying.
+        turn('tail', X, .22)
+        turn('tail', Z, math.sin(phase * math.tau) * .18)
+        return
+    # Sitting: rump on the ground, back sloping up to the shoulders, forelegs straight under
+    # them and the hind legs folded flat beneath, their paws showing beside the forepaws.
+    sit = .75
+    breath = math.sin(phase * math.tau * 2)
+    turn('body', X, -sit)
+    move('body', Z * ((-.172 + breath * .002) * CAT_SIZE))
+    for side, sign in (('l', -1), ('r', 1)):
+        turn('leg_f' + side, X, sit)
+        # Folded: the thigh is drawn up into the haunch and the shin slants down and forward
+        # from it, so the paw rests just behind the forepaw. Offsets are in the body's tilted frame.
+        turn('leg_b' + side, X, sit - 1.1)
+        move('leg_b' + side, (X * (sign * .014) + Y * .006 + Z * .067) * CAT_SIZE)
+    turn('neck', X, sit * .4)
+    turn('head', X, sit * .6)
+    # The tail lies on the ground and curls round the left flank: rolled so its curve lies
+    # flat, swept forward, then the body's tilt undone.
+    flick = 0.0
+    if clip == 'Idle':
+        flick = math.sin(phase * math.tau * 5) * .2 * pulse(phase, .6, .86)
+    turn('tail', Y, -math.pi / 2)
+    turn('tail', Z, 1.45 + flick)
+    turn('tail', X, sit - .06)
+    if clip == 'Graze':
+        # Washing: one forepaw comes up and the head dips to it, licking, three times over.
+        up = ease(phase / .12) - ease((phase - .86) / .12)
+        lick = math.sin(phase * math.tau * 6) * up
+        turn('leg_fl', X, -up * 1.05)
+        turn('leg_fl', Z, up * .3)
+        turn('neck', X, up * .55 + lick * .1)
+        turn('head', X, up * .5 + lick * .16)
+        turn('head', Z, up * .32)
+        return
+    # Idle: watching, with a slow look round, an ear turned to a sound and a flick of the tail.
+    look = pulse(phase, .10, .46) * .5 - pulse(phase, .54, .90) * .42
+    turn('neck', Z, look * .5)
+    turn('head', Z, look * .7)
+    for side, sign in (('l', -1), ('r', 1)):
+        turn('ear_' + side, Y, sign * pulse(phase, .26 if sign > 0 else .7, .34 if sign > 0 else .78) * .5)
+
+
 def gull_pose(turn, move, clip, phase):
     wave = math.sin(phase * math.tau)
 
@@ -726,6 +814,7 @@ CREATURES = (
     ('duck', duck, duck_pose),
     ('dog', dog, dog_pose),
     ('gull', gull, gull_pose, FLIGHT_CLIPS),
+    ('cat', cat, cat_pose),
 )
 
 

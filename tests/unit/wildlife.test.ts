@@ -414,13 +414,51 @@ describe('a gull on the wing', () => {
   });
 });
 
+describe('a cat at rest', () => {
+  it('sits several times longer than the others between walks, and washes as they graze', () => {
+    const plain = traits({ appetite: 0 });
+    const cat = traits({ appetite: 0, patience: 3.5 });
+    // The same animal, the same rolls: only the length of each rest differs.
+    const rests = (t: CreatureTraits) => {
+      const times: number[] = [];
+      run(newCreature('cat-1', t), t, 240, open, undefined, (s, before) => {
+        if (s.mood === 'idle' && before.mood !== 'idle') times.push(s.time);
+      });
+      return times;
+    };
+    const short = rests(plain);
+    const long = rests(cat);
+    expect(short.length).toBeGreaterThan(long.length);
+    expect(long.length).toBeGreaterThan(3);
+    for (const time of short) expect(time).toBeLessThanOrEqual(5.5);
+    for (const time of long) {
+      expect(time).toBeGreaterThanOrEqual(1.5 * 3.5);
+      expect(time).toBeLessThanOrEqual(5.5 * 3.5);
+    }
+    // One that never leaves its place only ever sits or washes.
+    const hearth = traits({ roam: 0, appetite: 0.45, patience: 3.5 });
+    const moods = new Set<string>();
+    const end = run(newCreature('oven-cat', hearth), hearth, 300, open, { x: 0.2, z: 0 }, (s) =>
+      moods.add(s.mood),
+    );
+    expect([...moods].sort()).toEqual(['graze', 'idle']);
+    expect(far(end, hearth.home)).toBe(0);
+    expect(CREATURE_KINDS.cat.patience).toBeGreaterThan(1);
+    expect(CREATURE_KINDS.cat.settle).toBeGreaterThan(0.22);
+  });
+});
+
 describe('where the animals are', () => {
   const regions = Object.keys(wildlife) as ExplorationRegion[];
-  it('keeps interiors empty and the open lake to its gulls, and every name its own', () => {
-    for (const region of ['gathering-house', 'bakehouse'] as const) {
-      expect(regionWildlife(region)).toEqual([]);
-      expect(explorationAssets(region).some(isCreatureAsset)).toBe(false);
-    }
+  it('keeps indoors to the bakehouse cat and the open lake to its gulls, and every name its own', () => {
+    expect(regionWildlife('gathering-house')).toEqual([]);
+    expect(explorationAssets('gathering-house').some(isCreatureAsset)).toBe(false);
+    // One cat sits where the oven warms the floor, facing the room, and never leaves its place.
+    const [cat, ...others] = regionWildlife('bakehouse');
+    expect(others).toEqual([]);
+    expect(cat).toMatchObject({ asset: 'cat', roam: 0 });
+    expect(cat!.heading).toBeDefined();
+    expect(wildlifeAssets('bakehouse')).toEqual(['cat']);
     expect(wildlifeAssets('galilee-water')).toEqual(['gull']);
     const ids = regions.flatMap((region) => regionWildlife(region).map((c) => c.id));
     expect(new Set(ids).size).toBe(ids.length);

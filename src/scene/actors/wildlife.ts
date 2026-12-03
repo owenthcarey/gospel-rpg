@@ -26,7 +26,7 @@ import {
 } from '../../game/wildlife';
 import type { AssetLibrary, Model } from '../assets';
 
-/** Seconds a pose takes to settle into the next clip. */
+/** Seconds a pose takes to settle into the next clip, unless its kind says otherwise. */
 const BLEND = 0.22;
 const CLIP_OF = { idle: 'Idle', graze: 'Graze', walk: 'Walk' } as const;
 
@@ -42,6 +42,8 @@ interface Creature {
   /** The pose the last clip left behind, fading out over BLEND seconds. */
   previous: { node: TransformNode; position: Vector3; rotation: Quaternion }[];
   blend: number;
+  /** Seconds this animal takes over a change of clip. */
+  settle: number;
   /** Open ground for a walker, open water for a swimmer. */
   walkable: (p: Point) => boolean;
   ground: (x: number, z: number) => number;
@@ -84,8 +86,10 @@ export class WildlifeActivity {
         shy: kind.shy,
         appetite: kind.appetite,
         grazeTime: 4,
+        ...(kind.patience ? { patience: kind.patience } : {}),
       };
       const state = newCreature(placement.id, traits);
+      if (placement.heading !== undefined) state.heading = placement.heading;
       const model = library.instantiate(placement.asset, 'wildlife-' + placement.id);
       model.root.scaling.setAll(scale);
       const clips = new Map<CreatureClip, AnimationGroup>();
@@ -100,7 +104,8 @@ export class WildlifeActivity {
         clip: 'Idle',
         elapsed: 0,
         previous: [],
-        blend: BLEND,
+        blend: kind.settle ?? BLEND,
+        settle: kind.settle ?? BLEND,
         walkable,
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
@@ -279,9 +284,9 @@ export class WildlifeActivity {
     for (const other of c.clips.values()) if (other !== group && other.isStarted) other.stop();
     if (!group.isStarted) group.start(true).pause();
     group.goToFrame(group.from + (((c.elapsed % length) + length) % length) * fps);
-    if (c.blend < BLEND && !this.still) {
-      c.blend = Math.min(BLEND, c.blend + dt);
-      const weight = c.blend / BLEND;
+    if (c.blend < c.settle && !this.still) {
+      c.blend = Math.min(c.settle, c.blend + dt);
+      const weight = c.blend / c.settle;
       const eased = weight * weight * (3 - 2 * weight);
       for (const p of c.previous) {
         Vector3.LerpToRef(p.position, p.node.position, eased, p.node.position);

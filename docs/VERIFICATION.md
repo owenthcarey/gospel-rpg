@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Cat · 2026-12-03
+
+A grey cat with a white bib and socks was modelled and reviewed through Blender MCP (standing, mid-stride, seated from both sides, the back and above, and washing) and rebuilt headlessly: **63,432 bytes**, bringing the catalog to **106 models and 6,367,464 bytes (6.07 MiB)**. Review rejected two seated poses before the present one: hind legs laid flat on the ground looked detached from the body, and the tail stood up behind it. The thighs are now drawn up into the haunch with the shins slanting down to the paws, and the tail is rolled flat and swept round the left flank. At life size it was hard to pick out from the game camera, so it is grown 1.3 times, as the duck is. The first coat rendered nearly black and was lightened to slate.
+
+It sits by the oven in Hannah's bakehouse (the first animal indoors, so `explorationAssets` now loads a region's animals wherever it is), wanders by a doorway in the residential lanes and beside the farmhouse. Those regions keep 470,168, 109,076 and 104,236 bytes of their 768 KiB allowance; Capernaum, with 2,232 left, has no cat. Viewed in all three places, seated, washing and walking.
+
+New unit tests cover the longer rests (same rolls, 3.5 times the time), a cat that never leaves its place only sitting and washing with the traveler beside it, the bakehouse placement, and on a null engine its heading, shadow and stillness over a minute. A second case in `tests/e2e/wildlife.spec.ts` imports a bakehouse save and checks the single minimap dot, Pet Cat as the first option, both lines, that the dot never moves and that the journey is unchanged; it passes on desktop and phone Chromium. The full local check passes with **1,897 unit tests / 115 files**, and the thirteen desktop rendering-budget cases pass with the cat in the bakehouse and the lanes.
+
 ## Dog's coat · 2026-12-03
 
 The dog's sandy coat nearly matched the trodden paths it keeps to, so it all but vanished on them from the game camera. It is now ginger; the model is the same 62,760 bytes. Viewed on a lane path.
