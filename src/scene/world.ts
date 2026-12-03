@@ -112,6 +112,7 @@ import { PausedCadence } from './presentation/cadence';
 import { VILLAGE_PATHS } from '../content/terrain';
 import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
+import { WildlifeActivity } from './actors/wildlife';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -143,6 +144,8 @@ export interface WorldCallbacks {
     /** The traveler's head on screen, for overhead speech. */
     head?: { x: number; y: number },
   ) => void;
+  /** Where the region's animals stand, for the minimap's yellow dots. */
+  creatures?: (points: Point[]) => void;
 }
 /** The shared lifecycle of optional exploration controllers. Ticks keep their own inputs. */
 interface WorldActivity {
@@ -241,6 +244,7 @@ export class World {
   private walkRamp = 0;
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
+  private wildlife?: WildlifeActivity;
   private pendingRotation = 0;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
@@ -525,6 +529,13 @@ export class World {
     if (this.state.region === 'capernaum')
       this.harbor = new HarborPresentation(this.scene, this.library);
     this.everyday = new EverydayActivity(this.library, this.actors, this.state, this.actorGround);
+    this.wildlife = new WildlifeActivity(
+      this.library,
+      this.state.region as ExplorationRegion,
+      (p) => this.grid.walkable(p),
+      this.actorGround,
+      (root, radius, length) => this.stage.contact.add(root, radius, length),
+    );
     this.workView = new WorkPresentation(this.scene, this.camera, this.canvas);
     this.player = new TransformNode('player', this.scene);
     const playerModel = this.library.instantiate('traveler', 'traveler');
@@ -773,6 +784,7 @@ export class World {
       this.connection,
       this.galilee,
       this.everyday,
+      this.wildlife,
       harbor && { update: (state: GameState) => harbor.update(state.harbor) },
     ];
     return all.filter((a): a is WorldActivity => Boolean(a));
@@ -1516,6 +1528,7 @@ export class World {
         if ((id !== 'amos' || !this.neighborhood) && !this.everyday?.owns(id))
           actor.tick(dt, this.reducedMotion);
       this.everyday?.tick(dt, this.position);
+      this.wildlife?.tick(dt, this.travelerBoat ? undefined : this.position);
       const dx =
         Number(this.keys.has('d') || this.keys.has('arrowright')) -
         Number(this.keys.has('a') || this.keys.has('arrowleft'));
@@ -1783,6 +1796,21 @@ export class World {
       this.scene.getTransformMatrix(),
       this.camera.viewport.toGlobal(width, height),
     );
+    this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
+    const animal = this.wildlife?.nearest(this.position);
+    if (animal) {
+      const at = Vector3.Project(
+        animal.middle,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // Where the nearest animal is on the page, so a browser check can point at it.
+      this.setData(
+        'nearestAnimal',
+        `${animal.asset} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('nearestAnimal', '');
     this.callbacks.frame(
       this.position,
       labels,

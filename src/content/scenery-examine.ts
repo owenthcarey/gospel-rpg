@@ -8,10 +8,20 @@ import type { AssetId } from './assets';
 export interface SceneryExamine {
   name: string;
   text: string;
+  /** People and animals read in yellow in Choose Option, as creatures do in the classic games. */
+  living?: true;
 }
 
 export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamine>>> = {
-  villager: { name: 'Villager', text: 'One of the people of Capernaum, busy with the morning.' },
+  villager: {
+    name: 'Villager',
+    text: 'One of the people of Capernaum, busy with the morning.',
+    living: true,
+  },
+  goat: { name: 'Goat', text: 'It would eat the nets too, if anyone let it.', living: true },
+  sheep: { name: 'Sheep', text: 'A fat-tailed sheep, wearing next winter’s cloak.', living: true },
+  donkey: { name: 'Donkey', text: 'Patient, sturdy and in no hurry at all.', living: true },
+  hen: { name: 'Hen', text: 'She is quite sure something here is worth eating.', living: true },
   house: { name: 'House', text: 'A small stone house with a flat roof.' },
   house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },
   market: { name: 'Market stall', text: 'A striped awning keeps the sun off the goods.' },

@@ -14,6 +14,7 @@ import { approachPath } from '../../src/game/navigation';
 import { obstacles, isLand, activeInteractables } from '../../src/content/region';
 import { stationPose, VILLAGE_STATIONS, stationActive } from '../../src/game/harbor/activity';
 import { explorationAssets } from '../../src/content/inventories';
+import { wildlifeAssets } from '../../src/content/wildlife';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { campaignGoal } from '../../src/game/campaign/objectives';
 import { parseHarbor } from '../../src/persistence/harbor';
@@ -200,7 +201,12 @@ describe('ordinary village activity and budgets', () => {
         ? []
         : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id))
-        expect(explorationAssets(id as ExplorationRegion), id).toEqual([...old.assets, ...cover]);
+        // Animals join the outdoor regions that show them, after the ground cover.
+        expect(explorationAssets(id as ExplorationRegion), id).toEqual([
+          ...old.assets,
+          ...cover,
+          ...wildlifeAssets(id as ExplorationRegion),
+        ]);
       else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
           expect.arrayContaining(old.assets),

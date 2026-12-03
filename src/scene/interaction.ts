@@ -363,7 +363,7 @@ export class InteractionFeedback {
       );
     else if (scenery)
       this.option(
-        { name: scenery.name, kind: scenery.name === 'Villager' ? 'person' : 'object' },
+        { name: scenery.name, kind: scenery.living ? 'person' : 'object' },
         () => this.input.notice(scenery.text),
         'Examine',
       );

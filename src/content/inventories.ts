@@ -9,13 +9,14 @@ import type { ExplorationRegion } from '../game/campaign/types';
 import { isRoadRegion } from '../game/road/types';
 import { roadPlaces } from './road/places';
 import { villageAssets } from './harbor/scenery';
+import { wildlifeAssets } from './wildlife';
 
 /** RFC-011: outdoor spaces also scatter the shared ground-cover kit. */
 export function explorationAssets(region: ExplorationRegion): AssetId[] {
   const base = regionAssets(region);
   const outdoor =
     region !== 'galilee-water' && region !== 'gathering-house' && region !== 'bakehouse';
-  return outdoor ? [...new Set([...base, ...GROUND_COVER])] : base;
+  return outdoor ? [...new Set([...base, ...GROUND_COVER, ...wildlifeAssets(region)])] : base;
 }
 /** Interiors only load their own architecture, actors and activity props. */
 function regionAssets(region: ExplorationRegion): AssetId[] {
