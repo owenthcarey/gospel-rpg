@@ -6,6 +6,7 @@ import { isLand, obstacles } from '../../src/content/region';
 import { sceneryExamine } from '../../src/content/scenery-examine';
 import {
   CREATURE_KINDS,
+  CREATURE_TOUCH,
   regionWildlife,
   waters,
   wildlife,
@@ -21,6 +22,7 @@ import {
   keepApart,
   newCreature,
   nextRandom,
+  stepAside,
   stepCreature,
   type CreatureState,
   type CreatureTraits,
@@ -280,6 +282,25 @@ describe('where the animals are', () => {
       }
     }
     expect(Object.keys(waters).sort()).toEqual(['capernaum', 'reed-landing', 'sheltered-cove']);
+  });
+  it('lets the traveler pet what can be reached, and only that', () => {
+    for (const asset of CREATURE_ASSETS) {
+      const touch = CREATURE_TOUCH[asset];
+      // A duck on the water is out of reach; everything on land can be approached.
+      expect(Boolean(touch), asset).toBe(!CREATURE_KINDS[asset].swims);
+      if (!touch) continue;
+      expect(touch.verb).toBe('Pet');
+      expect(touch.text).toMatch(/^(You|The) .+\.$/);
+      // An animal that flees must be one that moves and minds being crowded.
+      if (touch.flees) expect(CREATURE_KINDS[asset].shy).toBeGreaterThan(0);
+    }
+    const t = traits();
+    const hen = { ...newCreature('hen-9', t), time: 60 };
+    const away = stepAside(hen, t, open, { x: 1.2, z: 0 })!;
+    expect(away.mood).toBe('walk');
+    expect(away.startled).toBe(true);
+    expect(far(away.target!, { x: 1.2, z: 0 })).toBeGreaterThan(far(hen, { x: 1.2, z: 0 }));
+    expect(stepAside(hen, t, () => false, { x: 1.2, z: 0 })).toBeUndefined();
   });
   it('gives every kind its habits and a living Examine line', () => {
     for (const asset of CREATURE_ASSETS) {

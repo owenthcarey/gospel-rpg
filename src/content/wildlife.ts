@@ -49,6 +49,22 @@ export const CREATURE_KINDS: Readonly<
   },
 };
 
+/**
+ * What reaching out to an animal comes to. The traveler walks over first; a kind that
+ * `flees` hurries off instead of being touched. Ducks stay out of reach on the water.
+ */
+export const CREATURE_TOUCH: Readonly<
+  Partial<Record<CreatureAsset, { verb: 'Pet'; text: string; flees?: true }>>
+> = {
+  goat: { verb: 'Pet', text: 'You scratch the goat between its horns. It leans into your hand.' },
+  sheep: { verb: 'Pet', text: 'You pat the sheep. Its wool is thick, and warm from the sun.' },
+  donkey: {
+    verb: 'Pet',
+    text: 'You rub the donkey’s nose. It flicks an ear and stays where it is.',
+  },
+  hen: { verb: 'Pet', text: 'The hen will have none of it.', flees: true },
+};
+
 /** Where a region's ducks may paddle, and how high its water lies. */
 export interface Water {
   open: (p: Point) => boolean;

@@ -120,7 +120,7 @@ function wander(
 }
 
 /** A short hurry directly away from the traveler, bending aside if the way is blocked. */
-function stepAside(
+export function stepAside(
   s: CreatureState,
   traits: CreatureTraits,
   walkable: (p: Point) => boolean,

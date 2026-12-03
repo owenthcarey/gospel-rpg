@@ -113,7 +113,7 @@ import { VILLAGE_PATHS } from '../content/terrain';
 import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
-import { waters } from '../content/wildlife';
+import { CREATURE_TOUCH, waters } from '../content/wildlife';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -246,6 +246,8 @@ export class World {
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
   private wildlife?: WildlifeActivity;
+  /** The animal the traveler is walking over to pet. */
+  private petting?: string;
   private pendingRotation = 0;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
@@ -1058,6 +1060,18 @@ export class World {
       walk,
       movementLabel: this.state.region === 'galilee-water' ? 'Steer here' : 'Walk here',
       examine: (place) => examineText(place, this.state),
+      touch: (mesh) => {
+        const animal = this.wildlife?.owner(mesh);
+        const touch = animal && CREATURE_TOUCH[animal.asset];
+        if (!animal || !touch || this.travelerBoat) return undefined;
+        return {
+          verb: touch.verb,
+          act: (click) => {
+            this.callbacks.manualMove?.();
+            if (this.pet(animal.id) && click) this.interactionFeedback?.accepted('object', click);
+          },
+        };
+      },
       notice: this.callbacks.notice,
       cancelTap: () => this.explorationInput?.cancelTap(),
     });
@@ -1076,6 +1090,62 @@ export class World {
     this.cleanup.push(() => this.explorationInput?.dispose());
   }
 
+  /**
+   * Walk over to an animal and reach out to it. Cosmetic: the animal waits while the
+   * traveler comes, and nothing about it is saved.
+   */
+  pet(id: string): boolean {
+    const at = this.wildlife?.at(id);
+    if (this.paused || this.travelerBoat || !at) return false;
+    this.clearSeatedAction();
+    const reach = this.wildlife!.reach(id);
+    if (distance(this.position, at) < reach) {
+      this.stop();
+      this.finishPet(id);
+      return true;
+    }
+    const path = smoothPath(
+      this.grid,
+      this.position,
+      approachPath(this.grid, this.position, at, reach),
+    );
+    if (!path.length) {
+      this.callbacks.notice('There is no clear path to it.');
+      return false;
+    }
+    this.path = path;
+    this.destination = undefined;
+    this.petting = id;
+    this.wildlife?.hold(id, 40);
+    const end = path.at(-1)!;
+    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.setEnabled(true);
+    this.showRoute();
+    return true;
+  }
+  /** Going somewhere else instead: the animal is free to wander again. */
+  private dropPet(): void {
+    if (this.petting) this.wildlife?.hold(this.petting, 1);
+    this.petting = undefined;
+  }
+  private finishPet(id: string): void {
+    const at = this.wildlife?.at(id);
+    const animal = this.wildlife?.kind(id);
+    const touch = animal && CREATURE_TOUCH[animal];
+    if (!at || !touch) return;
+    if (distance(this.position, at) > 2.6) {
+      this.callbacks.notice('It has wandered off.');
+      return;
+    }
+    this.face(at);
+    if (touch.flees) this.wildlife?.startle(id, this.position);
+    else {
+      this.wildlife?.hold(id, 5);
+      // Stoop for the small ones; a donkey's nose is at hand height.
+      this.emote(animal === 'donkey' ? 'Use' : 'PickUp');
+    }
+    this.callbacks.notice(touch.text);
+  }
   walkTo(target: Point): boolean {
     if (this.paused) return false;
     const path = smoothPath(this.grid, this.position, findPath(this.grid, this.position, target));
@@ -1090,6 +1160,7 @@ export class World {
     this.clearSeatedAction();
     this.path = path;
     this.destination = undefined;
+    this.dropPet();
     const end = path.at(-1)!;
     this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
@@ -1107,6 +1178,7 @@ export class World {
       return;
     }
     this.clearSeatedAction();
+    this.dropPet();
     if (distance(this.position, target) < 2.35) {
       this.stop();
       this.face(target);
@@ -1544,6 +1616,7 @@ export class World {
         if (this.path.length) this.routeDots.forEach((dot) => dot.setEnabled(false));
         this.path = [];
         this.destination = undefined;
+        this.dropPet();
         this.marker.setEnabled(false);
         const forward = new Vector3(-Math.cos(this.camera.alpha), 0, -Math.sin(this.camera.alpha));
         const right = new Vector3(forward.z, 0, -forward.x);
@@ -1583,6 +1656,9 @@ export class World {
             this.face(target);
             this.callbacks.interact(target.id);
           }
+          const animal = this.petting;
+          this.petting = undefined;
+          if (animal) this.finishPet(animal);
         }
       }
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;

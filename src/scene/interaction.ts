@@ -1,3 +1,4 @@
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
@@ -33,6 +34,8 @@ interface InteractionOptions {
   walk: (point: Point, click?: ScreenClick) => void;
   movementLabel?: 'Walk here' | 'Steer here';
   examine?: (place: Interactable) => string;
+  /** A second thing to do with living scenery, such as petting an animal. */
+  touch?: (mesh: AbstractMesh) => { verb: string; act: (click?: ScreenClick) => void } | undefined;
   notice: (message: string) => void;
   cancelTap: () => void;
 }
@@ -324,14 +327,19 @@ export class InteractionFeedback {
       this.clearHover();
   };
   /** Scenery is unpickable for speed; a right-click alone looks for something to examine. */
-  private scenery(x: number, y: number, ground?: number): SceneryExamine | undefined {
+  private scenery(
+    x: number,
+    y: number,
+    ground?: number,
+  ): { examine: SceneryExamine; mesh: AbstractMesh } | undefined {
     const rect = this.input.canvas.getBoundingClientRect();
     const hit = this.input.scene.pick(x - rect.left, y - rect.top, (mesh) =>
       Boolean(examinable(mesh)),
     );
     if (!hit?.hit || !hit.pickedMesh || (ground !== undefined && hit.distance > ground + 0.05))
       return undefined;
-    return examinable(hit.pickedMesh);
+    const examine = examinable(hit.pickedMesh);
+    return examine && { examine, mesh: hit.pickedMesh };
   }
   private open(x: number, y: number, target: EventTarget | null, click?: ScreenClick) {
     const label = this.label(target);
@@ -342,7 +350,9 @@ export class InteractionFeedback {
       !label && pick?.pickedPoint && pick.pickedMesh?.metadata?.ground
         ? { x: pick.pickedPoint.x, z: pick.pickedPoint.z }
         : undefined;
-    const scenery = !label && !place ? this.scenery(x, y, ground && pick?.distance) : undefined;
+    const found = !label && !place ? this.scenery(x, y, ground && pick?.distance) : undefined;
+    const scenery = found?.examine;
+    const touch = found && scenery?.living ? this.input.touch?.(found.mesh) : undefined;
     if (!place && !ground && !scenery) return;
     this.menu.replaceChildren();
     const heading = document.createElement('div');
@@ -351,6 +361,8 @@ export class InteractionFeedback {
     this.menu.append(heading);
     this.returnFocus = label ?? this.input.canvas;
     if (place) this.option(place, () => this.input.navigate(place.id, click));
+    if (touch && scenery)
+      this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
     if (ground || place)
       this.option(this.input.movementLabel ?? 'Walk here', () =>
         this.input.walk(ground ?? place!, click),

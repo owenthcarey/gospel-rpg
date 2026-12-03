@@ -13,6 +13,7 @@ import type { Point, Settings } from '../../game/types';
 import {
   keepApart,
   newCreature,
+  stepAside,
   stepCreature,
   type CreatureState,
   type CreatureTraits,
@@ -38,6 +39,8 @@ interface Creature {
   /** Open ground for a walker, open water for a swimmer. */
   walkable: (p: Point) => boolean;
   ground: (x: number, z: number) => number;
+  /** Seconds it will still stand quietly for the traveler's hand. */
+  calm: number;
 }
 
 /**
@@ -85,6 +88,7 @@ export class WildlifeActivity {
         blend: BLEND,
         walkable,
         ground: kind.swims ? () => water!.level : ground,
+        calm: 0,
       };
       const room = kind.shadow[0] * scale * 1.3;
       creature.walkable = keepApart(
@@ -128,6 +132,49 @@ export class WildlifeActivity {
     middle.y += CREATURE_KINDS[asset].middle * scale;
     return { id, asset, middle };
   }
+  /** Which animal a picked mesh belongs to, if any. */
+  owner(mesh: { parent: unknown } | null): { id: string; asset: CreatureAsset } | undefined {
+    for (let node = mesh; node; node = node.parent as { parent: unknown } | null) {
+      const found = this.creatures.find((c) => c.model.root === node);
+      if (found) return { id: found.placement.id, asset: found.placement.asset };
+    }
+    return undefined;
+  }
+  kind(id: string): CreatureAsset | undefined {
+    return this.creatures.find((creature) => creature.placement.id === id)?.placement.asset;
+  }
+  /** How near the traveler should stand to reach it: its body's half-width and an arm. */
+  reach(id: string): number {
+    const c = this.creatures.find((creature) => creature.placement.id === id);
+    return c ? 1.3 + CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) : 1.6;
+  }
+  /** Where one animal stands now. */
+  at(id: string): Point | undefined {
+    const c = this.creatures.find((creature) => creature.placement.id === id);
+    return c && { x: c.state.x, z: c.state.z };
+  }
+  /** Stand quietly where it is for a while, whoever comes near. */
+  hold(id: string, seconds: number): void {
+    const c = this.creatures.find((creature) => creature.placement.id === id);
+    if (!c || this.still) return;
+    c.calm = seconds;
+    c.state = {
+      ...c.state,
+      mood: 'idle',
+      time: seconds,
+      target: undefined,
+      startled: false,
+    };
+  }
+  /** Hurry away from a point at once; false if it has nowhere to go. */
+  startle(id: string, from: Point): boolean {
+    const c = this.creatures.find((creature) => creature.placement.id === id);
+    if (!c || this.still) return false;
+    c.calm = 0;
+    const away = stepAside(c.state, c.traits, c.walkable, from);
+    if (away) c.state = away;
+    return !!away;
+  }
   /** A soft ring on the water round each swimmer, wider while it paddles. */
   ripples(): { x: number; z: number; radius: number; strength: number }[] {
     return this.creatures
@@ -147,7 +194,9 @@ export class WildlifeActivity {
     if (this.still) return;
     for (const c of this.creatures) {
       const before = c.state;
-      c.state = stepCreature(before, c.traits, dt, c.walkable, traveler);
+      c.calm = Math.max(0, c.calm - dt);
+      // A calmed animal lets the traveler come right up to it.
+      c.state = stepCreature(before, c.traits, dt, c.walkable, c.calm > 0 ? undefined : traveler);
       const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
       this.pose(c, dt, moved);
     }

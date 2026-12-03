@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { sceneryExamine } from '../../src/content/scenery-examine';
-import { regionWildlife } from '../../src/content/wildlife';
+import { CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
 import { newGame } from '../../src/game/types';
 import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
 
@@ -11,7 +11,7 @@ const dots = (page: Page) =>
     ),
   );
 
-test('village animals wander as yellow dots, answer Examine and leave the journey alone', async ({
+test('village animals wander as yellow dots, answer Examine and Pet and leave the journey alone', async ({
   page,
   isMobile,
 }) => {
@@ -47,6 +47,15 @@ test('village animals wander as yellow dots, answer Examine and leave the journe
     await expect(page.getByRole('dialog')).toBeHidden();
     // Examining an animal is a look, never a walk.
     await expect(player).toHaveAttribute('transform', position!);
+
+    // Petting one is a walk over to it, then a pat.
+    await page.mouse.click(x!, y!, { button: 'right' });
+    await expect(menu.getByRole('menuitem').first()).toHaveText('Pet Donkey');
+    await menu.getByRole('menuitem', { name: 'Pet Donkey', exact: true }).click();
+    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text, {
+      timeout: 30_000,
+    });
+    await expect(player).not.toHaveAttribute('transform', position!);
   }
 
   // Reduce motion holds every animal where it stands.
@@ -59,6 +68,7 @@ test('village animals wander as yellow dots, answer Examine and leave the journe
   expect(await dots(page)).toEqual(held);
 
   const after = await exported(page);
-  expect(after).toEqual({ ...before, playTime: after.playTime });
+  // Only the clock and where the traveler stands may differ: animals change no journey data.
+  expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
   expect(errors).toEqual([]);
 });
