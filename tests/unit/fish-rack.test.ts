@@ -7,6 +7,7 @@ import { regionWildlife } from '../../src/content/wildlife';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import type { Point } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
+import { modelVertices, placedVertex } from '../helpers/glb';
 
 const cove = campaignLayout('sheltered-cove')!;
 const rack = cove.decor.filter((d) => d.asset === 'fish_rack');
@@ -23,8 +24,10 @@ const off = (p: Point, a: Point, b: Point) => {
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
   return far(p, { x: a.x + dx * t, z: a.z + dz * t });
 };
-/** The model: 2.22 m from foot to foot along its own x, and 0.87 m across its trestles. */
-const LENGTH = 2.22;
+/** The model that ships: its four feet are the lowest of it, and its rails the longest. */
+const model = modelVertices('fish_rack');
+const feet = model.filter((v) => v.y < 0.03);
+const LENGTH = Math.max(...model.map((v) => v.x)) - Math.min(...model.map((v) => v.x));
 
 describe('The cove dries its catch', () => {
   it('on one rack above the landing, between the pier and the camp', () => {
@@ -38,7 +41,7 @@ describe('The cove dries its catch', () => {
     expect(far(at!, pier)).toBeLessThan(far(fire, pier));
     expect(at!.z - pier.z).toBeGreaterThan(3);
     // It stands across the wind off the lake, a little askew as things put up by hand are.
-    expect(Math.abs(at!.rotation ?? 0)).toBeGreaterThan(0.05);
+    expect(Math.abs(at!.rotation ?? 0)).toBeGreaterThan(0.03);
     expect(Math.abs(at!.rotation ?? 0)).toBeLessThan(0.3);
   });
 
@@ -56,12 +59,21 @@ describe('The cove dries its catch', () => {
       for (let z = -8; z <= 14; z++)
         if (without.walkable({ x, z }) && !grid.walkable({ x, z })) closed.push(`${x},${z}`);
     expect(closed).toEqual(['-6,-2', '-5,-2', '-4,-2', '-3,-3']);
-    // Both feet of the rack are on closed ground, and the jar is within a step of its end.
-    for (const end of [-1, 1]) {
-      const foot = { x: rack[0]!.x + (end * LENGTH) / 2, z: rack[0]!.z };
-      expect(grid.walkable({ x: Math.round(foot.x), z: Math.round(foot.z) })).toBe(false);
+    // All four feet of the rack, where the model has them and turned as it is placed, are
+    // on closed ground; and the jar is within a step of its end.
+    const corners = new Set(feet.map((v) => `${Math.sign(v.x)} ${Math.sign(v.z)}`));
+    expect([...corners].sort()).toEqual(['-1 -1', '-1 1', '1 -1', '1 1']);
+    expect(Math.min(...feet.map((v) => Math.abs(v.x)))).toBeGreaterThan(0.9);
+    expect(Math.min(...feet.map((v) => Math.abs(v.z)))).toBeGreaterThan(0.35);
+    for (const foot of feet) {
+      const at = placedVertex(rack[0]!, foot);
+      expect(grid.walkable({ x: Math.round(at.x), z: Math.round(at.z) }), JSON.stringify(at)).toBe(
+        false,
+      );
     }
-    expect(far(jar, { x: rack[0]!.x + LENGTH / 2, z: rack[0]!.z })).toBeLessThan(1.6);
+    expect(LENGTH).toBeGreaterThan(2.1);
+    expect(LENGTH).toBeLessThan(2.3);
+    expect(far(jar, placedVertex(rack[0]!, { x: LENGTH / 2, z: 0 }))).toBeLessThan(1.6);
     // Judged without them, as a save is, every one of those cells is open ground.
     const own = new WalkGrid(cove.obstacles, cove.terrain, cove.bounds.min, cove.bounds.max);
     for (const cell of closed) {

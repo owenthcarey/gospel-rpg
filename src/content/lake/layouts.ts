@@ -114,7 +114,7 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'reed_bank', x: -8, z: -9 },
       // What the boats brought in: the catch split and hung to dry in the wind above the
       // landing, and the salt jar it was dressed from.
-      { asset: 'fish_rack', x: -5, z: -2, rotation: 0.18, blocks: { width: 2, depth: 0.5 } },
+      { asset: 'fish_rack', x: -5, z: -2, rotation: 0.05, blocks: { width: 2, depth: 0.5 } },
       { asset: 'amphora', x: -3, z: -3, scale: 0.9, blocks: { width: 0.6, depth: 0.6 } },
     ],
   },
