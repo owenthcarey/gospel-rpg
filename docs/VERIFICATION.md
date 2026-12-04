@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A host's name over the host · 2026-12-04
+
+On the way home, each return place stands a metre from the person it returns to. Standing there, the place's name took the space over Leah's head and pushed hers up over the drying rack, as if the rack were Leah. A nearby person already kept their space over a nearest place at the very same point; now they do over one within a step (`SHARED_SPOT`, 1.25 m), and the place's name moves instead. `tests/unit/interface-hud.test.ts` holds Leah and her room to it. Checked in game at the olive shade; the label specs pass on desktop and phone.
+
 ## Both faces in a conversation · 2026-12-04
 
 Speaking with someone kept the camera's own bearing, so a traveler who walked up from the camera's side stood squarely in front of the person and hid them: at the olive shade Leah was hidden behind the traveler's back for her whole conversation, and olive crowns near the camera walled off the bottom of the shot. The conversation camera now turns, only when it must and on the side it was already on, until the line between the two is at least 60° off its view, and leaves low across the near part of a conversation shot fade as leaves in its way already did. Walls and buildings keep their own fade. `tests/unit/conversation-side.test.ts` holds both. Checked in game with Leah, Ruth and Simon.

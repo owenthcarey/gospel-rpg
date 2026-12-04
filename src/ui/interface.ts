@@ -76,6 +76,7 @@ import {
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
+  sharesSpot,
   toastKind,
   TOAST_ICONS,
   type LabelState,
@@ -845,7 +846,7 @@ export class Interface {
           const personSharesPoint =
             this.labelNodes.get(label.id)?.classList.contains('place') &&
             !!point &&
-            nearbyPeople.some((person) => person.x === point.x && person.z === point.z);
+            nearbyPeople.some((person) => sharesSpot(person, point));
           return {
             ...label,
             priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
