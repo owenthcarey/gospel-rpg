@@ -2,6 +2,33 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Saves standing where new scenery is · 2026-12-03
+
+Probing the wheat field showed a fault this branch had already pushed. A road or lake save is refused unless its traveler, a waiting companion and every remembered standing place are on open, reachable ground, and that is judged against each layout's own `obstacles`. The cove's fire had been given its obstacle there, so a journey saved on the four cells where the fire now burns, or one that had ever left the cove from them, would have been refused whole as "inconsistent lake travel or Gospel progress"; the farm's stooks would have done the same. The project already had the rule for this ("new furniture is resolved by the runtime grid; the historical save terrain stays valid") and the fire had not followed it.
+
+New scenery now closes ground through `Decor.blocks`, which only the running game's grid reads (`layoutObstacles`), and the fire, the lamp and the stooks use it. The layouts that judge saves are byte-for-byte what they are on `main`. `tests/unit/save-terrain.test.ts` loads a cove save and a farm save from every cell round the fire and the stooks, checks the game then stands the traveler on open ground within a step or two, and pins a digest of each road and lake layout's `obstacles` so the next addition cannot go in the wrong place unnoticed. With the fire's obstacle put back in the cove's layout that test fails with the refusal quoted above.
+
+## Wheat field at the roadside farm · 2026-12-03
+
+A review of every region from above found the roadside farm growing nothing: a house, a shelter, olives and animals on a lawn. It now has a wheat field west of the road in. The standing wheat is one small model, a 0.9 m length of sown row modelled and reviewed through Blender MCP (`tools/blender/crops.py`, `npm run assets:build:crops`; **23,964 bytes**, 304 triangles), repeated along furrows by a pure seeded function and drawn as one thin-instanced submission on a band of turned earth. The west end is reaped: the same piece squashed to stubble, with gaps, and two stooks of bound sheaves (`sheaf`, **36,872 bytes**, 516 triangles). The catalog is now **110 models and 6,486,684 bytes (6.19 MiB)**; the farm keeps 43,400 bytes of its allowance.
+
+Live review at the farm showed the rows reading as rows from the game's height, the traveler wading waist-deep through them, and "Walk here / Examine Wheat" on a right-click anywhere in the standing crop. The first stubble was squashed so flat it read as scattered gold leaf, and the stooks stood barely knee-high; the stubble was raised and the stooks made a third larger. The field is open ground and no obstacle. Ground cover keeps half a meter clear of it, and the neighbourhood map draws it as a grain-coloured patch under the paths.
+
+`tests/unit/field.test.ts` holds the rows on their own earth and a stride apart, the lengths end to end without overlap, the same field on every visit, stubble only behind the cut, the field clear of every path, place, resting spot, older obstacle and animal's ground at the farm, the stooks on the reaped end, and the patch on the map. `tests/e2e/field.spec.ts` passes on desktop and phone Chromium: wheat and sheaves are drawn at High and Low within the draw-call budgets, the minimap shows one patch, a right-click offers Walk here first and Examine Wheat, a plain click walks the traveler in, and the exported journey is unchanged.
+
+## Second review of the animal fixes · 2026-12-03
+
+Another reviewer was given the commit that fixed the first review's seven findings and asked whether the fixes held. It ran the real controller for forty minutes in each region with a dog and reported four faults, each confirmed against the code and fixed:
+
+1. **A dog going home and a sheep shooed off its ground could stand nose to nose for good,** each closing the other's way: 63 seconds in its Capernaum run, ended only by the traveler coming back, and 37 seconds at the gate of Nain. Ways were bent only round animals that never move. They are now bent round whoever stands within three meters as the way is planned.
+2. **A way bent round an animal could be one the walk would refuse.** Beginning beside the animal with the nearer side shut, it crossed in front of its nose; a turn could be left inside an animal's room; the way round one animal could pass through a second; and open ground was sampled every 0.1 m, which missed a wall's corner. A way round is now taken only if `keepApart` would let every leg of it pass (`crowds`), turns are moved out of a room first, legs are bent again while that changes anything, and ground is checked every 0.03 m, as finely as a step.
+3. **Clicking a second animal that could not be reached let the first go** and still walked to it for nothing. The first is kept until the second has a path.
+4. **A following dog with no way in hand asked for one on every frame,** up to thirteen times a second as the traveler passed an obstacle. It asks twice a second at most.
+
+It also noted that a dog held for a hand stood a second rest after being let go; it is given none now.
+
+The reviewer's forty-minute run was kept as a test: `tests/unit/wildlife-scene.test.ts` walks a seeded traveler about each of the three regions for twenty minutes of the scene's own controller and requires that the dog is never off its ground without interest for 25 seconds, never inside the tethered animal's room, never asks for more than four ways in a second and follows more than eight times. Against the code before these fixes it fails in all three regions (63.5 s, seven requests in a second, 37.2 s); with them the longest spell is under ten seconds, which is a walk home. Further tests cover each detour case, the nose-to-nose meeting (which fails without the bending), the request cap and the second animal.
+
 ## Independent review of the animal code · 2026-12-03
 
 A second reviewer was given the branch's runtime source without this record's conclusions and asked for correctness bugs only. It found seven, each then confirmed against the code and fixed:
