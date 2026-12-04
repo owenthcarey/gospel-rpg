@@ -103,6 +103,7 @@ try:
     export('olive')
 
     # Palm: a ringed, gently curving trunk with drooping, notched fronds and a date cluster.
+    # (The palm that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(2203)
     rings = []
     for i in range(9):

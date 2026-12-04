@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A date palm · 2026-12-04
+
+The palms by the Capernaum shore and at the landing had crowns of nine broad flat blades that read from the game camera as a paper umbrella on a stick. The crops kit now builds `palm` as a date palm: a trunk ridged by old leaf bases, eleven feathered fronds of narrow leaflets on a rib, three dead fronds hung under the crown and two strings of dates. A first build laid each leaflet along the whole of its length of rib, which drew each frond as a serrated arrowhead; each leaflet now springs from the outer part of its length, so they stand apart as a feather's barbs. A brown knob at the heart of the crown showed from above between the young fronds, and is now green. It was looked at in Blender beside the first palm and in the game by the Capernaum shore, where its shadow falls on the grass as fronds.
+
+`tests/unit/palm.test.ts` checks that it stands and leans as the first did, within its reach, that its fronds are many small leaflets in more than one green, that the dead fronds hang below the green ones, and that the dates are in the crown; the foliage-fading tests still fade it when it stands between the camera and the traveler. The model is 526 triangles and 46,976 bytes, 8,384 more than the first; Capernaum keeps 1,340 bytes of its allowance. The other crops models rebuilt byte for byte. The catalog is 121 models and 6,979,512 bytes (6.66 MiB).
+
 ## One coast round the landing shores · 2026-12-04
 
 At the reed landing and the cove the lake met the land in a hard right angle where the landing's ground joins the far shore, and the lake bed under it stepped along the coast in little teeth. The water drew its coast from the two land boxes taken separately, and the bed found its distance to land by sampling a half-metre lattice, so the two disagreed and the bed's edge followed the lattice. Both now use one distance: the two boxes joined with a 4 m rounded blend, less the same wobble, so the bay's corner curves and the bed meets the water inside its foam band. It was looked at in the game at the reed crossing and the berthed cove.

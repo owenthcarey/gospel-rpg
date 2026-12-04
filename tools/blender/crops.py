@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-two static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-three static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -12,8 +12,8 @@ household's pair of grinding stones, `loom` is an upright loom leaned on a wall,
 held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
-`worktable`, `bench` and `stool` are a household's furniture, planked on a frame, and `crate` is
-a slatted crate. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+`worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
+a slatted crate and `palm` a date palm. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -119,6 +119,14 @@ CROP_PALETTE = {
     # A cypress: near-black green in its depths, a little lighter on the tufts the sun finds.
     'cypress_green': ('cypress_green', (.21, .35, .13)),
     'cypress_deep': ('cypress_deep', (.14, .26, .09)),
+    # A date palm: its trunk the grey-brown of old leaf bases, its fronds a bright feathered green,
+    # the oldest hung dead and straw-coloured below them, and its dates ripening orange.
+    'palm_bark': ('palm_bark', (.47, .37, .23)),
+    'palm_bark_dark': ('palm_bark_dark', (.30, .22, .13)),
+    'palm_leaf': ('palm_leaf', (.25, .43, .11)),
+    'palm_leaf_deep': ('palm_leaf_deep', (.14, .30, .07)),
+    'palm_dead': ('palm_dead', (.58, .47, .26)),
+    'palm_dates': ('palm_dates', (.66, .32, .09)),
     # Household furniture: planks of medium timber in two shades, darker legs and rails.
     'plank': ('furniture_top', (.36, .24, .13)),
     'plank_light': ('furniture_plank_light', (.42, .29, .16)),
@@ -139,7 +147,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate')
+           'crate', 'palm')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -906,6 +914,97 @@ def cypress():
         mesh('cypress_foliage', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(tris))], material)
 
 
+# The palm's trunk is as tall, and leans as far toward the water, as the first palm's did.
+PALM_HEIGHT = 3.76
+
+
+def palm_spine(z):
+    return Vector(((z / 4) ** 2 * .45, 0, z))
+
+
+def facing_up(a, b, c):
+    """A triangle wound so its face looks up: the camera sees the tops of the fronds."""
+    return (a, b, c) if (b - a).cross(c - a).z >= 0 else (a, c, b)
+
+
+def palm():
+    """A date palm: a trunk ridged by the bases of old leaves, a crown of feathered fronds, the
+    oldest hung dead below them, and dates hanging in it."""
+    rng = random.Random(2203)
+    sides = 6
+    # Each year's leaf bases leave a ridge: every band of the trunk swells to a lip under the next.
+    rings = [(palm_spine(-.04), .27, 0.0), (palm_spine(.18), .21, 0.0)]
+    bands = 8
+    for i in range(bands):
+        z0 = .18 + i * (PALM_HEIGHT - .18) / bands
+        z1 = z0 + (PALM_HEIGHT - .18) / bands
+        r = .2 - .045 * i / bands
+        rings.append((palm_spine(z0 + (z1 - z0) * .78), r * 1.12, i * .3))
+        rings.append((palm_spine(z1), r * .9, (i + 1) * .3))
+    tris = {'palm_bark': [], 'palm_bark_dark': []}
+    loops = []
+    for centre, radius, turn in rings:
+        loops.append([centre + Vector((math.cos(turn + k * math.tau / sides) * radius,
+                                       math.sin(turn + k * math.tau / sides) * radius, 0))
+                      for k in range(sides)])
+    for i in range(len(loops) - 1):
+        low, high = loops[i], loops[i + 1]
+        # The face of each band is lit bark; the short underside of its lip is in shadow.
+        material = 'palm_bark_dark' if i % 2 == 0 and i > 0 else 'palm_bark'
+        for k in range(sides):
+            nxt = (k + 1) % sides
+            tris[material] += [(low[k], low[nxt], high[nxt]), (low[k], high[nxt], high[k])]
+    crown = palm_spine(PALM_HEIGHT) + Vector((0, 0, .06))
+    # The heart the fronds spring from is green; from above it shows between them.
+    boss = ico_lump('palm_crown', crown - Vector((0, 0, .02)), (.2, .2, .16), 'palm_leaf_deep', rng)
+    jitter_lump(boss, rng, .03)
+    up = Vector((0, 0, 1))
+
+    def frond(angle, reach, rise, droop, width, fold, material, segments=10):
+        out = Vector((math.cos(angle), math.sin(angle), 0))
+        start = crown + out * .12
+        rib = [start + out * reach * (s / segments)
+               + up * (rise * math.sin(s / segments * math.pi * .8) - droop * (s / segments) ** 2)
+               for s in range(segments + 1)]
+        for s in range(1, segments + 1):
+            t = s / segments
+            a, b = rib[s - 1], rib[s]
+            along = (b - a).normalized()
+            side = along.cross(up).normalized()
+            lift = side.cross(along)
+            lift = lift if lift.z >= 0 else -lift
+            # Leaflets are short near the stalk, longest in the middle and short again at the tip,
+            # swept forward along the rib and folded up into a V that droops toward the tip.
+            length = width * math.sin(math.pi * (.14 + .78 * t)) * (.55 if s == segments else 1)
+            bend = fold - .75 * t
+            for hand in (1, -1):
+                across = side * hand * math.cos(bend) + lift * math.sin(bend)
+                tip = b + across * length + along * length * .5
+                # Each leaflet springs from the outer part of its length of rib, so they stand
+                # apart as a feather's barbs and not as one serrated blade.
+                tris[material].append(facing_up(a.lerp(b, .3), b, tip))
+
+    tris.update({'palm_leaf': [], 'palm_leaf_deep': [], 'palm_dead': []})
+    # The young fronds stand up out of the crown; the grown ones arch out and down past it.
+    for k in range(4):
+        frond(k * math.tau / 4 + .4 + rng.uniform(-.2, .2), rng.uniform(1.2, 1.45), .75, .25, .42, .5,
+              'palm_leaf')
+    for k in range(7):
+        frond(k * math.tau / 7 + rng.uniform(-.15, .15), rng.uniform(1.95, 2.3), .4, rng.uniform(1.0, 1.3),
+              .58, .4, 'palm_leaf_deep' if k % 2 else 'palm_leaf')
+    # The oldest fronds hang dead against the trunk under the crown, as nobody has cut them yet.
+    for angle in (1.1, 2.9, 4.6):
+        frond(angle + rng.uniform(-.2, .2), .55, .05, 1.35, .36, -.2, 'palm_dead', segments=7)
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh('palm_' + material, verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+    # Two strings of dates hang out of the crown between the fronds.
+    for angle in (.75, 3.6):
+        out = Vector((math.cos(angle), math.sin(angle), 0))
+        jitter_lump(ico_lump('palm_dates', crown + out * .26 - up * .32, (.13, .13, .19), 'palm_dates', rng),
+                    rng, .025)
+
+
 # The first furniture: (name, width, depth, height of the top's middle, planks across the top).
 FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2), ('stool', .55, .55, .5, 2))
 
@@ -1142,6 +1241,8 @@ def build():
             kit_common.export_static(name, str(OUT), report=shaded, strength=.36)
         crate()
         kit_common.export_static('crate', str(OUT), report=shaded, strength=.36)
+        palm()
+        kit_common.export_static('palm', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
