@@ -76,6 +76,7 @@ for i in range(11):
 box('shelter_mat', (0, .4, .025), (2.4, 1.5, .05), 'rope')
 export('farm_shelter')
 
+# (The split olive that ships is the crops kit's, `crops.py`, which the full build runs later.)
 def build_split_olive():
     """Broad olive facets retain the landmark's fork and original outer bounds."""
     from shading import bake_vertex_shading

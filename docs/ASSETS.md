@@ -370,6 +370,8 @@ The last three are the household's furniture, `worktable` (144 triangles, **9,82
 
 `bread_board` (289 triangles, **19,104 bytes**), in place of the Capernaum kit's (`capernaum.py`), lies on Hannah's table in the bakehouse and was a slab with three stretched octahedra on it and a pin behind it, off the board. It is now a scrubbed board of two pale planks dusted with flour, a lump of dough pushed out and folded back, two round loaves shaped and waiting, and the stick she works it with laid across the back. Its planks are paler than the table's, so it shows on it. It keeps the first one's footprint, and her hands reach it as they did. It costs 9,100 bytes more; the bakehouse keeps 437,608 of its allowance.
 
+`split_olive` (364 triangles, **27,196 bytes**), in place of the road kit's (`road.py`), stands by the roadside farm's shelter and was a fork carrying two great twenty-faced spheres, which read as green gems on a stick. It is now an old olive split by age, as Examine says: one twisting root parting into two halves that lean apart, the sky showing between them, each half carrying its limbs and a crown of clumps in the new olive's three greens, with a lower clump hung out from each shoulder. It keeps within the first one's reach and height. It costs 17,044 bytes more; the roadside farm keeps 6,624 of its allowance.
+
 ## The lake's edges
 
 `tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:

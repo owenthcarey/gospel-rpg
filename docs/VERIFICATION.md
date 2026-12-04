@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## An olive split by age · 2026-12-04
+
+The split olive at the roadside farm, which Examine calls split by age and still growing anyway, carried its leaves in two great twenty-faced spheres, the look the ordinary olive was rebuilt to lose. The crops kit now builds `split_olive` from the new olive's parts: one twisting root parting into two leaning halves, each with its own crown of clumps. Reviewed through Blender MCP, the first draft's crowns were sparse balls, its two low clumps hung in front of the split and hid it, and a light seam showed where the halves left the root; the crowns were drawn together, the low clumps moved out to each side, and the root closed over the crotch.
+
+`tests/unit/split-olive.test.ts` checks that it keeps within the first one's reach and height, that one root parts into two halves with nothing of either in the middle, and that each half carries a crown in at least three greens. The canopy-occlusion and road tests pass unchanged, and it was looked at in the game beside the farm's shelter. The roadside farm keeps 6,624 bytes of its allowance. The catalog is 121 models and 6,904,616 bytes (6.58 MiB).
+
 ## Hannah's bread board · 2026-12-04
 
 The board on Hannah's table had the same stretched octahedra for loaves that the bread for the road had, and its pin lay off the board behind it. The crops kit now builds `bread_board` as two pale planks dusted with flour, a lump of dough, two round loaves and the stick laid across the back. Reviewed through Blender MCP, the first draft's stick still floated off the board's back edge and its second patch of flour lay under a loaf, so both were moved; in the bakehouse its planks were the table's own brown and the board disappeared, so they were made paler.

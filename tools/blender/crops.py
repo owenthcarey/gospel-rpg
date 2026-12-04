@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty-nine static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -21,7 +21,8 @@ shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folde
 `basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread, and `mooring` a post with its rope hitched and
 coiled; `jug` and `amphora` are pots thrown on the wheel, `bread_bundle` loaves tied up in a
 cloth for the road and `net_folded` a fishing net folded in three for the boat; `bread_board` is
-Hannah's board, floured, with dough on it and the day's first loaves.
+Hannah's board, floured, with dough on it and the day's first loaves, and `split_olive` an old
+olive split in two by age.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -186,7 +187,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
-           'net_folded', 'bread_board')
+           'net_folded', 'bread_board', 'split_olive')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -916,6 +917,41 @@ def olive():
     jitter_lump(ico_lump('olive_leaves', top + Vector((.08, -.05, .95)), (.62, .58, .38), 'olive_crown_silver', rng),
                 rng, .09)
     jitter_lump(ico_lump('olive_leaves', top + Vector((-.3, .25, .7)), (.46, .44, .32), 'olive_crown', rng), rng, .07)
+
+
+def split_olive():
+    """An old olive split down its trunk by age: two halves leaning apart from one root, each
+    still carrying its limbs and its clumps of leaf, the sky showing between them."""
+    rng = random.Random(1171)
+    tube('split_root', (0, 0, 0), (0, 0, .62), .27, .25, 7, 'olive_bark', twist=.3)
+    flare = cone('split_root_flare', (0, 0, .1), .4, .24, .2, 'olive_bark', 7)
+    bm = bmesh.new()
+    bm.from_mesh(flare.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > .9], context='FACES_ONLY')
+    bm.to_mesh(flare.data)
+    bm.free()
+    for sign in (-1, 1):
+        # Each half leans out from the split and twists as it climbs.
+        half = [Vector((sign * .1, 0, .5)), Vector((sign * .3, .04, 1.0)), Vector((sign * .5, .1, 1.5)),
+                Vector((sign * .62, .1, 1.95))]
+        for i in range(3):
+            tube('split_half', half[i], half[i + 1], .17 - i * .025, .17 - (i + 1) * .025, 6, 'olive_bark',
+                 twist=.4, turn=.4 * i + (sign > 0))
+        top = half[-1]
+        limbs = ((Vector((sign * .95, -.1, 2.42)), Vector((sign * 1.06, -.1, 2.76)), (.6, .52, .42)),
+                 (Vector((sign * .55, .22, 2.65)), Vector((sign * .6, .25, 3.0)), (.62, .55, .42)),
+                 (Vector((sign * .9, .36, 2.2)), Vector((sign * .95, .4, 2.45)), (.48, .44, .34)))
+        for k, (end, clump, size) in enumerate(limbs):
+            tube('split_limb', top, end, .09, .055, 5, 'olive_bark', twist=.3)
+            material = ('olive_crown_silver', 'olive_crown', 'olive_crown_deep')[(k + (sign > 0)) % 3]
+            jitter_lump(ico_lump('split_leaves', clump, size, material, rng), rng, .08)
+        # A low limb from the half's shoulder, its clump hung out under the crown, clear of the split.
+        low = Vector((sign * .62, -.32, 1.82))
+        tube('split_limb', half[1], low, .08, .05, 5, 'olive_bark')
+        jitter_lump(ico_lump('split_leaves', low + Vector((sign * .12, -.06, .24)), (.42, .38, .3),
+                             'olive_crown_deep' if sign < 0 else 'olive_crown_silver', rng), rng, .07)
+    # The split: the root closes over where the halves part.
+    cone('split_crotch', (0, 0, .68), .25, .1, .14, 'olive_bark', 7)
 
 
 def cypress():
@@ -2006,6 +2042,8 @@ def build():
         kit_common.export_static('net_folded', str(OUT), report=shaded, strength=.34)
         bread_board()
         kit_common.export_static('bread_board', str(OUT), report=shaded, strength=.34)
+        split_olive()
+        kit_common.export_static('split_olive', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
