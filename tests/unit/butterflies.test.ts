@@ -46,31 +46,37 @@ describe('butterflies', () => {
   });
 
   it('wander by their flower, come down to sit on it and lift off again without a jump', () => {
+    // A minute of frames for each: the broken ones are gathered and checked once, which keeps
+    // the sweep quick when the whole suite shares the machine.
+    const broken: string[] = [];
+    const check = (ok: boolean, i: number, frame: number, what: string) => {
+      if (!ok) broken.push(`${i}@${frame}: ${what}`);
+    };
+    const near = (a: number, b: number) => Math.abs(a - b) < 5e-10;
     for (let i = 0; i < BUTTERFLIES; i++) {
       let sat = 0;
       let flew = 0;
       let before = butterflyPose(i, 0);
       for (let frame = 1; frame <= 60 * 60; frame++) {
         const pose = butterflyPose(i, frame / 60);
-        expect(Math.hypot(pose.dx, pose.dz)).toBeLessThan(2);
-        expect(pose.height).toBeGreaterThanOrEqual(0.2 - 1e-9);
-        expect(pose.height).toBeLessThan(0.95);
-        expect(pose.lift).toBeGreaterThan(0);
-        expect(pose.lift).toBeLessThan(Math.PI / 2);
-        expect(pose.settled).toBeGreaterThanOrEqual(0);
-        expect(pose.settled).toBeLessThanOrEqual(1);
+        check(Math.hypot(pose.dx, pose.dz) < 2, i, frame, 'strays from its flower');
+        check(pose.height >= 0.2 - 1e-9 && pose.height < 0.95, i, frame, 'height');
+        check(pose.lift > 0 && pose.lift < Math.PI / 2, i, frame, 'lift');
+        check(pose.settled >= 0 && pose.settled <= 1, i, frame, 'settled');
         // No frame carries it further than a fast flutter could.
-        expect(Math.hypot(pose.dx - before.dx, pose.dz - before.dz)).toBeLessThan(0.08);
-        expect(Math.abs(pose.height - before.height)).toBeLessThan(0.05);
+        check(
+          Math.hypot(pose.dx - before.dx, pose.dz - before.dz) < 0.08 &&
+            Math.abs(pose.height - before.height) < 0.05,
+          i,
+          frame,
+          'jumps',
+        );
         if (pose.settled === 1) {
           sat++;
-          expect(pose.dx).toBeCloseTo(0, 9);
-          expect(pose.dz).toBeCloseTo(0, 9);
-          expect(pose.height).toBeCloseTo(0.2, 9);
+          check(near(pose.dx, 0) && near(pose.dz, 0) && near(pose.height, 0.2), i, frame, 'sits');
           // It keeps the heading it came down on, and only basks.
-          expect(pose.heading).toBeCloseTo(before.heading, 9);
-          expect(pose.lift).toBeGreaterThan(0.3);
-          expect(pose.lift).toBeLessThan(1.4);
+          check(near(pose.heading, before.heading), i, frame, 'turns while sitting');
+          check(pose.lift > 0.3 && pose.lift < 1.4, i, frame, 'basks');
         }
         if (pose.settled === 0) flew++;
         before = pose;
@@ -79,6 +85,7 @@ describe('butterflies', () => {
       expect(sat).toBeGreaterThan(60 * 4);
       expect(flew).toBeGreaterThan(60 * 30);
     }
+    expect(broken.slice(0, 5)).toEqual([]);
     // They do not move as one.
     expect(butterflyPose(0, 5)).not.toEqual(butterflyPose(1, 5));
     expect(butterflyPose(2, 7.5)).toEqual(butterflyPose(2, 7.5));
