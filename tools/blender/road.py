@@ -61,6 +61,7 @@ beam('branch_mark', (-.42, .212, .55), (-.32, .212, .45), .019, 'wood')
 # The shipped `terrace_marker` is `markers.py`'s, which replaces this one in the full build.
 export('terrace_marker')
 
+# The shipped `farm_shelter` is `walls.py`'s, which replaces this one in the full build.
 for x in [-2.4, 2.4]:
     for y in [-1.6, 1.6]:
         beam('shelter_post', (x, y, 0), (x, y, 2.5), .105, 'wood')

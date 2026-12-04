@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Six static props that replace the Capernaum kit's first models of the same names, which the full
+Seven static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -15,7 +15,9 @@ house's roof whole and dug through, were flat slabs; they are packed mud in patc
 bed of brushwood laid across six beams whose ends stand out past the walls, and the opened one has
 a crumbled cut edge and the dug earth heaped beside it. `well`, from the main kit
 (`generate_kit.py`), was ten tall pale blocks under a bare beam; it is a curb of coursed field
-stones under coping, with a windlass, a bucket hung over the shaft and a jar on the rim. Each keeps its first model's size, so everything
+stones under coping, with a windlass, a bucket hung over the shaft and a jar on the rim.
+`farm_shelter`, from the road kit (`road.py`), was a striped board on posts over a grey slab; it is
+poles and branches, cut palm fronds on brushwood over a low stone wall. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -68,8 +70,14 @@ WALL_PALETTE = {
     'well_rope': ('well_rope', (.62, .52, .32)),
     'well_bucket': ('well_bucket', (.42, .29, .15)),
     'well_jar': ('well_jar', (.55, .30, .16)),
+    # A field shelter: palm fronds cut and dried on its roof, some still green, a reed mat under it.
+    'frond_dry': ('shelter_frond_dry', (.58, .49, .26)),
+    'frond_pale': ('shelter_frond_pale', (.66, .58, .34)),
+    'frond_green': ('shelter_frond_green', (.36, .40, .16)),
+    'shelter_mat': ('shelter_mat', (.62, .52, .30)),
+    'shelter_mat_dark': ('shelter_mat_dark', (.50, .40, .21)),
 }
-EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well')
+EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -502,6 +510,106 @@ def well():
     faces_mesh('well', polys)
 
 
+# The shelter stands on the first one's four posts, its roof as high; the walking grid lets the
+# traveler under it, and its back wall stands along Blender -Y, the farm's northern edge.
+SHELTER_X = 2.4
+SHELTER_Y = 1.6
+SHELTER_ROOF = 2.62
+
+
+def up_face(corners):
+    """A face wound to look up, as the roof's fronds are seen from above."""
+    a, b, c = corners[0], corners[1], corners[2]
+    return corners if (b - a).cross(c - a).z >= 0 else corners[::-1]
+
+
+def farm_shelter():
+    """A field shelter of poles and branches: four rough poles, two beams and rafters, a roof of
+    brushwood with cut palm fronds laid across it to dry, a low stone wall at its back and a reed
+    mat on the ground under it."""
+    rng = random.Random(6401)
+    polys = []
+    for x in (-SHELTER_X, SHELTER_X):
+        for y in (-SHELTER_Y, SHELTER_Y):
+            lean = Vector((rng.uniform(-.04, .04), rng.uniform(-.04, .04), 0))
+            polys += tube_polys((x, y, 0), Vector((x, y, SHELTER_ROOF - .12)) + lean, .1, .075, 5, 'roof_beam')
+    for y in (-SHELTER_Y, SHELTER_Y):
+        polys += tube_polys((-SHELTER_X - .25, y, SHELTER_ROOF - .1), (SHELTER_X + .25, y, SHELTER_ROOF - .1 + rng.uniform(-.03, .03)),
+                            .08, .07, 5, 'roof_beam')
+    for x in (-1.6, 0, 1.6):
+        polys += tube_polys((x + rng.uniform(-.06, .06), -SHELTER_Y - .22, SHELTER_ROOF - .01),
+                            (x + rng.uniform(-.06, .06), SHELTER_Y + .22, SHELTER_ROOF - .01), .045, .04, 4, 'roof_beam')
+    # Brushwood laid over the rafters, which is what the shade is, seen from under it.
+    brush = [Vector((-SHELTER_X - .15, -SHELTER_Y - .18, SHELTER_ROOF + .04)),
+             Vector((SHELTER_X + .15, -SHELTER_Y - .18, SHELTER_ROOF + .04)),
+             Vector((SHELTER_X + .15, SHELTER_Y + .18, SHELTER_ROOF + .04)),
+             Vector((-SHELTER_X - .15, SHELTER_Y + .18, SHELTER_ROOF + .04))]
+    polys.append((brush, 'roof_brush'))
+    # Palm fronds laid across it, butt and tip turn about, each lying a little askew.
+    up = Vector((0, 0, 1))
+    shades = ('frond_dry', 'frond_dry', 'frond_pale', 'frond_green')
+    for k in range(10):
+        x = -2.45 + k * .545 + rng.uniform(-.06, .06)
+        flip = 1 if k % 2 else -1
+        start = Vector((x + rng.uniform(-.1, .1), flip * (SHELTER_Y + .3), SHELTER_ROOF + .07))
+        end = Vector((x + rng.uniform(-.15, .15), -flip * (SHELTER_Y + .25), SHELTER_ROOF + .07))
+        key = rng.choice(shades)
+        segments = 7
+        rib = [start.lerp(end, s / segments) + up * (.06 * math.sin(math.pi * s / segments) + rng.uniform(0, .015))
+               for s in range(segments + 1)]
+        for s in range(1, segments + 1):
+            t = s / segments
+            a, b = rib[s - 1], rib[s]
+            along = (b - a).normalized()
+            side = along.cross(up).normalized()
+            length = .3 * math.sin(math.pi * (.12 + .8 * t))
+            # Cut fronds lie flat, their leaflets swept close along the rib toward the tip.
+            for hand in (1, -1):
+                tip = b + side * hand * length * .7 + along * length * 1.1 - up * .02
+                polys.append((up_face([a.lerp(b, .15), b, tip]), key))
+    # A low wall of field stones at the back, against the wind.
+    half, thick, height = SHELTER_X + .1, .16, 1.15
+    y0 = -SHELTER_Y
+    core = [Vector((-half, y0 - thick, 0)), Vector((half, y0 - thick, 0)), Vector((half, y0 + thick, 0)),
+            Vector((-half, y0 + thick, 0))]
+    lift = Vector((0, 0, height))
+    for k in range(4):
+        a, b = core[k], core[(k + 1) % 4]
+        polys.append(([a, b, b + lift, a + lift], 'wall_joint'))
+    palette = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
+    courses = (0, .4, .78, height - .06)
+    # Only its face to the shade is laid in stones; its back is to the farm's edge, and the core
+    # shows there as a plain dry wall.
+    for side in (1,):
+        for c in range(len(courses) - 1):
+            x = -half
+            first = rng.uniform(.2, .4) if c % 2 else rng.uniform(.45, .7)
+            while x < half - .01:
+                end = min(x + (first if x == -half else rng.uniform(.5, .9)), half)
+                if half - end < .3:
+                    end = half
+                yy = y0 + side * (thick + rng.uniform(.012, .026))
+                x0, x1 = x + (.012 if x > -half else 0), end - (.012 if end < half else 0)
+                z0, z1 = courses[c] + .012, courses[c + 1] - .012 + rng.uniform(-.015, .008)
+                face = [Vector((x0, yy, z0)), Vector((x1, yy, z0)), Vector((x1, yy, z1)), Vector((x0, yy, z1))]
+                polys.append((face if side < 0 else face[::-1], rng.choice(palette)))
+                x = end
+    for k in range(4):
+        x0, x1 = -half + k * half / 2 + .01, -half + (k + 1) * half / 2 - .01
+        top = height + rng.uniform(-.01, .02)
+        polys.append(([Vector((x0, y0 - thick - .04, top)), Vector((x1, y0 - thick - .04, top)),
+                       Vector((x1, y0 + thick + .04, top)), Vector((x0, y0 + thick + .04, top))],
+                      'wall_cap' if k % 2 else 'wall_cap_worn'))
+    # A reed mat to sit on in the shade, its strips in two shades.
+    strips = 4
+    for k in range(strips):
+        x0 = -1.2 + 2.4 * k / strips
+        x1 = x0 + 2.4 / strips - .01
+        polys.append(([Vector((x0, -.35, .02)), Vector((x1, -.35, .02)), Vector((x1, 1.15, .02)), Vector((x0, 1.15, .02))],
+                      'shelter_mat' if k % 2 else 'shelter_mat_dark'))
+    faces_mesh('farm_shelter', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -524,6 +632,8 @@ def build():
         kit_common.export_static('roof_panel', str(OUT), report=shaded)
         well()
         kit_common.export_static('well', str(OUT), report=shaded)
+        farm_shelter()
+        kit_common.export_static('farm_shelter', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A shelter of poles and branches · 2026-12-04
+
+The field shelter at the roadside farm, on the open water's shore and in the evening cove was a board painted in stripes on four posts over a grey slab, though its Examine called it a field shelter of poles and branches. The walls kit now builds `farm_shelter` so: rough poles, beams and rafters, brushwood for the shade with cut palm fronds laid across it to dry, a low stone wall at its back and a reed mat under it. A first build laid the wall in stones on both faces and cost 9,136 bytes more than the farm has left; its back, which looks over the farm's edge, is now its dry core, with fewer rafters and one segment less on each frond. Its first fronds lay as scattered arrowheads, so their leaflets are now swept close along the rib. It was looked at in the game at the farm by day and in the cove at evening.
+
+`tests/unit/shelter.test.ts` checks that it keeps its roof height and open front with nothing but the posts between wall and roof, that its wall stands along the farm's northern edge, and that its roof is many leaflets in dry and green shades; `tests/unit/canopy-occlusion.test.ts` still fades the roof over a traveler under it and clears it for a low view through its open front, and the walking tests still let the traveler under it. The model is 294 triangles and 22,640 bytes, 3,432 more than the first; the roadside farm keeps 1,612 bytes of its allowance. The catalog is 121 models and 6,968,444 bytes (6.65 MiB).
+
 ## A well with a windlass · 2026-12-04
 
 The well in Capernaum, the lanes and at Nain's gate was a ring of ten tall pale blocks under a bare beam on two posts, with a rope hanging from the beam to nothing. The walls kit now builds `well` as a village well: a curb of field stones in three courses that break joint, under a ring of worn coping stones; a dark shaft with water far down it; a windlass in the two posts with its rope wound on and a crank; a bucket of water hung over the shaft; and a jar left on the rim. A first build set the roller at chest height, which made the well squat and left the bucket at the coping, so the windlass now turns above head height. It was looked at in Blender beside the first well and in the game in Capernaum, from the green beside it.
