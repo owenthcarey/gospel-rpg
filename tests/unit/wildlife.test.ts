@@ -923,6 +923,86 @@ describe("animals in one another's way", () => {
     expect(crowds(from, { x: 10, z: 0 }, { x: -0.5, z: 0.2, gap: 0.92 })).toBe(false);
   });
 
+  it('swings wider round an animal whose neighbour stands in the tight way round', () => {
+    // As it happened inside the gate of Nain: the dog nose to tail with one hen, its way
+    // home running between that hen and the next. Just clear of the first on either side
+    // brushed the second or crossed the first, so the dog stood for most of half a minute.
+    const dog = { x: -3.51, z: 9.82 };
+    const home = { x: 2, z: 6 };
+    const hens = [
+      { x: -2.94, z: 9.91, gap: 0.572 },
+      { x: -1.55, z: 8.8, gap: 0.572 },
+    ];
+    const stopped = (way: Point[]) =>
+      way.some((p, i) => hens.some((o) => crowds(i ? way[i - 1]! : dog, p, o)));
+    // The straight way is one the walk would refuse.
+    expect(stopped([home])).toBe(true);
+    const way = roundAbout(dog, [home], hens, () => true);
+    expect(way.length).toBeGreaterThan(1);
+    expect(way.at(-1)).toEqual(home);
+    expect(stopped(way)).toBe(false);
+    // It is still a way round and not a tour: no more than a few steps longer.
+    const length = (from: Point, points: Point[]) =>
+      points.reduce(
+        (sum, p, i) =>
+          sum + Math.hypot(p.x - (points[i - 1] ?? from).x, p.z - (points[i - 1] ?? from).z),
+        0,
+      );
+    expect(length(dog, way) - length(dog, [home])).toBeLessThan(1.5);
+    // A lone animal is still passed only just clear of it, as before.
+    const alone = roundAbout(
+      { x: 0, z: 0 },
+      [{ x: 10, z: 0 }],
+      [{ x: 5, z: 0.1, gap: 0.92 }],
+      () => true,
+    );
+    expect(alone).toHaveLength(3);
+    expect(Math.abs(alone[0]!.z - 0.1)).toBeCloseTo(0.92 + 0.15, 6);
+  });
+
+  it('comes back to its own line past an animal when a wall shuts the straight way on', () => {
+    // As it happened in Capernaum: the dog going home down the side of a house, a hen at
+    // its shoulder on the open side. The way round the hen on the house side was open, but
+    // the straight line on from there cut the corner of the house, so no way was taken.
+    const dog = { x: -10.968, z: 5.56 };
+    const home = { x: -10, z: -1 };
+    const hen = { x: -11.393, z: 5.165, gap: 0.572 };
+    // The house: every cell east of the lane, down to its corner. And an olive to the west.
+    const cell = (p: Point) => ({ x: Math.round(p.x), z: Math.round(p.z) });
+    const ground = (p: Point) => {
+      const c = cell(p);
+      return !(c.x >= -10 && c.z >= 3) && !(c.x <= -13 && c.z === 5);
+    };
+    const open = (a: Point, b: Point) => clearWalk(a, b, ground, 0.03);
+    // The way the walk grid found is open, and the hen stands in it.
+    expect(open(dog, home)).toBe(true);
+    expect(crowds(dog, home, hen)).toBe(true);
+    const way = roundAbout(dog, [home], [hen], open);
+    expect(way.length).toBeGreaterThan(2);
+    expect(way.at(-1)).toEqual(home);
+    way.forEach((p, i) => {
+      const last = i ? way[i - 1]! : dog;
+      expect(open(last, p), JSON.stringify(p)).toBe(true);
+      expect(crowds(last, p, hen), JSON.stringify(p)).toBe(false);
+    });
+    // The last turn before home is back on the line the dog was walking.
+    const rejoin = way.at(-2)!;
+    const off =
+      Math.abs((rejoin.x - dog.x) * (home.z - dog.z) - (rejoin.z - dog.z) * (home.x - dog.x)) /
+      Math.hypot(home.x - dog.x, home.z - dog.z);
+    expect(off).toBeLessThan(1e-6);
+    // Another animal further down that line does not stop the first being rounded: the
+    // next look bends the way round it too.
+    const further = { x: -10.45, z: 1.5, gap: 0.572 };
+    const both = roundAbout(dog, [home], [hen, further], open);
+    expect(both.length).toBeGreaterThan(way.length);
+    both.forEach((p, i) => {
+      const last = i ? both[i - 1]! : dog;
+      expect(open(last, p), JSON.stringify(p)).toBe(true);
+      for (const o of [hen, further]) expect(crowds(last, p, o), JSON.stringify(p)).toBe(false);
+    });
+  });
+
   it('asks for a way to the traveler twice a second at most, even with none in hand', () => {
     // A wall between them, and no way round it to be found.
     const wall = (p: Point) => p.x < 1 || p.x > 1.3;

@@ -278,9 +278,14 @@ describe('animals in the scene', () => {
     expect(Math.hypot(after.x - traveler.x, after.z - traveler.z)).toBeLessThan(2.2);
   });
 
-  it.each(['capernaum', 'capernaum-lanes', 'nain-gate'] as const)(
-    'never leaves the dog of %s standing off its ground, twenty minutes of a traveler wandering',
-    (region) => {
+  // Two wanders in each region. The second found a dog boxed in between a house and a hen.
+  it.each(
+    (['capernaum', 'capernaum-lanes', 'nain-gate'] as const).flatMap((region) =>
+      [0, 3].map((wander) => [region, wander] as const),
+    ),
+  )(
+    'never leaves the dog of %s standing off its ground, twenty minutes of a traveler wandering (%i)',
+    (region, wander) => {
       const layout = campaignLayout(region);
       const grid = layout
         ? new WalkGrid(
@@ -314,7 +319,7 @@ describe('animals in the scene', () => {
         }
       ).creatures.find((c) => c.placement.id === home.id)!;
       // A seeded traveler who keeps walking to somewhere near the dog, the donkey or anywhere.
-      let seed = 12345 + region.length;
+      let seed = 12345 + region.length + wander * 7919;
       const random = () => {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
         return seed / 4294967296;
@@ -359,7 +364,7 @@ describe('animals in the scene', () => {
       }
       expect(followed).toBeGreaterThan(8);
       // A walk home takes a few seconds; standing stuck took a minute and more.
-      expect(longest).toBeLessThan(25);
+      expect(longest).toBeLessThan(15);
       // Never more than a few requests for a way in any one second.
       let busiest = 0;
       for (let i = 0, j = 0; i < asked.length; i++) {
