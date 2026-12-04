@@ -99,6 +99,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       // The south side stands beyond where the traveler can go.
       { asset: 'low_wall', examine: 'sheepfold', x: -11.5, z: -14 },
       { asset: 'low_wall', examine: 'sheepfold', x: -8.5, z: -14 },
+      // A fig where the spring keeps the ground damp, shading the water and the road's edge.
+      { asset: 'fig_tree', x: -3, z: 4, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
     ],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 14 }, 2.5],
@@ -248,6 +250,15 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
         rotation: 0.7,
         scale: 1.15,
         blocks: { width: 1, depth: 1 },
+      },
+      // A fig beside the road outside the gate, where the flock lies up in its shade.
+      {
+        asset: 'fig_tree',
+        x: -5,
+        z: -7,
+        rotation: 2.1,
+        scale: 1.15,
+        blocks: { width: 0.8, depth: 0.8 },
       },
     ],
     floors: [{ kind: 'threshing', x: 8, z: -9, radius: 2.6, open: Math.PI }],

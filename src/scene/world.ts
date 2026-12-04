@@ -920,7 +920,7 @@ export class World {
     return anchor;
   }
   private registerOccluder(asset: string, anchor: TransformNode): void {
-    const foliage = ['olive', 'cypress', 'palm'].includes(asset);
+    const foliage = ['olive', 'cypress', 'palm', 'fig_tree'].includes(asset);
     if (
       foliage ||
       ['house', 'house_large', 'market', 'farm_shelter', 'door_awning'].includes(asset)

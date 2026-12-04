@@ -203,6 +203,21 @@ for (const scene of [
     position: { x: -8, z: 2 },
     assets: ['reed_bundle', 'reed_screen', 'mat_rolled'],
   },
+  {
+    name: 'a fig tree shades the spring beside the road',
+    save: 'v7-road-investigation',
+    region: 'galilean-road',
+    // On the road, with the spring to the west and the fig beyond it.
+    position: { x: -2, z: 0 },
+    assets: ['fig_tree', 'spring_marker', 'olive'],
+  },
+  {
+    name: 'a fig tree stands by the road outside the gate of Nain',
+    save: 'v7-road-complete',
+    region: 'nain-gate',
+    position: { x: -2, z: -9 },
+    assets: ['fig_tree', 'sheep', 'threshing_sledge', 'town_gate'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];

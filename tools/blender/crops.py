@@ -1,12 +1,12 @@
 """Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
 
-Seven static props. `wheat` is one short length of a sown row, which the game repeats along
+Eight static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
-`threshing_sledge` furnish a threshing floor, and `reed_bundle` is reeds cut at the shore
-and bound to dry. Run through Blender MCP or
-`npm run assets:build:crops`. Existing user scenes are preserved.
+`threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
+bound to dry, and `fig_tree` is a fig in leaf with its early fruit. Run through Blender MCP
+or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -56,6 +56,11 @@ CROP_PALETTE = {
     'reed_cut': ('cut_reed', (.44, .47, .19)),
     'reed_cut_pale': ('cut_reed_pale', (.62, .58, .29)),
     'reed_plume': ('cut_reed_plume', (.30, .20, .11)),
+    # A fig: smooth pale bark, broad dark leaves, and the early fruit turning from green.
+    'fig_bark': ('fig_bark', (.37, .33, .28)),
+    'fig_leaf': ('fig_leaf', (.10, .25, .07)),
+    'fig_leaf_pale': ('fig_leaf_pale', (.21, .37, .10)),
+    'fig_fruit': ('fig_fruit', (.40, .20, .30)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -65,7 +70,8 @@ ROW_WIDTH = .3
 VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
-EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle')
+EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
+           'fig_tree')
 
 
 def mesh(name, verts, faces, material):
@@ -385,6 +391,62 @@ def reed_bundle():
     cut_reeds((0, 0, 0), .16, 1.46, 'reed_cut_pale', rng, lift=.15)
 
 
+def fig_leaf(name, stem, out, size, material):
+    """One fig leaf, big as a hand with the fingers spread: three lobes cut deep between."""
+    stem, out = Vector(stem), Vector(out).normalized()
+    side = out.cross(Vector((0, 0, 1)))
+    side = (side if side.length > 1e-4 else Vector((1, 0, 0))).normalized()
+    droop = Vector((0, 0, -size * .34))
+
+    def at(along, across, sag):
+        return stem + out * size * along + side * size * across + droop * sag
+
+    verts = [stem, at(.22, .34, .15), at(.62, .56, .7), at(.5, .2, .3), at(1, 0, 1), at(.5, -.2, .3),
+             at(.62, -.56, .7), at(.22, -.34, .15)]
+    return mesh(name, verts, [(0, 1, 3), (1, 2, 3), (0, 3, 5), (3, 4, 5), (0, 5, 7), (5, 6, 7)], material)
+
+
+def fig_tree():
+    """A fig: a short smooth trunk forking low, and a crown broader than it is tall."""
+    rng = random.Random(9203)
+    knots = [Vector((0, 0, 0)), Vector((.05, -.03, .4)), Vector((-.03, .04, .8)), Vector((.02, 0, 1.14))]
+    for a, b, r in zip(knots, knots[1:], (.2, .175, .155)):
+        beam('fig_trunk', a, b + (b - a).normalized() * .03, r, 'fig_bark', 7, .9)
+    kit_common.cone('fig_root_flare', (0, 0, .09), .31, .19, .18, 'fig_bark', 7)
+    fork = knots[-1]
+    # Four limbs that go out before they go up, as a fig's do, each holding up a bank of leaves.
+    banks = []
+    for i in range(4):
+        angle = i * math.tau / 4 + .5 + rng.uniform(-.25, .25)
+        reach = rng.uniform(.92, 1.12)
+        out = Vector((math.cos(angle), math.sin(angle), 0))
+        elbow = fork + out * reach * .55 + Vector((0, 0, .3))
+        end = fork + out * reach + Vector((0, 0, .86 + rng.uniform(-.06, .1)))
+        beam('fig_limb', fork - Vector((0, 0, .06)), elbow, .1, 'fig_bark', 6, .82)
+        beam('fig_limb', elbow, end, .078, 'fig_bark', 5, .7)
+        # The early figs sit up on the bare wood below the leaves.
+        for k in range(3):
+            foot = elbow.lerp(end, .3 + k * .26)
+            side = Matrix.Rotation(rng.uniform(0, math.tau), 3, (end - elbow).normalized()) @ Vector((0, 0, 1))
+            ear('fig', foot + side * .25, foot + side * .04, .08, 'fig_fruit')
+        banks.append((end + out * .18 + Vector((0, 0, .3)), rng.uniform(.78, .9)))
+    # The top closes over the fork, lower than an olive's and flatter.
+    banks.append((fork + Vector((.06, -.04, 1.62)), .98))
+    for i, (at, r) in enumerate(banks):
+        leaf_mass('fig_leaves', at, (r, r * .95, r * .5), 'fig_leaf' if i % 2 else 'fig_leaf_pale', rng)
+        # Whole leaves hung out round each bank's edge, so the outline is hands and not stones.
+        for k in range(7):
+            angle = k * math.tau / 7 + rng.uniform(-.25, .25)
+            out = Vector((math.cos(angle), math.sin(angle), 0))
+            # Only where the bank faces away from the tree: inside, they would be lost in leaves.
+            if (at + out * r - fork).xy.length < (at - fork).xy.length + r * .1 and i < 4:
+                continue
+            stem = at + out * r * .78 + Vector((0, 0, rng.uniform(-.2, .12) * r))
+            fig_leaf('fig_leaf', stem, out + Vector((0, 0, rng.uniform(-.15, .25))), rng.uniform(.5, .64),
+                     'fig_leaf' if (i + k) % 3 else 'fig_leaf_pale')
+    leaf_mass('fig_leaves', fork + Vector((-.1, .12, 1.2)), (.76, .72, .4), 'fig_leaf_pale', rng)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -410,6 +472,8 @@ def build():
         kit_common.export_static('threshing_sledge', str(OUT), report=shaded, strength=.36)
         reed_bundle()
         kit_common.export_static('reed_bundle', str(OUT), report=shaded, strength=.34)
+        fig_tree()
+        kit_common.export_static('fig_tree', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

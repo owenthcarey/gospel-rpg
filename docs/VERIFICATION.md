@@ -2,6 +2,20 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A fig tree by the spring and outside Nain · 2026-12-03
+
+Every tree on the road to Nain was an olive or a cypress. A fig now stands north-east of the spring on the Galilean road, between the trail and the road, and another west of the road outside Nain's gate where the flock grazes: broader than it is tall, a pale trunk forking low, three-pointed leaves round the edge of its crown and the year's first figs on its limbs.
+
+The model is new, `fig_tree`, the eighth prop of the crops recipe: 594 triangles and 45,116 bytes. It was built and looked at through Blender MCP from the game's angle and from the side. The first crown hung at head height, so the fork was raised until the lowest leaf is 1.87 m from the ground; the first figs hung in the air under the leaves like plumb weights, and were put on the bare wood of the limbs, where a fig bears them. The headless rebuild left the other seven crop models byte for byte as they were. The catalog is 116 models and 6,656,988 bytes (6.35 MiB) against the 7.5 MiB cap.
+
+Each trunk closes the one cell it stands on through `Decor.blocks`, so the layouts that judge saves are unchanged, and `tests/unit/save-terrain.test.ts` loads a save from that cell and the eight round it in both regions. `tests/unit/fig-tree.test.ts` checks for each that it is one tree on open ground closing that cell alone, that its trunk is clear of every trodden way, that no other trunk or house stands under its crown, that the traveler's head clears its leaves, and that it is more than two meters from every place to meet, arrive or talk and from the tethered donkey; and that it sways only above its fork, fades like the other trees and answers Examine.
+
+In the running game the tree was looked at in both places from the default camera; a right-click on it offers Examine Fig tree; and standing behind it the whole tree fades as an olive does. `tests/e2e/field.spec.ts` gained a case for each place, drawn at both qualities within the draw budget (300 calls on High, 130 on Low) with the journey unchanged; both pass on desktop and phone Chromium.
+
+## The lake and field specs with the reed corner in · 2026-12-03
+
+With the reed-cutter's corner in the build, `field.spec.ts`, `lake.spec.ts`, `lake-restore.spec.ts`, `moored-boat.spec.ts`, `reed-rock-navigation.spec.ts`, `context-actions.spec.ts` and `quality-settings.spec.ts` ran on desktop and phone Chromium: 45 passed, 1 skipped by design, none failed. That includes the two cases added for the sheepfold and the reeds.
+
 ## A fourth review: a cry sounded twice · 2026-12-03
 
 An independent review of the voices, the sheepfold, the reed-cutter's corner and the smoke behind Nain's houses found the scenery, the save rule, the synth wiring and the smoke sound, and one thing wrong.

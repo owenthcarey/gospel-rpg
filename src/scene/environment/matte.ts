@@ -23,6 +23,7 @@ export const WIND_SHAPES: Partial<Record<string, WindShape>> = {
   split_olive: { start: 1.1, range: 2.6, amplitude: 0.06 },
   palm: { start: 2.2, range: 3.6, amplitude: 0.13 },
   cypress: { start: 0.6, range: 4.2, amplitude: 0.05 },
+  fig_tree: { start: 1.3, range: 2, amplitude: 0.06 },
   reeds: { start: 0.05, range: 1.2, amplitude: 0.1 },
   reed_bank: { start: 0.05, range: 1.3, amplitude: 0.09 },
   reed_screen: { start: 0.3, range: 1.4, amplitude: 0.025 },
