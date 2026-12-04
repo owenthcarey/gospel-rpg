@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty-three static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty-four static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -18,7 +18,8 @@ a slatted crate, `palm` a date palm, `market` a market stall with the day's good
 `door_awning` a striped cloth over a doorway, laid on two poles, and `shelf` the household's
 shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray,
 `sewing_pouch` her pouch drawn shut under a blue cuff, `lashing_cord` a coil of spare cord, and
-`basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread.
+`basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread, and `mooring` a post with its rope hitched and
+coiled.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -179,7 +180,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
-           'basket_empty', 'basket_fish', 'bread_basket')
+           'basket_empty', 'basket_fish', 'bread_basket', 'mooring')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1454,6 +1455,29 @@ def bread_basket():
         loaf.rotation_euler = (rng.uniform(-.25, .25), rng.uniform(-.25, .25), rng.uniform(0, math.tau))
 
 
+def mooring():
+    """A weathered post with the mooring rope hitched round it in two turns, run down its side
+    and coiled flat round its foot, as the coil of the first one lay."""
+    tube('mooring_post', (0, 0, 0), (0, 0, .7), .1, .085, 7, 'rack_pole', turn=.3)
+    lathe('mooring_post_top', [(.7, .085, .085), (.73, .06, .06)], 'rack_pole', 7, smooth=False,
+          cap_bottom=False).rotation_euler.z = .3
+    path = []
+    # Two turns hitched round the post, a hand's breadth under its top.
+    for k in range(17):
+        a = k * math.tau / 8
+        path.append((math.cos(a) * .118, math.sin(a) * .118, .5 + .045 * k / 8))
+    # Down the post's side to the ground...
+    path += [(.13, .02, .34), (.16, .03, .1), (.2, .0, .035)]
+    # ...and coiled flat round its foot, outward.
+    turns = 2.6
+    for k in range(1, int(turns * 16) + 1):
+        t = k / 16
+        a = t * math.tau
+        r = .21 + .045 * t
+        path.append((math.cos(a) * r, math.sin(a) * r, .035 + .008 * math.sin(a * 3)))
+    sweep('mooring_rope', path, .022, 'rope', 5)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1782,6 +1806,8 @@ def build():
         for basket in (basket_empty, basket_fish, bread_basket):
             basket()
             kit_common.export_static(basket.__name__, str(OUT), report=shaded, strength=.34)
+        mooring()
+        kit_common.export_static('mooring', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

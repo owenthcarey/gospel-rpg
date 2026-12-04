@@ -284,6 +284,7 @@ for i in range(3):
     ico("loaf",(-.18+i*.18,0,.17),(.14,.18,.10),"bread")
 export("bread_bundle")
 
+# (The mooring that ships is the crops kit's, `crops.py`, which the full build runs later.)
 beam("mooring_post",(0,0,0),(0,0,.72),.095,"wood")
 for j in range(3):
     for i in range(16):

@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A mooring rope hitched to its post · 2026-12-04
+
+The mooring on Capernaum's landing, which the traveler secures before the boats come in, was a bare post standing in three flat rings of rope made of forty-eight short beams that touched nothing. The crops kit now builds `mooring` as a weathered post with the rope hitched round it in two turns, run down its side and coiled flat round its foot.
+
+`tests/unit/mooring.test.ts` checks that it keeps the first coil's reach, that the rope wraps the post on every side under its top and lies coiled on every side of its foot, and that it costs less than the first. The model is 633 triangles and 39,104 bytes, 15,596 fewer than the first; Capernaum keeps 161,724 bytes of its allowance. The catalog is 121 models and 6,845,988 bytes (6.53 MiB).
+
 ## Baskets woven close · 2026-12-04
 
 The baskets on the landing, on the boats and in the houses were twelve staves and forty-eight short beams each, a cage that showed the ground through it, and the catch heaped in the fish baskets was leaf green. The crops kit now builds `basket_empty`, `basket_fish` and `bread_basket` woven close in rows of two shades, dark inside; the fish basket holds silver fish with darker backs, the bread basket round loaves on a linen cloth turned out over its rim.
