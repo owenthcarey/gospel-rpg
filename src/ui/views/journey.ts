@@ -10,7 +10,7 @@ import { trackedChapter } from '../../content/campaign/chapters';
 import { escapeHtml as esc, icon } from '../icons';
 
 const labels: Record<ExplorationRegion, string[]> = {
-  capernaum: ['The shore'],
+  capernaum: ['Capernaum'],
   'capernaum-lanes': ['Capernaum', 'lanes'],
   'gathering-house': ['Gathering', 'house'],
   bakehouse: ['Bakehouse'],
@@ -18,7 +18,7 @@ const labels: Record<ExplorationRegion, string[]> = {
   'roadside-farm': ['Roadside farm'],
   'nain-gate': ['Nain'],
   'galilee-water': ['Lake crossing'],
-  'reed-landing': ['Reed shore'],
+  'reed-landing': ['Reed landing'],
   'sheltered-cove': ['Sheltered cove'],
 };
 

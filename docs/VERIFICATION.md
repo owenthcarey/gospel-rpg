@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The journey map's own names · 2026-12-04
+
+The journey map labelled Capernaum "The shore" and the reed landing "Reed shore", while the banner above it said "You are at Capernaum" and the list beside it "The reed landing", so the highlighted place and the list's first entries seemed to be other places. Each label is now a short form of its place's title. `tests/unit/campaign-map.test.ts` holds every label to its title, and fails on the old one.
+
 ## Side by side, never alike · 2026-12-04
 
 The dresses were picked by a hash of each name, which spread a crowd but let two side by side match: the two travelers resting on the farm's bench sat in the same fawn and umber, grey-haired, like twins. People placed in a numbered group now step through their wardrobe from a start the group's name picks, so neighbors in a row, at a table or on a bench never match; the women's wardrobes gained a fourth everyday dress so the women at Nain, numbered in threes, wear four different ones. The fourth bearer's fawn robe read nearly as pale as Jesus's linen from the roof's height, so he wears sun-bleached tan instead. Checked in game at the farm's bench, on the roof and at Nain's gate; `tests/unit/crowd-dress.test.ts` now holds every pair of consecutive neighbors apart.

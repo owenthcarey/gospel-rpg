@@ -163,4 +163,23 @@ describe('Journey map respects the tracked story completion boundary', () => {
     expect(html).not.toContain('Your tracked story is complete.');
     expect(state).toEqual(before);
   });
+
+  it('labels each place on the journey map with a short form of its own title', () => {
+    const html = journeyMap(fixture('v7-road-complete.json'));
+    const places = [
+      ...html.matchAll(
+        /<title>([^<·]+) · [^<]*<\/title>.*?<text class="journey-map-label"[^>]*>(.*?)<\/text>/g,
+      ),
+    ];
+    expect(places.length).toBeGreaterThanOrEqual(6);
+    for (const [, title, label] of places) {
+      const short = label!
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      // "The shore" for Capernaum and "Reed shore" for the reed landing named places the
+      // list beside the map called otherwise.
+      expect(title!.trim().toLowerCase(), short).toContain(short.toLowerCase());
+    }
+  });
 });
