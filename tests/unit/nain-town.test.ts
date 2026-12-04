@@ -104,11 +104,22 @@ describe('Inside its gate Nain is a town', () => {
     expect(wall.width).toBeLessThan(1);
     const olive = nain.decor.find((d) => d.asset === 'olive' && d.blocks && d.x > courtyard.x)!;
     expect(Math.hypot(olive.x - courtyard.x, olive.z - courtyard.z)).toBeLessThan(4);
+    // A second length runs it on south to the town wall, so it meets the wall at the corner
+    // and does not stand loose in the grass: no gap a walker could take between them.
+    const south = nain.decor.find(
+      (d) => d.asset === 'low_wall' && d.x === wall.x && d.z < wall.z && d.z > 0,
+    )!;
+    expect(south.rotation).toBe(Math.PI / 2);
+    const townWall = nain.obstacles.find((o) => o.x === wall.x && o.z < 0)!;
+    // Each length of low wall is three long: this one reaches from the town wall to the first.
+    expect(south.z - 1.5).toBeLessThan(townWall.z + townWall.depth / 2 + 0.2);
+    expect(south.z + 1.5).toBeGreaterThanOrEqual(wall.z - wall.depth / 2);
+    for (let z = 1; z <= 5; z++) expect(grid.walkable({ x: wall.x, z }), `${z}`).toBe(false);
   });
 
   it('stands every tree, the wall and the well on grass, off the worn ways and clear of the buildings', () => {
-    // Four trees and a wall, and the well by the street.
-    expect(town).toHaveLength(6);
+    // Four trees, the courtyard wall in its two lengths, and the well by the street.
+    expect(town).toHaveLength(7);
     for (const piece of town) {
       const at = `${piece.x},${piece.z}`;
       for (const path of nain.paths)

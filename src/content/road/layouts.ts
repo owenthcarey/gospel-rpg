@@ -240,6 +240,15 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
         rotation: Math.PI / 2,
         blocks: { width: 0.5, depth: 3 },
       },
+      // Run on to the town wall, so the courtyard's wall meets it at the corner and does not
+      // stand loose in the grass. It closes only the cells the town wall leaves open.
+      {
+        asset: 'low_wall',
+        x: 12,
+        z: 1.6,
+        rotation: Math.PI / 2,
+        blocks: { width: 0.5, depth: 2.3 },
+      },
       { asset: 'olive', x: 11, z: 7, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
       { asset: 'cypress', x: -12, z: 5, blocks: { width: 0.8, depth: 0.8 } },
       { asset: 'cypress', x: -3, z: 12, scale: 0.9, blocks: { width: 0.8, depth: 0.8 } },

@@ -153,6 +153,7 @@ describe('scenery added since saves existed', () => {
       'roadside-farm -10.7,-12.2 0.9x0.9',
       'roadside-farm 9.8,-7.9 1.4x0.4',
       'nain-gate 12,4.5 0.5x3',
+      'nain-gate 12,1.6 0.5x2.3',
       'nain-gate 11,7 0.8x0.8',
       'nain-gate -12,5 0.8x0.8',
       'nain-gate -3,12 0.8x0.8',

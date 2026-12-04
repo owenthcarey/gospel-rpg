@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The corner of Nain's courtyard · 2026-12-04
+
+The low wall that closes the courtyard on the east, behind the bench where Neri comes to rest, stood three paces short of the town wall, a loose length in the grass. A second length runs it on south to meet the town wall at the corner. It closes only the cells the town wall leaves open, so every save made there still loads. Reviewed in game from inside the gate; `tests/unit/nain-town.test.ts` holds the join, and the fixed software render of Nain still matches its reference.
+
 ## Ways to Capernaum's doors · 2026-12-04
 
 Three of Capernaum's houses stood in the grass with no way to their doors. The corner house in the west had none within eight paces; the shore path stopped short of the palm with the house behind it unreached; and the big house by the olive faced the tree across a strip of grass. The shore path now bends round the palm to that house's doorstep. A lane runs west off the shore road, past the awning door and the cypress, round to the corner house. A short way runs out from the big house's door to the road. The paths stay cosmetic, so walking and saves are unchanged, and the minimap and footsteps follow them. Reviewed in game from both sides of the corner houses; `tests/unit/village-paths.test.ts` holds every door but the market house's, whose stall stands before it.
