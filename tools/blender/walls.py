@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Nine static props that replace the Capernaum kit's first models of the same names, which the full
+Ten static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -21,7 +21,8 @@ poles and branches, cut palm fronds on brushwood over a low stone wall. `passage
 the connection kit (`connection.py`), was a wrapped stake that pointed nowhere; it is a signpost
 with a pointed arm, in a cairn. `oven`, from the Capernaum kit, was a smooth cone under a dome
 with a square box for a mouth; it is clay laid up in coils on a stone hearth with a rounded,
-sooty mouth. Each keeps its first model's size, so everything
+sooty mouth. `doorway`, from the Capernaum kit, was two plain posts under a slab that read as a
+blank sign; it is a gateway of plastered jambs dressed in quoins under a lintel of poles. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -93,7 +94,7 @@ WALL_PALETTE = {
     'oven_ash': ('oven_ash', (.58, .56, .52)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker', 'oven')
+           'passage_marker', 'oven', 'doorway')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -770,6 +771,38 @@ def oven():
     faces_mesh('oven', polys)
 
 
+# The doorway keeps the first one's frame: three metres of wall, 0.35 m thick, with an opening
+# 1.4 m wide and 2.3 m high, which the rooms and the lanes walk through.
+DOOR_HALF = .7
+DOOR_HEAD = 2.3
+DOOR_SIDE = 1.5
+
+
+def doorway():
+    """A gateway in plastered walling: jambs dressed in basalt quoins at the opening, a lintel of
+    three poles with their ends showing, plaster over it and a coping on top."""
+    box, beam = kit_common.box, kit_common.beam
+    for side in (-1, 1):
+        mid = side * (DOOR_HALF + DOOR_SIDE) / 2
+        box('door_jamb', (mid, 0, 1.25), (DOOR_SIDE - DOOR_HALF, .35, 2.5), 'plaster')
+        # A footing course of basalt where the splash wears the plaster away.
+        box('door_footing', (mid + side * .01, 0, .14), (DOOR_SIDE - DOOR_HALF + .02, .39, .28), 'stone')
+        # Dressed quoins up the opening, long and short by turns, a shade apart.
+        for k in range(6):
+            z = .28 + k * (DOOR_HEAD - .28) / 6
+            long = k % 2 == 0
+            width = .36 if long else .24
+            box('door_quoin', (side * (DOOR_HALF + width / 2), 0, z + .16), (width, .39, .3),
+                'wall_basalt' if long else 'wall_basalt_light')
+    # The lintel: three poles across the opening, bedded in the jambs, their ends proud of them.
+    for y in (-.12, 0, .12):
+        beam('door_lintel', (-DOOR_SIDE - .06, y, DOOR_HEAD + .09), (DOOR_SIDE + .06, y, DOOR_HEAD + .09), .088,
+             'wood', 7, .95)
+    # The walling over it is set back from the poles, so they stand out in front of it.
+    box('door_head', (0, 0, 2.62), (2 * DOOR_SIDE, .26, .4), 'plaster')
+    box('door_coping', (0, 0, 2.88), (2 * DOOR_SIDE + .06, .42, .12), 'sandstone', .025)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -798,6 +831,8 @@ def build():
         kit_common.export_static('passage_marker', str(OUT), report=shaded)
         oven()
         kit_common.export_static('oven', str(OUT), report=shaded)
+        doorway()
+        kit_common.export_static('doorway', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

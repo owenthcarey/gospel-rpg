@@ -18,6 +18,7 @@ box('garden_wall', (0, 0, .48), (3, .42, .96), 'stone', .04)
 box('cap', (0, 0, .98), (3.08, .47, .12), 'sandstone', .02)
 # (The low wall that ships is the walls kit's, `walls.py`, which the full build runs later.)
 export('low_wall')
+# (The doorway that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for x in [-1.1, 1.1]:
     box('doorpost', (x, 0, 1.5), (.8, .35, 3), 'plaster', .03)
 box('lintel', (0, 0, 2.65), (3, .42, .7), 'lightwood', .03)

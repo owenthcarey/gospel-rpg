@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A gateway, not a blank sign · 2026-12-04
+
+The doorway set against two house fronts in the lanes, and used for the rooms' door wall, was two plain plaster posts under a slab of pale wood three metres long; the posts vanished into the house plaster and the slab read as a blank sign over the door. The walls kit now builds `doorway` as a gateway: basalt quoins up both sides of the opening, a lintel of poles with their ends standing out, plaster set back over it under a coping.
+
+`tests/unit/doorway.test.ts` checks that it keeps the first one's frame and leaves its 1.4 m by 2.3 m opening clear, that basalt dresses both sides of the opening, and that the poles' ends stand out past the jambs; `tests/unit/solid-scenery.test.ts` still walks through it. The model is 320 triangles and 20,124 bytes, 10,404 more than the first; the lanes keep 46,844 bytes of their allowance. The catalog is 121 models and 6,876,192 bytes (6.56 MiB).
+
 ## A jug and a jar thrown on the wheel · 2026-12-04
 
 The water jug the traveler carries and sets on shelves and tables, and the storage jars in the lanes and on the landing, were stacks of straight cones with stick handles. The crops kit now builds `jug` and `amphora` turned from one profile each, swelling at the belly and drawn in to a neck and a lip over a dark mouth, painted in bands, with handles swept from shoulder to neck.
