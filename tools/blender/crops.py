@@ -1,13 +1,14 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Eleven static props. `wheat` is one short length of a sown row, which the game repeats along
+Twelve static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
 `threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
 bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
 clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
-a basalt basin and crushing stone of the kind Capernaum is known for. Run through
+a basalt basin and crushing stone of the kind Capernaum is known for, and `hand_mill` is the
+household's pair of grinding stones. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -81,6 +82,10 @@ CROP_PALETTE = {
     'olive_green': ('olive_green', (.33, .36, .10)),
     'olive_mash': ('olive_mash', (.17, .11, .08)),
     'wicker': ('mill_basket', (.55, .40, .20)),
+    # A hand mill's cloth, the flour gathered on it and the grain waiting in a bowl.
+    'quern_cloth': ('quern_cloth', (.62, .55, .42)),
+    'flour': ('quern_flour', (.86, .82, .72)),
+    'bowl': ('quern_bowl', (.46, .25, .13)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -91,7 +96,7 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack', 'olive_mill')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill')
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
 
@@ -592,6 +597,28 @@ def olive_mill():
         ear('mill_olive', at, at + Vector((.04, -.03, .05)), .045, 'olive_green' if k == 1 else 'olive_black')
 
 
+def hand_mill():
+    """A household hand mill: two basalt stones on a cloth, a peg to turn the upper one by."""
+    rng = random.Random(9901)
+    # The cloth the flour falls on, a little crumpled at its edge.
+    lathe('quern_cloth', [(0, .46, .4), (.012, .45, .39)], 'quern_cloth', 10, smooth=False,
+          wobble=lambda a, i: .05 * math.sin(a * 3 + 1))
+    # The flour gathered in a ring round the foot of the stones, heaped where it was swept.
+    lathe('quern_flour', [(.01, .34, .34), (.035, .3, .3), (.04, .26, .26)], 'flour', 12, smooth=False,
+          cap_top=False, wobble=lambda a, i: .08 * math.sin(a * 2 + i))
+    kit_common.ico('quern_heap', (.27, -.12, .02), (.1, .08, .05), 'flour')
+    # The lower stone, and the upper turning on it with its feed hole and its peg.
+    lathe('quern_lower', [(0, .27, .27), (.1, .27, .27), (.12, .25, .25)], 'basalt', 12, smooth=False)
+    lathe('quern_upper', [(.12, .25, .25), (.2, .25, .25), (.22, .22, .22), (.21, .06, .06),
+                          (.15, .045, .045)], 'basalt_pale', 12, smooth=False)
+    beam('quern_peg', (.17, .05, .2), (.19, .06, .38), .025, 'mill_wood', 5, .8)
+    # Grain waiting in a bowl beside it, for the next handful.
+    bowl = Vector((-.42, .26, .01))
+    lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13)], 'bowl', 10,
+          smooth=False, cap_top=False).location = bowl
+    kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.12, .12, .03), 'grain')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -625,6 +652,8 @@ def build():
         kit_common.export_static('fish_rack', str(OUT), report=shaded, strength=.34)
         olive_mill()
         kit_common.export_static('olive_mill', str(OUT), report=shaded, strength=.36)
+        hand_mill()
+        kit_common.export_static('hand_mill', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
