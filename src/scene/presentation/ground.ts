@@ -518,6 +518,20 @@ export function fbm(x: number, z: number, octaves = 4): number {
   return value / total;
 }
 
+/** Signed distance to an axis-aligned box of land: negative inside. */
+export function boxDistance(p: Point, box: { x: number; z: number; halfX: number; halfZ: number }) {
+  const ex = Math.abs(p.x - box.x) - box.halfX,
+    ez = Math.abs(p.z - box.z) - box.halfZ;
+  return Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) + Math.min(Math.max(ex, ez), 0);
+}
+
+/** The union of two distances, rounded over `blend` meters where they meet; matches the shader. */
+export function smoothUnion(a: number, b: number, blend: number): number {
+  if (blend <= 0) return Math.min(a, b);
+  const h = Math.max(blend - Math.abs(a - b), 0) / blend;
+  return Math.min(a, b) - h * h * blend * 0.25;
+}
+
 /** Irregular coast margin shared with the water shader's shore distance. */
 export function coastMargin(p: Point): number {
   return (

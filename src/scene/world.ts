@@ -12,6 +12,8 @@ import {
   paintGround,
   backdropTerrain,
   coastMargin,
+  boxDistance,
+  smoothUnion,
   groundColor,
   floorHeight,
   type GroundStyle,
@@ -178,6 +180,13 @@ function groundStyle(region: string): GroundStyle {
   if (['reed-landing', 'sheltered-cove'].includes(region)) return 'shore';
   return 'village';
 }
+
+/** The lake shores' land: the landing itself, and everything north of it. */
+const SHORE_LAND = [
+  { x: 0, z: 3, halfX: 14, halfZ: 11 },
+  { x: 0, z: 513, halfX: 1000, halfZ: 500 },
+] as const;
+const SHORE_BLEND = 4;
 
 export class World {
   grid: WalkGrid;
@@ -749,11 +758,10 @@ export class World {
             { x: 40, z: 0, halfX: 18, halfZ: 50 },
             { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
           ]
-        : [
-            { x: 0, z: 3, halfX: 14, halfZ: 11 },
-            { x: 0, z: 513, halfX: 1000, halfZ: 500 },
-          ],
+        : SHORE_LAND,
       coast: 1,
+      // The landing's land meets the far shore's in a bay; round it as the floor below is rounded.
+      blend: afloat ? 0 : SHORE_BLEND,
     });
     this.stage.attachWater(this.water);
     if (afloat) {
@@ -949,17 +957,13 @@ export class World {
   /** Slope unwalkable floor down under the lake so the water meets a real bank. */
   private shapeShore(mesh: Mesh): void {
     const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
-    // Land continues behind the landing; only its lake-facing sides fall away.
-    const land = (p: Point) => this.layout!.terrain(p) || p.z > 13;
+    // Land continues behind the landing; only its lake-facing sides fall away. The distance is the
+    // water shader's own, so the floor meets the water inside its foam, along a smooth coast.
     for (let i = 0; i < positions.length; i += 3) {
       const p = { x: positions[i]!, z: positions[i + 2]! };
-      if (land(p)) continue;
-      let nearest = 7;
-      for (let dz = -6; dz <= 6; dz += 0.5)
-        for (let dx = -6; dx <= 6; dx += 0.5)
-          if (land({ x: p.x + dx, z: p.z + dz })) nearest = Math.min(nearest, Math.hypot(dx, dz));
-      const beyond = nearest - coastMargin(p);
-      positions[i + 1] = beyond <= 0 ? 0 : -0.55 * Math.min(1, beyond / 2.5);
+      const [landing, beyond] = SHORE_LAND.map((box) => boxDistance(p, box));
+      const out = smoothUnion(landing!, beyond!, SHORE_BLEND) - coastMargin(p);
+      positions[i + 1] = out <= 0 ? 0 : -0.55 * Math.min(1, out / 0.9);
     }
     const normals: number[] = [];
     VertexData.ComputeNormals(positions, mesh.getIndices()!, normals);

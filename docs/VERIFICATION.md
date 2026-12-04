@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## One coast round the landing shores · 2026-12-04
+
+At the reed landing and the cove the lake met the land in a hard right angle where the landing's ground joins the far shore, and the lake bed under it stepped along the coast in little teeth. The water drew its coast from the two land boxes taken separately, and the bed found its distance to land by sampling a half-metre lattice, so the two disagreed and the bed's edge followed the lattice. Both now use one distance: the two boxes joined with a 4 m rounded blend, less the same wobble, so the bay's corner curves and the bed meets the water inside its foam band. It was looked at in the game at the reed crossing and the berthed cove.
+
+Only the drawing changed: where people walk, where the boat beaches and what is land in a save are the layouts' and are unchanged.
+
 ## A crate slatted all round · 2026-12-04
 
 The crates by the Capernaum jetty, in the lanes and in the crate crossings were a dark box with boards nailed across two of its sides; turned the other way, as several stand, each was a plain brown block. The crops kit now builds `crate` slatted all round: a post at each corner, three slats on every side with the dark inside showing between them, and a lid of three planks. A first build drew every slat as a box and cost 4,824 bytes more; each slat now draws only its face and top edge, since its ends meet the posts and its back the dark, which brought it to 500 more. It was looked at in Blender from both the sides the first crate had boards on and the two it did not.
