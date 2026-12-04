@@ -118,6 +118,7 @@ try:
     export('net_workbench')
 
     # A shallow canopy mounted on architecture; no freestanding posts obstruct doors.
+    # (The awning that ships is the crops kit's, `crops.py`, which the full build runs later.)
     for x in [-.72,.72]: beam('Awning bracket',(x,.10,1.58),(x,-.65,2.07),.065,'wood')
     for i in range(5):
         o=box('Linen panel',(-.64+i*.32,-.25,2.18),(.32,.95,.045),'ochre' if i%2 else 'linen')

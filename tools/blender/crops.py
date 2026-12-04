@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-five static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-six static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -14,7 +14,8 @@ is a low bush of the hillside, which the game scatters with the grass, `landing_
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
 `worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
 a slatted crate, `palm` a date palm, `market` a market stall with the day's goods on it and
-`courtyard_planter` a stone trough of herbs. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+`courtyard_planter` a stone trough of herbs and
+`door_awning` a striped cloth over a doorway, laid on two poles. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -161,7 +162,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm', 'market', 'courtyard_planter')
+           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1103,6 +1104,63 @@ def market():
             o.matrix_world = turn @ o.matrix_world
 
 
+# The door awning keeps the first one's reach: from the wall at +Y out over the threshold at -Y,
+# its cloth above a grown man's head, where the wind moves it.
+AWNING_HALF_X = .84
+AWNING_WALL = .14
+AWNING_FRONT = -.72
+AWNING_HIGH = 2.3
+AWNING_LOW = 2.06
+
+
+def door_awning_height(x, y):
+    """The cloth's height: nailed level along the wall, falling to the front to shed the rain, and
+    sagging between the two poles the further it gets from the wall."""
+    t = (AWNING_WALL - y) / (AWNING_WALL - AWNING_FRONT)
+    sag = .09 * (1 - (x / AWNING_HALF_X) ** 2) * t
+    return AWNING_HIGH + (AWNING_LOW - AWNING_HIGH) * t - sag
+
+
+def door_awning():
+    """A length of striped cloth nailed along a lath over the door and laid over two poles that
+    jut from the wall on struts, its front edge cut in points."""
+    rng = random.Random(2209)
+    pole = AWNING_HALF_X - .06
+    for x in (-pole, pole):
+        # The pole runs under the cloth from the wall to past its edge; a strut props it from below.
+        top = lambda y: door_awning_height(x, y) - .035
+        tube('awning_pole', (x, AWNING_WALL + .02, top(AWNING_WALL)), (x, AWNING_FRONT - .06, top(AWNING_FRONT) - .02),
+             .035, .03, 5, 'stall_pole')
+        tube('awning_strut', (x, AWNING_WALL, 1.62), (x, -.42, top(-.42)), .03, .028, 5, 'stall_pole')
+        # The cloth is tied down to the pole's end.
+        jitter_lump(ico_lump('awning_tie', (x, AWNING_FRONT + .03, top(AWNING_FRONT) + .02), (.05, .05, .04),
+                             'rope', rng), rng, .006)
+    open_box('awning_lath', (-AWNING_HALF_X - .02, AWNING_WALL, AWNING_HIGH - .05),
+             (AWNING_HALF_X + .02, AWNING_WALL + .05, AWNING_HIGH + .02), 'stall_pole')
+    stripes = 6
+    tris = {'stall_linen': [], 'stall_ochre': []}
+    rows = [AWNING_WALL, (AWNING_WALL + AWNING_FRONT) / 2, AWNING_FRONT]
+    for k in range(stripes):
+        x0 = -AWNING_HALF_X + 2 * AWNING_HALF_X * k / stripes
+        x1 = x0 + 2 * AWNING_HALF_X / stripes
+        cloth = 'stall_linen' if k % 2 == 0 else 'stall_ochre'
+        # Each stripe is cut across in two so the sag shows between the poles.
+        for xa, xb in ((x0, (x0 + x1) / 2), ((x0 + x1) / 2, x1)):
+            edge = [[Vector((x, y, door_awning_height(x, y))) for y in rows] for x in (xa, xb)]
+            for i in range(len(rows) - 1):
+                a, b, c, d = edge[0][i], edge[1][i], edge[1][i + 1], edge[0][i + 1]
+                tris[cloth] += [facing_up(a, b, c), facing_up(a, c, d)]
+        # The hem hangs a hand's breadth below the front edge and ends in a point.
+        top0 = Vector((x0, AWNING_FRONT, door_awning_height(x0, AWNING_FRONT)))
+        top1 = Vector((x1, AWNING_FRONT, door_awning_height(x1, AWNING_FRONT)))
+        low0, low1 = top0 - Vector((0, 0, .1)), top1 - Vector((0, 0, .1))
+        point = (top0 + top1) / 2 - Vector((0, .01, .22 + rng.uniform(-.02, .02)))
+        tris[cloth] += [(top0, top1, low1), (top0, low1, low0), (low0, low1, point)]
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh('awning_cloth', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1418,6 +1476,8 @@ def build():
         kit_common.export_static('market', str(OUT), report=shaded, strength=.36)
         courtyard_planter()
         kit_common.export_static('courtyard_planter', str(OUT), report=shaded, strength=.36)
+        door_awning()
+        kit_common.export_static('door_awning', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

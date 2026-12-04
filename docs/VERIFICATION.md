@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## An awning of cloth on poles · 2026-12-04
+
+The awnings over the doors of Capernaum, the lanes, the road and Nain were five flat boards painted in stripes, tilted on two brackets with a rail across their front, so from the game camera they read as a striped plank stuck to the wall. The crops kit now builds `door_awning` as cloth: striped linen and ochre like the market stall's, nailed along a lath over the door and laid over two poles on struts, sagging between them, tied down at the poles' ends and hanging in points over the threshold.
+
+`tests/unit/awning.test.ts` checks that it keeps the first one's reach from the wall with its cloth above a grown head, that it sags between the poles and hangs in points along its front, and that it falls from the wall to its front edge; `tests/unit/harbor-staging.test.ts` still finds every lane awning turned out from its wall, and `tests/unit/canopy-occlusion.test.ts` still fades it over a traveler. The model is 156 triangles and 13,432 bytes, 6,448 more than the first; Capernaum keeps 10,876 bytes of its allowance, the lanes 36,676 and Nain 149,132. The catalog is 121 models and 6,961,896 bytes (6.64 MiB).
+
 ## An oven built in coils · 2026-12-04
 
 Hannah's oven in the bakehouse was a smooth terracotta cone under a dome on a grey slab with a square box for a mouth. The walls kit now builds `oven` as a household's bread oven: clay laid up in coils of their own shades and drawn in to a smoke hole, a rounded mouth black inside with soot over it, a hearth of flat stones with the ash raked out onto it, the stone that closes the mouth leaned beside it, and sticks for the fire. Its mouth's face is 0.812 m from its middle, just behind the 0.815 m where the game draws the fire across it, so the flames still stand in the opening. It was looked at in the game in the bakehouse with the fire lit.
