@@ -2,6 +2,16 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Scenery that was walked through · 2026-12-03
+
+A sweep of every region's scenery against the grid the game walks on found eight pieces the traveler could stand inside: in the residential lanes the cypress and the olive in two corners, the rock in a third and the steps up the side of the large house; in the gathering house the reader's stool and the jar in the corner; and in the bakehouse the flour sack by the oven. Each now closes its own cell (the steps three) through `Decor.blocks`, so no layout that judges a save has changed. The stool moved half a meter back, onto a whole cell against the wall.
+
+Closing the sack's cell would have shut in the two cells of the nook behind it, between the oven and the wall. A second sack now stands in the nook and closes both, so nothing is left to be stranded in. A test found that, not the eye: it compares what can be walked to with and without the new footprints.
+
+In the running game a journey saved on the steps, on the stool's cell and in the nook each loaded with the traveler standing beside the piece.
+
+`tests/unit/solid-scenery.test.ts` holds, for a saved journey in each of the nine regions that have a layout: that no scenery but ground, doorways and things overhead stands on a cell that can be walked on; which cells the new footprints close; that a journey saved on any of them still loads and is stood within a few steps; and that every cell walked to before is walked to still or is itself closed. Lint and 1,990 unit tests in 124 files pass.
+
 ## The town inside Nain's gate · 2026-12-03
 
 Looked at from above, the inside of Nain's gate was two houses standing on a lawn with four more behind them, and no worn ground leading to any door: the street stopped where the cross street did. It now reads as a town. The street runs on from the gate between the houses to a lane along the four far doors; a narrower way is worn from the cross street to each near door, and each of those doors has a striped awning over it; the quiet courtyard is closed on the east by one length of low wall with an olive at its end; and two cypresses and a second olive stand where the lanes leave room. Nothing is new to the catalog: `door_awning` and `cypress` were already built for Capernaum and its lanes, and Nain now loads them (6,984 and 8,852 bytes), which leaves it 231,692 bytes of its allowance.
