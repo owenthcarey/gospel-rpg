@@ -50,6 +50,21 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     decor: [
       ...shoreDecor,
       ...[-8, -4, 5, 9].map((x) => ({ asset: 'reed_bank' as const, x, z: -9, scale: 1.2 })),
+      // The landing is named for its reeds: they stand along both side shores as well.
+      ...[-4.5, 0, 5].map((z, i) => ({
+        asset: 'reed_bank' as const,
+        x: 15,
+        z,
+        rotation: -Math.PI / 2,
+        scale: 1.1 + (i % 2) * 0.2,
+      })),
+      ...[-3.5, 2].map((z, i) => ({
+        asset: 'reed_bank' as const,
+        x: -15,
+        z,
+        rotation: Math.PI / 2,
+        scale: 1.2 - (i % 2) * 0.1,
+      })),
       { asset: 'split_rock', x: 8, z: 12 },
     ],
   },

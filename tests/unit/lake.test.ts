@@ -21,6 +21,7 @@ import { lakeGateways, lakePlaces, localLakePlaces } from '../../src/content/lak
 import { lakeJournalIds } from '../../src/game/lake/progress';
 import { lakeJournal } from '../../src/content/lake/journal';
 import { lakeLayouts } from '../../src/content/lake/layouts';
+import { waters } from '../../src/content/wildlife';
 import { stormBeats } from '../../src/content/lake/scenes';
 import { stormVerses } from '../../src/content/lake/scripture';
 import { explorationAssets } from '../../src/content/inventories';
@@ -348,5 +349,39 @@ describe('v9 imports and navigation contracts', () => {
       expect(bytes).toBeLessThanOrEqual(2.5 * 1024 * 1024);
     }
     expect(makeSave(crossingInterpreted()).state.lake.trail.stage).toBe('interpreted');
+  });
+});
+
+describe('The reed landing stands among its reeds', () => {
+  const reeds = (region: 'reed-landing' | 'sheltered-cove') =>
+    lakeLayouts[region].decor.filter((p) => p.asset === 'reed_bank');
+
+  it('has reed banks along three shores, none where anyone walks or a duck paddles', () => {
+    const landing = lakeLayouts['reed-landing'];
+    const banks = reeds('reed-landing');
+    expect(banks.filter((p) => p.z < -8)).toHaveLength(4);
+    expect(banks.filter((p) => p.x > 14).length).toBeGreaterThanOrEqual(2);
+    expect(banks.filter((p) => p.x < -14).length).toBeGreaterThanOrEqual(2);
+    for (const bank of banks) {
+      // Each roots at the water's edge, just off the walkable ground.
+      expect(landing.terrain(bank), JSON.stringify(bank)).toBe(false);
+      expect(
+        Math.max(Math.abs(bank.x) - 14, -8 - bank.z),
+        JSON.stringify(bank),
+      ).toBeLessThanOrEqual(1.2);
+      expect(waters['reed-landing']!.open(bank)).toBe(false);
+      // No two crowd each other, and none stands on the jetty.
+      for (const other of banks)
+        if (other !== bank)
+          expect(Math.hypot(other.x - bank.x, other.z - bank.z)).toBeGreaterThan(3.5);
+      expect(Math.hypot(bank.x, bank.z + 7)).toBeGreaterThan(3);
+    }
+    // A side bank is turned to face its own water.
+    for (const bank of banks.filter((p) => Math.abs(p.x) > 14))
+      expect(Math.sin(bank.rotation!) * bank.x).toBeLessThan(0);
+    // The cove across the lake keeps its one clump: it is known for its headland instead.
+    expect(reeds('sheltered-cove')).toHaveLength(1);
+    // Reeds were already part of the landing's download.
+    expect(explorationAssets('reed-landing')).toContain('reed_bank');
   });
 });

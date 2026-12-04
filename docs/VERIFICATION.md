@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reeds at the reed landing · 2026-12-03
+
+A review of every region from above found the reed landing, "a quiet landing among the reeds", with reeds on its south bank only and a bare lawn to either side. Five more reed banks now stand along its east and west shores, turned to their own water and varied a little in size. They reuse a model the landing already loads, so no download grows, and they root just off the walkable ground, so no route or obstacle changes. A unit test holds them at the water's edge on three shores, apart from one another, off the jetty and out of the ducks' water. Thirty-two desktop browser cases pass with them in place: every lake, landing and crossing case and the rendering-budget cases.
+
 ## Gulls under Reduce motion · 2026-12-03
 
 A gull used to hang frozen in the air while Reduce motion was on, which the pull request listed as a known limit. Flying animals are now put out of view in that mode, taken off the minimap and left out of Examine, as the scene already does for its procedural flocks, and they return where they were when the setting is turned off. The scene test on a null engine covers both directions and checks that clearing a line of sight does not bring one back.
