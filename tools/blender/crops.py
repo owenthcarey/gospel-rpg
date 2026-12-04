@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirteen static props. `wheat` is one short length of a sown row, which the game repeats along
+Fourteen static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -8,8 +8,9 @@ along the row and held off the ground on forked props. `straw_heap`, `grain_heap
 bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
 clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
 a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill` is the
-household's pair of grinding stones, and `loom` is an upright loom leaned on a wall, its warp
-held taut by clay weights. Run through
+household's pair of grinding stones, `loom` is an upright loom leaned on a wall, its warp
+held taut by clay weights, and `reed_bank` is a bed of live reeds at the water's edge, which
+replaces the lake kit's first one. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -94,6 +95,12 @@ CROP_PALETTE = {
     'cloth': ('loom_cloth', (.70, .63, .48)),
     'cloth_blue': ('loom_cloth_blue', (.10, .18, .42)),
     'loom_weight': ('loom_weight', (.52, .30, .17)),
+    # A reed bed growing at the water's edge: dark wet mud, live green stems in two shades and
+    # the brown heads of the cattails among them.
+    'reed_mud': ('reed_bed_mud', (.16, .13, .09)),
+    'reed_live': ('reed_bed_stem', (.20, .33, .10)),
+    'reed_live_pale': ('reed_bed_stem_pale', (.34, .42, .15)),
+    'reed_head': ('reed_bed_head', (.28, .15, .07)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -104,7 +111,7 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'reed_bank')
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
 # The loom's uprights stand this far either side of its middle, their feet this far in front
@@ -688,6 +695,49 @@ def loom():
          'loom_wood', 4, .7)
 
 
+def reed_bank():
+    """A bed of reeds growing at the water's edge: a dense clump of live stems on dark wet mud,
+    cattail heads among them and long blades arching out round its edge.
+
+    This replaces the lake kit's first `reed_bank` (crossing.py), a pale mound with a few
+    stems that read as a stone with sticks in it; the full build runs this recipe later, so
+    this export wins. Its footprint stays within the first one's, 1.8 by 1.05 about the middle.
+    """
+    rng = random.Random(10101)
+    # The mud the reeds stand in, a low dark smear, a little higher where they are thickest. Its
+    # skirt runs on down into the ground, so on a shore that falls to the water no side shows.
+    lathe('reed_mud', [(-.35, 1.08, .68), (0, 1.08, .68), (.025, .98, .6), (.06, .72, .44), (.09, .3, .18)],
+          'reed_mud', 10,
+          smooth=False, wobble=lambda a, i: .06 * math.sin(a * 3 + i) + .03 * math.sin(a * 5))
+    stems = []
+    for i in range(30):
+        # Thickest in the middle, thinning toward the ends of the bed.
+        a = rng.uniform(0, math.tau)
+        r = math.sqrt(rng.uniform(0, 1))
+        foot = Vector((math.cos(a) * r * .78, math.sin(a) * r * .42, .04))
+        height = rng.uniform(1.15, 1.9) * (1 - .25 * r)
+        lean = Vector((foot.x * .18 + rng.uniform(-.06, .06), foot.y * .18 + rng.uniform(-.06, .06), 0))
+        tip = foot + lean + Vector((0, 0, height))
+        stems.append((foot, tip))
+        beam('reed_stem', foot, tip, .02, 'reed_live_pale' if i % 3 == 0 else 'reed_live', 4, .5)
+    # Cattails on a third of the stems, the brown head a hand below the stem's spike.
+    for foot, tip in stems[::3]:
+        along = (tip - foot).normalized()
+        head = tip - along * .32
+        beam('reed_head', head - along * .13, head + along * .13, .045, 'reed_head', 5, .9)
+    # Long blades from the foot of the bed, arching out and drooping at the tip.
+    for i in range(24):
+        a = i * math.tau / 24 + rng.uniform(-.12, .12)
+        out = Vector((math.cos(a), math.sin(a) * .62, 0))
+        foot = Vector((math.cos(a) * .55, math.sin(a) * .3, .08))
+        reach = rng.uniform(.35, .6)
+        high = rng.uniform(.65, 1.15)
+        points = [foot, foot + out * reach * .35 + Vector((0, 0, high * .75)),
+                  foot + out * reach + Vector((0, 0, high)), foot + out * reach * 1.3 + Vector((0, 0, high * .82))]
+        ribbon('reed_blade', points, (.03, .05, .03, .004), out.cross(Vector((0, 0, 1))),
+               'reed_live' if i % 2 else 'reed_live_pale')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -725,6 +775,9 @@ def build():
         kit_common.export_static('hand_mill', str(OUT), report=shaded, strength=.34)
         loom()
         kit_common.export_static('loom', str(OUT), report=shaded, strength=.34)
+        reed_bank()
+        # Thin stems shade themselves, as the wheat does: a light bake keeps them green.
+        kit_common.export_static('reed_bank', str(OUT), report=shaded, strength=.24)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

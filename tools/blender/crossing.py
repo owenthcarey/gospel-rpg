@@ -17,7 +17,11 @@ beam('mooring_rope', (-.85, -.96, .48), (-.85, -.5, .16), .025, 'rope')
 export('landing_pier')
 
 def build_reed_bank():
-    """Keep the landmark's stems and footprint, with broad green reed leaves."""
+    """Keep the landmark's stems and footprint, with broad green reed leaves.
+
+    The shipped `reed_bank` is no longer this one: `crops.py` builds a bed of live reeds on wet
+    mud in its place, and the full build runs it later, so its export wins.
+    """
     from shading import bake_vertex_shading
 
     M['reed_seedhead'] = mat('reed_seedhead', (.24, .14, .06))

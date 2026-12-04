@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reed beds at the lake's edges · 2026-12-03
+
+On a tour of the regions the reed banks at the reed landing and in the evening cove read as pale stones with sticks in them: the lake kit's `reed_bank` was a faceted sandstone mound with thirteen stems standing in rows. The crops kit now builds a bed of live reeds in its place, thirty stems in two greens on dark wet mud with cattail heads among them and long blades arching out round the edge, modelled and looked at through Blender MCP and then in the game at both places. In the game the first mud stood up like the rim of a planter where the shore falls to the water; it was flattened and given a skirt that runs on into the ground. The model keeps the old one's footprint, so no placement moved, and costs each of the three regions that load it 1,284 bytes. `tests/unit/reed-bed.test.ts` reads the GLB: dark mud and no pale stone, more than forty stem vertices above 1.1 m and nothing over 2 m, mostly green with brown heads, inside the old footprint, and built by the recipe that runs last. The other thirteen crop models came out byte for byte as they were.
+
 ## Examine for every piece of scenery · 2026-12-03
 
 In the classic games everything the player can see has an Examine line. `tests/unit/scenery-examine.test.ts` now sweeps every piece of decor in the lanes, both houses, every road and lake region and the village scenery, and fails on any that is not a story object, a cut-away roof or ground cover and has no line. It found two: the empty basket in the gathering house's corner and on the bakehouse shelf, now "A woven basket, empty for now.", and the two pale stones by the farm's shelter, which Tamar remembers, now "Two pale stones, a branch scratched on them pointing the way." The road's own pair is Tamar's to inspect and keeps its own options.
