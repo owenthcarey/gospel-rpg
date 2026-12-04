@@ -149,6 +149,15 @@ export const districtLayout: ExplorationLayout = {
     { asset: 'amphora', x: -6, z: 6 },
     { asset: 'crate', x: 12, z: -4 },
     { asset: 'rock', x: 13, z: -10, scale: 0.8, blocks: { width: 0.8, depth: 0.8 } },
+    // Capernaum's olives are crushed in its own black basalt: a mill by the road up from the
+    // shore, its beam toward the donkey that turns it.
+    {
+      asset: 'olive_mill',
+      x: 5,
+      z: -12,
+      rotation: Math.PI,
+      blocks: { width: 3, depth: 1.6 },
+    },
     ...[-20, 20].flatMap((x) =>
       [-15, -5, 7, 19].map((z, i) => ({
         asset: i % 2 ? ('house' as const) : ('house_large' as const),

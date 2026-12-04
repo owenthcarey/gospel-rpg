@@ -78,7 +78,7 @@ describe('Scenery is solid', () => {
     }
   });
 
-  it('closes one cell under each corner tree, the rock, the jar and the stool', () => {
+  it('closes one cell under each corner tree, the rock, the jar and the stool, and the mill its nine', () => {
     const closed = (region: string) => {
       const layout = campaignLayout(region)!;
       const cells: string[] = [];
@@ -89,9 +89,11 @@ describe('Scenery is solid', () => {
               cells.push(`${x},${z}`);
       return cells.sort();
     };
-    // The steps up the side of the large house are three cells long.
+    // The steps up the side of the large house are three cells long, and the olive mill
+    // with its beam and basket stands on three cells by three.
+    const mill = [4, 5, 6].flatMap((x) => [-13, -12, -11].map((z) => `${x},${z}`));
     expect(closed('capernaum-lanes')).toEqual(
-      ['10,10', '10,11', '10,12', '13,11', '-13,-10', '13,-10'].sort(),
+      ['10,10', '10,11', '10,12', '13,11', '-13,-10', '13,-10', ...mill].sort(),
     );
     // Two sacks fill the wall beside the oven, so no nook is left shut in behind one.
     expect(closed('bakehouse')).toEqual(['-5,3', '-5,4', '-5,5']);

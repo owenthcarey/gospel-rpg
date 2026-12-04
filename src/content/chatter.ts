@@ -8,6 +8,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'The olives are heavy this year.',
     'Sit a while, if your feet are tired.',
     'This lane was a goat track once.',
+    'The mill will be turning all week.',
     'Good morning to you, friend.',
   ],
   ruth: [

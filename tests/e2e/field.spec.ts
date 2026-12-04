@@ -235,6 +235,14 @@ for (const scene of [
     position: { x: 0, z: -3 },
     assets: ['fish_rack', 'amphora', 'landing_pier'],
   },
+  {
+    name: 'an olive mill stands by the road up into the lanes',
+    save: 'v6-living-capernaum',
+    region: 'capernaum-lanes',
+    // On the road up from the shore, with the mill and its donkey to the east.
+    position: { x: 2, z: -11 },
+    assets: ['olive_mill', 'donkey', 'low_wall'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];
