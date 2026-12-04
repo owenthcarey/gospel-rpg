@@ -61,4 +61,19 @@ describe('The lanes’ footpaths', () => {
       expect(pathDistance(step, districtLayout.paths), JSON.stringify(step)).toBeLessThan(0.7);
     expect(footingAt('capernaum-lanes', { x: 4.5, z: 8.6 })).toBe('earth');
   });
+
+  it('run the street on to a lane past the far houses’ doors, as at Nain, clear of the trees', () => {
+    const far = districtLayout.decor.filter((d) => d.asset === 'house' && d.z > 20);
+    expect(far).toHaveLength(4);
+    // Each faces the village: its door is on the side toward the lanes.
+    for (const house of far) {
+      expect(house.rotation).toBe(Math.PI);
+      const door = { x: house.x, z: house.z - 2.05 };
+      expect(pathDistance(door, districtLayout.paths), JSON.stringify(door)).toBeLessThan(0.3);
+    }
+    for (const tree of districtLayout.decor.filter(
+      (d) => d.asset === 'olive' || d.asset === 'cypress',
+    ))
+      expect(pathDistance(tree, districtLayout.paths), JSON.stringify(tree)).toBeGreaterThan(0.5);
+  });
 });

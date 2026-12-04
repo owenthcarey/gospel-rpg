@@ -193,6 +193,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: 0, z: -4 }, { x: 8, z: -4 }, 1.4],
       [{ x: -6, z: 3 }, { x: 5, z: 3 }, 2.3],
       [{ x: 5, z: 3 }, { x: 5, z: 7 }, 1.8],
+      // Up from the yard to the farmhouse's doorstep, between the flour sack and the jar.
+      [{ x: -6, z: 3 }, { x: -6.9, z: 4.7 }, 1.5],
     ],
   },
   'nain-gate': {

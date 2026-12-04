@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A lane past the far houses · 2026-12-04
+
+Seen wide, the lanes were houses set down on a lawn: the four houses along the far side face the village with their doors, and nothing led to any of them. As at Nain, the street now runs on north past the big house to a lane along their fronts, beyond where the traveler walks. Two olives that stood in its way, each before a door, now stand behind it between the houses. Paths are drawn, not walked, so saves and routes are unchanged. Reviewed in game zoomed out; `tests/unit/village-paths.test.ts` holds the four doors and keeps every tree off the ways.
+
+## A doorstep for the farmhouse · 2026-12-04
+
+The farm's yard path stopped a pace short of the farmhouse door, grass between it and the step. Its end now runs up to the doorstep between the flour sack and the jar. Every door in the road, lake and lanes regions that a traveler can reach now has a way to it.
+
 ## The street's end in the lanes · 2026-12-04
 
 The lanes' street ran north past the crossing and stopped in the grass two paces short of the big house, whose doorway, with its loom, threshold and planter, had no way to it. The street's end now turns east below the loom and up into the doorway, keeping clear of the loom as its own test asks. Reviewed in game; `tests/unit/village-paths.test.ts` holds both of the lanes' doors.

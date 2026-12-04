@@ -178,12 +178,15 @@ export const districtLayout: ExplorationLayout = {
       })),
     ),
     ...[-15, -6, 7, 17].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
-    ...[-14, -8, 8, 14].map((x, i) => ({
-      asset: 'olive' as const,
-      x,
-      z: i % 2 ? -19 : 18,
-      scale: 1.3,
-    })),
+    // Olives behind the far lane, between its houses, and two along the south edge.
+    ...(
+      [
+        [-10.5, 20],
+        [-8, -19],
+        [12, 20],
+        [14, -19],
+      ] as const
+    ).map(([x, z]) => ({ asset: 'olive' as const, x, z, scale: 1.3 })),
     // Mats laid out along the house front, one each side of the door and one each side of
     // the loom.
     ...[-4.5, 1.5, 4.5].map((x) => ({
@@ -203,6 +206,10 @@ export const districtLayout: ExplorationLayout = {
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
     [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
+    // As at Nain, the street runs on north past the big house to a lane along the far houses,
+    // whose doors face the village.
+    [{ x: 0, z: 8 }, { x: 0, z: 17.7 }, 1.8],
+    [{ x: -16.5, z: 17.7 }, { x: 17.5, z: 17.7 }, 2],
   ],
   camera: { radius: 32, min: 20, max: 44, beta: 0.79, targetOffset: 1.5 },
 };
