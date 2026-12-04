@@ -1,0 +1,164 @@
+/**
+ * The people who fill a scene, its unnamed neighbors, listeners and bearers, are a few shared
+ * models. Each in the same clothes made a table of three or a crowd at the gate read as one
+ * person copied, so each wears one of a few dyes: the robe, the mantle over it and (for the
+ * villager) the hair are recoloured from the model's own vertex colours, keeping their baked
+ * shading. Named people keep their model as drawn, so they still match their portraits.
+ */
+import type { AssetId } from './assets';
+
+type Rgb = readonly [number, number, number];
+type Part = 'robe' | 'mantle' | 'hair';
+export type Dress = Partial<Record<Part, Rgb>>;
+
+/** The palette the people were built from (`tools/blender/kit_common.py`, linear). */
+const UMBER: Rgb = [0.28, 0.17, 0.1];
+const FLAX: Rgb = [0.62, 0.51, 0.31];
+const LINEN: Rgb = [0.86, 0.78, 0.57];
+const OCHRE: Rgb = [0.57, 0.23, 0.12];
+const OLIVE: Rgb = [0.3, 0.31, 0.15];
+const SLATE: Rgb = [0.23, 0.28, 0.29];
+const FAWN: Rgb = [0.55, 0.46, 0.33];
+const GREY_HAIR: Rgb = [0.44, 0.42, 0.38];
+
+/**
+ * A part found by its hue. Shading scales a colour, so its green and blue to red stay within a
+ * little of the dye's own: the umber robe apart from the deep skin (green 0.57) and the
+ * olive-wood belt and sandals (green 0.62 and more, blue 0.33), the flax from the eyes.
+ */
+interface Match {
+  from: Rgb;
+  green: readonly [number, number];
+  blue: readonly [number, number];
+}
+const match = (from: Rgb, green: Match['green'], blue: Match['blue']): Match => ({
+  from,
+  green,
+  blue,
+});
+const FLAX_CLOTH = match(FLAX, [0.78, 0.86], [0.45, 0.535]);
+const LINEN_CLOTH = match(LINEN, [0.87, 0.94], [0.62, 0.7]);
+const OCHRE_CLOTH = match(OCHRE, [0.37, 0.44], [0.18, 0.25]);
+
+export interface Wardrobe {
+  parts: Partial<Record<Part, Match>>;
+  /** The first is the model as built; the rest are everyday undyed and plant-dyed wools. */
+  dresses: readonly Dress[];
+  /** The model as built is too like someone else in the scene, so no one wears it. */
+  rebuilt?: boolean;
+  /**
+   * The model is a named person's, standing in for others in a crowd. Only the crowd's
+   * neighbors and listeners are dressed, and never in the person's own clothes.
+   */
+  named?: boolean;
+}
+
+export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
+  villager: {
+    parts: {
+      robe: match(UMBER, [0.585, 0.618], [0.34, 0.42]),
+      mantle: FLAX_CLOTH,
+      hair: match(GREY_HAIR, [0.93, 0.99], [0.83, 0.9]),
+    },
+    dresses: [
+      { robe: UMBER, mantle: FLAX, hair: GREY_HAIR },
+      // Olive wool under a linen mantle, a younger man with dark hair.
+      { robe: OLIVE, mantle: LINEN, hair: [0.045, 0.038, 0.032] },
+      // Slate-blue wool under flax, his hair and beard brown.
+      { robe: SLATE, mantle: FLAX, hair: [0.12, 0.09, 0.06] },
+      // Fawn, undyed wool, under an umber mantle, grey-haired.
+      { robe: FAWN, mantle: UMBER, hair: GREY_HAIR },
+    ],
+  },
+  // The four who carry the mat to the roof and the bier out of Nain: Mark's four are told
+  // apart, and so are they. As built, in flax under linen, a bearer is Jesus's linen under
+  // flax turned about, and at the bier he stands among them; so none is dressed as built.
+  // Their black hair is as dark as their eyes and stays.
+  bearer: {
+    rebuilt: true,
+    parts: { robe: FLAX_CLOTH, mantle: LINEN_CLOTH },
+    dresses: [
+      { robe: FLAX, mantle: LINEN },
+      { robe: UMBER, mantle: FLAX },
+      { robe: OLIVE, mantle: LINEN },
+      { robe: FAWN, mantle: SLATE },
+      { robe: SLATE, mantle: FLAX },
+    ],
+  },
+  // Hannah's model fills out the women at Nain's gate. None takes the widow's slate and indigo.
+  hannah: {
+    named: true,
+    parts: { robe: LINEN_CLOTH, mantle: OCHRE_CLOTH },
+    dresses: [
+      { robe: LINEN, mantle: OCHRE },
+      { robe: FLAX, mantle: OLIVE },
+      { robe: LINEN, mantle: UMBER },
+      { robe: OLIVE, mantle: FLAX },
+    ],
+  },
+  // Miriam's fills out the women on Capernaum's shore.
+  miriam: {
+    named: true,
+    parts: { robe: OCHRE_CLOTH, mantle: LINEN_CLOTH },
+    dresses: [
+      { robe: OCHRE, mantle: LINEN },
+      { robe: UMBER, mantle: LINEN },
+      { robe: SLATE, mantle: FLAX },
+      { robe: FAWN, mantle: UMBER },
+    ],
+  },
+};
+
+/** Names given to the people who make up a crowd for a model that is also a named person. */
+const CROWD = /(^|-)(neighbor|listener)(-|$)/;
+
+/**
+ * Which dress a placement wears, stable by its name so a neighbor keeps theirs every visit;
+ * undefined for a model without a wardrobe, or a named person's model outside a crowd.
+ */
+export function crowdDress(asset: AssetId, name: string): number | undefined {
+  const wardrobe = WARDROBES[asset];
+  if (!wardrobe || (wardrobe.named && !CROWD.test(name))) return undefined;
+  let hash = 2166136261;
+  for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619);
+  const skip = wardrobe.named || wardrobe.rebuilt ? 1 : 0;
+  return skip + ((hash >>> 0) % (wardrobe.dresses.length - skip));
+}
+
+/** Which of a wardrobe's parts a linear vertex colour belongs to. */
+export function dressPart(wardrobe: Wardrobe, [r, g, b]: Rgb): Part | undefined {
+  if (Math.max(r, g, b) < 0.1) return undefined;
+  const green = g / r,
+    blue = b / r;
+  for (const [part, m] of Object.entries(wardrobe.parts) as [Part, Match][])
+    if (green >= m.green[0] && green < m.green[1] && blue > m.blue[0] && blue < m.blue[1])
+      return part;
+  return undefined;
+}
+
+/**
+ * A model's display colours (gamma 2.2, as loaded for the matte material) in a new dress.
+ * Each recoloured vertex keeps the share of light its own shading gave it.
+ */
+export function dressColors(
+  colors: Float32Array,
+  stride: number,
+  wardrobe: Wardrobe,
+  dress: Dress,
+): Float32Array {
+  const out = new Float32Array(colors);
+  for (let i = 0; i + 2 < colors.length; i += stride) {
+    const linear: Rgb = [
+      Math.pow(colors[i]!, 2.2),
+      Math.pow(colors[i + 1]!, 2.2),
+      Math.pow(colors[i + 2]!, 2.2),
+    ];
+    const part = dressPart(wardrobe, linear);
+    const to = part && dress[part];
+    if (!to) continue;
+    const from = wardrobe.parts[part]!.from;
+    const light = (linear[0] + linear[1] + linear[2]) / (from[0] + from[1] + from[2]);
+    for (let k = 0; k < 3; k++) out[i + k] = Math.pow(Math.min(1, to[k]! * light), 1 / 2.2);
+  }
+  return out;
+}
