@@ -52,6 +52,8 @@ export function examinable(mesh: {
 }): SceneryExamine | undefined {
   // Undrawn targets stand in for effects too small or too scattered to pick themselves.
   if (mesh.metadata?.examine === 'fishing-spot') return FISHING_SPOT_EXAMINE;
+  // A field's crop is drawn as thin instances, so a box over it answers for the stalks.
+  if (mesh.metadata?.examine === 'wheat') return sceneryExamine('wheat');
   if (mesh.metadata?.examine === 'butterfly')
     return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
   // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.

@@ -14,6 +14,26 @@ export interface Decor extends Point {
   scale?: number;
   scaleX?: number;
   cutaway?: 'roof' | 'wall';
+  /**
+   * Ground this piece closes to walkers, about its own middle. For scenery added after saves
+   * existed: the runtime grid reads it through `layoutObstacles`, while a save's standing
+   * place is still checked against the layout's own `obstacles`, so a journey saved on the
+   * spot where a fire was later lit still loads and the traveler is stood beside it.
+   */
+  blocks?: { width: number; depth: number };
+}
+/**
+ * A sown field: bare earth with a crop standing on it in rows, about the middle at `x`, `z`.
+ * Open ground like any other; people and animals walk through it.
+ */
+export interface Field extends Point {
+  crop: 'wheat';
+  /** Meters from west to east, along the rows. */
+  width: number;
+  /** Meters from south to north, across them. */
+  depth: number;
+  /** Meters at the west end already reaped, where only stubble is left. */
+  reaped?: number;
 }
 export interface ExplorationLayout {
   bounds: { min: number; max: number };
@@ -22,6 +42,7 @@ export interface ExplorationLayout {
   height?: (p: Point) => number;
   obstacles: readonly Obstacle[];
   decor: readonly Decor[];
+  fields?: readonly Field[];
   paths: readonly [Point, Point, number][];
   camera: { radius: number; min: number; max: number; beta: number; targetOffset: number };
 }
@@ -182,11 +203,16 @@ export function campaignLayout(region: string): ExplorationLayout | undefined {
 export function groundHeight(region: string, point: Point): number {
   return campaignLayout(region)?.height?.(point) ?? 0;
 }
+/** What scenery added since saves existed closes to walkers; see `Decor.blocks`. */
+export function decorFootprints(decor: readonly Decor[]): Obstacle[] {
+  return decor.flatMap((d) => (d.blocks ? [wall(d.x, d.z, d.blocks.width, d.blocks.depth)] : []));
+}
 export function layoutObstacles(s: GameState): Obstacle[] {
   const layout = campaignLayout(s.region);
   if (!layout) return [];
   return [
     ...layout.obstacles,
+    ...decorFootprints(layout.decor),
     ...crateFootprints(layout.decor),
     ...(s.region === 'reed-landing' ? reedRockFootprints() : []),
     ...(villageObstacles[s.region] ?? []),

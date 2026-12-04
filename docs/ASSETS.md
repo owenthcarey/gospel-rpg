@@ -293,3 +293,19 @@ That command exports the kit's GLBs and runs `pack_palette.py`, `prune_channels.
 The model is only what is left when the fire is out: 492 triangles and **37,056 bytes**. The flames, the light on the ground and the smoke are drawn by the game (see `scene/environment/fire.ts`), so they add nothing to any download. With it the **107-model catalog totals 6,404,520 bytes (6.11 MiB)** against the unchanged 7.5 MiB cap; only the sheltered cove loads it, which leaves that region 358,220 bytes of its 768 KiB allowance.
 
 The same recipe builds `lampstand`: a clay oil lamp, its nozzle to the front, on a turned wooden stand a little over a meter tall. It is 332 triangles and **21,328 bytes**, and stands by the far wall of the gathering house, which keeps 521,684 bytes of its allowance. The game stands a small flame on the wick (`LAMP_WICK` in the recipe, `lampWick` in `scene/environment/fire.ts`; change them together). With it the **108-model catalog totals 6,425,848 bytes (6.13 MiB)**. Rebuilding the kit leaves `campfire.glb` byte-identical.
+
+## Wheat and sheaves
+
+`tools/blender/crops.py` builds two static props for a sown field, modelled and reviewed through Blender MCP and rebuilt headlessly with:
+
+```sh
+npm run assets:build:crops
+```
+
+As with the fire kit, that command exports the two GLBs and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on them alone; the full `npm run assets:build` includes the recipe after `fire.py`. The source scene is `assets/source/crops-kit.blend` and a build report goes to ignored `artifacts/crops/`.
+
+`wheat` is not a plant but one 0.9 m length of a sown row: nine plants, each two or three flat straw stalks under a four-sided head of grain that bows over from the neck, with a leaf or two at the foot, all leaning a little the way the wind has pushed the field. It is 304 triangles and **23,964 bytes**. The game never places it as ordinary decor; `scene/environment/field.ts` repeats it along a field's furrows as thin instances, and squashes the same piece to a fifth of its height for stubble. The bake is light (0.2) so the thin stalks do not shade the field brown from above.
+
+`sheaf` is a stook: three bound sheaves leaned together to dry, each with splayed butts, a dark band and ears standing out of the head. It is 516 triangles and **36,872 bytes**, and is placed as ordinary decor with an obstacle under it.
+
+Only the roadside farm loads them, which leaves it 43,400 bytes of its 768 KiB allowance. With them the **110-model catalog totals 6,486,684 bytes (6.19 MiB)** against the unchanged 7.5 MiB cap.

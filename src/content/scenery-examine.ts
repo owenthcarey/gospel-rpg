@@ -58,6 +58,8 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
   gate: { name: 'Gate', text: 'A simple wooden gate.' },
   farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
+  sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
+  wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },
   oven: { name: 'Oven', text: 'A clay oven. The fire is kept low and steady, for bread.' },
   worktable: { name: 'Table', text: 'A well-used wooden table.' },
   bench: { name: 'Bench', text: 'A plain wooden bench.' },

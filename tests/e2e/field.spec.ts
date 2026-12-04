@@ -1,0 +1,67 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { sceneryExamine } from '../../src/content/scenery-examine';
+import { parseSave } from '../../src/persistence/schema';
+import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
+
+test('the farm keeps a wheat field that is drawn, mapped, examined and walked through', async ({
+  page,
+  isMobile,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const { state } = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8')),
+  );
+  // At the south edge of the field, with the standing wheat in plain view beyond.
+  await ready(page, { ...state, position: { x: -6.2, z: -13.4 } });
+  await dismiss(page);
+  await settled(page);
+  const before = await exported(page);
+  await dismiss(page);
+
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-field', /^wheat /);
+  // The minimap shows the field as one patch under the paths.
+  await expect(page.locator('.minimap .map-field')).toHaveCount(1);
+
+  // Wheat and sheaves are really drawn, at both qualities, within the frame's budget.
+  for (const quality of ['high', 'low']) {
+    await page.getByRole('button', { name: 'Settings and saves' }).click();
+    await page.locator('[data-setting="quality"]').selectOption(quality);
+    await dismiss(page);
+    await settled(page);
+    await canvas.press('F3');
+    const drawn = (asset: string) =>
+      page.locator(`.asset-diagnostics [data-asset="${asset}"] td`).nth(2);
+    for (const asset of ['wheat', 'sheaf'])
+      await expect
+        .poll(async () => Number(await drawn(asset).textContent()), { message: asset })
+        .toBeGreaterThan(0);
+    const calls = page.locator('.diagnostics-table tr', { hasText: 'drawCalls' }).locator('td');
+    expect(Number(await calls.textContent())).toBeLessThanOrEqual(quality === 'high' ? 300 : 130);
+    await dismiss(page);
+  }
+
+  if (!isMobile) {
+    const [, x, y] = (await canvas.getAttribute('data-field'))!.split(' ').map(Number);
+    const menu = page.getByRole('menu', { name: 'Choose Option' });
+    // It is open ground, so walking is the plain click; Examine is offered beside it.
+    await page.mouse.click(x!, y!, { button: 'right' });
+    await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
+    await menu.getByRole('menuitem', { name: 'Examine Wheat', exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#toast')).toContainText(sceneryExamine('wheat')!.text);
+
+    // And the traveler wades in among the stalks.
+    const player = page.locator('#minimap-player');
+    const position = await player.getAttribute('transform');
+    await page.mouse.click(x!, y!);
+    await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
+  }
+
+  const after = await exported(page);
+  // Only the clock and where the traveler stands may differ: a field changes no journey data.
+  expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
+  expect(errors).toEqual([]);
+});

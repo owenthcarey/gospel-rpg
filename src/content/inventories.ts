@@ -37,6 +37,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
       ...new Set([
         ...shared,
         ...layout.decor.map((p) => p.asset),
+        ...(layout.fields ?? []).map((field) => field.crop),
         ...lakePlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
         'boat' as const,
         'oar' as const,
@@ -64,6 +65,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
           'asset' in p ? [p.asset as AssetId] : [],
         ),
         ...layout.decor.map((p) => p.asset),
+        ...(layout.fields ?? []).map((field) => field.crop),
         ...roadPlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
         'amos' as const,
       ]),
@@ -73,6 +75,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
     ...new Set([
       ...shared,
       ...layout.decor.map((p) => p.asset),
+      ...(layout.fields ?? []).map((field) => field.crop),
       ...neighborhoodPlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
       ...activity,
     ]),

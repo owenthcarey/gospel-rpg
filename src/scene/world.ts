@@ -42,6 +42,7 @@ import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte'
 import { ScenerySightline } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
+import { CropField, inField } from './environment/field';
 import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -253,6 +254,7 @@ export class World {
   private walkRamp = 0;
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
+  private fields: CropField[] = [];
   private wildlife?: WildlifeActivity;
   /** Whether each calling animal was last found in view, and when that was looked at. */
   private callSight = new Map<string, { at: number; clear: boolean }>();
@@ -519,6 +521,11 @@ export class World {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);
         }
       }
+      for (const field of this.layout.fields ?? []) {
+        const sown = new CropField(this.library, field, (p) => groundHeight(this.state.region, p));
+        this.fields.push(sown);
+        this.cleanup.push(() => sown.dispose());
+      }
     } else {
       for (const p of [...buildings, ...trees, ...props]) this.place(p);
       // Courtyard ovens behind two homes: a quiet sign of an ordinary morning.
@@ -708,6 +715,8 @@ export class World {
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
         // Nothing grows on the trodden, scorched ground round a fire.
         if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;
+        // Nor in a sown field, where the weeds are pulled, nor on its ploughed edge.
+        if (layout.fields?.some((field) => inField(field, p, 0.5))) return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -2024,6 +2033,20 @@ export class World {
         `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('butterflies', '0');
+    const sown = this.fields.find((field) => field.target);
+    if (sown) {
+      const at = Vector3.Project(
+        sown.target!.position,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // What stands in the region's field, and where the middle of it is on the page.
+      this.setData(
+        'field',
+        `${sown.field.crop} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('field', '');
     this.callbacks.frame(
       this.position,
       labels,

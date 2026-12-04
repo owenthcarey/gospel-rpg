@@ -50,5 +50,8 @@ describe('scenery examine', () => {
     // A butterfly's target is undrawn too, and goes with the butterflies when they are off.
     expect(examinable(mesh({ examine: 'butterfly' }, false))).toBe(BUTTERFLY_EXAMINE);
     expect(examinable(mesh({ examine: 'butterfly' }, false, false))).toBeUndefined();
+    // A field's crop is thin instances; the undrawn box over it answers as the wheat.
+    expect(examinable(mesh({ examine: 'wheat' }, false))?.name).toBe('Wheat');
+    expect(examinable({ ...mesh({ assetId: 'wheat' }), hasThinInstances: true })).toBeUndefined();
   });
 });

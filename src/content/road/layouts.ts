@@ -106,10 +106,23 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'flour_sack', x: -8, z: 5 },
       { asset: 'low_wall', x: 9, z: -7 },
       { asset: 'low_wall', x: -10, z: 12 },
+      // The reaped end of the field, with what was cut bound and stood up to dry.
+      { asset: 'sheaf', x: -11.6, z: -9.9, scale: 1.3, blocks: { width: 0.9, depth: 0.9 } },
+      {
+        asset: 'sheaf',
+        x: -10.7,
+        z: -12.2,
+        rotation: 1.9,
+        scale: 1.3,
+        blocks: { width: 0.9, depth: 0.9 },
+      },
       ...[-17, 17].flatMap((x) =>
         [-10, 0, 10].map((z) => ({ asset: 'olive' as const, x, z, scale: 1.4 })),
       ),
     ],
+    // Wheat beside the road in, as the road to any farm runs through its fields. Clear of
+    // the shade where travelers rest, the goats' ground across the road and every path.
+    fields: [{ crop: 'wheat', x: -7.6, z: -11.1, width: 10, depth: 4.6, reaped: 3.2 }],
     paths: [
       [{ x: 0, z: -14 }, { x: 0, z: 3 }, 2.4],
       [{ x: -5, z: -6 }, { x: 0, z: -6 }, 1.4],
