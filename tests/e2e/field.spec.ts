@@ -251,6 +251,14 @@ for (const scene of [
     position: { x: 0, z: 3 },
     assets: ['well', 'town_gate', 'house'],
   },
+  {
+    name: 'the bakehouse grinds its grain on a hand mill by the door',
+    save: 'v6-interrupted-repair',
+    region: 'bakehouse',
+    // Inside the door, with the mill in the corner to the west.
+    position: { x: -2, z: -4 },
+    assets: ['hand_mill', 'oven', 'flour_sack'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];
