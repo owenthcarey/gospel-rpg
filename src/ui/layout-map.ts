@@ -23,6 +23,15 @@ export const MAP_SAND = '#d6c895';
 export const SAND_WIDTH = 0.9;
 /** Cells along each side of the map the coast is sampled in. */
 const COAST_CELLS = 96;
+/**
+ * The radar centres on the traveler, who can stand at the layout's very edge, so it shows up
+ * to half the layout again beyond each side. The ground and the lake are drawn that far, so
+ * its rim never shows a square of map with bare backing round it.
+ */
+export const MAP_REACH = 0.5;
+/** The ground's rectangle with the radar's reach beyond the layout, in map pixels. */
+export const reachRect = (fill: string) =>
+  `<rect x="${-192 * MAP_REACH}" y="${-192 * MAP_REACH}" width="${192 * (1 + 2 * MAP_REACH)}" height="${192 * (1 + 2 * MAP_REACH)}" fill="${fill}"/>`;
 
 const TREES = new Set(['olive', 'split_olive', 'fig_tree', 'cypress', 'palm']);
 /** Each rock's half size along x and z at scale 1, in metres. */
@@ -47,18 +56,25 @@ export function coastCell(region: string, p: Point): 'water' | 'sand' | undefine
  * The water and its sandy edge, from the coast the water shader draws; empty where the
  * region has no lake. Each row of cells is drawn as runs, one path for each.
  */
+const coasts = new Map<string, string>();
 export function coastLayer(region: string, frame: MapFrame): string {
   if (coastDistance(region, { x: 0, z: 0 }) === undefined) return '';
+  const key = `${region} ${frame.min} ${frame.max} ${frame.scale}`;
+  const known = coasts.get(key);
+  if (known !== undefined) return known;
   const cell = (frame.max - frame.min) / COAST_CELLS,
-    px = cell * frame.scale;
+    px = cell * frame.scale,
+    // The cells beyond each side within the radar's reach.
+    from = -COAST_CELLS * MAP_REACH,
+    to = COAST_CELLS * (1 + MAP_REACH);
   const runs = { water: '', sand: '' };
-  for (let row = 0; row < COAST_CELLS; row++) {
+  for (let row = from; row < to; row++) {
     const z = frame.max - (row + 0.5) * cell;
     let kind: keyof typeof runs | undefined,
-      start = 0;
-    for (let col = 0; col <= COAST_CELLS; col++) {
+      start = from;
+    for (let col = from; col <= to; col++) {
       let next: keyof typeof runs | undefined;
-      if (col < COAST_CELLS) {
+      if (col < to) {
         next = coastCell(region, { x: frame.min + (col + 0.5) * cell, z });
       }
       if (next === kind) continue;
@@ -70,7 +86,9 @@ export function coastLayer(region: string, frame: MapFrame): string {
       start = col;
     }
   }
-  return `<g class="map-coast"><path class="map-water" d="${runs.water}" fill="${MAP_WATER}"/><path class="map-sand" d="${runs.sand}" fill="${MAP_SAND}"/></g>`;
+  const layer = `<g class="map-coast"><path class="map-water" d="${runs.water}" fill="${MAP_WATER}"/><path class="map-sand" d="${runs.sand}" fill="${MAP_SAND}"/></g>`;
+  coasts.set(key, layer);
+  return layer;
 }
 
 /** The boats' landing stage, about its middle, in metres (`landing_pier.glb`). */

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A radar without a rim · 2026-12-04
+
+The radar centres on the traveler, so near a place's edge it showed half of a square of map. Beyond it was a straight seam and flat olive backing, and the cove's lake and Capernaum's shore stopped in a straight line. Outdoors the ground, the lake and its sand now run half a map past every edge, as far as the radar can see, and each lake's coast is drawn once per place rather than on every refresh. Indoors, the bakehouse and the gathering house drew their floor colour out past the walls. Their floor now ends at the walls' outer faces, with black beyond, as the classic radar shows unmapped space. The local map's north mark was dark green, lost on that black, and is now pale with a black edge. `tests/unit/layout-map.test.ts` holds the reach, the cove's water past the layout and the rooms' floors. Checked in game at the resting place, the cove, Capernaum, the bakehouse and the gathering house.
+
 ## One title at every size · 2026-12-04
 
 On a desktop the title is a black login box under the crest and its two torches, with a yellow headline and a stone button. On phones and tablets it fell back to a plain brown card with cream text, as though it came from another game. Those sizes keep their own layout, with the crest inside the card, but now share the black box, orange eyebrow, yellow headline, white copy, stone button and orange links. The returning traveler's recap sits on it as on a desktop. A new case in `tests/e2e/opening.spec.ts` checks the colours at desktop, tablet and both phone orientations, on desktop and phone Chromium; the opening, recap and connection specs pass.

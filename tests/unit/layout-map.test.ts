@@ -9,6 +9,8 @@ import {
   coastLayer,
   sceneryLayer,
   naturalScenery,
+  reachRect,
+  MAP_REACH,
 } from '../../src/ui/layout-map';
 import { CROSSING_LAND, coastDistance } from '../../src/content/lake/coast';
 
@@ -78,7 +80,7 @@ describe('The local maps of the lake', () => {
       const afloat = neighborhoodMap(fixture('v9-afloat'), large)!;
       expect(afloat).toContain('class="map-water"');
       // The lake's ground is its banks and islet with water drawn over, no blue square.
-      expect(afloat).toContain('<rect width="192" height="192" fill="#6c8a41"/>');
+      expect(afloat).toContain(reachRect('#6c8a41'));
       expect(afloat).toContain('data-map-scenery="split_rock"');
       const cove = neighborhoodMap(fixture('v9-cove-berthed'), large)!;
       expect(cove).toContain('class="map-water"');
@@ -86,6 +88,40 @@ describe('The local maps of the lake', () => {
       const farm = neighborhoodMap(fixture('v10-return-visits'), large)!;
       expect(farm).not.toContain('map-water');
       expect(farm.match(/class="map-tree"/g)!.length).toBeGreaterThanOrEqual(8);
+    }
+  });
+
+  /**
+   * The radar centres on the traveler, so near a layout's edge it showed the map's square
+   * ending in a straight seam, flat olive backing beyond it, and the cove's lake cut off.
+   */
+  it('reach past the layout as far as the radar can see, the lake with it', () => {
+    const reach = 192 * MAP_REACH;
+    expect(reach).toBe(96);
+    expect(reachRect('#6c8a41')).toBe(
+      '<rect x="-96" y="-96" width="384" height="384" fill="#6c8a41"/>',
+    );
+    for (const name of ['v9-cove-berthed', 'v10-return-visits'])
+      expect(neighborhoodMap(fixture(name), false)).toContain(reachRect('#6c8a41'));
+    // The cove's water runs on south of its layout, to the radar's rim.
+    const cove = coastLayer('sheltered-cove', frameOf('sheltered-cove'));
+    const water = cove.match(/class="map-water" d="([^"]*)"/)![1]!;
+    const rows = [...water.matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1]!, +m[2]!]);
+    expect(Math.max(...rows.map(([, y]) => y!))).toBeGreaterThan(192 + reach - 4);
+    expect(Math.min(...rows.map(([x]) => x!))).toBeLessThan(-reach + 4);
+    // Drawn once for each place, not on every refresh of the radar.
+    expect(coastLayer('sheltered-cove', frameOf('sheltered-cove'))).toBe(cove);
+    // Indoors, the floor ends at the walls' outer faces and nothing lies beyond.
+    for (const region of ['bakehouse', 'gathering-house']) {
+      const room = neighborhoodMap(
+        { ...fixture('v6-interrupted-repair'), region } as never,
+        false,
+      )!;
+      expect(room).toContain(reachRect('#000000'));
+      const floor = room.match(/class="map-room" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/)!;
+      // 12 m of room and its walls' half thickness each side, on a 16 m map.
+      expect(+floor[1]!).toBeCloseTo((8 - 6.15) * 12, 5);
+      expect(+floor[3]!).toBeCloseTo(12.3 * 12, 5);
     }
   });
 });

@@ -45,6 +45,7 @@ import {
 import { regions } from '../content/regions';
 import type { Diagnostics } from '../scene/runtime';
 import { allInteractables, activeInteractables, shoreline } from '../content/region';
+import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
 import { arrangeLabels, measureLabels } from './labels';
@@ -2383,19 +2384,13 @@ export class Interface {
       if (local) return local;
     }
     const id = large ? 'large-map-player' : 'minimap-player';
-    const shorePoints = Array.from({ length: 25 }, (_, i) => {
-      const z = 24 - i * 2;
-      return `${(shoreline(z) + 24) * 4},${i * 8}`;
-    }).join(' ');
-    return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of Capernaum"><rect width="192" height="192" fill="#4f7f9a"/><path d="M0 0H${(shoreline(24) + 24) * 4} ${shorePoints
-      .split(' ')
-      .map((p) => `L${p}`)
-      .join(' ')}H0Z" fill="#6c8a41"/><path d="M${(shoreline(24) + 24) * 4} 0 ${shorePoints
-      .split(' ')
-      .map((p) => `L${p}`)
-      .join(
-        ' ',
-      )}" fill="none" stroke="#ddd0a0" stroke-width="8"/>${capernaumMapScenery()}${capernaumMapIcons()
+    // The shore runs on past the map's square as far as the radar reaches.
+    const reach = 192 * MAP_REACH,
+      shorePoints = Array.from({ length: 25 + 24 * MAP_REACH * 2 }, (_, i) => {
+        const y = i * 8 - reach;
+        return `${(shoreline(24 - y / 4) + 24) * 4},${y}`;
+      });
+    return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of Capernaum">${reachRect(MAP_WATER)}<path d="M${-reach} ${-reach}${shorePoints.map((p) => `L${p}`).join('')}H${-reach}Z" fill="#6c8a41"/><path d="M${shorePoints.join('L')}" fill="none" stroke="#ddd0a0" stroke-width="8"/>${capernaumMapScenery()}${capernaumMapIcons()
       .map(
         (i) =>
           `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${(i.at.x + 24) * 4},${(24 - i.at.z) * 4})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,

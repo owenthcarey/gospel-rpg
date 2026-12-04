@@ -26,7 +26,7 @@ import { regions } from '../../content/regions';
 import { activeInteractables } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
-import { builtObstacles, coastLayer, sceneryLayer } from '../layout-map';
+import { builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
 import { heldItemStatus } from './item-status';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
@@ -150,7 +150,7 @@ export function neighborhoodMap(
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${layout.inside ? '#8a7d68' : '#6c8a41'}"/>${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}">${layout.room ? `${reachRect('#000000')}<rect class="map-room" x="${x(layout.room.x - layout.room.width / 2)}" y="${z(layout.room.z + layout.room.depth / 2)}" width="${layout.room.width * scale}" height="${layout.room.depth * scale}" fill="#8a7d68"/>` : reachRect(layout.inside ? '#8a7d68' : '#6c8a41')}${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
     layout.fields ?? []
   )
     .map((f) =>

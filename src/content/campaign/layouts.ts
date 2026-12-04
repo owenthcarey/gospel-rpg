@@ -61,6 +61,8 @@ export interface Smoke extends Point {
 export interface ExplorationLayout {
   bounds: { min: number; max: number };
   inside: boolean;
+  /** Indoors, the floor out to the walls' outer faces: the maps draw nothing beyond it. */
+  room?: Obstacle;
   terrain: (p: Point) => boolean;
   height?: (p: Point) => number;
   obstacles: readonly Obstacle[];
@@ -105,6 +107,8 @@ const roomDecor = (): Decor[] => [
   { asset: 'roof_opening', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
   { asset: 'roof_panel', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
 ];
+/** The rooms' floor, to the outer faces of `roomObstacles`. */
+const ROOM_FLOOR = wall(0, 0, 12.3, 12.3);
 const roomObstacles = [
   wall(-6, 0, 0.3, 12),
   wall(6, 0, 0.3, 12),
@@ -216,6 +220,7 @@ export const districtLayout: ExplorationLayout = {
 export const houseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
+  room: ROOM_FLOOR,
   terrain: (p) => Math.abs(p.x) < 6 && p.z > -7 && p.z < 6,
   obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3)],
   decor: [
@@ -241,6 +246,7 @@ export const houseLayout: ExplorationLayout = {
 export const bakehouseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
+  room: ROOM_FLOOR,
   terrain: houseLayout.terrain,
   obstacles: [
     ...roomObstacles,
