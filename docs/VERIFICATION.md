@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A bush in leaf · 2026-12-04
+
+The shrubs scattered through every meadow were three bare twenty-faced lumps in two flat greens, and from the game camera they read as heaps of cut green gems on the grass. The crops kit now builds `shrub` as a low bush: a pale heart and three darker lumps round it, each knocked out of true, crowned in a dome and flat underneath, with nine sprigs of three leaves standing out round its edge and up through its top. The first version, with stems under the lumps and two faces a leaf, was 226 triangles and would have put Capernaum 10,204 bytes over its allowance and the roadside farm 1,668 over; dropping the hidden stems, the faces under each lump and a face from each leaf brought it to 87 triangles. It was looked at in Blender from above and from a low camera, where no lump shows a hole, and in the game in Capernaum.
+
+`tests/unit/shrub.test.ts` checks that it keeps within the first shrub's footprint and height, that it is green all through in two shades, that leaves stand out past its lumps all round and over its top, that it stays under 9,000 bytes, and that the crops kit, which runs after the vegetation kit, is the one that exports it. The model is 8,776 bytes (1,428 more); Capernaum keeps 272 bytes of its allowance and the roadside farm 8,808. The other fourteen crops models rebuilt byte for byte. The catalog is 121 models and 6,950,776 bytes (6.63 MiB).
+
 ## Pebbles on Capernaum's path · 2026-12-04
 
 The forty-eight "pebbles" along Capernaum's main path were thin flat boxes in one pale sand colour, and from the game camera they read as scraps of paper dropped on the earth. They are now real stones, built in code as one mesh in one draw as before: each a low faceted dome of six or seven sides, sunk a little into the ground, shouldered, with an off-centre crown, in four shades between grey basalt and tan limestone, the sides darker than the top. They keep the old count and places along the path, are not pickable, and take shadows. It was looked at in the game in Capernaum.

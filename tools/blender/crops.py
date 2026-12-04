@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirteen static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifteen static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -8,8 +8,9 @@ along the row and held off the ground on forked props. `straw_heap`, `grain_heap
 bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
 clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
 a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill` is the
-household's pair of grinding stones, and `loom` is an upright loom leaned on a wall, its warp
-held taut by clay weights. Run through
+household's pair of grinding stones, `loom` is an upright loom leaned on a wall, its warp
+held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, and `shrub`
+is a low bush of the hillside, which the game scatters with the grass. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -21,6 +22,7 @@ import random
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -98,6 +100,10 @@ CROP_PALETTE = {
     'cloth': ('loom_cloth', (.70, .63, .48)),
     'cloth_blue': ('loom_cloth_blue', (.10, .18, .42)),
     'loom_weight': ('loom_weight', (.52, .30, .17)),
+    # A shrub of the hillside: deep green in its heart, its new leaves paler in the sun.
+    'shrub_leaf': ('shrub_leaf', (.12, .26, .07)),
+    'shrub_leaf_pale': ('shrub_leaf_pale', (.24, .40, .10)),
+    'shrub_wood': ('shrub_wood', (.25, .18, .11)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -108,7 +114,8 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
+           'shrub')
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
 # The loom's uprights stand this far either side of its middle, their feet this far in front
@@ -661,6 +668,64 @@ def flour_sack():
     mouth.data.update()
 
 
+def shrub_sprig(stem, out, size, material, rng):
+    """Three narrow pointed leaves fanned from one stalk, as a shrub's twig ends in."""
+    stem, out = Vector(stem), Vector(out).normalized()
+    side = out.cross(Vector((0, 0, 1)))
+    side = (side if side.length > 1e-4 else Vector((1, 0, 0))).normalized()
+    for spread in (-.55, 0, .55):
+        way = (out + side * spread + Vector((0, 0, rng.uniform(-.1, .2)))).normalized()
+        across = way.cross(Vector((0, 0, 1)))
+        across = (across if across.length > 1e-4 else side).normalized() * size * .3
+        length = size * (1 if spread == 0 else .8)
+        # One face a leaf: from the stalk out to a broad shoulder, then to the drooping tip.
+        mid = stem + way * length * .45 + Vector((0, 0, length * .08)) + across * (1 if spread >= 0 else -1)
+        tip = stem + way * length - Vector((0, 0, length * .12))
+        mesh('shrub_leaf', [stem, mid, tip], [(0, 1, 2)], material)
+
+
+def shrub():
+    """A low bush: lumps of leaf, sprigs of leaves standing out round them and up through the top."""
+    rng = random.Random(7711)
+    # The heart of the bush, then three lumps round it, lower, so it sits wider than it stands.
+    lumps = [(Vector((.02, -.01, .28)), (.23, .21, .18), 'shrub_leaf_pale')]
+    for i in range(3):
+        angle = i * math.tau / 3 + .4 + rng.uniform(-.2, .2)
+        reach = rng.uniform(.17, .21)
+        at = Vector((math.cos(angle) * reach, math.sin(angle) * reach, rng.uniform(.08, .1)))
+        lumps.append((at, (.19, .17, .15), 'shrub_leaf' if i % 2 == 0 else 'shrub_leaf_pale'))
+    for at, size, material in lumps:
+        # Upright, turned only about the vertical, so its five underside faces meet in one
+        # point that can be pressed flat and left out: nobody sees under a bush.
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
+        lump = bpy.context.object
+        lump.scale = size
+        lump.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        finish(lump, 'shrub_leaves', material)
+        bm = bmesh.new()
+        bm.from_mesh(lump.data)
+        pole = min(bm.verts, key=lambda v: v.co.z)
+        bmesh.ops.delete(bm, geom=list(pole.link_faces), context='FACES')
+        # Its crown pressed down, so it is a dome of leaves and not a cut stone's point.
+        max(bm.verts, key=lambda v: v.co.z).co.z *= .62
+        # Knocked out of true, so its faces are uneven leafage.
+        for v in bm.verts:
+            v.co += Vector((rng.uniform(-.04, .04), rng.uniform(-.04, .04), rng.uniform(-.03, .03)))
+        bm.to_mesh(lump.data)
+        bm.free()
+        lump.data.update()
+    # Sprigs rooted inside the lumps, standing out round the edge and up through the top.
+    for k in range(9):
+        angle = k * math.tau / 9 + rng.uniform(-.2, .2)
+        out = Vector((math.cos(angle), math.sin(angle), 0))
+        if k % 3 == 2:
+            stem, way = out * .08 + Vector((0, 0, .38)), out * .5 + Vector((0, 0, 1))
+        else:
+            stem, way = out * .26 + Vector((0, 0, rng.uniform(.1, .24))), out + Vector((0, 0, rng.uniform(.2, .6)))
+        shrub_sprig(stem, way, rng.uniform(.16, .2), 'shrub_leaf_pale' if k % 2 else 'shrub_leaf', rng)
+
+
 def hand_mill():
     """A household hand mill: two basalt stones on a cloth, a peg to turn the upper one by."""
     rng = random.Random(9901)
@@ -777,6 +842,8 @@ def build():
         kit_common.export_static('loom', str(OUT), report=shaded, strength=.34)
         flour_sack()
         kit_common.export_static('flour_sack', str(OUT), report=shaded, strength=.34)
+        shrub()
+        kit_common.export_static('shrub', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

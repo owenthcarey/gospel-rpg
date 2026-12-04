@@ -173,6 +173,7 @@ try:
     # Thin blades occlude themselves; a lighter bake keeps them readable from above.
     export('grass_tuft', strength=.22)
 
+    # (The shrub that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(7703)
     for i in range(3):
         a = i * math.tau / 3

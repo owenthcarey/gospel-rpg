@@ -43,7 +43,7 @@ describe('The flour sack is a full sack, not a ball with a cone on it', () => {
   it('is built by the crops kit, whose export ships', () => {
     expect(readFileSync('tools/blender/crops.py', 'utf8')).toMatch(/^def flour_sack\(\):/m);
     expect(readFileSync('tools/build_assets.py', 'utf8')).toMatch(
-      /'hand_mill', 'loom', 'flour_sack'\]/,
+      /'--crops': \[[^\]]*'flour_sack'/,
     );
   });
 });
