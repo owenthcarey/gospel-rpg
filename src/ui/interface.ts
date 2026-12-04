@@ -292,7 +292,7 @@ export class Interface {
   });
   private overheadNodes = new Map<string, HTMLElement>();
   private animalCalls: readonly AnimalCall[] = [];
-  private voiced = new Map<string, string>();
+  private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
   private overhead!: HTMLElement;
 

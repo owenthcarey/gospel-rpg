@@ -10,7 +10,7 @@ import { CREATURE_CALLS, CREATURE_KINDS, regionWildlife, waters } from '../../sr
 import { smoothPath, stepPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point, type Settings } from '../../src/game/types';
-import { CALL, FLIGHT, callAt, type Companion } from '../../src/game/wildlife';
+import { CALL, FLIGHT, begunCalls, callAt, type Companion } from '../../src/game/wildlife';
 import { WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
@@ -431,6 +431,81 @@ describe('animals in the scene', () => {
     expect(purr().key).toBe(first.key);
     bakehouse.speak(cat.id);
     expect(purr().key).not.toBe(first.key);
+  });
+
+  it('counts every fright a hen is given, whoever gives it', () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const id = 'farm-hen-1';
+    const alarm = () => farm.calls(farm.at(id)!).find((line) => line.id === id);
+    const beside = () => ({ x: farm.at(id)!.x + 0.3, z: farm.at(id)!.z });
+    const settle = () => {
+      for (let i = 0; i < 600 && alarm()?.text === CREATURE_CALLS.hen!.alarm; i++)
+        farm.tick(1 / 60);
+      expect(alarm()?.text).not.toBe(CREATURE_CALLS.hen!.alarm);
+    };
+    // Petted, it hurries off with a cry; petted again before it next clucks, it cries again.
+    expect(farm.startle(id, beside())).toBe(true);
+    farm.tick(1 / 60);
+    const first = alarm()!;
+    expect(first.text).toBe(CREATURE_CALLS.hen!.alarm);
+    for (let i = 0; i < 30; i++) farm.tick(1 / 60);
+    expect(alarm()!.key).toBe(first.key);
+    settle();
+    expect(farm.startle(id, beside())).toBe(true);
+    farm.tick(1 / 60);
+    const second = alarm()!;
+    expect(second.text).toBe(first.text);
+    expect(second.key).not.toBe(first.key);
+    settle();
+    // Walked at, it takes fright by itself; petted while it runs, it is frightened anew.
+    const from = beside();
+    farm.tick(1 / 60, from);
+    const walked = alarm()!;
+    expect(walked.text).toBe(first.text);
+    expect([first.key, second.key]).not.toContain(walked.key);
+    farm.hold(id, 0.1);
+    expect(farm.startle(id, beside())).toBe(true);
+    farm.tick(1 / 60);
+    const petted = alarm()!;
+    expect(petted.text).toBe(first.text);
+    expect([first.key, second.key, walked.key]).not.toContain(petted.key);
+    // Four frights, four cries, and none of them twice.
+    const heard = new Map<string, string[]>();
+    expect(
+      [first, second, walked, petted].flatMap((line) => begunCalls(heard, [line])),
+    ).toHaveLength(4);
+  });
+
+  it('sounds a cluck once though a fright breaks into it and is over first', () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const id = 'farm-hen-1';
+    const line = () => farm.calls(farm.at(id)!).find((call) => call.id === id);
+    // Wait for the hen to begin a call of its own.
+    let waited = 0;
+    while (!line() && waited++ < 60 * 120) farm.tick(1 / 60);
+    const cluck = line()!;
+    expect(CREATURE_CALLS.hen!.calls).toContain(cluck.text);
+    const heard = new Map<string, string[]>();
+    const sounded: string[] = [];
+    const listen = () => {
+      const now = line();
+      for (const begun of begunCalls(heard, now ? [now] : [])) sounded.push(begun.text);
+    };
+    listen();
+    // The traveler steps up a moment later; the scurry is shorter than the call.
+    for (let i = 0; i < 12; i++) (farm.tick(1 / 60), listen());
+    const at = farm.at(id)!;
+    farm.tick(1 / 60, { x: at.x + 0.3, z: at.z });
+    listen();
+    let back = false;
+    for (let i = 0; i < 60 * 4; i++) {
+      farm.tick(1 / 60);
+      listen();
+      back ||= sounded.length === 2 && line()?.key === cluck.key;
+    }
+    // The cluck did come back up after the alarm, and was not given voice a second time.
+    expect(back).toBe(true);
+    expect(sounded).toEqual([cluck.text, CREATURE_CALLS.hen!.alarm]);
   });
 
   it("drops a hen's alarm when Reduce motion stops it mid-scurry", () => {

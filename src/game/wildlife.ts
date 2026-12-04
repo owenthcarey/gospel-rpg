@@ -532,18 +532,27 @@ export function callAt(id: string, time: number): number | undefined {
 export const callLevel = (far: number): number =>
   far >= CALL.range ? 0 : 1 - 0.65 * Math.max(0, far / CALL.range);
 
+/** How many of an animal's sayings are kept in mind: more than can overlap at one time. */
+const SAYINGS_KEPT = 4;
+
 /**
  * The calls that have only now begun. Each line's `key` names one saying of its word, and
- * `heard` keeps the last key given voice for each animal, so a word is sounded once however
- * long it stays up, and not again when it is hidden for a while and shown once more: behind
- * an open panel, a wall, or the edge of the screen. The next saying has a new key.
+ * `heard` keeps the last few keys given voice for each animal, so a word is sounded once
+ * however long it stays up, and not again when it is hidden for a while and shown once
+ * more: behind an open panel, a wall, the edge of the screen, or a cry of alarm that broke
+ * into it and ended first. The next saying has a new key.
  */
 export function begunCalls<T extends { id: string; key: string }>(
-  heard: Map<string, string>,
+  heard: Map<string, string[]>,
   lines: readonly T[],
 ): T[] {
-  const begun = lines.filter((line) => heard.get(line.id) !== line.key);
-  for (const line of begun) heard.set(line.id, line.key);
+  const begun = lines.filter((line) => !heard.get(line.id)?.includes(line.key));
+  for (const line of begun) {
+    const kept = heard.get(line.id) ?? [];
+    kept.push(line.key);
+    if (kept.length > SAYINGS_KEPT) kept.shift();
+    heard.set(line.id, kept);
+  }
   return begun;
 }
 

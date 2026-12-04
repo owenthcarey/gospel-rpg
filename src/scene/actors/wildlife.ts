@@ -257,7 +257,12 @@ export class WildlifeActivity {
     if (!c || this.still) return false;
     c.calm = 0;
     const away = stepAside(c.state, c.traits, c.walkable, from);
-    if (away) c.state = away;
+    if (away) {
+      c.state = away;
+      // A fright given here is not one the next step sees begin, so it is counted now: a
+      // hen petted twice, or petted while it runs from the traveler, cries out each time.
+      c.frights++;
+    }
     return !!away;
   }
   /**
@@ -297,7 +302,8 @@ export class WildlifeActivity {
       if (far > CALL.range) continue;
       const turn = callAt(id, this.clock);
       // The word, and which saying of it this is: the key outlasts a pause or a wall in the
-      // way, so one call is never taken for two.
+      // way, and is the same again when a fright that broke into a call is over, so whoever
+      // keeps the keys it has heard never takes one call for two.
       const [text, saying] =
         c.state.startled && voice.alarm
           ? [voice.alarm, `fright ${c.frights}`]
