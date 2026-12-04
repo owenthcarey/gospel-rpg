@@ -65,7 +65,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   amphora: { name: 'Jar', text: 'A clay jar for oil or water.' },
   reeds: { name: 'Reeds', text: 'Reeds growing at the water’s edge.' },
   reed_bank: { name: 'Reeds', text: 'A thick bank of reeds along the shore.' },
-  rock: { name: 'Rocks', text: 'Rocks worn smooth by the lake.' },
+  rock: { name: 'Rocks', text: 'Field stones, bedded too deep for anyone to shift.' },
   split_rock: { name: 'Rock', text: 'A boulder cracked clean in two.' },
   cove_headland: { name: 'Headland', text: 'A rocky point sheltering the cove.' },
   lampstand: { name: 'Lamp', text: 'A clay lamp on its stand, where it lights the whole room.' },
