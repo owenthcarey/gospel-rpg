@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The mat under the field shelter · 2026-12-04
+
+The reed mat on the ground under the field shelter, at the farm, by the open water and in the cove, was four equal strips cut square in the pale tan of the rolled mat on a house roof, and from the game camera it read as four paving slabs in the grass. The walls kit now throws it down a little askew, in five strips of uneven breadth and two darker shades of reed browned with use; the rolled mat on the roofs keeps its colour. Reviewed in game at the cove and the farm; the model is 120 bytes larger and still within `tests/unit/shelter.test.ts`'s allowance.
+
 ## A seat at the cove lookout · 2026-12-04
 
 The evening cove's path east from the camp ran out in open grass at the quiet lookout, with nothing there to say why it went that way. The shore kit now builds `stone_seat`, a long flat stone laid across two squat ones in the field stone's sandstone, and it stands just past the path's end, turned across it to face the headland and the water, closing its ground through its placement so saves made there still load. Reviewed in game from the camp and at the lookout, where it reads as a stone bench beside the boulder; `tests/unit/stone-seat.test.ts` holds its shape and place, and the lookout and every other place stay reachable.

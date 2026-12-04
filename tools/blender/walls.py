@@ -95,7 +95,10 @@ WALL_PALETTE = {
     'frond_pale': ('shelter_frond_pale', (.66, .58, .34)),
     'frond_green': ('shelter_frond_green', (.36, .40, .16)),
     'shelter_mat': ('shelter_mat', (.62, .52, .30)),
-    'shelter_mat_dark': ('shelter_mat_dark', (.50, .40, .21)),
+    # The mat on the ground under it, of split reed gone brown with use: darker than the rolled
+    # one on a roof, so it lies in the grass as a mat and not as a pale slab.
+    'shelter_reed': ('shelter_reed', (.47, .38, .20)),
+    'shelter_mat_dark': ('shelter_mat_dark', (.37, .28, .14)),
     # The signpost: a split board for its arm and a strip of pale cloth tied at its head.
     'sign_board': ('sign_board', (.52, .38, .21)),
     'sign_cloth': ('sign_cloth', (.86, .80, .62)),
@@ -686,13 +689,20 @@ def farm_shelter():
         polys.append(([Vector((x0, y0 - thick - .04, top)), Vector((x1, y0 - thick - .04, top)),
                        Vector((x1, y0 + thick + .04, top)), Vector((x0, y0 + thick + .04, top))],
                       'wall_cap' if k % 2 else 'wall_cap_worn'))
-    # A reed mat to sit on in the shade, its strips in two shades.
-    strips = 4
-    for k in range(strips):
-        x0 = -1.2 + 2.4 * k / strips
-        x1 = x0 + 2.4 / strips - .01
-        polys.append(([Vector((x0, -.35, .02)), Vector((x1, -.35, .02)), Vector((x1, 1.15, .02)), Vector((x0, 1.15, .02))],
-                      'shelter_mat' if k % 2 else 'shelter_mat_dark'))
+    # A reed mat to sit on in the shade, thrown down a little askew: five strips of uneven
+    # breadth sewn edge to edge, in two shades of reed browned with use.
+    widths = [rng.uniform(.8, 1.2) for _ in range(5)]
+    turn = rng.uniform(.06, .1)
+    centre = Vector((0, .4, 0))
+    def laid(x, y):
+        c, s = math.cos(turn), math.sin(turn)
+        return centre + Vector((x * c - (y - .4) * s, x * s + (y - .4) * c, .02))
+    x0 = -1.15
+    for k, w in enumerate(widths):
+        x1 = x0 + 2.3 * w / sum(widths)
+        polys.append(([laid(x0, -.35), laid(x1 - .012, -.35), laid(x1 - .012, 1.12), laid(x0, 1.12)],
+                      'shelter_reed' if k % 2 else 'shelter_mat_dark'))
+        x0 = x1
     faces_mesh('farm_shelter', polys)
 
 
