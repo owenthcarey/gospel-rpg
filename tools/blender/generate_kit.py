@@ -171,6 +171,7 @@ export("reeds")
 ico("shore_stone",(0,0,.25),(.65,.52,.46),"sandstone")
 export("rock")
 
+# (The well that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for i in range(10):
     a=i*math.tau/10
     o=box("well_stone",(math.cos(a)*.64,math.sin(a)*.64,.48),(.44,.31,.8),"sandstone",.03)

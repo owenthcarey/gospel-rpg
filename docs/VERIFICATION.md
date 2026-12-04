@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A well with a windlass · 2026-12-04
+
+The well in Capernaum, the lanes and at Nain's gate was a ring of ten tall pale blocks under a bare beam on two posts, with a rope hanging from the beam to nothing. The walls kit now builds `well` as a village well: a curb of field stones in three courses that break joint, under a ring of worn coping stones; a dark shaft with water far down it; a windlass in the two posts with its rope wound on and a crank; a bucket of water hung over the shaft; and a jar left on the rim. A first build set the roller at chest height, which made the well squat and left the bucket at the coping, so the windlass now turns above head height. It was looked at in Blender beside the first well and in the game in Capernaum, from the green beside it.
+
+`tests/unit/well.test.ts` checks that it stands inside the square the walking grid keeps clear round it, that the curb is coursed stone in more than one shade under coping as high as the first, and that there is water down the shaft and in the bucket; the render contract still finds the well in Capernaum and the lanes. The model is 392 triangles and 24,184 bytes, 12,128 fewer than the first; Capernaum keeps 15,840 bytes of its allowance, the lanes 25,620 and Nain's gate 154,096. The catalog is 121 models and 6,965,012 bytes (6.64 MiB).
+
 ## A stall turned to the street · 2026-12-04
 
 The market stall in Capernaum was a striped board on four poles over a slab table with seven identical loaves in a row, and it stood with its front to the house behind it. The crops kit now builds `market` as a stall: a striped cloth tied to the pole tops and sagging between them, high over the buyer and falling to the back, with a valance cut in points; a planked counter on legs; and pomegranates in a basket, round loaves, a basket of figs, an oil jar and a folded blue cloth. A first build kept the first stall's side rails, which showed through the sagging cloth as dark slits, so the cloth is now tied to the poles alone; and with its front turned to the street the low front edge hid the goods from the camera, so the awning was pitched the other way. It was looked at in Blender beside the first stall and in the game from the lane in front of it.

@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Five static props that replace the Capernaum kit's first models of the same names, which the full
+Six static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -13,7 +13,9 @@ boxes on a dark slab and read, repeated cell by cell, as bathroom tiles; it is n
 flagstones of uneven outline over dark joints. `roof_panel` and `roof_opening`, the gathering
 house's roof whole and dug through, were flat slabs; they are packed mud in patched shades over a
 bed of brushwood laid across six beams whose ends stand out past the walls, and the opened one has
-a crumbled cut edge and the dug earth heaped beside it. Each keeps its first model's size, so everything
+a crumbled cut edge and the dug earth heaped beside it. `well`, from the main kit
+(`generate_kit.py`), was ten tall pale blocks under a bare beam; it is a curb of coursed field
+stones under coping, with a windlass, a bucket hung over the shaft and a jar on the rim. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -60,8 +62,14 @@ WALL_PALETTE = {
     'roof_mud_dark': ('roof_mud_dark', (.40, .32, .20)),
     'roof_brush': ('roof_brushwood', (.43, .33, .17)),
     'roof_beam': ('roof_beam', (.30, .20, .11)),
+    # The well: the shaft's wet dark stone, the water far down it, the rope and the vessels.
+    'well_shaft': ('well_shaft', (.17, .17, .15)),
+    'well_water': ('well_water', (.05, .10, .12)),
+    'well_rope': ('well_rope', (.62, .52, .32)),
+    'well_bucket': ('well_bucket', (.42, .29, .15)),
+    'well_jar': ('well_jar', (.55, .30, .16)),
 }
-EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel')
+EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -387,6 +395,113 @@ def roof(hole):
     faces_mesh('roof_opening' if hole else 'roof_panel', polys)
 
 
+# The well's curb is as wide and as high as the first one's; the walking grid keeps clear a
+# square this far either side of its middle, and the posts and roller stand inside it.
+WELL_OUTER = .8
+WELL_INNER = .5
+WELL_COURSES = (0, .3, .57, .8)
+WELL_TOP = .87
+WELL_POST = .86
+WELL_ROLLER = 1.78
+
+
+def ring(r, z, sides, turn=0.0):
+    return [Vector((math.cos(turn + k * math.tau / sides) * r, math.sin(turn + k * math.tau / sides) * r, z))
+            for k in range(sides)]
+
+
+def tube_polys(a, b, ra, rb, sides, key, inward=False):
+    """An open tube's sides from a to b, as faces turned outward (or inward, for a shaft)."""
+    a, b = Vector(a), Vector(b)
+    axis = (b - a).normalized()
+    side = axis.cross(Vector((0, 0, 1)))
+    side = (side if side.length > 1e-4 else Vector((1, 0, 0))).normalized()
+    other = axis.cross(side)
+    at = lambda c, r, k: c + (side * math.cos(k * math.tau / sides) + other * math.sin(k * math.tau / sides)) * r
+    polys = []
+    for k in range(sides):
+        quad = [at(a, ra, k), at(a, ra, k + 1), at(b, rb, k + 1), at(b, rb, k)]
+        polys.append((quad[::-1] if inward else quad, key))
+    return polys
+
+
+def well():
+    """A village well: a curb of field stones in three courses under worn coping, the shaft dark
+    and the water far down it, a windlass on two posts with the rope wound on, a bucket hung over
+    the shaft and a water jar left on the rim."""
+    rng = random.Random(6301)
+    polys = []
+    # The core behind the stones, which shows between them as the joints.
+    sides = 12
+    core = ring(.74, 0, sides), ring(.74, WELL_COURSES[-1], sides)
+    for k in range(sides):
+        n = (k + 1) % sides
+        polys.append(([core[0][k], core[0][n], core[1][n], core[1][k]], 'wall_joint'))
+    shades = ('quay_pale', 'quay_worn', 'quay_grey', 'quay_pale', 'wall_cap_worn')
+    stones = 10
+    step = math.tau / stones
+    for course in range(len(WELL_COURSES) - 1):
+        low, high = WELL_COURSES[course], WELL_COURSES[course + 1]
+        # Each course breaks joint with the one below it.
+        turn = (course % 2) * step / 2 + rng.uniform(-.05, .05)
+        for k in range(stones):
+            a0 = turn + k * step + .016 + rng.uniform(-.02, .02)
+            a1 = turn + (k + 1) * step - .016 + rng.uniform(-.02, .02)
+            r = WELL_OUTER + rng.uniform(-.012, .012)
+            z0, z1 = low + .012, high - .012 + rng.uniform(-.015, .008)
+            p = lambda a, z: Vector((math.cos(a) * r, math.sin(a) * r, z))
+            polys.append(([p(a0, z0), p(a1, z0), p(a1, z1), p(a0, z1)], rng.choice(shades)))
+    # Coping stones round the top, each its own height, on a dark bed.
+    top_bed = WELL_COURSES[-1] + .01
+    bed_out, bed_in = ring(.76, top_bed, sides), ring(WELL_INNER, top_bed, sides)
+    for k in range(sides):
+        n = (k + 1) % sides
+        polys.append(([bed_in[k], bed_out[k], bed_out[n], bed_in[n]], 'wall_joint'))
+    copes = 10
+    for k in range(copes):
+        a0 = k * math.tau / copes + .02
+        a1 = (k + 1) * math.tau / copes - .02
+        top = WELL_TOP + rng.uniform(-.012, .012)
+        out = WELL_OUTER + .06 + rng.uniform(-.015, .01)
+        key = 'wall_cap' if k % 3 else 'wall_cap_worn'
+        corner = lambda a, r, z: Vector((math.cos(a) * r, math.sin(a) * r, z))
+        o0, o1 = corner(a0, out, top), corner(a1, out, top + rng.uniform(-.01, .01))
+        i0, i1 = corner(a0, WELL_INNER - .03, top), corner(a1, WELL_INNER - .03, top)
+        polys.append(([o0, o1, i1, i0], key))
+        polys.append(([corner(a0, out, top_bed), corner(a1, out, top_bed), o1, o0], key))
+        polys.append(([corner(a1, WELL_INNER - .03, top_bed), corner(a0, WELL_INNER - .03, top_bed), i0, i1], key))
+    # The shaft goes down out of sight to the water.
+    polys += tube_polys((0, 0, -.6), (0, 0, top_bed), WELL_INNER, WELL_INNER, sides, 'well_shaft', inward=True)
+    polys.append((ring(WELL_INNER, -.45, sides), 'well_water'))
+    # The windlass: two posts, the roller turning in them with the rope wound on, and its crank.
+    for x in (-WELL_POST, WELL_POST):
+        polys += tube_polys((x, 0, 0), (x, 0, WELL_ROLLER + .16), .065, .055, 6, 'roof_beam')
+        polys.append(([p + Vector((x, 0, 0)) for p in ring(.055, WELL_ROLLER + .16, 6)], 'roof_beam'))
+    polys += tube_polys((-WELL_POST - .06, 0, WELL_ROLLER), (WELL_POST + .06, 0, WELL_ROLLER), .06, .06, 6, 'roof_beam')
+    polys += tube_polys((-.2, 0, WELL_ROLLER), (.14, 0, WELL_ROLLER), .08, .08, 8, 'well_rope')
+    crank = WELL_POST + .1
+    polys += tube_polys((crank, 0, WELL_ROLLER), (crank, .05, WELL_ROLLER - .26), .025, .025, 4, 'roof_beam')
+    polys += tube_polys((crank, .05, WELL_ROLLER - .26), (crank + .12, .05, WELL_ROLLER - .26), .025, .025, 4,
+                        'roof_beam')
+    # The rope down from the roller to a bucket hung over the shaft.
+    bucket_top = 1.36
+    polys += tube_polys((-.03, -.08, WELL_ROLLER), (0, 0, bucket_top + .12), .014, .014, 4, 'well_rope')
+    polys += tube_polys((-.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
+    polys += tube_polys((.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
+    polys += tube_polys((0, 0, bucket_top - .26), (0, 0, bucket_top), .1, .14, 7, 'well_bucket')
+    polys += tube_polys((0, 0, bucket_top - .1), (0, 0, bucket_top - .06), .124, .13, 7, 'roof_beam')
+    polys.append((ring(.1, bucket_top - .26, 7)[::-1], 'well_bucket'))
+    polys.append((ring(.13, bucket_top - .03, 7), 'well_water'))
+    # A water jar someone has left standing on the coping.
+    jar = Vector((math.cos(2.3) * .68, math.sin(2.3) * .68, WELL_TOP))
+    profile = [(0, .06), (.12, .13), (.3, .1), (.38, .045), (.43, .06)]
+    for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+        polys += tube_polys(jar + Vector((0, 0, z0)), jar + Vector((0, 0, z1)), r0, r1, 6, 'well_jar')
+    polys.append(([jar + Vector((math.cos(k * math.tau / 6) * .055, math.sin(k * math.tau / 6) * .055, .43))
+                   for k in range(6)], 'well_shaft'))
+    faces_mesh('well', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -407,6 +522,8 @@ def build():
         kit_common.export_static('roof_opening', str(OUT), report=shaded)
         roof(hole=False)
         kit_common.export_static('roof_panel', str(OUT), report=shaded)
+        well()
+        kit_common.export_static('well', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
