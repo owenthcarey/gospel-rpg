@@ -6,6 +6,7 @@ import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
 import { soundEffects } from '../content/audio/effects';
 import { voiceNotes } from '../content/audio/voices';
+import { birdsong, type HeardBird } from '../content/audio/birdsong';
 import type { SoundEffect } from '../audio/types';
 import { Synth, roomImpulse } from '../audio/synth';
 import { MusicPlayer } from '../audio/music-player';
@@ -37,6 +38,10 @@ export class GameAudio {
   private lastPosition?: Point;
   private walked = 0;
   private region = 'capernaum';
+  /** Birds heard since arriving in this soundscape, when the next sings, and whose they are. */
+  private birdsHeard = 0;
+  private nextBird?: number;
+  private birdSeed = 0;
 
   /** Call synchronously from a trusted click/key event, before asynchronous game loading. */
   unlock(): void {
@@ -106,7 +111,14 @@ export class GameAudio {
     }
     this.region = state.region;
     this.presenting = isPresenting(state);
-    if (this.cue.ambience !== next.ambience) this.soundscape?.select(next.ambience);
+    if (this.cue.ambience !== next.ambience) {
+      this.soundscape?.select(next.ambience);
+      // Arriving somewhere new, its birds begin again after a while, and are not the last
+      // place's birds over again.
+      this.birdsHeard = 0;
+      this.nextBird = undefined;
+      this.birdSeed++;
+    }
     this.cue = next;
     this.selectMusic();
   }
@@ -257,10 +269,43 @@ export class GameAudio {
         this.player?.tick();
         if (!this.timer)
           this.timer = setInterval(() => {
-            if (context.state === 'running') this.player?.tick();
+            if (context.state !== 'running') return;
+            this.player?.tick();
+            this.sing(this.birdsAt(context.currentTime));
           }, 50);
       })
       .catch(() => {});
+  }
+  /**
+   * The bird to sing at `now` (the audio clock's seconds), if one is due. The first is
+   * heard a while after arriving; none sing during a gospel account or with the ambience
+   * turned down, and their count starts over when the soundscape changes.
+   */
+  birdsAt(now: number): HeardBird | undefined {
+    if (this.presenting || !this.settings.ambienceVolume) {
+      this.nextBird = undefined;
+      return undefined;
+    }
+    const due = birdsong(this.cue.ambience, this.birdsHeard, this.birdSeed);
+    if (!due) {
+      this.nextBird = undefined;
+      return undefined;
+    }
+    if (this.nextBird === undefined) {
+      this.nextBird = now + due.wait;
+      return undefined;
+    }
+    if (now < this.nextBird) return undefined;
+    this.birdsHeard++;
+    const next = birdsong(this.cue.ambience, this.birdsHeard, this.birdSeed);
+    this.nextBird = next ? now + next.wait : undefined;
+    return due;
+  }
+  private sing(bird?: HeardBird): void {
+    const context = this.context;
+    if (!bird || !context || !this.ambience || !this.synth) return;
+    const now = context.currentTime;
+    for (const note of bird.notes) this.synth.note(note, now + note.beat, 1, this.ambience);
   }
   diagnostics(): { state: string; track: string; players: number; voices: number } {
     const player = this.player?.diagnostics();

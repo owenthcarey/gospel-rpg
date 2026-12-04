@@ -13,8 +13,11 @@ const { values } = parseArgs({
     offset: { type: 'string', default: '0' },
     // Every animal's word in turn, as one short file, instead of the scores.
     voices: { type: 'boolean', default: false },
+    // Every bird's song in turn, the same way.
+    birds: { type: 'boolean', default: false },
   },
 });
+const calls = values.birds ? 'birds' : values.voices ? 'voices' : undefined;
 const seconds = values.seconds === undefined ? undefined : Number(values.seconds);
 const offset = Number(values.offset);
 if (
@@ -83,9 +86,12 @@ try {
   );
   if (values.track && !ids.includes(values.track))
     throw new Error('Unknown track: ' + values.track + '. Choose ' + ids.join(', '));
-  if (values.voices) {
-    const rendered = await page.evaluate(async () => {
-      const { animalVoices } = await import('/src/content/audio/voices.ts');
+  if (calls) {
+    const rendered = await page.evaluate(async (calls) => {
+      const animalVoices =
+        calls === 'birds'
+          ? (await import('/src/content/audio/birdsong.ts')).BIRD_SONGS
+          : (await import('/src/content/audio/voices.ts')).animalVoices;
       const { Synth } = await import('/src/audio/synth.ts');
       const words = Object.keys(animalVoices);
       const gap = 1.6;
@@ -120,21 +126,26 @@ try {
         return { word, at: 0.1 + index * gap, peak };
       });
       return { ...window.encodeWav(audio), each };
-    });
+    }, calls);
     for (const { word, at, peak } of rendered.each) {
       if (!(peak > 0.005 && peak < 0.5))
         throw new Error(`Voice level check failed for ${word}: peak ${peak}`);
       console.log(`${at.toFixed(1)}s  ${word.padEnd(13)} peak ${peak.toFixed(3)}`);
     }
-    await writeFile(resolve(output, 'animal-voices.wav'), Buffer.from(rendered.wav, 'base64'));
+    const name = calls === 'birds' ? 'birdsong' : 'animal-voices';
+    await writeFile(resolve(output, name + '.wav'), Buffer.from(rendered.wav, 'base64'));
     await writeFile(
-      resolve(output, 'voices-report.json'),
+      resolve(output, (calls === 'birds' ? 'birds' : 'voices') + '-report.json'),
       JSON.stringify(rendered.each, null, 2) + '\n',
     );
-    console.log('Animal voices written to ' + resolve(output, 'animal-voices.wav'));
+    console.log(
+      (calls === 'birds' ? 'Bird songs' : 'Animal voices') +
+        ' written to ' +
+        resolve(output, name + '.wav'),
+    );
   }
   const reports = [];
-  for (const id of values.voices ? [] : values.track ? [values.track] : ids) {
+  for (const id of calls ? [] : values.track ? [values.track] : ids) {
     const rendered = await page.evaluate(
       async ({ id, seconds, offset }) => {
         const { musicTracks } = await import('/src/content/audio/music.ts');
@@ -196,7 +207,7 @@ try {
       `${rendered.report.title}: ${rendered.report.renderedSeconds.toFixed(1)}s, peak ${rendered.report.peak.toFixed(3)}, RMS ${rendered.report.rms.toFixed(3)}`,
     );
   }
-  if (!values.voices) {
+  if (!calls) {
     await writeFile(resolve(output, 'render-report.json'), JSON.stringify(reports, null, 2) + '\n');
     console.log('Audio written to ' + output);
   }
