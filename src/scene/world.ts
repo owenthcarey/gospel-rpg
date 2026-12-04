@@ -410,10 +410,15 @@ export class World {
         lane.material = this.material('surrounding-lane-stone', '#555448');
         lane.receiveShadows = true;
         lane.isPickable = false;
-        const doorstep = CreateGround('exterior-doorstep', { width: 2.8, height: 4 }, this.scene);
-        doorstep.position.set(0, -0.02, -8.1);
-        doorstep.material = this.material('doorstep-earth', '#a18f68');
-        doorstep.receiveShadows = true;
+        // The doorstep is a short worn way out of the door, its far end rounded off as every
+        // way outside is, and not a slab cut square into the dark.
+        const doorstep = wornPaths(
+          this.scene,
+          'exterior-doorstep',
+          [[{ x: 0, z: -7.4 }, { x: 0, z: -9.8 }, 2.2]],
+          () => -0.035,
+          ['#a8946b', '#a18f68', '#8f7e5a'],
+        );
         doorstep.isPickable = false;
       }
       if (inside)

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The doorstep out of the houses · 2026-12-04
+
+Outside the door of the gathering house and the bakehouse, a pale slab ran out across the dark surround and stopped in a square edge. It is now drawn as a short worn way, by the same code as the ways outside, with its edge band and its far end rounded off. Checked in game in both rooms; the fixed software renders of the bakehouse and Nain still match their references.
+
 ## The mat under the field shelter · 2026-12-04
 
 The reed mat on the ground under the field shelter, at the farm, by the open water and in the cove, was four equal strips cut square in the pale tan of the rolled mat on a house roof, and from the game camera it read as four paving slabs in the grass. The walls kit now throws it down a little askew, in five strips of uneven breadth and two darker shades of reed browned with use; the rolled mat on the roofs keeps its colour. Reviewed in game at the cove and the farm; the model is 120 bytes larger and still within `tests/unit/shelter.test.ts`'s allowance.
