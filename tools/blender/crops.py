@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-one static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -28,8 +28,9 @@ shore, with the mended net hung over its pole, and `net_workbench` the bench whe
 is mended; `reed_screen` is cut reeds twined into a screen against the wind, and `harbor_bollard` a pierced
 mooring stone of the harbour with a boat's line through it, `supply_rack` a rack of rough
 poles lashed together, its top split poles laid side by side, `channel_scoop` a bowl carved
-from one piece of wood on a long handle, and `oar` a round loom with a leather sleeve and a broad
-ridged blade.
+from one piece of wood on a long handle, `oar` a round loom with a leather sleeve and a broad
+ridged blade, and `landing_pier` a low jetty of weathered boards nailed across bearers on four
+rough piles.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -184,6 +185,14 @@ CROP_PALETTE = {
     'catch': ('net_catch', (.15, .19, .22)),
     'fish_belly': ('fish_belly', (.8, .82, .79)),
     'net_mended': ('net_mended', (.95, .9, .72)),
+    # A jetty: boards gone grey-brown in sun and spray, each its own shade, on darker bearers,
+    # its piles black where the lake laps them, and the nails that hold it.
+    'jetty_board': ('jetty_board', (.50, .40, .27)),
+    'jetty_board_light': ('jetty_board_light', (.60, .50, .35)),
+    'jetty_board_dark': ('jetty_board_dark', (.40, .31, .20)),
+    'jetty_beam': ('jetty_beam', (.31, .23, .14)),
+    'jetty_wet': ('jetty_wet', (.19, .16, .12)),
+    'jetty_nail': ('jetty_nail', (.15, .12, .09)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -199,7 +208,8 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
+           'landing_pier')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1719,6 +1729,61 @@ def supply_rack():
         x += .145 + rng.uniform(-.01, .01)
 
 
+# The jetty's boards: their tops this high, the deck this wide and this long, as the first one's.
+JETTY_TOP = .185
+JETTY_HALF_WIDTH = .9
+JETTY_HALF_LENGTH = 1.045
+
+
+def landing_pier():
+    """A low jetty, the boats moored beside its end toward +Y, as the lake lays it out: boards
+    laid across two bearers with a gap between each, every board its own shade and nailed down
+    at both bearers, on four rough piles darkened at their feet by the lake. A kerb pole is
+    lashed along each side, and a line hitched round an outer pile hangs down to the water."""
+    rng = random.Random(7307)
+    pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
+    # Two bearers along its length under the boards, showing between them and at the ends.
+    for x in (-.6, .6):
+        box('jetty_bearer', (x, 0, .07), (.11, 2.12, .11), 'jetty_beam')
+    shades = ['jetty_board', 'jetty_board_light', 'jetty_board_dark']
+    pitch = 2 * JETTY_HALF_LENGTH / 11
+    for i in range(11):
+        y = -JETTY_HALF_LENGTH + pitch * (i + .5)
+        half = JETTY_HALF_WIDTH - rng.uniform(0, .07)
+        shift = rng.uniform(-.03, .03)
+        thick = .05
+        board = box('jetty_board', (shift, y, JETTY_TOP - thick / 2), (2 * half, pitch - .018, thick),
+                    shades[(i * 2 + rng.randrange(2)) % 3])
+        board.rotation_euler.z = rng.uniform(-.012, .012)
+        # A nail through the board into each bearer.
+        for x in (-.6, .6):
+            cx, cy = x + rng.uniform(-.01, .01), y + rng.uniform(-.03, .03)
+            s = .013
+            mesh('jetty_nail', [(cx - s, cy - s, JETTY_TOP + .002), (cx + s, cy - s, JETTY_TOP + .002),
+                                (cx + s, cy + s, JETTY_TOP + .002), (cx - s, cy + s, JETTY_TOP + .002)],
+                 [(0, 1, 2, 3)], 'jetty_nail')
+    # The piles, each leaning its own way and black at the foot.
+    for x in (-.83, .83):
+        for y in (-.95, .95):
+            top = .64 + rng.uniform(-.03, .03)
+            lean = (rng.uniform(-.02, .02), rng.uniform(-.02, .02))
+            turn = rng.uniform(0, 1)
+            tube('jetty_pile_foot', (x - lean[0], y - lean[1], -.02), (x - lean[0] * .8, y - lean[1] * .8, .13),
+                 .09, .088, 6, 'jetty_wet', turn=turn)
+            beam('jetty_pile', (x - lean[0] * .8, y - lean[1] * .8, .13), (x + lean[0], y + lean[1], top),
+                 .088, 'jetty_beam', 6, .85)
+            # A band of rope binding the kerb to the pile.
+            tube('jetty_lashing', (x, y, .185), (x, y, .265), .104, .1, 6, 'rope', turn=turn)
+    # A kerb pole along each side, between the piles.
+    for x in (-.86, .86):
+        pole('jetty_kerb', (x, -.95, .225), (x + rng.uniform(-.01, .01), .95, .225), .042, 'jetty_beam', 6, .85)
+    # A boat's line, hitched round an outer pile and hanging down to the water beside it.
+    path = [(-.83 + math.cos(k * math.tau / 6 + 2.2) * .095, .95 + math.sin(k * math.tau / 6 + 2.2) * .095,
+             .46 + .04 * k / 6) for k in range(9)]
+    path += [(-1.0, 1.02, .36), (-1.09, 1.05, .14), (-1.14, 1.06, -.02)]
+    kit_common.smooth(sweep('jetty_line', path, .02, 'rope', 4))
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2599,6 +2664,8 @@ def build():
         kit_common.export_static('channel_scoop', str(OUT), report=shaded, strength=.34)
         oar()
         kit_common.export_static('oar', str(OUT), report=shaded, strength=.34)
+        landing_pier()
+        kit_common.export_static('landing_pier', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

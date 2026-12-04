@@ -3,6 +3,7 @@
 Executed in the isolated procedural workshop after the existing assets.
 """
 # A low pier: landward end +Y, boats moor beside the outer end.
+# (The jetty that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for i in range(11):
     box('landing_board', (0, -.95 + i*.19, .13), (1.8, .17, .11), 'lightwood')
 for x in [-.83, .83]:

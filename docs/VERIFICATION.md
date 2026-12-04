@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A jetty of weathered boards · 2026-12-04
+
+The lake's jetties were eleven boards of one colour on four posts, which read as a crate's lid. The crops kit now builds `landing_pier` of boards in three shades with gaps between them, nailed to bearers, on rough piles darkened at the foot, with a kerb bound along each side and a boat's line hung from a pile. Reviewed through Blender MCP and at the reed landing in game: the line was first hung at the landward end, away from the boat, and was moved to the end where the boat lies. Its ropes, first swept in turns round the piles, made it nearly four times the first jetty's weight; bound as bands, it costs 6,412 bytes more.
+
 ## The gate of Nain in coursed stone · 2026-12-04
 
 Nain's gate was plastered towers with pale bricks set on their faces, like a toy fort. The walls kit now builds `town_gate` of coursed limestone on a basalt footing, a string course and merlons, and an arch of wedge stones under a keystone. Reviewed through Blender MCP and at the gate in game with the funeral before it: the arch was first drawn as high as the first one's, and its ring rose through the string course above it, so it springs lower, its crown under the course; the footing's stones stood a little past the first footprint and were drawn in.
