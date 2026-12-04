@@ -150,6 +150,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'split_olive', x: 8.5, z: 6 },
       { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6 },
       { asset: 'worktable', x: 6, z: 0 },
+      // The farm's table is in use: a jug of water and the day's bread set out on it.
+      { asset: 'jug', x: 5.4, z: -0.15, y: 0.91, scale: 0.65, rotation: 0.4 },
+      { asset: 'bread_basket', x: 6.4, z: 0.05, y: 0.91, scale: 0.6 },
       { asset: 'bench', x: -4, z: 4 },
       { asset: 'olive', x: -9, z: 0 },
       { asset: 'olive', x: -8, z: -6 },

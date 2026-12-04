@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Bread on the farm's table · 2026-12-03
+
+The roadside farm's table stood bare by the path, the one table in the game with nothing on it. A jug and the day's bread in a basket are now set out on its top, from models the farm already loads, so its download is unchanged. Each stands at the table's height (0.91 m, read from `worktable.glb`) and closes no ground. They were looked at in the game from the farm's camera, and the farm, Examine and inventory tests pass with them.
+
 ## Old stones for the road's marks · 2026-12-03
 
 Ezra's and Tamar's stories both turn on two marks by the Galilean road, and from the game camera both were boxes: the terrace marker two bevelled pale blocks that read as cut sugar, and the spring marker a dark box standing in the middle of its round basin. A new small kit, `tools/blender/markers.py` (`npm run assets:build:markers`), builds both again in place of the road kit's, and the full build runs it last so its exports ship.
