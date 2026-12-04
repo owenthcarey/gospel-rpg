@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A fourth review: a cry sounded twice · 2026-12-03
+
+An independent review of the voices, the sheepfold, the reed-cutter's corner and the smoke behind Nain's houses found the scenery, the save rule, the synth wiring and the smoke sound, and one thing wrong.
+
+- **A cry repeated whenever its word was hidden and shown again.** The interface sounded any word that had not been up a frame before. A panel or a conversation holds the world still and takes the words down, so a "Baa!" that was up when Settings opened was still up when it closed, and was sounded again; and again for every further open and close, since the animals' clock only ran in between. A word that a tree hid for a moment, or that crossed the edge of the screen and came back, did the same. Each call now carries a key for that one saying (the visit, and the turn, the petting or the fright it came from), and the interface sounds a call only when its key is not the last one it sounded for that animal. `tests/unit/animal-voices.test.ts` drives the interface's own method through three opens and closes and a moment out of sight and hears one cry, then a second for the next saying; `tests/unit/wildlife-scene.test.ts` checks over five minutes at the farm that a key holds while its word is up and never comes back, that it holds while the world stands still, and that the same moment of another visit has a new one.
+
+The review also confirmed by its own probes that the fold closes eleven cells and the reed corner ten, that a save loads from every one, that neither leaves a pocket of open ground that cannot be reached, and that the sheep reach all four of their places through the gap.
+
 ## Reeds cut at the reed landing · 2026-12-03
 
 The reed landing is named for its reeds and had nothing made of them: a pier, a bench, an olive and reeds along three shores. Reeds are now cut there for the mats and screens the villages use. Three bundles lie in a row to dry above the west shore, a woven screen stands propped at the head of the row and a rolled mat lies at its foot.

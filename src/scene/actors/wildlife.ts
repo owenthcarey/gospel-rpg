@@ -65,6 +65,8 @@ interface Creature {
   flight?: Flight;
   /** A word it was moved to say just now, and the clock time it stays up until. */
   said?: { text: string; until: number };
+  /** How many times it has taken fright, which tells one alarm from the next. */
+  frights: number;
 }
 
 /**
@@ -73,6 +75,8 @@ interface Creature {
  */
 /** Meters within which another animal is taken to be standing in a planned way. */
 const NEARBY = 3;
+/** How many times a region's animals have been set out, so no two visits share a call. */
+let visits = 0;
 /** How much ground an animal's body takes up, as a radius. */
 const room = (c: Pick<Creature, 'placement'>): number =>
   CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
@@ -84,6 +88,7 @@ export class WildlifeActivity {
   private still = false;
   /** Seconds the animals have been about, which times their calls. */
   private clock = 0;
+  private readonly visit = ++visits;
   constructor(
     library: AssetLibrary,
     region: ExplorationRegion,
@@ -131,6 +136,7 @@ export class WildlifeActivity {
         neighbours: () => [],
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
+        frights: 0,
         ...(kind.follows ? { companion: newCompanion() } : {}),
         ...(kind.flies ? { flight: newFlight(state) } : {}),
       };
@@ -281,8 +287,8 @@ export class WildlifeActivity {
    * The animals within earshot of a point that are giving voice now, nearest first, and
    * where above each the word belongs. One that is hurrying out of the way gives its alarm.
    */
-  calls(near: Point): { id: string; text: string; at: Vector3; level: number }[] {
-    const heard: { id: string; text: string; at: Vector3; far: number }[] = [];
+  calls(near: Point): { id: string; text: string; key: string; at: Vector3; level: number }[] {
+    const heard: { id: string; text: string; key: string; at: Vector3; far: number }[] = [];
     for (const c of this.creatures) {
       const { id, asset, scale = 1 } = c.placement;
       const voice = CREATURE_CALLS[asset];
@@ -290,23 +296,26 @@ export class WildlifeActivity {
       const far = Math.hypot(c.state.x - near.x, c.state.z - near.z);
       if (far > CALL.range) continue;
       const turn = callAt(id, this.clock);
-      const text =
+      // The word, and which saying of it this is: the key outlasts a pause or a wall in the
+      // way, so one call is never taken for two.
+      const [text, saying] =
         c.state.startled && voice.alarm
-          ? voice.alarm
+          ? [voice.alarm, `fright ${c.frights}`]
           : c.said && c.said.until > this.clock
-            ? c.said.text
+            ? [c.said.text, `said ${c.said.until}`]
             : turn === undefined
-              ? undefined
-              : voice.calls[turn % voice.calls.length];
+              ? []
+              : [voice.calls[turn % voice.calls.length], `turn ${turn}`];
       if (!text) continue;
+      const key = `${this.visit} ${saying}`;
       const at = c.model.root.position.clone();
       at.y += CREATURE_KINDS[asset].middle * 2 * scale + 0.3;
-      heard.push({ id, text, at, far });
+      heard.push({ id, text, key, at, far });
     }
     return heard
       .sort((a, b) => a.far - b.far)
       .slice(0, CALL.most)
-      .map(({ id, text, at, far }) => ({ id, text, at, level: callLevel(far) }));
+      .map(({ id, text, key, at, far }) => ({ id, text, key, at, level: callLevel(far) }));
   }
   /** Have one animal speak now: its answer to a friendly hand, or else its usual word. */
   speak(id: string): void {
@@ -367,6 +376,7 @@ export class WildlifeActivity {
         c.state = next.state;
         c.companion = next.companion;
       } else c.state = stepCreature(before, c.traits, dt, c.walkable, near);
+      if (c.state.startled && !before.startled) c.frights++;
       const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
       this.pose(c, dt, moved);
     }

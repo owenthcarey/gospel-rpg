@@ -153,6 +153,8 @@ export interface UIActions {
 interface AnimalCall {
   id: string;
   text: string;
+  /** Which saying of the word this is, so it is given voice once. */
+  key: string;
   x: number;
   y: number;
   level?: number;

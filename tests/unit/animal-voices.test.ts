@@ -126,34 +126,93 @@ describe('A voice is heard from where its animal is', () => {
 });
 
 describe('A word is given voice once, as it goes up', () => {
+  const baa = { id: 'ewe', text: 'Baa!', key: '1 turn 4' };
+
   it('sounds a word when it appears and not again while it stays', () => {
-    const before = new Map<string, string>();
-    const baa = { id: 'ewe', text: 'Baa!' };
-    expect(begunCalls(before, [baa])).toEqual([baa]);
-    for (let frame = 0; frame < 120; frame++) expect(begunCalls(before, [baa])).toEqual([]);
-    expect([...before]).toEqual([['ewe', 'Baa!']]);
+    const heard = new Map<string, string>();
+    expect(begunCalls(heard, [baa])).toEqual([baa]);
+    for (let frame = 0; frame < 120; frame++) expect(begunCalls(heard, [baa])).toEqual([]);
+    expect([...heard]).toEqual([['ewe', '1 turn 4']]);
   });
 
-  it('sounds it again once it has come down and gone up anew', () => {
-    const before = new Map<string, string>();
-    const baa = { id: 'ewe', text: 'Baa!' };
-    begunCalls(before, [baa]);
-    expect(begunCalls(before, [])).toEqual([]);
-    expect(before.size).toBe(0);
-    expect(begunCalls(before, [baa])).toEqual([baa]);
+  it('does not sound it again when it is hidden for a while and shown once more', () => {
+    const heard = new Map<string, string>();
+    begunCalls(heard, [baa]);
+    // A panel opened over the world, a wall came between, or it crossed the screen's edge.
+    for (let frame = 0; frame < 600; frame++) expect(begunCalls(heard, [])).toEqual([]);
+    expect(begunCalls(heard, [baa])).toEqual([]);
+  });
+
+  it('sounds the same word again the next time the animal says it', () => {
+    const heard = new Map<string, string>();
+    begunCalls(heard, [baa]);
+    begunCalls(heard, []);
+    const again = { ...baa, key: '1 turn 5' };
+    expect(begunCalls(heard, [again])).toEqual([again]);
+    // And on a later visit, when the clock that counts its turns has begun again.
+    const later = { ...baa, key: '2 turn 5' };
+    expect(begunCalls(heard, [later])).toEqual([later]);
   });
 
   it('sounds a second animal joining in, and a changed word, without repeating the first', () => {
-    const before = new Map<string, string>();
-    const hen = { id: 'hen', text: 'Cluck.' };
-    const cat = { id: 'cat', text: 'Meow.' };
-    expect(begunCalls(before, [hen])).toEqual([hen]);
-    expect(begunCalls(before, [hen, cat])).toEqual([cat]);
+    const heard = new Map<string, string>();
+    const hen = { id: 'hen', text: 'Cluck.', key: '1 turn 2' };
+    const cat = { id: 'cat', text: 'Meow.', key: '1 turn 7' };
+    expect(begunCalls(heard, [hen])).toEqual([hen]);
+    expect(begunCalls(heard, [hen, cat])).toEqual([cat]);
     // The hen takes fright while its cluck is still up; the petted cat answers.
-    const fright = { id: 'hen', text: 'Bwark!' };
-    const purr = { id: 'cat', text: 'Purr.' };
-    expect(begunCalls(before, [fright, cat])).toEqual([fright]);
-    expect(begunCalls(before, [fright, purr])).toEqual([purr]);
-    expect(begunCalls(before, [fright, purr])).toEqual([]);
+    const fright = { id: 'hen', text: 'Bwark!', key: '1 fright 1' };
+    const purr = { id: 'cat', text: 'Purr.', key: '1 said 31.5' };
+    expect(begunCalls(heard, [fright, cat])).toEqual([fright]);
+    expect(begunCalls(heard, [fright, purr])).toEqual([purr]);
+    expect(begunCalls(heard, [fright, purr])).toEqual([]);
+  });
+
+  it('is sounded once by the interface however often a panel is opened over it', async () => {
+    const { Interface } = await import('../../src/ui/interface');
+    const node = () => ({ style: {}, remove() {}, className: '', textContent: '' });
+    const real = globalThis.document;
+    Object.assign(globalThis, { document: { createElement: node } });
+    try {
+      const sounded: string[] = [];
+      const call = { ...baa, x: 250, y: 300, level: 0.8 };
+      const ui = Object.assign(Object.create(Interface.prototype), {
+        overhead: { append() {} },
+        callNodes: new Map(),
+        voiced: new Map(),
+        active: true,
+        panel: null,
+        worldPaused: false,
+        graphicsPaused: false,
+        root: { clientWidth: 1000, classList: { contains: () => false } },
+        animalCalls: [call],
+        actions: {
+          voice: (text: string, level: number, across: number) =>
+            sounded.push(`${text} ${level} ${across}`),
+        },
+      });
+      for (let frame = 0; frame < 10; frame++) ui.voiceAnimals();
+      expect(sounded).toEqual(['Baa! 0.8 0.25']);
+      // The world stands still behind a panel, so the same call is still up when it closes.
+      for (let visit = 0; visit < 3; visit++) {
+        Object.assign(ui, { panel: 'settings', worldPaused: true });
+        for (let frame = 0; frame < 10; frame++) ui.voiceAnimals();
+        expect(ui.callNodes.size).toBe(0);
+        Object.assign(ui, { panel: null, worldPaused: false });
+        for (let frame = 0; frame < 10; frame++) ui.voiceAnimals();
+        expect(ui.callNodes.size).toBe(1);
+      }
+      // Out of sight for a moment and back.
+      ui.animalCalls = [];
+      ui.voiceAnimals();
+      ui.animalCalls = [call];
+      ui.voiceAnimals();
+      expect(sounded).toHaveLength(1);
+      ui.animalCalls = [{ ...call, key: '1 turn 5' }];
+      ui.voiceAnimals();
+      expect(sounded).toHaveLength(2);
+    } finally {
+      Object.assign(globalThis, { document: real });
+    }
   });
 });

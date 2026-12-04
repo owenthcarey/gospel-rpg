@@ -533,17 +533,17 @@ export const callLevel = (far: number): number =>
   far >= CALL.range ? 0 : 1 - 0.65 * Math.max(0, far / CALL.range);
 
 /**
- * The calls that have only now begun: a word over an animal that had none a moment ago, or
- * a different one. `before` is each animal's word when last looked at, and is brought up to
- * date, so a word that stays up for its two seconds is given voice once.
+ * The calls that have only now begun. Each line's `key` names one saying of its word, and
+ * `heard` keeps the last key given voice for each animal, so a word is sounded once however
+ * long it stays up, and not again when it is hidden for a while and shown once more: behind
+ * an open panel, a wall, or the edge of the screen. The next saying has a new key.
  */
-export function begunCalls<T extends { id: string; text: string }>(
-  before: Map<string, string>,
+export function begunCalls<T extends { id: string; key: string }>(
+  heard: Map<string, string>,
   lines: readonly T[],
 ): T[] {
-  const begun = lines.filter((line) => before.get(line.id) !== line.text);
-  before.clear();
-  for (const line of lines) before.set(line.id, line.text);
+  const begun = lines.filter((line) => heard.get(line.id) !== line.key);
+  for (const line of begun) heard.set(line.id, line.key);
   return begun;
 }
 

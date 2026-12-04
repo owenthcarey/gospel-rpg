@@ -155,7 +155,9 @@ export interface WorldCallbacks {
   /** Where the region's animals stand, for the minimap's yellow dots. */
   creatures?: (points: Point[]) => void;
   /** What nearby animals are saying and where on the canvas, for yellow overhead text. */
-  calls?: (lines: { id: string; text: string; x: number; y: number; level: number }[]) => void;
+  calls?: (
+    lines: { id: string; text: string; key: string; x: number; y: number; level: number }[],
+  ) => void;
 }
 /** The shared lifecycle of optional exploration controllers. Ticks keep their own inputs. */
 interface WorldActivity {
@@ -2003,7 +2005,7 @@ export class World {
     this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
     this.callbacks.calls?.(
       stackCalls(
-        (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, at, level }) => {
+        (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, key, at, level }) => {
           const v = Vector3.Project(
             at,
             Matrix.Identity(),
@@ -2012,7 +2014,16 @@ export class World {
           );
           const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
           return onScreen && this.callInSight(id, at)
-            ? [{ id, text, level, x: (v.x / width) * rect.width, y: (v.y / height) * rect.height }]
+            ? [
+                {
+                  id,
+                  text,
+                  key,
+                  level,
+                  x: (v.x / width) * rect.width,
+                  y: (v.y / height) * rect.height,
+                },
+              ]
             : [];
         }),
       ),

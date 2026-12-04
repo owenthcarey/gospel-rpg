@@ -378,6 +378,61 @@ describe('animals in the scene', () => {
     60_000,
   );
 
+  it('names each saying of a word, so one call is never taken for two', () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const near = { x: -11.5, z: 7 };
+    // Each animal's sayings in order: the key holds while the word is up and never returns.
+    const sayings = new Map<string, string[]>();
+    for (let i = 0; i < 3000; i++) {
+      farm.tick(1 / 10);
+      for (const line of farm.calls(near)) {
+        const said = sayings.get(line.id) ?? [];
+        if (said.at(-1) !== line.key) {
+          expect(said, line.id).not.toContain(line.key);
+          said.push(line.key);
+        }
+        sayings.set(line.id, said);
+      }
+    }
+    const most = Math.max(...[...sayings.values()].map((said) => said.length));
+    expect(most).toBeGreaterThan(3);
+    // A hen's call lasts CALL.lasts seconds, so it is not a new key on every look.
+    expect(most).toBeLessThan(3000 / 10 / CALL.lasts);
+
+    // With the world held still behind a panel the clock stops, and so does the key.
+    const hen = farm.at('farm-hen-1')!;
+    const beside = { x: hen.x + 0.3, z: hen.z };
+    farm.tick(1 / 60, beside);
+    const alarm = () => farm.calls(beside).find((line) => line.id === 'farm-hen-1')!;
+    const first = alarm();
+    expect(first.text).toBe(CREATURE_CALLS.hen!.alarm);
+    for (let i = 0; i < 50; i++) farm.tick(0, beside);
+    expect(alarm().key).toBe(first.key);
+
+    // The same animal at the same moment of another visit says it anew.
+    const again = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const home = again.at('farm-hen-1')!;
+    const by = { x: home.x + 0.3, z: home.z };
+    again.tick(1 / 60, by);
+    const second = again.calls(by).find((line) => line.id === 'farm-hen-1')!;
+    expect(second.text).toBe(first.text);
+    expect(second.key).not.toBe(first.key);
+  });
+
+  it('gives a petted animal a new saying each time it answers', () => {
+    const bakehouse = new WildlifeActivity(library, 'bakehouse', everywhere, flat);
+    const cat = regionWildlife('bakehouse').find((c) => c.asset === 'cat')!;
+    const beside = { x: cat.x + 0.5, z: cat.z };
+    const purr = () => bakehouse.calls(beside).find((line) => line.id === cat.id)!;
+    bakehouse.speak(cat.id);
+    const first = purr();
+    expect(first.text).toBe('Purr.');
+    bakehouse.tick(0.5);
+    expect(purr().key).toBe(first.key);
+    bakehouse.speak(cat.id);
+    expect(purr().key).not.toBe(first.key);
+  });
+
   it("drops a hen's alarm when Reduce motion stops it mid-scurry", () => {
     const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
     const hen = farm.at('farm-hen-1')!;
