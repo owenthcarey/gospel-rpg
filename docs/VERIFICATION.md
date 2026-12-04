@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reed mats for the landing's cargo · 2026-12-04
+
+The two storage bays at Simon's landing, where the nets and the jars are put to open the approaches, were marked by a thin hoop of flax rope on the ground. From the game's camera a hoop is the same shape and weight as the ring under the traveler's feet, so two empty selection rings seemed to lie by the landing from the first morning. Each bay is now a woven reed mat laid flat, bound at its edge, about a centimetre thick so the stored net and jar stand on it as before. The mats are scenery only: unpickable, closing no ground, and the bays' places are unchanged. Checked in game with the bays empty, with the nets stored and with the jars stored.
+
 ## Four bearers, told apart · 2026-12-04
 
 The roof's description speaks of four distinct bearers, and Mark tells them apart, but the four on the roof and the four at Nain's bier were one man in flax and linen four times. The women in Nain's crowd were Hannah of Capernaum four times over, in her own ochre mantle, and Miriam stood twice in the crowd on Capernaum's shore. The dresses now cover those models too: each bearer wears his own (umber under flax, olive under linen, fawn under slate, slate under flax), none of them the as-built flax under linen, which turned Jesus's linen under flax about and made the bearer beside the bier his double, and the women at the gate and on the shore wear plain and plant-dyed wools that are never the named woman's own, nor the widow's slate and indigo. A named person's model is dressed only under a crowd's neighbor or listener names, so Hannah and Miriam themselves stay as drawn. The bearers' black hair is as dark as their eyes and is left alone. Checked in game on the roof and at Nain's gate; `tests/unit/crowd-dress.test.ts` finds each model's parts and holds the four bearers and both crowds.

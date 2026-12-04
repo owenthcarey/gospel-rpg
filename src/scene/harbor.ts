@@ -1,6 +1,6 @@
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateLines } from '@babylonjs/core/Meshes/Builders/linesBuilder';
-import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -101,18 +101,39 @@ export class HarborPresentation {
     this.rope.material = matte(scene, 'landing-flax', '#ccb780');
     this.rope.isPickable = true;
     this.rope.metadata = { interactionId: 'harbor-entrance' };
+    // Each storage bay is marked by a reed mat laid on the ground for the cargo to stand on,
+    // woven across and bound at its edge. A bare rope hoop read as a selection ring.
+    const reed = matte(scene, 'landing-bay-reed', '#a99462'),
+      weave = matte(scene, 'landing-bay-weave', '#8f7a48');
     for (const [id, c] of [
       ['nets', { x: 0, z: 3.1 }],
       ['jars', { x: 2, z: -1.1 }],
     ] as const) {
-      const p = harborPosition(c),
-        bay = CreateTorus(
-          'landing-storage-' + id,
-          { diameter: 0.95, thickness: 0.028, tessellation: 20 },
+      const p = harborPosition(c);
+      const parts = [
+        { w: 0.92, d: 0.82, y: 0.007, h: 0.01, x: 0, z: 0, m: reed },
+        ...[-0.29, -0.1, 0.1, 0.29].map((z) => ({
+          w: 0.88,
+          d: 0.035,
+          y: 0.0135,
+          h: 0.003,
+          x: 0,
+          z,
+          m: weave,
+        })),
+        ...[-0.43, 0.43].map((x) => ({ w: 0.06, d: 0.84, y: 0.009, h: 0.014, x, z: 0, m: weave })),
+      ].map((b, i) => {
+        const box = CreateBox(
+          'landing-storage-' + id + '-' + i,
+          { width: b.w, depth: b.d, height: b.h },
           scene,
         );
-      bay.position.set(p.x, 0.04, p.z);
-      bay.material = this.rope.material;
+        box.position.set(p.x + b.x, b.y, p.z + b.z);
+        box.material = b.m;
+        return box;
+      });
+      const bay = Mesh.MergeMeshes(parts, true, true, undefined, false, true)!;
+      bay.name = 'landing-storage-' + id;
       bay.isPickable = false;
     }
     this.route = CreateLines(
