@@ -8,6 +8,8 @@ import {
   BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
   THRESHING_FLOOR_EXAMINE,
+  TRAVELER_EXAMINE,
+  isTravelerPlacement,
   sceneryExamine,
   namedScenery,
   type NamedScenery,
@@ -48,7 +50,12 @@ interface InteractionOptions {
 
 /** What ordinary scenery a mesh shows, if any; interactive places keep their own Examine. */
 export function examinable(mesh: {
-  metadata?: { examine?: string; interactionId?: string; assetId?: string } | null;
+  metadata?: {
+    examine?: string;
+    interactionId?: string;
+    assetId?: string;
+    placement?: string;
+  } | null;
   isVisible: boolean;
   isEnabled(): boolean;
   hasThinInstances?: boolean;
@@ -68,6 +75,8 @@ export function examinable(mesh: {
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;
   if (named && named in namedScenery) return namedScenery[named as NamedScenery];
+  if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
+    return TRAVELER_EXAMINE;
   return sceneryExamine(mesh.metadata?.assetId);
 }
 

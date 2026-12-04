@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Travelers on the road · 2026-12-04
+
+Examined, every villager was one of the people of Capernaum, busy with the morning: on the Galilean road, at the cove and in the afternoon light as much as in Capernaum's lanes at dawn. The same model stands for travelers met on the road and resting at the cove, and those placements are named for them, so they now examine as a Traveler, dusty to the knees. A villager is about the day's business, whatever the hour. `tests/unit/scenery-examine.test.ts` holds which placements are travelers and that neither line names an hour.
+
 ## Reed mats for the landing's cargo · 2026-12-04
 
 The two storage bays at Simon's landing, where the nets and the jars are put to open the approaches, were marked by a thin hoop of flax rope on the ground. From the game's camera a hoop is the same shape and weight as the ring under the traveler's feet, so two empty selection rings seemed to lie by the landing from the first morning. Each bay is now a woven reed mat laid flat, bound at its edge, about a centimetre thick so the stored net and jar stand on it as before. The mats are scenery only: unpickable, closing no ground, and the bays' places are unchanged. Checked in game with the bays empty, with the nets stored and with the jars stored.

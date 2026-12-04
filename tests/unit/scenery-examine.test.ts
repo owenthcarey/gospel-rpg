@@ -7,6 +7,7 @@ import { roadLayouts } from '../../src/content/road/layouts';
 import {
   BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
+  TRAVELER_EXAMINE,
   sceneryExaminations,
   sceneryExamine,
 } from '../../src/content/scenery-examine';
@@ -90,5 +91,26 @@ describe('scenery examine', () => {
     // A field's crop is thin instances; the undrawn box over it answers as the wheat.
     expect(examinable(mesh({ examine: 'wheat' }, false))?.name).toBe('Wheat');
     expect(examinable({ ...mesh({ assetId: 'wheat' }), hasThinInstances: true })).toBeUndefined();
+  });
+
+  it('calls the villager model a traveler where it stands for one, on the road and at the cove', () => {
+    const villager = (placement: string) => examinable(mesh({ assetId: 'villager', placement }));
+    for (const placement of [
+      'galilee-water-traveler',
+      'galilee-resting-traveler-0',
+      'cove-resting-company',
+    ])
+      expect(villager(placement), placement).toBe(TRAVELER_EXAMINE);
+    for (const placement of [
+      'neighbor-1',
+      'street-neighbor-0',
+      'life-resting-neighbor',
+      'villager',
+    ])
+      expect(villager(placement), placement).toBe(sceneryExaminations.villager);
+    // Neither line names an hour: the day turns to afternoon and evening.
+    for (const line of [TRAVELER_EXAMINE, sceneryExaminations.villager!])
+      expect(line.text).not.toMatch(/morning|afternoon|evening/);
+    expect(TRAVELER_EXAMINE.text).toMatch(/^[A-Z].{8,70}[.]$/);
   });
 });

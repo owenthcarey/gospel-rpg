@@ -15,7 +15,7 @@ export interface SceneryExamine {
 export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamine>>> = {
   villager: {
     name: 'Villager',
-    text: 'One of the people of Capernaum, busy with the morning.',
+    text: 'One of the people of Capernaum, about the day’s business.',
     living: true,
   },
   goat: { name: 'Goat', text: 'It would eat the nets too, if anyone let it.', living: true },
@@ -167,6 +167,18 @@ export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
   name: 'Threshing floor',
   text: 'Beaten earth in a ring of stones, where grain is trodden from the ear.',
 };
+
+/**
+ * The villager model also stands in for the travelers met on the road and resting at the cove,
+ * who are none of Capernaum's people; their placements are named for them.
+ */
+export const TRAVELER_EXAMINE: SceneryExamine = {
+  name: 'Traveler',
+  text: 'Another traveler on the road, dusty to the knees.',
+  living: true,
+};
+export const isTravelerPlacement = (placement: string | undefined): boolean =>
+  !!placement && /(^|-)traveler(-|$)|^cove-resting-company$/.test(placement);
 
 /** Butterflies are drawn in code, not loaded, and answer Examine like any animal. */
 export const BUTTERFLY_EXAMINE: SceneryExamine = {
