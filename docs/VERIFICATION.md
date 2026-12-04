@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The mud under the reeds · 2026-12-04
+
+The reed beds at the landing and the cove stood on a ten-sided slab of dark mud wider than the reeds, which on the shore's slope stood out level over the water with a wall under it and read as a planter. The shore kit now builds the mud as a smaller dome with a ragged edge, its skirt flaring down into the ground. Reviewed in game at the reed landing and the cove, where the downhill side reads as a bank of mud running into the water; `tests/unit/shore.test.ts` still holds it within the first footprint and dark.
+
 ## Worn ways with rounded ends · 2026-12-04
 
 Each worn way was painted as straight strips cut square at both ends, so every way stopped in a hard edge, every bend showed a notch where two strips crossed, and a way's dark edge band ran on across the tread of the way it joined. Each end is now swept round in a half circle from its own last row, an edge band that would lie under another way's tread is left out, and the edge bands are drawn before the treads, so ways that meet join as one worn ground. A field's soil beds keep their square ends, and the sheepfold's trodden floor is shortened so its rounded ends stay inside the walls. Checked in game on the road, at the farm, in Capernaum and in the lanes; `tests/unit/presence.test.ts` holds a way within its worn width and its ends rounded.

@@ -91,11 +91,13 @@ def reed_bank():
     the middle, so every placement stands as it was.
     """
     rng = random.Random(10101)
-    # The mud the reeds stand in, a low dark smear, a little higher where they are thickest. Its
-    # skirt runs on down into the ground, so on a shore that falls to the water no side shows.
-    lathe('reed_mud', [(-.35, 1.08, .68), (0, 1.08, .68), (.025, .98, .6), (.06, .72, .44), (.09, .3, .18)],
-          'reed_mud', 10,
-          smooth=False, wobble=lambda a, i: .06 * math.sin(a * 3 + i) + .03 * math.sin(a * 5))
+    # The mud the reeds stand in, a low dark smear domed a little where they are thickest, its
+    # edge ragged. Its skirt flares out as it runs on down into the ground, so on a shore that
+    # falls to the water it shows as a bank of mud and not as the wall of a slab laid level.
+    lathe('reed_mud', [(-.45, 1.3, .84), (-.1, .98, .62), (0, .84, .53), (.035, .68, .43), (.07, .44, .28),
+                       (.095, .16, .1)],
+          'reed_mud', 16, smooth=False, cap_bottom=False,
+          wobble=lambda a, i: .1 * math.sin(a * 3 + 1.3) + .06 * math.sin(a * 5 + i * .4) + .04 * math.sin(a * 7))
     stems = []
     for i in range(30):
         # Thickest in the middle, thinning toward the ends of the bed.
