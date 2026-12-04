@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Gulls under Reduce motion · 2026-12-03
+
+A gull used to hang frozen in the air while Reduce motion was on, which the pull request listed as a known limit. Flying animals are now put out of view in that mode, taken off the minimap and left out of Examine, as the scene already does for its procedural flocks, and they return where they were when the setting is turned off. The scene test on a null engine covers both directions and checks that clearing a line of sight does not bring one back.
+
 ## Oven fire and lamp · 2026-12-03
 
 The mouth of the bakehouse oven was a blank dark panel. It now holds a small fire, drawn by the same `Fire` in a second shape: tongues flat across the opening, as the classic games paint a fire onto a face, and a faint light on the hearth stone. The oven model and its contract tests are untouched. Live review in the bakehouse showed the flames inside the opening from the game's angle; the new unit test then caught the front orange tongue and the yellow ones sharing one depth, which would have flickered, and each tongue now stands a hair in front of the last. That test also holds every tongue inside the 0.56 m by 0.65 m opening and in its plane, and the Reduce motion pose. Live review also showed almost none of the hearth light, because it lay under the oven and behind Hannah; it is now thrown out before the mouth.

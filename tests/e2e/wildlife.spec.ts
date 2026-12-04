@@ -69,11 +69,15 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
     await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text);
   }
 
-  // Reduce motion holds every animal where it stands.
+  // Reduce motion holds every animal where it stands, and takes the gulls out of the sky
+  // rather than hanging them there.
   await page.getByRole('button', { name: 'Settings and saves', exact: true }).click();
   await page.locator('[data-setting="reducedMotion"]').check();
   await dismiss(page);
   await settled(page);
+  const grounded = placed.filter((animal) => animal.asset !== 'gull');
+  expect(grounded.length).toBeLessThan(placed.length);
+  await expect(page.locator('.minimap .minimap-creatures circle')).toHaveCount(grounded.length);
   const held = await dots(page);
   await page.waitForTimeout(6_000);
   expect(await dots(page)).toEqual(held);

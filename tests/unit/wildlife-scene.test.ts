@@ -58,11 +58,20 @@ describe('animals in the scene', () => {
     const first = roots.get('lake-gull-1')!;
     expect(lake.owner(first.getChildMeshes()[0])).toEqual({ id: 'lake-gull-1', asset: 'gull' });
     expect(lake.owner(new Mesh('stray', scene))).toBeUndefined();
-    // Reduce motion holds them where they hang.
+    // Reduce motion would hang them still in the air, so it takes them out of the sky:
+    // undrawn, off the minimap and not there to be examined.
+    const flying = lake.positions();
     lake.settings({ reducedMotion: true } as Settings);
-    const held = lake.positions();
+    expect(lake.positions()).toEqual([]);
+    expect(lake.nearest({ x: 0, z: 0 })).toBeUndefined();
+    for (const root of roots.values()) expect(root.isEnabled()).toBe(false);
     lake.tick(1);
-    expect(lake.positions()).toEqual(held);
+    lake.clearSight(new Vector3(0, 20, 0));
+    for (const root of roots.values()) expect(root.isEnabled()).toBe(false);
+    // They come back where they were when motion is allowed again.
+    lake.settings({ reducedMotion: false } as Settings);
+    expect(lake.positions()).toEqual(flying);
+    for (const root of roots.values()) expect(root.isEnabled()).toBe(true);
     lake.dispose();
     expect(lake.count).toBe(0);
     expect(lake.owner(first.getChildMeshes()[0])).toBeUndefined();

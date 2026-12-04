@@ -154,15 +154,22 @@ export class WildlifeActivity {
   get count(): number {
     return this.creatures.length;
   }
+  /**
+   * Reduce motion holds every animal where it is, and a bird held still in mid-air looks
+   * broken, so one on the wing is not there at all: undrawn, off the minimap, unanswering.
+   */
+  private gone(c: Creature): boolean {
+    return this.still && !!c.flight;
+  }
   /** Where every animal stands now, for the minimap's yellow dots. */
   positions(): Point[] {
-    return this.creatures.map((c) => ({ x: c.state.x, z: c.state.z }));
+    return this.creatures.filter((c) => !this.gone(c)).map((c) => ({ x: c.state.x, z: c.state.z }));
   }
   /** The animal standing nearest a point and the middle of its body, for checking Examine. */
   nearest(to: Point): { id: string; asset: CreatureAsset; middle: Vector3 } | undefined {
     let best: Creature | undefined;
     const far = (c: Creature) => Math.hypot(c.state.x - to.x, c.state.z - to.z);
-    for (const c of this.creatures) if (!best || far(c) < far(best)) best = c;
+    for (const c of this.creatures) if (!this.gone(c) && (!best || far(c) < far(best))) best = c;
     if (!best) return undefined;
     const { asset, id, scale = 1 } = best.placement;
     const middle = best.model.root.position.clone();
@@ -219,15 +226,16 @@ export class WildlifeActivity {
       if (!c.flight) continue;
       const at = c.model.root.position;
       const hidden =
-        !!faces &&
-        faces.some((face) => {
-          const along = face.subtract(eye);
-          const t = Math.max(
-            0,
-            Math.min(1, Vector3.Dot(at.subtract(eye), along) / along.lengthSquared()),
-          );
-          return Vector3.Distance(at, eye.add(along.scale(t))) < 1.3;
-        });
+        this.still ||
+        (!!faces &&
+          faces.some((face) => {
+            const along = face.subtract(eye);
+            const t = Math.max(
+              0,
+              Math.min(1, Vector3.Dot(at.subtract(eye), along) / along.lengthSquared()),
+            );
+            return Vector3.Distance(at, eye.add(along.scale(t))) < 1.3;
+          }));
       if (c.model.root.isEnabled() === hidden) c.model.root.setEnabled(!hidden);
     }
   }
@@ -282,7 +290,10 @@ export class WildlifeActivity {
   }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
-    if (this.still) for (const c of this.creatures) this.pose(c, 0);
+    for (const c of this.creatures) {
+      if (this.still) this.pose(c, 0);
+      if (c.flight) c.model.root.setEnabled(!this.still);
+    }
   }
   tick(dt: number, traveler?: Point): void {
     // A held animal still gives voice: a word over its head is not motion.
