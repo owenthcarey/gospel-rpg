@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Footsteps that sound like the ground · 2026-12-03
+
+Every footstep in the game was the same short thud, on grass, on a path, on Capernaum's sand, on a jetty and on a stone floor indoors. `footingAt` (`src/content/audio/footing.ts`) now reads the ground under each stride from what the game already knows: a house's floor is stone; Capernaum's jetty planks are wood, as is any lake landing's jetty, turned with its placement; Capernaum's beach is the three metres above the water's edge; the painted paths, read with the same distance the ground cover and the worn paths use (moved from the scene into `src/content/terrain.ts` so both share it), are earth; and anywhere else is grass. Each has its own short sound: the old thud for earth, a soft brush through grass, a longer scrunch in sand, a crisp tap on stone and a hollow double knock on wood. They share one stride and one cooldown, so crossing from one ground to another neither doubles nor skips a step, and on the water the oars are heard as before.
+
+`npm run audio:render -- --steps` renders the five offline: their peaks are 0.057 for earth, 0.030 for grass, 0.031 for sand, 0.058 for stone and 0.065 for wood, after the first stone and wood steps, at 0.076 and 0.095, stood out above the rest and were softened. `tests/unit/footing.test.ts` checks the ground at points in the houses, on Capernaum's jetty, beach, paths and grass, on the road and at a lake landing, and on a turned jetty; that every step is short and quiet, the stone shorter and the sand longer than the earth and the grass softer; and that a walk along Capernaum's cross path onto the beach hears earth then sand at the one cadence, and a walk indoors stone. `tests/unit/movement-audio.test.ts` keeps its nine strides at every frame rate, now of whatever ground they land on.
+
 ## Bread on the farm's table · 2026-12-03
 
 The roadside farm's table stood bare by the path, the one table in the game with nothing on it. A jug and the day's bread in a basket are now set out on its top, from models the farm already loads, so its download is unchanged. Each stands at the table's height (0.91 m, read from `worktable.glb`) and closes no ground. They were looked at in the game from the farm's camera, and the farm, Examine and inventory tests pass with them.

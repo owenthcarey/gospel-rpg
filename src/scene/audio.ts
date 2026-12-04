@@ -4,6 +4,7 @@ import type { ActionMotion } from '../content/campaign/actions';
 import { musicTracks, type TrackId } from '../content/audio/music';
 import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
+import { footingAt, type Footing } from '../content/audio/footing';
 import { soundEffects } from '../content/audio/effects';
 import { voiceNotes } from '../content/audio/voices';
 import { birdsong, type HeardBird } from '../content/audio/birdsong';
@@ -12,6 +13,14 @@ import { Synth, roomImpulse } from '../audio/synth';
 import { MusicPlayer } from '../audio/music-player';
 import { AmbiencePlayer } from '../audio/ambience';
 
+/** The footstep heard on each kind of ground. */
+const FOOTSTEPS: Record<Footing, SoundEffect> = {
+  earth: 'step',
+  grass: 'step-grass',
+  sand: 'step-sand',
+  stone: 'step-stone',
+  wood: 'step-wood',
+};
 /** One context and independent buses for the entire journey, across disposable scenes. */
 export class GameAudio {
   private context?: AudioContext;
@@ -179,9 +188,11 @@ export class GameAudio {
     )
       return;
     const now = context.currentTime;
-    const cooldown = effect === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
-    if (now - (this.lastEffect.get(effect) ?? -Infinity) < cooldown) return;
-    this.lastEffect.set(effect, now);
+    // Every kind of footstep keeps the one stride between them.
+    const key: SoundEffect = effect.startsWith('step') ? 'step' : effect;
+    const cooldown = key === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
+    if (now - (this.lastEffect.get(key) ?? -Infinity) < cooldown) return;
+    this.lastEffect.set(key, now);
     for (const note of soundEffects[effect])
       this.synth?.note(note, now + note.beat, 1, this.effects);
     if (effect === 'fanfare') {
@@ -244,7 +255,7 @@ export class GameAudio {
     if (this.walked >= stride) {
       // Preserve the remainder so the same walk has the same cadence at every frame rate.
       this.walked %= stride;
-      this.play(afloat ? 'oar' : 'step');
+      this.play(afloat ? 'oar' : FOOTSTEPS[footingAt(this.region, position)]);
     }
   }
   private suspend(): void {

@@ -24,7 +24,7 @@ Story cues follow the displayed checkpoint, including replay. The storm resolves
 
 Audio starts after a user gesture. New preferences enable it at a modest master volume; an existing saved mute remains muted. Settings offers a master switch and independent master, music, ambience, and effects sliders, plus the title of the current regional composition. Zero silences a channel. Menus and dialogue soften the music without restarting it. Hiding the tab suspends the audio clock and scheduler; returning resumes the same passage. Browser audio failures never prevent gameplay.
 
-Effects accompany actual movement and successful actions: footsteps, oars, pickups, placing objects, repairs, water work, page turns, discoveries, travel, completion, and a soft click when an interface tab opens. Finishing a whole story plays a short fanfare instead of the completion chime, and the music dips beneath it for two seconds, as classic quest jingles do. Motion effects stop with the traveler; teleports do not produce a burst of footsteps. Seven quiet synthesized soundscapes cover shores, open water, village air, country wind, rooms, hearths, and storm wind.
+Effects accompany actual movement and successful actions: footsteps, oars, pickups, placing objects, repairs, water work, page turns, discoveries, travel, completion, and a soft click when an interface tab opens. Finishing a whole story plays a short fanfare instead of the completion chime, and the music dips beneath it for two seconds, as classic quest jingles do. Footsteps sound like what they land on (`src/content/audio/footing.ts`): worn earth on a path, a soft brush through grass, a longer scrunch on Capernaum's beach, a crisp tap on a house's stone floor and a hollow knock on a jetty's planks, all at the one stride. Motion effects stop with the traveler; teleports do not produce a burst of footsteps. Seven quiet synthesized soundscapes cover shores, open water, village air, country wind, rooms, hearths, and storm wind.
 
 Animals have voices. When a word goes up in yellow over an animal (“Baa!”, “Hee-haw!”, “Meow.”), a short synthesized cry sounds with it on the effects channel: once as the word appears, quieter from further off, and set left or right by where the animal stands in view. A startled hen squawks and a petted cat purrs. The cries are built from the same instrument bank as the scores, a slide of pitch and a shake in the throat, as the classic games made theirs; none is a recording. An animal whose word is not shown (hidden behind a building, out of earshot, or while a panel is open) is not heard. No spoken dialogue or imitations of a human voice are generated.
 
@@ -42,6 +42,7 @@ Audio preferences are separate from journey saves. Missing channel settings rece
 | `src/content/audio/effects.ts`  | Named sound-effect recipes                                             |
 | `src/content/audio/voices.ts`   | Each animal word's cry, and how nearness and side shape it             |
 | `src/content/audio/birdsong.ts` | Each bird's song, where birds sing, and when the next is heard         |
+| `src/content/audio/footing.ts`  | The ground under each footstep: earth, grass, sand, stone or planks    |
 | `src/content/audio/feedback.ts` | Semantic feedback for accepted game events                             |
 | `src/audio/types.ts`            | Small renderer-independent note/track/effect contracts                 |
 | `src/audio/synth.ts`            | Shared original instrument recipes, envelopes, noise, room impulse     |
@@ -77,6 +78,7 @@ npm run audio:render -- --track first-light --seconds 30
 npm run audio:render -- --track gathering-wind --offset 45 --seconds 25 --out /tmp/the-way-audio
 npm run audio:render -- --voices
 npm run audio:render -- --birds
+npm run audio:render -- --steps
 ```
 
 The rendering tool starts a temporary local Vite server and headless Chromium, imports the same score and synthesizer, and writes stereo 32 kHz PCM WAVs plus a JSON peak/RMS report to `artifacts/audio/` (ignored by Git). Full exports include a two-second release tail; these are listening renders, not the runtime loop transport. Export gain is fixed for comparison, independent of saved player settings. Excerpt offsets omit notes that began before the excerpt. `--voices` writes `animal-voices.wav` instead: every animal's word in turn, 1.6 seconds apart in the order it prints, through the effects path at the same fixed gain, and it fails if any is silent or loud. `--birds` does the same for the bird songs, writing `birdsong.wav`. There are no additional runtime dependencies or audio downloads. Install Chromium with `npx playwright install chromium` if necessary.

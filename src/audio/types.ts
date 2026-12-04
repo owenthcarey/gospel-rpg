@@ -24,6 +24,10 @@ export interface MusicTrack {
 }
 export type SoundEffect =
   | 'step'
+  | 'step-grass'
+  | 'step-sand'
+  | 'step-stone'
+  | 'step-wood'
   | 'oar'
   | 'pickup'
   | 'place'

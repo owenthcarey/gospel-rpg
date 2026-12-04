@@ -8,7 +8,14 @@ const tone = (
 ): ScoreNote => ({ pitch, beat, duration, instrument, velocity, pan: 0 });
 /** Durations and offsets are seconds for effects (one beat per second). */
 export const soundEffects: Record<SoundEffect, readonly ScoreNote[]> = {
+  // Footsteps, by what they land on: the worn earth of a path (and anything not listed), a
+  // soft brush through grass, a longer scrunch in sand, a crisp tap on a stone floor and a
+  // hollow knock on a jetty's planks. The shaker is noise, so they differ in length and level.
   step: [tone(43, 0, 0.055, 'drum', 0.18), tone(63, 0.012, 0.045, 'shaker', 0.18)],
+  'step-grass': [tone(40, 0, 0.045, 'drum', 0.1), tone(63, 0.008, 0.09, 'shaker', 0.13)],
+  'step-sand': [tone(38, 0, 0.05, 'drum', 0.1), tone(63, 0.01, 0.13, 'shaker', 0.16)],
+  'step-stone': [tone(55, 0, 0.032, 'drum', 0.15), tone(63, 0.004, 0.022, 'shaker', 0.07)],
+  'step-wood': [tone(47, 0, 0.08, 'drum', 0.15), tone(52, 0.014, 0.05, 'drum', 0.07)],
   oar: [tone(48, 0, 0.13, 'drum', 0.12), tone(60, 0.06, 0.4, 'shaker', 0.32)],
   pickup: [tone(67, 0, 0.08), tone(74, 0.075, 0.14)],
   place: [tone(48, 0, 0.1, 'drum', 0.3), tone(55, 0.04, 0.08, 'lute', 0.22)],

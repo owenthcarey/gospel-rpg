@@ -15,9 +15,17 @@ const { values } = parseArgs({
     voices: { type: 'boolean', default: false },
     // Every bird's song in turn, the same way.
     birds: { type: 'boolean', default: false },
+    // Every kind of footstep in turn, the same way.
+    steps: { type: 'boolean', default: false },
   },
 });
-const calls = values.birds ? 'birds' : values.voices ? 'voices' : undefined;
+const calls = values.steps
+  ? 'steps'
+  : values.birds
+    ? 'birds'
+    : values.voices
+      ? 'voices'
+      : undefined;
 const seconds = values.seconds === undefined ? undefined : Number(values.seconds);
 const offset = Number(values.offset);
 if (
@@ -89,9 +97,15 @@ try {
   if (calls) {
     const rendered = await page.evaluate(async (calls) => {
       const animalVoices =
-        calls === 'birds'
-          ? (await import('/src/content/audio/birdsong.ts')).BIRD_SONGS
-          : (await import('/src/content/audio/voices.ts')).animalVoices;
+        calls === 'steps'
+          ? Object.fromEntries(
+              Object.entries((await import('/src/content/audio/effects.ts')).soundEffects).filter(
+                ([effect]) => effect.startsWith('step'),
+              ),
+            )
+          : calls === 'birds'
+            ? (await import('/src/content/audio/birdsong.ts')).BIRD_SONGS
+            : (await import('/src/content/audio/voices.ts')).animalVoices;
       const { Synth } = await import('/src/audio/synth.ts');
       const words = Object.keys(animalVoices);
       const gap = 1.6;
@@ -132,14 +146,14 @@ try {
         throw new Error(`Voice level check failed for ${word}: peak ${peak}`);
       console.log(`${at.toFixed(1)}s  ${word.padEnd(13)} peak ${peak.toFixed(3)}`);
     }
-    const name = calls === 'birds' ? 'birdsong' : 'animal-voices';
+    const name = { steps: 'footsteps', birds: 'birdsong', voices: 'animal-voices' }[calls];
     await writeFile(resolve(output, name + '.wav'), Buffer.from(rendered.wav, 'base64'));
     await writeFile(
-      resolve(output, (calls === 'birds' ? 'birds' : 'voices') + '-report.json'),
+      resolve(output, calls + '-report.json'),
       JSON.stringify(rendered.each, null, 2) + '\n',
     );
     console.log(
-      (calls === 'birds' ? 'Bird songs' : 'Animal voices') +
+      { steps: 'Footsteps', birds: 'Bird songs', voices: 'Animal voices' }[calls] +
         ' written to ' +
         resolve(output, name + '.wav'),
     );

@@ -116,7 +116,7 @@ import {
 import { distance, findPath, WalkGrid } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
 import { PausedCadence } from './presentation/cadence';
-import { VILLAGE_PATHS } from '../content/terrain';
+import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
 import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
@@ -173,20 +173,6 @@ export interface ScreenLabel {
   visible: boolean;
 }
 
-/** Distance from a point to the nearest path edge (negative on the path). */
-function pathDistance(p: Point, segments: readonly (readonly [Point, Point, number])[]): number {
-  let best = Infinity;
-  for (const [a, b, width] of segments) {
-    const dx = b.x - a.x,
-      dz = b.z - a.z;
-    const t = Math.max(
-      0,
-      Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)),
-    );
-    best = Math.min(best, Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) - width * 0.63);
-  }
-  return best;
-}
 function groundStyle(region: string): GroundStyle {
   if (['galilean-road', 'roadside-farm', 'nain-gate'].includes(region)) return 'dry';
   if (['reed-landing', 'sheltered-cove'].includes(region)) return 'shore';
