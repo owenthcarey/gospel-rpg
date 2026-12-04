@@ -243,6 +243,14 @@ for (const scene of [
     position: { x: 2, z: -11 },
     assets: ['olive_mill', 'donkey', 'low_wall'],
   },
+  {
+    name: 'Nain keeps a well inside its gate',
+    save: 'v7-road-complete',
+    region: 'nain-gate',
+    // On the street just inside the gate, with the well to the west.
+    position: { x: 0, z: 3 },
+    assets: ['well', 'town_gate', 'house'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];

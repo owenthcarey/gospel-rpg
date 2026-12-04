@@ -38,6 +38,7 @@ describe('scenery added since saves existed', () => {
     ['v7-road-investigation', 'fig_tree'],
     ['v7-road-complete', 'fig_tree'],
     ['v9-cove-berthed', 'fish_rack'],
+    ['v7-road-complete', 'well'],
   ] as const)('%s still loads from where a %s now stands', (name, asset) => {
     const state = fixture(name);
     const layout = campaignLayout(state.region)!;
@@ -158,6 +159,7 @@ describe('scenery added since saves existed', () => {
       'nain-gate 9,-8 1x1',
       'nain-gate 11,-10 1x1',
       'nain-gate -5,-7 0.8x0.8',
+      'nain-gate -3.5,5.8 1.6x1.4',
       'reed-landing -11.5,0 1.4x0.3',
       'reed-landing -11.5,1 1.4x0.3',
       'reed-landing -11.5,2 1.4x0.3',

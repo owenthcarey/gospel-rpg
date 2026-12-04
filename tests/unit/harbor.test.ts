@@ -218,6 +218,7 @@ describe('ordinary village activity and budgets', () => {
               'straw_heap',
               'rock',
               'fig_tree',
+              'well',
             ],
           }[id] ?? [];
         const now = explorationAssets(id as ExplorationRegion);

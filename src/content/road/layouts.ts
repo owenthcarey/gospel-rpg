@@ -269,6 +269,16 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
         scale: 1.15,
         blocks: { width: 0.8, depth: 0.8 },
       },
+      // The town's well, just inside the gate by the street, where Adina stands and says
+      // its water is cold today.
+      {
+        asset: 'well',
+        x: -3.5,
+        z: 5.8,
+        scale: 0.85,
+        rotation: 0.4,
+        blocks: { width: 1.6, depth: 1.4 },
+      },
     ],
     floors: [{ kind: 'threshing', x: 8, z: -9, radius: 2.6, open: Math.PI }],
     // A courtyard oven between two of the far houses, as behind the homes of Capernaum.

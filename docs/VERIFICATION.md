@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A well for Nain · 2026-12-03
+
+Adina, at Nain's gate, says the well water is cold today, and Nain had no well. The town now has one, the well model Capernaum's lanes already use, on the grass west of the street just inside the gate, a few steps from her. It costs Nain 36,312 bytes, leaving it 150,264 of its allowance; no model changed. It closes four cells through `Decor.blocks`, and the layout that judges saves is unchanged. `tests/unit/save-terrain.test.ts` pins its footprint and loads a save from the cells round it; `tests/unit/nain-town.test.ts` holds it, with the town's trees and wall, off the worn ways, clear of the walls and houses and out of the way of every place, meeting point and animal. Wells that are not a place of their own now answer Examine ("A stone well. The water comes up cold from far below."), and the new map icons mark it. `tests/e2e/field.spec.ts` gained a case for it.
+
 ## Map icons beyond the shore · 2026-12-03
 
 The round Old School-style icons (fishing spot, water source, bakery) were drawn only on Capernaum's shore map; the lanes have a well and the door into Hannah's bakehouse, and the road has its spring, and their maps showed none. `regionMapIcons` now gives every region's map the icons its own layout earns: a water source a step off each well and spring, and a bakery over the house whose door leads into the bakehouse. The minimap keeps them upright as it does the shore's, and a map's key lists only the icons that map shows. `tests/unit/map-icons.test.ts` checks which regions get which, that each lies inside its map and a step off the place it marks, and that both lanes maps draw them in the glyph the minimap turns. In the running game the lanes minimap shows both, and the local map draws them over the well and the bakehouse with Water source and Bakery in its key.

@@ -103,8 +103,9 @@ describe('Inside its gate Nain is a town', () => {
     expect(Math.hypot(olive.x - courtyard.x, olive.z - courtyard.z)).toBeLessThan(4);
   });
 
-  it('stands every tree and the wall on grass, off the worn ways and clear of the buildings', () => {
-    expect(town).toHaveLength(5);
+  it('stands every tree, the wall and the well on grass, off the worn ways and clear of the buildings', () => {
+    // Four trees and a wall, and the well by the street.
+    expect(town).toHaveLength(6);
     for (const piece of town) {
       const at = `${piece.x},${piece.z}`;
       for (const path of nain.paths)

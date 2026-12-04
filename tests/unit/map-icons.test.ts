@@ -51,6 +51,7 @@ describe('minimap place icons', () => {
       capernaum: [...mapIconNames].sort(),
       'capernaum-lanes': ['bakery', 'water'],
       'galilean-road': ['water'],
+      'nain-gate': ['water'],
       bakehouse: [],
       'gathering-house': [],
     });
