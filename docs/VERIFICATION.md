@@ -4,13 +4,15 @@
 
 ## Scenery that was walked through · 2026-12-03
 
-A sweep of every region's scenery against the grid the game walks on found eight pieces the traveler could stand inside: in the residential lanes the cypress and the olive in two corners, the rock in a third and the steps up the side of the large house; in the gathering house the reader's stool and the jar in the corner; and in the bakehouse the flour sack by the oven. Each now closes its own cell (the steps three) through `Decor.blocks`, so no layout that judges a save has changed. The stool moved half a meter back, onto a whole cell against the wall.
+A sweep of every region's scenery against the grid the game walks on found eight pieces the traveler could stand inside outside Capernaum: in the residential lanes the cypress and the olive in two corners, the rock in a third and the steps up the side of the large house; in the gathering house the reader's stool and the jar in the corner; and in the bakehouse the flour sack by the oven. Each now closes its own cell (the steps three) through `Decor.blocks`, so no layout that judges a save has changed. The stool moved half a meter back, onto a whole cell against the wall.
 
 Closing the sack's cell would have shut in the two cells of the nook behind it, between the oven and the wall. A second sack now stands in the nook and closes both, so nothing is left to be stranded in. A test found that, not the eye: it compares what can be walked to with and without the new footprints.
 
-In the running game a journey saved on the steps, on the stool's cell and in the nook each loaded with the traveler standing beside the piece.
+Capernaum keeps its own list of obstacles, and the same sweep there found two more: the boat drawn up on the beach and the second of the two net-drying racks. The boat's hull lies across the sand with its bow to the village, so it closes the two cells amidships; its place to study ("A boat at rest") is on one of them and is now come to from beside, as a well or a table is. The rack stands aslant and closes the cell under its landward post and the two under its net, which with the first rack makes the pair something to walk round. Capernaum's saves are not judged against its obstacles, so nothing is refused.
 
-`tests/unit/solid-scenery.test.ts` holds, for a saved journey in each of the nine regions that have a layout: that no scenery but ground, doorways and things overhead stands on a cell that can be walked on; which cells the new footprints close; that a journey saved on any of them still loads and is stood within a few steps; and that every cell walked to before is walked to still or is itself closed. Lint and 1,990 unit tests in 124 files pass.
+In the running game a journey saved on the steps, on the stool's cell, in the nook and amidships in the boat each loaded with the traveler standing beside the piece.
+
+`tests/unit/solid-scenery.test.ts` holds, for a saved journey in each of the nine regions that have a layout: that no scenery but ground, doorways and things overhead stands on a cell that can be walked on; which cells the new footprints close; that a journey saved on any of them still loads and is stood within a few steps; and that every cell walked to before is walked to still or is itself closed. For Capernaum it holds the same sweep over its buildings, trees, props and dressing, the five cells the boat and the rack close, that the boat, the nets, John and the landing are each still come to from open ground within reach, and that no ground on the beach is shut in. Lint and 1,994 unit tests in 124 files pass.
 
 ## The town inside Nain's gate · 2026-12-03
 

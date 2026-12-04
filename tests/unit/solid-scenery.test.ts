@@ -5,6 +5,18 @@ import {
   decorFootprints,
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import {
+  BEACHED_BOAT,
+  NET_RACK,
+  allInteractables,
+  buildings,
+  isLand,
+  obstacles,
+  props,
+  trees,
+} from '../../src/content/region';
+import { approachPath } from '../../src/game/navigation';
 import { WalkGrid, type Obstacle } from '../../src/game/pathfinding';
 import type { GameState, Point } from '../../src/game/types';
 import { makeSave, parseSave } from '../../src/persistence/schema';
@@ -164,5 +176,62 @@ describe('Scenery is solid', () => {
         }
       expect(open, region).toBeGreaterThan(40);
     }
+  });
+
+  describe('in Capernaum, which keeps its own ground', () => {
+    const grid = new WalkGrid(obstacles, isLand);
+    const was = new WalkGrid(
+      obstacles.filter((o) => o !== BEACHED_BOAT && !NET_RACK.includes(o)),
+      isLand,
+    );
+    const start = { x: -1, z: -3 };
+
+    it('lets the traveler stand inside nothing on land, the beached boat and both racks included', () => {
+      const dressing = capernaumScenery.capernaum!.filter(
+        (d) => ![...WALKED, 'stone_threshold', 'wall_footing'].includes(d.asset),
+      );
+      let checked = 0;
+      for (const piece of [...props, ...trees, ...buildings, ...dressing]) {
+        if (!isLand(piece)) continue;
+        checked++;
+        expect(grid.walkable(piece), `${piece.asset} ${piece.x},${piece.z}`).toBe(false);
+      }
+      // Two of the three boats ride in the water and are not land to stand on.
+      expect(checked).toBeGreaterThan(25);
+      expect(props.filter((p) => p.asset === 'boat' && isLand(p))).toHaveLength(1);
+    });
+
+    it('closes two cells amidships under the boat and three under the aslant rack', () => {
+      const shut: string[] = [];
+      for (let x = -24; x <= 24; x++)
+        for (let z = -24; z <= 24; z++)
+          if (was.walkable({ x, z }) && !grid.walkable({ x, z })) shut.push(`${x},${z}`);
+      expect(shut.sort()).toEqual(['5,-8', '6,-5', '6,-9', '7,-5', '7,-9']);
+    });
+
+    it('still brings the traveler to the boat, the nets and John from beside them', () => {
+      for (const id of ['boat-study', 'net-study', 'john', 'landing']) {
+        const place = allInteractables.find((p) => p.id === id)!;
+        const path = approachPath(grid, start, place);
+        expect(path.length, id).toBeGreaterThan(0);
+        const end = path.at(-1)!;
+        expect(grid.walkable(end), id).toBe(true);
+        expect(Math.hypot(end.x - place.x, end.z - place.z), id).toBeLessThan(2.25);
+      }
+    });
+
+    it('shuts in no ground on the beach', () => {
+      const then = reached(was, start);
+      const now = reached(grid, start);
+      let open = 0;
+      for (let x = -24; x <= 24; x++)
+        for (let z = -24; z <= 24; z++) {
+          const cell = { x, z };
+          if (!grid.walkable(cell) || !then.has(grid.key(cell))) continue;
+          open++;
+          expect(now.has(grid.key(cell)), `${x},${z}`).toBe(true);
+        }
+      expect(open).toBeGreaterThan(500);
+    });
   });
 });

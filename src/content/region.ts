@@ -209,6 +209,19 @@ export const props: Placement[] = [
   { asset: 'nets', x: 5.8, z: -8.7, rotation: 0.5 },
 ];
 
+/**
+ * The two cells amidships under the boat drawn up on the beach, which lies bow to the
+ * village across the sand. Its place to study is on one of them and is reached from beside.
+ */
+export const BEACHED_BOAT: Obstacle = { x: 6.5, z: -5, width: 1.3, depth: 0.1 };
+/**
+ * The second drying rack, which stands aslant: the cell under its landward post and the two
+ * under its net. John works at it from where he stands.
+ */
+export const NET_RACK: Obstacle[] = [
+  { x: 5, z: -8, width: 0.1, depth: 0.1 },
+  { x: 6.4, z: -9, width: 1, depth: 0.1 },
+];
 export const obstacles: Obstacle[] = [
   HARBOR_FOOTPRINT,
   ...villageObstacles.capernaum!,
@@ -223,5 +236,8 @@ export const obstacles: Obstacle[] = [
   { x: -7, z: 2, width: 3.5, depth: 2.4 },
   { x: -1, z: 5, width: 1.9, depth: 1.9 },
   { x: 4, z: -7, width: 2.5, depth: 0.7 },
+  // The boat drawn up on the beach: its hull is walked round, not through.
+  BEACHED_BOAT,
+  ...NET_RACK,
   ...crateFootprints(props),
 ];
