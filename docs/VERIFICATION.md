@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The street's end in the lanes · 2026-12-04
+
+The lanes' street ran north past the crossing and stopped in the grass two paces short of the big house, whose doorway, with its loom, threshold and planter, had no way to it. The street's end now turns east below the loom and up into the doorway, keeping clear of the loom as its own test asks. Reviewed in game; `tests/unit/village-paths.test.ts` holds both of the lanes' doors.
+
 ## The corner of Nain's courtyard · 2026-12-04
 
 The low wall that closes the courtyard on the east, behind the bench where Neri comes to rest, stood three paces short of the town wall, a loose length in the grass. A second length runs it on south to meet the town wall at the corner. It closes only the cells the town wall leaves open, so every save made there still loads. Reviewed in game from inside the gate; `tests/unit/nain-town.test.ts` holds the join, and the fixed software render of Nain still matches its reference.

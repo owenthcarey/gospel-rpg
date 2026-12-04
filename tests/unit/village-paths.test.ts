@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildings, isLand, obstacles, trees } from '../../src/content/region';
 import { VILLAGE_PATHS, pathDistance } from '../../src/content/terrain';
 import { footingAt } from '../../src/content/audio/footing';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { districtLayout } from '../../src/content/campaign/layouts';
 import type { Point } from '../../src/game/types';
 
 // A house's door is in the middle of its front, which faces its local −z.
@@ -48,5 +50,15 @@ describe('Capernaum’s footpaths', () => {
             JSON.stringify(mid),
           ).toBe(true);
     }
+  });
+});
+
+describe('The lanes’ footpaths', () => {
+  it('lead to both house doors, the street turning in to the big house below its loom', () => {
+    const steps = capernaumScenery['capernaum-lanes']!.filter((d) => d.asset === 'stone_threshold');
+    expect(steps).toHaveLength(2);
+    for (const step of steps)
+      expect(pathDistance(step, districtLayout.paths), JSON.stringify(step)).toBeLessThan(0.7);
+    expect(footingAt('capernaum-lanes', { x: 4.5, z: 8.6 })).toBe('earth');
   });
 });

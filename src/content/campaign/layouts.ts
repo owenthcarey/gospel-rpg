@@ -197,6 +197,9 @@ export const districtLayout: ExplorationLayout = {
   smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
     [{ x: 0, z: -15 }, { x: 0, z: 8 }, 2.3],
+    // The street's end turns east below the loom and up to the big house's doorway.
+    [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
+    [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
     [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
