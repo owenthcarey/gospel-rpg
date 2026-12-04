@@ -94,6 +94,7 @@ for i in range(14):
 for x in [-.5, .5]:
     beam('mat_edge', (x, -1.12, .06), (x, 1.12, .06), .035, 'wood')
 export('mat_flat')
+# (The rolled mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 roll = cone('rolled_mat', (0, 0, 0), .18, .18, .9, 'rope', 12)
 roll.rotation_euler.y = math.pi/2
 for x in [-.27, .27]:

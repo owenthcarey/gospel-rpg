@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A mat rolled and tied · 2026-12-04
+
+The rolled mat on the shelves, on the roof and at the reed landing was a smooth tube with two bevelled boxes round it, which stuck out like spikes. The crops kit now builds `mat_rolled` as the gathering's reed mat rolled up, strips wound round it, its layers at its ends, its outer edge with the red band along the top and two cords round it. Reviewed through Blender MCP, the first draft cost 26,112 bytes and was made eight-sided with fewer layers at the ends; its outer edge first lay underneath, then floated above the roll's flat faces, and was turned to the top and seated on a face; and its cords, turned against the roll's facets, showed dark slivers, so they were aligned.
+
+`tests/unit/rolled-mat.test.ts` checks that it keeps the first roll's length and thickness about the same axis, that it is wound in strips of at least three shades with rings inside rings at both ends, and that the red band runs its length on top. The stationary-foot test, which carries it, and the reed-cutting and harbor tests pass unchanged, and it was looked at in the game on the gathering house's shelf. The catalog is 121 models and 6,910,936 bytes (6.59 MiB).
+
 ## An olive split by age · 2026-12-04
 
 The split olive at the roadside farm, which Examine calls split by age and still growing anyway, carried its leaves in two great twenty-faced spheres, the look the ordinary olive was rebuilt to lose. The crops kit now builds `split_olive` from the new olive's parts: one twisting root parting into two leaning halves, each with its own crown of clumps. Reviewed through Blender MCP, the first draft's crowns were sparse balls, its two low clumps hung in front of the split and hid it, and a light seam showed where the halves left the root; the crowns were drawn together, the low clumps moved out to each side, and the root closed over the crotch.

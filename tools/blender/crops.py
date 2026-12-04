@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-one static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -22,7 +22,7 @@ shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folde
 coiled; `jug` and `amphora` are pots thrown on the wheel, `bread_bundle` loaves tied up in a
 cloth for the road and `net_folded` a fishing net folded in three for the boat; `bread_board` is
 Hannah's board, floured, with dough on it and the day's first loaves, and `split_olive` an old
-olive split in two by age.
+olive split in two by age; `mat_rolled` is a reed mat rolled and tied.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -187,7 +187,8 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
-           'net_folded', 'bread_board', 'split_olive')
+           'net_folded', 'bread_board', 'split_olive',
+           'mat_rolled')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -858,6 +859,83 @@ def landing_mat():
                       (side * half_x, y1 - .006, band_top - .004)]
             faces.append((base, base + 1, base + 2) if side > 0 else (base, base + 2, base + 1))
         mesh('mat_fringe', verts, faces, 'mat_reed_pale')
+
+
+# The rolled mat is as long and as thick as the first one, which is carried and set on shelves.
+ROLL_HALF = .45
+ROLL_RADIUS = .165
+
+
+def mat_rolled():
+    """A reed mat rolled up for the day: its strips wound round the roll, a shade apart, the
+    rolled layers showing at its ends, its outer edge lying along the roll with the red band
+    woven across it, and two cords tied round it."""
+    rng = random.Random(6131)
+    sides, rows = 8, 7
+    ring = lambda x, r, k, shift=0.0: Vector((x, math.cos(k * math.tau / sides) * r + shift,
+                                              math.sin(k * math.tau / sides) * r))
+    # Each strip of the mat winds round the roll; they lie side by side along it.
+    strips = {'mat_reed': [], 'mat_reed_pale': []}
+    for r in range(rows):
+        x0 = -ROLL_HALF + 2 * ROLL_HALF * r / rows
+        x1 = -ROLL_HALF + 2 * ROLL_HALF * (r + 1) / rows
+        material = 'mat_reed_pale' if rng.random() < .6 else 'mat_reed'
+        for k in range(sides):
+            strips[material].append([ring(x0, ROLL_RADIUS, k), ring(x0, ROLL_RADIUS, k + 1),
+                                     ring(x1, ROLL_RADIUS, k + 1), ring(x1, ROLL_RADIUS, k)])
+    # The rolled layers at each end, one inside the next, a little off centre as a roll winds.
+    radii = (ROLL_RADIUS, .115, .06)
+    for end in (-1, 1):
+        x = end * ROLL_HALF
+        for n, (outer, inner) in enumerate(zip(radii, radii[1:] + (0,))):
+            material = 'mat_reed_pale' if n % 2 == 0 else 'mat_binding'
+            for k in range(sides):
+                a0, a1 = ring(x, outer, k, .004 * n), ring(x, outer, k + 1, .004 * n)
+                if inner:
+                    b0, b1 = ring(x, inner, k, .004 * (n + 1)), ring(x, inner, k + 1, .004 * (n + 1))
+                    strips.setdefault(material, []).append([a0, a1, b1, b0])
+                else:
+                    strips.setdefault(material, []).append([a0, a1, Vector((x, .004 * (n + 1), 0))])
+    # Wind every face to look out from the roll.
+    for material, polys in strips.items():
+        verts, faces = [], []
+        for poly in polys:
+            mid = sum(poly, Vector()) / len(poly)
+            normal = (poly[1] - poly[0]).cross(poly[2] - poly[0])
+            on_end = abs(abs(mid.x) - ROLL_HALF) < 1e-6
+            out = Vector((math.copysign(1, mid.x), 0, 0)) if on_end else Vector((0, mid.y, mid.z))
+            if normal.dot(out) < 0:
+                poly = list(reversed(poly))
+            faces.append(tuple(range(len(verts), len(verts) + len(poly))))
+            verts += poly
+        mesh('rolled_mat', verts, faces, material)
+    # The mat's outer edge, lying along the roll: a lip of reed with the red band woven across it.
+    # It lies on one face of the roll, from just past that face's edge to its middle and on.
+    face = 2 * math.tau / sides
+    lip, lip_end = face + .05, face + math.tau / sides - .07
+    on_face = lambda t: ROLL_RADIUS * math.cos(math.pi / sides) / math.cos(t - face - math.pi / sides)
+    edge = lambda x, t, lift: Vector((x, math.cos(t) * (on_face(t) + lift), math.sin(t) * (on_face(t) + lift)))
+    for t0, t1, material, raised in ((lip, lip_end, 'mat_reed_pale', .01), (lip + .03, lip + .09, 'mat_dye', .0115)):
+        quad = [edge(-ROLL_HALF + .005, t0, raised), edge(ROLL_HALF - .005, t0, raised),
+                edge(ROLL_HALF - .005, t1, .002), edge(-ROLL_HALF + .005, t1, .002)]
+        if t0 > lip:
+            # The band follows the lip's slope down to the roll.
+            slope = lambda t: .01 - .008 * (t - lip) / (lip_end - lip)
+            quad = [edge(-ROLL_HALF + .005, t0, slope(t0) + .0015), edge(ROLL_HALF - .005, t0, slope(t0) + .0015),
+                    edge(ROLL_HALF - .005, t1, slope(t1) + .0015), edge(-ROLL_HALF + .005, t1, slope(t1) + .0015)]
+        if (quad[1] - quad[0]).cross(quad[2] - quad[0]).dot(Vector((0, *quad[0].yz))) < 0:
+            quad.reverse()
+        mesh('rolled_mat_lip', quad, [(0, 1, 2, 3)], material)
+    step = [edge(-ROLL_HALF + .005, lip, 0), edge(ROLL_HALF - .005, lip, 0),
+            edge(ROLL_HALF - .005, lip, .01), edge(-ROLL_HALF + .005, lip, .01)]
+    if (step[1] - step[0]).cross(step[2] - step[0]).dot(Vector((0, math.cos(lip - math.pi / 2),
+                                                                 math.sin(lip - math.pi / 2)))) < 0:
+        step.reverse()
+    mesh('rolled_mat_lip', step, [(0, 1, 2, 3)], 'mat_binding')
+    # Two cords tied round it.
+    for x in (-.22, .22):
+        tube('rolled_mat_cord', (x - .014, 0, 0), (x + .014, 0, 0), ROLL_RADIUS + .016, ROLL_RADIUS + .016, sides,
+             'mat_binding')
 
 
 def tube(name, a, b, r0, r1, sides, material, twist=0.0, turn=0.0):
@@ -2044,6 +2122,8 @@ def build():
         kit_common.export_static('bread_board', str(OUT), report=shaded, strength=.34)
         split_olive()
         kit_common.export_static('split_olive', str(OUT), report=shaded, strength=.36)
+        mat_rolled()
+        kit_common.export_static('mat_rolled', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
