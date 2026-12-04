@@ -140,6 +140,7 @@ try:
             finish(o,'Sage leaves','leaf' if side==1 else 'silver')
     export('courtyard_planter')
 
+    # (The bread board that ships is the crops kit's, `crops.py`, which the full build runs later.)
     box('Bread board',(0,0,.025),(.8,.56,.05),'worn',.02)
     for x,y in [(-.19,-.10),(.18,-.07),(0,.16)]:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1,location=(x,y,.12))

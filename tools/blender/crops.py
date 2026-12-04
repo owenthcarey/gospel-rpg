@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty-nine static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -20,7 +20,8 @@ shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folde
 `sewing_pouch` her pouch drawn shut under a blue cuff, `lashing_cord` a coil of spare cord, and
 `basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread, and `mooring` a post with its rope hitched and
 coiled; `jug` and `amphora` are pots thrown on the wheel, `bread_bundle` loaves tied up in a
-cloth for the road and `net_folded` a fishing net folded in three for the boat.
+cloth for the road and `net_folded` a fishing net folded in three for the boat; `bread_board` is
+Hannah's board, floured, with dough on it and the day's first loaves.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -170,6 +171,7 @@ CROP_PALETTE = {
     'loaf_crust': ('loaf_crust', (.6, .36, .14)),
     'net_ground': ('net_wet', (.3, .25, .17)),
     'net_float': ('net_float', (.66, .4, .16)),
+    'dough': ('dough', (.87, .78, .58)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -184,7 +186,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
-           'net_folded')
+           'net_folded', 'bread_board')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1552,6 +1554,39 @@ def bread_bundle():
         beam('bundle_knot_end', (side * .02, side * .012, .235), (side * .06, side * .05, .255), .02, 'sack', 4, .4)
 
 
+# The board is as large as the first one, whose place on the bakehouse table Hannah's hands reach.
+BOARD_HALF_X = .4
+BOARD_HALF_Y = .28
+
+
+def flour_dust(name, centre, reach, rng, z):
+    """A dusting of flour on a board: a flat, ragged patch."""
+    points = [Vector((centre[0], centre[1], z))]
+    for k in range(9):
+        a = k * math.tau / 9
+        r = reach * rng.uniform(.6, 1.1)
+        points.append(Vector((centre[0] + math.cos(a) * r, centre[1] + math.sin(a) * r * .8, z)))
+    faces = [facing_up(points[0], points[k], points[k % 9 + 1]) for k in range(1, 10)]
+    mesh(name, [v for t in faces for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(faces))], 'flour')
+
+
+def bread_board():
+    """Hannah's bread board: two planks dusted with flour, a lump of dough she is kneading, two
+    round loaves shaped and waiting, and the stick she works it with."""
+    rng = random.Random(8803)
+    for y, half, material in ((-.135, .135, 'ware_pale'), (.145, .135, 'mat_reed_pale')):
+        box('board_plank', (0, y, .022), (2 * BOARD_HALF_X - .01 * (y > 0), 2 * half - .008, .044), material, .006)
+    flour_dust('board_flour', (.1, -.05), .2, rng, .0455)
+    flour_dust('board_flour', (-.02, .16), .09, rng, .0455)
+    # The dough, pushed out under the heel of the hand and folded back.
+    lathe('board_dough', [(.04, .14, .1), (.07, .13, .095), (.1, .08, .06), (.112, .025, .02)], 'dough', 9,
+          smooth=False, cap_bottom=False, wobble=lambda a, k: .09 * math.sin(2 * a + k)).location = (.1, -.05, 0)
+    flat_loaf((-.22, -.13, .044), .4)
+    flat_loaf((-.25, .12, .044), -.2, (.05, 0))
+    # The stick for working the dough, laid across the back of the board.
+    tube('board_stick', (-.28, .21, .072), (.26, .23, .072), .028, .028, 7, 'tool')
+
+
 # The net folds to the first one's size, and lies low enough to be stowed under the landing's jar.
 NET_LAYERS = ((0, .034, .305, .24, 0), (.03, .062, .295, .23, .012))
 NET_TOP = (.058, .084, .29, .225, -.008)
@@ -1969,6 +2004,8 @@ def build():
         kit_common.export_static('bread_bundle', str(OUT), report=shaded, strength=.34)
         net_folded()
         kit_common.export_static('net_folded', str(OUT), report=shaded, strength=.34)
+        bread_board()
+        kit_common.export_static('bread_board', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

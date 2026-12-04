@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Hannah's bread board · 2026-12-04
+
+The board on Hannah's table had the same stretched octahedra for loaves that the bread for the road had, and its pin lay off the board behind it. The crops kit now builds `bread_board` as two pale planks dusted with flour, a lump of dough, two round loaves and the stick laid across the back. Reviewed through Blender MCP, the first draft's stick still floated off the board's back edge and its second patch of flour lay under a loaf, so both were moved; in the bakehouse its planks were the table's own brown and the board disappeared, so they were made paler.
+
+`tests/unit/bread-board.test.ts` checks that it keeps the first board's footprint and stays low, that two loaves lie apart from a pale mound of dough on flour, and that the crops kit builds it. `tests/unit/harbor-staging.test.ts`, which holds Hannah's hands within reach of the board, passes unchanged. The bakehouse keeps 437,608 bytes of its allowance. The catalog is 121 models and 6,887,572 bytes (6.57 MiB).
+
 ## A gate of palings across the lanes' passage · 2026-12-04
 
 The gate that closes the lanes' passage until the cart is moved was three flat rails between two posts. The walls kit now builds `gate` as two leaves of split palings cut to points, on rails with a brace, hung on rough posts by rope and tied shut. It was reviewed through Blender MCP with back faces culled, so every face is seen to look outward from both sides of the passage; the first draft's palings were too even and read as a garden picket fence, so their widths, heights and points were roughened, and its 28,684 bytes were brought to 23,376 with fewer, wider palings.
