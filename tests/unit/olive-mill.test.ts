@@ -73,6 +73,12 @@ describe('An olive mill in the lanes of Capernaum', () => {
     expect(far(nearest, yoke)).toBeLessThan(0.35);
     expect(far(nearest, donkey)).toBeLessThan(2);
     expect(far(nearest, donkey)).toBeGreaterThan(1);
+    // And it stands looking at the yoke, as a heading turns from +Z toward +X.
+    const look = Math.atan2(yoke.x - donkey.x, yoke.z - donkey.z);
+    expect(donkey.heading).toBeDefined();
+    expect(
+      Math.abs(Math.atan2(Math.sin(donkey.heading! - look), Math.cos(donkey.heading! - look))),
+    ).toBeLessThan(0.25);
   });
 
   it('closes the ground under all of it, and only that', () => {

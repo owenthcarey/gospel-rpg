@@ -210,7 +210,8 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [0, 0],
         [1.2, 0.3],
       ]),
-      { id: 'lane-donkey', asset: 'donkey', x: 8, z: -12, roam: 0 },
+      // Tethered by the olive mill, looking to the yoke it will be put to.
+      { id: 'lane-donkey', asset: 'donkey', x: 8, z: -12, roam: 0, heading: -Math.PI / 2 },
       { id: 'lane-dog', asset: 'dog', x: 5, z: -3, roam: 3.5 },
       { id: 'doorway-cat', asset: 'cat', x: -4.2, z: 8, roam: 2.2 },
     ],
