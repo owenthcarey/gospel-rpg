@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
     if sys.argv[1:] != ['--rfc011']:
         subprocess.run([blender, "--background", "--python", str(root / "tools/blender" / script)], env=env, check=True)
     own = {'--animals': ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog', 'gull', 'cat'],
-           '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill']}
+           '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom']}
     if len(sys.argv) == 2 and sys.argv[1] in own:
         # The animals, the fire and the crops are their own kits: finish only what this pass exported.
         sys.path.insert(0, str(root / 'tools/blender'))

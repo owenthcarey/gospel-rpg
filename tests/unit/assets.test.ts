@@ -154,7 +154,7 @@ describe('the complete original asset manifest', () => {
     expect(readFileSync('docs/ASSETS.md', 'utf8')).toContain(
       `The ${assets.length} checked-in GLBs,`,
     );
-    expect([kinds('creature'), kinds('prop'), kinds('actor')]).toEqual([8, 97, 15]);
+    expect([kinds('creature'), kinds('prop'), kinds('actor')]).toEqual([8, 98, 15]);
   });
 
   it('exports different motion in Walk and Carry rather than identical named clips', () => {

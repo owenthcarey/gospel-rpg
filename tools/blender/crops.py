@@ -1,14 +1,15 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twelve static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirteen static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
 `threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
 bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
 clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
-a basalt basin and crushing stone of the kind Capernaum is known for, and `hand_mill` is the
-household's pair of grinding stones. Run through
+a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill` is the
+household's pair of grinding stones, and `loom` is an upright loom leaned on a wall, its warp
+held taut by clay weights. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -86,6 +87,13 @@ CROP_PALETTE = {
     'quern_cloth': ('quern_cloth', (.62, .55, .42)),
     'flour': ('quern_flour', (.86, .82, .72)),
     'bowl': ('quern_bowl', (.46, .25, .13)),
+    # A loom of plain wood: the undyed wool of the warp, the cloth woven down from the beam
+    # with its one band of dear blue, and the fired clay of the weights that hold it taut.
+    'loom_wood': ('loom_wood', (.40, .28, .16)),
+    'warp': ('loom_warp', (.78, .72, .58)),
+    'cloth': ('loom_cloth', (.70, .63, .48)),
+    'cloth_blue': ('loom_cloth_blue', (.10, .18, .42)),
+    'loom_weight': ('loom_weight', (.52, .30, .17)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -96,9 +104,15 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom')
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
+# The loom's uprights stand this far either side of its middle, their feet this far in front
+# and leaning back this much over their height, to rest against a wall behind (+Y).
+LOOM_HALF = .6
+LOOM_FOOT = -.3
+LOOM_LEAN = .2
+LOOM_HEIGHT = 1.9
 
 
 def mesh(name, verts, faces, material):
@@ -619,6 +633,61 @@ def hand_mill():
     kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.12, .12, .03), 'grain')
 
 
+def loom_plane(x, z, ahead=0.0):
+    """A point in the plane the uprights lean in, `ahead` of it toward the front (-Y)."""
+    return Vector((x, LOOM_FOOT + LOOM_LEAN * z / LOOM_HEIGHT - ahead, z))
+
+
+def loom():
+    """An upright loom leaned on a wall: the cloth is woven from the beam down, the warp kept taut
+    below it by rows of clay weights."""
+    rng = random.Random(10001)
+    for side in (-1, 1):
+        beam('loom_upright', loom_plane(side * LOOM_HALF, 0), loom_plane(side * LOOM_HALF, LOOM_HEIGHT),
+             .045, 'loom_wood', 6, .85)
+        # The short arms the heddle rod rests in, jutting forward from each upright.
+        beam('loom_arm', loom_plane(side * LOOM_HALF, 1.08), loom_plane(side * LOOM_HALF, 1.1, .2), .025,
+             'loom_wood', 5, .9)
+    # The cloth beam across the top, and the cloth already woven wound on it.
+    top = 1.78
+    beam('loom_beam', loom_plane(-LOOM_HALF - .07, top, .04), loom_plane(LOOM_HALF + .07, top, .04), .04,
+         'loom_wood', 6, .95)
+    beam('loom_roll', loom_plane(-.5, top, .04), loom_plane(.5, top, .04), .085, 'cloth', 8, 1)
+    # The woven length hanging below the beam, with its band of blue, down to the weaving edge.
+    edge = 1.3
+    for low, high, material in ((1.55, top, 'cloth'), (1.47, 1.55, 'cloth_blue'), (edge, 1.47, 'cloth')):
+        mid = loom_plane(0, (low + high) / 2, .06)
+        panel = box('loom_cloth', mid, (1.0, .012, high - low), material)
+        panel.rotation_euler = (-math.atan2(LOOM_LEAN, LOOM_HEIGHT), 0, 0)
+    # The warp below the cloth: threads gathered in bundles, each bundle drawn down to its weight.
+    # The odd bundles hang in front of the shed rod and the even behind it, as the shed is open.
+    shed, count = .62, 11
+    beam('loom_shed_rod', loom_plane(-LOOM_HALF, shed, -.05), loom_plane(LOOM_HALF, shed, -.05), .022,
+         'loom_wood', 5, .95)
+    beam('loom_heddle_rod', loom_plane(-LOOM_HALF - .03, 1.1, .2), loom_plane(LOOM_HALF + .03, 1.1, .2), .022,
+         'loom_wood', 5, .95)
+    for i in range(count):
+        x = -.46 + i * .92 / (count - 1)
+        front = i % 2 == 0
+        start = loom_plane(x, edge, .06)
+        # The front threads are drawn out to the heddle rod; the back ones pass behind the shed rod.
+        bend = loom_plane(x, 1.1, .2 - .012) if front else loom_plane(x, shed, -.05 - .03)
+        weight_at = Vector((x + rng.uniform(-.02, .02), bend.y, .26 + rng.uniform(-.02, .03)))
+        if front:
+            weight_at.y -= .03
+        for a, b in ((start, bend), (bend, weight_at + Vector((0, 0, .1)))):
+            along = b - a
+            strip = box('loom_warp', (a + b) / 2, (.045, .01, along.length), 'warp')
+            strip.rotation_euler = (math.atan2(-along.y, along.z), 0, 0)
+        # A fired clay weight, a squat pyramid pierced near its top for the cord.
+        weight = kit_common.cone('loom_weight', weight_at, .058, .028, .16, 'loom_weight', 4)
+        weight.rotation_euler = (0, 0, math.pi / 4 + rng.uniform(-.2, .2))
+    # A ball of spun wool waiting in front of the weights, and the spindle it was spun on.
+    kit_common.ico('loom_wool', (.24, LOOM_FOOT - .33, .1), (.11, .11, .1), 'warp')
+    beam('loom_spindle', (.02, LOOM_FOOT - .4, .02), (.3, LOOM_FOOT - .2, .04), .012,
+         'loom_wood', 4, .7)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -654,6 +723,8 @@ def build():
         kit_common.export_static('olive_mill', str(OUT), report=shaded, strength=.36)
         hand_mill()
         kit_common.export_static('hand_mill', str(OUT), report=shaded, strength=.34)
+        loom()
+        kit_common.export_static('loom', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
