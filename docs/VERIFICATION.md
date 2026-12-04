@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Neighbors in their own clothes · 2026-12-04
+
+Every unnamed neighbor was the same villager in the same umber robe and flax mantle, so the eight on the roof, the three at the lanes' table and the crowd at Nain's gate read as one man copied. Each now wears one of four everyday wools, picked by name so a neighbor keeps the same clothes on every visit: the model as built, olive under linen with dark hair, slate under flax with brown hair, and fawn under umber, grey-haired. The robe, mantle and hair are found by the hue of the model's own vertex colours and recoloured keeping each vertex's share of light, so the folds and baked shading stay; skin, sandals, belt and stitching are left alone. Named people keep the model as drawn and still match their portraits. One copy of the skin is kept per dye and made again if all its wearers have gone. Checked in game on the roof and in the lanes; `tests/unit/villager-dress.test.ts` holds the parts, the shading and the spread of a crowd.
+
 ## No signposts at the doors · 2026-12-04
 
 Every passage had a signpost set a little to one side of it, which suits the ways out along the road. Inside the gathering house and the bakehouse, though, that put a post in the doorway's jamb, where the lowered front wall cut it to a slanting brown stub. Outside, a signpost stood by each of the two doors off the lanes, one against the loom, telling the traveler it points the way to the next place on the road. A door is now marked by its own doorway, threshold and awning; signposts stand only at the road's passages. Checked in game in the gathering house and the lanes; `tests/unit/passage-markers.test.ts` holds both.

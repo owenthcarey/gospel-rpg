@@ -10,6 +10,9 @@ import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
 import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import type { Geometry } from '@babylonjs/core/Meshes/geometry';
+import { VILLAGER_DRESSES, dressColors, villagerDress } from '../content/villager-dress';
 import type { ContactShadows } from './environment/contact';
 
 export interface Model {
@@ -20,6 +23,7 @@ export interface Model {
 /** One library belongs to one region scene. It never shares disposable Babylon objects. */
 export class AssetLibrary {
   private containers = new Map<AssetId, AssetContainer>();
+  private dresses = new Map<number, Geometry>();
   private disposed = false;
   constructor(
     readonly scene: Scene,
@@ -87,6 +91,8 @@ export class AssetLibrary {
     if (isActorAsset(id) || isCreatureAsset(id)) visual.rotation.y = Math.PI;
     for (const node of instance.rootNodes) node.parent = visual;
     for (const group of instance.animationGroups) group.stop();
+    // An unnamed neighbor wears one of the village's dresses; a named one stays as drawn.
+    if (id === 'villager' && !interactionId) this.dress(root, villagerDress(name));
     for (const mesh of root.getChildMeshes()) {
       mesh.isPickable = Boolean(interactionId);
       const metadata = { interactionId, assetId: id, placement: name, renderedFrame: -1 };
@@ -124,6 +130,32 @@ export class AssetLibrary {
     this.disposed = true;
     for (const container of this.containers.values()) container.dispose();
     this.containers.clear();
+    for (const geometry of this.dresses.values()) geometry.dispose();
+    this.dresses.clear();
+  }
+  /** Give a villager's clone a recoloured copy of its geometry, one copy shared per dress. */
+  private dress(root: TransformNode, choice: number): void {
+    if (!choice) return;
+    for (const mesh of root.getChildMeshes()) {
+      if (!(mesh instanceof Mesh) || !mesh.geometry) continue;
+      const colors = mesh.geometry.getVerticesData(VertexBuffer.ColorKind);
+      if (!colors) continue;
+      let geometry = this.dresses.get(choice);
+      // Babylon disposes a geometry with the last mesh that used it, so a dress whose wearers
+      // have all gone is made again for the next.
+      if (!geometry || geometry.isDisposed()) {
+        geometry = mesh.geometry.copy('villager-dress-' + choice);
+        const stride = colors.length / mesh.geometry.getTotalVertices();
+        geometry.setVerticesData(
+          VertexBuffer.ColorKind,
+          dressColors(Float32Array.from(colors), stride, VILLAGER_DRESSES[choice]!),
+          false,
+          stride,
+        );
+        this.dresses.set(choice, geometry);
+      }
+      geometry.applyToMesh(mesh);
+    }
   }
   /** Merge only explicitly supplied static, unpickable placements with one shared material. */
   batch(id: AssetId, models: readonly Model[]): void {

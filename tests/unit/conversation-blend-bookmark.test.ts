@@ -211,8 +211,17 @@ function skin(source: Actor): number[] {
       _worldMatrix: { m: ArrayLike<number> };
       _bonesTransformMatrices?: Float32Array;
     };
-    assert.ok(expected.has(cache.geometry));
-    counts.set(cache.geometry, (counts.get(cache.geometry) ?? 0) + 1);
+    // An unnamed villager wears a dress, a copy of the model's one skin with only its colours
+    // changed; it counts as the skin it was copied from.
+    const dresses = new Set(
+        (library as unknown as { dresses: Map<number, unknown> }).dresses.values(),
+      ),
+      geometry =
+        dresses.has(cache.geometry) && expected.size === 1
+          ? expected.keys().next().value
+          : cache.geometry;
+    assert.ok(expected.has(geometry));
+    counts.set(geometry, (counts.get(geometry) ?? 0) + 1);
     const positions = mesh.getVerticesData('position')!,
       indices = mesh.getVerticesData('matricesIndices')!,
       weights = mesh.getVerticesData('matricesWeights')!;
