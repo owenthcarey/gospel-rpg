@@ -70,10 +70,13 @@ describe('Inside its gate Nain is a town', () => {
     }
     // The street runs on from the gate to a lane that passes every far door.
     for (let z = -15; z <= 14; z += 0.5) expect(reaches({ x: 0, z }), `street ${z}`).toBe(true);
-    const far = nain.decor.filter((d) => d.asset === 'house' && d.z > 12);
+    const far = nain.decor.filter((d) => d.asset.startsWith('house') && d.z > 12);
     expect(far.length).toBe(4);
+    // Built one at a time: not all alike, and none quite square to the lane, but all facing it.
+    expect(new Set(far.map((d) => d.asset)).size).toBe(2);
+    expect(new Set(far.map((d) => d.rotation)).size).toBe(4);
     for (const house of far) {
-      expect(house.rotation).toBe(Math.PI);
+      expect(Math.abs(house.rotation! - Math.PI)).toBeLessThan(0.1);
       expect(reaches({ x: house.x, z: house.z - 2.4 }), `far house ${house.x}`).toBe(true);
     }
     // No worn way runs under a building.

@@ -202,8 +202,8 @@ describe('ordinary village activity and budgets', () => {
         : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
         // The evening cove alone also keeps a fire, the farm its wheat, sheaves and hives, the road
-        // its vines, sheepfold and fig and Nain its threshing floor, awnings, cypresses and fig,
-        // listed among their scenery.
+        // its vines, sheepfold and fig and Nain its threshing floor, awnings, cypresses, fig and
+        // larger houses, listed among their scenery.
         const added =
           {
             'sheltered-cove': ['campfire', 'fish_rack'],
@@ -219,6 +219,7 @@ describe('ordinary village activity and budgets', () => {
               'rock',
               'fig_tree',
               'well',
+              'house_large',
             ],
           }[id] ?? [];
         const now = explorationAssets(id as ExplorationRegion);

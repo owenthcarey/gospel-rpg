@@ -218,7 +218,16 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'olive', x: -10, z: -5, scale: 1.2 },
       { asset: 'amphora', x: -6, z: 7 },
       ...[-12, -9, -6, 6, 9, 12].map((x) => ({ asset: 'low_wall' as const, x, z: -0.3 })),
-      ...[-13, -5, 4, 13].map((x) => ({ asset: 'house' as const, x, z: 17, rotation: Math.PI })),
+      // The far houses were built one at a time: two are larger, and none stands quite square
+      // to the lane.
+      ...(
+        [
+          ['house', -13, 0.05],
+          ['house_large', -5, -0.04],
+          ['house', 4, -0.07],
+          ['house_large', 13, 0.06],
+        ] as const
+      ).map(([asset, x, turn]) => ({ asset, x, z: 17, rotation: Math.PI + turn })),
       // Inside the gate it is a town: shade over the two near doors, the quiet courtyard
       // closed by a wall and an olive, and trees standing where the lanes leave room.
       { asset: 'door_awning', x: -8, z: 5.95, rotation: Math.PI },

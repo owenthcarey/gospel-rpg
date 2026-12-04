@@ -38,7 +38,7 @@ describe("Smoke rises from the bakehouse roof in the lanes, where Hannah's oven 
 
 describe('Smoke rises from a courtyard oven among the far houses of Nain', () => {
   const nain = campaignLayout('nain-gate')!;
-  const far = nain.decor.filter((d) => d.asset === 'house' && d.z > 12);
+  const far = nain.decor.filter((d) => d.asset.startsWith('house') && d.z > 12);
 
   it('stands one column in the gap between two of them, clear of both', () => {
     expect(nain.smoke).toHaveLength(1);

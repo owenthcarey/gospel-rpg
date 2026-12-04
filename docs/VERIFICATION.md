@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The far houses of Nain · 2026-12-04
+
+The four houses along Nain's far lane were one house repeated, square to the lane, and with the two near ones the town read as six of the same box. Two of the four are now the larger house with its upper room, and each is turned a few degrees, as Capernaum's are. Checked in game from inside the gate, where the upper rooms break the roofline; the doors still face the lane, and the oven's smoke still rises in the yard between the first two.
+
 ## The gathering house's benches · 2026-12-04
 
 Two stone thresholds were laid across the gathering house's floor at (±4, 2), under the two benches, where they read as stray doorsteps under the benches' feet; right-clicking the pale slab named it a threshold. They are taken out, and the threshold at the door remains. Checked in game in the gathering house, where both benches stand on their rugs.
