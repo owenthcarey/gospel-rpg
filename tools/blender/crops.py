@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Eighteen static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-one static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -11,8 +11,8 @@ a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill
 household's pair of grinding stones, `loom` is an upright loom leaned on a wall, its warp
 held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
-mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress.
-Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
+and `worktable`, `bench` and `stool` are a household's furniture, planked on a frame. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -118,6 +118,10 @@ CROP_PALETTE = {
     # A cypress: near-black green in its depths, a little lighter on the tufts the sun finds.
     'cypress_green': ('cypress_green', (.21, .35, .13)),
     'cypress_deep': ('cypress_deep', (.14, .26, .09)),
+    # Household furniture: planks of medium timber in two shades, darker legs and rails.
+    'plank': ('furniture_top', (.36, .24, .13)),
+    'plank_light': ('furniture_plank_light', (.42, .29, .16)),
+    'frame': ('furniture_frame', (.27, .17, .09)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -129,7 +133,7 @@ VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
-           'shrub', 'landing_mat', 'olive', 'cypress')
+           'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -896,6 +900,38 @@ def cypress():
         mesh('cypress_foliage', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(tris))], material)
 
 
+# The first furniture: (name, width, depth, height of the top's middle, planks across the top).
+FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2), ('stool', .55, .55, .5, 2))
+
+
+def furniture(width, depth, height, planks, rng):
+    """A table, bench or stool of planks laid side by side on a frame, as a joiner made them."""
+    top = height + .06
+    thick = .07
+    gap = .016
+    # The planks run its length, each its own shade, with a hairline between them; every top is
+    # exactly as high as the first one's, so whoever sits or sets a thing down rests where they did.
+    span = (depth - gap * (planks - 1)) / planks
+    for k in range(planks):
+        y = -depth / 2 + span / 2 + k * (span + gap)
+        long = width + rng.uniform(-.03, .03)
+        box('plank', (rng.uniform(-.015, .015), y, top - thick / 2), (long, span, thick),
+            'plank_light' if rng.random() < .45 else 'plank')
+    legs = [(x, y) for x in (-width * .37, width * .37) for y in (-depth * .32, depth * .32)]
+    for x, y in legs:
+        box('leg', (x, y, (top - thick) / 2), (.1, .1, top - thick), 'frame')
+    if width > 1:
+        # A rail under the top along each side, and a stretcher low down between the legs at
+        # each end, so it stands as a frame and not as a board on four posts.
+        for y in (-depth * .32, depth * .32):
+            box('rail', (0, y, top - thick - .045), (width * .74 - .1, .06, .09), 'frame')
+        for x in (-width * .37, width * .37):
+            box('stretcher', (x, 0, .16), (.06, depth * .64 - .1, .06), 'frame')
+    else:
+        for y in (-depth * .32, depth * .32):
+            box('stretcher', (0, y, .16), (width * .74 - .1, .05, .05), 'frame')
+
+
 def ico_lump(name, at, size, material, rng):
     """A clump of leaves: a twenty-faced shape, squashed and turned."""
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
@@ -1037,6 +1073,10 @@ def build():
         kit_common.export_static('olive', str(OUT), report=shaded, strength=.36)
         cypress()
         kit_common.export_static('cypress', str(OUT), report=shaded, strength=.36)
+        rng = random.Random(7411)
+        for name, width, depth, height, planks in FURNITURE:
+            furniture(width, depth, height, planks, rng)
+            kit_common.export_static(name, str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

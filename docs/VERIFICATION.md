@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Tables and benches a joiner made · 2026-12-04
+
+The tables, benches and stools in the lanes, the bakehouse, the gathering house, the farm, Nain and on the shores were each a single slab with bevelled edges on four square posts. The crops kit now builds `worktable`, `bench` and `stool` as a joiner made them: tops of planks laid side by side, each in its own shade with a hairline between them and its ends a little uneven, and under the table and the bench a rail along each side and a stretcher low between the legs at each end. Every top stands exactly as high as the first, so the guests at the Life tables sit where they sat. It was looked at in Blender beside the first ones.
+
+`tests/unit/furniture.test.ts` checks that each keeps the first one's top height to the millimetre and its size, that its top is the right number of planks, and that the table and bench have their rails and stretchers; `tests/unit/bench-support.test.ts` still seats every guest on a bench without piercing it. The table is 9,824 bytes (2,924 more), the bench 8,380 (1,452 more) and the stool 6,940; the roadside farm keeps 5,044 bytes of its allowance and the lanes 13,992. The other crops models rebuilt byte for byte. The catalog is 121 models and 6,970,628 bytes (6.65 MiB).
+
 ## A smooth coast on the open water · 2026-12-04
 
 Out on the open water the banks and the little island of the split rock had coasts stepped like a staircase, with square bites along them, and the island was a square plate with its corners notched. The water's shader draws its shallows and foam along a smooth, wandering coast, but the banks under it were a grid of 1.2 m cells whose every corner stood either just above the water or 0.4 m under it, so the water line cut each border cell steeply and followed the grid. Each corner's height now follows its distance to that same coast, so the water line crosses each cell where the shader's coast is and the foam lies along the land's edge; the two banks also reach two metres further out, because the coast's wobble carried the land past where they ended and cut it off straight. The islet is now an irregular round island. It was looked at in the game afloat between the banks.
