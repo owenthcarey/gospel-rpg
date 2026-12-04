@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The thread on the stone · 2026-12-04
+
+The first clue to Ruth's pouch, a blue thread caught on a low stone by the lanes' water point, was a sandstone box with a blue zigzag on top. The crops kit now builds `thread_clue` as a worn limestone block with the thread lying over its top, snagged over its edge and trailing to the ground. Reviewed through Blender MCP and in the lanes in game: the thread was first laid over the stone's far side, out of the camera's sight, and was moved to the near side; the stone first glared white beside the well and was toned down.
+
 ## A cushion in the stern · 2026-12-04
 
 The cushion Jesus sleeps on in the storm was a pale bevelled box. The crops kit now builds `boat_cushion` of leather sewn round a piped seam and stuffed full, with an ear at each corner and its top worn paler. Reviewed through Blender MCP, where the corner ears first stood off the corners of the seam and were set on it, and in the storm in game, where it reads under the sleeper's head; the lake staging test still finds the head resting on it.

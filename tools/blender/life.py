@@ -20,6 +20,7 @@ beam('pouch_tie', (-.08, -.18, .33), (0, -.20, .18), .018, 'rope')
 beam('pouch_tie', (.08, -.18, .33), (0, -.20, .18), .018, 'rope')
 export('sewing_pouch')
 
+# (The clue that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('clue_stone', (0, 0, .10), (.62, .42, .20), 'sandstone', .035)
 for a, b in [((-.23, -.1, .21), (-.04, .08, .22)), ((-.04, .08, .22), (.13, -.02, .22)), ((.13, -.02, .22), (.27, -.23, .10))]:
     beam('blue_thread', a, b, .018, 'blue')

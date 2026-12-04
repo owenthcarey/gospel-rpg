@@ -396,6 +396,8 @@ The last three are the household's furniture, `worktable` (144 triangles, **9,82
 
 `boat_cushion` (428 triangles, **12,512 bytes**), in place of the lake kit's (`crossing.py`), lies in the stern of the boat in the storm, where Jesus sleeps on it. It was a pale bevelled box with a cord laid along one side. It is now two faces of leather sewn together round a piped seam of darker hide and stuffed full, so each bulges and rounds over to the seam, with a pinched ear at each corner where the seam's ends are gathered and its top worn paler where a head has lain. It keeps the first one's reach and height, so `tests/unit/lake-staging.test.ts` still finds the sleeper's head resting on it. It costs 7,760 bytes more, loaded only for the storm.
 
+`thread_clue` (270 triangles, **10,396 bytes**), in place of the Life kit's (`life.py`), is the first clue of Ruth's lost pouch, "a blue thread caught on the low stone beside the water point" in the lanes. It was a bevelled sandstone box with a blue zigzag laid across its top. It is now a low block of limestone worn round, darker where it is bedded, and a short length of the pouch's deep blue thread lying across its top, snagged over its edge, hanging down its side and trailing on the ground with its end frayed in two. The thread was first laid on the stone's far side and hid behind it from the camera; it lies on the near side. The stone keeps the first one's height and about its reach, and costs 3,076 bytes more.
+
 ## The lake's edges
 
 `tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:

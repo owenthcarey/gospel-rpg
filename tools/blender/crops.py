@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-three static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-four static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -31,7 +31,8 @@ poles lashed together, its top split poles laid side by side, `channel_scoop` a 
 from one piece of wood on a long handle, `oar` a round loom with a leather sleeve and a broad
 ridged blade, `landing_pier` a low jetty of weathered boards nailed across bearers on four
 rough piles, `procession_frame` the bier carried out of Nain, a pall of madder wool laced
-between two long poles, and `boat_cushion` the leather cushion in a boat's stern.
+between two long poles, `boat_cushion` the leather cushion in a boat's stern, and `thread_clue` the low stone by
+the lanes' water point with a blue thread caught on it.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -206,6 +207,9 @@ CROP_PALETTE = {
     'cushion_leather': ('cushion_leather', (.46, .29, .16)),
     'cushion_worn': ('cushion_worn', (.56, .38, .22)),
     'cushion_seam': ('cushion_seam', (.25, .15, .08)),
+    # The low stone by the water point in the lanes: limestone, darker where it is bedded.
+    'clue_stone': ('clue_stone', (.50, .45, .36)),
+    'clue_stone_foot': ('clue_stone_foot', (.37, .33, .26)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -222,7 +226,8 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
-           'landing_pier', 'procession_frame', 'boat_cushion')
+           'landing_pier', 'procession_frame', 'boat_cushion',
+           'thread_clue')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1893,6 +1898,39 @@ def boat_cushion():
             beam('cushion_ear', corner - out * .01, corner + out * .05, .022, 'cushion_seam', 4, .3)
 
 
+# The low stone keeps the first one's reach and height, the thread caught on its near edge.
+CLUE_RINGS = [(-.02, .29, .19, 0), (.06, .31, .21, 0), (.15, .27, .18, 1), (.2, .19, .12, 1)]
+
+
+def clue_wobble(a, k):
+    """The stone's rough outline, the same at every height so its faces run true up its sides."""
+    return .07 * math.sin(3 * a + 1.1) + .045 * math.sin(5 * a + .3)
+
+
+def thread_clue():
+    """The low stone beside the water point in the lanes, a block of limestone worn round and
+    darker where it is bedded, and a short length of deep blue thread caught on its near edge:
+    lying across its top, snagged over the edge, hanging down its side and trailing on the
+    ground, its end frayed into two."""
+    rings = [(z, rx, ry) for z, rx, ry, _ in CLUE_RINGS]
+    lathe('clue_stone_foot', rings[:2], 'clue_stone_foot', 9, smooth=False, cap_top=False, wobble=clue_wobble)
+    lathe('clue_stone', rings[1:], 'clue_stone', 9, smooth=False, cap_bottom=False, wobble=clue_wobble)
+
+    def on(a, z, rx, ry, out=.012):
+        k = 1 + clue_wobble(a, 0)
+        return (math.cos(a) * (rx * k + out), math.sin(a) * (ry * k + out), z)
+
+    # Its near edge, toward the camera where the lanes set it, is at +Y.
+    a = 1.75
+    path = [(-.06, -.02, .205), (0, .04, .206), on(a, .204, .17, .1), on(a, .19, .2, .125), on(a, .15, .27, .18),
+            on(a, .09, .3, .205), on(a, .02, .3, .2), on(a - .12, -.005, .36, .26, 0), (-.02, .36, .006)]
+    kit_common.smooth(sweep('blue_thread', smoothed(path, 1), .013, 'mend_blue', 5))
+    end = Vector((-.02, .36, .006))
+    for turn in (-.5, .4):
+        tip = end + Vector((math.sin(turn) * .07, math.cos(turn) * .07, 0))
+        sweep('blue_thread_end', [end, end.lerp(tip, .5) + Vector((0, 0, .004)), tip], .008, 'mend_blue', 4)
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2779,6 +2817,8 @@ def build():
         kit_common.export_static('procession_frame', str(OUT), report=shaded, strength=.34)
         boat_cushion()
         kit_common.export_static('boat_cushion', str(OUT), report=shaded, strength=.3)
+        thread_clue()
+        kit_common.export_static('thread_clue', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
