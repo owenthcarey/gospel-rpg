@@ -227,6 +227,14 @@ for (const scene of [
     assets: ['beehive', 'low_wall', 'goat'],
     bees: 8,
   },
+  {
+    name: 'the cove dries its catch on a rack above the landing',
+    save: 'v9-cove-berthed',
+    region: 'sheltered-cove',
+    // On the path up from the pier, with the rack to the west.
+    position: { x: 0, z: -3 },
+    assets: ['fish_rack', 'amphora', 'landing_pier'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];

@@ -37,6 +37,7 @@ describe('scenery added since saves existed', () => {
     ['v11-reed-rock-crossing-low', 'reed_bundle'],
     ['v7-road-investigation', 'fig_tree'],
     ['v7-road-complete', 'fig_tree'],
+    ['v9-cove-berthed', 'fish_rack'],
   ] as const)('%s still loads from where a %s now stands', (name, asset) => {
     const state = fixture(name);
     const layout = campaignLayout(state.region)!;
@@ -163,6 +164,8 @@ describe('scenery added since saves existed', () => {
       'reed-landing -10,4 1.2x0.3',
       'reed-landing -10,-1 0.3x0.3',
       'sheltered-cove -1.5,8.5 1.2x1.2',
+      'sheltered-cove -5,-2 2x0.5',
+      'sheltered-cove -3,-3 0.6x0.6',
     ]);
   });
 });

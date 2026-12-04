@@ -1,13 +1,13 @@
-"""Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
+"""What the land and the lake yield, and how a household keeps it.
 
-Nine static props. `wheat` is one short length of a sown row, which the game repeats along
+Ten static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
 `threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
-bound to dry, `fig_tree` is a fig in leaf with its early fruit, and `beehive` is a stack of
-clay hives under thatch. Run through Blender MCP or `npm run assets:build:crops`. Existing
-user scenes are preserved.
+bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
+clay hives under thatch, and `fish_rack` is the catch split and hung to dry. Run through
+Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -67,6 +67,10 @@ CROP_PALETTE = {
     'hive_lid': ('hive_lid', (.80, .70, .50)),
     'hive_hole': ('hive_hole', (.07, .05, .03)),
     'hive_stone': ('hive_mud', (.52, .45, .33)),
+    # Fish split and salted: silver where the skin shows, amber where the flesh has dried.
+    'fish_skin': ('fish_skin', (.62, .66, .66)),
+    'fish_flesh': ('fish_flesh', (.80, .58, .34)),
+    'rack_pole': ('rack_pole', (.36, .27, .17)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -77,7 +81,7 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive')
+           'fig_tree', 'beehive', 'fish_rack')
 
 
 def mesh(name, verts, faces, material):
@@ -490,6 +494,47 @@ def beehive():
         ear('hive_weight', top - Vector((0, 0, .05)), top + Vector((side * .02, 0, .07)), .085, 'hive_stone')
 
 
+def split_fish(at, facing, length, material):
+    """One fish hung by the tail: the forked fin above, a narrow wrist, and the body below
+    it broadening to the shoulders and rounding off at the head."""
+    at = Vector(at)
+    wide = Vector((math.cos(facing), math.sin(facing), 0)) * length * .2
+    thick = Vector((-math.sin(facing), math.cos(facing), 0)) * length * .055
+    down = Vector((0, 0, -length))
+    wrist = at + down * .2
+    ring = [wrist, at + down * .5 + wide * .72, at + down * .8 + wide, at + down,
+            at + down * .8 - wide, at + down * .5 - wide * .72]
+    front, back = at + down * .68 + thick, at + down * .68 - thick
+    verts = [*ring, front, back, at + wide * .8 + down * .02, at - wide * .8 + down * .02]
+    faces = []
+    for i in range(6):
+        j = (i + 1) % 6
+        faces += [(i, j, 6), (j, i, 7)]
+    # The tail fin, forked, with the cord round the wrist below it.
+    faces += [(0, 8, 9)]
+    return mesh('fish', verts, faces, material)
+
+
+def fish_rack():
+    """A drying rack: two forked trestles, two poles across them, and the catch hung in rows."""
+    rng = random.Random(9601)
+    half = .95
+    for side in (-1, 1):
+        x = side * half
+        # Each trestle is two poles crossed and lashed near the top, feet apart on the ground.
+        beam('rack_leg', (x, -.4, 0), (x + side * .03, .11, 1.7), .036, 'rack_pole', 5, .7)
+        beam('rack_leg', (x, .4, 0), (x + side * .03, -.11, 1.7), .036, 'rack_pole', 5, .7)
+        box('rack_lashing', (x + side * .025, 0, 1.33), (.09, .12, .08), 'rope')
+    # The upper pole lies in the crotch of the trestles; the lower is tied to their near legs.
+    for z, y, count, size in ((1.47, 0, 6, .4), (.96, -.13, 5, .36)):
+        beam('rack_rail', (-half - .16, y, z), (half + .16, y, z + rng.uniform(-.02, .02)), .026,
+             'rack_pole', 5, .9)
+        for i in range(count):
+            x = -half + .2 + i * (2 * half - .4) / (count - 1) + rng.uniform(-.03, .03)
+            split_fish((x, y, z - .015), rng.uniform(-.45, .45), size * rng.uniform(.9, 1.08),
+                       'fish_flesh' if (i + count) % 3 == 0 else 'fish_skin')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -519,6 +564,8 @@ def build():
         kit_common.export_static('fig_tree', str(OUT), report=shaded, strength=.36)
         beehive()
         kit_common.export_static('beehive', str(OUT), report=shaded, strength=.36)
+        fish_rack()
+        kit_common.export_static('fish_rack', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

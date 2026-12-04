@@ -41,6 +41,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     name: 'Beehives',
     text: 'Clay hives stacked under thatch. The bees are busy, and take no notice of you.',
   },
+  fish_rack: {
+    name: 'Drying fish',
+    text: 'The catch, split and salted, drying in the wind off the lake.',
+  },
   fig_tree: { name: 'Fig tree', text: 'Broad leaves for shade, and the first figs of the year.' },
   boat: { name: 'Fishing boat', text: 'A wooden fishing boat, drawn up on the stones.' },
   nets: { name: 'Nets', text: 'Nets spread out to dry.' },

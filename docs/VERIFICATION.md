@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Fish drying in the cove · 2026-12-03
+
+The evening cove is a fishing camp, with a boat at its pier, a fire and Dalia, who says that gulls mean fish nearby; nothing in it showed a catch. A drying rack now stands above the landing, west of the path up from the pier: two trestles of crossed poles, two rows of fish hung by the tail, and the salt jar beside it.
+
+The rack is a new model, `fish_rack`, the tenth prop of the recipe: 263 triangles and 20,532 bytes, built and looked at through Blender MCP. Its first fish were diamonds and read as crystals on a line; they were redrawn with a forked fin, a wrist and shoulders. The headless rebuild left the other nine models byte for byte as they were. The jar is one the cove already loaded. The catalog is 118 models and 6,698,940 bytes (6.39 MiB).
+
+The rack closes three cells and the jar one, through `Decor.blocks`; the layout that judges saves is unchanged. `tests/unit/fish-rack.test.ts` checks that those four cells are the only ones closed and that each is open ground to a save, that both feet of the rack stand on closed ground, that the rack and jar are more than a meter clear of each path's edge, two and a half from every place and three from every animal, and that the traveler can walk to each side of the rack from the path. `tests/unit/save-terrain.test.ts` loads a save from the cells round it and pins both footprints. In the running game a right-click offers Examine Drying fish and Examine Jar, and a click on the rack walks the traveler beside it. `tests/e2e/field.spec.ts` gained a case for it, drawn at both qualities within the draw budget with the journey unchanged; it passes on desktop and phone Chromium.
+
 ## Beehives at the roadside farm · 2026-12-03
 
 The farm had animals, a wheat field and a threshing of its own to send to Nain, and nothing sweet. A stack of five clay hives now stands against the south side of the pasture wall east of the road in, under a small thatched roof, lids to the south, and eight bees go about in front of it: each loops in the air before the lids, comes in to its own door every seven to twelve seconds, stays a moment and goes out again.
