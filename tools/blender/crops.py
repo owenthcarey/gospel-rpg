@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-one static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-two static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -12,7 +12,8 @@ household's pair of grinding stones, `loom` is an upright loom leaned on a wall,
 held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
-and `worktable`, `bench` and `stool` are a household's furniture, planked on a frame. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+`worktable`, `bench` and `stool` are a household's furniture, planked on a frame, and `crate` is
+a slatted crate. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -122,6 +123,10 @@ CROP_PALETTE = {
     'plank': ('furniture_top', (.36, .24, .13)),
     'plank_light': ('furniture_plank_light', (.42, .29, .16)),
     'frame': ('furniture_frame', (.27, .17, .09)),
+    # A slatted crate: sun-bleached slats, darker corner posts, and the shadow inside between them.
+    'crate_slat': ('crate_slat', (.50, .36, .20)),
+    'crate_post': ('crate_post', (.34, .23, .12)),
+    'crate_dark': ('crate_inside', (.12, .08, .05)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -133,7 +138,8 @@ VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
-           'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool')
+           'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
+           'crate')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -932,6 +938,63 @@ def furniture(width, depth, height, planks, rng):
             box('stretcher', (0, y, .16), (width * .74 - .1, .05, .05), 'frame')
 
 
+# The crate keeps inside the footprint the walking grid gives it (.82 by .74), .72 high.
+CRATE_HALF_X = .38
+CRATE_HALF_Y = .34
+CRATE_HEIGHT = .72
+
+
+def open_box(name, lo, hi, material, bottom=False):
+    """A box drawn as its top and four sides: nothing stands under a crate to see its floor."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    c = [Vector(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                             (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
+    faces = [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    if bottom:
+        faces.append((3, 2, 1, 0))
+    return mesh(name, c, faces, material)
+
+
+def crate():
+    """A slatted crate: posts at the corners, three slats a side with the dark inside between,
+    and a lid of three planks."""
+    rng = random.Random(7511)
+    hx, hy, h = CRATE_HALF_X, CRATE_HALF_Y, CRATE_HEIGHT
+    post = .055
+    lid = .04
+    # The inside, seen between the slats.
+    open_box('crate_inside', (-hx + .03, -hy + .03, 0), (hx - .03, hy - .03, h - lid), 'crate_dark')
+    for x in (-hx, hx - post):
+        for y in (-hy, hy - post):
+            open_box('crate_post', (x, y, 0), (x + post, y + post, h - lid), 'crate_post')
+    rows = ((.04, .21), (.27, .44), (.5, .66))
+    # A slat shows only its face and its top edge: its ends meet the posts and its back the dark.
+    for z0, z1 in rows:
+        for side in (-1, 1):
+            for along_x in (True, False):
+                a0, a1 = (-hx + post, hx - post) if along_x else (-hy + post, hy - post)
+                out = side * (hy if along_x else hx)
+                inner = out - side * .028
+                low, high = z0 + rng.uniform(-.006, .006), z1 + rng.uniform(-.006, .006)
+
+                def at(a, across, z):
+                    return Vector((a, across, z)) if along_x else Vector((across, a, z))
+
+                face = [at(a0, out, low), at(a1, out, low), at(a1, out, high), at(a0, out, high)]
+                top = [at(a0, out, high), at(a1, out, high), at(a1, inner, high), at(a0, inner, high)]
+                # Wound to face outward and up whichever side it is on.
+                flip = (side > 0) == along_x
+                faces = [(0, 1, 2, 3), (4, 5, 6, 7)]
+                if flip:
+                    faces = [tuple(reversed(f)) for f in faces]
+                mesh('crate_slat', face + top, faces, 'crate_slat')
+    span = (2 * hy - .02) / 3
+    for k in range(3):
+        y = -hy + k * (span + .01)
+        open_box('crate_lid', (-hx - rng.uniform(0, .01), y, h - lid), (hx + rng.uniform(0, .01), y + span, h),
+                 'crate_slat' if k != 1 else 'crate_post')
+
+
 def ico_lump(name, at, size, material, rng):
     """A clump of leaves: a twenty-faced shape, squashed and turned."""
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
@@ -1077,6 +1140,8 @@ def build():
         for name, width, depth, height, planks in FURNITURE:
             furniture(width, depth, height, planks, rng)
             kit_common.export_static(name, str(OUT), report=shaded, strength=.36)
+        crate()
+        kit_common.export_static('crate', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

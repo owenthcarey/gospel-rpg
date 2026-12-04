@@ -143,6 +143,7 @@ for i in range(7):
     beam("net_weft", (-1,0,.45+i*.185),(1,0,.45+i*.185),.012,"rope")
 export("nets")
 
+# (The crate that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("crate", (0,0,.36), (.72,.66,.72), "wood", .02)
 for z in [.07,.35,.65]:
     box("crate_plank", (0,-.34,z), (.75,.06,.16), "lightwood")

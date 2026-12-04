@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A crate slatted all round · 2026-12-04
+
+The crates by the Capernaum jetty, in the lanes and in the crate crossings were a dark box with boards nailed across two of its sides; turned the other way, as several stand, each was a plain brown block. The crops kit now builds `crate` slatted all round: a post at each corner, three slats on every side with the dark inside showing between them, and a lid of three planks. A first build drew every slat as a box and cost 4,824 bytes more; each slat now draws only its face and top edge, since its ends meet the posts and its back the dark, which brought it to 500 more. It was looked at in Blender from both the sides the first crate had boards on and the two it did not.
+
+`tests/unit/furniture.test.ts` checks that it stays inside the footprint the walking grid gives it (`crateFootprints`), that it is as high as the first, and that slats stand on all four sides over the dark inside; the Capernaum and lane navigation tests still walk round every crate. The model is 128 triangles and 8,864 bytes; Capernaum keeps 9,724 bytes of its allowance and the lanes 13,492. The catalog is 121 models and 6,971,128 bytes (6.65 MiB).
+
 ## Tables and benches a joiner made · 2026-12-04
 
 The tables, benches and stools in the lanes, the bakehouse, the gathering house, the farm, Nain and on the shores were each a single slab with bevelled edges on four square posts. The crops kit now builds `worktable`, `bench` and `stool` as a joiner made them: tops of planks laid side by side, each in its own shade with a hairline between them and its ends a little uneven, and under the table and the bench a rail along each side and a stretcher low between the legs at each end. Every top stands exactly as high as the first, so the guests at the Life tables sit where they sat. It was looked at in Blender beside the first ones.

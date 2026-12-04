@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
     if sys.argv[1:] != ['--rfc011']:
         subprocess.run([blender, "--background", "--python", str(root / "tools/blender" / script)], env=env, check=True)
     own = {'--animals': ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog', 'gull', 'cat'],
-           '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack', 'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool'],
+           '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack', 'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool', 'crate'],
            '--shore': ['reed_bank', 'cove_headland', 'split_rock', 'rock'], '--markers': ['terrace_marker', 'spring_marker'],
            '--walls': ['low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel']}
     if len(sys.argv) == 2 and sys.argv[1] in own:

@@ -44,3 +44,28 @@ describe('Tables, benches and stools are planked on a frame, not slabs on posts'
       expect(build).toMatch(new RegExp(`'--crops': \\[[^\\]]*'${id}'`));
   });
 });
+
+describe('The crate is slatted all round, not a box with boards on two sides', () => {
+  const crate = modelVertices('crate');
+  it('stays inside the footprint the walking grid gives it, and as high as the first', () => {
+    for (const v of crate) {
+      expect(Math.abs(v.x)).toBeLessThanOrEqual(0.41);
+      expect(Math.abs(v.z)).toBeLessThanOrEqual(0.37);
+      expect(v.y).toBeGreaterThanOrEqual(0);
+    }
+    expect(Math.max(...crate.map((v) => v.y))).toBeCloseTo(0.72, 3);
+  });
+
+  it('has slats on all four sides with the dark inside between them', () => {
+    const slat = (v: (typeof crate)[number]) => v.color[0] > 0.3;
+    for (const [axis, reach] of [
+      ['x', 0.38],
+      ['z', 0.34],
+    ] as const)
+      for (const sign of [-1, 1])
+        expect(
+          crate.some((v) => slat(v) && Math.abs(v[axis] - sign * reach) < 0.002 && v.y < 0.6),
+        ).toBe(true);
+    expect(crate.some((v) => Math.max(...v.color.slice(0, 3)) < 0.15)).toBe(true);
+  });
+});
