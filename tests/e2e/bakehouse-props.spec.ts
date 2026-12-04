@@ -6,6 +6,9 @@ for (const prop of bakehouseProps)
     page,
     isMobile,
   }, info) => {
-    test.setTimeout(180_000);
+    // The whole round (unlock, examine, inspect, take, carry, return, inspect again) took
+    // 2.3 minutes for the jug on a hosted phone run, and timed out at three on the last tap
+    // of two slower runs.
+    test.setTimeout(240_000);
     await bakehouseProp(page, info, prop, isMobile);
   });
