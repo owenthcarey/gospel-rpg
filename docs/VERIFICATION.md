@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Boats under sail on the title screen · 2026-12-04
+
+The two boats sailing behind the title were a half-cylinder for a hull, whose open side faced the camera so it drew as a black slab, and a flat triangle for a sail. Each is now built in code as a small Galilean fishing boat: a faceted hull in two strakes from a raised stern to a higher prow, a pale gunwale along each side and its inside dark, a mast, and a triangular sail with a little belly in it hung from a yard slanting up from the bow. The sail is its own mesh, lit a little from within, because the dawn sun stands behind it and the shaded linen first drew a dull brown; a mast of two faces side by side drew as a double line, so they now cross at its middle. The title still requests no models, and `tests/unit/title-view.test.ts` still finds its two boats drifting and holding still under Reduce motion. It was looked at on the title screen.
+
 ## A stone stair · 2026-12-04
 
 The stair up the side of the big house in the lanes was ten stacked grey blocks and read as poured concrete against the plastered wall. The walls kit now builds `exterior_steps` as it builds the low wall: a dark stepped core, each riser faced with one or two basalt stones, both sides coursed a step high and breaking joint, and a worn sandstone tread on every step with its lip over the riser. A first version kept the ten blocks as its core and gave each tread a full box, which drew faces nobody can see and cost 18,652 bytes more, two-thirds of the lanes' allowance; drawing only the stepped outline, the risers and each tread's top and lip brought it to 7,476 more. It was looked at in the game in the lanes.
