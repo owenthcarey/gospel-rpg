@@ -51,7 +51,7 @@ export class CropField {
     height: (p: Point) => number,
   ) {
     this.stands = fieldStands(field);
-    this.meshes.push(wornPaths(library.scene, 'field-soil', soilBeds(field), height, SOIL));
+    this.meshes.push(wornPaths(library.scene, 'field-soil', soilBeds(field), height, SOIL, false));
     const crop = scatter(
       library,
       field.crop,

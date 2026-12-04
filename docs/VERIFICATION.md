@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Worn ways with rounded ends · 2026-12-04
+
+Each worn way was painted as straight strips cut square at both ends, so every way stopped in a hard edge, every bend showed a notch where two strips crossed, and a way's dark edge band ran on across the tread of the way it joined. Each end is now swept round in a half circle from its own last row, an edge band that would lie under another way's tread is left out, and the edge bands are drawn before the treads, so ways that meet join as one worn ground. A field's soil beds keep their square ends, and the sheepfold's trodden floor is shortened so its rounded ends stay inside the walls. Checked in game on the road, at the farm, in Capernaum and in the lanes; `tests/unit/presence.test.ts` holds a way within its worn width and its ends rounded.
+
 ## The far houses of Nain · 2026-12-04
 
 The four houses along Nain's far lane were one house repeated, square to the lane, and with the two near ones the town read as six of the same box. Two of the four are now the larger house with its upper room, and each is turned a few degrees, as Capernaum's are. Checked in game from inside the gate, where the upper rooms break the roofline; the doors still face the lane, and the oven's smoke still rises in the yard between the first two.

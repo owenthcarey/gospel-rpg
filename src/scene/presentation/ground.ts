@@ -132,14 +132,57 @@ export function wornPaths(
   segments: readonly PathSegment[],
   height: (p: Point) => number = () => 0,
   colors = ['#bfa373', '#b89b6b', '#a78d62'],
+  /** Round each end off, as feet wear a way where it stops or turns; a field's beds keep theirs square. */
+  rounded = true,
 ): Mesh {
   const positions: number[] = [],
-    indices: number[] = [],
     palette: number[] = [];
+  // Every edge band is drawn before any tread, and a little lower, so where two ways meet the
+  // tread of each covers the other's edge and they join as one worn ground.
+  const edges: number[] = [],
+    treads: number[] = [];
+  // An edge that runs on under another way's tread is left out: on a curving slope the other's
+  // tread can dip under it and let it show through as a dark line across the way.
+  let current = -1;
+  const buried = (x: number, z: number) =>
+    segments.some(([a, b, width], i) => {
+      if (i === current) return false;
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      const t = Math.max(
+        0,
+        Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)),
+      );
+      return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < width * 0.38;
+    });
+  /** One flat-coloured face, its corners not shared, so no band blurs into the next. */
+  const face = (corners: { x: number; y: number; z: number }[], color: Color3, tread: boolean) => {
+    const indices = tread ? treads : edges;
+    if (
+      !tread &&
+      buried(
+        corners.reduce((sum, p) => sum + p.x, 0) / corners.length,
+        corners.reduce((sum, p) => sum + p.z, 0) / corners.length,
+      )
+    )
+      return;
+    // Wound as the strips are, so every face's normal points up.
+    const [p, q, r] = corners as [(typeof corners)[0], (typeof corners)[0], (typeof corners)[0]];
+    if ((q.z - p.z) * (r.x - p.x) - (q.x - p.x) * (r.z - p.z) > 0)
+      [corners[1], corners[2]] = [r, q];
+    const base = positions.length / 3;
+    for (const p of corners) {
+      positions.push(p.x, p.y, p.z);
+      palette.push(color.r, color.g, color.b, 1);
+    }
+    indices.push(base, base + 1, base + 2);
+    if (corners.length === 4) indices.push(base + 2, base + 1, base + 3);
+  };
   const shades = colors.map((hex) => Color3.FromHexString(hex));
   const middle = Color3.Lerp(shades[0]!, shades[1]!, 0.35),
     edgeShade = Color3.Lerp(shades[1]!, shades[2]!, 0.7);
   for (const [a, b, width] of segments) {
+    current++;
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     if (length < 0.001 || width <= 0) continue;
     const count = Math.max(2, Math.ceil(length / 0.7));
@@ -160,7 +203,7 @@ export function wornPaths(
           bend +
           (strip === 0 || strip === 4 ? (noise(x + strip, z) - 0.5) * 0.28 : 0);
         const p = { x: x + nx * offset, z: z + nz * offset };
-        row.push({ ...p, y: height(p) + 0.022 + (strip === 2 ? 0.003 : 0) });
+        row.push({ ...p, y: height(p) + [0.018, 0.022, 0.025, 0.022, 0.018][strip]! });
       }
       rows.push(row);
     }
@@ -171,20 +214,51 @@ export function wornPaths(
           z = (quad[0]!.z + quad[3]!.z) / 2;
         // Duplicate boundary vertices so color interpolation cannot blur one band into another.
         // Broad, quiet variation keeps the path readable without speckled decoration.
-        const color = (j === 0 || j === 3 ? edgeShade : middle).scale(
+        const tread = j === 1 || j === 2;
+        const color = (tread ? middle : edgeShade).scale(
           0.98 + noise(Math.floor(x / 3), Math.floor(z / 3)) * 0.04,
         );
-        const base = positions.length / 3;
-        for (const p of quad) {
-          positions.push(p.x, p.y, p.z);
-          palette.push(color.r, color.g, color.b, 1);
-        }
-        indices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+        face(quad, color, tread);
       }
+    if (!rounded) continue;
+    // Each end is swept round in a half circle from its last row's own edges, the bands keeping
+    // their widths, so a way stops in a rounded tread and two that meet at a bend join smoothly.
+    for (const [row, out] of [
+      [rows[0]!, -1],
+      [rows[count]!, 1],
+    ] as const) {
+      const centre = row[2]!,
+        dx = ((b.x - a.x) / length) * out,
+        dz = ((b.z - a.z) / length) * out;
+      const reach = (p: { x: number; z: number }) => Math.hypot(p.x - centre.x, p.z - centre.z);
+      const steps = 7;
+      // From the +normal side (strips 3, 4) round through the way ahead to the other (1, 0).
+      const rim = (k: number, band: number) => {
+        if (k === 0) return row[band === 1 ? 3 : 4]!;
+        if (k === steps) return row[band === 1 ? 1 : 0]!;
+        const t = k / steps,
+          angle = t * Math.PI;
+        const ux = nx * Math.cos(angle) + dx * Math.sin(angle),
+          uz = nz * Math.cos(angle) + dz * Math.sin(angle);
+        let r =
+          band === 1
+            ? reach(row[3]!) * (1 - t) + reach(row[1]!) * t
+            : reach(row[4]!) * (1 - t) + reach(row[0]!) * t;
+        if (band === 2) r += (noise(centre.x + k * 1.3, centre.z - k) - 0.5) * 0.24;
+        const p = { x: centre.x + ux * r, z: centre.z + uz * r };
+        return { ...p, y: height(p) + (band === 1 ? 0.022 : 0.018) };
+      };
+      const shade = 0.98 + noise(Math.floor(centre.x / 3), Math.floor(centre.z / 3)) * 0.04;
+      for (let k = 0; k < steps; k++) {
+        face([centre, rim(k, 1), rim(k + 1, 1)], middle.scale(shade), true);
+        face([rim(k, 1), rim(k, 2), rim(k + 1, 1), rim(k + 1, 2)], edgeShade.scale(shade), false);
+      }
+    }
   }
   const mesh = new Mesh(name, scene),
     data = new VertexData(),
-    normals: number[] = [];
+    normals: number[] = [],
+    indices = [...edges, ...treads];
   data.positions = positions;
   data.indices = indices;
   data.colors = palette;

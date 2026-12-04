@@ -114,8 +114,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: -6, z: -3 }, { x: 4, z: 1 }, 1.2],
       [{ x: 4, z: 1 }, { x: 5, z: 8 }, 1.2],
       [{ x: 5, z: 8 }, { x: 0, z: 12 }, 1.2],
-      // Ground trodden bare inside the fold and through its gap.
-      [{ x: -11.4, z: -11.6 }, { x: -8.7, z: -11.6 }, 2.4],
+      // Ground trodden bare inside the fold and through its gap, its rounded ends short of the
+      // walls.
+      [{ x: -10.9, z: -11.6 }, { x: -9.1, z: -11.6 }, 2.4],
       [{ x: -9.2, z: -11 }, { x: -9.2, z: -8.4 }, 1],
     ],
     // A vineyard on the terrace its wall holds up: three rows, running on past where the
