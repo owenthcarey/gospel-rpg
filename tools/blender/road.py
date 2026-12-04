@@ -47,6 +47,7 @@ beam('branch_mark', (-.18, .17, .70), (-.06, .17, .60), .018, 'cloth')
 beam('branch_mark', (.16, .47, .70), (-.18, .47, .70), .018, 'cloth')
 beam('branch_mark', (-.18, .47, .70), (-.06, .47, .80), .018, 'cloth')
 beam('branch_mark', (-.18, .47, .70), (-.06, .47, .60), .018, 'cloth')
+# The shipped `spring_marker` is `markers.py`'s, which replaces this one in the full build.
 export('spring_marker')
 
 for x, h in [(-.29, .85), (.29, .66)]:
@@ -57,6 +58,7 @@ beam('branch_mark', (-.42, -.212, .55), (-.32, -.212, .45), .019, 'wood')
 beam('branch_mark', (-.14, .212, .55), (-.42, .212, .55), .019, 'wood')
 beam('branch_mark', (-.42, .212, .55), (-.32, .212, .65), .019, 'wood')
 beam('branch_mark', (-.42, .212, .55), (-.32, .212, .45), .019, 'wood')
+# The shipped `terrace_marker` is `markers.py`'s, which replaces this one in the full build.
 export('terrace_marker')
 
 for x in [-2.4, 2.4]:

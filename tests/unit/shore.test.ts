@@ -75,7 +75,7 @@ it('the shore kit builds both, after the lake kit, so its exports are the ones t
   expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland'\]/);
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
   // The lake kit is part of the main kit, which runs before every recipe in this list.
-  expect(order.trim().endsWith("'shore.py'")).toBe(true);
+  expect(order).toContain("'shore.py'");
   const recipe = readFileSync('tools/blender/shore.py', 'utf8');
   expect(recipe).toMatch(/^def reed_bank\(\):/m);
   expect(recipe).toMatch(/^def cove_headland\(\):/m);

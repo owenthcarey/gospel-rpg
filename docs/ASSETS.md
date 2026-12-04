@@ -340,10 +340,26 @@ The thirteenth is `loom` (616 triangles, **37,956 bytes**): an upright warp-weig
 npm run assets:build:shore
 ```
 
-Like the other small kits it exports only its own GLBs and finishes them alone, and the full `npm run assets:build` runs it last, after the lake kit, so its exports are the ones that ship. The source scene is `assets/source/shore-kit.blend` and a build report goes to ignored `artifacts/shore/`. Each model keeps within its first one's footprint, so no placement moved.
+Like the other small kits it exports only its own GLBs and finishes them alone, and the full `npm run assets:build` runs it after the lake kit, so its exports are the ones that ship. The source scene is `assets/source/shore-kit.blend` and a build report goes to ignored `artifacts/shore/`. Each model keeps within its first one's footprint, so no placement moved.
 
 `reed_bank` (760 triangles, **45,948 bytes**) was a pale faceted mound with thirteen stems standing in rows, and from the game camera it read as a stone with sticks stuck in it. It is now a bed of live reeds: a low smear of dark wet mud whose skirt runs on down into the ground, so on a shore that falls to the water no hard side shows; thirty stems in two greens, thickest in the middle and leaning out a little; brown cattail heads on every third; and twenty-four long blades arching out round the edge and drooping at the tip. It costs the three regions that load it 15,088 bytes more each.
 
 `cove_headland` (1,088 triangles, **94,900 bytes**) was five faceted spheres in a row with a flat green cap on each, which read as crystals. It is now a spine of tumbled basalt: six blocks along its length, each a coarse sphere knocked out of true, turned and worn flat on top, with a crag standing up out of the middle; smaller stones fallen toward the water on its west side and at each end; and clumps of scrub, three faceted lumps apiece as the trees' crowns are drawn, on the worn tops and in the clefts beside the crag. The blocks are the finer sphere and the fallen stones the coarser, which keeps it to 76,284 bytes more than the first. It is loaded by the evening cove and the open water, which have 246,316 and 443,496 bytes of their allowances left; the reed landing has 414,624.
 
-`tests/unit/shore.test.ts` reads both GLBs and holds the build order. The **121-model catalog totals 6,892,816 bytes (6.57 MiB)** against the unchanged 7.5 MiB cap.
+`tests/unit/shore.test.ts` reads both GLBs and holds the build order.
+
+## The road's marks
+
+`tools/blender/markers.py` builds the two stones that Ezra's and Tamar's stories turn on, in place of the road kit's first models of the same names (`road.py`). They were modelled and reviewed through Blender MCP and are rebuilt headlessly with:
+
+```sh
+npm run assets:build:markers
+```
+
+It exports and finishes only its own GLBs, and the full `npm run assets:build` runs it last, after the road kit, so its exports are the ones that ship. The source is `assets/source/markers-kit.blend`.
+
+`terrace_marker` (212 triangles, **15,784 bytes**) was two bevelled boxes, which read from the game camera as blocks of cut sugar. It is now a pair of old limestone standing stones: slabs of eight faces, broadest at the foot and broken off across the top on a slant, greyer where the weather has had them and with lichen on a face or two, a pebble and some grass at their feet. The branch is scratched dark on both faces of the taller one, flat on the stone, in the first mark's place and pointing the same way. The stones keep the first pair's footprint and heights.
+
+`spring_marker` (632 triangles, **40,980 bytes**) was a dark box standing in the middle of a round basin. The spring now lies in a ring of fitted stones, dark water in a sunk bed, with the dark basalt stone standing at the back of the ring in the first one's place and height and the branch scratched pale on both its faces. The water is on the side the road comes by.
+
+`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 326,336 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,921,492 bytes (6.60 MiB)** against the unchanged 7.5 MiB cap.
