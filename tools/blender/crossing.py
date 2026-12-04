@@ -104,6 +104,7 @@ for i in range(5):
     ico('headland_cap', (.1, -2.6+i*1.3, 1.2), (.9, .75, .35), 'leafdark')
 export('cove_headland')
 
+# (The cushion that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('cushion', (0,0,.09), (.66,.5,.18), 'cloth', .06)
 box('cushion_seam', (0,-.255,.09), (.5,.014,.018), 'rope')
 export('boat_cushion')

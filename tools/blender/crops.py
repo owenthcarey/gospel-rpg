@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-two static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-three static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -30,8 +30,8 @@ mooring stone of the harbour with a boat's line through it, `supply_rack` a rack
 poles lashed together, its top split poles laid side by side, `channel_scoop` a bowl carved
 from one piece of wood on a long handle, `oar` a round loom with a leather sleeve and a broad
 ridged blade, `landing_pier` a low jetty of weathered boards nailed across bearers on four
-rough piles, and `procession_frame` the bier carried out of Nain, a pall of madder wool laced
-between two long poles.
+rough piles, `procession_frame` the bier carried out of Nain, a pall of madder wool laced
+between two long poles, and `boat_cushion` the leather cushion in a boat's stern.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -201,6 +201,11 @@ CROP_PALETTE = {
     'bier_pall': ('bier_pall', (.36, .15, .11)),
     'bier_pall_fold': ('bier_pall_fold', (.28, .12, .09)),
     'bier_band': ('bier_band', (.80, .72, .55)),
+    # The stern cushion: leather gone dark with spray, paler where it has been sat and slept on,
+    # its seam piped in darker hide.
+    'cushion_leather': ('cushion_leather', (.46, .29, .16)),
+    'cushion_worn': ('cushion_worn', (.56, .38, .22)),
+    'cushion_seam': ('cushion_seam', (.25, .15, .08)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -217,7 +222,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
-           'landing_pier', 'procession_frame')
+           'landing_pier', 'procession_frame', 'boat_cushion')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1849,6 +1854,45 @@ def procession_frame():
             tube('bier_lace', (x * w, y, top - .01), (x * (BIER_RAIL - .02), y + .1, .045), .013, .013, 4, 'rope')
 
 
+# The cushion's reach and height, as the first one's: the sleeper's head rests on its top.
+CUSHION_HALF = (.33, .25)
+CUSHION_HEIGHT = .18
+
+
+def boat_cushion():
+    """The cushion in the stern of a boat: two leather faces sewn together round a piped seam and
+    stuffed full, so they bulge and round over to the seam, a pinched ear at each corner, and the
+    top worn paler where a head has lain on it."""
+    hx, hy = CUSHION_HALF
+    square = lambda a, k: (abs(math.cos(a)) ** 5 + abs(math.sin(a)) ** 5) ** -.2 - 1
+    seam = CUSHION_HEIGHT * .48
+    # The lower face, bulging out to the seam, and the upper over it, its crown worn.
+    kit_common.smooth(lathe('cushion_under', [(0, hx * .8, hy * .78), (seam * .45, hx * .95, hy * .94),
+                                              (seam, hx, hy)], 'cushion_leather', 16, smooth=False,
+                            cap_top=False, wobble=square))
+    kit_common.smooth(lathe('cushion_over', [(seam, hx, hy), (seam + .045, hx * .95, hy * .93),
+                                             (CUSHION_HEIGHT - .02, hx * .76, hy * .72)],
+                            'cushion_leather', 16, smooth=False, cap_top=False, cap_bottom=False, wobble=square))
+    kit_common.smooth(lathe('cushion_crown', [(CUSHION_HEIGHT - .02, hx * .76, hy * .72),
+                                              (CUSHION_HEIGHT, hx * .5, hy * .44)],
+                            'cushion_worn', 16, smooth=False, cap_bottom=False, wobble=square))
+    # The piping round the seam.
+    ring = []
+    for k in range(25):
+        a = k * math.tau / 24
+        r = 1 + square(a, 0)
+        ring.append((math.cos(a) * hx * r * 1.01, math.sin(a) * hy * r * 1.01, seam))
+    kit_common.smooth(sweep('cushion_piping', ring, .012, 'cushion_seam', 4))
+    # A pinched ear at each corner, where the seam's ends are gathered.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            a = math.atan2(sy, sx)
+            r = (1 + square(a, 0)) * 1.01
+            corner = Vector((math.cos(a) * hx * r, math.sin(a) * hy * r, seam))
+            out = Vector((sx * hx, sy * hy, .02)).normalized()
+            beam('cushion_ear', corner - out * .01, corner + out * .05, .022, 'cushion_seam', 4, .3)
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2733,6 +2777,8 @@ def build():
         kit_common.export_static('landing_pier', str(OUT), report=shaded, strength=.34)
         procession_frame()
         kit_common.export_static('procession_frame', str(OUT), report=shaded, strength=.34)
+        boat_cushion()
+        kit_common.export_static('boat_cushion', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

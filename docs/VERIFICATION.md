@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A cushion in the stern · 2026-12-04
+
+The cushion Jesus sleeps on in the storm was a pale bevelled box. The crops kit now builds `boat_cushion` of leather sewn round a piped seam and stuffed full, with an ear at each corner and its top worn paler. Reviewed through Blender MCP, where the corner ears first stood off the corners of the seam and were set on it, and in the storm in game, where it reads under the sleeper's head; the lake staging test still finds the head resting on it.
+
 ## The bier of Nain · 2026-12-04
 
 The bier carried out of Nain was two poles and a pale sheet, and the son, in pale clothes, was lost on it. The crops kit now builds `procession_frame` with a pall of madder wool laced between the poles, pale bands near its ends and its ends falling over the cross-poles, which are lashed under the poles. Reviewed through Blender MCP and at the gate in game, where the son now reads against the dark wool and the bearers' hands still close on the poles; its lacing was first drawn as closed beams and is drawn as open cords, to 33,644 bytes.
