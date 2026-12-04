@@ -55,6 +55,7 @@ try:
         for x in [-w*.37, w*.37]:
             beam('roof_beam', (x, -d/2-.26, h-.06), (x, d/2+.2, h-.06), .09, 'wood')
 
+    # (The houses that ship are the walls kit's, `walls.py`, which the full build runs later.)
     for name, w, d, h in [('house', 3.7, 3.2, 2.65), ('house_large', 4.7, 4, 3.3)]:
         house(w, d, h)
         for y, sign in [(-d/2-.025, -1), (d/2+.025, 1)]:

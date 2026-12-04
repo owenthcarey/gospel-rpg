@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Sixteen static props that replace the Capernaum kit's first models of the same names, which the full
+Eighteen static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -30,7 +30,9 @@ posts with rope and tied shut. `room_wall`, from the presence kit (`presence.py`
 plastered box; it is field stones along its foot under mud plaster laid in patches, with a timber
 band and pegs. `channel_straight`, `channel_bend` and `water_basin`, from the Galilee kit
 (`galilee.py`), were smooth pale boxes that read as poured concrete; they are dressed limestone
-blocks over dark joints on a bed of damp flags. Each keeps its first model's size, so everything
+blocks over dark joints on a bed of damp flags. `house` and `house_large`, from the presence kit,
+were plastered boxes under roofs striped like planks; they are mud plaster in patches over a
+basalt plinth, quoined at the corners, under a parapet round a roof of packed mud. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -107,6 +109,8 @@ WALL_PALETTE = {
     'room_plaster_pale': ('room_plaster_pale', (.72, .61, .43)),
     'room_plaster_dark': ('room_plaster_dark', (.62, .51, .34)),
     'room_timber': ('room_timber', (.36, .25, .13)),
+    # Where a house's rain runs down from its spout, the plaster is darker.
+    'house_stain': ('house_stain', (.55, .45, .30)),
 
     # The spring's channels: dressed limestone in four shades, the damp flags of the bed, the
     # stain at the foot of each inner face, and the ochre band on the bed at an open end.
@@ -126,7 +130,7 @@ WALL_PALETTE = {
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
-           'channel_straight', 'channel_bend', 'water_basin')
+           'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -1107,6 +1111,243 @@ def water_basin():
     faces_mesh('water_basin', polys)
 
 
+# A house: the first ones' footprints, wall heights and doors. The parapet stands this high above
+# the walls' height, the roof's mud lies this high, and the basalt plinth stands this high.
+HOUSE_PARAPET = .5
+HOUSE_ROOF = .12
+HOUSE_PLINTH = .5
+HOUSE_PARAPET_THICK = .18
+
+
+class Box:
+    """The four faces of an upright box of wall, to lay things on by face, along and up."""
+
+    def __init__(self, cx, cy, hw, hd):
+        self.cx, self.cy, self.hw, self.hd = cx, cy, hw, hd
+
+    def half(self, face):
+        return self.hw if face in ('-y', '+y') else self.hd
+
+    def at(self, face, u, z, off=0.0):
+        if face == '-y':
+            return Vector((self.cx + u, self.cy - self.hd - off, z))
+        if face == '+y':
+            return Vector((self.cx - u, self.cy + self.hd + off, z))
+        if face == '-x':
+            return Vector((self.cx - self.hw - off, self.cy - u, z))
+        return Vector((self.cx + self.hw + off, self.cy + u, z))
+
+    def quad(self, polys, face, u0, u1, z0, z1, off, key):
+        """A flat rectangle on a face, looking out from it."""
+        corners = [self.at(face, u0, z0, off), self.at(face, u1, z0, off), self.at(face, u1, z1, off),
+                   self.at(face, u0, z1, off)]
+        polys.append((outward(corners, (self.cx, self.cy, (z0 + z1) / 2)), key))
+
+    def block(self, polys, face, u0, u1, z0, z1, off, depth, key):
+        """A small block standing out from a face: its front, top, underside and two ends."""
+        centre = (self.at(face, (u0 + u1) / 2, (z0 + z1) / 2, off - depth / 2))
+        front = [self.at(face, u, z, off) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))]
+        back = [self.at(face, u, z, off - depth) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))]
+        for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+            polys.append((outward([back[a], back[b], front[b], front[a]], centre), key))
+        polys.append((outward(front, centre), key))
+
+
+FACES = ('-y', '+x', '+y', '-x')
+
+
+def plaster(polys, rng, box, face, z0, z1, holes=()):
+    """Mud plaster laid on a face in patches of three shades, their seams wandering. `holes` are
+    (u0, u1, z0, z1) spans left bare for a door, where the plinth is not either."""
+    half = box.half(face)
+    cols = max(2, round(2 * half / .66))
+    rows = max(1, round((z1 - z0) / .62))
+    us = [-half + k * 2 * half / cols for k in range(cols + 1)]
+    zs = [z0 + k * (z1 - z0) / rows for k in range(rows + 1)]
+    grid = [[(u + (rng.uniform(-.09, .09) if 0 < i < cols else 0), z + (rng.uniform(-.08, .08) if 0 < j < rows else 0))
+             for j, z in enumerate(zs)] for i, u in enumerate(us)]
+    for i in range(cols):
+        for j in range(rows):
+            corners = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+            key = rng.choice(('room_plaster', 'room_plaster', 'room_plaster_pale', 'room_plaster_dark'))
+            pts = [box.at(face, u, z, rng.uniform(0, .004)) for u, z in corners]
+            polys.append((outward(pts, (box.cx, box.cy, (z0 + z1) / 2)), key))
+
+
+def plinth(polys, rng, box, face, gaps=()):
+    """Two courses of basalt field stones along the foot of a face, a little proud of the dark
+    core behind them, breaking joint, left open where a door is."""
+    half = box.half(face)
+    spans = [(-half, half)]
+    for g0, g1 in gaps:
+        spans = [piece for a, b in spans for piece in ((a, min(b, g0)), (max(a, g1), b)) if piece[1] - piece[0] > .05]
+    courses = (-.02, .25, HOUSE_PLINTH)
+    for a, b in spans:
+        box.quad(polys, face, a, b, -.02, HOUSE_PLINTH, 0, 'wall_joint')
+        for c in range(len(courses) - 1):
+            low, high = courses[c], courses[c + 1]
+            u = a
+            first = rng.uniform(.18, .32) if c % 2 else rng.uniform(.34, .52)
+            while u < b - .01:
+                end = min(u + (first if u == a else rng.uniform(.3, .55)), b)
+                if b - end < .16:
+                    end = b
+                u0 = u + (JOINT / 2 if u > a else 0)
+                u1 = end - (JOINT / 2 if end < b else 0)
+                key = rng.choice(('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark'))
+                box.quad(polys, face, u0, u1, low + JOINT / 2, high - JOINT / 2 + rng.uniform(-.012, .006),
+                         rng.uniform(.014, .03), key)
+                u = end
+
+
+def quoins(polys, rng, box, z0, z1):
+    """Dressed sandstone at each corner, showing on both faces, long and short by turns up the
+    wall so they bond."""
+    z, k = z0, 0
+    while z + .2 < z1:
+        top = min(z + .28, z1)
+        for face in FACES:
+            half = box.half(face)
+            for end in (-1, 1):
+                length = .34 if (k + FACES.index(face) + (end > 0)) % 2 else .19
+                key = rng.choice(('wall_cap', 'wall_cap', 'wall_cap_worn'))
+                u0, u1 = (half - length, half + .022) if end > 0 else (-half - .022, -half + length)
+                box.block(polys, face, u0, u1, z + JOINT / 2, top - JOINT / 2, .022, .05, key)
+        z, k = top, k + 1
+
+
+def mud_roof(polys, rng, box, z, inset):
+    """Packed mud inside the parapet, mottled where it was patched."""
+    hw, hd = box.hw - inset, box.hd - inset
+    cols, rows = max(2, round(2 * hw / .8)), max(2, round(2 * hd / .8))
+    xs = [-hw + k * 2 * hw / cols for k in range(cols + 1)]
+    ys = [-hd + k * 2 * hd / rows for k in range(rows + 1)]
+    grid = [[Vector((box.cx + x + (rng.uniform(-.12, .12) if 0 < i < cols else 0),
+                     box.cy + y + (rng.uniform(-.12, .12) if 0 < j < rows else 0),
+                     z + (rng.uniform(-.012, .012) if 0 < i < cols and 0 < j < rows else 0)))
+             for j, y in enumerate(ys)] for i, x in enumerate(xs)]
+    for i in range(cols):
+        for j in range(rows):
+            quad = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+            polys.append((quad, rng.choice(('roof_mud', 'roof_mud', 'roof_mud_pale', 'roof_mud_dark'))))
+
+
+def parapet(polys, rng, box, roof, top, thick):
+    """The parapet round the roof: its inner faces plastered down to the mud, and its top capped
+    rough and a little uneven."""
+    inner = Box(box.cx, box.cy, box.hw - thick, box.hd - thick)
+    for face in FACES:
+        half = inner.half(face)
+        corners = [inner.at(face, u, z) for u, z in ((-half, roof), (half, roof), (half, top), (-half, top))]
+        # Turned to look in, toward the roof.
+        polys.append((outward(corners, (box.cx, box.cy, (roof + top) / 2))[::-1],
+                      rng.choice(('room_plaster', 'room_plaster_dark'))))
+    for face in FACES:
+        half, ihalf = box.half(face), inner.half(face)
+        cuts = [-1.0, -.35 + rng.uniform(-.1, .1), .3 + rng.uniform(-.1, .1), 1.0]
+        for a, b in zip(cuts, cuts[1:]):
+            lift = top + rng.uniform(-.012, .01)
+            quad = [box.at(face, a * half, lift), box.at(face, b * half, lift),
+                    inner.at(face, b * ihalf, lift), inner.at(face, a * ihalf, lift)]
+            polys.append((outward(quad, (box.cx, box.cy, -50)), 'room_plaster_pale'))
+
+
+def beam_ends(polys, rng, box, z, xs, reach=.22, half=.07):
+    """The ends of the roof's beams, standing out from the front and back walls."""
+    for face in ('-y', '+y'):
+        for x in xs:
+            u = x if face == '-y' else -x
+            u += rng.uniform(-.02, .02)
+            box.block(polys, face, u - half, u + half, z - half, z + half, reach, reach, 'roof_beam')
+
+
+def window(polys, box, face, u, z, width, height, bars=3):
+    """A small window: its dark opening, wooden bars across it, a timber lintel and a stone sill."""
+    box.quad(polys, face, u - width / 2, u + width / 2, z - height / 2, z + height / 2, .008, 'wall_joint')
+    for k in range(bars):
+        bu = u - width / 2 + (k + 1) * width / (bars + 1)
+        box.block(polys, face, bu - .02, bu + .02, z - height / 2, z + height / 2, .03, .03, 'gate_rail')
+    box.block(polys, face, u - width / 2 - .1, u + width / 2 + .1, z + height / 2, z + height / 2 + .12, .07, .08,
+              'room_timber')
+    box.block(polys, face, u - width / 2 - .04, u + width / 2 + .04, z - height / 2 - .06, z - height / 2, .05, .06,
+              'wall_cap_worn')
+
+
+def door(polys, rng, box, d):
+    """The door: a dark opening, a door of three planks standing a little open, a heavy lintel and
+    a worn threshold stone before it."""
+    box.quad(polys, '-y', -.415, .415, 0, 1.55, .008, 'wall_joint')
+    planks = (-.11, .045, .2, .355)
+    for k, (a, b) in enumerate(zip(planks, planks[1:])):
+        box.block(polys, '-y', a + .004, b - .004, .05, 1.42 - k * .012, .045, .035,
+                  ('gate_rail', 'paling', 'gate_rail')[k])
+    box.block(polys, '-y', -.62, .62, 1.55, 1.72, .1, .14, 'room_timber')
+    for k, (a, b) in enumerate(((-.58, .02), (.04, .58))):
+        dressed_block(polys, a, b, -d / 2 - .5, -d / 2 + .02, .14 - k * .02, ('quay_worn', 'quay_pale')[k],
+                      chamfer=.02)
+
+
+def waterspout(polys, box, face, u, roof, h):
+    """A wooden spout through the parapet to shed the roof's rain, and the darker stain spreading
+    down the plaster below it."""
+    z = roof + .02
+    for a, b in ((-.08, -.055), (.055, .08)):
+        box.block(polys, face, u + a, u + b, z, z + .08, .36, .44, 'room_timber')
+    box.block(polys, face, u - .08, u + .08, z - .025, z, .36, .44, 'room_timber')
+    stain = [box.at(face, u - .16, HOUSE_PLINTH + .05, .006), box.at(face, u + .2, HOUSE_PLINTH + .05, .006),
+             box.at(face, u + .12, z - .4, .006), box.at(face, u - .1, z - .45, .006)]
+    polys.append((outward(stain, (box.cx, box.cy, h / 2)), 'house_stain'))
+
+
+def house(w, d, h, large):
+    """A house of the town: mud plaster laid in patches over a plinth of basalt field stones,
+    dressed sandstone at its corners, a door of planks under a heavy lintel with a worn stone
+    before it, barred windows, the ends of the roof's beams standing out under a parapet, a spout
+    for the rain and the stain it has left, and on the roof of packed mud a jar and a rolled mat.
+    The large house has a room built on its roof. Each keeps the first one's footprint, height,
+    door and windows, so it stands, closes ground and is entered as it was."""
+    rng = random.Random(6401 if large else 6403)
+    polys = []
+    box = Box(0, 0, w / 2, d / 2)
+    top, roof = h + HOUSE_PARAPET, h + HOUSE_ROOF
+    door_gap = ((-.45, .45),)
+    for face in FACES:
+        plinth(polys, rng, box, face, door_gap if face == '-y' else ())
+        plaster(polys, rng, box, face, HOUSE_PLINTH, top)
+    quoins(polys, rng, box, HOUSE_PLINTH, h - .15)
+    mud_roof(polys, rng, box, roof, HOUSE_PARAPET_THICK)
+    parapet(polys, rng, box, roof, top, HOUSE_PARAPET_THICK)
+    beam_ends(polys, rng, box, h - .08, (-w * .37, -w * .12, w * .12, w * .37))
+    door(polys, rng, box, d)
+    for x in (-w * .32, w * .32):
+        window(polys, box, '-y', x, h * .67, .48, .56)
+    for face in ('-x', '+x'):
+        window(polys, box, face, -.25 if face == '-x' else .25, h * .63, .52, .54)
+    waterspout(polys, box, '-x', .9, roof, h)
+    if large:
+        # The room on the roof, plastered down to the roof's mud, under a roof of its own.
+        upper = Box(.8, .55, 1.15, 1.1)
+        base, utop = roof - .01, roof + 1.1
+        for face in FACES:
+            plaster(polys, rng, upper, face, base, utop + .2)
+        quoins(polys, rng, upper, base + .05, utop)
+        mud_roof(polys, rng, upper, utop + .12, .14)
+        parapet(polys, rng, upper, utop + .12, utop + .2, .14)
+        beam_ends(polys, rng, upper, utop - .06, (-.75, 0, .75), reach=.16, half=.05)
+        window(polys, upper, '-y', 0, roof + .55, .46, .5)
+        corner = Vector((-w / 2 + .55, d / 2 - .55, roof))
+    else:
+        corner = Vector((-w / 2 + .55, d / 2 - .5, roof))
+    faces_mesh('house_large' if large else 'house', polys)
+    # On the roof: a water jar and a mat rolled up out of the sun.
+    jar = kit_common.lathe('house_jar', [(0, .07, .07), (.06, .13, .13), (.2, .14, .14), (.32, .08, .08),
+                                         (.36, .055, .055), (.4, .07, .07)], 'well_jar', 7, smooth=False)
+    jar.location = corner
+    kit_common.beam('house_mat', corner + Vector((.45, -.05, .09)), corner + Vector((.45, -.85, .09)), .09,
+                          'shelter_mat', 7, 1)
+    kit_common.box('house_mat_tie', corner + Vector((.45, -.3, .09)), (.2, .04, .2), 'gate_rail')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -1148,6 +1389,10 @@ def build():
             kit_common.export_static('channel_' + shape, str(OUT), report=shaded)
         water_basin()
         kit_common.export_static('water_basin', str(OUT), report=shaded)
+        house(3.7, 3.2, 2.65, False)
+        kit_common.export_static('house', str(OUT), report=shaded)
+        house(4.7, 4, 3.3, True)
+        kit_common.export_static('house_large', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

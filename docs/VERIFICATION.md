@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Houses of plaster and stone · 2026-12-04
+
+The town's houses were plaster boxes under roofs striped like planks. The walls kit now builds `house` and `house_large` with patched mud plaster over a basalt plinth, sandstone quoins, a plank door and a stone step, barred windows, beam ends under a rough parapet, a rain spout, and a mud roof with a jar and a rolled mat on it. Reviewed through Blender MCP and in Capernaum and its lanes, where the bakehouse door's awning, the planter and the outside stair still sit against the large house as they did: the corner stones first showed on one face of each corner only and were laid on both; the stain under the spout first read as a grey pipe and was made a broad, darker wash of the plaster. Drawn as flat faces, the two houses weigh 201,696 bytes less than the first.
+
 ## An oar with a blade · 2026-12-04
 
 The boats' oars were thin sticks with a small square board for a blade. The crops kit now builds `oar` with a round loom, a worn grip, a leather sleeve at the thole and a broad ridged blade, darker toward its wetted tip. Reviewed through Blender MCP and on the lake at the lowering checkpoint, where both boats' oars read at the camera's distance; the lake staging test still finds the rower's hands on both oars through the whole stroke.
