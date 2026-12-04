@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The world map orb on a phone · 2026-12-04
+
+On phones, tablets and windows narrower than the classic frame, the local map's button was a bar reading LOCAL MAP laid across the bottom of the minimap, hiding a third of it, while the desktop frame already showed the classic world map orb at the minimap's lower left. Every size now uses the same orb, drawn from one shared image (`--world-map-orb`), just off the map's lower left and 44 px wherever the screen is touched, so the compass, the run orb and the world map orb stand round a minimap that shows all of itself, as on the classic mobile client. Its accessible name and title are unchanged.
+
+Measured at 390×844, 844×390, 412×915, 860×700 and 1440×900, with a mouse and a touch screen, every phone control is still at least 44 px and no control overlaps another, and the desktop frame's orb has not moved; it was looked at on a 390 px phone and an 860 px window.
+
 ## A door that creaks · 2026-12-04
 
 Going into the gathering house or Hannah's bakehouse, and back out, played the same lute-and-harp chime as setting off down the road or across the lake. A house's door now sounds like one, as every door does in the classic games: `door` is a short dry creak on the buzzing `rasp` voice, rising five semitones with a catch in it as the leaf swings, then a low knock and a lighter one as it meets the frame. `feedbackForEvent` plays it for any passage whose one end is a house (a layout with `inside`), so a door added later sounds the same; the road, the lanes and the lake keep the chime, and `tests/unit/audio.test.ts` checks both ways through both doors against the shore and lanes roads.

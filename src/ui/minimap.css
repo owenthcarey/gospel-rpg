@@ -103,21 +103,27 @@
   height: 28px;
   transform: rotate(var(--map-bearing));
 }
-:root .minimap-open {
-  top: calc(var(--map-size) - 30px);
-  left: 24px;
-  width: calc(var(--map-size) - 48px);
-  height: 30px;
-  min-height: 30px;
-  font:
-    700 12px/1 var(--font-sans),
-    sans-serif;
-  text-shadow: 1px 1px #000;
-}
-:root .minimap-compass:hover,
-:root .minimap-open:hover {
+:root .minimap-compass:hover {
   background: #51432e;
   color: #ffff00;
+}
+/* The world map is an orb at the minimap's lower left, as in the classic frame, rather than a
+   bar across the bottom of the map. */
+:root .minimap-open {
+  top: calc(var(--map-size) - 30px);
+  left: -6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+  background: var(--world-map-orb) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: 1px 2px 0 #0a0805aa;
+}
+:root .minimap-open:hover {
+  filter: brightness(1.18);
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
   :root .minimap-wrap {
@@ -130,9 +136,9 @@
     left: calc(100% - var(--map-size) - 8px);
   }
   :root .minimap-open {
-    top: calc(var(--map-size) - 35px);
-    left: calc(100% - var(--map-size) + 18px);
-    width: calc(var(--map-size) - 36px);
+    top: calc(var(--map-size) - 34px);
+    left: calc(100% - var(--map-size) - 18px);
+    width: 44px;
     height: 44px;
     min-height: 44px;
   }

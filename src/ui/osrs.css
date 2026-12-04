@@ -13,6 +13,8 @@
   --osrs-chat-width: 519px;
   --osrs-chat-height: 132px;
   --osrs-tab-row: 30px;
+  /* The world map orb beside the minimap, at every size. */
+  --world-map-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E");
 }
 
 /* The chatbox's message lines exist at every size but only display in the classic frame. */
@@ -109,8 +111,7 @@
     border-radius: 50%;
     font-size: 0;
     color: transparent;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E")
-      center / 100% 100% no-repeat;
+    background: var(--world-map-orb) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     border: 0;
     box-shadow: 1px 2px 0 #0a0805aa;

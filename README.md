@@ -34,7 +34,7 @@ Pouch observations follow the item into your hands and back to Ruth. New practic
 
 Bench material inspections describe the cord or brace in your hands and at the repaired seat. Channel turns and screen moves retain their actual outcome in Messages. The traveler walks around the bench before sitting, folds the robe across the lap, and retreats facing forward; neighbors at the landing and shared tables start in supported seated poses.
 
-**The Old School frame** gives desktop play the layout of a classic browser RPG. The world fills the screen; the minimap sits flush in the corner with a world map orb and a **run orb**, also beside the phone minimap (running is 1.7 × walking pace and spends energy that recovers as you walk). Game messages scroll in a parchment **chatbox** with All, Game and Public filters, and the action under the pointer reads in the top-left corner (_Talk-to Simon / 3 more options_). All interface text uses **Way Pixel**, an original bitmap face built for the game; scripture keeps its calligraphic reading face. Phones keep their touch layouts, and saves are unchanged.
+**The Old School frame** gives desktop play the layout of a classic browser RPG. The world fills the screen; the minimap sits flush in the corner with a world map orb and a **run orb**, both also beside the phone minimap (running is 1.7 × walking pace and spends energy that recovers as you walk). Game messages scroll in a parchment **chatbox** with All, Game and Public filters, and the action under the pointer reads in the top-left corner (_Talk-to Simon / 3 more options_). All interface text uses **Way Pixel**, an original bitmap face built for the game; scripture keeps its calligraphic reading face. Phones keep their touch layouts, and saves are unchanged.
 
 The menus are carved **stone tabs** with original pixel icons. An **Emotes** tab offers fourteen gestures, from wave and bow to think, shrug and beckon. On desktop, a **Music** tab replays any score you have heard (Settings holds the list on phones), and a **Rest** door saves and returns to the title as the classic logout does. Right-click almost anything to **Examine** it: people, places, houses, trees, boats and the bubbling fishing spot. The compass offers _Look North / East / South / West_.
 
@@ -57,7 +57,7 @@ Open the URL printed by Vite. Select **Begin your journey** (a first journey pla
 | --------------------------------------- | ----------------------------------------- |
 | Click/tap ground or water               | Walk or steer around obstacles            |
 | Click/tap minimap                       | Walk or steer to that point               |
-| Minimap compass / LOCAL MAP             | Look north / open local destinations      |
+| Minimap compass / world map orb         | Look north / open local destinations      |
 | Right-click the compass                 | Look north, east, south or west           |
 | Run orb beside the minimap              | Run or walk (energy refills)              |
 | Emotes tab                              | Wave, bow, cheer, clap and other gestures |
