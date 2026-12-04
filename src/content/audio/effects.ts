@@ -62,6 +62,13 @@ export const soundEffects: Record<SoundEffect, readonly ScoreNote[]> = {
     tone(86, 1.25, 0.9, 'harp', 0.18),
   ],
   travel: [tone(62, 0, 0.22, 'lute', 0.22), tone(69, 0.13, 0.32, 'harp', 0.25)],
+  // A wooden door on its pins: a short dry creak as it swings, rising and catching as it goes,
+  // then the knock of the leaf against its frame.
+  door: [
+    { ...tone(50, 0, 0.3, 'rasp', 0.12), glide: 5, shake: [26, 45, 0.55] },
+    tone(45, 0.33, 0.1, 'drum', 0.3),
+    tone(52, 0.345, 0.06, 'drum', 0.12),
+  ],
   // A short, soft wooden tick for interface tabs and menus.
   click: [tone(76, 0, 0.03, 'shaker', 0.12), tone(52, 0, 0.04, 'drum', 0.08)],
 };

@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A door that creaks · 2026-12-04
+
+Going into the gathering house or Hannah's bakehouse, and back out, played the same lute-and-harp chime as setting off down the road or across the lake. A house's door now sounds like one, as every door does in the classic games: `door` is a short dry creak on the buzzing `rasp` voice, rising five semitones with a catch in it as the leaf swings, then a low knock and a lighter one as it meets the frame. `feedbackForEvent` plays it for any passage whose one end is a house (a layout with `inside`), so a door added later sounds the same; the road, the lanes and the lake keep the chime, and `tests/unit/audio.test.ts` checks both ways through both doors against the shore and lanes roads.
+
+`npm run audio:render -- --effects`, new with it, renders every sound effect in turn. The door peaks at 0.129, beside the travel chime's 0.140 that it replaces, and none of the seventeen is silent or loud. It was checked by measurement, not by ear.
+
 ## Dry-stone walls · 2026-12-04
 
 The low wall is the commonest piece of building in the game: round the lanes' yards, the road's sheepfold, the farm's pasture and the hives, and all along Nain's town wall. It was a grey box under a sandstone slab and read from the game camera as a concrete kerb. A new walls kit (`tools/blender/walls.py`, `npm run assets:build:walls`) builds it as three courses of basalt field stones of uneven length in three shades, each face set a little proud of a dark core so the joints show, breaking joint course on course, under a row of five rough sandstone coping stones. It was looked at in the game in the lanes and at the farm.

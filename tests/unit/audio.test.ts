@@ -85,6 +85,11 @@ describe('music direction', () => {
   });
   it('uses distinct feedback for objects, memories, and scene controls', () => {
     expect(feedbackForEvent({ type: 'collect', item: 'bread' })).toBe('pickup');
+    // A house's door creaks and knocks shut, both ways; the road and the lake keep the chime.
+    for (const gateway of ['to-house', 'house-exit', 'to-bakehouse', 'bakehouse-exit'])
+      expect(feedbackForEvent({ type: 'journey', gateway }), gateway).toBe('door');
+    for (const gateway of ['to-lanes', 'to-shore'])
+      expect(feedbackForEvent({ type: 'journey', gateway }), gateway).toBe('travel');
     expect(feedbackForEvent({ type: 'discover', id: 'shore' })).toBe('discovery');
     expect(feedbackForEvent({ type: 'storm-next', checkpoint: 'calm' })).toBe('page');
     expect(feedbackForEvent({ type: 'reflect', id: 'trust' })).toBe('complete');

@@ -38,5 +38,6 @@ export type SoundEffect =
   | 'complete'
   | 'fanfare'
   | 'travel'
+  | 'door'
   | 'click';
 export type Soundscape = 'shore' | 'village' | 'room' | 'hearth' | 'country' | 'lake' | 'storm';

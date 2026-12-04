@@ -17,15 +17,19 @@ const { values } = parseArgs({
     birds: { type: 'boolean', default: false },
     // Every kind of footstep in turn, the same way.
     steps: { type: 'boolean', default: false },
+    // Every sound effect in turn, footsteps, doors and chimes alike.
+    effects: { type: 'boolean', default: false },
   },
 });
-const calls = values.steps
-  ? 'steps'
-  : values.birds
-    ? 'birds'
-    : values.voices
-      ? 'voices'
-      : undefined;
+const calls = values.effects
+  ? 'effects'
+  : values.steps
+    ? 'steps'
+    : values.birds
+      ? 'birds'
+      : values.voices
+        ? 'voices'
+        : undefined;
 const seconds = values.seconds === undefined ? undefined : Number(values.seconds);
 const offset = Number(values.offset);
 if (
@@ -97,10 +101,10 @@ try {
   if (calls) {
     const rendered = await page.evaluate(async (calls) => {
       const animalVoices =
-        calls === 'steps'
+        calls === 'steps' || calls === 'effects'
           ? Object.fromEntries(
               Object.entries((await import('/src/content/audio/effects.ts')).soundEffects).filter(
-                ([effect]) => effect.startsWith('step'),
+                ([effect]) => calls === 'effects' || effect.startsWith('step'),
               ),
             )
           : calls === 'birds'
@@ -146,14 +150,24 @@ try {
         throw new Error(`Voice level check failed for ${word}: peak ${peak}`);
       console.log(`${at.toFixed(1)}s  ${word.padEnd(13)} peak ${peak.toFixed(3)}`);
     }
-    const name = { steps: 'footsteps', birds: 'birdsong', voices: 'animal-voices' }[calls];
+    const name = {
+      effects: 'effects',
+      steps: 'footsteps',
+      birds: 'birdsong',
+      voices: 'animal-voices',
+    }[calls];
     await writeFile(resolve(output, name + '.wav'), Buffer.from(rendered.wav, 'base64'));
     await writeFile(
       resolve(output, calls + '-report.json'),
       JSON.stringify(rendered.each, null, 2) + '\n',
     );
     console.log(
-      { steps: 'Footsteps', birds: 'Bird songs', voices: 'Animal voices' }[calls] +
+      {
+        effects: 'Sound effects',
+        steps: 'Footsteps',
+        birds: 'Bird songs',
+        voices: 'Animal voices',
+      }[calls] +
         ' written to ' +
         resolve(output, name + '.wav'),
     );
