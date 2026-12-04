@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Baskets woven close · 2026-12-04
+
+The baskets on the landing, on the boats and in the houses were twelve staves and forty-eight short beams each, a cage that showed the ground through it, and the catch heaped in the fish baskets was leaf green. The crops kit now builds `basket_empty`, `basket_fish` and `bread_basket` woven close in rows of two shades, dark inside; the fish basket holds silver fish with darker backs, the bread basket round loaves on a linen cloth turned out over its rim.
+
+`tests/unit/baskets.test.ts` checks that each keeps the first one's shape with its wall in more than one shade for fewer bytes, that the catch is silver and nowhere green, and that the bread lies on linen; the lake's cargo test still keeps every foot clear of the baskets in the boats. The three are 1,508 triangles and 119,692 bytes, 126,960 fewer than the first; every region keeps at least 32,280 bytes more of its allowance and Capernaum 146,128. The catalog is 121 models and 6,861,584 bytes (6.54 MiB).
+
 ## Ruth's pouch and the spare cord · 2026-12-04
 
 Ruth says her pouch has blue edging and that she sews two small stitches together with a little space after them, but the pouch was a box with a blue lid, which read as a lunch box, and the spare cord for the landing bench was thirty-seven short beams laid in rings, which cost more than the pouch. The crops kit now builds `sewing_pouch` as a soft linen bag drawn shut on a cord under a cuff of her blue edging, her paired stitches round its front, and `lashing_cord` as one length of cord coiled in loose turns.

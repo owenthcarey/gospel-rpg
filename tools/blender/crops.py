@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty-three static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -17,7 +17,8 @@ a slatted crate, `palm` a date palm, `market` a market stall with the day's good
 `courtyard_planter` a stone trough of herbs and
 `door_awning` a striped cloth over a doorway, laid on two poles, and `shelf` the household's
 shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray,
-`sewing_pouch` her pouch drawn shut under a blue cuff, and `lashing_cord` a coil of spare cord.
+`sewing_pouch` her pouch drawn shut under a blue cuff, `lashing_cord` a coil of spare cord, and
+`basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -159,6 +160,12 @@ CROP_PALETTE = {
     # The pouch's blue, from the main kit: the edging is the evidence that ties cloth and pouch.
     'mend_blue': ('pouch_blue', (.08, .23, .48)),
     'mend_thread': ('mend_thread', (.90, .86, .74)),
+    'wicker_light': ('basket_wicker_light', (.7, .54, .3)),
+    'wicker_dark': ('basket_inside', (.26, .18, .09)),
+    'wicker_rim': ('basket_rim', (.42, .29, .14)),
+    'fish_back': ('fish_back', (.36, .41, .41)),
+    'fish_heap': ('fish_heap', (.14, .16, .16)),
+    'loaf_crust': ('loaf_crust', (.6, .36, .14)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -171,7 +178,8 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord')
+           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
+           'basket_empty', 'basket_fish', 'bread_basket')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1345,6 +1353,107 @@ def lashing_cord():
     sweep('spare_cord', path, .022, 'rope', 5)
 
 
+# The baskets keep the first ones' shape: 0.25 m across the foot flaring to 0.36 m at a rim
+# 0.54 m up, which the hands that carry them and the boats that hold them were fitted to.
+BASKET_RINGS = ((0, .25), (.06, .258), (.12, .267), (.185, .283), (.25, .3), (.325, .315), (.4, .33),
+                (.47, .345), (.54, .36))
+BASKET_SIDES = 16
+
+
+def woven_basket(prefix, rim=True):
+    """A basket woven close: rows of withies over and under, which read as a check of two
+    shades, dark inside, its rim bound round."""
+    tris = {'wicker': [], 'wicker_light': [], 'wicker_dark': []}
+
+    def ring(z, r, k):
+        a = k * math.tau / BASKET_SIDES
+        return Vector((math.cos(a) * r, math.sin(a) * r, z))
+
+    for row in range(len(BASKET_RINGS) - 1):
+        (z0, r0), (z1, r1) = BASKET_RINGS[row], BASKET_RINGS[row + 1]
+        for k in range(BASKET_SIDES):
+            a, b = ring(z0, r0, k), ring(z0, r0, k + 1)
+            c, d = ring(z1, r1, k + 1), ring(z1, r1, k)
+            tris['wicker' if (k + row) % 2 else 'wicker_light'] += [(a, b, c), (a, c, d)]
+    # The inside, in its own shade, down to the floor.
+    top, foot = BASKET_RINGS[-1], (.06, BASKET_RINGS[1][1] * .92)
+    for k in range(BASKET_SIDES):
+        a, b = ring(foot[0], foot[1], k), ring(foot[0], foot[1], k + 1)
+        c, d = ring(top[0], top[1] * .95, k + 1), ring(top[0], top[1] * .95, k)
+        tris['wicker_dark'] += [(a, c, b), (a, d, c)]
+        tris['wicker_dark'].append(facing_up(Vector((0, 0, foot[0])), a, b))
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh(prefix + '_weave', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+    if rim:
+        z, r = top
+        lathe(prefix + '_rim', [(z - .015, r + .012, r + .012), (z + .02, r + .02, r + .02), (z + .035, r - .01, r - .01),
+                                (z + .01, r * .95, r * .95)], 'wicker_rim', BASKET_SIDES, smooth=False,
+              cap_top=False, cap_bottom=False)
+
+
+def basket_empty():
+    """An empty basket, woven close, its rim bound."""
+    woven_basket('basket')
+
+
+def fish(at, heading, length, material, tilt=0.0):
+    """A fish as the camera sees it lying in a heap: a ridged back, a forked tail."""
+    turn = Matrix.Rotation(heading, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
+    at = Vector(at)
+    half, wide, high = length / 2, length * .17, length * .14
+    nose, root = Vector((half, 0, 0)), Vector((-half * .75, 0, 0))
+    back, left, right = Vector((.05 * length, 0, high)), Vector((0, wide, 0)), Vector((0, -wide, 0))
+    fork = [root + Vector((-length * .25, side * length * .14, .01)) for side in (1, -1)]
+    body = [(nose, left, back), (nose, back, right), (root, back, left), (root, right, back)]
+    place = lambda t: tuple(at + turn @ v for v in t)
+    mesh('fish', [v for t in body for v in place(t)], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(4)], material)
+    tail = place((root, fork[1], fork[0]))
+    mesh('fish_tail', list(tail), [(0, 1, 2) if (tail[1] - tail[0]).cross(tail[2] - tail[0]).z > 0 else (0, 2, 1)],
+         'fish_back')
+
+
+def basket_fish():
+    """The morning's catch heaped in a basket, silver musht with darker backs."""
+    rng = random.Random(1907)
+    woven_basket('basket')
+    # The heap beneath, more fish than the top layer shows.
+    lathe('fish_heap', [(.47, .34, .34), (.52, .26, .26), (.55, .1, .1)], 'fish_heap', 10, smooth=False,
+          cap_bottom=False)
+    for i in range(11):
+        angle = i * 2.4
+        r = .08 + .2 * ((i * 5) % 11) / 11
+        x, y = math.cos(angle) * r, math.sin(angle) * r
+        z = .565 - .1 * (r / .32) ** 2
+        fish((x, y, z), angle + 1.2 + rng.uniform(-.4, .4), .3 + rng.uniform(-.03, .04),
+             'fish_skin' if i % 3 else 'fish_back', rng.uniform(-.25, .25))
+
+
+def bread_basket():
+    """Round loaves in a basket lined with a linen cloth, its corners turned out over the rim."""
+    rng = random.Random(6007)
+    woven_basket('bread', rim=False)
+    z, r = BASKET_RINGS[-1]
+    # The cloth folds over the rim all round, unevenly, and two corners hang down outside.
+    lathe('bread_cloth', [(z - .04, r * .93, r * .93), (z + .025, r + .01, r + .01), (z - .03, r + .035, r + .035)],
+          'sack', BASKET_SIDES, smooth=False, cap_top=False, cap_bottom=False,
+          wobble=lambda a, k: .05 * math.sin(3 * a + k))
+    for a in (.7, 3.6):
+        out = Vector((math.cos(a), math.sin(a), 0))
+        side = Vector((-out.y, out.x, 0))
+        lip = out * (r + .03) + Vector((0, 0, z))
+        corner = [lip + side * .1, lip - side * .1, out * (r + .06) + Vector((0, 0, z - .2))]
+        mesh('bread_cloth_corner', corner, [(0, 1, 2) if out.dot((corner[1] - corner[0]).cross(corner[2] - corner[0])) > 0
+                                            else (0, 2, 1)], 'sack')
+    for i in range(5):
+        angle = i * 2.4
+        x, y = math.sin(angle) * .17, math.cos(angle) * .17
+        loaf = lathe('bread_loaf', [(0, .15, .12), (.045, .155, .125), (.085, .105, .085), (.1, .03, .025)],
+                     'loaf' if i % 2 else 'loaf_crust', 7, smooth=False, cap_bottom=False)
+        loaf.location = (x, y, z - .06 + (i % 3) * .025)
+        loaf.rotation_euler = (rng.uniform(-.25, .25), rng.uniform(-.25, .25), rng.uniform(0, math.tau))
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1670,6 +1779,9 @@ def build():
         kit_common.export_static('sewing_pouch', str(OUT), report=shaded, strength=.34)
         lashing_cord()
         kit_common.export_static('lashing_cord', str(OUT), report=shaded, strength=.3)
+        for basket in (basket_empty, basket_fish, bread_basket):
+            basket()
+            kit_common.export_static(basket.__name__, str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

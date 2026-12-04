@@ -70,6 +70,7 @@ cone('jug_mouth', (0, 0, .58), .09, .11, .09, 'dark', 10)
 beam('handle', (.18, 0, .2), (.31, 0, .48), .035, 'terra')
 beam('handle', (.31, 0, .48), (.1, 0, .52), .035, 'terra')
 export('jug')
+# (The bread basket that ships is the crops kit's, `crops.py`, which the full build runs later.)
 basket()
 for i in range(5):
     ico('loaf', (math.sin(i*2.4)*.17, math.cos(i*2.4)*.17, .51), (.17, .13, .09), 'bread')

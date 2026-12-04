@@ -228,6 +228,7 @@ beam("oar_shaft", (0,-1.3,0),(0,1.1,0),.035,"lightwood")
 box("oar_blade",(0,-1.35,0),(.22,.56,.055),"lightwood",.015)
 export("oar")
 
+# (The baskets that ship are the crops kit's, `crops.py`, which the full build runs later.)
 def basket(full=False):
     cone("basket_floor",(0,0,.05),.25,.25,.08,"wood",12)
     # Open basket with a visible woven rim, no opaque top.
