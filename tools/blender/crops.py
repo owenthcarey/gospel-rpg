@@ -1700,7 +1700,7 @@ def flank_fish(at, normal, heading, length, belly='fish_skin'):
              material)
 
 
-def net_cords(name, rings, meridians, radius, offset, both_sides, segments=8):
+def net_cords(name, rings, meridians, radius, offset, segments=8):
     """The cords of a hanging net: meridians from the rim down and rings round it, flat strips
     lying on the surface of revolution `radius(z)` given at the heights `rings`."""
     tris, width = [], .011
@@ -1727,8 +1727,6 @@ def net_cords(name, rings, meridians, radius, offset, both_sides, segments=8):
         normal = (t[1] - t[0]).cross(t[2] - t[0])
         t = t if normal.dot(out) >= 0 else (t[0], t[2], t[1])
         faces.append(t)
-        if both_sides:
-            faces.append((t[0], t[2], t[1]))
     mesh(name, [v for t in faces for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(faces))], 'rope')
 
 
@@ -1751,7 +1749,7 @@ def net_cast():
     rng = random.Random(4801)
     radius = lambda z: 1.05 * (1 + z / .95 * .76)
     net_rim(1.05, 11, rng, 1.6)
-    net_cords('net_cast_cords', [0, -.24, -.48, -.72, -.95], 14, radius, 0, True, 1)
+    net_cords('net_cast_cords', [0, -.24, -.48, -.72, -.95], 14, radius, 0, 1)
 
 
 def net_full():
@@ -1811,9 +1809,9 @@ def net_full():
         tip = root + out * .11 + Vector((0, 0, rng.uniform(-.04, .04)))
         fork = [tip + across + Vector((0, 0, .03)), tip - across - Vector((0, 0, .03))]
         tri = [root, fork[0], fork[1]]
-        mesh('net_tail', tri + [tri[0], tri[2], tri[1]], [(0, 1, 2), (3, 4, 5)], 'fish_back')
+        mesh('net_tail', tri, [(0, 1, 2)], 'fish_back')
     net_rim(.62, 6, rng)
-    net_cords('net_full_cords', [0, -.3, -.6, -.9, -1.12], 12, radius, .03, False, 5)
+    net_cords('net_full_cords', [0, -.3, -.6, -.9, -1.12], 12, radius, .03, 5)
 
 
 # The drying rack's pole lies this high, and its posts stand this far either side.
