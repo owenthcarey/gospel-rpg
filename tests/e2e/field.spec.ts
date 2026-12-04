@@ -218,6 +218,15 @@ for (const scene of [
     position: { x: -2, z: -9 },
     assets: ['fig_tree', 'sheep', 'threshing_sledge', 'town_gate'],
   },
+  {
+    name: 'the farm keeps bees in clay hives by the pasture wall',
+    save: 'v8-living-galilee-complete',
+    region: 'roadside-farm',
+    // Among the goats, a few steps south of the hives.
+    position: { x: 9, z: -10 },
+    assets: ['beehive', 'low_wall', 'goat'],
+    bees: 8,
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];
@@ -247,6 +256,24 @@ for (const scene of [
           .toBeGreaterThan(0);
       const calls = page.locator('.diagnostics-table tr', { hasText: 'drawCalls' }).locator('td');
       expect(Number(await calls.textContent())).toBeLessThanOrEqual(quality === 'high' ? 300 : 130);
+      await dismiss(page);
+    }
+
+    if ('bees' in scene) {
+      // The bees are about, and moving; Reduce motion sits them down on the lids.
+      const bees = async () => (await canvas.getAttribute('data-bees'))!.split(' ');
+      expect(Number((await bees())[0])).toBe(scene.bees);
+      const first = (await bees()).join(' ');
+      await expect.poll(async () => (await bees()).join(' ')).not.toBe(first);
+      await page.getByRole('button', { name: 'Settings and saves' }).click();
+      await page.locator('[data-setting="reducedMotion"]').check();
+      await dismiss(page);
+      await settled(page);
+      const held = (await bees()).join(' ');
+      await page.waitForTimeout(600);
+      expect((await bees()).join(' ')).toBe(held);
+      await page.getByRole('button', { name: 'Settings and saves' }).click();
+      await page.locator('[data-setting="reducedMotion"]').uncheck();
       await dismiss(page);
     }
 

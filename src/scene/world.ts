@@ -45,6 +45,7 @@ import { Butterflies, butterflyHomes } from './environment/butterflies';
 import { CropField, inField } from './environment/field';
 import { ThreshingFloor } from './environment/floor';
 import { onFloor } from '../content/floors';
+import { Bees } from './environment/bees';
 import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -217,6 +218,7 @@ export class World {
   private cover?: GroundCover;
   private butterflies?: Butterflies;
   private fires?: Fire[];
+  private bees?: Bees[];
   private floor?: GroundMesh;
   private actorGround = (x: number, z: number): number => this.renderedActorHeight(x, z);
   private renderedActorHeight(x: number, z: number): number {
@@ -524,6 +526,8 @@ export class World {
               thrown: 0.9,
             }),
           );
+        if (p.asset === 'beehive')
+          (this.bees ??= []).push(new Bees(this.scene, p, node.position.y));
         if (p.asset === 'campfire') {
           (this.fires ??= []).push(new Fire(this.scene, p, node.position.y));
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);
@@ -1864,6 +1868,7 @@ export class World {
     this.fishingSpot?.tick(this.time, this.reducedMotion);
     this.butterflies?.tick(this.time, this.reducedMotion);
     for (const fire of this.fires ?? []) fire.tick(this.time, this.reducedMotion);
+    for (const bees of this.bees ?? []) bees.tick(this.time, this.reducedMotion);
     this.water?.setRipples([
       ...this.hullRipples(),
       ...(this.fishingSpot ? [this.fishingSpot.ripple()] : []),
@@ -2064,6 +2069,14 @@ export class World {
         `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('butterflies', '0');
+    // How many bees the region has, and where the first of them is in the world just now.
+    const swarm = this.bees?.[0];
+    this.setData(
+      'bees',
+      swarm
+        ? `${this.bees!.reduce((n, b) => n + b.count, 0)} ${swarm.matrices[12]!.toFixed(2)} ${swarm.matrices[13]!.toFixed(2)} ${swarm.matrices[14]!.toFixed(2)}`
+        : '0',
+    );
     const sown = this.fields.find((field) => field.target);
     if (sown) {
       const at = Vector3.Project(
@@ -2264,6 +2277,8 @@ export class World {
     this.butterflies?.dispose();
     for (const fire of this.fires ?? []) fire.dispose();
     this.fires = undefined;
+    for (const bees of this.bees ?? []) bees.dispose();
+    this.bees = undefined;
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();

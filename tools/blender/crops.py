@@ -1,12 +1,13 @@
 """Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
 
-Eight static props. `wheat` is one short length of a sown row, which the game repeats along
+Nine static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
 `threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
-bound to dry, and `fig_tree` is a fig in leaf with its early fruit. Run through Blender MCP
-or `npm run assets:build:crops`. Existing user scenes are preserved.
+bound to dry, `fig_tree` is a fig in leaf with its early fruit, and `beehive` is a stack of
+clay hives under thatch. Run through Blender MCP or `npm run assets:build:crops`. Existing
+user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -61,6 +62,11 @@ CROP_PALETTE = {
     'fig_leaf': ('fig_leaf', (.10, .25, .07)),
     'fig_leaf_pale': ('fig_leaf_pale', (.21, .37, .10)),
     'fig_fruit': ('fig_fruit', (.40, .20, .30)),
+    # Hives of clay with paler lids, on a bench of mud brick.
+    'hive_clay': ('hive_clay', (.46, .28, .15)),
+    'hive_lid': ('hive_lid', (.80, .70, .50)),
+    'hive_hole': ('hive_hole', (.07, .05, .03)),
+    'hive_stone': ('hive_mud', (.52, .45, .33)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -71,7 +77,7 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree')
+           'fig_tree', 'beehive')
 
 
 def mesh(name, verts, faces, material):
@@ -447,6 +453,43 @@ def fig_tree():
     leaf_mass('fig_leaves', fork + Vector((-.1, .12, 1.2)), (.76, .72, .4), 'fig_leaf_pale', rng)
 
 
+def beehive():
+    """Five clay hives laid in a stack on a mud bench, lids to the front, under a thatch."""
+    rng = random.Random(9401)
+    box('hive_bench', (0, .02, .1), (1.3, .8, .2), 'hive_stone')
+    radius = .17
+    rows = [(.37, (-.38, 0, .38)), (.68, (-.19, .19))]
+    for z, columns in rows:
+        for x in columns:
+            x += rng.uniform(-.012, .012)
+            back, front = Vector((x, .36, z)), Vector((x, -.33, z + rng.uniform(-.01, .01)))
+            # The pipe widens to its mouth, and the lid is set inside the rim: a pale disc of
+            # clay daubed on, with the bees' door low in it. The game sends its bees to these
+            # doors (`HIVE_DOORS` in src/scene/environment/bees.ts): move one and move the other.
+            beam('hive', back, front, radius * .9, 'hive_clay', 8, 1.14)
+            beam('hive_lid', front + Vector((0, .01, 0)), front - Vector((0, .03, 0)), radius * .8,
+                 'hive_lid', 8, 1)
+            hole = front + Vector((0, -.032, -radius * .4))
+            w, h = Vector((.04, 0, 0)), Vector((0, 0, .022))
+            mesh('hive_door', [hole - w - h, hole + w - h, hole + w + h, hole - w + h], [(0, 1, 2, 3)],
+                 'hive_hole')
+    # Mud and straw packed between the pipes holds the stack together.
+    box('hive_daub', (0, .05, .47), (.96, .56, .16), 'hive_stone')
+    # A little roof of thatch against the sun, pitched from a ridge along the stack, its
+    # eaves ragged, with a stone on each slope to hold it down.
+    for side in (-1, 1):
+        slope = box('hive_thatch', (side * .31, 0, .95), (.7, .9, .07), 'chaff' if side < 0 else 'chaff_pale')
+        slope.rotation_euler = (0, side * .3, 0)
+        for i in range(3):
+            y = -.3 + i * .3 + rng.uniform(-.06, .06)
+            eave = Vector((side * .62, y, .85))
+            ribbon('hive_straw', [eave, eave + Vector((side * rng.uniform(.05, .1), 0, -rng.uniform(.04, .08)))],
+                   [rng.uniform(.07, .11), rng.uniform(.04, .07)], (0, 1, 0),
+                   'chaff_pale' if side < 0 else 'chaff')
+        top = Vector((side * .3, -side * .16, 1.0))
+        ear('hive_weight', top - Vector((0, 0, .05)), top + Vector((side * .02, 0, .07)), .085, 'hive_stone')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -474,6 +517,8 @@ def build():
         kit_common.export_static('reed_bundle', str(OUT), report=shaded, strength=.34)
         fig_tree()
         kit_common.export_static('fig_tree', str(OUT), report=shaded, strength=.36)
+        beehive()
+        kit_common.export_static('beehive', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

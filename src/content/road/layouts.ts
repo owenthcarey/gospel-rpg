@@ -170,6 +170,15 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       ...[-17, 17].flatMap((x) =>
         [-10, 0, 10].map((z) => ({ asset: 'olive' as const, x, z, scale: 1.4 })),
       ),
+      // The farm's bees, in clay hives stacked against the sunny side of the pasture wall,
+      // their lids to the south.
+      {
+        asset: 'beehive',
+        x: 10,
+        z: -7.9,
+        rotation: Math.PI,
+        blocks: { width: 1.1, depth: 0.4 },
+      },
     ],
     // Wheat beside the road in, as the road to any farm runs through its fields. Clear of
     // the shade where travelers rest, the goats' ground across the road and every path.

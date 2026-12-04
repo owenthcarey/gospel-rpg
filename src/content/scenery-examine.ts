@@ -37,6 +37,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   split_olive: { name: 'Olive tree', text: 'Split by age, and still growing anyway.' },
   cypress: { name: 'Cypress tree', text: 'A tall, dark tree, pointing straight up.' },
   palm: { name: 'Palm tree', text: 'A palm tree, leaning toward the water.' },
+  beehive: {
+    name: 'Beehives',
+    text: 'Clay hives stacked under thatch. The bees are busy, and take no notice of you.',
+  },
   fig_tree: { name: 'Fig tree', text: 'Broad leaves for shade, and the first figs of the year.' },
   boat: { name: 'Fishing boat', text: 'A wooden fishing boat, drawn up on the stones.' },
   nets: { name: 'Nets', text: 'Nets spread out to dry.' },
