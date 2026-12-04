@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Both faces in a conversation · 2026-12-04
+
+Speaking with someone kept the camera's own bearing, so a traveler who walked up from the camera's side stood squarely in front of the person and hid them: at the olive shade Leah was hidden behind the traveler's back for her whole conversation, and olive crowns near the camera walled off the bottom of the shot. The conversation camera now turns, only when it must and on the side it was already on, until the line between the two is at least 60° off its view, and leaves low across the near part of a conversation shot fade as leaves in its way already did. Walls and buildings keep their own fade. `tests/unit/conversation-side.test.ts` holds both. Checked in game with Leah, Ruth and Simon.
+
 ## Reed beds that run into the water · 2026-12-04
 
 At the reed landing each reed bed's mud showed as a dark raised slab, its downhill side standing out over the falling shore like the side of a planter, so the reeds looked potted along the water's edge. The mud's skirt now falls about two in five instead of nearly one in one, widening only below the ground, so it meets the water as a sloping bank. Rebuilt with `npm run assets:build:shore`; the kit's four other models came out byte for byte the same. Checked in game at the reed landing.

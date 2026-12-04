@@ -1870,8 +1870,15 @@ export class World {
           : undefined;
     this.wildlife?.clearSight(cameraPoint, participants);
     for (const o of this.occluders) {
+      // Leaves low across the near corners of a dialogue shot fade as well.
       const blocks = participants
-        ? participants.some((point) => this.scenerySightline.blocks(o.meshes, cameraPoint, point))
+        ? participants.some((point) =>
+            this.scenerySightline.blocks(o.meshes, cameraPoint, point),
+          ) ||
+          (o.kind === 'foliage' &&
+            this.scenerySightline.foreground(o.meshes, cameraPoint, participants, (mesh) =>
+              this.camera.isInFrustum(mesh),
+            ))
         : this.scenerySightline.blocks(o.meshes, cameraPoint, focus);
       // Live dialogue needs a clearer window through leaves to frame both people.
       // Architecture and fabric retain their existing fade.

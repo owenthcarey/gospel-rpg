@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+import { Scene } from '@babylonjs/core/scene';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
+import { FOREGROUND_SHARE, ScenerySightline } from '../../src/scene/environment/occlusion';
+import {
+  CONVERSATION_SIDE_ANGLE,
+  conversationAlpha,
+} from '../../src/scene/presentation/conversation';
+
+/** The angle between the camera's look and the line between the two, from 0 to a right angle. */
+function offLine(alpha: number, a: Vector3, b: Vector3): number {
+  const look = new Vector3(Math.cos(alpha), 0, Math.sin(alpha)),
+    line = b.subtract(a).normalize();
+  return Math.acos(Math.min(1, Math.abs(Vector3.Dot(look, line))));
+}
+const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+describe('The conversation camera', () => {
+  const leah = new Vector3(-5.1, 0, -2.2);
+
+  it('keeps the player’s own view when both people are already in sight', () => {
+    for (const alpha of [-2.4, -1.2, 0.3, 1.1, 2.9]) {
+      const traveler = leah.add(new Vector3(Math.cos(alpha + 1.2), 0, Math.sin(alpha + 1.2)));
+      expect(conversationAlpha(alpha, leah, traveler)).toBe(alpha);
+    }
+  });
+
+  it('turns the least it can when one would stand in front of the other', () => {
+    // From every side, standing in line with the camera or nearly so.
+    for (let alpha = -Math.PI; alpha < Math.PI; alpha += 0.37)
+      for (const skew of [0, 0.15, -0.3, Math.PI, Math.PI - 0.2]) {
+        const traveler = leah.add(
+          new Vector3(Math.cos(alpha + skew), 0, Math.sin(alpha + skew)).scale(1.1),
+        );
+        const turned = conversationAlpha(alpha, leah, traveler);
+        expect(offLine(turned, leah, traveler)).toBeCloseTo(CONVERSATION_SIDE_ANGLE, 6);
+        // Only as far as needed, and on the side the camera was already on.
+        const turn = Math.abs(wrap(turned - alpha));
+        expect(turn).toBeLessThanOrEqual(CONVERSATION_SIDE_ANGLE + 1e-9);
+        expect(turn).toBeCloseTo(CONVERSATION_SIDE_ANGLE - offLine(alpha, leah, traveler), 6);
+      }
+  });
+
+  it('leaves the view alone for people standing in the same place', () => {
+    expect(conversationAlpha(0.7, leah, leah.add(new Vector3(0.1, 0, 0.1)))).toBe(0.7);
+  });
+
+  it('is the orbit every conversation is framed from', () => {
+    const source = readFileSync('src/scene/presentation/conversation.ts', 'utf8');
+    expect(source).toContain('conversationAlpha(this.bookmark.alpha, a, b),');
+  });
+});
+
+describe('Leaves in the near corners of a conversation shot', () => {
+  it('fade when well in front of both people and in view, and only then', () => {
+    const engine = new NullEngine();
+    try {
+      const scene = new Scene(engine),
+        sight = new ScenerySightline();
+      const camera = new Vector3(0, 6, -8),
+        people = [new Vector3(-0.5, 0, 0), new Vector3(0.5, 0, 0)];
+      const crown = (x: number, y: number, z: number) => {
+        const mesh = CreateBox('crown', { size: 1.2 }, scene);
+        mesh.position.set(x, y, z);
+        return [mesh];
+      };
+      const always = () => true,
+        never = () => false;
+      // Low across the near corner, a few metres from the camera.
+      expect(sight.foreground(crown(2.5, 3.5, -5), camera, people, always)).toBe(true);
+      // Out of frame, it hides nothing.
+      expect(sight.foreground(crown(2.5, 3.5, -5), camera, people, never)).toBe(false);
+      // Beside or behind the people it is part of the scene.
+      expect(sight.foreground(crown(2.5, 1, 0), camera, people, always)).toBe(false);
+      expect(sight.foreground(crown(0, 2, 3), camera, people, always)).toBe(false);
+      // A great crown just behind them reaches toward the camera, but stands behind them.
+      const great = crown(0, 2, 1.5);
+      great[0]!.scaling.setAll(6);
+      expect(sight.foreground(great, camera, people, always)).toBe(false);
+      // Hidden scenery is never foreground.
+      const hidden = crown(2.5, 3.5, -5);
+      hidden[0]!.isVisible = false;
+      expect(sight.foreground(hidden, camera, people, always)).toBe(false);
+      expect(FOREGROUND_SHARE).toBeLessThan(1);
+    } finally {
+      engine.dispose();
+    }
+  });
+
+  it('fade only for dialogue, and only leaves', () => {
+    const source = readFileSync('src/scene/world.ts', 'utf8');
+    expect(source).toMatch(
+      /participants\s*\?[^:]*\|\|\s*\(o\.kind === 'foliage' &&\s*this\.scenerySightline\.foreground\(/,
+    );
+  });
+});
