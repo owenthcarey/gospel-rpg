@@ -28,7 +28,12 @@ describe('The landing shores have one rounded coast', () => {
   it('is the same coast in the water and under it', () => {
     const world = readFileSync('src/scene/world.ts', 'utf8');
     expect(world).toMatch(/blend: afloat \? 0 : SHORE_BLEND/);
-    expect(world).toMatch(/smoothUnion\(landing!, beyond!, SHORE_BLEND\)/);
+    // The lake bed, the crossing's banks and the maps all read the one coast.
+    expect(world).toContain("coastDistance('reed-landing', p)");
+    expect(world).toContain("coastDistance('galilee-water', p)");
+    expect(readFileSync('src/content/lake/coast.ts', 'utf8')).toMatch(
+      /smoothUnion\(landing!, beyond!, SHORE_BLEND\)/,
+    );
     expect(readFileSync('src/scene/presentation/water.ts', 'utf8')).toMatch(/uniform float blend;/);
   });
 });

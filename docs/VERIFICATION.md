@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Maps that know the lake · 2026-12-04
+
+The minimap and local map of the sheltered cove were all grass, with no water round three sides of it; the open lake's was a plain blue square with its islet, its headland and the cove's shore rock drawn as the dark walled blocks that mark buildings. Every region drawn from a layout drew its trees and rocks that way too, or not at all. The coast now lives in `src/content/lake/coast.ts`, read by the world's lake bed and banks and by the maps. On the lake's three maps water and a sand edge are drawn where the water shader puts them. Trees are drawn as crowns, as on Capernaum's map, rocks as boulders to their size, and landing stages as planks. The walled blocks remain for what is built. `tests/unit/layout-map.test.ts` holds the coast, the glyphs and the maps; `tests/unit/coast.test.ts` holds the shared coast. Checked in game afloat, at the cove and at the roadside farm; the minimap, map, lake and render specs pass on desktop and phone.
+
 ## A host's name over the host · 2026-12-04
 
 On the way home, each return place stands a metre from the person it returns to. Standing there, the place's name took the space over Leah's head and pushed hers up over the drying rack, as if the rack were Leah. A nearby person already kept their space over a nearest place at the very same point; now they do over one within a step (`SHARED_SPOT`, 1.25 m), and the place's name moves instead. `tests/unit/interface-hud.test.ts` holds Leah and her room to it. Checked in game at the olive shade; the label specs pass on desktop and phone.

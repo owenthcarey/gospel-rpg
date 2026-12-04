@@ -26,6 +26,7 @@ import { regions } from '../../content/regions';
 import { activeInteractables } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
+import { builtObstacles, coastLayer, sceneryLayer } from '../layout-map';
 import { heldItemStatus } from './item-status';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
@@ -142,13 +143,14 @@ export function neighborhoodMap(
   if (!layout) return;
   const min = layout.bounds.min,
     max = layout.bounds.max,
-    scale = 192 / (max - min);
+    scale = 192 / (max - min),
+    frame = { min, max, scale };
   const x = (v: number) => (v - min) * scale,
     z = (v: number) => (max - v) * scale;
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${layout.inside ? '#8a7d68' : '#6c8a41'}"/>${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
     layout.fields ?? []
   )
     .map((f) =>
@@ -163,9 +165,15 @@ export function neighborhoodMap(
     )
     .join(
       '',
-    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${[...layout.obstacles, ...decorFootprints(layout.decor)].map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${regionMapIcons(
-    s.region,
+    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${builtObstacles(
+    [...layout.obstacles, ...decorFootprints(layout.decor)],
+    layout.decor,
   )
+    .map(
+      (o) =>
+        `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`,
+    )
+    .join('')}${sceneryLayer(layout.decor, frame)}${regionMapIcons(s.region)
     .map(
       (i) =>
         `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${x(i.at.x)},${z(i.at.z)})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,

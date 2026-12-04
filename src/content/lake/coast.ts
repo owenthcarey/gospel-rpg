@@ -1,0 +1,64 @@
+/**
+ * Where the lake meets the land in the crossing's three places: the reed landing and the
+ * sheltered cove, each a box of land beside the lake, and the open water between its banks.
+ * The world shapes its floor and its water shader's shore from these, and the maps draw them.
+ */
+import type { Point } from '../../game/types';
+
+export interface LandBox {
+  x: number;
+  z: number;
+  halfX: number;
+  halfZ: number;
+}
+
+/** Signed distance to an axis-aligned box of land: negative inside. */
+export function boxDistance(p: Point, box: LandBox): number {
+  const ex = Math.abs(p.x - box.x) - box.halfX,
+    ez = Math.abs(p.z - box.z) - box.halfZ;
+  return Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) + Math.min(Math.max(ex, ez), 0);
+}
+
+/** The union of two distances, rounded over `blend` meters where they meet; matches the shader. */
+export function smoothUnion(a: number, b: number, blend: number): number {
+  if (blend <= 0) return Math.min(a, b);
+  const h = Math.max(blend - Math.abs(a - b), 0) / blend;
+  return Math.min(a, b) - h * h * blend * 0.25;
+}
+
+/** Irregular coast margin shared with the water shader's shore distance. */
+export function coastMargin(p: Point): number {
+  return (
+    1.2 +
+    0.8 * Math.sin(p.x * 0.35 + Math.sin(p.z * 0.21) * 2) +
+    0.45 * Math.sin(p.z * 0.47 + p.x * 0.13)
+  );
+}
+
+/** The lake shores' land: the landing itself, and everything north of it. */
+export const SHORE_LAND: readonly LandBox[] = [
+  { x: 0, z: 3, halfX: 14, halfZ: 11 },
+  { x: 0, z: 513, halfX: 1000, halfZ: 500 },
+];
+/** Meters over which the landing's land rounds into the far shore's. */
+export const SHORE_BLEND = 4;
+/** Afloat: the west and east banks, and the islet of the split rock. */
+export const CROSSING_LAND: readonly LandBox[] = [
+  { x: -40, z: 0, halfX: 18, halfZ: 50 },
+  { x: 40, z: 0, halfX: 18, halfZ: 50 },
+  { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
+];
+
+/**
+ * Signed distance from the water's edge in a lake region, negative on land; undefined for a
+ * region without lake water. The same coast the water shader draws.
+ */
+export function coastDistance(region: string, p: Point): number | undefined {
+  if (region === 'galilee-water')
+    return Math.min(...CROSSING_LAND.map((box) => boxDistance(p, box))) - coastMargin(p);
+  if (region === 'reed-landing' || region === 'sheltered-cove') {
+    const [landing, beyond] = SHORE_LAND.map((box) => boxDistance(p, box));
+    return smoothUnion(landing!, beyond!, SHORE_BLEND) - coastMargin(p);
+  }
+  return undefined;
+}

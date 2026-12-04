@@ -5,15 +5,13 @@ import { examineText } from '../content/examine';
 import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
 import { WaterPresentation } from './presentation/water';
+import { CROSSING_LAND, SHORE_BLEND, SHORE_LAND, coastDistance } from '../content/lake/coast';
 import {
   wornPaths,
   flagstoneFloor,
   shorelineBank,
   paintGround,
   backdropTerrain,
-  coastMargin,
-  boxDistance,
-  smoothUnion,
   groundColor,
   floorHeight,
   type GroundStyle,
@@ -182,13 +180,6 @@ function groundStyle(region: string): GroundStyle {
   if (['reed-landing', 'sheltered-cove'].includes(region)) return 'shore';
   return 'village';
 }
-
-/** The lake shores' land: the landing itself, and everything north of it. */
-const SHORE_LAND = [
-  { x: 0, z: 3, halfX: 14, halfZ: 11 },
-  { x: 0, z: 513, halfX: 1000, halfZ: 500 },
-] as const;
-const SHORE_BLEND = 4;
 
 export class World {
   grid: WalkGrid;
@@ -772,13 +763,7 @@ export class World {
       z: afloat ? 0 : -60,
       y: afloat ? -0.04 : -0.12,
       interactive: afloat,
-      land: afloat
-        ? [
-            { x: -40, z: 0, halfX: 18, halfZ: 50 },
-            { x: 40, z: 0, halfX: 18, halfZ: 50 },
-            { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
-          ]
-        : SHORE_LAND,
+      land: afloat ? CROSSING_LAND : SHORE_LAND,
       coast: 1,
       // The landing's land meets the far shore's in a bay; round it as the floor below is rounded.
       blend: afloat ? 0 : SHORE_BLEND,
@@ -786,14 +771,7 @@ export class World {
     this.stage.attachWater(this.water);
     if (afloat) {
       // Banks and the islet share the water shader's irregular coast, so foam meets real land.
-      const box = (p: Point, cx: number, cz: number, hx: number, hz: number) => {
-        const ex = Math.abs(p.x - cx) - hx,
-          ez = Math.abs(p.z - cz) - hz;
-        return Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) + Math.min(Math.max(ex, ez), 0);
-      };
-      const coast = (p: Point) =>
-        Math.min(box(p, -40, 0, 18, 50), box(p, 40, 0, 18, 50), box(p, -5, 3, 2.5, 2)) -
-        coastMargin(p);
+      const coast = (p: Point) => coastDistance('galilee-water', p)!;
       const land = (p: Point) => coast(p) < 0;
       for (const [x, z, width, depth] of [
         // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
@@ -981,8 +959,7 @@ export class World {
     // water shader's own, so the floor meets the water inside its foam, along a smooth coast.
     for (let i = 0; i < positions.length; i += 3) {
       const p = { x: positions[i]!, z: positions[i + 2]! };
-      const [landing, beyond] = SHORE_LAND.map((box) => boxDistance(p, box));
-      const out = smoothUnion(landing!, beyond!, SHORE_BLEND) - coastMargin(p);
+      const out = coastDistance('reed-landing', p)!;
       positions[i + 1] = out <= 0 ? 0 : -0.55 * Math.min(1, out / 0.9);
     }
     const normals: number[] = [];
