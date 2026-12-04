@@ -4,9 +4,13 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
+import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
+import { isLand, obstacles } from '../../src/content/region';
 import { CREATURE_CALLS, CREATURE_KINDS, regionWildlife, waters } from '../../src/content/wildlife';
-import type { Settings } from '../../src/game/types';
-import { CALL, FLIGHT, callAt } from '../../src/game/wildlife';
+import { smoothPath, stepPath } from '../../src/game/navigation';
+import { WalkGrid, findPath } from '../../src/game/pathfinding';
+import { newGame, type Point, type Settings } from '../../src/game/types';
+import { CALL, FLIGHT, callAt, type Companion } from '../../src/game/wildlife';
 import { WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
@@ -273,6 +277,100 @@ describe('animals in the scene', () => {
     const after = market.at(dog.id)!;
     expect(Math.hypot(after.x - traveler.x, after.z - traveler.z)).toBeLessThan(2.2);
   });
+
+  it.each(['capernaum', 'capernaum-lanes', 'nain-gate'] as const)(
+    'never leaves the dog of %s standing off its ground, twenty minutes of a traveler wandering',
+    (region) => {
+      const layout = campaignLayout(region);
+      const grid = layout
+        ? new WalkGrid(
+            layoutObstacles({ ...newGame(), region }),
+            layout.terrain,
+            layout.bounds.min,
+            layout.bounds.max,
+          )
+        : new WalkGrid([...obstacles], isLand);
+      const asked: number[] = [];
+      let now = 0;
+      const activity = new WildlifeActivity(
+        library,
+        region,
+        (p) => grid.walkable(p),
+        flat,
+        undefined,
+        waters[region],
+        (from, to) => {
+          asked.push(now);
+          return smoothPath(grid, from, findPath(grid, from, to));
+        },
+      );
+      const placed = regionWildlife(region);
+      const home = placed.find((c) => c.asset === 'dog')!;
+      const tethered = placed.find((c) => c.roam === 0)!;
+      // The dog's own rules, read where the scene keeps them: only to tell following from not.
+      const dog = (
+        activity as unknown as {
+          creatures: { placement: { id: string }; companion?: Companion }[];
+        }
+      ).creatures.find((c) => c.placement.id === home.id)!;
+      // A seeded traveler who keeps walking to somewhere near the dog, the donkey or anywhere.
+      let seed = 12345 + region.length;
+      const random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      let traveler: Point = grid.nearest({ x: home.x + 1, z: home.z + 1 })!;
+      let path: Point[] = [];
+      let wait = 0;
+      let followed = 0;
+      let before = 0;
+      let adrift = -1;
+      let longest = 0;
+      const dt = 1 / 60;
+      for (let frame = 0; frame < 60 * 60 * 20; frame++) {
+        now = frame * dt;
+        if (path.length) ({ position: traveler, path } = stepPath(traveler, path, dt, 3.25));
+        else if (wait > 0) wait -= dt;
+        else {
+          const roll = random();
+          const about = roll < 0.45 ? home : roll < 0.75 ? tethered : { x: 0, z: 0 };
+          const span = roll < 0.75 ? 9 : 20;
+          const target = {
+            x: about.x + (random() - 0.5) * 2 * span,
+            z: about.z + (random() - 0.5) * 2 * span,
+          };
+          path = smoothPath(grid, traveler, findPath(grid, traveler, target));
+          wait = random() * 6;
+        }
+        activity.tick(dt, traveler);
+        const at = activity.at(home.id)!;
+        expect(Number.isFinite(at.x) && Number.isFinite(at.z)).toBe(true);
+        const interest = dog.companion!.interest;
+        if (before <= 0 && interest > 0) followed++;
+        before = interest;
+        // Off its own ground with nobody to follow, it should be on its way home.
+        if (Math.hypot(at.x - home.x, at.z - home.z) > home.roam && interest <= 0) {
+          if (adrift < 0) adrift = now;
+          longest = Math.max(longest, now - adrift);
+        } else adrift = -1;
+        // And it never stands inside an animal that keeps its place.
+        const still = activity.at(tethered.id)!;
+        expect(Math.hypot(at.x - still.x, at.z - still.z)).toBeGreaterThan(0.85);
+      }
+      expect(followed).toBeGreaterThan(8);
+      // A walk home takes a few seconds; standing stuck took a minute and more.
+      expect(longest).toBeLessThan(25);
+      // Never more than a few requests for a way in any one second.
+      let busiest = 0;
+      for (let i = 0, j = 0; i < asked.length; i++) {
+        while (asked[i]! - asked[j]! > 1) j++;
+        busiest = Math.max(busiest, i - j + 1);
+      }
+      expect(busiest).toBeLessThanOrEqual(4);
+    },
+    // Seventy-two thousand frames: quick alone, slow beside a browser run.
+    60_000,
+  );
 
   it("drops a hen's alarm when Reduce motion stops it mid-scurry", () => {
     const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
