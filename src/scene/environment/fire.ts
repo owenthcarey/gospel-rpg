@@ -50,6 +50,47 @@ export function flamePose(i: number, time: number, still = false): FlamePose {
   };
 }
 
+/** How a fire differs from the driftwood fire on the shore, which is the default. */
+export interface FireShape {
+  /** How large it burns beside the shore fire, which is 1. */
+  size?: number;
+  /** Meters its light reaches along the ground. */
+  reach?: number;
+  /** Height of the surface its light falls on; the fire's own foot unless given. */
+  floor?: number;
+  /** The heading it faces, for a fire that has a front. */
+  facing?: number;
+  /** Meters its pool of light is thrown before it along `facing`, clear of what holds it. */
+  thrown?: number;
+  /**
+   * For a fire seen through an oven's mouth: its tongues are drawn flat across the opening
+   * it faces, as the classic games paint a fire onto a wall.
+   */
+  flat?: boolean;
+}
+
+/** Where tongue `i` stands across an oven's mouth: three orange behind, two yellow before. */
+export function mouthOffset(i: number): { across: number; out: number } {
+  return i >= 3
+    ? { across: (i - 3.5) * 0.26, out: 0.003 * (i + 1) + 0.001 }
+    : { across: (i - 1) * 0.3, out: 0.003 * (i + 1) };
+}
+
+interface Turned {
+  x: number;
+  z: number;
+  rotation?: number;
+}
+/** The point `ahead` meters in front of a prop: every kit model fronts the same way. */
+const before = (prop: Turned, ahead: number): Point => ({
+  x: prop.x + Math.sin(prop.rotation ?? 0) * ahead,
+  z: prop.z + Math.cos(prop.rotation ?? 0) * ahead,
+});
+/** Where an oven's mouth is: on the face of the clay, 0.815 m from its middle. */
+export const ovenMouth = (oven: Turned): Point => before(oven, 0.815);
+/** Where a lamp's wick is: at the end of its nozzle, 0.115 m from the middle of the stand. */
+export const lampWick = (lamp: Turned): Point => before(lamp, 0.115);
+
 /** How brightly the fire lights the ground at `time`, 0–1: it wavers but never goes dark. */
 export function glowStrength(time: number, still = false): number {
   if (still) return 0.82;
@@ -76,7 +117,9 @@ export class Fire {
     scene: Scene,
     readonly at: Point,
     private y: number,
+    private shape: FireShape = {},
   ) {
+    const reach = shape.reach ?? GLOW_REACH;
     // One tongue: a square foot drawn in to a point, a unit tall.
     this.flames = new Mesh('fire-flames', scene);
     const tongue = new VertexData();
@@ -106,7 +149,7 @@ export class Fire {
     const indices: number[] = [];
     for (let i = 0; i < rim; i++) {
       const a = (i / rim) * Math.PI * 2;
-      positions.push(Math.cos(a) * GLOW_REACH, 0, Math.sin(a) * GLOW_REACH);
+      positions.push(Math.cos(a) * reach, 0, Math.sin(a) * reach);
       tints.push(1, 0.5, 0.16, 0);
       indices.push(0, 1 + ((i + 1) % rim), 1 + i);
     }
@@ -125,7 +168,13 @@ export class Fire {
     this.glow.material = light;
     this.glow.hasVertexAlpha = true;
     this.glow.isPickable = false;
-    this.glow.position.set(at.x, y + 0.03, at.z);
+    // An oven or a lamp in a corner throws its light before it, not under it or through a wall.
+    const thrown = shape.thrown ?? 0;
+    this.glow.position.set(
+      at.x + Math.sin(shape.facing ?? 0) * thrown,
+      (shape.floor ?? y) + 0.03,
+      at.z + Math.cos(shape.facing ?? 0) * thrown,
+    );
     this.tick(0, false);
   }
   // Reused every frame so the fire never adds garbage.
@@ -134,11 +183,28 @@ export class Fire {
   private position = new Vector3();
   private matrix = Matrix.Identity();
   tick(time: number, reduced: boolean): void {
+    const { size = 1, facing = 0, flat } = this.shape;
     for (let i = 0; i < FLAMES; i++) {
       const pose = flamePose(i, time, reduced);
-      this.scale.set(pose.width, pose.height, pose.width);
-      Quaternion.RotationYawPitchRollToRef(pose.turn, pose.lean, 0, this.rotation);
-      this.position.set(this.at.x + pose.dx, this.y + 0.07, this.at.z + pose.dz);
+      if (!flat) {
+        this.scale.set(pose.width * size, pose.height * size, pose.width * size);
+        Quaternion.RotationYawPitchRollToRef(pose.turn, pose.lean, 0, this.rotation);
+        this.position.set(
+          this.at.x + pose.dx * size,
+          this.y + 0.07 * size,
+          this.at.z + pose.dz * size,
+        );
+      } else {
+        // Flat against the opening: no depth to speak of, swaying only from side to side.
+        const { across, out } = mouthOffset(i);
+        this.scale.set(pose.width * size, pose.height * size, 0.004);
+        Quaternion.RotationYawPitchRollToRef(facing, 0, pose.lean, this.rotation);
+        this.position.set(
+          this.at.x + Math.cos(facing) * across * size + Math.sin(facing) * out,
+          this.y,
+          this.at.z - Math.sin(facing) * across * size + Math.cos(facing) * out,
+        );
+      }
       Matrix.ComposeToRef(this.scale, this.rotation, this.position, this.matrix).copyToArray(
         this.matrices,
         i * 16,

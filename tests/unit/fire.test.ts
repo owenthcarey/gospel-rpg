@@ -2,14 +2,19 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { campaignLayout } from '../../src/content/campaign/layouts';
+import { neighborhoodPlaces } from '../../src/content/campaign/places';
 import { explorationAssets } from '../../src/content/inventories';
 import { sceneryExamine } from '../../src/content/scenery-examine';
+import { bakehouseLayout, houseLayout } from '../../src/content/campaign/layouts';
 import {
   FLAMES,
   Fire,
   GLOW_REACH,
   flamePose,
   glowStrength,
+  lampWick,
+  mouthOffset,
+  ovenMouth,
 } from '../../src/scene/environment/fire';
 
 describe('a burning fire', () => {
@@ -108,6 +113,111 @@ describe('the fire in the scene', () => {
     fire.dispose();
     expect(fire.flames.isDisposed()).toBe(true);
     expect(fire.glow.isDisposed()).toBe(true);
+  });
+
+  it('paints a small fire flat across the mouth of the bakehouse oven', () => {
+    const oven = bakehouseLayout.decor.find((d) => d.asset === 'oven')!;
+    const mouth = ovenMouth(oven);
+    // The mouth faces the room, on the face of the oven and not inside the clay.
+    expect(mouth.x).toBeCloseTo(oven.x, 6);
+    expect(mouth.z).toBeLessThan(oven.z - 0.8);
+    expect(oven.z - mouth.z).toBeLessThan(0.83);
+    expect(ovenMouth({ x: 2, z: 3 })).toEqual({ x: 2, z: 3 + 0.815 });
+    expect(ovenMouth({ x: 2, z: 3, rotation: Math.PI / 2 }).x).toBeCloseTo(2.815, 6);
+    const facing = oven.rotation!;
+    const fire = new Fire(scene, mouth, 0.3, {
+      size: 0.55,
+      reach: 1,
+      floor: 0.14,
+      facing,
+      thrown: 0.45,
+      flat: true,
+    });
+    // Its light is thrown out of the mouth onto the hearth stone, and none of it up the wall.
+    expect(fire.glow.position.x).toBeCloseTo(mouth.x, 6);
+    expect(fire.glow.position.y).toBeCloseTo(0.14 + 0.03, 6);
+    expect(fire.glow.position.z).toBeCloseTo(mouth.z - 0.45, 6);
+    expect(fire.glow.getBoundingInfo().boundingBox.maximum.x).toBeCloseTo(1, 6);
+    for (const time of [0, 0.9, 2.3, 7.1]) {
+      fire.tick(time, false);
+      for (let i = 0; i < FLAMES; i++) {
+        const m = fire.matrices.slice(i * 16, i * 16 + 16);
+        const pose = flamePose(i, time);
+        // Every tongue stands within the dark opening: 0.56 m wide and 0.65 m tall.
+        const foot = pose.width * 0.55;
+        expect(Math.abs(m[12]! - mouth.x) + foot / 2).toBeLessThan(0.28);
+        expect(m[13]).toBeCloseTo(0.3, 6);
+        expect(0.3 + pose.height * 0.55).toBeLessThan(0.875);
+        // Just proud of the mouth and never inside the room.
+        expect(mouth.z - m[14]!).toBeGreaterThan(0);
+        expect(mouth.z - m[14]!).toBeLessThan(0.02);
+        // Flat: thin from front to back, as tall and broad as the tongue is.
+        expect(Math.hypot(m[8]!, m[9]!, m[10]!)).toBeCloseTo(0.004, 9);
+        expect(Math.hypot(m[4]!, m[5]!, m[6]!)).toBeCloseTo(pose.height * 0.55, 6);
+        expect(Math.hypot(m[0]!, m[1]!, m[2]!)).toBeCloseTo(foot, 6);
+        // It sways across the opening, never out of its plane.
+        expect(m[6]).toBeCloseTo(0, 9);
+      }
+    }
+    // The yellow stands in front of the orange, so neither flickers through the other.
+    expect(mouthOffset(3).out).toBeGreaterThan(mouthOffset(2).out);
+    expect(new Set([0, 1, 2, 3, 4].map((i) => mouthOffset(i).out)).size).toBe(5);
+    fire.tick(3, true);
+    const held = [...fire.matrices];
+    fire.tick(8, true);
+    expect([...fire.matrices]).toEqual(held);
+    expect(sceneryExamine('oven')?.text).toContain('fire');
+    fire.dispose();
+  });
+
+  it('lights a lamp on its stand by the far wall of the gathering house', () => {
+    const lamps = houseLayout.decor.filter((d) => d.asset === 'lampstand');
+    expect(lamps).toHaveLength(1);
+    const [lamp] = lamps;
+    // Against a wall, off the floor people cross, with an obstacle on it.
+    expect(houseLayout.terrain(lamp!)).toBe(true);
+    expect(Math.min(6 - Math.abs(lamp!.x), 6 - lamp!.z)).toBeLessThan(1.2);
+    expect(
+      houseLayout.obstacles.some(
+        (o) => 'width' in o && o.x === lamp!.x && o.z === lamp!.z && o.width <= 0.8,
+      ),
+    ).toBe(true);
+    // The nozzle is turned to the room: the wick is nearer the middle than the stand is.
+    const wick = lampWick(lamp!);
+    expect(Math.hypot(wick.x - lamp!.x, wick.z - lamp!.z)).toBeCloseTo(0.115, 6);
+    expect(Math.hypot(wick.x, wick.z)).toBeLessThan(Math.hypot(lamp!.x, lamp!.z) - 0.1);
+    const shape = { size: 0.22, reach: 1.45, floor: 0, facing: lamp!.rotation!, thrown: 0.9 };
+    const fire = new Fire(scene, wick, 1.03, shape);
+    // One small flame over the wick, no bigger than a hand.
+    for (let i = 0; i < FLAMES; i++) {
+      const m = fire.matrices.slice(i * 16, i * 16 + 16);
+      expect(Math.hypot(m[12]! - wick.x, m[14]! - wick.z)).toBeLessThan(0.04);
+      expect(m[13]).toBeGreaterThan(1.03);
+      expect(m[13]).toBeLessThan(1.06);
+      expect(Math.hypot(m[4]!, m[5]!, m[6]!)).toBeLessThan(0.18);
+    }
+    // Its light pools on the floor before it and stops at the walls, 5.85 m from the middle.
+    const pool = fire.glow.position;
+    expect(pool.y).toBeCloseTo(0.03, 6);
+    for (const along of [pool.x, pool.z]) expect(Math.abs(along) + shape.reach).toBeLessThan(5.85);
+    expect(Math.hypot(pool.x - wick.x, pool.z - wick.z)).toBeCloseTo(0.9, 6);
+    expect(explorationAssets('gathering-house')).toContain('lampstand');
+    expect(explorationAssets('bakehouse')).not.toContain('lampstand');
+    expect(sceneryExamine('lampstand')?.name).toBe('Lamp');
+    // A room's camera starts 0.45 rad round from the door. A marker hung as high as the roof
+    // beams covers whatever stands up to four meters behind it on screen and takes its
+    // clicks, so no place is in front of the lamp and within a meter of its line.
+    const view = { x: Math.sin(0.45), z: Math.cos(0.45) };
+    for (const place of neighborhoodPlaces['gathering-house']) {
+      const behind = (lamp!.x - place.x) * view.x + (lamp!.z - place.z) * view.z;
+      const aside = Math.abs((lamp!.x - place.x) * view.z - (lamp!.z - place.z) * view.x);
+      expect(behind > 0 && behind < 4 && aside < 1, place.id).toBe(false);
+    }
+    // The far corner, where the lamp first stood, fails this: it is behind the roof beams.
+    const beams = neighborhoodPlaces['gathering-house'].find((p) => p.id === 'beam-note')!;
+    expect((5 - beams.x) * view.x + (5 - beams.z) * view.z).toBeLessThan(4);
+    expect(Math.abs((5 - beams.x) * view.z - (5 - beams.z) * view.x)).toBeLessThan(1);
+    fire.dispose();
   });
 
   it('burns in the evening cove, on closed ground with room to walk round it', () => {

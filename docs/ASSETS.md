@@ -280,14 +280,16 @@ That command exports the eight GLBs and runs `pack_palette.py`, `prune_channels.
 
 **Contract.** `src/content/assets.ts` lists them as `kind: 'creature'` with a 900-triangle cap. `tests/unit/assets.test.ts` requires one skin, one primitive, the three clips, a mesh named `<id>_mesh`, movement in `Walk`, a lowered head in `Graze` and stillness in `Idle`. The models are 62,028 (goat), 65,244 (sheep), 67,832 (donkey), 49,032 (hen), 49,948 (duck), 62,760 (dog), 28,364 (gull) and 63,432 (cat) bytes; the **106-model catalog totals 6,367,464 bytes (6.07 MiB)** against the unchanged 7.5 MiB cap. Capernaum shows six of the eight kinds (its flocks are sheep; goats keep to the road, the farm and the landings, and the cat to the bakehouse, the lanes and the farm, which have room for it), which leaves its download **784,200 bytes** over the RFC-010 inventory: 2,232 bytes inside the 768 KiB regional allowance, so the gull's clips hold every channel still that does not need to move.
 
-## Shore fire
+## Shore fire and lamp
 
-`tools/blender/fire.py` builds one static prop, `campfire`: nine stones in a ring, an ash bed, four driftwood logs leaned together and burnt black where they meet, a few embers and a spare length of driftwood. It was modelled and reviewed through Blender MCP and is rebuilt headlessly with:
+`tools/blender/fire.py` builds two static props. The first is `campfire`: nine stones in a ring, an ash bed, four driftwood logs leaned together and burnt black where they meet, a few embers and a spare length of driftwood. It was modelled and reviewed through Blender MCP and is rebuilt headlessly with:
 
 ```sh
 npm run assets:build:fire
 ```
 
-That command exports the one GLB and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on it alone; the full `npm run assets:build` includes the recipe after `animals.py`. The source scene is `assets/source/fire-kit.blend` and a build report goes to ignored `artifacts/fire/`. The shading bake is lighter than the kit's usual (0.2), so the hollow between the logs does not read as a dark pit under the flames.
+That command exports the kit's GLBs and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on them alone; the full `npm run assets:build` includes the recipe after `animals.py`. The source scene is `assets/source/fire-kit.blend` and a build report goes to ignored `artifacts/fire/`. The shading bake is lighter than the kit's usual (0.2), so the hollow between the logs does not read as a dark pit under the flames.
 
 The model is only what is left when the fire is out: 492 triangles and **37,056 bytes**. The flames, the light on the ground and the smoke are drawn by the game (see `scene/environment/fire.ts`), so they add nothing to any download. With it the **107-model catalog totals 6,404,520 bytes (6.11 MiB)** against the unchanged 7.5 MiB cap; only the sheltered cove loads it, which leaves that region 358,220 bytes of its 768 KiB allowance.
+
+The same recipe builds `lampstand`: a clay oil lamp, its nozzle to the front, on a turned wooden stand a little over a meter tall. It is 332 triangles and **21,328 bytes**, and stands by the far wall of the gathering house, which keeps 521,684 bytes of its allowance. The game stands a small flame on the wick (`LAMP_WICK` in the recipe, `lampWick` in `scene/environment/fire.ts`; change them together). With it the **108-model catalog totals 6,425,848 bytes (6.13 MiB)**. Rebuilding the kit leaves `campfire.glb` byte-identical.

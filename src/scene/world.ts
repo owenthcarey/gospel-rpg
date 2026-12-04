@@ -42,7 +42,7 @@ import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte'
 import { ScenerySightline } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
-import { Fire } from './environment/fire';
+import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
@@ -490,8 +490,29 @@ export class World {
         node.position.y = groundHeight(this.state.region, p) + (p.y ?? 0);
         node.scaling.x *= p.scaleX ?? 1;
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
-        if (p.asset === 'oven')
+        if (p.asset === 'oven') {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 1.25, p.z), 0.7);
+          (this.fires ??= []).push(
+            new Fire(this.scene, ovenMouth(p), node.position.y + 0.3, {
+              size: 0.55,
+              reach: 1,
+              floor: node.position.y + 0.14,
+              facing: p.rotation ?? 0,
+              thrown: 0.45,
+              flat: true,
+            }),
+          );
+        }
+        if (p.asset === 'lampstand')
+          (this.fires ??= []).push(
+            new Fire(this.scene, lampWick(p), node.position.y + 1.03, {
+              size: 0.22,
+              reach: 1.45,
+              floor: node.position.y,
+              facing: p.rotation ?? 0,
+              thrown: 0.9,
+            }),
+          );
         if (p.asset === 'campfire') {
           (this.fires ??= []).push(new Fire(this.scene, p, node.position.y));
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);

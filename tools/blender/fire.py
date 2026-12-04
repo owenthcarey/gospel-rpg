@@ -1,9 +1,10 @@
-"""A fisherman's driftwood fire for the evening shore.
+"""Things that burn: a fisherman's driftwood fire and a lamp on its stand.
 
-One static prop: a ring of stones, an ash bed, charred logs leaned together and a few
-embers. The flames, the glow on the ground and the smoke are drawn by the game, so this
-is only what is left when the fire is out. Run through Blender MCP or
-`npm run assets:build:fire`. Existing user scenes are preserved.
+Two static props. The fire is a ring of stones, an ash bed, charred logs leaned together
+and a few embers; the lamp is a clay oil lamp on a turned wooden stand. The flames, the
+light they throw and the smoke are drawn by the game, so these are only what is left when
+the fire is out. Run through Blender MCP or `npm run assets:build:fire`. Existing user
+scenes are preserved.
 """
 import hashlib
 import importlib
@@ -25,7 +26,7 @@ import kit_common
 import shading
 for module in (shading, kit_common):
     importlib.reload(module)
-from kit_common import beam, cone, ico
+from kit_common import beam, box, cone, ico, lathe
 
 # Linear colours. The embers are as bright as vertex colour allows; the game adds the light.
 FIRE_PALETTE = {
@@ -33,7 +34,14 @@ FIRE_PALETTE = {
     'ash': ('wood_ash', (.30, .29, .27)),
     'ember': ('ember', (.95, .22, .02)),
     'driftwood': ('driftwood', (.36, .30, .22)),
+    'lampwood': ('lamp_stand_wood', (.20, .12, .06)),
+    'lampclay': ('lamp_clay', (.62, .28, .13)),
 }
+# Where the lamp's wick is: the game stands its flame here. Front is -Y, as in every kit.
+LAMP_WICK = (0, -.115, 1.045)
+
+
+EXPORTS = ('campfire', 'lampstand')
 
 
 def roughen(obj, rng, amount):
@@ -71,6 +79,20 @@ def campfire():
                 rng, .008)
 
 
+def lampstand():
+    # A turned stand: a broad foot, a slim stem with one collar, and a dish for the lamp.
+    lathe('lamp_stand', [(0, .17, .17), (.035, .17, .17), (.06, .10, .10), (.10, .042, .042),
+                         (.47, .034, .034), (.49, .056, .056), (.52, .056, .056),
+                         (.54, .034, .034), (.90, .03, .03), (.93, .08, .08), (.95, .15, .15),
+                         (.975, .15, .15)], 'lampwood', 8, False)
+    # The clay lamp: a round body drawn out to a nozzle, the filling hole dark on top.
+    lathe('lamp_body', [(.975, .055, .055), (.995, .088, .088), (1.02, .092, .092),
+                        (1.042, .06, .06)], 'lampclay', 8, False)
+    box('lamp_nozzle', (0, -.095, 1.01), (.066, .1, .044), 'lampclay', .008)
+    cone('lamp_hole', (0, 0, 1.043), .03, .03, .004, 'char', 6)
+    ico('lamp_wick', LAMP_WICK[:2] + (LAMP_WICK[2] - .012,), (.016, .016, .012), 'ember', 1)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -84,20 +106,22 @@ def build():
         campfire()
         # A light bake: the fire lights its own hollow, so it must not read as a dark pit.
         kit_common.export_static('campfire', str(OUT), report=shaded, strength=.2)
+        lampstand()
+        kit_common.export_static('lampstand', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/fire-kit.blend'), {scene},
                                  fake_user=True, compress=True)
-        path = OUT / 'campfire.glb'
         report = {
             'blender': bpy.app.version_string,
-            'exports': [{'id': 'campfire', 'bytes': path.stat().st_size,
-                         'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}],
+            'exports': [{'id': name, 'bytes': (OUT / (name + '.glb')).stat().st_size,
+                         'sha256': hashlib.sha256((OUT / (name + '.glb')).read_bytes()).hexdigest()}
+                        for name in EXPORTS],
             'shading': shaded,
         }
         (REPORT / 'fire.json').write_text(json.dumps(report, indent=2) + '\n')
     finally:
         bpy.context.window.scene = prior
         assert sorted(o.name for o in prior.objects) == original
-    return ['campfire']
+    return list(EXPORTS)
 
 
 if __name__ == '__main__':
