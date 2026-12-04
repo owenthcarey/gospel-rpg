@@ -53,8 +53,14 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'olive', x: -7, z: -10, scale: 1.25 },
       { asset: 'cypress', x: 12, z: 5 },
       { asset: 'rock', x: -13, z: -8 },
+      // East of the road the ground falls to the lake; the trees there stand back from it.
       ...[-18, 18].flatMap((x) =>
-        [-15, -5, 6, 18].map((z) => ({ asset: 'olive' as const, x, z, scale: 1.4 })),
+        [-15, -5, 6, 18].map((z) => ({
+          asset: 'olive' as const,
+          x: x > 0 && z < 0 ? 16 : x,
+          z,
+          scale: 1.4,
+        })),
       ),
       // A sheepfold for the flock in the corner of the pasture: dry-stone walls built up
       // to the old olive, with a gap left in the north side to drive the sheep through.

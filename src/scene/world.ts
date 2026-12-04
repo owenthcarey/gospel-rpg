@@ -5,7 +5,13 @@ import { examineText } from '../content/examine';
 import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
 import { WaterPresentation } from './presentation/water';
-import { CROSSING_LAND, SHORE_BLEND, SHORE_LAND, coastDistance } from '../content/lake/coast';
+import {
+  CROSSING_LAND,
+  ROAD_LAKE,
+  SHORE_BLEND,
+  SHORE_LAND,
+  coastDistance,
+} from '../content/lake/coast';
 import {
   wornPaths,
   flagstoneFloor,
@@ -436,10 +442,21 @@ export class World {
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
-        const lake = CreateGround('distant-galilee', { width: 80, height: 38 }, this.scene);
-        lake.position.set(53, -0.13, -20);
-        lake.material = this.material('distant-lake-blue', '#80aaa9');
-        lake.isPickable = false;
+        // The lake below the road to the east, in the same painted water as on its shores. Its
+        // level meets the road's falling ground along the contour, x 18 m to the south, curving
+        // east to close a metre north of the road's middle; land boxes along that contour band
+        // its shallows and lay its foam at the bank.
+        this.water = new WaterPresentation(this.scene, {
+          name: 'distant-galilee',
+          width: 84,
+          depth: 47,
+          x: 55,
+          z: -21.5,
+          y: ROAD_LAKE.level,
+          land: ROAD_LAKE.land,
+          blend: ROAD_LAKE.blend,
+        });
+        this.stage.attachWater(this.water);
       }
       this.camera.lowerRadiusLimit = this.layout.camera.min;
       this.camera.upperRadiusLimit = this.layout.camera.max;

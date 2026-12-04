@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The lake below the road · 2026-12-04
+
+East of the Galilean road the ground falls to the lake. The lake there was a flat pale plane, unshaded and cut in a straight line where the plane ended, and two of the olives along the road's east side stood at and in its water. It is now the same painted water as on the lake's shores. Land boxes laid along the ground's waterline (`ROAD_LAKE` in `src/content/lake/coast.ts`) band its shallows, and its bank is rounded so its foam never lies out on open water. The plane now reaches past where the water shows, and the two olives stand back on dry ground. `tests/unit/road-lake.test.ts` holds the bank to the ground's waterline and the trees above the water. Checked in game; the road and render specs pass on desktop and phone.
+
 ## Maps that know the lake · 2026-12-04
 
 The minimap and local map of the sheltered cove were all grass, with no water round three sides of it; the open lake's was a plain blue square with its islet, its headland and the cove's shore rock drawn as the dark walled blocks that mark buildings. Every region drawn from a layout drew its trees and rocks that way too, or not at all. The coast now lives in `src/content/lake/coast.ts`, read by the world's lake bed and banks and by the maps. On the lake's three maps water and a sand edge are drawn where the water shader puts them. Trees are drawn as crowns, as on Capernaum's map, rocks as boulders to their size, and landing stages as planks. The walled blocks remain for what is built. `tests/unit/layout-map.test.ts` holds the coast, the glyphs and the maps; `tests/unit/coast.test.ts` holds the shared coast. Checked in game afloat, at the cove and at the roadside farm; the minimap, map, lake and render specs pass on desktop and phone.

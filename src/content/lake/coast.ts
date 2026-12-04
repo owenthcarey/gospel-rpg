@@ -62,3 +62,18 @@ export function coastDistance(region: string, p: Point): number | undefined {
   }
   return undefined;
 }
+
+/**
+ * The lake seen below the Galilean road to the east: its level, and the land beside it as
+ * boxes along where the road's falling ground meets that level (`road/layouts.ts`): x 18 m
+ * south of the road, curving east to close at about z 1.1.
+ */
+export const ROAD_LAKE = {
+  level: -0.13,
+  land: [
+    { x: -100, z: 0, halfX: 118, halfZ: 200 },
+    { x: 0, z: 101.2, halfX: 200, halfZ: 100 },
+  ] as readonly LandBox[],
+  // Rounded so the bank never reaches out over open water, where the foam would float.
+  blend: 6,
+};
