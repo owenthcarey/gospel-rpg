@@ -39,7 +39,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   palm: { name: 'Palm tree', text: 'A palm tree, leaning toward the water.' },
   beehive: {
     name: 'Beehives',
-    text: 'Clay hives stacked under thatch. The bees are busy, and take no notice of you.',
+    text: 'Clay hives under thatch. The bees take no notice of you.',
   },
   fish_rack: {
     name: 'Drying fish',

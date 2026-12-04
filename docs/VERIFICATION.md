@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Checks on the fig, the hives, the drying fish and the cry fix · 2026-12-03
+
+With the fig tree and the cry fix in the build, `road.spec.ts`, `field.spec.ts`, `static-render.spec.ts`, `quality-settings.spec.ts`, `spring-inspection.spec.ts`, `scoop-examine.spec.ts`, `camera-disclosure.spec.ts`, `audio.spec.ts`, `wildlife.spec.ts`, `continuous-journey.spec.ts`, `examine.spec.ts` and `labels.spec.ts` ran on desktop and phone Chromium: 67 passed, 5 skipped by design, none failed. The hives and the drying rack went in after that build; their own cases in `field.spec.ts` passed on a separate build, and they wait on the hosted run for the rest.
+
+The first full check with everything in failed 18 unit tests. One was real: the hives' Examine line was 78 characters where `tests/unit/scenery-examine.test.ts` allows 72, and was shortened. The other 17 were the five-second limit, hit while other work unrelated to this project held the machine at a load average near 100. Run again with a two-minute limit, all 2,070 unit tests in 131 files pass; the evidence check, types, lint, the production build and formatting pass as well.
+
 ## Fish drying in the cove · 2026-12-03
 
 The evening cove is a fishing camp, with a boat at its pier, a fire and Dalia, who says that gulls mean fish nearby; nothing in it showed a catch. A drying rack now stands above the landing, west of the path up from the pier: two trestles of crossed poles, two rows of fish hung by the tail, and the salt jar beside it.
