@@ -64,6 +64,7 @@ for z in [.35, .9, 1.45]:
 for x in [-.76, .76]:
     box('upright', (x, .15, .75), (.1, .1, 1.5), 'wood')
 export('shelf')
+# (The jug that ships is the crops kit's, `crops.py`, which the full build runs later.)
 cone('jug_body', (0, 0, .22), .18, .23, .44, 'terra', 10)
 cone('jug_neck', (0, 0, .48), .23, .09, .13, 'terra', 10)
 cone('jug_mouth', (0, 0, .58), .09, .11, .09, 'dark', 10)

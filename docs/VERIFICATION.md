@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A jug and a jar thrown on the wheel · 2026-12-04
+
+The water jug the traveler carries and sets on shelves and tables, and the storage jars in the lanes and on the landing, were stacks of straight cones with stick handles. The crops kit now builds `jug` and `amphora` turned from one profile each, swelling at the belly and drawn in to a neck and a lip over a dark mouth, painted in bands, with handles swept from shoulder to neck.
+
+`tests/unit/pots.test.ts` checks that each keeps the first one's height and reach, swells round its belly to more than 1.7 times its neck over a dark mouth, and has handles standing out from its shoulder. The lanes' and the landing's jar footprints, fitted to the first jar, still enclose it within their slack, and Neri's carried-jug walk on the road keeps its recorded steps, for the jug stands on the first one's foot. The jug is 264 triangles and 16,524 bytes, 7,664 more than the first, and the jar 446 triangles and 26,852 bytes, 12,136 more; the roadside farm keeps 23,668 bytes of its allowance and the lanes 57,248. The catalog is 121 models and 6,865,788 bytes (6.55 MiB).
+
 ## A mooring rope hitched to its post · 2026-12-04
 
 The mooring on Capernaum's landing, which the traveler secures before the boats come in, was a bare post standing in three flat rings of rope made of forty-eight short beams that touched nothing. The crops kit now builds `mooring` as a weathered post with the rope hitched round it in two turns, run down its side and coiled flat round its foot.

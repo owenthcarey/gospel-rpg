@@ -151,6 +151,7 @@ for z in [.07,.35,.65]:
     box("crate_plank", (.38,0,z), (.06,.69,.16), "lightwood")
 export("crate")
 
+# (The amphora that ships is the crops kit's, `crops.py`, which the full build runs later.)
 cone("jar_foot", (0,0,.12), .18,.24,.24,"terra",10)
 cone("jar_body", (0,0,.42), .24,.31,.42,"terra",10)
 cone("jar_shoulder", (0,0,.72), .31,.13,.20,"terra",10)

@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty-four static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty-six static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -19,7 +19,7 @@ a slatted crate, `palm` a date palm, `market` a market stall with the day's good
 shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray,
 `sewing_pouch` her pouch drawn shut under a blue cuff, `lashing_cord` a coil of spare cord, and
 `basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread, and `mooring` a post with its rope hitched and
-coiled.
+coiled; `jug` and `amphora` are pots thrown on the wheel.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -180,7 +180,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
-           'basket_empty', 'basket_fish', 'bread_basket', 'mooring')
+           'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1478,6 +1478,42 @@ def mooring():
     sweep('mooring_rope', path, .022, 'rope', 5)
 
 
+def thrown(name, profile, bands, sides, turn=0.0):
+    """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
+    (from, to, material), open at the mouth over a dark hollow."""
+    for lo, hi, material in bands:
+        rings = [(z, r, r) for z, r in profile if lo <= z <= hi]
+        lathe(name, rings, material, sides, smooth=False, cap_top=False, cap_bottom=lo > 0)\
+            .rotation_euler.z = turn
+    z, r = profile[-2]
+    lathe(name + '_mouth', [(z - .01, r * .85, r * .85)], 'crate_dark', sides, smooth=False,
+          cap_bottom=False).rotation_euler.z = turn
+
+
+def jug():
+    """A water jug: a round belly, a narrow neck and a lip, a handle from shoulder to neck, a band
+    painted round its shoulder."""
+    # It stands on the first jug's foot, ten-sided and turned as that was: the hand that carries
+    # it, and the walk of whoever carries it, were fitted to that.
+    profile = [(0, .18), (.04, .2), (.14, .222), (.26, .23), (.31, .22), (.36, .195), (.44, .13), (.5, .085),
+               (.56, .078), (.6, .1), (.625, .092)]
+    thrown('jug', profile, [(0, .31, 'ware'), (.31, .36, 'ware_dark'), (.36, .625, 'ware')], 10, math.pi / 10)
+    sweep('jug_handle', [(.2, 0, .38), (.29, 0, .45), (.3, 0, .52), (.24, 0, .565), (.08, 0, .56)], .03, 'ware', 5)
+
+
+def amphora():
+    """A storage jar on a small foot: a deep belly, a sloping shoulder, a neck with a rolled rim,
+    two handles from shoulder to neck, bands painted round its belly and shoulder. It reaches no
+    further than the first, whose footprint in the lanes is fitted to it."""
+    profile = [(0, .1), (.06, .12), (.12, .17), (.3, .27), (.44, .305), (.5, .31), (.56, .305), (.62, .29),
+               (.68, .26), (.74, .2), (.8, .135), (.88, .12), (.95, .13), (.98, .155), (1.0, .14)]
+    thrown('amphora', profile, [(0, .44, 'ware'), (.44, .5, 'ware_dark'), (.5, .68, 'ware'), (.68, .74, 'ware_pale'),
+                                (.74, 1.0, 'ware')], 12)
+    for side in (-1, 1):
+        sweep('amphora_handle', [(side * .245, 0, .68), (side * .275, 0, .8), (side * .235, 0, .9), (side * .13, 0, .9)],
+              .035, 'ware', 5)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1808,6 +1844,9 @@ def build():
             kit_common.export_static(basket.__name__, str(OUT), report=shaded, strength=.34)
         mooring()
         kit_common.export_static('mooring', str(OUT), report=shaded, strength=.34)
+        for pot in (jug, amphora):
+            pot()
+            kit_common.export_static(pot.__name__, str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
