@@ -9,6 +9,8 @@ person('ochre_wrap', 'teal')
 box('head_scarf', (0, .10, 1.73), (.40, .15, .26), 'teal')
 export('leah')
 
+# (The channels and the basin that ship are the walls kit's, `walls.py`, which the full build runs
+# later.)
 for shape in ['straight', 'bend']:
     # Uninterrupted open bed; elbow walls terminate at the corner rather than
     # crossing the other arm. North is Blender -Y / game +Z.

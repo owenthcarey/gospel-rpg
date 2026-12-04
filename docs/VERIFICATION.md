@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Channels of dressed stone · 2026-12-04
+
+The spring's channel and its two basins on the road were smooth cream boxes, which read as poured concrete beside the field walls. The walls kit now builds `channel_straight`, `channel_bend` and `water_basin` in dressed limestone blocks over dark joints on beds of damp flags, keeping every bed, wall and ochre band where it was. Reviewed through Blender MCP and at the spring in game: the first blocks, without joints and close in shade, ran together into one long slab, so a dark core was laid behind them to show in the joints and their shades were spread; under the game's light they then read almost white, and the stone and the bed were warmed and darkened. A tuft of flowers grew in the bed of one bend, for the channels' cells are walkable; ground cover now stays out of them.
+
 ## A stone to moor to · 2026-12-04
 
 The two bollards on Capernaum's harbour were a post with a bar across its top, which from the camera read as a cross. The crops kit now builds `harbor_bollard` as a squat basalt mooring stone bored through, a boat's line run through the hole toward the water and coiled at its foot. Reviewed through Blender MCP and on the harbour in game: the first stone stood tall and narrow, like a marker, and was made squatter and broader; its rope, swept along a path cut smooth twice over, cost 73,180 bytes, and was redrawn along fewer points and shaded round, to 14,836 bytes, lighter than the post. Examine calls it a mooring stone.

@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Thirteen static props that replace the Capernaum kit's first models of the same names, which the full
+Sixteen static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -28,7 +28,9 @@ low wall, in field stones under flat capstones. `gate`, from the Capernaum kit, 
 rails between two posts; it is two leaves of pointed palings on rails and a brace, hung on rough
 posts with rope and tied shut. `room_wall`, from the presence kit (`presence.py`), was a smooth
 plastered box; it is field stones along its foot under mud plaster laid in patches, with a timber
-band and pegs. Each keeps its first model's size, so everything
+band and pegs. `channel_straight`, `channel_bend` and `water_basin`, from the Galilee kit
+(`galilee.py`), were smooth pale boxes that read as poured concrete; they are dressed limestone
+blocks over dark joints on a bed of damp flags. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -106,12 +108,25 @@ WALL_PALETTE = {
     'room_plaster_dark': ('room_plaster_dark', (.62, .51, .34)),
     'room_timber': ('room_timber', (.36, .25, .13)),
 
+    # The spring's channels: dressed limestone in four shades, the damp flags of the bed, the
+    # stain at the foot of each inner face, and the ochre band on the bed at an open end.
+    'chan_stone': ('channel_limestone', (.58, .50, .37)),
+    'chan_stone_light': ('channel_limestone_light', (.65, .57, .43)),
+    'chan_stone_dark': ('channel_limestone_dark', (.49, .42, .31)),
+    'chan_stone_worn': ('channel_limestone_worn', (.56, .51, .42)),
+    'chan_joint': ('channel_joint', (.22, .20, .16)),
+    'chan_bed': ('channel_bed', (.44, .38, .29)),
+    'chan_bed_dark': ('channel_bed_dark', (.38, .33, .25)),
+    'chan_damp': ('channel_damp', (.36, .35, .26)),
+    'chan_ochre': ('channel_ochre', (.65, .39, .16)),
+
     'paling': ('gate_paling', (.50, .38, .22)),
     'paling_pale': ('gate_paling_pale', (.60, .48, .30)),
     'gate_rail': ('gate_rail', (.33, .23, .13)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall')
+           'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
+           'channel_straight', 'channel_bend', 'water_basin')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -951,6 +966,147 @@ def room_wall():
     top.data.update()
 
 
+# The spring's channels and basins: dressed limestone, the bed a darker, damp stone, the foot of
+# each inner face stained where water runs, and the ochre band laid on the bed at an open end.
+CHANNEL_STONE = ('chan_stone', 'chan_stone', 'chan_stone_light', 'chan_stone_dark', 'chan_stone_worn')
+CHANNEL_CHAMFER = .024
+
+
+def outward(corners, centre):
+    """Corners turned so the face looks away from `centre`."""
+    a, b, c = (Vector(p) for p in corners[:3])
+    normal = (b - a).cross(c - a)
+    middle = sum((Vector(p) for p in corners), Vector()) / len(corners)
+    return corners if normal.dot(middle - Vector(centre)) >= 0 else corners[::-1]
+
+
+def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.02, chamfer=CHANNEL_CHAMFER):
+    """A dressed stone: its top drawn in from each edge by a chamfer, its sides down into the
+    ground, no underside. `inner` names the side ('-x', '+x', '-y', '+y') that faces the water,
+    whose foot is stained dark up to `damp`."""
+    c = min(chamfer, (x1 - x0) / 3, (y1 - y0) / 3)
+    centre = ((x0 + x1) / 2, (y0 + y1) / 2, (foot + top) / 2)
+    edge = top - c
+    polys.append((outward([(x0 + c, y0 + c, top), (x1 - c, y0 + c, top), (x1 - c, y1 - c, top),
+                           (x0 + c, y1 - c, top)], centre), key))
+    outer = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    inset = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x1 - c, y1 - c), (x0 + c, y1 - c)]
+    names = ('-y', '+x', '+y', '-x')
+    for i in range(4):
+        (ax, ay), (bx, by) = outer[i], outer[(i + 1) % 4]
+        (px, py), (qx, qy) = inset[i], inset[(i + 1) % 4]
+        polys.append((outward([(ax, ay, edge), (bx, by, edge), (qx, qy, top), (px, py, top)], centre), key))
+        if names[i] == inner and damp > foot:
+            polys.append((outward([(ax, ay, foot), (bx, by, foot), (bx, by, damp), (ax, ay, damp)], centre),
+                          'chan_damp'))
+            polys.append((outward([(ax, ay, damp), (bx, by, damp), (bx, by, edge), (ax, ay, edge)], centre), key))
+        else:
+            polys.append((outward([(ax, ay, foot), (bx, by, foot), (bx, by, edge), (ax, ay, edge)], centre), key))
+
+
+def coursed_run(polys, rng, x0, x1, y0, y1, top, inner=None, damp=0.0, short=.26, long=.5):
+    """A wall of dressed blocks along the longer side of its footprint, each its own length,
+    shade and set, a little proud or back and a hair lower or higher at the top, over a dark core
+    that shows in the joints between them."""
+    along_x = x1 - x0 >= y1 - y0
+    start, end = (x0, x1) if along_x else (y0, y1)
+    cuts = [start]
+    while end - cuts[-1] > long:
+        cuts.append(cuts[-1] + rng.uniform(short, long))
+    if len(cuts) > 1 and end - cuts[-1] < short * .6:
+        cuts.pop()
+    cuts.append(end)
+    # The core, drawn in from both faces, only its long faces and top: the joints are all of it
+    # that shows.
+    lo, hi = (y0, y1) if along_x else (x0, x1)
+    core_top = top - .04
+    for v in (lo + .008, hi - .008):
+        corners = ([(start, v, -.02), (end, v, -.02), (end, v, core_top), (start, v, core_top)] if along_x
+                   else [(v, start, -.02), (v, end, -.02), (v, end, core_top), (v, start, core_top)])
+        centre = ((x0 + x1) / 2, (y0 + y1) / 2, 0)
+        polys.append((outward(corners, centre), 'chan_joint'))
+    last = None
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        a += .009 if i else 0
+        b -= .009 if b < end else 0
+        height = top - rng.uniform(0, .026)
+        key = rng.choice([k for k in CHANNEL_STONE if k != last])
+        last = key
+        set_in = rng.uniform(-.008, .008)
+        if along_x:
+            dressed_block(polys, a, b, y0 - set_in, y1 + set_in, height, key, inner, damp)
+        else:
+            dressed_block(polys, x0 - set_in, x1 + set_in, a, b, height, key, inner, damp)
+
+
+def bed_slabs(polys, rng, x0, x1, y0, y1, top, across_x):
+    """The bed of the channel, flags laid end to end along its run, darker where water stands."""
+    start, end = (x0, x1) if across_x else (y0, y1)
+    cuts = [start]
+    while end - cuts[-1] > .5:
+        cuts.append(cuts[-1] + rng.uniform(.3, .46))
+    if len(cuts) > 1 and end - cuts[-1] < .18:
+        cuts.pop()
+    cuts.append(end)
+    for a, b in zip(cuts, cuts[1:]):
+        key = rng.choice(('chan_bed', 'chan_bed', 'chan_bed_dark'))
+        h = top - rng.uniform(0, .006)
+        if across_x:
+            dressed_block(polys, a, b, y0, y1, h, key, chamfer=.012)
+        else:
+            dressed_block(polys, x0, x1, a, b, h, key, chamfer=.012)
+
+
+def ochre_band(polys, x0, x1, y0, y1):
+    """The ochre band laid on the bed at an open end, which shows where water may run on."""
+    polys.append(([(x0, y0, .128), (x1, y0, .128), (x1, y1, .128), (x0, y1, .128)], 'chan_ochre'))
+
+
+def channel(shape):
+    """One length of the spring's channel, straight or turning a corner: an open bed of damp flags
+    between two walls of dressed limestone blocks, each a shade of its own, their tops chamfered
+    and a little uneven, the foot of each inner face stained where water runs. The bed and
+    walls stand exactly where the first ones did, so the water and the ochre bands that mark
+    each open end lie as they did."""
+    rng = random.Random(6131 if shape == 'straight' else 6137)
+    polys = []
+    if shape == 'straight':
+        bed_slabs(polys, rng, -.29, .29, -1, 1, .12, False)
+        coursed_run(polys, rng, -.41, -.29, -1, 1, .34, '+x', .17)
+        coursed_run(polys, rng, .29, .41, -1, 1, .34, '-x', .17)
+        for y in (-.86, .86):
+            ochre_band(polys, -.26, .26, y - .045, y + .045)
+    else:
+        bed_slabs(polys, rng, -.29, .29, -1, .29, .12, False)
+        bed_slabs(polys, rng, .29, 1, -.29, .29, .12, True)
+        coursed_run(polys, rng, -.41, -.29, -1, .41, .34, '+x', .17)
+        coursed_run(polys, rng, -.29, 1, .29, .41, .34, '-y', .17)
+        coursed_run(polys, rng, .29, .41, -1, -.29, .34, '-x', .17)
+        coursed_run(polys, rng, .41, 1, -.41, -.29, .34, '+y', .17)
+        ochre_band(polys, -.26, .26, -.86 - .045, -.86 + .045)
+        ochre_band(polys, .86 - .045, .86 + .045, -.26, .26)
+    faces_mesh('channel_' + shape, polys)
+
+
+def water_basin():
+    """A basin the spring fills, at the end of a branch of the channel: a floor of damp flags in
+    walls of dressed limestone higher than the channel's, open on its west side to a short lip of
+    channel with the ochre band on it, the foot of each inner face stained where water stands."""
+    rng = random.Random(6139)
+    polys = []
+    bed_slabs(polys, rng, -.62, .62, -.62, .62, .16, True)
+    bed_slabs(polys, rng, -1.1, -.62, -.29, .29, .16, True)
+    coursed_run(polys, rng, -.8, .8, -.78, -.62, .48, '+y', .22, .36, .62)
+    coursed_run(polys, rng, -.8, .8, .62, .78, .48, '-y', .22, .36, .62)
+    coursed_run(polys, rng, .62, .78, -.62, .62, .48, '-x', .22, .36, .62)
+    for sign in (-1, 1):
+        y0, y1 = sorted((sign * .35, sign * .62))
+        dressed_block(polys, -.78, -.62, y0, y1, .48 - rng.uniform(0, .02), rng.choice(CHANNEL_STONE),
+                      '+x', .22)
+    polys.append(([(-.96, -.26, .168), (-.88, -.26, .168), (-.88, .26, .168), (-.96, .26, .168)], 'chan_ochre'))
+    faces_mesh('water_basin', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -987,6 +1143,11 @@ def build():
         kit_common.export_static('gate', str(OUT), report=shaded)
         room_wall()
         kit_common.export_static('room_wall', str(OUT), report=shaded)
+        for shape in ('straight', 'bend'):
+            channel(shape)
+            kit_common.export_static('channel_' + shape, str(OUT), report=shaded)
+        water_basin()
+        kit_common.export_static('water_basin', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

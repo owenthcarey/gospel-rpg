@@ -76,6 +76,8 @@ import { GalileeActivity } from './actors/galilee';
 import { localGalileePlaces } from '../content/galilee/places';
 import { RoadActivity } from './actors/road';
 import { isRoadRegion } from '../game/road/types';
+import { CHANNEL_IDS } from '../game/galilee/types';
+import { channelPosition } from '../game/galilee/channel';
 import { roadPlaces } from '../content/road/places';
 import { regions } from '../content/regions';
 import {
@@ -723,6 +725,16 @@ export class World {
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
+    // The spring's channels and its two basins (placed in `actors/galilee.ts`), whose beds are
+    // dressed stone; the channels' cells are walkable, so the traveler can turn them.
+    const stonework =
+      region === 'galilean-road'
+        ? [
+            ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
+            { x: 8, z: -5, half: 0.95 },
+            { x: 8, z: -9, half: 0.95 },
+          ]
+        : [];
     return {
       radius: 26,
       seed: region.length,
@@ -738,6 +750,9 @@ export class World {
         if (layout.fields?.some((field) => inField(field, p, 0.5))) return false;
         // Nor on a threshing floor, which is swept, nor against its kerb.
         if (layout.floors?.some((floor) => onFloor(floor, p, 0.45))) return false;
+        // Nor in the spring's channels and basins.
+        if (stonework.some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half))
+          return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
