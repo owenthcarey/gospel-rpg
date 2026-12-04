@@ -93,4 +93,5 @@ for x in [-.27, .27]:
 export('mat_rolled')
 ico('sack', (0, 0, .35), (.32, .3, .4), 'cloth', 2)
 cone('tied_mouth', (0, 0, .73), .12, .08, .17, 'rope', 8)
+# (The sack that ships is the crops kit's, `crops.py`, which the full build runs later.)
 export('flour_sack')

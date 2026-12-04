@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A sack of flour · 2026-12-04
+
+The flour sacks by Hannah's oven and at the roadside farm were a round ball of linen with a cone on top, and in the bakehouse they read as stones or stoppered jars. The crops kit now builds `flour_sack` as a full sack: coarse linen bulging unevenly, slumped wide at its foot and over to one side, broad in the shoulder and gathered in sharply at the neck, a woven band round its belly, tied with cord, the cloth above the tie flopping over, and a little flour spilled round it. The first reshaping kept an even, tapering outline and read as a pot with a corked neck; squaring the shoulders, gathering the neck in quickly and knocking every vertex out of round made it read as a sack. It was looked at in the game in the bakehouse.
+
+`tests/unit/flour-sack.test.ts` checks that it keeps the first sack's reach and height, that it keeps its breadth to the shoulder and is less than six-tenths as wide at the neck (the ball was eight-tenths), and that it is linen in more than two shades with a band and a cord. The model is 231 triangles and 14,404 bytes (4,768 more); the roadside farm keeps 10,236 bytes of its allowance and the bakehouse 440,604. The other thirteen crops models rebuilt byte for byte. The catalog is 121 models and 6,949,348 bytes (6.63 MiB).
+
 ## Boats under sail on the title screen · 2026-12-04
 
 The two boats sailing behind the title were a half-cylinder for a hull, whose open side faced the camera so it drew as a black slab, and a flat triangle for a sail. Each is now built in code as a small Galilean fishing boat: a faceted hull in two strakes from a raised stern to a higher prow, a pale gunwale along each side and its inside dark, a mast, and a triangular sail with a little belly in it hung from a yard slanting up from the bow. The sail is its own mesh, lit a little from within, because the dawn sun stands behind it and the shaded linen first drew a dull brown; a mast of two faces side by side drew as a double line, so they now cross at its middle. The title still requests no models, and `tests/unit/title-view.test.ts` still finds its two boats drifting and holding still under Reduce motion. It was looked at on the title screen.

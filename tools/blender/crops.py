@@ -86,6 +86,10 @@ CROP_PALETTE = {
     # A hand mill's cloth, the flour gathered on it and the grain waiting in a bowl.
     'quern_cloth': ('quern_cloth', (.62, .55, .42)),
     'flour': ('quern_flour', (.86, .82, .72)),
+    # A sack of flour: coarse linen, a shade darker where it folds under, a woven band round it.
+    'sack': ('flour_sack_linen', (.76, .70, .56)),
+    'sack_shade': ('flour_sack_linen_shade', (.64, .58, .45)),
+    'sack_band': ('flour_sack_band', (.46, .33, .19)),
     'bowl': ('quern_bowl', (.46, .25, .13)),
     # A loom of plain wood: the undyed wool of the warp, the cloth woven down from the beam
     # with its one band of dear blue, and the fired clay of the weights that hold it taut.
@@ -104,7 +108,7 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack')
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
 # The loom's uprights stand this far either side of its middle, their feet this far in front
@@ -611,6 +615,52 @@ def olive_mill():
         ear('mill_olive', at, at + Vector((.04, -.03, .05)), .045, 'olive_green' if k == 1 else 'olive_black')
 
 
+def flour_sack():
+    """A sack of flour, full and heavy: coarse linen bulging unevenly, slumped wide at its foot
+    and over to one side, broad in the shoulder and gathered in sharply at the neck, tied with
+    cord, the cloth above the tie flopping over in folds, a woven band round its belly and a
+    little flour spilled round it. It replaces the base kit's sack (`neighborhood.py`), a round
+    ball with a cone on it, within that one's reach and height."""
+    rng = random.Random(9907)
+    lathe('sack_flour', [(0, .4, .34), (.006, .38, .33)], 'flour', 9, smooth=False,
+          wobble=lambda a, i: .12 * math.sin(a * 3 + .6) + .06 * math.sin(a * 5))
+    # Broad and squat, rounded over the shoulder and gathered in quickly at the neck.
+    rings = [(-.02, .26, .24), (.06, .31, .29), (.2, .315, .295), (.36, .3, .28), (.47, .26, .24),
+             (.54, .17, .16), (.59, .075, .07)]
+    body = lathe('sack_body', rings, 'sack', 10, smooth=False, cap_top=False)
+    for v in body.data.vertices:
+        # Bulging unevenly where the flour pushes the cloth, and sagging forward and to one side.
+        z = v.co.z
+        out = 1 + (rng.uniform(-.09, .09) if .03 < z < .56 else rng.uniform(-.03, .03))
+        v.co.x *= out
+        v.co.y *= out
+        sag = math.sin(min(max(z, 0), .55) / .55 * math.pi)
+        v.co.x += .045 * sag
+        v.co.y -= .035 * sag
+        if .03 < z < .56:
+            v.co.z += rng.uniform(-.025, .025)
+    body.data.update()
+    for key in ('sack_shade', 'sack_band'):
+        body.data.materials.append(kit_common.M[key])
+    for index, poly in enumerate(body.data.polygons):
+        ring = index // 10
+        if ring == 0:
+            poly.material_index = 1
+        elif ring == 2:
+            poly.material_index = 2
+        elif rng.random() < .3:
+            poly.material_index = 1
+    # The cord round its neck, and the cloth above it flopping over to one side in folds.
+    lathe('sack_tie', [(.56, .095, .09), (.62, .095, .09)], 'rope', 7, smooth=False)
+    mouth = lathe('sack_mouth', [(.59, .07, .065), (.66, .11, .1), (.72, .14, .12), (.76, .07, .06)], 'sack', 7,
+                  smooth=False, cap_bottom=False, wobble=lambda a, i: .3 * math.sin(a * 3 + 1) if i in (1, 2) else 0)
+    for v in mouth.data.vertices:
+        lean = max(v.co.z - .59, 0) / .17
+        v.co.x += .07 * lean
+        v.co.z -= .03 * lean * lean
+    mouth.data.update()
+
+
 def hand_mill():
     """A household hand mill: two basalt stones on a cloth, a peg to turn the upper one by."""
     rng = random.Random(9901)
@@ -725,6 +775,8 @@ def build():
         kit_common.export_static('hand_mill', str(OUT), report=shaded, strength=.34)
         loom()
         kit_common.export_static('loom', str(OUT), report=shaded, strength=.34)
+        flour_sack()
+        kit_common.export_static('flour_sack', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
