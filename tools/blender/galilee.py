@@ -59,6 +59,7 @@ for i in range(7):
     box('rack_slat', (-.66+i*.22, 0, .64), (.19, .76, .055), 'lightwood')
 export('supply_rack')
 
+# (The mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('woven_ground', (0, 0, .025), (1.5, 1.35, .05), 'rope')
 for i in range(12):
     box('woven_stripe', (0, -.60+i*.11, .054), (1.48, .025, .01), 'cloth' if i%3 else 'teal')

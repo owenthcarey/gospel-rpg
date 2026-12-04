@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-seven static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -34,8 +34,9 @@ rough piles, `procession_frame` the bier carried out of Nain, a pall of madder w
 between two long poles, `boat_cushion` the leather cushion in a boat's stern, `thread_clue` the low stone by
 the lanes' water point with a blue thread caught on it, `wood_brace` a spare brace of
 adzed oak with a tenon at one end and a cleat pegged on the other, `cart_handle` the
-handcart's handle, two ash shafts with a worn grip and iron-bound ends, and `mat_flat` the reed
-mat lashed between two poles that is let down through the roof.
+handcart's handle, two ash shafts with a worn grip and iron-bound ends, `mat_flat` the reed
+mat lashed between two poles that is let down through the roof, and `resting_mat` the reed mat,
+banded teal, carried out to a resting place on the road.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -239,7 +240,8 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue', 'wood_brace', 'cart_handle', 'mat_flat')
+           'thread_clue', 'wood_brace', 'cart_handle', 'mat_flat',
+           'resting_mat')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -855,14 +857,22 @@ def shrub():
 
 def landing_mat():
     """A mat of split reed to sit on: strips in two shades, a dyed band at each end, a bound edge, the ends left."""
-    rng = random.Random(6121)
-    half_x, half_y, top = MAT_LENGTH / 2, MAT_WIDTH / 2, .03
+    reed_mat(MAT_LENGTH / 2, MAT_WIDTH / 2, 9, (-.42, .42), 'mat_dye', random.Random(6121))
+
+
+def resting_mat():
+    """The mat the traveller carries out to a resting place on the road: split reed as the
+    landing's mats are, its bands dyed the teal of the resting place's screen."""
+    reed_mat(.75, .675, 11, (-.5, .5), 'teal', random.Random(6427))
+
+
+def reed_mat(half_x, half_y, rows, bands, dye, rng, top=.03):
+    """A mat of split reed: strips its length in two shades, a band dyed across near each end,
+    a bound edge, and the reed ends left long past the binding."""
     edge = .035
-    rows = 9
     inner_x, inner_y = half_x - edge, half_y - edge
     # Strips of split reed laid the length of the mat, each its own shade, creased along its
-    # middle so the light tells them apart, and two bands of red-dyed reed woven across.
-    bands = (-.42, .42)
+    # middle so the light tells them apart, and two bands of dyed reed woven across.
     band_half = .022
     cuts = [(-inner_x, bands[0] - band_half), (bands[0] + band_half, bands[1] - band_half),
             (bands[1] + band_half, inner_x)]
@@ -883,7 +893,7 @@ def landing_mat():
     for at in bands:
         verts += [(at - band_half, -inner_y, top + .004), (at + band_half, -inner_y, top + .004),
                   (at + band_half, inner_y, top + .004), (at - band_half, inner_y, top + .004)]
-    mesh('mat_band', verts, [(0, 1, 2, 3), (4, 5, 6, 7)], 'mat_dye')
+    mesh('mat_band', verts, [(0, 1, 2, 3), (4, 5, 6, 7)], dye)
     # The binding: a dark band round the edge, its outer side down to the ground.
     band_top = top + .006
     outer = [(-half_x, -half_y), (half_x, -half_y), (half_x, half_y), (-half_x, half_y)]
@@ -2961,6 +2971,8 @@ def build():
         kit_common.export_static('cart_handle', str(OUT), report=shaded, strength=.34)
         mat_flat()
         kit_common.export_static('mat_flat', str(OUT), report=shaded, strength=.3)
+        resting_mat()
+        kit_common.export_static('resting_mat', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

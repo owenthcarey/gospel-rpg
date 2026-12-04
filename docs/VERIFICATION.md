@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The resting mat · 2026-12-04
+
+The mat carried out to a resting place on the road was a grey slab striped with cloth and teal. The crops kit now weaves `resting_mat` of split reed by the landing mat's own recipe, its bands dyed the screen's teal; the landing mat, built by the same recipe since, is unchanged to the byte. Reviewed through Blender MCP and in its inventory sprite, rendered again; the staging tests still find the carrying hands at its edges.
+
 ## The mat let down through the roof · 2026-12-04
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
