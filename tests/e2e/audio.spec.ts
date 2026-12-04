@@ -1,8 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-import { makeSave } from '../../src/persistence/schema';
+import { makeSave, parseSave } from '../../src/persistence/schema';
 import { stormStart } from '../helpers/lake';
 import { transition } from '../../src/game/quest';
-import { readableContrast } from '../helpers/connection-browser';
+import { readableContrast, ready, dismiss } from '../helpers/connection-browser';
+import { readFile } from 'node:fs/promises';
+import { CREATURE_CALLS } from '../../src/content/wildlife';
 
 declare global {
   interface Window {
@@ -302,6 +304,44 @@ test('walking produces effects with music and ambience silenced', async ({ page 
     await peak.dispose();
   }
   await expect.poll(() => level(page)).toBeLessThan(0.0001);
+});
+
+test("an animal's word is heard as well as seen, with music and ambience silenced", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await probe(page);
+  const { state: saved } = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v6-interrupted-repair.json', 'utf8')),
+  );
+  // Across the bakehouse floor from the cat by the oven, standing still.
+  await ready(page, { ...saved, position: { x: 1.5, z: 4.4 } });
+  await dismiss(page);
+  await expect.poll(() => state(page)).toBe('running');
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await slider(page, 'Music volume', 0);
+  await slider(page, 'Ambience volume', 0);
+  await slider(page, 'Effects volume', 1);
+  await slider(page, 'Master volume', 1);
+  await page.getByRole('button', { name: 'Close menu', exact: true }).click();
+  const call = page.locator('.overhead-chat .animal-call');
+  // Begin listening between two of its calls, so the whole of one is caught.
+  await expect(call).toHaveCount(0, { timeout: 10_000 });
+  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  const peak = await capturePeak(page);
+  try {
+    expect(await peak.read()).toBeLessThan(0.0001);
+    await expect(call).toHaveText(CREATURE_CALLS.cat!.calls[0]!, { timeout: 60_000 });
+    await expect.poll(() => peak.read()).toBeGreaterThan(0.0003);
+  } finally {
+    await peak.dispose();
+  }
+  // One cry, not a drone: it is over while the word is still coming down.
+  await expect(call).toHaveCount(0, { timeout: 10_000 });
+  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  expect(errors).toEqual([]);
 });
 
 test('unavailable Web Audio never blocks beginning or settings', async ({ page }) => {

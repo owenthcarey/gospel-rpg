@@ -528,6 +528,25 @@ export function callAt(id: string, time: number): number | undefined {
   return t - turn * period < CALL.lasts ? turn : undefined;
 }
 
+/** How loud a call is from `far` meters off: full beside the animal, faint at the edge. */
+export const callLevel = (far: number): number =>
+  far >= CALL.range ? 0 : 1 - 0.65 * Math.max(0, far / CALL.range);
+
+/**
+ * The calls that have only now begun: a word over an animal that had none a moment ago, or
+ * a different one. `before` is each animal's word when last looked at, and is brought up to
+ * date, so a word that stays up for its two seconds is given voice once.
+ */
+export function begunCalls<T extends { id: string; text: string }>(
+  before: Map<string, string>,
+  lines: readonly T[],
+): T[] {
+  const begun = lines.filter((line) => before.get(line.id) !== line.text);
+  before.clear();
+  for (const line of lines) before.set(line.id, line.text);
+  return begun;
+}
+
 /**
  * Lift a word clear of the ones before it when two animals stand so close on screen that
  * their calls would overprint. Each line is centred on `x` and about seven pixels a letter

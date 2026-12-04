@@ -1,6 +1,6 @@
 /** Scores use quarter-note beats and MIDI pitches (middle C = 60). */
 export type Instrument =
-  'flute' | 'reed' | 'lute' | 'harp' | 'dulcimer' | 'strings' | 'bass' | 'drum' | 'shaker';
+  'flute' | 'reed' | 'rasp' | 'lute' | 'harp' | 'dulcimer' | 'strings' | 'bass' | 'drum' | 'shaker';
 export interface ScoreNote {
   beat: number;
   duration: number;
@@ -8,6 +8,10 @@ export interface ScoreNote {
   velocity: number;
   instrument: Instrument;
   pan: number;
+  /** A voice, not a tune: semitones the pitch slides by the note's end. */
+  glide?: number;
+  /** A shake in the throat: times a second, cents of pitch either way, share of loudness. */
+  shake?: readonly [rate: number, cents: number, depth: number];
 }
 export interface MusicTrack {
   id: string;

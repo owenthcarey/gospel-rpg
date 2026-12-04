@@ -14,6 +14,7 @@ import type { Point, Settings } from '../../game/types';
 import {
   CALL,
   callAt,
+  callLevel,
   clearWalk,
   keepApart,
   roundAbout,
@@ -280,7 +281,7 @@ export class WildlifeActivity {
    * The animals within earshot of a point that are giving voice now, nearest first, and
    * where above each the word belongs. One that is hurrying out of the way gives its alarm.
    */
-  calls(near: Point): { id: string; text: string; at: Vector3 }[] {
+  calls(near: Point): { id: string; text: string; at: Vector3; level: number }[] {
     const heard: { id: string; text: string; at: Vector3; far: number }[] = [];
     for (const c of this.creatures) {
       const { id, asset, scale = 1 } = c.placement;
@@ -305,7 +306,7 @@ export class WildlifeActivity {
     return heard
       .sort((a, b) => a.far - b.far)
       .slice(0, CALL.most)
-      .map(({ id, text, at }) => ({ id, text, at }));
+      .map(({ id, text, at, far }) => ({ id, text, at, level: callLevel(far) }));
   }
   /** Have one animal speak now: its answer to a friendly hand, or else its usual word. */
   speak(id: string): void {

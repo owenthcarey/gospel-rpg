@@ -23,6 +23,7 @@ import { trackedChapter } from '../content/campaign/chapters';
 import { nainControls, nainTranscript, nainSummary, roadSummary } from './views/road';
 import { journeyMap } from './views/journey';
 import { accountFor } from '../game/presentation';
+import { begunCalls } from '../game/wildlife';
 import { preludeObjective } from '../game/episode/objectives';
 import {
   campaignSummary,
@@ -141,9 +142,20 @@ export interface UIActions {
   setting: (key: keyof Settings, value: string | boolean, preview?: boolean) => void;
   importFile: (file: File) => void;
   walk?: (point: Point) => void;
+  /** A word has just gone up over an animal: how near it is, and how far across the view. */
+  voice?: (text: string, level: number, across: number) => void;
   workLayout?: (rect?: WorkRect) => void;
   presentationLayout?: (id?: string, rect?: WorkRect, paused?: boolean) => void;
   readingLayout?: (rect?: WorkRect) => void;
+}
+
+/** One animal's word and where to draw it; `level` is how near it is, from 0 to 1. */
+interface AnimalCall {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  level?: number;
 }
 
 /** Stories waiting to begin in this region, by the person or place where each starts. */
@@ -277,7 +289,8 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
-  private animalCalls: readonly { id: string; text: string; x: number; y: number }[] = [];
+  private animalCalls: readonly AnimalCall[] = [];
+  private voiced = new Map<string, string>();
   private callNodes = new Map<string, HTMLElement>();
   private overhead!: HTMLElement;
 
@@ -737,7 +750,7 @@ export class Interface {
     this.minimap.setCreatures(points);
   }
   /** What nearby animals are saying, shown over them on the next frame. */
-  setCalls(lines: readonly { id: string; text: string; x: number; y: number }[]): void {
+  setCalls(lines: readonly AnimalCall[]): void {
     this.animalCalls = lines;
   }
   frame(
@@ -1290,6 +1303,9 @@ export class Interface {
   private voiceAnimals(): void {
     if (!this.overhead || !this.callNodes) return;
     const lines = this.exploring ? this.animalCalls : [];
+    const width = this.overhead.clientWidth || this.root.clientWidth || 1;
+    for (const line of begunCalls(this.voiced, lines))
+      this.actions.voice?.(line.text, line.level ?? 1, line.x / width);
     const calling = new Set(lines.map((line) => line.id));
     for (const [id, node] of this.callNodes)
       if (!calling.has(id)) {

@@ -40,6 +40,13 @@ const timbres: Record<Exclude<Instrument, 'drum' | 'shaker'>, Timbre> = {
     plucked: true,
   },
   strings: { partials: [1, 0.35, 0.21, 0.12, 0.07, 0.04], attack: 0.3, release: 0.55, level: 0.16 },
+  // A buzz with every overtone in it, for throats and beaks rather than instruments.
+  rasp: {
+    partials: [1, 0.7, 0.55, 0.45, 0.36, 0.3, 0.25, 0.2, 0.16, 0.13, 0.1, 0.08],
+    attack: 0.012,
+    release: 0.06,
+    level: 0.12,
+  },
   bass: { partials: [1, 0.24, 0.08], attack: 0.014, release: 0.18, level: 0.26, plucked: true },
 };
 export const frequency = (pitch: number): number => 440 * 2 ** ((pitch - 69) / 12);
@@ -135,6 +142,39 @@ export class Synth {
       source.frequency.value = frequency(note.pitch);
       source.connect(filter);
       sources.push(source);
+      if (note.glide) {
+        source.frequency.setValueAtTime(frequency(note.pitch), start);
+        source.frequency.exponentialRampToValueAtTime(
+          frequency(note.pitch + note.glide),
+          start + duration,
+        );
+      }
+      if (note.shake) {
+        const [rate, cents, depth] = note.shake;
+        const throat = context.createOscillator();
+        throat.frequency.value = rate;
+        if (cents) {
+          const bend = context.createGain();
+          bend.gain.value = cents;
+          throat.connect(bend);
+          bend.connect(source.detune);
+          auxiliaries.push(bend);
+        }
+        if (depth) {
+          // Loudness swings between full and (1 - depth) of it, never past either.
+          const swing = context.createGain();
+          swing.gain.value = depth / 2;
+          const mouth = context.createGain();
+          mouth.gain.value = 1 - depth / 2;
+          throat.connect(swing);
+          swing.connect(mouth.gain);
+          filter.disconnect();
+          filter.connect(mouth);
+          mouth.connect(envelope);
+          auxiliaries.push(swing, mouth);
+        }
+        sources.push(throat);
+      }
       const attack = Math.min(timbre.attack, duration * 0.3);
       const level = note.velocity * timbre.level;
       filter.type = 'lowpass';

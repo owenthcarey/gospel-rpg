@@ -138,6 +138,7 @@ const ui = new Interface(document.querySelector('#ui')!, {
     }
   },
   presentationLayout: (id, rect, paused) => world?.setConversation(id, rect, paused),
+  voice: (text, level, across) => audio.voice(text, level, across),
   importFile: (file) => {
     audio.unlock();
     runAction(() => loadFile(file));

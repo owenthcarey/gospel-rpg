@@ -11,6 +11,8 @@ const { values } = parseArgs({
     track: { type: 'string' },
     seconds: { type: 'string' },
     offset: { type: 'string', default: '0' },
+    // Every animal's word in turn, as one short file, instead of the scores.
+    voices: { type: 'boolean', default: false },
   },
 });
 const seconds = values.seconds === undefined ? undefined : Number(values.seconds);
@@ -33,13 +35,106 @@ try {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0]);
+  // One encoder in the page for every render: 16-bit stereo PCM, with its peak and RMS.
+  await page.evaluate(() => {
+    window.encodeWav = (audio) => {
+      const sampleRate = audio.sampleRate;
+      const left = audio.getChannelData(0),
+        right = audio.getChannelData(1);
+      const bytes = new ArrayBuffer(44 + audio.length * 4),
+        view = new DataView(bytes);
+      const ascii = (at, text) =>
+        [...text].forEach((c, index) => view.setUint8(at + index, c.charCodeAt(0)));
+      ascii(0, 'RIFF');
+      view.setUint32(4, bytes.byteLength - 8, true);
+      ascii(8, 'WAVE');
+      ascii(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 2, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 4, true);
+      view.setUint16(32, 4, true);
+      view.setUint16(34, 16, true);
+      ascii(36, 'data');
+      view.setUint32(40, audio.length * 4, true);
+      let peak = 0,
+        squareSum = 0;
+      for (let i = 0; i < audio.length; i++)
+        for (let channel = 0; channel < 2; channel++) {
+          const value = (channel ? right : left)[i];
+          peak = Math.max(peak, Math.abs(value));
+          squareSum += value * value;
+          view.setInt16(
+            44 + i * 4 + channel * 2,
+            Math.round(Math.max(-1, Math.min(1, value)) * 32767),
+            true,
+          );
+        }
+      let binary = '';
+      const array = new Uint8Array(bytes);
+      for (let i = 0; i < array.length; i += 32768)
+        binary += String.fromCharCode(...array.subarray(i, i + 32768));
+      return { wav: btoa(binary), peak, rms: Math.sqrt(squareSum / (audio.length * 2)) };
+    };
+  });
   const ids = await page.evaluate(async () =>
     Object.keys((await import('/src/content/audio/music.ts')).musicTracks),
   );
   if (values.track && !ids.includes(values.track))
     throw new Error('Unknown track: ' + values.track + '. Choose ' + ids.join(', '));
+  if (values.voices) {
+    const rendered = await page.evaluate(async () => {
+      const { animalVoices } = await import('/src/content/audio/voices.ts');
+      const { Synth } = await import('/src/audio/synth.ts');
+      const words = Object.keys(animalVoices);
+      const gap = 1.6;
+      const sampleRate = 32000;
+      const context = new OfflineAudioContext(
+        2,
+        Math.ceil((words.length * gap + 0.5) * sampleRate),
+        sampleRate,
+      );
+      // The game's effects bus: no reverb, the same master gain and limiter as the scores.
+      const master = context.createGain();
+      master.gain.value = 0.7;
+      const compressor = context.createDynamicsCompressor();
+      compressor.threshold.value = -10;
+      compressor.knee.value = 8;
+      compressor.ratio.value = 6;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.2;
+      master.connect(compressor).connect(context.destination);
+      const synth = new Synth(context, Infinity);
+      words.forEach((word, index) => {
+        for (const note of animalVoices[word])
+          synth.note(note, 0.1 + index * gap + note.beat, 1, master);
+      });
+      const audio = await context.startRendering();
+      const data = audio.getChannelData(0);
+      const each = words.map((word, index) => {
+        let peak = 0;
+        const from = Math.floor(index * gap * sampleRate);
+        for (let i = from; i < from + gap * sampleRate; i++)
+          peak = Math.max(peak, Math.abs(data[i]));
+        return { word, at: 0.1 + index * gap, peak };
+      });
+      return { ...window.encodeWav(audio), each };
+    });
+    for (const { word, at, peak } of rendered.each) {
+      if (!(peak > 0.005 && peak < 0.5))
+        throw new Error(`Voice level check failed for ${word}: peak ${peak}`);
+      console.log(`${at.toFixed(1)}s  ${word.padEnd(13)} peak ${peak.toFixed(3)}`);
+    }
+    await writeFile(resolve(output, 'animal-voices.wav'), Buffer.from(rendered.wav, 'base64'));
+    await writeFile(
+      resolve(output, 'voices-report.json'),
+      JSON.stringify(rendered.each, null, 2) + '\n',
+    );
+    console.log('Animal voices written to ' + resolve(output, 'animal-voices.wav'));
+  }
   const reports = [];
-  for (const id of values.track ? [values.track] : ids) {
+  for (const id of values.voices ? [] : values.track ? [values.track] : ids) {
     const rendered = await page.evaluate(
       async ({ id, seconds, offset }) => {
         const { musicTracks } = await import('/src/content/audio/music.ts');
@@ -72,44 +167,9 @@ try {
           if (start >= 0 && start < duration) synth.note(note, start, beatSeconds, input);
         }
         const audio = await context.startRendering();
-        const left = audio.getChannelData(0),
-          right = audio.getChannelData(1);
-        const bytes = new ArrayBuffer(44 + audio.length * 4),
-          view = new DataView(bytes);
-        const ascii = (at, text) =>
-          [...text].forEach((c, index) => view.setUint8(at + index, c.charCodeAt(0)));
-        ascii(0, 'RIFF');
-        view.setUint32(4, bytes.byteLength - 8, true);
-        ascii(8, 'WAVE');
-        ascii(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 2, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 4, true);
-        view.setUint16(32, 4, true);
-        view.setUint16(34, 16, true);
-        ascii(36, 'data');
-        view.setUint32(40, audio.length * 4, true);
-        let peak = 0,
-          squareSum = 0;
-        for (let i = 0; i < audio.length; i++)
-          for (let channel = 0; channel < 2; channel++) {
-            const value = (channel ? right : left)[i];
-            peak = Math.max(peak, Math.abs(value));
-            squareSum += value * value;
-            view.setInt16(
-              44 + i * 4 + channel * 2,
-              Math.round(Math.max(-1, Math.min(1, value)) * 32767),
-              true,
-            );
-          }
-        let binary = '';
-        const array = new Uint8Array(bytes);
-        for (let i = 0; i < array.length; i += 32768)
-          binary += String.fromCharCode(...array.subarray(i, i + 32768));
+        const { wav, peak, rms } = window.encodeWav(audio);
         return {
-          wav: btoa(binary),
+          wav,
           report: {
             id,
             title: track.title,
@@ -118,7 +178,7 @@ try {
             loopSeconds,
             renderedSeconds: duration,
             peak,
-            rms: Math.sqrt(squareSum / (audio.length * 2)),
+            rms,
           },
         };
       },
@@ -136,8 +196,10 @@ try {
       `${rendered.report.title}: ${rendered.report.renderedSeconds.toFixed(1)}s, peak ${rendered.report.peak.toFixed(3)}, RMS ${rendered.report.rms.toFixed(3)}`,
     );
   }
-  await writeFile(resolve(output, 'render-report.json'), JSON.stringify(reports, null, 2) + '\n');
-  console.log('Audio written to ' + output);
+  if (!values.voices) {
+    await writeFile(resolve(output, 'render-report.json'), JSON.stringify(reports, null, 2) + '\n');
+    console.log('Audio written to ' + output);
+  }
 } finally {
   await browser?.close();
   await server.close();

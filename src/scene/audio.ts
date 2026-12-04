@@ -5,6 +5,7 @@ import { musicTracks, type TrackId } from '../content/audio/music';
 import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
 import { soundEffects } from '../content/audio/effects';
+import { voiceNotes } from '../content/audio/voices';
 import type { SoundEffect } from '../audio/types';
 import { Synth, roomImpulse } from '../audio/synth';
 import { MusicPlayer } from '../audio/music-player';
@@ -32,6 +33,7 @@ export class GameAudio {
   private disposed = false;
   private reading = false;
   private lastEffect = new Map<SoundEffect, number>();
+  private lastVoice = new Map<string, number>();
   private lastPosition?: Point;
   private walked = 0;
   private region = 'capernaum';
@@ -174,6 +176,29 @@ export class GameAudio {
       this.jingleUntil = now + 2.3;
       this.mix();
     }
+  }
+  /**
+   * An animal's word, as loud as it is near (0 to 1) and to the side it stands on (0 at the
+   * left of the view, 1 at the right). The same word is not begun again while it sounds.
+   */
+  voice(text: string, level = 1, across = 0.5): void {
+    const context = this.context;
+    if (
+      !context ||
+      context.state !== 'running' ||
+      !this.settings.sound ||
+      this.paused ||
+      this.disposed ||
+      !this.settings.effectsVolume ||
+      !this.effects
+    )
+      return;
+    const notes = voiceNotes(text, level, across);
+    if (!notes.length) return;
+    const now = context.currentTime;
+    if (now - (this.lastVoice.get(text) ?? -Infinity) < 0.6) return;
+    this.lastVoice.set(text, now);
+    for (const note of notes) this.synth?.note(note, now + note.beat, 1, this.effects);
   }
   motion(motion?: ActionMotion): void {
     if (motion)
