@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Eight static props that replace the Capernaum kit's first models of the same names, which the full
+Nine static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -19,7 +19,9 @@ stones under coping, with a windlass, a bucket hung over the shaft and a jar on 
 `farm_shelter`, from the road kit (`road.py`), was a striped board on posts over a grey slab; it is
 poles and branches, cut palm fronds on brushwood over a low stone wall. `passage_marker`, from
 the connection kit (`connection.py`), was a wrapped stake that pointed nowhere; it is a signpost
-with a pointed arm, in a cairn. Each keeps its first model's size, so everything
+with a pointed arm, in a cairn. `oven`, from the Capernaum kit, was a smooth cone under a dome
+with a square box for a mouth; it is clay laid up in coils on a stone hearth with a rounded,
+sooty mouth. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -81,9 +83,17 @@ WALL_PALETTE = {
     # The signpost: a split board for its arm and a strip of pale cloth tied at its head.
     'sign_board': ('sign_board', (.52, .38, .21)),
     'sign_cloth': ('sign_cloth', (.86, .80, .62)),
+    # The oven: clay built up in coils, each a shade of its own, the soot round its mouth, its
+    # dark inside, and the pale ash raked out onto the hearth.
+    'oven_clay': ('oven_clay', (.62, .36, .21)),
+    'oven_clay_light': ('oven_clay_light', (.70, .44, .27)),
+    'oven_clay_dark': ('oven_clay_dark', (.48, .28, .17)),
+    'oven_soot': ('oven_soot', (.22, .14, .09)),
+    'oven_dark': ('oven_inside', (.06, .04, .03)),
+    'oven_ash': ('oven_ash', (.58, .56, .52)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker')
+           'passage_marker', 'oven')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -671,6 +681,95 @@ def passage_marker():
     faces_mesh('passage_marker', polys)
 
 
+# The oven's clay stands as the first one's did: its face at the mouth this far from its middle,
+# where the fire is drawn across the opening (`ovenMouth` in the game), on a hearth this high.
+OVEN_FACE = .8
+OVEN_HEARTH = .14
+# (height, radius) up the clay from the hearth: straight where the mouth is, then drawn in to the
+# smoke hole at the top.
+OVEN_PROFILE = ((OVEN_HEARTH, OVEN_FACE), (.4, OVEN_FACE), (.68, OVEN_FACE), (.9, .74), (1.12, .63),
+                (1.32, .47), (1.47, .3), (1.55, .17))
+
+
+def oven_radius(z):
+    for (z0, r0), (z1, r1) in zip(OVEN_PROFILE, OVEN_PROFILE[1:]):
+        if z <= z1:
+            return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+    return OVEN_PROFILE[-1][1]
+
+
+def on_clay(x, z, proud):
+    """A point on the oven's front, its face bent round the clay, `proud` of it."""
+    r = oven_radius(z)
+    return Vector((x, -(math.sqrt(max(r * r - x * x, 0)) + proud), z))
+
+
+def arch(half, sill, shoulder, crown):
+    return [(-half, sill), (half, sill), (half, shoulder), (half * .7, (shoulder + crown) / 2 + .03),
+            (0, crown), (-half * .7, (shoulder + crown) / 2 + .03), (-half, shoulder)]
+
+
+def oven():
+    """A bread oven of the kind a household built: clay laid up in coils on a stone hearth, drawn
+    in to a smoke hole at the top, a rounded mouth black inside with the soot over it, the stone
+    that closes it leaned beside it, ash raked out onto the hearth and sticks for the fire."""
+    rng = random.Random(6601)
+    polys = []
+    sides = 14
+    rings = []
+    for i, (z, r) in enumerate(OVEN_PROFILE):
+        # By hand: the clay above the mouth is a little out of true.
+        wobble = (lambda: rng.uniform(-.025, .025)) if z > .75 else (lambda: 0)
+        rings.append([Vector((math.cos(k * math.tau / sides + math.pi / sides) * (r + wobble()),
+                              math.sin(k * math.tau / sides + math.pi / sides) * (r + wobble()), z))
+                      for k in range(sides)])
+    coils = ('oven_clay', 'oven_clay_light', 'oven_clay', 'oven_clay_dark', 'oven_clay_light', 'oven_clay',
+             'oven_clay_dark')
+    for i in range(len(rings) - 1):
+        for k in range(sides):
+            n = (k + 1) % sides
+            polys.append(([rings[i][k], rings[i][n], rings[i + 1][n], rings[i + 1][k]], coils[i]))
+    polys.append((rings[-1], 'oven_clay_dark'))
+    # The mouth, rounded over, with the soot it has breathed out on the clay above it.
+    def bent(outline, proud, key):
+        points = [on_clay(x, z, proud) for x, z in outline]
+        middle = on_clay(0, sum(z for _, z in outline) / len(outline), proud)
+        for k in range(len(points)):
+            polys.append(([middle, points[(k + 1) % len(points)], points[k]], key))
+    bent(arch(.36, OVEN_HEARTH + .01, .5, .78), .006, 'oven_soot')
+    bent(arch(.27, OVEN_HEARTH + .01, .44, .62), .012, 'oven_dark')
+    # The hearth: flat stones round the oven's foot, reaching out in front of the mouth.
+    stones = (((-.95, -1.38), (0, -1.38), (0, -.62), (-.95, -.62)), ((0, -1.38), (.95, -1.38), (.95, -.62), (0, -.62)),
+              ((-.95, -.62), (.95, -.62), (.95, .9), (-.95, .9)))
+    for k, outline in enumerate(stones):
+        corners = [Vector((x, y, 0)) for x, y in outline]
+        centre = sum(corners, Vector()) / 4
+        corners = [c + (centre - c).normalized() * .02 for c in corners]
+        top = [Vector((c.x, c.y, OVEN_HEARTH + rng.uniform(-.006, .004))) for c in corners]
+        key = ('quay_pale', 'quay_grey', 'quay_worn')[k]
+        polys.append((top, key))
+        for j in range(4):
+            a, b = top[j], top[(j + 1) % 4]
+            polys.append(([Vector((a.x, a.y, 0)), Vector((b.x, b.y, 0)), b, a], key))
+    # Ash raked out of the mouth onto the hearth.
+    ash = [Vector((math.cos(a) * .32 * rng.uniform(.8, 1.1), -1.0 + math.sin(a) * .2 * rng.uniform(.8, 1.1),
+                   OVEN_HEARTH + .008)) for a in (k * math.tau / 7 for k in range(7))]
+    polys.append((ash, 'oven_ash'))
+    # The stone that closes the mouth, leaned against the clay beside it.
+    foot0, foot1 = Vector((.5, -.86, OVEN_HEARTH)), Vector((.8, -.62, OVEN_HEARTH))
+    top0, top1 = Vector((.46, -.7, .66)), Vector((.72, -.5, .62))
+    thick = Vector((0, .05, 0))
+    polys.append(([foot0, foot1, top1, top0], 'quay_grey'))
+    polys.append(([top0 + thick, top1 + thick, foot1 + thick, foot0 + thick], 'quay_grey'))
+    polys.append(([top0, top1, top1 + thick, top0 + thick], 'quay_pale'))
+    # Sticks for the fire laid by its side.
+    for k, (y0, y1, z) in enumerate(((-.55, .35, .18), (-.5, .4, .18), (-.52, .3, .24))):
+        x = -.84 + k * .06
+        polys += tube_polys((x, y0, z), (x + rng.uniform(-.05, .05), y1, z + rng.uniform(-.01, .02)), .035, .03, 4,
+                            'roof_beam')
+    faces_mesh('oven', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -697,6 +796,8 @@ def build():
         kit_common.export_static('farm_shelter', str(OUT), report=shaded)
         passage_marker()
         kit_common.export_static('passage_marker', str(OUT), report=shaded)
+        oven()
+        kit_common.export_static('oven', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

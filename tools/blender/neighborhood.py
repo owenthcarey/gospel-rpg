@@ -43,6 +43,7 @@ for i in range(10):
     box('step', (0, i*.32, (i+1)*.15), (1.4, .34, (i+1)*.3), 'stone')
 # (The stair that ships is the walls kit's, `walls.py`, which the full build runs later.)
 export('exterior_steps')
+# (The oven that ships is the walls kit's, `walls.py`, which the full build runs later.)
 cone('oven_body', (0, 0, .55), .9, .7, 1.1, 'terra', 12)
 ico('oven_dome', (0, 0, 1.1), (.72, .72, .55), 'terra', 2)
 box('oven_mouth', (0, -.77, .55), (.56, .08, .65), 'dark', .05)

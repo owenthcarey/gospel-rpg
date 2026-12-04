@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## An oven built in coils · 2026-12-04
+
+Hannah's oven in the bakehouse was a smooth terracotta cone under a dome on a grey slab with a square box for a mouth. The walls kit now builds `oven` as a household's bread oven: clay laid up in coils of their own shades and drawn in to a smoke hole, a rounded mouth black inside with soot over it, a hearth of flat stones with the ash raked out onto it, the stone that closes the mouth leaned beside it, and sticks for the fire. Its mouth's face is 0.812 m from its middle, just behind the 0.815 m where the game draws the fire across it, so the flames still stand in the opening. It was looked at in the game in the bakehouse with the fire lit.
+
+`tests/unit/oven.test.ts` checks that the mouth stands where the fire is drawn and is rounded over, and that the clay is coiled in more than one shade and drawn in to its top; `tests/unit/bakehouse-oven.test.ts` still finds the dark opening first from the room-side approach and the clay first from behind, keeps everything above the hearth in the closed cells, and walks to every destination. The model is 287 triangles and 18,436 bytes, 4,508 more than the first; the bakehouse keeps 423,808 bytes of its allowance. The catalog is 121 models and 6,955,448 bytes (6.63 MiB).
+
 ## A trough of herbs by the door · 2026-12-04
 
 The planters in the lanes and the bakehouse were a box with ten stretched green gems on sticks in it, and one of the two in the lanes stood inside the big house's outside stair, which stands three metres high where it was, so nobody had ever seen it. The crops kit now builds `courtyard_planter` as a limestone trough with a lip, dark soil and three herbs, sage, mint and hyssop, each its own green; and the hidden one now stands beside the big house's door, between its threshold and the foot of the stair, its footprint moved with it. A first build drew the herbs small and low in a plain box, so they were filled out and the trough given its lip. It was looked at in Blender beside the first planter and in the game at the big house's door.
