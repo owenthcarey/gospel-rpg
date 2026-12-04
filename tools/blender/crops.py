@@ -151,8 +151,9 @@ CROP_PALETTE = {
     'pomegranate': ('pomegranate', (.58, .10, .08)),
     'loaf': ('loaf', (.75, .49, .21)),
     # A planter: a trough cut from limestone, dark soil, and three herbs in it.
-    'trough': ('planter_trough', (.62, .58, .48)),
-    'trough_shade': ('planter_trough_shade', (.52, .49, .40)),
+    'trough': ('planter_trough', (.58, .50, .37)),
+    'trough_shade': ('planter_trough_shade', (.49, .42, .31)),
+    'trough_joint': ('planter_trough_joint', (.22, .20, .16)),
     'soil': ('planter_soil', (.20, .14, .08)),
     'sage': ('planter_sage', (.38, .44, .30)),
     'mint': ('planter_mint', (.20, .40, .10)),
@@ -2260,6 +2261,19 @@ def courtyard_planter():
         # The inside of the wall down to the soil.
         tris['trough_shade'] += [(ib, ia, lift(inner[k], soil)), (ib, lift(inner[k], soil), lift(inner[n], soil))]
     tris['soil'] += [facing_up(*[lift(p, soil) for p in inner[:3]]), facing_up(lift(inner[0], soil), lift(inner[2], soil), lift(inner[3], soil))]
+    # It is built of dressed slabs, not cut from one stone: their joints show down the ends and
+    # across each long side.
+    tris['trough_joint'] = []
+    for k in range(4):
+        n = (k + 1) % 4
+        a, b = outer[k], outer[n]
+        along = (b - a).normalized()
+        out = Vector((along.y, -along.x, 0)) * .003
+        cuts = (.42,) if k % 2 == 0 else ()
+        for t in cuts + ((.02,) if k % 2 else ()):
+            p = a.lerp(b, t)
+            q0, q1 = p - along * .009 + out, p + along * .009 + out
+            tris['trough_joint'] += [(q0, q1, lift(q1, h - .07)), (q0, lift(q1, h - .07), lift(q0, h - .07))]
     for material, faces in tris.items():
         verts = [v for t in faces for v in t]
         mesh('planter_' + material, verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)

@@ -151,6 +151,7 @@ try:
     beam('Kneading pin',(-.36,.32,.10),(.36,.32,.10),.055,'wood')
     export('bread_board')
 
+    # (The threshold that ships is the walls kit's, `walls.py`, which the full build runs later.)
     for i in range(3): box('Threshold slab',(-.44+i*.44,0,.055),(.42,.50,.11),'edge',.035)
     export('stone_threshold')
 

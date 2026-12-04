@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Eighteen static props that replace the Capernaum kit's first models of the same names, which the full
+Nineteen static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -32,7 +32,8 @@ band and pegs. `channel_straight`, `channel_bend` and `water_basin`, from the Ga
 (`galilee.py`), were smooth pale boxes that read as poured concrete; they are dressed limestone
 blocks over dark joints on a bed of damp flags. `house` and `house_large`, from the presence kit,
 were plastered boxes under roofs striped like planks; they are mud plaster in patches over a
-basalt plinth, quoined at the corners, under a parapet round a roof of packed mud. Each keeps its first model's size, so everything
+basalt plinth, quoined at the corners, under a parapet round a roof of packed mud. `stone_threshold`, from the Capernaum kit, was three
+alike tiles; it is three worn limestone slabs of uneven size. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -130,7 +131,8 @@ WALL_PALETTE = {
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
-           'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large')
+           'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large',
+           'stone_threshold')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -1282,9 +1284,10 @@ def door(polys, rng, box, d):
         box.block(polys, '-y', a + .004, b - .004, .05, 1.42 - k * .012, .045, .035,
                   ('gate_rail', 'paling', 'gate_rail')[k])
     box.block(polys, '-y', -.62, .62, 1.55, 1.72, .1, .14, 'room_timber')
-    for k, (a, b) in enumerate(((-.58, .02), (.04, .58))):
-        dressed_block(polys, a, b, -d / 2 - .5, -d / 2 + .02, .14 - k * .02, ('quay_worn', 'quay_pale')[k],
-                      chamfer=.02)
+    # Two stones before it, worn hollow by feet, set a little out of line with each other.
+    for k, (a, b, reach) in enumerate(((-.58, -.02, .5), (.0, .56, .44))):
+        dressed_block(polys, a, b, -d / 2 - reach, -d / 2 + .02, .12 - k * .025,
+                      ('chan_stone_worn', 'chan_stone_dark')[k], chamfer=.03)
 
 
 def waterspout(polys, box, face, u, roof, h):
@@ -1348,6 +1351,29 @@ def house(w, d, h, large):
     kit_common.box('house_mat_tie', corner + Vector((.45, -.3, .09)), (.2, .04, .2), 'gate_rail')
 
 
+def stone_threshold():
+    """A threshold before a door: three slabs of limestone of uneven size, set a hair out of line,
+    their edges worn round, and the middle one hollowed darker where feet have trodden. It keeps
+    the first one's span, depth and height."""
+    rng = random.Random(6421)
+    polys = []
+    cuts = (-.65, -.24 + rng.uniform(-.04, .04), .2 + rng.uniform(-.04, .04), .65)
+    for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        a += .012 if k else 0
+        b -= .012 if k < 2 else 0
+        y0, y1 = -.25 + rng.uniform(0, .025), .25 - rng.uniform(0, .025)
+        top = .11 - rng.uniform(0, .018)
+        dressed_block(polys, a, b, y0, y1, top, ('chan_stone', 'chan_stone_dark', 'chan_stone_light')[k],
+                      foot=-.01, chamfer=.03)
+        if k == 1:
+            # The hollow, a shade darker, a little to the side the door opens from.
+            mid = ((a + b) / 2 + .02, rng.uniform(-.02, .02))
+            ring = [(mid[0] + math.cos(t) * (b - a) * .3, mid[1] + math.sin(t) * .14, top + .002)
+                    for t in (k2 * math.tau / 7 for k2 in range(7))]
+            polys.append((ring, 'chan_stone_worn'))
+    faces_mesh('stone_threshold', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -1393,6 +1419,8 @@ def build():
         kit_common.export_static('house', str(OUT), report=shaded)
         house(4.7, 4, 3.3, True)
         kit_common.export_static('house_large', str(OUT), report=shaded)
+        stone_threshold()
+        kit_common.export_static('stone_threshold', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

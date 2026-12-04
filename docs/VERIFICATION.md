@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Doorsteps and planters · 2026-12-04
+
+Beside the new houses, the threshold stones were three alike pale tiles and the herb planters read as white concrete. The walls kit now builds `stone_threshold` as three worn limestone slabs of uneven size, the middle one hollowed darker, and the houses' own steps use the same stone; the crops kit's `courtyard_planter` is the channels' warmer limestone, with the joints of its slabs showing. Checked at the bakehouse door in the lanes and in the gathering house.
+
 ## Houses of plaster and stone · 2026-12-04
 
 The town's houses were plaster boxes under roofs striped like planks. The walls kit now builds `house` and `house_large` with patched mud plaster over a basalt plinth, sandstone quoins, a plank door and a stone step, barred windows, beam ends under a rough parapet, a rain spout, and a mud roof with a jar and a rolled mat on it. Reviewed through Blender MCP and in Capernaum and its lanes, where the bakehouse door's awning, the planter and the outside stair still sit against the large house as they did: the corner stones first showed on one face of each corner only and were laid on both; the stain under the spout first read as a grey pipe and was made a broad, darker wash of the plaster. Drawn as flat faces, the two houses weigh 201,696 bytes less than the first.
