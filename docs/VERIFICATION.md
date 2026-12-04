@@ -8,7 +8,7 @@ Nain's gate was plastered towers with pale bricks set on their faces, like a toy
 
 ## Doorsteps and planters · 2026-12-04
 
-Beside the new houses, the threshold stones were three alike pale tiles and the herb planters read as white concrete. The walls kit now builds `stone_threshold` as three worn limestone slabs of uneven size, the middle one hollowed darker, and the houses' own steps use the same stone; the crops kit's `courtyard_planter` is the channels' warmer limestone, with the joints of its slabs showing. Checked at the bakehouse door in the lanes and in the gathering house.
+Beside the new houses, the threshold stones were three alike pale tiles and the herb planters read as white concrete. The walls kit now builds `stone_threshold` as three worn limestone slabs of uneven size, the middle one hollowed darker, and the houses' own steps use the same stone; the crops kit's `courtyard_planter` is the channels' warmer limestone, with the joints of its slabs showing. Checked at the bakehouse door in the lanes and in the gathering house. The footing along Capernaum's house fronts, eight bevelled blocks that read as a pale ledge against the new plinths, is `wall_footing` in the plinths' basalt field stones; checked beside the stall.
 
 ## Houses of plaster and stone · 2026-12-04
 

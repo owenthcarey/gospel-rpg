@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Twenty static props that replace the Capernaum kit's first models of the same names, which the full
+Twenty-one static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -35,7 +35,9 @@ were plastered boxes under roofs striped like planks; they are mud plaster in pa
 basalt plinth, quoined at the corners, under a parapet round a roof of packed mud. `stone_threshold`, from the Capernaum kit, was three
 alike tiles; it is three worn limestone slabs of uneven size. `town_gate`, Nain's gate from the
 architecture kit (`architecture.py`), was plastered towers with pale bricks set on them; it is
-coursed limestone on a basalt footing round an arch of wedge stones. Each keeps its first model's size, so everything
+coursed limestone on a basalt footing round an arch of wedge stones. `wall_footing`, from the
+Capernaum kit, was eight bevelled blocks in two shades; it is basalt field stones under flat
+stones, as the houses' plinths are. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -134,7 +136,7 @@ WALL_PALETTE = {
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
            'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large',
-           'stone_threshold', 'town_gate')
+           'stone_threshold', 'town_gate', 'wall_footing')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -1482,6 +1484,26 @@ def town_gate():
     faces_mesh('town_gate', polys)
 
 
+def wall_footing():
+    """A footing of basalt laid along the foot of a wall: two courses of field stones over a dark
+    core, breaking joint, under flat stones worn smooth by sitting, the same stone as the houses'
+    plinths. It keeps the first one's length, depth and height."""
+    rng = random.Random(6441)
+    courses = (-.02, .15, .29)
+    kit_common.box('footing_core', (0, 0, .135), (1.62, .16, .31), 'wall_joint')
+    stones(.81, .08, courses, 6443)
+    x = -.83
+    while x < .8:
+        length = min(rng.uniform(.36, .5), .85 - x)
+        o = kit_common.box('footing_top', (x + length / 2, rng.uniform(-.005, .005), .3),
+                           (length - .02, .22, .045), 'wall_basalt_dark' if rng.random() < .5 else 'wall_basalt_light')
+        for v in o.data.vertices:
+            if v.co.z > 0:
+                v.co.z += rng.uniform(-.01, .008)
+        o.data.update()
+        x += length
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -1531,6 +1553,8 @@ def build():
         kit_common.export_static('stone_threshold', str(OUT), report=shaded)
         town_gate()
         kit_common.export_static('town_gate', str(OUT), report=shaded)
+        wall_footing()
+        kit_common.export_static('wall_footing', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

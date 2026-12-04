@@ -165,6 +165,7 @@ try:
     export('harbor_bollard')
     # (The bollard that ships is the crops kit's, `crops.py`, which the full build runs later.)
 
+    # (The footing that ships is the walls kit's, `walls.py`, which the full build runs later.)
     for row in range(2):
         for i in range(4): box('Basalt footing',(-.60+i*.40+(row%2)*.06,0,.09+row*.16),(.38,.20,.15),'stone' if (i+row)%2 else 'edge',.02)
     export('wall_footing')
