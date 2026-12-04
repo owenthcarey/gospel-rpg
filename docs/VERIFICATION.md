@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Paving at the landing · 2026-12-04
+
+The Capernaum landing, where the nets and jars are carried across, was paved cell by cell with one model of four pale square boxes on a dark slab, and from the game camera it read as a bathroom floor of identical tiles. The walls kit now builds `quay_stones` as seven flagstones of uneven size and outline on a dark bed whose joints show between them, two of them long stones over two cells of the grid beneath, each at its own height, in pale, worn and grey limestone with here and there a slab of basalt; and `HarborPresentation` turns each cell its own quarter, so no two neighbours lie alike. The cells keep their places and squares, so the crossing, its plank and its storage bays are unchanged. It was looked at in the game at the landing.
+
+`tests/unit/walls.test.ts` checks that the cell keeps its square and height, that its stones' corners do not fall on a few straight lines, that they come in at least three shades over dark joints, that the walls kit builds it and that the landing turns its cells; `tests/unit/harbor-staging.test.ts` still finds a stone in every cell. The model is 92 triangles and 6,608 bytes (8,880 fewer); Capernaum keeps 10,224 bytes of its allowance. The wall and the stair rebuilt byte for byte. The catalog is 121 models and 6,940,824 bytes (6.62 MiB).
+
 ## A true cypress · 2026-12-04
 
 The cypresses in the lanes, at Nain, on the road and in Capernaum were four green cones stacked one on another with a fifth for a tip, and read as pencils or toy fir trees. The crops kit now builds `cypress` as a Mediterranean cypress: one dense column of foliage on a short bare trunk, fullest a little above the ground and drawn up without a step to its point, each ring of its faces turned half a step from the last so they lie as tufts, every corner knocked out of true, and mottled in two greens. A first version of nine rings of eight was 4,908 bytes more than the stacked cones, past Capernaum's allowance; seven rings of seven read the same from the game camera. Its first greens were nearly black, so both were lifted. It was looked at in Blender and in the game at Nain.

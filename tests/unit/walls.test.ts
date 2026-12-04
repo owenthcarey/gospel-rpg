@@ -74,7 +74,7 @@ describe('The outside stair is coursed stone with worn treads', () => {
 
 it('the walls kit builds both, after the Capernaum kit, so its exports are the ones that ship', () => {
   const build = readFileSync('tools/build_assets.py', 'utf8');
-  expect(build).toMatch(/'--walls': \['low_wall', 'exterior_steps'\]/);
+  expect(build).toMatch(/'--walls': \['low_wall', 'exterior_steps'/);
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
   // The first wall is the main kit's (`neighborhood.py`), which runs before every recipe here.
   expect(order).toContain("'walls.py'");
@@ -84,4 +84,41 @@ it('the walls kit builds both, after the Capernaum kit, so its exports are the o
   expect(readFileSync('package.json', 'utf8')).toContain(
     '"assets:build:walls": "python3 tools/build_assets.py --walls"',
   );
+});
+
+const quay = modelVertices('quay_stones');
+
+describe('The landing is paved with flagstones, not tiled', () => {
+  it('keeps the first cell’s square and stands no higher', () => {
+    for (const v of quay) {
+      expect(Math.abs(v.x)).toBeLessThanOrEqual(0.531);
+      expect(Math.abs(v.z)).toBeLessThanOrEqual(0.531);
+      expect(v.y).toBeGreaterThan(-0.01);
+      expect(v.y).toBeLessThan(0.1);
+    }
+  });
+
+  it('lays seven stones of uneven outline and several shades over dark joints', () => {
+    const tops = quay.filter((v) => v.y > 0.075);
+    // A stone's top is its own flat face: corners at one height within a few millimetres.
+    const stones = new Set(
+      tops.map((v) =>
+        v.color
+          .slice(0, 3)
+          .map((c) => c.toFixed(2))
+          .join(),
+      ),
+    );
+    expect(stones.size).toBeGreaterThanOrEqual(3);
+    // The four boxes of the first cell had their corners on four lines each way; these do not.
+    expect(new Set(tops.map((v) => v.x.toFixed(2))).size).toBeGreaterThan(12);
+    expect(quay.some((v) => Math.max(...v.color.slice(0, 3)) < 0.18)).toBe(true);
+  });
+
+  it('is built by the walls kit, and each landing cell is turned its own way', () => {
+    expect(readFileSync('tools/build_assets.py', 'utf8')).toMatch(
+      /'--walls': \[[^\]]*'quay_stones'/,
+    );
+    expect(readFileSync('src/scene/harbor.ts', 'utf8')).toMatch(/m\.root\.rotation\.y = /);
+  });
 });

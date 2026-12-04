@@ -69,6 +69,8 @@ export class HarborPresentation {
       const p = harborPosition(cell),
         m = library.instantiate('quay_stones', 'landing-stone');
       m.root.position.set(p.x, 0, p.z);
+      // Each cell turned its own way, so the paving does not repeat like tiles.
+      m.root.rotation.y = (((cell.x * 3 + cell.z * 5) % 4) * Math.PI) / 2;
       stones.push(m);
     }
     library.batch('quay_stones', stones);

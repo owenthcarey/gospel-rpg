@@ -92,6 +92,7 @@ try:
         parts.clear()
 
     # Broad, irregular basalt slabs with a pale dry edge. Repeated in the landing.
+    # (The paving that ships is the walls kit's, `walls.py`, which the full build runs later.)
     box('Dry stone', (0,0,.035),(1.06,1.06,.07),'stone',.04)
     for x,y,w,d in [(-.26,-.24,.47,.48),(.27,-.23,.48,.50),(-.27,.28,.45,.43),(.27,.29,.48,.42)]:
         box('Worn upper course',(x,y,.083),(w,d,.032),'edge',.025)

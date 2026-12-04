@@ -1,15 +1,17 @@
-"""The field walls: the low dry-stone walls round yards, folds and gardens, and the stone stair
-up the side of a house.
+"""The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
+up the side of a house, and the paving of the Capernaum landing.
 
-Two static props that replace the Capernaum kit's first models of the same names, which the full
-build exports earlier (`neighborhood.py`), so these are the ones that ship. `low_wall` was a grey
+Three static props that replace the Capernaum kit's first models of the same names, which the full
+build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
 the dark joints behind it and breaking joint with the course below, in three shades, under a row
 of rough coping stones. `exterior_steps` was ten grey blocks, which read as a concrete stair; it
 is built the same way, coursed up both its sides and faced on every riser, with a worn sandstone
-tread on every step. Each keeps its first model's size, so everything stands where it stood and
-closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
+tread on every step. `quay_stones`, one cell of the Capernaum landing's paving, was four pale
+boxes on a dark slab and read, repeated cell by cell, as bathroom tiles; it is now seven
+flagstones of uneven outline over dark joints. Each keeps its first model's size, so everything
+stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
 import hashlib
@@ -21,6 +23,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 ROOT = Path(os.environ.get('GOSPEL_RPG_ROOT') or Path(__file__).resolve().parents[2])
 OUT = Path(os.environ.get('GOSPEL_MODEL_OUTPUT', ROOT / 'public/assets/models'))
@@ -41,8 +44,14 @@ WALL_PALETTE = {
     # The coping: flat sandstone laid along the top, as the first wall's cap was.
     'wall_cap': ('wall_coping', (.56, .47, .32)),
     'wall_cap_worn': ('wall_coping_worn', (.50, .45, .36)),
+    # The landing's paving: dressed limestone, pale where feet and nets have worn it, with here
+    # and there a slab of basalt.
+    'quay_pale': ('quay_limestone', (.50, .48, .40)),
+    'quay_worn': ('quay_limestone_worn', (.57, .54, .46)),
+    'quay_grey': ('quay_limestone_grey', (.42, .42, .37)),
+    'quay_basalt': ('quay_basalt', (.32, .33, .30)),
 }
-EXPORTS = ('low_wall', 'exterior_steps')
+EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -220,6 +229,56 @@ def low_wall():
         x += length + .02
 
 
+# One cell of the landing's paving: 1.06 square, its stones' tops this high.
+QUAY_HALF = .53
+QUAY_BED = .06
+QUAY_TOP = .088
+
+
+def quay_stones():
+    """One cell of the landing: seven flagstones of uneven size and outline, laid on a dark bed
+    whose joints show between them. The landing repeats it cell by cell, turned."""
+    rng = random.Random(6211)
+    h = QUAY_HALF
+    # A grid of four by four points, the inner ones moved, the edge ones slid along their edge.
+    ticks = (-h, -h / 3, h / 3, h)
+    grid = {}
+    for i, x in enumerate(ticks):
+        for j, y in enumerate(ticks):
+            dx = rng.uniform(-.08, .08) if 0 < i < 3 else 0
+            dy = rng.uniform(-.08, .08) if 0 < j < 3 else 0
+            grid[i, j] = Vector((x + dx, y + dy, 0))
+
+    def cell(i, j):
+        return [grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]]
+
+    outlines = [
+        # Two pairs of cells laid as one long stone each, so the joints do not run straight through.
+        [grid[0, 0], grid[1, 0], grid[2, 0], grid[2, 1], grid[1, 1], grid[0, 1]],
+        [grid[1, 2], grid[2, 2], grid[3, 2], grid[3, 3], grid[2, 3], grid[1, 3]],
+        cell(2, 0), cell(0, 1), cell(1, 1), cell(2, 1), cell(0, 2),
+    ]
+    polys = []
+    bed = [Vector((-h, -h, QUAY_BED)), Vector((h, -h, QUAY_BED)), Vector((h, h, QUAY_BED)), Vector((-h, h, QUAY_BED))]
+    polys.append((bed, 'wall_joint'))
+    for k in range(4):
+        a, b = bed[k], bed[(k + 1) % 4]
+        polys.append(([Vector((a.x, a.y, 0)), Vector((b.x, b.y, 0)), b, a], 'wall_joint'))
+    shades = ('quay_pale', 'quay_pale', 'quay_worn', 'quay_grey', 'quay_basalt')
+    for outline in outlines:
+        centre = sum(outline, Vector()) / len(outline)
+        top = QUAY_TOP + rng.uniform(-.008, .008)
+        # Each stone drawn in from its outline, so the bed shows round it as the joint.
+        corners = [p + (centre - p).normalized() * .028 for p in outline]
+        tops = [Vector((c.x, c.y, top + rng.uniform(-.004, .004))) for c in corners]
+        key = rng.choice(shades)
+        polys.append((tops, key))
+        for k in range(len(tops)):
+            a, b = tops[k], tops[(k + 1) % len(tops)]
+            polys.append(([Vector((a.x, a.y, QUAY_BED)), Vector((b.x, b.y, QUAY_BED)), b, a], key))
+    faces_mesh('quay_stones', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -234,6 +293,8 @@ def build():
         kit_common.export_static('low_wall', str(OUT), report=shaded)
         exterior_steps()
         kit_common.export_static('exterior_steps', str(OUT), report=shaded)
+        quay_stones()
+        kit_common.export_static('quay_stones', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
