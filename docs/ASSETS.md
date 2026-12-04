@@ -294,18 +294,20 @@ The model is only what is left when the fire is out: 492 triangles and **37,056 
 
 The same recipe builds `lampstand`: a clay oil lamp, its nozzle to the front, on a turned wooden stand a little over a meter tall. It is 332 triangles and **21,328 bytes**, and stands by the far wall of the gathering house, which keeps 521,684 bytes of its allowance. The game stands a small flame on the wick (`LAMP_WICK` in the recipe, `lampWick` in `scene/environment/fire.ts`; change them together). With it the **108-model catalog totals 6,425,848 bytes (6.13 MiB)**. Rebuilding the kit leaves `campfire.glb` byte-identical.
 
-## Wheat and sheaves
+## Wheat, sheaves and vines
 
-`tools/blender/crops.py` builds two static props for a sown field, modelled and reviewed through Blender MCP and rebuilt headlessly with:
+`tools/blender/crops.py` builds three static props for sown ground, modelled and reviewed through Blender MCP and rebuilt headlessly with:
 
 ```sh
 npm run assets:build:crops
 ```
 
-As with the fire kit, that command exports the two GLBs and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on them alone; the full `npm run assets:build` includes the recipe after `fire.py`. The source scene is `assets/source/crops-kit.blend` and a build report goes to ignored `artifacts/crops/`.
+As with the fire kit, that command exports the three GLBs and runs `pack_palette.py`, `prune_channels.py` and `compact_glb.py` on them alone; the full `npm run assets:build` includes the recipe after `fire.py`. The source scene is `assets/source/crops-kit.blend` and a build report goes to ignored `artifacts/crops/`.
 
 `wheat` is not a plant but one 0.9 m length of a sown row: nine plants, each two or three flat straw stalks under a four-sided head of grain that bows over from the neck, with a leaf or two at the foot, all leaning a little the way the wind has pushed the field. It is 304 triangles and **23,964 bytes**. The game never places it as ordinary decor; `scene/environment/field.ts` repeats it along a field's furrows as thin instances, and squashes the same piece to a fifth of its height for stubble. The bake is light (0.2) so the thin stalks do not shade the field brown from above.
 
 `sheaf` is a stook: three bound sheaves leaned together to dry, each with splayed butts, a dark band and ears standing out of the head. It is 516 triangles and **36,872 bytes**, and is placed as ordinary decor with an obstacle under it.
 
-Only the roadside farm loads them, which leaves it 43,400 bytes of its 768 KiB allowance. With them the **110-model catalog totals 6,486,684 bytes (6.19 MiB)** against the unchanged 7.5 MiB cap.
+`vine` is one vine of a vineyard row, 1.2 m of it: a short crooked stock cut back hard, two arms led out along the row and resting in forked props, a long low bank of leaves in two greens with single leaves hanging off it all round, this year's shoots standing out of the top, and four tight green bunches under the arms. The fruit is small and unripe because the wheat beside the road is at harvest, which in Galilee is months before the vintage. It is 376 triangles and **29,436 bytes**. Like the wheat it is never ordinary decor: the field code sets one to a step along each row, either way round.
+
+Only the roadside farm loads the wheat and sheaves, which leaves it 43,400 bytes of its 768 KiB allowance, and only the Galilean road loads the vine, which leaves it 407,024. With them the **111-model catalog totals 6,516,120 bytes (6.21 MiB)** against the unchanged 7.5 MiB cap.

@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Vineyard on the Galilean road · 2026-12-03
+
+The road's two terrace walls held up nothing but grass. The lower one now has a small vineyard on the ground it retains: three rows of vines running east past where the traveler can go, each on a hoed bed with a grass alley between. `vine` is a new model in the crops kit (`tools/blender/crops.py`; **29,436 bytes**, 376 triangles), modelled and reviewed through Blender MCP: the first draft read as a small tree, so the leaves were lowered into one long bank along the arms. It is in full leaf with small green bunches rather than ripe fruit, because the wheat at the farm is at harvest and the vintage comes months later. The catalog is now **111 models and 6,516,120 bytes (6.21 MiB)**; the road keeps 407,024 bytes of its allowance.
+
+The field code now sets out crops from one table (`SOWING` in `content/fields.ts`), and the wheat field stands exactly as it did. Vines differ in one way that matters: people do not wade through them. Each row closes a line 0.1 m deep, which shuts the single line of cells the row stands on and leaves the alleys open, and that line goes into the running game's grid only, as the fire and the stooks do. Live review showed the rows reading as a vineyard from the game's height, "Walk here / Examine Vines" on a right-click, and a click on the middle row bringing the traveler into the alley beside it.
+
+`tests/unit/vineyard.test.ts` holds the vines a step apart along rows at z = -1, 1 and 3, either way round and never across the row; the three closed lines and nothing else shut, with every cell of the vineyard open in the layout that judges saves; a walk down each alley that keeps the leaves at arm's length; the rows clear of every place, route stop, animal's ground, older obstacle, decor piece and path on the road; a bed under each row; and three rows on the map. `tests/unit/save-terrain.test.ts` loads a road save from every cell a row now closes. `tests/e2e/field.spec.ts` gains a vineyard case.
+
 ## Checks on the wheat field and the save fix · 2026-12-03
 
 `npm run check` passes on the final code with 1,948 unit tests in 120 files and the production build. On that build `tests/e2e/field.spec.ts`, `lake.spec.ts`, `campaign.spec.ts` and `wildlife.spec.ts` pass on desktop Chromium (23 of 23), which covers the cove's fire, the house's lamp and the farm's stooks now that they close ground through `Decor.blocks`. Before that change the Galilee, road, wildlife and field specs ran on both projects: 38 passed and one phone case timed out under load and passed alone. Hosted CI passed all 240 checks at `f967a70`, the last push before this batch (the reeds, the gulls under Reduce motion and the first review's fixes).
