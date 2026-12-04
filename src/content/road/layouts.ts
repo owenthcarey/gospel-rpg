@@ -205,6 +205,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       },
     ],
     floors: [{ kind: 'threshing', x: 8, z: -9, radius: 2.6, open: Math.PI }],
+    // A courtyard oven between two of the far houses, as behind the homes of Capernaum.
+    smoke: [{ x: -9, z: 17.4, y: 0.9, scale: 1.2 }],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 9 }, 2.7],
       [{ x: -6, z: 3 }, { x: 9, z: 3 }, 2.2],
