@@ -2,6 +2,16 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Checks on the town, the solid scenery and the third review's fixes · 2026-12-03
+
+Hosted CI passed all 246 checks at `78cf0f3` (the vineyard, the threshing floor and the earlier routing fixes).
+
+`npm run check` passes on the final code: evidence, types, lint, 2,001 unit tests in 124 files and the production build.
+
+With the town, the steps, the sacks, the boat and the rack in, 22 browser specs ran on desktop and phone Chromium against the production build: the first chapter from arrival to its end (`episode`, `journey`, `harbor`, `exploration`, `movement`, `capernaum-navigation`, `moored-boat`, `stored-jar-navigation`, `nearby-actions`, `context-actions`, `life`), the lanes (`lane-navigation`, `lane-amphora-navigation`, `lane-well`, `campaign`), and `road`, `field`, `wildlife`, `static-render`, `minimap`, `examine` and `bakehouse-props`. 166 passed and 11 were skipped by design. The three that failed were all in `bakehouse-props` (the tool shelf on both, the jug shelf on the phone), each with the tap landing on the prop's own floating label instead of the model. They fail the same way on a build without the bakehouse's second sack, the tool shelf is on record as failing on `main` on this machine, and hosted CI passed all of them at `78cf0f3`: the label slides back under the chosen point when a notice that had displaced it clears, between the helper's check and its touch. They are not counted as regressions, and hosted CI will run them again on this push.
+
+With the third review's fixes in as well, `wildlife`, `field`, `road`, `examine` and `static-render` ran again on both: 37 passed, 3 skipped by design, and the same two `bakehouse-props` cases failed as above.
+
 ## A third review: the dog beside an animal, and the vineyard · 2026-12-03
 
 A third independent review read the vineyard, the threshing floor, the footprints and the routing fixes, running its own probes against a snapshot of the code. It found the saves, the layouts and Neri's routes sound (no position a save may hold was lost, none is shut in, both company paths are step for step what they were) and three things wrong.
