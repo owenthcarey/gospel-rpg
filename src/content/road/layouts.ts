@@ -159,6 +159,21 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'amphora', x: -6, z: 7 },
       ...[-12, -9, -6, 6, 9, 12].map((x) => ({ asset: 'low_wall' as const, x, z: -0.3 })),
       ...[-13, -5, 4, 13].map((x) => ({ asset: 'house' as const, x, z: 17, rotation: Math.PI })),
+      // Inside the gate it is a town: shade over the two near doors, the quiet courtyard
+      // closed by a wall and an olive, and trees standing where the lanes leave room.
+      { asset: 'door_awning', x: -8, z: 5.95, rotation: Math.PI },
+      { asset: 'door_awning', x: 7, z: 6.95, rotation: Math.PI },
+      {
+        asset: 'low_wall',
+        x: 12,
+        z: 4.5,
+        rotation: Math.PI / 2,
+        blocks: { width: 0.5, depth: 3 },
+      },
+      { asset: 'olive', x: 11, z: 7, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'cypress', x: -12, z: 5, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'cypress', x: -3, z: 12, scale: 0.9, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'olive', x: 4, z: 12, blocks: { width: 0.8, depth: 0.8 } },
       // The town's threshing floor, on open ground outside the gate where the wind comes
       // across it: the sledge left on the spread crop, the clean grain heaped at one side
       // and the straw forked out over the kerb. Each is sunk a little into the slope.
@@ -194,6 +209,13 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: 0, z: -15 }, { x: 0, z: 9 }, 2.7],
       [{ x: -6, z: 3 }, { x: 9, z: 3 }, 2.2],
       [{ x: 9, z: 3 }, { x: 9, z: 5 }, 2.2],
+      // The street runs on through the town to a lane along the far houses, and a worn
+      // way leads from it to each near door.
+      [{ x: 0, z: 9 }, { x: 0, z: 14.2 }, 2.2],
+      [{ x: -14.5, z: 14.2 }, { x: 14.5, z: 14.2 }, 2],
+      [{ x: -8, z: 3 }, { x: -6, z: 3 }, 1.6],
+      [{ x: -8, z: 5.7 }, { x: -8, z: 3 }, 1.2],
+      [{ x: 7, z: 6.7 }, { x: 7, z: 4 }, 1.2],
     ],
   },
 };

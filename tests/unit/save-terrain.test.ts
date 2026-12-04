@@ -59,6 +59,40 @@ describe('scenery added since saves existed', () => {
     expect(covered).toBeGreaterThan(0);
   });
 
+  it('still loads a save from every cell any such piece closes, in every road and lake region', () => {
+    const saves = {
+      'roadside-farm': 'v8-living-galilee-complete',
+      'galilean-road': 'v7-road-investigation',
+      'nain-gate': 'v7-road-complete',
+      'sheltered-cove': 'v9-cove-berthed',
+    } as const;
+    let covered = 0;
+    for (const [region, layout] of Object.entries({ ...roadLayouts, ...lakeLayouts })) {
+      const pieces = decorFootprints(layout.decor);
+      if (!pieces.length) continue;
+      const state = fixture(saves[region as keyof typeof saves]);
+      expect(state.region).toBe(region);
+      const grid = runtime(state);
+      for (const piece of pieces)
+        for (let x = Math.floor(piece.x - piece.width); x <= piece.x + piece.width; x++)
+          for (let z = Math.floor(piece.z - piece.depth); z <= piece.z + piece.depth; z++) {
+            const position: Point = { x, z };
+            const shut =
+              Math.abs(x - piece.x) < piece.width / 2 + 0.42 &&
+              Math.abs(z - piece.z) < piece.depth / 2 + 0.42;
+            if (!shut) continue;
+            expect(grid.walkable(position), `${region} ${x},${z}`).toBe(false);
+            expect(parseSave(makeSaveAt(state, position)).state.position).toEqual(position);
+            covered++;
+            const beside = grid.nearest(position)!;
+            expect(grid.walkable(beside)).toBe(true);
+            expect(Math.hypot(beside.x - position.x, beside.z - position.z)).toBeLessThan(2.5);
+          }
+    }
+    // The wall by the courtyard alone closes four.
+    expect(covered).toBeGreaterThanOrEqual(14);
+  });
+
   it('still loads a road save from every cell a row of vines now closes', () => {
     const state = fixture('v7-road-investigation');
     const grid = runtime(state);
@@ -104,6 +138,11 @@ describe('scenery added since saves existed', () => {
     expect(added).toEqual([
       'roadside-farm -11.6,-9.9 0.9x0.9',
       'roadside-farm -10.7,-12.2 0.9x0.9',
+      'nain-gate 12,4.5 0.5x3',
+      'nain-gate 11,7 0.8x0.8',
+      'nain-gate -12,5 0.8x0.8',
+      'nain-gate -3,12 0.8x0.8',
+      'nain-gate 4,12 0.8x0.8',
       'nain-gate 7,-9 1x1',
       'nain-gate 9,-8 1x1',
       'nain-gate 11,-10 1x1',
