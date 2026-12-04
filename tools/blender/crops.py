@@ -1,12 +1,13 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Ten static props. `wheat` is one short length of a sown row, which the game repeats along
+Eleven static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
 `threshing_sledge` furnish a threshing floor, `reed_bundle` is reeds cut at the shore and
 bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a stack of
-clay hives under thatch, and `fish_rack` is the catch split and hung to dry. Run through
+clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
+a basalt basin and crushing stone of the kind Capernaum is known for. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -71,6 +72,15 @@ CROP_PALETTE = {
     'fish_skin': ('fish_skin', (.62, .66, .66)),
     'fish_flesh': ('fish_flesh', (.80, .58, .34)),
     'rack_pole': ('rack_pole', (.36, .27, .17)),
+    # An olive mill of the black basalt Capernaum is built on, its beam of olive wood, and
+    # the fruit it crushes: ripe and black, a few still green, and the dark mash they make.
+    'basalt': ('mill_basalt', (.13, .13, .14)),
+    'basalt_pale': ('mill_basalt_pale', (.21, .21, .22)),
+    'mill_wood': ('mill_wood', (.34, .24, .13)),
+    'olive_black': ('olive_black', (.07, .04, .07)),
+    'olive_green': ('olive_green', (.33, .36, .10)),
+    'olive_mash': ('olive_mash', (.17, .11, .08)),
+    'wicker': ('mill_basket', (.55, .40, .20)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -81,7 +91,9 @@ VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
-           'fig_tree', 'beehive', 'fish_rack')
+           'fig_tree', 'beehive', 'fish_rack', 'olive_mill')
+# The olive mill's beam reaches this far out from the middle of its basin, along +X.
+MILL_BEAM = 1.42
 
 
 def mesh(name, verts, faces, material):
@@ -537,6 +549,49 @@ def fish_rack():
                        'fish_flesh' if (i + count) % 3 == 0 else 'fish_skin')
 
 
+def olive_mill():
+    """A basalt olive mill: a round basin, a crushing stone on edge in it, and the beam that turns it."""
+    rng = random.Random(9801)
+    rough = lambda a, i: .025 * math.sin(a * 3 + i * 1.7) + .015 * math.sin(a * 7 + i)
+    # The basin: a low drum of rough black stone round a trough, its floor a hand below the rim.
+    lathe('mill_basin', [(0, .92, .92), (.34, .88, .88), (.43, .82, .82), (.41, .7, .7),
+                         (.26, .66, .66), (.25, .2, .2)], 'basalt', 12, smooth=False, wobble=rough)
+    # The pillar the stone turns about, rising out of the middle of the trough, and the
+    # wooden collar the beam is pinned through.
+    kit_common.cone('mill_post', (0, 0, .5), .17, .12, .5, 'basalt_pale', 8)
+    box('mill_collar', (0, 0, .72), (.2, .2, .12), 'mill_wood')
+    # The crushing stone stands on its edge in the trough, the beam through its middle.
+    stone = lathe('mill_stone', [(-.14, .36, .36), (-.12, .42, .42), (.12, .42, .42), (.14, .36, .36)],
+                  'basalt_pale', 12, smooth=False)
+    stone.rotation_euler = (0, math.pi / 2, 0)
+    stone.location = (.42, 0, .67)
+    beam('mill_beam', (-.2, 0, .7), (MILL_BEAM, 0, .67), .055, 'mill_wood', 6, .8)
+    # A yoke across the end of the beam, where the donkey is put to it.
+    beam('mill_yoke', (MILL_BEAM - .06, -.3, .67), (MILL_BEAM - .06, .3, .67), .035, 'mill_wood', 5, .9)
+    # Fruit heaped in the trough ahead of the stone, and the dark mash it leaves behind.
+    for k in range(3):
+        a = math.pi * (.3 + k * .22)
+        at = Vector((math.cos(a) * .44, math.sin(a) * .44, .27))
+        kit_common.ico('mill_fruit', at, (.15, .12, .06), 'olive_black')
+        for j in range(2):
+            o = at + Vector((rng.uniform(-.08, .08), rng.uniform(-.06, .06), .04))
+            ear('mill_olive', o, o + Vector((rng.uniform(-.04, .04), rng.uniform(-.04, .04), .06)), .045,
+                'olive_green' if (k + j) % 3 == 0 else 'olive_black')
+    for k in range(2):
+        a = -math.pi * (.35 + k * .3)
+        kit_common.ico('mill_mash', (math.cos(a) * .44, math.sin(a) * .44, .26), (.17, .13, .03),
+                       'olive_mash')
+    # A basket of the day's olives waiting beside the basin.
+    basket = Vector((-1.12, .52, 0))
+    lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29)],
+          'wicker', 10, smooth=False, cap_top=False).location = basket
+    kit_common.ico('mill_heap', basket + Vector((0, 0, .27)), (.25, .25, .09), 'olive_black')
+    for k in range(4):
+        a = k * math.tau / 4 + .4
+        at = basket + Vector((math.cos(a) * .13, math.sin(a) * .13, .32))
+        ear('mill_olive', at, at + Vector((.04, -.03, .05)), .045, 'olive_green' if k == 1 else 'olive_black')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -568,6 +623,8 @@ def build():
         kit_common.export_static('beehive', str(OUT), report=shaded, strength=.36)
         fish_rack()
         kit_common.export_static('fish_rack', str(OUT), report=shaded, strength=.34)
+        olive_mill()
+        kit_common.export_static('olive_mill', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
