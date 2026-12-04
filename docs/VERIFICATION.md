@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A smooth coast on the open water · 2026-12-04
+
+Out on the open water the banks and the little island of the split rock had coasts stepped like a staircase, with square bites along them, and the island was a square plate with its corners notched. The water's shader draws its shallows and foam along a smooth, wandering coast, but the banks under it were a grid of 1.2 m cells whose every corner stood either just above the water or 0.4 m under it, so the water line cut each border cell steeply and followed the grid. Each corner's height now follows its distance to that same coast, so the water line crosses each cell where the shader's coast is and the foam lies along the land's edge; the two banks also reach two metres further out, because the coast's wobble carried the land past where they ended and cut it off straight. The islet is now an irregular round island. It was looked at in the game afloat between the banks.
+
+Only the drawn banks changed: where the boat may go, where it beaches and what is land in a save are the layouts' and are unchanged.
+
 ## The roof they dug through · 2026-12-04
 
 The roof the four friends open over the gathering house, so that they can let the man down on his mat, was four flat slabs round a square hole with two round beams beneath, and whole it was one slab; nothing about it said it had been dug. The walls kit now builds `roof_opening` and `roof_panel` as a flat roof was built: packed mud in patched shades over a bed of brushwood laid across six squared beams, whose ends stand out past the walls. In the opened roof the edge of the opening is crumbled, the cut shows the mud over the brushwood, and what was dug out lies heaped at a corner, clods of mud with the broken brushwood in them. The first patching was too strong and read as a quilt, so its shades were drawn closer. It was looked at in Blender and in the game in the roof scene.
