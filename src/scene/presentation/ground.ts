@@ -432,44 +432,82 @@ export function flagstoneFloor(
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
-  const palette = ['#b3a68a', '#aa9d80', '#bcae90', '#a59779', '#b8ab8e'].map((c) =>
+  const palette = ['#b3a68a', '#aa9d80', '#bcae90', '#a59779', '#b8ab8e', '#ae9f82'].map((c) =>
     Color3.FromHexString(c),
   );
-  const grout = 0.045,
-    depth = 0.62;
-  const quad = (x0: number, z0: number, x1: number, z1: number, color: Color3, lift: number) => {
+  // Now and then a stone of another bed: a grey basalt slab or a warmer limestone.
+  const odd = ['#8f8c80', '#bfa984'].map((c) => Color3.FromHexString(c));
+  const grout = 0.03;
+  const stone = (corners: [number, number][], color: Color3, lift: number) => {
     const base = positions.length / 3;
-    for (const [x, z] of [
-      [x0, z0],
-      [x1, z0],
-      [x1, z1],
-      [x0, z1],
-    ] as const) {
+    for (const [x, z] of corners) {
       positions.push(x, height({ x, z }) + lift, z);
       colors.push(color.r, color.g, color.b, 1);
     }
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    for (let k = 1; k < corners.length - 1; k++) indices.push(base, base + k, base + k + 1);
   };
-  // A grout bed under the stones keeps every gap the same dark line.
-  const span = bounds.max - bounds.min;
-  quad(bounds.min, bounds.min, bounds.max, bounds.max, Color3.FromHexString('#6f6553'), 0.003);
+  // A bed of packed earth and mortar under the stones shows in the joints between them.
+  const { min, max } = bounds;
+  const span = max - min;
+  stone(
+    [
+      [min, min],
+      [max, min],
+      [max, max],
+      [min, max],
+    ],
+    Color3.FromHexString('#7d725d'),
+    0.003,
+  );
+  // The stones are laid in rows of their own depth, each stone its own length, and dressed
+  // by hand: no two corners square, the joints between them wider here and narrower there.
   let row = 0;
-  for (let z = bounds.min; z < bounds.max - 0.05; z += depth, row++) {
-    const z1 = Math.min(bounds.max, z + depth);
-    let x = bounds.min - (row % 2) * 0.45;
-    while (x < bounds.max - 0.05) {
-      const width = 0.75 + noise(x * 3.1, z * 2.7) * 0.5;
-      const x0 = Math.max(bounds.min, x),
-        x1 = Math.min(bounds.max, x + width);
+  for (let z = min; z < max - 0.05; row++) {
+    const depth = 0.48 + noise(row * 1.7, 3.3) * 0.3;
+    const z1 = Math.min(max, z + depth);
+    let x = min - noise(row * 2.3, 9.1) * 0.6;
+    let k = 0;
+    while (x < max - 0.05) {
+      const width = 0.55 + noise(x * 3.1, z * 2.7) * 0.65;
+      const x0 = Math.max(min, x),
+        x1 = Math.min(max, x + width);
       const center = { x: (x0 + x1) / 2, z: (z + z1) / 2 };
-      if (x1 - x0 > grout * 2 && land(center)) {
-        const shade = palette[Math.floor(noise(x0 * 5.3, z * 4.1) * palette.length)]!;
-        // A few stones sit a touch darker with wear near the room's busy middle.
+      if (x1 - x0 > grout * 3 && land(center)) {
+        const pick = noise(x0 * 5.3, z * 4.1);
+        const rare = noise(x0 * 7.9 + 1, z * 6.3 + 2);
+        const shade =
+          rare > 0.93
+            ? odd[Math.floor(rare * 100) % 2]!
+            : palette[Math.floor(pick * palette.length)]!;
+        // Stones sit a touch darker with wear across the room's busy middle.
         const worn = Math.abs(center.x) + Math.abs(center.z) < span * 0.22 ? 0.95 : 1;
-        quad(x0 + grout, z + grout, x1 - grout, z1 - grout, shade.scale(worn), 0.006);
+        const j = (a: number, b: number) => (noise(a * 11.3 + k, b * 13.7 + row) - 0.5) * 0.05;
+        const g = (a: number, b: number) => grout * (0.6 + noise(a * 17.1, b * 19.3) * 1.2);
+        const inner = [
+          [x0 + g(x0, z) + (x0 > min ? j(x0, z) : 0), z + g(z, x0) + (z > min ? j(z, x0) : 0)],
+          [x1 - g(x1, z) + (x1 < max ? j(x1, z) : 0), z + g(z, x1) + (z > min ? j(z, x1) : 0)],
+          [
+            x1 - g(x1, z1) + (x1 < max ? j(x1, z1) : 0),
+            z1 - g(z1, x1) + (z1 < max ? j(z1, x1) : 0),
+          ],
+          [
+            x0 + g(x0, z1) + (x0 > min ? j(x0, z1) : 0),
+            z1 - g(z1, x0) + (z1 < max ? j(z1, x0) : 0),
+          ],
+        ] as [number, number][];
+        // Knock a corner off some of the larger stones, as a mason trims them to fit.
+        if (x1 - x0 > 0.7 && noise(x0 * 3.7, z1 * 2.9) > 0.55) {
+          const [a] = inner as [[number, number]];
+          inner.splice(0, 1, [a[0] + 0.07, a[1]]);
+          inner.push([a[0], a[1] + 0.07]);
+        }
+        // Each stone sits at its own height, a hair apart, so no two ever fight where they meet.
+        stone(inner, shade.scale(worn), 0.006 + ((k + row) % 4) * 0.0006);
       }
       x += width;
+      k++;
     }
+    z = z1;
   }
   const mesh = new Mesh(name, scene),
     data = new VertexData(),
