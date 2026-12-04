@@ -174,10 +174,10 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       // their lids to the south.
       {
         asset: 'beehive',
-        x: 10,
+        x: 9.8,
         z: -7.9,
         rotation: Math.PI,
-        blocks: { width: 1.1, depth: 0.4 },
+        blocks: { width: 1.4, depth: 0.4 },
       },
     ],
     // Wheat beside the road in, as the road to any farm runs through its fields. Clear of

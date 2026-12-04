@@ -234,7 +234,8 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
         [0.6, 1.1],
         [-0.5, -1],
       ]),
-      ...flock('farm-goat', 'goat', { x: 9, z: -11 }, 2.2, [
+      // South of the hives by more than they wander, so they graze clear of the bees.
+      ...flock('farm-goat', 'goat', { x: 9, z: -11.6 }, 1.5, [
         [0, 0],
         [1.3, 0.6],
         [-0.8, 0.9, 0.62],

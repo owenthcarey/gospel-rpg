@@ -11,8 +11,9 @@ import type { Point } from '../../game/types';
 export const BEES = 8;
 /**
  * The doors of the `beehive` model, one in each lid: how far across the stack from its
- * middle and how high from the ground, in meters at the model's own size. They are set in
- * `beehive()` in tools/blender/crops.py; move one and move the other.
+ * middle, to the right as one stands facing the lids, and how high from the ground, in
+ * meters at the model's own size. They are set in `beehive()` in tools/blender/crops.py;
+ * move one and move the other.
  */
 export const HIVE_DOORS: readonly (readonly [across: number, height: number])[] = [
   [-0.38, 0.3],
@@ -25,11 +26,23 @@ export const HIVE_DOORS: readonly (readonly [across: number, height: number])[] 
 export const HIVE_FRONT = 0.37;
 /** The air the bees keep to: this far out from the lids, to either side, and this high. */
 export const BEE_RANGE = { out: 1.25, across: 1.05, low: 0.2, high: 1.5 } as const;
+/** The nearest a bee on the wing comes to the stack's middle: clear of the thatch's eaves. */
+export const BEE_NEAR = 0.5;
+/** How fast a bee comes about, in radians a second: quick, and never in a single frame. */
+export const BEE_TURN = 10;
 
 const smooth = (t: number) => {
   const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
 };
+/** An angle as the turn nearest to none: within half a turn either way. */
+const nearest = (angle: number) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+
+/** `from` turned toward `to` the short way round, by no more than `most`. */
+export function turnToward(from: number, to: number, most: number): number {
+  const turn = nearest(to - from);
+  return Math.abs(turn) <= most ? to : from + Math.sign(turn) * most;
+}
 
 export interface BeePose {
   /** Meters to the right of the stack's middle, as one stands facing its lids. */
@@ -67,22 +80,27 @@ export function beePose(i: number, time: number, still = false): BeePose {
   // Its wandering stops while it is home, so it sets off again from where it broke off.
   const t = (Math.floor(turn) * 0.74 + Math.min(phase, 0.74)) * cycle;
   const fa = 0.62 * Math.sin(t * 1.9 + a) + 0.3 * Math.sin(t * 4.3 + 2 * a);
-  // Never nearer than the lids themselves: a bee does not fly through its hive.
-  const fo = 0.8 + 0.32 * Math.sin(t * 1.4 + 1.7 * a) + 0.1 * Math.sin(t * 3.7 + a);
+  // Never nearer than the eaves of the thatch: a bee does not fly through its hive.
+  const fo = BEE_NEAR + 0.34 + 0.26 * Math.sin(t * 1.4 + 1.7 * a) + 0.08 * Math.sin(t * 3.7 + a);
   const fh =
     0.78 +
     0.34 * Math.sin(t * 1.1 + 3 * a) +
     0.12 * Math.sin(t * 5.1 + a) +
     0.03 * Math.sin(time * 31 + a);
   const va = 0.62 * 1.9 * Math.cos(t * 1.9 + a) + 0.3 * 4.3 * Math.cos(t * 4.3 + 2 * a);
-  const vo = 0.32 * 1.4 * Math.cos(t * 1.4 + 1.7 * a) + 0.1 * 3.7 * Math.cos(t * 3.7 + a);
+  const vo = 0.26 * 1.4 * Math.cos(t * 1.4 + 1.7 * a) + 0.08 * 3.7 * Math.cos(t * 3.7 + a);
   const aloft = Math.atan2(va, vo);
-  // Coming in, it turns to face its door; going out, it leaves the way it was heading.
-  const heading = aloft + (Math.PI - aloft) * home;
+  // Coming in, it turns to face its door the short way round; going out, it leaves the
+  // way it was heading.
+  const heading = aloft + nearest(Math.PI - aloft) * home;
+  // It comes down to the height of its door first and in under the eaves last, and leaves
+  // the same way, so it never cuts through the thatch that overhangs the lids.
+  const level = 1 - (1 - home) ** 3;
+  const close = home ** 3;
   return {
     across: fa + (door.across - fa) * home,
-    out: fo + (door.out - fo) * home,
-    height: fh + (door.height - fh) * home,
+    out: fo + (door.out - fo) * close,
+    height: fh + (door.height - fh) * level,
     heading,
     home,
   };
@@ -90,7 +108,8 @@ export function beePose(i: number, time: number, still = false): BeePose {
 
 /**
  * Where a pose is on the ground, for a stack at `hive`. Unturned, the model's lids face +Z
- * as a house's door does, so a stack is turned half round to face the south.
+ * as a house's door does, so a stack is turned half round to face the south; and whoever
+ * stands facing them has the game's -X on the right hand.
  */
 export function beePlace(
   hive: Point & { rotation?: number; scale?: number },
@@ -101,8 +120,8 @@ export function beePlace(
   const fx = Math.sin(turn),
     fz = Math.cos(turn);
   return {
-    x: hive.x + (fx * pose.out + fz * pose.across) * size,
-    z: hive.z + (fz * pose.out - fx * pose.across) * size,
+    x: hive.x + (fx * pose.out - fz * pose.across) * size,
+    z: hive.z + (fz * pose.out + fx * pose.across) * size,
   };
 }
 
@@ -139,6 +158,7 @@ export class Bees {
     this.mesh.isPickable = false;
     this.mesh.alwaysSelectAsActiveMesh = true;
     this.matrices = new Float32Array(count * 16);
+    this.headings = new Float32Array(count);
     const colors = new Float32Array(count * 4);
     for (let i = 0; i < count; i++) {
       // Dark, with one in three showing its amber bands.
@@ -149,6 +169,9 @@ export class Bees {
     this.mesh.thinInstanceSetBuffer('color', colors, 4, true);
     this.tick(0, false);
   }
+  /** Which way each bee points in the world, as it was last drawn. */
+  private headings: Float32Array;
+  private drawn?: number;
   // Reused every frame so the bees never add garbage.
   private scale = new Vector3();
   private rotation = Quaternion.Identity();
@@ -159,12 +182,21 @@ export class Bees {
     const size = hive.scale ?? 1;
     // Straight out from the lids, as a heading in the world.
     const outward = hive.rotation ?? 0;
+    // A bee's course reverses in an instant wherever its flight slows to nothing, so each
+    // body comes about at a bee's pace instead; after a pause or a held frame it is put
+    // straight where it belongs.
+    const passed = this.drawn === undefined ? -1 : time - this.drawn;
+    const most = reduced || passed < 0 || passed > 0.25 ? Infinity : BEE_TURN * passed;
+    this.drawn = reduced ? undefined : time;
     for (let i = 0; i < this.count; i++) {
       const pose = beePose(i, time, reduced);
       const at = beePlace(hive, pose);
       position.set(at.x, this.floor + pose.height * size, at.z);
       scale.setAll(1.3);
-      Quaternion.RotationYawPitchRollToRef(outward + pose.heading, 0, 0, rotation);
+      // A pose turns toward the right of whoever faces the lids, which is the game's -X.
+      const heading = nearest(turnToward(this.headings[i]!, outward - pose.heading, most));
+      this.headings[i] = heading;
+      Quaternion.RotationYawPitchRollToRef(heading, 0, 0, rotation);
       Matrix.ComposeToRef(scale, rotation, position, this.matrix).copyToArray(
         this.matrices,
         i * 16,
