@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Pebbles on Capernaum's path · 2026-12-04
+
+The forty-eight "pebbles" along Capernaum's main path were thin flat boxes in one pale sand colour, and from the game camera they read as scraps of paper dropped on the earth. They are now real stones, built in code as one mesh in one draw as before: each a low faceted dome of six or seven sides, sunk a little into the ground, shouldered, with an off-centre crown, in four shades between grey basalt and tan limestone, the sides darker than the top. They keep the old count and places along the path, are not pickable, and take shadows. It was looked at in the game in Capernaum.
+
 ## A sack of flour · 2026-12-04
 
 The flour sacks by Hannah's oven and at the roadside farm were a round ball of linen with a cone on top, and in the bakehouse they read as stones or stoppered jars. The crops kit now builds `flour_sack` as a full sack: coarse linen bulging unevenly, slumped wide at its foot and over to one side, broad in the shoulder and gathered in sharply at the neck, a woven band round its belly, tied with cord, the cloth above the tie flopping over, and a little flour spilled round it. The first reshaping kept an even, tapering outline and read as a pot with a corked neck; squaring the shoulders, gathering the neck in quickly and knocking every vertex out of round made it read as a sack. It was looked at in the game in the bakehouse.

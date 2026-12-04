@@ -1047,27 +1047,83 @@ export class World {
 
   private makePaths(): void {
     wornPaths(this.scene, 'village-footpaths', VILLAGE_PATHS);
-    const pebbleMat = this.material('path-pebbles', '#b9ab83');
-    const pebbles: Mesh[] = [];
+    // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
+    const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>
+      Color3.FromHexString(hex),
+    );
+    const positions: number[] = [],
+      indices: number[] = [],
+      colors: number[] = [];
+    const facet = (
+      a: number[],
+      b: number[],
+      c: number[],
+      color: Color3,
+      cx: number,
+      cz: number,
+    ) => {
+      const u = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!],
+        v = [c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!];
+      const n = [
+        u[1]! * v[2]! - u[2]! * v[1]!,
+        u[2]! * v[0]! - u[0]! * v[2]!,
+        u[0]! * v[1]! - u[1]! * v[0]!,
+      ];
+      const out = [(a[0]! + b[0]! + c[0]!) / 3 - cx, 0.4, (a[2]! + b[2]! + c[2]!) / 3 - cz];
+      // Babylon's front faces wind so this cross product points into the stone.
+      const flip = n[0]! * out[0]! + n[1]! * out[1]! + n[2]! * out[2]! > 0;
+      const base = positions.length / 3;
+      for (const corner of flip ? [a, c, b] : [a, b, c])
+        positions.push(corner[0]!, corner[1]!, corner[2]!);
+      indices.push(base, base + 1, base + 2);
+      for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b, 1);
+    };
     for (let i = 0; i < 48; i++) {
-      const x = -4 + this.random(i + 33) * 2.5,
-        z = -22 + this.random(i + 61) * 43;
-      const stone = CreateBox(
-        `path-stone-${i}`,
-        {
-          width: 0.14 + this.random(i) * 0.19,
-          height: 0.035,
-          depth: 0.1 + this.random(i + 6) * 0.18,
-        },
-        this.scene,
-      );
-      stone.position.set(x, 0.034, z);
-      stone.rotation.y = i;
-      stone.material = pebbleMat;
-      stone.isPickable = false;
-      pebbles.push(stone);
+      const cx = -4 + this.random(i + 33) * 2.5,
+        cz = -22 + this.random(i + 61) * 43;
+      const rx = 0.05 + this.random(i) * 0.06,
+        rz = 0.04 + this.random(i + 6) * 0.05,
+        height = 0.035 + this.random(i + 9) * 0.03,
+        turn = i * 1.7,
+        sides = 6 + (i % 2);
+      const tone = tones[i % tones.length]!.scale(0.94 + this.random(i + 14) * 0.1);
+      const ring = (radius: number, y: number, seed: number) =>
+        Array.from({ length: sides }, (_, k) => {
+          const angle = turn + (k / sides) * Math.PI * 2,
+            wobble = radius * (0.85 + this.random(i * 13 + k + seed) * 0.3);
+          return [cx + Math.cos(angle) * rx * wobble, y, cz + Math.sin(angle) * rz * wobble];
+        });
+      // Sunk a little below the ground, shouldered, with an off-centre crown.
+      const foot = ring(1, -0.01, 0),
+        shoulder = ring(0.8, height * 0.6, 40),
+        crown = [cx + rx * 0.15, height, cz - rz * 0.1];
+      for (let k = 0; k < sides; k++) {
+        const next = (k + 1) % sides,
+          side = tone.scale(0.82 + this.random(i * 7 + k) * 0.08);
+        facet(foot[k]!, foot[next]!, shoulder[k]!, side, cx, cz);
+        facet(foot[next]!, shoulder[next]!, shoulder[k]!, side, cx, cz);
+        facet(
+          shoulder[k]!,
+          shoulder[next]!,
+          crown,
+          tone.scale(1.02 + this.random(i * 5 + k) * 0.06),
+          cx,
+          cz,
+        );
+      }
     }
-    this.mergeStatic(pebbles, 'path-stones');
+    const pebbles = new Mesh('path-stones', this.scene),
+      data = new VertexData();
+    data.positions = positions;
+    data.indices = indices;
+    data.colors = colors;
+    const normals: number[] = [];
+    VertexData.ComputeNormals(positions, indices, normals);
+    data.normals = normals;
+    data.applyToMesh(pebbles);
+    pebbles.material = this.material('path-pebbles', '#ffffff');
+    pebbles.isPickable = false;
+    pebbles.receiveShadows = true;
   }
 
   /** Preserve static same-material geometry in one submission. No actor or GLB source is instanced. */
