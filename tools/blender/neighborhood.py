@@ -22,6 +22,7 @@ for x in [-1.1, 1.1]:
     box('doorpost', (x, 0, 1.5), (.8, .35, 3), 'plaster', .03)
 box('lintel', (0, 0, 2.65), (3, .42, .7), 'lightwood', .03)
 export('doorway')
+# (The roofs that ship are the walls kit's, `walls.py`, which the full build runs later.)
 for x in [-2, 2]:
     box('roof_earth', (x, 0, 0), (2, 6, .2), 'roof')
 for y in [-2.1, 2.1]:

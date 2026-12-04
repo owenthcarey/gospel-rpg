@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
     own = {'--animals': ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog', 'gull', 'cat'],
            '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack', 'shrub', 'landing_mat', 'olive', 'cypress'],
            '--shore': ['reed_bank', 'cove_headland', 'split_rock', 'rock'], '--markers': ['terrace_marker', 'spring_marker'],
-           '--walls': ['low_wall', 'exterior_steps', 'quay_stones']}
+           '--walls': ['low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel']}
     if len(sys.argv) == 2 and sys.argv[1] in own:
         # The animals, the fire, the crops, the shore, the road's marks and the walls are their own kits: finish only what this pass exported.
         sys.path.insert(0, str(root / 'tools/blender'))

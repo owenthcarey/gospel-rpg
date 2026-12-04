@@ -122,3 +122,35 @@ describe('The landing is paved with flagstones, not tiled', () => {
     expect(readFileSync('src/scene/harbor.ts', 'utf8')).toMatch(/m\.root\.rotation\.y = /);
   });
 });
+
+const opened = modelVertices('roof_opening');
+const panel = modelVertices('roof_panel');
+
+describe('The roof is mud over brushwood and beams, as the friends dug through it', () => {
+  it('keeps the first roof’s square, thickness and opening', () => {
+    for (const roof of [opened, panel])
+      for (const v of roof) {
+        // The beams' ends stand out a little past the walls, as a flat roof's do.
+        expect(Math.abs(v.x)).toBeLessThanOrEqual(3.01);
+        expect(Math.abs(v.z)).toBeLessThan(3.3);
+        expect(v.y).toBeGreaterThan(-0.26);
+        expect(v.y).toBeLessThan(0.45);
+      }
+    // Nothing of the roof's top lies inside the opening, which keeps the first one's size.
+    const top = opened.filter((v) => v.y > 0.08 && v.y < 0.12);
+    expect(top.some((v) => Math.abs(v.x) < 0.85 && Math.abs(v.z) < 1.05)).toBe(false);
+    expect(panel.some((v) => v.y > 0.08 && Math.abs(v.x) < 0.3 && Math.abs(v.z) < 0.3)).toBe(true);
+  });
+
+  it('is mud in patched shades on top, with the beams’ ends showing past the walls', () => {
+    const top = opened.filter((v) => v.y > 0.08 && v.y < 0.12);
+    expect(new Set(top.map((v) => v.color[0].toFixed(2))).size).toBeGreaterThanOrEqual(3);
+    const ends = opened.filter((v) => Math.abs(v.z) > 3.1);
+    expect(new Set(ends.map((v) => Math.round(v.x * 2))).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('heaps what was dug out beside the opening', () => {
+    expect(opened.some((v) => v.y > 0.3)).toBe(true);
+    expect(panel.some((v) => v.y > 0.15)).toBe(false);
+  });
+});

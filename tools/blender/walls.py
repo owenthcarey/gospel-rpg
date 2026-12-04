@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
-up the side of a house, and the paving of the Capernaum landing.
+up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Three static props that replace the Capernaum kit's first models of the same names, which the full
+Five static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -10,7 +10,10 @@ of rough coping stones. `exterior_steps` was ten grey blocks, which read as a co
 is built the same way, coursed up both its sides and faced on every riser, with a worn sandstone
 tread on every step. `quay_stones`, one cell of the Capernaum landing's paving, was four pale
 boxes on a dark slab and read, repeated cell by cell, as bathroom tiles; it is now seven
-flagstones of uneven outline over dark joints. Each keeps its first model's size, so everything
+flagstones of uneven outline over dark joints. `roof_panel` and `roof_opening`, the gathering
+house's roof whole and dug through, were flat slabs; they are packed mud in patched shades over a
+bed of brushwood laid across six beams whose ends stand out past the walls, and the opened one has
+a crumbled cut edge and the dug earth heaped beside it. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -18,6 +21,7 @@ import hashlib
 import importlib
 import json
 import os
+import math
 import random
 import sys
 from pathlib import Path
@@ -50,8 +54,14 @@ WALL_PALETTE = {
     'quay_worn': ('quay_limestone_worn', (.57, .54, .46)),
     'quay_grey': ('quay_limestone_grey', (.42, .42, .37)),
     'quay_basalt': ('quay_basalt', (.32, .33, .30)),
+    # A flat roof: mud packed over a bed of brushwood laid across beams, as the friends dug through.
+    'roof_mud': ('roof_mud', (.45, .37, .24)),
+    'roof_mud_pale': ('roof_mud_pale', (.49, .41, .27)),
+    'roof_mud_dark': ('roof_mud_dark', (.40, .32, .20)),
+    'roof_brush': ('roof_brushwood', (.43, .33, .17)),
+    'roof_beam': ('roof_beam', (.30, .20, .11)),
 }
-EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones')
+EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -279,6 +289,104 @@ def quay_stones():
     faces_mesh('quay_stones', polys)
 
 
+# The first roofs: six metres square and .2 thick, the opening two wide and 2.4 long.
+ROOF_HALF = 3.0
+ROOF_TOP = .1
+ROOF_UNDER = -.1
+HOLE_X = 1.0
+HOLE_Y = 1.2
+BEAMS = (-2.6, -1.85, -1.1, 1.1, 1.85, 2.6)
+
+
+def beam_box(x, z, half_width, reach, polys):
+    """A squared beam along Y, its ends showing past the walls."""
+    x0, x1, z0, z1 = x - half_width, x + half_width, z - half_width, z + half_width
+    y0, y1 = -reach, reach
+    c = [Vector(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                             (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
+    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)]:
+        polys.append(([c[i] for i in quad], 'roof_beam'))
+
+
+def roof(hole):
+    """A flat roof of packed mud, mottled where it was patched, over brushwood and beams."""
+    rng = random.Random(6311 if hole else 6312)
+    h = ROOF_HALF
+    xs = (-h, -2.0, -HOLE_X, 0.0, HOLE_X, 2.0, h)
+    ys = (-h, -2.1, -HOLE_Y, 0.0, HOLE_Y, 2.1, h)
+    grid = {}
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            edge_x, edge_y = i in (0, len(xs) - 1), j in (0, len(ys) - 1)
+            # The opening's edge is crumbled where it was dug; the mud elsewhere lies uneven.
+            on_hole = hole and abs(abs(x) - HOLE_X) < 1e-6 and abs(y) <= HOLE_Y + 1e-6 or \
+                hole and abs(abs(y) - HOLE_Y) < 1e-6 and abs(x) <= HOLE_X + 1e-6
+            move = .1 if on_hole else .16
+            dx = 0 if edge_x else rng.uniform(-move, move)
+            dy = 0 if edge_y else rng.uniform(-move, move)
+            grid[i, j] = Vector((x + dx, y + dy, ROOF_TOP + (0 if edge_x or edge_y else rng.uniform(-.012, .012))))
+    polys = []
+    shades = ('roof_mud', 'roof_mud', 'roof_mud', 'roof_mud_pale', 'roof_mud_dark')
+
+    def in_hole(i, j):
+        return hole and 2 <= i <= 3 and 2 <= j <= 3
+
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            if in_hole(i, j):
+                continue
+            top = [grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]]
+            polys.append((top, rng.choice(shades)))
+            # Seen from the room below, the ceiling is the brushwood bed laid over the beams.
+            polys.append(([Vector((v.x, v.y, ROOF_UNDER)) for v in reversed(top)], 'roof_brush'))
+    outer = [grid[i, 0] for i in range(len(xs))] + [grid[len(xs) - 1, j] for j in range(1, len(ys))] + \
+        [grid[i, len(ys) - 1] for i in range(len(xs) - 2, -1, -1)] + [grid[0, j] for j in range(len(ys) - 2, 0, -1)]
+    for k in range(len(outer)):
+        a, b = outer[k], outer[(k + 1) % len(outer)]
+        polys.append(([Vector((a.x, a.y, ROOF_UNDER)), Vector((b.x, b.y, ROOF_UNDER)), b, a], 'roof_mud_dark'))
+    if hole:
+        loop = [grid[2, 2], grid[3, 2], grid[4, 2], grid[4, 3], grid[4, 4], grid[3, 4], grid[2, 4], grid[2, 3]]
+        for k in range(len(loop)):
+            a, b = loop[k], loop[(k + 1) % len(loop)]
+            # Cut through: a band of packed mud over the brushwood it was laid on.
+            mud = ROOF_TOP - .055
+            polys.append(([a, b, Vector((b.x, b.y, mud)), Vector((a.x, a.y, mud))], 'roof_mud_dark'))
+            polys.append(([Vector((a.x, a.y, mud)), Vector((b.x, b.y, mud)), Vector((b.x, b.y, ROOF_UNDER)),
+                           Vector((a.x, a.y, ROOF_UNDER))], 'roof_brush'))
+    for x in BEAMS:
+        beam_box(x + rng.uniform(-.03, .03), ROOF_UNDER - .075, .075, h + .22, polys)
+    if hole:
+        # What was dug out, heaped at a corner: clods of the mud and the brushwood broken out with it.
+        centre = Vector((-2.15, -2.3, ROOF_TOP))
+        ring = []
+        for k in range(7):
+            angle = k * math.tau / 7 + rng.uniform(-.2, .2)
+            r = rng.uniform(.38, .5)
+            ring.append(centre + Vector((math.cos(angle) * r, math.sin(angle) * r * .8, -.005)))
+        crest = []
+        for k in range(7):
+            angle = k * math.tau / 7 + .45 + rng.uniform(-.2, .2)
+            r = rng.uniform(.16, .24)
+            crest.append(centre + Vector((math.cos(angle) * r, math.sin(angle) * r * .8, rng.uniform(.17, .23))))
+        peak = centre + Vector((.04, -.03, .29))
+        for k in range(7):
+            n = (k + 1) % 7
+            polys.append(([ring[k], ring[n], crest[k]], rng.choice(('roof_mud_pale', 'roof_mud'))))
+            polys.append(([ring[n], crest[n], crest[k]], rng.choice(('roof_mud_pale', 'roof_mud_dark'))))
+            polys.append(([crest[k], crest[n], peak], 'roof_mud_pale'))
+        for k in range(4):
+            angle = rng.uniform(0, math.tau)
+            mid = centre + Vector((rng.uniform(-.2, .2), rng.uniform(-.15, .15), .2))
+            along = Vector((math.cos(angle), math.sin(angle), rng.uniform(-.3, .3))) * rng.uniform(.28, .4)
+            side = Vector((-math.sin(angle), math.cos(angle), 0)) * .025
+            up = Vector((0, 0, .03))
+            a, b = mid - along, mid + along
+            polys.append(([a - side + up, b - side + up, b + side + up, a + side + up], 'roof_brush'))
+            polys.append(([a + side + up, b + side + up, b + side, a + side], 'roof_brush'))
+            polys.append(([a - side, b - side, b - side + up, a - side + up], 'roof_brush'))
+    faces_mesh('roof_opening' if hole else 'roof_panel', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -295,6 +403,10 @@ def build():
         kit_common.export_static('exterior_steps', str(OUT), report=shaded)
         quay_stones()
         kit_common.export_static('quay_stones', str(OUT), report=shaded)
+        roof(hole=True)
+        kit_common.export_static('roof_opening', str(OUT), report=shaded)
+        roof(hole=False)
+        kit_common.export_static('roof_panel', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

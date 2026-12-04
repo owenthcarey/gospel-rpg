@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The roof they dug through · 2026-12-04
+
+The roof the four friends open over the gathering house, so that they can let the man down on his mat, was four flat slabs round a square hole with two round beams beneath, and whole it was one slab; nothing about it said it had been dug. The walls kit now builds `roof_opening` and `roof_panel` as a flat roof was built: packed mud in patched shades over a bed of brushwood laid across six squared beams, whose ends stand out past the walls. In the opened roof the edge of the opening is crumbled, the cut shows the mud over the brushwood, and what was dug out lies heaped at a corner, clods of mud with the broken brushwood in them. The first patching was too strong and read as a quilt, so its shades were drawn closer. It was looked at in Blender and in the game in the roof scene.
+
+`tests/unit/walls.test.ts` checks that both keep the first roofs' square and thickness and that the opening keeps its size, that the top is mud in at least three shades, that six beam ends stand out past the walls, and that only the opened roof has a heap beside it. `roof_opening` is 313 triangles and 20,524 bytes (14,292 more) and `roof_panel` 252 triangles and 16,288 bytes (11,124 more); the gathering house keeps 496,268 bytes of its allowance and the bakehouse 415,188. The wall, the stair and the paving rebuilt byte for byte. The catalog is 121 models and 6,966,240 bytes (6.64 MiB).
+
 ## Paving at the landing · 2026-12-04
 
 The Capernaum landing, where the nets and jars are carried across, was paved cell by cell with one model of four pale square boxes on a dark slab, and from the game camera it read as a bathroom floor of identical tiles. The walls kit now builds `quay_stones` as seven flagstones of uneven size and outline on a dark bed whose joints show between them, two of them long stones over two cells of the grid beneath, each at its own height, in pale, worn and grey limestone with here and there a slab of basalt; and `HarborPresentation` turns each cell its own quarter, so no two neighbours lie alike. The cells keep their places and squares, so the crossing, its plank and its storage bays are unchanged. It was looked at in the game at the landing.
