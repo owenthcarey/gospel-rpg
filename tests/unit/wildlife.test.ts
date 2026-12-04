@@ -31,6 +31,8 @@ import {
   newCreature,
   newFlight,
   nextRandom,
+  roundAbout,
+  stackCalls,
   stepAside,
   stepCompanion,
   stepCreature,
@@ -526,6 +528,34 @@ describe('an animal giving voice', () => {
   });
 });
 
+describe('two animals speaking side by side', () => {
+  it("lifts the farther one's word clear of the nearer one's", () => {
+    const donkey = { id: 'a', text: 'Hee-haw!', x: 300, y: 200 };
+    const dog = { id: 'b', text: 'Woof!', x: 340, y: 204 };
+    const [first, second] = stackCalls([donkey, dog]);
+    // The nearer animal's word stays over its head; the other's goes one line above it.
+    expect(first).toBe(donkey);
+    expect(second).toEqual({ ...dog, y: 200 - 14 });
+    // Far enough apart, to the side or up and down, nothing moves.
+    for (const clear of [
+      { ...dog, x: 300 + 46 },
+      { ...dog, y: 200 + 14 },
+      { ...dog, y: 200 - 14 },
+    ])
+      expect(stackCalls([donkey, clear])[1]).toBe(clear);
+    // A word lifted over one line is lifted again if another is already there.
+    const hen = { id: 'c', text: 'Cluck.', x: 310, y: 188 };
+    const three = stackCalls([donkey, hen, dog]);
+    expect(three.map((call) => call.y)).toEqual([200, 186, 172]);
+    for (const a of three)
+      for (const b of three)
+        if (a !== b)
+          expect(Math.abs(a.x - b.x) >= 46 || Math.abs(a.y - b.y) >= 14, a.id + b.id).toBe(true);
+    expect(stackCalls([])).toEqual([]);
+    expect(stackCalls([dog])).toEqual([dog]);
+  });
+});
+
 describe('where the animals are', () => {
   const regions = Object.keys(wildlife) as ExplorationRegion[];
   it('keeps indoors to the bakehouse cat and the open lake to its gulls, and every name its own', () => {
@@ -722,5 +752,155 @@ describe('where the animals are', () => {
       expect(line?.living, asset).toBe(true);
       expect(line!.text.length).toBeGreaterThan(12);
     }
+  });
+});
+
+describe("animals in one another's way", () => {
+  const dog = traits({ roam: 4, speed: 1, shy: 0, appetite: 0.35 });
+  const room = (p: CreaturePlacement) => CREATURE_KINDS[p.asset].shadow[0] * (p.scale ?? 1) * 1.3;
+
+  it('lets an animal turn on the spot beside a neighbour, and step away from it', () => {
+    const gap = 0.88;
+    const other = { x: 0, z: gap - 0.01, gap };
+    let here: Point = { x: 0, z: 0 };
+    const walkable = keepApart(
+      open,
+      () => here,
+      () => [other],
+    );
+    // Standing where it is, just inside the gap, is not a step toward the neighbour.
+    expect(walkable(here)).toBe(true);
+    expect(walkable({ x: 0, z: -0.02 })).toBe(true);
+    expect(walkable({ x: 0, z: 0.02 })).toBe(false);
+    // So one facing its neighbour with somewhere to go behind it turns and leaves.
+    let sheep: CreatureState = {
+      ...newCreature('meadow-sheep-1', traits()),
+      heading: 0,
+      mood: 'walk',
+      target: { x: 0, z: -2 },
+      time: 0,
+    };
+    const apartWalk = keepApart(
+      open,
+      () => sheep,
+      () => [other],
+    );
+    for (let i = 0; i < 90; i++) sheep = stepCreature(sheep, traits(), 1 / 30, apartWalk);
+    expect(sheep.z).toBeLessThan(-0.5);
+    here = sheep;
+  });
+
+  it('bends a way round an animal that never moves, on whichever side is open', () => {
+    const donkey = { x: 5, z: 0.2, gap: 0.9 };
+    const free = () => true;
+    const way = roundAbout({ x: 10, z: 0 }, [{ x: 0, z: 0 }], [donkey], free);
+    // Two corners on the nearer side, in the order they are met, then the end as before.
+    expect(way).toHaveLength(3);
+    expect(way.at(-1)).toEqual({ x: 0, z: 0 });
+    expect(way[0]!.x).toBeGreaterThan(way[1]!.x);
+    for (const corner of way.slice(0, 2)) {
+      expect(corner.z).toBeLessThan(0);
+      expect(far(corner, donkey)).toBeGreaterThan(donkey.gap + 0.1);
+    }
+    // No leg of it comes within the donkey's room.
+    const legs = [{ x: 10, z: 0 }, ...way];
+    for (let i = 1; i < legs.length; i++)
+      for (let t = 0; t <= 1; t += 0.02) {
+        const p = {
+          x: legs[i - 1]!.x + (legs[i]!.x - legs[i - 1]!.x) * t,
+          z: legs[i - 1]!.z + (legs[i]!.z - legs[i - 1]!.z) * t,
+        };
+        expect(far(p, donkey)).toBeGreaterThan(donkey.gap);
+      }
+    // With that side walled off it goes round the other; with both shut it is left alone.
+    const north = roundAbout({ x: 10, z: 0 }, [{ x: 0, z: 0 }], [donkey], (a, b) =>
+      [a, b].every((p) => p.z >= 0),
+    );
+    expect(north).toHaveLength(3);
+    expect(north[0]!.z).toBeGreaterThan(0.9);
+    expect(roundAbout({ x: 10, z: 0 }, [{ x: 0, z: 0 }], [donkey], () => false)).toEqual([
+      { x: 0, z: 0 },
+    ]);
+    // An animal off the line, or beyond either end of it, changes nothing.
+    for (const aside of [
+      { x: 5, z: 2, gap: 0.9 },
+      { x: 11, z: 0, gap: 0.9 },
+      { x: -1, z: 0, gap: 0.9 },
+    ])
+      expect(roundAbout({ x: 10, z: 0 }, [{ x: 0, z: 0 }], [aside], free)).toEqual([
+        { x: 0, z: 0 },
+      ]);
+  });
+
+  it('brings a dog home past a tethered donkey from anywhere it may be left', () => {
+    for (const region of ['capernaum', 'capernaum-lanes', 'nain-gate'] as const) {
+      const walk = grid(region);
+      const placed = wildlife[region]!;
+      const home = placed.find((c) => c.asset === 'dog')!;
+      const t = { ...kindTraits(home) };
+      const fixed = placed
+        .filter((c) => c.roam === 0 && !CREATURE_KINDS[c.asset].flies)
+        .map((c) => ({ x: c.x, z: c.z, gap: room(home) + room(c) }));
+      const base = (p: Point) => walk.walkable(p);
+      const route = (from: Point, to: Point) =>
+        roundAbout(from, smoothPath(walk, from, findPath(walk, from, to)), fixed, (a, b) =>
+          clearWalk(a, b, base, 0.1),
+        );
+      let tried = 0;
+      for (let x = walk.min; x <= walk.max; x++)
+        for (let z = walk.min; z <= walk.max; z++) {
+          const start = { x, z };
+          const away = far(start, t.home);
+          if (!base(start) || away <= t.roam || away > t.roam + FOLLOW.leash) continue;
+          if (fixed.some((o) => far(o, start) < o.gap)) continue;
+          const first = route(start, t.home);
+          if (!first.length) continue;
+          tried++;
+          let state: CreatureState = { ...newCreature(home.id, t), x, z };
+          let companion: Companion = { interest: 0, rest: FOLLOW.rest, route: first, replan: 0 };
+          const walkable = keepApart(
+            base,
+            () => state,
+            () => fixed,
+          );
+          for (let i = 0; i < 30 * 90 && far(state, t.home) > t.roam; i++)
+            ({ state, companion } = stepCompanion(state, t, companion, 1 / 30, walkable, route));
+          expect(far(state, t.home), `${region} from ${x},${z}`).toBeLessThanOrEqual(t.roam);
+        }
+      expect(tried, region).toBeGreaterThan(50);
+    }
+  });
+
+  it('does not leave a dog standing for good behind something in its way home', () => {
+    // A way that leads straight into a neighbour, and no better one to be found.
+    const blocker = { x: 6, z: 0, gap: 0.9 };
+    let state: CreatureState = { ...newCreature('market-dog', dog), x: 9, z: 0 };
+    let companion: Companion = { interest: 0, rest: 0, route: [{ x: 0, z: 0 }], replan: 0 };
+    const walkable = keepApart(
+      open,
+      () => state,
+      () => [blocker],
+    );
+    let asked = 0;
+    const route = () => (asked++, [{ x: 0, z: 0 }]);
+    for (let i = 0; i < 30 * 5; i++)
+      ({ state, companion } = stepCompanion(state, dog, companion, 1 / 30, walkable, route));
+    // It waited, looked again, and gave the way up rather than leaning on it for ever.
+    expect(asked).toBeGreaterThanOrEqual(1);
+    expect(companion.route).toEqual([]);
+    expect(far(state, blocker)).toBeGreaterThanOrEqual(blocker.gap - 0.05);
+    // So it is free to notice the traveler again,
+    const beside = { x: state.x + 1, z: state.z + 2 };
+    ({ companion } = stepCompanion(state, dog, companion, 1 / 30, walkable, route, beside));
+    expect(companion.interest).toBeGreaterThan(FOLLOW.seconds - 0.1);
+    // and left alone it asks for a way home again, a few times a minute and no more.
+    companion = { interest: 0, rest: 0, route: [], replan: 0 };
+    asked = 0;
+    for (let i = 0; i < 30 * 30; i++) {
+      const next = stepCompanion(state, dog, companion, 1 / 30, walkable, () => (asked++, []));
+      companion = next.companion;
+    }
+    expect(asked).toBeGreaterThanOrEqual(4);
+    expect(asked).toBeLessThanOrEqual(6);
   });
 });

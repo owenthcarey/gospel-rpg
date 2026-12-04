@@ -14,7 +14,9 @@ import type { Point, Settings } from '../../game/types';
 import {
   CALL,
   callAt,
+  clearWalk,
   keepApart,
+  roundAbout,
   newCompanion,
   newCreature,
   newFlight,
@@ -47,8 +49,12 @@ interface Creature {
   blend: number;
   /** Seconds this animal takes over a change of clip. */
   settle: number;
-  /** Open ground for a walker, open water for a swimmer. */
+  /** Open ground for a walker, open water for a swimmer, clear of its neighbours. */
   walkable: (p: Point) => boolean;
+  /** The same ground or water with nobody on it. */
+  open: (p: Point) => boolean;
+  /** Every other animal on the ground: where it is now and how near it may be come. */
+  neighbours: () => (Point & { gap: number })[];
   ground: (x: number, z: number) => number;
   /** Seconds it will still stand quietly for the traveler's hand. */
   calm: number;
@@ -64,6 +70,10 @@ interface Creature {
  * The region's animals. Cosmetic and unsaved: positions restart from their places on every
  * visit, Reduce motion holds them still, and nothing here blocks or grants anything.
  */
+/** How much ground an animal's body takes up, as a radius. */
+const room = (c: Pick<Creature, 'placement'>): number =>
+  CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
+
 export class WildlifeActivity {
   private creatures: Creature[] = [];
   /** Each animal's meshes, so asking whose a mesh is costs one lookup. */
@@ -114,30 +124,31 @@ export class WildlifeActivity {
         blend: kind.settle ?? BLEND,
         settle: kind.settle ?? BLEND,
         walkable,
+        open: walkable,
+        neighbours: () => [],
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
         ...(kind.follows ? { companion: newCompanion() } : {}),
         ...(kind.flies ? { flight: newFlight(state) } : {}),
       };
       if (creature.flight) creature.ground = () => creature.flight!.height;
-      const room = kind.shadow[0] * scale * 1.3;
-      creature.walkable = keepApart(
-        kind.swims ? water!.open : walkable,
-        () => creature.state,
-        () =>
-          this.creatures
-            // A bird overhead is in nobody's way.
-            .filter((other) => other !== creature && !other.flight)
-            .map((other) => ({
-              x: other.state.x,
-              z: other.state.z,
-              gap:
-                room +
-                CREATURE_KINDS[other.placement.asset].shadow[0] *
-                  (other.placement.scale ?? 1) *
-                  1.3,
-            })),
-      );
+      // Asked many times a frame, so the list is made once and reads where each one is now.
+      let neighbours: (Point & { gap: number })[] | undefined;
+      creature.neighbours = () =>
+        (neighbours ??= this.creatures
+          // A bird overhead is in nobody's way.
+          .filter((other) => other !== creature && !other.flight)
+          .map((other) => ({
+            get x() {
+              return other.state.x;
+            },
+            get z() {
+              return other.state.z;
+            },
+            gap: room(creature) + room(other),
+          })));
+      creature.open = kind.swims ? water!.open : walkable;
+      creature.walkable = keepApart(creature.open, () => creature.state, creature.neighbours);
       // Each animal starts somewhere different in its idle loop.
       creature.elapsed = (creature.state.seed % 320) / 100;
       // A bird looks down for exactly one turn of its own, shorter clip.
@@ -153,6 +164,17 @@ export class WildlifeActivity {
   }
   get count(): number {
     return this.creatures.length;
+  }
+  /** A found way, bent round any animal on it that never leaves its place. */
+  private wayRound(c: Creature, from: Point, path: Point[]): Point[] {
+    if (!path.length) return path;
+    const fixed = this.creatures
+      .filter((other) => other !== c && !other.flight && other.placement.roam === 0)
+      .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }));
+    // Checked along the line alone: the way past a tethered animal may be no wider than a dog.
+    return fixed.length
+      ? roundAbout(from, path, fixed, (a, b) => clearWalk(a, b, c.open, 0.1))
+      : path;
   }
   /**
    * Reduce motion holds every animal where it is, and a bird held still in mid-air looks
@@ -291,7 +313,11 @@ export class WildlifeActivity {
   settings(s: Settings): void {
     this.still = s.reducedMotion;
     for (const c of this.creatures) {
-      if (this.still) this.pose(c, 0);
+      if (this.still) {
+        // Held mid-scurry it would cry its alarm for as long as the setting stayed on.
+        if (c.state.startled) c.state = { ...c.state, startled: false };
+        this.pose(c, 0);
+      }
       if (c.flight) c.model.root.setEnabled(!this.still);
     }
   }
@@ -308,8 +334,18 @@ export class WildlifeActivity {
         const next = stepFlight(before, c.traits, c.flight, dt);
         c.state = next.state;
         c.flight = next.flight;
+      } else if (c.companion && c.calm > 0) {
+        // Held: it stands where it is and takes up afterward whatever it was about.
       } else if (c.companion) {
-        const next = stepCompanion(before, c.traits, c.companion, dt, c.walkable, this.route, near);
+        const next = stepCompanion(
+          before,
+          c.traits,
+          c.companion,
+          dt,
+          c.walkable,
+          (from, to) => this.wayRound(c, from, this.route(from, to)),
+          near,
+        );
         // The moment it takes to the traveler, it says so.
         if (c.companion.interest <= 0 && next.companion.interest > 0) this.speak(c.placement.id);
         c.state = next.state;

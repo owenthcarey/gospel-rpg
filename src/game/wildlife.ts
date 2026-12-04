@@ -67,9 +67,14 @@ export function newCreature(id: string, traits: CreatureTraits, at: Point = trai
 
 const STEP = 0.35;
 /** Every sampled point of the straight walk must be open ground. */
-export function clearWalk(from: Point, to: Point, walkable: (p: Point) => boolean): boolean {
+export function clearWalk(
+  from: Point,
+  to: Point,
+  walkable: (p: Point) => boolean,
+  stride = STEP,
+): boolean {
   const length = Math.hypot(to.x - from.x, to.z - from.z);
-  const steps = Math.max(1, Math.ceil(length / STEP));
+  const steps = Math.max(1, Math.ceil(length / stride));
   for (let i = 1; i <= steps; i++) {
     const t = i / steps;
     if (!walkable({ x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t }))
@@ -215,8 +220,10 @@ export interface Companion {
   rest: number;
   /** Waypoints it is working through: round a wall to the traveler, or home afterward. */
   route: Point[];
-  /** Seconds until the way to the traveler is looked for again. */
+  /** Seconds until a way is looked for again: to the traveler, or home after giving up. */
   replan: number;
+  /** Seconds it has been stopped on its way home by something standing in the path. */
+  stuck?: number;
 }
 export const FOLLOW = {
   /** How near the traveler must pass to be noticed, and how near the dog then keeps. */
@@ -230,6 +237,10 @@ export const FOLLOW = {
   /** Trotting after someone, and ambling home, as multiples of its walking pace. */
   pace: 2.9,
   homePace: 1.5,
+  /** Seconds it waits behind something in its way home before looking for another way. */
+  patience: 1.5,
+  /** Seconds before it tries for home again once no way has worked. */
+  retry: 6,
 } as const;
 export function newCompanion(): Companion {
   return { interest: 0, rest: 6, route: [], replan: 0 };
@@ -356,10 +367,25 @@ export function stepCompanion(
       dt * 6,
       walkable,
     );
+    if (!step.blocked) return { state: step.state, companion: { ...c, route: path, stuck: 0 } };
+    // Another animal is standing in the way. It may move; if it does not, look for another
+    // way from here, and failing that get on with the day and try for home again later.
+    const stuck = (c.stuck ?? 0) + dt;
+    if (stuck < FOLLOW.patience)
+      return { state: standing(step.state, 0.5), companion: { ...c, route: path, stuck } };
+    const again = c.replan <= 0 ? route(state, traits.home) : [];
     return {
-      state: step.blocked ? standing(step.state, 0.5) : step.state,
-      companion: { ...c, route: path },
+      state: standing(step.state, 0.5),
+      companion: again.length
+        ? { ...c, route: again, stuck: 0, replan: FOLLOW.retry }
+        : { ...c, route: [], stuck: 0, replan: FOLLOW.retry },
     };
+  }
+  if (c.interest <= 0 && c.replan <= 0 && apart(state, traits.home) > traits.roam) {
+    // Left off its own ground with no way home in hand: look for one now and then.
+    const home = route(state, traits.home);
+    c = { ...c, route: home, stuck: 0, replan: FOLLOW.retry };
+    if (home.length) return { state, companion: c };
   }
   return { state: stepCreature(state, traits, dt, walkable, traveler), companion: c };
 }
@@ -501,6 +527,88 @@ export function callAt(id: string, time: number): number | undefined {
 }
 
 /**
+ * Lift a word clear of the ones before it when two animals stand so close on screen that
+ * their calls would overprint. Each line is centred on `x` and about seven pixels a letter
+ * wide; the earlier line, which belongs to the nearer animal, keeps its place.
+ */
+export function stackCalls<T extends { text: string; x: number; y: number }>(
+  lines: readonly T[],
+  letter = 7,
+  line = 14,
+): T[] {
+  const placed: T[] = [];
+  for (const call of lines) {
+    let y = call.y;
+    // Raising it over one line may bring it against another, so look again each time.
+    for (let tries = 0; tries < placed.length; tries++) {
+      const under = placed.find(
+        (other) =>
+          Math.abs(other.x - call.x) < ((other.text.length + call.text.length) * letter) / 2 &&
+          Math.abs(other.y - y) < line,
+      );
+      if (!under) break;
+      y = under.y - line;
+    }
+    placed.push(y === call.y ? call : { ...call, y });
+  }
+  return placed;
+}
+
+/**
+ * Bend a found way round animals that never move, which the walk grid knows nothing of.
+ * Where a leg passes within `gap` of one, it is led along one side of a square about that
+ * animal instead: the side the leg already favours, or the other if `open` says the first
+ * is shut. A leg that cannot be led round either side is left as it was.
+ */
+export function roundAbout(
+  from: Point,
+  path: readonly Point[],
+  fixed: readonly (Point & { gap: number })[],
+  open: (a: Point, b: Point) => boolean,
+): Point[] {
+  const out: Point[] = [];
+  let a = from;
+  for (const b of path) {
+    const dx = b.x - a.x,
+      dz = b.z - a.z;
+    const length = Math.hypot(dx, dz);
+    if (length > 1e-6) {
+      const ux = dx / length,
+        uz = dz / length;
+      // Nearest first along the leg, so two in a row are rounded in order.
+      const inWay = fixed
+        .map((o) => ({ o, t: (o.x - a.x) * ux + (o.z - a.z) * uz }))
+        .filter(
+          ({ o, t }) =>
+            t > 0 && t < length && Math.abs((o.x - a.x) * -uz + (o.z - a.z) * ux) < o.gap,
+        )
+        .sort((p, q) => p.t - q.t);
+      for (const { o, t } of inWay) {
+        // Only just clear of it: a tethered animal often stands in a narrow place.
+        const reach = o.gap + 0.15;
+        const offset = (o.x - a.x) * -uz + (o.z - a.z) * ux;
+        // The animal lies to one side of the leg: pass on the other, which is nearer.
+        for (const side of offset > 0 ? [-1, 1] : [1, -1]) {
+          const corner = (along: number) => ({
+            x: o.x + -uz * side * reach + ux * along,
+            z: o.z + ux * side * reach + uz * along,
+          });
+          // Starting or ending beside the animal, it steps out sideways first or steps in last.
+          const round = [corner(-Math.min(reach, t)), corner(Math.min(reach, length - t))];
+          const legs = [out.at(-1) ?? from, ...round, b];
+          if (!legs.every((p, i) => i === 0 || open(legs[i - 1]!, p))) continue;
+          out.push(...round);
+          break;
+        }
+      }
+    }
+    out.push(b);
+    a = b;
+  }
+  return out;
+}
+
+/**
  * Keep an animal out of its neighbours: ground within `gap` of another is closed, unless
  * the step takes it further from that neighbour, so two that meet can always part again.
  */
@@ -514,7 +622,8 @@ export function keepApart(
     const here = self();
     for (const other of others()) {
       const next = Math.hypot(p.x - other.x, p.z - other.z);
-      if (next < other.gap && next <= Math.hypot(here.x - other.x, here.z - other.z)) return false;
+      // Staying exactly as near is allowed: an animal turning on the spot is going nowhere.
+      if (next < other.gap && next < Math.hypot(here.x - other.x, here.z - other.z)) return false;
     }
     return true;
   };

@@ -2,6 +2,20 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Independent review of the animal code · 2026-12-03
+
+A second reviewer was given the branch's runtime source without this record's conclusions and asked for correctness bugs only. It found seven, each then confirmed against the code and fixed:
+
+1. **The petting gesture never played after a walk.** The stoop began inside the arrival step and the same step then cancelled it as work the traveler was walking away from; only the notice showed. It now begins after the walk has ended. The browser test had only read the notice.
+2. **A dog could stand behind a tethered donkey for the rest of a visit.** Its way home came from the walk grid, which knows nothing of animals, and it never looked again. Routes are now bent round animals that never move, and a dog stopped on its way home waits, looks for another way, gives up and tries again later. A test walks it home from every cell it can be left on in Capernaum, the lanes and Nain: all arrive, where eleven and five cells did not.
+3. **Petting a following dog sent it home.** Holding an animal hid the traveler from its rules, which a follower read as having been led too far. A held animal is now simply not stepped.
+4. **A hen stopped mid-scurry by Reduce motion cried “Bwark!” until the setting was turned off.** The setting now clears the alarm.
+5. **Each animal rebuilt its list of neighbours on every question, a thousand short-lived objects a frame beside a following dog.** The list is made once and reads live positions.
+6. **An animal asked to wait was left waiting 40 seconds if the traveler turned to another or stopped.** Stopping, or choosing another, now lets it go.
+7. **An animal turning on the spot beside a neighbour counted as walking into it.** Staying exactly as near is now allowed.
+
+Live review of the first fix showed the traveler reaching out to the donkey on arrival, and one new fault: the donkey's and the dog's words overprinted when the two stood together. The farther animal's word is now lifted a line. New unit tests cover every item (the petting ones run the scene's own walk, stop and gesture code, and four of them fail against the old code), bringing the local check to **1,925 unit tests / 118 files**. The animal browser test now also watches for the gesture itself after Pet, and passes on desktop and phone Chromium; forty-three further desktop cases for hints, menus, Examine, clicks and emotes pass with the changes to stopping and walking.
+
 ## Reeds at the reed landing · 2026-12-03
 
 A review of every region from above found the reed landing, "a quiet landing among the reeds", with reeds on its south bank only and a bare lawn to either side. Five more reed banks now stand along its east and west shores, turned to their own water and varied a little in size. They reuse a model the landing already loads, so no download grows, and they root just off the walkable ground, so no route or obstacle changes. A unit test holds them at the water's edge on three shores, apart from one another, off the jetty and out of the ducks' water. Thirty-two desktop browser cases pass with them in place: every lake, landing and crossing case and the rendering-budget cases.

@@ -117,6 +117,7 @@ import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, waters } from '../content/wildlife';
+import { stackCalls } from '../game/wildlife';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -1158,6 +1159,8 @@ export class World {
     const at = this.wildlife?.at(id);
     if (this.paused || this.travelerBoat || !at) return false;
     this.clearSeatedAction();
+    // Another animal the traveler was on the way to is let go first.
+    this.dropPet();
     const reach = this.wildlife!.reach(id);
     if (distance(this.position, at) < reach) {
       this.stop();
@@ -1311,6 +1314,8 @@ export class World {
   }
   stop(cancelSeat = true): void {
     if (cancelSeat) this.clearSeatedAction();
+    // An animal waiting to be reached is waiting for a walk that has just ended.
+    this.dropPet();
     this.walkRamp = 0;
     this.path = [];
     this.destination = undefined;
@@ -1673,6 +1678,7 @@ export class World {
       const beforeMove = this.position;
       const runPace = this.runPace;
       let moving = false;
+      let reached: string | undefined;
       if ((dx || dz) && !this.seatedAction) {
         if (this.path.length) this.routeDots.forEach((dot) => dot.setEnabled(false));
         this.path = [];
@@ -1717,9 +1723,8 @@ export class World {
             this.face(target);
             this.callbacks.interact(target.id);
           }
-          const animal = this.petting;
+          reached = this.petting;
           this.petting = undefined;
-          if (animal) this.finishPet(animal);
         }
       }
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;
@@ -1741,6 +1746,9 @@ export class World {
       if (travelSpeed > 0 && !this.seatedAction && this.actorPlayer.performing)
         this.actorPlayer.cancelAction();
       this.poseTraveler(moving && !this.paused, dt, travelSpeed);
+      // Only now, with the walk over: started any sooner, the stoop would be cancelled above
+      // as work the traveler was walking away from.
+      if (reached) this.finishPet(reached);
       const target = this.cameraTarget();
       if (this.reducedMotion) this.camera.target.copyFrom(target);
       else Vector3.LerpToRef(this.camera.target, target, 1 - Math.exp(-dt * 3), this.camera.target);
@@ -1964,18 +1972,20 @@ export class World {
     );
     this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
     this.callbacks.calls?.(
-      (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, at }) => {
-        const v = Vector3.Project(
-          at,
-          Matrix.Identity(),
-          this.scene.getTransformMatrix(),
-          this.camera.viewport.toGlobal(width, height),
-        );
-        const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
-        return onScreen && this.callInSight(id, at)
-          ? [{ id, text, x: (v.x / width) * rect.width, y: (v.y / height) * rect.height }]
-          : [];
-      }),
+      stackCalls(
+        (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, at }) => {
+          const v = Vector3.Project(
+            at,
+            Matrix.Identity(),
+            this.scene.getTransformMatrix(),
+            this.camera.viewport.toGlobal(width, height),
+          );
+          const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
+          return onScreen && this.callInSight(id, at)
+            ? [{ id, text, x: (v.x / width) * rect.width, y: (v.y / height) * rect.height }]
+            : [];
+        }),
+      ),
     );
     const animal = this.wildlife?.nearest(this.position);
     if (animal) {

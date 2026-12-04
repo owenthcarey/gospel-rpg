@@ -53,10 +53,18 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
     // Petting one is a walk over to it, then a pat.
     await page.mouse.click(x!, y!, { button: 'right' });
     await expect(menu.getByRole('menuitem').first()).toHaveText('Pet Donkey');
+    // The traveler reaches out as well as saying so: watch for the gesture from now on,
+    // since it lasts only a moment.
+    const reached = page.waitForFunction(
+      () => document.querySelector('#game-canvas')?.getAttribute('data-action-motion') === 'Use',
+      null,
+      { timeout: 30_000 },
+    );
     await menu.getByRole('menuitem', { name: 'Pet Donkey', exact: true }).click();
     await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text, {
       timeout: 30_000,
     });
+    await reached;
     await expect(player).not.toHaveAttribute('transform', position!);
 
     // As with a person, hovering names the plain click and the plain click does it.

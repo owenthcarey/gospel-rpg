@@ -240,4 +240,54 @@ describe('animals in the scene', () => {
     const dry = new WildlifeActivity(library, 'capernaum', everywhere, flat);
     expect(dry.count).toBe(placed.filter((c) => !CREATURE_KINDS[c.asset].swims).length);
   });
+  it('holds a dog that is following, so a hand can reach it', () => {
+    const market = new WildlifeActivity(
+      library,
+      'capernaum',
+      everywhere,
+      flat,
+      undefined,
+      undefined,
+      (_from, to) => [to],
+    );
+    const dog = regionWildlife('capernaum').find((c) => c.asset === 'dog')!;
+    // Stand by it until it takes an interest, then lead it off its own ground.
+    let traveler = { x: dog.x + 2.5, z: dog.z };
+    for (let i = 0; i < 60 * 8; i++) market.tick(1 / 60, traveler);
+    for (let i = 0; i < 60 * 3; i++) {
+      traveler = { x: traveler.x, z: traveler.z + 2.5 / 60 };
+      market.tick(1 / 60, traveler);
+    }
+    for (let i = 0; i < 60 * 2; i++) market.tick(1 / 60, traveler);
+    const came = market.at(dog.id)!;
+    expect(Math.hypot(came.x - dog.x, came.z - dog.z)).toBeGreaterThan(dog.roam);
+    expect(Math.hypot(came.x - traveler.x, came.z - traveler.z)).toBeLessThan(2.2);
+    // Asked to wait for a hand, it waits: it neither wanders home nor loses interest.
+    market.hold(dog.id, 5);
+    for (let i = 0; i < 60 * 4; i++) market.tick(1 / 60, traveler);
+    expect(market.at(dog.id)).toEqual(came);
+    // Let go, it is still following: walk on and it comes too.
+    for (let i = 0; i < 60 * 2; i++) market.tick(1 / 60, traveler);
+    traveler = { x: traveler.x + 3, z: traveler.z };
+    for (let i = 0; i < 60 * 3; i++) market.tick(1 / 60, traveler);
+    const after = market.at(dog.id)!;
+    expect(Math.hypot(after.x - traveler.x, after.z - traveler.z)).toBeLessThan(2.2);
+  });
+
+  it("drops a hen's alarm when Reduce motion stops it mid-scurry", () => {
+    const farm = new WildlifeActivity(library, 'roadside-farm', everywhere, flat);
+    const hen = farm.at('farm-hen-1')!;
+    const traveler = { x: hen.x + 0.3, z: hen.z };
+    farm.tick(1 / 60, traveler);
+    const said = () => farm.calls(traveler).find((call) => call.id === 'farm-hen-1')?.text;
+    expect(said()).toBe(CREATURE_CALLS.hen!.alarm);
+    farm.settings({ reducedMotion: true } as Settings);
+    // Held where it is, it is no longer hurrying anywhere and has nothing to cry about.
+    let cried = 0;
+    for (let i = 0; i < 60 * 20; i++) {
+      farm.tick(1 / 60, traveler);
+      if (said() === CREATURE_CALLS.hen!.alarm) cried++;
+    }
+    expect(cried).toBe(0);
+  });
 });
