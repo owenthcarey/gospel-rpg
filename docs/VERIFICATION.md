@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Worn stone for the split rock · 2026-12-04
+
+The split rock, the two pale faces on the low island that the lake's clue turns on, was two bare twenty-face spheres in linen and sandstone, and from the boat and at the reed landing it read as a pair of crystals. `split_rock` is now built by the shore kit (`tools/blender/shore.py`) as two worn limestone stones: finer spheres knocked out of round, broken off low across their shoulders on a slant, each flat as a cliff on the face toward the gap and worn flat along its broad sides, in three pale shades with greyer tops and some lichen. A first rework kept the coarse sphere and only cut its top, which brought back the crystal's point, and a second, with the finer sphere and a high break, read as two smooth eggs; breaking it off lower and knocking it harder out of round made it read as rock. Both were looked at in the game on the open water and at the reed landing.
+
+Each stone keeps its place and breadth, the taller still stands over two metres, the base is unchanged, and the opening between them is as narrow as it was, so `reed-rock-navigation.test.ts` and `lake-staging.test.ts` pass unchanged. `tests/unit/shore.test.ts` now checks that the stones are pale, in more than ten shades, and broken off across each top rather than coming to a point. The model is 16,872 bytes (10,444 more), and the open water keeps 433,052 bytes of its allowance and the reed landing 404,180. The catalog is 121 models and 6,931,936 bytes (6.61 MiB).
+
 ## Tap, not click, on a phone · 2026-12-03
 
 On a phone the hint under the chatbox said “Click to walk” beside a mouse, and the nearby-action button began with an E key there was no keyboard to press. Where the pointer is coarse the hint now reads “Tap to walk” (“Tap to steer” on the water) beside a hand, and the E is not shown; with a mouse nothing changes. The minimap's tooltip keeps its wording, since a phone never shows it. This was checked on an emulated Pixel 7 in the lanes, where the hint read “Tap to walk” and the button's key was hidden, and the interface tests pass.

@@ -70,14 +70,56 @@ describe('The headland is a spine of tumbled rock with scrub in it', () => {
   });
 });
 
-it('the shore kit builds both, after the lake kit, so its exports are the ones that ship', () => {
+const split = modelVertices('split_rock');
+
+/**
+ * The split rock's two pale faces were bare twenty-face spheres in linen and sandstone, which
+ * read as a pair of crystals standing on the island. They are worn limestone stones now, in
+ * the same places and with the same gap (`reed-rock-navigation.test.ts` holds its shape).
+ */
+describe('The split rock is two worn pale stones, not crystals', () => {
+  const stone = split.filter((v) => v.y > 0.3);
+
+  it('stays pale against the dark headland the clue sets it by', () => {
+    const lightness = (vs: typeof split) =>
+      vs.reduce((sum, v) => sum + (v.color[0] + v.color[1] + v.color[2]) / 3, 0) / vs.length;
+    expect(lightness(stone)).toBeGreaterThan(0.45);
+    expect(lightness(stone)).toBeGreaterThan(lightness(headland.filter(grey)) * 1.5);
+    // In a few shades, not one flat colour.
+    expect(
+      new Set(
+        stone.map((v) =>
+          v.color
+            .slice(0, 3)
+            .map((c) => c.toFixed(2))
+            .join(),
+        ),
+      ).size,
+    ).toBeGreaterThan(10);
+  });
+
+  it('is broken off across each top rather than coming to a point', () => {
+    for (const side of [-1, 1]) {
+      const shard = stone.filter((v) => Math.sign(v.x) === side);
+      const top = Math.max(...shard.map((v) => v.y));
+      // A worn top has a face across it; a crystal's point is one corner.
+      const crown = new Set(
+        shard.filter((v) => v.y > top - 0.08).map((v) => `${v.x.toFixed(2)},${v.z.toFixed(2)}`),
+      );
+      expect(crown.size, `side ${side}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+it('the shore kit builds all three, after the lake kit, so its exports are the ones that ship', () => {
   const build = readFileSync('tools/build_assets.py', 'utf8');
-  expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland'\]/);
+  expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland', 'split_rock'\]/);
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
   // The lake kit is part of the main kit, which runs before every recipe in this list.
   expect(order).toContain("'shore.py'");
   const recipe = readFileSync('tools/blender/shore.py', 'utf8');
   expect(recipe).toMatch(/^def reed_bank\(\):/m);
   expect(recipe).toMatch(/^def cove_headland\(\):/m);
+  expect(recipe).toMatch(/^def split_rock\(\):/m);
   expect(readFileSync('tools/blender/crops.py', 'utf8')).not.toMatch(/def reed_bank/);
 });

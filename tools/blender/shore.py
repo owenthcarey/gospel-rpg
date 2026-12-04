@@ -1,10 +1,11 @@
 """The lake's edges: what grows in the shallows and what stands out into the water.
 
-Two static props that replace the lake kit's first models of the same names, which the full
+Three static props that replace the lake kit's first models of the same names, which the full
 build exports earlier (`crossing.py`), so these are the ones that ship. `reed_bank` is a bed
 of live reeds on wet mud, and `cove_headland` is a spine of tumbled basalt running out into
-the lake with scrub in its cracks. Each keeps within its first model's footprint. Run through
-Blender MCP or `npm run assets:build:shore`. Existing user scenes are preserved.
+the lake with scrub in its cracks; `split_rock` keeps the first one's shapes exactly and is
+weathered limestone now rather than flat linen. Each keeps within its first model's footprint.
+Run through Blender MCP or `npm run assets:build:shore`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -41,8 +42,14 @@ SHORE_PALETTE = {
     'head_rock_pale': ('headland_basalt_pale', (.37, .35, .32)),
     'head_scrub': ('headland_scrub', (.12, .23, .07)),
     'head_scrub_pale': ('headland_scrub_pale', (.22, .32, .10)),
+    # The split rock's two pale faces: weathered limestone, greyer where the weather has had it,
+    # with lichen on a face here and there, against the headland's dark basalt.
+    'split_lime': ('split_rock_limestone', (.68, .64, .54)),
+    'split_lime_light': ('split_rock_limestone_light', (.75, .71, .60)),
+    'split_lime_worn': ('split_rock_limestone_worn', (.57, .55, .48)),
+    'split_lichen': ('split_rock_lichen', (.48, .51, .31)),
 }
-EXPORTS = ('reed_bank', 'cove_headland')
+EXPORTS = ('reed_bank', 'cove_headland', 'split_rock')
 # The first headland's reach: this far either side of its spine and along it, and no higher.
 HEADLAND_HALF_WIDTH = 1.45
 HEADLAND_HALF_LENGTH = 3.7
@@ -173,6 +180,48 @@ def cove_headland():
              'head_scrub_pale', 3, .2)
 
 
+def split_rock():
+    """The two pale faces of the split rock on the low island, with the gap between them that
+    the lake's clue turns on. They were two bare twenty-face spheres in linen and sandstone,
+    which read as a pair of crystals. Now each is a worn limestone stone: rounder, knocked a
+    little out of true, its point broken off on a slant and its face toward the gap a flat
+    cliff, in a few shades with greyer tops and lichen. It is broken off low, well down its
+    shoulders, and knocked hard out of round, so it reads as rock rather than a smooth egg. Each keeps its place and breadth, the
+    taller still standing over two metres (it runs deeper into the ground to keep its height
+    once broken off), the base is the first one exactly, and the gap is as narrow as it was,
+    so the tests of its shape and every staging round it stand."""
+    rng = random.Random(10301)
+    shards = []
+    # (centre, size, where its top breaks off as a share of its height, which way the gap is)
+    for name, at, size, top, gap in (('split_left', (-.56, 0, .78), (.47, .65, 1.1), .56, 1),
+                                     ('split_right', (.56, .12, .91), (.47, .72, 1.6), .71, -1)):
+        o = kit_common.ico(name, at, size, 'split_lime', 2)
+        slant = rng.uniform(.08, .14) * -gap
+        for v in o.data.vertices:
+            v.co.x += rng.uniform(-.12, .12) * size[0]
+            v.co.y += rng.uniform(-.12, .12) * size[1]
+            v.co.z += rng.uniform(-.05, .05) * size[2]
+            # Broken off across the top, higher on the side away from the gap. (The vertices are
+            # about the stone's own middle.)
+            v.co.z = min(v.co.z, size[2] * (top + slant * v.co.x / size[0]) + rng.uniform(-.02, .02))
+            # The face toward the gap is a flat cliff, as split stone breaks.
+            if gap * v.co.x > size[0] * .8:
+                v.co.x = gap * size[0] * .8
+            # And its broad sides are worn flat, so it stands as a slab rather than an egg.
+            v.co.y = max(-size[1] * .8, min(size[1] * .8, v.co.y))
+        o.data.update()
+        shards.append(o)
+    kit_common.ico('split_base', (0, .25, .06), (1.35, .95, .18), 'stone')
+    for o in shards:
+        for key in ('split_lime_light', 'split_lime_worn', 'split_lichen'):
+            o.data.materials.append(kit_common.M[key])
+        for poly in o.data.polygons:
+            if poly.normal.z > .6:
+                poly.material_index = 3 if rng.random() < .25 else 2
+            else:
+                poly.material_index = rng.choice((0, 0, 1, 2))
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -188,6 +237,8 @@ def build():
         kit_common.export_static('reed_bank', str(OUT), report=shaded, strength=.24)
         cove_headland()
         kit_common.export_static('cove_headland', str(OUT), report=shaded, strength=.4)
+        split_rock()
+        kit_common.export_static('split_rock', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/shore-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

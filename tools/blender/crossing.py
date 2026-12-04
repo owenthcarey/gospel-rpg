@@ -90,6 +90,7 @@ def build_reed_bank():
 build_reed_bank()
 
 # Two pale faces with an unmistakable opening; this geometry carries the clue.
+# The shipped `split_rock` is `shore.py`'s: the same shapes, in weathered limestone.
 ico('split_left', (-.56, 0, .78), (.47, .65, .96), 'sandstone')
 ico('split_right', (.56, .12, .91), (.47, .72, 1.12), 'cloth')
 ico('split_base', (0, .25, .06), (1.35, .95, .18), 'stone')

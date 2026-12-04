@@ -334,7 +334,7 @@ The thirteenth is `loom` (616 triangles, **37,956 bytes**): an upright warp-weig
 
 ## The lake's edges
 
-`tools/blender/shore.py` builds two props that replace the lake kit's first models of the same names (`crossing.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:
+`tools/blender/shore.py` builds three props that replace the lake kit's first models of the same names (`crossing.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:
 
 ```sh
 npm run assets:build:shore
@@ -344,9 +344,11 @@ Like the other small kits it exports only its own GLBs and finishes them alone, 
 
 `reed_bank` (760 triangles, **45,948 bytes**) was a pale faceted mound with thirteen stems standing in rows, and from the game camera it read as a stone with sticks stuck in it. It is now a bed of live reeds: a low smear of dark wet mud whose skirt runs on down into the ground, so on a shore that falls to the water no hard side shows; thirty stems in two greens, thickest in the middle and leaning out a little; brown cattail heads on every third; and twenty-four long blades arching out round the edge and drooping at the tip. It costs the three regions that load it 15,088 bytes more each.
 
-`cove_headland` (1,088 triangles, **94,900 bytes**) was five faceted spheres in a row with a flat green cap on each, which read as crystals. It is now a spine of tumbled basalt: six blocks along its length, each a coarse sphere knocked out of true, turned and worn flat on top, with a crag standing up out of the middle; smaller stones fallen toward the water on its west side and at each end; and clumps of scrub, three faceted lumps apiece as the trees' crowns are drawn, on the worn tops and in the clefts beside the crag. The blocks are the finer sphere and the fallen stones the coarser, which keeps it to 76,284 bytes more than the first. It is loaded by the evening cove and the open water, which have 246,316 and 443,496 bytes of their allowances left; the reed landing has 414,624.
+`cove_headland` (1,088 triangles, **94,900 bytes**) was five faceted spheres in a row with a flat green cap on each, which read as crystals. It is now a spine of tumbled basalt: six blocks along its length, each a coarse sphere knocked out of true, turned and worn flat on top, with a crag standing up out of the middle; smaller stones fallen toward the water on its west side and at each end; and clumps of scrub, three faceted lumps apiece as the trees' crowns are drawn, on the worn tops and in the clefts beside the crag. The blocks are the finer sphere and the fallen stones the coarser, which keeps it to 76,284 bytes more than the first. It is loaded by the evening cove and the open water.
 
-`tests/unit/shore.test.ts` reads both GLBs and holds the build order.
+`split_rock` (180 triangles, **16,872 bytes**) was two bare twenty-face spheres in linen and sandstone, which read as a pair of crystals standing on the island. It is now two worn limestone stones: each a finer sphere knocked out of round, broken off low across its shoulders on a slant, its face toward the gap a flat cliff and its broad sides worn flat, in three pale shades with greyer tops and lichen. The journal still calls them two pale stone faces, so they stay pale. Each stands where it stood, the taller still over two metres, on the same base, and the gap between them is as narrow as before, so the walk-in and staging around them hold. It costs the open water and the reed landing 10,444 bytes more each.
+
+The evening cove has 246,316 bytes of its allowance left, the open water 433,052 and the reed landing 404,180. `tests/unit/shore.test.ts` reads all three GLBs and holds the build order.
 
 ## The road's marks
 
@@ -362,4 +364,4 @@ It exports and finishes only its own GLBs, and the full `npm run assets:build` r
 
 `spring_marker` (632 triangles, **40,980 bytes**) was a dark box standing in the middle of a round basin. The spring now lies in a ring of fitted stones, dark water in a sunk bed, with the dark basalt stone standing at the back of the ring in the first one's place and height and the branch scratched pale on both its faces. The water is on the side the road comes by.
 
-`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 326,336 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,921,492 bytes (6.60 MiB)** against the unchanged 7.5 MiB cap.
+`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 326,336 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,931,936 bytes (6.61 MiB)** against the unchanged 7.5 MiB cap.
