@@ -91,6 +91,7 @@ import {
   mapIconGlyph,
   mapIconNames,
   mapIconSwatch,
+  regionMapIcons,
 } from './map-icons';
 import './satchel-map.css';
 import './classic-reading.css';
@@ -1876,7 +1877,12 @@ export class Interface {
           )
           .join(
             '',
-          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${state.region === 'capernaum' ? mapIconNames.map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`).join('') : ''}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
+          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${mapIconNames
+          .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
+          .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
+          .join(
+            '',
+          )}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
         true,
       ),
     );

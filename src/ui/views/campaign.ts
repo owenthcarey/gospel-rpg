@@ -25,6 +25,7 @@ import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
+import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { heldItemStatus } from './item-status';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
@@ -162,9 +163,14 @@ export function neighborhoodMap(
     )
     .join(
       '',
-    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${[...layout.obstacles, ...decorFootprints(layout.decor)].map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${activeInteractables(
-    s,
+    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${[...layout.obstacles, ...decorFootprints(layout.decor)].map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${regionMapIcons(
+    s.region,
   )
+    .map(
+      (i) =>
+        `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${x(i.at.x)},${z(i.at.z)})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,
+    )
+    .join('')}${activeInteractables(s)
     .map(
       (p) =>
         `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${s.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${p.id === target && !finished ? 'map-target' : ''}" cx="${x(p.x)}" cy="${z(p.z)}" r="${large ? 3 : 2}" fill="#f1d58e" stroke="#4b584a"/>`,

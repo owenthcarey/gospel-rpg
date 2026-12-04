@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Map icons beyond the shore · 2026-12-03
+
+The round Old School-style icons (fishing spot, water source, bakery) were drawn only on Capernaum's shore map; the lanes have a well and the door into Hannah's bakehouse, and the road has its spring, and their maps showed none. `regionMapIcons` now gives every region's map the icons its own layout earns: a water source a step off each well and spring, and a bakery over the house whose door leads into the bakehouse. The minimap keeps them upright as it does the shore's, and a map's key lists only the icons that map shows. `tests/unit/map-icons.test.ts` checks which regions get which, that each lies inside its map and a step off the place it marks, and that both lanes maps draw them in the glyph the minimap turns. In the running game the lanes minimap shows both, and the local map draws them over the well and the bakehouse with Water source and Bakery in its key.
+
 ## An olive mill in the lanes of Capernaum · 2026-12-03
 
 Capernaum is known for the basalt mills its people crushed olives in, and its lanes had a well, a table and a tethered donkey but no mill. One now stands on the grass east of the road up from the shore: a low round basin of black basalt, a crushing stone on its edge in the trough with a beam of olive wood through it, black and green olives heaped ahead of the stone, the mash behind it, and a basket of the day's fruit beside the basin. The beam points to the donkey, which now stands a step from its yoke looking at it rather than wherever its seed turned it. Ezra, on the shore below, now says the mill will be turning all week.
