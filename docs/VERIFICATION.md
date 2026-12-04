@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Dry-stone walls · 2026-12-04
+
+The low wall is the commonest piece of building in the game: round the lanes' yards, the road's sheepfold, the farm's pasture and the hives, and all along Nain's town wall. It was a grey box under a sandstone slab and read from the game camera as a concrete kerb. A new walls kit (`tools/blender/walls.py`, `npm run assets:build:walls`) builds it as three courses of basalt field stones of uneven length in three shades, each face set a little proud of a dark core so the joints show, breaking joint course on course, under a row of five rough sandstone coping stones. It was looked at in the game in the lanes and at the farm.
+
+It keeps the first wall's length, thickness and height (its coping is a centimetre narrower than the first cap) and is still one draw, so no wall moved, no ground opened or closed and the draw budgets are unchanged. `tests/unit/walls.test.ts` checks those bounds, that the joints and more than three shades of stone show on its faces with more than twenty-four stone corners along each, and that pale coping lies along its top. The markers test now asks only that the road's marks are built after the main kit, as the walls kit runs after them. The model is 172 triangles and 11,532 bytes (4,636 more); the roadside farm, the tightest region that loads it, keeps 15,004 bytes of its allowance. The catalog is 121 models and 6,937,104 bytes (6.62 MiB).
+
 ## A field stone, not a gem · 2026-12-04
 
 The field stone (`rock`) stands along Capernaum's beach and the lake's edges, round the threshing floor at Nain, by the spring and in the storm's cove, and it was the same bare twenty-face sphere that had made the split rock read as a crystal: at the reed landing it stood beside the newly weathered split rock as a tan gem. It is now built by the shore kit as a block of seven uneven sides, bedded below the ground, broadest a little above it and drawn in to a low, off-centre crown, in three sandstone shades and greyer on top, with its basalt companion tipped off true and broken flat. Tipping the sphere and cutting its top was tried first; with only twelve corners that always leaves a regular pentagon on top, which still read as cut. It was looked at in the game at the reed landing, on Capernaum's beach, round the threshing floor and by the spring.

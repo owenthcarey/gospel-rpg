@@ -16,6 +16,7 @@ box('foundation', (0, 0, .18), (3, .34, .36), 'stone')
 export('room_wall')
 box('garden_wall', (0, 0, .48), (3, .42, .96), 'stone', .04)
 box('cap', (0, 0, .98), (3.08, .47, .12), 'sandstone', .02)
+# (The low wall that ships is the walls kit's, `walls.py`, which the full build runs later.)
 export('low_wall')
 for x in [-1.1, 1.1]:
     box('doorpost', (x, 0, 1.5), (.8, .35, 3), 'plaster', .03)

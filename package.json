@@ -41,6 +41,7 @@
     "assets:build:crops": "python3 tools/build_assets.py --crops",
     "assets:build:shore": "python3 tools/build_assets.py --shore",
     "assets:build:markers": "python3 tools/build_assets.py --markers",
+    "assets:build:walls": "python3 tools/build_assets.py --walls",
     "assets:build:presence": "python3 tools/build_assets.py --presence",
     "assets:inspect:presence": "python3 tools/build_assets.py --inspect-presence",
     "capture:presentation": "playwright test --config=playwright.capture.config.ts"

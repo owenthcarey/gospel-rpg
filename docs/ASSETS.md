@@ -360,10 +360,24 @@ Capernaum has 1,700 bytes of its allowance left, the evening cove 245,784, the o
 npm run assets:build:markers
 ```
 
-It exports and finishes only its own GLBs, and the full `npm run assets:build` runs it last, after the road kit, so its exports are the ones that ship. The source is `assets/source/markers-kit.blend`.
+It exports and finishes only its own GLBs, and the full `npm run assets:build` runs it after the road kit, so its exports are the ones that ship. The source is `assets/source/markers-kit.blend`.
 
 `terrace_marker` (212 triangles, **15,784 bytes**) was two bevelled boxes, which read from the game camera as blocks of cut sugar. It is now a pair of old limestone standing stones: slabs of eight faces, broadest at the foot and broken off across the top on a slant, greyer where the weather has had them and with lichen on a face or two, a pebble and some grass at their feet. The branch is scratched dark on both faces of the taller one, flat on the stone, in the first mark's place and pointing the same way. The stones keep the first pair's footprint and heights.
 
 `spring_marker` (632 triangles, **40,980 bytes**) was a dark box standing in the middle of a round basin. The spring now lies in a ring of fitted stones, dark water in a sunk bed, with the dark basalt stone standing at the back of the ring in the first one's place and height and the branch scratched pale on both its faces. The water is on the side the road comes by.
 
-`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 325,804 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,932,468 bytes (6.61 MiB)** against the unchanged 7.5 MiB cap.
+`tests/unit/markers.test.ts` reads both GLBs and holds the build order.
+
+## The field walls
+
+`tools/blender/walls.py` builds `low_wall`, the low dry-stone wall round the lanes' yards, the sheepfold, the farm's pasture and Nain's town, in place of the Capernaum kit's first model of the same name (`neighborhood.py`). It was modelled and reviewed through Blender MCP and is rebuilt headlessly with:
+
+```sh
+npm run assets:build:walls
+```
+
+It exports and finishes only its own GLB, and the full `npm run assets:build` runs it last, so its export is the one that ships. The source is `assets/source/walls-kit.blend`.
+
+`low_wall` (172 triangles, **11,532 bytes**) was a grey box under a sandstone slab, which read from the game camera as a poured kerb. It is now laid in three courses of basalt field stones of uneven length, in three shades, each face set a little proud of a dark core so the joints show between them and breaking joint with the course below, with a stone at each end of every course and a row of five rough sandstone coping stones along the top. It is still one draw and keeps the first wall's length, thickness and height, so every wall stands where it stood and closes the same ground; walls scaled to half length simply have shorter stones.
+
+`tests/unit/walls.test.ts` reads the GLB and holds the build order. The wall costs every region that loads it 4,636 bytes more: the lanes have 26,200 bytes of their allowance left, the road 321,168, the roadside farm 15,004 and Nain 145,096. The **121-model catalog totals 6,937,104 bytes (6.62 MiB)** against the unchanged 7.5 MiB cap.

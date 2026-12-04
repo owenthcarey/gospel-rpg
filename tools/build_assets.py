@@ -34,7 +34,7 @@ scripts = {
     '--capernaum': 'capernaum.py', '--inspect-capernaum': 'inspect_capernaum.py',
     '--presence': 'presence.py', '--inspect-presence': 'inspect_presence.py',
     '--items': 'item_icons.py', '--animals': 'animals.py', '--fire': 'fire.py', '--crops': 'crops.py', '--shore': 'shore.py',
-    '--markers': 'markers.py',
+    '--markers': 'markers.py', '--walls': 'walls.py',
 }
 if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1] not in scripts and sys.argv[1] != '--rfc011'):
     sys.exit('Usage: build_assets.py ['+' | '.join([*scripts, '--rfc011'])+']')
@@ -56,9 +56,10 @@ with tempfile.TemporaryDirectory(prefix='the-way-lake-review-') as output:
         subprocess.run([blender, "--background", "--python", str(root / "tools/blender" / script)], env=env, check=True)
     own = {'--animals': ['goat', 'sheep', 'donkey', 'hen', 'duck', 'dog', 'gull', 'cat'],
            '--fire': ['campfire', 'lampstand'], '--crops': ['wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle', 'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom'],
-           '--shore': ['reed_bank', 'cove_headland', 'split_rock', 'rock'], '--markers': ['terrace_marker', 'spring_marker']}
+           '--shore': ['reed_bank', 'cove_headland', 'split_rock', 'rock'], '--markers': ['terrace_marker', 'spring_marker'],
+           '--walls': ['low_wall']}
     if len(sys.argv) == 2 and sys.argv[1] in own:
-        # The animals, the fire, the crops, the shore and the road's marks are their own kits: finish only what this pass exported.
+        # The animals, the fire, the crops, the shore, the road's marks and the walls are their own kits: finish only what this pass exported.
         sys.path.insert(0, str(root / 'tools/blender'))
         from pack_palette import pack_palette
         from prune_channels import prune_channels
@@ -74,7 +75,7 @@ if not sys.argv[1:] or sys.argv[1] == '--rfc011':
     with tempfile.TemporaryDirectory(prefix='the-way-villager-source-') as output:
         membership_path = pathlib.Path(output) / 'villager-membership.json'
         # Order matters: later passes replace earlier exports with the same name.
-        for recipe in ['capernaum.py', 'presence.py', 'characters.py', 'vegetation.py', 'architecture.py', 'animals.py', 'fire.py', 'crops.py', 'shore.py', 'markers.py']:
+        for recipe in ['capernaum.py', 'presence.py', 'characters.py', 'vegetation.py', 'architecture.py', 'animals.py', 'fire.py', 'crops.py', 'shore.py', 'markers.py', 'walls.py']:
             if sys.argv[1:] and recipe == 'capernaum.py':
                 continue
             recipe_env = dict(env, GOSPEL_RUN_CHARACTERS='1')
