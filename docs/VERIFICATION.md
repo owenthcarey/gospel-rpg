@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A screen of reeds · 2026-12-04
+
+Examine calls the screen a woven reed screen, but it was square slats between posts, like a fence. The crops kit now builds `reed_screen` as reeds twined together in two rows of cord on two poles, the teal band and ochre knots still on the face toward the seat. Reviewed through Blender MCP from both faces: the first draft, with folded reeds and round twining, cost 57,060 bytes, which would have put Capernaum, the lanes and the farm over their allowances, since every region loads the carried screen; its reeds and twining were made flat strips, to 20,068 bytes. Its reeds' slanted tops read as stakes and were cut nearly level, narrower and more of them. The Galilee staging test still finds both hands within reach of it when carried.
+
 ## A torn net on Eliab's bench · 2026-12-04
 
 The bench where Eliab mends nets carried a square grid of sticks on a frame, which read as a fence. The crops kit now builds `net_workbench` with a net hung from the frame in diamond mesh, a hole torn through it and half mended in pale cord, the foot of the net gathered on the bench, and the needle, twine and floats out in front. Reviewed through Blender MCP and at the bench in game, the net's gathered foot was first three beams, which read as timber; then swept cords, which twisted flat; then lumps, which read as stones; it is now a soft fold with the mesh crossing over it, as on the folded net. The harbor staging test still finds both of Eliab's forearms within a quarter metre of the bench.

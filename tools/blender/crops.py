@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-five static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-six static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -25,7 +25,7 @@ Hannah's board, floured, with dough on it and the day's first loaves, and `split
 olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_cast` and
 `net_full` the net let down into the lake and hauled up full; `nets` is the drying rack by the
 shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
-is mended.
+is mended; `reed_screen` is cut reeds twined into a screen against the wind.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -194,7 +194,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1916,6 +1916,57 @@ def net_workbench():
         cork.location = (-.42 + k * .1, -.2 + (k % 2) * .06, top + .034)
 
 
+# The reed screen's posts stand this far either side of its middle; its reeds reach this high.
+SCREEN_POST = .75
+SCREEN_HEIGHT = 1.65
+
+
+def reed_screen():
+    """A screen against the wind, carried out to a resting place and stood up: reeds cut at the
+    shore set side by side, their tops left ragged, twined together in two rows of cord, lashed
+    to two poles on crossed feet. A woven teal band along the top and two unequal ochre knots
+    are on the face toward the seat, so which way it faces shows even from the side."""
+    rng = random.Random(5231)
+    # The reeds: each a flat strip, its own shade and its own height, leaning a little either
+    # way, its top cut on the slant. The game draws both faces, so one strip shows from both sides.
+    reeds = {'reed_cut': [], 'reed_cut_pale': [], 'mat_reed_pale': []}
+    count = 40
+    for k in range(count):
+        x = -.72 + k * 1.44 / (count - 1) + rng.uniform(-.005, .005)
+        tip = SCREEN_HEIGHT - .1 - rng.uniform(0, .1) - (.06 if k % 5 == 2 else 0)
+        lean, w = rng.uniform(-.02, .02), .016 + rng.uniform(0, .004)
+        y = .01 * ((k % 2) * 2 - 1)
+        slant = rng.choice((-1, 1)) * .008
+        quad = (Vector((x - w, y, .06)), Vector((x + w, y, .06)), Vector((x + lean + w * .7, y, tip + slant)),
+                Vector((x + lean - w * .7, y, tip - slant)))
+        reeds[rng.choice(('reed_cut', 'reed_cut_pale', 'reed_cut_pale', 'mat_reed_pale'))].append(quad)
+    for key, quads in reeds.items():
+        mesh('screen_reed', [v for q in quads for v in q], [tuple(range(k * 4, k * 4 + 4)) for k in range(len(quads))], key)
+    # Two rows of twining: a flat cord passing in front of one reed and behind the next.
+    for z in (.32, 1.28):
+        verts, faces = [], []
+        for k in range(17):
+            x = -.78 + k * .0975
+            y = .028 * (1 if k % 2 else -1)
+            h = z + .004 * math.sin(k * 1.3)
+            verts += [Vector((x, y, h - .016)), Vector((x, y, h + .016))]
+            if k:
+                faces.append((2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 1))
+        mesh('screen_twining', verts, faces, 'mat_binding')
+    # The poles it is lashed to, standing on crossed feet.
+    for x in (-SCREEN_POST, SCREEN_POST):
+        beam('screen_pole', (x, 0, 0), (x + rng.uniform(-.015, .015), 0, SCREEN_HEIGHT), .036, 'rack_pole', 5, .85)
+        beam('screen_foot', (x - .03, -.27, .035), (x + .03, .27, .035), .035, 'rack_pole', 4, .95)
+        for z in (.32, 1.28):
+            lathe('screen_lashing', [(z - .03, .048, .048), (z + .03, .048, .048)], 'mat_binding', 5, smooth=False,
+                  cap_top=False, cap_bottom=False).location.x = x
+    # On the face toward the seat: a woven teal band along the top, and two unequal knots.
+    band = [(-.72, .034, 1.44), (-.24, .04, 1.45), (.24, .036, 1.44), (.72, .04, 1.45)]
+    sweep('screen_woven_crest', band, .028, 'teal', 3)
+    for x, z, size in ((-.52, 1.33, .05), (.52, 1.3, .035)):
+        ico_lump('screen_direction_knot', (x, .06, z), (size, size * .7, size * 1.3), 'net_float', rng)
+
+
 def nets():
     """The drying rack by the southern shore: a pole laid in the forks of two rough posts, and
     the flax net Simon needs hung over it to dry, its mesh falling either side, a patch of it
@@ -2414,6 +2465,8 @@ def build():
         kit_common.export_static('nets', str(OUT), report=shaded, strength=.34)
         net_workbench()
         kit_common.export_static('net_workbench', str(OUT), report=shaded, strength=.34)
+        reed_screen()
+        kit_common.export_static('reed_screen', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
