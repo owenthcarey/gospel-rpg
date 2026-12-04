@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A rack of lashed poles · 2026-12-04
+
+The supply rack at the spring and the farm was seven planks on square legs, which read as a garden table. The crops kit now builds `supply_rack` of rough poles: splayed legs, rails lashed along them, a brace on each side and a top of split poles. Reviewed through Blender MCP and at the farm in game with the jar and the screen on it: the farm had 7,608 bytes of its allowance left, so the poles are shaded round to draw them with fewer faces, and the top's poles, first set wide apart, were closed up and given five sides each, to 17,304 bytes.
+
 ## Channels of dressed stone · 2026-12-04
 
 The spring's channel and its two basins on the road were smooth cream boxes, which read as poured concrete beside the field walls. The walls kit now builds `channel_straight`, `channel_bend` and `water_basin` in dressed limestone blocks over dark joints on beds of damp flags, keeping every bed, wall and ochre band where it was. Reviewed through Blender MCP and at the spring in game: the first blocks, without joints and close in shade, ran together into one long slab, so a dark core was laid behind them to show in the joints and their shades were spread; under the game's light they then read almost white, and the stone and the bed were warmed and darkened. A tuft of flowers grew in the bed of one bend, for the channels' cells are walkable; ground cover now stays out of them.

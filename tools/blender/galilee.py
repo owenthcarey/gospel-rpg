@@ -50,6 +50,7 @@ for x in [-.16, .16]:
 beam('scoop_handle', (0, .18, .07), (0, .70, .09), .035, 'lightwood')
 export('channel_scoop')
 
+# (The rack that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for x in [-.65, .65]:
     for y in [-.30, .30]:
         beam('rack_leg', (x, y, 0), (x, y, .65), .045, 'wood')

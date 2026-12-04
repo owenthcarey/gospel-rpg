@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-seven static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -26,7 +26,8 @@ olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_
 `net_full` the net let down into the lake and hauled up full; `nets` is the drying rack by the
 shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
 is mended; `reed_screen` is cut reeds twined into a screen against the wind, and `harbor_bollard` a pierced
-mooring stone of the harbour with a boat's line through it.
+mooring stone of the harbour with a boat's line through it, and `supply_rack` a rack of rough
+poles lashed together, its top split poles laid side by side.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -195,7 +196,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1649,6 +1650,30 @@ def harbor_bollard():
     kit_common.smooth(sweep('mooring_line', smoothed(path[:8]) + path[8:], .027, 'rope', 5))
 
 
+def supply_rack():
+    """A rack to keep things off the ground: four rough poles for legs, two rails lashed along
+    them, a brace on each long side, and split poles laid across the rails for its top, each its
+    own shade, lashed at the ends. Its top is where the first one's slats were, so what is set on
+    it sits where it did."""
+    rng = random.Random(6151)
+    pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
+    for x in (-.62, .62):
+        for y in (-.29, .29):
+            lean = (x * .06, y * .12)
+            pole('rack_leg', (x + lean[0], y + lean[1], 0), (x, y, .655), .034, 'rack_pole', 6, .82)
+            box('rack_lashing', (x, y, .58), (.085, .085, .06), 'rope')
+    for y in (-.29, .29):
+        pole('rack_rail', (-.74, y, .58 + rng.uniform(-.01, .01)), (.74, y, .58), .03, 'rack_pole', 6, .9)
+        # A brace from one leg's foot up to the other's rail, so the rack does not rack.
+        pole('rack_brace', (-.62, y, .12), (.6, y, .55), .022, 'rack_pole', 5, .9)
+    x = -.68
+    while x < .7:
+        y0, y1 = -.36 - rng.uniform(0, .04), .36 + rng.uniform(0, .04)
+        pole('rack_top', (x, y0, .635), (x + rng.uniform(-.015, .015), y1, .635), .031,
+             'plank_light' if rng.random() < .5 else 'plank', 5, .92)
+        x += .145 + rng.uniform(-.01, .01)
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2510,6 +2535,8 @@ def build():
         kit_common.export_static('reed_screen', str(OUT), report=shaded, strength=.34)
         harbor_bollard()
         kit_common.export_static('harbor_bollard', str(OUT), report=shaded, strength=.36)
+        supply_rack()
+        kit_common.export_static('supply_rack', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
