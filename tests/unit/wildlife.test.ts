@@ -24,6 +24,7 @@ import {
   FOLLOW,
   callAt,
   clearWalk,
+  crowds,
   clearWay,
   creatureSeed,
   keepApart,
@@ -832,6 +833,162 @@ describe("animals in one another's way", () => {
       ]);
   });
 
+  it('never leads a way through the animal it is rounding, nor through another', () => {
+    const free = () => true;
+    const stopped = (from: Point, way: Point[], standing: (Point & { gap: number })[]) =>
+      way.some((p, i) => standing.some((o) => crowds(i ? way[i - 1]! : from, p, o)));
+    const from = { x: 0, z: 0 };
+    // Beside the animal with the nearer side walled off: the other side would begin by
+    // crossing in front of its nose, so the way is left alone for the walk to wait on.
+    const beside = { x: 0.9, z: 0.25, gap: 0.92 };
+    expect(
+      roundAbout(from, [{ x: 10, z: 0 }], [beside], (a, b) => Math.min(a.z, b.z) > -0.5),
+    ).toEqual([{ x: 10, z: 0 }]);
+    // With that side open it steps out sideways first and goes round.
+    const out = roundAbout(from, [{ x: 10, z: 0 }], [beside], free);
+    expect(out).toHaveLength(3);
+    expect(stopped(from, out, [beside])).toBe(false);
+    // An animal standing just past a turn has the turn itself in its room: the turn moves.
+    const corner = { x: 5.3, z: -0.1, gap: 0.92 };
+    const turned = roundAbout(
+      from,
+      [
+        { x: 5, z: 0 },
+        { x: 5, z: 5 },
+      ],
+      [corner],
+      free,
+    );
+    expect(turned.at(-1)).toEqual({ x: 5, z: 5 });
+    expect(far(turned[0]!, corner)).toBeGreaterThan(corner.gap);
+    expect(stopped(from, turned, [corner])).toBe(false);
+    // Dead on a turn, it still finds a way out, and nothing in it is not a number.
+    const on = roundAbout(
+      from,
+      [
+        { x: 5, z: 0 },
+        { x: 5, z: 5 },
+      ],
+      [{ x: 5, z: 0, gap: 0.92 }],
+      free,
+    );
+    expect(on.every((p) => Number.isFinite(p.x) && Number.isFinite(p.z))).toBe(true);
+    expect(stopped(from, on, [{ x: 5, z: 0, gap: 0.92 }])).toBe(false);
+    // A turn that cannot be moved onto open ground stays where the walk grid put it.
+    expect(
+      roundAbout(
+        from,
+        [
+          { x: 5, z: 0 },
+          { x: 5, z: 5 },
+        ],
+        [corner],
+        () => false,
+      ),
+    ).toEqual([
+      { x: 5, z: 0 },
+      { x: 5, z: 5 },
+    ]);
+    // Two close together: the way round the first may not pass through the second's room.
+    for (const pair of [
+      [
+        { x: 4, z: 0.2, gap: 0.92 },
+        { x: 5.5, z: -0.2, gap: 0.92 },
+      ],
+      [
+        { x: 4, z: 0.2, gap: 0.92 },
+        { x: 5.5, z: 0.3, gap: 0.92 },
+      ],
+      [
+        { x: 5, z: 0.5, gap: 0.92 },
+        { x: 5, z: -0.7, gap: 0.92 },
+      ],
+      [
+        { x: 4, z: 0.2, gap: 0.92 },
+        { x: 7, z: -0.2, gap: 0.92 },
+      ],
+    ]) {
+      const way = roundAbout(from, [{ x: 10, z: 0 }], pair, free);
+      expect(way.length, JSON.stringify(pair)).toBeGreaterThan(1);
+      expect(way.at(-1)).toEqual({ x: 10, z: 0 });
+      expect(stopped(from, way, pair), JSON.stringify(pair)).toBe(false);
+    }
+    // Where the way ends inside an animal's room there is nothing to round: it is left.
+    expect(roundAbout(from, [{ x: 5.5, z: 0 }], [{ x: 5, z: 0.1, gap: 0.92 }], free)).toEqual([
+      { x: 5.5, z: 0 },
+    ]);
+    // And `crowds` is the rule the walk itself keeps: nearer than its room and than the start.
+    expect(crowds(from, { x: 10, z: 0 }, { x: 5, z: 0.5, gap: 0.92 })).toBe(true);
+    expect(crowds(from, { x: 10, z: 0 }, { x: 5, z: 1, gap: 0.92 })).toBe(false);
+    expect(crowds(from, { x: 10, z: 0 }, { x: -0.5, z: 0.2, gap: 0.92 })).toBe(false);
+  });
+
+  it('asks for a way to the traveler twice a second at most, even with none in hand', () => {
+    // A wall between them, and no way round it to be found.
+    const wall = (p: Point) => p.x < 1 || p.x > 1.3;
+    let state: CreatureState = { ...newCreature('market-dog', dog), x: 0, z: 0 };
+    let companion: Companion = { interest: FOLLOW.seconds, rest: 0, route: [], replan: 0 };
+    let asked = 0;
+    const beyond = { x: 3.4, z: 0 };
+    for (let i = 0; i < 30 * 3; i++)
+      ({ state, companion } = stepCompanion(
+        state,
+        dog,
+        companion,
+        1 / 30,
+        wall,
+        () => (asked++, []),
+        beyond,
+      ));
+    expect(asked).toBeGreaterThanOrEqual(5);
+    expect(asked).toBeLessThanOrEqual(7);
+    expect(state.x).toBe(0);
+  });
+
+  it("parts a dog and a sheep that meet nose to nose, each in the other's way home", () => {
+    // As it was found in Capernaum: a sheep shooed 3 m off its ground, the dog between it
+    // and its pasture, and the sheep on the dog's line home. Neither could move for good.
+    const sheepTraits = traits({ home: { x: -18, z: -7 }, roam: 2.4, speed: 0.6 });
+    const dogTraits = { ...dog, home: { x: -10, z: -1 }, roam: 4 };
+    let sheep: CreatureState = {
+      ...newCreature('pasture-sheep-1', sheepTraits),
+      x: -16.09,
+      z: -4.46,
+    };
+    let state: CreatureState = { ...newCreature('market-dog', dogTraits), x: -16.9, z: -6.2 };
+    const gap = 0.793;
+    const sheepWalk = keepApart(
+      open,
+      () => sheep,
+      () => [{ x: state.x, z: state.z, gap }],
+    );
+    const dogWalk = keepApart(
+      open,
+      () => state,
+      () => [{ x: sheep.x, z: sheep.z, gap }],
+    );
+    // The scene's way home: the found way, bent round whoever is standing close by.
+    const route = (from: Point, to: Point) =>
+      roundAbout(
+        from,
+        [{ x: -16, z: -1 }, to],
+        far(from, sheep) < 3 ? [{ x: sheep.x, z: sheep.z, gap }] : [],
+        (a, b) => clearWalk(a, b, open, 0.03),
+      );
+    let companion: Companion = {
+      interest: 0,
+      rest: FOLLOW.rest,
+      route: [{ x: -16, z: -1 }, dogTraits.home],
+      replan: 0,
+    };
+    for (let i = 0; i < 30 * 120; i++) {
+      sheep = stepCreature(sheep, sheepTraits, 1 / 30, sheepWalk);
+      ({ state, companion } = stepCompanion(state, dogTraits, companion, 1 / 30, dogWalk, route));
+    }
+    expect(far(state, dogTraits.home)).toBeLessThanOrEqual(dogTraits.roam);
+    expect(far(sheep, sheepTraits.home)).toBeLessThanOrEqual(sheepTraits.roam + 0.2);
+  });
+
   it('brings a dog home past a tethered donkey from anywhere it may be left', () => {
     for (const region of ['capernaum', 'capernaum-lanes', 'nain-gate'] as const) {
       const walk = grid(region);
@@ -844,7 +1001,7 @@ describe("animals in one another's way", () => {
       const base = (p: Point) => walk.walkable(p);
       const route = (from: Point, to: Point) =>
         roundAbout(from, smoothPath(walk, from, findPath(walk, from, to)), fixed, (a, b) =>
-          clearWalk(a, b, base, 0.1),
+          clearWalk(a, b, base, 0.03),
         );
       let tried = 0;
       for (let x = walk.min; x <= walk.max; x++)

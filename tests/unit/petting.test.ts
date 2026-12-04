@@ -9,7 +9,11 @@ import { World } from '../../src/scene/world';
  * The traveler walking over to an animal, with the scene's own `pet`, `simulate`, `stop`
  * and `emote` and stand-ins for everything they draw.
  */
-function traveler(position: Point, animals: Record<string, Point>) {
+function traveler(
+  position: Point,
+  animals: Record<string, Point>,
+  walls: ConstructorParameters<typeof WalkGrid>[0] = [],
+) {
   const log: string[] = [];
   let gesture: string | undefined;
   const actorPlayer = {
@@ -36,7 +40,7 @@ function traveler(position: Point, animals: Record<string, Point>) {
     cameraTarget: () => new Vector3(),
     keys: new Set<string>(),
     path: [],
-    grid: new WalkGrid(),
+    grid: new WalkGrid(walls),
     routeDots: [],
     marker: { setEnabled() {}, position: new Vector3() },
     showRoute() {},
@@ -116,5 +120,25 @@ describe('walking over to pet an animal', () => {
     const lines = log.length;
     world.stop();
     expect(log).toHaveLength(lines);
+  });
+
+  it('still pets the first when a second, clicked on the way, cannot be reached', () => {
+    // The second stands walled in on every side.
+    const animals = { first: { x: 6, z: 0 }, second: { x: 10, z: 10 } };
+    const { world, log, walk, gesture } = traveler({ x: 0, z: 0 }, animals, [
+      { x: 10, z: 10, width: 6, depth: 6 },
+    ]);
+    expect(world.pet('first')).toBe(true);
+    expect(world.pet('second')).toBe(false);
+    // The first was not let go for nothing: the walk to it goes on and ends in a pat.
+    expect(log).toEqual(['hold first 40', 'notice There is no clear path to it.']);
+    walk();
+    expect(log.slice(2)).toEqual([
+      'hold first 5',
+      'speak first',
+      'gesture PickUp',
+      'notice ' + CREATURE_TOUCH.goat!.text,
+    ]);
+    expect(gesture()).toBe('PickUp');
   });
 });

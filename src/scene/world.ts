@@ -1159,8 +1159,6 @@ export class World {
     const at = this.wildlife?.at(id);
     if (this.paused || this.travelerBoat || !at) return false;
     this.clearSeatedAction();
-    // Another animal the traveler was on the way to is let go first.
-    this.dropPet();
     const reach = this.wildlife!.reach(id);
     if (distance(this.position, at) < reach) {
       this.stop();
@@ -1176,6 +1174,9 @@ export class World {
       this.callbacks.notice('There is no clear path to it.');
       return false;
     }
+    // Only now is another animal the traveler was on the way to let go: one that cannot
+    // be reached does not cost the walk to the first.
+    this.dropPet();
     this.path = path;
     this.destination = undefined;
     this.petting = id;

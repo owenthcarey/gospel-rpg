@@ -70,6 +70,8 @@ interface Creature {
  * The region's animals. Cosmetic and unsaved: positions restart from their places on every
  * visit, Reduce motion holds them still, and nothing here blocks or grants anything.
  */
+/** Meters within which another animal is taken to be standing in a planned way. */
+const NEARBY = 3;
 /** How much ground an animal's body takes up, as a radius. */
 const room = (c: Pick<Creature, 'placement'>): number =>
   CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
@@ -165,15 +167,26 @@ export class WildlifeActivity {
   get count(): number {
     return this.creatures.length;
   }
-  /** A found way, bent round any animal on it that never leaves its place. */
+  /**
+   * A found way, bent round the animals standing on it: any that never leaves its place,
+   * and whoever else is close by as the way is planned. Without the second, a dog and a
+   * sheep that meet nose to nose, each in the other's way home, would stand there for good.
+   */
   private wayRound(c: Creature, from: Point, path: Point[]): Point[] {
     if (!path.length) return path;
-    const fixed = this.creatures
-      .filter((other) => other !== c && !other.flight && other.placement.roam === 0)
+    const standing = this.creatures
+      .filter(
+        (other) =>
+          other !== c &&
+          !other.flight &&
+          (other.placement.roam === 0 ||
+            Math.hypot(other.state.x - from.x, other.state.z - from.z) < NEARBY),
+      )
       .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }));
-    // Checked along the line alone: the way past a tethered animal may be no wider than a dog.
-    return fixed.length
-      ? roundAbout(from, path, fixed, (a, b) => clearWalk(a, b, c.open, 0.1))
+    // Checked along the line alone, and as finely as a step is taken: the way past a
+    // tethered animal may be no wider than a dog, and a coarser look would miss a wall's corner.
+    return standing.length
+      ? roundAbout(from, path, standing, (a, b) => clearWalk(a, b, c.open, 0.03))
       : path;
   }
   /**
@@ -224,7 +237,9 @@ export class WildlifeActivity {
     c.state = {
       ...c.state,
       mood: 'idle',
-      time: seconds,
+      // One that follows is not stepped while it is held, so its own rest would only begin
+      // when it was let go: it is given none, and moves on as soon as the hold is over.
+      time: c.companion ? 0 : seconds,
       target: undefined,
       startled: false,
     };
