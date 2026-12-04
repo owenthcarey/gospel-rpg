@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A reed mat · 2026-12-04
+
+The mat laid out for the gathering in Capernaum, and the three along the gathering house front in the lanes, was a pale box with nine raised cords across it, and from the game camera it read as a slatted board or a sheet of card on the grass. The crops kit now builds `landing_mat` as a mat of split reed: strips the length of the mat in two shades, each creased along its middle, a band of red-dyed reed woven across near each end, a binding of older reed round the edge and the reed ends left long past it at both ends. A first try plaited the two shades in a checker and read as a chessboard; dark binding and dark bands then framed it like a panelled door, so the binding is now a deeper reed and the bands thin and red. It was looked at in Blender and in the game in Capernaum.
+
+`tests/unit/landing-mat.test.ts` checks that it keeps the first mat's size and lies flat, that its strips run its length in more than one shade with a red band at each end, that the reed ends reach past the binding at both ends, and that it costs no more than the first. The model is 146 triangles and 10,436 bytes (1,320 fewer); Capernaum keeps 1,592 bytes of its allowance and the lanes 18,616. The other fifteen crops models rebuilt byte for byte. The catalog is 121 models and 6,949,456 bytes (6.63 MiB).
+
 ## A bush in leaf · 2026-12-04
 
 The shrubs scattered through every meadow were three bare twenty-faced lumps in two flat greens, and from the game camera they read as heaps of cut green gems on the grass. The crops kit now builds `shrub` as a low bush: a pale heart and three darker lumps round it, each knocked out of true, crowned in a dome and flat underneath, with nine sprigs of three leaves standing out round its edge and up through its top. The first version, with stems under the lumps and two faces a leaf, was 226 triangles and would have put Capernaum 10,204 bytes over its allowance and the roadside farm 1,668 over; dropping the hidden stems, the faces under each lump and a face from each leaf brought it to 87 triangles. It was looked at in Blender from above and from a low camera, where no lump shows a hole, and in the game in Capernaum.

@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifteen static props. `wheat` is one short length of a sown row, which the game repeats along
+Sixteen static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -9,8 +9,9 @@ bound to dry, `fig_tree` is a fig in leaf with its early fruit, `beehive` is a s
 clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `olive_mill` is
 a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill` is the
 household's pair of grinding stones, `loom` is an upright loom leaned on a wall, its warp
-held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, and `shrub`
-is a low bush of the hillside, which the game scatters with the grass. Run through
+held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
+is a low bush of the hillside, which the game scatters with the grass, and `landing_mat` is a
+mat of split reed to sit on. Run through
 Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -103,7 +104,11 @@ CROP_PALETTE = {
     # A shrub of the hillside: deep green in its heart, its new leaves paler in the sun.
     'shrub_leaf': ('shrub_leaf', (.12, .26, .07)),
     'shrub_leaf_pale': ('shrub_leaf_pale', (.24, .40, .10)),
-    'shrub_wood': ('shrub_wood', (.25, .18, .11)),
+    # A mat of split reed in two shades, bound round in older reed, with a band dyed red.
+    'mat_reed': ('mat_reed', (.56, .43, .21)),
+    'mat_reed_pale': ('mat_reed_pale', (.70, .58, .33)),
+    'mat_binding': ('mat_binding', (.42, .30, .15)),
+    'mat_dye': ('mat_dye', (.42, .12, .07)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -115,7 +120,10 @@ VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
-           'shrub')
+           'shrub', 'landing_mat')
+# The mat is as long and as wide as the first one, so the places laid for it still fit.
+MAT_LENGTH = 1.45
+MAT_WIDTH = 1.05
 # The olive mill's beam reaches this far out from the middle of its basin, along +X.
 MILL_BEAM = 1.42
 # The loom's uprights stand this far either side of its middle, their feet this far in front
@@ -726,6 +734,65 @@ def shrub():
         shrub_sprig(stem, way, rng.uniform(.16, .2), 'shrub_leaf_pale' if k % 2 else 'shrub_leaf', rng)
 
 
+def landing_mat():
+    """A mat of split reed to sit on: strips in two shades, a dyed band at each end, a bound edge, the ends left."""
+    rng = random.Random(6121)
+    half_x, half_y, top = MAT_LENGTH / 2, MAT_WIDTH / 2, .03
+    edge = .035
+    rows = 9
+    inner_x, inner_y = half_x - edge, half_y - edge
+    # Strips of split reed laid the length of the mat, each its own shade, creased along its
+    # middle so the light tells them apart, and two bands of red-dyed reed woven across.
+    bands = (-.42, .42)
+    band_half = .022
+    cuts = [(-inner_x, bands[0] - band_half), (bands[0] + band_half, bands[1] - band_half),
+            (bands[1] + band_half, inner_x)]
+    strips = {'mat_reed': [], 'mat_reed_pale': []}
+    for r in range(rows):
+        y0 = -inner_y + 2 * inner_y * r / rows
+        y1 = -inner_y + 2 * inner_y * (r + 1) / rows
+        ridge = (y0 + y1) / 2
+        crest = top + rng.uniform(.003, .006)
+        material = 'mat_reed_pale' if rng.random() < .6 else 'mat_reed'
+        for x0, x1 in cuts:
+            strips[material] += [[(x0, y0, top), (x1, y0, top), (x1, ridge, crest), (x0, ridge, crest)],
+                                 [(x0, ridge, crest), (x1, ridge, crest), (x1, y1, top), (x0, y1, top)]]
+    for material, quads in strips.items():
+        verts = [v for q in quads for v in q]
+        mesh('mat_weave', verts, [tuple(range(i * 4, i * 4 + 4)) for i in range(len(quads))], material)
+    verts = []
+    for at in bands:
+        verts += [(at - band_half, -inner_y, top + .004), (at + band_half, -inner_y, top + .004),
+                  (at + band_half, inner_y, top + .004), (at - band_half, inner_y, top + .004)]
+    mesh('mat_band', verts, [(0, 1, 2, 3), (4, 5, 6, 7)], 'mat_dye')
+    # The binding: a dark band round the edge, its outer side down to the ground.
+    band_top = top + .006
+    outer = [(-half_x, -half_y), (half_x, -half_y), (half_x, half_y), (-half_x, half_y)]
+    inner = [(-inner_x, -inner_y), (inner_x, -inner_y), (inner_x, inner_y), (-inner_x, inner_y)]
+    verts, faces = [], []
+    for i in range(4):
+        j = (i + 1) % 4
+        base = len(verts)
+        verts += [(*outer[i], band_top), (*outer[j], band_top), (*inner[j], band_top), (*inner[i], band_top)]
+        faces.append((base, base + 1, base + 2, base + 3))
+        base = len(verts)
+        verts += [(*outer[i], 0), (*outer[j], 0), (*outer[j], band_top), (*outer[i], band_top)]
+        faces.append((base, base + 1, base + 2, base + 3))
+    mesh('mat_binding', verts, faces, 'mat_binding')
+    # The reed ends left long past the binding at either end, uneven as they were cut.
+    for side in (-1, 1):
+        verts, faces = [], []
+        for k in range(rows):
+            y0 = -inner_y + 2 * inner_y * k / rows
+            y1 = -inner_y + 2 * inner_y * (k + 1) / rows
+            reach = rng.uniform(.035, .06)
+            base = len(verts)
+            verts += [(side * half_x, y0 + .006, band_top - .004), (side * (half_x + reach), (y0 + y1) / 2, .006),
+                      (side * half_x, y1 - .006, band_top - .004)]
+            faces.append((base, base + 1, base + 2) if side > 0 else (base, base + 2, base + 1))
+        mesh('mat_fringe', verts, faces, 'mat_reed_pale')
+
+
 def hand_mill():
     """A household hand mill: two basalt stones on a cloth, a peg to turn the upper one by."""
     rng = random.Random(9901)
@@ -844,6 +911,8 @@ def build():
         kit_common.export_static('flour_sack', str(OUT), report=shaded, strength=.34)
         shrub()
         kit_common.export_static('shrub', str(OUT), report=shaded, strength=.36)
+        landing_mat()
+        kit_common.export_static('landing_mat', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

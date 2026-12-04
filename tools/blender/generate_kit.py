@@ -289,6 +289,7 @@ for j in range(3):
              (math.cos(b)*r,math.sin(b)*r,.045),.018,"rope")
 export("mooring")
 
+# (The mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("landing_mat",(0,0,.018),(1.45,1.05,.035),"rope")
 for i in range(9):
     beam("mat_weave",(-.68,-.47+i*.115,.047),(.68,-.47+i*.115,.047),.014,"cloth")

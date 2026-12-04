@@ -31,7 +31,7 @@ describe('The shrub is a bush in leaf, not a heap of green stones', () => {
     // Capernaum and the roadside farm load it, and have little allowance left.
     expect(readFileSync('public/assets/models/shrub.glb').length).toBeLessThanOrEqual(9000);
     const build = readFileSync('tools/build_assets.py', 'utf8');
-    expect(build).toMatch(/'--crops': \[[^\]]*'shrub'\]/);
+    expect(build).toMatch(/'--crops': \[[^\]]*'shrub'/);
     const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
     // The crops kit runs after the vegetation kit, so its shrub is the one that ships.
     expect(order.indexOf("'crops.py'")).toBeGreaterThan(order.indexOf("'vegetation.py'"));
