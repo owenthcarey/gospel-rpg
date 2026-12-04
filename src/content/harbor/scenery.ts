@@ -29,9 +29,9 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     ...course([2, 3.5, 6.5, 8], 10.9),
   ],
   'gathering-house': [
+    // A threshold at the door only: the benches stand on their rugs, where doorsteps laid
+    // under them read as stray steps.
     { asset: 'stone_threshold', x: 0, z: -5.9 },
-    { asset: 'stone_threshold', x: -4, z: 2, rotation: Math.PI / 2, scale: 1.3 },
-    { asset: 'stone_threshold', x: 4, z: 2, rotation: Math.PI / 2, scale: 1.3 },
     { asset: 'shelf', x: -2.7, z: 5.4 },
     { asset: 'jug', x: -3.2, z: 5.4, y: 0.4, scale: 0.65 },
     { asset: 'jug', x: -2.2, z: 5.4, y: 0.4, scale: 0.65, rotation: Math.PI },

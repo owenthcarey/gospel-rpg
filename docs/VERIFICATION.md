@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The gathering house's benches · 2026-12-04
+
+Two stone thresholds were laid across the gathering house's floor at (±4, 2), under the two benches, where they read as stray doorsteps under the benches' feet; right-clicking the pale slab named it a threshold. They are taken out, and the threshold at the door remains. Checked in game in the gathering house, where both benches stand on their rugs.
+
 ## The resting mat · 2026-12-04
 
 The mat carried out to a resting place on the road was a grey slab striped with cloth and teal. The crops kit now weaves `resting_mat` of split reed by the landing mat's own recipe, its bands dyed the screen's teal; the landing mat, built by the same recipe since, is unchanged to the byte. Reviewed through Blender MCP and in its inventory sprite, rendered again; the staging tests still find the carrying hands at its edges.
