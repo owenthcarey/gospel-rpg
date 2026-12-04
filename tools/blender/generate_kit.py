@@ -226,6 +226,7 @@ person("terra","cloth")
 export("john")
 
 # Portable props, kept separate so state and animation can change their placement.
+# (The oar that ships is the crops kit's, `crops.py`, which the full build runs later.)
 beam("oar_shaft", (0,-1.3,0),(0,1.1,0),.035,"lightwood")
 box("oar_blade",(0,-1.35,0),(.22,.56,.055),"lightwood",.015)
 export("oar")

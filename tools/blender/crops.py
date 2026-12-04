@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-nine static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -27,8 +27,9 @@ olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_
 shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
 is mended; `reed_screen` is cut reeds twined into a screen against the wind, and `harbor_bollard` a pierced
 mooring stone of the harbour with a boat's line through it, `supply_rack` a rack of rough
-poles lashed together, its top split poles laid side by side, and `channel_scoop` a bowl carved
-from one piece of wood on a long handle.
+poles lashed together, its top split poles laid side by side, `channel_scoop` a bowl carved
+from one piece of wood on a long handle, and `oar` a round loom with a leather sleeve and a broad
+ridged blade.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -197,7 +198,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1651,6 +1652,30 @@ def harbor_bollard():
     kit_common.smooth(sweep('mooring_line', smoothed(path[:8]) + path[8:], .027, 'rope', 5))
 
 
+def oar():
+    """An oar: a round loom tapering from a worn grip to the blade, a leather sleeve where it
+    rides the thole, and a broad blade with a ridge down its middle, darker toward its tip where
+    the lake has wetted it. Its loom lies along the first one's line, the grip where the rower's
+    hands find it."""
+    kit_common.smooth(beam('oar_grip', (0, .86, 0), (0, 1.1, 0), .031, 'tool_dark', 6, .95))
+    kit_common.smooth(beam('oar_loom', (0, -1.1, 0), (0, .86, 0), .03, 'tool', 6, 1.2))
+    lathe('oar_sleeve', [(.3, .041, .041), (.34, .043, .043), (.5, .043, .043), (.54, .04, .04)],
+          'mat_binding', 6, smooth=True).rotation_euler = (-math.pi / 2, 0, 0)
+    # The blade: its outline from the loom to the rounded tip, each half drawn up to the ridge.
+    outline = [(-1.03, .035), (-1.12, .075), (-1.24, .1), (-1.4, .108), (-1.54, .1), (-1.62, .07),
+               (-1.66, .0)]
+    for k, ((y0, w0), (y1, w1)) in enumerate(zip(outline, outline[1:])):
+        key = 'tool' if y1 > -1.36 else 'tool_dark'
+        ridge0, ridge1 = (.017 if w0 else .006), (.017 if w1 else .006)
+        for side in (-1, 1):
+            for face in (-1, 1):
+                quad = [(0, y0, face * ridge0), (0, y1, face * ridge1),
+                        (side * w1, y1, face * .006), (side * w0, y0, face * .006)]
+                if side * face < 0:
+                    quad = quad[::-1]
+                mesh('oar_blade', quad, [(0, 1, 2, 3)], key)
+
+
 def channel_scoop():
     """The scoop for clearing silt from the channel: a shallow bowl carved from one piece of wood,
     its inside darker and a little wet silt left in it, on a long round handle set into its
@@ -2558,6 +2583,8 @@ def build():
         kit_common.export_static('supply_rack', str(OUT), report=shaded, strength=.34)
         channel_scoop()
         kit_common.export_static('channel_scoop', str(OUT), report=shaded, strength=.34)
+        oar()
+        kit_common.export_static('oar', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

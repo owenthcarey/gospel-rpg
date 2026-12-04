@@ -388,6 +388,8 @@ The last three are the household's furniture, `worktable` (144 triangles, **9,82
 
 `channel_scoop` (134 triangles, **5,176 bytes**), in place of the Galilee kit's (`galilee.py`), lies on the rack by the spring, the tool for clearing silt from the channel. It was a flat box with two sides and a stick, which read as a tray. It is now a shallow bowl carved from one piece of wood, rounded under, with a flat lip, its inside darker and a little wet silt left in it, on a long round handle set into its back along the line the first one's lay. The road and the farm load it; it costs 732 bytes more, and leaves the farm 164 bytes of its allowance.
 
+`oar` (132 triangles, **6,632 bytes**), in place of the first kit's (`generate_kit.py`), is the oar of every boat on the lake, the traveler's and the fishermen's, and in the storm. It was a thin stick with a small square board at its end. It is now a round loom tapering from a darker, worn grip to the blade, a leather sleeve where it rides the thole, and a broad blade rounded at its tip with a ridge down its middle, thin at its edges, darker toward the tip where the lake has wetted it. The loom keeps the first one's line and its grip lies where it did, so `tests/unit/lake-staging.test.ts` still finds the rower's hands on both oars through the stroke. It costs 1,484 bytes more, which the lake regions keep easily.
+
 ## The lake's edges
 
 `tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:

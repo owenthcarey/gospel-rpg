@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## An oar with a blade · 2026-12-04
+
+The boats' oars were thin sticks with a small square board for a blade. The crops kit now builds `oar` with a round loom, a worn grip, a leather sleeve at the thole and a broad ridged blade, darker toward its wetted tip. Reviewed through Blender MCP and on the lake at the lowering checkpoint, where both boats' oars read at the camera's distance; the lake staging test still finds the rower's hands on both oars through the whole stroke.
+
 ## A rack of lashed poles · 2026-12-04
 
 The supply rack at the spring and the farm was seven planks on square legs, which read as a garden table. The crops kit now builds `supply_rack` of rough poles: splayed legs, rails lashed along them, a brace on each side and a top of split poles. Reviewed through Blender MCP and at the farm in game with the jar and the screen on it: the farm had 7,608 bytes of its allowance left, so the poles are shaded round to draw them with fewer faces, and the top's poles, first set wide apart, were closed up and given five sides each, to 17,304 bytes. The scoop that lies on it at the spring, a flat box like a tray, is `channel_scoop`, a bowl carved from one piece of wood with silt left in it, on a long handle; checked on the rack in game, and drawn with fewer sides when it took the farm, which loads it too, over its allowance.
