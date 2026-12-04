@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-six static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-seven static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -25,7 +25,8 @@ Hannah's board, floured, with dough on it and the day's first loaves, and `split
 olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_cast` and
 `net_full` the net let down into the lake and hauled up full; `nets` is the drying rack by the
 shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
-is mended; `reed_screen` is cut reeds twined into a screen against the wind.
+is mended; `reed_screen` is cut reeds twined into a screen against the wind, and `harbor_bollard` a pierced
+mooring stone of the harbour with a boat's line through it.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -194,7 +195,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1608,6 +1609,46 @@ def mooring():
     sweep('mooring_rope', path, .022, 'rope', 5)
 
 
+# The mooring stone stands this high, the hole for the rope bored through it this far up.
+STONE_HEIGHT = .56
+STONE_HOLE = .37
+
+
+def smoothed(points, passes=2):
+    """A path with its corners cut, twice over, so a rope swept along it bends and does not kink."""
+    points = [Vector(p) for p in points]
+    for _ in range(passes):
+        cut = [points[0]]
+        for p, q in zip(points, points[1:]):
+            cut += [p.lerp(q, .25), p.lerp(q, .75)]
+        points = cut + [points[-1]]
+    return points
+
+
+def harbor_bollard():
+    """A mooring stone of the harbour: a squat block of basalt with a hole bored through it,
+    a boat's line run out through it toward the water, round its back and coiled at its foot."""
+    rough = lambda a, k: .016 * math.sin(a * 2 + k * 1.3) + .01 * math.sin(a * 5 + k)
+    # Squared off but not sharp: six sides, a little wider at the foot, the top rounded over.
+    lathe('mooring_stone', [(0, .27, .23), (.3, .26, .22), (STONE_HEIGHT - .07, .23, .2),
+                            (STONE_HEIGHT, .15, .13)], 'stone', 6, smooth=False, wobble=rough)
+    # The hole: its dark mouth on either face, where the rope goes in and out.
+    for side in (-1, 1):
+        mouth = [Vector((side * .262, math.cos(k * math.tau / 7) * .065, STONE_HOLE + math.sin(k * math.tau / 7) * .06))
+                 for k in range(7)]
+        mesh('mooring_hole', mouth, [tuple(range(7)) if side < 0 else tuple(reversed(range(7)))], 'basalt')
+    # The line comes off a boat on the water (-X), through the stone, round its side and down
+    # to a coil at its foot.
+    path = [(-.62, .02, .12), (-.42, .01, .3), (-.27, 0, STONE_HOLE), (.27, 0, STONE_HOLE), (.34, .1, .3),
+            (.32, .24, .12), (.24, .32, .04)]
+    for k in range(1, 25):
+        a = math.atan2(.32, .24) + k / 16 * math.tau
+        r = .36 + .05 * k / 16
+        path.append((math.cos(a) * r, math.sin(a) * r, .035))
+    # Shaded round, so the rope bends where its path turns and does not show its corners.
+    kit_common.smooth(sweep('mooring_line', smoothed(path[:8]) + path[8:], .027, 'rope', 5))
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2467,6 +2508,8 @@ def build():
         kit_common.export_static('net_workbench', str(OUT), report=shaded, strength=.34)
         reed_screen()
         kit_common.export_static('reed_screen', str(OUT), report=shaded, strength=.34)
+        harbor_bollard()
+        kit_common.export_static('harbor_bollard', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

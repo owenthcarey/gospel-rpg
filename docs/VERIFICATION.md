@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A stone to moor to · 2026-12-04
+
+The two bollards on Capernaum's harbour were a post with a bar across its top, which from the camera read as a cross. The crops kit now builds `harbor_bollard` as a squat basalt mooring stone bored through, a boat's line run through the hole toward the water and coiled at its foot. Reviewed through Blender MCP and on the harbour in game: the first stone stood tall and narrow, like a marker, and was made squatter and broader; its rope, swept along a path cut smooth twice over, cost 73,180 bytes, and was redrawn along fewer points and shaded round, to 14,836 bytes, lighter than the post. Examine calls it a mooring stone.
+
 ## Floors laid by hand · 2026-12-04
 
 The rooms' floors were laid as rows of rectangles of one depth over a dark grout of one width, which read as brick paving. `flagstoneFloor` now lays rows of their own depths with each stone its own length and no corner square, the joints between them wider here and narrower there over a softer bed, a corner knocked off some of the larger stones and, now and then, a grey basalt slab or a warmer limestone among them. Each stone sits at its own height a hair apart from its neighbours, so where two meet they never fight for the same depth. Seen in the gathering house and the bakehouse in game.

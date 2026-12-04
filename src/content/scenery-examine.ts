@@ -72,7 +72,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   campfire: { name: 'Fire', text: 'Driftwood, well alight. Someone means to cook supper.' },
   quay_stones: { name: 'Quay', text: 'Dressed stones where boats can come alongside.' },
   landing_pier: { name: 'Jetty', text: 'A wooden jetty reaching out over the water.' },
-  harbor_bollard: { name: 'Bollard', text: 'A post for tying up boats.' },
+  harbor_bollard: {
+    name: 'Mooring stone',
+    text: 'Basalt, bored through for a boat’s line.',
+  },
   door_awning: { name: 'Awning', text: 'A little shade over the doorway.' },
   courtyard_planter: { name: 'Planter', text: 'Herbs growing in a stone planter.' },
   low_wall: { name: 'Wall', text: 'A low dry-stone wall.' },
