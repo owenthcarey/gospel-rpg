@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-one static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-three static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -22,7 +22,8 @@ shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folde
 coiled; `jug` and `amphora` are pots thrown on the wheel, `bread_bundle` loaves tied up in a
 cloth for the road and `net_folded` a fishing net folded in three for the boat; `bread_board` is
 Hannah's board, floured, with dough on it and the day's first loaves, and `split_olive` an old
-olive split in two by age; `mat_rolled` is a reed mat rolled and tied.
+olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_cast` and
+`net_full` the net let down into the lake and hauled up full.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -173,6 +174,8 @@ CROP_PALETTE = {
     'net_ground': ('net_wet', (.3, .25, .17)),
     'net_float': ('net_float', (.66, .4, .16)),
     'dough': ('dough', (.87, .78, .58)),
+    'catch': ('net_catch', (.15, .19, .22)),
+    'fish_belly': ('fish_belly', (.8, .82, .79)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -188,7 +191,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled')
+           'mat_rolled', 'net_cast', 'net_full')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1518,9 +1521,12 @@ def basket_empty():
     woven_basket('basket')
 
 
-def fish(at, heading, length, material, tilt=0.0):
-    """A fish as the camera sees it lying in a heap: a ridged back, a forked tail."""
+def fish(at, heading, length, material, tilt=0.0, lying=None):
+    """A fish as the camera sees it lying in a heap: a ridged back, a forked tail. `lying`, a
+    direction, lays its back toward it, as on the side of a net bulging with the catch."""
     turn = Matrix.Rotation(heading, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X')
+    if lying is not None:
+        turn = Vector((0, 0, 1)).rotation_difference(Vector(lying).normalized()).to_matrix().to_4x4() @ turn
     at = Vector(at)
     half, wide, high = length / 2, length * .17, length * .14
     nose, root = Vector((half, 0, 0)), Vector((-half * .75, 0, 0))
@@ -1530,7 +1536,8 @@ def fish(at, heading, length, material, tilt=0.0):
     place = lambda t: tuple(at + turn @ v for v in t)
     mesh('fish', [v for t in body for v in place(t)], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(4)], material)
     tail = place((root, fork[1], fork[0]))
-    mesh('fish_tail', list(tail), [(0, 1, 2) if (tail[1] - tail[0]).cross(tail[2] - tail[0]).z > 0 else (0, 2, 1)],
+    up = turn @ Vector((0, 0, 1))
+    mesh('fish_tail', list(tail), [(0, 1, 2) if (tail[1] - tail[0]).cross(tail[2] - tail[0]).dot(up) > 0 else (0, 2, 1)],
          'fish_back')
 
 
@@ -1666,6 +1673,145 @@ def bread_bundle():
     ico_lump('bundle_knot', (0, 0, .225), (.045, .038, .03), 'sack_shade', rng)
     for side in (-1, 1):
         beam('bundle_knot_end', (side * .02, side * .012, .235), (side * .06, side * .05, .255), .02, 'sack', 4, .4)
+
+
+def flank_fish(at, normal, heading, length, belly='fish_skin'):
+    """A fish on its side, as it lies in a heap or pressed against the mesh of a net: its flank
+    toward `normal`, dark along the back and silver below, a forked tail; `heading` turns it in
+    that plane from level."""
+    n = Vector(normal).normalized()
+    level = Vector((0, 0, 1)).cross(n)
+    level = level.normalized() if level.length > 1e-3 else Vector((1, 0, 0))
+    up = n.cross(level)
+    u = level * math.cos(heading) + up * math.sin(heading)
+    v = n.cross(u)
+    at, w = Vector(at), length * .2
+    p = lambda x, y, lift=0.0: at + u * (x * length) + v * (y * w) + n * lift
+    mid = p(0, 0, length * .07)
+    rim = [p(.5, 0), p(.22, 1), p(-.18, .8), p(-.36, 0), p(-.18, -.8), p(.22, -1)]
+    back = [(rim[k], rim[k + 1], mid) for k in range(3)]
+    under = [(rim[k], rim[(k + 1) % 6], mid) for k in range(3, 6)]
+    tail = [(rim[3], p(-.5, .95), p(-.43, 0)), (rim[3], p(-.43, 0), p(-.5, -.95))]
+    for name, tris, material in (('fish_back', back + tail, 'fish_back'), ('fish', under, belly)):
+        faces = [t if (t[1] - t[0]).cross(t[2] - t[0]).dot(n) > 0 else (t[0], t[2], t[1]) for t in tris]
+        mesh(name, [x for t in faces for x in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(faces))],
+             material)
+
+
+def net_cords(name, rings, meridians, radius, offset, both_sides, segments=8):
+    """The cords of a hanging net: meridians from the rim down and rings round it, flat strips
+    lying on the surface of revolution `radius(z)` given at the heights `rings`."""
+    tris, width = [], .011
+    turn = lambda a: Vector((math.cos(a), math.sin(a), 0))
+    at = lambda a, z: turn(a) * (radius(z) + offset) + Vector((0, 0, z))
+    heights = [rings[0] + (rings[-1] - rings[0]) * k / segments for k in range(segments + 1)]
+    for m in range(meridians):
+        a = m * math.tau / meridians
+        side = Vector((-math.sin(a), math.cos(a), 0)) * width
+        for z0, z1 in zip(heights, heights[1:]):
+            p, q = at(a, z0), at(a, z1)
+            tris += [(p - side, p + side, q + side), (p - side, q + side, q - side)]
+    sides = meridians
+    for z in rings[1:]:
+        for k in range(sides):
+            a, b = k * math.tau / sides, (k + 1) * math.tau / sides
+            p, q = at(a, z), at(b, z)
+            tris += [(p - Vector((0, 0, width)), q - Vector((0, 0, width)), q + Vector((0, 0, width))),
+                     (p - Vector((0, 0, width)), q + Vector((0, 0, width)), p + Vector((0, 0, width)))]
+    faces = []
+    for t in tris:
+        mid = sum(t, Vector()) / 3
+        out = Vector((mid.x, mid.y, 0))
+        normal = (t[1] - t[0]).cross(t[2] - t[0])
+        t = t if normal.dot(out) >= 0 else (t[0], t[2], t[1])
+        faces.append(t)
+        if both_sides:
+            faces.append((t[0], t[2], t[1]))
+    mesh(name, [v for t in faces for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(faces))], 'rope')
+
+
+def net_rim(radius, floats, rng, size=1.0):
+    """The headrope round the mouth of a net, with its cork floats strung along it: `size`
+    swells them, for a net lying in the water, where only their tops show."""
+    sweep('net_headrope', [(math.cos(k * math.tau / 16) * radius, math.sin(k * math.tau / 16) * radius, 0)
+                           for k in range(17)], .02, 'rope', 4)
+    for k in range(floats):
+        a = (k + .5) * math.tau / floats + rng.uniform(-.1, .1)
+        cork = lathe('net_float', [(-.03 * size, .05 * size, .035 * size), (.04 * size, .05 * size, .035 * size),
+                                  (.055 * size, .035 * size, .025 * size)], 'net_float', 6, smooth=False)
+        cork.location = (math.cos(a) * radius, math.sin(a) * radius, 0)
+        cork.rotation_euler = (0, 0, a)
+
+
+def net_cast():
+    """The net let down over the side: its rim held at the surface by cork floats, its mesh
+    drawn down into the water to a point."""
+    rng = random.Random(4801)
+    radius = lambda z: 1.05 * (1 + z / .95 * .76)
+    net_rim(1.05, 11, rng, 1.6)
+    net_cords('net_cast_cords', [0, -.24, -.48, -.72, -.95], 14, radius, 0, True, 1)
+
+
+def net_full():
+    """The net hauled up heavy with fish: the catch bulging the mesh, silver backs pressed
+    against it all round, the mouth heaped with more, held up by its headrope and floats."""
+    rng = random.Random(4807)
+    profile = [(-1.15, .04), (-1.08, .2), (-.92, .45), (-.62, .64), (-.3, .68), (0, .56)]
+
+    def radius(z):
+        for (z0, r0), (z1, r1) in zip(profile, profile[1:]):
+            if z0 <= z <= z1:
+                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+        return profile[-1][1]
+
+    # The catch filling the net: a dark wet mass of fish behind the mesh, heaped over the mouth.
+    rings = [(z, r - .02) for z, r in profile] + [(.08, .4), (.14, .15)]
+    sides = 12
+    swell = lambda k, z: 1 + .04 * math.sin(3 * (k % sides) + z * 7)
+    point = lambda k, z, r: Vector((math.cos(k * math.tau / sides) * r * swell(k, z),
+                                    math.sin(k * math.tau / sides) * r * swell(k, z), z))
+    verts, faces = [], []
+    top = Vector((0, 0, .17))
+    for (z0, r0), (z1, r1) in zip(rings, rings[1:] + [(.17, 0)]):
+        for k in range(sides):
+            poly = ([point(k, z0, r0), point(k + 1, z0, r0), point(k + 1, z1, r1), point(k, z1, r1)]
+                    if r1 else [point(k, z0, r0), point(k + 1, z0, r0), top])
+            faces.append(tuple(range(len(verts), len(verts) + len(poly))))
+            verts += poly
+    mesh('net_catch', verts, faces, 'catch')
+    # Silver fish pressed flat against the mesh all round, every one of them a fish: dark backs,
+    # silver flanks, heads every way, standing out against the dark of the catch behind them.
+    for row, z in enumerate((-.95, -.78, -.6, -.42, -.25, -.08)):
+        count = (4, 7, 9, 10, 10, 9)[row]
+        for i in range(count):
+            a = (i + .5 * (row % 2)) * math.tau / count + rng.uniform(-.15, .15)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            # The bulge of the net leans its fish outward and down below the waist.
+            slope = (radius(z + .05) - radius(z - .05)) / .1
+            flank_fish(out * (radius(z) - .012) + Vector((0, 0, z)), out - Vector((0, 0, slope)),
+                       rng.uniform(-.5, .5) + (math.pi if (i + row) % 2 else 0), .34 + rng.uniform(-.03, .04),
+                       'fish_belly' if (i + row) % 3 == 0 else 'fish_skin')
+    # Whole fish heaped over the mouth of the net, lying on their sides.
+    dome = lambda r: .14 if r < .15 else .14 - .06 * (r - .15) / .25 if r < .4 else .08 * (1 - (r - .4) / .16)
+    for i in range(15):
+        a, r = i * 2.4, .04 + .4 * ((i * 4) % 15) / 15
+        tilt = Vector((math.cos(a), math.sin(a), 0)) * (.3 if r > .3 else .1)
+        flank_fish((math.cos(a) * r, math.sin(a) * r, dome(r) + .01 + .003 * i), Vector((0, 0, 1)) + tilt,
+                   a + 1.2 + rng.uniform(-.4, .4), .34 + rng.uniform(-.03, .04),
+                   'fish_belly' if i % 3 == 0 else 'fish_skin')
+    # Tails caught through the mesh, flicking out of its sides.
+    for i in range(8):
+        a = i * math.tau / 8 + rng.uniform(-.2, .2)
+        z = -.25 - .55 * ((i * 3) % 8) / 8
+        out = Vector((math.cos(a), math.sin(a), 0))
+        root = out * (radius(z) - .02) + Vector((0, 0, z))
+        across = Vector((-out.y, out.x, 0)) * .055
+        tip = root + out * .11 + Vector((0, 0, rng.uniform(-.04, .04)))
+        fork = [tip + across + Vector((0, 0, .03)), tip - across - Vector((0, 0, .03))]
+        tri = [root, fork[0], fork[1]]
+        mesh('net_tail', tri + [tri[0], tri[2], tri[1]], [(0, 1, 2), (3, 4, 5)], 'fish_back')
+    net_rim(.62, 6, rng)
+    net_cords('net_full_cords', [0, -.3, -.6, -.9, -1.12], 12, radius, .03, False, 5)
 
 
 # The board is as large as the first one, whose place on the bakehouse table Hannah's hands reach.
@@ -2124,6 +2270,9 @@ def build():
         kit_common.export_static('split_olive', str(OUT), report=shaded, strength=.36)
         mat_rolled()
         kit_common.export_static('mat_rolled', str(OUT), report=shaded, strength=.3)
+        for net in (net_cast, net_full):
+            net()
+            kit_common.export_static(net.__name__, str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

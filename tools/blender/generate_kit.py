@@ -260,6 +260,7 @@ for i in range(5):
     beam("net_fold",(-.3+i*.15,-.25,.06),(-.3+i*.15,.25,.06),.018,"rope")
 export("net_folded")
 
+# (The cast and full nets that ship are the crops kit's, `crops.py`, which the full build runs later.)
 # A flexible-looking curved net is staged as separate lowered/full meshes.
 for full in [False, True]:
     radius=1.05 if not full else .70

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A net let down and hauled up full · 2026-12-04
+
+In the lake episode the cast net was a plain cone of cord whose small floats barely broke the water, and the full net was a bowl of cord round a grey lump. The crops kit now builds `net_cast` on a ring of eleven cork floats that read on the water, its mesh drawn down to a point, and `net_full` as a dark catch with silver fish pressed against the mesh all round and heaped over its mouth. Reviewed through Blender MCP and in the lake at the lowering and abundance checkpoints, the full net's first catch was a patchwork of grey quads that read as a stone pot; its fish were then drawn as ridged backs seen from above, which read as shards, and were redrawn on their sides, each with a dark back and a silver flank, and packed more closely. A seam where its catch closed round on itself was mended. Examine no longer calls the cast net laid out to dry.
+
 ## A mat rolled and tied · 2026-12-04
 
 The rolled mat on the shelves, on the roof and at the reed landing was a smooth tube with two bevelled boxes round it, which stuck out like spikes. The crops kit now builds `mat_rolled` as the gathering's reed mat rolled up, strips wound round it, its layers at its ends, its outer edge with the red band along the top and two cords round it. Reviewed through Blender MCP, the first draft cost 26,112 bytes and was made eight-sided with fewer layers at the ends; its outer edge first lay underneath, then floated above the roll's flat faces, and was turned to the top and seated on a face; and its cords, turned against the roll's facets, showed dark slivers, so they were aligned.
