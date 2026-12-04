@@ -19,7 +19,7 @@ export('landing_pier')
 def build_reed_bank():
     """Keep the landmark's stems and footprint, with broad green reed leaves.
 
-    The shipped `reed_bank` is no longer this one: `crops.py` builds a bed of live reeds on wet
+    The shipped `reed_bank` is no longer this one: `shore.py` builds a bed of live reeds on wet
     mud in its place, and the full build runs it later, so its export wins.
     """
     from shading import bake_vertex_shading
@@ -96,6 +96,7 @@ ico('split_base', (0, .25, .06), (1.35, .95, .18), 'stone')
 export('split_rock')
 
 # Long dark headland, used at both map scales. Geometry stays within export bounds.
+# The shipped `cove_headland` is `shore.py`'s, which replaces this one in the full build.
 for i in range(5):
     ico('headland_rock', (0.18*math.sin(i), -2.6+i*1.3, .5 + (i%2)*.22), (1.45, 1.1, 1.1+(i%2)*.2), 'stone')
     ico('headland_cap', (.1, -2.6+i*1.3, 1.2), (.9, .75, .35), 'leafdark')
