@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-four static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-five static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -31,8 +31,9 @@ poles lashed together, its top split poles laid side by side, `channel_scoop` a 
 from one piece of wood on a long handle, `oar` a round loom with a leather sleeve and a broad
 ridged blade, `landing_pier` a low jetty of weathered boards nailed across bearers on four
 rough piles, `procession_frame` the bier carried out of Nain, a pall of madder wool laced
-between two long poles, `boat_cushion` the leather cushion in a boat's stern, and `thread_clue` the low stone by
-the lanes' water point with a blue thread caught on it.
+between two long poles, `boat_cushion` the leather cushion in a boat's stern, `thread_clue` the low stone by
+the lanes' water point with a blue thread caught on it, and `wood_brace` a spare brace of
+adzed oak with a tenon at one end and a cleat pegged on the other.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -210,6 +211,10 @@ CROP_PALETTE = {
     # The low stone by the water point in the lanes: limestone, darker where it is bedded.
     'clue_stone': ('clue_stone', (.50, .45, .36)),
     'clue_stone_foot': ('clue_stone_foot', (.37, .33, .26)),
+    # A brace of oak, adzed square: its faces a shade apart, its end grain darker.
+    'brace_wood': ('brace_wood', (.52, .38, .22)),
+    'brace_wood_shade': ('brace_wood_shade', (.45, .32, .18)),
+    'brace_end': ('brace_end', (.34, .23, .13)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -227,7 +232,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue')
+           'thread_clue', 'wood_brace')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1931,6 +1936,54 @@ def thread_clue():
         sweep('blue_thread_end', [end, end.lerp(tip, .5) + Vector((0, 0, .004)), tip], .008, 'mend_blue', 4)
 
 
+def timber(name, x0, x1, half_w, half_h, z, chamfer, rng, stations=4, faces=('brace_wood', 'brace_wood_shade'),
+           end='brace_end'):
+    """A length of timber squared with the adze along X: its long edges chamfered, its faces
+    a little wavy where each stroke took off a chip, its sides a shade from its top, and its
+    ends cut square, showing the darker end grain."""
+    hw, hh, c = half_w, half_h, chamfer
+    profile = [(hw, -hh + c), (hw, hh - c), (hw - c, hh), (-hw + c, hh), (-hw, hh - c), (-hw, -hh + c),
+               (-hw + c, -hh), (hw - c, -hh)]
+    rings = []
+    for k in range(stations + 1):
+        x = x0 + (x1 - x0) * k / stations
+        wob = 0 if k in (0, stations) else 1
+        rings.append([(x, y + wob * rng.uniform(-.004, .004), z + zz + wob * rng.uniform(-.003, .003))
+                      for y, zz in profile])
+    n = len(profile)
+    shade = {0: 1, 1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1, 7: 1}
+    for f in range(n):
+        verts, quads = [], []
+        for k in range(stations):
+            a, b = rings[k][f], rings[k][(f + 1) % n]
+            c2, d = rings[k + 1][(f + 1) % n], rings[k + 1][f]
+            base = len(verts)
+            verts += [a, b, c2, d]
+            quads.append((base, base + 3, base + 2, base + 1))
+        mesh(name, verts, quads, faces[shade[f]])
+    mesh(name + '_end', list(reversed(rings[0])), [tuple(range(n))], end)
+    mesh(name + '_end', rings[-1], [tuple(range(n))], end)
+
+
+def wood_brace():
+    """A spare brace for a bench, of oak adzed square: a tenon cut at one end to fit the leg,
+    a peg hole bored through near it, and at the other end a cleat pegged on top to bear under
+    the seat."""
+    rng = random.Random(2203)
+    timber('brace_beam', -.33, .425, .075, .05, .055, .014, rng)
+    # The tenon: narrower and thinner, its shoulder square to the beam.
+    timber('brace_tenon', -.425, -.33, .045, .032, .055, .006, rng, stations=1)
+    # The peg hole, bored down through the beam near the tenon.
+    hole = [(-.25 + math.cos(k * math.tau / 7) * .017, math.sin(k * math.tau / 7) * .017, .1065) for k in range(7)]
+    mesh('brace_peg_hole', hole, [tuple(range(7))], 'crate_dark')
+    # The cleat across the far end, pegged down with two pegs.
+    timber('brace_cleat', .26, .42, .11, .045, .145 - .045, .012, rng, stations=2)
+    for y in (-.055, .055):
+        peg = [(.34 + math.cos(k * math.tau / 6) * .014, y + math.sin(k * math.tau / 6) * .014, .1455)
+               for k in range(6)]
+        mesh('brace_peg', peg, [tuple(range(6))], 'brace_end')
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2819,6 +2872,8 @@ def build():
         kit_common.export_static('boat_cushion', str(OUT), report=shaded, strength=.3)
         thread_clue()
         kit_common.export_static('thread_clue', str(OUT), report=shaded, strength=.34)
+        wood_brace()
+        kit_common.export_static('wood_brace', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

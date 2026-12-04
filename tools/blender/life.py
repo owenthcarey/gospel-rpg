@@ -42,6 +42,7 @@ for j in range(3):
 beam('loose_end', (.2, 0, .04), (.34, -.2, .04), .022, 'rope')
 export('lashing_cord')
 
+# (The brace that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('brace', (0, 0, .055), (.85, .16, .11), 'lightwood', .018)
 box('brace_end', (.34, 0, .10), (.16, .22, .09), 'wood', .015)
 export('wood_brace')

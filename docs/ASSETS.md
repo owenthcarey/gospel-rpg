@@ -398,6 +398,8 @@ The last three are the household's furniture, `worktable` (144 triangles, **9,82
 
 `thread_clue` (270 triangles, **10,396 bytes**), in place of the Life kit's (`life.py`), is the first clue of Ruth's lost pouch, "a blue thread caught on the low stone beside the water point" in the lanes. It was a bevelled sandstone box with a blue zigzag laid across its top. It is now a low block of limestone worn round, darker where it is bedded, and a short length of the pouch's deep blue thread lying across its top, snagged over its edge, hanging down its side and trailing on the ground with its end frayed in two. The thread was first laid on the stone's far side and hid behind it from the camera; it lies on the near side. The stone keeps the first one's height and about its reach, and costs 3,076 bytes more.
 
+`wood_brace` (161 triangles, **10,040 bytes**), in place of the Life kit's (`life.py`), is the spare brace on the bakehouse shelf that the traveller may borrow to mend the landing bench, and carries there. It was a pale box with a block at one end. It is now a length of oak adzed square, its long edges chamfered and each face a little wavy where the adze took off a chip, its sides a shade darker than its top and its ends showing darker end grain; a tenon is cut at one end to fit the bench's leg, with a peg hole bored through beside it, and a cleat is pegged across the other end to bear under the seat. It keeps the first one's length, width and height, and costs 3,140 bytes more.
+
 ## The lake's edges
 
 `tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:

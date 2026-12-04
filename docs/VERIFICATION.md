@@ -2,9 +2,9 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
-## The thread on the stone · 2026-12-04
+## The thread on the stone and the spare brace · 2026-12-04
 
-The first clue to Ruth's pouch, a blue thread caught on a low stone by the lanes' water point, was a sandstone box with a blue zigzag on top. The crops kit now builds `thread_clue` as a worn limestone block with the thread lying over its top, snagged over its edge and trailing to the ground. Reviewed through Blender MCP and in the lanes in game: the thread was first laid over the stone's far side, out of the camera's sight, and was moved to the near side; the stone first glared white beside the well and was toned down.
+The first clue to Ruth's pouch, a blue thread caught on a low stone by the lanes' water point, was a sandstone box with a blue zigzag on top. The crops kit now builds `thread_clue` as a worn limestone block with the thread lying over its top, snagged over its edge and trailing to the ground. Reviewed through Blender MCP and in the lanes in game: the thread was first laid over the stone's far side, out of the camera's sight, and was moved to the near side; the stone first glared white beside the well and was toned down. The spare brace on the bakehouse shelf, a pale box, is `wood_brace`, oak adzed square with a tenon, a peg hole and a cleat pegged across its far end; checked in the traveller's hands in the bakehouse.
 
 ## A cushion in the stern · 2026-12-04
 
