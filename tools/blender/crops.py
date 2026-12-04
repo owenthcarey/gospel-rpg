@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-three static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-four static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -13,7 +13,7 @@ held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
 `worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
-a slatted crate and `palm` a date palm. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+a slatted crate, `palm` a date palm and `market` a market stall with the day's goods on it. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -127,6 +127,12 @@ CROP_PALETTE = {
     'palm_leaf_deep': ('palm_leaf_deep', (.14, .30, .07)),
     'palm_dead': ('palm_dead', (.58, .47, .26)),
     'palm_dates': ('palm_dates', (.66, .32, .09)),
+    # A market stall: the first stall's linen and ochre stripes, its poles, and the day's goods.
+    'stall_linen': ('stall_linen', (.86, .78, .57)),
+    'stall_ochre': ('stall_ochre', (.57, .23, .12)),
+    'stall_pole': ('stall_pole', (.30, .20, .11)),
+    'pomegranate': ('pomegranate', (.58, .10, .08)),
+    'loaf': ('loaf', (.75, .49, .21)),
     # Household furniture: planks of medium timber in two shades, darker legs and rails.
     'plank': ('furniture_top', (.36, .24, .13)),
     'plank_light': ('furniture_plank_light', (.42, .29, .16)),
@@ -147,7 +153,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm')
+           'crate', 'palm', 'market')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1005,6 +1011,90 @@ def palm():
                     rng, .025)
 
 
+# The stall stands on the first one's four poles, which the walking grid keeps clear round, and
+# its awning stays as high, above a grown man's head and where the wind moves it.
+STALL_HALF_X = 1.5
+STALL_HALF_Y = .9
+STALL_BACK = 2.3
+STALL_FRONT = 2.5
+STALL_COUNTER = .93
+
+
+def stall_awning(x, y):
+    """The awning's height: high over the buyer, falling to the back to shed the rain behind the
+    stall, sagging between the poles."""
+    t = (y + STALL_HALF_Y) / (2 * STALL_HALF_Y)
+    sag = (.05 + .09 * (1 - (x / 1.65) ** 2)) * math.sin(math.pi * t)
+    return STALL_FRONT + (STALL_BACK - STALL_FRONT) * t - sag
+
+
+def market():
+    """A market stall: a striped awning tied over four poles, a planked counter, and the day's
+    goods on it in baskets and heaps, no two alike."""
+    rng = random.Random(4417)
+    for x in (-STALL_HALF_X, STALL_HALF_X):
+        for y in (-STALL_HALF_Y, STALL_HALF_Y):
+            # The cloth is tied to the pole tops and sags free between them.
+            tube('stall_pole', (x, y, 0), (x, y, stall_awning(x, y) + .04), .06, .05, 5, 'stall_pole')
+    # The cloth: eight stripes from back to front, and a valance cut in points along its front.
+    stripes = 8
+    tris = {'stall_linen': [], 'stall_ochre': []}
+    for k in range(stripes):
+        x0 = -1.65 + 3.3 * k / stripes
+        x1 = x0 + 3.3 / stripes
+        cloth = 'stall_linen' if k % 2 == 0 else 'stall_ochre'
+        rows = [-.98, 0, .98]
+        edge = [[Vector((x, y, stall_awning(x, y))) for y in rows] for x in (x0, x1)]
+        for i in range(len(rows) - 1):
+            a, b, c, d = edge[0][i], edge[1][i], edge[1][i + 1], edge[0][i + 1]
+            tris[cloth] += [facing_up(a, b, c), facing_up(a, c, d)]
+        top0, top1 = edge[0][0], edge[1][0]
+        low0, low1 = top0 - Vector((0, 0, .18)), top1 - Vector((0, 0, .18))
+        point = (top0 + top1) / 2 - Vector((0, 0, .3 + rng.uniform(-.02, .02)))
+        tris[cloth] += [(top0, top1, low1), (top0, low1, low0), (low0, low1, point)]
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh('stall_awning', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+    # The counter: three planks on four legs, a board along its front.
+    top = STALL_COUNTER
+    for k in range(3):
+        y = -.3 + k * .3
+        open_box('stall_plank', (-1.45 + rng.uniform(-.03, 0), y - .145, top - .06),
+                 (1.45 + rng.uniform(0, .03), y + .145, top), 'plank' if k % 2 else 'plank_light')
+    for x in (-1.25, 1.25):
+        for y in (-.36, .36):
+            open_box('stall_leg', (x - .05, y - .05, 0), (x + .05, y + .05, top - .06), 'frame')
+    open_box('stall_apron', (-1.4, -.47, top - .34), (1.4, -.43, top - .06), 'frame')
+
+    def basket(x, y, radius, fill):
+        lathe('stall_basket', [(top, radius * .82, radius * .82), (top + .17, radius, radius)], 'wicker', 7,
+              smooth=False, cap_top=False, cap_bottom=False).location = (x, y, 0)
+        lathe('stall_basket_fill', [(top + .14, radius * .95, radius * .95), (top + .2, radius * .55, radius * .55)],
+              fill, 7, smooth=False, cap_bottom=False).location = (x, y, 0)
+
+    # Pomegranates heaped in a basket at one end.
+    basket(-1.0, .02, .32, 'pomegranate')
+    for i, (dx, dy) in enumerate(((-.1, -.07), (.11, -.04), (0, .11))):
+        jitter_lump(ico_lump('pomegranate', (-1.0 + dx, .02 + dy, top + .27), (.1, .1, .09),
+                             'pomegranate', rng), rng, .01)
+    # Round loaves in the middle, two flat and one leaned up on them.
+    for x, y, z, tilt in ((-.42, -.1, .05, 0), (-.06, .08, .05, 0), (-.26, .12, .14, .5)):
+        loaf = ico_lump('loaf', (x, y, top + z), (.2, .2, .075), 'loaf', rng)
+        loaf.rotation_euler = (tilt, 0, 0)
+    # Figs in a second basket, and a jar of oil at the far end.
+    basket(.4, .06, .28, 'fig_fruit')
+    lathe('stall_jar', [(top, .09, .09), (top + .2, .2, .2), (top + .44, .14, .14), (top + .54, .06, .06),
+                        (top + .6, .085, .085)], 'hive_clay', 6, smooth=False, cap_bottom=False)\
+        .location = (1.08, .14, 0)
+    # A length of blue cloth folded at the near corner, for sale or to cover the goods at night.
+    open_box('stall_cloth', (.74, -.43, top), (1.34, -.08, top + .09), 'cloth_blue')
+    # The first stall stood with its front to the house behind it; this one is turned to the street.
+    turn = Matrix.Rotation(math.pi, 4, 'Z')
+    for o in STATE['scene'].collection.objects:
+        if o.name.startswith(('stall_', 'pomegranate', 'loaf')):
+            o.matrix_world = turn @ o.matrix_world
+
+
 # The first furniture: (name, width, depth, height of the top's middle, planks across the top).
 FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2), ('stool', .55, .55, .5, 2))
 
@@ -1243,6 +1333,8 @@ def build():
         kit_common.export_static('crate', str(OUT), report=shaded, strength=.36)
         palm()
         kit_common.export_static('palm', str(OUT), report=shaded, strength=.36)
+        market()
+        kit_common.export_static('market', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

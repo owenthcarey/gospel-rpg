@@ -74,6 +74,7 @@ box("upper_roof", (.8, .55, 4.52), (2.6, 2.5, .15), "roof", .03)
 export("house_large")
 
 # A striped cloth market canopy, produce baskets, and a simple counter.
+# (The market stall that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for x in [-1.5, 1.5]:
     for y in [-.9, .9]:
         beam("canopy_post", (x, y, 0), (x, y, 2.4), .065, "wood")
