@@ -96,9 +96,11 @@ def reed_bank():
     rng = random.Random(10101)
     # The mud the reeds stand in, a low dark smear domed a little where they are thickest, its
     # edge ragged. Its skirt flares out as it runs on down into the ground, so on a shore that
-    # falls to the water it shows as a bank of mud and not as the wall of a slab laid level.
-    lathe('reed_mud', [(-.45, 1.3, .84), (-.1, .98, .62), (0, .84, .53), (.035, .68, .43), (.07, .44, .28),
-                       (.095, .16, .1)],
+    # falls to the water it shows as a bank of mud and not as the wall of a slab laid level: it
+    # falls about two parts in every five out, half as steep as before, since a steeper skirt
+    # stood out from the game's camera like the side of a planter.
+    lathe('reed_mud', [(-.45, 2.0, 1.32), (-.24, 1.5, .98), (-.1, 1.12, .73), (0, .9, .58), (.035, .7, .45),
+                       (.07, .46, .29), (.095, .16, .1)],
           'reed_mud', 16, smooth=False, cap_bottom=False,
           wobble=lambda a, i: .1 * math.sin(a * 3 + 1.3) + .06 * math.sin(a * 5 + i * .4) + .04 * math.sin(a * 7))
     stems = []

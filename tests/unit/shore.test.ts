@@ -27,10 +27,15 @@ describe('A reed bank is a bed of live reeds at the water’s edge', () => {
     expect(model.filter(green).length / model.length).toBeGreaterThan(0.5);
     const brown = model.filter((v) => v.y > 0.4 && v.color[0] > v.color[1] * 1.4);
     expect(brown.length).toBeGreaterThan(20);
-    for (const v of model) {
+    // What stands above the ground keeps within the first bed's footprint. Only the mud's
+    // skirt reaches past it, widening as it runs down into the bank, so a shore that falls to
+    // the water shows a slope of mud and not a wall; a pick never finds it under the ground.
+    for (const v of model.filter((v) => v.y > -0.1)) {
       expect(Math.abs(v.x)).toBeLessThan(1.8);
       expect(Math.abs(v.z)).toBeLessThan(1.05);
     }
+    for (const v of model.filter((v) => Math.abs(v.x) >= 1.8 || Math.abs(v.z) >= 1.05))
+      expect(v.y).toBeLessThan(-0.2);
   });
 });
 

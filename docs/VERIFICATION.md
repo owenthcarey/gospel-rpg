@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reed beds that run into the water · 2026-12-04
+
+At the reed landing each reed bed's mud showed as a dark raised slab, its downhill side standing out over the falling shore like the side of a planter, so the reeds looked potted along the water's edge. The mud's skirt now falls about two in five instead of nearly one in one, widening only below the ground, so it meets the water as a sloping bank. Rebuilt with `npm run assets:build:shore`; the kit's four other models came out byte for byte the same. Checked in game at the reed landing.
+
 ## The journey map's own names · 2026-12-04
 
 The journey map labelled Capernaum "The shore" and the reed landing "Reed shore", while the banner above it said "You are at Capernaum" and the list beside it "The reed landing", so the highlighted place and the list's first entries seemed to be other places. Each label is now a short form of its place's title. `tests/unit/campaign-map.test.ts` holds every label to its title, and fails on the old one.
