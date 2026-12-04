@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Thirty-six static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -19,7 +19,8 @@ a slatted crate, `palm` a date palm, `market` a market stall with the day's good
 shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray,
 `sewing_pouch` her pouch drawn shut under a blue cuff, `lashing_cord` a coil of spare cord, and
 `basket_empty`, `basket_fish` and `bread_basket` close-woven baskets, empty, of fish and of bread, and `mooring` a post with its rope hitched and
-coiled; `jug` and `amphora` are pots thrown on the wheel.
+coiled; `jug` and `amphora` are pots thrown on the wheel, `bread_bundle` loaves tied up in a
+cloth for the road and `net_folded` a fishing net folded in three for the boat.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -167,6 +168,8 @@ CROP_PALETTE = {
     'fish_back': ('fish_back', (.36, .41, .41)),
     'fish_heap': ('fish_heap', (.14, .16, .16)),
     'loaf_crust': ('loaf_crust', (.6, .36, .14)),
+    'net_ground': ('net_wet', (.3, .25, .17)),
+    'net_float': ('net_float', (.66, .4, .16)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -180,7 +183,8 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
-           'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora')
+           'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
+           'net_folded')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1514,6 +1518,120 @@ def amphora():
               .035, 'ware', 5)
 
 
+def flat_loaf(at, turn, tilt=(0.0, 0.0)):
+    """A round flat loaf: a darker crust round its side under a paler domed top."""
+    for name, rings, material in (('bundle_loaf_crust', [(0, .1, .09), (.03, .108, .098)], 'loaf_crust'),
+                                  ('bundle_loaf', [(.03, .108, .098), (.06, .085, .077), (.078, .035, .03)], 'loaf')):
+        part = lathe(name, rings, material, 8, smooth=False, cap_bottom=False, cap_top=material == 'loaf')
+        part.location = at
+        part.rotation_euler = (tilt[0], tilt[1], turn)
+
+
+def bread_bundle():
+    """Loaves wrapped in cloth for the road: three round loaves on a linen cloth woven with a blue
+    stripe, its sides gathered up round them and two corners knotted over the top to carry it by."""
+    rng = random.Random(4421)
+    # The cloth gathered up round the loaves, in folds, open over them.
+    folds = lambda a, k: .06 * math.sin(4 * a + k * .6) if k else 0
+    rings = [(0, .19, .15), (.05, .225, .175), (.085, .218, .17), (.105, .208, .163), (.135, .175, .135)]
+    # A blue stripe is woven across it near the top, where it rounds over the loaves.
+    for first, last, material in ((0, 2, 'sack'), (2, 3, 'cloth_blue'), (3, 4, 'sack')):
+        lathe('bundle_cloth', rings[first:last + 1], material, 12, smooth=False, cap_top=False,
+              cap_bottom=first == 0, wobble=lambda a, k, first=first: folds(a, k + first))
+    lathe('bundle_cloth_inside', [(.135, .17, .13), (.07, .14, .1)], 'sack_shade', 12, smooth=False,
+          cap_top=False, cap_bottom=False, wobble=lambda a, k: folds(a, 4 - k))
+    # The loaves inside it, their domed tops showing.
+    flat_loaf((-.085, .035, .06), .2, (.08, .16))
+    flat_loaf((.088, .03, .058), -.4, (-.06, -.18))
+    flat_loaf((0, -.055, .07), 1.1, (.2, 0))
+    # Two corners drawn up from the sides and knotted over the loaves.
+    for side in (-1, 1):
+        beam('bundle_corner', (side * .2, .0, .11), (side * .035, 0, .225), .04, 'sack', 5, .45)
+    ico_lump('bundle_knot', (0, 0, .225), (.045, .038, .03), 'sack_shade', rng)
+    for side in (-1, 1):
+        beam('bundle_knot_end', (side * .02, side * .012, .235), (side * .06, side * .05, .255), .02, 'sack', 4, .4)
+
+
+# The net folds to the first one's size, and lies low enough to be stowed under the landing's jar.
+NET_LAYERS = ((0, .034, .305, .24, 0), (.03, .062, .295, .23, .012))
+NET_TOP = (.058, .084, .29, .225, -.008)
+
+
+def pillow(name, z0, z1, hx, hy, material, sides=16):
+    """A soft fold lying flat: rounded at its corners and its edges, a squared oval."""
+    square = lambda a, k: (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** -.25 - 1
+    h = z1 - z0
+    return lathe(name, [(z0, hx * .94, hy * .94), (z0 + h * .5, hx, hy), (z1, hx * .94, hy * .94)], material,
+                 sides, smooth=False, wobble=square)
+
+
+def net_top(x, y):
+    """The height of the top fold, rounded down to its edge, lumpy where it was laid."""
+    z0, z1, hx, hy, dx = NET_TOP
+    edge = min(1.0, (hx - abs(x - dx)) / .04, (hy - abs(y)) / .04)
+    lump = .006 * math.sin((x - dx) * 9 + 1) * math.sin(y * 10 + .4)
+    return z0 + (z1 - z0) * math.sin(max(edge, 0) * math.pi / 2) + lump * max(edge, 0)
+
+
+def net_folded():
+    """A fishing net folded in three for the boat, each fold soft and rounded at its edge, its mesh
+    showing on top, cork floats along its headrope and stone sinkers along its foot."""
+    rng = random.Random(5519)
+    for z0, z1, hx, hy, dx in NET_LAYERS:
+        pillow('net_fold', z0, z1, hx, hy, 'net_ground', 12).location.x = dx
+    # The top fold, laid over them, its surface in soft lumps.
+    z0, z1, hx, hy, dx = NET_TOP
+    xs = [dx - hx, dx - hx + .04] + [dx - hx + .04 + k * (2 * hx - .08) / 5 for k in range(1, 5)] + \
+        [dx + hx - .04, dx + hx]
+    ys = [-hy, -hy + .04] + [-hy + .04 + k * (2 * hy - .08) / 3 for k in range(1, 3)] + \
+        [hy - .04, hy]
+    grid = [[Vector((x, y, net_top(x, y))) for y in ys] for x in xs]
+    tris = []
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
+            tris += [facing_up(a, b, c), facing_up(a, c, d)]
+    mesh('net_top', [v for t in tris for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(tris))],
+         'net_ground')
+    # The mesh: cords crossing on the diagonal, lying over the lumps of the top fold.
+    x0, x1, y0, y1 = dx - hx + .035, dx + hx - .035, -hy + .035, hy - .035
+    slope, width, cords = 1.3, .005, []
+    for sense in (-1, 1):
+        # Each cord runs x = c + sense * slope * y; clip it to the top fold.
+        c = x0 - slope * y1 - .3
+        while c < x1 + slope * y1 + .3:
+            ends = [(c + sense * slope * y, y) for y in (y0, y1)] + [(x, (x - c) / (sense * slope)) for x in (x0, x1)]
+            ends = sorted({(round(x, 6), round(y, 6)) for x, y in ends
+                           if x0 - 1e-6 <= x <= x1 + 1e-6 and y0 - 1e-6 <= y <= y1 + 1e-6})
+            if len(ends) >= 2 and math.dist(ends[0], ends[-1]) > .03:
+                a, b = Vector((*ends[0], 0)), Vector((*ends[-1], 0))
+                across = (b - a).cross(Vector((0, 0, 1))).normalized() * width
+                steps = max(1, round((b - a).length / .13))
+                for k in range(steps):
+                    p, q = a.lerp(b, k / steps), a.lerp(b, (k + 1) / steps)
+                    corners = [p - across, p + across, q + across, q - across]
+                    for v in corners:
+                        v.z = net_top(v.x, v.y) + .005
+                    cords += [facing_up(*corners[:3]), facing_up(corners[0], corners[2], corners[3])]
+            c += .08
+    mesh('net_cords', [v for t in cords for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(cords))], 'rope')
+    # The headrope along the back with its floats; the foot-rope's stones along the front.
+    back = hy - .03
+    sweep('net_headrope', [(x, back, net_top(x, back) + .004) for x in (dx - hx + .03, dx - .1, dx + .1, dx + hx - .03)],
+          .007, 'rope', 4)
+    for k in range(4):
+        x = dx - hx + .07 + k * (2 * hx - .14) / 3
+        z = net_top(x, back)
+        lathe('net_float', [(z - .006, .038, .026), (z + .013, .034, .023)], 'net_float', 6,
+              smooth=False, cap_bottom=False).location = (x, back, 0)
+    for k in range(5):
+        x = -.24 + k * .12 + rng.uniform(-.015, .015)
+        stone = lathe('net_sinker', [(0, .024, .017), (.026, .016, .011)], 'basalt', 5,
+                      smooth=False, cap_bottom=False)
+        stone.location = (x, -NET_LAYERS[0][3] + .012, .004)
+        stone.rotation_euler.z = rng.uniform(0, math.pi)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1847,6 +1965,10 @@ def build():
         for pot in (jug, amphora):
             pot()
             kit_common.export_static(pot.__name__, str(OUT), report=shaded, strength=.34)
+        bread_bundle()
+        kit_common.export_static('bread_bundle', str(OUT), report=shaded, strength=.34)
+        net_folded()
+        kit_common.export_static('net_folded', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

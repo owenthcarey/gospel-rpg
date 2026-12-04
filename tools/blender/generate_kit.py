@@ -253,6 +253,7 @@ export("basket_empty")
 basket(True)
 export("basket_fish")
 
+# (The folded net that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for i in range(8):
     beam("folded_net",(-.33,-.22+i*.063,.04+(i%2)*.025),(.33,-.22+i*.063,.04+(i%2)*.025),.022,"rope")
 for i in range(5):
@@ -280,6 +281,7 @@ for full in [False, True]:
             ico("net_fish",(math.cos(a)*.36,math.sin(a)*.36,-.45-(i%4)*.10),(.22,.075,.055),"leaflight")
     export("net_full" if full else "net_cast")
 
+# (The bread bundle that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("bread_cloth",(0,0,.05),(.60,.45,.10),"cloth",.02)
 for i in range(3):
     ico("loaf",(-.18+i*.18,0,.17),(.14,.18,.10),"bread")

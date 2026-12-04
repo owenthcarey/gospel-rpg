@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Bread in a cloth, a net for the boat, and the satchel to match · 2026-12-04
+
+The bread for the road was a pale slab with three octahedra on it, which read as gems, and the folded net was eight sticks across five, which read as a pallet. The crops kit now builds `bread_bundle` as three round loaves in a linen cloth woven with a blue stripe, gathered up round them and knotted on top, and `net_folded` as a net folded in three, its mesh on the top fold, cork floats along the back and stone sinkers along the front. Both were modelled and reviewed through Blender MCP: the first bread drew its cloth up into a tent over a stack of loaves with the knot's ends standing out like antlers, and the second hid the loaves inside a closed parcel, so the cloth was opened over them; the first net was flat boards under a waffle and cost 81,800 bytes, so its folds were rounded and its grid, floats and sinkers made coarser.
+
+The satchel's sprites were still rendered from the first jug, baskets, pouch and cord. `python3 tools/build_assets.py --items` rendered them again from the shipped models; the filled jug's sprite had looked for a flat mouth at the very top of the jug, and the thrown jug's mouth is set inside its lip, so it now fills the highest level face that looks up. `tests/unit/item-icons.test.ts` passes on the new sprites.
+
+`tests/unit/bundle-net.test.ts` checks that both keep the first ones' footprints and heights, that three loaves show over the cloth under a knot that is the highest thing on it, that the blue stripe runs all the way round, that the net's mesh crosses both ways over its top with four floats at the back and five stones at the front, and that the net stays under the 0.1 m `tests/unit/stored-jar-navigation.test.ts` allows it stowed at the landing (the first draft reached 0.11 m there, and was lowered). The harbor staging, target and narration tests pass unchanged. Capernaum keeps 108,872 bytes of its allowance. The catalog is 121 models and 6,860,608 bytes (6.54 MiB); 2,236 unit tests pass in 162 files.
+
 ## A terrace wall of field stones · 2026-12-04
 
 The terrace walls on the road were twenty-four bevelled blocks each, laid in rows like bricks, and cost more than a house. The walls kit now lays `terrace_wall` by the low wall's own recipe, made to take a length, a thickness and courses: basalt field stones of uneven length breaking joint over a dark core, under flat capstones. The low wall it shares the recipe with is unchanged to the byte.
