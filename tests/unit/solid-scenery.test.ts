@@ -9,6 +9,7 @@ import { capernaumScenery } from '../../src/content/harbor/scenery';
 import {
   BEACHED_BOAT,
   NET_RACK,
+  activeInteractables,
   allInteractables,
   buildings,
   isLand,
@@ -176,6 +177,31 @@ describe('Scenery is solid', () => {
         }
       expect(open, region).toBeGreaterThan(40);
     }
+  });
+
+  it('still brings the traveler to every place that is open in every saved journey', () => {
+    let places = 0;
+    for (const file of readdirSync('tests/fixtures/saves').sort()) {
+      let state: GameState;
+      try {
+        state = parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${file}`, 'utf8'))).state;
+      } catch {
+        continue;
+      }
+      const layout = campaignLayout(state.region);
+      if (!layout && state.region !== 'capernaum') continue;
+      const grid = layout ? gridFor(state) : new WalkGrid(obstacles, isLand);
+      const from = grid.nearest(state.position)!;
+      for (const place of activeInteractables(state)) {
+        places++;
+        const end = approachPath(grid, from, place).at(-1) ?? from;
+        expect(
+          Math.hypot(end.x - place.x, end.z - place.z),
+          `${file} ${state.region} ${place.id}`,
+        ).toBeLessThan(2.25);
+      }
+    }
+    expect(places).toBeGreaterThan(400);
   });
 
   describe('in Capernaum, which keeps its own ground', () => {
