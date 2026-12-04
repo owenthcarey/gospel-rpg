@@ -162,6 +162,7 @@ def build_split_olive():
 
 build_split_olive()
 
+# (The bier that ships is the crops kit's, `crops.py`, which the full build runs later.)
 # Open frame: no lid, no enclosing box. Its long handrails align with four
 # bearers facing inward. A linen support makes the reclining pose legible.
 for x in [-.60, .60]:

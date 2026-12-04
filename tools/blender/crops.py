@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-one static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-two static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -29,8 +29,9 @@ is mended; `reed_screen` is cut reeds twined into a screen against the wind, and
 mooring stone of the harbour with a boat's line through it, `supply_rack` a rack of rough
 poles lashed together, its top split poles laid side by side, `channel_scoop` a bowl carved
 from one piece of wood on a long handle, `oar` a round loom with a leather sleeve and a broad
-ridged blade, and `landing_pier` a low jetty of weathered boards nailed across bearers on four
-rough piles.
+ridged blade, `landing_pier` a low jetty of weathered boards nailed across bearers on four
+rough piles, and `procession_frame` the bier carried out of Nain, a pall of madder wool laced
+between two long poles.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -193,6 +194,13 @@ CROP_PALETTE = {
     'jetty_beam': ('jetty_beam', (.31, .23, .14)),
     'jetty_wet': ('jetty_wet', (.19, .16, .12)),
     'jetty_nail': ('jetty_nail', (.15, .12, .09)),
+    # A bier: poles of dark wood, a pall of madder wool under the dead with pale bands woven in
+    # near its ends, and the cord that laces it to the poles.
+    'bier_pole': ('bier_pole', (.33, .23, .13)),
+    'bier_pole_worn': ('bier_pole_worn', (.42, .31, .19)),
+    'bier_pall': ('bier_pall', (.36, .15, .11)),
+    'bier_pall_fold': ('bier_pall_fold', (.28, .12, .09)),
+    'bier_band': ('bier_band', (.80, .72, .55)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -209,7 +217,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
-           'landing_pier')
+           'landing_pier', 'procession_frame')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1784,6 +1792,63 @@ def landing_pier():
     kit_common.smooth(sweep('jetty_line', path, .02, 'rope', 4))
 
 
+# The bier's poles lie this far either side of its middle and run this far each way: the
+# bearers' hands close on them there. The pall is laced between them, its top this high, where
+# the dead lies, and runs this far each way before it falls over the ends.
+BIER_RAIL = .6
+BIER_REACH = 1.65
+BIER_TOP = .0425
+BIER_HALF_WIDTH = .53
+BIER_HALF_LENGTH = 1.17
+
+
+def procession_frame():
+    """The bier carried out of Nain: two long poles, their ends worn pale by the bearers' hands,
+    five cross-poles lashed under them, and a pall of madder wool laced between them with a cord,
+    pale bands woven across it near either end, falling in a fold over the end cross-poles."""
+    rng = random.Random(4127)
+    pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
+    for x in (-BIER_RAIL, BIER_RAIL):
+        pole('bier_rail', (x, -BIER_REACH, 0), (x + rng.uniform(-.008, .008), BIER_REACH, 0), .05, 'bier_pole', 7, .9)
+        # The ends, where they are taken up, worn paler.
+        for y in (-1, 1):
+            tube('bier_grip', (x, y * (BIER_REACH - .3), 0), (x, y * (BIER_REACH - .01), 0), .051, .047, 7,
+                 'bier_pole_worn')
+    for y in (-1.1, -.55, 0, .55, 1.1):
+        pole('bier_cross', (-.68, y + rng.uniform(-.02, .02), -.055), (.68, y, -.055), .042, 'bier_pole', 6, .9)
+        # Lashed to each pole with a few turns of cord.
+        for x in (-BIER_RAIL, BIER_RAIL):
+            tube('bier_lashing', (x, y - .045, 0), (x, y + .045, 0), .057, .057, 7, 'rope')
+    # The pall: its top where the first linen's was, drawn with its edge a little under its middle.
+    w, l = BIER_HALF_WIDTH, BIER_HALF_LENGTH
+    top = BIER_TOP
+    box('bier_bed', (0, 0, top - .0275), (2 * w, 2 * l, .055), 'bier_pall')
+    # Pale bands woven across it near both ends.
+    for y in (-.98, -.9, .9, .98):
+        box('bier_band', (0, y, top + .001), (2 * w + .004, .035, .004), 'bier_band')
+    # At each end it falls over the last cross-pole in a soft fold, its hem uneven.
+    for side in (-1, 1):
+        across = 7
+        rows = [(l, top), (l + .07, top - .03), (l + .1, top - .1), (l + .1, top - .19)]
+        verts, faces = [], []
+        for j, (y, z) in enumerate(rows):
+            for i in range(across):
+                x = -w + 2 * w * i / (across - 1)
+                drop = (.025 * math.sin(i * 1.9 + side) if j == len(rows) - 1 else 0)
+                verts.append((x, side * y, z + drop))
+        for j in range(len(rows) - 1):
+            for i in range(across - 1):
+                a = j * across + i
+                q = (a, a + 1, a + 1 + across, a + across)
+                faces.append(q if side > 0 else tuple(reversed(q)))
+        mesh('bier_fall', verts, faces, 'bier_pall_fold')
+    # A cord laces its edges to the poles, over and under.
+    for x in (-1, 1):
+        for k in range(7):
+            y = -.98 + k * .31
+            tube('bier_lace', (x * w, y, top - .01), (x * (BIER_RAIL - .02), y + .1, .045), .013, .013, 4, 'rope')
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2666,6 +2731,8 @@ def build():
         kit_common.export_static('oar', str(OUT), report=shaded, strength=.34)
         landing_pier()
         kit_common.export_static('landing_pier', str(OUT), report=shaded, strength=.34)
+        procession_frame()
+        kit_common.export_static('procession_frame', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

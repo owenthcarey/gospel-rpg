@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The bier of Nain · 2026-12-04
+
+The bier carried out of Nain was two poles and a pale sheet, and the son, in pale clothes, was lost on it. The crops kit now builds `procession_frame` with a pall of madder wool laced between the poles, pale bands near its ends and its ends falling over the cross-poles, which are lashed under the poles. Reviewed through Blender MCP and at the gate in game, where the son now reads against the dark wool and the bearers' hands still close on the poles; its lacing was first drawn as closed beams and is drawn as open cords, to 33,644 bytes.
+
 ## A jetty of weathered boards · 2026-12-04
 
 The lake's jetties were eleven boards of one colour on four posts, which read as a crate's lid. The crops kit now builds `landing_pier` of boards in three shades with gaps between them, nailed to bearers, on rough piles darkened at the foot, with a kerb bound along each side and a boat's line hung from a pile. Reviewed through Blender MCP and at the reed landing in game: the line was first hung at the landward end, away from the boat, and was moved to the end where the boat lies. Its ropes, first swept in turns round the piles, made it nearly four times the first jetty's weight; bound as bands, it costs 6,412 bytes more.
