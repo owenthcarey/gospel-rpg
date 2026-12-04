@@ -89,6 +89,7 @@ for x in [-.34, .34]:
     beam('handle_shaft', (x, -.65, 0), (x, .65, 0), .045, 'wood')
 beam('handle_grip', (-.34, -.65, 0), (.34, -.65, 0), .05, 'lightwood')
 export('cart_handle')
+# (The mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('mat', (0, 0, .04), (.9, 2, .07), 'rope')
 for i in range(14):
     beam('weave', (-.44, -.94+i*.145, .085), (.44, -.94+i*.145, .085), .012, 'cloth')

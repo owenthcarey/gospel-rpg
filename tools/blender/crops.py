@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-six static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-seven static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -33,8 +33,9 @@ ridged blade, `landing_pier` a low jetty of weathered boards nailed across beare
 rough piles, `procession_frame` the bier carried out of Nain, a pall of madder wool laced
 between two long poles, `boat_cushion` the leather cushion in a boat's stern, `thread_clue` the low stone by
 the lanes' water point with a blue thread caught on it, `wood_brace` a spare brace of
-adzed oak with a tenon at one end and a cleat pegged on the other, and `cart_handle` the
-handcart's handle, two ash shafts with a worn grip and iron-bound ends.
+adzed oak with a tenon at one end and a cleat pegged on the other, `cart_handle` the
+handcart's handle, two ash shafts with a worn grip and iron-bound ends, and `mat_flat` the reed
+mat lashed between two poles that is let down through the roof.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -238,7 +239,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue', 'wood_brace', 'cart_handle')
+           'thread_clue', 'wood_brace', 'cart_handle', 'mat_flat')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -2011,6 +2012,61 @@ def cart_handle():
     pole('handle_stretcher', (-.36, .3, -.006), (.36, .3, -.006), .024, 'cart_ash_shade', 6, 1)
 
 
+# The mat the paralysed man is let down on: its poles where the first one's were, and its corners
+# where the scene ties the ropes, (+-.5, +-1).
+PALLET_POLE = .5
+PALLET_REACH = 1.12
+PALLET_TOP = .075
+
+
+def mat_flat():
+    """The mat a paralysed man was carried on and let down through the roof: split reed strips
+    the length of the mat, each its own shade and creased along its middle, a red band woven
+    across near either end, bound along its sides to two poles with cord, and the poles knotted
+    round at the four corners where the ropes take them."""
+    rng = random.Random(3307)
+    pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
+    for x in (-PALLET_POLE, PALLET_POLE):
+        pole('pallet_pole', (x, -PALLET_REACH, .06), (x + rng.uniform(-.006, .006), PALLET_REACH, .06), .035,
+             'rack_pole', 7, .9)
+    half_x, half_y, top = .46, 1.0, PALLET_TOP
+    rows = 10
+    bands = (-.84, .84)
+    band_half = .03
+    cuts = [(-half_y, bands[0] - band_half), (bands[0] + band_half, bands[1] - band_half),
+            (bands[1] + band_half, half_y)]
+    strips = {'mat_reed': [], 'mat_reed_pale': []}
+    for r in range(rows):
+        x0 = -half_x + 2 * half_x * r / rows
+        x1 = -half_x + 2 * half_x * (r + 1) / rows
+        ridge = (x0 + x1) / 2
+        crest = top + rng.uniform(.003, .006)
+        material = 'mat_reed_pale' if rng.random() < .6 else 'mat_reed'
+        for y0, y1 in cuts:
+            strips[material] += [[(x0, y0, top), (ridge, y0, crest), (ridge, y1, crest), (x0, y1, top)],
+                                 [(ridge, y0, crest), (x1, y0, top), (x1, y1, top), (ridge, y1, crest)]]
+    for material, quads in strips.items():
+        verts = [v for q in quads for v in q]
+        mesh('pallet_weave', verts, [tuple(range(i * 4, i * 4 + 4)) for i in range(len(quads))], material)
+    verts = []
+    for at in bands:
+        verts += [(-half_x, at - band_half, top + .004), (half_x, at - band_half, top + .004),
+                  (half_x, at + band_half, top + .004), (-half_x, at + band_half, top + .004)]
+    mesh('pallet_band', verts, [(0, 1, 2, 3), (4, 5, 6, 7)], 'mat_dye')
+    # The ends bound with a darker strip of reed, turned down over the edge.
+    for side in (-1, 1):
+        y = side * half_y
+        verts = [(-half_x, y - side * .04, top + .006), (half_x, y - side * .04, top + .006),
+                 (half_x, y, top + .006), (-half_x, y, top + .006), (-half_x, y, top - .03), (half_x, y, top - .03)]
+        mesh('pallet_binding', verts, [(0, 1, 2, 3), (3, 2, 5, 4)], 'mat_binding')
+    # Cord lashing the mat's sides to the poles, and a knot round each pole at the corners.
+    for x in (-PALLET_POLE, PALLET_POLE):
+        for y in (-.6, -.2, .2, .6):
+            tube('pallet_lashing', (x, y - .025, .06), (x, y + .025, .06), .041, .041, 6, 'rope')
+        for y in (-1.0, 1.0):
+            tube('pallet_knot', (x, y - .04, .06), (x, y + .04, .06), .05, .05, 6, 'rope')
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2903,6 +2959,8 @@ def build():
         kit_common.export_static('wood_brace', str(OUT), report=shaded, strength=.34)
         cart_handle()
         kit_common.export_static('cart_handle', str(OUT), report=shaded, strength=.34)
+        mat_flat()
+        kit_common.export_static('mat_flat', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The mat let down through the roof · 2026-12-04
+
+The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
+
 ## The handcart handle · 2026-12-04
 
 The handcart's handle on the bakehouse floor was three sticks in a U, a hand's breadth above the floor. The crops kit now builds `cart_handle` with ash shafts, a grip worn pale in its middle, a stretcher lashed across them and iron-bound ends with peg holes, and the bakehouse lays it on the floor. Reviewed through Blender MCP and on the bakehouse floor in game, where it had read as a bare frame left by the wall. The inventory sprites were rendered again from the shipped models: the handle's, the scoop's, the brace's and the wind screen's had still shown the first models.
