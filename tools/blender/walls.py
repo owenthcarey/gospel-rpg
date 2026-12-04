@@ -1,13 +1,16 @@
-"""The field walls: the low dry-stone walls round yards, folds and gardens.
+"""The field walls: the low dry-stone walls round yards, folds and gardens, and the stone stair
+up the side of a house.
 
-One static prop that replaces the Capernaum kit's first model of the same name, which the full
-build exports earlier (`neighborhood.py`), so this is the one that ships. `low_wall` was a grey
+Two static props that replace the Capernaum kit's first models of the same names, which the full
+build exports earlier (`neighborhood.py`), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
 the dark joints behind it and breaking joint with the course below, in three shades, under a row
-of rough coping stones. It keeps the first wall's length, thickness and height, so every wall in
-the game stands where it stood and closes the same ground. Run through Blender MCP or
-`npm run assets:build:walls`. Existing user scenes are preserved.
+of rough coping stones. `exterior_steps` was ten grey blocks, which read as a concrete stair; it
+is built the same way, coursed up both its sides and faced on every riser, with a worn sandstone
+tread on every step. Each keeps its first model's size, so everything stands where it stood and
+closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
+scenes are preserved.
 """
 import hashlib
 import importlib
@@ -39,7 +42,7 @@ WALL_PALETTE = {
     'wall_cap': ('wall_coping', (.56, .47, .32)),
     'wall_cap_worn': ('wall_coping_worn', (.50, .45, .36)),
 }
-EXPORTS = ('low_wall',)
+EXPORTS = ('low_wall', 'exterior_steps')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -104,6 +107,97 @@ def stones():
     return o
 
 
+def faces_mesh(name, polys):
+    """One mesh of flat faces, each already turned outward and with its own material."""
+    keys = list(dict.fromkeys(key for _, key in polys))
+    verts, faces = [], []
+    for corners, _ in polys:
+        faces.append(tuple(range(len(verts), len(verts) + len(corners))))
+        verts.extend(corners)
+    data = bpy.data.meshes.new(name)
+    data.from_pydata(verts, [], faces)
+    data.update()
+    o = bpy.data.objects.new(name, data)
+    STATE['scene'].collection.objects.link(o)
+    finish(o, name, keys[0])
+    for key in keys[1:]:
+        o.data.materials.append(kit_common.M[key])
+    for poly, (_, key) in zip(data.polygons, polys):
+        poly.material_index = keys.index(key)
+    return o
+
+
+# The first stair: ten steps, each .3 up and .32 on, 1.4 wide, the first one's front at -.17.
+STEPS = 10
+RISE = .3
+RUN = .32
+HALF_WIDTH = .7
+
+
+def exterior_steps():
+    """A stone stair up the side of a house: a dark stepped core, every riser faced with one or
+    two stones and both sides coursed a step high, breaking joint, under a worn sandstone tread
+    on every step that overhangs its riser a little. Only faces that can be seen are drawn: the
+    stair stands against a wall on the ground."""
+    rng = random.Random(6107)
+    stone = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
+    front = [i * RUN - .17 for i in range(STEPS)]
+    back = front[-1] + .34
+    polys = []
+    # The core, whose faces show only in the joints: each side's stepped outline and the risers.
+    outline = [(front[0], 0)]
+    for i in range(STEPS):
+        outline += [(front[i], (i + 1) * RISE), ((front[i + 1] if i + 1 < STEPS else back), (i + 1) * RISE)]
+    outline.append((back, 0))
+    for side in (-1, 1):
+        corners = [(side * HALF_WIDTH, y, z) for y, z in outline]
+        polys.append((corners[::-1] if side > 0 else corners, 'wall_joint'))
+    for i in range(STEPS):
+        z0, z1 = i * RISE, (i + 1) * RISE
+        polys.append(([(-HALF_WIDTH, front[i], z0), (HALF_WIDTH, front[i], z0), (HALF_WIDTH, front[i], z1),
+                       (-HALF_WIDTH, front[i], z1)], 'wall_joint'))
+    for i in range(STEPS):
+        # The riser: one stone, or two with a joint between them, under the tread's lip.
+        y = front[i] - rng.uniform(.012, .02)
+        z0, z1 = (i * RISE if i else -.03) + JOINT / 2, (i + 1) * RISE - .035
+        cuts = [-HALF_WIDTH, HALF_WIDTH]
+        if rng.random() < .7:
+            cuts.insert(1, rng.uniform(-.3, .3))
+        for x0, x1 in zip(cuts, cuts[1:]):
+            x0 += JOINT / 2 if x0 > -HALF_WIDTH else 0
+            x1 -= JOINT / 2 if x1 < HALF_WIDTH else 0
+            polys.append(([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], rng.choice(stone)))
+    for side in (-1, 1):
+        for course in range(STEPS):
+            # A course a step high, from under that step's tread back to the house.
+            low, high = course * RISE - (.03 if course == 0 else 0), (course + 1) * RISE
+            y = start = front[course]
+            first = rng.uniform(.2, .36) if course % 2 else rng.uniform(.4, .64)
+            while y < back - .01:
+                end = min(y + (first if y == start else rng.uniform(.42, .76)), back)
+                if back - end < .22:
+                    end = back
+                x = side * (HALF_WIDTH + rng.uniform(.012, .022))
+                y0 = y + (JOINT / 2 if y > start else 0)
+                y1 = end - (JOINT / 2 if end < back else 0)
+                z0 = low + JOINT / 2
+                z1 = high - (.035 if y == start else JOINT / 2) + rng.uniform(-.01, .006)
+                # Corners along y then up face +X; turned round for the side facing -X.
+                corners = [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
+                polys.append((corners if side > 0 else corners[::-1], rng.choice(stone)))
+                y = end
+    # The treads: a worn top a little proud of each step and the lip over its riser.
+    for i in range(STEPS):
+        key = 'wall_cap' if i % 3 else 'wall_cap_worn'
+        y0, y1 = front[i] - .028, (front[i + 1] if i + 1 < STEPS else back)
+        top = (i + 1) * RISE + .018
+        x = HALF_WIDTH + .02
+        z = [top + rng.uniform(-.01, .008) for _ in range(4)]
+        polys.append(([(-x, y0, z[0]), (x, y0, z[1]), (x, y1, z[2]), (-x, y1, z[3])], key))
+        polys.append(([(-x, y0, top - .045), (x, y0, top - .045), (x, y0, z[1]), (-x, y0, z[0])], key))
+    faces_mesh('stone_stair', polys)
+
+
 def low_wall():
     """Three courses of field stones over a dark core, under a row of rough coping stones."""
     rng = random.Random(6103)
@@ -138,6 +232,8 @@ def build():
             kit_common.M[key] = kit_common.mat(name, color)
         low_wall()
         kit_common.export_static('low_wall', str(OUT), report=shaded)
+        exterior_steps()
+        kit_common.export_static('exterior_steps', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

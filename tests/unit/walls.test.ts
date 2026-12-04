@@ -41,13 +41,46 @@ describe('The low wall is laid stone, not a poured kerb', () => {
   });
 });
 
-it('the walls kit builds it, after the Capernaum kit, so its export is the one that ships', () => {
+const stair = modelVertices('exterior_steps');
+
+describe('The outside stair is coursed stone with worn treads', () => {
+  it('keeps the first stair’s width, run and height', () => {
+    for (const v of stair) {
+      expect(Math.abs(v.x)).toBeLessThan(0.75);
+      // Blender's y is the game's -z: the stair climbs from about .2 toward -3.05.
+      expect(v.z).toBeGreaterThan(-3.1);
+      expect(v.z).toBeLessThan(0.22);
+      expect(v.y).toBeGreaterThan(-0.05);
+    }
+    const top = Math.max(...stair.map((v) => v.y));
+    expect(top).toBeGreaterThan(2.95);
+    expect(top).toBeLessThan(3.05);
+  });
+
+  it('has a pale tread on each of its ten steps over dark joints and grey stones', () => {
+    const pale = stair.filter((v) => v.color[0] > v.color[2] * 1.3);
+    const treads = new Set(pale.map((v) => Math.round(v.y / 0.3)));
+    expect(treads.size).toBe(10);
+    expect(stair.some((v) => Math.max(...v.color.slice(0, 3)) < 0.18)).toBe(true);
+    const grey = stair.filter((v) => Math.abs(v.color[0] - v.color[2]) < 0.06 && v.color[0] > 0.18);
+    expect(new Set(grey.map(shade)).size).toBeGreaterThan(2);
+    // Coursed a step high up each side: many stones, not ten blocks.
+    const side = new Set(
+      grey.filter((v) => v.x > 0.7).map((v) => `${v.z.toFixed(2)},${v.y.toFixed(2)}`),
+    );
+    expect(side.size).toBeGreaterThan(60);
+  });
+});
+
+it('the walls kit builds both, after the Capernaum kit, so its exports are the ones that ship', () => {
   const build = readFileSync('tools/build_assets.py', 'utf8');
-  expect(build).toMatch(/'--walls': \['low_wall'\]/);
+  expect(build).toMatch(/'--walls': \['low_wall', 'exterior_steps'\]/);
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
   // The first wall is the main kit's (`neighborhood.py`), which runs before every recipe here.
   expect(order).toContain("'walls.py'");
-  expect(readFileSync('tools/blender/walls.py', 'utf8')).toMatch(/^def low_wall\(\):/m);
+  const recipe = readFileSync('tools/blender/walls.py', 'utf8');
+  expect(recipe).toMatch(/^def low_wall\(\):/m);
+  expect(recipe).toMatch(/^def exterior_steps\(\):/m);
   expect(readFileSync('package.json', 'utf8')).toContain(
     '"assets:build:walls": "python3 tools/build_assets.py --walls"',
   );

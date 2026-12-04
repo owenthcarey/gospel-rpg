@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A stone stair · 2026-12-04
+
+The stair up the side of the big house in the lanes was ten stacked grey blocks and read as poured concrete against the plastered wall. The walls kit now builds `exterior_steps` as it builds the low wall: a dark stepped core, each riser faced with one or two basalt stones, both sides coursed a step high and breaking joint, and a worn sandstone tread on every step with its lip over the riser. A first version kept the ten blocks as its core and gave each tread a full box, which drew faces nobody can see and cost 18,652 bytes more, two-thirds of the lanes' allowance; drawing only the stepped outline, the risers and each tread's top and lip brought it to 7,476 more. It was looked at in the game in the lanes.
+
+It keeps the first stair's width, run and height, so its obstacle is unchanged. `tests/unit/walls.test.ts` checks those bounds, a pale tread at each of the ten steps, the dark joints and more than sixty stone corners up its side. The model is 260 triangles and 15,848 bytes; the lanes, the only region that loads it, keep 18,724 bytes of their allowance. The catalog is 121 models and 6,944,580 bytes (6.62 MiB).
+
 ## The world map orb on a phone · 2026-12-04
 
 On phones, tablets and windows narrower than the classic frame, the local map's button was a bar reading LOCAL MAP laid across the bottom of the minimap, hiding a third of it, while the desktop frame already showed the classic world map orb at the minimap's lower left. Every size now uses the same orb, drawn from one shared image (`--world-map-orb`), just off the map's lower left and 44 px wherever the screen is touched, so the compass, the run orb and the world map orb stand round a minimap that shows all of itself, as on the classic mobile client. Its accessible name and title are unchanged.

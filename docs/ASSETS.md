@@ -370,14 +370,16 @@ It exports and finishes only its own GLBs, and the full `npm run assets:build` r
 
 ## The field walls
 
-`tools/blender/walls.py` builds `low_wall`, the low dry-stone wall round the lanes' yards, the sheepfold, the farm's pasture and Nain's town, in place of the Capernaum kit's first model of the same name (`neighborhood.py`). It was modelled and reviewed through Blender MCP and is rebuilt headlessly with:
+`tools/blender/walls.py` builds `low_wall`, the low dry-stone wall round the lanes' yards, the sheepfold, the farm's pasture and Nain's town, and `exterior_steps`, the stone stair up the side of the big house in the lanes, in place of the Capernaum kit's first models of the same names (`neighborhood.py`). It was modelled and reviewed through Blender MCP and is rebuilt headlessly with:
 
 ```sh
 npm run assets:build:walls
 ```
 
-It exports and finishes only its own GLB, and the full `npm run assets:build` runs it last, so its export is the one that ships. The source is `assets/source/walls-kit.blend`.
+It exports and finishes only its own GLBs, and the full `npm run assets:build` runs it last, so its exports are the ones that ship. The source is `assets/source/walls-kit.blend`.
 
 `low_wall` (172 triangles, **11,532 bytes**) was a grey box under a sandstone slab, which read from the game camera as a poured kerb. It is now laid in three courses of basalt field stones of uneven length, in three shades, each face set a little proud of a dark core so the joints show between them and breaking joint with the course below, with a stone at each end of every course and a row of five rough sandstone coping stones along the top. It is still one draw and keeps the first wall's length, thickness and height, so every wall stands where it stood and closes the same ground; walls scaled to half length simply have shorter stones.
 
-`tests/unit/walls.test.ts` reads the GLB and holds the build order. The wall costs every region that loads it 4,636 bytes more: the lanes have 26,200 bytes of their allowance left, the road 321,168, the roadside farm 15,004 and Nain 145,096. The **121-model catalog totals 6,937,104 bytes (6.62 MiB)** against the unchanged 7.5 MiB cap.
+`exterior_steps` (260 triangles, **15,848 bytes**) was ten grey blocks, which read as a concrete stair. It is built as the wall is: a dark stepped core, every riser faced with one or two basalt stones, both sides coursed a step high and breaking joint, and a worn sandstone tread on every step whose lip overhangs its riser. Only faces that can be seen are drawn, since the stair stands on the ground against a house, and it keeps the first stair's width, run and height.
+
+`tests/unit/walls.test.ts` reads both GLBs and holds the build order. The wall costs every region that loads it 4,636 bytes more and the stair, which only the lanes load, 7,476: the lanes have 18,724 bytes of their allowance left, the road 321,168, the roadside farm 15,004 and Nain 145,096. The **121-model catalog totals 6,944,580 bytes (6.62 MiB)** against the unchanged 7.5 MiB cap.
