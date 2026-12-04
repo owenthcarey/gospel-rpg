@@ -19,6 +19,7 @@ const OCHRE: Rgb = [0.57, 0.23, 0.12];
 const OLIVE: Rgb = [0.3, 0.31, 0.15];
 const SLATE: Rgb = [0.23, 0.28, 0.29];
 const FAWN: Rgb = [0.55, 0.46, 0.33];
+const TAN: Rgb = [0.52, 0.36, 0.19];
 const GREY_HAIR: Rgb = [0.44, 0.42, 0.38];
 
 /**
@@ -81,7 +82,7 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: FLAX, mantle: LINEN },
       { robe: UMBER, mantle: FLAX },
       { robe: OLIVE, mantle: LINEN },
-      { robe: FAWN, mantle: SLATE },
+      { robe: TAN, mantle: SLATE },
       { robe: SLATE, mantle: FLAX },
     ],
   },
@@ -94,6 +95,7 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: FLAX, mantle: OLIVE },
       { robe: LINEN, mantle: UMBER },
       { robe: OLIVE, mantle: FLAX },
+      { robe: FAWN, mantle: LINEN },
     ],
   },
   // Miriam's fills out the women on Capernaum's shore.
@@ -105,6 +107,7 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: UMBER, mantle: LINEN },
       { robe: SLATE, mantle: FLAX },
       { robe: FAWN, mantle: UMBER },
+      { robe: OLIVE, mantle: FLAX },
     ],
   },
 };
@@ -115,14 +118,17 @@ const CROWD = /(^|-)(neighbor|listener)(-|$)/;
 /**
  * Which dress a placement wears, stable by its name so a neighbor keeps theirs every visit;
  * undefined for a model without a wardrobe, or a named person's model outside a crowd.
+ * People placed in a numbered group step through the dresses from a start their group's name
+ * picks, so two that stand or sit side by side never match.
  */
 export function crowdDress(asset: AssetId, name: string): number | undefined {
   const wardrobe = WARDROBES[asset];
   if (!wardrobe || (wardrobe.named && !CROWD.test(name))) return undefined;
+  const [, group = name, index = '0'] = /^(.*?)(\d+)$/.exec(name) ?? [];
   let hash = 2166136261;
-  for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619);
+  for (let i = 0; i < group.length; i++) hash = Math.imul(hash ^ group.charCodeAt(i), 16777619);
   const skip = wardrobe.named || wardrobe.rebuilt ? 1 : 0;
-  return skip + ((hash >>> 0) % (wardrobe.dresses.length - skip));
+  return skip + (((hash >>> 0) + Number(index)) % (wardrobe.dresses.length - skip));
 }
 
 /** Which of a wardrobe's parts a linear vertex colour belongs to. */

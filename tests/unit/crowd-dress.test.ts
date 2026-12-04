@@ -88,14 +88,20 @@ describe('The dresses of the people in a crowd', () => {
       ['villager', [0, 1, 2, 3].map((i) => 'neighbor-' + i), 4],
       ['villager', [4, 5, 6, 7].map((i) => 'neighbor-' + i), 4],
       ['bearer', [0, 1, 2, 3].map((i) => 'bearer-' + i), 4],
-      ['hannah', [0, 3, 6, 9].map((i) => 'neighbor-' + i), 2],
+      ['hannah', [0, 3, 6, 9].map((i) => 'neighbor-' + i), 4],
       ['miriam', [0, 3].map((i) => 'neighbor-' + i), 2],
-      ['miriam', [0, 3, 6].map((i) => 'shore-listener-' + i), 2],
+      ['miriam', [0, 3, 6].map((i) => 'shore-listener-' + i), 3],
+      ['villager', [0, 1].map((i) => 'galilee-resting-traveler-' + i), 2],
     ];
     for (const [asset, crowd, least] of crowds) {
       const worn = crowd.map((name) => crowdDress(asset, name));
       expect(new Set(worn).size, asset + ' ' + crowd.join()).toBeGreaterThanOrEqual(least);
       expect(crowd.map((name) => crowdDress(asset, name))).toEqual(worn);
+      // Those numbered one after another, side by side at a table, on a bench or in a row,
+      // never match.
+      const numbered = crowd.map((name) => Number(/\d+$/.exec(name)?.[0] ?? NaN));
+      for (let i = 1; i < crowd.length; i++)
+        if (numbered[i] === numbered[i - 1]! + 1) expect(worn[i], crowd[i]).not.toBe(worn[i - 1]);
       // A named person's model never wears that person's clothes in a crowd, nor a bearer the
       // flax and linen that make him Jesus's double.
       if (asset !== 'villager') expect(worn, asset).not.toContain(0);
