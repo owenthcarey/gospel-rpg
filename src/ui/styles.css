@@ -910,6 +910,12 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
+/* A finger has no E key to press. */
+@media (pointer: coarse) {
+  .nearby-action kbd {
+    display: none;
+  }
+}
 
 /* Minimap and camera cluster. */
 .minimap-wrap {

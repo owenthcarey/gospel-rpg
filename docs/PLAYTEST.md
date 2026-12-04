@@ -53,7 +53,7 @@ For a focused Chapter II review, choose **Saves & settings → Import** and sele
 
 Visit Stories, People, Places and Memories. Filter the story cards and memories, read evidence and all four transcripts, and follow a person/place destination from a lake or roof presentation. The presentation should return to exploration with its current checkpoint preserved. After the fishermen depart, their entries should point to remembered accounts rather than unavailable people.
 
-Check the compact action tray with mouse, keyboard and touch; the original shoreline preparation tasks also use it. Conversations, clue reading and choices retain their reading panels. Repeat on a narrow portrait viewport and 844×390 landscape with large text. Labels should avoid controls and one another; the map retains destinations hidden by crowding.
+Check the compact action tray with mouse, keyboard and touch; the original shoreline preparation tasks also use it. Conversations, clue reading and choices retain their reading panels. Repeat on a narrow portrait viewport and 844×390 landscape with large text. Labels should avoid controls and one another; the map retains destinations hidden by crowding. On a phone the hint under the chatbox should read “Tap to walk” (“Tap to steer” afloat) with a hand, and the nearby-action button should name its action without an E key; with a mouse both read as before.
 
 | Portable fixture             | Starting point                                                     |
 | ---------------------------- | ------------------------------------------------------------------ |

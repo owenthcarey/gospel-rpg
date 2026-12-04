@@ -216,6 +216,8 @@ export class Interface {
       event.stopPropagation();
   };
   private readonly shortLandscape: MediaQueryList;
+  /** A finger rather than a mouse: hints say tap, and keyboard shortcuts are not shown. */
+  private readonly touch: MediaQueryList;
   private readonly shortPortrait: MediaQueryList;
   private cameraControls: HTMLElement;
   private cameraCommands: HTMLElement;
@@ -324,6 +326,7 @@ export class Interface {
     this.routeGuidance = this.hud.querySelector('.travel-guidance')!;
     this.routeScrollCue = this.hud.querySelector('.route-scroll-cue')!;
     this.shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
+    this.touch = window.matchMedia('(pointer: coarse)');
     this.shortPortrait = window.matchMedia(
       '(max-width: 479px) and (max-height: 640px) and (orientation: portrait)',
     );
@@ -549,12 +552,13 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
+    const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
-      icon('mouse') +
+      icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
         openingGuidance(state) ??
-          (state.region === 'galilee-water' ? 'Click to steer' : 'Click to walk'),
+          (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
       state.region === 'galilee-water' ? ' Steer' : ' Move';

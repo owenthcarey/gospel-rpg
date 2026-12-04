@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Tap, not click, on a phone · 2026-12-03
+
+On a phone the hint under the chatbox said “Click to walk” beside a mouse, and the nearby-action button began with an E key there was no keyboard to press. Where the pointer is coarse the hint now reads “Tap to walk” (“Tap to steer” on the water) beside a hand, and the E is not shown; with a mouse nothing changes. The minimap's tooltip keeps its wording, since a phone never shows it. This was checked on an emulated Pixel 7 in the lanes, where the hint read “Tap to walk” and the button's key was hidden, and the interface tests pass.
+
 ## Footsteps that sound like the ground · 2026-12-03
 
 Every footstep in the game was the same short thud, on grass, on a path, on Capernaum's sand, on a jetty and on a stone floor indoors. `footingAt` (`src/content/audio/footing.ts`) now reads the ground under each stride from what the game already knows: a house's floor is stone; Capernaum's jetty planks are wood, as is any lake landing's jetty, turned with its placement; Capernaum's beach is the three metres above the water's edge; the painted paths, read with the same distance the ground cover and the worn paths use (moved from the scene into `src/content/terrain.ts` so both share it), are earth; and anywhere else is grass. Each has its own short sound: the old thud for earth, a soft brush through grass, a longer scrunch in sand, a crisp tap on stone and a hollow double knock on wood. They share one stride and one cooldown, so crossing from one ground to another neither doubles nor skips a step, and on the water the oars are heard as before.
