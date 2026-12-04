@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The gate of Nain in coursed stone · 2026-12-04
+
+Nain's gate was plastered towers with pale bricks set on their faces, like a toy fort. The walls kit now builds `town_gate` of coursed limestone on a basalt footing, a string course and merlons, and an arch of wedge stones under a keystone. Reviewed through Blender MCP and at the gate in game with the funeral before it: the arch was first drawn as high as the first one's, and its ring rose through the string course above it, so it springs lower, its crown under the course; the footing's stones stood a little past the first footprint and were drawn in.
+
 ## Doorsteps and planters · 2026-12-04
 
 Beside the new houses, the threshold stones were three alike pale tiles and the herb planters read as white concrete. The walls kit now builds `stone_threshold` as three worn limestone slabs of uneven size, the middle one hollowed darker, and the houses' own steps use the same stone; the crops kit's `courtyard_planter` is the channels' warmer limestone, with the joints of its slabs showing. Checked at the bakehouse door in the lanes and in the gathering house.

@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Nineteen static props that replace the Capernaum kit's first models of the same names, which the full
+Twenty static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -33,7 +33,9 @@ band and pegs. `channel_straight`, `channel_bend` and `water_basin`, from the Ga
 blocks over dark joints on a bed of damp flags. `house` and `house_large`, from the presence kit,
 were plastered boxes under roofs striped like planks; they are mud plaster in patches over a
 basalt plinth, quoined at the corners, under a parapet round a roof of packed mud. `stone_threshold`, from the Capernaum kit, was three
-alike tiles; it is three worn limestone slabs of uneven size. Each keeps its first model's size, so everything
+alike tiles; it is three worn limestone slabs of uneven size. `town_gate`, Nain's gate from the
+architecture kit (`architecture.py`), was plastered towers with pale bricks set on them; it is
+coursed limestone on a basalt footing round an arch of wedge stones. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -132,7 +134,7 @@ WALL_PALETTE = {
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
            'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large',
-           'stone_threshold')
+           'stone_threshold', 'town_gate')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -1374,6 +1376,112 @@ def stone_threshold():
     faces_mesh('stone_threshold', polys)
 
 
+def ashlar(polys, rng, box, face, courses, keys, short=.45, long=.9, proud=(.012, .024)):
+    """Dressed blocks laid in courses on a face, each its own length and shade, breaking joint
+    with the course below, a little proud of a dark core that shows in the joints."""
+    half = box.half(face)
+    box.quad(polys, face, -half, half, courses[0], courses[-1], 0, 'wall_joint')
+    for c in range(len(courses) - 1):
+        low, high = courses[c], courses[c + 1]
+        u = -half
+        first = rng.uniform(short * .5, short) if c % 2 else rng.uniform(short, long)
+        while u < half - .01:
+            end = min(u + (first if u == -half else rng.uniform(short, long)), half)
+            if half - end < short * .5:
+                end = half
+            u0 = u + (JOINT / 2 if u > -half else 0)
+            u1 = end - (JOINT / 2 if end < half else 0)
+            box.quad(polys, face, u0, u1, low + JOINT / 2, high - JOINT / 2, rng.uniform(*proud), rng.choice(keys))
+            u = end
+
+
+GATE_TOWERS = (-3.4, 3.4)
+GATE_STONE = ('chan_stone', 'chan_stone', 'chan_stone_light', 'chan_stone_dark', 'chan_stone_worn')
+GATE_BASALT = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
+
+
+def town_gate():
+    """The gate of Nain: two towers of dressed limestone in courses on a battered footing of
+    basalt, a string course round them under a parapet of merlons, slits for windows; between
+    them an arch of wedge-shaped stones under a keystone, coursed stone above it, and the two
+    heavy doors swung open against the towers. Its towers and opening keep the first gate's
+    places and extents."""
+    rng = random.Random(6431)
+    polys = []
+    for x in GATE_TOWERS:
+        footing = Box(x, 0, 1.968, 1.068)
+        batter = Box(x, 0, 1.93, 1.04)
+        tower = Box(x, 0, 1.86, .98)
+        for face in FACES:
+            ashlar(polys, rng, footing, face, (-.03, .6), GATE_BASALT, .6, 1.1, (.004, .01))
+            ashlar(polys, rng, batter, face, (.6, .98), GATE_BASALT, .5, 1.0, (.01, .02))
+            ashlar(polys, rng, tower, face, (.98, 1.36, 1.72, 2.06, 2.42, 2.76, 3.1, 3.4), GATE_STONE)
+        # The ledges where the footing and the batter step in.
+        for b, top in ((footing, .6), (batter, .98)):
+            dressed_block(polys, b.cx - b.hw, b.cx + b.hw, -b.hd, b.hd, top, 'wall_basalt_dark', foot=top - .04,
+                          chamfer=.05)
+        # The string course, a little proud all round, and the parapet's walk inside it.
+        dressed_block(polys, x - 1.95, x + 1.95, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+        for i in range(5):
+            mx = x - 1.5 + i * .75
+            for y in (-.88, .88):
+                dressed_block(polys, mx - .21 + rng.uniform(-.02, .02), mx + .21, y - .12, y + .12,
+                              4.08 - rng.uniform(0, .04), rng.choice(GATE_STONE), foot=3.6, chamfer=.03)
+        for x0 in (x - 1.86, x + 1.62):
+            dressed_block(polys, x0, x0 + .24, -.76, .76, 4.02, rng.choice(GATE_STONE), foot=3.6, chamfer=.03)
+        # Slits for windows on both faces, under a lintel.
+        side = 1 if x > 0 else -1
+        for face in ('-y', '+y'):
+            # Toward the arch on both faces: along the -y face u runs with x, along +y against it.
+            u = -side * .7 if face == '-y' else side * .7
+            tower.quad(polys, face, u - .08, u + .08, 2.3, 2.9, .03, 'wall_joint')
+            tower.block(polys, face, u - .22, u + .22, 2.92, 3.04, .06, .06, 'chan_stone_light')
+    # The arch: wedge stones between the towers, its soffit beneath, and coursed stone above it.
+    # Its crown comes up under the string course that runs across from tower to tower.
+    span, rise, spring, depth, ring = 1.54, .8, 2.3, .95, .28
+    count = 11
+    for i in range(count):
+        a0, a1 = math.pi * i / count, math.pi * (i + 1) / count
+        inner = [Vector((math.cos(a) * span, 0, spring + math.sin(a) * rise)) for a in (a0, a1)]
+        outer = [Vector((math.cos(a) * (span + ring), 0, spring + math.sin(a) * (rise + ring))) for a in (a0, a1)]
+        key = 'chan_stone_light' if i % 2 else 'chan_stone'
+        if i == count // 2:
+            key = 'chan_stone_worn'
+        for y in (-depth - .02, depth + .02):
+            quad = [Vector((p.x, y, p.z)) for p in (inner[0], inner[1], outer[1], outer[0])]
+            polys.append((outward(quad, (sum(p.x for p in quad) / 4, 0, sum(p.z for p in quad) / 4)), key))
+        soffit = [Vector((inner[0].x, -depth, inner[0].z)), Vector((inner[1].x, -depth, inner[1].z)),
+                  Vector((inner[1].x, depth, inner[1].z)), Vector((inner[0].x, depth, inner[0].z))]
+        polys.append((outward(soffit, (0, 0, 10)), 'chan_stone_dark'))
+        # The stone over this wedge, up to the arch's top, faced on both sides of the gate.
+        for y in (-depth, depth):
+            fill = [Vector((outer[0].x, y, outer[0].z)), Vector((outer[1].x, y, outer[1].z)),
+                    Vector((outer[1].x, y, 3.4)), Vector((outer[0].x, y, 3.4))]
+            polys.append((outward(fill, (sum(p.x for p in fill) / 4, 0, 3)),
+                          rng.choice(('chan_stone', 'chan_stone_dark', 'chan_stone_worn'))))
+    # The keystone, standing proud above the arch.
+    dressed_block(polys, -.17, .17, -depth - .04, depth + .04, spring + rise + ring + .06, 'chan_stone_light',
+                  foot=spring + rise - .04, chamfer=.03)
+    dressed_block(polys, -1.55, 1.55, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+    polys.append(([(-1.55, -.9, 3.62), (1.55, -.9, 3.62), (1.55, .9, 3.62), (-1.55, .9, 3.62)], 'roof_mud'))
+    for y in (-.88, .88):
+        for i in range(3):
+            mx = -.9 + i * .9
+            dressed_block(polys, mx - .2, mx + .2, y - .12, y + .12, 4.04 - rng.uniform(0, .04),
+                          rng.choice(GATE_STONE), foot=3.6, chamfer=.03)
+    # The doors, swung open against the towers: planks on battens, with iron straps.
+    for side in (-1, 1):
+        x0, x1 = side * 1.44 - .06, side * 1.44 + .06
+        planks = [-1.17 + k * .22 for k in range(6)]
+        for k, (a, b) in enumerate(zip(planks, planks[1:])):
+            dressed_block(polys, x0, x1, a + .005, b - .005, 2.45 - (k % 2) * .03,
+                          ('gate_rail', 'roof_beam')[k % 2], foot=.05, chamfer=.008)
+        for z in (.6, 1.9):
+            dressed_block(polys, x0 - side * .02, x1 - side * .02, -1.17, -.07, z + .05, 'well_shaft', foot=z - .05,
+                          chamfer=.005)
+    faces_mesh('town_gate', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -1421,6 +1529,8 @@ def build():
         kit_common.export_static('house_large', str(OUT), report=shaded)
         stone_threshold()
         kit_common.export_static('stone_threshold', str(OUT), report=shaded)
+        town_gate()
+        kit_common.export_static('town_gate', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
