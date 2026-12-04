@@ -495,6 +495,9 @@ export class World {
         const node = this.place(p, p.interactionId);
         node.position.y = groundHeight(this.state.region, p) + (p.y ?? 0);
         node.scaling.x *= p.scaleX ?? 1;
+        if (p.examine)
+          for (const mesh of node.getChildMeshes())
+            if (mesh.metadata) mesh.metadata.examine = p.examine;
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
         if (p.asset === 'oven') {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 1.25, p.z), 0.7);

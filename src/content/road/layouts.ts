@@ -56,6 +56,49 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       ...[-18, 18].flatMap((x) =>
         [-15, -5, 6, 18].map((z) => ({ asset: 'olive' as const, x, z, scale: 1.4 })),
       ),
+      // A sheepfold for the flock in the corner of the pasture: dry-stone walls built up
+      // to the old olive, with a gap left in the north side to drive the sheep through.
+      // The west end of the north side stands on ground the rock beside it already closes,
+      // so it needs no footprint, and no other footprint here reaches that ground: a save
+      // is judged without these walls, and each cell they close must still load.
+      { asset: 'low_wall', examine: 'sheepfold', x: -12.25, z: -9, scaleX: 0.5 },
+      {
+        asset: 'low_wall',
+        examine: 'sheepfold',
+        x: -10.7,
+        z: -9,
+        scaleX: 0.5,
+        blocks: { width: 1.5, depth: 0.5 },
+      },
+      {
+        asset: 'low_wall',
+        examine: 'sheepfold',
+        x: -7.75,
+        z: -9,
+        scaleX: 0.5,
+        blocks: { width: 1.5, depth: 0.5 },
+      },
+      {
+        asset: 'low_wall',
+        examine: 'sheepfold',
+        x: -13,
+        z: -11.5,
+        rotation: Math.PI / 2,
+        scaleX: 1.5,
+        // Its south end is past the edge of the ground, and its north end by the rock.
+        blocks: { width: 0.5, depth: 3.2 },
+      },
+      {
+        asset: 'low_wall',
+        examine: 'sheepfold',
+        x: -7,
+        z: -12,
+        rotation: Math.PI / 2,
+        blocks: { width: 0.5, depth: 3 },
+      },
+      // The south side stands beyond where the traveler can go.
+      { asset: 'low_wall', examine: 'sheepfold', x: -11.5, z: -14 },
+      { asset: 'low_wall', examine: 'sheepfold', x: -8.5, z: -14 },
     ],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 14 }, 2.5],
@@ -69,6 +112,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: -6, z: -3 }, { x: 4, z: 1 }, 1.2],
       [{ x: 4, z: 1 }, { x: 5, z: 8 }, 1.2],
       [{ x: 5, z: 8 }, { x: 0, z: 12 }, 1.2],
+      // Ground trodden bare inside the fold and through its gap.
+      [{ x: -11.4, z: -11.6 }, { x: -8.7, z: -11.6 }, 2.4],
+      [{ x: -9.2, z: -11 }, { x: -9.2, z: -8.4 }, 1],
     ],
     // A vineyard on the terrace its wall holds up: three rows, running on past where the
     // traveler can go, with an alley to walk between each.

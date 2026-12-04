@@ -52,7 +52,7 @@ export function audioSettings(
     ['volume', 'Master volume', 'All game audio'],
     ['musicVolume', 'Music volume', 'Original regional scores'],
     ['ambienceVolume', 'Ambience volume', 'Water, wind, and quiet interiors'],
-    ['effectsVolume', 'Effects volume', 'Footsteps, rowing, and interactions'],
+    ['effectsVolume', 'Effects volume', 'Footsteps, animals, and interactions'],
   ] as const;
   return `<div class="audio-settings"><h3>Music &amp; sound</h3>
     <label class="setting-row"><span>Game audio<small>Original music, ambience, and sound effects</small></span><input type="checkbox" data-setting="sound" ${settings.sound ? 'checked' : ''}></label>

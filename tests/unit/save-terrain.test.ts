@@ -136,6 +136,10 @@ describe('scenery added since saves existed', () => {
       decorFootprints(layout.decor).map((o) => `${region} ${o.x},${o.z} ${o.width}x${o.depth}`),
     );
     expect(added).toEqual([
+      'galilean-road -10.7,-9 1.5x0.5',
+      'galilean-road -7.75,-9 1.5x0.5',
+      'galilean-road -13,-11.5 0.5x3.2',
+      'galilean-road -7,-12 0.5x3',
       'roadside-farm -11.6,-9.9 0.9x0.9',
       'roadside-farm -10.7,-12.2 0.9x0.9',
       'nain-gate 12,4.5 0.5x3',

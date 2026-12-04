@@ -202,13 +202,13 @@ describe('ordinary village activity and budgets', () => {
         : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
         // The evening cove alone also keeps a fire, the farm its wheat and sheaves, the road
-        // its vines and Nain its threshing floor, awnings and cypresses, listed among their
+        // its vines and sheepfold and Nain its threshing floor, awnings and cypresses, listed among their
         // scenery.
         const added =
           {
             'sheltered-cove': ['campfire'],
             'roadside-farm': ['sheaf', 'wheat'],
-            'galilean-road': ['vine'],
+            'galilean-road': ['vine', 'low_wall'],
             'nain-gate': [
               'door_awning',
               'cypress',

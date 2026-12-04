@@ -5,6 +5,7 @@ import type { Point, GameState } from '../../game/types';
 import { fieldFootprints } from '../fields';
 import type { Obstacle } from '../../game/pathfinding';
 import type { AssetId } from '../assets';
+import type { NamedScenery } from '../scenery-examine';
 import { roadLayouts } from '../road/layouts';
 import { crateFootprints } from '../crate-footprints';
 export interface Decor extends Point {
@@ -15,6 +16,8 @@ export interface Decor extends Point {
   scale?: number;
   scaleX?: number;
   cutaway?: 'roof' | 'wall';
+  /** What it is part of, when that says more than its model does: it answers Examine so. */
+  examine?: NamedScenery;
   /**
    * Ground this piece closes to walkers, about its own middle. For scenery added after saves
    * existed: the runtime grid reads it through `layoutObstacles`, while a save's standing

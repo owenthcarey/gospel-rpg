@@ -114,6 +114,18 @@ export function sceneryExamine(id: string | undefined): SceneryExamine | undefin
   return id ? sceneryExaminations[id as AssetId] : undefined;
 }
 
+/**
+ * Scenery that is more than the model it is built from: a layout names one of these on a
+ * piece of decor (`Decor.examine`) and it answers for the piece in place of its model's line.
+ */
+export const namedScenery = {
+  sheepfold: {
+    name: 'Sheepfold',
+    text: 'Dry-stone walls to keep the flock together through the night.',
+  },
+} as const satisfies Record<string, SceneryExamine>;
+export type NamedScenery = keyof typeof namedScenery;
+
 /** A threshing floor is painted on the ground, not loaded, and answers Examine all the same. */
 export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
   name: 'Threshing floor',

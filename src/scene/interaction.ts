@@ -9,6 +9,8 @@ import {
   FISHING_SPOT_EXAMINE,
   THRESHING_FLOOR_EXAMINE,
   sceneryExamine,
+  namedScenery,
+  type NamedScenery,
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
@@ -63,6 +65,9 @@ export function examinable(mesh: {
   // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.
   if (!mesh.isEnabled() || !mesh.isVisible || mesh.hasThinInstances) return undefined;
   if (mesh.metadata?.interactionId) return undefined;
+  // A piece a layout has named answers for what it is part of, not for its model.
+  const named = mesh.metadata?.examine;
+  if (named && named in namedScenery) return namedScenery[named as NamedScenery];
   return sceneryExamine(mesh.metadata?.assetId);
 }
 

@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A sheepfold on the Galilean road · 2026-12-03
+
+The road's four sheep stood on open pasture in its south-west corner. They now keep to a sheepfold: low dry-stone walls on four sides, built up to the old olive that already stood there, with one gap in the north wall and the ground trodden bare inside and through it. It is built from `low_wall`, a model the catalog already had (6,896 bytes), which leaves the road 400,128 bytes of its allowance. Its walls answer Examine as Sheepfold through a new `Decor.examine`, while every other wall stays a wall.
+
+The fold closes eleven cells through `Decor.blocks` and none through the layout that judges saves. Its first footprints reached two cells the rock beside it already closes and one past the edge of the ground, where a save is rightly refused; `save-terrain.test.ts` caught both, and the footprints were cut back so that every cell they close still loads a save. `tests/unit/sheepfold.test.ts` (8 tests) holds that the walls stand on level ground, meet corner to corner except at the one gap, keep every sheep inside twenty cells of open ground with none against a wall, are walked into through the gap and by no other way (with the gap stopped up no sheep can be reached), close no ground outside themselves, and that the trodden earth stays inside. All 2,026 unit tests in 127 files pass with it, including the twenty-minute runs of the road's animals and Neri's walks.
+
+In the running game the fold was looked at from outside and from within, the traveler stood in the gap, and a right-click on a wall offered Walk here and Examine Sheepfold and gave its line.
+
 ## Animals are heard · 2026-12-03
 
 The animals' words were text only. Each now has a short synthesized cry, played as its word goes up: a sheep's long shaking bleat, a goat's higher and shorter one, a donkey's squeal and bray, a hen's cluck (and two for “Cluck cluck.”), her squawk when put to flight, a duck's quacks, a dog's bark, and a cat's meow and purr. They use the game's own instrument bank with two additions to a note, a slide of pitch and a shake in the throat, and one buzzing timbre; nothing is downloaded. A cry is quieter from further off, set left or right by where the animal stands in view, and never begun for a word that is not shown.
