@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-four static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-five static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -13,7 +13,8 @@ held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
 `worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
-a slatted crate, `palm` a date palm and `market` a market stall with the day's goods on it. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+a slatted crate, `palm` a date palm, `market` a market stall with the day's goods on it and
+`courtyard_planter` a stone trough of herbs. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -133,6 +134,13 @@ CROP_PALETTE = {
     'stall_pole': ('stall_pole', (.30, .20, .11)),
     'pomegranate': ('pomegranate', (.58, .10, .08)),
     'loaf': ('loaf', (.75, .49, .21)),
+    # A planter: a trough cut from limestone, dark soil, and three herbs in it.
+    'trough': ('planter_trough', (.62, .58, .48)),
+    'trough_shade': ('planter_trough_shade', (.52, .49, .40)),
+    'soil': ('planter_soil', (.20, .14, .08)),
+    'sage': ('planter_sage', (.38, .44, .30)),
+    'mint': ('planter_mint', (.20, .40, .10)),
+    'hyssop': ('planter_hyssop', (.13, .27, .08)),
     # Household furniture: planks of medium timber in two shades, darker legs and rails.
     'plank': ('furniture_top', (.36, .24, .13)),
     'plank_light': ('furniture_plank_light', (.42, .29, .16)),
@@ -153,7 +161,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm', 'market')
+           'crate', 'palm', 'market', 'courtyard_planter')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1095,6 +1103,79 @@ def market():
             o.matrix_world = turn @ o.matrix_world
 
 
+# The planter's trough is as long, as wide and as high as the first one's.
+TROUGH_HALF_X = .48
+TROUGH_HALF_Y = .36
+TROUGH_HEIGHT = .36
+TROUGH_WALL = .08
+
+
+def courtyard_planter():
+    """A stone trough by a door with dark soil in it, and three herbs growing: grey sage, a
+    bright mound of mint and upright hyssop."""
+    rng = random.Random(4519)
+    hx, hy, h, w = TROUGH_HALF_X, TROUGH_HALF_Y, TROUGH_HEIGHT, TROUGH_WALL
+    soil = h - .07
+    outer = [Vector((-hx, -hy, 0)), Vector((hx, -hy, 0)), Vector((hx, hy, 0)), Vector((-hx, hy, 0))]
+    inner = [Vector((-hx + w, -hy + w, 0)), Vector((hx - w, -hy + w, 0)), Vector((hx - w, hy - w, 0)),
+             Vector((-hx + w, hy - w, 0))]
+    lift = lambda p, z: Vector((p.x, p.y, z))
+    tris = {'trough': [], 'trough_shade': [], 'soil': []}
+    for k in range(4):
+        n = (k + 1) % 4
+        # The long sides in the light, the ends a shade darker, as cut stone takes the sun.
+        key = 'trough' if k % 2 == 0 else 'trough_shade'
+        a, b = outer[k], outer[n]
+        tris[key] += [(a, b, lift(b, h - .07)), (a, lift(b, h - .07), lift(a, h - .07))]
+        # A lip cut round the top, standing a little proud of the wall, then the rim.
+        lip = lambda p: Vector((p.x * (1 + .03 / hx), p.y * (1 + .03 / hy), 0))
+        la, lb = lip(a), lip(b)
+        tris['trough_shade'] += [(lift(a, h - .07), lift(b, h - .07), lift(lb, h - .05)),
+                                 (lift(a, h - .07), lift(lb, h - .05), lift(la, h - .05))]
+        tris[key] += [(lift(la, h - .05), lift(lb, h - .05), lift(lb, h)), (lift(la, h - .05), lift(lb, h), lift(la, h))]
+        ia, ib = lift(inner[k], h), lift(inner[n], h)
+        tris['trough'] += [facing_up(lift(la, h), lift(lb, h), ib), facing_up(lift(la, h), ib, ia)]
+        # The inside of the wall down to the soil.
+        tris['trough_shade'] += [(ib, ia, lift(inner[k], soil)), (ib, lift(inner[k], soil), lift(inner[n], soil))]
+    tris['soil'] += [facing_up(*[lift(p, soil) for p in inner[:3]]), facing_up(lift(inner[0], soil), lift(inner[2], soil), lift(inner[3], soil))]
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh('planter_' + material, verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+    # Sage at one end: a low grey mound, sprigs of its soft leaves standing out round it.
+    def mound(at, size, material, sprigs, reach, leaf):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
+        lump = bpy.context.object
+        lump.scale = size
+        lump.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        finish(lump, 'planter_herb', material)
+        bm = bmesh.new()
+        bm.from_mesh(lump.data)
+        pole = min(bm.verts, key=lambda v: v.co.z)
+        bmesh.ops.delete(bm, geom=list(pole.link_faces), context='FACES')
+        bm.to_mesh(lump.data)
+        bm.free()
+        for k in range(sprigs):
+            a = k * math.tau / sprigs + rng.uniform(-.3, .3)
+            out = Vector((math.cos(a), math.sin(a), rng.uniform(.2, .9)))
+            stem = at + Vector((math.cos(a) * size[0] * .6, math.sin(a) * size[1] * .6, rng.uniform(-.02, .06)))
+            shrub_sprig(stem, out, reach * rng.uniform(.8, 1.1), material, rng)
+
+    mound(Vector((-.25, .03, soil + .1)), (.19, .17, .16), 'sage', 9, .17, 'sage')
+    mound(Vector((-.3, -.12, soil + .05)), (.12, .11, .1), 'sage', 4, .13, 'sage')
+    # Mint in the middle, a brighter, rounder clump spilling a little over the rim.
+    mound(Vector((.03, -.02, soil + .12)), (.2, .19, .17), 'mint', 10, .17, 'mint')
+    mound(Vector((.07, .14, soil + .06)), (.12, .11, .1), 'mint', 4, .13, 'mint')
+    # Hyssop at the other end, standing up in narrow dark blades.
+    base = Vector((.29, .03, soil))
+    for k in range(14):
+        a = k * math.tau / 14 + rng.uniform(-.2, .2)
+        foot = base + Vector((math.cos(a) * .06, math.sin(a) * .06, 0))
+        tip = base + Vector((math.cos(a) * rng.uniform(.08, .16), math.sin(a) * rng.uniform(.08, .16), rng.uniform(.34, .5)))
+        across = Vector((-math.sin(a), math.cos(a), 0)) * .025
+        mesh('planter_hyssop', [foot - across, foot + across, tip], [(0, 1, 2)], 'hyssop')
+
+
 # The first furniture: (name, width, depth, height of the top's middle, planks across the top).
 FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2), ('stool', .55, .55, .5, 2))
 
@@ -1335,6 +1416,8 @@ def build():
         kit_common.export_static('palm', str(OUT), report=shaded, strength=.36)
         market()
         kit_common.export_static('market', str(OUT), report=shaded, strength=.36)
+        courtyard_planter()
+        kit_common.export_static('courtyard_planter', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

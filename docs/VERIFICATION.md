@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A trough of herbs by the door · 2026-12-04
+
+The planters in the lanes and the bakehouse were a box with ten stretched green gems on sticks in it, and one of the two in the lanes stood inside the big house's outside stair, which stands three metres high where it was, so nobody had ever seen it. The crops kit now builds `courtyard_planter` as a limestone trough with a lip, dark soil and three herbs, sage, mint and hyssop, each its own green; and the hidden one now stands beside the big house's door, between its threshold and the foot of the stair, its footprint moved with it. A first build drew the herbs small and low in a plain box, so they were filled out and the trough given its lip. It was looked at in Blender beside the first planter and in the game at the big house's door.
+
+`tests/unit/planter.test.ts` checks that it keeps the first trough's size with herbs standing up out of it, that it grows three herbs of different greens, and that each planter in the lanes stands clear of the stair with its footprint where it stands; at the first place the stair's stones fill the planter's ground. The walking and navigation tests pass with the footprint moved. The model is 197 triangles and 18,348 bytes, 16,020 fewer than the first; the lanes keep 43,124 bytes of their allowance and the bakehouse 428,316. The catalog is 121 models and 6,950,940 bytes (6.63 MiB).
+
 ## A signpost that points · 2026-12-04
 
 Beside every passage on to the next place stands a marker that Examine calls a signpost pointing the way, but it was a stake wrapped in rope with a pale block on top, and it pointed nowhere. The walls kit now builds `passage_marker` as a signpost: a rough post in a little cairn of field stones, an arm of split board cut to a point and lashed on, and a strip of pale cloth tied at its head, with no lettering. Each one is turned as it is placed so its arm points from the middle of the place out through its passage. A first build set its cairn and cloth beyond the footprint the walking grid closes round it, which the staging test caught; the post now stands off its middle, behind its arm, so the whole of it stays within that footprint however it is turned. It was looked at in the game on the roadside farm's road out.

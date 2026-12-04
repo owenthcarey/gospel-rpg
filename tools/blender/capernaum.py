@@ -125,6 +125,7 @@ try:
     beam('Front rail',(-.86,-.71,2.12),(.86,-.71,2.12),.065,'worn')
     export('door_awning')
 
+    # (The planter that ships is the crops kit's, `crops.py`, which the full build runs later.)
     for x in [-.43,.43]: box('Planter end',(x,0,.18),(.13,.7,.36),'stone',.025)
     for y in [-.31,.31]: box('Planter side',(0,y,.18),(.82,.12,.36),'edge',.025)
     box('Soil',(0,0,.24),(.73,.51,.05),'wood')
