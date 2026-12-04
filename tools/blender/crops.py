@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-four static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-five static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -24,7 +24,8 @@ cloth for the road and `net_folded` a fishing net folded in three for the boat; 
 Hannah's board, floured, with dough on it and the day's first loaves, and `split_olive` an old
 olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_cast` and
 `net_full` the net let down into the lake and hauled up full; `nets` is the drying rack by the
-shore, with the mended net hung over its pole.
+shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
+is mended.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -193,7 +194,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1819,22 +1820,24 @@ RACK_POLE = 1.7
 RACK_POST = 1.05
 
 
-def hung_net(side, drop, rows, across, mended=None):
-    """One face of a net hung over the rack's pole: diamond mesh falling from the pole on
-    `side`, its foot `drop` below the pole and uneven, folded a little as it hangs. Cords
-    inside `mended`, a centre and radius in the net's own (u, v), are new and paler. The game
-    draws both faces of every model, so each cord is a single flat strip."""
-    half = .94
+def hung_net(side, drop, rows, across, mended=None, top=RACK_POLE, half=.94, behind=0.0, hole=None):
+    """One face of a net hung over a pole `top` high: diamond mesh falling from the pole on
+    `side`, `half` as wide either side of the middle, its foot `drop` below the pole and uneven,
+    folded a little as it hangs. Cords inside `mended`, a centre and radius in the net's own
+    (u, v), are new and paler; inside `hole`, they are torn away. The game draws both faces of
+    every model, so each cord is a single flat strip."""
     def at(u, v):
         hem = drop * (1 + .07 * math.sin(u * 4.3 + side) + .04 * math.sin(u * 11))
         fold = .028 * math.sin(u * 7.5 + v * 2.2 + side) + .012 * math.sin(u * 19)
-        return Vector((u * half * (1 - .05 * v), side * (.04 + .07 * v + fold), RACK_POLE - .03 - v * hem))
+        return Vector((u * half * (1 - .05 * v), behind + side * (.04 + .07 * v + fold), top - .03 - v * hem))
     cords = {'rope': [], 'net_mended': []}
+    inside = lambda mid, patch: patch and math.hypot((mid[0] - patch[0]) * 1.6 * half / .94, mid[1] - patch[1]) < patch[2]
     def cord(a, b, width=.011):
         p, q = at(*a), at(*b)
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        key = ('net_mended' if mended and math.hypot((mid[0] - mended[0]) * 1.6, mid[1] - mended[1]) < mended[2]
-               else 'rope')
+        if inside(mid, hole):
+            return
+        key = 'net_mended' if inside(mid, mended) else 'rope'
         out = Vector((0, side, 0))
         wide = (q - p).cross(out).normalized() * width
         cords[key] += [(p - wide, p + wide, q + wide), (p - wide, q + wide, q - wide)]
@@ -1862,6 +1865,55 @@ def hung_net(side, drop, rows, across, mended=None):
             faces.append(t if n.y * side >= 0 else (t[0], t[2], t[1]))
         mesh('net_cord', [x for t in faces for x in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(faces))], key)
     return at
+
+
+# The net bench's top is as high as the first one's, where Eliab's hands work on it.
+NET_BENCH_TOP = .7525
+
+
+def net_workbench():
+    """Eliab's bench for mending nets: a planked top on splayed trestles, a frame behind it with
+    a torn net hung from its rail, the hole half mended in pale new cord, the net's foot heaped
+    on the bench, and his needle, twine and a few floats left out in front."""
+    rng = random.Random(5209)
+    top, thick = NET_BENCH_TOP, .065
+    # Three planks, each its own shade, worn smooth along the front where the work is done.
+    for k, y in enumerate((-.24, 0, .24)):
+        box('bench_plank', (rng.uniform(-.015, .015), y, top - thick / 2), (1.38 + rng.uniform(-.03, .02), .23, thick),
+            'plank_light' if k != 1 else 'plank')
+    for x in (-.58, .58):
+        for y in (-.24, .24):
+            beam('bench_leg', (x * 1.07, y * 1.15, 0), (x, y, top - thick), .04, 'frame', 5, .9)
+        box('bench_stretcher', (x, 0, .2), (.05, .48, .05), 'frame')
+    # The mending frame: two posts at the back of the bench and a rail across them.
+    for x in (-.66, .66):
+        beam('frame_post', (x, .29, top - thick), (x, .29, 1.5), .032, 'rack_pole', 5, .9)
+    beam('frame_rail', (-.7, .29, 1.49), (.7, .3, 1.485), .035, 'rack_pole', 6, .95)
+    # The net hangs from the rail to the bench, torn and half mended where Eliab works.
+    hung_net(-1, .66, 6, 10, mended=(.25, .45, .3), top=1.49, half=.6, behind=.29, hole=(.25, .45, .16))
+    # Its foot gathered along the back of the bench in a soft fold, the mesh crossing over it.
+    fold_y, fold_top = .15, top + .06
+    pillow('bench_net_fold', top, fold_top, .62, .11, 'net_ground', 12).location.y = fold_y
+    cords = []
+    for sense in (-1, 1):
+        for k in range(13):
+            c = -.52 + k * .0867
+            a = Vector((c - sense * .05, fold_y - .065, fold_top + .004))
+            b = Vector((c + sense * .05, fold_y + .065, fold_top + .004))
+            across = (b - a).cross(Vector((0, 0, 1))).normalized() * .006
+            corners = [a - across, a + across, b + across, b - across]
+            cords += [facing_up(*corners[:3]), facing_up(corners[0], corners[2], corners[3])]
+    mesh('bench_net_cords', [v for t in cords for v in t], [(k * 3, k * 3 + 1, k * 3 + 2) for k in range(len(cords))],
+         'rope')
+    # In front: the netting needle, a ball of new twine and three floats waiting to go back on.
+    beam('bench_needle', (.05, -.2, top + .01), (.24, -.15, top + .01), .011, 'ware_pale', 4, .6)
+    ico_lump('bench_twine', (.38, -.18, top + .04), (.05, .05, .042), 'net_mended', rng)
+    sweep('bench_twine_end', [(.34, -.2, top + .03), (.3, -.19, top + .006), (.24, -.15, top + .012)], .008,
+          'net_mended', 3)
+    for k in range(3):
+        cork = lathe('net_float', [(-.028, .045, .032), (.03, .045, .032)], 'net_float', 6, smooth=False)
+        cork.rotation_euler = (math.pi / 2, 0, .4 + k * .7)
+        cork.location = (-.42 + k * .1, -.2 + (k % 2) * .06, top + .034)
 
 
 def nets():
@@ -2360,6 +2412,8 @@ def build():
             kit_common.export_static(net.__name__, str(OUT), report=shaded, strength=.3)
         nets()
         kit_common.export_static('nets', str(OUT), report=shaded, strength=.34)
+        net_workbench()
+        kit_common.export_static('net_workbench', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

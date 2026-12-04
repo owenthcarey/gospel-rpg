@@ -116,6 +116,7 @@ try:
         beam('Flax warp',(x,.27,.83),(x,.27,1.43),.014,'rope')
     for z in [.90,1.08,1.26,1.43]: beam('Flax weft',(-.6,.265,z),(.6,.265,z),.013,'rope')
     export('net_workbench')
+    # (The net bench that ships is the crops kit's, `crops.py`, which the full build runs later.)
 
     # A shallow canopy mounted on architecture; no freestanding posts obstruct doors.
     # (The awning that ships is the crops kit's, `crops.py`, which the full build runs later.)

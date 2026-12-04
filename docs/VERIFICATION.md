@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A torn net on Eliab's bench · 2026-12-04
+
+The bench where Eliab mends nets carried a square grid of sticks on a frame, which read as a fence. The crops kit now builds `net_workbench` with a net hung from the frame in diamond mesh, a hole torn through it and half mended in pale cord, the foot of the net gathered on the bench, and the needle, twine and floats out in front. Reviewed through Blender MCP and at the bench in game, the net's gathered foot was first three beams, which read as timber; then swept cords, which twisted flat; then lumps, which read as stones; it is now a soft fold with the mesh crossing over it, as on the folded net. The harbor staging test still finds both of Eliab's forearms within a quarter metre of the bench.
+
 ## The mended net on its rack · 2026-12-04
 
 Looking closely at the nets by Capernaum's shore finds "a mended flax net" hanging between wooden posts, but the rack was a square grid of sticks that read as a fence. The crops kit now builds `nets` as a pole in the forks of two posts with the net hung over it, a diamond mesh either side, a paler mended patch with the needle left in it, floats along the pole and stones along its foot. Reviewed through Blender MCP and on the shore in game, the first draft cost 216,052 bytes, for it doubled every cord to show from behind; the game already draws both faces of every model, so the doubles were dropped. Each cord was next drawn as one tapering triangle, which read as arrowheads, and went back to an even strip; stone feet under the posts were dropped and the sinkers simplified, to 89,744 bytes.
