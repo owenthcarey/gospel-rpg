@@ -493,7 +493,10 @@ describe('animals in the scene', () => {
     };
     listen();
     // The traveler steps up a moment later; the scurry is shorter than the call.
-    for (let i = 0; i < 12; i++) (farm.tick(1 / 60), listen());
+    for (let i = 0; i < 12; i++) {
+      farm.tick(1 / 60);
+      listen();
+    }
     const at = farm.at(id)!;
     farm.tick(1 / 60, { x: at.x + 0.3, z: at.z });
     listen();
