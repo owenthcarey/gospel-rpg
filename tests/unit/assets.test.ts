@@ -145,6 +145,18 @@ describe('the complete original asset manifest', () => {
       expect(root.name.replace(/\.\d+$/, '')).toBe(asset.id);
     }
   });
+  it('is counted truly where the project describes itself', () => {
+    // These two lines went four models stale while the catalog grew.
+    const kinds = (kind: string) => assets.filter((asset) => asset.kind === kind).length;
+    expect(readFileSync('README.md', 'utf8')).toContain(
+      `**${assets.length} original Blender assets**`,
+    );
+    expect(readFileSync('docs/ASSETS.md', 'utf8')).toContain(
+      `The ${assets.length} checked-in GLBs,`,
+    );
+    expect([kinds('creature'), kinds('prop'), kinds('actor')]).toEqual([8, 91, 15]);
+  });
+
   it('exports different motion in Walk and Carry rather than identical named clips', () => {
     const { bytes, gltf, binaryOffset } = model('traveler');
     const values = (name: string) => {
