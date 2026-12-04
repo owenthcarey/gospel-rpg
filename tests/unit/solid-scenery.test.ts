@@ -202,7 +202,8 @@ describe('Scenery is solid', () => {
       }
     }
     expect(places).toBeGreaterThan(400);
-  });
+    // Several hundred routes: about four seconds alone, more beside the rest of the suite.
+  }, 60_000);
 
   describe('in Capernaum, which keeps its own ground', () => {
     const grid = new WalkGrid(obstacles, isLand);
