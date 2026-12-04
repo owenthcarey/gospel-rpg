@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Ten static props that replace the Capernaum kit's first models of the same names, which the full
+Eleven static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -22,7 +22,9 @@ the connection kit (`connection.py`), was a wrapped stake that pointed nowhere; 
 with a pointed arm, in a cairn. `oven`, from the Capernaum kit, was a smooth cone under a dome
 with a square box for a mouth; it is clay laid up in coils on a stone hearth with a rounded,
 sooty mouth. `doorway`, from the Capernaum kit, was two plain posts under a slab that read as a
-blank sign; it is a gateway of plastered jambs dressed in quoins under a lintel of poles. Each keeps its first model's size, so everything
+blank sign; it is a gateway of plastered jambs dressed in quoins under a lintel of poles.
+`terrace_wall`, from the road kit, was twenty-four bevelled blocks in rows; it is laid like the
+low wall, in field stones under flat capstones. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -94,7 +96,7 @@ WALL_PALETTE = {
     'oven_ash': ('oven_ash', (.58, .56, .52)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker', 'oven', 'doorway')
+           'passage_marker', 'oven', 'doorway', 'terrace_wall')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -102,10 +104,11 @@ COURSES = (-.04, .31, .6, .87)
 JOINT = .024
 
 
-def stones():
+def stones(half_length=HALF_LENGTH, half_thick=HALF_THICK, courses=COURSES, seed=6101):
     """Every stone face of the wall, laid as flat faces a little proud of its core, so the core
     shows between them as the joints. One mesh, so it costs one draw."""
-    rng = random.Random(6101)
+    HALF_LENGTH, HALF_THICK, COURSES = half_length, half_thick, courses
+    rng = random.Random(seed)
     verts, faces, shades = [], [], []
     palette = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
 
@@ -270,6 +273,32 @@ def low_wall():
                 v.co.z += rng.uniform(-.018, .012)
         o.data.update()
         x += length + .02
+
+
+# The terrace wall keeps the first one's length, thickness and height: six metres of retaining
+# wall along the edge of a terrace, the ground it holds up level with its top.
+TERRACE_HALF = 3.05
+TERRACE_THICK = .22
+TERRACE_COURSES = (-.04, .24, .5, .74)
+
+
+def terrace_wall():
+    """A terrace's retaining wall: three courses of field stones over a dark core, topped with
+    flat stones laid level where the terrace's earth comes up to them."""
+    rng = random.Random(6107)
+    kit_common.box('terrace_core', (0, 0, (TERRACE_COURSES[-1] - .04) / 2),
+                   (TERRACE_HALF * 2, TERRACE_THICK * 2, TERRACE_COURSES[-1] + .04), 'wall_joint')
+    stones(TERRACE_HALF, TERRACE_THICK, TERRACE_COURSES, 6109)
+    x = -TERRACE_HALF - .03
+    while x < TERRACE_HALF - .1:
+        length = min(rng.uniform(.45, .7), TERRACE_HALF + .03 - x)
+        o = kit_common.box('terrace_cap', (x + length / 2, rng.uniform(-.01, .01), TERRACE_COURSES[-1] + .03),
+                           (length - .02, .5, .07), 'wall_cap' if rng.random() < .6 else 'wall_cap_worn')
+        for v in o.data.vertices:
+            if v.co.z > 0:
+                v.co.z += rng.uniform(-.012, .01)
+        o.data.update()
+        x += length
 
 
 # One cell of the landing's paving: 1.06 square, its stones' tops this high.
@@ -833,6 +862,8 @@ def build():
         kit_common.export_static('oven', str(OUT), report=shaded)
         doorway()
         kit_common.export_static('doorway', str(OUT), report=shaded)
+        terrace_wall()
+        kit_common.export_static('terrace_wall', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

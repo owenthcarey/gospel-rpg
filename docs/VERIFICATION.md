@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A terrace wall of field stones · 2026-12-04
+
+The terrace walls on the road were twenty-four bevelled blocks each, laid in rows like bricks, and cost more than a house. The walls kit now lays `terrace_wall` by the low wall's own recipe, made to take a length, a thickness and courses: basalt field stones of uneven length breaking joint over a dark core, under flat capstones. The low wall it shares the recipe with is unchanged to the byte.
+
+`tests/unit/terrace-wall.test.ts` checks that it keeps the first one's length, thickness and height, that its face is stones of more than three shades with their ends at many places along each course, and that it costs less than the first. The model is 332 triangles and 21,128 bytes, 48,636 fewer than the first; the road keeps 402,320 bytes of its allowance. The catalog is 121 models and 6,827,556 bytes (6.51 MiB).
+
 ## A gateway, not a blank sign · 2026-12-04
 
 The doorway set against two house fronts in the lanes, and used for the rooms' door wall, was two plain plaster posts under a slab of pale wood three metres long; the posts vanished into the house plaster and the slab read as a blank sign over the door. The walls kit now builds `doorway` as a gateway: basalt quoins up both sides of the opening, a lintel of poles with their ends standing out, plaster set back over it under a coping.

@@ -30,6 +30,7 @@ box('gate_lintel', (0, 0, 3.15), (3.1, 1.6, .55), 'lightwood', .04)
 box('gate_crossbeam', (0, -.83, 3.08), (3.4, .17, .23), 'wood', .02)
 export('town_gate')
 
+# (The terrace wall that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for row in range(3):
     for i in range(8):
         box('terrace_course', (-2.65+i*.75+(row%2)*.13, 0, .16+row*.25), (.72, .48, .28), 'stone' if row < 2 else 'sandstone', .035)
