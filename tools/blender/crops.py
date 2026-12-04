@@ -1,8 +1,9 @@
-"""Things that grow in a field: standing wheat and a stook of bound sheaves.
+"""Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
 
-Two static props. `wheat` is one short length of a sown row, which the game repeats along
+Three static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
-together to dry, as a reaper leaves them. Run through Blender MCP or
+together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
+along the row and held off the ground on forked props. Run through Blender MCP or
 `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -25,7 +26,7 @@ import kit_common
 import shading
 for module in (shading, kit_common):
     importlib.reload(module)
-from kit_common import STATE, finish, lathe
+from kit_common import STATE, beam, finish, lathe
 
 # Linear colours: ripe ears, the paler straw under them and the leaf that is still green.
 CROP_PALETTE = {
@@ -34,12 +35,22 @@ CROP_PALETTE = {
     'straw': ('wheat_straw', (.72, .57, .24)),
     'blade': ('wheat_blade', (.52, .50, .20)),
     'band': ('sheaf_band', (.40, .29, .14)),
+    # A vine in early summer: old dark wood, full leaf, and fruit that is small and green yet.
+    'vine_wood': ('vine_wood', (.20, .13, .08)),
+    'vine_prop': ('vine_prop', (.50, .38, .23)),
+    'vine_leaf': ('vine_leaf', (.17, .33, .09)),
+    'vine_leaf_pale': ('vine_leaf_pale', (.31, .45, .12)),
+    'vine_fruit': ('vine_fruit', (.52, .58, .20)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
 ROW_WIDTH = .3
 
-EXPORTS = ('wheat', 'sheaf')
+# One vine fills this much of its row; its leaves stay this far either side of the row.
+VINE_LENGTH = 1.2
+VINE_WIDTH = .62
+
+EXPORTS = ('wheat', 'sheaf', 'vine')
 
 
 def mesh(name, verts, faces, material):
@@ -134,6 +145,76 @@ def sheaf():
         bound_sheaf((math.cos(a) * .27, math.sin(a) * .27, 0), (0, 0, 0), rng)
 
 
+def leaf_mass(name, at, size, material, rng):
+    """A lump of leaves: a twelve-sided stone shape, squashed and knocked a little askew."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
+    o = bpy.context.object
+    o.scale = size
+    o.rotation_euler = (rng.uniform(-.4, .4), rng.uniform(-.4, .4), rng.uniform(0, math.tau))
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    return finish(o, name, material)
+
+
+def vine_leaf(name, stem, out, size, material):
+    """One broad leaf held out from the mass on its stalk: a kite of two faces, creased."""
+    stem, out = Vector(stem), Vector(out).normalized()
+    side = out.cross(Vector((0, 0, 1))).normalized() * size * .5
+    droop = Vector((0, 0, -size * .28))
+    verts = [stem, stem + out * size * .45 + side + droop * .4, stem + out * size + droop,
+             stem + out * size * .45 - side + droop * .4]
+    return mesh(name, verts, [(0, 1, 2), (0, 2, 3)], material)
+
+
+def vine():
+    """An old vine trained two ways along its row, propped on forked sticks, in full leaf."""
+    rng = random.Random(7607)
+    # The stock: short, thick and crooked, as a vine cut back hard every winter grows.
+    knots = [Vector((0, 0, 0)), Vector((.06, .03, .18)), Vector((-.04, -.02, .36)), Vector((.02, .01, .52))]
+    for a, b, r in zip(knots, knots[1:], (.062, .052, .044)):
+        beam('vine_stock', a, b + (b - a).normalized() * .02, r, 'vine_wood', 5, .84)
+    head = knots[-1]
+    # Two arms led out along the row, each resting in the fork of a prop.
+    for side in (-1, 1):
+        elbow = head + Vector((side * .2, rng.uniform(-.03, .03), .07))
+        end = Vector((side * .56, rng.uniform(-.04, .04), .6))
+        beam('vine_arm', head, elbow, .034, 'vine_wood', 4, .8)
+        beam('vine_arm', elbow, end, .027, 'vine_wood', 4, .6)
+        foot = Vector((side * .4, side * .07, 0))
+        fork = Vector((side * .37, 0, .6))
+        beam('vine_prop', foot, fork, .021, 'vine_prop', 4, .8)
+        for tine in (-1, 1):
+            beam('vine_prop_fork', fork, fork + Vector((side * .02, tine * .06, .13)), .014,
+                 'vine_prop', 3, .6)
+    # The leaves: one long low bank of lumps lying along the arms, no taller than a man's belt.
+    lumps = [(-.55, .66, .15), (-.4, .72, .19), (-.22, .76, .2), (-.03, .79, .21), (.16, .77, .2),
+             (.34, .73, .19), (.52, .67, .16)]
+    for i, (x, z, r) in enumerate(lumps):
+        y = rng.uniform(-.05, .05)
+        leaf_mass('vine_leaves', (x, y, z), (r * 1.15, r * rng.uniform(1.05, 1.2), r * .62),
+                  'vine_leaf' if i % 2 else 'vine_leaf_pale', rng)
+    # Single leaves hanging off the bank all round, so the outline is leaves and not stones.
+    for i in range(14):
+        x = -.62 + i * 1.24 / 13 + rng.uniform(-.03, .03)
+        side = 1 if i % 2 else -1
+        z = rng.uniform(.66, .8)
+        out = (rng.uniform(-.5, .5), side, rng.uniform(-.25, .2))
+        vine_leaf('vine_leaf', (x, side * rng.uniform(.12, .18), z), out, rng.uniform(.19, .25),
+                  'vine_leaf_pale' if i % 3 == 0 else 'vine_leaf')
+    # This year's shoots reaching up out of the top.
+    for i in range(4):
+        x = -.42 + i * .28 + rng.uniform(-.04, .04)
+        foot = Vector((x, rng.uniform(-.05, .05), .82))
+        tip = foot + Vector((rng.uniform(-.12, .12), rng.uniform(-.08, .08), rng.uniform(.14, .24)))
+        ribbon('vine_shoot', [foot, foot.lerp(tip, .55) + Vector((.02, 0, 0)), tip], [.02, .014, .002],
+               (0, 1, 0), 'vine_leaf_pale')
+        vine_leaf('vine_shoot_leaf', foot.lerp(tip, .5), (rng.uniform(-1, 1), rng.uniform(-1, 1), .3),
+                  .13, 'vine_leaf_pale')
+    # The fruit is set but small: tight green bunches hanging under the arms.
+    for x, y in ((-.34, .11), (-.12, -.12), (.2, .12), (.4, -.1)):
+        top = Vector((x + rng.uniform(-.03, .03), y, .58))
+        ear('vine_bunch', top, top - Vector((0, 0, rng.uniform(.15, .19))), .048, 'vine_fruit')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -149,6 +230,8 @@ def build():
         kit_common.export_static('wheat', str(OUT), report=shaded, strength=.2)
         sheaf()
         kit_common.export_static('sheaf', str(OUT), report=shaded, strength=.34)
+        vine()
+        kit_common.export_static('vine', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

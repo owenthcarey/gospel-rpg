@@ -65,3 +65,63 @@ test('the farm keeps a wheat field that is drawn, mapped, examined and walked th
   expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
   expect(errors).toEqual([]);
 });
+
+test('the road keeps a vineyard that is drawn, mapped, examined and walked between', async ({
+  page,
+  isMobile,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const { state } = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8')),
+  );
+  // West of the rows, looking along the alleys.
+  await ready(page, { ...state, position: { x: 7, z: 0 } });
+  await dismiss(page);
+  await settled(page);
+  const before = await exported(page);
+  await dismiss(page);
+
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-field', /^vine /);
+  // The minimap shows each row, and no patch of grain.
+  await expect(page.locator('.minimap .map-row')).toHaveCount(3);
+  await expect(page.locator('.minimap .map-field')).toHaveCount(0);
+
+  for (const quality of ['high', 'low']) {
+    await page.getByRole('button', { name: 'Settings and saves' }).click();
+    await page.locator('[data-setting="quality"]').selectOption(quality);
+    await dismiss(page);
+    await settled(page);
+    await canvas.press('F3');
+    const drawn = page.locator('.asset-diagnostics [data-asset="vine"] td').nth(2);
+    await expect.poll(async () => Number(await drawn.textContent())).toBeGreaterThan(0);
+    const calls = page.locator('.diagnostics-table tr', { hasText: 'drawCalls' }).locator('td');
+    expect(Number(await calls.textContent())).toBeLessThanOrEqual(quality === 'high' ? 300 : 130);
+    await dismiss(page);
+  }
+
+  if (!isMobile) {
+    const [, x, y] = (await canvas.getAttribute('data-field'))!.split(' ').map(Number);
+    const menu = page.getByRole('menu', { name: 'Choose Option' });
+    await page.mouse.click(x!, y!, { button: 'right' });
+    await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
+    await menu.getByRole('menuitem', { name: 'Examine Vines', exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#toast')).toContainText(sceneryExamine('vine')!.text);
+
+    // A click on the middle row brings the traveler into an alley beside it, not onto it.
+    const player = page.locator('#minimap-player');
+    const position = await player.getAttribute('transform');
+    await page.mouse.click(x!, y!);
+    await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
+    // The map is six units to the meter with north at the top: z = 2 or z = 0, never 1.
+    await expect(player).toHaveAttribute('transform', /^translate\([\d.]+,(84|96)\)$/, {
+      timeout: 20_000,
+    });
+  }
+
+  const after = await exported(page);
+  expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
+  expect(errors).toEqual([]);
+});

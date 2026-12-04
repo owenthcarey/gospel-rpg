@@ -70,6 +70,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: 4, z: 1 }, { x: 5, z: 8 }, 1.2],
       [{ x: 5, z: 8 }, { x: 0, z: 12 }, 1.2],
     ],
+    // A vineyard on the terrace its wall holds up: three rows, running on past where the
+    // traveler can go, with an alley to walk between each.
+    fields: [{ crop: 'vine', x: 12, z: 1, width: 7.4, depth: 4.7 }],
   },
   'roadside-farm': {
     bounds,

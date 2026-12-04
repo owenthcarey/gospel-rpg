@@ -201,10 +201,14 @@ describe('ordinary village activity and budgets', () => {
         ? []
         : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
-        // The evening cove alone also keeps a fire, and the farm its wheat and sheaves,
-        // listed among their scenery.
+        // The evening cove alone also keeps a fire, the farm its wheat and sheaves and the
+        // road its vines, listed among their scenery.
         const added =
-          id === 'sheltered-cove' ? ['campfire'] : id === 'roadside-farm' ? ['sheaf', 'wheat'] : [];
+          {
+            'sheltered-cove': ['campfire'],
+            'roadside-farm': ['sheaf', 'wheat'],
+            'galilean-road': ['vine'],
+          }[id] ?? [];
         const now = explorationAssets(id as ExplorationRegion);
         for (const asset of added) expect(now, id).toContain(asset);
         // Animals join the outdoor regions that show them, after the ground cover.

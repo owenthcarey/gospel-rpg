@@ -21,6 +21,7 @@ import { neighborNotes, roofReflections } from '../../content/campaign/journal';
 import { roofBeat, roofBeats, roofScripture } from '../../content/campaign/scenes';
 import { ROOF_SOURCE } from '../../content/campaign/scripture';
 import { campaignLayout, decorFootprints } from '../../content/campaign/layouts';
+import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
@@ -146,7 +147,22 @@ export function neighborhoodMap(
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${(layout.fields ?? []).map((f) => `<rect class="map-field" x="${x(f.x - f.width / 2)}" y="${z(f.z + f.depth / 2)}" width="${f.width * scale}" height="${f.depth * scale}" fill="#b9a04c"/>`).join('')}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${[...layout.obstacles, ...decorFootprints(layout.decor)].map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${activeInteractables(
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${(
+    layout.fields ?? []
+  )
+    .map((f) =>
+      f.crop === 'vine'
+        ? fieldRows(f)
+            .map(
+              (row) =>
+                `<rect class="map-row" x="${x(row.from)}" y="${z(row.z + 0.4)}" width="${(row.to - row.from) * scale}" height="${0.8 * scale}" fill="#4a6630"/>`,
+            )
+            .join('')
+        : `<rect class="map-field" x="${x(f.x - f.width / 2)}" y="${z(f.z + f.depth / 2)}" width="${f.width * scale}" height="${f.depth * scale}" fill="#b9a04c"/>`,
+    )
+    .join(
+      '',
+    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${[...layout.obstacles, ...decorFootprints(layout.decor)].map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${activeInteractables(
     s,
   )
     .map(

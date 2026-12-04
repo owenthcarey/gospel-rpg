@@ -6,6 +6,7 @@ import {
   decorFootprints,
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
+import { fieldFootprints } from '../../src/content/fields';
 import { lakeLayouts } from '../../src/content/lake/layouts';
 import { roadLayouts } from '../../src/content/road/layouts';
 import { WalkGrid } from '../../src/game/pathfinding';
@@ -53,6 +54,25 @@ describe('scenery added since saves existed', () => {
         }
     // The piece does close ground in the game itself.
     expect(covered).toBeGreaterThan(0);
+  });
+
+  it('still loads a road save from every cell a row of vines now closes', () => {
+    const state = fixture('v7-road-investigation');
+    const grid = runtime(state);
+    let covered = 0;
+    for (const row of fieldFootprints(roadLayouts['galilean-road'].fields))
+      for (let x = Math.ceil(row.x - row.width / 2); x <= row.x + row.width / 2; x++) {
+        const position: Point = { x, z: row.z };
+        if (!roadLayouts['galilean-road'].terrain(position)) continue;
+        expect(parseSave(makeSaveAt(state, position)).state.position).toEqual(position);
+        expect(grid.walkable(position)).toBe(false);
+        covered++;
+        // The game then stands the traveler in the alley beside the vine.
+        const beside = grid.nearest(position)!;
+        expect(grid.walkable(beside)).toBe(true);
+        expect(Math.hypot(beside.x - position.x, beside.z - position.z)).toBeLessThan(1.5);
+      }
+    expect(covered).toBeGreaterThanOrEqual(12);
   });
 
   it('closes ground only through decor, never by adding to a layout that judges saves', () => {

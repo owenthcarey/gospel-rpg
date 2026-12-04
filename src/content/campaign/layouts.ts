@@ -2,6 +2,7 @@ import { villageObstacles } from '../harbor/scenery';
 import { lakeLayouts, reedRockFootprints } from '../lake/layouts';
 import { supplyPosition, REST_LAYOUTS } from '../../game/galilee/arrangement';
 import type { Point, GameState } from '../../game/types';
+import { fieldFootprints } from '../fields';
 import type { Obstacle } from '../../game/pathfinding';
 import type { AssetId } from '../assets';
 import { roadLayouts } from '../road/layouts';
@@ -24,10 +25,11 @@ export interface Decor extends Point {
 }
 /**
  * A sown field: bare earth with a crop standing on it in rows, about the middle at `x`, `z`.
- * Open ground like any other; people and animals walk through it.
+ * Wheat is open ground like any other, and people and animals walk through it. Vines close
+ * the line each row stands on and leave the alleys between (`fieldFootprints`).
  */
 export interface Field extends Point {
-  crop: 'wheat';
+  crop: 'wheat' | 'vine';
   /** Meters from west to east, along the rows. */
   width: number;
   /** Meters from south to north, across them. */
@@ -219,6 +221,7 @@ export function layoutObstacles(s: GameState): Obstacle[] {
   return [
     ...layout.obstacles,
     ...decorFootprints(layout.decor),
+    ...fieldFootprints(layout.fields),
     ...crateFootprints(layout.decor),
     ...(s.region === 'reed-landing' ? reedRockFootprints() : []),
     ...(villageObstacles[s.region] ?? []),
