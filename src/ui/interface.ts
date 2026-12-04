@@ -1303,9 +1303,12 @@ export class Interface {
   private voiceAnimals(): void {
     if (!this.overhead || !this.callNodes) return;
     const lines = this.exploring ? this.animalCalls : [];
-    const width = this.overhead.clientWidth || this.root.clientWidth || 1;
-    for (const line of begunCalls(this.voiced, lines))
-      this.actions.voice?.(line.text, line.level ?? 1, line.x / width);
+    const begun = begunCalls(this.voiced, lines);
+    if (begun.length) {
+      // Measured only as a word goes up, never on every frame.
+      const width = this.root.clientWidth || 1;
+      for (const line of begun) this.actions.voice?.(line.text, line.level ?? 1, line.x / width);
+    }
     const calling = new Set(lines.map((line) => line.id));
     for (const [id, node] of this.callNodes)
       if (!calling.has(id)) {

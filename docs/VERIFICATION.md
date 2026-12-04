@@ -2,6 +2,16 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reeds cut at the reed landing · 2026-12-03
+
+The reed landing is named for its reeds and had nothing made of them: a pier, a bench, an olive and reeds along three shores. Reeds are now cut there for the mats and screens the villages use. Three bundles lie in a row to dry above the west shore, a woven screen stands propped at the head of the row and a rolled mat lies at its foot.
+
+The bundle is a new model, `reed_bundle`, the seventh prop of the crops recipe: 492 triangles and 35,276 bytes. It was built and looked at through Blender MCP from the game's angle and from the side. The first plumes were thin points that read as sharpened stakes, and some hung below the ground; they were made fuller, fattest toward the tip, drooping, and stopped short of the ground. The first build was 48,812 bytes, and a ring and a side of each bundle were taken out to bring it down beside the wheat sheaf. Rebuilding the kit headlessly with `npm run assets:build:crops` left the other six models byte for byte as they were. The screen and the mat are models the catalog already had. The landing keeps 429,712 bytes of its allowance, and the catalog is **115 models and 6,611,872 bytes (6.31 MiB)** against the 7.5 MiB cap.
+
+Every piece closes the ground under it through `Decor.blocks` (ten cells in all) and nothing is added to the layout that judges saves; `save-terrain.test.ts` loads a save from each of those cells. `tests/unit/reed-cutting.test.ts` (5 tests) holds the row (three bundles, clear of one another, no two at one angle), keeps every piece by the west reeds, on the ground and back from the water's edge, names the ten cells and the ways left open round them, keeps the corner off the path, away from the place the story studies and off the goats' ground, and holds that only the reed landing loads the new model. All 2,033 unit tests in 128 files pass with it.
+
+In the running game the corner was looked at with the interface on and off; a right-click found Examine Cut reeds, Examine Screen and Examine Mat on the three kinds of piece and gave the bundle's line; and a click on a bundle walked the traveler to the open ground between the row and the screen, not onto the reeds.
+
 ## A sheepfold on the Galilean road · 2026-12-03
 
 The road's four sheep stood on open pasture in its south-west corner. They now keep to a sheepfold: low dry-stone walls on four sides, built up to the old olive that already stood there, with one gap in the north wall and the ground trodden bare inside and through it. It is built from `low_wall`, a model the catalog already had (6,896 bytes), which leaves the road 400,128 bytes of its allowance. Its walls answer Examine as Sheepfold through a new `Decor.examine`, while every other wall stays a wall.

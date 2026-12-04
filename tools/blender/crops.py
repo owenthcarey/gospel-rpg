@@ -1,10 +1,11 @@
 """Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
 
-Six static props. `wheat` is one short length of a sown row, which the game repeats along
+Seven static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
-`threshing_sledge` furnish a threshing floor. Run through Blender MCP or
+`threshing_sledge` furnish a threshing floor, and `reed_bundle` is reeds cut at the shore
+and bound to dry. Run through Blender MCP or
 `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -50,6 +51,11 @@ CROP_PALETTE = {
     'tool': ('threshing_wood', (.42, .31, .19)),
     'tool_dark': ('threshing_wood_dark', (.27, .19, .11)),
     'rope': ('threshing_rope', (.63, .52, .33)),
+    # Reeds cut at the shore and bound to dry: still green at the butt, paler where the sun
+    # has had them, with the dark plumes left on.
+    'reed_cut': ('cut_reed', (.44, .47, .19)),
+    'reed_cut_pale': ('cut_reed_pale', (.62, .58, .29)),
+    'reed_plume': ('cut_reed_plume', (.30, .20, .11)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -59,7 +65,7 @@ ROW_WIDTH = .3
 VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
-EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge')
+EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle')
 
 
 def mesh(name, verts, faces, material):
@@ -330,6 +336,55 @@ def threshing_sledge():
     beam('sledge_yoke_bar', loop + Vector((-.24, -.02, .02)), loop + Vector((.24, .02, .02)), .024, 'tool', 5, 1)
 
 
+def cut_reeds(at, heading, length, material, rng, lift=0.0):
+    """One bundle of cut reeds laid down: square butts, two bands, plumes at the far end."""
+    r = .1
+    # Laid down, the first radius is its height and the second its width: it sags a little.
+    rings = [(0, r * .96, r * 1.04), (length * .24, r * .8, r * .84), (length * .28, r * .8, r * .84),
+             (length * .62, r * .8, r * .84), (length * .66, r * .8, r * .84),
+             (length, r * 1.02, r * 1.12)]
+    made = [lathe('reed_stalks', rings, material, 6, False)]
+    for k in (.24, .62):
+        made.append(lathe('reed_band', [(length * k - .008, r * .85, r * .89),
+                                        (length * (k + .04) + .008, r * .85, r * .89)],
+                          'band', 6, False, False, False))
+    # The plumes: dark, soft and ragged past the end of the stalks, fattest toward their tips
+    # and hanging a little. Before the bundle is laid down, +X is the way that will be down.
+    for i in range(7):
+        a = i * math.tau / 7 + rng.uniform(-.3, .3)
+        out = rng.uniform(.015, .08)
+        stalk = Vector((math.cos(a) * out, math.sin(a) * out * .9, length - .04))
+        reach = rng.uniform(.2, .34)
+        tip = stalk + Vector((math.cos(a) * rng.uniform(.02, .07) + reach * rng.uniform(.18, .42),
+                              math.sin(a) * rng.uniform(.03, .1), reach))
+        # None hangs into the ground the bundle lies on.
+        tip.x = min(tip.x, r * .8 + lift - .035)
+        made.append(ear('reed_plume', tip, stalk, rng.uniform(.04, .055), 'reed_plume'))
+    # A few stalks have slipped the bands and stand out past the butt, along its upper side.
+    for i in range(2):
+        a = rng.uniform(math.pi * .6, math.pi * 1.4)
+        made.append(beam('reed_stray', (math.cos(a) * .05, math.sin(a) * .05, -rng.uniform(.03, .12)),
+                         (math.cos(a) * .06, math.sin(a) * .06, .2), .012, material, 3, 1))
+    # Lay it over on its side, plumes toward `heading`, resting on the ground or on `lift`.
+    turn = (Matrix.Translation(Vector((at[0], at[1], r * .8 + lift)))
+            @ Matrix.Rotation(heading, 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'Y')
+            @ Matrix.Translation(Vector((0, 0, -length / 2))))
+    for o in made:
+        # A beam carries its own turn: fold it into the mesh before laying the bundle down.
+        o.data.transform(o.matrix_basis)
+        o.matrix_basis = Matrix.Identity(4)
+        o.data.transform(turn)
+        o.data.update()
+
+
+def reed_bundle():
+    """Reeds cut for mats and screens: two bundles laid side by side and a third across them."""
+    rng = random.Random(8101)
+    cut_reeds((-.02, -.13, 0), .06, 1.5, 'reed_cut', rng)
+    cut_reeds((.05, .13, 0), -.05, 1.42, 'reed_cut', rng)
+    cut_reeds((0, 0, 0), .16, 1.46, 'reed_cut_pale', rng, lift=.15)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -353,6 +408,8 @@ def build():
         kit_common.export_static('grain_heap', str(OUT), report=shaded, strength=.32)
         threshing_sledge()
         kit_common.export_static('threshing_sledge', str(OUT), report=shaded, strength=.36)
+        reed_bundle()
+        kit_common.export_static('reed_bundle', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

@@ -1,6 +1,6 @@
 # Asset production
 
-The 114 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
+The 115 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
 
 `tools/blender/generate_kit.py` creates a separate workshop scene, preserves unrelated scenes, and writes only the workshop and its dependencies to `assets/source/galilee-kit.blend`. `rigging.py` supplies character skeletons and clips. Geometry uses meters, flat shading and matte materials, applied mesh transforms, selected-object export, and glTF Y-up coordinates.
 
@@ -296,7 +296,7 @@ The same recipe builds `lampstand`: a clay oil lamp, its nozzle to the front, on
 
 ## Wheat, sheaves, vines and the threshing floor
 
-`tools/blender/crops.py` builds six static props for sown ground and the harvest, modelled and reviewed through Blender MCP and rebuilt headlessly with:
+`tools/blender/crops.py` builds seven static props for sown ground, the harvest and the reed-cutting, modelled and reviewed through Blender MCP and rebuilt headlessly with:
 
 ```sh
 npm run assets:build:crops
@@ -316,4 +316,6 @@ Three more furnish Nain's threshing floor. The floor itself is not a model: it i
 - `grain_heap` (336 triangles, **22,288 bytes**): winnowed grain in a clean heap, with a banded wooden measure filled level beside it, a scoop dropped at its foot and a few spilt handfuls.
 - `threshing_sledge` (280 triangles, **20,520 bytes**): four heavy planks turned up at the nose under two battens, flints showing along the worn edges, and the draw rope thrown down ahead of it with its bar.
 
-Only the roadside farm loads the wheat and sheaves, which leaves it 43,400 bytes of its 768 KiB allowance; only the Galilean road loads the vine, which with the dry-stone wall its sheepfold is built of (6,896 bytes, a model the catalog already had) leaves it 400,128; and only Nain's gate loads the threshing furniture (and now the rock), which with the two door awnings and the cypresses it now shares with Capernaum's lanes leaves it 231,692. With them the **114-model catalog totals 6,576,596 bytes (6.27 MiB)** against the unchanged 7.5 MiB cap.
+Only the roadside farm loads the wheat and sheaves, which leaves it 43,400 bytes of its 768 KiB allowance; only the Galilean road loads the vine, which with the dry-stone wall its sheepfold is built of (6,896 bytes, a model the catalog already had) leaves it 400,128; and only Nain's gate loads the threshing furniture (and now the rock), which with the two door awnings and the cypresses it now shares with Capernaum's lanes leaves it 231,692. With them the 114-model catalog totalled 6,576,596 bytes (6.27 MiB).
+
+A seventh prop from the same recipe is `reed_bundle` (492 triangles, **35,276 bytes**): three bundles of reeds cut at the shore, two laid side by side and a paler one across them, each bound twice, a few stalks slipped out past the butts and the dark plumes left on and hanging. It was modelled and looked at through Blender MCP from the game's angle and from the side, where the first plumes read as sharpened stakes and were made fuller, fattest toward the tip and drooping, and then rebuilt headlessly; the other six crop models came out byte for byte as they were. Only the reed landing loads it, with a rolled mat the catalog already had, which leaves that region 429,712 bytes of its allowance. The **115-model catalog totals 6,611,872 bytes (6.31 MiB)** against the unchanged 7.5 MiB cap.

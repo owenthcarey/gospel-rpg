@@ -66,6 +66,26 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
         scale: 1.2 - (i % 2) * 0.1,
       })),
       { asset: 'split_rock', x: 8, z: 12 },
+      // Reeds are cut here for the mats and screens of the villages: three bundles laid in
+      // a row to dry above the west shore, a screen new made and stood up beside them, and
+      // a mat rolled to go.
+      ...[0.12, -0.08, 0.2].map((rotation, i) => ({
+        asset: 'reed_bundle' as const,
+        x: -11.5,
+        z: i,
+        rotation,
+        scale: 1.2,
+        blocks: { width: 1.4, depth: 0.3 },
+      })),
+      { asset: 'reed_screen', x: -10, z: 4, rotation: -0.35, blocks: { width: 1.2, depth: 0.3 } },
+      {
+        asset: 'mat_rolled',
+        x: -10,
+        z: -1,
+        y: 0.19,
+        rotation: 0.6,
+        blocks: { width: 0.3, depth: 0.3 },
+      },
     ],
   },
   'sheltered-cove': {

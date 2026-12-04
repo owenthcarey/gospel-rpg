@@ -185,3 +185,58 @@ test('Nain keeps a threshing floor that is drawn, mapped, examined and walked on
   expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
   expect(errors).toEqual([]);
 });
+
+for (const scene of [
+  {
+    name: 'the road keeps its flock in a sheepfold',
+    save: 'v7-road-investigation',
+    region: 'galilean-road',
+    // Just outside the gap in the fold's north wall.
+    position: { x: -9, z: -7 },
+    assets: ['low_wall', 'sheep', 'olive'],
+  },
+  {
+    name: 'the reed landing dries its cut reeds',
+    save: 'v11-reed-rock-crossing-low',
+    region: 'reed-landing',
+    // Between the row of bundles and the path up from the pier.
+    position: { x: -8, z: 2 },
+    assets: ['reed_bundle', 'reed_screen', 'mat_rolled'],
+  },
+] as const)
+  test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const { state } = parseSave(
+      JSON.parse(await readFile(`tests/fixtures/saves/${scene.save}.json`, 'utf8')),
+    );
+    expect(state.region).toBe(scene.region);
+    await ready(page, { ...state, position: scene.position });
+    await dismiss(page);
+    await settled(page);
+    const before = await exported(page);
+    await dismiss(page);
+
+    const canvas = page.locator('#game-canvas');
+    for (const quality of ['high', 'low']) {
+      await page.getByRole('button', { name: 'Settings and saves' }).click();
+      await page.locator('[data-setting="quality"]').selectOption(quality);
+      await dismiss(page);
+      await settled(page);
+      await canvas.press('F3');
+      const drawn = (asset: string) =>
+        page.locator(`.asset-diagnostics [data-asset="${asset}"] td`).nth(2);
+      for (const asset of scene.assets)
+        await expect
+          .poll(async () => Number(await drawn(asset).textContent()), { message: asset })
+          .toBeGreaterThan(0);
+      const calls = page.locator('.diagnostics-table tr', { hasText: 'drawCalls' }).locator('td');
+      expect(Number(await calls.textContent())).toBeLessThanOrEqual(quality === 'high' ? 300 : 130);
+      await dismiss(page);
+    }
+
+    const after = await exported(page);
+    // Scenery changes no journey data: only the clock may differ.
+    expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
+    expect(errors).toEqual([]);
+  });

@@ -207,6 +207,7 @@ describe('ordinary village activity and budgets', () => {
         const added =
           {
             'sheltered-cove': ['campfire'],
+            'reed-landing': ['reed_bundle', 'mat_rolled'],
             'roadside-farm': ['sheaf', 'wheat'],
             'galilean-road': ['vine', 'low_wall'],
             'nain-gate': [

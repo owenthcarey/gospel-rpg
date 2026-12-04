@@ -70,6 +70,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     name: 'Threshing sledge',
     text: 'Heavy boards set with flints, dragged round over the crop.',
   },
+  reed_bundle: { name: 'Cut reeds', text: 'Reeds cut and bound to dry, for mats and screens.' },
   vine: { name: 'Vines', text: 'In full leaf. The grapes are set, but small and green yet.' },
   sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
   wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },

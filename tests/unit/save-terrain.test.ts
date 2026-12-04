@@ -34,6 +34,7 @@ describe('scenery added since saves existed', () => {
     ['v7-road-complete', 'threshing_sledge'],
     ['v7-road-complete', 'grain_heap'],
     ['v7-road-complete', 'straw_heap'],
+    ['v11-reed-rock-crossing-low', 'reed_bundle'],
   ] as const)('%s still loads from where a %s now stands', (name, asset) => {
     const state = fixture(name);
     const layout = campaignLayout(state.region)!;
@@ -65,6 +66,7 @@ describe('scenery added since saves existed', () => {
       'galilean-road': 'v7-road-investigation',
       'nain-gate': 'v7-road-complete',
       'sheltered-cove': 'v9-cove-berthed',
+      'reed-landing': 'v11-reed-rock-crossing-low',
     } as const;
     let covered = 0;
     for (const [region, layout] of Object.entries({ ...roadLayouts, ...lakeLayouts })) {
@@ -150,6 +152,11 @@ describe('scenery added since saves existed', () => {
       'nain-gate 7,-9 1x1',
       'nain-gate 9,-8 1x1',
       'nain-gate 11,-10 1x1',
+      'reed-landing -11.5,0 1.4x0.3',
+      'reed-landing -11.5,1 1.4x0.3',
+      'reed-landing -11.5,2 1.4x0.3',
+      'reed-landing -10,4 1.2x0.3',
+      'reed-landing -10,-1 0.3x0.3',
       'sheltered-cove -1.5,8.5 1.2x1.2',
     ]);
   });
