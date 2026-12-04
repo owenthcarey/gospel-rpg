@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A loom by the gathering house door · 2026-12-03
+
+Ruth sews in the lanes' courtyard and talks of thread, and dear blue thread at that, but nothing in the lanes was ever woven. An upright warp-weighted loom now leans on the front of the gathering house between its corner and the post by its door: two uprights and a cloth beam, the cloth woven down from the beam with a band of blue, the warp below it split by the shed and heddle rods into bundles, each held taut by a clay weight, and a ball of wool and a spindle in front. Ruth now says the cloth is two spans from done.
+
+The model is new, `loom`, the thirteenth prop of the crops recipe: 616 triangles and 37,956 bytes, built and looked at through Blender MCP and then in the game. The headless rebuild left the other twelve models byte for byte as they were. The first placement went by the house's obstacle, whose edge is at z 11; the game showed only one upright poking out past the house's corner, because the large house is drawn at 1.3 times its size and its front stands at z 10.31. The loom was narrowed from 1.9 m to 1.34 m to fit between the corner and the door's marker post and set against the wall as drawn, and one of the four mats along the house front, which lay under its weights, was dropped. The lanes have 31,368 bytes of their allowance left, and the catalog is 121 models and 6,801,444 bytes (6.49 MiB).
+
+The loom closes two cells through `Decor.blocks`; the lanes' saves are not judged against their walkable ground. `tests/unit/loom.test.ts` reads the GLB, and reads `house_large.glb` to find where the wall really is. It checks that the loom is taller than a person with its blue high in the woven cloth; that it leans back, its back within 10 cm of the wall and never in it, all of it clear of the corner and the marker post; that it closes only its two cells, stands over them, and leaves the door and every cell reached from the house before still reached; that it keeps off the lanes, places, gateways, the landing bench, Amos's walks and the animals; and that the lanes load it, it answers Examine and Ruth speaks of it. `tests/unit/solid-scenery.test.ts` lists the cells with the lanes' others, and `tests/e2e/field.spec.ts` gained a case for it.
+
 ## A hand mill in Hannah's bakehouse · 2026-12-03
 
 The bakehouse had an oven, a table, sacks of flour and shelves of bread, and nothing to make the flour with. A household hand mill now sits on its cloth in the corner left of the door: two round basalt stones, the upper with its feed hole and a peg, flour gathered round their foot and a bowl of grain beside them. Hannah now says the flour won't grind itself.

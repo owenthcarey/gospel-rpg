@@ -46,6 +46,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     name: 'Hand mill',
     text: 'Two basalt stones. Grain goes in the top; flour comes out the side.',
   },
+  loom: {
+    name: 'Loom',
+    text: 'A loom leaned on the wall. Clay weights hold the threads taut.',
+  },
   olive_mill: {
     name: 'Olive mill',
     text: 'A basalt millstone. It crushes the olives before they go to the press.',

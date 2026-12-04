@@ -259,6 +259,14 @@ for (const scene of [
     position: { x: -2, z: -4 },
     assets: ['hand_mill', 'oven', 'flour_sack'],
   },
+  {
+    name: 'a loom leans on the gathering house front beside its door',
+    save: 'v6-living-capernaum',
+    region: 'capernaum-lanes',
+    // Below the house front, with the loom just to the north.
+    position: { x: 2, z: 8 },
+    assets: ['loom', 'house_large', 'doorway'],
+  },
 ] as const)
   test(`${scene.name}, drawn at both qualities within the draw budget`, async ({ page }) => {
     const errors: string[] = [];

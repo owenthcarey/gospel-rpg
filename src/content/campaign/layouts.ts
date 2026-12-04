@@ -158,6 +158,17 @@ export const districtLayout: ExplorationLayout = {
       rotation: Math.PI,
       blocks: { width: 3, depth: 1.6 },
     },
+    // A household's upright loom leaned on the house front, between its corner and the door,
+    // the cloth on it half woven: Ruth's thread goes into it, and its blue band is the dear
+    // blue she speaks of. The house is set large, so its wall stands well out from its
+    // obstacle's edge, at z 10.31.
+    {
+      asset: 'loom',
+      x: 2.62,
+      z: 10.33,
+      rotation: Math.PI,
+      blocks: { width: 1.2, depth: 0.5 },
+    },
     ...[-20, 20].flatMap((x) =>
       [-15, -5, 7, 19].map((z, i) => ({
         asset: i % 2 ? ('house' as const) : ('house_large' as const),
@@ -173,7 +184,9 @@ export const districtLayout: ExplorationLayout = {
       z: i % 2 ? -19 : 18,
       scale: 1.3,
     })),
-    ...[-4.5, -1.5, 1.5, 4.5].map((x) => ({
+    // Mats laid out along the house front, one each side of the door and one each side of
+    // the loom.
+    ...[-4.5, 1.5, 4.5].map((x) => ({
       asset: 'landing_mat' as const,
       x: x + 5,
       z: 9.8,

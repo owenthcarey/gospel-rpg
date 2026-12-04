@@ -15,6 +15,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'Needle, thread and patience.',
     'The courtyard is cool in the shade.',
     'Blue thread is dear this season.',
+    'Two spans more and the cloth is done.',
   ],
   hannah: [
     'There’s always room at the table.',
