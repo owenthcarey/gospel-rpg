@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Hosted checks at `5b4296e`, and what was cancelled · 2026-12-03
+
+The hosted run on `5b4296e` (the town inside Nain's gate, the solid scenery and the third review's fixes) ended with 218 checks passed, 27 cancelled and the closing `verify` check failed. No test failed. Each cancelled job was read step by step: on every one, `npx playwright install --with-deps chromium` took between 22 and 25 minutes where it usually takes under one, and the job was stopped at its 25-minute limit, either still inside the install or seconds into its tests. `verify` fails whenever any job did not pass. The run says nothing against the build, and nothing for the 27 groups it did not finish; the next push runs them all again.
+
 ## A fig tree by the spring and outside Nain · 2026-12-03
 
 Every tree on the road to Nain was an olive or a cypress. A fig now stands north-east of the spring on the Galilean road, between the trail and the road, and another west of the road outside Nain's gate where the flock grazes: broader than it is tall, a pale trunk forking low, three-pointed leaves round the edge of its crown and the year's first figs on its limbs.
