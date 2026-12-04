@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Ways to Capernaum's doors · 2026-12-04
+
+Three of Capernaum's houses stood in the grass with no way to their doors. The corner house in the west had none within eight paces; the shore path stopped short of the palm with the house behind it unreached; and the big house by the olive faced the tree across a strip of grass. The shore path now bends round the palm to that house's doorstep. A lane runs west off the shore road, past the awning door and the cypress, round to the corner house. A short way runs out from the big house's door to the road. The paths stay cosmetic, so walking and saves are unchanged, and the minimap and footsteps follow them. Reviewed in game from both sides of the corner houses; `tests/unit/village-paths.test.ts` holds every door but the market house's, whose stall stands before it.
+
 ## Where the reed landing's paths run out · 2026-12-04
 
 Both ends of the reed landing's path stopped in open grass: the top short of the bench under the olive, and the way out to the open shore at nothing, though the open shore's narration speaks of a low resting bench with a view. A second `stone_seat` now stands at the end of the way to the open shore, turned to the water, and a narrower way is worn on from the top of the path to the bench. Reviewed in game from the pier; `tests/unit/stone-seat.test.ts` holds both, and saves made where the seat stands still load.
