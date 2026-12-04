@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A gate of palings across the lanes' passage · 2026-12-04
+
+The gate that closes the lanes' passage until the cart is moved was three flat rails between two posts. The walls kit now builds `gate` as two leaves of split palings cut to points, on rails with a brace, hung on rough posts by rope and tied shut. It was reviewed through Blender MCP with back faces culled, so every face is seen to look outward from both sides of the passage; the first draft's palings were too even and read as a garden picket fence, so their widths, heights and points were roughened, and its 28,684 bytes were brought to 23,376 with fewer, wider palings.
+
+`tests/unit/gate.test.ts` checks that it keeps the first gate's span, depth and height, that at least twelve palings stand across it with their points above their shoulders, and that the leaves meet with a gap between them. The exploration-contact, activity-motion, NPC clearance and companion-leash tests, which load the gate, pass unchanged. The lanes keep 28,980 bytes of their allowance. The catalog is 121 models and 6,878,472 bytes (6.56 MiB).
+
 ## Bread in a cloth, a net for the boat, and the satchel to match · 2026-12-04
 
 The bread for the road was a pale slab with three octahedra on it, which read as gems, and the folded net was eight sticks across five, which read as a pallet. The crops kit now builds `bread_bundle` as three round loaves in a linen cloth woven with a blue stripe, gathered up round them and knotted on top, and `net_folded` as a net folded in three, its mesh on the top fold, cork floats along the back and stone sinkers along the front. Both were modelled and reviewed through Blender MCP: the first bread drew its cloth up into a tent over a stack of loaves with the knot's ends standing out like antlers, and the second hid the loaves inside a closed parcel, so the cloth was opened over them; the first net was flat boards under a waffle and cost 81,800 bytes, so its folds were rounded and its grid, floats and sinkers made coarser.

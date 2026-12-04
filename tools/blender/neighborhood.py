@@ -35,6 +35,7 @@ box('roof_earth', (0, 0, 0), (6, 6, .18), 'roof')
 for x in [-2, 0, 2]:
     beam('beam', (x, -3, -.16), (x, 3, -.16), .09, 'wood')
 export('roof_panel')
+# (The gate that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for x in [-1.4, 1.4]:
     beam('gatepost', (x, 0, 0), (x, 0, 1.25), .08, 'wood')
 for z in [.3, .7, 1.1]:

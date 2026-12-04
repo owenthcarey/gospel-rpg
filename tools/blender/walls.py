@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Eleven static props that replace the Capernaum kit's first models of the same names, which the full
+Twelve static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -24,7 +24,9 @@ with a square box for a mouth; it is clay laid up in coils on a stone hearth wit
 sooty mouth. `doorway`, from the Capernaum kit, was two plain posts under a slab that read as a
 blank sign; it is a gateway of plastered jambs dressed in quoins under a lintel of poles.
 `terrace_wall`, from the road kit, was twenty-four bevelled blocks in rows; it is laid like the
-low wall, in field stones under flat capstones. Each keeps its first model's size, so everything
+low wall, in field stones under flat capstones. `gate`, from the Capernaum kit, was three flat
+rails between two posts; it is two leaves of pointed palings on rails and a brace, hung on rough
+posts with rope and tied shut. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -94,9 +96,13 @@ WALL_PALETTE = {
     'oven_soot': ('oven_soot', (.22, .14, .09)),
     'oven_dark': ('oven_inside', (.06, .04, .03)),
     'oven_ash': ('oven_ash', (.58, .56, .52)),
+
+    'paling': ('gate_paling', (.50, .38, .22)),
+    'paling_pale': ('gate_paling_pale', (.60, .48, .30)),
+    'gate_rail': ('gate_rail', (.33, .23, .13)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker', 'oven', 'doorway', 'terrace_wall')
+           'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -832,6 +838,60 @@ def doorway():
     box('door_coping', (0, 0, 2.88), (2 * DOOR_SIDE + .06, .42, .12), 'sandstone', .025)
 
 
+# The first gate: two posts 2.8 m apart and 1.25 m high, its rails across the passage between them.
+GATE_POST = 1.4
+GATE_HEIGHT = 1.25
+
+
+def outward_prism(front, thick, key):
+    """A flat board cut to the outline `front` (x, z, from its foot round), `thick` deep behind
+    the plane y=0, every face turned outward; its foot, on the rail, is left open."""
+    centre = Vector((sum(x for x, _ in front) / len(front), thick / 2, sum(z for _, z in front) / len(front)))
+    near = [Vector((x, 0, z)) for x, z in front]
+    far = [Vector((x, thick, z)) for x, z in front]
+    faces = [near, far] + [[near[k], near[k + 1], far[k + 1], far[k]] for k in range(1, len(front) - 1)] + \
+        [[near[-1], near[0], far[0], far[-1]]]
+    polys = []
+    for corners in faces:
+        mid = sum(corners, Vector()) / len(corners)
+        normal = (corners[1] - corners[0]).cross(corners[2] - corners[0])
+        polys.append((corners if normal.dot(mid - centre) > 0 else list(reversed(corners)), key))
+    return polys
+
+
+def gate():
+    """A field gate across a passage: two leaves of split palings cut to points, nailed to a rail
+    top and bottom with a brace between, hung on rough posts by rope and tied shut in the middle."""
+    rng = random.Random(7307)
+    box, beam = kit_common.box, kit_common.beam
+    for side in (-1, 1):
+        beam('gate_post', (side * GATE_POST, 0, 0), (side * GATE_POST, 0, GATE_HEIGHT), .072, 'roof_beam', 7, .85)
+    polys = []
+    pitch, width, thick = .18, .14, .028
+    for side in (-1, 1):
+        inner, outer = side * .03, side * (GATE_POST - .09)
+        span = abs(outer - inner)
+        count = round(span / pitch)
+        for k in range(count):
+            mid = inner + side * (k + .5) * span / count
+            x0, x1 = mid - width / 2 + rng.uniform(-.012, .008), mid + width / 2 + rng.uniform(-.008, .012)
+            top = 1.04 + rng.uniform(-.05, .05)
+            point = top + rng.uniform(.05, .1)
+            outline = [(x0, .08), (x1, .08), (x1, top), ((x0 + x1) / 2 + rng.uniform(-.025, .025), point), (x0, top)]
+            polys += outward_prism(outline, thick, 'paling_pale' if rng.random() < .4 else 'paling')
+        # Rails behind the palings, top and bottom, and a brace from the hinge foot up to the latch.
+        for z in (.3, .92):
+            box('gate_rail', ((inner + outer) / 2, thick + .022, z), (span, .044, .09), 'gate_rail')
+        beam('gate_brace', (outer, thick + .016, .34), (inner + side * .08, thick + .016, .88), .034, 'gate_rail', 4, 1)
+        # Rope hung over the post at the top and the foot, the gate's hinges.
+        for z in (.3, .92):
+            box('gate_hinge', (side * (GATE_POST - .05), .0, z), (.15, .155, .05), 'well_rope')
+    faces_mesh('gate_palings', polys)
+    # Tied shut over the two middle palings.
+    box('gate_tie', (0, thick / 2, .98), (.17, .1, .045), 'well_rope')
+    box('gate_tie', (0, thick / 2, .9), (.15, .095, .035), 'well_rope')
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -864,6 +924,8 @@ def build():
         kit_common.export_static('doorway', str(OUT), report=shaded)
         terrace_wall()
         kit_common.export_static('terrace_wall', str(OUT), report=shaded)
+        gate()
+        kit_common.export_static('gate', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
