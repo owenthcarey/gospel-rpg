@@ -278,7 +278,7 @@ That command exports the eight GLBs and runs `pack_palette.py`, `prune_channels.
 
 **Rig and clips.** Quadrupeds use eleven rigid joints (`root`, `body`, `neck`, `head`, `tail`, four legs and two ears); the hen uses nine, with two legs and two wings; the duck uses seven, with wings and no legs. Each exports exactly `Idle`, `Walk` and `Graze` at 30 fps, keyed every other frame. One `Walk` cycle covers the stride recorded in `content/wildlife.ts`, so the game advances it by ground actually covered. `Graze` lowers the head to the ground and raises it again; the hen pecks, the duck tips forward until only its tail shows, and the dog sniffs the ground with its tail wagging. The gull has eight joints (two to a wing) and shorter clips of 48, 16 and 64 frames: `Idle` is a glide on set wings, `Walk` one wingbeat and `Graze` a look down at the water. The cat stands only to walk: its `Idle` and `Graze` are both seated, rump on the ground with the forelegs straight, the hind legs folded under and the tail curled round one flank, and `Graze` raises a forepaw to be washed. Because the cat is grown, the offsets its pose moves bones by are multiplied by `CAT_SIZE` as well.
 
-**Contract.** `src/content/assets.ts` lists them as `kind: 'creature'` with a 900-triangle cap. `tests/unit/assets.test.ts` requires one skin, one primitive, the three clips, a mesh named `<id>_mesh`, movement in `Walk`, a lowered head in `Graze` and stillness in `Idle`. The models are 62,028 (goat), 65,244 (sheep), 67,832 (donkey), 49,032 (hen), 49,948 (duck), 62,760 (dog), 28,364 (gull) and 63,432 (cat) bytes; the **106-model catalog totals 6,367,464 bytes (6.07 MiB)** against the unchanged 7.5 MiB cap. Capernaum shows six of the eight kinds (its flocks are sheep; goats keep to the road, the farm and the landings, and the cat to the bakehouse, the lanes and the farm, which have room for it), which leaves its download **784,200 bytes** over the RFC-010 inventory: 2,232 bytes inside the 768 KiB regional allowance, so the gull's clips hold every channel still that does not need to move.
+**Contract.** `src/content/assets.ts` lists them as `kind: 'creature'` with a 900-triangle cap. `tests/unit/assets.test.ts` requires one skin, one primitive, the three clips, a mesh named `<id>_mesh`, movement in `Walk`, a lowered head in `Graze` and stillness in `Idle`. The models are 62,028 (goat), 65,244 (sheep), 67,832 (donkey), 49,032 (hen), 49,948 (duck), 62,760 (dog), 28,364 (gull) and 63,432 (cat) bytes; the **106-model catalog totals 6,367,464 bytes (6.07 MiB)** against the unchanged 7.5 MiB cap. Capernaum shows six of the eight kinds (its flocks are sheep; goats keep to the road, the farm and the landings, and the cat to the bakehouse, the lanes and the farm, which have room for it), which left its download **784,200 bytes** over the RFC-010 inventory (784,732 since the field stone was rebuilt): 2,232 bytes inside the 768 KiB regional allowance, so the gull's clips hold every channel still that does not need to move.
 
 ## Shore fire and lamp
 
@@ -334,13 +334,13 @@ The thirteenth is `loom` (616 triangles, **37,956 bytes**): an upright warp-weig
 
 ## The lake's edges
 
-`tools/blender/shore.py` builds three props that replace the lake kit's first models of the same names (`crossing.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:
+`tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:
 
 ```sh
 npm run assets:build:shore
 ```
 
-Like the other small kits it exports only its own GLBs and finishes them alone, and the full `npm run assets:build` runs it after the lake kit, so its exports are the ones that ship. The source scene is `assets/source/shore-kit.blend` and a build report goes to ignored `artifacts/shore/`. Each model keeps within its first one's footprint, so no placement moved.
+Like the other small kits it exports only its own GLBs and finishes them alone, and the full `npm run assets:build` runs it after the lake kit and the trees, so its exports are the ones that ship. The source scene is `assets/source/shore-kit.blend` and a build report goes to ignored `artifacts/shore/`. Each model keeps within its first one's footprint, so no placement moved.
 
 `reed_bank` (760 triangles, **45,948 bytes**) was a pale faceted mound with thirteen stems standing in rows, and from the game camera it read as a stone with sticks stuck in it. It is now a bed of live reeds: a low smear of dark wet mud whose skirt runs on down into the ground, so on a shore that falls to the water no hard side shows; thirty stems in two greens, thickest in the middle and leaning out a little; brown cattail heads on every third; and twenty-four long blades arching out round the edge and drooping at the tip. It costs the three regions that load it 15,088 bytes more each.
 
@@ -348,7 +348,9 @@ Like the other small kits it exports only its own GLBs and finishes them alone, 
 
 `split_rock` (180 triangles, **16,872 bytes**) was two bare twenty-face spheres in linen and sandstone, which read as a pair of crystals standing on the island. It is now two worn limestone stones: each a finer sphere knocked out of round, broken off low across its shoulders on a slant, its face toward the gap a flat cliff and its broad sides worn flat, in three pale shades with greyer tops and lichen. The journal still calls them two pale stone faces, so they stay pale. Each stands where it stood, the taller still over two metres, on the same base, and the gap between them is as narrow as before, so the walk-in and staging around them hold. It costs the open water and the reed landing 10,444 bytes more each.
 
-The evening cove has 246,316 bytes of its allowance left, the open water 433,052 and the reed landing 404,180. `tests/unit/shore.test.ts` reads all three GLBs and holds the build order.
+`rock` (55 triangles, **5,232 bytes**) is the field stone set along Capernaum's beach and the lake's edges, round the threshing floor at Nain, by the spring and in the storm's cove. It was a bare twenty-face sphere of sandstone with a basalt one at its foot, which read as a nugget or a gem, and cutting a twenty-face sphere's top off only leaves a regular pentagon. The big stone is now a block of seven uneven sides, bedded below the ground, broadest a little above it and drawn in to a low, off-centre crown, in three sandstone shades, greyer on top; the basalt one at its foot is tipped off true and broken flat. Both keep their first size and place, and it costs every region that loads it 532 bytes more.
+
+Capernaum has 1,700 bytes of its allowance left, the evening cove 245,784, the open water 432,520 and the reed landing 403,648. `tests/unit/shore.test.ts` reads all four GLBs and holds the build order.
 
 ## The road's marks
 
@@ -364,4 +366,4 @@ It exports and finishes only its own GLBs, and the full `npm run assets:build` r
 
 `spring_marker` (632 triangles, **40,980 bytes**) was a dark box standing in the middle of a round basin. The spring now lies in a ring of fitted stones, dark water in a sunk bed, with the dark basalt stone standing at the back of the ring in the first one's place and height and the branch scratched pale on both its faces. The water is on the side the road comes by.
 
-`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 326,336 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,931,936 bytes (6.61 MiB)** against the unchanged 7.5 MiB cap.
+`tests/unit/markers.test.ts` reads both GLBs and holds the build order. The road has 325,804 bytes of its allowance left and the roadside farm, which has a small pair by its shelter, 19,640. The **121-model catalog totals 6,932,468 bytes (6.61 MiB)** against the unchanged 7.5 MiB cap.

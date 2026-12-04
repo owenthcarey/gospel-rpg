@@ -153,6 +153,7 @@ try:
     export('reeds')
 
     # Rock: a faceted field stone with a smaller companion, same footprint as before.
+    # (The rock that ships is the shore kit's, `shore.py`, which the full build runs later.)
     rng = random.Random(5501)
     jitter(ico('shore_stone', (0, 0, .22), (.62, .5, .42), 'sandstone', 1), rng, .06)
     jitter(ico('shore_stone_small', (.42, -.2, .09), (.2, .17, .14), 'stone', 1), rng, .03)

@@ -1,10 +1,12 @@
 """The lake's edges: what grows in the shallows and what stands out into the water.
 
-Three static props that replace the lake kit's first models of the same names, which the full
-build exports earlier (`crossing.py`), so these are the ones that ship. `reed_bank` is a bed
-of live reeds on wet mud, and `cove_headland` is a spine of tumbled basalt running out into
-the lake with scrub in its cracks; `split_rock` keeps the first one's shapes exactly and is
-weathered limestone now rather than flat linen. Each keeps within its first model's footprint.
+Four static props that replace first models of the same names, which the full build exports
+earlier (the lake kit's `crossing.py`, and `vegetation.py` for the rock), so these are the ones
+that ship. `reed_bank` is a bed of live reeds on wet mud, and `cove_headland` is a spine of
+tumbled basalt running out into the lake with scrub in its cracks; `split_rock` is two worn
+limestone stones either side of its gap, and `rock`, the field stone set along every shore and
+round the threshing floor, is a sandstone block broken flat across the top. Each keeps within
+its first model's footprint.
 Run through Blender MCP or `npm run assets:build:shore`. Existing user scenes are preserved.
 """
 import hashlib
@@ -48,8 +50,13 @@ SHORE_PALETTE = {
     'split_lime_light': ('split_rock_limestone_light', (.75, .71, .60)),
     'split_lime_worn': ('split_rock_limestone_worn', (.57, .55, .48)),
     'split_lichen': ('split_rock_lichen', (.48, .51, .31)),
+    # The field stone: the first one's sandstone, a shade darker on some faces, greyer on top
+    # where the weather has had it, and a basalt companion at its foot.
+    'field_sand': ('field_stone_sandstone', (.56, .46, .30)),
+    'field_sand_dark': ('field_stone_sandstone_dark', (.47, .38, .25)),
+    'field_sand_worn': ('field_stone_sandstone_worn', (.60, .55, .44)),
 }
-EXPORTS = ('reed_bank', 'cove_headland', 'split_rock')
+EXPORTS = ('reed_bank', 'cove_headland', 'split_rock', 'rock')
 # The first headland's reach: this far either side of its spine and along it, and no higher.
 HEADLAND_HALF_WIDTH = 1.45
 HEADLAND_HALF_LENGTH = 3.7
@@ -222,6 +229,51 @@ def split_rock():
                 poly.material_index = rng.choice((0, 0, 1, 2))
 
 
+def field_rock():
+    """The field stone, set along every shore, round the threshing floor and in the storm's cove.
+    It was a bare twenty-face sphere of sandstone with a basalt one at its foot, which read as a
+    nugget or a gem, and cutting a twenty-face sphere's top off only leaves a pentagon. Now the
+    big stone is a block of seven uneven sides, bedded below the ground, broadest a little above
+    it and drawn in to a low, off-centre crown, in three shades, greyer on top; the basalt one
+    at its foot is tipped off true and broken flat. Both keep their first size and place."""
+    rng = random.Random(5501)
+    sides = 7
+    # (height, share of the stone's breadth) for each ring, from below the ground to the crown.
+    rings = ((-.12, .86), (.2, 1.0), (.44, .74))
+    turns = [(i + rng.uniform(-.28, .28)) * math.tau / sides for i in range(sides)]
+    reach = [rng.uniform(.84, 1.08) for _ in range(sides)]
+    verts = []
+    for height, share in rings:
+        for a, r in zip(turns, reach):
+            k = share * r * rng.uniform(.95, 1.04)
+            verts.append((.6 * k * math.cos(a), .48 * k * math.sin(a), height + rng.uniform(-.05, .05)))
+    # The crown: off to one side and only a little above the shoulder, so it reads as a worn top.
+    verts.append((rng.uniform(-.1, .1), rng.uniform(-.08, .08), .53))
+    faces = []
+    for ring in range(len(rings) - 1):
+        for i in range(sides):
+            j = (i + 1) % sides
+            faces.append((ring * sides + i, ring * sides + j, (ring + 1) * sides + j, (ring + 1) * sides + i))
+    top = len(verts) - 1
+    shoulder = (len(rings) - 1) * sides
+    faces += [(shoulder + i, shoulder + (i + 1) % sides, top) for i in range(sides)]
+    stone = mesh('field_stone', verts, faces, 'field_sand')
+    for key in ('field_sand_dark', 'field_sand_worn'):
+        stone.data.materials.append(kit_common.M[key])
+    for poly in stone.data.polygons:
+        poly.material_index = 2 if poly.normal.z > .6 else rng.choice((0, 0, 1))
+    small = kit_common.ico('field_stone_small', (.42, -.2, .09), (1, 1, 1), 'stone', 1)
+    turn = (Matrix.Rotation(rng.uniform(-.45, .45), 3, 'X')
+            @ Matrix.Rotation(rng.uniform(-.45, .45), 3, 'Y'))
+    for v in small.data.vertices:
+        c = turn @ v.co
+        c.x = c.x * .2 + rng.uniform(-.02, .02)
+        c.y = c.y * .17 + rng.uniform(-.02, .02)
+        c.z = min(c.z * .14, .08)
+        v.co = c
+    small.data.update()
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -239,6 +291,8 @@ def build():
         kit_common.export_static('cove_headland', str(OUT), report=shaded, strength=.4)
         split_rock()
         kit_common.export_static('split_rock', str(OUT), report=shaded)
+        field_rock()
+        kit_common.export_static('rock', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/shore-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

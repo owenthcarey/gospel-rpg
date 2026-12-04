@@ -111,15 +111,58 @@ describe('The split rock is two worn pale stones, not crystals', () => {
   });
 });
 
-it('the shore kit builds all three, after the lake kit, so its exports are the ones that ship', () => {
+const field = modelVertices('rock');
+
+describe('The field stone is a bedded block, not a gem', () => {
+  it('keeps the first stone’s footprint and height', () => {
+    for (const v of field) {
+      expect(Math.abs(v.x)).toBeLessThan(0.7);
+      expect(Math.abs(v.z)).toBeLessThan(0.6);
+    }
+    const top = Math.max(...field.map((v) => v.y));
+    expect(top).toBeGreaterThan(0.45);
+    expect(top).toBeLessThan(0.7);
+  });
+
+  it('is sandstone in several shades with a basalt stone at its foot', () => {
+    const sand = field.filter((v) => v.color[0] > v.color[2] * 1.3);
+    expect(sand.length).toBeGreaterThan(field.length / 2);
+    const shades = new Set(
+      sand.map((v) =>
+        v.color
+          .slice(0, 3)
+          .map((c) => c.toFixed(2))
+          .join(),
+      ),
+    );
+    expect(shades.size).toBeGreaterThan(3);
+    expect(field.some((v) => v.color[0] < 0.35 && v.color[0] <= v.color[2] * 1.15)).toBe(true);
+  });
+
+  it('has an uneven outline and a low crown rather than a point', () => {
+    // A twenty-face sphere has five corners round its shoulder; this has seven, unevenly set.
+    const big = field.filter((v) => v.y > 0.3);
+    const corners = new Set(big.map((v) => `${v.x.toFixed(2)},${v.z.toFixed(2)}`));
+    expect(corners.size).toBeGreaterThanOrEqual(8);
+    const top = Math.max(...big.map((v) => v.y));
+    const shoulder = big.filter((v) => v.y < top - 0.001);
+    expect(top - Math.max(...shoulder.map((v) => v.y))).toBeLessThan(0.15);
+  });
+});
+
+it('the shore kit builds all four, after the lake kit and the trees, so its exports ship', () => {
   const build = readFileSync('tools/build_assets.py', 'utf8');
-  expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland', 'split_rock'\]/);
+  expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland', 'split_rock', 'rock'\]/);
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
-  // The lake kit is part of the main kit, which runs before every recipe in this list.
+  // The lake kit is part of the main kit, which runs before every recipe in this list; the
+  // first rock is the vegetation recipe's, which must run before this one.
   expect(order).toContain("'shore.py'");
+  expect(order.indexOf("'vegetation.py'")).toBeGreaterThan(-1);
+  expect(order.indexOf("'vegetation.py'")).toBeLessThan(order.indexOf("'shore.py'"));
   const recipe = readFileSync('tools/blender/shore.py', 'utf8');
   expect(recipe).toMatch(/^def reed_bank\(\):/m);
   expect(recipe).toMatch(/^def cove_headland\(\):/m);
   expect(recipe).toMatch(/^def split_rock\(\):/m);
+  expect(recipe).toMatch(/^def field_rock\(\):/m);
   expect(readFileSync('tools/blender/crops.py', 'utf8')).not.toMatch(/def reed_bank/);
 });
