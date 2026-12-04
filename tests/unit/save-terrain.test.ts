@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import {
+  campaignLayout,
+  decorFootprints,
+  layoutObstacles,
+} from '../../src/content/campaign/layouts';
+import { lakeLayouts } from '../../src/content/lake/layouts';
+import { roadLayouts } from '../../src/content/road/layouts';
+import { WalkGrid } from '../../src/game/pathfinding';
+import type { GameState, Point } from '../../src/game/types';
+import { makeSave, parseSave } from '../../src/persistence/schema';
+
+const fixture = (name: string): GameState =>
+  parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+/** The grid the game walks on, with everything that stands in the region today. */
+function runtime(state: GameState): WalkGrid {
+  const layout = campaignLayout(state.region)!;
+  return new WalkGrid(layoutObstacles(state), layout.terrain, layout.bounds.min, layout.bounds.max);
+}
+
+/**
+ * A road or lake save is refused unless its traveler stands on open, reachable ground, and
+ * that is judged against each layout's own `obstacles`. Scenery added later must therefore
+ * close ground through `Decor.blocks`, which only the running game reads: otherwise a
+ * journey saved on the spot would be thrown away as damaged.
+ */
+describe('scenery added since saves existed', () => {
+  it.each([
+    ['v9-cove-berthed', 'campfire'],
+    ['v8-living-galilee-complete', 'sheaf'],
+  ] as const)('%s still loads from where a %s now stands', (name, asset) => {
+    const state = fixture(name);
+    const layout = campaignLayout(state.region)!;
+    const pieces = layout.decor.filter((d) => d.asset === asset);
+    expect(pieces.length).toBeGreaterThan(0);
+    const grid = runtime(state);
+    let covered = 0;
+    for (const piece of pieces)
+      for (const dx of [-1, 0, 1])
+        for (const dz of [-1, 0, 1]) {
+          const position: Point = { x: Math.round(piece.x) + dx, z: Math.round(piece.z) + dz };
+          // Saved there before the piece existed: the journey is still accepted whole.
+          const loaded = parseSave(makeSaveAt(state, position)).state;
+          expect(loaded.position).toEqual(position);
+          if (grid.walkable(position)) continue;
+          covered++;
+          // The game then stands the traveler on open ground a step away.
+          const beside = grid.nearest(position)!;
+          expect(grid.walkable(beside)).toBe(true);
+          expect(Math.hypot(beside.x - position.x, beside.z - position.z)).toBeLessThan(2.5);
+        }
+    // The piece does close ground in the game itself.
+    expect(covered).toBeGreaterThan(0);
+  });
+
+  it('closes ground only through decor, never by adding to a layout that judges saves', () => {
+    // The standing-place contract of every road and lake region, as it was before any of
+    // this scenery. A change here refuses saves: give new scenery `blocks` instead.
+    const contract = Object.fromEntries(
+      Object.entries({ ...roadLayouts, ...lakeLayouts }).map(([region, layout]) => [
+        region,
+        createHash('sha256').update(JSON.stringify(layout.obstacles)).digest('hex').slice(0, 12),
+      ]),
+    );
+    expect(contract).toMatchInlineSnapshot(`
+      {
+        "galilean-road": "324ce87462d5",
+        "galilee-water": "3302a4425d26",
+        "nain-gate": "f012962ba4d6",
+        "reed-landing": "e8b1ffcd5132",
+        "roadside-farm": "7944e4c1137a",
+        "sheltered-cove": "7b7954416c6f",
+      }
+    `);
+    // And what has been added is all decor with a footprint of its own.
+    const added = Object.entries({ ...roadLayouts, ...lakeLayouts }).flatMap(([region, layout]) =>
+      decorFootprints(layout.decor).map((o) => `${region} ${o.x},${o.z} ${o.width}x${o.depth}`),
+    );
+    expect(added).toEqual([
+      'roadside-farm -11.6,-9.9 0.9x0.9',
+      'roadside-farm -10.7,-12.2 0.9x0.9',
+      'sheltered-cove -1.5,8.5 1.2x1.2',
+    ]);
+  });
+});
+
+function makeSaveAt(state: GameState, position: Point) {
+  // Written as a file would be, without passing the new position through today's checks first.
+  const save = JSON.parse(JSON.stringify(makeSave(state))) as { state: { position: Point } };
+  save.state.position = position;
+  return save;
+}

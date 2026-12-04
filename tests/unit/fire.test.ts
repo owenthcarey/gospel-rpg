@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
 import { neighborhoodPlaces } from '../../src/content/campaign/places';
 import { explorationAssets } from '../../src/content/inventories';
 import { sceneryExamine } from '../../src/content/scenery-examine';
+import { newGame } from '../../src/game/types';
 import { bakehouseLayout, houseLayout } from '../../src/content/campaign/layouts';
 import {
   FLAMES,
@@ -177,9 +178,10 @@ describe('the fire in the scene', () => {
     // Against a wall, off the floor people cross, with an obstacle on it.
     expect(houseLayout.terrain(lamp!)).toBe(true);
     expect(Math.min(6 - Math.abs(lamp!.x), 6 - lamp!.z)).toBeLessThan(1.2);
+    expect(lamp!.blocks!.width).toBeLessThanOrEqual(0.8);
     expect(
-      houseLayout.obstacles.some(
-        (o) => 'width' in o && o.x === lamp!.x && o.z === lamp!.z && o.width <= 0.8,
+      layoutObstacles({ ...newGame(), region: 'gathering-house' }).some(
+        (o) => o.x === lamp!.x && o.z === lamp!.z && o.width === lamp!.blocks!.width,
       ),
     ).toBe(true);
     // The nozzle is turned to the room: the wick is nearer the middle than the stand is.
@@ -226,9 +228,11 @@ describe('the fire in the scene', () => {
     expect(fires).toHaveLength(1);
     const [fire] = fires;
     // Nobody walks through it: an obstacle sits exactly on it.
+    expect(fire!.blocks!.width).toBeGreaterThanOrEqual(1);
+    expect(fire!.blocks!.width).toBeLessThanOrEqual(1.6);
     expect(
-      cove.obstacles.some(
-        (o) => 'width' in o && o.x === fire!.x && o.z === fire!.z && o.width >= 1 && o.width <= 1.6,
+      layoutObstacles({ ...newGame(), region: 'sheltered-cove' }).some(
+        (o) => o.x === fire!.x && o.z === fire!.z && o.width === fire!.blocks!.width,
       ),
     ).toBe(true);
     // And it is off every path.

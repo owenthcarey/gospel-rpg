@@ -151,12 +151,18 @@ export const houseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
   terrain: (p) => Math.abs(p.x) < 6 && p.z > -7 && p.z < 6,
-  obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3), wall(2.6, 5.3, 0.7, 0.7)],
+  obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3)],
   decor: [
     ...roomDecor(),
     // A lamp on its stand by the far wall, its nozzle turned to the room. In the far corner
     // it stood behind the roof-beams marker, which hangs high and took its clicks.
-    { asset: 'lampstand', x: 2.6, z: 5.3, rotation: Math.PI },
+    {
+      asset: 'lampstand',
+      x: 2.6,
+      z: 5.3,
+      rotation: Math.PI,
+      blocks: { width: 0.7, depth: 0.7 },
+    },
     { asset: 'bench', x: -4, z: 2, rotation: Math.PI / 2 },
     { asset: 'bench', x: 4, z: 2, rotation: Math.PI / 2 },
     { asset: 'stool', x: 0, z: 4.5 },
