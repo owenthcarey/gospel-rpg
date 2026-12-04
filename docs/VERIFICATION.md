@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The ground under the split rock · 2026-12-04
+
+The split rock's two pale faces stood on a grey pad, the base in plain stone, which on the island and at the reed landing read as concrete. The shore kit now lumps the base a little and turfs it in the grass's green, keeping its shape and reach, so the stones stand up out of the ground. A scatter of fallen rubble was tried round their feet and dropped: it doubled the model and barely showed. Reviewed in game on the island and at the landing; the navigation and staging tests that hold its shape pass unchanged.
+
 ## The mud under the reeds · 2026-12-04
 
 The reed beds at the landing and the cove stood on a ten-sided slab of dark mud wider than the reeds, which on the shore's slope stood out level over the water with a wall under it and read as a planter. The shore kit now builds the mud as a smaller dome with a ragged edge, its skirt flaring down into the ground. Reviewed in game at the reed landing and the cove, where the downhill side reads as a bank of mud running into the water; `tests/unit/shore.test.ts` still holds it within the first footprint and dark.

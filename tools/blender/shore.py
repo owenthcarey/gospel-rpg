@@ -50,6 +50,8 @@ SHORE_PALETTE = {
     'split_lime_light': ('split_rock_limestone_light', (.75, .71, .60)),
     'split_lime_worn': ('split_rock_limestone_worn', (.57, .55, .48)),
     'split_lichen': ('split_rock_lichen', (.48, .51, .31)),
+    # The turf grown over the ground round their feet.
+    'split_grass': ('split_rock_grass', (.17, .25, .08)),
     # The field stone: the first one's sandstone, a shade darker on some faces, greyer on top
     # where the weather has had it, and a basalt companion at its foot.
     'field_sand': ('field_stone_sandstone', (.56, .46, .30)),
@@ -220,7 +222,13 @@ def split_rock():
             v.co.y = max(-size[1] * .8, min(size[1] * .8, v.co.y))
         o.data.update()
         shards.append(o)
-    kit_common.ico('split_base', (0, .25, .06), (1.35, .95, .18), 'stone')
+    # The base keeps the first one's reach, but it is a low lumpy mound turfed over round their
+    # feet, so they stand up out of the ground and not off a grey pad poured round them.
+    base = kit_common.ico('split_base', (0, .25, .06), (1.35, .95, .18), 'split_grass')
+    for v in base.data.vertices:
+        if v.co.z > -.1:
+            v.co.z *= rng.uniform(.6, 1.15)
+    base.data.update()
     for o in shards:
         for key in ('split_lime_light', 'split_lime_worn', 'split_lichen'):
             o.data.materials.append(kit_common.M[key])
