@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Ruth's pouch and the spare cord · 2026-12-04
+
+Ruth says her pouch has blue edging and that she sews two small stitches together with a little space after them, but the pouch was a box with a blue lid, which read as a lunch box, and the spare cord for the landing bench was thirty-seven short beams laid in rings, which cost more than the pouch. The crops kit now builds `sewing_pouch` as a soft linen bag drawn shut on a cord under a cuff of her blue edging, her paired stitches round its front, and `lashing_cord` as one length of cord coiled in loose turns.
+
+`tests/unit/pouch.test.ts` checks that the pouch keeps the first one's size, linen below and the blue edging at its top, with six stitches across the front of the cuff in pairs with a space after each, and that the cord lies as low and as wide as the first coil for fewer bytes. The pouch is 388 triangles and 25,076 bytes, 6,512 more than the first, and the cord 430 triangles and 27,020 bytes, 14,604 fewer; every region carries both, and keeps 8,092 bytes more of its allowance, the roadside farm 11,188 and Capernaum 18,968. The catalog is 121 models and 6,988,744 bytes (6.66 MiB).
+
 ## Shelves for jars and bowls, and Ruth's mending · 2026-12-04
 
 Examine calls the bakehouse's and the gathering house's shelves shelves for jars and bowls, but they were three bare boards on two posts. The crops kit now builds `shelf` on four rough posts with two-plank boards, and keeps the household's bowls, juglets, a bowl of olives, a lidded jar and a folded cloth at the boards' ends, clear of the middles where the game sets the bread, the jugs and the rolled mat. In the same room Ruth's mending cloth, a pale block on a bigger board with a blue band and white ticks along one edge, read as a spiral notebook; it is now folded cloth on a low wicker tray, bordered in blue on every side with her paired stitches along the hem, as Hannah describes it.

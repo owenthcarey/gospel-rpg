@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
+Thirty static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -16,7 +16,8 @@ mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Medite
 a slatted crate, `palm` a date palm, `market` a market stall with the day's goods on it and
 `courtyard_planter` a stone trough of herbs and
 `door_awning` a striped cloth over a doorway, laid on two poles, and `shelf` the household's
-shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray.
+shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray,
+`sewing_pouch` her pouch drawn shut under a blue cuff, and `lashing_cord` a coil of spare cord.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -170,7 +171,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth')
+           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1282,6 +1283,68 @@ def mending_cloth():
         beam('mend_thread', a, b, .006, 'mend_blue', 4, 1)
 
 
+def sweep(name, points, radius, material, sides=5):
+    """A rope or cord: a tube swept along a path of points, one piece from end to end."""
+    points = [Vector(p) for p in points]
+    verts, faces = [], []
+    for k, p in enumerate(points):
+        ahead = points[min(k + 1, len(points) - 1)] - points[max(k - 1, 0)]
+        ahead.normalize()
+        side = ahead.cross(Vector((0, 0, 1)))
+        side = (side if side.length > 1e-4 else Vector((1, 0, 0))).normalized()
+        up = side.cross(ahead)
+        for n in range(sides):
+            angle = n * math.tau / sides
+            verts.append(p + (side * math.cos(angle) + up * math.sin(angle)) * radius)
+    for k in range(len(points) - 1):
+        for n in range(sides):
+            a, b = k * sides + n, k * sides + (n + 1) % sides
+            faces.append((a, b, b + sides, a + sides))
+    return mesh(name, verts, faces, material)
+
+
+def sewing_pouch():
+    """Ruth's sewing pouch: a soft linen bag drawn shut on a cord under a cuff of the blue edging
+    she sews, her two short stitches and a space round it in pale thread."""
+    rng = random.Random(5521)
+    # Flattened a little, as a bag full of soft things sits where it is put down, and creased.
+    body = [(0, .13, .09), (.06, .2, .13), (.18, .21, .14), (.27, .15, .1), (.305, .085, .06)]
+    lathe('pouch_body', body, 'sack', 10, smooth=False, cap_top=False,
+          wobble=lambda a, r: .07 * math.cos(3 * a + r) if 0 < r < 4 else 0)
+    lathe('pouch_base', [(0, .13, .09)], 'sack_shade', 10, smooth=False, cap_bottom=False)
+    # The cuff above the drawstring, its mouth gathered shut in a frill.
+    cuff = [(.305, .085, .06), (.34, .12, .085), (.385, .15, .1), (.37, .04, .03)]
+    lathe('pouch_cuff', cuff, 'mend_blue', 10, smooth=False, cap_bottom=False,
+          wobble=lambda a, r: .13 * math.cos(5 * a) if r == 2 else 0)
+    sweep('pouch_cord', [(math.cos(a) * .09, math.sin(a) * .064, .305) for a in
+                         [k * math.tau / 10 for k in range(11)]], .012, 'rope', 4)
+    # The ends of the drawstring hang down the front, knotted.
+    for dx in (-.025, .025):
+        end = (dx * 2.4, -.17, .16 + rng.uniform(-.01, .01))
+        sweep('pouch_cord', [(dx, -.065, .305), (dx * 1.8, -.12, .25), end], .012, 'rope', 4)
+        jitter_lump(ico_lump('pouch_knot', end, (.022, .022, .022), 'rope', rng), rng, .003)
+    # Her stitches round the front of the cuff: two short ones together, then a space.
+    for centre in (-.85, -.1, .65):
+        for d in (0, .2):
+            a = -math.pi / 2 + centre + d
+            x, y = math.cos(a), math.sin(a)
+            beam('pouch_stitch', (x * .118, y * .084, .337), (x * .138, y * .094, .367), .007, 'mend_thread', 4, 1)
+
+
+def lashing_cord():
+    """A coil of spare cord, laid down in a few loose turns, one end left free to tie."""
+    path = []
+    turns = 2.93
+    for k in range(int(turns * 14) + 1):
+        t = k / 14
+        a = t * math.tau
+        r = .16 + .035 * t
+        path.append((math.cos(a) * r, math.sin(a) * r, .025 + .02 * t))
+    # The free end runs on from the last turn, off along the ground.
+    path += [(.3, -.03, .03), (.37, .07, .025)]
+    sweep('spare_cord', path, .022, 'rope', 5)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1603,6 +1666,10 @@ def build():
         kit_common.export_static('shelf', str(OUT), report=shaded, strength=.36)
         mending_cloth()
         kit_common.export_static('mending_cloth', str(OUT), report=shaded, strength=.34)
+        sewing_pouch()
+        kit_common.export_static('sewing_pouch', str(OUT), report=shaded, strength=.34)
+        lashing_cord()
+        kit_common.export_static('lashing_cord', str(OUT), report=shaded, strength=.3)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
