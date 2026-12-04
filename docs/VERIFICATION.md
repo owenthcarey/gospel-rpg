@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A seat at the cove lookout · 2026-12-04
+
+The evening cove's path east from the camp ran out in open grass at the quiet lookout, with nothing there to say why it went that way. The shore kit now builds `stone_seat`, a long flat stone laid across two squat ones in the field stone's sandstone, and it stands just past the path's end, turned across it to face the headland and the water, closing its ground through its placement so saves made there still load. Reviewed in game from the camp and at the lookout, where it reads as a stone bench beside the boulder; `tests/unit/stone-seat.test.ts` holds its shape and place, and the lookout and every other place stay reachable.
+
 ## The ground under the split rock · 2026-12-04
 
 The split rock's two pale faces stood on a grey pad, the base in plain stone, which on the island and at the reed landing read as concrete. The shore kit now lumps the base a little and turfs it in the grass's green, keeping its shape and reach, so the stones stand up out of the ground. A scatter of fallen rubble was tried round their feet and dropped: it doubled the model and barely showed. Reviewed in game on the island and at the landing; the navigation and staging tests that hold its shape pass unchanged.

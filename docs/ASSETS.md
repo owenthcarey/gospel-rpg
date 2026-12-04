@@ -1,6 +1,6 @@
 # Asset production
 
-The 121 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
+The 122 checked-in GLBs, fifteen matching WebP portraits and thirteen transparent item sprites are ready to use. RFC-011 rebuilt the whole catalog through Blender MCP with baked shading, new people and vegetation; see [A World in Light](#a-world-in-light-rfc-011) below. Blender is needed only for rebuilding. The chapter kits were produced and inspected through Blender MCP with **Blender 5.2.1 LTS**. The Road to Nain workshop and eleven affected exports were recreated through MCP after restoring its addon connection; see the [rebuild record](verification/road-to-nain-mcp.json). No external models, textures or generation services are required.
 
 `tools/blender/generate_kit.py` creates a separate workshop scene, preserves unrelated scenes, and writes only the workshop and its dependencies to `assets/source/galilee-kit.blend`. `rigging.py` supplies character skeletons and clips. Geometry uses meters, flat shading and matte materials, applied mesh transforms, selected-object export, and glTF Y-up coordinates.
 
@@ -408,7 +408,7 @@ The last three are the household's furniture, `worktable` (144 triangles, **9,82
 
 ## The lake's edges
 
-`tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), modelled and reviewed through Blender MCP and rebuilt headlessly with:
+`tools/blender/shore.py` builds four props that replace first models of the same names, the lake kit's (`crossing.py`) and the rock from the trees' recipe (`vegetation.py`), and a fifth of its own, modelled and reviewed through Blender MCP and rebuilt headlessly with:
 
 ```sh
 npm run assets:build:shore
@@ -424,7 +424,9 @@ Like the other small kits it exports only its own GLBs and finishes them alone, 
 
 `rock` (55 triangles, **5,232 bytes**) is the field stone set along Capernaum's beach and the lake's edges, round the threshing floor at Nain, by the spring and in the storm's cove. It was a bare twenty-face sphere of sandstone with a basalt one at its foot, which read as a nugget or a gem, and cutting a twenty-face sphere's top off only leaves a regular pentagon. The big stone is now a block of seven uneven sides, bedded below the ground, broadest a little above it and drawn in to a low, off-centre crown, in three sandstone shades, greyer on top; the basalt one at its foot is tipped off true and broken flat. Both keep their first size and place, and it costs every region that loads it 532 bytes more.
 
-Capernaum has 1,700 bytes of its allowance left, the evening cove 245,784, the open water 432,520 and the reed landing 403,648. `tests/unit/shore.test.ts` reads all four GLBs and holds the build order.
+`stone_seat` (164 triangles, **14,076 bytes**) is new, and stands where the evening cove's path runs out at the lookout, which had nothing to show for it but the end of the path. It is a long flat stone laid across two squat ones, as a shepherd or a fisherman sets one to sit and watch the water: an oblong slab with its corners knocked off and its edges rounded under, a little over knee high, in the field stone's sandstone, paler on top where it has been sat on; two small stones fallen at its foot and a lump of turf round its legs. It closes 0.7 by 1.7 metres, turned across the path's end to face the headland, through its placement alone, so saves made there still load.
+
+Capernaum has 1,700 bytes of its allowance left, the evening cove 231,708, the open water 432,520 and the reed landing 403,648. `tests/unit/shore.test.ts` reads all five GLBs and holds the build order, and `tests/unit/stone-seat.test.ts` the seat's shape and place.
 
 ## The road's marks
 

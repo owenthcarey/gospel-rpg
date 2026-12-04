@@ -236,6 +236,14 @@ for (const scene of [
     assets: ['fish_rack', 'amphora', 'landing_pier'],
   },
   {
+    name: 'a stone seat waits where the cove path runs out at the lookout',
+    save: 'v9-cove-berthed',
+    region: 'sheltered-cove',
+    // At the end of the path east from the camp, with the seat just past it.
+    position: { x: 6, z: 4 },
+    assets: ['stone_seat', 'cove_headland', 'rock'],
+  },
+  {
     name: 'an olive mill stands by the road up into the lanes',
     save: 'v6-living-capernaum',
     region: 'capernaum-lanes',

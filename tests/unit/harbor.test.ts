@@ -206,7 +206,7 @@ describe('ordinary village activity and budgets', () => {
         // larger houses, listed among their scenery.
         const added =
           {
-            'sheltered-cove': ['campfire', 'fish_rack'],
+            'sheltered-cove': ['campfire', 'fish_rack', 'stone_seat'],
             'reed-landing': ['reed_bundle', 'mat_rolled'],
             'roadside-farm': ['sheaf', 'wheat', 'beehive'],
             'galilean-road': ['vine', 'low_wall', 'fig_tree'],

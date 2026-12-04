@@ -116,6 +116,15 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       // landing, and the salt jar it was dressed from.
       { asset: 'fish_rack', x: -5, z: -2, rotation: 0.05, blocks: { width: 2, depth: 0.5 } },
       { asset: 'amphora', x: -3, z: -3, scale: 0.9, blocks: { width: 0.6, depth: 0.6 } },
+      // Where the path runs out at the lookout, a seat of field stones set to look out over the
+      // headland to the open water.
+      {
+        asset: 'stone_seat',
+        x: 8.8,
+        z: 4.4,
+        rotation: Math.PI / 2 + 0.12,
+        blocks: { width: 0.7, depth: 1.7 },
+      },
     ],
   },
 };

@@ -67,6 +67,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   reed_bank: { name: 'Reeds', text: 'A thick bank of reeds along the shore.' },
   rock: { name: 'Rocks', text: 'Field stones, bedded too deep for anyone to shift.' },
   split_rock: { name: 'Rock', text: 'A boulder cracked clean in two.' },
+  stone_seat: {
+    name: 'Stone seat',
+    text: 'A flat stone laid across two others. A good place to watch the water.',
+  },
   cove_headland: { name: 'Headland', text: 'A rocky point sheltering the cove.' },
   lampstand: { name: 'Lamp', text: 'A clay lamp on its stand, where it lights the whole room.' },
   campfire: { name: 'Fire', text: 'Driftwood, well alight. Someone means to cook supper.' },

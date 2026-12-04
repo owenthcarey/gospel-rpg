@@ -150,9 +150,11 @@ describe('The field stone is a bedded block, not a gem', () => {
   });
 });
 
-it('the shore kit builds all four, after the lake kit and the trees, so its exports ship', () => {
+it('the shore kit builds all five, after the lake kit and the trees, so its exports ship', () => {
   const build = readFileSync('tools/build_assets.py', 'utf8');
-  expect(build).toMatch(/'--shore': \['reed_bank', 'cove_headland', 'split_rock', 'rock'\]/);
+  expect(build).toMatch(
+    /'--shore': \['reed_bank', 'cove_headland', 'split_rock', 'rock', 'stone_seat'\]/,
+  );
   const order = build.match(/for recipe in \[([^\]]*)\]/)![1]!;
   // The lake kit is part of the main kit, which runs before every recipe in this list; the
   // first rock is the vegetation recipe's, which must run before this one.
@@ -164,5 +166,6 @@ it('the shore kit builds all four, after the lake kit and the trees, so its expo
   expect(recipe).toMatch(/^def cove_headland\(\):/m);
   expect(recipe).toMatch(/^def split_rock\(\):/m);
   expect(recipe).toMatch(/^def field_rock\(\):/m);
+  expect(recipe).toMatch(/^def stone_seat\(\):/m);
   expect(readFileSync('tools/blender/crops.py', 'utf8')).not.toMatch(/def reed_bank/);
 });

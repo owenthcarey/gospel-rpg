@@ -2,11 +2,12 @@
 
 Four static props that replace first models of the same names, which the full build exports
 earlier (the lake kit's `crossing.py`, and `vegetation.py` for the rock), so these are the ones
-that ship. `reed_bank` is a bed of live reeds on wet mud, and `cove_headland` is a spine of
+that ship, and a fifth of its own: `stone_seat`, a flat stone laid across two others at the
+evening cove's lookout. `reed_bank` is a bed of live reeds on wet mud, and `cove_headland` is a spine of
 tumbled basalt running out into the lake with scrub in its cracks; `split_rock` is two worn
 limestone stones either side of its gap, and `rock`, the field stone set along every shore and
-round the threshing floor, is a sandstone block broken flat across the top. Each keeps within
-its first model's footprint.
+round the threshing floor, is a sandstone block broken flat across the top. Each of the four keeps
+within its first model's footprint.
 Run through Blender MCP or `npm run assets:build:shore`. Existing user scenes are preserved.
 """
 import hashlib
@@ -58,7 +59,7 @@ SHORE_PALETTE = {
     'field_sand_dark': ('field_stone_sandstone_dark', (.47, .38, .25)),
     'field_sand_worn': ('field_stone_sandstone_worn', (.60, .55, .44)),
 }
-EXPORTS = ('reed_bank', 'cove_headland', 'split_rock', 'rock')
+EXPORTS = ('reed_bank', 'cove_headland', 'split_rock', 'rock', 'stone_seat')
 # The first headland's reach: this far either side of its spine and along it, and no higher.
 HEADLAND_HALF_WIDTH = 1.45
 HEADLAND_HALF_LENGTH = 3.7
@@ -284,6 +285,54 @@ def field_rock():
     small.data.update()
 
 
+def slab(name, at, half, thick, material, rng, chip=.12):
+    """A flat stone, split along its bed: an oblong with its corners knocked off, its edges
+    rounded under a little and no two sides quite straight."""
+    corners = ((1, 1), (-1, 1), (-1, -1), (1, -1))
+    outline = []
+    for k, (sx, sy) in enumerate(corners):
+        # Each corner is broken off by a chip of its own size, so the outline is eight sides.
+        c = chip * rng.uniform(.6, 1.4)
+        a = (sx * half[0], sy * half[1] - sy * c) if k % 2 == 0 else (sx * half[0] - sx * c, sy * half[1])
+        b = (sx * half[0] - sx * c, sy * half[1]) if k % 2 == 0 else (sx * half[0], sy * half[1] - sy * c)
+        outline += [a, b]
+    outline = [(x + rng.uniform(-.03, .03), y + rng.uniform(-.02, .02)) for x, y in outline]
+    # (height, share of the outline) from its underside to its worn top.
+    rings = ((0, .9), (thick * .55, 1.0), (thick, .93))
+    verts = []
+    for z, share in rings:
+        for x, y in outline:
+            verts.append((at[0] + x * share, at[1] + y * share, at[2] + z + rng.uniform(-.012, .012)))
+    n = len(outline)
+    faces = [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i)
+             for r in range(len(rings) - 1) for i in range(n)]
+    faces += [tuple(range(n - 1, -1, -1)), tuple(range((len(rings) - 1) * n, len(rings) * n))]
+    return mesh(name, verts, faces, material)
+
+
+def stone_seat():
+    """A seat at the cove's lookout: a long flat stone laid across two squat ones, the way a
+    shepherd or a fisherman makes a place to sit and watch the water, with a stone or two
+    fallen at its foot. In the field stone's sandstone, the seat itself paler and worn smooth
+    on top where it has been sat on."""
+    rng = random.Random(10401)
+    for x, size in ((-.48, (.24, .3, .44)), (.5, (.22, .31, .4))):
+        boulder('seat_leg', (x, rng.uniform(-.02, .02), .1), size, 'field_sand_dark', rng, top=.62, detail=1)
+    top = slab('seat_top', (.02, 0, .34), (.78, .25), .11, 'field_sand_dark', rng)
+    top.data.materials.append(kit_common.M['field_sand'])
+    for poly in top.data.polygons:
+        poly.material_index = 1 if poly.normal.z > .6 else 0
+    # Small stones at its foot, and turf grown up round the legs.
+    for at, size in (((.95, -.28, .04), (.13, .11, .08)), ((-.9, .22, .03), (.09, .08, .06)),
+                     ((.72, .34, .03), (.07, .07, .05))):
+        boulder('seat_stone', at, size, 'field_sand_dark', rng, top=.7, detail=1)
+    base = kit_common.ico('seat_turf', (0, 0, -.02), (1.05, .5, .07), 'split_grass')
+    for v in base.data.vertices:
+        if v.co.z > -.03:
+            v.co.z *= rng.uniform(.5, 1.2)
+    base.data.update()
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -303,6 +352,8 @@ def build():
         kit_common.export_static('split_rock', str(OUT), report=shaded)
         field_rock()
         kit_common.export_static('rock', str(OUT), report=shaded)
+        stone_seat()
+        kit_common.export_static('stone_seat', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/shore-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {
