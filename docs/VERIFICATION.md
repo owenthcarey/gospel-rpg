@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Shelves for jars and bowls, and Ruth's mending · 2026-12-04
+
+Examine calls the bakehouse's and the gathering house's shelves shelves for jars and bowls, but they were three bare boards on two posts. The crops kit now builds `shelf` on four rough posts with two-plank boards, and keeps the household's bowls, juglets, a bowl of olives, a lidded jar and a folded cloth at the boards' ends, clear of the middles where the game sets the bread, the jugs and the rolled mat. In the same room Ruth's mending cloth, a pale block on a bigger board with a blue band and white ticks along one edge, read as a spiral notebook; it is now folded cloth on a low wicker tray, bordered in blue on every side with her paired stitches along the hem, as Hannah describes it.
+
+`tests/unit/shelf.test.ts` checks that the boards stand at the first ones' heights inside their footprint, that the middles stay clear where the game sets its things, and that every board holds clay ware. `tests/unit/mending.test.ts` checks the first tray's footprint, a blue border on all four sides, and six stitches along the near hem in pairs with a space after each. The shelf is 544 triangles and 33,152 bytes, 28,388 more than the first, and the mending 326 triangles and 22,916 bytes, 6,552 more; the bakehouse keeps 388,868 bytes of its allowance and the gathering house 467,900. The catalog is 121 models and 6,996,836 bytes (6.67 MiB).
+
 ## An awning of cloth on poles · 2026-12-04
 
 The awnings over the doors of Capernaum, the lanes, the road and Nain were five flat boards painted in stripes, tilted on two brackets with a rail across their front, so from the game camera they read as a striped plank stuck to the wall. The crops kit now builds `door_awning` as cloth: striped linen and ochre like the market stall's, nailed along a lath over the door and laid over two poles on struts, sagging between them, tied down at the poles' ends and hanging in points over the threshold.

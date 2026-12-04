@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Twenty-six static props. `wheat` is one short length of a sown row, which the game repeats along
+Twenty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -15,7 +15,9 @@ mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Medite
 `worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
 a slatted crate, `palm` a date palm, `market` a market stall with the day's goods on it and
 `courtyard_planter` a stone trough of herbs and
-`door_awning` a striped cloth over a doorway, laid on two poles. Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+`door_awning` a striped cloth over a doorway, laid on two poles, and `shelf` the household's
+shelves with its bowls and jars on them; `mending_cloth` is Ruth's mending folded on a tray.
+Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -150,6 +152,12 @@ CROP_PALETTE = {
     'crate_slat': ('crate_slat', (.50, .36, .20)),
     'crate_post': ('crate_post', (.34, .23, .12)),
     'crate_dark': ('crate_inside', (.12, .08, .05)),
+    'ware': ('shelf_ware', (.58, .32, .17)),
+    'ware_pale': ('shelf_ware_pale', (.74, .56, .38)),
+    'ware_dark': ('shelf_ware_dark', (.36, .20, .11)),
+    # The pouch's blue, from the main kit: the edging is the evidence that ties cloth and pouch.
+    'mend_blue': ('pouch_blue', (.08, .23, .48)),
+    'mend_thread': ('mend_thread', (.90, .86, .74)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -162,7 +170,7 @@ VINE_WIDTH = .62
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
            'shrub', 'landing_mat', 'olive', 'cypress', 'worktable', 'bench', 'stool',
-           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning')
+           'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1161,6 +1169,119 @@ def door_awning():
         mesh('awning_cloth', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
 
 
+# The shelves are as long, as deep and as high as the first ones, and their boards stand where
+# they did: the game sets the bread, the jug and a rolled mat on their middles.
+SHELF_HALF_X = .82
+SHELF_HALF_Y = .26
+SHELF_BOARDS = (.40, .95, 1.50)
+
+
+def shelf():
+    """Rough shelves on four posts against a wall, each board two planks, with the household's
+    bowls, jars, olives and a folded cloth kept at their ends, clear of their middles."""
+    rng = random.Random(6113)
+    post = SHELF_HALF_X - .05
+    for x in (-post, post):
+        for y in (-SHELF_HALF_Y + .04, SHELF_HALF_Y - .04):
+            # Unbarked poles, not squared, each a little out of true.
+            tube('shelf_post', (x, y, 0), (x + rng.uniform(-.015, .015), y, 1.62), .045, .038, 5, 'frame',
+                 turn=rng.uniform(0, 1))
+        # Each end is tied across with a rail under every board.
+        for z in SHELF_BOARDS:
+            open_box('shelf_rail', (x - .03, -SHELF_HALF_Y + .02, z - .1), (x + .03, SHELF_HALF_Y - .02, z - .06),
+                     'frame')
+    for k, z in enumerate(SHELF_BOARDS):
+        for j, (y0, y1) in enumerate(((-SHELF_HALF_Y, -.01), (.01, SHELF_HALF_Y))):
+            # Planks cut by hand: not quite the same length, not quite the same shade.
+            open_box('shelf_board', (-SHELF_HALF_X - rng.uniform(0, .05), y0, z - .055),
+                     (SHELF_HALF_X + rng.uniform(0, .05), y1, z),
+                     'plank_light' if (j + k) % 2 else 'plank')
+
+    def pot(name, x, y, z, rings, material, sides=7):
+        lathe(name, [(z + dz, r, r) for dz, r in rings], material, sides, smooth=False,
+              cap_bottom=False).location = (x, y, 0)
+
+    def bowls(x, y, z, count, inside='ware_dark'):
+        """Bowls stacked one in another: only the top one shows its hollow."""
+        for i in range(count):
+            r = .13 - i * .008
+            last = i == count - 1
+            lathe('shelf_bowl', [(z + i * .035 + dz, r * f, r * f) for dz, f in ((0, .5), (.05, 1), (.065, .96))],
+                  'ware_pale' if i % 2 else 'ware', 7, smooth=False, cap_top=not last,
+                  cap_bottom=False).location = (x + rng.uniform(-.01, .01), y, 0)
+        lathe('shelf_bowl_hollow', [(z + (count - 1) * .035 + .045, r * .9, r * .9)], inside, 7, smooth=False,
+              cap_bottom=False).location = (x, y, 0)
+
+    low, middle, top = SHELF_BOARDS
+    # Bottom: a stack of bowls in the middle, between where the gathering house keeps two jugs.
+    bowls(0, .02, low, 3)
+    # Middle: two juglets at one end; at the other, olives in a bowl set in another.
+    pot('shelf_juglet', -.64, .06, middle, [(0, .05), (.1, .08), (.18, .045), (.24, .03), (.26, .04)], 'ware')
+    pot('shelf_juglet', -.48, -.04, middle, [(0, .04), (.08, .065), (.15, .035), (.2, .025), (.22, .033)],
+        'ware_pale')
+    bowls(.56, .04, middle, 2, 'olive_black')
+    # Top: a lidded store jar at one end, a folded cloth at the other.
+    pot('shelf_jar', .62, .04, top, [(0, .07), (.12, .12), (.25, .1), (.3, .06), (.33, .065)], 'ware')
+    pot('shelf_jar_lid', .62, .04, top + .33, [(0, .075), (.02, .04)], 'ware_pale', 6)
+    for i, (h, w) in enumerate(((.05, .34), (.045, .3))):
+        z = top + i * .05
+        open_box('shelf_cloth', (-.7 + i * .02, -.16 + i * .015, z), (-.7 + i * .02 + w, .14 - i * .015, z + h),
+                 'cloth_blue' if i == 0 else 'cloth')
+
+
+# Ruth's mending keeps the first one's tray footprint, 0.78 m by 0.6 m.
+MEND_HALF_X = .38
+MEND_HALF_Y = .29
+
+
+def mending_cloth():
+    """Ruth's mending, folded on a low wicker tray: a cloth bordered in blue thread with her two
+    short stitches and a space along its hem, one corner fallen over the rim, a needle on top."""
+    rng = random.Random(3307)
+    # The tray: low, woven, a little oval.
+    lathe('mend_tray', [(0, MEND_HALF_X * .9, MEND_HALF_Y * .9), (.06, MEND_HALF_X, MEND_HALF_Y),
+                        (.075, MEND_HALF_X - .015, MEND_HALF_Y - .015)], 'wicker', 10, smooth=False,
+          cap_top=False, cap_bottom=False)
+    lathe('mend_tray_floor', [(.02, MEND_HALF_X * .9, MEND_HALF_Y * .9)], 'mat_binding', 10, smooth=False,
+          cap_bottom=False)
+    # The folds beneath the top layer, their edges showing a shade apart.
+    box('mend_fold', (0, .01, .06), (.5, .36, .07), 'sack_shade', .015)
+    box('mend_fold', (-.01, 0, .1), (.52, .37, .03), 'cloth', .01)
+    # The top layer: a sheet draped over the folds, its hem hanging over their edges and bound in
+    # blue, one corner pulled loose over the tray's rim.
+    xs = (-.29, -.25, -.15, -.05, .05, .15, .25, .29)
+    ys = (-.21, -.17, -.06, .06, .17, .21)
+
+    def at(i, j):
+        x, y = xs[i], ys[j]
+        rim = i in (0, len(xs) - 1) or j in (0, len(ys) - 1)
+        # The top layer lies in soft waves where it was folded.
+        z = (.085 if rim else .125 + .008 * math.cos(x * 15)) + rng.uniform(-.004, .004)
+        if (i, j) == (len(xs) - 1, 0):
+            return Vector((.35, -.265, .065))
+        return Vector((x, y, z))
+
+    grid = [[at(i, j) for j in range(len(ys))] for i in range(len(xs))]
+    tris = {'cloth': [], 'mend_blue': []}
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            edge = i in (0, len(xs) - 2) or j in (0, len(ys) - 2)
+            a, b, c, d = grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]
+            tris['mend_blue' if edge else 'cloth'] += [facing_up(a, b, c), facing_up(a, c, d)]
+    for material, faces in tris.items():
+        verts = [v for t in faces for v in t]
+        mesh('mend_sheet', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(faces))], material)
+    # Her stitches across the blue along the near hem: two short ones together, then a space.
+    for x in (-.19, -.05, .09):
+        for dx in (0, .03):
+            beam('mend_stitch', (x + dx, -.165, .129), (x + dx, -.205, .093), .007, 'mend_thread', 4, 1)
+    # A needle laid on the cloth, its blue thread trailing off over the fold.
+    beam('mend_needle', (-.16, .05, .13), (.02, .11, .13), .005, 'mend_thread', 4, .5)
+    thread = [(-.16, .05, .13), (-.2, .0, .129), (-.21, -.07, .128), (-.25, -.12, .12)]
+    for a, b in zip(thread, thread[1:]):
+        beam('mend_thread', a, b, .006, 'mend_blue', 4, 1)
+
+
 # The planter's trough is as long, as wide and as high as the first one's.
 TROUGH_HALF_X = .48
 TROUGH_HALF_Y = .36
@@ -1478,6 +1599,10 @@ def build():
         kit_common.export_static('courtyard_planter', str(OUT), report=shaded, strength=.36)
         door_awning()
         kit_common.export_static('door_awning', str(OUT), report=shaded, strength=.36)
+        shelf()
+        kit_common.export_static('shelf', str(OUT), report=shaded, strength=.36)
+        mending_cloth()
+        kit_common.export_static('mending_cloth', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

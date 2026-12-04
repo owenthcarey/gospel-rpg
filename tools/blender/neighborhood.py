@@ -58,6 +58,7 @@ for name, width, depth, height in [('worktable', 2, 1.2, .85), ('bench', 2.4, .5
         for y in [-depth*.32, depth*.32]:
             box('leg', (x, y, height/2), (.11, .11, height), 'wood')
     export(name)
+# (The shelf that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for z in [.35, .9, 1.45]:
     box('shelf', (0, 0, z), (1.7, .55, .1), 'lightwood')
 for x in [-.76, .76]:

@@ -24,6 +24,7 @@ for a, b in [((-.23, -.1, .21), (-.04, .08, .22)), ((-.04, .08, .22), (.13, -.02
     beam('blue_thread', a, b, .018, 'blue')
 export('thread_clue')
 
+# (The mending that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('cloth_tray', (0, 0, .04), (.78, .60, .08), 'lightwood', .025)
 box('folded_cloth', (0, 0, .11), (.62, .45, .08), 'cloth', .02)
 box('blue_edging', (0, -.17, .157), (.64, .10, .016), 'blue')
