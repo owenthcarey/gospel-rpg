@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Walls built of stone and plaster · 2026-12-04
+
+The rooms of the gathering house, the bakehouse and the house in the roof account were walled in smooth plastered boxes. The walls kit now builds `room_wall` with coursed basalt along its foot under patched mud plaster, a timber band, pegs and a rough top. Reviewed through Blender MCP from both faces and in all three rooms in game: a patch of fallen plaster on each face first read as a window, then, made ragged, read well on its own but repeated along every row of walls like a vent, so it was taken off. Its first course dipped a centimetre below the floor and was raised. The cutaway still lowers each wall whole.
+
 ## A screen of reeds · 2026-12-04
 
 Examine calls the screen a woven reed screen, but it was square slats between posts, like a fence. The crops kit now builds `reed_screen` as reeds twined together in two rows of cord on two poles, the teal band and ochre knots still on the face toward the seat. Reviewed through Blender MCP from both faces: the first draft, with folded reeds and round twining, cost 57,060 bytes, which would have put Capernaum, the lanes and the farm over their allowances, since every region loads the carried screen; its reeds and twining were made flat strips, to 20,068 bytes. Its reeds' slanted tops read as stakes and were cut nearly level, narrower and more of them. The Galilee staging test still finds both hands within reach of it when carried.

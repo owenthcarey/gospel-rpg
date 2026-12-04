@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Twelve static props that replace the Capernaum kit's first models of the same names, which the full
+Thirteen static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -26,7 +26,9 @@ blank sign; it is a gateway of plastered jambs dressed in quoins under a lintel 
 `terrace_wall`, from the road kit, was twenty-four bevelled blocks in rows; it is laid like the
 low wall, in field stones under flat capstones. `gate`, from the Capernaum kit, was three flat
 rails between two posts; it is two leaves of pointed palings on rails and a brace, hung on rough
-posts with rope and tied shut. Each keeps its first model's size, so everything
+posts with rope and tied shut. `room_wall`, from the presence kit (`presence.py`), was a smooth
+plastered box; it is field stones along its foot under mud plaster laid in patches, with a timber
+band and pegs. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -97,12 +99,19 @@ WALL_PALETTE = {
     'oven_dark': ('oven_inside', (.06, .04, .03)),
     'oven_ash': ('oven_ash', (.58, .56, .52)),
 
+    # A room's walls: mud plaster laid over the stones in patches of three shades, and the
+    # timber band and pegs set in it.
+    'room_plaster': ('room_plaster', (.68, .57, .39)),
+    'room_plaster_pale': ('room_plaster_pale', (.72, .61, .43)),
+    'room_plaster_dark': ('room_plaster_dark', (.62, .51, .34)),
+    'room_timber': ('room_timber', (.36, .25, .13)),
+
     'paling': ('gate_paling', (.50, .38, .22)),
     'paling_pale': ('gate_paling_pale', (.60, .48, .30)),
     'gate_rail': ('gate_rail', (.33, .23, .13)),
 }
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
-           'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate')
+           'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -892,6 +901,56 @@ def gate():
     box('gate_tie', (0, thick / 2, .9), (.15, .095, .035), 'well_rope')
 
 
+# A room's wall keeps the first one's three metres of length and of height and its thickness.
+ROOM_HALF = 1.5
+ROOM_THICK = .15
+ROOM_HEIGHT = 3.0
+ROOM_DADO = (.012, .32, .62, .92)
+
+
+def room_wall():
+    """One wall of a house's room: three courses of basalt field stones along its foot, and
+    above them mud plaster laid on in patches of three shades; a timber band near the top, pegs
+    to hang things on, and a rough plastered top, which shows when the camera looks down into
+    the room. Rooms set walls side by side, so nothing on it is singular enough to repeat."""
+    rng = random.Random(6131)
+    kit_common.box('wall_core', (0, 0, ROOM_DADO[-1] / 2 + .01), (ROOM_HALF * 2, ROOM_THICK * 2, ROOM_DADO[-1] + .02),
+                   'wall_joint')
+    kit_common.box('wall_body', (0, 0, (ROOM_DADO[-1] + ROOM_HEIGHT - .05) / 2),
+                   (ROOM_HALF * 2, ROOM_THICK * 2, ROOM_HEIGHT - .05 - ROOM_DADO[-1]), 'room_plaster')
+    stones(ROOM_HALF, ROOM_THICK, ROOM_DADO, seed=6133)
+    # The plaster: a grid of patches, their seams wandering, each patch a shade of its own.
+    cols, rows = 6, 3
+    low, high = ROOM_DADO[-1] - .01, ROOM_HEIGHT - .05
+    xs = [-ROOM_HALF + k * 2 * ROOM_HALF / cols for k in range(cols + 1)]
+    zs = [low + k * (high - low) / rows for k in range(rows + 1)]
+    polys = []
+    for side in (-1, 1):
+        grid = [[Vector((x + (rng.uniform(-.09, .09) if 0 < i < cols else 0), 0,
+                         z + (rng.uniform(-.08, .08) if 0 < j < rows else 0)))
+                 for j, z in enumerate(zs)] for i, x in enumerate(xs)]
+        for i in range(cols):
+            for j in range(rows):
+                corners = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+                out = ROOM_THICK + .008 + rng.uniform(0, .006)
+                quad = [Vector((c.x, side * out, c.z)) for c in corners]
+                key = rng.choice(('room_plaster', 'room_plaster', 'room_plaster_pale', 'room_plaster_dark'))
+                polys.append((quad if side < 0 else quad[::-1], key))
+    faces_mesh('room_plaster', polys)
+    # The timber band, and two pegs on each face.
+    for side in (-1, 1):
+        kit_common.box('room_band', (0, side * (ROOM_THICK + .02), 2.73), (ROOM_HALF * 2 - .02, .03, .1), 'room_timber')
+        for x in (-.7, .9):
+            kit_common.beam('room_peg', (x, side * (ROOM_THICK + .01), 1.72), (x, side * (ROOM_THICK + .09), 1.75), .018,
+                            'room_timber', 4, .8)
+    # The rough top, lime-plastered and a little uneven.
+    top = kit_common.box('room_top', (0, 0, ROOM_HEIGHT - .03), (ROOM_HALF * 2, ROOM_THICK * 2 + .03, .06), 'room_plaster_pale')
+    for v in top.data.vertices:
+        if v.co.z > 0:
+            v.co.z -= rng.uniform(0, .015)
+    top.data.update()
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -926,6 +985,8 @@ def build():
         kit_common.export_static('terrace_wall', str(OUT), report=shaded)
         gate()
         kit_common.export_static('gate', str(OUT), report=shaded)
+        room_wall()
+        kit_common.export_static('room_wall', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

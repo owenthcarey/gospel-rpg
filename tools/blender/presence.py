@@ -97,6 +97,7 @@ try:
         box('wall_timber_band', (0, side*.163, 2.73), (2.97, .035, .11), 'lightwood')
         box('wall_plaster_border', (0, side*.161, .55), (2.98, .025, .034), 'sandstone')
     export('room_wall')
+    # (The room wall that ships is the walls kit's, `walls.py`, which the full build runs later.)
 
     source_path = ROOT / 'assets/source/presence-kit.blend'
     bpy.data.libraries.write(str(source_path), {scene}, fake_user=True, compress=True)
