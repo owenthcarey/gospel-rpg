@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Forty-eight static props. `wheat` is one short length of a sown row, which the game repeats along
+Forty-nine static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -26,8 +26,9 @@ olive split in two by age; `mat_rolled` is a reed mat rolled and tied, and `net_
 `net_full` the net let down into the lake and hauled up full; `nets` is the drying rack by the
 shore, with the mended net hung over its pole, and `net_workbench` the bench where a torn net
 is mended; `reed_screen` is cut reeds twined into a screen against the wind, and `harbor_bollard` a pierced
-mooring stone of the harbour with a boat's line through it, and `supply_rack` a rack of rough
-poles lashed together, its top split poles laid side by side.
+mooring stone of the harbour with a boat's line through it, `supply_rack` a rack of rough
+poles lashed together, its top split poles laid side by side, and `channel_scoop` a bowl carved
+from one piece of wood on a long handle.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -196,7 +197,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'crate', 'palm', 'market', 'courtyard_planter', 'door_awning', 'shelf', 'mending_cloth', 'sewing_pouch', 'lashing_cord',
            'basket_empty', 'basket_fish', 'bread_basket', 'mooring', 'jug', 'amphora', 'bread_bundle',
            'net_folded', 'bread_board', 'split_olive',
-           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack')
+           'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1650,6 +1651,24 @@ def harbor_bollard():
     kit_common.smooth(sweep('mooring_line', smoothed(path[:8]) + path[8:], .027, 'rope', 5))
 
 
+def channel_scoop():
+    """The scoop for clearing silt from the channel: a shallow bowl carved from one piece of wood,
+    its inside darker and a little wet silt left in it, on a long round handle set into its
+    back. It lies where the first one's box did, its handle along the same line."""
+    # The outside, rounded under; a flat lip; then the inside, darker, down to its floor.
+    lathe('scoop_bowl', [(.01, .07, .1), (.04, .12, .17), (.09, .145, .205), (.12, .15, .215)],
+          'tool', 7, smooth=True, cap_top=False)
+    lathe('scoop_lip', [(.12, .15, .215), (.12, .128, .19)], 'tool', 7, smooth=False, cap_top=False,
+          cap_bottom=False)
+    # Its rings run from the lip down, so its faces look up out of the bowl; the last is its floor.
+    lathe('scoop_inside', [(.12, .128, .19), (.07, .11, .16), (.035, .06, .09)], 'tool_dark', 7,
+          smooth=True, cap_top=True, cap_bottom=False)
+    # The silt left in it, wet and dark, lying toward the front where it was tipped.
+    lathe('scoop_silt', [(.04, .07, .09), (.05, .05, .07), (.055, .0, .0)], 'net_ground', 6, smooth=True,
+          cap_bottom=False, cap_top=False).location = (0, -.03, 0)
+    kit_common.smooth(beam('scoop_handle', (0, .15, .1), (0, .72, .14), .022, 'tool', 5, .85))
+
+
 def supply_rack():
     """A rack to keep things off the ground: four rough poles for legs, two rails lashed along
     them, a brace on each long side, and split poles laid across the rails for its top, each its
@@ -2537,6 +2556,8 @@ def build():
         kit_common.export_static('harbor_bollard', str(OUT), report=shaded, strength=.36)
         supply_rack()
         kit_common.export_static('supply_rack', str(OUT), report=shaded, strength=.34)
+        channel_scoop()
+        kit_common.export_static('channel_scoop', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

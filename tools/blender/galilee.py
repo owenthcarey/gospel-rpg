@@ -44,6 +44,7 @@ box('inlet_bed', (-.90, 0, .08), (.40, .58, .16), 'sandstone')
 box('inlet_band', (-.92, 0, .164), (.08, .52, .008), 'ochre_wrap')
 export('water_basin')
 
+# (The scoop that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('scoop_bowl', (0, 0, .04), (.30, .43, .08), 'lightwood')
 for x in [-.16, .16]:
     box('scoop_side', (x, 0, .09), (.035, .43, .18), 'wood')
