@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Checks on the wheat field and the save fix · 2026-12-03
+
+`npm run check` passes on the final code with 1,948 unit tests in 120 files and the production build. On that build `tests/e2e/field.spec.ts`, `lake.spec.ts`, `campaign.spec.ts` and `wildlife.spec.ts` pass on desktop Chromium (23 of 23), which covers the cove's fire, the house's lamp and the farm's stooks now that they close ground through `Decor.blocks`. Before that change the Galilee, road, wildlife and field specs ran on both projects: 38 passed and one phone case timed out under load and passed alone. Hosted CI passed all 240 checks at `f967a70`, the last push before this batch (the reeds, the gulls under Reduce motion and the first review's fixes).
+
 ## Saves standing where new scenery is · 2026-12-03
 
 Probing the wheat field showed a fault this branch had already pushed. A road or lake save is refused unless its traveler, a waiting companion and every remembered standing place are on open, reachable ground, and that is judged against each layout's own `obstacles`. The cove's fire had been given its obstacle there, so a journey saved on the four cells where the fire now burns, or one that had ever left the cove from them, would have been refused whole as "inconsistent lake travel or Gospel progress"; the farm's stooks would have done the same. The project already had the rule for this ("new furniture is resolved by the runtime grid; the historical save terrain stays valid") and the fire had not followed it.
