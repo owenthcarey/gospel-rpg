@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { assets } from '../../src/content/assets';
+import { GROUND_COVER, assets } from '../../src/content/assets';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { lakeLayouts } from '../../src/content/lake/layouts';
+import { roadLayouts } from '../../src/content/road/layouts';
 import {
   BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
@@ -27,6 +31,39 @@ describe('scenery examine', () => {
     expect(FISHING_SPOT_EXAMINE.text).toMatch(/[.]$/);
     expect(BUTTERFLY_EXAMINE.text).toMatch(/^[A-Z].{8,70}[.]$/);
     expect(BUTTERFLY_EXAMINE.living).toBe(true);
+  });
+
+  it('answers for every piece of scenery set out in every region', () => {
+    // As in the classic games, anything the traveler can see and not otherwise use has a
+    // line. Pieces with a story of their own answer through it; a cut-away roof is the
+    // roof story's own; ground cover is never picked.
+    const regions = [
+      'capernaum-lanes',
+      'gathering-house',
+      'bakehouse',
+      ...Object.keys(roadLayouts),
+      ...Object.keys(lakeLayouts),
+    ];
+    const pieces = [
+      ...regions.flatMap((region) => campaignLayout(region)!.decor.map((d) => ({ region, ...d }))),
+      ...Object.entries(capernaumScenery).flatMap(([region, decor]) =>
+        decor.map((d) => ({ region, ...d })),
+      ),
+    ];
+    expect(pieces.length).toBeGreaterThan(200);
+    const silent = pieces.filter(
+      (d) =>
+        !d.interactionId &&
+        d.cutaway !== 'roof' &&
+        !(GROUND_COVER as readonly string[]).includes(d.asset) &&
+        !d.examine &&
+        !sceneryExamine(d.asset),
+    );
+    expect(silent.map((d) => `${d.region} ${d.asset}`)).toEqual([]);
+    // The two found by this sweep: a basket in the house and on the bakehouse shelf, and the
+    // pale stones by the farm's shelter.
+    expect(sceneryExamine('basket_empty')?.text).toBe('A woven basket, empty for now.');
+    expect(sceneryExamine('terrace_marker')?.name).toBe('Pale stones');
   });
 
   it('leaves the traveler and story people to their own options', () => {

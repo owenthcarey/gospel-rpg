@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Examine for every piece of scenery · 2026-12-03
+
+In the classic games everything the player can see has an Examine line. `tests/unit/scenery-examine.test.ts` now sweeps every piece of decor in the lanes, both houses, every road and lake region and the village scenery, and fails on any that is not a story object, a cut-away roof or ground cover and has no line. It found two: the empty basket in the gathering house's corner and on the bakehouse shelf, now "A woven basket, empty for now.", and the two pale stones by the farm's shelter, which Tamar remembers, now "Two pale stones, a branch scratched on them pointing the way." The road's own pair is Tamar's to inspect and keeps its own options.
+
 ## A loom by the gathering house door · 2026-12-03
 
 Ruth sews in the lanes' courtyard and talks of thread, and dear blue thread at that, but nothing in the lanes was ever woven. An upright warp-weighted loom now leans on the front of the gathering house between its corner and the post by its door: two uprights and a cloth beam, the cloth woven down from the beam with a band of blue, the warp below it split by the shed and heddle rods into bundles, each held taut by a clay weight, and a ball of wool and a spindle in front. Ruth now says the cloth is two spans from done.

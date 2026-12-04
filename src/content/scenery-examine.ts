@@ -77,6 +77,11 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   courtyard_planter: { name: 'Planter', text: 'Herbs growing in a stone planter.' },
   low_wall: { name: 'Wall', text: 'A low dry-stone wall.' },
   terrace_wall: { name: 'Terrace wall', text: 'Stone terraces hold the hillside in place.' },
+  // The farm's pair, by the shelter; the road's own pair is Tamar's to inspect.
+  terrace_marker: {
+    name: 'Pale stones',
+    text: 'Two pale stones, a branch scratched on them pointing the way.',
+  },
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
   gate: { name: 'Gate', text: 'A simple wooden gate.' },
   farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
@@ -109,6 +114,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   mat_rolled: { name: 'Mat', text: 'A woven mat, rolled up for the day.' },
   oar: { name: 'Oar', text: 'A spare oar.' },
   basket_fish: { name: 'Basket', text: 'A basket of the night’s small catch.' },
+  basket_empty: { name: 'Basket', text: 'A woven basket, empty for now.' },
   net_workbench: { name: 'Workbench', text: 'A bench for mending nets, worn smooth by hands.' },
   net_folded: { name: 'Net', text: 'A net, folded and ready for the boat.' },
   net_cast: { name: 'Net', text: 'A net laid out to dry in the sun.' },
