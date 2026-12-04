@@ -68,6 +68,22 @@ describe('A seat at the cove lookout', () => {
       expect(far(animal, seats[0]!) - animal.roam, animal.id).toBeGreaterThan(1);
   });
 
+  it('waits at the reed landing’s open shore too, with a way worn on to the bench', () => {
+    const landing = campaignLayout('reed-landing')!;
+    const [seat, ...more] = landing.decor.filter((d) => d.asset === 'stone_seat');
+    expect(more).toHaveLength(0);
+    const shore = lakePlaces['reed-landing'].find((p) => p.id === 'reed-shore')!;
+    const arm = landing.paths!.find(([a, b]) => a.z === b.z && Math.max(a.x, b.x) === 6)!;
+    expect(seat!.x).toBeGreaterThan(6 + arm[2] / 2);
+    expect(far(seat!, { x: 6, z: arm[0].z })).toBeLessThan(2.5);
+    expect(far(seat!, shore)).toBeLessThan(3.5);
+    expect(Math.abs(Math.cos(seat!.rotation ?? 0))).toBeLessThan(0.2);
+    // The path's top no longer stops in the grass: a way runs on from it to the bench.
+    const bench = landing.decor.find((d) => d.asset === 'bench')!;
+    const way = landing.paths!.find(([a]) => a.x === 0 && a.z === 5)!;
+    expect(far(way[1], bench)).toBeLessThan(1.6);
+  });
+
   it('answers Examine with a line of its own', () => {
     expect(sceneryExamine('stone_seat')).toEqual({
       name: 'Stone seat',

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Where the reed landing's paths run out · 2026-12-04
+
+Both ends of the reed landing's path stopped in open grass: the top short of the bench under the olive, and the way out to the open shore at nothing, though the open shore's narration speaks of a low resting bench with a view. A second `stone_seat` now stands at the end of the way to the open shore, turned to the water, and a narrower way is worn on from the top of the path to the bench. Reviewed in game from the pier; `tests/unit/stone-seat.test.ts` holds both, and saves made where the seat stands still load.
+
 ## The doorstep out of the houses · 2026-12-04
 
 Outside the door of the gathering house and the bakehouse, a pale slab ran out across the dark surround and stopped in a square edge. It is now drawn as a short worn way, by the same code as the ways outside, with its edge band and its far end rounded off. Checked in game in both rooms; the fixed software renders of the bakehouse and Nain still match their references.

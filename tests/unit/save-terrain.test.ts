@@ -39,6 +39,7 @@ describe('scenery added since saves existed', () => {
     ['v7-road-complete', 'fig_tree'],
     ['v9-cove-berthed', 'fish_rack'],
     ['v9-cove-berthed', 'stone_seat'],
+    ['v11-reed-rock-crossing-low', 'stone_seat'],
     ['v7-road-complete', 'well'],
   ] as const)('%s still loads from where a %s now stands', (name, asset) => {
     const state = fixture(name);
@@ -166,6 +167,7 @@ describe('scenery added since saves existed', () => {
       'reed-landing -11.5,2 1.4x0.3',
       'reed-landing -10,4 1.2x0.3',
       'reed-landing -10,-1 0.3x0.3',
+      'reed-landing 7.8,2.3 0.7x1.7',
       'sheltered-cove -1.5,8.5 1.2x1.2',
       'sheltered-cove -5,-2 2x0.5',
       'sheltered-cove -3,-3 0.6x0.6',

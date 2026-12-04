@@ -45,6 +45,8 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     paths: [
       [{ x: 0, z: -8 }, { x: 0, z: 5 }, 2],
       [{ x: 0, z: 2 }, { x: 6, z: 2 }, 1.8],
+      // A narrower way trodden on from the top of the path to the bench under the olive.
+      [{ x: 0, z: 5 }, { x: -3.6, z: 6.3 }, 1.3],
     ],
     camera,
     decor: [
@@ -85,6 +87,14 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
         y: 0.19,
         rotation: 0.6,
         blocks: { width: 0.3, depth: 0.3 },
+      },
+      // Where the way out to the open shore runs out, a seat of field stones facing the water.
+      {
+        asset: 'stone_seat',
+        x: 7.8,
+        z: 2.3,
+        rotation: Math.PI / 2 - 0.1,
+        blocks: { width: 0.7, depth: 1.7 },
       },
     ],
   },
