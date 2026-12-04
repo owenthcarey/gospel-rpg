@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Sixteen static props. `wheat` is one short length of a sown row, which the game repeats along
+Eighteen static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -10,9 +10,9 @@ clay hives under thatch, `fish_rack` is the catch split and hung to dry, and `ol
 a basalt basin and crushing stone of the kind Capernaum is known for, `hand_mill` is the
 household's pair of grinding stones, `loom` is an upright loom leaned on a wall, its warp
 held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
-is a low bush of the hillside, which the game scatters with the grass, and `landing_mat` is a
-mat of split reed to sit on. Run through
-Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
+is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
+mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress.
+Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
 import importlib
@@ -35,7 +35,7 @@ import kit_common
 import shading
 for module in (shading, kit_common):
     importlib.reload(module)
-from kit_common import STATE, beam, box, finish, lathe
+from kit_common import STATE, beam, box, cone, finish, lathe
 
 # Linear colours: ripe ears, the paler straw under them and the leaf that is still green.
 CROP_PALETTE = {
@@ -109,6 +109,15 @@ CROP_PALETTE = {
     'mat_reed_pale': ('mat_reed_pale', (.70, .58, .33)),
     'mat_binding': ('mat_binding', (.42, .30, .15)),
     'mat_dye': ('mat_dye', (.42, .12, .07)),
+    # An old olive: grey-brown bark, leaves dark green above and silver beneath, so a crown in
+    # the wind shows both, and a deeper shade where the leaves crowd in under the others.
+    'olive_bark': ('olive_bark', (.30, .23, .15)),
+    'olive_crown': ('olive_canopy', (.22, .32, .12)),
+    'olive_crown_silver': ('olive_silver_canopy', (.29, .39, .18)),
+    'olive_crown_deep': ('olive_canopy_deep', (.15, .23, .09)),
+    # A cypress: near-black green in its depths, a little lighter on the tufts the sun finds.
+    'cypress_green': ('cypress_green', (.21, .35, .13)),
+    'cypress_deep': ('cypress_deep', (.14, .26, .09)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -120,7 +129,7 @@ VINE_WIDTH = .62
 
 EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge', 'reed_bundle',
            'fig_tree', 'beehive', 'fish_rack', 'olive_mill', 'hand_mill', 'loom', 'flour_sack',
-           'shrub', 'landing_mat')
+           'shrub', 'landing_mat', 'olive', 'cypress')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -793,6 +802,117 @@ def landing_mat():
         mesh('mat_fringe', verts, faces, 'mat_reed_pale')
 
 
+def tube(name, a, b, r0, r1, sides, material, twist=0.0, turn=0.0):
+    """An open tube from a to b, tapering: wood whose ends are hidden needs no caps."""
+    a, b = Vector(a), Vector(b)
+    axis = (b - a).normalized()
+    side = axis.cross(Vector((0, 0, 1)))
+    side = (side if side.length > 1e-4 else Vector((1, 0, 0))).normalized()
+    other = axis.cross(side)
+    verts = []
+    for centre, radius, at in ((a, r0, turn), (b, r1, turn + twist)):
+        for k in range(sides):
+            angle = k * math.tau / sides + at
+            verts.append(centre + (side * math.cos(angle) + other * math.sin(angle)) * radius)
+    faces = [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)]
+    return mesh(name, verts, faces, material)
+
+
+def olive():
+    """An old olive: a short gnarled trunk, limbs going out low, and a crown of many clumps."""
+    rng = random.Random(1101)
+    trunk = [Vector((0, 0, 0))]
+    for i in range(5):
+        trunk.append(trunk[-1] + Vector((rng.uniform(-.07, .09), rng.uniform(-.06, .06), .38)))
+    # The leader runs on up into the top clump, so no cut end shows under it.
+    trunk[-1] = trunk[-1] + Vector((0, 0, .5))
+    for i in range(5):
+        tube('olive_trunk', trunk[i], trunk[i + 1], .24 - i * .03, .24 - (i + 1) * .03, 7, 'olive_bark',
+             twist=.35, turn=.35 * i)
+    flare = cone('olive_root_flare', (0, 0, .1), .36, .2, .2, 'olive_bark', 7)
+    bm = bmesh.new()
+    bm.from_mesh(flare.data)
+    # Neither of its ends shows: one is in the ground, the other inside the trunk.
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(f.normal.z) > .9], context='FACES_ONLY')
+    for v in bm.verts:
+        if v.co.z < 0:
+            v.co += Vector((rng.uniform(-.03, .03), rng.uniform(-.03, .03), 0))
+    bm.to_mesh(flare.data)
+    bm.free()
+    top = trunk[-1] - Vector((0, 0, .5))
+    # Each limb ends in a clump of leaves, three with a smaller one hung out beside them lower
+    # down, so the crown is many clumps and not a few great stones.
+    for branch in range(5):
+        a = branch * math.tau / 5 + rng.uniform(-.2, .2)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        mid = trunk[3] + out * .45 + Vector((0, 0, .35))
+        end = mid + out * .55 + Vector((0, 0, .45 + rng.uniform(0, .25)))
+        tube('olive_branch', trunk[3], mid, .1, .085, 5, 'olive_bark', twist=.3)
+        tube('olive_branch', mid, end, .085, .06, 5, 'olive_bark')
+        leaf = end + out * .16 + Vector((0, 0, .27))
+        jitter_lump(ico_lump('olive_leaves', leaf, (.6, .56, .4), 'olive_crown' if branch % 2 else 'olive_crown_silver',
+                             rng), rng, .09)
+        beside = Matrix.Rotation(rng.choice((-1, 1)) * .7, 3, 'Z') @ out
+        if branch != 1 and branch != 3:
+            jitter_lump(ico_lump('olive_leaves', leaf + beside * .52 - Vector((0, 0, .22)), (.44, .42, .31),
+                                 'olive_crown_deep', rng), rng, .07)
+    jitter_lump(ico_lump('olive_leaves', top + Vector((.08, -.05, .95)), (.62, .58, .38), 'olive_crown_silver', rng),
+                rng, .09)
+    jitter_lump(ico_lump('olive_leaves', top + Vector((-.3, .25, .7)), (.46, .44, .32), 'olive_crown', rng), rng, .07)
+
+
+def cypress():
+    """A cypress: one dense column of foliage, fullest low down, drawn up to a point, lumpy with tufts."""
+    rng = random.Random(3307)
+    tube('cypress_trunk', (0, 0, -.02), (0, 0, .75), .13, .1, 5, 'olive_bark')
+    sides = 7
+    # (height, radius): the column swells a little above the trunk and narrows slowly to its tip.
+    profile = [(.55, .22), (.95, .55), (1.6, .62), (2.35, .56), (3.0, .44), (3.6, .3), (4.05, .15)]
+    rings = []
+    for i, (z, r) in enumerate(profile):
+        # Each ring turned half a step from the last, so the faces lie as tufts and not as staves.
+        turn = (i % 2) * math.pi / sides + rng.uniform(-.08, .08)
+        ring = []
+        for k in range(sides):
+            angle = turn + k * math.tau / sides
+            reach = r * rng.uniform(.84, 1.12)
+            ring.append(Vector((math.cos(angle) * reach, math.sin(angle) * reach, z + rng.uniform(-.06, .06))))
+        rings.append(ring)
+    tip = Vector((rng.uniform(-.03, .03), rng.uniform(-.03, .03), 4.5))
+    faces = {'cypress_green': [], 'cypress_deep': []}
+    for i in range(len(rings) - 1):
+        low, high = rings[i], rings[i + 1]
+        for k in range(sides):
+            nxt = (k + 1) % sides
+            # Odd rings sit half a step on, so each band is a strip of triangles pointing up and down.
+            pair = [(low[k], low[nxt], high[k if i % 2 == 0 else nxt]),
+                    (high[nxt], high[k], low[nxt]) if i % 2 == 0 else (high[nxt], high[k], low[k])]
+            for tri in pair:
+                faces['cypress_deep' if rng.random() < .4 else 'cypress_green'].append(tri)
+    for k in range(sides):
+        faces['cypress_green' if k % 2 else 'cypress_deep'].append((rings[-1][k], rings[-1][(k + 1) % sides], tip))
+    for material, tris in faces.items():
+        verts = [v for t in tris for v in t]
+        mesh('cypress_foliage', verts, [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(tris))], material)
+
+
+def ico_lump(name, at, size, material, rng):
+    """A clump of leaves: a twenty-faced shape, squashed and turned."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1, location=at)
+    o = bpy.context.object
+    o.scale = size
+    o.rotation_euler = (rng.uniform(-.3, .3), rng.uniform(-.3, .3), rng.uniform(0, math.tau))
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    return finish(o, name, material)
+
+
+def jitter_lump(o, rng, amount):
+    for v in o.data.vertices:
+        v.co += Vector((rng.uniform(-amount, amount), rng.uniform(-amount, amount), rng.uniform(-amount, amount) * .7))
+    o.data.update()
+    return o
+
+
 def hand_mill():
     """A household hand mill: two basalt stones on a cloth, a peg to turn the upper one by."""
     rng = random.Random(9901)
@@ -913,6 +1033,10 @@ def build():
         kit_common.export_static('shrub', str(OUT), report=shaded, strength=.36)
         landing_mat()
         kit_common.export_static('landing_mat', str(OUT), report=shaded, strength=.3)
+        olive()
+        kit_common.export_static('olive', str(OUT), report=shaded, strength=.36)
+        cypress()
+        kit_common.export_static('cypress', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

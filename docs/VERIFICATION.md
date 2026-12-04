@@ -2,6 +2,18 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A true cypress · 2026-12-04
+
+The cypresses in the lanes, at Nain, on the road and in Capernaum were four green cones stacked one on another with a fifth for a tip, and read as pencils or toy fir trees. The crops kit now builds `cypress` as a Mediterranean cypress: one dense column of foliage on a short bare trunk, fullest a little above the ground and drawn up without a step to its point, each ring of its faces turned half a step from the last so they lie as tufts, every corner knocked out of true, and mottled in two greens. A first version of nine rings of eight was 4,908 bytes more than the stacked cones, past Capernaum's allowance; seven rings of seven read the same from the game camera. Its first greens were nearly black, so both were lifted. It was looked at in Blender and in the game at Nain.
+
+`tests/unit/cypress.test.ts` checks that it is as tall and as narrow as the first on a short bare trunk, that it is widest low down and never steps out again above that (the stacked cones fail this), that it is mottled in two greens, and that it stays under 10,000 bytes. The model is 101 triangles and 9,712 bytes (860 more). With the olive, Capernaum keeps 1,344 bytes of its allowance and the lanes 18,368. The other sixteen crops models rebuilt byte for byte. The catalog is 121 models and 6,949,704 bytes (6.63 MiB).
+
+## An old olive · 2026-12-04
+
+The olive, the tree of nearly every region, carried its leaves in six great twenty-faced clusters, and from the game camera each tree read as a heap of green stones on a stick. The crops kit now builds `olive` as an old tree: a grey-brown trunk twisting as it climbs, five limbs going out low, and a crown of ten clumps in three greens, each knocked well out of true, with the limbs showing between them. The wood is open tubes: over half the first olive's triangles were caps on the ends of its trunk and limbs, hidden at every joint. A first trunk restarted its twist at every length and showed a sawtooth seam at each joint, and its leader ended in an open stub under the crown; the twist now runs on and the leader climbs into the top clump. A smaller clump beside every limb's end cost 2,872 bytes more than the first olive, past Capernaum's allowance, so three limbs have one. It was looked at in Blender from the game's height and from the ground, where no hole shows in the crown, and in the game at the roadside farm.
+
+`tests/unit/olive.test.ts` checks that it keeps the first olive's spread and height with its crown above a walker's head, that its leaves are in three greens, that it has at least ten clumps on grey-brown wood, and that it costs no more than the first. The model is 384 triangles and 29,648 bytes (612 fewer).
+
 ## A reed mat · 2026-12-04
 
 The mat laid out for the gathering in Capernaum, and the three along the gathering house front in the lanes, was a pale box with nine raised cords across it, and from the game camera it read as a slatted board or a sheet of card on the grass. The crops kit now builds `landing_mat` as a mat of split reed: strips the length of the mat in two shades, each creased along its middle, a band of red-dyed reed woven across near each end, a binding of older reed round the edge and the reed ends left long past it at both ends. A first try plaited the two shades in a checker and read as a chessboard; dark binding and dark bands then framed it like a panelled door, so the binding is now a deeper reed and the bands thin and red. It was looked at in Blender and in the game in Capernaum.

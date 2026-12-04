@@ -80,6 +80,7 @@ try:
         kit_common.export_static(name, str(OUT), report=shaded, **kwargs)
 
     # Olive: a few broad faceted crowns give the tree a readable, compact silhouette.
+    # (The olive that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(1101)
     trunk = [Vector((0, 0, 0))]
     for i in range(5):
@@ -131,6 +132,7 @@ try:
     export('palm')
 
     # Cypress: four broad tiers taper to a narrow flame, without fine surface noise.
+    # (The cypress that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(3307)
     cone('cypress_trunk', (0, 0, .45), .13, .1, .9, 'wood', 7)
     for i, (z, r, h) in enumerate([(1.25, .62, 1.4), (2.05, .51, 1.35), (2.9, .37, 1.35), (3.65, .22, 1.1)]):
