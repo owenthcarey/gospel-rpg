@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Checks on the vineyard, the threshing floor and the routing fixes · 2026-12-03
+
+`npm run check` passes on the final code with 1,977 unit tests in 122 files and the production build. On that build `tests/e2e/field.spec.ts` (wheat, vineyard and threshing floor), `wildlife.spec.ts`, `road.spec.ts`, `examine.spec.ts`, `minimap.spec.ts`, `static-render.spec.ts` and `campaign-map.spec.ts` pass on desktop and phone Chromium: 46 passed, 4 skipped by design, none failed. That includes Neri walking both routes across the farm, the road and Nain, past the vineyard and the floor. Before the floor was added, the road, Galilee, spring, minimap, examine, route and render specs ran on both projects against the vineyard build: 58 passed, 4 skipped, none failed. Hosted CI passed all 242 checks at `4968d8b`, the last push before this batch (the wheat field, the save fix and the second review's fixes).
+
 ## Two more ways a dog could be stopped going home · 2026-12-03
 
 The threshing floor's furniture closed three cells at Nain, which changed where the seeded traveler of the twenty-minute test walked, and the test failed: the dog stood off its ground for 29 seconds. It was not the floor. Traced, the dog was inside the gate, nose to tail with one hen, with its way home running between that hen and the next: the way just clear of the first hen on one side brushed the second, and on the other side crossed the first, so no way round was taken and the dog stood until a hen moved. Ways round are now tried only just clear of the animal first and then wider (1.6 and 2.4 times the berth).
