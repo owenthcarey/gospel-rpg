@@ -14,6 +14,7 @@ export class ConnectionActivity {
     for (const p of passageMarkers(s)) {
       const marker = library.instantiate('passage_marker', 'passage-marker-' + p.id, p.id);
       marker.root.position.set(p.x, groundHeight(s.region, p), p.z);
+      marker.root.rotation.y = p.heading;
       this.markers.set(p.id, marker);
     }
     if (s.region === 'capernaum')

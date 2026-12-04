@@ -2,6 +2,12 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A signpost that points · 2026-12-04
+
+Beside every passage on to the next place stands a marker that Examine calls a signpost pointing the way, but it was a stake wrapped in rope with a pale block on top, and it pointed nowhere. The walls kit now builds `passage_marker` as a signpost: a rough post in a little cairn of field stones, an arm of split board cut to a point and lashed on, and a strip of pale cloth tied at its head, with no lettering. Each one is turned as it is placed so its arm points from the middle of the place out through its passage. A first build set its cairn and cloth beyond the footprint the walking grid closes round it, which the staging test caught; the post now stands off its middle, behind its arm, so the whole of it stays within that footprint however it is turned. It was looked at in the game on the roadside farm's road out.
+
+`tests/unit/connection-staging.test.ts` checks, in the places the traveler returns to, that every signpost stays inside its footprint and that its arm points out through its passage; turned the other way it fails. The model is 115 triangles and 8,696 bytes, 1,484 fewer than the first, which every region keeps; the roadside farm has 3,096 bytes of its allowance. The catalog is 121 models and 6,966,960 bytes (6.64 MiB).
+
 ## A shelter of poles and branches · 2026-12-04
 
 The field shelter at the roadside farm, on the open water's shore and in the evening cove was a board painted in stripes on four posts over a grey slab, though its Examine called it a field shelter of poles and branches. The walls kit now builds `farm_shelter` so: rough poles, beams and rafters, brushwood for the shade with cut palm fronds laid across it to dry, a low stone wall at its back and a reed mat under it. A first build laid the wall in stones on both faces and cost 9,136 bytes more than the farm has left; its back, which looks over the farm's edge, is now its dry core, with fewer rafters and one segment less on each frond. Its first fronds lay as scattered arrowheads, so their leaflets are now swept close along the rib. It was looked at in the game at the farm by day and in the cove at evening.

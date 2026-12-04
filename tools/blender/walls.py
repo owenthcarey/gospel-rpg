@@ -1,7 +1,7 @@
 """The field walls: the low dry-stone walls round yards, folds and gardens, the stone stair
 up the side of a house, the paving of the Capernaum landing, and a flat roof.
 
-Seven static props that replace the Capernaum kit's first models of the same names, which the full
+Eight static props that replace the Capernaum kit's first models of the same names, which the full
 build exports earlier (`neighborhood.py`, and `capernaum.py` for the paving), so these are the ones that ship. `low_wall` was a grey
 box under a sandstone slab, which read as a poured kerb rather than a wall anyone had built. It
 is now laid in three courses of basalt field stones of uneven length, each set a little proud of
@@ -17,7 +17,9 @@ a crumbled cut edge and the dug earth heaped beside it. `well`, from the main ki
 (`generate_kit.py`), was ten tall pale blocks under a bare beam; it is a curb of coursed field
 stones under coping, with a windlass, a bucket hung over the shaft and a jar on the rim.
 `farm_shelter`, from the road kit (`road.py`), was a striped board on posts over a grey slab; it is
-poles and branches, cut palm fronds on brushwood over a low stone wall. Each keeps its first model's size, so everything
+poles and branches, cut palm fronds on brushwood over a low stone wall. `passage_marker`, from
+the connection kit (`connection.py`), was a wrapped stake that pointed nowhere; it is a signpost
+with a pointed arm, in a cairn. Each keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -76,8 +78,12 @@ WALL_PALETTE = {
     'frond_green': ('shelter_frond_green', (.36, .40, .16)),
     'shelter_mat': ('shelter_mat', (.62, .52, .30)),
     'shelter_mat_dark': ('shelter_mat_dark', (.50, .40, .21)),
+    # The signpost: a split board for its arm and a strip of pale cloth tied at its head.
+    'sign_board': ('sign_board', (.52, .38, .21)),
+    'sign_cloth': ('sign_cloth', (.86, .80, .62)),
 }
-EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter')
+EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
+           'passage_marker')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -610,6 +616,61 @@ def farm_shelter():
     faces_mesh('farm_shelter', polys)
 
 
+# Everything of the signpost stays this close to its middle, the footprint the walking grid
+# closes round it, however it is turned; its arm points along -X, the game's +X.
+SIGN_REACH = .28
+
+
+def cairn_stone(centre, radius, height, key, rng):
+    """A field stone half sunk in the ground: a ring at its foot, a shoulder and a crown."""
+    foot = [centre + Vector((math.cos(a) * radius * rng.uniform(.85, 1.1), math.sin(a) * radius * rng.uniform(.85, 1.1), -.03))
+            for a in (k * math.tau / 6 + rng.uniform(-.2, .2) for k in range(6))]
+    shoulder = [Vector((p.x * .78 + centre.x * .22, p.y * .78 + centre.y * .22, centre.z + height * .62)) for p in foot]
+    crown = centre + Vector((rng.uniform(-.02, .02), rng.uniform(-.02, .02), height))
+    polys = []
+    for k in range(6):
+        n = (k + 1) % 6
+        polys.append(([foot[k], foot[n], shoulder[n], shoulder[k]], key))
+        polys.append(([shoulder[k], shoulder[n], crown], key))
+    return polys
+
+
+def passage_marker():
+    """A signpost by a passage: a rough post in a little cairn of field stones, its arm a split
+    board cut to a point and lashed on, and a strip of pale cloth tied at its head. No lettering."""
+    rng = random.Random(6501)
+    polys = []
+    post = Vector((.16, 0, 0))
+    top = 1.18
+    polys += tube_polys(post, post + Vector((0, 0, top)), .055, .045, 5, 'roof_beam')
+    polys.append(([post + Vector((math.cos(k * math.tau / 5) * .045, math.sin(k * math.tau / 5) * .045, top))
+                   for k in range(5)], 'roof_beam'))
+    # The arm, its point toward the way on.
+    outline = [(.21, .9), (-.15, .9), (-.27, .985), (-.15, 1.07), (.21, 1.07)]
+    half = .02
+    front = [Vector((x, -half, z)) for x, z in outline]
+    back = [Vector((x, half, z)) for x, z in outline]
+    polys.append((front, 'sign_board'))
+    polys.append((back[::-1], 'sign_board'))
+    for k in range(len(outline)):
+        n = (k + 1) % len(outline)
+        polys.append(([front[n], front[k], back[k], back[n]], 'sign_board'))
+    polys += tube_polys(post + Vector((0, 0, .955)), post + Vector((0, 0, 1.015)), .066, .066, 5, 'well_rope')
+    # The pale cloth that marks a deliberate way, tied at the post's head and hanging down.
+    tie = post + Vector((0, -.05, top - .04))
+    hang = [tie + Vector((.045, 0, 0)), tie + Vector((-.045, 0, 0)),
+            tie + Vector((-.05, -.03, -.2)), tie + Vector((.035, -.04, -.2)),
+            tie + Vector((-.03, -.055, -.33)), tie + Vector((.025, -.06, -.31))]
+    polys.append(([hang[0], hang[1], hang[2], hang[3]], 'sign_cloth'))
+    polys.append(([hang[3], hang[2], hang[4], hang[5]], 'sign_cloth'))
+    # A little cairn holds the post upright.
+    shades = ('quay_pale', 'quay_grey', 'wall_basalt_light', 'quay_worn')
+    for k, (x, y, r, h) in enumerate(((.12, -.09, .1, .16), (.07, .09, .1, .14), (.18, .07, .07, .12),
+                                       (-.04, -.06, .08, .1))):
+        polys += cairn_stone(Vector((x, y, 0)), r, h, shades[k], rng)
+    faces_mesh('passage_marker', polys)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -634,6 +695,8 @@ def build():
         kit_common.export_static('well', str(OUT), report=shaded)
         farm_shelter()
         kit_common.export_static('farm_shelter', str(OUT), report=shaded)
+        passage_marker()
+        kit_common.export_static('passage_marker', str(OUT), report=shaded)
         bpy.data.libraries.write(str(ROOT / 'assets/source/walls-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

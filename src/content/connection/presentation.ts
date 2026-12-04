@@ -12,6 +12,8 @@ export function passageMarkers(s: GameState) {
       id: g.id,
       x: g.x - 1.3,
       z: g.z,
+      // The signpost's arm points from the middle of the place out through its passage.
+      heading: Math.atan2(-g.z, g.x),
       available: available.has(g.id),
     }));
 }
