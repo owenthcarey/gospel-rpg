@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## No signposts at the doors · 2026-12-04
+
+Every passage had a signpost set a little to one side of it, which suits the ways out along the road. Inside the gathering house and the bakehouse, though, that put a post in the doorway's jamb, where the lowered front wall cut it to a slanting brown stub. Outside, a signpost stood by each of the two doors off the lanes, one against the loom, telling the traveler it points the way to the next place on the road. A door is now marked by its own doorway, threshold and awning; signposts stand only at the road's passages. Checked in game in the gathering house and the lanes; `tests/unit/passage-markers.test.ts` holds both.
+
 ## A lane past the far houses · 2026-12-04
 
 Seen wide, the lanes were houses set down on a lawn: the four houses along the far side face the village with their doors, and nothing led to any of them. As at Nain, the street now runs on north past the big house to a lane along their fronts, beyond where the traveler walks. Two olives that stood in its way, each before a door, now stand behind it between the houses. Paths are drawn, not walked, so saves and routes are unchanged. Reviewed in game zoomed out; `tests/unit/village-paths.test.ts` holds the four doors and keeps every tree off the ways.
