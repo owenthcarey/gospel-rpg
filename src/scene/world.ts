@@ -43,6 +43,8 @@ import { ScenerySightline } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
 import { CropField, inField } from './environment/field';
+import { ThreshingFloor } from './environment/floor';
+import { onFloor } from '../content/floors';
 import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -255,6 +257,7 @@ export class World {
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
   private fields: CropField[] = [];
+  private floors: ThreshingFloor[] = [];
   private wildlife?: WildlifeActivity;
   /** Whether each calling animal was last found in view, and when that was looked at. */
   private callSight = new Map<string, { at: number; clear: boolean }>();
@@ -526,6 +529,13 @@ export class World {
         this.fields.push(sown);
         this.cleanup.push(() => sown.dispose());
       }
+      for (const floor of this.layout.floors ?? []) {
+        const laid = new ThreshingFloor(this.library, floor, (p) =>
+          groundHeight(this.state.region, p),
+        );
+        this.floors.push(laid);
+        this.cleanup.push(() => laid.dispose());
+      }
     } else {
       for (const p of [...buildings, ...trees, ...props]) this.place(p);
       // Courtyard ovens behind two homes: a quiet sign of an ordinary morning.
@@ -717,6 +727,8 @@ export class World {
         if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;
         // Nor in a sown field, where the weeds are pulled, nor on its ploughed edge.
         if (layout.fields?.some((field) => inField(field, p, 0.5))) return false;
+        // Nor on a threshing floor, which is swept, nor against its kerb.
+        if (layout.floors?.some((floor) => onFloor(floor, p, 0.45))) return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -2047,6 +2059,20 @@ export class World {
         `${sown.field.crop} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('field', '');
+    const laid = this.floors[0];
+    if (laid) {
+      const at = Vector3.Project(
+        laid.mark,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // The region's threshing floor, and where a clear spot on it is on the page.
+      this.setData(
+        'floor',
+        `${laid.floor.kind} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('floor', '');
     this.callbacks.frame(
       this.position,
       labels,

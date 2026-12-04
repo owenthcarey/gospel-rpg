@@ -7,6 +7,7 @@ import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
+  THRESHING_FLOOR_EXAMINE,
   sceneryExamine,
   type SceneryExamine,
 } from '../content/scenery-examine';
@@ -55,6 +56,8 @@ export function examinable(mesh: {
   // A field's crop is drawn as thin instances, so a box over it answers for the stalks.
   if (mesh.metadata?.examine === 'wheat' || mesh.metadata?.examine === 'vine')
     return sceneryExamine(mesh.metadata.examine);
+  // A threshing floor is painted on the ground and is walked on as well as looked at.
+  if (mesh.metadata?.examine === 'threshing-floor') return THRESHING_FLOOR_EXAMINE;
   if (mesh.metadata?.examine === 'butterfly')
     return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
   // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.

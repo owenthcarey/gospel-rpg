@@ -58,6 +58,18 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
   gate: { name: 'Gate', text: 'A simple wooden gate.' },
   farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
+  straw_heap: {
+    name: 'Straw',
+    text: 'Threshed straw, and a fork for tossing it up to the wind.',
+  },
+  grain_heap: {
+    name: 'Grain',
+    text: 'Winnowed clean and heaped by the measure, ready to be carried in.',
+  },
+  threshing_sledge: {
+    name: 'Threshing sledge',
+    text: 'Heavy boards set with flints, dragged round over the crop.',
+  },
   vine: { name: 'Vines', text: 'In full leaf. The grapes are set, but small and green yet.' },
   sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
   wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },
@@ -101,6 +113,12 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
 export function sceneryExamine(id: string | undefined): SceneryExamine | undefined {
   return id ? sceneryExaminations[id as AssetId] : undefined;
 }
+
+/** A threshing floor is painted on the ground, not loaded, and answers Examine all the same. */
+export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
+  name: 'Threshing floor',
+  text: 'Beaten earth in a ring of stones, where grain is trodden from the ear.',
+};
 
 /** Butterflies are drawn in code, not loaded, and answer Examine like any animal. */
 export const BUTTERFLY_EXAMINE: SceneryExamine = {

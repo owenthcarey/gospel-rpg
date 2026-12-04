@@ -1,9 +1,10 @@
 """Things that grow in a field: standing wheat, a stook of bound sheaves and a vine.
 
-Three static props. `wheat` is one short length of a sown row, which the game repeats along
+Six static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
-along the row and held off the ground on forked props. Run through Blender MCP or
+along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
+`threshing_sledge` furnish a threshing floor. Run through Blender MCP or
 `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -26,7 +27,7 @@ import kit_common
 import shading
 for module in (shading, kit_common):
     importlib.reload(module)
-from kit_common import STATE, beam, finish, lathe
+from kit_common import STATE, beam, box, finish, lathe
 
 # Linear colours: ripe ears, the paler straw under them and the leaf that is still green.
 CROP_PALETTE = {
@@ -41,6 +42,14 @@ CROP_PALETTE = {
     'vine_leaf': ('vine_leaf', (.17, .33, .09)),
     'vine_leaf_pale': ('vine_leaf_pale', (.31, .45, .12)),
     'vine_fruit': ('vine_fruit', (.52, .58, .20)),
+    # The threshing floor: trodden straw, clean grain, and wood gone grey in the sun.
+    'chaff': ('threshed_straw', (.64, .50, .22)),
+    'chaff_pale': ('threshed_straw_pale', (.76, .63, .32)),
+    'grain': ('threshed_grain', (.74, .50, .16)),
+    'grain_pale': ('threshed_grain_pale', (.84, .62, .24)),
+    'tool': ('threshing_wood', (.42, .31, .19)),
+    'tool_dark': ('threshing_wood_dark', (.27, .19, .11)),
+    'rope': ('threshing_rope', (.63, .52, .33)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -50,7 +59,7 @@ ROW_WIDTH = .3
 VINE_LENGTH = 1.2
 VINE_WIDTH = .62
 
-EXPORTS = ('wheat', 'sheaf', 'vine')
+EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sledge')
 
 
 def mesh(name, verts, faces, material):
@@ -215,6 +224,112 @@ def vine():
         ear('vine_bunch', top, top - Vector((0, 0, rng.uniform(.15, .19))), .048, 'vine_fruit')
 
 
+def mound(name, rings, material, segments, rng, rough=.12):
+    """A heap: a lathe with every ring knocked a little out of round, flat-faced."""
+    offsets = {}
+
+    def wobble(angle, ring):
+        key = (round(angle, 3), ring)
+        if key not in offsets:
+            offsets[key] = rng.uniform(-rough, rough)
+        return offsets[key]
+
+    return lathe(name, rings, material, segments, False, True, False, wobble)
+
+
+def straw_heap():
+    """Threshed straw forked into a heap, and the winnowing fork left standing in it."""
+    rng = random.Random(7703)
+    mound('heap_straw', [(0, .7, .62), (.16, .66, .58), (.4, .48, .43), (.6, .27, .24), (.7, .09, .08)],
+          'chaff', 9, rng)
+    # A paler cap where the last forkfuls were thrown on.
+    cap = mound('heap_straw_cap', [(.4, .36, .32), (.58, .25, .22), (.7, .1, .09), (.73, .02, .02)],
+                'chaff_pale', 7, rng, .08)
+    cap.location = (.05, -.03, .02)
+    # Loose stalks standing out of it all round, and a skirt of them trodden flat at its foot.
+    for i in range(16):
+        a = i * math.tau / 16 + rng.uniform(-.15, .15)
+        h = rng.uniform(.08, .52)
+        r = .7 - h * .78
+        foot = Vector((math.cos(a) * r * .95, math.sin(a) * r * .86, h))
+        out = Vector((math.cos(a), math.sin(a), rng.uniform(.2, .9))).normalized()
+        tip = foot + out * rng.uniform(.16, .28)
+        ribbon('heap_stalk', [foot, tip], [.018, .004], (-math.sin(a), math.cos(a), 0),
+               'chaff_pale' if i % 2 else 'ear_pale')
+    for i in range(9):
+        a = i * math.tau / 9 + rng.uniform(-.2, .2)
+        r = rng.uniform(.74, .92)
+        at = Vector((math.cos(a) * r, math.sin(a) * r * .9, .012))
+        along = Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0)) * rng.uniform(.1, .17)
+        ribbon('heap_litter', [at - along, at + along], [.03, .03], (-along.y, along.x, 0),
+               'chaff_pale' if i % 3 else 'chaff')
+    # The fork: a long ash shaft split into three tines, each bent up a little at the tip.
+    foot, neck = Vector((.5, -.34, .2)), Vector((.14, -.08, 1.34))
+    beam('fork_shaft', foot, neck, .022, 'tool', 5, .9)
+    along = (neck - foot).normalized()
+    across = along.cross(Vector((0, 0, 1))).normalized()
+    for side in (-1, 0, 1):
+        knee = neck + along * .2 + across * side * .1
+        tip = knee + along * .2 + across * side * .03 + Vector((0, 0, .03))
+        beam('fork_tine', neck, knee, .013, 'tool', 4, .85)
+        beam('fork_tine', knee, tip, .011, 'tool', 4, .5)
+    beam('fork_binding', neck - along * .03, neck + along * .03, .028, 'rope', 5, 1)
+
+
+def grain_heap():
+    """Winnowed grain in a clean heap, with the measure and a scoop beside it."""
+    rng = random.Random(7817)
+    mound('grain', [(0, .5, .47), (.07, .45, .42), (.2, .26, .24), (.29, .1, .09), (.32, .015, .015)],
+          'grain', 10, rng, .06)
+    cap = mound('grain_top', [(.2, .2, .18), (.29, .1, .09), (.325, .012, .012)], 'grain_pale', 8, rng, .05)
+    cap.location = (.01, .01, .012)
+    # The measure: a wooden tub, banded, filled level.
+    at = Vector((.62, -.2, 0))
+    tub = lathe('measure', [(0, .15, .15), (.02, .165, .165), (.24, .185, .185), (.24, .16, .16), (.21, .16, .16)],
+                'tool', 8, False, False, True)
+    band = lathe('measure_band', [(.15, .188, .188), (.19, .191, .191)], 'tool_dark', 8, False, False, False)
+    fill = lathe('measure_grain', [(.21, .16, .16), (.235, .1, .1), (.245, .01, .01)], 'grain_pale', 8, False)
+    for o in (tub, band, fill):
+        o.location = at
+    # A scoop dropped at the foot of the heap, half full.
+    box('scoop_blade', (-.5, -.36, .03), (.2, .26, .03), 'tool').rotation_euler = (0, 0, .6)
+    beam('scoop_handle', (-.56, -.44, .04), (-.75, -.7, .07), .018, 'tool', 4, .9)
+    for i in range(7):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(.52, .68)
+        ear('spilt_grain', (math.cos(a) * r, math.sin(a) * r, .004),
+            (math.cos(a) * (r + .07), math.sin(a) * (r + .07), .01), .035, 'grain_pale')
+
+
+def threshing_sledge():
+    """A threshing board: heavy planks turned up at the nose, dragged round the floor."""
+    rng = random.Random(7919)
+    planks = 4
+    width = .2
+    for i in range(planks):
+        x = (i - (planks - 1) / 2) * (width + .012)
+        tone = 'tool' if i % 2 else 'tool_dark'
+        box('sledge_plank', (x, .1, .075), (width, 1.3, .05), tone)
+        # The nose of each plank, cut and pegged on at a rise so it rides over the straw.
+        nose = box('sledge_nose', (x, -.68, .13), (width, .34, .05), tone)
+        nose.rotation_euler = (math.radians(-24), 0, 0)
+    for y in (-.3, .5):
+        box('sledge_batten', (0, y, .12), (planks * (width + .012) + .04, .1, .045), 'tool_dark')
+    # Flints set in the underside show along the edges where the board has worn.
+    for i in range(6):
+        y = -.4 + i * .22 + rng.uniform(-.03, .03)
+        for side in (-1, 1):
+            ear('sledge_flint', (side * .43, y, .05), (side * .44, y + .02, .0), .028, 'band')
+    # The draw rope: from a peg at each side of the nose to a loop thrown down ahead.
+    loop = Vector((rng.uniform(-.05, .05), -1.5, .015))
+    for side in (-1, 1):
+        peg = Vector((side * .3, -.8, .2))
+        slack = Vector((side * .2, -1.15, .02))
+        beam('sledge_rope', peg, slack, .014, 'rope', 4, 1)
+        beam('sledge_rope', slack, loop, .014, 'rope', 4, 1)
+    beam('sledge_yoke_bar', loop + Vector((-.24, -.02, .02)), loop + Vector((.24, .02, .02)), .024, 'tool', 5, 1)
+
+
 def build():
     for folder in (OUT, REPORT):
         folder.mkdir(parents=True, exist_ok=True)
@@ -232,6 +347,12 @@ def build():
         kit_common.export_static('sheaf', str(OUT), report=shaded, strength=.34)
         vine()
         kit_common.export_static('vine', str(OUT), report=shaded, strength=.36)
+        straw_heap()
+        kit_common.export_static('straw_heap', str(OUT), report=shaded, strength=.32)
+        grain_heap()
+        kit_common.export_static('grain_heap', str(OUT), report=shaded, strength=.32)
+        threshing_sledge()
+        kit_common.export_static('threshing_sledge', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

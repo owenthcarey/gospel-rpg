@@ -147,7 +147,7 @@ export function neighborhoodMap(
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${(
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
     layout.fields ?? []
   )
     .map((f) =>

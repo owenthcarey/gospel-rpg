@@ -37,6 +37,16 @@ export interface Field extends Point {
   /** Meters at the west end already reaped, where only stubble is left. */
   reaped?: number;
 }
+/**
+ * A threshing floor: a round of beaten earth about `x`, `z`, kerbed with stones except
+ * where it is entered, with the crop spread on it to be trodden out. Open ground.
+ */
+export interface Floor extends Point {
+  kind: 'threshing';
+  radius: number;
+  /** Which way the gap in the kerb faces, in radians from east toward north. */
+  open: number;
+}
 export interface ExplorationLayout {
   bounds: { min: number; max: number };
   inside: boolean;
@@ -45,6 +55,7 @@ export interface ExplorationLayout {
   obstacles: readonly Obstacle[];
   decor: readonly Decor[];
   fields?: readonly Field[];
+  floors?: readonly Floor[];
   paths: readonly [Point, Point, number][];
   camera: { radius: number; min: number; max: number; beta: number; targetOffset: number };
 }

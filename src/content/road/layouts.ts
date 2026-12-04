@@ -159,7 +159,37 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'amphora', x: -6, z: 7 },
       ...[-12, -9, -6, 6, 9, 12].map((x) => ({ asset: 'low_wall' as const, x, z: -0.3 })),
       ...[-13, -5, 4, 13].map((x) => ({ asset: 'house' as const, x, z: 17, rotation: Math.PI })),
+      // The town's threshing floor, on open ground outside the gate where the wind comes
+      // across it: the sledge left on the spread crop, the clean grain heaped at one side
+      // and the straw forked out over the kerb. Each is sunk a little into the slope.
+      {
+        asset: 'threshing_sledge',
+        x: 7,
+        z: -9,
+        y: -0.03,
+        rotation: 1.25,
+        blocks: { width: 1, depth: 1 },
+      },
+      {
+        asset: 'grain_heap',
+        x: 9,
+        z: -8,
+        y: -0.04,
+        rotation: 2.2,
+        scale: 1.2,
+        blocks: { width: 1, depth: 1 },
+      },
+      {
+        asset: 'straw_heap',
+        x: 11,
+        z: -10,
+        y: -0.05,
+        rotation: 0.7,
+        scale: 1.15,
+        blocks: { width: 1, depth: 1 },
+      },
     ],
+    floors: [{ kind: 'threshing', x: 8, z: -9, radius: 2.6, open: Math.PI }],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 9 }, 2.7],
       [{ x: -6, z: 3 }, { x: 9, z: 3 }, 2.2],

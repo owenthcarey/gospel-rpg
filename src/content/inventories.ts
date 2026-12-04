@@ -66,6 +66,8 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
         ),
         ...layout.decor.map((p) => p.asset),
         ...(layout.fields ?? []).map((field) => field.crop),
+        // A threshing floor's kerb is the kit's rock, set small.
+        ...(layout.floors?.length ? (['rock'] as AssetId[]) : []),
         ...roadPlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
         'amos' as const,
       ]),

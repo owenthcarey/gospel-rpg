@@ -201,6 +201,77 @@ export function wornPaths(
   return mesh;
 }
 
+/**
+ * A round of trodden ground painted in rings, in one mesh that follows the ground beneath.
+ * Each ring runs out to `to` of the radius and takes one of its colours face by face, so a
+ * ring of several colours reads as something strewn there and not as a painted hoop.
+ */
+export function wornDisc(
+  scene: Scene,
+  name: string,
+  centre: Point,
+  radius: number,
+  height: (p: Point) => number,
+  rings: readonly { to: number; colors: readonly string[] }[],
+  segments = 30,
+): Mesh {
+  const positions: number[] = [],
+    indices: number[] = [],
+    palette: number[] = [];
+  // Every boundary wavers a little, the rim most, and the same way for both rings it parts.
+  const reach = (ring: number, i: number) => {
+    const to = ring < 0 ? 0 : rings[ring]!.to;
+    const waver = ring === rings.length - 1 ? 0.07 : 0.05;
+    return (
+      radius * to * (1 + (noise(centre.x + (i % segments) * 1.7, centre.z + ring) - 0.5) * waver)
+    );
+  };
+  const at = (ring: number, i: number) => {
+    const angle = ((i % segments) / segments) * Math.PI * 2,
+      r = reach(ring, i);
+    const p = { x: centre.x + Math.cos(angle) * r, z: centre.z + Math.sin(angle) * r };
+    // A little higher than a worn path, so a floor laid across one is not fought over.
+    return { ...p, y: height(p) + 0.027 + (ring < rings.length - 1 ? 0.002 : 0) };
+  };
+  rings.forEach((ring, r) => {
+    const shades = ring.colors.map((hex) => Color3.FromHexString(hex));
+    for (let i = 0; i < segments; i++) {
+      const pick = Math.floor(
+        noise(centre.x + i * 3.3 + r * 7, centre.z - i * 1.9) * shades.length,
+      );
+      const color = shades[Math.min(shades.length - 1, pick)]!.scale(
+        0.97 + noise(i + r * 11, centre.z) * 0.06,
+      );
+      const quad = [at(r - 1, i), at(r - 1, i + 1), at(r, i), at(r, i + 1)];
+      const base = positions.length / 3;
+      for (const p of quad) {
+        positions.push(p.x, p.y, p.z);
+        palette.push(color.r, color.g, color.b, 1);
+      }
+      // The innermost ring is a fan: its inner edge is the one middle point.
+      if (r > 0) indices.push(base, base + 2, base + 1);
+      indices.push(base + 1, base + 2, base + 3);
+    }
+  });
+  const mesh = new Mesh(name, scene),
+    data = new VertexData(),
+    normals: number[] = [];
+  data.positions = positions;
+  data.indices = indices;
+  data.colors = palette;
+  VertexData.ComputeNormals(positions, indices, normals);
+  data.normals = normals;
+  data.applyToMesh(mesh);
+  const material = new StandardMaterial(name + '-earth', scene);
+  material.diffuseColor = Color3.White();
+  material.specularColor = Color3.Black();
+  material.backFaceCulling = false;
+  mesh.material = material;
+  mesh.receiveShadows = true;
+  mesh.metadata = { ground: true };
+  return mesh;
+}
+
 /** Ground accents are broad color patches with chipped outlines, all in one submission. */
 export function groundMosaic(
   scene: Scene,

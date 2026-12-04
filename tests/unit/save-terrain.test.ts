@@ -31,6 +31,9 @@ describe('scenery added since saves existed', () => {
   it.each([
     ['v9-cove-berthed', 'campfire'],
     ['v8-living-galilee-complete', 'sheaf'],
+    ['v7-road-complete', 'threshing_sledge'],
+    ['v7-road-complete', 'grain_heap'],
+    ['v7-road-complete', 'straw_heap'],
   ] as const)('%s still loads from where a %s now stands', (name, asset) => {
     const state = fixture(name);
     const layout = campaignLayout(state.region)!;
@@ -101,6 +104,9 @@ describe('scenery added since saves existed', () => {
     expect(added).toEqual([
       'roadside-farm -11.6,-9.9 0.9x0.9',
       'roadside-farm -10.7,-12.2 0.9x0.9',
+      'nain-gate 7,-9 1x1',
+      'nain-gate 9,-8 1x1',
+      'nain-gate 11,-10 1x1',
       'sheltered-cove -1.5,8.5 1.2x1.2',
     ]);
   });

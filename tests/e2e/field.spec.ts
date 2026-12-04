@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { sceneryExamine } from '../../src/content/scenery-examine';
+import { THRESHING_FLOOR_EXAMINE, sceneryExamine } from '../../src/content/scenery-examine';
 import { parseSave } from '../../src/persistence/schema';
 import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
 
@@ -119,6 +119,66 @@ test('the road keeps a vineyard that is drawn, mapped, examined and walked betwe
     await expect(player).toHaveAttribute('transform', /^translate\([\d.]+,(84|96)\)$/, {
       timeout: 20_000,
     });
+  }
+
+  const after = await exported(page);
+  expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
+  expect(errors).toEqual([]);
+});
+
+test('Nain keeps a threshing floor that is drawn, mapped, examined and walked on', async ({
+  page,
+  isMobile,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const { state } = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v7-road-complete.json', 'utf8')),
+  );
+  // Between the road and the gap in the kerb.
+  await ready(page, { ...state, position: { x: 4, z: -9 } });
+  await dismiss(page);
+  await settled(page);
+  const before = await exported(page);
+  await dismiss(page);
+
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-floor', /^threshing /);
+  await expect(page.locator('.minimap .map-floor')).toHaveCount(1);
+
+  // The furniture and the kerb's stones are really drawn, at both qualities, within budget.
+  for (const quality of ['high', 'low']) {
+    await page.getByRole('button', { name: 'Settings and saves' }).click();
+    await page.locator('[data-setting="quality"]').selectOption(quality);
+    await dismiss(page);
+    await settled(page);
+    await canvas.press('F3');
+    const drawn = (asset: string) =>
+      page.locator(`.asset-diagnostics [data-asset="${asset}"] td`).nth(2);
+    for (const asset of ['threshing_sledge', 'grain_heap', 'straw_heap', 'rock'])
+      await expect
+        .poll(async () => Number(await drawn(asset).textContent()), { message: asset })
+        .toBeGreaterThan(0);
+    const calls = page.locator('.diagnostics-table tr', { hasText: 'drawCalls' }).locator('td');
+    expect(Number(await calls.textContent())).toBeLessThanOrEqual(quality === 'high' ? 300 : 130);
+    await dismiss(page);
+  }
+
+  if (!isMobile) {
+    const [, x, y] = (await canvas.getAttribute('data-floor'))!.split(' ').map(Number);
+    const menu = page.getByRole('menu', { name: 'Choose Option' });
+    // The floor is ground: walking is the plain click, and Examine is offered beside it.
+    await page.mouse.click(x!, y!, { button: 'right' });
+    await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
+    await menu.getByRole('menuitem', { name: 'Examine Threshing floor', exact: true }).click();
+    await expect(menu).toBeHidden();
+    await expect(page.locator('#toast')).toContainText(THRESHING_FLOOR_EXAMINE.text);
+
+    // A plain click walks the traveler onto it.
+    const player = page.locator('#minimap-player');
+    const position = await player.getAttribute('transform');
+    await page.mouse.click(x!, y!);
+    await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
   }
 
   const after = await exported(page);
