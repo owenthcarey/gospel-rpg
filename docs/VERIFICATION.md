@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Smoke over the bakehouse · 2026-12-03
+
+Hannah's oven burns inside her bakehouse, with its own fire and smoke, but from the lane outside the house looked like any other. A thin column of smoke now rises from the back of its roof, the same hearth smoke that rises behind two homes in Capernaum and over the cove's fire. It is one entry in the lanes' layout (`smoke`), handed to the atmosphere as the region is built; nothing is downloaded for it, and Reduce motion clears it with the rest. `tests/unit/hearth-smoke.test.ts` holds it over the house the bakehouse door is in, on the roof and toward the back, and holds that no other region has any. With it in, `static-render`, `harbor` (which holds all four village spaces inside the High and Low render budgets), `quality-settings` and `life` pass on desktop and phone Chromium: 16 passed, 2 skipped by design.
+
 ## Checks on the town, the solid scenery and the third review's fixes · 2026-12-03
 
 Hosted CI passed all 246 checks at `78cf0f3` (the vineyard, the threshing floor and the earlier routing fixes).

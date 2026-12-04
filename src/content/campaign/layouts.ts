@@ -47,6 +47,14 @@ export interface Floor extends Point {
   /** Which way the gap in the kerb faces, in radians from east toward north. */
   open: number;
 }
+/**
+ * Smoke rising where a fire burns out of sight: over the roof of a house whose oven is lit
+ * within. `y` is meters above the ground there. Cosmetic; Reduce motion clears it.
+ */
+export interface Smoke extends Point {
+  y: number;
+  scale?: number;
+}
 export interface ExplorationLayout {
   bounds: { min: number; max: number };
   inside: boolean;
@@ -56,6 +64,7 @@ export interface ExplorationLayout {
   decor: readonly Decor[];
   fields?: readonly Field[];
   floors?: readonly Floor[];
+  smoke?: readonly Smoke[];
   paths: readonly [Point, Point, number][];
   camera: { radius: number; min: number; max: number; beta: number; targetOffset: number };
 }
@@ -159,6 +168,8 @@ export const districtLayout: ExplorationLayout = {
       scale: 0.5,
     })),
   ],
+  // Hannah's oven is lit inside: its smoke rises from the roof of her bakehouse.
+  smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
     [{ x: 0, z: -15 }, { x: 0, z: 8 }, 2.3],
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],

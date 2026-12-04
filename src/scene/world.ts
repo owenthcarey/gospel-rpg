@@ -524,6 +524,11 @@ export class World {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);
         }
       }
+      for (const smoke of this.layout.smoke ?? [])
+        this.stage.atmosphere.addSmoke(
+          new Vector3(smoke.x, groundHeight(this.state.region, smoke) + smoke.y, smoke.z),
+          smoke.scale,
+        );
       for (const field of this.layout.fields ?? []) {
         const sown = new CropField(this.library, field, (p) => groundHeight(this.state.region, p));
         this.fields.push(sown);
