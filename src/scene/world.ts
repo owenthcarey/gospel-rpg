@@ -38,7 +38,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
-import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
+import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
@@ -924,7 +924,7 @@ export class World {
     return anchor;
   }
   private registerOccluder(asset: string, anchor: TransformNode): void {
-    const foliage = ['olive', 'cypress', 'palm', 'fig_tree'].includes(asset);
+    const foliage = (FADING_FOLIAGE as readonly string[]).includes(asset);
     if (
       foliage ||
       ['house', 'house_large', 'market', 'farm_shelter', 'door_awning'].includes(asset)

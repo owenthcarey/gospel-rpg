@@ -8,7 +8,8 @@ import { regionWildlife } from '../../src/content/wildlife';
 import { WalkGrid } from '../../src/game/pathfinding';
 import type { Point } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
-import { WIND_SHAPES } from '../../src/scene/environment/matte';
+import { FADING_FOLIAGE, WIND_SHAPES } from '../../src/scene/environment/matte';
+import { modelVertices } from '../helpers/glb';
 
 const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 /** How far a point is from a trodden way's middle line. */
@@ -18,10 +19,16 @@ const off = (p: Point, a: Point, b: Point) => {
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)));
   return far(p, { x: a.x + dx * t, z: a.z + dz * t });
 };
-/** The model at its own size: the trunk at the ground and the crown at its widest. */
-const TRUNK = 0.31;
-const CROWN = 2.5;
-const LOWEST_LEAF = 1.87;
+/** The model that ships, at its own size, measured round the middle of its trunk. */
+const model = modelVertices('fig_tree');
+const round = (v: { x: number; z: number }) => Math.hypot(v.x, v.z);
+/** The trunk where it meets the ground, and the crown at its widest. */
+const TRUNK = Math.max(...model.filter((v) => v.y < 0.05).map(round));
+const CROWN = Math.max(...model.map(round));
+/** The lowest of anything that reaches out past the foot of the trunk: limb, fig or leaf. */
+const UNDERSIDE = Math.min(...model.filter((v) => round(v) > TRUNK + 0.04).map((v) => v.y));
+/** The traveler's model, standing. */
+const TRAVELER = 1.88;
 
 describe.each([
   ['galilean-road', 'v7-road-investigation'],
@@ -63,8 +70,12 @@ describe.each([
   it('is big enough to walk under, and wider than an olive beside it', () => {
     const fig = figs[0]!;
     const scale = fig.scale ?? 1;
-    // The traveler is 1.8 m tall; nothing of the crown hangs lower.
-    expect(LOWEST_LEAF * scale).toBeGreaterThan(1.9);
+    // Nothing that reaches out from the trunk hangs as low as the traveler's head, so a
+    // walk right round it passes under every limb.
+    expect(TRUNK).toBeGreaterThan(0.25);
+    expect(TRUNK).toBeLessThan(0.4);
+    expect(UNDERSIDE * scale).toBeGreaterThan(TRAVELER + 0.05);
+    expect(CROWN).toBeGreaterThan(2.2);
     for (const tree of layout.decor.filter((d) => d !== fig && /olive|cypress|house/.test(d.asset)))
       // Crowns may touch but a second trunk never stands under this one's leaves.
       expect(far(tree, fig), `${tree.asset} ${tree.x},${tree.z}`).toBeGreaterThan(CROWN * scale);
@@ -90,13 +101,16 @@ describe('The fig is a tree like the others', () => {
       text: 'Broad leaves for shade, and the first figs of the year.',
     });
     const wind = WIND_SHAPES.fig_tree!;
-    // The trunk forks at 1.14 m; below that nothing sways.
-    expect(wind.start).toBeGreaterThan(1.14);
+    // The trunk forks at 1.42 m in tools/blender/crops.py; below that nothing sways, and
+    // everything that reaches out from it does.
+    expect(wind.start).toBeGreaterThan(1.42);
+    expect(wind.start).toBeLessThan(UNDERSIDE);
     expect(wind.amplitude).toBeLessThanOrEqual(WIND_SHAPES.olive!.amplitude);
   });
 
   it('fades as the other trees do when it stands between the camera and the traveler', () => {
-    const world = readFileSync('src/scene/world.ts', 'utf8');
-    expect(world).toMatch(/const foliage = \[[^\]]*'fig_tree'[^\]]*\]\.includes\(asset\)/);
+    expect(FADING_FOLIAGE).toContain('fig_tree');
+    // Every tree that fades also has a shape for the wind, and the fig is no exception.
+    for (const tree of FADING_FOLIAGE) expect(WIND_SHAPES[tree], tree).toBeDefined();
   });
 });

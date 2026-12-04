@@ -417,31 +417,33 @@ def fig_leaf(name, stem, out, size, material):
 
 
 def fig_tree():
-    """A fig: a short smooth trunk forking low, and a crown broader than it is tall."""
+    """A fig: a smooth trunk forking at the shoulder, and a crown broader than it is tall."""
     rng = random.Random(9203)
-    knots = [Vector((0, 0, 0)), Vector((.05, -.03, .4)), Vector((-.03, .04, .8)), Vector((.02, 0, 1.14))]
+    knots = [Vector((0, 0, 0)), Vector((.05, -.03, .5)), Vector((-.03, .04, 1.0)), Vector((.02, 0, 1.42))]
     for a, b, r in zip(knots, knots[1:], (.2, .175, .155)):
         beam('fig_trunk', a, b + (b - a).normalized() * .03, r, 'fig_bark', 7, .9)
     kit_common.cone('fig_root_flare', (0, 0, .09), .31, .19, .18, 'fig_bark', 7)
     fork = knots[-1]
-    # Four limbs that go out before they go up, as a fig's do, each holding up a bank of leaves.
+    # Four limbs that go out as they go up, as a fig's do, each holding up a bank of leaves:
+    # high enough that whoever walks round the trunk passes under them.
     banks = []
     for i in range(4):
         angle = i * math.tau / 4 + .5 + rng.uniform(-.25, .25)
         reach = rng.uniform(.92, 1.12)
         out = Vector((math.cos(angle), math.sin(angle), 0))
-        elbow = fork + out * reach * .55 + Vector((0, 0, .3))
-        end = fork + out * reach + Vector((0, 0, .86 + rng.uniform(-.06, .1)))
+        elbow = fork + out * reach * .5 + Vector((0, 0, .44))
+        end = fork + out * reach + Vector((0, 0, .76 + rng.uniform(-.06, .1)))
         beam('fig_limb', fork - Vector((0, 0, .06)), elbow, .1, 'fig_bark', 6, .82)
         beam('fig_limb', elbow, end, .078, 'fig_bark', 5, .7)
         # The early figs sit up on the bare wood below the leaves.
         for k in range(3):
             foot = elbow.lerp(end, .3 + k * .26)
             side = Matrix.Rotation(rng.uniform(0, math.tau), 3, (end - elbow).normalized()) @ Vector((0, 0, 1))
+            side.z = abs(side.z)
             ear('fig', foot + side * .25, foot + side * .04, .08, 'fig_fruit')
         banks.append((end + out * .18 + Vector((0, 0, .3)), rng.uniform(.78, .9)))
     # The top closes over the fork, lower than an olive's and flatter.
-    banks.append((fork + Vector((.06, -.04, 1.62)), .98))
+    banks.append((fork + Vector((.06, -.04, 1.44)), .98))
     for i, (at, r) in enumerate(banks):
         leaf_mass('fig_leaves', at, (r, r * .95, r * .5), 'fig_leaf' if i % 2 else 'fig_leaf_pale', rng)
         # Whole leaves hung out round each bank's edge, so the outline is hands and not stones.
@@ -454,7 +456,7 @@ def fig_tree():
             stem = at + out * r * .78 + Vector((0, 0, rng.uniform(-.2, .12) * r))
             fig_leaf('fig_leaf', stem, out + Vector((0, 0, rng.uniform(-.15, .25))), rng.uniform(.5, .64),
                      'fig_leaf' if (i + k) % 3 else 'fig_leaf_pale')
-    leaf_mass('fig_leaves', fork + Vector((-.1, .12, 1.2)), (.76, .72, .4), 'fig_leaf_pale', rng)
+    leaf_mass('fig_leaves', fork + Vector((-.1, .12, 1.06)), (.76, .72, .4), 'fig_leaf_pale', rng)
 
 
 def beehive():
