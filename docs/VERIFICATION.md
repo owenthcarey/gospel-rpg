@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## One title at every size · 2026-12-04
+
+On a desktop the title is a black login box under the crest and its two torches, with a yellow headline and a stone button. On phones and tablets it fell back to a plain brown card with cream text, as though it came from another game. Those sizes keep their own layout, with the crest inside the card, but now share the black box, orange eyebrow, yellow headline, white copy, stone button and orange links. The returning traveler's recap sits on it as on a desktop. A new case in `tests/e2e/opening.spec.ts` checks the colours at desktop, tablet and both phone orientations, on desktop and phone Chromium; the opening, recap and connection specs pass.
+
 ## The lake below the road · 2026-12-04
 
 East of the Galilean road the ground falls to the lake. The lake there was a flat pale plane, unshaded and cut in a straight line where the plane ended, and two of the olives along the road's east side stood at and in its water. It is now the same painted water as on the lake's shores. Land boxes laid along the ground's waterline (`ROAD_LAKE` in `src/content/lake/coast.ts`) band its shallows, and its bank is rounded so its foam never lies out on open water. The plane now reaches past where the water shows, and the two olives stand back on dry ground. `tests/unit/road-lake.test.ts` holds the bank to the ground's waterline and the trees above the water. Checked in game; the road and render specs pass on desktop and phone.
