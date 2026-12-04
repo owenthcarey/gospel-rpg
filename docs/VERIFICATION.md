@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The mended net on its rack · 2026-12-04
+
+Looking closely at the nets by Capernaum's shore finds "a mended flax net" hanging between wooden posts, but the rack was a square grid of sticks that read as a fence. The crops kit now builds `nets` as a pole in the forks of two posts with the net hung over it, a diamond mesh either side, a paler mended patch with the needle left in it, floats along the pole and stones along its foot. Reviewed through Blender MCP and on the shore in game, the first draft cost 216,052 bytes, for it doubled every cord to show from behind; the game already draws both faces of every model, so the doubles were dropped. Each cord was next drawn as one tapering triangle, which read as arrowheads, and went back to an even strip; stone feet under the posts were dropped and the sinkers simplified, to 89,744 bytes.
+
 ## A net let down and hauled up full · 2026-12-04
 
 In the lake episode the cast net was a plain cone of cord whose small floats barely broke the water, and the full net was a bowl of cord round a grey lump. The crops kit now builds `net_cast` on a ring of eleven cork floats that read on the water, its mesh drawn down to a point, and `net_full` as a dark catch with silver fish pressed against the mesh all round and heaped over its mouth. Reviewed through Blender MCP and in the lake at the lowering and abundance checkpoints, the full net's first catch was a patchwork of grey quads that read as a stone pot; its fish were then drawn as ridged backs seen from above, which read as shards, and were redrawn on their sides, each with a dark back and a silver flank, and packed more closely. A seam where its catch closed round on itself was mended. Examine no longer calls the cast net laid out to dry.
