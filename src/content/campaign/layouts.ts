@@ -244,6 +244,16 @@ export const bakehouseLayout: ExplorationLayout = {
       scale: 0.9,
       blocks: { width: 0.3, depth: 1 },
     },
+    // The household's hand mill in the corner by the door, where the light comes in: the
+    // grain for the day's bread is ground here before it is kneaded.
+    {
+      asset: 'hand_mill',
+      x: -4.75,
+      z: -4.75,
+      rotation: 0.6,
+      scale: 1.15,
+      blocks: { width: 0.9, depth: 0.9 },
+    },
   ],
   paths: [],
   camera: { radius: 23, min: 16, max: 28, beta: 0.72, targetOffset: 0 },

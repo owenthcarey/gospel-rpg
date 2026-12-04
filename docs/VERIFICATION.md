@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A hand mill in Hannah's bakehouse · 2026-12-03
+
+The bakehouse had an oven, a table, sacks of flour and shelves of bread, and nothing to make the flour with. A household hand mill now sits on its cloth in the corner left of the door: two round basalt stones, the upper with its feed hole and a peg, flour gathered round their foot and a bowl of grain beside them. Hannah now says the flour won't grind itself.
+
+The model is new, `hand_mill`, the twelfth prop of the crops recipe: 402 triangles and 24,796 bytes, built and looked at through Blender MCP. The headless rebuild left the other eleven models byte for byte as they were. The bakehouse has 445,372 bytes of its allowance left, and the catalog is 120 models and 6,763,488 bytes (6.45 MiB).
+
+The mill closes the four corner cells through `Decor.blocks`. `tests/unit/hand-mill.test.ts` reads the GLB and checks that it is knee-high and under 0.7 m from its middle to the bowl's rim; that those four cells are the only ones it closes and every part of it stands over one; that every cell of the floor reached from the door before is reached after; that it is more than 2.5 m from every place in the room and from the cat; and that the bakehouse loads it, it answers Examine and Hannah speaks of it. `tests/unit/solid-scenery.test.ts` lists the four cells with the room's others.
+
 ## A well for Nain · 2026-12-03
 
 Adina, at Nain's gate, says the well water is cold today, and Nain had no well. The town now has one, the well model Capernaum's lanes already use, on the grass west of the street just inside the gate, a few steps from her. It costs Nain 36,312 bytes, leaving it 150,264 of its allowance; no model changed. It closes four cells through `Decor.blocks`, and the layout that judges saves is unchanged. `tests/unit/save-terrain.test.ts` pins its footprint and loads a save from the cells round it; `tests/unit/nain-town.test.ts` holds it, with the town's trees and wall, off the worn ways, clear of the walls and houses and out of the way of every place, meeting point and animal. Wells that are not a place of their own now answer Examine ("A stone well. The water comes up cold from far below."), and the new map icons mark it. `tests/e2e/field.spec.ts` gained a case for it.

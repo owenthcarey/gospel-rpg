@@ -20,6 +20,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'There’s always room at the table.',
     'Water first, then bread.',
     'Mind the bowls, please!',
+    'The flour won’t grind itself.',
   ],
   eliab: [
     'Watch your footing on the landing.',

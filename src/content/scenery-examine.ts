@@ -42,6 +42,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     text: 'Clay hives under thatch. The bees take no notice of you.',
   },
   well: { name: 'Well', text: 'A stone well. The water comes up cold from far below.' },
+  hand_mill: {
+    name: 'Hand mill',
+    text: 'Two basalt stones. Grain goes in the top; flour comes out the side.',
+  },
   olive_mill: {
     name: 'Olive mill',
     text: 'A basalt millstone. It crushes the olives before they go to the press.',
