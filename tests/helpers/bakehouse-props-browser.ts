@@ -45,7 +45,7 @@ export const bakehouseProps = [
     target: 'tool-shelf',
     name: 'The handcart handle',
     x: 4,
-    y: 0.12,
+    y: 0.04,
     z: -2,
     take: 'borrow-handle',
     return: 'return-handle',

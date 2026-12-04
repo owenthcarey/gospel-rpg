@@ -1,6 +1,6 @@
 """What the land and the lake yield, and how a household keeps it.
 
-Fifty-five static props. `wheat` is one short length of a sown row, which the game repeats along
+Fifty-six static props. `wheat` is one short length of a sown row, which the game repeats along
 its furrows as thin instances to make a field; `sheaf` is three bound sheaves leaned
 together to dry, as a reaper leaves them; `vine` is one vine of a vineyard row, trained
 along the row and held off the ground on forked props. `straw_heap`, `grain_heap` and
@@ -32,8 +32,9 @@ from one piece of wood on a long handle, `oar` a round loom with a leather sleev
 ridged blade, `landing_pier` a low jetty of weathered boards nailed across bearers on four
 rough piles, `procession_frame` the bier carried out of Nain, a pall of madder wool laced
 between two long poles, `boat_cushion` the leather cushion in a boat's stern, `thread_clue` the low stone by
-the lanes' water point with a blue thread caught on it, and `wood_brace` a spare brace of
-adzed oak with a tenon at one end and a cleat pegged on the other.
+the lanes' water point with a blue thread caught on it, `wood_brace` a spare brace of
+adzed oak with a tenon at one end and a cleat pegged on the other, and `cart_handle` the
+handcart's handle, two ash shafts with a worn grip and iron-bound ends.
 Run through Blender MCP or `npm run assets:build:crops`. Existing user scenes are preserved.
 """
 import hashlib
@@ -215,6 +216,11 @@ CROP_PALETTE = {
     'brace_wood': ('brace_wood', (.52, .38, .22)),
     'brace_wood_shade': ('brace_wood_shade', (.45, .32, .18)),
     'brace_end': ('brace_end', (.34, .23, .13)),
+    # The handcart's handle: ash shafts, the grip worn pale by hands, iron at the ends.
+    'cart_ash': ('cart_ash', (.50, .37, .22)),
+    'cart_ash_shade': ('cart_ash_shade', (.41, .29, .17)),
+    'cart_worn': ('cart_worn', (.64, .52, .35)),
+    'cart_iron': ('cart_iron', (.20, .19, .18)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -232,7 +238,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue', 'wood_brace')
+           'thread_clue', 'wood_brace', 'cart_handle')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1984,6 +1990,27 @@ def wood_brace():
         mesh('brace_peg', peg, [tuple(range(6))], 'brace_end')
 
 
+def cart_handle():
+    """The handle of the lanes' handcart, borrowed from the bakehouse: two shafts of ash tapering
+    to the grip, a crossbar between them there, worn pale in its middle where it is pulled, a
+    thinner stretcher lashed across nearer the cart, and squared ends bound with iron, a peg
+    hole through each, where they fit the cart's bed."""
+    rng = random.Random(4411)
+    pole = lambda *a, **k: kit_common.smooth(beam(*a, **k))
+    for x in (-.34, .34):
+        pole('handle_shaft', (x, .52, 0), (x + rng.uniform(-.006, .006), -.66, 0), .044, 'cart_ash', 7, .88)
+        box('handle_end', (x, .6, 0), (.074, .17, .074), 'cart_ash_shade')
+        tube('handle_iron', (x, .53, 0), (x, .575, 0), .051, .051, 7, 'cart_iron')
+        hole = [(x + math.cos(k * math.tau / 6) * .014, .63 + math.sin(k * math.tau / 6) * .014, .0375)
+                for k in range(6)]
+        mesh('handle_peg_hole', hole, [tuple(range(6))], 'crate_dark')
+        # Rope bound round each shaft where the stretcher crosses it.
+        tube('handle_lashing', (x, .27, 0), (x, .33, 0), .046, .046, 7, 'rope')
+    pole('handle_grip', (-.39, -.64, 0), (.39, -.64, 0), .04, 'cart_ash', 7, 1)
+    tube('handle_grip_worn', (-.2, -.64, 0), (.2, -.64, 0), .0415, .0415, 7, 'cart_worn')
+    pole('handle_stretcher', (-.36, .3, -.006), (.36, .3, -.006), .024, 'cart_ash_shade', 6, 1)
+
+
 def thrown(name, profile, bands, sides, turn=0.0):
     """A pot thrown on the wheel: a profile of (height, radius) turned round, painted in bands of
     (from, to, material), open at the mouth over a dark hollow."""
@@ -2874,6 +2901,8 @@ def build():
         kit_common.export_static('thread_clue', str(OUT), report=shaded, strength=.34)
         wood_brace()
         kit_common.export_static('wood_brace', str(OUT), report=shaded, strength=.34)
+        cart_handle()
+        kit_common.export_static('cart_handle', str(OUT), report=shaded, strength=.34)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

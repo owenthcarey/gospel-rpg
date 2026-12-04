@@ -84,6 +84,7 @@ for x in [-.6, .6]:
     wheel = cone('wheel', (x*1.25, 0, .4), .4, .4, .13, 'wood', 12)
     wheel.rotation_euler.y = math.pi/2
 export('handcart')
+# (The handle that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for x in [-.34, .34]:
     beam('handle_shaft', (x, -.65, 0), (x, .65, 0), .045, 'wood')
 beam('handle_grip', (-.34, -.65, 0), (.34, -.65, 0), .05, 'lightwood')

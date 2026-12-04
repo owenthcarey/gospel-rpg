@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The handcart handle · 2026-12-04
+
+The handcart's handle on the bakehouse floor was three sticks in a U, a hand's breadth above the floor. The crops kit now builds `cart_handle` with ash shafts, a grip worn pale in its middle, a stretcher lashed across them and iron-bound ends with peg holes, and the bakehouse lays it on the floor. Reviewed through Blender MCP and on the bakehouse floor in game, where it had read as a bare frame left by the wall. The inventory sprites were rendered again from the shipped models: the handle's, the scoop's, the brace's and the wind screen's had still shown the first models.
+
 ## The thread on the stone and the spare brace · 2026-12-04
 
 The first clue to Ruth's pouch, a blue thread caught on a low stone by the lanes' water point, was a sandstone box with a blue zigzag on top. The crops kit now builds `thread_clue` as a worn limestone block with the thread lying over its top, snagged over its edge and trailing to the ground. Reviewed through Blender MCP and in the lanes in game: the thread was first laid over the stone's far side, out of the camera's sight, and was moved to the near side; the stone first glared white beside the well and was toned down. The spare brace on the bakehouse shelf, a pale box, is `wood_brace`, oak adzed square with a tenon, a peg hole and a cleat pegged across its far end; checked in the traveller's hands in the bakehouse.
