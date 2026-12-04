@@ -579,12 +579,35 @@ const BERTH = 0.15;
 const BERTHS = [1, 1.6, 2.4];
 
 /**
+ * The animals standing with `o` too close together to pass between, as one round room
+ * about their middle; nothing when `o` stands alone. Two are together when there is not
+ * room for a way just clear of both, and so is anyone together with either.
+ */
+export function huddled(o: Standing, fixed: readonly Standing[]): Standing | undefined {
+  const group = [o];
+  for (let i = 0; i < group.length; i++)
+    for (const other of fixed)
+      if (
+        !group.includes(other) &&
+        Math.hypot(other.x - group[i]!.x, other.z - group[i]!.z) <
+          other.gap + group[i]!.gap + 2 * BERTH
+      )
+        group.push(other);
+  if (group.length < 2) return undefined;
+  const x = group.reduce((sum, p) => sum + p.x, 0) / group.length;
+  const z = group.reduce((sum, p) => sum + p.z, 0) / group.length;
+  return { x, z, gap: Math.max(...group.map((p) => Math.hypot(p.x - x, p.z - z) + p.gap)) };
+}
+/**
  * Bend a found way round animals standing on it, which the walk grid knows nothing of.
  * A turn that falls inside an animal's room is moved straight out of it. Then, where a leg
  * would be stopped by one, it is led along one side of a square about that animal instead:
  * the side the leg already favours, or the other if the first is shut, only just clear of
- * it or wider if its neighbours stand in that way. A way round is taken only if `open`
- * passes every part of it and it crowds no other animal. Where the straight way on from
+ * it or wider if its neighbours stand in that way. Begun from beside the animal, the far
+ * side is reached by setting off along the edge of its room and passing behind the square,
+ * if no plainer way serves; and if its neighbours stand too close to pass between, the
+ * whole huddle is rounded as one. A way round is taken only if `open` passes every part of it
+ * and it crowds no other animal. Where the straight way on from
  * the square is shut, the way comes back to the leg's own line instead and follows it. A
  * leg that cannot be led round either side is left as it was, as is one that ends inside
  * an animal's room.
@@ -596,8 +619,7 @@ export function roundAbout(
   open: (a: Point, b: Point) => boolean,
 ): Point[] {
   if (!fixed.length) return [...path];
-  const clear = (a: Point, b: Point, but?: Standing) =>
-    open(a, b) && !fixed.some((o) => o !== but && crowds(a, b, o));
+  const clear = (a: Point, b: Point) => open(a, b) && !fixed.some((o) => crowds(a, b, o));
   // Turns first: only where the way ends may it stay inside an animal's room.
   let way: Point[] = [];
   path.forEach((turn, i) => {
@@ -645,44 +667,66 @@ export function roundAbout(
               .sort((p, q) => along(p) - along(q))[0]
           : undefined;
       if (o) {
-        const t = Math.max(0, Math.min(length, along(o)));
-        const offset = (o.x - a.x) * -uz + (o.z - a.z) * ux;
-        // The animal lies to one side of the leg: pass on the other, which is nearer.
-        const sides = offset > 0 ? [-1, 1] : [1, -1];
         // Only just clear of it at first. Animals keep company, though, and the way just
         // clear of one hen may brush the next: then a wider turn about the first is tried.
-        search: for (const wide of BERTHS)
-          for (const side of sides) {
-            const reach = (o.gap + BERTH) * wide;
-            const corner = (step: number) => ({
-              x: o.x + -uz * side * reach + ux * step,
-              z: o.z + ux * side * reach + uz * step,
-            });
-            // Starting or ending beside the animal, it steps out sideways first or in last.
-            const round = [corner(-Math.min(reach, t)), corner(Math.min(reach, length - t))];
-            const legs = [a, ...round, b];
-            if (legs.every((p, i) => i === 0 || clear(legs[i - 1]!, p))) {
-              out.push(...round);
-              bent = true;
-              break search;
-            }
-            // Past the animal the straight way on may clip a wall the leg itself only just
-            // cleared. Then it comes back to its own line a little further on and keeps to
-            // it: that line was open, and whoever else stands on it is the next pass's.
-            const back = t + 2 * reach;
-            if (back >= length - 1e-6) continue;
-            const rejoin = { x: a.x + ux * back, z: a.z + uz * back };
-            const aside = [a, ...round, rejoin];
-            if (
-              aside.every((p, i) => i === 0 || clear(aside[i - 1]!, p)) &&
-              open(rejoin, b) &&
-              !crowds(rejoin, b, o)
-            ) {
-              out.push(...round, rejoin);
-              bent = true;
-              break search;
-            }
-          }
+        // Stopped beside it, the step sideways to the animal's own side passes in front of
+        // it and nearer. So where no plain way round serves, one is tried that sets off
+        // along the edge of the animal's room, which brings it no nearer, and goes round
+        // behind the square. And where its neighbours stand too close to pass between,
+        // with a wall on the other hand, the same is tried about the huddle as one.
+        const huddle = huddled(o, fixed);
+        search: for (const about of huddle ? [o, huddle] : [o]) {
+          const t = Math.max(0, Math.min(length, along(about)));
+          const offset = (about.x - a.x) * -uz + (about.z - a.z) * ux;
+          // It lies to one side of the leg: pass on the other, which is nearer.
+          const sides = offset > 0 ? [-1, 1] : [1, -1];
+          const far = Math.hypot(about.x - a.x, about.z - a.z);
+          const edge = [-(about.z - a.z) / (far || 1), (about.x - a.x) / (far || 1)];
+          for (const behind of [false, true])
+            for (const wide of BERTHS)
+              for (const side of sides) {
+                const reach = (about.gap + BERTH) * wide;
+                if (behind && (t >= reach || far < 1e-6)) continue;
+                const corner = (step: number) => ({
+                  x: about.x + -uz * side * reach + ux * step,
+                  z: about.z + ux * side * reach + uz * step,
+                });
+                const turn = Math.sign(edge[0]! * -uz * side + edge[1]! * ux * side) || 1;
+                // Starting or ending beside it, it steps out sideways first or in last.
+                const round = [
+                  ...(behind
+                    ? [
+                        { x: a.x + edge[0]! * turn * reach, z: a.z + edge[1]! * turn * reach },
+                        corner(-reach),
+                      ]
+                    : [corner(-Math.min(reach, t))]),
+                  corner(Math.min(reach, length - t)),
+                ];
+                const legs = [a, ...round, b];
+                if (legs.every((p, i) => i === 0 || clear(legs[i - 1]!, p))) {
+                  out.push(...round);
+                  bent = true;
+                  break search;
+                }
+                // Past the animal the straight way on may clip a wall the leg itself only
+                // just cleared. Then it comes back to its own line a little further on and
+                // keeps to it: that line was open, and whoever else stands on it is the
+                // next pass's.
+                const back = t + 2 * reach;
+                if (back >= length - 1e-6) continue;
+                const rejoin = { x: a.x + ux * back, z: a.z + uz * back };
+                const aside = [a, ...round, rejoin];
+                if (
+                  aside.every((p, i) => i === 0 || clear(aside[i - 1]!, p)) &&
+                  open(rejoin, b) &&
+                  !crowds(rejoin, b, o)
+                ) {
+                  out.push(...round, rejoin);
+                  bent = true;
+                  break search;
+                }
+              }
+        }
       }
       out.push(b);
       a = b;

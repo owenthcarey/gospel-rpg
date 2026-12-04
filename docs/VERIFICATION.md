@@ -2,6 +2,22 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A third review: the dog beside an animal, and the vineyard · 2026-12-03
+
+A third independent review read the vineyard, the threshing floor, the footprints and the routing fixes, running its own probes against a snapshot of the code. It found the saves, the layouts and Neri's routes sound (no position a save may hold was lost, none is shut in, both company paths are step for step what they were) and three things wrong.
+
+**A dog going home could still stand for half a minute.** The claim below that it is never off its ground for more than 11.1 seconds held only for the twelve wanders tried: over sixty wanders in each region, four of 180 runs stood it for 16 to 29 seconds. A dog looks for another way only once it has been stopped, so it looks from the very edge of the animal's room. From there the near side is a step sideways and away; but the far side began with a step sideways across the animal's front, nearer to it than the dog stood, which the walk would refuse, so that side was never taken. With a wall or another animal on the near side there was then no way, and the dog stood until someone moved. `roundAbout` now also tries, where no plain way serves, a way that sets off along the edge of the animal's room (which brings it no nearer) and passes behind the square about it.
+
+With that in, one run in 180 still stood for 24 seconds: a hen dead ahead, the house on one hand and a second hen a stride off on the other, so that every way round the first hen brushed the second. Where an animal's neighbours stand too close to pass between, the same ways are now tried about the whole huddle as one round room.
+
+Each is a test taken from the positions that occurred (`tests/unit/wildlife.test.ts`: "goes round the far side of an animal it has been stopped beside, when the near side is shut" and "goes right round a flock when a hen and her neighbour stand between it and a wall"), and each was seen to fail first. An older test that expected no way from beside an animal with the near side walled now expects the way behind, and still expects none with both sides walled. Over the same 180 runs (sixty wanders of twenty minutes in each of the three regions) the longest the dog is now off its ground without interest is 13.8 seconds, which is a walk home after one wait, and it never asks for more than three ways in a second. The standing test runs three wanders per region, the third being one the review found.
+
+**The tops of the northern vines answered no right-click.** The box that finds the crop was level, set at the height of the ground under the field's middle, and the terrace slopes: the northern row's tops stood above it. `fieldTarget` now sizes the box from the lowest ground under the crop to the top of the tallest piece on the highest (`tests/unit/vineyard.test.ts` holds every vine inside it from foot to top, and the wheat's box unchanged in kind on level ground).
+
+**A vineyard laid half a meter north would have closed nothing.** A row's footprint is a wall 0.1 m deep, and midway between two lines of cells such a wall reaches neither. Nothing was wrong where the vineyard stands, whose rows are on whole meters, but the trap was real. Each wall is now laid on the line of cells nearest its row, and a test moves the vineyard by six different amounts and holds the same number of cells closed, one line per row.
+
+Types, lint and 2,001 unit tests in 124 files pass.
+
 ## Scenery that was walked through · 2026-12-03
 
 A sweep of every region's scenery against the grid the game walks on found eight pieces the traveler could stand inside outside Capernaum: in the residential lanes the cypress and the olive in two corners, the rock in a third and the steps up the side of the large house; in the gathering house the reader's stool and the jar in the corner; and in the bakehouse the flour sack by the oven. Each now closes its own cell (the steps three) through `Decor.blocks`, so no layout that judges a save has changed. The stool moved half a meter back, onto a whole cell against the wall.
@@ -32,7 +48,7 @@ The threshing floor's furniture closed three cells at Nain, which changed where 
 
 Running the same test over eight other wanders in each region then found one more, in Capernaum: a dog going home down the side of a house with a hen at its shoulder on the open side stood for 20 seconds. The way round the hen on the house side was open, but the straight line on from there to the dog's home cut the corner of the house, which the original line had only just cleared. A way round may now come back to the leg's own line a little past the animal and follow that, when the straight way on is shut.
 
-Both cases are tests taken from the positions that occurred (`tests/unit/wildlife.test.ts`: "swings wider round an animal whose neighbour stands in the tight way round" and "comes back to its own line past an animal when a wall shuts the straight way on"), and each fails without its fix. Over twelve wanders of twenty minutes in each of the three regions (36 runs) the dog is now never off its ground without interest for more than 11.1 seconds, which is a walk home, and never asks for more than three ways in a second. The standing test now runs two wanders per region, the second being the one that found the Capernaum case, and its limit is 15 seconds where it was 25.
+Both cases are tests taken from the positions that occurred (`tests/unit/wildlife.test.ts`: "swings wider round an animal whose neighbour stands in the tight way round" and "comes back to its own line past an animal when a wall shuts the straight way on"), and each fails without its fix. Over twelve wanders of twenty minutes in each of the three regions (36 runs) the dog is now never off its ground without interest for more than 11.1 seconds, which is a walk home, and never asks for more than three ways in a second. (A later review ran more wanders and found this too strong: see the third review above.) The standing test now runs two wanders per region, the second being the one that found the Capernaum case, and its limit is 15 seconds where it was 25.
 
 ## Threshing floor outside Nain · 2026-12-03
 

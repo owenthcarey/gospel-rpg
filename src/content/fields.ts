@@ -123,7 +123,9 @@ export function fieldRows(field: Field): { z: number; from: number; to: number }
 /**
  * The ground a region's fields close: one thin line under each row of a crop that cannot
  * be waded through. Read by the running game's grid only, never by the layouts that judge
- * a save, so a journey saved where a row now stands still loads.
+ * a save, so a journey saved where a row now stands still loads. A row may be drawn
+ * anywhere, but the grid is whole meters and a thin wall midway between two lines of cells
+ * would reach neither, so each wall is laid on the line of cells nearest its row.
  */
 export function fieldFootprints(fields: readonly Field[] = []): Obstacle[] {
   return fields.flatMap((field) => {
@@ -132,9 +134,53 @@ export function fieldFootprints(fields: readonly Field[] = []): Obstacle[] {
       ? []
       : fieldRows(field).map((row) => ({
           x: (row.from + row.to) / 2,
-          z: row.z,
+          // Adding nothing turns a rounded -0 into 0.
+          z: Math.round(row.z) + 0,
           width: row.to - row.from,
           depth,
         }));
   });
+}
+/** A box in the world: its middle, and how far it reaches each way. */
+export interface Box {
+  x: number;
+  y: number;
+  z: number;
+  width: number;
+  height: number;
+  depth: number;
+}
+/**
+ * The box a right-click finds over a field's standing crop, or nothing when it is all
+ * reaped. It reaches from the lowest ground under the crop to the top of the tallest piece
+ * on the highest, so a field on a slope is found at both ends.
+ */
+export function fieldTarget(field: Field, height: (p: Point) => number): Box | undefined {
+  const sow = SOWING[field.crop];
+  const west = reapedTo(field);
+  const east = field.x + field.width / 2 - HEADLAND;
+  if (east - west <= sow.step) return undefined;
+  const depth = field.depth - 2 * HEADLAND + 0.3;
+  let low = Infinity;
+  let high = -Infinity;
+  const across = Math.max(1, Math.ceil((east - west) / 0.5));
+  const deep = Math.max(1, Math.ceil(depth / 0.5));
+  for (let i = 0; i <= across; i++)
+    for (let j = 0; j <= deep; j++) {
+      const ground = height({
+        x: west + ((east - west) * i) / across,
+        z: field.z - depth / 2 + (depth * j) / deep,
+      });
+      low = Math.min(low, ground);
+      high = Math.max(high, ground);
+    }
+  const top = high + sow.height * sow.stand[1];
+  return {
+    x: (west + east) / 2,
+    y: (low + top) / 2,
+    z: field.z,
+    width: east - west,
+    height: top - low,
+    depth,
+  };
 }

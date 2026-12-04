@@ -839,10 +839,22 @@ describe("animals in one another's way", () => {
       way.some((p, i) => standing.some((o) => crowds(i ? way[i - 1]! : from, p, o)));
     const from = { x: 0, z: 0 };
     // Beside the animal with the nearer side walled off: the other side would begin by
-    // crossing in front of its nose, so the way is left alone for the walk to wait on.
+    // crossing in front of its nose, so it sets off along the edge of the animal's room
+    // and goes round behind it instead.
     const beside = { x: 0.9, z: 0.25, gap: 0.92 };
+    const walled = (a: Point, b: Point) => Math.min(a.z, b.z) > -0.5;
+    const behind = roundAbout(from, [{ x: 10, z: 0 }], [beside], walled);
+    expect(behind).toHaveLength(4);
+    expect(behind.at(-1)).toEqual({ x: 10, z: 0 });
+    expect(stopped(from, behind, [beside])).toBe(false);
+    behind.forEach((p, i) => expect(walled(i ? behind[i - 1]! : from, p)).toBe(true));
+    // Its first step brings it no nearer the animal, and its second passes behind.
+    expect(far(behind[0]!, beside)).toBeGreaterThan(far(from, beside));
+    expect(behind[1]!.x).toBeLessThan(beside.x - beside.gap);
+    expect(behind[1]!.z).toBeGreaterThan(beside.z + beside.gap);
+    // Walled in on both sides there is still no way, and the walk waits.
     expect(
-      roundAbout(from, [{ x: 10, z: 0 }], [beside], (a, b) => Math.min(a.z, b.z) > -0.5),
+      roundAbout(from, [{ x: 10, z: 0 }], [beside], (a, b) => Math.abs(a.z + b.z) < 1),
     ).toEqual([{ x: 10, z: 0 }]);
     // With that side open it steps out sideways first and goes round.
     const out = roundAbout(from, [{ x: 10, z: 0 }], [beside], free);
@@ -958,6 +970,79 @@ describe("animals in one another's way", () => {
     );
     expect(alone).toHaveLength(3);
     expect(Math.abs(alone[0]!.z - 0.1)).toBeCloseTo(0.92 + 0.15, 6);
+  });
+
+  it('goes round the far side of an animal it has been stopped beside, when the near side is shut', () => {
+    // As a review found it in Capernaum: the dog stopped at the edge of a hen's room, the
+    // hen ahead and a little to one side, the house shutting the side away from her. The
+    // far side was open, but stepping straight across to it passed in front of the hen,
+    // nearer than the dog stood, so it was refused and the dog stood for half a minute.
+    const dog = { x: -10.942, z: 3.394 };
+    const home = { x: -10, z: -1 };
+    const hen = { x: -11.22, z: 2.88, gap: 0.572 };
+    const cell = (p: Point) => ({ x: Math.round(p.x), z: Math.round(p.z) });
+    // The house: every cell east of the lane down to its corner.
+    const ground = (p: Point) => !(cell(p).x >= -10 && cell(p).z >= 3);
+    const open = (a: Point, b: Point) => clearWalk(a, b, ground, 0.03);
+    expect(crowds(dog, home, hen)).toBe(true);
+    const way = roundAbout(dog, [home], [hen], open);
+    expect(way.length).toBeGreaterThan(1);
+    expect(way.at(-1)).toEqual(home);
+    way.forEach((p, i) => {
+      const last = i ? way[i - 1]! : dog;
+      expect(open(last, p), JSON.stringify(p)).toBe(true);
+      expect(crowds(last, p, hen), JSON.stringify(p)).toBe(false);
+    });
+    // It passed her on the side she stands, away from the house.
+    expect(Math.min(...way.slice(0, -1).map((p) => p.x))).toBeLessThan(hen.x - hen.gap);
+    // The same in open ground with a second hen standing in every near way round, as it
+    // happened inside the gate of Nain.
+    const dog2 = { x: -3.169, z: 9.584 };
+    const home2 = { x: 2, z: 6 };
+    const ahead = { x: -2.66, z: 9.29, gap: 0.572 };
+    const along = Math.hypot(home2.x - dog2.x, home2.z - dog2.z);
+    const [ux, uz] = [(home2.x - dog2.x) / along, (home2.z - dog2.z) / along];
+    const lateral = (ahead.x - dog2.x) * -uz + (ahead.z - dog2.z) * ux;
+    // The second stands 1.26 m off the dog on the side away from the first.
+    const second = {
+      x: dog2.x - Math.sign(lateral) * -uz * 1.2 + ux * 0.4,
+      z: dog2.z - Math.sign(lateral) * ux * 1.2 + uz * 0.4,
+      gap: 0.572,
+    };
+    const pair = [ahead, second];
+    expect(crowds(dog2, home2, ahead)).toBe(true);
+    const out = roundAbout(dog2, [home2], pair, () => true);
+    expect(out.length).toBeGreaterThan(1);
+    out.forEach((p, i) => {
+      const last = i ? out[i - 1]! : dog2;
+      for (const o of pair) expect(crowds(last, p, o), JSON.stringify(p)).toBe(false);
+    });
+  });
+
+  it('goes right round a flock when a hen and her neighbour stand between it and a wall', () => {
+    // As it happened in Capernaum after the far side was opened: a hen dead ahead, the
+    // house on one hand and a second hen a stride off on the other. Every way round up to
+    // twice as wide brushed the second hen, and the dog stood for most of half a minute.
+    const dog = { x: -10.981, z: 3.334 };
+    const home = { x: -10, z: -1 };
+    const hens = [
+      { x: -10.953, z: 2.762, gap: 0.572 },
+      { x: -12.122, z: 2.8, gap: 0.572 },
+    ];
+    const cell = (p: Point) => ({ x: Math.round(p.x), z: Math.round(p.z) });
+    const ground = (p: Point) => !(cell(p).x >= -10 && cell(p).z >= 3);
+    const open = (a: Point, b: Point) => clearWalk(a, b, ground, 0.03);
+    expect(crowds(dog, home, hens[0]!)).toBe(true);
+    const way = roundAbout(dog, [home], hens, open);
+    expect(way.length).toBeGreaterThan(1);
+    expect(way.at(-1)).toEqual(home);
+    way.forEach((p, i) => {
+      const last = i ? way[i - 1]! : dog;
+      expect(open(last, p), JSON.stringify(p)).toBe(true);
+      for (const hen of hens) expect(crowds(last, p, hen), JSON.stringify(p)).toBe(false);
+    });
+    // Right round the pair, outside the second hen.
+    expect(Math.min(...way.map((p) => p.x))).toBeLessThan(hens[1]!.x - hens[1]!.gap);
   });
 
   it('comes back to its own line past an animal when a wall shuts the straight way on', () => {

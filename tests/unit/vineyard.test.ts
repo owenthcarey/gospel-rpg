@@ -7,6 +7,7 @@ import {
   fieldFootprints,
   fieldRows,
   fieldStands,
+  fieldTarget,
   rowLines,
 } from '../../src/content/fields';
 import { galileePlaces } from '../../src/content/galilee/places';
@@ -204,5 +205,72 @@ describe('Vines stand in rows with an alley between', () => {
     const strip: Field = { crop: 'vine', x: 0.4, z: 5, width: 4, depth: 1 };
     expect(rowLines(strip)).toEqual([5]);
     expect(fieldRows(strip)).toHaveLength(1);
+  });
+
+  it('is found by a right-click from its lowest ground to the top of its highest vine', () => {
+    // The terrace slopes: a level box set at the middle left the tops of the northern row
+    // outside it, and a right-click there found only the ground behind.
+    const height = road.height!;
+    const box = fieldTarget(vineyard, height)!;
+    const stands = fieldStands(vineyard);
+    const grounds = stands.map((stand) => height(stand));
+    expect(Math.max(...grounds) - Math.min(...grounds)).toBeGreaterThan(0.3);
+    for (const stand of stands) {
+      const foot = height(stand);
+      // The kit's vine is 1.05 m tall before it is stretched.
+      const top = foot + 1.05 * stand.height;
+      expect(box.y - box.height / 2, `${stand.x},${stand.z}`).toBeLessThanOrEqual(foot + 1e-6);
+      expect(box.y + box.height / 2, `${stand.x},${stand.z}`).toBeGreaterThanOrEqual(top - 1e-6);
+      expect(Math.abs(stand.x - box.x)).toBeLessThanOrEqual(box.width / 2 + sow.step / 2);
+      expect(Math.abs(stand.z - box.z)).toBeLessThanOrEqual(box.depth / 2);
+    }
+    // No taller than that needs: it does not hang far over the alleys' walkers.
+    expect(box.height).toBeLessThan(
+      Math.max(...grounds) - Math.min(...grounds) + sow.height * sow.stand[1] + 0.25,
+    );
+    // On level ground it is the crop's own height, standing on the ground.
+    const flat = fieldTarget({ crop: 'wheat', x: 3, z: -2, width: 8, depth: 4 }, () => 0.4)!;
+    expect(flat.y - flat.height / 2).toBeCloseTo(0.4, 6);
+    expect(flat.height).toBeCloseTo(SOWING.wheat.height * SOWING.wheat.stand[1], 6);
+    // From the field's west edge, where reaping begins, to the east headland.
+    expect(flat.width).toBeCloseTo(8 - HEADLAND, 6);
+    // Reaped from end to end there is nothing standing to find.
+    expect(
+      fieldTarget({ crop: 'wheat', x: 3, z: -2, width: 8, depth: 4, reaped: 8 }, () => 0),
+    ).toBeUndefined();
+  });
+
+  it('closes a line of cells under every row wherever the vineyard is laid', () => {
+    // A thin wall midway between two lines of cells reaches neither. Laid half a meter
+    // north, the rows would have closed nothing and been walked through.
+    const closed = (field: Field) => {
+      const walls = fieldFootprints([field]);
+      const cells = new Set<string>();
+      for (const wall of walls)
+        for (let x = -16; x <= 16; x++)
+          for (let z = -16; z <= 16; z++)
+            if (
+              Math.abs(x - wall.x) < wall.width / 2 + 0.42 &&
+              Math.abs(z - wall.z) < wall.depth / 2 + 0.42
+            )
+              cells.add(`${x},${z}`);
+      return cells;
+    };
+    const here = closed(vineyard);
+    expect(here.size).toBeGreaterThanOrEqual(12);
+    for (const shift of [0.25, 0.45, 0.5, 0.55, 0.75, 1]) {
+      const moved = { ...vineyard, z: vineyard.z + shift };
+      const cells = closed(moved);
+      expect(cells.size, `${shift}`).toBe(here.size);
+      // Each row's line of cells is the one nearest it, and one line only.
+      const lines = new Set([...cells].map((key) => Number(key.split(',')[1])));
+      expect([...lines].sort((a, b) => a - b)).toEqual(
+        rowLines(moved)
+          .map((z) => Math.round(z) + 0)
+          .sort((a, b) => a - b),
+      );
+    }
+    // Where it stands today nothing has moved.
+    expect(fieldFootprints([vineyard]).map((wall) => wall.z)).toEqual(rowLines(vineyard));
   });
 });

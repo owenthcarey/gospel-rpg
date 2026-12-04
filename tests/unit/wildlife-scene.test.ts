@@ -278,10 +278,11 @@ describe('animals in the scene', () => {
     expect(Math.hypot(after.x - traveler.x, after.z - traveler.z)).toBeLessThan(2.2);
   });
 
-  // Two wanders in each region. The second found a dog boxed in between a house and a hen.
+  // Three wanders in each region. The second found a dog boxed in between a house and a hen,
+  // and the third is one of those a review found it stopped beside an animal on.
   it.each(
     (['capernaum', 'capernaum-lanes', 'nain-gate'] as const).flatMap((region) =>
-      [0, 3].map((wander) => [region, wander] as const),
+      [0, 3, region === 'nain-gate' ? 50 : 14].map((wander) => [region, wander] as const),
     ),
   )(
     'never leaves the dog of %s standing off its ground, twenty minutes of a traveler wandering (%i)',

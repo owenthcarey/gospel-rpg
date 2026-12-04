@@ -2,14 +2,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Field } from '../../content/campaign/layouts';
-import {
-  HEADLAND,
-  SOWING,
-  fieldRows,
-  fieldStands,
-  reapedTo,
-  type Stand,
-} from '../../content/fields';
+import { SOWING, fieldRows, fieldStands, fieldTarget, type Stand } from '../../content/fields';
 import type { Point } from '../../game/types';
 import type { AssetLibrary } from '../assets';
 import { wornPaths, type PathSegment } from '../presentation/ground';
@@ -72,17 +65,10 @@ export class CropField {
       ),
     );
     if (crop) this.meshes.push(crop);
-    const sow = SOWING[field.crop];
-    const cut = reapedTo(field);
-    const east = field.x + field.width / 2 - HEADLAND;
-    if (east - cut > sow.step) {
-      const middle = { x: (cut + east) / 2, z: field.z };
-      this.target = CreateBox(
-        'field-target',
-        { width: east - cut, height: sow.height, depth: field.depth - 2 * HEADLAND + 0.3 },
-        library.scene,
-      );
-      this.target.position.set(middle.x, height(middle) + sow.height / 2, middle.z);
+    const box = fieldTarget(field, height);
+    if (box) {
+      this.target = CreateBox('field-target', box, library.scene);
+      this.target.position.set(box.x, box.y, box.z);
       this.target.isVisible = false;
       this.target.isPickable = false;
       this.target.metadata = { examine: field.crop };
