@@ -14,11 +14,15 @@ it('authors observations only for existing people, objects and places', () => {
   }
 });
 
-it('provides a named, short observation for every authored interaction without changing it', () => {
+it('provides an authored observation for every interaction, read on its own, without changing it', () => {
+  // A line once read “Tamar: A way remembered · An original traveler story.”: the menu's role
+  // standing in for an observation, behind a name that made it look spoken in the chatbox.
   for (const place of allInteractables) {
     const before = structuredClone(place);
     const text = examineText(place);
-    expect(text.startsWith(place.name + ': ')).toBe(true);
+    expect(examinations[place.id], place.id).toBeDefined();
+    expect(text.startsWith(place.name + ':'), place.id).toBe(false);
+    expect(text, place.id).not.toContain('·');
     expect(text.endsWith('.')).toBe(true);
     expect(place).toEqual(before);
   }

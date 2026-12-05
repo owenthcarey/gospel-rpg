@@ -1,7 +1,10 @@
 import type { Interactable } from './region';
 import type { GameState } from '../game/types';
 
-/** Original observational text. Examining never supplies evidence or performs story work. */
+/**
+ * Original observational text, read on its own in the chatbox as the classic game's Examine is.
+ * Examining never supplies evidence or performs story work.
+ */
 export const examinations: Readonly<Record<string, string>> = {
   simon: 'A fisherman beside the boats. There is still work to do after a night on the lake.',
   miriam: 'The village baker. A morning on the shore would be poorer without her bread.',
@@ -41,6 +44,64 @@ export const examinations: Readonly<Record<string, string>> = {
   'spring-basins': 'Stone basins at the end of the water channel.',
   'spring-tools': 'A wooden scoop lies on a low rack beside the channel.',
   'rest-supplies': 'Mats, water and a folding screen, ready for a resting place.',
+  'boat-study': 'A fishing boat drawn up to rest after the night’s work.',
+  'net-study': 'Knotted cord, mended by patient hands.',
+  james: 'One of Simon’s partners, working beside his brother John.',
+  john: 'One of Simon’s partners, working beside his brother James.',
+  'home-farm': 'Leah’s farm, where there is always room for a traveler.',
+  'home-table': 'Hannah’s table, where neighbors share bread.',
+  'home-shore': 'The landing where this journey began.',
+  'to-road': 'The road climbs away from Capernaum toward the hills.',
+  'road-to-lanes': 'The road back down into Capernaum.',
+  'to-farm': 'A farm track bends off the road toward the olive trees.',
+  'farm-exit': 'The farm track, back out to the road.',
+  'to-nain': 'The road runs on toward the town of Nain.',
+  'nain-exit': 'The road back toward the farm and Capernaum.',
+  'dock-capernaum': 'The Capernaum landing. Bring the boat in slowly.',
+  'dock-reed-landing': 'A quiet landing among the reeds.',
+  'dock-sheltered-cove': 'A small landing in the cove.',
+  'to-lanes': 'The road up into the lanes of Capernaum.',
+  'to-shore': 'The way back down to the shore and the boats.',
+  'to-house': 'The doorway of the gathering house.',
+  'house-exit': 'The doorway back out to the lanes.',
+  'to-bakehouse': 'Hannah’s bakehouse. It smells of warm bread.',
+  'bakehouse-exit': 'The door back out to the lanes.',
+  ruth: 'A neighbor taking her ease in the courtyard.',
+  amos: 'An unhurried neighbor who knows every turn of these lanes.',
+  passage: 'A narrow passage between the houses.',
+  'lane-note': 'The long way around. Slower, but it gets there.',
+  'amos-waypoint': 'The next turn in the lane.',
+  'house-viewpoint': 'A place in the house to stand and listen.',
+  'house-note': 'The threshold of the gathering house, worn smooth by many feet.',
+  'beam-note': 'Roof beams overhead, laid with branches and packed earth.',
+  hannah: 'Hannah keeps the bakehouse warm and the table full.',
+  'bread-shelf': 'Loaves cooling on a shelf. They smell wonderful.',
+  'jug-shelf': 'An empty jug. It would be more use with water in it.',
+  'tool-shelf': 'The handle of a handcart, leaning against the shelf.',
+  'oven-note': 'A clay oven, still warm from the morning’s baking.',
+  tamar: 'A traveler who once rested somewhere along this road.',
+  'lake-view': 'Far off, the lake shines between the hills.',
+  'farm-landmark': 'An old olive tree, split down the middle.',
+  neri: 'A traveler bound for Nain, glad of company on the road.',
+  'nain-viewpoint': 'A place by the gate to stand and watch.',
+  'nain-courtyard': 'A quiet courtyard inside the town gate.',
+  adina: 'A neighbor who lives by the gate of Nain.',
+  'neri-meeting': 'The next place to meet Neri.',
+  'channel-entry': 'A short stone channel with open ends.',
+  'channel-turn': 'A short stone channel with open ends.',
+  'channel-north': 'A short stone channel with open ends.',
+  'channel-south': 'A short stone channel with open ends.',
+  leah: 'Leah keeps the farm, and a welcome for whoever comes up the road.',
+  'rest-shade': 'Shade under the olive trees. Cool, even at midday.',
+  'rest-breeze': 'An open spot where the breeze comes through.',
+  joel: 'A boatkeeper who knows the lake’s moods.',
+  'lake-reeds': 'Reeds along the shore, swaying in the shallows.',
+  'lake-split-rock': 'A rock split clean in two.',
+  'reed-shore': 'Here the reeds give way to open water.',
+  'cove-shore': 'A narrow beach curving inward.',
+  'storm-viewpoint': 'A place to look out over the lake.',
+  'cove-lookout': 'A quiet spot above the water.',
+  dalia: 'A neighbor who lives by the cove.',
 };
 
 export function examineText(place: Interactable, state?: GameState): string {
@@ -68,5 +129,5 @@ export function examineText(place: Interactable, state?: GameState): string {
     (place.id.startsWith('channel-')
       ? 'A short stone channel with open ends.'
       : place.role.trim().replace(/[.!?]$/, '') + '.');
-  return place.name + ': ' + description;
+  return description;
 }

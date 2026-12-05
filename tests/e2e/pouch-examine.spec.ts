@@ -73,7 +73,7 @@ test('native Examine follows an earned pouch return without moving or changing s
   await expect(page.getByRole('dialog')).toBeHidden();
   await examined(
     page,
-    'A pouch by the shore: The resting place is empty. Ruth’s pouch is safe beside her in the courtyard.',
+    'The resting place is empty. Ruth’s pouch is safe beside her in the courtyard.',
   );
   await expect(player).toHaveAttribute('transform', position!);
   await page.screenshot({ path: info.outputPath('returned-pouch-examined.png'), scale: 'css' });

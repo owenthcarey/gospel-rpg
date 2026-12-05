@@ -139,8 +139,8 @@ async function examine(
   if (touch) await command.tap();
   else await command.click();
   const text = held
-    ? 'The scoop rack: The low rack is empty. The wooden scoop is in your hands.'
-    : 'The scoop rack: A wooden scoop lies on a low rack beside the channel.';
+    ? 'The low rack is empty. The wooden scoop is in your hands.'
+    : 'A wooden scoop lies on a low rack beside the channel.';
   // Read the actual post-input DOM together while the answer is showing.
   const observe = () =>
     page.evaluate(() => {
