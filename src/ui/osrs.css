@@ -2178,3 +2178,16 @@
     text-shadow: 1px 1px 0 #000;
   }
 }
+
+/* Dialogue takes the chatbox's place at the foot of the world's left side, as in the classic
+   frame, and leaves the side tabs beside it clear rather than covering half of them. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-overlay .dialogue-box,
+  :root #ui .conversation-overlay .conversation-context {
+    left: 0;
+    right: auto;
+    bottom: 0;
+    transform: none;
+    width: min(780px, calc(100vw - 340px));
+  }
+}

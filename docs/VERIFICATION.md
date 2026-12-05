@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Dialogue in the chatbox's place · 2026-12-05
+
+On the desktop frame a conversation opened 780 px wide in the middle of the foot of the world, so at 1280 by 720 it covered half of the Journal and Satchel tabs. The classic dialogue appears where the chatbox stands. Both story dialogue and the shorter talks with people met again now dock at the lower left, flush with the frame's corner, and stay clear of the side tabs at every desktop width. The camera still frames the speaker above the box. The presence spec now checks both kinds of dialogue at the corner and clear of the tabs, including at 1001 by 600; the new check fails with the centred box. Dialogue, presence, camera-keyboard, classic-interface and graphics-recovery: 47 passed, with only the known local phone two-finger gesture flake failing.
+
 ## Chat tabs that hold still · 2026-12-05
 
 On the desktop frame the All, Game and Public chat tabs sit beside the Messages button, which grew and shrank with its unread count, so the tabs slid 15 px each time a message arrived or was read, where the classic chat buttons never move. The button now keeps one 64 px width, its count stops at 9+ (the window lists every message), and the Controls window names the world map orb that replaced the LOCAL MAP bar. A new messages spec holds the tabs' left edge through a count, the widest count and a read; it fails without the change (293 against 292 px) and passes with it.

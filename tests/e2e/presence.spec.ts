@@ -192,21 +192,51 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
     const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
     return {
       bottom: innerHeight - r.bottom,
-      centre: r.left + r.width / 2 - innerWidth / 2,
+      left: r.left,
+      tabsClear: r.right <= document.querySelector('.toolbar')!.getBoundingClientRect().left,
       colour: getComputedStyle(name).color,
       headLeft: head.right <= name.getBoundingClientRect().left,
       nameFirst: name.getBoundingClientRect().top < eyebrow.top,
       header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
     };
   });
-  // Every screen shares the dialogue's parchment and maroon name; the desktop docks it too.
+  // Every screen shares the dialogue's parchment and maroon name; the desktop docks it in the
+  // chatbox's place at the lower left, clear of the side tabs.
   expect(layout.header).toBe('none');
   expect(layout.colour).toBe('rgb(128, 0, 0)');
   expect(layout.nameFirst).toBe(true);
   if (!desktop) return;
-  expect(layout.bottom).toBeGreaterThanOrEqual(16);
-  expect(layout.bottom).toBeLessThanOrEqual(32);
-  expect(Math.abs(layout.centre)).toBeLessThanOrEqual(2);
+  expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
+  expect(layout.tabsClear).toBe(true);
   expect(layout.headLeft).toBe(true);
   await capture(page, info.outputPath('conversation-ruth.png'));
+});
+
+test('the story dialogue takes the chatbox place, clear of the side tabs', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'The chatbox and side tabs share the desktop frame.');
+  await ready(page);
+  await visit(page, 'simon');
+  const box = page.locator('.dialogue-box');
+  await expect(box).toBeVisible();
+  const layout = await box.evaluate((node) => {
+    const r = node.getBoundingClientRect();
+    const tabs = document.querySelector('.toolbar')!.getBoundingClientRect();
+    return { left: r.left, bottom: innerHeight - r.bottom, right: r.right, tabs: tabs.left };
+  });
+  expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
+  expect(layout.right).toBeLessThanOrEqual(layout.tabs);
+  await page.setViewportSize({ width: 1001, height: 600 });
+  await expect
+    .poll(() =>
+      box.evaluate(
+        (node) =>
+          node.getBoundingClientRect().right <=
+          document.querySelector('.toolbar')!.getBoundingClientRect().left,
+      ),
+    )
+    .toBe(true);
 });
