@@ -884,7 +884,7 @@ export class Interface {
       this.root.clientWidth,
       height,
       // Phones keep their names where they stand: touch markers there must not shuffle.
-      matchMedia('(pointer: fine)').matches ? travelerClearance(head) : [],
+      globalThis.matchMedia?.('(pointer: fine)').matches ? travelerClearance(head) : [],
     );
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
