@@ -49,7 +49,7 @@ import { allInteractables, activeInteractables, shoreline } from '../content/reg
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { arrangeLabels, measureLabels } from './labels';
+import { arrangeLabels, measureLabels, travelerClearance } from './labels';
 import {
   journalToolbar,
   memoryEntries,
@@ -790,7 +790,7 @@ export class Interface {
     nearest: string | null,
     destination?: string,
     walkTarget?: Point,
-    head?: { x: number; y: number },
+    head?: { x: number; y: number; feet?: number },
   ): void {
     this.placeSpeech(head);
     this.activeWalkTarget = this.worldPaused || this.graphicsPaused ? undefined : walkTarget;
@@ -843,6 +843,7 @@ export class Interface {
       ...hudBounds.map(({ rect }) => rect),
       ...(noticeBounds ? [noticeBounds] : []),
       ...(arrivalBounds ? [arrivalBounds] : []),
+      ...travelerClearance(head),
     ];
     const nearbyPeople = labels.flatMap(({ id, visible }) => {
       const s = states.get(id),

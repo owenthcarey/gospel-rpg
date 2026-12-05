@@ -168,8 +168,11 @@ export interface WorldCallbacks {
     nearest: string | null,
     destination?: string,
     walkTarget?: Point,
-    /** The traveler's head on screen, for overhead speech. */
-    head?: { x: number; y: number },
+    /**
+     * The traveler's head on screen, for overhead speech, and how far down the page the feet
+     * stand, so names can keep clear of the traveler.
+     */
+    head?: { x: number; y: number; feet?: number },
   ) => void;
   /** Where the region's animals stand, for the minimap's yellow dots. */
   creatures?: (points: Point[]) => void;
@@ -2101,6 +2104,12 @@ export class World {
       this.scene.getTransformMatrix(),
       this.camera.viewport.toGlobal(width, height),
     );
+    const feet = Vector3.Project(
+      this.player.position,
+      Matrix.Identity(),
+      this.scene.getTransformMatrix(),
+      this.camera.viewport.toGlobal(width, height),
+    );
     this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
     this.callbacks.calls?.(
       stackCalls(
@@ -2207,7 +2216,11 @@ export class World {
       this.destination,
       this.path.at(-1),
       head.z > 0 && head.z < 1
-        ? { x: (head.x / width) * rect.width, y: (head.y / height) * rect.height }
+        ? {
+            x: (head.x / width) * rect.width,
+            y: (head.y / height) * rect.height,
+            feet: feet.z > 0 && feet.z < 1 ? (feet.y / height) * rect.height : undefined,
+          }
         : undefined,
     );
   }

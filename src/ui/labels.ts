@@ -90,3 +90,21 @@ export function arrangeLabels(
   }
   return labels.map((label) => result.get(label.id)!);
 }
+
+/**
+ * The traveler's head and shoulders on the page, kept clear of names, so a name that stands
+ * where the traveler stands (an exit just arrived through, a person close behind) steps up
+ * over the head instead of lying across the body. `head` is the point 2.18 m up, where the
+ * traveler's own speech hangs; nothing is kept while either end is off the page.
+ */
+export function travelerClearance(head?: { x: number; y: number; feet?: number }): LabelBox[] {
+  if (!head || head.feet === undefined) return [];
+  const tall = head.feet - head.y;
+  if (!(tall > 8)) return [];
+  const half = tall * 0.12;
+  // From the crown, about 1.8 m up, down to the feet: a name moved off the face goes over the
+  // head, not across the waist.
+  return [
+    { left: head.x - half, right: head.x + half, top: head.y + tall * 0.17, bottom: head.feet },
+  ];
+}
