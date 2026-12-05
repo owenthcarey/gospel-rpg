@@ -142,9 +142,6 @@
   overflow: hidden;
   animation: work-in var(--dur-slow) var(--ease-out) both;
 }
-.work-panel.work-redrawn {
-  animation: none;
-}
 @keyframes work-in {
   from {
     opacity: 0;

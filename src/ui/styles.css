@@ -336,6 +336,11 @@ kbd {
   inset: 0;
   z-index: 1;
 }
+/* A window redrawn while open (a journal tab, the next line of a conversation, a work action)
+   changes in place, as classic windows do, rather than fading or rising in again. */
+:root #ui #overlay.overlay-redrawn > * {
+  animation: none;
+}
 #overlay {
   z-index: 3;
 }

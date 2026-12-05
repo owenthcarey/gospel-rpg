@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Windows that change in place · 2026-12-04
+
+Every window rebuilt itself on a click, and the rebuilt window replayed its entrance: switching a journal tab faded the backdrop and rose the panel in again, and each answer in a conversation slid the dialogue box up anew, so the screen blinked at every step. A window already open now redraws in place, as classic interface windows do, and only opening one plays its entrance; the work panel's own fix is folded into this. Scene reveals inside a window keep their motion. A new `tests/e2e/window-redraw.spec.ts` holds that a journal tab and a conversation answer start no entrance on the window, and fails without the change. The dialogue, episode, journal, menu, settings, presence, harbor and work-feedback specs pass on desktop and phone.
+
 ## Work that redraws in place · 2026-12-04
 
 Each action in a work panel rebuilt the panel, and the rebuilt panel replayed its opening fade from nothing, so every turn, placement or test blinked the whole window; a landing test then printed its result three times, as the target's status, under the plan and as the feedback. Only opening fades the panel in now, and an action redraws it in place as classic windows do. The tested landing's status line no longer repeats the result, and the plan's own line steps aside while the same words are the announced feedback, so the result reads once. `tests/e2e/harbor.spec.ts` holds the single visible result and the redrawn panel's lack of an animation. The harbor, work-feedback and work-messages specs pass on desktop and phone.

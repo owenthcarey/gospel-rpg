@@ -1563,6 +1563,8 @@ export class Interface {
     this.sceneControls.classList.add('reveal-done');
   }
   private show(panel: Panel, content: string, initialFocus = true): void {
+    // A window already open redraws in place; only opening it plays its entrance.
+    const redraw = this.panel === panel && !!this.overlay.firstElementChild;
     if (panel !== 'work') this.closeSidePanels();
     if (!this.panel)
       this.focusBefore =
@@ -1596,6 +1598,7 @@ export class Interface {
           : panel === 'welcome'
             ? 'welcome-overlay'
             : 'panel-overlay';
+    this.overlay.classList.toggle('overlay-redrawn', redraw);
     this.pauseWorldControls();
     const surface = this.overlay.firstElementChild;
     if (initialFocus)
@@ -2087,8 +2090,6 @@ export class Interface {
     // even when an action also replaces the list of available controls.
     this.show('work', workSurface(state, target, '', preview), !wasWork);
     const surface = this.overlay.firstElementChild;
-    // Only opening fades the panel in; an action redraws it in place, as classic windows do.
-    if (wasWork && surface instanceof HTMLElement) surface.classList.add('work-redrawn');
     if (wasWork) {
       this.overlay.querySelectorAll<HTMLDetailsElement>('details').forEach((node) => {
         if (open.includes(node.className)) node.open = true;
