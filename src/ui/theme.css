@@ -913,9 +913,42 @@
   display: block;
   transform: rotate(45deg);
 }
-:root .setting-row input[type='range']::-webkit-slider-thumb,
+/* A volume is a sunken groove with a small stone knob. Each engine's parts get their own rule:
+   a list naming the other engine's pseudo-element is dropped whole. */
+:root .setting-row input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 0;
+  background: #2b2216;
+  box-shadow:
+    inset 1px 1px #17110a,
+    inset -1px -1px #8a7048;
+}
+:root .setting-row input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 0;
+  background: #2b2216;
+}
+:root .setting-row input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: 0;
+  background: #7d6438;
+}
+:root .setting-row input[type='range']::-webkit-slider-thumb {
+  width: 10px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 0;
+  border: 1px solid #21170d;
+  background: var(--stone-grain), #a88b5c;
+  box-shadow: var(--bevel-raised);
+}
 :root .setting-row input[type='range']::-moz-range-thumb {
-  border-radius: 1px;
+  width: 8px;
+  height: 16px;
+  border-radius: 0;
+  border: 1px solid #21170d;
+  background: var(--stone-grain), #a88b5c;
+  box-shadow: var(--bevel-raised);
 }
 
 /* Dialogue resembles the game's chat pane, with clear selectable responses. */

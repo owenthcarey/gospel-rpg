@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Square knobs on the volume sliders · 2026-12-04
+
+The settings' volume sliders kept round gold beads on a soft two-tone line, though the theme gave them square knobs: its rule named Chrome's and Firefox's thumbs in one list, and a browser drops a whole rule whose list holds a pseudo-element it does not know, so neither applied it. Each engine's parts now have their own rules: a dark sunken groove and a small bevelled stone knob, as the checkbox beside them is drawn. `tests/unit/css-vendor-rules.test.ts` holds that no stylesheet lists two engines' pseudo-elements in one rule, and the knob and groove in each engine. Checked in the settings on desktop; the audio and menu-notices specs pass.
+
 ## Destinations that wear their map markers · 2026-12-04
 
 The local map's destination list gave each person a pale round badge with a figure in it and each place one with a pin, a web page's list beside a map drawn in yellow dots, rings and blue story marks. Each destination now carries the marker it has on the map: yellow for people, a pale ring for places, the blue mark where a story waits and a pale-ringed one for the next stop. A row under the pointer darkens the parchment rather than turning near-white. `tests/unit/map-destinations.test.ts` holds the markers on a road save with a person, a story start and a next stop. Checked on the road's map on desktop and phone; the campaign-map, labels and map-focus specs pass.
