@@ -17,7 +17,7 @@ describe('names beside the traveler', () => {
   it('keeps the head and body clear and steps a name up over the head', () => {
     const [box] = travelerClearance(head);
     expect(box).toBeDefined();
-    const placed = arrangeLabels([exit], travelerClearance(head), 1280, 800)[0]!;
+    const placed = arrangeLabels([exit], [], 1280, 800, travelerClearance(head))[0]!;
     expect(placed.visible).toBe(true);
     expect(placed.y).toBeLessThan(exit.y);
     const label = {
@@ -31,7 +31,7 @@ describe('names beside the traveler', () => {
   });
   it('leaves a name above the head where it is', () => {
     const above = { ...exit, y: 410 };
-    expect(arrangeLabels([above], travelerClearance(head), 1280, 800)[0]).toMatchObject({
+    expect(arrangeLabels([above], [], 1280, 800, travelerClearance(head))[0]).toMatchObject({
       x: 650,
       y: 410,
       visible: true,
@@ -41,5 +41,24 @@ describe('names beside the traveler', () => {
     expect(travelerClearance()).toEqual([]);
     expect(travelerClearance({ x: 10, y: 10 })).toEqual([]);
     expect(travelerClearance({ x: 10, y: 10, feet: 12 })).toEqual([]);
+  });
+});
+
+describe('a name with nowhere else to go', () => {
+  it('still shows over the traveler rather than vanishing', () => {
+    // A tall traveler on a phone, and a rack's name at the feet with the head's space taken.
+    const head = { x: 200, y: 300, feet: 560 };
+    const rack: SizedLabel = {
+      id: 'rack',
+      x: 200,
+      y: 500,
+      visible: true,
+      priority: 3,
+      width: 110,
+      height: 16,
+    };
+    const placed = arrangeLabels([rack], [], 390, 844, travelerClearance(head))[0]!;
+    expect(placed.visible).toBe(true);
+    expect(placed.y).toBe(500);
   });
 });

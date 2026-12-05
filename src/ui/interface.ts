@@ -843,7 +843,6 @@ export class Interface {
       ...hudBounds.map(({ rect }) => rect),
       ...(noticeBounds ? [noticeBounds] : []),
       ...(arrivalBounds ? [arrivalBounds] : []),
-      ...travelerClearance(head),
     ];
     const nearbyPeople = labels.flatMap(({ id, visible }) => {
       const s = states.get(id),
@@ -881,6 +880,8 @@ export class Interface {
       reserved,
       this.root.clientWidth,
       height,
+      // Phones keep their names where they stand: touch markers there must not shuffle.
+      matchMedia('(pointer: fine)').matches ? travelerClearance(head) : [],
     );
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);

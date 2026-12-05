@@ -50,6 +50,8 @@ export function arrangeLabels(
   reserved: readonly LabelBox[],
   width: number,
   height: number,
+  /** Space kept clear where a name can go elsewhere, but given up before the name is lost. */
+  preferClear: readonly LabelBox[] = [],
 ): ScreenLabel[] {
   const occupied = [...reserved],
     result = new Map<string, ScreenLabel>();
@@ -59,22 +61,24 @@ export function arrangeLabels(
     let placement: ScreenLabel = { ...label, visible: false };
     if (label.visible) {
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
-      const place = (y: number): boolean => {
-        const box = {
-          left: x - label.width / 2,
-          right: x + label.width / 2,
-          top: y - label.height,
-          bottom: y,
+      const fit = (avoid: readonly LabelBox[]): boolean => {
+        const blocked = [...occupied, ...avoid];
+        const place = (y: number): boolean => {
+          const box = {
+            left: x - label.width / 2,
+            right: x + label.width / 2,
+            top: y - label.height,
+            bottom: y,
+          };
+          if (box.top < 8 || box.bottom > height - 8 || blocked.some((r) => overlaps(r, box)))
+            return false;
+          placement = { id: label.id, x, y, visible: true };
+          occupied.push(box);
+          return true;
         };
-        if (box.top < 8 || box.bottom > height - 8 || occupied.some((r) => overlaps(r, box)))
-          return false;
-        placement = { id: label.id, x, y, visible: true };
-        occupied.push(box);
-        return true;
-      };
-      // Preserve the usual placements before fitting a measured gap between occupied edges.
-      if (![0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) {
-        const edges = occupied
+        // Preserve the usual placements before fitting a measured gap between occupied edges.
+        if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
+        const edges = blocked
           .filter((r) => x - label.width / 2 < r.right + 5 && x + label.width / 2 > r.left - 5)
           .flatMap((r) => [r.bottom + label.height + 5, r.top - 5])
           // A new notice can cover the label just restored by Examine. Give only
@@ -83,8 +87,10 @@ export function arrangeLabels(
         for (const y of [...new Set(edges)].sort(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
-          if (place(y)) break;
-      }
+          if (place(y)) return true;
+        return false;
+      };
+      if (!fit(preferClear) && preferClear.length) fit([]);
     }
     result.set(label.id, placement);
   }
@@ -95,7 +101,8 @@ export function arrangeLabels(
  * The traveler's head and shoulders on the page, kept clear of names, so a name that stands
  * where the traveler stands (an exit just arrived through, a person close behind) steps up
  * over the head instead of lying across the body. `head` is the point 2.18 m up, where the
- * traveler's own speech hangs; nothing is kept while either end is off the page.
+ * traveler's own speech hangs; nothing is kept while either end is off the page. Pass it as
+ * `arrangeLabels`' preferClear: a name with nowhere else to go still shows over the traveler.
  */
 export function travelerClearance(head?: { x: number; y: number; feet?: number }): LabelBox[] {
   if (!head || head.feet === undefined) return [];
