@@ -357,6 +357,10 @@
   text-decoration: none;
   text-shadow: 0.0834em 0.0834em 0 #000;
 }
+/* The white line on its darker band is the focus mark here, without a modern ring round it. */
+:root #ui .dialogue-choices button:focus-visible {
+  outline: 0;
+}
 :root #ui .dialogue-choices .choice-index {
   color: #800000;
 }
