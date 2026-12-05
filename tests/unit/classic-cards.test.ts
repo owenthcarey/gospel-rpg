@@ -44,6 +44,14 @@ describe('Journal cards', () => {
       expect(stone.selectors).toContain(`:root ${card}`);
   });
 
+  it('leave the dark work panel’s hints a plain disclosure, not a pale card', () => {
+    // The stone card's pale fill under the panel's cream text made the channel's help unreadable.
+    const plain = theme.find((r) => r.selectors.includes(':root .work-panel .work-hints'))!;
+    expect(theme.indexOf(plain)).toBeGreaterThan(theme.indexOf(stone));
+    expect(plain.body).toMatch(/background: transparent/);
+    expect(plain.body).toMatch(/box-shadow: none/);
+  });
+
   it('keep no colours or rounding of their own on the lake’s clues', () => {
     const lake = css('lake.css');
     expect(lake).not.toMatch(/border-radius/);

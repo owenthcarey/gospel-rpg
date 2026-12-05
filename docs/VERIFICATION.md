@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Readable help at the spring channel · 2026-12-04
+
+Giving the work plans the stone card also caught the spring channel's "Help with the channel" disclosure inside the dark work panel, where it became a pale block under the panel's cream text and could hardly be read. In the work panel it is again a plain disclosure like "Choose a nearby work target" beside it. `tests/unit/classic-cards.test.ts` holds the work panel's own rule after the stone card's. Checked at the turn channel.
+
 ## Earth and reed in the resting place's work · 2026-12-04
 
 Working at a resting place, its southern approach showed as a glowing mint strip running out into the wheat, clay-pink where the screen blocked it, and a proposed screen as a cyan dotted frame. The approach is now a strip of trodden earth that takes the light as the path does, darker clay where blocked, and the proposed screen a ghost of pale reed, clay where it would not stand. `tests/unit/rest-markings.test.ts` holds every one of these colours to warm earth or reed, and the approach to no glow. Checked at the olive shade in work and with a screen preview; the screen-preview exploration spec and the work-staging tests pass.

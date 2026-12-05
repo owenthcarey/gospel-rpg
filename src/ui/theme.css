@@ -765,6 +765,13 @@
     inset 1px 1px #e1c99b,
     inset -1px -1px #9c7e55;
 }
+/* In the dark work panel the hints stay a plain disclosure like the target list beside them. */
+:root .work-panel .work-hints {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+}
 :root .journal-summary {
   padding: 13px;
   margin-bottom: 18px;
