@@ -2,6 +2,14 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Guidance kept whole in the chat bar · 2026-12-05
+
+On the desktop frame the opening guidance sits in a fixed 273px beside the chat filters, but three of its four lines were 305–325px, so the bar showed “…The map can guide you” cut off at “guic”. The ellipsis meant for that case never drew, because the line was a flex box. The three lines are shorter now (“Your satchel keeps what you collect. Try the map.”, “The net and bread are ready. Simon is by the boats.”, “Conversations wait for you. Read at your own pace.”), and on the desktop frame the line is a plain block, so anything longer would end in an ellipsis. An end-to-end check measures every guidance line in the bar.
+
+## Examine read on its own · 2026-12-05
+
+Examine set the person's or place's name before its line (“Eliab: A dock worker keeping an eye on the working landing.”), so in the chatbox an observation looked like Eliab speaking, unlike scenery, which already read plainly. And 58 of the 95 people and places had no line of their own: the menu's role stood in, so examining Tamar read “A way remembered · An original traveler story.” Every one now has a short authored observation that supplies no evidence, and Examine reads it alone, as the classic game does. Unit tests require an authored line for every interaction with no name in front and no menu “·”; the examine end-to-end specs pass.
+
 ## World kept beside a wide phone's scene at large text · 2026-12-05
 
 The smallest-phone scene rule (heights to 400px) let the reading panel grow to the screen height less 70px. On a 844×390 phone at large text that made the panel 320px, more than four-fifths of the screen, and CI's replay check at large text failed. The rule now also stops at 78% of the height: 304px at 390px tall, while a 568×320 phone keeps its 250px. The replay reading check at large text and the wide-phone scene checks pass on mobile.

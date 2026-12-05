@@ -2016,6 +2016,10 @@
   :root #ui .control-hints > span:first-child > .icon {
     display: none;
   }
+  /* A plain block, so a line too long for the bar ends in an ellipsis rather than mid-letter. */
+  :root #ui .control-hints > span:first-child {
+    display: block;
+  }
 }
 
 /* The Music tab belongs to the desktop frame; phones keep the list inside Settings. */
