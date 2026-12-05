@@ -2119,3 +2119,56 @@
     bottom: calc(54px + min(346px, calc(100dvh - 320px)));
   }
 }
+
+/* The docked satchel is dressed as the side tabs beside it: stone, with its name in their
+   orange, and without a window's title bar and footer. A small stone cross still closes it, as
+   do its tab, Esc and a click on the world. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    padding: 6px;
+    background: var(--stone-grain), var(--osrs-stone, #3e3529);
+    border: 2px solid #1f1a13;
+    box-shadow:
+      inset 1px 1px #6b5b44,
+      3px 4px 0 #0007;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header {
+    position: relative;
+    justify-content: center;
+    padding: 0 0 6px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header h2 {
+    color: #ff981f;
+    font: 700 12px/1.4 var(--font-sans);
+    text-align: center;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .icon-button {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    padding: 0;
+    color: #ff981f;
+    background: #2a231b;
+    border: 1px solid #120e09;
+    box-shadow: inset 1px 1px #4b3f2e;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    padding: 0;
+    background: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-capacity,
+  :root #ui .satchel-surface .satchel-return p {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+}

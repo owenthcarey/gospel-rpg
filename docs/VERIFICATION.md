@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The satchel dressed as a side tab · 2026-12-05
+
+Docked over the tabs, the desktop satchel still wore a reading window's dress beside the stone Emotes, Music and Rest tabs: a parchment ground, a title bar with an 18px name, a footer with Return to your journey and Esc. It now wears theirs: the same stone, its name in their 12px orange, and no footer; a small stone cross still closes it, as do its tab, Esc and a click on the world. Its capacity line and the Find Simon note, which sit straight on the stone, read in the same orange, where the note had been dark text on dark stone. Its item cards keep their parchment, as a scroll on the stone. Captured with bread, the filled jug, Ruth's pouch and the reed screen. The satchel dock case in `tests/e2e/satchel-menu.spec.ts` now checks the hidden footer and that the satchel's stone and title colour match the Emotes tab's, and fails on the old dressing.
+
 ## Notices stay out of the docked satchel · 2026-12-05
 
 An open window takes in the game's notices above its footer, which suits a window in the middle of the screen. The desktop satchel is docked as a side tab, and in its fixed frame a notice such as the imported-journey line took the lower third and hid the item's Examine pane. With the satchel docked, notices now keep their usual place at the top of the world; centred windows and phones keep theirs inside. The satchel dock case in `tests/e2e/satchel-menu.spec.ts` checks the notice is not inside its frame, and fails on the old interface.

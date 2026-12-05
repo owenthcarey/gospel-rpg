@@ -65,6 +65,14 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   expect(Math.abs(dock.gap)).toBeLessThanOrEqual(4);
   expect(dock.width).toBeLessThanOrEqual(360);
   expect(dock.dim).toBe('nonergba(0, 0, 0, 0)');
+  // Dressed as the side tabs beside it, without a window's footer.
+  await expect(panel.locator('.panel-footer')).toBeHidden();
+  const dress = (node: Element) => ({
+    stone: getComputedStyle(node).backgroundColor,
+    title: getComputedStyle(node.querySelector('h2')!).color,
+  });
+  const satchel = await panel.evaluate(dress);
+  expect(satchel).toEqual(await page.locator('#emote-panel').evaluate(dress));
   // A side tab is no window: notices keep their place over the world, not inside its frame.
   await expect(panel.locator('#toast')).toHaveCount(0);
   // It appears at once, as the other tabs do: a window's zoom left it 1.5px from its edge.
