@@ -2369,7 +2369,7 @@ export class Interface {
         esc(view.title),
         'PEOPLE & PLACES',
         (workTarget(state, id)
-          ? '<button class="secondary-button" data-action="work-open" data-value="' +
+          ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
             esc(id) +
             '">Work in the world</button>'
           : '') + view.body,

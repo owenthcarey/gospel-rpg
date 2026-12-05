@@ -751,7 +751,13 @@
 :root .campaign-stories article,
 :root .connection-stories article,
 :root .recap-details article,
-:root .replay-library section {
+:root .replay-library section,
+:root .channel-plan,
+:root .rest-plan,
+:root .work-hints,
+:root .transcript-beat,
+:root .summary-account,
+:root .home-summary {
   border: 1px solid #93734d;
   border-radius: 1px;
   background: var(--stone-grain), #cbb78f;
@@ -766,6 +772,30 @@
 :root .current-opportunity {
   background: #b8b38a;
   border-left: 3px solid #536039;
+}
+/* Notes and answers set into a card keep their coloured rule on a darker inset. */
+:root .held-notice,
+:root .interpretation-feedback {
+  background: #b8a079;
+  border-radius: 0;
+}
+:root .transcript-beat.current-beat {
+  border-color: #6f5331;
+  box-shadow:
+    inset 1px 1px #e1c99b,
+    inset -1px -1px #9c7e55,
+    0 0 0 1px #6f5331;
+}
+/* A supply's place is an empty slot until it is filled, as a satchel's are. */
+:root .rest-plan .rest-socket {
+  border: 1px dashed #85663c;
+  border-radius: 1px;
+  background: #b8a079;
+}
+:root .rest-plan .rest-socket.filled {
+  border-style: solid;
+  border-color: #536039;
+  background: #b8b38a;
 }
 /* Each landmark or clue is a darker inset on the stone card. */
 :root .evidence-cards article {

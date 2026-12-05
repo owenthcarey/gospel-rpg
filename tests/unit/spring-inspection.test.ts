@@ -92,3 +92,35 @@ describe('spring inspections follow the physical work', () => {
     );
   });
 });
+
+/**
+ * The plan's rows stood 13 units apart, so each tile's name ran under the tile below it, and its
+ * tiles and basins had soft rounded corners.
+ */
+describe('the channel plan', () => {
+  it('names each tile clear of the next, on square tiles', async () => {
+    const { channelPlan } = await import('../../src/ui/views/galilee');
+    const s = galileeAction(roadStart(), 'spring-start');
+    const plan = channelPlan(s);
+    const tiles = [
+      ...plan.matchAll(/<rect x="([\d.-]+)" y="([\d.-]+)" width="72" height="72" rx="(\d+)"/g),
+    ].map((m) => ({ x: +m[1]!, y: +m[2]!, rx: +m[3]! }));
+    const names = [
+      ...plan.matchAll(
+        /<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle">(entry|turn|north|south)</g,
+      ),
+    ].map((m) => ({ x: +m[1]!, y: +m[2]! }));
+    expect(tiles).toHaveLength(4);
+    expect(names).toHaveLength(4);
+    for (const t of tiles) expect(t.rx).toBeLessThanOrEqual(1);
+    for (const n of names)
+      for (const t of tiles)
+        if (Math.abs(n.x - (t.x + 36)) < 36)
+          // A 12-unit name, baseline to cap, stays out of every tile in its column.
+          expect(n.y - 10 >= t.y + 72 || n.y + 3 <= t.y).toBe(true);
+    const viewBox = /viewBox="0 0 360 (\d+)"/.exec(plan)!;
+    for (const t of tiles) expect(t.y + 72).toBeLessThanOrEqual(+viewBox[1]!);
+    for (const n of names) expect(n.y + 3).toBeLessThanOrEqual(+viewBox[1]!);
+    expect(plan).not.toMatch(/rx="1[02]"/);
+  });
+});

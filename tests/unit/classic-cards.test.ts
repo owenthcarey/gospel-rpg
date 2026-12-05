@@ -35,6 +35,11 @@ describe('Journal cards', () => {
       '.thread-evidence',
       '.road-evidence',
       '.campaign-stories article',
+      '.channel-plan',
+      '.rest-plan',
+      '.transcript-beat',
+      '.summary-account',
+      '.home-summary',
     ])
       expect(stone.selectors).toContain(`:root ${card}`);
   });
@@ -52,5 +57,14 @@ describe('Journal cards', () => {
     const study = rules(css('road.css')).find((r) => r.selectors.includes('.marker-study svg'))!;
     expect(study.body).toMatch(/border-radius: 1px/);
     expect(study.body).toMatch(/aspect-ratio: 2/);
+  });
+
+  it('draw every plan in the views with square tiles', () => {
+    const views = readdirSync('src/ui/views').map((f) => readFileSync(`src/ui/views/${f}`, 'utf8'));
+    const corners = views.flatMap((v) =>
+      [...v.matchAll(/<rect[^>]*\brx="(\d+)"/g)].map((m) => +m[1]!),
+    );
+    expect(corners.length).toBeGreaterThan(2);
+    for (const rx of corners) expect(rx).toBeLessThanOrEqual(1);
   });
 });

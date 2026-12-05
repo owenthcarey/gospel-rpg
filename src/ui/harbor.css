@@ -7,7 +7,8 @@
   display: block;
   margin: auto;
   background: #f2ecd4;
-  border-radius: 0.6rem;
+  border: 1px solid #6f5534;
+  border-radius: 1px;
 }
 .harbor-plan text {
   font:
