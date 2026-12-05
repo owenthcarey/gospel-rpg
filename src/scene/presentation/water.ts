@@ -49,6 +49,7 @@ uniform vec4 land[${MAX_LAND}];
 uniform float landCount;
 uniform vec2 wobble;
 uniform float coast;
+uniform float blend;
 uniform vec4 ripples[${MAX_RIPPLES}];
 uniform float rippleCount;
 varying vec3 vWater;
@@ -61,7 +62,10 @@ float shoreDistance(vec2 p) {
     vec2 q = p - land[i].xy;
     q.x -= wobble.x * sin(p.y * wobble.y);
     vec2 e = abs(q) - land[i].zw;
-    d = min(d, length(max(e, 0.0)) + min(max(e.x, e.y), 0.0));
+    float box = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0);
+    // Where two boxes of land meet, a blend rounds the bay between them (see smoothUnion).
+    float h = blend > 0.0 ? max(blend - abs(d - box), 0.0) / blend : 0.0;
+    d = min(d, box) - h * h * blend * 0.25;
   }
   // Matches coastMargin() in presentation/ground: visual shores only ever grow past the walkable box.
   float margin = 1.2 + 0.8 * sin(p.x * 0.35 + sin(p.y * 0.21) * 2.0) + 0.45 * sin(p.y * 0.47 + p.x * 0.13);
@@ -146,6 +150,8 @@ export class WaterPresentation {
       cellsX?: number;
       /** Irregular coast margin in meters (see coastMargin). */
       coast?: number;
+      /** Meters over which meeting boxes of land round into one another (see smoothUnion). */
+      blend?: number;
       interactive?: boolean;
       storm?: boolean;
     },
@@ -188,6 +194,7 @@ export class WaterPresentation {
           'landCount',
           'wobble',
           'coast',
+          'blend',
           'ripples',
           'rippleCount',
         ],
@@ -210,6 +217,7 @@ export class WaterPresentation {
       new Vector2(options.wobble?.amplitude ?? 0, options.wobble?.frequency ?? 0),
     );
     this.material.setFloat('coast', options.coast ?? 0);
+    this.material.setFloat('blend', options.blend ?? 0);
     this.setRipples([]);
     this.material.setFloat('lowDetail', 0);
     this.stormy = options.storm ?? false;

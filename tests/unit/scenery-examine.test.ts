@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { assets } from '../../src/content/assets';
+import { GROUND_COVER, assets } from '../../src/content/assets';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { lakeLayouts } from '../../src/content/lake/layouts';
+import { roadLayouts } from '../../src/content/road/layouts';
 import {
+  BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
+  TRAVELER_EXAMINE,
   sceneryExaminations,
   sceneryExamine,
 } from '../../src/content/scenery-examine';
@@ -24,6 +30,41 @@ describe('scenery examine', () => {
       expect(Object.values(examinations), id).not.toContain(line!.text);
     }
     expect(FISHING_SPOT_EXAMINE.text).toMatch(/[.]$/);
+    expect(BUTTERFLY_EXAMINE.text).toMatch(/^[A-Z].{8,70}[.]$/);
+    expect(BUTTERFLY_EXAMINE.living).toBe(true);
+  });
+
+  it('answers for every piece of scenery set out in every region', () => {
+    // As in the classic games, anything the traveler can see and not otherwise use has a
+    // line. Pieces with a story of their own answer through it; a cut-away roof is the
+    // roof story's own; ground cover is never picked.
+    const regions = [
+      'capernaum-lanes',
+      'gathering-house',
+      'bakehouse',
+      ...Object.keys(roadLayouts),
+      ...Object.keys(lakeLayouts),
+    ];
+    const pieces = [
+      ...regions.flatMap((region) => campaignLayout(region)!.decor.map((d) => ({ region, ...d }))),
+      ...Object.entries(capernaumScenery).flatMap(([region, decor]) =>
+        decor.map((d) => ({ region, ...d })),
+      ),
+    ];
+    expect(pieces.length).toBeGreaterThan(200);
+    const silent = pieces.filter(
+      (d) =>
+        !d.interactionId &&
+        d.cutaway !== 'roof' &&
+        !(GROUND_COVER as readonly string[]).includes(d.asset) &&
+        !d.examine &&
+        !sceneryExamine(d.asset),
+    );
+    expect(silent.map((d) => `${d.region} ${d.asset}`)).toEqual([]);
+    // The two found by this sweep: a basket in the house and on the bakehouse shelf, and the
+    // pale stones by the farm's shelter.
+    expect(sceneryExamine('basket_empty')?.text).toBe('A woven basket, empty for now.');
+    expect(sceneryExamine('terrace_marker')?.name).toBe('Pale stones');
   });
 
   it('leaves the traveler and story people to their own options', () => {
@@ -44,5 +85,32 @@ describe('scenery examine', () => {
     expect(examinable({ ...mesh({ assetId: 'boat' }), hasThinInstances: true })).toBeUndefined();
     // The spot's pick target is never drawn; the bubbles above it are too small to aim at.
     expect(examinable(mesh({ examine: 'fishing-spot' }, false))).toBe(FISHING_SPOT_EXAMINE);
+    // A butterfly's target is undrawn too, and goes with the butterflies when they are off.
+    expect(examinable(mesh({ examine: 'butterfly' }, false))).toBe(BUTTERFLY_EXAMINE);
+    expect(examinable(mesh({ examine: 'butterfly' }, false, false))).toBeUndefined();
+    // A field's crop is thin instances; the undrawn box over it answers as the wheat.
+    expect(examinable(mesh({ examine: 'wheat' }, false))?.name).toBe('Wheat');
+    expect(examinable({ ...mesh({ assetId: 'wheat' }), hasThinInstances: true })).toBeUndefined();
+  });
+
+  it('calls the villager model a traveler where it stands for one, on the road and at the cove', () => {
+    const villager = (placement: string) => examinable(mesh({ assetId: 'villager', placement }));
+    for (const placement of [
+      'galilee-water-traveler',
+      'galilee-resting-traveler-0',
+      'cove-resting-company',
+    ])
+      expect(villager(placement), placement).toBe(TRAVELER_EXAMINE);
+    for (const placement of [
+      'neighbor-1',
+      'street-neighbor-0',
+      'life-resting-neighbor',
+      'villager',
+    ])
+      expect(villager(placement), placement).toBe(sceneryExaminations.villager);
+    // Neither line names an hour: the day turns to afternoon and evening.
+    for (const line of [TRAVELER_EXAMINE, sceneryExaminations.villager!])
+      expect(line.text).not.toMatch(/morning|afternoon|evening/);
+    expect(TRAVELER_EXAMINE.text).toMatch(/^[A-Z].{8,70}[.]$/);
   });
 });

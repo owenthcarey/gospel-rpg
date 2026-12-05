@@ -36,6 +36,12 @@
     "assets:build:capernaum": "python3 tools/build_assets.py --capernaum",
     "assets:inspect:capernaum": "python3 tools/build_assets.py --inspect-capernaum",
     "fixtures:harbor": "node tools/generate_harbor_fixtures.mjs",
+    "assets:build:animals": "python3 tools/build_assets.py --animals",
+    "assets:build:fire": "python3 tools/build_assets.py --fire",
+    "assets:build:crops": "python3 tools/build_assets.py --crops",
+    "assets:build:shore": "python3 tools/build_assets.py --shore",
+    "assets:build:markers": "python3 tools/build_assets.py --markers",
+    "assets:build:walls": "python3 tools/build_assets.py --walls",
     "assets:build:presence": "python3 tools/build_assets.py --presence",
     "assets:inspect:presence": "python3 tools/build_assets.py --inspect-presence",
     "capture:presentation": "playwright test --config=playwright.capture.config.ts"

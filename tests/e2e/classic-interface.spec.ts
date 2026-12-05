@@ -189,6 +189,8 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   expect(box!.y).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+  // Talk-to, Walk here, Examine and Cancel: the hover counts the two between.
+  await expect(menu.getByRole('menuitem')).toHaveCount(4);
   await menu.getByRole('menuitem', { name: 'Cancel' }).click();
   await expect(menu).toBeHidden();
   // The hover phase needs a still camera after the independent native orbit checks.
@@ -196,6 +198,7 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   await page.waitForTimeout(150);
   await page.locator('.world-label[data-value="simon"]').hover();
   await expect(page.locator('.world-action-hint')).toContainText('Talk-to Simon');
+  await expect(page.locator('.world-action-hint')).toHaveAttribute('data-more', '2');
   await expect(page.locator('.world-action-hint')).toBeVisible();
   await page.locator('#game-canvas').focus();
   // Orbit is sampled by the render loop; hold the key until the camera actually moves.
@@ -559,4 +562,71 @@ test('phone holds reject drags, mixed-surface pinches, cancellation and paused r
   await expect(page.getByRole('dialog')).toContainText('Simon');
   await settled(page);
   await touch.dispose();
+});
+
+test('each stone tab keeps its name inside its own slot on a wide touch screen or a short window', async ({
+  page,
+}, info) => {
+  // A tablet held wide, or a desktop window too short for the classic frame, lays the tabs in
+  // 44px slots at the top; their names once spilled out over the next tab's icon.
+  await page.setViewportSize(
+    info.project.name === 'chromium' ? { width: 1100, height: 520 } : { width: 1024, height: 768 },
+  );
+  await ready(page);
+  const tabs = await page.locator('.toolbar > button').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => button.getBoundingClientRect().width > 0)
+      .map((button) => {
+        const slot = button.getBoundingClientRect();
+        const spill = [...button.querySelectorAll(':scope > span, :scope > kbd')]
+          .map((label) => label.getBoundingClientRect())
+          .filter((r) => r.width > 1 && (r.left < slot.left - 1 || r.right > slot.right + 1));
+        return {
+          name: button.getAttribute('aria-label') ?? button.textContent,
+          spill: spill.length,
+        };
+      }),
+  );
+  expect(tabs.length).toBeGreaterThanOrEqual(4);
+  for (const tab of tabs) expect(tab.spill, tab.name!).toBe(0);
+  await expect(page.getByRole('button', { name: /Journal/ }).first()).toBeVisible();
+});
+
+test('the bottom hints never cover the traveler card at tablet and desktop widths', async ({
+  page,
+}, info) => {
+  // Just over 1000px wide, a touch screen centred its hints bar over the card's save line.
+  const sizes =
+    info.project.name === 'chromium'
+      ? [
+          { width: 1001, height: 600 },
+          { width: 1050, height: 520 },
+          { width: 1280, height: 720 },
+        ]
+      : [
+          { width: 1001, height: 700 },
+          { width: 1024, height: 768 },
+          { width: 1050, height: 700 },
+          { width: 1100, height: 800 },
+          { width: 1366, height: 1024 },
+        ];
+  await page.setViewportSize(sizes[0]!);
+  await ready(page);
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const card = document.querySelector('.traveler-card')!.getBoundingClientRect();
+            const hints = document.querySelector('.bottom-center')!.getBoundingClientRect();
+            if (card.width === 0 || hints.width === 0) return 0;
+            const across = Math.min(card.right, hints.right) - Math.max(card.left, hints.left);
+            const down = Math.min(card.bottom, hints.bottom) - Math.max(card.top, hints.top);
+            return across > 0 && down > 0 ? Math.round(across) : 0;
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toBe(0);
+  }
 });

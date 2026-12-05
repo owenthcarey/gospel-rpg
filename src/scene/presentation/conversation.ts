@@ -25,6 +25,30 @@ export function conversationAnchor(actor: Actor): Readonly<Vector3> | undefined 
   return at;
 }
 
+/** How far off the line between two people the conversation camera stays, at least. */
+export const CONVERSATION_SIDE_ANGLE = (60 * Math.PI) / 180;
+
+/**
+ * The orbit that frames two people talking. The camera stays where it was unless it looks
+ * along the line between them, one standing in front of the other; then it turns the least
+ * it can, staying on the same side, until both are seen.
+ */
+export function conversationAlpha(
+  alpha: number,
+  a: Readonly<Vector3>,
+  b: Readonly<Vector3>,
+): number {
+  const dx = b.x - a.x,
+    dz = b.z - a.z;
+  if (Math.hypot(dx, dz) < 0.3) return alpha;
+  // The camera sits at (cos alpha, sin alpha) from its target; the pair's line has no head.
+  const line = Math.atan2(dz, dx);
+  let off = alpha - line;
+  off -= Math.PI * Math.round(off / Math.PI);
+  if (Math.abs(off) >= CONVERSATION_SIDE_ANGLE) return alpha;
+  return alpha + (off < 0 ? -1 : 1) * CONVERSATION_SIDE_ANGLE - off;
+}
+
 /** Moves only the camera and rig poses; participant navigation roots never change position. */
 export class ConversationPresentation {
   private bookmark?: CameraPose & {
@@ -123,7 +147,8 @@ export class ConversationPresentation {
     if (!anchors) return;
     const time = this.clock.advance(dt, !this.paused, reduced);
     const [a, b] = anchors;
-    // Keep the existing camera side to avoid a disorienting reverse shot on approach.
+    // Keep the existing camera side to avoid a disorienting reverse shot on approach, turning
+    // only enough that the nearer person never stands in front of the other.
     const center = a
       .add(b)
       .scale(0.5)
@@ -134,7 +159,7 @@ export class ConversationPresentation {
       Math.max(1, this.canvas.clientHeight),
       center,
       Math.max(1.4, Vector3.Distance(a, b) * 0.5 + 0.8),
-      this.bookmark.alpha,
+      conversationAlpha(this.bookmark.alpha, a, b),
       1.12,
       this.panel,
     );

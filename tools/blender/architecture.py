@@ -83,6 +83,7 @@ try:
         for z in [.6, 1.9]:
             box('gate_door_strap', (side * 1.37, -.62, z), (.03, 1.12, .1), 'dark')
     kit_common.export_static('town_gate', str(OUT), report=shaded)
+    # (The gate that ships is the walls kit's, `walls.py`, which the full build runs later.)
 
     # The fishing boat: the verified hull, floor, seats, sockets and extents are unchanged
     # (contact and clearance tests measure them); plank seams, ribs and raised posts are added

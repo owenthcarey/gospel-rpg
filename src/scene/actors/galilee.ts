@@ -24,6 +24,9 @@ export class GalileeActivity {
   private still = false;
   private elapsed = 0;
   private material: StandardMaterial;
+  /** The chosen spot is swept earth, not water: a pale scuffed ring and darker beds. */
+  private sweptRing?: StandardMaterial;
+  private sweptBed?: StandardMaterial;
   constructor(
     private library: AssetLibrary,
     private scene: Scene,
@@ -63,6 +66,8 @@ export class GalileeActivity {
       this.company.push(actor);
     }
     if (region === 'roadside-farm') {
+      this.sweptRing = this.earth('galilee-swept-ring', '#cbb586');
+      this.sweptBed = this.earth('galilee-swept-bed', '#8f7448');
       this.prop('rack', 'supply_rack', -3, 0, 'rest-supplies');
       for (const [i, id] of REST_SUPPLIES.entries())
         this.prop(
@@ -90,7 +95,7 @@ export class GalileeActivity {
           scene,
         );
         preview.position.set(p.x, groundHeight(region, p) + 0.04, p.z);
-        preview.material = this.material;
+        preview.material = this.sweptRing;
         preview.isPickable = false;
         this.previews.push(preview);
         for (const id of REST_SUPPLIES) {
@@ -103,7 +108,7 @@ export class GalileeActivity {
             },
             scene,
           );
-          socket.material = this.material;
+          socket.material = this.sweptBed;
           socket.isPickable = false;
           this.sockets.set(site + '-' + id, socket);
         }
@@ -118,6 +123,12 @@ export class GalileeActivity {
         this.company.push(actor);
       }
     }
+  }
+  private earth(name: string, hex: string): StandardMaterial {
+    const material = new StandardMaterial(name, this.scene);
+    material.diffuseColor = Color3.FromHexString(hex);
+    material.specularColor = Color3.Black();
+    return material;
   }
   private prop(id: string, asset: AssetId, x: number, z: number, target?: string, y = 0): Model {
     const model = this.library.instantiate(asset, 'galilee-' + id, target);

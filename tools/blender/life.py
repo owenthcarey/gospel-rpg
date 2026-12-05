@@ -11,6 +11,7 @@ def paired_stitches(y, z, width=.5):
         for offset in [-.022, .022]:
             beam('paired_stitch', (x+offset, y, z), (x+offset, y-.055, z+.02), .009, 'cloth')
 
+# (The pouch that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('pouch_body', (0, 0, .17), (.48, .3, .32), 'cloth', .045)
 box('blue_flap', (0, -.015, .33), (.51, .32, .065), 'blue', .015)
 box('blue_seam', (0, -.161, .22), (.5, .018, .075), 'blue')
@@ -19,17 +20,20 @@ beam('pouch_tie', (-.08, -.18, .33), (0, -.20, .18), .018, 'rope')
 beam('pouch_tie', (.08, -.18, .33), (0, -.20, .18), .018, 'rope')
 export('sewing_pouch')
 
+# (The clue that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('clue_stone', (0, 0, .10), (.62, .42, .20), 'sandstone', .035)
 for a, b in [((-.23, -.1, .21), (-.04, .08, .22)), ((-.04, .08, .22), (.13, -.02, .22)), ((.13, -.02, .22), (.27, -.23, .10))]:
     beam('blue_thread', a, b, .018, 'blue')
 export('thread_clue')
 
+# (The mending that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('cloth_tray', (0, 0, .04), (.78, .60, .08), 'lightwood', .025)
 box('folded_cloth', (0, 0, .11), (.62, .45, .08), 'cloth', .02)
 box('blue_edging', (0, -.17, .157), (.64, .10, .016), 'blue')
 paired_stitches(-.17, .17)
 export('mending_cloth')
 
+# (The cord that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for j in range(3):
     for i in range(12):
         a, b = i*math.tau/12, (i+1)*math.tau/12
@@ -38,6 +42,7 @@ for j in range(3):
 beam('loose_end', (.2, 0, .04), (.34, -.2, .04), .022, 'rope')
 export('lashing_cord')
 
+# (The brace that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('brace', (0, 0, .055), (.85, .16, .11), 'lightwood', .018)
 box('brace_end', (.34, 0, .10), (.16, .22, .09), 'wood', .015)
 export('wood_brace')

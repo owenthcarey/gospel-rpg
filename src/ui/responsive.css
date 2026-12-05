@@ -345,7 +345,8 @@
   }
   :root .nearby-action kbd {
     height: 18px;
-    font-size: 9.5px;
+    /* The pixel face's own small size: 9.5px blurred the key's letter. */
+    font-size: 12px;
   }
   :root .label-name {
     font-size: 12px;
@@ -464,11 +465,6 @@
   :root .map-destinations button {
     padding: 8px 4px;
     gap: 8px;
-  }
-  :root .map-destinations button > .icon:first-child {
-    width: 26px;
-    height: 26px;
-    padding: 5px;
   }
   :root .map-destinations button > .icon:last-child {
     display: none;

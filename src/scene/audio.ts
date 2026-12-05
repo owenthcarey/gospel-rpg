@@ -4,12 +4,23 @@ import type { ActionMotion } from '../content/campaign/actions';
 import { musicTracks, type TrackId } from '../content/audio/music';
 import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
+import { footingAt, type Footing } from '../content/audio/footing';
 import { soundEffects } from '../content/audio/effects';
+import { voiceNotes } from '../content/audio/voices';
+import { birdsong, type HeardBird } from '../content/audio/birdsong';
 import type { SoundEffect } from '../audio/types';
 import { Synth, roomImpulse } from '../audio/synth';
 import { MusicPlayer } from '../audio/music-player';
 import { AmbiencePlayer } from '../audio/ambience';
 
+/** The footstep heard on each kind of ground. */
+const FOOTSTEPS: Record<Footing, SoundEffect> = {
+  earth: 'step',
+  grass: 'step-grass',
+  sand: 'step-sand',
+  stone: 'step-stone',
+  wood: 'step-wood',
+};
 /** One context and independent buses for the entire journey, across disposable scenes. */
 export class GameAudio {
   private context?: AudioContext;
@@ -32,9 +43,14 @@ export class GameAudio {
   private disposed = false;
   private reading = false;
   private lastEffect = new Map<SoundEffect, number>();
+  private lastVoice = new Map<string, number>();
   private lastPosition?: Point;
   private walked = 0;
   private region = 'capernaum';
+  /** Birds heard since arriving in this soundscape, when the next sings, and whose they are. */
+  private birdsHeard = 0;
+  private nextBird?: number;
+  private birdSeed = 0;
 
   /** Call synchronously from a trusted click/key event, before asynchronous game loading. */
   unlock(): void {
@@ -104,7 +120,14 @@ export class GameAudio {
     }
     this.region = state.region;
     this.presenting = isPresenting(state);
-    if (this.cue.ambience !== next.ambience) this.soundscape?.select(next.ambience);
+    if (this.cue.ambience !== next.ambience) {
+      this.soundscape?.select(next.ambience);
+      // Arriving somewhere new, its birds begin again after a while, and are not the last
+      // place's birds over again.
+      this.birdsHeard = 0;
+      this.nextBird = undefined;
+      this.birdSeed++;
+    }
     this.cue = next;
     this.selectMusic();
   }
@@ -165,15 +188,40 @@ export class GameAudio {
     )
       return;
     const now = context.currentTime;
-    const cooldown = effect === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
-    if (now - (this.lastEffect.get(effect) ?? -Infinity) < cooldown) return;
-    this.lastEffect.set(effect, now);
+    // Every kind of footstep keeps the one stride between them.
+    const key: SoundEffect = effect.startsWith('step') ? 'step' : effect;
+    const cooldown = key === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
+    if (now - (this.lastEffect.get(key) ?? -Infinity) < cooldown) return;
+    this.lastEffect.set(key, now);
     for (const note of soundEffects[effect])
       this.synth?.note(note, now + note.beat, 1, this.effects);
     if (effect === 'fanfare') {
       this.jingleUntil = now + 2.3;
       this.mix();
     }
+  }
+  /**
+   * An animal's word, as loud as it is near (0 to 1) and to the side it stands on (0 at the
+   * left of the view, 1 at the right). The same word is not begun again while it sounds.
+   */
+  voice(text: string, level = 1, across = 0.5): void {
+    const context = this.context;
+    if (
+      !context ||
+      context.state !== 'running' ||
+      !this.settings.sound ||
+      this.paused ||
+      this.disposed ||
+      !this.settings.effectsVolume ||
+      !this.effects
+    )
+      return;
+    const notes = voiceNotes(text, level, across);
+    if (!notes.length) return;
+    const now = context.currentTime;
+    if (now - (this.lastVoice.get(text) ?? -Infinity) < 0.6) return;
+    this.lastVoice.set(text, now);
+    for (const note of notes) this.synth?.note(note, now + note.beat, 1, this.effects);
   }
   motion(motion?: ActionMotion): void {
     if (motion)
@@ -207,7 +255,7 @@ export class GameAudio {
     if (this.walked >= stride) {
       // Preserve the remainder so the same walk has the same cadence at every frame rate.
       this.walked %= stride;
-      this.play(afloat ? 'oar' : 'step');
+      this.play(afloat ? 'oar' : FOOTSTEPS[footingAt(this.region, position)]);
     }
   }
   private suspend(): void {
@@ -232,10 +280,43 @@ export class GameAudio {
         this.player?.tick();
         if (!this.timer)
           this.timer = setInterval(() => {
-            if (context.state === 'running') this.player?.tick();
+            if (context.state !== 'running') return;
+            this.player?.tick();
+            this.sing(this.birdsAt(context.currentTime));
           }, 50);
       })
       .catch(() => {});
+  }
+  /**
+   * The bird to sing at `now` (the audio clock's seconds), if one is due. The first is
+   * heard a while after arriving; none sing during a gospel account or with the ambience
+   * turned down, and their count starts over when the soundscape changes.
+   */
+  birdsAt(now: number): HeardBird | undefined {
+    if (this.presenting || !this.settings.ambienceVolume) {
+      this.nextBird = undefined;
+      return undefined;
+    }
+    const due = birdsong(this.cue.ambience, this.birdsHeard, this.birdSeed);
+    if (!due) {
+      this.nextBird = undefined;
+      return undefined;
+    }
+    if (this.nextBird === undefined) {
+      this.nextBird = now + due.wait;
+      return undefined;
+    }
+    if (now < this.nextBird) return undefined;
+    this.birdsHeard++;
+    const next = birdsong(this.cue.ambience, this.birdsHeard, this.birdSeed);
+    this.nextBird = next ? now + next.wait : undefined;
+    return due;
+  }
+  private sing(bird?: HeardBird): void {
+    const context = this.context;
+    if (!bird || !context || !this.ambience || !this.synth) return;
+    const now = context.currentTime;
+    for (const note of bird.notes) this.synth.note(note, now + note.beat, 1, this.ambience);
   }
   diagnostics(): { state: string; track: string; players: number; voices: number } {
     const player = this.player?.diagnostics();

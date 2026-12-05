@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { action, at, district } from '../helpers/campaign';
-import { ready, visit, dismiss, settled, exported } from '../helpers/connection-browser';
+import { ready, visit, dismiss, settled, exported, examined } from '../helpers/connection-browser';
 import { transition } from '../../src/game/quest';
 import { allInteractables } from '../../src/content/region';
 
@@ -42,7 +42,7 @@ async function examine(page: Page, id: string, text: string) {
   await expect(menu).toBeHidden();
   await expect(label).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('#toast')).toContainText(text);
+  await examined(page, text);
   await expect(player).toHaveAttribute('transform', position!);
   const after = await exported(page);
   expect(after).toEqual({ ...before, playTime: after.playTime });

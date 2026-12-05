@@ -19,6 +19,8 @@ export interface ExplorationInput {
   paused: () => boolean;
   navigate: (id: string, click?: ScreenClick) => void;
   walk: (point: Point, click?: ScreenClick) => void;
+  /** Reach for whatever living thing is under a tap; true when the tap has been answered. */
+  touch?: (click: ScreenClick, within?: number) => boolean;
   nearest: () => string | undefined;
   resetCamera: () => void;
   manualMove?: () => void;
@@ -118,11 +120,11 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
       return;
     if (!gesture.consume((info.event as PointerEvent).pointerId)) return;
     const pick = info.pickInfo;
-    if (!pick?.hit) return;
-    const id = pick.pickedMesh?.metadata?.interactionId as string | undefined;
+    const id = pick?.pickedMesh?.metadata?.interactionId as string | undefined;
     const click = { x: info.event.clientX, y: info.event.clientY };
-    if (id) input.navigate(id, click);
-    else if (pick.pickedPoint && pick.pickedMesh?.metadata?.ground)
+    if (pick?.hit && id) input.navigate(id, click);
+    else if (input.touch?.(click, pick?.hit ? pick.distance : undefined)) return;
+    else if (pick?.hit && pick.pickedPoint && pick.pickedMesh?.metadata?.ground)
       input.walk({ x: pick.pickedPoint.x, z: pick.pickedPoint.z }, click);
   });
   const dispose = () => {

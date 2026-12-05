@@ -13,6 +13,8 @@
   --osrs-chat-width: 519px;
   --osrs-chat-height: 132px;
   --osrs-tab-row: 30px;
+  /* The world map orb beside the minimap, at every size. */
+  --world-map-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E");
 }
 
 /* The chatbox's message lines exist at every size but only display in the classic frame. */
@@ -109,8 +111,7 @@
     border-radius: 50%;
     font-size: 0;
     color: transparent;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E")
-      center / 100% 100% no-repeat;
+    background: var(--world-map-orb) center / 100% 100% no-repeat;
     image-rendering: pixelated;
     border: 0;
     box-shadow: 1px 2px 0 #0a0805aa;
@@ -232,7 +233,8 @@
   /* Hints, Messages and Controls become the chatbox's tab row. */
   :root #ui .bottom-center {
     left: calc(var(--osrs-chat-width) + 12px);
-    right: 212px;
+    /* Clear of the seven stone tabs, 330px across. */
+    right: 342px;
     bottom: 10px;
     width: auto;
     max-width: none;
@@ -287,6 +289,17 @@
     color: #fff;
   }
 }
+/* Where the gap between chatbox and tabs is too narrow for the action tray, the nearby
+   actions stand over the tabs instead, at the world's right edge. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .bottom-center {
+    left: auto;
+    right: 6px;
+    bottom: 54px;
+    width: min(440px, calc(100vw - var(--osrs-chat-width) - 18px));
+    align-items: flex-end;
+  }
+}
 
 /* The action under the pointer reads in the corner, as a white verb and a coloured name. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) and (hover: hover) {
@@ -303,9 +316,9 @@
     text-shadow: 0.0834em 0.0834em 0 #000;
     white-space: nowrap;
   }
-  /* Choose Option also offers walking, examining and cancelling. */
-  :root .world-action-hint::after {
-    content: ' / 3 more options';
+  /* The count leaves out the action itself and Cancel, and keeps the old plural. */
+  :root .world-action-hint[data-more]::after {
+    content: ' / ' attr(data-more) ' more options';
     color: #fff;
     font-weight: 400;
   }
@@ -496,6 +509,83 @@
     left: 10px;
     right: auto;
     bottom: 10px;
+    background: #000000d0;
+    border: 1px solid #5c4d37;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .welcome-location small {
+    color: #fff;
+  }
+}
+/* Phones and tablets keep their own title layout, with the crest in the card, in the same
+   black login box, its eyebrow orange, its headline yellow and its button stone. */
+@media not ((min-width: 1001px) and (min-height: 560px) and (pointer: fine)) {
+  :root #ui .welcome-card,
+  :root #ui .welcome-overlay .welcome-card {
+    text-align: center;
+    background: #000000e0;
+    border: 2px solid #3d3326;
+    box-shadow:
+      inset 0 0 0 1px #8c7448,
+      0 0 0 1px #000,
+      3px 4px 0 #0007;
+  }
+  :root #ui .welcome-card > .welcome-brand {
+    display: flex;
+    justify-content: center;
+    border-bottom-color: #3d3326;
+  }
+  :root #ui .welcome-card > .welcome-brand .logo-mark {
+    color: #f2c84b;
+    filter: drop-shadow(1px 1px 0 #000);
+  }
+  :root #ui .welcome-card > .welcome-brand .logo-word {
+    color: #f2c84b;
+    text-shadow: 2px 2px 0 #000;
+  }
+  :root #ui .welcome-card > .welcome-brand .logo-tag {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .welcome-card > .eyebrow {
+    color: #ff981f;
+    justify-content: center;
+  }
+  :root #ui .welcome-card h1 {
+    color: #ffff00;
+    text-shadow: 0.0834em 0.0834em 0 #000;
+  }
+  :root #ui .welcome-copy {
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .welcome-copy.secondary,
+  :root #ui .welcome-meta,
+  :root #ui .welcome-note {
+    color: #c8b78f;
+    justify-content: center;
+  }
+  :root #ui .welcome-card .primary-button {
+    justify-content: center;
+    gap: 10px;
+    color: #fff;
+    background: var(--stone-grain), linear-gradient(#5d4e39, #3f3426);
+    border: 2px solid #120e09;
+    box-shadow:
+      inset 1px 1px #8c7652,
+      inset -1px -1px #241c12;
+    text-shadow: 0.0834em 0.0834em 0 #000;
+  }
+  :root #ui .welcome-card .primary-button:active {
+    color: #ffff00;
+  }
+  :root #ui .welcome-card .text-button {
+    color: #ff981f;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  :root #ui .welcome-location {
     background: #000000d0;
     border: 1px solid #5c4d37;
     color: #ffff00;
@@ -826,9 +916,93 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Items show as sprites alone, as in the classic inventory; each slot button keeps the item's
+   name as its label and tooltip, and the examine card below names it in full. */
 :root #ui .satchel-slot h3 {
-  color: #ff981f;
-  text-shadow: 1px 1px 0 #000;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On the desktop frame the satchel is the classic inventory tab: a stone-edged panel docked
+   above the tabs beside the world, as Emotes and Music are, rather than a window over a dimmed
+   world. A click on the world still closes it. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay:has(.satchel-surface) {
+    padding: 0;
+  }
+  :root #ui #overlay:has(.satchel-surface) > .panel-backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    position: absolute;
+    right: 0;
+    bottom: 46px;
+    width: 340px;
+    max-height: calc(100dvh - 240px);
+    margin: 0;
+    /* A tab appears at once, as Emotes and Music do, rather than zooming in as a window. */
+    animation: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header {
+    padding: 8px 12px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .eyebrow {
+    display: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    padding: 10px 12px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer > span {
+    display: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer {
+    justify-content: flex-end;
+    padding: 6px 12px;
+  }
+  :root #ui .satchel-surface .satchel-capacity {
+    margin-bottom: 8px;
+  }
+  :root #ui .satchel-surface .satchel-help {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-slots {
+    padding: 8px 6px;
+    margin-bottom: 10px;
+  }
+  :root #ui .satchel-surface .satchel-inspection,
+  :root #ui .satchel-surface .satchel-carried .carried-object,
+  :root #ui .satchel-surface .satchel-carried.carried-object {
+    gap: 10px;
+    padding: 10px;
+  }
+  :root #ui .satchel-surface .satchel-inspection {
+    grid-template-columns: 58px minmax(0, 1fr);
+    min-height: 0;
+  }
+  :root #ui .satchel-surface .satchel-inspection-art,
+  :root #ui .satchel-surface .satchel-carried .item-art {
+    width: 58px;
+    height: 62px;
+    padding: 3px;
+  }
+  :root #ui .satchel-surface .satchel-return {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
 }
 
 /* Pixel tab icons at every size. */
@@ -870,6 +1044,12 @@
     line-height: 1.25;
   }
 }
+/* On the narrowest phones "Tap to walk" keeps one line by dropping its hand glyph. */
+@media (max-width: 384px) {
+  :root #ui .control-hints > span:first-child > .icon {
+    display: none;
+  }
+}
 
 /* Choose Option in its classic colours: grey-brown body, black title bar, white entries
    that turn yellow under the pointer. */
@@ -908,14 +1088,19 @@
   }
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  /* Notices pop up at the top centre, clear of the quest tracker and minimap; the chatbox
-     keeps the same line afterwards. */
+  /* Notices pop up at the top centre, clear of the quest tracker and minimap, level with the
+     tracker's top so the time of day above stays clear; the chatbox keeps the same line. */
   :root #ui > .toast {
-    top: 8px !important;
+    top: 30px !important;
     bottom: auto !important;
     left: 50%;
     transform: translateX(-50%);
     max-width: min(600px, calc(100vw - 600px));
+  }
+  /* In a scene they centre in the world left of the reading panel, which can reach the top. */
+  :root #ui.scene-mode > .toast {
+    left: calc((100vw - min(560px, 43vw) - 28px) / 2);
+    max-width: min(600px, calc(100vw - min(560px, 43vw) - 60px));
   }
 }
 
@@ -928,7 +1113,7 @@
   color: #d1c3a2;
 }
 
-/* Music list: green for scores heard on this device, red for those still ahead. */
+/* Music list: green for scores unlocked on this device or this journey, red for those still ahead. */
 :root .music-list {
   /* Contains its visually hidden states inside the scrolling settings body. */
   position: relative;
@@ -1364,11 +1549,21 @@
 :root #ui .music-area {
   margin-top: 6px;
 }
+/* A finger's row for every track, locked or not, so the list keeps one even line spacing. */
 @media (pointer: coarse) {
-  :root #ui .music-list .music-track {
-    display: inline-flex;
+  :root #ui .music-list li {
+    display: flex;
     align-items: center;
     min-height: 44px;
+  }
+  :root #ui .music-list .current::before {
+    margin-right: 0.3em;
+  }
+  :root #ui .music-list .music-track {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
   }
 }
 /* Satchel item names read orange, as items do in the classic menus. */
@@ -1543,6 +1738,12 @@
     background: linear-gradient(#6a5a42, #4f4332);
     box-shadow: inset 1px 1px #9a8560;
   }
+  /* The messages button keeps one width with or without its unread count, so the chat tabs
+     beside it hold still as the classic chat buttons do. */
+  :root #ui .control-hints .messages-button {
+    min-width: 64px;
+    justify-content: center;
+  }
 }
 
 /* Classic answers are centred lines with no row rules or arrows; the number stays at the left
@@ -1623,6 +1824,112 @@
   }
   :root #ui .conversation-overlay .dialogue-text:not(.scripture) {
     text-align: center;
+  }
+}
+
+/* People met outside the story's own dialogue wear its skin on every screen: parchment rather
+   than a dark header band, the name in maroon above its line, the speech in black. */
+:root #ui .conversation-context > .panel-header {
+  color: inherit;
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+:root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:root #ui .conversation-context > .panel-header h2 {
+  margin: 0;
+  color: #800000;
+  font-size: 18px;
+  text-shadow: none;
+}
+:root #ui .conversation-context > .panel-header .eyebrow {
+  color: #4b3b22;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root #ui .conversation-context .panel-lead {
+  color: #000;
+}
+
+/* People met outside the story's own dialogue speak in the same chat dialogue: docked at the
+   foot of the world, the chathead to the left, the name in maroon over plain black speech,
+   rather than a dark-headed side window. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-overlay .conversation-context {
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(780px, calc(100vw - 48px));
+    max-height: min(48dvh, 440px);
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 18px;
+    row-gap: 0;
+    padding: 20px 20px 0;
+  }
+  :root #ui .conversation-context > .panel-header {
+    display: contents;
+  }
+  :root #ui .conversation-context > .panel-header > .context-portrait {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    width: 96px;
+    height: 112px;
+    flex: none;
+    border-radius: 0;
+  }
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    grid-column: 2 / -1;
+    grid-row: 1;
+    justify-content: flex-end;
+    min-width: 0;
+    min-height: 44px;
+    text-align: center;
+  }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+  }
+  :root #ui .conversation-context > .panel-body {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 0 14px;
+  }
+  :root #ui .conversation-context > .panel-body .eyebrow {
+    text-align: center;
+  }
+  :root #ui .conversation-context .panel-lead {
+    font-size: 18px;
+    line-height: 1.3334;
+    text-align: center;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .panel-lead {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :root #ui .conversation-context > .panel-footer {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    margin: 0;
+    padding: 8px 0 10px;
+    background: none;
+    border-top: 1px solid #a68b60;
   }
 }
 
@@ -1777,4 +2084,130 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #5c4d37 #1d1812;
+}
+
+/* The side tabs share one frame, as the classic tabs do: as wide as the tab bar above which
+   they stand and of one height, so changing tab changes the contents and not the frame. Emotes,
+   Music and Rest stood 347, 236 and 139px tall at 236px wide, and the satchel at 340 by 342. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .emote-panel,
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    box-sizing: border-box;
+    width: 330px;
+    height: min(346px, calc(100dvh - 240px));
+    max-height: none;
+  }
+  :root #ui .music-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  :root #ui .music-panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :root #ui .music-panel .music-list {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+  }
+}
+/* Below 1320px the nearby action stands above the tabs, where an open side tab covered it. It
+   rises above the frame instead, and on short screens the frame gives up height so both fit
+   under the minimap. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .emote-panel,
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    height: min(346px, calc(100dvh - 320px));
+  }
+  :root #ui:has(.emote-panel:not([hidden]), #overlay .satchel-surface) .bottom-center {
+    bottom: calc(54px + min(346px, calc(100dvh - 320px)));
+  }
+}
+
+/* The docked satchel is dressed as the side tabs beside it: stone, with its name in their
+   orange, and without a window's title bar and footer. A small stone cross still closes it, as
+   do its tab, Esc and a click on the world. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    padding: 6px;
+    background: var(--stone-grain), var(--osrs-stone, #3e3529);
+    border: 2px solid #1f1a13;
+    box-shadow:
+      inset 1px 1px #6b5b44,
+      3px 4px 0 #0007;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header {
+    position: relative;
+    justify-content: center;
+    padding: 0 0 6px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header h2 {
+    color: #ff981f;
+    font: 700 12px/1.4 var(--font-sans);
+    text-align: center;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .icon-button {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    padding: 0;
+    color: #ff981f;
+    background: #2a231b;
+    border: 1px solid #120e09;
+    box-shadow: inset 1px 1px #4b3f2e;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    padding: 0;
+    background: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-capacity,
+  :root #ui .satchel-surface .satchel-return p {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+}
+
+/* Dialogue takes the chatbox's place at the foot of the world's left side, as in the classic
+   frame, and leaves the side tabs beside it clear rather than covering half of them. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-overlay .dialogue-box,
+  :root #ui .conversation-overlay .conversation-context {
+    left: 0;
+    right: auto;
+    bottom: 0;
+    transform: none;
+    width: min(780px, calc(100vw - 340px));
+  }
+}
+
+/* A phone held wide gives the dialogue half the screen: the chathead sits small beside the
+   name, as on a phone held upright, so the speech and its answers keep the full width rather
+   than a strip beside a tall portrait column. */
+@media (max-height: 540px) and (min-width: 700px) {
+  :root #ui .conversation-overlay .dialogue-box {
+    padding: 14px;
+  }
+  :root #ui .conversation-overlay .dialogue-portrait {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 54px;
+    height: 64px;
+  }
+  :root #ui .conversation-overlay .dialogue-main header {
+    min-height: 64px;
+    padding-left: 64px;
+  }
 }

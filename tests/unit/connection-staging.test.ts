@@ -155,6 +155,17 @@ describe('connected-journey exported geometry', () => {
       expect(
         points.every((p) => Math.abs(p.x - marker.x) <= 0.301 && Math.abs(p.z - marker.z) <= 0.281),
       ).toBe(true);
+      // The signpost's arm points from the middle of the place out through the passage beside it.
+      const foot = Math.min(...points.map((p) => p.y));
+      const arm = points.filter((p) => p.y - foot > 0.88 && p.y - foot < 1.12);
+      const tip = arm.reduce((far, p) =>
+        Math.hypot(p.x - marker.x, p.z - marker.z) > Math.hypot(far.x - marker.x, far.z - marker.z)
+          ? p
+          : far,
+      );
+      const way = new Vector3(marker.x + 1.3, 0, marker.z).normalize();
+      const pointing = new Vector3(tip.x - marker.x, 0, tip.z - marker.z).normalize();
+      expect(Vector3.Dot(way, pointing), marker.id).toBeGreaterThan(0.95);
     }
     for (const place of homePlaces) {
       const state = homeAt(s, place.visit),

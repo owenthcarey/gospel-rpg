@@ -4,6 +4,7 @@ import { parseSave } from '../../src/persistence/schema';
 import { neighborhoodMap } from '../../src/ui/views/campaign';
 import * as region from '../../src/content/region';
 import { journeyMap } from '../../src/ui/views/journey';
+import { regions } from '../../src/content/regions';
 import { objectiveTarget, transition } from '../../src/game/quest';
 import { trackedChapter } from '../../src/content/campaign/chapters';
 import { action, completedEpisode, district, gateway } from '../helpers/campaign';
@@ -162,5 +163,47 @@ describe('Journey map respects the tracked story completion boundary', () => {
     expect(html).toContain('class="journey-map-route tracked"');
     expect(html).not.toContain('Your tracked story is complete.');
     expect(state).toEqual(before);
+  });
+
+  it('labels each place on the journey map with a short form of its own title', () => {
+    const html = journeyMap(fixture('v7-road-complete.json'));
+    const places = [
+      ...html.matchAll(
+        /<title>([^<·]+) · [^<]*<\/title>.*?<text class="journey-map-label"[^>]*>(.*?)<\/text>/g,
+      ),
+    ];
+    expect(places.length).toBeGreaterThanOrEqual(6);
+    for (const [, title, label] of places) {
+      const short = label!
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      // "The shore" for Capernaum and "Reed shore" for the reed landing named places the
+      // list beside the map called otherwise.
+      expect(title!.trim().toLowerCase(), short).toContain(short.toLowerCase());
+    }
+  });
+
+  /**
+   * The journey map was boxes and lines on bare parchment, the lake's places a row along
+   * its foot, though Capernaum stands on the lake and the boat crosses open water.
+   */
+  it('paints the lake under the boat’s places once the lake is open, Capernaum on its shore', () => {
+    const before = journeyMap(fixture('v7-road-investigation.json'));
+    expect(before).not.toContain('journey-map-lake');
+    const html = journeyMap(fixture('v9-across-the-lake-complete.json'));
+    expect(html.match(/class="journey-map-lake"/g)).toHaveLength(1);
+    expect(html).toContain('>Sea of Galilee</text>');
+    // Painted beneath the routes and the places.
+    expect(html.indexOf('journey-map-lake')).toBeLessThan(html.indexOf('journey-map-route'));
+    const afloat = [
+      ...html.matchAll(/class="journey-map-place [a-z]+ afloat"[^>]*><title>([^·<]+)/g),
+    ];
+    expect(afloat.map((m) => m[1]!.trim())).toEqual([
+      regions['galilee-water'].title,
+      regions['reed-landing'].title,
+      regions['sheltered-cove'].title,
+    ]);
+    expect(html.match(/ afloat"/g)).toHaveLength(3);
   });
 });

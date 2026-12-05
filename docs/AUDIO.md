@@ -24,7 +24,11 @@ Story cues follow the displayed checkpoint, including replay. The storm resolves
 
 Audio starts after a user gesture. New preferences enable it at a modest master volume; an existing saved mute remains muted. Settings offers a master switch and independent master, music, ambience, and effects sliders, plus the title of the current regional composition. Zero silences a channel. Menus and dialogue soften the music without restarting it. Hiding the tab suspends the audio clock and scheduler; returning resumes the same passage. Browser audio failures never prevent gameplay.
 
-Effects accompany actual movement and successful actions: footsteps, oars, pickups, placing objects, repairs, water work, page turns, discoveries, travel, completion, and a soft click when an interface tab opens. Finishing a whole story plays a short fanfare instead of the completion chime, and the music dips beneath it for two seconds, as classic quest jingles do. Motion effects stop with the traveler; teleports do not produce a burst of footsteps. Seven quiet synthesized soundscapes cover shores, open water, village air, country wind, rooms, hearths, and storm wind. No spoken dialogue or voice imitations are generated.
+Effects accompany actual movement and successful actions: footsteps, oars, pickups, placing objects, repairs, water work, page turns, discoveries, travel, completion, and a soft click when an interface tab opens. Going in or out of a house by its door plays a door instead of the travel chime: a short dry creak, rising and catching as it swings, then the knock of the leaf against its frame. Finishing a whole story plays a short fanfare instead of the completion chime, and the music dips beneath it for two seconds, as classic quest jingles do. Footsteps sound like what they land on (`src/content/audio/footing.ts`): worn earth on a path, a soft brush through grass, a longer scrunch on Capernaum's beach, a crisp tap on a house's stone floor and a hollow knock on a jetty's planks, all at the one stride. Motion effects stop with the traveler; teleports do not produce a burst of footsteps. Seven quiet synthesized soundscapes cover shores, open water, village air, country wind, rooms, hearths, and storm wind.
+
+Animals have voices. When a word goes up in yellow over an animal (“Baa!”, “Hee-haw!”, “Meow.”), a short synthesized cry sounds with it on the effects channel: once as the word appears, quieter from further off, and set left or right by where the animal stands in view. A startled hen squawks and a petted cat purrs. The cries are built from the same instrument bank as the scores, a slide of pitch and a shake in the throat, as the classic games made theirs; none is a recording. An animal whose word is not shown (hidden behind a building, out of earshot, or while a panel is open) is not heard. No spoken dialogue or imitations of a human voice are generated.
+
+Birds sing now and then over the wind, as they do in the classic games' countryside: on the road, at the farm and at Nain about five times a minute, and in Capernaum's lanes about half as often. Each is a short phrase from somewhere off to one side, a bulbul's bubbling, a crested lark's falling whistle, a sparrow's three cheeps or, in open country only, a turtle dove's slow coo, nearer or further off. The waits run from half to one and a half times the average, so they neither tick like a clock nor bunch up, and the same journey hears the same birds at the same moments. They sing on the ambience channel, so the ambience slider sets them and zero silences them; none sing indoors, at the oven, on the water, in the storm or during a gospel account, and arriving somewhere new they start again after a while. Like the animals' cries they are whistles from the shared instrument bank that slide in pitch, not recordings.
 
 Audio preferences are separate from journey saves. Missing channel settings receive defaults through `parseSettings`, so old preferences and all v10 journey files remain readable without a save-version bump.
 
@@ -36,6 +40,9 @@ Audio preferences are separate from journey saves. Missing channel settings rece
 | `src/content/audio/score.ts`    | Deterministic arrangement of themes into timed score events            |
 | `src/content/audio/cues.ts`     | Complete region map and story/replay music direction                   |
 | `src/content/audio/effects.ts`  | Named sound-effect recipes                                             |
+| `src/content/audio/voices.ts`   | Each animal word's cry, and how nearness and side shape it             |
+| `src/content/audio/birdsong.ts` | Each bird's song, where birds sing, and when the next is heard         |
+| `src/content/audio/footing.ts`  | The ground under each footstep: earth, grass, sand, stone or planks    |
 | `src/content/audio/feedback.ts` | Semantic feedback for accepted game events                             |
 | `src/audio/types.ts`            | Small renderer-independent note/track/effect contracts                 |
 | `src/audio/synth.ts`            | Shared original instrument recipes, envelopes, noise, room impulse     |
@@ -44,7 +51,7 @@ Audio preferences are separate from journey saves. Missing channel settings rece
 | `src/scene/audio.ts`            | One application-owned audio context, buses, lifecycle, motion feedback |
 | `src/ui/views/audio.ts`         | Accessible controls and regional track information                     |
 
-The graph is `track gains → music bus`, `soundscape → ambience bus`, and `one-shots → effects bus`, all feeding a master gain and compressor. A shared short stereo reverb belongs to the music bus, so muting music also mutes its reverb. Music uses a 50 ms scheduler with a 200 ms look-ahead and exact `AudioContext.currentTime` note timestamps. Main-thread stalls skip missed notes rather than playing a catch-up burst. No per-frame oscillator creation occurs. Voices disconnect on completion, each synth limits live voices, and at most three performances overlap during rapid transitions. Hot reload disposes the entire audio graph and gesture listeners.
+The graph is `track gains → music bus`, `soundscape and birds → ambience bus`, and `one-shots → effects bus`, all feeding a master gain and compressor. A shared short stereo reverb belongs to the music bus, so muting music also mutes its reverb. Music uses a 50 ms scheduler with a 200 ms look-ahead and exact `AudioContext.currentTime` note timestamps. Main-thread stalls skip missed notes rather than playing a catch-up burst. No per-frame oscillator creation occurs. Voices disconnect on completion, each synth limits live voices, and at most three performances overlap during rapid transitions. Hot reload disposes the entire audio graph and gesture listeners.
 
 ### Add a track
 
@@ -59,6 +66,8 @@ For unusual meters, bespoke orchestration, or a different form, a track can supp
 
 Add an effect ID to `SoundEffect`, then its note recipe to `soundEffects`. Effect beats/durations are seconds. Route it from `feedbackForEvent` for accepted events, or the motion mapping for physical work. Avoid firing both for the same sound. Add an instrument to the `Instrument` union and `timbres` (or a specialized voice branch) without putting musical logic in the scene renderer.
 
+An animal's cry is keyed by the word shown over it: add the word to `CREATURE_CALLS` and its notes to `animalVoices`, and a unit test fails while either is missing the other. A note may carry `glide` (semitones its pitch slides by its end) and `shake` (times a second, cents of pitch either way, and share of loudness), which is what makes a cry and not a tune; `rasp` is the buzzing timbre for beaks, barks and brays. The interface gives a word voice as it puts it up (`begunCalls`), so a cry follows exactly what is shown. Each call carries a `key` naming that one saying of the word, and the interface remembers the last key it sounded for each animal, so a word still up when a panel closes, or back in view after a wall hid it, is not sounded a second time.
+
 ## Render and verify
 
 ```sh
@@ -67,12 +76,16 @@ npx playwright test tests/e2e/audio.spec.ts
 npm run audio:render
 npm run audio:render -- --track first-light --seconds 30
 npm run audio:render -- --track gathering-wind --offset 45 --seconds 25 --out /tmp/the-way-audio
+npm run audio:render -- --voices
+npm run audio:render -- --birds
+npm run audio:render -- --steps
+npm run audio:render -- --effects
 ```
 
-The rendering tool starts a temporary local Vite server and headless Chromium, imports the same score and synthesizer, and writes stereo 32 kHz PCM WAVs plus a JSON peak/RMS report to `artifacts/audio/` (ignored by Git). Full exports include a two-second release tail; these are listening renders, not the runtime loop transport. Export gain is fixed for comparison, independent of saved player settings. Excerpt offsets omit notes that began before the excerpt. There are no additional runtime dependencies or audio downloads. Install Chromium with `npx playwright install chromium` if necessary.
+The rendering tool starts a temporary local Vite server and headless Chromium, imports the same score and synthesizer, and writes stereo 32 kHz PCM WAVs plus a JSON peak/RMS report to `artifacts/audio/` (ignored by Git). Full exports include a two-second release tail; these are listening renders, not the runtime loop transport. Export gain is fixed for comparison, independent of saved player settings. Excerpt offsets omit notes that began before the excerpt. `--voices` writes `animal-voices.wav` instead: every animal's word in turn, 1.6 seconds apart in the order it prints, through the effects path at the same fixed gain, and it fails if any is silent or loud. `--birds` does the same for the bird songs, writing `birdsong.wav`, `--steps` for the footsteps, writing `footsteps.wav`, and `--effects` for every sound effect, writing `effects.wav`. There are no additional runtime dependencies or audio downloads. Install Chromium with `npx playwright install chromium` if necessary.
 
-Unit coverage checks score bounds, meter validation, all regions, narrative resolution, replay isolation, preference migration, exact scheduler timing, missed-frame recovery, and retirement after rapid changes. Browser tests measure actual Web Audio output, channel silence, gesture unlocking, saved mute, background suspension, footstep effects, scene transitions, and graceful handling of unavailable audio on desktop and phone layouts. Phone tests use browser emulation; physical-device listening and final artistic mix review remain useful before release.
+Unit coverage checks score bounds, meter validation, all regions, narrative resolution, replay isolation, preference migration, exact scheduler timing, missed-frame recovery, and retirement after rapid changes. Browser tests measure actual Web Audio output, channel silence, gesture unlocking, saved mute, background suspension, footstep effects, an animal's cry sounding as its word appears and ending before it comes down, scene transitions, and graceful handling of unavailable audio on desktop and phone layouts. Phone tests use browser emulation; physical-device listening and final artistic mix review remain useful before release.
 
 The scheduler follows the browser's [Web Audio scheduling guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Advanced_techniques) and [user-gesture audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices).
 
-Settings and, on desktop, the **Music** tab list all nine scores. Those heard on this device are green and can be chosen to play in place of area music until **Return to area music**; Gospel accounts always keep their own scores. The choice lasts for the session and is not saved.
+Settings and, on desktop, the **Music** tab list all nine scores. Those heard on this device, and those of every place and finished account in the journey itself, are green and can be chosen to play in place of area music until **Return to area music**; Gospel accounts always keep their own scores. The choice lasts for the session and is not saved.

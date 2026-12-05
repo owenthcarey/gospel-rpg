@@ -76,7 +76,8 @@ describe('earned supplies stay consistent across reading views', () => {
         journey.match(/<article><h4>([^<]+)<\/h4><p>To free your hands,/)![1]!.toLowerCase(),
       ];
       expect(headings).toEqual(Array(3).fill(status!.toLowerCase()));
-      expect(satchel).toContain('<h3>folding reed screen</h3>');
+      // Its name heads the satchel's card as a title, and runs on lowercase in the sentences.
+      expect(satchel).toContain('<h3>Folding reed screen</h3>');
       for (const view of [satchel, overview, journey]) {
         expect(view).toContain('return the folding reed screen to the farm supplies rack.');
         expect(returnTarget(view)).toBe('rest-supplies');
@@ -156,7 +157,7 @@ describe('context held names follow earned item state', () => {
       expect(heldName(filledBody)).toBe('filled jug');
       expect(filledBody).not.toContain('data-action="campaign-action" data-value="fill-jug"');
       expect(actionAllowed(filled, 'fill-jug')).toBe(false);
-      expect(carriedView(filled)).toContain('<h3>filled jug</h3>');
+      expect(carriedView(filled)).toContain('<h3>Filled jug</h3>');
       expect(nextTarget(carriedView(filled))).toBe(location + '-table');
       expect(filled).toEqual(filledBefore);
 

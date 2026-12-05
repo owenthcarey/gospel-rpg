@@ -55,3 +55,36 @@ test('the Music tab replays heard scores beside the world without opening Settin
   const after = await exported(page);
   expect({ ...after, position: before.position, playTime: before.playTime }).toEqual(before);
 });
+
+/**
+ * On a phone each heard score was a 44px row for a finger while the scores still ahead kept
+ * the list's 18px line, so the list opened and closed its gaps from one row to the next.
+ */
+test("a phone's music list keeps one even row for every score", async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The touch layout');
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'the-way:music-unlocked',
+      JSON.stringify(['first-light', 'lantern-lanes']),
+    ),
+  );
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const rows = await page
+    .locator('.music-list li')
+    .evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().height)));
+  expect(rows).toHaveLength(9);
+  // One height for every row: hosted Linux measures them all at 43px, this Mac at 44px.
+  expect(new Set(rows).size).toBe(1);
+  expect(rows[0]).toBeGreaterThanOrEqual(43);
+  const track = await page
+    .locator('.music-track')
+    .first()
+    .evaluate((b) => [
+      b.getBoundingClientRect().height,
+      b.parentElement!.getBoundingClientRect().height,
+    ]);
+  expect(track[0]).toBe(track[1]);
+});

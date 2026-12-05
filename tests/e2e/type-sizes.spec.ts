@@ -1,0 +1,122 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
+
+/**
+ * The journal set its cards in the 12px body face, but the overview's remembered-story notice,
+ * the People, Places and map opening notes and each person's role and status read at 16 and
+ * 18px, three sizes of body text on one page.
+ */
+const sizes = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .evaluateAll((nodes) => [...new Set(nodes.map((node) => getComputedStyle(node).fontSize))]);
+
+test('the journal and map keep their body text at one size', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const body = await sizes(page, '.journey-overview .overview-intro p:not(.eyebrow)');
+  expect(body).toHaveLength(1);
+  await expect(page.locator('p.overview-notice')).toBeVisible();
+  expect(await sizes(page, 'p.overview-notice')).toEqual(body);
+
+  for (const category of ['people', 'places']) {
+    await page.locator(`[data-action="journal-category"][data-value="${category}"]`).click();
+    await expect(page.locator('.journal-directory')).toBeVisible();
+    expect(
+      await sizes(page, '.panel-body p.directory-lead, .directory-entry-copy > p'),
+      category,
+    ).toEqual(body);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(page.locator('p.directory-lead')).toBeVisible();
+  expect(await sizes(page, 'p.directory-lead')).toEqual(body);
+});
+
+/**
+ * The soundtrack note in Settings set its title, description and note in rem (19.2, 14.72 and
+ * 13.12px) and a narrow window's key hint read at 9.5px: the pixel face blurs between its
+ * whole sizes.
+ */
+const fractional = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#ui *')]
+      .filter(
+        (node) =>
+          node.getClientRects().length &&
+          getComputedStyle(node).visibility !== 'hidden' &&
+          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
+      )
+      .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+      .filter(([, size]) => Math.abs(size - Math.round(size)) > 0.01)
+      .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+  );
+
+test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
+  const save = readFileSync('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  expect(await fractional(page)).toEqual([]);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await expect(page.locator('.soundtrack-note')).toBeVisible();
+  expect(await fractional(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.soundtrack-note')).toBeHidden();
+  if (isMobile) return;
+  // A narrow desktop window keeps the key hint a pointer can use.
+  await page.setViewportSize({ width: 600, height: 800 });
+  await expect(page.locator('#nearby-action kbd')).toBeVisible();
+  expect(await fractional(page)).toEqual([]);
+});
+
+/**
+ * Way Pixel draws crisply only at 12, 18, 24, 30 and 36px, and on a desktop each CSS pixel is a
+ * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
+ * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
+ */
+const offGrid = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#ui *')]
+      .filter(
+        (node) =>
+          node.getClientRects().length &&
+          !node.closest('.sr-only, svg') &&
+          getComputedStyle(node).visibility !== 'hidden' &&
+          getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
+          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
+      )
+      .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+      // A 0px label is text hidden behind an icon.
+      .filter(([, size]) => size > 0 && ![12, 18, 24, 30, 36].includes(size))
+      .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+  );
+const open = async (page: Page, fixture: string) => {
+  const save = readFileSync(`tests/fixtures/saves/${fixture}.json`, 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+};
+
+test('desktop pixel text keeps to the sizes its face draws', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Phones draw two or three screen pixels a point');
+  await open(page, 'v6-interrupted-repair');
+  await expect(page.locator('.nearby-choices small').first()).toBeVisible();
+  expect(await offGrid(page), 'tray').toEqual([]);
+  await open(page, 'v9-storm-waking');
+  await page.locator('.scene-observation summary').click();
+  await expect(page.locator('.scene-observation p').first()).toBeVisible();
+  expect(await offGrid(page), 'scene').toEqual([]);
+  await open(page, 'v8-living-galilee-complete');
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.locator('.elsewhere-stories summary')).toBeVisible();
+  expect(await offGrid(page), 'overview').toEqual([]);
+  await page.locator('[data-action="journal-category"][data-value="memories"]').click();
+  await expect(page.locator('.reference-tag').first()).toBeVisible();
+  expect(await offGrid(page), 'memories').toEqual([]);
+});

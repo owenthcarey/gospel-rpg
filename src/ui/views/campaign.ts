@@ -20,10 +20,14 @@ import { neighborhoodText } from '../../content/campaign/conversations';
 import { neighborNotes, roofReflections } from '../../content/campaign/journal';
 import { roofBeat, roofBeats, roofScripture } from '../../content/campaign/scenes';
 import { ROOF_SOURCE } from '../../content/campaign/scripture';
-import { campaignLayout } from '../../content/campaign/layouts';
+import { campaignLayout, decorFootprints } from '../../content/campaign/layouts';
+import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
+import { keepReferences } from '../references';
+import { mapIconGlyph, regionMapIcons } from '../map-icons';
+import { builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
 import { heldItemStatus } from './item-status';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
@@ -39,7 +43,7 @@ export function campaignQuest(s: GameState): string | undefined {
     s.tracking === 'crossing' &&
     s.lake.trail.stage === 'exploring' &&
     s.lake.trail.evidence.length === 2;
-  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : 'YOUR PACE'}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${esc(goal.text)}</p><div class="quest-details"><ol class="quest-steps">${goal.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>${button(goal.done ? 'Read your memories' : discovering || comparing ? 'Review the clues' : 'Follow the path', goal.done ? 'journal' : comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.done ? 'memories' : (goal.destination ?? goal.target))}<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button><div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p></div>`;
+  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : 'YOUR PACE'}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details"><ol class="quest-steps">${goal.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>${button(goal.done ? 'Read your memories' : discovering || comparing ? 'Review the clues' : 'Follow the path', goal.done ? 'journal' : comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.done ? 'memories' : (goal.destination ?? goal.target))}<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button><div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p></div>`;
 }
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';
@@ -140,15 +144,42 @@ export function neighborhoodMap(
   if (!layout) return;
   const min = layout.bounds.min,
     max = layout.bounds.max,
-    scale = 192 / (max - min);
+    scale = 192 / (max - min),
+    frame = { min, max, scale };
   const x = (v: number) => (v - min) * scale,
     z = (v: number) => (max - v) * scale;
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}"><rect width="192" height="192" fill="${s.region === 'galilee-water' ? '#4f7f9a' : layout.inside ? '#8a7d68' : '#6c8a41'}"/>${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${layout.obstacles.map((o) => `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`).join('')}${activeInteractables(
-    s,
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}">${layout.room ? `${reachRect('#000000')}<rect class="map-room" x="${x(layout.room.x - layout.room.width / 2)}" y="${z(layout.room.z + layout.room.depth / 2)}" width="${layout.room.width * scale}" height="${layout.room.depth * scale}" fill="#8a7d68"/>` : reachRect(layout.inside ? '#8a7d68' : '#6c8a41')}${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
+    layout.fields ?? []
   )
+    .map((f) =>
+      f.crop === 'vine'
+        ? fieldRows(f)
+            .map(
+              (row) =>
+                `<rect class="map-row" x="${x(row.from)}" y="${z(row.z + 0.4)}" width="${(row.to - row.from) * scale}" height="${0.8 * scale}" fill="#4a6630"/>`,
+            )
+            .join('')
+        : `<rect class="map-field" x="${x(f.x - f.width / 2)}" y="${z(f.z + f.depth / 2)}" width="${f.width * scale}" height="${f.depth * scale}" fill="#b9a04c"/>`,
+    )
+    .join(
+      '',
+    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${builtObstacles(
+    [...layout.obstacles, ...decorFootprints(layout.decor)],
+    layout.decor,
+  )
+    .map(
+      (o) =>
+        `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`,
+    )
+    .join('')}${sceneryLayer(layout.decor, frame)}${regionMapIcons(s.region)
+    .map(
+      (i) =>
+        `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${x(i.at.x)},${z(i.at.z)})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,
+    )
+    .join('')}${activeInteractables(s)
     .map(
       (p) =>
         `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${s.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${p.id === target && !finished ? 'map-target' : ''}" cx="${x(p.x)}" cy="${z(p.z)}" r="${large ? 3 : 2}" fill="#f1d58e" stroke="#4b584a"/>`,
@@ -162,5 +193,5 @@ export function carriedView(s: GameState): string {
   const item = heldItems[s.campaign.carrying];
   const next = campaignGoal({ ...s, tracking: item.story });
   const nextDestination = next?.destination ?? next?.target;
-  return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name)}</h3><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}${next && !next.done ? `<div class="carried-next-step"><span class="eyebrow">${esc(next.title)}</span><p>${esc(next.text)}</p>${nextDestination !== item.target ? button('Find the next stop', 'travel', nextDestination) : ''}</div>` : ''}</div></article>`;
+  return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name[0]!.toUpperCase() + item.name.slice(1))}</h3><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}${next && !next.done ? `<div class="carried-next-step"><span class="eyebrow">${esc(next.title)}</span><p>${esc(next.text)}</p>${nextDestination !== item.target ? button('Find the next stop', 'travel', nextDestination) : ''}</div>` : ''}</div></article>`;
 }

@@ -31,6 +31,14 @@
 :root .minimap [data-map-kind='person'] {
   fill: #ffe435;
 }
+:root .minimap .minimap-creatures circle {
+  r: calc(var(--map-symbol-unit) * 1.5);
+  fill: #ffe435;
+  stroke: #292015;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
 :root .minimap .map-target {
   r: calc(var(--map-symbol-unit) * 3);
   stroke: #fff3a8;
@@ -70,6 +78,29 @@
   background: #decda5;
   border: 1px solid #292015;
 }
+/* Each destination in the list carries the marker it has on the local map. */
+:root .map-destinations .destination-marker {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 6px;
+  border-radius: 50%;
+  border: 1px solid #292015;
+  background: #decda5;
+}
+:root .map-destinations .destination-marker.person {
+  background: #ffe435;
+}
+:root .map-destinations .destination-marker.quest {
+  background: #2a58d6;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px #292015;
+}
+:root .map-destinations .destination-marker.target {
+  border-color: #fff3a8;
+  border-width: 2px;
+  box-shadow: 0 0 0 1px #292015;
+}
 :root .minimap-compass,
 :root .minimap-open {
   position: absolute;
@@ -93,23 +124,30 @@
 :root .minimap-compass svg {
   width: 28px;
   height: 28px;
+  pointer-events: none;
   transform: rotate(var(--map-bearing));
 }
-:root .minimap-open {
-  top: calc(var(--map-size) - 30px);
-  left: 24px;
-  width: calc(var(--map-size) - 48px);
-  height: 30px;
-  min-height: 30px;
-  font:
-    700 12px/1 var(--font-sans),
-    sans-serif;
-  text-shadow: 1px 1px #000;
-}
-:root .minimap-compass:hover,
-:root .minimap-open:hover {
+:root .minimap-compass:hover {
   background: #51432e;
   color: #ffff00;
+}
+/* The world map is an orb at the minimap's lower left, as in the classic frame, rather than a
+   bar across the bottom of the map. */
+:root .minimap-open {
+  top: calc(var(--map-size) - 30px);
+  left: -6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+  background: var(--world-map-orb) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: 1px 2px 0 #0a0805aa;
+}
+:root .minimap-open:hover {
+  filter: brightness(1.18);
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
   :root .minimap-wrap {
@@ -122,9 +160,9 @@
     left: calc(100% - var(--map-size) - 8px);
   }
   :root .minimap-open {
-    top: calc(var(--map-size) - 35px);
-    left: calc(100% - var(--map-size) + 18px);
-    width: calc(var(--map-size) - 36px);
+    top: calc(var(--map-size) - 34px);
+    left: calc(100% - var(--map-size) - 18px);
+    width: 44px;
     height: 44px;
     min-height: 44px;
   }

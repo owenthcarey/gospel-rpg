@@ -8,10 +8,28 @@ import type { AssetId } from './assets';
 export interface SceneryExamine {
   name: string;
   text: string;
+  /** People and animals read in yellow in Choose Option, as creatures do in the classic games. */
+  living?: true;
 }
 
 export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamine>>> = {
-  villager: { name: 'Villager', text: 'One of the people of Capernaum, busy with the morning.' },
+  villager: {
+    name: 'Villager',
+    text: 'One of the people of Capernaum, about the day’s business.',
+    living: true,
+  },
+  goat: { name: 'Goat', text: 'It would eat the nets too, if anyone let it.', living: true },
+  sheep: { name: 'Sheep', text: 'A fat-tailed sheep, wearing next winter’s cloak.', living: true },
+  donkey: { name: 'Donkey', text: 'Patient, sturdy and in no hurry at all.', living: true },
+  hen: { name: 'Hen', text: 'She is quite sure something here is worth eating.', living: true },
+  duck: { name: 'Duck', text: 'It paddles about as though the lake were its own.', living: true },
+  gull: { name: 'Gull', text: 'It hangs on the wind with one eye on the nets.', living: true },
+  cat: {
+    name: 'Cat',
+    text: 'It keeps the mice out of the grain, when it feels like it.',
+    living: true,
+  },
+  dog: { name: 'Dog', text: 'Nobody’s dog, and everybody’s.', living: true },
   house: { name: 'House', text: 'A small stone house with a flat roof.' },
   house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },
   market: { name: 'Market stall', text: 'A striped awning keeps the sun off the goods.' },
@@ -19,26 +37,78 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   split_olive: { name: 'Olive tree', text: 'Split by age, and still growing anyway.' },
   cypress: { name: 'Cypress tree', text: 'A tall, dark tree, pointing straight up.' },
   palm: { name: 'Palm tree', text: 'A palm tree, leaning toward the water.' },
+  beehive: {
+    name: 'Beehives',
+    text: 'Clay hives under thatch. The bees take no notice of you.',
+  },
+  well: { name: 'Well', text: 'A stone well. The water comes up cold from far below.' },
+  hand_mill: {
+    name: 'Hand mill',
+    text: 'Two basalt stones. Grain goes in the top; flour comes out the side.',
+  },
+  loom: {
+    name: 'Loom',
+    text: 'A loom leaned on the wall. Clay weights hold the threads taut.',
+  },
+  olive_mill: {
+    name: 'Olive mill',
+    text: 'A basalt millstone. It crushes the olives before they go to the press.',
+  },
+  fish_rack: {
+    name: 'Drying fish',
+    text: 'The catch, split and salted, drying in the wind off the lake.',
+  },
+  fig_tree: { name: 'Fig tree', text: 'Broad leaves for shade, and the first figs of the year.' },
   boat: { name: 'Fishing boat', text: 'A wooden fishing boat, drawn up on the stones.' },
   nets: { name: 'Nets', text: 'Nets spread out to dry.' },
   crate: { name: 'Crate', text: 'A sturdy wooden crate.' },
   amphora: { name: 'Jar', text: 'A clay jar for oil or water.' },
   reeds: { name: 'Reeds', text: 'Reeds growing at the water’s edge.' },
   reed_bank: { name: 'Reeds', text: 'A thick bank of reeds along the shore.' },
-  rock: { name: 'Rocks', text: 'Rocks worn smooth by the lake.' },
+  rock: { name: 'Rocks', text: 'Field stones, bedded too deep for anyone to shift.' },
   split_rock: { name: 'Rock', text: 'A boulder cracked clean in two.' },
+  stone_seat: {
+    name: 'Stone seat',
+    text: 'A flat stone laid across two others. A good place to watch the water.',
+  },
   cove_headland: { name: 'Headland', text: 'A rocky point sheltering the cove.' },
+  lampstand: { name: 'Lamp', text: 'A clay lamp on its stand, where it lights the whole room.' },
+  campfire: { name: 'Fire', text: 'Driftwood, well alight. Someone means to cook supper.' },
   quay_stones: { name: 'Quay', text: 'Dressed stones where boats can come alongside.' },
   landing_pier: { name: 'Jetty', text: 'A wooden jetty reaching out over the water.' },
-  harbor_bollard: { name: 'Bollard', text: 'A post for tying up boats.' },
+  harbor_bollard: {
+    name: 'Mooring stone',
+    text: 'Basalt, bored through for a boat’s line.',
+  },
   door_awning: { name: 'Awning', text: 'A little shade over the doorway.' },
   courtyard_planter: { name: 'Planter', text: 'Herbs growing in a stone planter.' },
   low_wall: { name: 'Wall', text: 'A low dry-stone wall.' },
   terrace_wall: { name: 'Terrace wall', text: 'Stone terraces hold the hillside in place.' },
+  // The farm's pair, by the shelter; the road's own pair is Tamar's to inspect.
+  terrace_marker: {
+    name: 'Pale stones',
+    text: 'Two pale stones, a branch scratched on them pointing the way.',
+  },
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
   gate: { name: 'Gate', text: 'A simple wooden gate.' },
   farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
-  oven: { name: 'Oven', text: 'A clay oven, still warm from the morning’s bread.' },
+  straw_heap: {
+    name: 'Straw',
+    text: 'Threshed straw, and a fork for tossing it up to the wind.',
+  },
+  grain_heap: {
+    name: 'Grain',
+    text: 'Winnowed clean and heaped by the measure, ready to be carried in.',
+  },
+  threshing_sledge: {
+    name: 'Threshing sledge',
+    text: 'Heavy boards set with flints, dragged round over the crop.',
+  },
+  reed_bundle: { name: 'Cut reeds', text: 'Reeds cut and bound to dry, for mats and screens.' },
+  vine: { name: 'Vines', text: 'In full leaf. The grapes are set, but small and green yet.' },
+  sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
+  wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },
+  oven: { name: 'Oven', text: 'A clay oven. The fire is kept low and steady, for bread.' },
   worktable: { name: 'Table', text: 'A well-used wooden table.' },
   bench: { name: 'Bench', text: 'A plain wooden bench.' },
   stool: { name: 'Stool', text: 'A three-legged stool.' },
@@ -51,10 +121,11 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   mat_rolled: { name: 'Mat', text: 'A woven mat, rolled up for the day.' },
   oar: { name: 'Oar', text: 'A spare oar.' },
   basket_fish: { name: 'Basket', text: 'A basket of the night’s small catch.' },
+  basket_empty: { name: 'Basket', text: 'A woven basket, empty for now.' },
   net_workbench: { name: 'Workbench', text: 'A bench for mending nets, worn smooth by hands.' },
   net_folded: { name: 'Net', text: 'A net, folded and ready for the boat.' },
-  net_cast: { name: 'Net', text: 'A net laid out to dry in the sun.' },
-  net_full: { name: 'Net', text: 'A net heavy with fish.' },
+  net_cast: { name: 'Net', text: 'Let down into the deep. Its floats ride on the water.' },
+  net_full: { name: 'Net', text: 'Heavy with fish. The mesh is straining.' },
   bread_board: { name: 'Bread board', text: 'A board dusted with flour.' },
   bread_bundle: { name: 'Bread', text: 'Loaves wrapped in cloth for the road.' },
   crossing_plank: { name: 'Plank', text: 'A plank laid across the wet ground.' },
@@ -78,6 +149,43 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
 export function sceneryExamine(id: string | undefined): SceneryExamine | undefined {
   return id ? sceneryExaminations[id as AssetId] : undefined;
 }
+
+/**
+ * Scenery that is more than the model it is built from: a layout names one of these on a
+ * piece of decor (`Decor.examine`) and it answers for the piece in place of its model's line.
+ */
+export const namedScenery = {
+  sheepfold: {
+    name: 'Sheepfold',
+    text: 'Dry-stone walls to keep the flock together through the night.',
+  },
+} as const satisfies Record<string, SceneryExamine>;
+export type NamedScenery = keyof typeof namedScenery;
+
+/** A threshing floor is painted on the ground, not loaded, and answers Examine all the same. */
+export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
+  name: 'Threshing floor',
+  text: 'Beaten earth in a ring of stones, where grain is trodden from the ear.',
+};
+
+/**
+ * The villager model also stands in for the travelers met on the road and resting at the cove,
+ * who are none of Capernaum's people; their placements are named for them.
+ */
+export const TRAVELER_EXAMINE: SceneryExamine = {
+  name: 'Traveler',
+  text: 'Another traveler on the road, dusty to the knees.',
+  living: true,
+};
+export const isTravelerPlacement = (placement: string | undefined): boolean =>
+  !!placement && /(^|-)traveler(-|$)|^cove-resting-company$/.test(placement);
+
+/** Butterflies are drawn in code, not loaded, and answer Examine like any animal. */
+export const BUTTERFLY_EXAMINE: SceneryExamine = {
+  name: 'Butterfly',
+  text: 'It cannot settle on one flower for long.',
+  living: true,
+};
 
 /** The bubbling fishing spot in the lake is not an asset but answers Examine too. */
 export const FISHING_SPOT_EXAMINE: SceneryExamine = {

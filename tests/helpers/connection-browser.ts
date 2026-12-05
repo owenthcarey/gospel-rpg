@@ -8,6 +8,19 @@ export async function dismiss(page: Page) {
   const button = page.getByRole('button', { name: 'Close menu', exact: true });
   if (await button.isVisible()) await button.click();
 }
+/**
+ * What Examine read. The classic desktop frame shows it in the chatbox alone, as the classic
+ * game does; a phone, whose chat is folded away, shows it as a notice.
+ */
+export async function examined(page: Page, text: string) {
+  const framed = await page.evaluate(
+    () => matchMedia('(min-width: 1001px) and (min-height: 560px) and (pointer: fine)').matches,
+  );
+  if (!framed) return expect(page.locator('#toast')).toContainText(text);
+  await expect(page.locator('.chat-log li').last()).toContainText(text);
+  await expect(page.locator('#toast:not([hidden])').filter({ hasText: text })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: text })).toHaveCount(1);
+}
 export async function settled(page: Page) {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }

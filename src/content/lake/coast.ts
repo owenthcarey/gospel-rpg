@@ -1,0 +1,95 @@
+/**
+ * Where the lake meets the land in the crossing's three places: the reed landing and the
+ * sheltered cove, each a box of land beside the lake, and the open water between its banks.
+ * The world shapes its floor and its water shader's shore from these, and the maps draw them.
+ */
+import type { Point } from '../../game/types';
+
+export interface LandBox {
+  x: number;
+  z: number;
+  halfX: number;
+  halfZ: number;
+}
+
+/** Signed distance to an axis-aligned box of land: negative inside. */
+export function boxDistance(p: Point, box: LandBox): number {
+  const ex = Math.abs(p.x - box.x) - box.halfX,
+    ez = Math.abs(p.z - box.z) - box.halfZ;
+  return Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) + Math.min(Math.max(ex, ez), 0);
+}
+
+/** The union of two distances, rounded over `blend` meters where they meet; matches the shader. */
+export function smoothUnion(a: number, b: number, blend: number): number {
+  if (blend <= 0) return Math.min(a, b);
+  const h = Math.max(blend - Math.abs(a - b), 0) / blend;
+  return Math.min(a, b) - h * h * blend * 0.25;
+}
+
+/** Irregular coast margin shared with the water shader's shore distance. */
+export function coastMargin(p: Point): number {
+  return (
+    1.2 +
+    0.8 * Math.sin(p.x * 0.35 + Math.sin(p.z * 0.21) * 2) +
+    0.45 * Math.sin(p.z * 0.47 + p.x * 0.13)
+  );
+}
+
+/** The lake shores' land: the landing itself, and everything north of it. */
+export const SHORE_LAND: readonly LandBox[] = [
+  { x: 0, z: 3, halfX: 14, halfZ: 11 },
+  { x: 0, z: 513, halfX: 1000, halfZ: 500 },
+];
+/** Meters over which the landing's land rounds into the far shore's. */
+export const SHORE_BLEND = 4;
+/** Afloat: the west and east banks, and the islet of the split rock. */
+export const CROSSING_LAND: readonly LandBox[] = [
+  { x: -40, z: 0, halfX: 18, halfZ: 50 },
+  { x: 40, z: 0, halfX: 18, halfZ: 50 },
+  { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
+];
+
+/**
+ * Signed distance from the water's edge in a lake region, negative on land; undefined for a
+ * region without lake water. The same coast the water shader draws.
+ */
+export function coastDistance(region: string, p: Point): number | undefined {
+  if (region === 'galilee-water')
+    return Math.min(...CROSSING_LAND.map((box) => boxDistance(p, box))) - coastMargin(p);
+  if (region === 'reed-landing' || region === 'sheltered-cove') {
+    const [landing, beyond] = SHORE_LAND.map((box) => boxDistance(p, box));
+    return smoothUnion(landing!, beyond!, SHORE_BLEND) - coastMargin(p);
+  }
+  return undefined;
+}
+
+/** The water's level at the landing and the cove. */
+export const SHORE_WATER = -0.12;
+/** Metres inland over which the shores' land falls to the water's level at the coast. */
+export const SHORE_FALL = 1.6;
+/**
+ * The ground at the landing and the cove: level land, falling gently over the last
+ * `SHORE_FALL` metres to the water's level exactly at the coast, then more steeply into the
+ * lake. The fall is wider than the floor's cells are across, so every cell the waterline
+ * crosses lies on one even slope and the water's edge follows the coast rather than the grid.
+ */
+export function shoreFloor(region: string, p: Point): number {
+  const out = coastDistance(region, p)!;
+  if (out <= 0) return Math.min(0, SHORE_WATER * (1 + out / SHORE_FALL));
+  return SHORE_WATER - 0.43 * Math.min(1, out / 1.5);
+}
+
+/**
+ * The lake seen below the Galilean road to the east: its level, and the land beside it as
+ * boxes along where the road's falling ground meets that level (`road/layouts.ts`): x 18 m
+ * south of the road, curving east to close at about z 1.1.
+ */
+export const ROAD_LAKE = {
+  level: -0.13,
+  land: [
+    { x: -100, z: 0, halfX: 118, halfZ: 200 },
+    { x: 0, z: 101.2, halfX: 200, halfZ: 100 },
+  ] as readonly LandBox[],
+  // Rounded so the bank never reaches out over open water, where the foam would float.
+  blend: 6,
+};

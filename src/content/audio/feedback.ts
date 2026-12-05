@@ -1,5 +1,13 @@
 import type { GameEvent } from '../../game/types';
 import type { SoundEffect } from '../../audio/types';
+import { campaignLayout } from '../campaign/layouts';
+import { gateways } from '../campaign/places';
+
+/** A passage through a house's door, into it or back out, rather than along a road. */
+function throughDoor(gateway: string): boolean {
+  const gate = gateways.find((g) => g.id === gateway);
+  return !!gate && [gate.from, gate.to].some((region) => campaignLayout(region)?.inside);
+}
 /** Called only after a game transition succeeds; rejected actions stay silent. */
 export function feedbackForEvent(event: GameEvent): SoundEffect | undefined {
   if (
@@ -29,7 +37,7 @@ export function feedbackForEvent(event: GameEvent): SoundEffect | undefined {
         : event.id === 'test'
           ? 'place'
           : undefined;
-  if (event.type === 'journey') return 'travel';
+  if (event.type === 'journey') return throughDoor(event.gateway) ? 'door' : 'travel';
   if (event.type === 'collect') return 'pickup';
   if (event.type === 'deliver') return 'place';
   if (event.type === 'galilee-action' && event.id === 'spring-test') return 'water';

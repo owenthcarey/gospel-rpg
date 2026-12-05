@@ -30,6 +30,7 @@ box('gate_lintel', (0, 0, 3.15), (3.1, 1.6, .55), 'lightwood', .04)
 box('gate_crossbeam', (0, -.83, 3.08), (3.4, .17, .23), 'wood', .02)
 export('town_gate')
 
+# (The terrace wall that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for row in range(3):
     for i in range(8):
         box('terrace_course', (-2.65+i*.75+(row%2)*.13, 0, .16+row*.25), (.72, .48, .28), 'stone' if row < 2 else 'sandstone', .035)
@@ -47,6 +48,7 @@ beam('branch_mark', (-.18, .17, .70), (-.06, .17, .60), .018, 'cloth')
 beam('branch_mark', (.16, .47, .70), (-.18, .47, .70), .018, 'cloth')
 beam('branch_mark', (-.18, .47, .70), (-.06, .47, .80), .018, 'cloth')
 beam('branch_mark', (-.18, .47, .70), (-.06, .47, .60), .018, 'cloth')
+# The shipped `spring_marker` is `markers.py`'s, which replaces this one in the full build.
 export('spring_marker')
 
 for x, h in [(-.29, .85), (.29, .66)]:
@@ -57,8 +59,10 @@ beam('branch_mark', (-.42, -.212, .55), (-.32, -.212, .45), .019, 'wood')
 beam('branch_mark', (-.14, .212, .55), (-.42, .212, .55), .019, 'wood')
 beam('branch_mark', (-.42, .212, .55), (-.32, .212, .65), .019, 'wood')
 beam('branch_mark', (-.42, .212, .55), (-.32, .212, .45), .019, 'wood')
+# The shipped `terrace_marker` is `markers.py`'s, which replaces this one in the full build.
 export('terrace_marker')
 
+# The shipped `farm_shelter` is `walls.py`'s, which replaces this one in the full build.
 for x in [-2.4, 2.4]:
     for y in [-1.6, 1.6]:
         beam('shelter_post', (x, y, 0), (x, y, 2.5), .105, 'wood')
@@ -72,6 +76,7 @@ for i in range(11):
 box('shelter_mat', (0, .4, .025), (2.4, 1.5, .05), 'rope')
 export('farm_shelter')
 
+# (The split olive that ships is the crops kit's, `crops.py`, which the full build runs later.)
 def build_split_olive():
     """Broad olive facets retain the landmark's fork and original outer bounds."""
     from shading import bake_vertex_shading
@@ -157,6 +162,7 @@ def build_split_olive():
 
 build_split_olive()
 
+# (The bier that ships is the crops kit's, `crops.py`, which the full build runs later.)
 # Open frame: no lid, no enclosing box. Its long handrails align with four
 # bearers facing inward. A linen support makes the reclining pose legible.
 for x in [-.60, .60]:

@@ -9,6 +9,8 @@ person('ochre_wrap', 'teal')
 box('head_scarf', (0, .10, 1.73), (.40, .15, .26), 'teal')
 export('leah')
 
+# (The channels and the basin that ship are the walls kit's, `walls.py`, which the full build runs
+# later.)
 for shape in ['straight', 'bend']:
     # Uninterrupted open bed; elbow walls terminate at the corner rather than
     # crossing the other arm. North is Blender -Y / game +Z.
@@ -42,12 +44,14 @@ box('inlet_bed', (-.90, 0, .08), (.40, .58, .16), 'sandstone')
 box('inlet_band', (-.92, 0, .164), (.08, .52, .008), 'ochre_wrap')
 export('water_basin')
 
+# (The scoop that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('scoop_bowl', (0, 0, .04), (.30, .43, .08), 'lightwood')
 for x in [-.16, .16]:
     box('scoop_side', (x, 0, .09), (.035, .43, .18), 'wood')
 beam('scoop_handle', (0, .18, .07), (0, .70, .09), .035, 'lightwood')
 export('channel_scoop')
 
+# (The rack that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for x in [-.65, .65]:
     for y in [-.30, .30]:
         beam('rack_leg', (x, y, 0), (x, y, .65), .045, 'wood')
@@ -55,6 +59,7 @@ for i in range(7):
     box('rack_slat', (-.66+i*.22, 0, .64), (.19, .76, .055), 'lightwood')
 export('supply_rack')
 
+# (The mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('woven_ground', (0, 0, .025), (1.5, 1.35, .05), 'rope')
 for i in range(12):
     box('woven_stripe', (0, -.60+i*.11, .054), (1.48, .025, .01), 'cloth' if i%3 else 'teal')
@@ -74,3 +79,4 @@ box('screen_woven_crest', (0, .055, 1.47), (1.44, .035, .09), 'teal')
 box('screen_direction_knot', (-.52, .08, 1.35), (.09, .04, .18), 'ochre_wrap')
 box('screen_direction_knot', (.52, .08, 1.39), (.09, .04, .10), 'ochre_wrap')
 export('reed_screen')
+# (The screen that ships is the crops kit's, `crops.py`, which the full build runs later.)

@@ -38,14 +38,15 @@ export function channelPlan(s: GameState): string {
   const cell = (id: ChannelId) => {
     const c = CHANNEL_CELLS[id],
       x = 90 + c.x * 95,
-      y = 135 - c.z * 85;
+      // Rows stand a tile and a label apart, so each name sits clear of the tile below it.
+      y = 150 - c.z * 100;
     const delta = [
       [0, -31],
       [31, 0],
       [0, 31],
       [-31, 0],
     ];
-    return `<g data-channel="${id}"><rect x="${x - 36}" y="${y - 36}" width="72" height="72" rx="10" fill="#ddd0a3" stroke="#6c6348"/><path d="${ports(
+    return `<g data-channel="${id}"><rect x="${x - 36}" y="${y - 36}" width="72" height="72" rx="1" fill="#ddd0a3" stroke="#6c6348"/><path d="${ports(
       id,
       p.turns[id],
     )
@@ -54,7 +55,7 @@ export function channelPlan(s: GameState): string {
         ' ',
       )}" fill="none" stroke="${wet.has(id) ? '#247784' : '#786e51'}" stroke-width="12"/><text x="${x}" y="${y + 48}" text-anchor="middle">${id}</text></g>`;
   };
-  return `<figure class="channel-plan"><svg viewBox="0 0 360 280" role="img" aria-label="Channel plan. Source west of entry; turn east of entry; north and south branches each lead east to a basin."><text x="9" y="125">Source</text><path d="M7 135H54" stroke="#247784" stroke-width="9"/>${CHANNEL_IDS.map(cell).join('')}${(['north', 'south'] as const).map((id) => `<g><rect x="246" y="${id === 'north' ? 26 : 196}" width="67" height="48" rx="12" fill="${p.tested && flow.outlet === id ? '#247784' : '#c6b78c'}"/><text x="279" y="${id === 'north' ? 94 : 264}" text-anchor="middle">${id} basin</text></g>`).join('')}<text x="338" y="18">N ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
+  return `<figure class="channel-plan"><svg viewBox="0 0 360 310" role="img" aria-label="Channel plan. Source west of entry; turn east of entry; north and south branches each lead east to a basin."><text x="9" y="140">Source</text><path d="M7 150H54" stroke="#247784" stroke-width="9"/>${CHANNEL_IDS.map(cell).join('')}${(['north', 'south'] as const).map((id) => `<g><rect x="246" y="${id === 'north' ? 26 : 226}" width="67" height="48" rx="1" fill="${p.tested && flow.outlet === id ? '#247784' : '#a8916a'}" stroke="#6c6348"/><text x="279" y="${id === 'north' ? 94 : 294}" text-anchor="middle">${id} basin</text></g>`).join('')}<text x="338" y="18">N ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
     (id) =>
       `<li><strong>${id[0]!.toUpperCase() + id.slice(1)}</strong>: ${ports(id, p.turns[id])
         .map((d) => DIRECTIONS[d])

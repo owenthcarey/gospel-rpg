@@ -41,4 +41,30 @@ export class ScenerySightline {
     }
     return false;
   }
+
+  /**
+   * Whether scenery stands in the near part of the shot, well in front of everyone framed:
+   * a crown low across the corner of a close conversation shot hides no one, but walls off
+   * the view. `inView` says whether a mesh is in the camera's frustum.
+   */
+  foreground(
+    meshes: readonly AbstractMesh[],
+    camera: Readonly<Vector3>,
+    subjects: readonly Readonly<Vector3>[],
+    inView: (mesh: AbstractMesh) => boolean,
+  ): boolean {
+    const nearest = Math.min(...subjects.map((s) => Vector3.Distance(camera, s)));
+    if (!Number.isFinite(nearest)) return false;
+    return meshes.some((mesh) => {
+      if (mesh.isDisposed() || !mesh.isEnabled() || !mesh.isVisible) return false;
+      mesh.computeWorldMatrix(true);
+      const sphere = mesh.getBoundingInfo().boundingSphere;
+      return (
+        Vector3.Distance(camera, sphere.centerWorld) < nearest * FOREGROUND_SHARE && inView(mesh)
+      );
+    });
+  }
 }
+
+/** How near the camera, as a share of the way to the nearer person, scenery is foreground. */
+export const FOREGROUND_SHARE = 0.6;

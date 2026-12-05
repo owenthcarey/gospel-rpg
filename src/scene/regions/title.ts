@@ -5,7 +5,6 @@ import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
-import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Settings } from '../../game/types';
@@ -127,41 +126,133 @@ export class TitleView {
     mesh.material.backFaceCulling = false;
     mesh.isPickable = false;
   }
-  /** A small fishing boat with a furled-looking sail, as a distant silhouette. */
+  /**
+   * A small Galilean fishing boat under sail, built from code as a distant silhouette: a faceted
+   * hull in two strakes with a pale gunwale, its prow and stern raised and its inside dark, and
+   * a triangular sail with a little belly in it, hung from a yard slanting up from the bow.
+   */
   private sailBoat(x: number, z: number, scale: number): TransformNode {
     const root = new TransformNode('title-boat', this.scene);
-    const hull = CreateCylinder(
-      'title-hull',
-      { height: 4.2, diameterTop: 1.5, diameterBottom: 1.5, tessellation: 8, arc: 0.5 },
-      this.scene,
+    const tones = {
+      upper: Color3.FromHexString('#80603f'),
+      lower: Color3.FromHexString('#5f4630'),
+      gunwale: Color3.FromHexString('#b08d5f'),
+      inside: Color3.FromHexString('#3f3023'),
+      sail: Color3.FromHexString('#e9dcc0'),
+      shade: Color3.FromHexString('#cdbd9b'),
+      spar: Color3.FromHexString('#4f3b28'),
+    };
+    // The wooden boat and the linen sail are two meshes, so the sail can glow as thin cloth does
+    // with the dawn behind it.
+    const parts = {
+      hull: { positions: [] as number[], indices: [] as number[], colors: [] as number[] },
+      sail: { positions: [] as number[], indices: [] as number[], colors: [] as number[] },
+    };
+    let into = parts.hull;
+    const quad = (corners: readonly (readonly number[])[], color: Color3) => {
+      const base = into.positions.length / 3;
+      for (const [cx, cy, cz] of corners) {
+        into.positions.push(cx!, cy!, cz!);
+        into.colors.push(color.r, color.g, color.b, 1);
+      }
+      into.indices.push(base, base + 1, base + 2);
+      if (corners.length === 4) into.indices.push(base, base + 2, base + 3);
+    };
+    // Cross-sections from stern (-z) to prow (+z): gunwale, bilge and keel, each side.
+    const half = 2.1;
+    const sections = [-1, -0.7, -0.35, 0, 0.35, 0.7, 1].map((t) => {
+      const width = 0.78 * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 2.4)) + 0.02;
+      const sheer = 0.34 + 0.3 * t * t + (t > 0 ? 0.08 * t : 0);
+      const bottom = -0.32 + 0.52 * Math.abs(t) ** 3;
+      const bilge = bottom + (sheer - bottom) * 0.42;
+      const zc = half * t;
+      return [
+        [-width, sheer, zc],
+        [-width * 0.9, bilge, zc],
+        [0, bottom, zc],
+        [width * 0.9, bilge, zc],
+        [width, sheer, zc],
+      ];
+    });
+    for (let i = 0; i < sections.length - 1; i++) {
+      const a = sections[i]!,
+        b = sections[i + 1]!;
+      for (let k = 0; k < 4; k++)
+        quad([a[k]!, a[k + 1]!, b[k + 1]!, b[k]!], k === 0 || k === 3 ? tones.upper : tones.lower);
+      // The dark inside under the gunwale, and the pale rail along each side.
+      const deck = (p: readonly number[]) => [p[0]! * 0.92, p[1]! - 0.14, p[2]!];
+      quad([deck(a[0]!), deck(a[4]!), deck(b[4]!), deck(b[0]!)], tones.inside);
+      for (const k of [0, 4]) {
+        const lift = (p: readonly number[]) => [p[0]!, p[1]! + 0.06, p[2]!];
+        quad([a[k]!, lift(a[k]!), lift(b[k]!), b[k]!], tones.gunwale);
+      }
+    }
+    // The mast, the yard slanting up from low at the bow to high astern, and the sail below it.
+    // The mast is two thin faces crossed at its middle, so it reads as one spar from any side.
+    const mastTop = 4.4;
+    quad(
+      [
+        [-0.06, 0, 0],
+        [0.06, 0, 0],
+        [0.05, mastTop, 0],
+        [-0.05, mastTop, 0],
+      ],
+      tones.spar,
     );
-    hull.rotation.z = Math.PI / 2;
-    hull.rotation.y = Math.PI / 2;
-    hull.scaling.set(1, 1, 0.55);
-    hull.parent = root;
-    hull.material = this.stage.material('title-hull-wood', '#6b5238');
-    hull.material.backFaceCulling = false;
-    const mast = CreateCylinder(
-      'title-mast',
-      { height: 4.6, diameter: 0.12, tessellation: 5 },
-      this.scene,
+    quad(
+      [
+        [0, 0, -0.06],
+        [0, 0, 0.06],
+        [0, mastTop, 0.05],
+        [0, mastTop, -0.05],
+      ],
+      tones.spar,
     );
-    mast.position.y = 2.3;
-    mast.parent = root;
-    mast.material = hull.material;
-    const sail = new Mesh('title-sail', this.scene);
-    const data = new VertexData();
-    data.positions = [0, 4.4, 0, 0, 0.9, -0.2, 0, 0.9, 2.3];
-    data.indices = [0, 1, 2];
-    data.normals = [1, 0, 0, 1, 0, 0, 1, 0, 0];
-    data.applyToMesh(sail);
-    sail.material = this.stage.material('title-sail-linen', '#e9dcc0');
-    sail.material.backFaceCulling = false;
-    sail.parent = root;
+    const bow = [0, 1.6, 2.2],
+      peak = [0, mastTop + 0.5, -1.2],
+      clew = [0, 0.75, -0.5],
+      belly = [0.28, 2.1, 0.2];
+    const yard = (p: number[], q: number[]) =>
+      quad(
+        [
+          [p[0]! - 0.05, p[1]!, p[2]!],
+          [q[0]! - 0.05, q[1]!, q[2]!],
+          [q[0]! + 0.05, q[1]! + 0.08, q[2]!],
+          [p[0]! + 0.05, p[1]! + 0.08, p[2]!],
+        ],
+        tones.spar,
+      );
+    yard(bow, peak);
+    // The sail fills a little to leeward: three panels meeting at its belly.
+    into = parts.sail;
+    quad([bow, peak, belly], tones.sail);
+    quad([peak, clew, belly], tones.shade);
+    quad([clew, bow, belly], tones.sail);
+    for (const [name, part] of Object.entries(parts)) {
+      const mesh = new Mesh('title-' + name, this.scene);
+      const data = new VertexData();
+      data.positions = part.positions;
+      data.indices = part.indices;
+      data.colors = part.colors;
+      const normals: number[] = [];
+      VertexData.ComputeNormals(part.positions, part.indices, normals);
+      data.normals = normals;
+      data.applyToMesh(mesh);
+      // Every face keeps its own normal, so the boat reads in facets as the boats ashore do.
+      mesh.convertToFlatShadedMesh();
+      const material = this.stage.material('title-' + name + '-matte', '#ffffff');
+      material.backFaceCulling = false;
+      material.twoSidedLighting = true;
+      // Linen with the sun behind it: lit a little from within, so it stays pale.
+      if (name === 'sail') material.emissiveColor = new Color3(0.32, 0.29, 0.24);
+      mesh.material = material;
+      mesh.isPickable = false;
+      mesh.parent = root;
+      this.stage.shadow.addShadowCaster(mesh);
+    }
     root.position.set(x, 0, z);
     root.scaling.setAll(scale);
     root.rotation.y = 0.5;
-    this.stage.shadow.addShadowCaster(hull);
     return root;
   }
   async load(): Promise<void> {

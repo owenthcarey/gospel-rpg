@@ -232,7 +232,12 @@ export async function visibleLaneWell(
               nearest: nearest
                 ? {
                     text: [...nearest.childNodes]
-                      .filter((child) => child.nodeType === Node.TEXT_NODE)
+                      // The verb and the coloured name, without the key hint.
+                      .filter(
+                        (child) =>
+                          child.nodeType === Node.TEXT_NODE ||
+                          (child as Element).classList?.contains('nearby-name'),
+                      )
                       .map((child) => child.textContent ?? '')
                       .join('')
                       .trim(),

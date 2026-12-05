@@ -86,8 +86,49 @@ export function coverPlacements(
 }
 
 /**
+ * One kit model drawn many times in a single submission, wherever `matrices` put it.
+ * Unpickable and never a navigation obstacle; `placement` names what it is for the asset
+ * checks. Undefined when the model has nothing to draw.
+ */
+export function scatter(
+  library: AssetLibrary,
+  id: AssetId,
+  placement: string,
+  matrices: readonly Matrix[],
+): Mesh | undefined {
+  const model = library.instantiate(id, placement + ':' + id);
+  const source = model.root
+    .getChildMeshes()
+    .find((m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0);
+  if (!source) {
+    model.root.dispose();
+    return undefined;
+  }
+  // Bake the glTF handedness conversion so instance matrices are plain world placements.
+  source.computeWorldMatrix(true);
+  const flat = new Mesh(placement + '-' + id, library.scene);
+  source.geometry!.applyToMesh(flat);
+  flat.makeGeometryUnique();
+  flat.bakeTransformIntoVertices(source.getWorldMatrix());
+  flat.material = source.material;
+  model.root.dispose();
+  flat.isPickable = false;
+  flat.receiveShadows = true;
+  flat.alwaysSelectAsActiveMesh = true;
+  const buffer = new Float32Array(matrices.length * 16);
+  matrices.forEach((m, i) => m.copyToArray(buffer, i * 16));
+  flat.thinInstanceSetBuffer('matrix', buffer, 16, true);
+  const metadata = { assetId: id, placement, renderedFrame: -1 };
+  flat.metadata = metadata;
+  flat.onAfterRenderObservable.add(() => {
+    metadata.renderedFrame = library.scene.getFrameId();
+  });
+  return flat;
+}
+
+/**
  * Ground cover drawn with one thin-instanced mesh per kind. Unpickable, never a navigation
- * obstacle, and rebuilt when quality changes. Shares the imported wind-swaying material.
+ * obstacle, and rebuilt when quality changes.
  */
 export class GroundCover {
   private meshes: Mesh[] = [];
@@ -101,34 +142,8 @@ export class GroundCover {
     for (const id of GROUND_COVER) {
       const matrices = placements[id];
       if (!matrices.length) continue;
-      const model = this.library.instantiate(id as AssetId, 'ground-cover:' + id);
-      const source = model.root
-        .getChildMeshes()
-        .find((m): m is Mesh => m instanceof Mesh && m.getTotalVertices() > 0);
-      if (!source) {
-        model.root.dispose();
-        continue;
-      }
-      // Bake the glTF handedness conversion so instance matrices are plain world placements.
-      source.computeWorldMatrix(true);
-      const flat = new Mesh('ground-cover-' + id, this.library.scene);
-      source.geometry!.applyToMesh(flat);
-      flat.makeGeometryUnique();
-      flat.bakeTransformIntoVertices(source.getWorldMatrix());
-      flat.material = source.material;
-      model.root.dispose();
-      flat.isPickable = false;
-      flat.receiveShadows = true;
-      flat.alwaysSelectAsActiveMesh = true;
-      const buffer = new Float32Array(matrices.length * 16);
-      matrices.forEach((m, i) => m.copyToArray(buffer, i * 16));
-      flat.thinInstanceSetBuffer('matrix', buffer, 16, true);
-      const metadata = { assetId: id, placement: 'ground-cover', renderedFrame: -1 };
-      flat.metadata = metadata;
-      flat.onAfterRenderObservable.add(() => {
-        metadata.renderedFrame = this.library.scene.getFrameId();
-      });
-      this.meshes.push(flat);
+      const mesh = scatter(this.library, id, 'ground-cover', matrices);
+      if (mesh) this.meshes.push(mesh);
     }
   }
   get instances(): number {

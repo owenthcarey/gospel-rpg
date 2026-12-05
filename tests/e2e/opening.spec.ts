@@ -352,3 +352,24 @@ test('Settings replays the opening; Escape leaves it and reduced motion shows st
   await expect(page.getByRole('button', { name: 'Begin your journey', exact: true })).toBeVisible();
   await expect(page.locator('#game-canvas')).not.toHaveAttribute('data-region', /.+/);
 });
+
+test('the title is the same black login box, yellow headline and stone button at every size', async ({
+  page,
+}) => {
+  // Phones and tablets once fell back to a plain brown card with cream text.
+  await page.goto('/');
+  await expect(page.locator('.welcome-saves')).toHaveCSS('opacity', '1');
+  for (const layout of [
+    { width: 1440, height: 900 },
+    { width: 820, height: 1180 },
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+  ]) {
+    await page.setViewportSize(layout);
+    const card = page.locator('.welcome-card');
+    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.88)');
+    await expect(card.locator('h1')).toHaveCSS('color', 'rgb(255, 255, 0)');
+    await expect(card.locator('> .eyebrow')).toHaveCSS('color', 'rgb(255, 152, 31)');
+    await expect(card.locator('.primary-button')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
+});

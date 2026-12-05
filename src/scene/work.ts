@@ -29,6 +29,13 @@ interface CameraBookmark {
   max: number | null;
 }
 
+/**
+ * The approach to a resting place is a trodden strip of earth, clay-red where the screen
+ * blocks it; a proposed screen is a ghost of pale reed, clay where it would not stand.
+ */
+export const APPROACH = { open: '#a58c60', blocked: '#8a4f33' } as const;
+export const PROPOSAL = { supported: '#eadfbd', unsupported: '#c0703f' } as const;
+
 /** Presentation owns temporary camera/preview geometry; it never writes GameState. */
 export class WorkPresentation {
   private bookmark?: CameraBookmark;
@@ -49,8 +56,10 @@ export class WorkPresentation {
     private canvas: HTMLCanvasElement,
   ) {
     this.gold = this.material('work-selection-gold', '#e9c36a');
-    this.proposal = this.material('work-proposal-blue', '#6bccdf');
-    this.approachMaterial = this.material('work-approach', '#99c4ad');
+    this.proposal = this.material('work-proposal', PROPOSAL.supported);
+    this.approachMaterial = this.material('work-approach', APPROACH.open);
+    // Earth takes the light as the path does, without the selection's glow.
+    this.approachMaterial.emissiveColor = Color3.Black();
     this.ring = CreateTorus(
       'selected-work-target',
       { diameter: 1.3, thickness: 0.035, tessellation: 32 },
@@ -129,7 +138,9 @@ export class WorkPresentation {
         state.galilee.shelter.site === target.site &&
         state.galilee.shelter.placed.includes('screen') &&
         direction === 2;
-      this.approachMaterial.diffuseColor = Color3.FromHexString(blocked ? '#c28269' : '#99c4ad');
+      this.approachMaterial.diffuseColor = Color3.FromHexString(
+        blocked ? APPROACH.blocked : APPROACH.open,
+      );
       // A diagonal marking is visible when the proposed or committed approach is blocked.
       this.approach.rotation.y = blocked ? Math.PI / 4 : 0;
       this.approach.scaling.x = blocked ? 0.4 : 1;
@@ -145,7 +156,9 @@ export class WorkPresentation {
       y = groundHeight(s.region, p) + 0.06;
     const angle = (preview.direction * Math.PI) / 2;
     const supported = checkArrangement({ ...s.galilee.shelter, screen: preview.direction }).ready;
-    this.proposal.diffuseColor = Color3.FromHexString(supported ? '#6bccdf' : '#e2b177');
+    this.proposal.diffuseColor = Color3.FromHexString(
+      supported ? PROPOSAL.supported : PROPOSAL.unsupported,
+    );
     this.preview.forEach((mesh, i) => {
       const top = i >= 6,
         n = i % 6;

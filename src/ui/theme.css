@@ -473,6 +473,13 @@
 :root .nearby-action:hover {
   background: #7a613d;
 }
+/* The name takes its colour from the classic menus: yellow for people, cyan for places. */
+:root .nearby-action .nearby-name.is-person {
+  color: #ffff00;
+}
+:root .nearby-action .nearby-name.is-object {
+  color: #00ffff;
+}
 :root .nearby-action kbd {
   color: #efe0b9;
   background: #342719;
@@ -742,13 +749,35 @@
 :root .village-summary,
 :root .episode-summary,
 :root .soundtrack-note,
-:root .scene-observation {
+:root .scene-observation,
+:root .crossing-evidence,
+:root .thread-evidence,
+:root .road-evidence,
+:root .company-overview,
+:root .journey-companion,
+:root .campaign-stories article,
+:root .connection-stories article,
+:root .recap-details article,
+:root .replay-library section,
+:root .channel-plan,
+:root .rest-plan,
+:root .work-hints,
+:root .transcript-beat,
+:root .summary-account,
+:root .home-summary {
   border: 1px solid #93734d;
   border-radius: 1px;
   background: var(--stone-grain), #cbb78f;
   box-shadow:
     inset 1px 1px #e1c99b,
     inset -1px -1px #9c7e55;
+}
+/* In the dark work panel the hints stay a plain disclosure like the target list beside them. */
+:root .work-panel .work-hints {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
 }
 :root .journal-summary {
   padding: 13px;
@@ -757,6 +786,45 @@
 :root .current-opportunity {
   background: #b8b38a;
   border-left: 3px solid #536039;
+}
+/* Notes and answers set into a card keep their coloured rule on a darker inset. */
+:root .held-notice,
+:root .interpretation-feedback {
+  background: #b8a079;
+  border-radius: 0;
+}
+:root .transcript-beat.current-beat {
+  border-color: #6f5331;
+  box-shadow:
+    inset 1px 1px #e1c99b,
+    inset -1px -1px #9c7e55,
+    0 0 0 1px #6f5331;
+}
+/* A supply's place is an empty slot until it is filled, as a satchel's are. */
+:root .rest-plan .rest-socket {
+  border: 1px dashed #85663c;
+  border-radius: 1px;
+  background: #b8a079;
+}
+:root .rest-plan .rest-socket.filled {
+  border-style: solid;
+  border-color: #536039;
+  background: #b8b38a;
+}
+/* Each landmark or clue is a darker inset on the stone card. */
+:root .evidence-cards article {
+  border-color: #93734d;
+  border-radius: 1px;
+  background: #b8a079;
+}
+:root .crossing-observations article {
+  border-radius: 1px;
+  background: #b8a079;
+  border-left: 3px solid var(--lake);
+}
+:root .crossing-feedback {
+  background: #b8b38a;
+  border-left-color: #536039;
 }
 :root .opportunity .opportunity-place {
   color: #3b452b;
@@ -859,9 +927,42 @@
   display: block;
   transform: rotate(45deg);
 }
-:root .setting-row input[type='range']::-webkit-slider-thumb,
+/* A volume is a sunken groove with a small stone knob. Each engine's parts get their own rule:
+   a list naming the other engine's pseudo-element is dropped whole. */
+:root .setting-row input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 0;
+  background: #2b2216;
+  box-shadow:
+    inset 1px 1px #17110a,
+    inset -1px -1px #8a7048;
+}
+:root .setting-row input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: 0;
+  background: #2b2216;
+}
+:root .setting-row input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: 0;
+  background: #7d6438;
+}
+:root .setting-row input[type='range']::-webkit-slider-thumb {
+  width: 10px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 0;
+  border: 1px solid #21170d;
+  background: var(--stone-grain), #a88b5c;
+  box-shadow: var(--bevel-raised);
+}
 :root .setting-row input[type='range']::-moz-range-thumb {
-  border-radius: 1px;
+  width: 8px;
+  height: 16px;
+  border-radius: 0;
+  border: 1px solid #21170d;
+  background: var(--stone-grain), #a88b5c;
+  box-shadow: var(--bevel-raised);
 }
 
 /* Dialogue resembles the game's chat pane, with clear selectable responses. */
@@ -1294,11 +1395,30 @@
     padding-inline: 9px;
   }
 }
+/* On the narrowest phones the five tabs need the whole bar beside the mark; the name stays for
+   screen readers. */
+@media (max-width: 384px) {
+  :root .logo-hud .logo-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (max-width: 1000px) {
   :root .traveler-card {
     display: none;
   }
   :root .region-title {
+    display: none;
+  }
+}
+/* A touch screen just over 1000px wide centres its wider hints bar over the traveler card's
+   right edge, cutting off its save line; the card stands aside there, as it does below. */
+@media (max-width: 1099px) and (pointer: coarse) {
+  :root .traveler-card {
     display: none;
   }
 }
@@ -1692,8 +1812,23 @@
     min-height: 44px;
     height: 44px;
   }
+  /* Every tab is one 44px stone slot, so the row is even and keeps inside the top bar's edge. */
+  :root .toolbar button,
   :root .toolbar .icon-button {
     width: 44px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  /* A 44px slot holds its icon alone; the name stays as the tab's accessible label, as on the
+     desktop frame, rather than spilling out over the next tab on a wide touch screen. */
+  :root .toolbar button > span,
+  :root .toolbar button > kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   :root .minimap-wrap {
     width: 144px;

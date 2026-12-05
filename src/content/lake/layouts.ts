@@ -2,6 +2,7 @@ import type { ExplorationLayout, Decor } from '../campaign/layouts';
 import type { Obstacle } from '../../game/pathfinding';
 import type { LakeRegion } from '../../game/lake/types';
 import { WATER_OBSTACLES, isWater } from '../../game/lake/navigation';
+import { shoreFloor } from './coast';
 const camera = { radius: 33, min: 18, max: 52, beta: 0.78, targetOffset: 1.5 };
 const shore = (p: { x: number; z: number }) => Math.abs(p.x) < 14 && p.z > -8 && p.z < 14;
 const shoreDecor: Decor[] = [
@@ -25,10 +26,10 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'landing_pier', x: -20, z: -13, rotation: Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: -12, rotation: -Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: 17, rotation: -Math.PI / 2 },
-      ...[-14, -4, 8, 18].flatMap((z) => [
-        { asset: 'olive' as const, x: -26, z, scale: 1.4 },
-        { asset: 'rock' as const, x: 25, z, scale: 1.6 },
-      ]),
+      // Olives on the west shore and rocks on the east, clear of the house by Capernaum's
+      // landing and the shelter by the cove's.
+      ...[-19, -4, 8, 18].map((z) => ({ asset: 'olive' as const, x: -26, z, scale: 1.4 })),
+      ...[-14, -4, 8, 21].map((z) => ({ asset: 'rock' as const, x: 25, z, scale: 1.6 })),
       { asset: 'farm_shelter', x: 26, z: 17 },
       { asset: 'house', x: -27, z: -14 },
     ],
@@ -37,6 +38,8 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     bounds: { min: -16, max: 16 },
     inside: false,
     terrain: shore,
+    // Walkers and scenery stand on the shore's own floor, falling to the water at its edge.
+    height: (p) => shoreFloor('reed-landing', p),
     obstacles: [
       { x: -9, z: 6, width: 1, depth: 1 },
       { x: -5, z: 7, width: 2.4, depth: 1 },
@@ -45,18 +48,65 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     paths: [
       [{ x: 0, z: -8 }, { x: 0, z: 5 }, 2],
       [{ x: 0, z: 2 }, { x: 6, z: 2 }, 1.8],
+      // A narrower way trodden on from the top of the path to the bench under the olive.
+      [{ x: 0, z: 5 }, { x: -3.6, z: 6.3 }, 1.3],
     ],
     camera,
     decor: [
       ...shoreDecor,
       ...[-8, -4, 5, 9].map((x) => ({ asset: 'reed_bank' as const, x, z: -9, scale: 1.2 })),
+      // The landing is named for its reeds: they stand along both side shores as well.
+      ...[-4.5, 0, 5].map((z, i) => ({
+        asset: 'reed_bank' as const,
+        x: 15,
+        z,
+        rotation: -Math.PI / 2,
+        scale: 1.1 + (i % 2) * 0.2,
+      })),
+      ...[-3.5, 2].map((z, i) => ({
+        asset: 'reed_bank' as const,
+        x: -15,
+        z,
+        rotation: Math.PI / 2,
+        scale: 1.2 - (i % 2) * 0.1,
+      })),
       { asset: 'split_rock', x: 8, z: 12 },
+      // Reeds are cut here for the mats and screens of the villages: three bundles laid in
+      // a row to dry above the west shore, a screen new made and stood up beside them, and
+      // a mat rolled to go.
+      ...[0.12, -0.08, 0.2].map((rotation, i) => ({
+        asset: 'reed_bundle' as const,
+        x: -11.5,
+        z: i,
+        rotation,
+        scale: 1.2,
+        blocks: { width: 1.4, depth: 0.3 },
+      })),
+      { asset: 'reed_screen', x: -10, z: 4, rotation: -0.35, blocks: { width: 1.2, depth: 0.3 } },
+      {
+        asset: 'mat_rolled',
+        x: -10,
+        z: -1,
+        y: 0.19,
+        rotation: 0.6,
+        blocks: { width: 0.3, depth: 0.3 },
+      },
+      // Where the way out to the open shore runs out, a seat of field stones facing the water.
+      {
+        asset: 'stone_seat',
+        x: 7.8,
+        z: 2.3,
+        rotation: Math.PI / 2 - 0.1,
+        blocks: { width: 0.7, depth: 1.7 },
+      },
     ],
   },
   'sheltered-cove': {
     bounds: { min: -16, max: 16 },
     inside: false,
     terrain: shore,
+    // Walkers and scenery stand on the shore's own floor, falling to the water at its edge.
+    height: (p) => shoreFloor('sheltered-cove', p),
     obstacles: [
       { x: -9, z: 6, width: 1, depth: 1 },
       { x: -5, z: 7, width: 2.4, depth: 1 },
@@ -74,7 +124,22 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'farm_shelter', x: -6, z: 10 },
       { asset: 'cove_headland', x: 11, z: -2, scale: 1.2 },
       { asset: 'amphora', x: -8, z: 9 },
+      // A fisherman's driftwood fire, lit for the evening.
+      { asset: 'campfire', x: -1.5, z: 8.5, rotation: 2.2, blocks: { width: 1.2, depth: 1.2 } },
       { asset: 'reed_bank', x: -8, z: -9 },
+      // What the boats brought in: the catch split and hung to dry in the wind above the
+      // landing, and the salt jar it was dressed from.
+      { asset: 'fish_rack', x: -5, z: -2, rotation: 0.05, blocks: { width: 2, depth: 0.5 } },
+      { asset: 'amphora', x: -3, z: -3, scale: 0.9, blocks: { width: 0.6, depth: 0.6 } },
+      // Where the path runs out at the lookout, a seat of field stones set to look out over the
+      // headland to the open water.
+      {
+        asset: 'stone_seat',
+        x: 8.8,
+        z: 4.4,
+        rotation: Math.PI / 2 + 0.12,
+        blocks: { width: 0.7, depth: 1.7 },
+      },
     ],
   },
 };

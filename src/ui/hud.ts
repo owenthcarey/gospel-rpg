@@ -37,6 +37,15 @@ export function labelPriority(s: LabelState): number {
   return s.kind === 'person' ? 1 : 0;
 }
 
+/**
+ * A place and a person a step apart share a spot: the way home's places stand beside the
+ * person they return to, a metre off, and on screen their names would take the same space.
+ */
+export const SHARED_SPOT = 1.25;
+export function sharesSpot(a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+  return Math.hypot(a.x - b.x, a.z - b.z) < SHARED_SPOT;
+}
+
 /** Let a nearby person keep its space beside an ordinary co-located nearest place. */
 export function labelPlacementPriority(s: LabelState, nearbyPersonSharesPoint: boolean): number {
   if (

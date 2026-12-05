@@ -1,0 +1,143 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
+
+/**
+ * On a 390px phone the stone tabs ran 10px past the top bar's padding to the screen's edge, with
+ * the gear's tab narrower than the rest; on narrower phones they ran further.
+ */
+test('the phone tabs are even stone slots inside the top bar at every phone width', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The touch layout');
+  await ready(page);
+  await settled(page);
+  for (const width of [414, 390, 375, 360, 320]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.waitForTimeout(150);
+    const fit = await page.evaluate(() => {
+      const bar = document.querySelector('.toolbar')!.getBoundingClientRect();
+      const tabs = [...document.querySelectorAll<HTMLElement>('.toolbar button')]
+        .filter((b) => b.offsetParent)
+        .map((b) => b.getBoundingClientRect());
+      const mark = document.querySelector('.logo-hud .logo-mark')?.getBoundingClientRect();
+      return {
+        right: bar.right,
+        widths: tabs.map((t) => Math.round(t.width)),
+        overlap: !!mark && mark.right > bar.left,
+      };
+    });
+    expect(fit.widths, `tabs at ${width}px`).toEqual([44, 44, 44, 44, 44]);
+    expect(fit.right, `bar's edge at ${width}px`).toBeLessThanOrEqual(width - 8);
+    expect(fit.overlap).toBe(false);
+  }
+});
+
+/** At 360px a returning traveler's "Tap to walk" broke over two lines beside its hand glyph. */
+test('the walk hint keeps one line wherever a phone shows it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The touch layout');
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  for (const width of [414, 390, 375, 360]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.waitForTimeout(150);
+    const hint = await page.evaluate(() => {
+      const span = document.querySelector<HTMLElement>('.control-hints > span')!;
+      const style = getComputedStyle(span);
+      return {
+        text: span.textContent!.trim(),
+        lines: span.getBoundingClientRect().height / parseFloat(style.lineHeight),
+      };
+    });
+    expect(hint.text, `hint at ${width}px`).toBe('Tap to walk');
+    expect(hint.lines, `hint lines at ${width}px`).toBeLessThan(1.5);
+  }
+});
+
+/** A phone's window footer offered an Esc key to press, which a finger does not have. */
+test('a window offers its Esc key only where there is a keyboard', async ({ page, isMobile }) => {
+  await ready(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const esc = page.locator('.panel-footer kbd');
+  await expect(page.locator('.panel-footer [data-action="close"]')).toBeVisible();
+  if (isMobile) await expect(esc).toBeHidden();
+  else await expect(esc).toBeVisible();
+});
+
+/** A phone's controls list taught W A S D, E, R, J / I / M, Shift+F10 and Escape. */
+test('the controls list names only the controls the device has', async ({ page, isMobile }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Show all controls' }).click();
+  const rows = page.locator('.controls-list > div');
+  const keys = page.locator('.controls-list > .desktop-only');
+  await expect(keys.filter({ hasText: 'W A S D' })).toHaveCount(1);
+  await expect(keys.filter({ hasText: 'Escape' })).not.toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Click / tap the ground' })).toBeVisible();
+  await expect(rows.filter({ hasText: 'Emotes tab' })).toBeVisible();
+  if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
+  else for (const key of await keys.all()) await expect(key).toBeVisible();
+  await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
+});
+
+/** In a 1024px desktop window the top notice ran over the time of day beside the minimap. */
+test('a notice keeps clear of the time of day in the desktop frame', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  const toast = page.locator('#toast');
+  await expect(toast).toBeVisible();
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.waitForTimeout(100);
+    const apart = await page.evaluate(() => {
+      const [a, b, c] = ['#toast', '.time-of-day', '.quest-card'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      const clear = (x: DOMRect, y: DOMRect) =>
+        x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top;
+      return [clear(a!, b!), clear(a!, c!)];
+    });
+    expect(apart, `at ${width}px`).toEqual([true, true]);
+  }
+});
+
+/** In a short desktop window a notice covered the title of the scene's reading panel. */
+test('a notice in a scene keeps clear of its reading panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v9-storm-waking.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [1024, 640],
+    [1600, 640],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const clear = await page.evaluate(() => {
+      const [a, b] = ['#toast', '#scene-controls'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return a!.right <= b!.left || a!.bottom <= b!.top;
+    });
+    expect(clear, `at ${width}×${height}`).toBe(true);
+  }
+});

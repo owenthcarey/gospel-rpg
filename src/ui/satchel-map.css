@@ -302,8 +302,32 @@
   width: 100%;
   max-height: 530px;
   margin: 0;
-  padding: 8px;
+  /* None at the foot, so the lake meets the legend. */
+  padding: 8px 8px 0;
   overflow: visible;
+}
+:root .journey-map-water {
+  fill: #5d8ba3;
+}
+/* A sandy edge drawn along the shore, its outer half under the water's edge. */
+:root .journey-map-shore {
+  fill: none;
+  stroke: #e0cf98;
+  stroke-width: 7;
+}
+:root .journey-map-waves path {
+  fill: none;
+  stroke: #9cc2d4;
+  stroke-width: 2;
+}
+:root .journey-map-sea {
+  fill: #d9ecf4;
+  font: 700 17px var(--font-sans);
+  letter-spacing: 0.06em;
+  paint-order: stroke;
+  stroke: #2f5468;
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
 :root .journey-map-route {
   fill: none;
@@ -347,14 +371,30 @@
   fill: #ffe599;
   font: 700 18px var(--font-sans);
 }
+/* A name is drawn twice: first its halo, wide enough to part the route lines that pass
+   behind it, then its letters, so a second line's halo never cuts the first line's
+   descenders. */
+:root .journey-map-halo,
 :root .journey-map-label {
-  fill: #382516;
   font: 700 18px var(--font-sans);
-  paint-order: stroke;
+}
+:root .journey-map-halo {
+  fill: #c5ae82;
   stroke: #c5ae82;
-  /* Wide enough to part the route lines that pass behind a label. */
   stroke-width: 9;
   stroke-linejoin: round;
+}
+:root .journey-map-label {
+  fill: #382516;
+}
+/* Places on the water are named in pale letters edged in the lake's own deep blue. */
+:root .journey-map-place.afloat .journey-map-halo {
+  fill: #2f5468;
+  stroke: #2f5468;
+  stroke-width: 4;
+}
+:root .journey-map-place.afloat .journey-map-label {
+  fill: #fff1c4;
 }
 :root .journey-map-legend {
   display: flex;
@@ -535,7 +575,7 @@
   }
   :root .journey-chart .journey-map {
     max-height: 380px;
-    padding: 4px;
+    padding: 4px 4px 0;
   }
   :root .journey-map-label {
     display: none;

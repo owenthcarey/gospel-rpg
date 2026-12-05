@@ -61,8 +61,9 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
   {
     id: 'courtyard-company',
     region: 'capernaum-lanes',
-    origin: { x: 7, z: 4.3 },
-    facing: { x: 7, z: 3 },
+    // Across the table from the neighbor on the near bench, well inside the far bench's ends.
+    origin: { x: 6.5, z: 4.3 },
+    facing: { x: 6.5, z: 3 },
     clip: 'Sit',
     period: 21,
     gate: 'table',
