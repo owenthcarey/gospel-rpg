@@ -626,9 +626,8 @@ describe('feedback hover camera guard and lifetime', () => {
     hover();
     engineMousemove(scene, canvas);
     expect(hint.hidden).toBe(false);
-    expect(hint.children.map((child) => child.textContent).join('')).toBe(
-      'Visit Board the lake boat',
-    );
+    // A name that is already an action reads alone, without Visit before it.
+    expect(hint.children.map((child) => child.textContent).join('')).toBe('Board the lake boat');
     expect(canvas.style.cursor).toBe('pointer');
     const notified = vi.fn();
     camera.onViewMatrixChangedObservable.add(notified);

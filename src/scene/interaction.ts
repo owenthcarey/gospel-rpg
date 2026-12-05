@@ -16,12 +16,14 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture } from '../game/gestures';
+import { TapGesture, leftMenu } from '../game/gestures';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
-export const interactionVerb = (kind: Interactable['kind']) =>
-  kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
+/** A name that is already an action, such as Return to the lanes, takes no verb before it. */
+export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
+export const interactionVerb = (kind: Interactable['kind'], name = '') =>
+  namesAction(name) ? '' : kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
 
 /** Keep menus and hover hints inside the viewport, including short landscape screens. */
 export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
@@ -102,6 +104,8 @@ export class InteractionFeedback {
   private disposed = false;
   private lastPick = 0;
   private returnFocus?: HTMLElement;
+  /** The open menu came up under the pointer, not from the keyboard. */
+  private pointerOpened = false;
   private timer?: ReturnType<typeof setTimeout>;
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
@@ -225,6 +229,14 @@ export class InteractionFeedback {
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
     if (this.origin && Math.hypot(e.clientX - this.origin.x, e.clientY - this.origin.y) > 8)
       this.origin.moved = true;
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    if (
+      !this.menu.hidden &&
+      e.pointerType === 'mouse' &&
+      this.pointerOpened &&
+      leftMenu(this.menu.getBoundingClientRect(), e.clientX, e.clientY)
+    )
+      this.close(false);
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
       this.clearHover();
       return;
@@ -452,17 +464,21 @@ export class InteractionFeedback {
     this.menu.hidden = false;
     this.clearHover();
     this.position(this.menu, x, y);
+    // Opened under the pointer, no entry lights until the pointer or a key goes to one.
+    this.pointerOpened = !!click;
+    this.menu.className = 'world-option-menu' + (click ? ' pointer-opened' : '');
     this.menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   private describe(
     node: HTMLElement,
     place: Pick<Interactable, 'name' | 'kind'>,
-    verb = interactionVerb(place.kind),
+    verb = interactionVerb(place.kind, place.name),
   ) {
     const name = document.createElement('span');
     name.className = 'world-option-name ' + (place.kind === 'person' ? 'is-person' : 'is-object');
     name.textContent = place.name;
-    node.replaceChildren(document.createTextNode(verb + ' '), name);
+    if (verb) node.replaceChildren(document.createTextNode(verb + ' '), name);
+    else node.replaceChildren(name);
   }
   private option(
     label: string | Pick<Interactable, 'name' | 'kind'>,
@@ -507,6 +523,8 @@ export class InteractionFeedback {
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      this.pointerOpened = false;
+      this.menu.className = 'world-option-menu';
       const buttons = [...this.menu.querySelectorAll<HTMLButtonElement>('button')];
       const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
       const index =

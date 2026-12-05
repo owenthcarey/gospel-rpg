@@ -6,6 +6,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import type { WorkRect } from '../scene/work';
+import { leftMenu } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
@@ -450,7 +451,9 @@ export class Interface {
       button.dataset.value = p.id;
       button.setAttribute(
         'aria-label',
-        `${p.kind === 'person' ? 'Speak with' : 'Visit'} ${p.name}`,
+        /^(Return|Continue|Enter|Board|Walk with) /.test(p.name)
+          ? p.name
+          : `${p.kind === 'person' ? 'Speak with' : 'Visit'} ${p.name}`,
       );
       button.innerHTML = `<span class="label-symbol">${icon(p.kind === 'person' ? 'marker' : 'pin')}</span><span class="label-name">${esc(p.name)}</span>`;
       this.labels.append(button);
@@ -1184,14 +1187,15 @@ export class Interface {
     host: HTMLElement = this.overlay,
   ): void {
     // A menu opened from the keyboard has no pointer position; open it at the control instead.
-    if (x === 0 && y === 0) {
+    const pointer = x !== 0 || y !== 0;
+    if (!pointer) {
       const rect = button.getBoundingClientRect();
       x = rect.left + rect.width / 2;
       y = rect.top + rect.height / 2;
     }
     document.querySelector('.item-option-menu')?.remove();
     const menu = document.createElement('div');
-    menu.className = 'world-option-menu item-option-menu';
+    menu.className = 'world-option-menu item-option-menu' + (pointer ? ' pointer-opened' : '');
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Choose Option');
     const title = document.createElement('div');
@@ -1201,10 +1205,20 @@ export class Interface {
     const close = (restore: boolean) => {
       menu.remove();
       document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('pointermove', wander, true);
       if (restore && button.isConnected) button.focus({ preventScroll: true });
     };
     const outside = (event: PointerEvent) => {
       if (!menu.contains(event.target as Node)) close(false);
+    };
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    const wander = (event: PointerEvent) => {
+      if (
+        event.pointerType === 'mouse' &&
+        menu.classList.contains('pointer-opened') &&
+        leftMenu(menu.getBoundingClientRect(), event.clientX, event.clientY)
+      )
+        close(false);
     };
     const option = (verb: string, item: string, action: () => void) => {
       const entry = document.createElement('button');
@@ -1235,6 +1249,7 @@ export class Interface {
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         event.stopPropagation();
+        menu.classList.remove('pointer-opened');
         const step = event.key === 'ArrowDown' ? 1 : -1;
         entries[(at + step + entries.length) % entries.length]?.focus();
       }
@@ -1251,6 +1266,7 @@ export class Interface {
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('pointermove', wander, true);
     menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   /** Classic interface controls describe themselves in the corner, as world actions do. */
