@@ -904,9 +904,15 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+/* Items show as sprites alone, as in the classic inventory; each slot button keeps the item's
+   name as its label and tooltip, and the examine card below names it in full. */
 :root #ui .satchel-slot h3 {
-  color: #ff981f;
-  text-shadow: 1px 1px 0 #000;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* On the desktop frame the satchel is the classic inventory tab: a stone-edged panel docked
@@ -961,15 +967,6 @@
   :root #ui .satchel-surface .satchel-slots {
     padding: 8px 6px;
     margin-bottom: 10px;
-  }
-  /* Items show as sprites alone; each button keeps its name as its label and tooltip. */
-  :root #ui .satchel-surface .satchel-slot h3 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   :root #ui .satchel-surface .satchel-inspection,
   :root #ui .satchel-surface .satchel-carried .carried-object,

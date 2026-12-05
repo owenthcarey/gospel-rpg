@@ -63,7 +63,8 @@ test('satchel examination supports keyboard selection without changing carried s
         ),
     )
     .toBe(true);
-  await readableContrast(page, '.satchel-slot h3');
+  // Slots show sprites alone; the examine card carries the visible name.
+  await readableContrast(page, '.satchel-inspection strong');
   await readableContrast(page, '.satchel-inspection p');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
     false,
