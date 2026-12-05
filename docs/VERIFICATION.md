@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A compass N that reads · 2026-12-05
+
+The compass drew its N in the pixel face at 8 units, about 9px on a desktop, at the tip of the needle and over its red point. The compass turns with the camera, and a bitmap face turned through any angle blurs, so the letter and the tip ran together into one pale mark. The needle now starts lower, the N stands above its tip with a dark outline, and the one turning letter is drawn in a vector bold face. Captured at 1x turned and facing north, it reads as N both ways. The new case in `tests/e2e/compass-menu.spec.ts` checks the letter's foot is above the needle and that it is not the bitmap face.
+
 ## Pixel text on the sizes its face draws · 2026-12-05
 
 Way Pixel's 12-pixel em draws crisply only at 12, 18, 24, 30 and 36px, and on a desktop each CSS pixel is one screen pixel. Six desktop lines sat between those sizes and drew with uneven strokes: the Within reach tray's subtitle at 10px, a scene's description at 16px and its save note at 13px, the journal's Story filter label and its Elsewhere heading at 16px, and a memory's source tag at 13.5px. Each now takes the nearest size its neighbours use: 18px for the Elsewhere heading, which sits with the overview's 18px headings, and 12px for the rest. Phones, at two or three screen pixels to the CSS pixel, keep their own type scale. The new case in `tests/e2e/type-sizes.spec.ts` walks the tray, an open scene description and the journal's overview and memories on desktop and finds no pixel text off those sizes; it fails on the old styles at the tray.
