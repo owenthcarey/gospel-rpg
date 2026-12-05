@@ -63,6 +63,22 @@ export function coastDistance(region: string, p: Point): number | undefined {
   return undefined;
 }
 
+/** The water's level at the landing and the cove. */
+export const SHORE_WATER = -0.12;
+/** Metres inland over which the shores' land falls to the water's level at the coast. */
+export const SHORE_FALL = 1.6;
+/**
+ * The ground at the landing and the cove: level land, falling gently over the last
+ * `SHORE_FALL` metres to the water's level exactly at the coast, then more steeply into the
+ * lake. The fall is wider than the floor's cells are across, so every cell the waterline
+ * crosses lies on one even slope and the water's edge follows the coast rather than the grid.
+ */
+export function shoreFloor(region: string, p: Point): number {
+  const out = coastDistance(region, p)!;
+  if (out <= 0) return Math.min(0, SHORE_WATER * (1 + out / SHORE_FALL));
+  return SHORE_WATER - 0.43 * Math.min(1, out / 1.5);
+}
+
 /**
  * The lake seen below the Galilean road to the east: its level, and the land beside it as
  * boxes along where the road's falling ground meets that level (`road/layouts.ts`): x 18 m

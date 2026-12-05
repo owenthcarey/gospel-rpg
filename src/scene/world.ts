@@ -10,6 +10,7 @@ import {
   ROAD_LAKE,
   SHORE_BLEND,
   SHORE_LAND,
+  SHORE_WATER,
   coastDistance,
 } from '../content/lake/coast';
 import {
@@ -369,7 +370,6 @@ export class World {
       floor.metadata = { ground: true };
       this.floor = floor;
       if (this.layout.height) this.conformToGround(floor);
-      if (shore) this.shapeShore(floor);
       if (inside) {
         // Use the same lighting path as the worn surfaces; a diffuse color is
         // clamped before vertex color in StandardMaterial and would make the base brighter.
@@ -387,7 +387,8 @@ export class World {
         paintGround(
           floor,
           groundStyle(initial.region),
-          shore ? (p) => floorHeight(floor, p) > -0.01 : undefined,
+          // Land is what stands above the water, sloping shore and all.
+          shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
           {
             mosaic: ['galilean-road', 'roadside-farm'].includes(initial.region),
             reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
@@ -782,7 +783,7 @@ export class World {
       width: 160,
       depth: 160,
       z: afloat ? 0 : -60,
-      y: afloat ? -0.04 : -0.12,
+      y: afloat ? -0.04 : SHORE_WATER,
       interactive: afloat,
       land: afloat ? CROSSING_LAND : SHORE_LAND,
       coast: 1,
@@ -974,21 +975,6 @@ export class World {
   }
 
   /** Slope unwalkable floor down under the lake so the water meets a real bank. */
-  private shapeShore(mesh: Mesh): void {
-    const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
-    // Land continues behind the landing; only its lake-facing sides fall away. The distance is the
-    // water shader's own, so the floor meets the water inside its foam, along a smooth coast.
-    for (let i = 0; i < positions.length; i += 3) {
-      const p = { x: positions[i]!, z: positions[i + 2]! };
-      const out = coastDistance('reed-landing', p)!;
-      positions[i + 1] = out <= 0 ? 0 : -0.55 * Math.min(1, out / 0.9);
-    }
-    const normals: number[] = [];
-    VertexData.ComputeNormals(positions, mesh.getIndices()!, normals);
-    mesh.setVerticesData(VertexBuffer.PositionKind, positions);
-    mesh.setVerticesData(VertexBuffer.NormalKind, normals);
-    mesh.refreshBoundingInfo();
-  }
   private conformToGround(mesh: Mesh, offset = 0): void {
     const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
     const world = mesh.computeWorldMatrix(true);

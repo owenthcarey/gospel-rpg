@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A waterline without teeth · 2026-12-04
+
+At the reed landing and the cove the floor stood level up to the coast and dropped within a metre past it. Every 1 m cell the waterline crossed held that kink, so the land's edge stepped along the grid in square teeth against the water. The floor (`shoreFloor` in `src/content/lake/coast.ts`) now falls in one even slope over the last 1.6 m of land, wider than a cell is across, to the water's level exactly at the coast, then more steeply into the lake. The water's edge follows the coast the shader draws. The slope is these layouts' ground height too, so walkers, the pier and the reed beds stand on it. Land is painted as land wherever it stands above the water. The broken foam's drifting cells along the edge are the shader's own style and are unchanged. `tests/unit/coast.test.ts` holds the slope, its width and the walkers' height on it. Checked in game at the landing and the cove; the lake, lake-restore, moored-boat and reed-rock specs pass on desktop and phone.
+
 ## A beach that follows the shore · 2026-12-04
 
 Capernaum's beach was painted cell by cell on the village's 2 m grid, so its inland edge stepped in square jogs, a wide one by the northern houses. It stopped on a straight line at the village's north edge, past which the grass ran down into the water. Each cell is now cut along the sand's edge as well as the water's, by clipping it to the band between them (`cellBand` in `src/scene/presentation/ground.ts`). The beach is a smooth band, and no piece reaches past its cell to lie over a neighbour's, as the old clamped quads could. The land beyond the village paints the same sand by the water, so the beach runs on north and south. `tests/unit/capernaum-beach.test.ts` holds the cut, with grass and sand covering each cell's land once, and the backdrop's sand. Checked in game at both ends of the village; the render and graphics-recovery specs pass on desktop and phone.

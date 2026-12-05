@@ -2,6 +2,7 @@ import type { ExplorationLayout, Decor } from '../campaign/layouts';
 import type { Obstacle } from '../../game/pathfinding';
 import type { LakeRegion } from '../../game/lake/types';
 import { WATER_OBSTACLES, isWater } from '../../game/lake/navigation';
+import { shoreFloor } from './coast';
 const camera = { radius: 33, min: 18, max: 52, beta: 0.78, targetOffset: 1.5 };
 const shore = (p: { x: number; z: number }) => Math.abs(p.x) < 14 && p.z > -8 && p.z < 14;
 const shoreDecor: Decor[] = [
@@ -37,6 +38,8 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     bounds: { min: -16, max: 16 },
     inside: false,
     terrain: shore,
+    // Walkers and scenery stand on the shore's own floor, falling to the water at its edge.
+    height: (p) => shoreFloor('reed-landing', p),
     obstacles: [
       { x: -9, z: 6, width: 1, depth: 1 },
       { x: -5, z: 7, width: 2.4, depth: 1 },
@@ -102,6 +105,8 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     bounds: { min: -16, max: 16 },
     inside: false,
     terrain: shore,
+    // Walkers and scenery stand on the shore's own floor, falling to the water at its edge.
+    height: (p) => shoreFloor('sheltered-cove', p),
     obstacles: [
       { x: -9, z: 6, width: 1, depth: 1 },
       { x: -5, z: 7, width: 2.4, depth: 1 },
