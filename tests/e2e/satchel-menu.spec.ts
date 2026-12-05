@@ -65,7 +65,56 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   expect(Math.abs(dock.gap)).toBeLessThanOrEqual(4);
   expect(dock.width).toBeLessThanOrEqual(360);
   expect(dock.dim).toBe('nonergba(0, 0, 0, 0)');
+  // It appears at once, as the other tabs do: a window's zoom left it 1.5px from its edge.
+  expect(await panel.evaluate((box) => box.getAnimations().length)).toBe(0);
   // The item is a sprite alone, named for screen readers and in its tooltip.
   await expect(page.locator('.satchel-slot h3')).toHaveCSS('width', '1px');
   await expect(page.locator('.satchel-slot-button')).toHaveAccessibleName(/Barley loaves/);
+});
+
+/**
+ * An open window made the tabs inert under its backdrop, so a click on another tab did nothing
+ * and a click on the world left the docked satchel open: each switch took Esc and a second
+ * click, where the classic tabs change in one.
+ */
+test('a tab opens in one click while another window is open', async ({ page, isMobile }) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  const press = async (action: string) => {
+    const box = (await page.locator(`.toolbar [data-action="${action}"]`).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    if (isMobile) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  };
+  const title = page.locator('[role="dialog"] h2');
+  await press('inventory');
+  await expect(title).toHaveText('Your satchel');
+  await press('journal');
+  await expect(title).toHaveText('A traveler’s journal');
+  await expect(page.locator('.toolbar [data-action="journal"]')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  // A phone's journal fills the screen over the tabs.
+  if (isMobile) return;
+  await press('settings');
+  await expect(title).toHaveText('A moment of rest');
+  // The tab of the open window closes it.
+  await press('settings');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Emotes opens beside the world, in the satchel's place.
+  await press('inventory');
+  await expect(title).toHaveText('Your satchel');
+  await press('emotes');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#emote-panel')).toBeVisible();
+  // The docked satchel closes on a click on the world, as its tab would close it.
+  await press('inventory');
+  await expect(title).toHaveText('Your satchel');
+  const canvas = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(canvas.x + canvas.width * 0.4, canvas.y + canvas.height * 0.45);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

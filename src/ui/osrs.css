@@ -945,6 +945,8 @@
     width: 340px;
     max-height: calc(100dvh - 240px);
     margin: 0;
+    /* A tab appears at once, as Emotes and Music do, rather than zooming in as a window. */
+    animation: none;
   }
   :root #ui #overlay:has(.satchel-surface) .panel-header {
     padding: 8px 12px;

@@ -456,6 +456,10 @@ export class Interface {
       this.labelNodes.set(p.id, button);
     }
     this.onClick = (e) => {
+      if ((e.target as HTMLElement).classList?.contains('panel-backdrop') && this.panel) {
+        this.backdropClick(e);
+        return;
+      }
       const button = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (button?.dataset.action === 'camera-toggle') {
         if (!button.hasAttribute('disabled')) this.toggleCameraDisclosure();
@@ -1661,6 +1665,35 @@ export class Interface {
     }
     if (this.active)
       (this.focusBefore ?? document.querySelector<HTMLElement>('#game-canvas'))?.focus();
+  }
+  /**
+   * The tabs stay in reach while a window is open, as the classic side tabs do: a click on one
+   * opens it in the window's place, or closes the window it opened. The open window makes the
+   * tabs inert, so the click lands on its backdrop and is matched to the tab beneath it here.
+   * On the desktop frame the satchel is docked as a side tab, so a click on the world closes it.
+   */
+  private backdropClick(e: MouseEvent): void {
+    const tab = [...this.hud.querySelectorAll<HTMLElement>('.toolbar [data-action]')].find(
+      (button) => {
+        const r = button.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
+        );
+      },
+    );
+    if (tab) {
+      const name = tab.dataset.action!;
+      // Emotes, Music and Rest open beside the world, so the window closes first.
+      if (name === this.panel || !tab.hasAttribute('aria-haspopup')) this.actions.action('close');
+      if (name !== this.panel) this.actions.action(name, tab.dataset.value);
+      return;
+    }
+    if (this.classicFrame.matches && this.overlay.querySelector('.satchel-surface'))
+      this.actions.action('close');
   }
   private menuSelection(panel: Panel): void {
     for (const button of this.hud.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]'))
