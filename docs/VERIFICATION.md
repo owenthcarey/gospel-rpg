@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reading room for a scene on a phone held wide · 2026-12-05
+
+Held wide (844 by 390), a phone reads a Gospel scene in a panel on the right half of the screen. The panel's 24 px title wrapped to two lines, and with roomy padding the header took 107 px and the actions 129 px of its 295. That left the narration and scripture a 29 px reading area: one line, with the scripture out of sight. The import notice also lay across the scene's title. The title now takes one line at the face's 18 px size and the frame's padding tightens, so the reading area holds 100 px, three lines of narration. Notices centre in the world beside the panel, as on the desktop frame. A new scene-landscape spec checks a one-line title, at least 90 px of reading room and a notice clear of the panel; it fails without the change. The scene suites (toolbar-fit, connection-render, campaign, road, connection, lake, episode, arrival-clearance, type-sizes): 103 passed.
+
 ## Speech at full width on a phone held wide · 2026-12-05
 
 On a phone held wide (844 by 390), the dialogue fills the right half of the screen. Its chathead was meant to shrink to 54 by 64 px, but a later stylesheet kept it at 92 by 110 in a full-height column. That left the speech and answers a 239 px strip, with only the first answer above the fold. The chathead now sits small beside the speaker's name, as on a phone held upright, and the words and answers span the box: 361 px wide, with two answers in view before scrolling. A new presence spec checks this; it fails without the change. Presence, dialogue-reading, dialogue-focus, dialogue-notice and graphics-resize: 40 passed.

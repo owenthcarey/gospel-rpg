@@ -2211,3 +2211,35 @@
     padding-left: 64px;
   }
 }
+
+/* A phone held wide reads a scene in half the screen. Its title takes one line at the face's
+   18px size and the frame's padding tightens, so the narration and scripture keep a reading
+   area rather than a single line. Notices centre in the world beside it, as on the desktop
+   frame, rather than over the scene's title. */
+@media (max-height: 540px) and (min-width: 700px) {
+  :root #ui .scene-heading {
+    padding: 8px 14px;
+  }
+  :root #ui .scene-heading h1 {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  :root #ui .scene-progress {
+    padding: 0 14px 6px;
+  }
+  :root #ui .scene-reading {
+    padding: 0 14px;
+  }
+  :root #ui .scene-footer {
+    padding: 6px 14px;
+  }
+  :root #ui .scene-continue {
+    min-height: 44px;
+    padding-block: 6px;
+  }
+  :root #ui.scene-mode > .toast {
+    left: calc((50vw - 12px) / 2);
+    transform: translateX(-50%);
+    max-width: calc(50vw - 36px);
+  }
+}
