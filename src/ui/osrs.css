@@ -2272,3 +2272,15 @@
     max-width: calc(40vw - 36px);
   }
 }
+
+/*
+ * In the classic frame the world is its own cue: pointing at a person or a place reads its
+ * action in the corner, as the classic games do, so no glyph hangs over a resting name. A name
+ * still opens when it is near, pointed at, focused or chosen, and the tracked one keeps its
+ * bobbing arrow; the hidden marker keeps its place to be pointed at.
+ */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) and (hover: hover) {
+  :root #ui .world-label:not(.quest-target):not(:focus-visible) .label-symbol {
+    opacity: 0;
+  }
+}
