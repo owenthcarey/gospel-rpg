@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## World kept beside a wide phone's scene at large text · 2026-12-05
+
+The smallest-phone scene rule (heights to 400px) let the reading panel grow to the screen height less 70px. On a 844×390 phone at large text that made the panel 320px, more than four-fifths of the screen, and CI's replay check at large text failed. The rule now also stops at 78% of the height: 304px at 390px tall, while a 568×320 phone keeps its 250px. The replay reading check at large text and the wide-phone scene checks pass on mobile.
+
 ## Supplies named on the card · 2026-12-05
 
 Room under the olives listed what was left on the farm rack by its internal ids: “Carry the remaining supplies from the farm rack: water, screen.” The card, and the resting place's own check (“Still needed here: water, screen.”), now name the items as the satchel does and list them as a sentence would: “the resting water jar and the folding reed screen.” A unit test covers one, two and three remaining supplies from the v8-resting-place-unfinished fixture, and the check's message.
