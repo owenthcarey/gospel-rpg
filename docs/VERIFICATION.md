@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## One line for the phone's walk hint · 2026-12-04
+
+On a 360px phone a returning traveler's "Tap to walk" broke over two lines beside its hand glyph, between the Messages and controls buttons. Below 385px the hint drops the glyph, as the desktop chatbar already does, and keeps one line; the opening's longer guidance still wraps. `tests/e2e/toolbar-fit.spec.ts` now also holds the hint to one line at 414, 390, 375 and 360px on a Capernaum save, and fails at 360px without the change. Checked at 360px.
+
 ## Hover text that counts the options · 2026-12-04
 
 The action in the top-left corner always ended "/ 3 more options", though Choose Option under it held Talk-to, Walk here, Examine and Cancel for a person or place, and one fewer for an animal off the ground. As the classic client counts, it now leaves out the action itself and Cancel: "Talk-to Simon / 2 more options", and "Pet Donkey / 1 more options" where there is no ground to walk to, the old plural kept. `tests/e2e/classic-interface.spec.ts` holds Simon's four entries and the count of two. Checked by hovering and right-clicking in Capernaum; the Choose Option specs pass on desktop and phone.

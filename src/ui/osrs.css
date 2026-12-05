@@ -948,6 +948,12 @@
     line-height: 1.25;
   }
 }
+/* On the narrowest phones "Tap to walk" keeps one line by dropping its hand glyph. */
+@media (max-width: 384px) {
+  :root #ui .control-hints > span:first-child > .icon {
+    display: none;
+  }
+}
 
 /* Choose Option in its classic colours: grey-brown body, black title bar, white entries
    that turn yellow under the pointer. */

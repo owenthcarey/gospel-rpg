@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { ready, settled } from '../helpers/connection-browser';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
 
 /**
  * On a 390px phone the stone tabs ran 10px past the top bar's padding to the screen's edge, with
@@ -30,5 +32,31 @@ test('the phone tabs are even stone slots inside the top bar at every phone widt
     expect(fit.widths, `tabs at ${width}px`).toEqual([44, 44, 44, 44, 44]);
     expect(fit.right, `bar's edge at ${width}px`).toBeLessThanOrEqual(width - 8);
     expect(fit.overlap).toBe(false);
+  }
+});
+
+/** At 360px a returning traveler's "Tap to walk" broke over two lines beside its hand glyph. */
+test('the walk hint keeps one line wherever a phone shows it', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The touch layout');
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  for (const width of [414, 390, 375, 360]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.waitForTimeout(150);
+    const hint = await page.evaluate(() => {
+      const span = document.querySelector<HTMLElement>('.control-hints > span')!;
+      const style = getComputedStyle(span);
+      return {
+        text: span.textContent!.trim(),
+        lines: span.getBoundingClientRect().height / parseFloat(style.lineHeight),
+      };
+    });
+    expect(hint.text, `hint at ${width}px`).toBe('Tap to walk');
+    expect(hint.lines, `hint lines at ${width}px`).toBeLessThan(1.5);
   }
 });
