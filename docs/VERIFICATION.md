@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Unfinished stories as a row of buttons · 2026-12-05
+
+The journey recap listed each unfinished story as a stone button inside a bulleted list, so a stray bullet sat beside each button and the buttons stood 19px in from their heading. The list is now a wrapping row of buttons with no markers, level with “Unfinished stories”. An end-to-end check on the v6-living-capernaum fixture measures the marker and the alignment.
+
 ## Guidance kept whole in the chat bar · 2026-12-05
 
 On the desktop frame the opening guidance sits in a fixed 273px beside the chat filters, but three of its four lines were 305–325px, so the bar showed “…The map can guide you” cut off at “guic”. The ellipsis meant for that case never drew, because the line was a flex box. The three lines are shorter now (“Your satchel keeps what you collect. Try the map.”, “The net and bread are ready. Simon is by the boats.”, “Conversations wait for you. Read at your own pace.”), and on the desktop frame the line is a plain block, so anything longer would end in an ellipsis. An end-to-end check measures every guidance line in the bar.
