@@ -1281,11 +1281,19 @@
 
 /* People in the journal carry their chathead, as in the classic contact lists. */
 :root .directory-chathead {
-  float: left;
+  position: absolute;
+  top: -4px;
+  left: -4px;
   width: 48px;
   height: 56px;
-  margin: -4px 10px 0 -4px;
   image-rendering: pixelated;
+}
+/* Every line of a person's entry keeps to the column beside the chathead, rather than a long
+   last note wrapping back under it. */
+:root .directory-entry-copy:has(> .directory-chathead) {
+  position: relative;
+  min-height: 52px;
+  padding-left: 54px;
 }
 
 /* Interface controls and open ground describe themselves in the same corner as world

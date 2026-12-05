@@ -120,3 +120,31 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
   await expect(page.locator('.reference-tag').first()).toBeVisible();
   expect(await offGrid(page), 'memories').toEqual([]);
 });
+
+/** A person's long last note once wrapped back under their chathead, out of line with the rest. */
+test('each line of a person’s journal entry keeps to the column beside the chathead', async ({
+  page,
+}) => {
+  const save = readFileSync('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('[data-action="journal-category"][data-value="people"]').click();
+  await expect(page.locator('.directory-chathead').first()).toBeVisible();
+  const entries = await page
+    .locator('.directory-entry-copy:has(> .directory-chathead)')
+    .evaluateAll((copies) =>
+      copies.map((copy) => {
+        const head = copy.querySelector('.directory-chathead')!.getBoundingClientRect();
+        const lines = [...copy.querySelectorAll(':scope > h3, :scope > p')].map(
+          (line) => line.getBoundingClientRect().left,
+        );
+        return { name: copy.querySelector('h3')!.textContent, head: head.right, lines };
+      }),
+    );
+  expect(entries.length).toBeGreaterThan(3);
+  expect(entries.some((entry) => entry.lines.length >= 4)).toBe(true);
+  for (const entry of entries)
+    for (const left of entry.lines) expect(left, entry.name!).toBeGreaterThanOrEqual(entry.head);
+});

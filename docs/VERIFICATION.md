@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Journal entries in one column · 2026-12-05
+
+In the journal's People list each person's chathead floated at the left of their entry. For Simon, Jesus, James and John, whose entries end with a note that the fishermen have followed Jesus, that last line ran past the chathead's foot and wrapped back under it, 54 px left of the lines above. The chathead now sits in its own corner and every line keeps to the column beside it. A new type-sizes spec checks that every line of each person's entry starts at or right of the chathead. It fails without the change on desktop and phone. Type-sizes, window-redraw, journal-refresh and exploration: 42 passed.
+
 ## Reading room on the smallest phones held wide · 2026-12-05
 
 At 568 by 320 the scene panel's title still wrapped, the reading area held 9 px, and the import notice spanned the screen over the panel, since the earlier change began at 700 px wide. The scene rules now begin at 560 px. Below 400 px tall the panel rises to just under the top bar and widens to 60 percent of the screen, its title keeps one line, and the small line above the title stands aside; the progress bar still counts the scenes. The reading area is now 58 px at 568 by 320 and 128 px at 844 by 390, where the whole narration shows. The scene-landscape spec now checks both sizes; it fails without the change. Toolbar-fit, road, menu-notices, reading-focus and campaign on phones: 25 passed.
