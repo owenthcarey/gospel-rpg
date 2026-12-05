@@ -1006,7 +1006,7 @@
   color: #d1c3a2;
 }
 
-/* Music list: green for scores heard on this device, red for those still ahead. */
+/* Music list: green for scores unlocked on this device or this journey, red for those still ahead. */
 :root .music-list {
   /* Contains its visually hidden states inside the scrolling settings body. */
   position: relative;

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Music that travels with the journey · 2026-12-04
+
+The Music list kept its green names in the browser alone, so a chapter IV journey imported into another browser showed every score it had walked through as still ahead, in red. The classic list keeps its unlocks with the character. The music of every place the journey has visited, and of every account it has finished, now counts as unlocked wherever the journey is played. Scores this browser heard in other journeys stay green, and the chatbox's "new music track" message is unchanged. Two cases in `tests/unit/music-unlocks.test.ts` hold the journey's tracks and the green, playable list in a browser that never heard them. Checked on the Music tab of a save ready to cross the lake, where only the lake's two scores remain red.
+
 ## A lake on the journey map · 2026-12-04
 
 The journey map drew every place as boxes and lines on bare parchment, with the lake's three places in a row along its foot, though Capernaum stands on the lake and the boat crosses open water. Once the lake is open the map now paints it under those places: blue water edged with sand, with Capernaum on its north shore, a few wave marks and the name "Sea of Galilee". Places on the water are named in pale letters edged in deep blue. The shore keeps clear of the labels of Capernaum and the bakehouse. The water stops at the map's foot, where on a phone it had run on behind the legend's text. A case in `tests/unit/campaign-map.test.ts` holds when the lake appears, its place beneath the routes and its three places. Checked on desktop and on a phone, before and after the lake's places are visited.

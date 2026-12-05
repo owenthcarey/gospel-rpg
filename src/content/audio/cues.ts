@@ -3,6 +3,7 @@ import type { RegionId } from '../../game/episode/types';
 import { presentationState } from '../../game/connection/accounts';
 import type { Soundscape } from '../../audio/types';
 import type { TrackId } from './music';
+import { knownRegions } from '../journey';
 
 export interface AudioCue {
   track: TrackId;
@@ -46,4 +47,23 @@ export function cueForState(state: GameState): AudioCue {
   )
     return { track: 'a-great-calm', ambience: regionAudio[view.region].ambience };
   return regionAudio[view.region];
+}
+
+/**
+ * The scores this journey has already played: each place it has visited, and each finished
+ * account's own music. As the classic list keeps its unlocks with the character, a journey
+ * carried to another browser or imported there finds them waiting, not locked.
+ */
+export function journeyTracks(state: GameState): Set<TrackId> {
+  const tracks = new Set<TrackId>(knownRegions(state).map((region) => regionAudio[region].track));
+  const ended = (stage: string, ...more: TrackId[]) => {
+    if (stage !== 'complete') return;
+    tracks.add('a-great-calm');
+    for (const track of more) tracks.add(track);
+  };
+  ended(state.episode.stage, 'open-door');
+  ended(state.campaign.roof.stage, 'open-door');
+  ended(state.road.chapter.stage, 'at-the-gate');
+  ended(state.lake.chapter.stage, 'gathering-wind', 'small-sails');
+  return tracks;
 }
