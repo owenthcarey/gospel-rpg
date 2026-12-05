@@ -16,6 +16,7 @@ import {
   wornPaths,
   flagstoneFloor,
   shorelineBank,
+  cellBand,
   paintGround,
   backdropTerrain,
   groundColor,
@@ -116,6 +117,7 @@ import {
   isLand,
   obstacles,
   props,
+  SAND_REACH,
   shoreline,
   trees,
   type Interactable,
@@ -468,6 +470,8 @@ export class World {
         size: 280,
         style: 'village',
         water: (p) => p.x > shoreline(p.z) - 0.6,
+        // The beach runs on past the village to the north and south.
+        sand: (p) => p.x > shoreline(p.z) - SAND_REACH,
       });
       this.makeWater();
       this.makePaths();
@@ -728,7 +732,7 @@ export class World {
         height,
         pathDistance: (p) => pathDistance(p, VILLAGE_PATHS),
         allowed: (p) =>
-          p.x < shoreline(p.z) - 3 &&
+          p.x < shoreline(p.z) - SAND_REACH &&
           p.x > -44 &&
           p.z > -36 &&
           p.z < 42 &&
@@ -1006,24 +1010,32 @@ export class World {
       indices: number[] = [],
       colors: number[] = [];
     const sand = Color3.FromHexString('#b8a882');
+    // Each 2 m cell is cut at the sand's inland edge as well as at the water's, so the beach
+    // follows the shore in a smooth band rather than stepping cell by cell.
+    const band = (
+      x: number,
+      z: number,
+      from: [number, number],
+      to: [number, number],
+      color: Color3,
+    ) => {
+      const piece = cellBand(x, z, 2, from, to);
+      if (!piece) return;
+      const base = positions.length / 3;
+      for (const [px, pz] of piece) {
+        positions.push(px, 0, pz);
+        colors.push(color.r, color.g, color.b, 1);
+      }
+      // A fan over the convex piece, its corners in the cell's own order, which winds as
+      // Babylon's left-handed front faces do when viewed from above.
+      for (let k = 1; k < piece.length - 1; k++) indices.push(base, base + k, base + k + 1);
+    };
     for (let z = -36; z < 42; z += 2) {
       for (let x = -42; x < 12; x += 2) {
-        const edge0 = shoreline(z),
-          edge1 = shoreline(z + 2);
-        if (x > edge0 && x > edge1) continue;
-        const left0 = Math.min(x, edge0),
-          right0 = Math.min(x + 2, edge0);
-        const left1 = Math.min(x, edge1),
-          right1 = Math.min(x + 2, edge1);
-        const base = positions.length / 3;
-        positions.push(left0, 0, z, right0, 0, z, left1, 0, z + 2, right1, 0, z + 2);
-        // Babylon's left-handed front faces wind clockwise when viewed from above.
-        indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-        const color =
-          x > edge0 - 3
-            ? sand.scale(0.96 + this.random(x * 7 + z * 13) * 0.08)
-            : groundColor({ x: x + 1, z: z + 1 }, 'village');
-        for (let i = 0; i < 4; i++) colors.push(color.r, color.g, color.b, 1);
+        const edge: [number, number] = [shoreline(z), shoreline(z + 2)],
+          beach: [number, number] = [edge[0] - SAND_REACH, edge[1] - SAND_REACH];
+        band(x, z, [-Infinity, -Infinity], beach, groundColor({ x: x + 1, z: z + 1 }, 'village'));
+        band(x, z, beach, edge, sand.scale(0.96 + this.random(x * 7 + z * 13) * 0.08));
       }
     }
     const mesh = new Mesh('walkable-terrain', this.scene),

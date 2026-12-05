@@ -22,6 +22,8 @@ export interface Interactable extends Point {
 }
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
+/** Metres of sand inland of the shoreline: the beach's breadth. */
+export const SAND_REACH = 3;
 export const isLand = (p: Point): boolean =>
   p.x < shoreline(p.z) - 0.8 && p.z > -20 && p.z < 21 && p.x > -22;
 

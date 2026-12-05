@@ -719,6 +719,55 @@ export function paintGround(
  * Rolling land beyond the playable square that meets the horizon rings. It lies under the floor
  * inside the reserve, sinks below any water, and is never pickable or walkable.
  */
+/**
+ * The part of a grid cell, `[x, x + size]` by `[z, z + size]`, that lies between two edges
+ * running across it, each given by where it crosses the cell's near and far rows: a convex
+ * polygon of `[x, z]` corners, or undefined when the band misses the cell. Cut this way a
+ * band of colour follows a curved edge instead of stepping cell by cell, and no piece reaches
+ * past its own cell to lie over a neighbour's.
+ */
+export function cellBand(
+  x: number,
+  z: number,
+  size: number,
+  from: readonly [number, number],
+  to: readonly [number, number],
+): [number, number][] | undefined {
+  let polygon: [number, number][] = [
+    [x, z],
+    [x + size, z],
+    [x + size, z + size],
+    [x, z + size],
+  ];
+  // Keep the side of an edge where `sign * (px - edge(pz)) >= 0`.
+  const clip = (edge: readonly [number, number], sign: 1 | -1) => {
+    if (!Number.isFinite(edge[0]) || !Number.isFinite(edge[1])) return;
+    const at = ([px, pz]: [number, number]) =>
+      sign * (px - (edge[0] + ((edge[1] - edge[0]) * (pz - z)) / size));
+    const out: [number, number][] = [];
+    polygon.forEach((p, k) => {
+      const q = polygon[(k + 1) % polygon.length]!,
+        a = at(p),
+        b = at(q);
+      if (a >= 0) out.push(p);
+      if (a >= 0 !== b >= 0) {
+        const t = a / (a - b);
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    });
+    polygon = out;
+  };
+  clip(from, 1);
+  clip(to, -1);
+  let area = 0;
+  polygon.forEach((p, k) => {
+    const q = polygon[(k + 1) % polygon.length]!;
+    area += p[0] * q[1] - q[0] * p[1];
+  });
+  return polygon.length >= 3 && Math.abs(area) > 1e-6 ? polygon : undefined;
+}
+
+const BACKDROP_SAND = Color3.FromHexString('#b8a882');
 export function backdropTerrain(
   scene: Scene,
   options: {
@@ -727,6 +776,8 @@ export function backdropTerrain(
     style: GroundStyle;
     base?: (p: Point) => number;
     water?: (p: Point) => boolean;
+    /** Where the land is the beach's sand, as the region's own ground paints it. */
+    sand?: (p: Point) => boolean;
     rise?: (p: Point) => number;
   },
 ): Mesh {
@@ -750,7 +801,7 @@ export function backdropTerrain(
       let y = (options.base?.(p) ?? 0) + hills - (d > 0 ? 0.02 : 0.12);
       if (options.water?.(p)) y = Math.min(y, -0.9);
       positions.push(x, y, z);
-      const c = groundColor(p, options.style, hills);
+      const c = options.sand?.(p) ? BACKDROP_SAND : groundColor(p, options.style, hills);
       colors.push(c.r, c.g, c.b, 1);
     }
   // Quads well inside the reserve lie under the region's own ground: skip them so they cost

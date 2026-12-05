@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A beach that follows the shore · 2026-12-04
+
+Capernaum's beach was painted cell by cell on the village's 2 m grid, so its inland edge stepped in square jogs, a wide one by the northern houses. It stopped on a straight line at the village's north edge, past which the grass ran down into the water. Each cell is now cut along the sand's edge as well as the water's, by clipping it to the band between them (`cellBand` in `src/scene/presentation/ground.ts`). The beach is a smooth band, and no piece reaches past its cell to lie over a neighbour's, as the old clamped quads could. The land beyond the village paints the same sand by the water, so the beach runs on north and south. `tests/unit/capernaum-beach.test.ts` holds the cut, with grass and sand covering each cell's land once, and the backdrop's sand. Checked in game at both ends of the village; the render and graphics-recovery specs pass on desktop and phone.
+
 ## Music that travels with the journey · 2026-12-04
 
 The Music list kept its green names in the browser alone, so a chapter IV journey imported into another browser showed every score it had walked through as still ahead, in red. The classic list keeps its unlocks with the character. The music of every place the journey has visited, and of every account it has finished, now counts as unlocked wherever the journey is played. Scores this browser heard in other journeys stay green, and the chatbox's "new music track" message is unchanged. Two cases in `tests/unit/music-unlocks.test.ts` hold the journey's tracks and the green, playable list in a browser that never heard them. Checked on the Music tab of a save ready to cross the lake, where only the lake's two scores remain red.
