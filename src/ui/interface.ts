@@ -6,6 +6,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import type { WorkRect } from '../scene/work';
+import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
 import {
@@ -150,7 +151,7 @@ export interface UIActions {
   voice?: (text: string, level: number, across: number) => void;
   workLayout?: (rect?: WorkRect) => void;
   presentationLayout?: (id?: string, rect?: WorkRect, paused?: boolean) => void;
-  readingLayout?: (rect?: WorkRect) => void;
+  readingLayout?: (rect?: ReadingRect) => void;
 }
 
 /** One animal's word and where to draw it; `level` is how near it is, from 0 to 1. */
@@ -2063,9 +2064,19 @@ export class Interface {
     const reading = this.sceneControls.hidden
       ? undefined
       : this.sceneControls.getBoundingClientRect();
+    const chat = this.root.querySelector<HTMLElement>('.traveler-card')?.getBoundingClientRect();
     this.actions.readingLayout?.(
       reading
-        ? { left: reading.left, top: reading.top, right: reading.right, bottom: reading.bottom }
+        ? {
+            left: reading.left,
+            top: reading.top,
+            right: reading.right,
+            bottom: reading.bottom,
+            chatbox:
+              chat && chat.width && chat.height
+                ? { left: chat.left, top: chat.top, right: chat.right, bottom: chat.bottom }
+                : undefined,
+          }
         : undefined,
     );
     const panel = this.overlay.querySelector<HTMLElement>('.work-panel');

@@ -1,6 +1,6 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
-import { compositionArea, type ScreenRect } from '../../game/presence';
+import { compositionArea, type ReadingRect } from '../../game/presence';
 
 export interface CameraPose {
   target: Vector3;
@@ -25,7 +25,7 @@ export function frameSubject(
   extent: number,
   alpha: number,
   beta: number,
-  panel?: ScreenRect,
+  panel?: ReadingRect,
 ): CameraPose {
   const area = compositionArea(width, height, panel);
   const tangent = Math.tan(camera.fov / 2);

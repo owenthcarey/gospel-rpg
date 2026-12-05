@@ -766,6 +766,22 @@ describe('scene-owned presence', () => {
       }
     });
   }
+  it('keeps a scene subject above the desktop chatbox and ignores a chatbox off to one side', () => {
+    // The storm's nearest disciple once stood behind the chatbox at the frame's lower left.
+    const chatbox = { left: 0, top: 588, right: 519, bottom: 720 };
+    const panel = { left: 702, top: 137, right: 1253, bottom: 670, chatbox };
+    const area = compositionArea(1280, 720, panel);
+    expect(area.right).toBeLessThanOrEqual(panel.left);
+    expect(area.bottom).toBeLessThanOrEqual(chatbox.top);
+    expect(area.bottom - area.top).toBeGreaterThanOrEqual(720 * 0.45);
+    // A chatbox beneath only a sliver of the area, or one that would leave too little, is left be.
+    expect(compositionArea(1280, 720, { ...panel, chatbox: { ...chatbox, right: 120 } })).toEqual(
+      compositionArea(1280, 720, { ...panel, chatbox: undefined }),
+    );
+    expect(
+      compositionArea(1280, 720, { ...panel, chatbox: { ...chatbox, top: 300 } }).bottom,
+    ).toBeGreaterThan(300);
+  });
   it('animates imported rigs while preserving navigation, supported carrying and an exact camera/pose bookmark', async () => {
     vi.stubGlobal('document', { hidden: false });
     const { scene, camera, canvas } = studio(),

@@ -6,6 +6,10 @@ export interface ScreenRect {
   right: number;
   bottom: number;
 }
+/** The reading panel, and the chatbox on the desktop frame, which a scene frames around. */
+export interface ReadingRect extends ScreenRect {
+  chatbox?: ScreenRect;
+}
 
 /** Shortest signed turn, including wraparound at north. */
 export function angleDelta(from: number, to: number): number {
@@ -19,7 +23,7 @@ export function ease(t: number): number {
   return p * p * (3 - 2 * p);
 }
 /** Choose an unobscured composition area with the title bar and screen edges reserved. */
-export function compositionArea(width: number, height: number, panel?: ScreenRect): ScreenRect {
+export function compositionArea(width: number, height: number, panel?: ReadingRect): ScreenRect {
   const margin = Math.min(24, width * 0.035);
   const full = {
     left: margin,
@@ -33,11 +37,19 @@ export function compositionArea(width: number, height: number, panel?: ScreenRec
     { ...full, bottom: Math.min(full.bottom, panel.top - margin) },
     { ...full, left: Math.max(full.left, panel.right + margin) },
   ].filter((r) => r.right - r.left > 80 && r.bottom - r.top > 80);
-  return (
+  const area =
     candidates.sort(
       (a, b) => (b.right - b.left) * (b.bottom - b.top) - (a.right - a.left) * (a.bottom - a.top),
-    )[0] ?? full
-  );
+    )[0] ?? full;
+  // A chatbox across most of the area's foot crops whatever stands in front, so the subject
+  // sits above it while that still leaves a fair share of the screen.
+  const chat = panel.chatbox;
+  if (!chat || chat.top >= area.bottom) return area;
+  const across = Math.min(area.right, chat.right) - Math.max(area.left, chat.left);
+  const bottom = chat.top - margin;
+  return across > (area.right - area.left) / 2 && bottom - area.top >= height * 0.45
+    ? { ...area, bottom }
+    : area;
 }
 
 /** Cosmetic time has a bounded step and never catches up after a hidden page. */

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Scenes framed above the chatbox · 2026-12-05
+
+On the desktop frame, a Gospel scene framed its subject in the whole space beside the reading panel, so the storm's nearest disciple stood behind the chatbox at the lower left. The reading panel's report now carries the chatbox's place, and when the chatbox spans most of the composition's foot the camera frames the subject above it, as long as that still leaves at least 45% of the screen's height. A unit test covers the storm's 1280×720 layout and the cases a chatbox is left be; the storm, roof, Nain and lake scenes were checked by screenshot at 1280×720.
+
 ## Journal entries in one column · 2026-12-05
 
 In the journal's People list each person's chathead floated at the left of their entry. For Simon, Jesus, James and John, whose entries end with a note that the fishermen have followed Jesus, that last line ran past the chathead's foot and wrapped back under it, 54 px left of the lines above. The chathead now sits in its own corner and every line keeps to the column beside it. A new type-sizes spec checks that every line of each person's entry starts at or right of the chathead. It fails without the change on desktop and phone. Type-sizes, window-redraw, journal-refresh and exploration: 42 passed.
