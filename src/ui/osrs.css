@@ -2191,3 +2191,23 @@
     width: min(780px, calc(100vw - 340px));
   }
 }
+
+/* A phone held wide gives the dialogue half the screen: the chathead sits small beside the
+   name, as on a phone held upright, so the speech and its answers keep the full width rather
+   than a strip beside a tall portrait column. */
+@media (max-height: 540px) and (min-width: 700px) {
+  :root #ui .conversation-overlay .dialogue-box {
+    padding: 14px;
+  }
+  :root #ui .conversation-overlay .dialogue-portrait {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 54px;
+    height: 64px;
+  }
+  :root #ui .conversation-overlay .dialogue-main header {
+    min-height: 64px;
+    padding-left: 64px;
+  }
+}

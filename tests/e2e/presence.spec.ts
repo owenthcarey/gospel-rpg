@@ -240,3 +240,33 @@ test('the story dialogue takes the chatbox place, clear of the side tabs', async
     )
     .toBe(true);
 });
+
+test('a phone held wide gives the speech the dialogue’s full width', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'A phone held wide is a touch layout.');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  await visit(page, 'simon');
+  const box = page.locator('.dialogue-box');
+  await expect(box).toBeVisible();
+  const layout = await box.evaluate((node) => {
+    const r = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
+    const frame = node.getBoundingClientRect(),
+      head = r('.dialogue-portrait'),
+      text = r('.dialogue-text'),
+      choices = r('.dialogue-choices');
+    return {
+      frame: frame.width,
+      text: text.width,
+      underHead: text.left < head.right && text.top >= head.bottom - 1,
+      choicesShown: [...node.querySelectorAll('.dialogue-choices button')].filter(
+        (button) => button.getBoundingClientRect().bottom <= frame.bottom,
+      ).length,
+      choicesLeft: choices.left < head.right,
+    };
+  });
+  // The chathead once stood in a full-height column, leaving the words a 239px strip.
+  expect(layout.underHead).toBe(true);
+  expect(layout.choicesLeft).toBe(true);
+  expect(layout.text).toBeGreaterThan(layout.frame * 0.85);
+  expect(layout.choicesShown).toBeGreaterThanOrEqual(2);
+});

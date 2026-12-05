@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Speech at full width on a phone held wide · 2026-12-05
+
+On a phone held wide (844 by 390), the dialogue fills the right half of the screen. Its chathead was meant to shrink to 54 by 64 px, but a later stylesheet kept it at 92 by 110 in a full-height column. That left the speech and answers a 239 px strip, with only the first answer above the fold. The chathead now sits small beside the speaker's name, as on a phone held upright, and the words and answers span the box: 361 px wide, with two answers in view before scrolling. A new presence spec checks this; it fails without the change. Presence, dialogue-reading, dialogue-focus, dialogue-notice and graphics-resize: 40 passed.
+
 ## A traveler card clear of the hints · 2026-12-05
 
 On a touch screen from 1001 to about 1057 px wide (a 1024 by 768 tablet held wide, or 1024 by 1366 upright), the traveler card returns at the lower left while the hints bar, 584 px wide on touch, is centred under the world. Its left edge fell up to 24 px inside the card and cut its save line to 'on this devic'. The card now stands aside on touch screens narrower than 1100 px, as it already does at 1000 px and below. A new classic-interface spec sweeps tablet and desktop sizes and finds no overlap. The touch sweep fails without the change. Labels, arrival-clearance, route-anchor, scoop-examine and context-actions: 22 passed.
