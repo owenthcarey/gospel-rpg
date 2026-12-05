@@ -1631,21 +1631,12 @@ kbd {
   color: var(--fg);
 }
 .map-destinations button:hover {
-  background: rgba(255, 252, 243, 0.75);
+  background: rgba(60, 44, 16, 0.12);
   border-color: var(--line);
 }
 .map-destinations button:hover > .icon:last-child {
   transform: translateX(3px);
   color: var(--accent);
-}
-.map-destinations button > .icon:first-child {
-  width: 30px;
-  height: 30px;
-  padding: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  color: var(--accent);
-  background: rgba(255, 252, 243, 0.6);
 }
 .map-destinations button > .icon:last-child {
   width: 16px;

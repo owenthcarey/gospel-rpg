@@ -163,8 +163,18 @@ interface AnimalCall {
   level?: number;
 }
 
+/** A destination wears its own map marker, so the list reads as the local map's key. */
+export function destinationMarker(
+  p: { id: string; kind: string },
+  state: GameState,
+  starts: ReadonlySet<string>,
+): string {
+  const target = p.id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+  const mark = target ? ' target' : starts.has(p.id) ? ' quest' : '';
+  return `<i class="destination-marker ${p.kind === 'person' ? 'person' : 'place'}${mark}" aria-hidden="true"></i>`;
+}
 /** Stories waiting to begin in this region, by the person or place where each starts. */
-function storyStarts(state: GameState): Set<string> {
+export function storyStarts(state: GameState): Set<string> {
   return new Set(
     STORY_TRACKS.flatMap((track) => {
       const story = suggestStory(state, track);
@@ -1879,7 +1889,7 @@ export class Interface {
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}">${icon(p.kind === 'person' ? 'person' : 'pin')}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}">${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',

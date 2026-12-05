@@ -465,11 +465,6 @@
     padding: 8px 4px;
     gap: 8px;
   }
-  :root .map-destinations button > .icon:first-child {
-    width: 26px;
-    height: 26px;
-    padding: 5px;
-  }
   :root .map-destinations button > .icon:last-child {
     display: none;
   }

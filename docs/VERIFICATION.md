@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Destinations that wear their map markers · 2026-12-04
+
+The local map's destination list gave each person a pale round badge with a figure in it and each place one with a pin, a web page's list beside a map drawn in yellow dots, rings and blue story marks. Each destination now carries the marker it has on the map: yellow for people, a pale ring for places, the blue mark where a story waits and a pale-ringed one for the next stop. A row under the pointer darkens the parchment rather than turning near-white. `tests/unit/map-destinations.test.ts` holds the markers on a road save with a person, a story start and a next stop. Checked on the road's map on desktop and phone; the campaign-map, labels and map-focus specs pass.
+
 ## Stone for the transcripts and summaries · 2026-12-04
 
 The Gospel transcripts set each scene on a pale cream card, as did the episode's account summary and the way home's summary, among stone panels; the held item's notice and the road's answer were pale washes, and the harbor plan's tiles were rounded. The scenes and summaries are now stone cards, the scene being read is ringed in dark bronze rather than a faint gold glow, the notice and the answer sit on a darker inset beside their coloured rule, and the harbor plan is framed with square tiles. `tests/unit/classic-cards.test.ts` holds the cards and that every plan drawn in the views has square tiles. Checked in the first chapter's transcript and at Eliab's landing plan; the episode, harbor and connection specs pass.
