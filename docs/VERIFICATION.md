@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Swept earth at the resting place · 2026-12-04
+
+The resting place chosen under the olives was ringed, and the spots still waiting for the jug and the reed screen were marked, in the spring channel's glowing cyan water material: bright highlights on the grass, unlike anything else in the world. They now have their own unlit earth colours, a pale scuffed ring and darker dug beds, so the chosen spot reads as ground swept ready. `tests/unit/rest-markings.test.ts` holds the ring and beds to earth colours with no glow. Checked at the unfinished resting place; the work-feedback and life specs pass.
+
 ## One line for the phone's walk hint · 2026-12-04
 
 On a 360px phone a returning traveler's "Tap to walk" broke over two lines beside its hand glyph, between the Messages and controls buttons. Below 385px the hint drops the glyph, as the desktop chatbar already does, and keeps one line; the opening's longer guidance still wraps. `tests/e2e/toolbar-fit.spec.ts` now also holds the hint to one line at 414, 390, 375 and 360px on a Capernaum save, and fails at 360px without the change. Checked at 360px.
