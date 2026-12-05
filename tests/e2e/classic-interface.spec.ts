@@ -563,3 +563,31 @@ test('phone holds reject drags, mixed-surface pinches, cancellation and paused r
   await settled(page);
   await touch.dispose();
 });
+
+test('each stone tab keeps its name inside its own slot on a wide touch screen or a short window', async ({
+  page,
+}, info) => {
+  // A tablet held wide, or a desktop window too short for the classic frame, lays the tabs in
+  // 44px slots at the top; their names once spilled out over the next tab's icon.
+  await page.setViewportSize(
+    info.project.name === 'chromium' ? { width: 1100, height: 520 } : { width: 1024, height: 768 },
+  );
+  await ready(page);
+  const tabs = await page.locator('.toolbar > button').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => button.getBoundingClientRect().width > 0)
+      .map((button) => {
+        const slot = button.getBoundingClientRect();
+        const spill = [...button.querySelectorAll(':scope > span, :scope > kbd')]
+          .map((label) => label.getBoundingClientRect())
+          .filter((r) => r.width > 1 && (r.left < slot.left - 1 || r.right > slot.right + 1));
+        return {
+          name: button.getAttribute('aria-label') ?? button.textContent,
+          spill: spill.length,
+        };
+      }),
+  );
+  expect(tabs.length).toBeGreaterThanOrEqual(4);
+  for (const tab of tabs) expect(tab.spill, tab.name!).toBe(0);
+  await expect(page.getByRole('button', { name: /Journal/ }).first()).toBeVisible();
+});

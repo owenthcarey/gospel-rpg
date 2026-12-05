@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Tab names that stay in their slots · 2026-12-05
+
+Wherever the stone tabs sit at the top in 44 px slots (any touch screen, and windows too short or narrow for the classic frame), their names were hidden only at 900 px wide and below. On a tablet held wide (1024 by 768 or 1280 by 800) or a 1100 by 520 window, Journal, Satchel and Emotes showed as clipped words (Jo, Sat, Emot) printed over the next tab's icon. The names are now hidden visually in every 44 px layout, as on the desktop frame, and stay the tabs' accessible names. A new classic-interface spec checks that no tab's name reaches outside its slot at 1100 by 520 (desktop) and 1024 by 768 (touch); it fails on both without the change. Toolbar-fit, context-actions, work-feedback and classic-interface: 26 passed.
+
 ## Dialogue in the chatbox's place · 2026-12-05
 
 On the desktop frame a conversation opened 780 px wide in the middle of the foot of the world, so at 1280 by 720 it covered half of the Journal and Satchel tabs. The classic dialogue appears where the chatbox stands. Both story dialogue and the shorter talks with people met again now dock at the lower left, flush with the frame's corner, and stay clear of the side tabs at every desktop width. The camera still frames the speaker above the box. The presence spec now checks both kinds of dialogue at the corner and clear of the tabs, including at 1001 by 600; the new check fails with the centred box. Dialogue, presence, camera-keyboard, classic-interface and graphics-recovery: 47 passed, with only the known local phone two-finger gesture flake failing.

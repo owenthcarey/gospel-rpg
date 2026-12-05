@@ -1812,6 +1812,17 @@
     padding-inline: 0;
     justify-content: center;
   }
+  /* A 44px slot holds its icon alone; the name stays as the tab's accessible label, as on the
+     desktop frame, rather than spilling out over the next tab on a wide touch screen. */
+  :root .toolbar button > span,
+  :root .toolbar button > kbd {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   :root .minimap-wrap {
     width: 144px;
   }
