@@ -1710,6 +1710,99 @@
   }
 }
 
+/* People met outside the story's own dialogue speak in the same chat dialogue: docked at the
+   foot of the world, the chathead to the left, the name in maroon over plain black speech,
+   rather than a dark-headed side window. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-overlay .conversation-context {
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(780px, calc(100vw - 48px));
+    max-height: min(48dvh, 440px);
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 18px;
+    row-gap: 0;
+    padding: 20px 20px 0;
+  }
+  :root #ui .conversation-context > .panel-header {
+    display: contents;
+  }
+  :root #ui .conversation-context > .panel-header > .context-portrait {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    width: 96px;
+    height: 112px;
+    flex: none;
+    border-radius: 0;
+  }
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    grid-column: 2 / -1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    min-width: 0;
+    min-height: 44px;
+    text-align: center;
+  }
+  :root #ui .conversation-context > .panel-header h2 {
+    margin: 0;
+    color: #800000;
+    font-size: 18px;
+    text-shadow: none;
+  }
+  :root #ui .conversation-context > .panel-header .eyebrow {
+    color: #4b3b22;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+  }
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+  }
+  :root #ui .conversation-context > .panel-body {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 0 14px;
+  }
+  :root #ui .conversation-context > .panel-body .eyebrow {
+    text-align: center;
+  }
+  :root #ui .conversation-context .panel-lead {
+    color: #000;
+    font-size: 18px;
+    line-height: 1.3334;
+    text-align: center;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .panel-lead {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :root #ui .conversation-context > .panel-footer {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    margin: 0;
+    padding: 8px 0 10px;
+    background: none;
+    border-top: 1px solid #a68b60;
+  }
+}
+
 /* Gains rise beside the orbs, as classic experience drops do; only in the desktop frame. */
 :root #ui .gain-drops {
   display: none;

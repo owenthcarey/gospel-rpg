@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { newGame } from '../../src/game/types';
-import { makeSave } from '../../src/persistence/schema';
+import { makeSave, parseSave } from '../../src/persistence/schema';
 import { SCENE_IDS } from '../../src/game/episode/types';
 import { onLake } from '../helpers/journey';
 import {
@@ -170,4 +170,39 @@ test('all ten Into the Deep compositions remain complete and readable at desktop
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await writeFile(info.outputPath('reading-compositions.json'), JSON.stringify(records, null, 2));
   expect(errors).toEqual([]);
+});
+
+/**
+ * Ruth, met again after her story, spoke from a dark-headed window on the right while the
+ * story's own people spoke in the chat dialogue at the foot of the world.
+ */
+test('people met again speak in the same chat dialogue as the story', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'The desktop frame');
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'ruth');
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-conversation', 'ruth');
+  const panel = page.locator('.conversation-context');
+  await expect(panel).toBeVisible();
+  const layout = await panel.evaluate((box) => {
+    const r = box.getBoundingClientRect();
+    const name = box.querySelector('h2')!;
+    const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
+    const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
+    return {
+      bottom: innerHeight - r.bottom,
+      centre: r.left + r.width / 2 - innerWidth / 2,
+      colour: getComputedStyle(name).color,
+      headLeft: head.right <= name.getBoundingClientRect().left,
+      nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+    };
+  });
+  expect(layout.bottom).toBeGreaterThanOrEqual(16);
+  expect(layout.bottom).toBeLessThanOrEqual(32);
+  expect(Math.abs(layout.centre)).toBeLessThanOrEqual(2);
+  expect(layout.colour).toBe('rgb(128, 0, 0)');
+  expect(layout.headLeft).toBe(true);
+  expect(layout.nameFirst).toBe(true);
+  await capture(page, info.outputPath('conversation-ruth.png'));
 });

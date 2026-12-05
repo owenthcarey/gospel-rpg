@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## People met again speak in the chat dialogue · 2026-12-04
+
+The story's own conversations, Simon's first word on the shore among them, sit in the classic chat dialogue at the foot of the world: the chathead to the left, the name in maroon over plain black speech. Everyone met outside that dialogue (Ruth after her story, Leah, Neri, Tamar and the rest) spoke instead from a tall window on the right with a dark header, a gold name and small grey text. On the desktop frame that window is now the same dialogue: docked at the foot, the chathead pixel for pixel on the left, the name above its "People & places" line, the speech centred in black at the dialogue's size (24px with large text), and any choices and notes below it, scrolling within the box. A new test in `tests/e2e/presence.spec.ts` holds Ruth's dialogue to the foot of the screen, centred, with the chathead left of a maroon name. Checked with Ruth and Leah, at standard and large text; the presence and dialogue-reading specs pass.
+
 ## Swept earth at the resting place · 2026-12-04
 
 The resting place chosen under the olives was ringed, and the spots still waiting for the jug and the reed screen were marked, in the spring channel's glowing cyan water material: bright highlights on the grass, unlike anything else in the world. They now have their own unlit earth colours, a pale scuffed ring and darker dug beds, so the chosen spot reads as ground swept ready. `tests/unit/rest-markings.test.ts` holds the ring and beds to earth colours with no glow. Checked at the unfinished resting place; the work-feedback and life specs pass.
