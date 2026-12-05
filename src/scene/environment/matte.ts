@@ -23,6 +23,7 @@ export const WIND_SHAPES: Partial<Record<string, WindShape>> = {
   split_olive: { start: 1.1, range: 2.6, amplitude: 0.06 },
   palm: { start: 2.2, range: 3.6, amplitude: 0.13 },
   cypress: { start: 0.6, range: 4.2, amplitude: 0.05 },
+  fig_tree: { start: 1.5, range: 2, amplitude: 0.06 },
   reeds: { start: 0.05, range: 1.2, amplitude: 0.1 },
   reed_bank: { start: 0.05, range: 1.3, amplitude: 0.09 },
   reed_screen: { start: 0.3, range: 1.4, amplitude: 0.025 },
@@ -32,6 +33,12 @@ export const WIND_SHAPES: Partial<Record<string, WindShape>> = {
   shrub: { start: 0.15, range: 0.8, amplitude: 0.04 },
   flowers: { start: 0.05, range: 0.45, amplitude: 0.06 },
 };
+
+/**
+ * The trees: scenery that fades as foliage does when it stands between the camera and the
+ * traveler, to a lighter veil than a house.
+ */
+export const FADING_FOLIAGE = ['olive', 'cypress', 'palm', 'fig_tree'] as const;
 
 /** Shared stylization: wind sway in the vertex stage, ordered-dither fading in the fragment stage. */
 export class StylePlugin extends MaterialPluginBase {

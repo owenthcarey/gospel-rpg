@@ -1,11 +1,18 @@
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
 import type { Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
+  BUTTERFLY_EXAMINE,
   FISHING_SPOT_EXAMINE,
+  THRESHING_FLOOR_EXAMINE,
+  TRAVELER_EXAMINE,
+  isTravelerPlacement,
   sceneryExamine,
+  namedScenery,
+  type NamedScenery,
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
@@ -33,21 +40,45 @@ interface InteractionOptions {
   walk: (point: Point, click?: ScreenClick) => void;
   movementLabel?: 'Walk here' | 'Steer here';
   examine?: (place: Interactable) => string;
+  /** A second thing to do with living scenery, such as petting an animal. */
+  touch?: (mesh: AbstractMesh) => { verb: string; act: (click?: ScreenClick) => void } | undefined;
+  /** A cheap test for the few meshes `touch` answers, so a hover need not pick all scenery. */
+  touchable?: (mesh: AbstractMesh) => boolean;
   notice: (message: string) => void;
+  /** What Examine reads, which the classic chatbox shows without a notice. */
+  examined?: (message: string) => void;
   cancelTap: () => void;
 }
 
 /** What ordinary scenery a mesh shows, if any; interactive places keep their own Examine. */
 export function examinable(mesh: {
-  metadata?: { examine?: string; interactionId?: string; assetId?: string } | null;
+  metadata?: {
+    examine?: string;
+    interactionId?: string;
+    assetId?: string;
+    placement?: string;
+  } | null;
   isVisible: boolean;
   isEnabled(): boolean;
   hasThinInstances?: boolean;
 }): SceneryExamine | undefined {
+  // Undrawn targets stand in for effects too small or too scattered to pick themselves.
   if (mesh.metadata?.examine === 'fishing-spot') return FISHING_SPOT_EXAMINE;
+  // A field's crop is drawn as thin instances, so a box over it answers for the stalks.
+  if (mesh.metadata?.examine === 'wheat' || mesh.metadata?.examine === 'vine')
+    return sceneryExamine(mesh.metadata.examine);
+  // A threshing floor is painted on the ground and is walked on as well as looked at.
+  if (mesh.metadata?.examine === 'threshing-floor') return THRESHING_FLOOR_EXAMINE;
+  if (mesh.metadata?.examine === 'butterfly')
+    return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
   // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.
   if (!mesh.isEnabled() || !mesh.isVisible || mesh.hasThinInstances) return undefined;
   if (mesh.metadata?.interactionId) return undefined;
+  // A piece a layout has named answers for what it is part of, not for its model.
+  const named = mesh.metadata?.examine;
+  if (named && named in namedScenery) return namedScenery[named as NamedScenery];
+  if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
+    return TRAVELER_EXAMINE;
   return sceneryExamine(mesh.metadata?.assetId);
 }
 
@@ -205,11 +236,26 @@ export class InteractionFeedback {
     }
     if (performance.now() - this.lastPick < 80) return;
     this.lastPick = performance.now();
-    const picked = label ? undefined : this.pick(e.clientX, e.clientY)?.pickedMesh?.metadata;
+    const hit = label ? undefined : this.pick(e.clientX, e.clientY);
+    const picked = hit?.pickedMesh?.metadata;
     const id = label?.dataset.value ?? picked?.interactionId;
     const place = typeof id === 'string' ? this.input.place(id) : undefined;
     if (!place) {
       this.clearHover();
+      const living = label
+        ? undefined
+        : this.touchAt(e.clientX, e.clientY, hit?.hit ? hit.distance : undefined);
+      if (living) {
+        // As with a person: the plain click does what the hint says.
+        this.hoverView = this.captureView();
+        this.input.canvas.style.cursor = 'pointer';
+        this.describe(this.hint, { name: living.name, kind: 'person' }, living.verb);
+        // Choose Option adds Examine, and Walk here when ground lies under the pointer.
+        this.hint.dataset.more = picked?.ground ? '2' : '1';
+        this.hint.hidden = false;
+        this.position(this.hint, e.clientX + 16, e.clientY + 18);
+        return;
+      }
       if (picked?.ground) {
         this.hoverView = this.captureView();
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
@@ -221,6 +267,8 @@ export class InteractionFeedback {
     this.hoverView = this.captureView();
     this.input.canvas.style.cursor = 'pointer';
     this.describe(this.hint, place);
+    // Walk here and Examine; Cancel is never counted.
+    this.hint.dataset.more = '2';
     this.hint.hidden = false;
     this.position(this.hint, e.clientX + 16, e.clientY + 18);
   };
@@ -324,14 +372,40 @@ export class InteractionFeedback {
       this.clearHover();
   };
   /** Scenery is unpickable for speed; a right-click alone looks for something to examine. */
-  private scenery(x: number, y: number, ground?: number): SceneryExamine | undefined {
+  private scenery(
+    x: number,
+    y: number,
+    ground?: number,
+  ): { examine: SceneryExamine; mesh: AbstractMesh } | undefined {
     const rect = this.input.canvas.getBoundingClientRect();
     const hit = this.input.scene.pick(x - rect.left, y - rect.top, (mesh) =>
       Boolean(examinable(mesh)),
     );
     if (!hit?.hit || !hit.pickedMesh || (ground !== undefined && hit.distance > ground + 0.05))
       return undefined;
-    return examinable(hit.pickedMesh);
+    const examine = examinable(hit.pickedMesh);
+    return examine && { examine, mesh: hit.pickedMesh };
+  }
+  /**
+   * The living thing under a screen point that offers a touch, if nothing stands in front
+   * of it and it is nearer than `within` along the view.
+   */
+  touchAt(
+    x: number,
+    y: number,
+    within?: number,
+  ): { name: string; verb: string; act: (click?: ScreenClick) => void } | undefined {
+    const { touch, touchable } = this.input;
+    if (!touch || !touchable || this.input.paused()) return undefined;
+    const rect = this.input.canvas.getBoundingClientRect();
+    const near = this.input.scene.pick(x - rect.left, y - rect.top, touchable);
+    if (!near?.hit || !near.pickedMesh) return undefined;
+    if (within !== undefined && near.distance > within + 0.05) return undefined;
+    // Only now is the slower look through all scenery worth it: a wall may hide the animal.
+    const found = this.scenery(x, y, within);
+    if (found?.mesh !== near.pickedMesh) return undefined;
+    const offer = touch(found.mesh);
+    return offer && { ...offer, name: found.examine.name };
   }
   private open(x: number, y: number, target: EventTarget | null, click?: ScreenClick) {
     const label = this.label(target);
@@ -342,7 +416,9 @@ export class InteractionFeedback {
       !label && pick?.pickedPoint && pick.pickedMesh?.metadata?.ground
         ? { x: pick.pickedPoint.x, z: pick.pickedPoint.z }
         : undefined;
-    const scenery = !label && !place ? this.scenery(x, y, ground && pick?.distance) : undefined;
+    const found = !label && !place ? this.scenery(x, y, ground && pick?.distance) : undefined;
+    const scenery = found?.examine;
+    const touch = found && scenery?.living ? this.input.touch?.(found.mesh) : undefined;
     if (!place && !ground && !scenery) return;
     this.menu.replaceChildren();
     const heading = document.createElement('div');
@@ -351,6 +427,8 @@ export class InteractionFeedback {
     this.menu.append(heading);
     this.returnFocus = label ?? this.input.canvas;
     if (place) this.option(place, () => this.input.navigate(place.id, click));
+    if (touch && scenery)
+      this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
     if (ground || place)
       this.option(this.input.movementLabel ?? 'Walk here', () =>
         this.input.walk(ground ?? place!, click),
@@ -358,13 +436,16 @@ export class InteractionFeedback {
     if (place)
       this.option(
         place,
-        () => this.input.notice(this.input.examine?.(place) ?? examineText(place)),
+        () =>
+          (this.input.examined ?? this.input.notice)(
+            this.input.examine?.(place) ?? examineText(place),
+          ),
         'Examine',
       );
     else if (scenery)
       this.option(
-        { name: scenery.name, kind: scenery.name === 'Villager' ? 'person' : 'object' },
-        () => this.input.notice(scenery.text),
+        { name: scenery.name, kind: scenery.living ? 'person' : 'object' },
+        () => (this.input.examined ?? this.input.notice)(scenery.text),
         'Examine',
       );
     this.option('Cancel', () => {});

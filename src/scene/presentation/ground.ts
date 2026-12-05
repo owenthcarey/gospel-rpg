@@ -132,14 +132,57 @@ export function wornPaths(
   segments: readonly PathSegment[],
   height: (p: Point) => number = () => 0,
   colors = ['#bfa373', '#b89b6b', '#a78d62'],
+  /** Round each end off, as feet wear a way where it stops or turns; a field's beds keep theirs square. */
+  rounded = true,
 ): Mesh {
   const positions: number[] = [],
-    indices: number[] = [],
     palette: number[] = [];
+  // Every edge band is drawn before any tread, and a little lower, so where two ways meet the
+  // tread of each covers the other's edge and they join as one worn ground.
+  const edges: number[] = [],
+    treads: number[] = [];
+  // An edge that runs on under another way's tread is left out: on a curving slope the other's
+  // tread can dip under it and let it show through as a dark line across the way.
+  let current = -1;
+  const buried = (x: number, z: number) =>
+    segments.some(([a, b, width], i) => {
+      if (i === current) return false;
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      const t = Math.max(
+        0,
+        Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)),
+      );
+      return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < width * 0.38;
+    });
+  /** One flat-coloured face, its corners not shared, so no band blurs into the next. */
+  const face = (corners: { x: number; y: number; z: number }[], color: Color3, tread: boolean) => {
+    const indices = tread ? treads : edges;
+    if (
+      !tread &&
+      buried(
+        corners.reduce((sum, p) => sum + p.x, 0) / corners.length,
+        corners.reduce((sum, p) => sum + p.z, 0) / corners.length,
+      )
+    )
+      return;
+    // Wound as the strips are, so every face's normal points up.
+    const [p, q, r] = corners as [(typeof corners)[0], (typeof corners)[0], (typeof corners)[0]];
+    if ((q.z - p.z) * (r.x - p.x) - (q.x - p.x) * (r.z - p.z) > 0)
+      [corners[1], corners[2]] = [r, q];
+    const base = positions.length / 3;
+    for (const p of corners) {
+      positions.push(p.x, p.y, p.z);
+      palette.push(color.r, color.g, color.b, 1);
+    }
+    indices.push(base, base + 1, base + 2);
+    if (corners.length === 4) indices.push(base + 2, base + 1, base + 3);
+  };
   const shades = colors.map((hex) => Color3.FromHexString(hex));
   const middle = Color3.Lerp(shades[0]!, shades[1]!, 0.35),
     edgeShade = Color3.Lerp(shades[1]!, shades[2]!, 0.7);
   for (const [a, b, width] of segments) {
+    current++;
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     if (length < 0.001 || width <= 0) continue;
     const count = Math.max(2, Math.ceil(length / 0.7));
@@ -160,7 +203,7 @@ export function wornPaths(
           bend +
           (strip === 0 || strip === 4 ? (noise(x + strip, z) - 0.5) * 0.28 : 0);
         const p = { x: x + nx * offset, z: z + nz * offset };
-        row.push({ ...p, y: height(p) + 0.022 + (strip === 2 ? 0.003 : 0) });
+        row.push({ ...p, y: height(p) + [0.018, 0.022, 0.025, 0.022, 0.018][strip]! });
       }
       rows.push(row);
     }
@@ -171,17 +214,119 @@ export function wornPaths(
           z = (quad[0]!.z + quad[3]!.z) / 2;
         // Duplicate boundary vertices so color interpolation cannot blur one band into another.
         // Broad, quiet variation keeps the path readable without speckled decoration.
-        const color = (j === 0 || j === 3 ? edgeShade : middle).scale(
+        const tread = j === 1 || j === 2;
+        const color = (tread ? middle : edgeShade).scale(
           0.98 + noise(Math.floor(x / 3), Math.floor(z / 3)) * 0.04,
         );
-        const base = positions.length / 3;
-        for (const p of quad) {
-          positions.push(p.x, p.y, p.z);
-          palette.push(color.r, color.g, color.b, 1);
-        }
-        indices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+        face(quad, color, tread);
       }
+    if (!rounded) continue;
+    // Each end is swept round in a half circle from its last row's own edges, the bands keeping
+    // their widths, so a way stops in a rounded tread and two that meet at a bend join smoothly.
+    for (const [row, out] of [
+      [rows[0]!, -1],
+      [rows[count]!, 1],
+    ] as const) {
+      const centre = row[2]!,
+        dx = ((b.x - a.x) / length) * out,
+        dz = ((b.z - a.z) / length) * out;
+      const reach = (p: { x: number; z: number }) => Math.hypot(p.x - centre.x, p.z - centre.z);
+      const steps = 7;
+      // From the +normal side (strips 3, 4) round through the way ahead to the other (1, 0).
+      const rim = (k: number, band: number) => {
+        if (k === 0) return row[band === 1 ? 3 : 4]!;
+        if (k === steps) return row[band === 1 ? 1 : 0]!;
+        const t = k / steps,
+          angle = t * Math.PI;
+        const ux = nx * Math.cos(angle) + dx * Math.sin(angle),
+          uz = nz * Math.cos(angle) + dz * Math.sin(angle);
+        let r =
+          band === 1
+            ? reach(row[3]!) * (1 - t) + reach(row[1]!) * t
+            : reach(row[4]!) * (1 - t) + reach(row[0]!) * t;
+        if (band === 2) r += (noise(centre.x + k * 1.3, centre.z - k) - 0.5) * 0.24;
+        const p = { x: centre.x + ux * r, z: centre.z + uz * r };
+        return { ...p, y: height(p) + (band === 1 ? 0.022 : 0.018) };
+      };
+      const shade = 0.98 + noise(Math.floor(centre.x / 3), Math.floor(centre.z / 3)) * 0.04;
+      for (let k = 0; k < steps; k++) {
+        face([centre, rim(k, 1), rim(k + 1, 1)], middle.scale(shade), true);
+        face([rim(k, 1), rim(k, 2), rim(k + 1, 1), rim(k + 1, 2)], edgeShade.scale(shade), false);
+      }
+    }
   }
+  const mesh = new Mesh(name, scene),
+    data = new VertexData(),
+    normals: number[] = [],
+    indices = [...edges, ...treads];
+  data.positions = positions;
+  data.indices = indices;
+  data.colors = palette;
+  VertexData.ComputeNormals(positions, indices, normals);
+  data.normals = normals;
+  data.applyToMesh(mesh);
+  const material = new StandardMaterial(name + '-earth', scene);
+  material.diffuseColor = Color3.White();
+  material.specularColor = Color3.Black();
+  material.backFaceCulling = false;
+  mesh.material = material;
+  mesh.receiveShadows = true;
+  mesh.metadata = { ground: true };
+  return mesh;
+}
+
+/**
+ * A round of trodden ground painted in rings, in one mesh that follows the ground beneath.
+ * Each ring runs out to `to` of the radius and takes one of its colours face by face, so a
+ * ring of several colours reads as something strewn there and not as a painted hoop.
+ */
+export function wornDisc(
+  scene: Scene,
+  name: string,
+  centre: Point,
+  radius: number,
+  height: (p: Point) => number,
+  rings: readonly { to: number; colors: readonly string[] }[],
+  segments = 30,
+): Mesh {
+  const positions: number[] = [],
+    indices: number[] = [],
+    palette: number[] = [];
+  // Every boundary wavers a little, the rim most, and the same way for both rings it parts.
+  const reach = (ring: number, i: number) => {
+    const to = ring < 0 ? 0 : rings[ring]!.to;
+    const waver = ring === rings.length - 1 ? 0.07 : 0.05;
+    return (
+      radius * to * (1 + (noise(centre.x + (i % segments) * 1.7, centre.z + ring) - 0.5) * waver)
+    );
+  };
+  const at = (ring: number, i: number) => {
+    const angle = ((i % segments) / segments) * Math.PI * 2,
+      r = reach(ring, i);
+    const p = { x: centre.x + Math.cos(angle) * r, z: centre.z + Math.sin(angle) * r };
+    // A little higher than a worn path, so a floor laid across one is not fought over.
+    return { ...p, y: height(p) + 0.027 + (ring < rings.length - 1 ? 0.002 : 0) };
+  };
+  rings.forEach((ring, r) => {
+    const shades = ring.colors.map((hex) => Color3.FromHexString(hex));
+    for (let i = 0; i < segments; i++) {
+      const pick = Math.floor(
+        noise(centre.x + i * 3.3 + r * 7, centre.z - i * 1.9) * shades.length,
+      );
+      const color = shades[Math.min(shades.length - 1, pick)]!.scale(
+        0.97 + noise(i + r * 11, centre.z) * 0.06,
+      );
+      const quad = [at(r - 1, i), at(r - 1, i + 1), at(r, i), at(r, i + 1)];
+      const base = positions.length / 3;
+      for (const p of quad) {
+        positions.push(p.x, p.y, p.z);
+        palette.push(color.r, color.g, color.b, 1);
+      }
+      // The innermost ring is a fan: its inner edge is the one middle point.
+      if (r > 0) indices.push(base, base + 2, base + 1);
+      indices.push(base + 1, base + 2, base + 3);
+    }
+  });
   const mesh = new Mesh(name, scene),
     data = new VertexData(),
     normals: number[] = [];
@@ -361,44 +506,82 @@ export function flagstoneFloor(
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
-  const palette = ['#b3a68a', '#aa9d80', '#bcae90', '#a59779', '#b8ab8e'].map((c) =>
+  const palette = ['#b3a68a', '#aa9d80', '#bcae90', '#a59779', '#b8ab8e', '#ae9f82'].map((c) =>
     Color3.FromHexString(c),
   );
-  const grout = 0.045,
-    depth = 0.62;
-  const quad = (x0: number, z0: number, x1: number, z1: number, color: Color3, lift: number) => {
+  // Now and then a stone of another bed: a grey basalt slab or a warmer limestone.
+  const odd = ['#8f8c80', '#bfa984'].map((c) => Color3.FromHexString(c));
+  const grout = 0.03;
+  const stone = (corners: [number, number][], color: Color3, lift: number) => {
     const base = positions.length / 3;
-    for (const [x, z] of [
-      [x0, z0],
-      [x1, z0],
-      [x1, z1],
-      [x0, z1],
-    ] as const) {
+    for (const [x, z] of corners) {
       positions.push(x, height({ x, z }) + lift, z);
       colors.push(color.r, color.g, color.b, 1);
     }
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    for (let k = 1; k < corners.length - 1; k++) indices.push(base, base + k, base + k + 1);
   };
-  // A grout bed under the stones keeps every gap the same dark line.
-  const span = bounds.max - bounds.min;
-  quad(bounds.min, bounds.min, bounds.max, bounds.max, Color3.FromHexString('#6f6553'), 0.003);
+  // A bed of packed earth and mortar under the stones shows in the joints between them.
+  const { min, max } = bounds;
+  const span = max - min;
+  stone(
+    [
+      [min, min],
+      [max, min],
+      [max, max],
+      [min, max],
+    ],
+    Color3.FromHexString('#7d725d'),
+    0.003,
+  );
+  // The stones are laid in rows of their own depth, each stone its own length, and dressed
+  // by hand: no two corners square, the joints between them wider here and narrower there.
   let row = 0;
-  for (let z = bounds.min; z < bounds.max - 0.05; z += depth, row++) {
-    const z1 = Math.min(bounds.max, z + depth);
-    let x = bounds.min - (row % 2) * 0.45;
-    while (x < bounds.max - 0.05) {
-      const width = 0.75 + noise(x * 3.1, z * 2.7) * 0.5;
-      const x0 = Math.max(bounds.min, x),
-        x1 = Math.min(bounds.max, x + width);
+  for (let z = min; z < max - 0.05; row++) {
+    const depth = 0.48 + noise(row * 1.7, 3.3) * 0.3;
+    const z1 = Math.min(max, z + depth);
+    let x = min - noise(row * 2.3, 9.1) * 0.6;
+    let k = 0;
+    while (x < max - 0.05) {
+      const width = 0.55 + noise(x * 3.1, z * 2.7) * 0.65;
+      const x0 = Math.max(min, x),
+        x1 = Math.min(max, x + width);
       const center = { x: (x0 + x1) / 2, z: (z + z1) / 2 };
-      if (x1 - x0 > grout * 2 && land(center)) {
-        const shade = palette[Math.floor(noise(x0 * 5.3, z * 4.1) * palette.length)]!;
-        // A few stones sit a touch darker with wear near the room's busy middle.
+      if (x1 - x0 > grout * 3 && land(center)) {
+        const pick = noise(x0 * 5.3, z * 4.1);
+        const rare = noise(x0 * 7.9 + 1, z * 6.3 + 2);
+        const shade =
+          rare > 0.93
+            ? odd[Math.floor(rare * 100) % 2]!
+            : palette[Math.floor(pick * palette.length)]!;
+        // Stones sit a touch darker with wear across the room's busy middle.
         const worn = Math.abs(center.x) + Math.abs(center.z) < span * 0.22 ? 0.95 : 1;
-        quad(x0 + grout, z + grout, x1 - grout, z1 - grout, shade.scale(worn), 0.006);
+        const j = (a: number, b: number) => (noise(a * 11.3 + k, b * 13.7 + row) - 0.5) * 0.05;
+        const g = (a: number, b: number) => grout * (0.6 + noise(a * 17.1, b * 19.3) * 1.2);
+        const inner = [
+          [x0 + g(x0, z) + (x0 > min ? j(x0, z) : 0), z + g(z, x0) + (z > min ? j(z, x0) : 0)],
+          [x1 - g(x1, z) + (x1 < max ? j(x1, z) : 0), z + g(z, x1) + (z > min ? j(z, x1) : 0)],
+          [
+            x1 - g(x1, z1) + (x1 < max ? j(x1, z1) : 0),
+            z1 - g(z1, x1) + (z1 < max ? j(z1, x1) : 0),
+          ],
+          [
+            x0 + g(x0, z1) + (x0 > min ? j(x0, z1) : 0),
+            z1 - g(z1, x0) + (z1 < max ? j(z1, x0) : 0),
+          ],
+        ] as [number, number][];
+        // Knock a corner off some of the larger stones, as a mason trims them to fit.
+        if (x1 - x0 > 0.7 && noise(x0 * 3.7, z1 * 2.9) > 0.55) {
+          const [a] = inner as [[number, number]];
+          inner.splice(0, 1, [a[0] + 0.07, a[1]]);
+          inner.push([a[0], a[1] + 0.07]);
+        }
+        // Each stone sits at its own height, a hair apart, so no two ever fight where they meet.
+        stone(inner, shade.scale(worn), 0.006 + ((k + row) % 4) * 0.0006);
       }
       x += width;
+      k++;
     }
+    z = z1;
   }
   const mesh = new Mesh(name, scene),
     data = new VertexData(),
@@ -447,14 +630,7 @@ export function fbm(x: number, z: number, octaves = 4): number {
   return value / total;
 }
 
-/** Irregular coast margin shared with the water shader's shore distance. */
-export function coastMargin(p: Point): number {
-  return (
-    1.2 +
-    0.8 * Math.sin(p.x * 0.35 + Math.sin(p.z * 0.21) * 2) +
-    0.45 * Math.sin(p.z * 0.47 + p.x * 0.13)
-  );
-}
+export { boxDistance, smoothUnion, coastMargin } from '../../content/lake/coast';
 
 export type GroundStyle = 'village' | 'dry' | 'shore' | 'lane';
 const GROUND_PALETTES: Record<GroundStyle, readonly [string, string, string, string]> = {
@@ -543,6 +719,55 @@ export function paintGround(
  * Rolling land beyond the playable square that meets the horizon rings. It lies under the floor
  * inside the reserve, sinks below any water, and is never pickable or walkable.
  */
+/**
+ * The part of a grid cell, `[x, x + size]` by `[z, z + size]`, that lies between two edges
+ * running across it, each given by where it crosses the cell's near and far rows: a convex
+ * polygon of `[x, z]` corners, or undefined when the band misses the cell. Cut this way a
+ * band of colour follows a curved edge instead of stepping cell by cell, and no piece reaches
+ * past its own cell to lie over a neighbour's.
+ */
+export function cellBand(
+  x: number,
+  z: number,
+  size: number,
+  from: readonly [number, number],
+  to: readonly [number, number],
+): [number, number][] | undefined {
+  let polygon: [number, number][] = [
+    [x, z],
+    [x + size, z],
+    [x + size, z + size],
+    [x, z + size],
+  ];
+  // Keep the side of an edge where `sign * (px - edge(pz)) >= 0`.
+  const clip = (edge: readonly [number, number], sign: 1 | -1) => {
+    if (!Number.isFinite(edge[0]) || !Number.isFinite(edge[1])) return;
+    const at = ([px, pz]: [number, number]) =>
+      sign * (px - (edge[0] + ((edge[1] - edge[0]) * (pz - z)) / size));
+    const out: [number, number][] = [];
+    polygon.forEach((p, k) => {
+      const q = polygon[(k + 1) % polygon.length]!,
+        a = at(p),
+        b = at(q);
+      if (a >= 0) out.push(p);
+      if (a >= 0 !== b >= 0) {
+        const t = a / (a - b);
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    });
+    polygon = out;
+  };
+  clip(from, 1);
+  clip(to, -1);
+  let area = 0;
+  polygon.forEach((p, k) => {
+    const q = polygon[(k + 1) % polygon.length]!;
+    area += p[0] * q[1] - q[0] * p[1];
+  });
+  return polygon.length >= 3 && Math.abs(area) > 1e-6 ? polygon : undefined;
+}
+
+const BACKDROP_SAND = Color3.FromHexString('#b8a882');
 export function backdropTerrain(
   scene: Scene,
   options: {
@@ -551,6 +776,8 @@ export function backdropTerrain(
     style: GroundStyle;
     base?: (p: Point) => number;
     water?: (p: Point) => boolean;
+    /** Where the land is the beach's sand, as the region's own ground paints it. */
+    sand?: (p: Point) => boolean;
     rise?: (p: Point) => number;
   },
 ): Mesh {
@@ -574,7 +801,7 @@ export function backdropTerrain(
       let y = (options.base?.(p) ?? 0) + hills - (d > 0 ? 0.02 : 0.12);
       if (options.water?.(p)) y = Math.min(y, -0.9);
       positions.push(x, y, z);
-      const c = groundColor(p, options.style, hills);
+      const c = options.sand?.(p) ? BACKDROP_SAND : groundColor(p, options.style, hills);
       colors.push(c.r, c.g, c.b, 1);
     }
   // Quads well inside the reserve lie under the region's own ground: skip them so they cost

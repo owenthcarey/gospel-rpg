@@ -317,3 +317,26 @@ test('direct story shortcuts reopen their reading content after status filtering
     }
   }
 });
+
+/** The recap set each unfinished story's button behind a list bullet, indented past its heading. */
+test('the recap sets unfinished stories as buttons level with their heading', async ({ page }) => {
+  const s = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8')),
+  ).state;
+  await ready(page, s);
+  await journal(page);
+  await act(page, 'recap');
+  const story = page.locator('.recap-stories button').first();
+  await expect(story).toHaveText('Through the Roof');
+  const layout = await story.evaluate((button) => {
+    const heading = [...button.closest('.journey-recap')!.querySelectorAll('h4')].find((h) =>
+      h.textContent?.includes('Unfinished'),
+    )!;
+    return {
+      marker: getComputedStyle(button.closest('li')!).listStyleType,
+      offset: button.getBoundingClientRect().left - heading.getBoundingClientRect().left,
+    };
+  });
+  expect(layout.marker).toBe('none');
+  expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
+});

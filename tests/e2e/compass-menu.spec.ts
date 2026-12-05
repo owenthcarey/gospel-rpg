@@ -86,3 +86,30 @@ test('the run orb and map orb answer a right-click with their own action', async
   await menu.getByRole('menuitem', { name: 'World Map' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });
+
+/**
+ * The compass drew its N in a 9px pixel face over the needle's red tip: turned with the camera,
+ * the letter and the tip ran together into one pale mark.
+ */
+test('the compass sets its N clear of the needle', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  const shapes = await page.locator('.minimap-compass svg').evaluate((svg) => {
+    const box = (node: SVGGraphicsElement) => {
+      const b = node.getBBox();
+      return { top: b.y, bottom: b.y + b.height };
+    };
+    const letter = svg.querySelector<SVGTextElement>('.compass-north')!;
+    return {
+      text: letter.textContent,
+      // N has no descender, so its baseline is the foot of the letter.
+      baseline: letter.y.baseVal[0]!.value,
+      needle: box(svg.querySelector<SVGPathElement>('path')!),
+      face: getComputedStyle(letter).fontFamily,
+    };
+  });
+  expect(shapes.text).toBe('N');
+  expect(shapes.baseline).toBeLessThanOrEqual(shapes.needle.top);
+  // A bitmap face turned through any angle blurs; the one turning letter is drawn as outlines.
+  expect(shapes.face).not.toContain('Way Pixel');
+});

@@ -2,8 +2,10 @@ import { villageObstacles } from '../harbor/scenery';
 import { lakeLayouts, reedRockFootprints } from '../lake/layouts';
 import { supplyPosition, REST_LAYOUTS } from '../../game/galilee/arrangement';
 import type { Point, GameState } from '../../game/types';
+import { fieldFootprints } from '../fields';
 import type { Obstacle } from '../../game/pathfinding';
 import type { AssetId } from '../assets';
+import type { NamedScenery } from '../scenery-examine';
 import { roadLayouts } from '../road/layouts';
 import { crateFootprints } from '../crate-footprints';
 export interface Decor extends Point {
@@ -14,14 +16,60 @@ export interface Decor extends Point {
   scale?: number;
   scaleX?: number;
   cutaway?: 'roof' | 'wall';
+  /** What it is part of, when that says more than its model does: it answers Examine so. */
+  examine?: NamedScenery;
+  /**
+   * Ground this piece closes to walkers, about its own middle. For scenery added after saves
+   * existed: the runtime grid reads it through `layoutObstacles`, while a save's standing
+   * place is still checked against the layout's own `obstacles`, so a journey saved on the
+   * spot where a fire was later lit still loads and the traveler is stood beside it.
+   */
+  blocks?: { width: number; depth: number };
+}
+/**
+ * A sown field: bare earth with a crop standing on it in rows, about the middle at `x`, `z`.
+ * Wheat is open ground like any other, and people and animals walk through it. Vines close
+ * the line each row stands on and leave the alleys between (`fieldFootprints`).
+ */
+export interface Field extends Point {
+  crop: 'wheat' | 'vine';
+  /** Meters from west to east, along the rows. */
+  width: number;
+  /** Meters from south to north, across them. */
+  depth: number;
+  /** Meters at the west end already reaped, where only stubble is left. */
+  reaped?: number;
+}
+/**
+ * A threshing floor: a round of beaten earth about `x`, `z`, kerbed with stones except
+ * where it is entered, with the crop spread on it to be trodden out. Open ground.
+ */
+export interface Floor extends Point {
+  kind: 'threshing';
+  radius: number;
+  /** Which way the gap in the kerb faces, in radians from east toward north. */
+  open: number;
+}
+/**
+ * Smoke rising where a fire burns out of sight: over the roof of a house whose oven is lit
+ * within. `y` is meters above the ground there. Cosmetic; Reduce motion clears it.
+ */
+export interface Smoke extends Point {
+  y: number;
+  scale?: number;
 }
 export interface ExplorationLayout {
   bounds: { min: number; max: number };
   inside: boolean;
+  /** Indoors, the floor out to the walls' outer faces: the maps draw nothing beyond it. */
+  room?: Obstacle;
   terrain: (p: Point) => boolean;
   height?: (p: Point) => number;
   obstacles: readonly Obstacle[];
   decor: readonly Decor[];
+  fields?: readonly Field[];
+  floors?: readonly Floor[];
+  smoke?: readonly Smoke[];
   paths: readonly [Point, Point, number][];
   camera: { radius: number; min: number; max: number; beta: number; targetOffset: number };
 }
@@ -59,6 +107,8 @@ const roomDecor = (): Decor[] => [
   { asset: 'roof_opening', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
   { asset: 'roof_panel', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
 ];
+/** The rooms' floor, to the outer faces of `roomObstacles`. */
+const ROOM_FLOOR = wall(0, 0, 12.3, 12.3);
 const roomObstacles = [
   wall(-6, 0, 0.3, 12),
   wall(6, 0, 0.3, 12),
@@ -84,18 +134,45 @@ export const districtLayout: ExplorationLayout = {
     { asset: 'house_large', x: 5, z: 13, rotation: Math.PI, scale: 1.3 },
     { asset: 'doorway', x: 5, z: 10.5 },
     { asset: 'doorway', x: -9, z: 6.2 },
-    { asset: 'exterior_steps', x: 10, z: 11, rotation: Math.PI / 2 },
+    {
+      asset: 'exterior_steps',
+      x: 10,
+      z: 11,
+      rotation: Math.PI / 2,
+      blocks: { width: 1, depth: 2.2 },
+    },
     ...[-12, -9, -6, -3, 4, 7].map((x) => ({ asset: 'low_wall' as const, x, z: 0 })),
     { asset: 'olive', x: -3, z: 9, scale: 1.4 },
-    { asset: 'cypress', x: 13, z: 11 },
-    { asset: 'olive', x: -13, z: -10 },
+    // The corner trees and the rock are walked round, each on its one cell.
+    { asset: 'cypress', x: 13, z: 11, blocks: { width: 0.8, depth: 0.8 } },
+    { asset: 'olive', x: -13, z: -10, blocks: { width: 0.8, depth: 0.8 } },
     { asset: 'well', x: -11, z: -3, scale: 0.85, interactionId: 'water-point' },
     { asset: 'worktable', x: 6, z: 3, interactionId: 'courtyard-table' },
     { asset: 'bench', x: 6, z: 1.7 },
     { asset: 'bench', x: 6, z: 4.3 },
     { asset: 'amphora', x: -6, z: 6 },
     { asset: 'crate', x: 12, z: -4 },
-    { asset: 'rock', x: 13, z: -10, scale: 0.8 },
+    { asset: 'rock', x: 13, z: -10, scale: 0.8, blocks: { width: 0.8, depth: 0.8 } },
+    // Capernaum's olives are crushed in its own black basalt: a mill by the road up from the
+    // shore, its beam toward the donkey that turns it.
+    {
+      asset: 'olive_mill',
+      x: 5,
+      z: -12,
+      rotation: Math.PI,
+      blocks: { width: 3, depth: 1.6 },
+    },
+    // A household's upright loom leaned on the house front, between its corner and the door,
+    // the cloth on it half woven: Ruth's thread goes into it, and its blue band is the dear
+    // blue she speaks of. The house is set large, so its wall stands well out from its
+    // obstacle's edge, at z 10.31.
+    {
+      asset: 'loom',
+      x: 2.62,
+      z: 10.33,
+      rotation: Math.PI,
+      blocks: { width: 1.2, depth: 0.5 },
+    },
     ...[-20, 20].flatMap((x) =>
       [-15, -5, 7, 19].map((z, i) => ({
         asset: i % 2 ? ('house' as const) : ('house_large' as const),
@@ -104,39 +181,65 @@ export const districtLayout: ExplorationLayout = {
         rotation: x < 0 ? -Math.PI / 2 : Math.PI / 2,
       })),
     ),
-    ...[-15, -6, 7, 17].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
-    ...[-14, -8, 8, 14].map((x, i) => ({
-      asset: 'olive' as const,
-      x,
-      z: i % 2 ? -19 : 18,
-      scale: 1.3,
-    })),
-    ...[-4.5, -1.5, 1.5, 4.5].map((x) => ({
+    // The far lane's last house keeps clear of the corner house beyond the east lane.
+    ...[-15, -6, 7, 15.8].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
+    // Olives behind the far lane, between its houses, and two along the south edge.
+    ...(
+      [
+        [-10.5, 20],
+        [-8, -19],
+        [11.3, 20],
+        [14, -19],
+      ] as const
+    ).map(([x, z]) => ({ asset: 'olive' as const, x, z, scale: 1.3 })),
+    // Mats laid out along the house front, one each side of the door and one each side of
+    // the loom.
+    ...[-4.5, 1.5, 4.5].map((x) => ({
       asset: 'landing_mat' as const,
       x: x + 5,
       z: 9.8,
       scale: 0.5,
     })),
   ],
+  // Hannah's oven is lit inside: its smoke rises from the roof of her bakehouse.
+  smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
     [{ x: 0, z: -15 }, { x: 0, z: 8 }, 2.3],
+    // The street's end turns east below the loom and up to the big house's doorway.
+    [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
+    [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
     [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
+    // As at Nain, the street runs on north past the big house to a lane along the far houses,
+    // whose doors face the village.
+    [{ x: 0, z: 8 }, { x: 0, z: 17.7 }, 1.8],
+    [{ x: -16.5, z: 17.7 }, { x: 17.5, z: 17.7 }, 2],
   ],
   camera: { radius: 32, min: 20, max: 44, beta: 0.79, targetOffset: 1.5 },
 };
 export const houseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
+  room: ROOM_FLOOR,
   terrain: (p) => Math.abs(p.x) < 6 && p.z > -7 && p.z < 6,
   obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3)],
   decor: [
     ...roomDecor(),
+    // A lamp on its stand by the far wall, its nozzle turned to the room. In the far corner
+    // it stood behind the roof-beams marker, which hangs high and took its clicks.
+    {
+      asset: 'lampstand',
+      x: 2.6,
+      z: 5.3,
+      rotation: Math.PI,
+      blocks: { width: 0.7, depth: 0.7 },
+    },
     { asset: 'bench', x: -4, z: 2, rotation: Math.PI / 2 },
     { asset: 'bench', x: 4, z: 2, rotation: Math.PI / 2 },
-    { asset: 'stool', x: 0, z: 4.5 },
-    { asset: 'amphora', x: -4.6, z: 4.6 },
+    { asset: 'stool', x: 0, z: 5, blocks: { width: 0.4, depth: 0.4 } },
+    // In the corner: it closes the corner cell and no other.
+    { asset: 'amphora', x: -4.6, z: 4.6, blocks: { width: 0.3, depth: 0.3 } },
   ],
   paths: [],
   camera: { radius: 23, min: 16, max: 28, beta: 0.72, targetOffset: 0 },
@@ -144,6 +247,7 @@ export const houseLayout: ExplorationLayout = {
 export const bakehouseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
+  room: ROOM_FLOOR,
   terrain: houseLayout.terrain,
   obstacles: [
     ...roomObstacles,
@@ -159,7 +263,27 @@ export const bakehouseLayout: ExplorationLayout = {
     { asset: 'bench', x: 0, z: 0.6 },
     { asset: 'shelf', x: -4.7, z: 0, rotation: Math.PI / 2 },
     { asset: 'shelf', x: 4.7, z: 1, rotation: -Math.PI / 2 },
-    { asset: 'flour_sack', x: -4.7, z: 3 },
+    { asset: 'flour_sack', x: -4.7, z: 3, blocks: { width: 0.3, depth: 0.3 } },
+    // A second sack fills the nook between the oven and the wall, which would otherwise be
+    // two cells shut in behind the first.
+    {
+      asset: 'flour_sack',
+      x: -4.7,
+      z: 4.1,
+      rotation: 1.9,
+      scale: 0.9,
+      blocks: { width: 0.3, depth: 1 },
+    },
+    // The household's hand mill in the corner by the door, where the light comes in: the
+    // grain for the day's bread is ground here before it is kneaded.
+    {
+      asset: 'hand_mill',
+      x: -4.75,
+      z: -4.75,
+      rotation: 0.6,
+      scale: 1.15,
+      blocks: { width: 0.9, depth: 0.9 },
+    },
   ],
   paths: [],
   camera: { radius: 23, min: 16, max: 28, beta: 0.72, targetOffset: 0 },
@@ -179,11 +303,17 @@ export function campaignLayout(region: string): ExplorationLayout | undefined {
 export function groundHeight(region: string, point: Point): number {
   return campaignLayout(region)?.height?.(point) ?? 0;
 }
+/** What scenery added since saves existed closes to walkers; see `Decor.blocks`. */
+export function decorFootprints(decor: readonly Decor[]): Obstacle[] {
+  return decor.flatMap((d) => (d.blocks ? [wall(d.x, d.z, d.blocks.width, d.blocks.depth)] : []));
+}
 export function layoutObstacles(s: GameState): Obstacle[] {
   const layout = campaignLayout(s.region);
   if (!layout) return [];
   return [
     ...layout.obstacles,
+    ...decorFootprints(layout.decor),
+    ...fieldFootprints(layout.fields),
     ...crateFootprints(layout.decor),
     ...(s.region === 'reed-landing' ? reedRockFootprints() : []),
     ...(villageObstacles[s.region] ?? []),

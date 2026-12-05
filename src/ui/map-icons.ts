@@ -1,3 +1,5 @@
+import { campaignLayout } from '../content/campaign/layouts';
+import { gateways } from '../content/campaign/places';
 import { FISHING_SPOT, interactables, props } from '../content/region';
 import type { Point } from '../game/types';
 
@@ -92,5 +94,27 @@ export function capernaumMapIcons(): readonly { name: MapIconName; at: Point }[]
     // Beside the well, so the well's own place marker never covers the drop.
     { name: 'water', at: { x: well.x - 1.8, z: well.z + 1.2 } },
     { name: 'bakery', at: { x: market.x, z: market.z } },
+  ];
+}
+
+/** Scenery that water is drawn from, wherever it stands. */
+const WATER_SOURCES: ReadonlySet<string> = new Set(['well', 'spring_marker']);
+
+/**
+ * The icons of any region's map: Capernaum's own, and elsewhere a water source at each well
+ * and spring and a bakery over the house whose door leads into Hannah's bakehouse. Each sits
+ * a little off the place it marks, so the place's own marker is never covered.
+ */
+export function regionMapIcons(region: string): readonly { name: MapIconName; at: Point }[] {
+  if (region === 'capernaum') return capernaumMapIcons();
+  const layout = campaignLayout(region);
+  if (!layout) return [];
+  return [
+    ...layout.decor
+      .filter((d) => WATER_SOURCES.has(d.asset))
+      .map((d) => ({ name: 'water' as const, at: { x: d.x - 1.8, z: d.z + 1.2 } })),
+    ...gateways
+      .filter((g) => g.from === region && g.to === 'bakehouse')
+      .map((g) => ({ name: 'bakery' as const, at: { x: g.x, z: g.z + 2.5 } })),
   ];
 }

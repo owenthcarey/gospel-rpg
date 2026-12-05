@@ -22,6 +22,8 @@ export interface Interactable extends Point {
 }
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
+/** Metres of sand inland of the shoreline: the beach's breadth. */
+export const SAND_REACH = 3;
 export const isLand = (p: Point): boolean =>
   p.x < shoreline(p.z) - 0.8 && p.z > -20 && p.z < 21 && p.x > -22;
 
@@ -195,9 +197,32 @@ export function activeInteractables(state: GameState): Interactable[] {
 /** Where fish rise off the Capernaum landing; cosmetic, marked on the minimap. */
 export const FISHING_SPOT: Point = { x: 16, z: -3 };
 
+/**
+ * Two homes' ovens are lit for an ordinary morning. Their smoke rises from the roofs, as over
+ * Hannah's bakehouse in the lanes, where no oven stands in sight to burn on bare ground.
+ */
+export const CAPERNAUM_SMOKE = [
+  { x: -8.6, z: 5.6, y: 3.3, scale: 0.9 },
+  { x: -15.6, z: -12.6, y: 3.3, scale: 0.9 },
+] as const;
+/** The jetty's planks off the Capernaum landing, as the world lays them. */
+export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75 } as const;
+/** A hull's half breadth and half length, from the boat model's bounds. */
+export const HULL = { breadth: 0.78, length: 2.03 } as const;
+/** Whether a point lies within a boat's outline, widened by a margin all round. */
+export const underHull = (hull: Placement, p: Point, margin = 0): boolean => {
+  const turn = hull.rotation ?? 0;
+  const dx = p.x - hull.x,
+    dz = p.z - hull.z;
+  // Into the hull's own frame: its length runs along local z.
+  const across = dx * Math.cos(turn) - dz * Math.sin(turn);
+  const along = dx * Math.sin(turn) + dz * Math.cos(turn);
+  return Math.abs(across) <= HULL.breadth + margin && Math.abs(along) <= HULL.length + margin;
+};
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
-  { asset: 'boat', x: 10.7, z: 1.4, rotation: 0.25 },
+  // Moored along the jetty's south side, bow to the open water, not across its planks.
+  { asset: 'boat', x: 11.9, z: 0.95, rotation: Math.PI / 2 + 0.05 },
   { asset: 'boat', x: 11.7, z: 6, rotation: -0.35 },
   { asset: 'boat', x: 6.8, z: -5, rotation: -1.2 },
   { asset: 'amphora', x: -5.6, z: 2.5 },
@@ -209,6 +234,19 @@ export const props: Placement[] = [
   { asset: 'nets', x: 5.8, z: -8.7, rotation: 0.5 },
 ];
 
+/**
+ * The two cells amidships under the boat drawn up on the beach, which lies bow to the
+ * village across the sand. Its place to study is on one of them and is reached from beside.
+ */
+export const BEACHED_BOAT: Obstacle = { x: 6.5, z: -5, width: 1.3, depth: 0.1 };
+/**
+ * The second drying rack, which stands aslant: the cell under its landward post and the two
+ * under its net. John works at it from where he stands.
+ */
+export const NET_RACK: Obstacle[] = [
+  { x: 5, z: -8, width: 0.1, depth: 0.1 },
+  { x: 6.4, z: -9, width: 1, depth: 0.1 },
+];
 export const obstacles: Obstacle[] = [
   HARBOR_FOOTPRINT,
   ...villageObstacles.capernaum!,
@@ -223,5 +261,8 @@ export const obstacles: Obstacle[] = [
   { x: -7, z: 2, width: 3.5, depth: 2.4 },
   { x: -1, z: 5, width: 1.9, depth: 1.9 },
   { x: 4, z: -7, width: 2.5, depth: 0.7 },
+  // The boat drawn up on the beach: its hull is walked round, not through.
+  BEACHED_BOAT,
+  ...NET_RACK,
   ...crateFootprints(props),
 ];

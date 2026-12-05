@@ -336,6 +336,11 @@ kbd {
   inset: 0;
   z-index: 1;
 }
+/* A window redrawn while open (a journal tab, the next line of a conversation, a work action)
+   changes in place, as classic windows do, rather than fading or rising in again. */
+:root #ui #overlay.overlay-redrawn > * {
+  animation: none;
+}
 #overlay {
   z-index: 3;
 }
@@ -910,6 +915,14 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
+/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list. */
+@media (pointer: coarse) {
+  .controls-list > .desktop-only,
+  .nearby-action kbd,
+  .panel-footer kbd {
+    display: none;
+  }
+}
 
 /* Minimap and camera cluster. */
 .minimap-wrap {
@@ -1222,6 +1235,24 @@ kbd {
   width: 15px;
   height: 15px;
   color: var(--gold-300);
+}
+/* Prose never leaves one word alone on its last line, and the title's short centred lines
+   break evenly, as a set page would. */
+#ui p,
+#ui li,
+#ui dd,
+#ui blockquote {
+  text-wrap: pretty;
+}
+#ui .welcome-card h1,
+#ui .welcome-copy,
+#ui .welcome-note,
+#ui .welcome-meta {
+  text-wrap: balance;
+}
+/* A scripture reference keeps to one line: "Mark 4:35–41", never "Mark 4:35–" and "41". */
+.scripture-ref {
+  white-space: nowrap;
 }
 .welcome-note {
   font-size: 12px;
@@ -1580,7 +1611,9 @@ kbd {
   font:
     700 12px var(--font-display),
     serif;
-  color: #33402f;
+  /* Pale with a black edge, so it reads on grass, water and a room's dark surround alike. */
+  color: #fff1c4;
+  text-shadow: 1px 1px 0 #000;
   letter-spacing: 0.14em;
   display: flex;
   align-items: center;
@@ -1590,6 +1623,8 @@ kbd {
   width: 14px;
   height: 14px;
   transform: rotate(-90deg);
+  /* Rotated with the arrow: this falls down and right on screen. */
+  filter: drop-shadow(-1px 1px 0 #000);
 }
 .lake-label {
   position: absolute;
@@ -1621,21 +1656,12 @@ kbd {
   color: var(--fg);
 }
 .map-destinations button:hover {
-  background: rgba(255, 252, 243, 0.75);
+  background: rgba(60, 44, 16, 0.12);
   border-color: var(--line);
 }
 .map-destinations button:hover > .icon:last-child {
   transform: translateX(3px);
   color: var(--accent);
-}
-.map-destinations button > .icon:first-child {
-  width: 30px;
-  height: 30px;
-  padding: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  color: var(--accent);
-  background: rgba(255, 252, 243, 0.6);
 }
 .map-destinations button > .icon:last-child {
   width: 16px;
@@ -2374,14 +2400,15 @@ kbd {
 .soundtrack-note strong {
   display: block;
   margin-top: 0.3rem;
+  /* Whole pixel sizes, as the save slots beside it: rem sizes blurred the pixel face. */
   font:
-    500 1.2rem var(--font-serif),
+    500 18px var(--font-serif),
     serif;
   color: var(--fg);
 }
 .soundtrack-note p {
   margin: 0.4rem 0;
-  font-size: 0.92rem;
+  font-size: 12px;
   line-height: 1.55;
   color: var(--fg-2);
 }
@@ -2389,7 +2416,7 @@ kbd {
   display: block;
   color: var(--fg-2);
   line-height: 1.5;
-  font-size: 0.82rem;
+  font-size: 12px;
 }
 
 /* ── Village story (journal) ───────────────────────────────────────────────── */

@@ -6,6 +6,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import type { WorkRect } from '../scene/work';
+import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
 import {
@@ -23,6 +24,7 @@ import { trackedChapter } from '../content/campaign/chapters';
 import { nainControls, nainTranscript, nainSummary, roadSummary } from './views/road';
 import { journeyMap } from './views/journey';
 import { accountFor } from '../game/presentation';
+import { begunCalls } from '../game/wildlife';
 import { preludeObjective } from '../game/episode/objectives';
 import {
   campaignSummary,
@@ -44,6 +46,7 @@ import {
 import { regions } from '../content/regions';
 import type { Diagnostics } from '../scene/runtime';
 import { allInteractables, activeInteractables, shoreline } from '../content/region';
+import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
 import { arrangeLabels, measureLabels } from './labels';
@@ -67,6 +70,7 @@ import type { GameState, Point, Settings } from '../game/types';
 import type { SlotSummary } from '../persistence/saves';
 import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
+import { keepReferences } from './references';
 import { openingGuidance, personIdentity, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
 import { itemArtwork } from './item-art';
@@ -75,6 +79,7 @@ import {
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
+  sharesSpot,
   toastKind,
   TOAST_ICONS,
   type LabelState,
@@ -90,6 +95,7 @@ import {
   mapIconGlyph,
   mapIconNames,
   mapIconSwatch,
+  regionMapIcons,
 } from './map-icons';
 import './satchel-map.css';
 import './classic-reading.css';
@@ -141,13 +147,36 @@ export interface UIActions {
   setting: (key: keyof Settings, value: string | boolean, preview?: boolean) => void;
   importFile: (file: File) => void;
   walk?: (point: Point) => void;
+  /** A word has just gone up over an animal: how near it is, and how far across the view. */
+  voice?: (text: string, level: number, across: number) => void;
   workLayout?: (rect?: WorkRect) => void;
   presentationLayout?: (id?: string, rect?: WorkRect, paused?: boolean) => void;
-  readingLayout?: (rect?: WorkRect) => void;
+  readingLayout?: (rect?: ReadingRect) => void;
 }
 
+/** One animal's word and where to draw it; `level` is how near it is, from 0 to 1. */
+interface AnimalCall {
+  id: string;
+  text: string;
+  /** Which saying of the word this is, so it is given voice once. */
+  key: string;
+  x: number;
+  y: number;
+  level?: number;
+}
+
+/** A destination wears its own map marker, so the list reads as the local map's key. */
+export function destinationMarker(
+  p: { id: string; kind: string },
+  state: GameState,
+  starts: ReadonlySet<string>,
+): string {
+  const target = p.id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+  const mark = target ? ' target' : starts.has(p.id) ? ' quest' : '';
+  return `<i class="destination-marker ${p.kind === 'person' ? 'person' : 'place'}${mark}" aria-hidden="true"></i>`;
+}
 /** Stories waiting to begin in this region, by the person or place where each starts. */
-function storyStarts(state: GameState): Set<string> {
+export function storyStarts(state: GameState): Set<string> {
   return new Set(
     STORY_TRACKS.flatMap((track) => {
       const story = suggestStory(state, track);
@@ -201,6 +230,10 @@ export class Interface {
       event.stopPropagation();
   };
   private readonly shortLandscape: MediaQueryList;
+  /** A finger rather than a mouse: hints say tap, and keyboard shortcuts are not shown. */
+  private readonly touch: MediaQueryList;
+  /** The desktop frame, whose chatbox is always in view. */
+  private readonly classicFrame: MediaQueryList;
   private readonly shortPortrait: MediaQueryList;
   private cameraControls: HTMLElement;
   private cameraCommands: HTMLElement;
@@ -277,6 +310,9 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
+  private animalCalls: readonly AnimalCall[] = [];
+  private voiced = new Map<string, string[]>();
+  private callNodes = new Map<string, HTMLElement>();
   private overhead!: HTMLElement;
 
   constructor(
@@ -292,9 +328,9 @@ export class Interface {
         <aside id="quest-card" class="quest-card" aria-label="Current quest"></aside>
         <div class="time-of-day">${icon('sun')}<span>A quiet morning</span></div>
         <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
-        <div class="traveler-card"><ol class="chat-log" aria-hidden="true"></ol><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
+        <div class="traveler-card"><ol class="chat-log" aria-hidden="true"></ol><p class="chat-announcer sr-only" role="status" aria-live="polite"></p><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
         <div class="bottom-center"><div class="hud-actions"><section id="action-tray" class="action-tray" aria-label="Nearby practical actions" hidden></section><button id="nearby-action" class="nearby-action" data-action="nearest" hidden></button></div><div class="action-scroll-cue" aria-hidden="true" hidden></div><div id="travel-status" class="travel-status" role="status" hidden><span class="travel-guidance" role="region" aria-label="Route guidance" tabindex="-1"></span><small class="route-scroll-cue" aria-hidden="true" hidden></small><button data-action="route-resume" hidden>Resume route</button><button data-action="cancel-navigation">Cancel walk</button></div><div class="control-hints"><span>${icon('mouse')} Click to walk</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Right-drag to look</span><span class="chat-filters" role="group" aria-label="Chat lines">${CHAT_FILTERS.map((f) => `<button type="button" class="chat-filter" data-chat-filter="${f.id}" aria-pressed="${f.id === this.chatFilter}">${f.label}</button>`).join('')}</span><button class="messages-button" data-action="messages" aria-label="Recent game messages" aria-describedby="unread-message-description" title="Recent game messages">${icon('scroll')}<span class="message-button-text">Messages</span><span class="message-count" aria-hidden="true" hidden></span><span id="unread-message-description" class="sr-only">No unread game messages</span></button><button data-action="help" aria-label="Show all controls" title="Controls">${icon('help')}</button></div></div>
-        <div class="minimap-wrap"><button class="minimap" aria-label="Walk using minimap; press Enter to open local map" title="Click to walk. Enter opens the local map.">${this.mapSvg(false)}</button><button class="minimap-compass" data-action="face-north" aria-label="Face north" title="Face north"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4L21 19L16 16L11 19Z" fill="#c75337" stroke="#efc578" stroke-width="1"/><path d="M16 28L11 19L16 16L21 19Z" fill="#d3bd83"/><text x="16" y="9" text-anchor="middle" fill="#fff3cd" font-size="8" font-weight="700" font-family="Way Pixel, Arial">N</text></svg></button><button class="minimap-open" data-action="map" aria-label="Open local map" title="Local map (M)">LOCAL MAP</button><button class="run-orb" data-action="run-toggle" aria-pressed="false" aria-label="Run, energy 100%" title="Run"><span class="run-orb-icon" aria-hidden="true"></span><span class="run-orb-energy" aria-hidden="true">100</span></button><div class="camera-controls" role="group" aria-label="Camera"><button class="camera-disclosure" data-action="camera-toggle" data-world-action aria-label="Show camera controls" aria-expanded="false" aria-controls="camera-command-buttons" hidden>Camera</button><div id="camera-command-buttons" class="camera-command-buttons"><button data-action="rotate-left" aria-label="Rotate camera left" title="Rotate left (Q)">${icon('rotate-left')}</button><button data-action="reset-camera" aria-label="Reset camera" title="Reset camera (R)">${icon('compass')}</button><button data-action="rotate-right" aria-label="Rotate camera right" title="Rotate right">${icon('rotate-right')}</button><span></span><button data-action="zoom-in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button><button data-action="zoom-out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button></div></div></div>
+        <div class="minimap-wrap"><button class="minimap" aria-label="Walk using minimap; press Enter to open local map" title="Click to walk. Enter opens the local map.">${this.mapSvg(false)}</button><button class="minimap-compass" data-action="face-north" aria-label="Face north" title="Face north"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12L20.5 21L16 18.5L11.5 21Z" fill="#c75337" stroke="#efc578" stroke-width="1"/><path d="M16 28L11.5 21L16 18.5L20.5 21Z" fill="#d3bd83"/><text class="compass-north" x="16" y="10.5" text-anchor="middle" fill="#fff3cd" stroke="#1d1209" stroke-width="1.6" paint-order="stroke" font-size="9" font-weight="700" font-family="Arial, Helvetica, sans-serif">N</text></svg></button><button class="minimap-open" data-action="map" aria-label="Open local map" title="Local map (M)">LOCAL MAP</button><button class="run-orb" data-action="run-toggle" aria-pressed="false" aria-label="Run, energy 100%" title="Run"><span class="run-orb-icon" aria-hidden="true"></span><span class="run-orb-energy" aria-hidden="true">100</span></button><div class="camera-controls" role="group" aria-label="Camera"><button class="camera-disclosure" data-action="camera-toggle" data-world-action aria-label="Show camera controls" aria-expanded="false" aria-controls="camera-command-buttons" hidden>Camera</button><div id="camera-command-buttons" class="camera-command-buttons"><button data-action="rotate-left" aria-label="Rotate camera left" title="Rotate left (Q)">${icon('rotate-left')}</button><button data-action="reset-camera" aria-label="Reset camera" title="Reset camera (R)">${icon('compass')}</button><button data-action="rotate-right" aria-label="Rotate camera right" title="Rotate right">${icon('rotate-right')}</button><span></span><button data-action="zoom-in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button><button data-action="zoom-out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button></div></div></div>
       </div>
       <section id="scene-controls" class="scene-controls" aria-labelledby="scene-title" hidden></section><div id="overlay"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
       <div id="announcer" class="sr-only" aria-live="polite"></div>`;
@@ -306,6 +342,10 @@ export class Interface {
     this.routeGuidance = this.hud.querySelector('.travel-guidance')!;
     this.routeScrollCue = this.hud.querySelector('.route-scroll-cue')!;
     this.shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
+    this.touch = window.matchMedia('(pointer: coarse)');
+    this.classicFrame = window.matchMedia(
+      '(min-width: 1001px) and (min-height: 560px) and (pointer: fine)',
+    );
     this.shortPortrait = window.matchMedia(
       '(max-width: 479px) and (max-height: 640px) and (orientation: portrait)',
     );
@@ -417,6 +457,10 @@ export class Interface {
       this.labelNodes.set(p.id, button);
     }
     this.onClick = (e) => {
+      if ((e.target as HTMLElement).classList?.contains('panel-backdrop') && this.panel) {
+        this.backdropClick(e);
+        return;
+      }
       const button = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
       if (button?.dataset.action === 'camera-toggle') {
         if (!button.hasAttribute('disabled')) this.toggleCameraDisclosure();
@@ -531,12 +575,13 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
+    const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
-      icon('mouse') +
+      icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
         openingGuidance(state) ??
-          (state.region === 'galilee-water' ? 'Click to steer' : 'Click to walk'),
+          (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
       state.region === 'galilee-water' ? ' Steer' : ' Move';
@@ -730,6 +775,14 @@ export class Interface {
         });
     }
   }
+  /** The region's animals, drawn on the next frame's minimap. */
+  setCreatures(points: readonly Point[]): void {
+    this.minimap.setCreatures(points);
+  }
+  /** What nearby animals are saying, shown over them on the next frame. */
+  setCalls(lines: readonly AnimalCall[]): void {
+    this.animalCalls = lines;
+  }
   frame(
     position: Point,
     labels: ScreenLabel[],
@@ -815,7 +868,7 @@ export class Interface {
           const personSharesPoint =
             this.labelNodes.get(label.id)?.classList.contains('place') &&
             !!point &&
-            nearbyPeople.some((person) => person.x === point.x && person.z === point.z);
+            nearbyPeople.some((person) => sharesSpot(person, point));
           return {
             ...label,
             priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
@@ -835,6 +888,7 @@ export class Interface {
       node.hidden = !label.visible;
     }
     this.speakOverhead(placed, states);
+    this.voiceAnimals();
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,
@@ -862,7 +916,7 @@ export class Interface {
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
       if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} ${esc(person.name)} ${icon('arrow')}`;
+        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
@@ -924,6 +978,19 @@ export class Interface {
       }
     }, 4800);
   }
+  /**
+   * Examine reads in the chatbox alone where the classic frame shows one, as it does in the
+   * classic game; elsewhere the chat is folded away, so it pops up as a notice.
+   */
+  examine(message: string): void {
+    if (!this.classicFrame.matches) return this.toast(message, 'story');
+    this.messageHistory.add(message, 'story');
+    this.renderChat();
+    // The drawn chat is hidden from assistive technology, so its line is read out here.
+    const announcer = this.root.querySelector<HTMLElement>('.chat-announcer')!;
+    announcer.textContent = '';
+    requestAnimationFrame(() => (announcer.textContent = message));
+  }
   /** Keep an unresolved system condition explained; ordinary feedback can still appear. */
   holdNotice(message?: string, kind: ToastKind = 'warning'): void {
     this.heldNotice = message ? { message, kind } : undefined;
@@ -959,9 +1026,13 @@ export class Interface {
     }
   }
   private placeNotice(refresh = false): void {
-    const footer = this.panel
-      ? this.overlay.querySelector<HTMLElement>('.panel > .panel-footer')
-      : null;
+    // A window keeps its notices above its footer. The satchel docked as a desktop side tab is
+    // no window over the world, and in its fixed frame a notice hid the item's Examine pane.
+    const docked = this.classicFrame.matches && !!this.overlay.querySelector('.satchel-surface');
+    const footer =
+      this.panel && !docked
+        ? this.overlay.querySelector<HTMLElement>('.panel > .panel-footer')
+        : null;
     // Short landscapes have a dedicated action column; let its tray make room for feedback.
     const parent =
       footer?.parentElement ??
@@ -1232,13 +1303,7 @@ export class Interface {
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
-    const exploring =
-      this.active &&
-      !this.panel &&
-      !this.worldPaused &&
-      !this.graphicsPaused &&
-      !this.root.classList.contains('scene-mode') &&
-      !this.root.classList.contains('conversing');
+    const exploring = this.exploring;
     if (!exploring) this.chatter.quiet();
     const eligible = exploring
       ? placed
@@ -1268,6 +1333,45 @@ export class Interface {
       }
       if (node.textContent !== line.text) node.textContent = line.text;
       node.style.transform = `translate(${label.x}px,${label.y - anchor.offsetHeight - 2}px) translate(-50%,-100%)`;
+    }
+  }
+  /** Walking about with nothing open: the only time overhead words are shown. */
+  private get exploring(): boolean {
+    return (
+      this.active &&
+      !this.panel &&
+      !this.worldPaused &&
+      !this.graphicsPaused &&
+      !this.root.classList.contains('scene-mode') &&
+      !this.root.classList.contains('conversing')
+    );
+  }
+  /** A sheep's "Baa!" over its head in yellow, as the classic games show it. Decorative. */
+  private voiceAnimals(): void {
+    if (!this.overhead || !this.callNodes) return;
+    const lines = this.exploring ? this.animalCalls : [];
+    const begun = begunCalls(this.voiced, lines);
+    if (begun.length) {
+      // Measured only as a word goes up, never on every frame.
+      const width = this.root.clientWidth || 1;
+      for (const line of begun) this.actions.voice?.(line.text, line.level ?? 1, line.x / width);
+    }
+    const calling = new Set(lines.map((line) => line.id));
+    for (const [id, node] of this.callNodes)
+      if (!calling.has(id)) {
+        node.remove();
+        this.callNodes.delete(id);
+      }
+    for (const line of lines) {
+      let node = this.callNodes.get(line.id);
+      if (!node) {
+        node = document.createElement('span');
+        node.className = 'overhead-line animal-call';
+        this.overhead.append(node);
+        this.callNodes.set(line.id, node);
+      }
+      if (node.textContent !== line.text) node.textContent = line.text;
+      node.style.transform = `translate(${line.x}px,${line.y}px) translate(-50%,-100%)`;
     }
   }
   /** New memories and items, counted from the journey itself, rise as drops. */
@@ -1433,7 +1537,7 @@ export class Interface {
   private updateMessageCount(): void {
     const count = this.root.querySelector<HTMLElement>('.message-count')!;
     count.hidden = this.unreadMessages === 0;
-    count.textContent = String(this.unreadMessages);
+    count.textContent = this.unreadMessages > 9 ? '9+' : String(this.unreadMessages);
     this.root.querySelector('#unread-message-description')!.textContent = this.unreadMessages
       ? `${this.unreadMessages} unread game message${this.unreadMessages === 1 ? '' : 's'}`
       : 'No unread game messages';
@@ -1487,6 +1591,8 @@ export class Interface {
     this.sceneControls.classList.add('reveal-done');
   }
   private show(panel: Panel, content: string, initialFocus = true): void {
+    // A window already open redraws in place; only opening it plays its entrance.
+    const redraw = this.panel === panel && !!this.overlay.firstElementChild;
     if (panel !== 'work') this.closeSidePanels();
     if (!this.panel)
       this.focusBefore =
@@ -1520,6 +1626,7 @@ export class Interface {
           : panel === 'welcome'
             ? 'welcome-overlay'
             : 'panel-overlay';
+    this.overlay.classList.toggle('overlay-redrawn', redraw);
     this.pauseWorldControls();
     const surface = this.overlay.firstElementChild;
     if (initialFocus)
@@ -1564,6 +1671,35 @@ export class Interface {
     if (this.active)
       (this.focusBefore ?? document.querySelector<HTMLElement>('#game-canvas'))?.focus();
   }
+  /**
+   * The tabs stay in reach while a window is open, as the classic side tabs do: a click on one
+   * opens it in the window's place, or closes the window it opened. The open window makes the
+   * tabs inert, so the click lands on its backdrop and is matched to the tab beneath it here.
+   * On the desktop frame the satchel is docked as a side tab, so a click on the world closes it.
+   */
+  private backdropClick(e: MouseEvent): void {
+    const tab = [...this.hud.querySelectorAll<HTMLElement>('.toolbar [data-action]')].find(
+      (button) => {
+        const r = button.getBoundingClientRect();
+        return (
+          r.width > 0 &&
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top &&
+          e.clientY <= r.bottom
+        );
+      },
+    );
+    if (tab) {
+      const name = tab.dataset.action!;
+      // Emotes, Music and Rest open beside the world, so the window closes first.
+      if (name === this.panel || !tab.hasAttribute('aria-haspopup')) this.actions.action('close');
+      if (name !== this.panel) this.actions.action(name, tab.dataset.value);
+      return;
+    }
+    if (this.classicFrame.matches && this.overlay.querySelector('.satchel-surface'))
+      this.actions.action('close');
+  }
   private menuSelection(panel: Panel): void {
     for (const button of this.hud.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]'))
       button.setAttribute('aria-expanded', String(button.dataset.action === panel));
@@ -1571,7 +1707,7 @@ export class Interface {
   welcome(hasSave: boolean, storage: boolean, saved?: GameState): void {
     this.show(
       'welcome',
-      `<div class="welcome-shade"></div><div class="welcome-crest" aria-hidden="true"><span class="crest-torch"></span>${logoLockup('title')}<span class="crest-torch"></span></div><section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-brand">${logoLockup('title')}</div><p class="eyebrow">Chapter I · Galilee</p><h1 id="welcome-title">Every journey begins with a small kindness.</h1><p class="welcome-copy">Morning comes to Capernaum. Help on the shore and witness the catch and calling, then follow the lanes, the road to Nain and the lake to a sheltered cove.</p>${saved ? recap(saved, true) : ''}<p class="welcome-copy secondary">Walk the shore. Meet its people. Find your place along the way.</p><button class="primary-button" data-action="${hasSave ? 'continue' : 'begin'}">${hasSave ? 'Continue your journey' : 'Begin your journey'} ${icon('arrow')}</button>${hasSave ? '<button class="text-button" data-action="new-journey">Start a new journey</button>' : ''}<div class="welcome-meta">${icon('leaf')} A quiet adventure · Explore at your own pace</div>${!storage ? '<p class="storage-warning">Browser storage is unavailable. You can export your journey from Settings during this session.</p>' : ''}<p class="welcome-note">Four Gospel chapters: Luke 5:1–11, Mark 2:1–12, Luke 7:11–17 and Mark 4:35–41. Original conversations and scripture are clearly identified.</p><button class="welcome-saves text-button" data-action="settings">${icon('save')} Saves &amp; settings</button></section><div class="welcome-location">${icon('pin')}<span>CAPERNAUM<small>The shores of Galilee</small></span></div><button class="welcome-sound" data-action="toggle-sound" aria-pressed="${this.soundOn}" aria-label="Game audio" title="Game audio">${pixelIcon('music')}</button>`,
+      `<div class="welcome-shade"></div><div class="welcome-crest" aria-hidden="true"><span class="crest-torch"></span>${logoLockup('title')}<span class="crest-torch"></span></div><section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-brand">${logoLockup('title')}</div><p class="eyebrow">Chapter I · Galilee</p><h1 id="welcome-title">Every journey begins with a small kindness.</h1><p class="welcome-copy">Morning comes to Capernaum. Help on the shore and witness the catch and calling, then follow the lanes, the road to Nain and the lake to a sheltered cove.</p>${saved ? recap(saved, true) : ''}<p class="welcome-copy secondary">Walk the shore. Meet its people. Find your place along the way.</p><button class="primary-button" data-action="${hasSave ? 'continue' : 'begin'}">${hasSave ? 'Continue your journey' : 'Begin your journey'} ${icon('arrow')}</button>${hasSave ? '<button class="text-button" data-action="new-journey">Start a new journey</button>' : ''}<div class="welcome-meta">${icon('leaf')} A quiet adventure · Explore at your own pace</div>${!storage ? '<p class="storage-warning">Browser storage is unavailable. You can export your journey from Settings during this session.</p>' : ''}<p class="welcome-note">${keepReferences('Four Gospel chapters: Luke 5:1–11, Mark 2:1–12, Luke 7:11–17 and Mark 4:35–41. Original conversations and scripture are clearly identified.')}</p><button class="welcome-saves text-button" data-action="settings">${icon('save')} Saves &amp; settings</button></section><div class="welcome-location">${icon('pin')}<span>CAPERNAUM<small>The shores of Galilee</small></span></div><button class="welcome-sound" data-action="toggle-sound" aria-pressed="${this.soundOn}" aria-label="Game audio" title="Game audio">${pixelIcon('music')}</button>`,
     );
   }
   private panelShell(
@@ -1808,16 +1944,21 @@ export class Interface {
       this.panelShell(
         regions[state.region].title,
         'LOCAL PEOPLE AND PLACES',
-        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead">Choose a person or place to approach it. Your traveler or boat will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label">Sea of<br>Galilee</span>' : ''}</div><div class="map-destinations">${activeInteractables(
+        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. Your traveler or boat will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label">Sea of<br>Galilee</span>' : ''}</div><div class="map-destinations">${activeInteractables(
           state,
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}">${icon(p.kind === 'person' ? 'person' : 'pin')}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}">${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',
-          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${state.region === 'capernaum' ? mapIconNames.map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`).join('') : ''}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
+          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${mapIconNames
+          .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
+          .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
+          .join(
+            '',
+          )}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
         true,
       ),
     );
@@ -1864,7 +2005,8 @@ export class Interface {
     this.hints.reset();
     this.setHintsFaded(false);
     const sailing = this.currentState?.region === 'galilee-water';
-    const rows = [
+    // Rows marked desktop name keys, tabs or a right click that a touch screen does not have.
+    const rows: [string, string, 'desktop'?][] = [
       [
         sailing ? 'Click / tap open water' : 'Click / tap the ground',
         sailing ? 'Steer to a point' : 'Walk to a place',
@@ -1875,14 +2017,14 @@ export class Interface {
           ? 'Steer to that point; the flag clears when you arrive'
           : 'Walk to that point; the flag clears when you arrive',
       ],
-      ['Compass / map orb or LOCAL MAP', 'Look north / open local destinations'],
-      ['Right-click the compass', 'Look north, east, south or west'],
+      ['Compass / world map orb', 'Look north / open local destinations'],
+      ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],
-      ['Music tab (desktop)', 'Replay any score you have heard'],
-      ['Rest tab (desktop)', 'Save and return to the title'],
-      ['1–9 / Space in conversation', 'Choose an answer / continue a single answer'],
-      ['Enter (desktop)', 'Say something aloud in the chatbox; Escape returns to the world'],
+      ['Music tab', 'Replay any score you have heard', 'desktop'],
+      ['Rest tab', 'Save and return to the title', 'desktop'],
+      ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
+      ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
       [
         'Click / tap a person or object',
         sailing
@@ -1893,25 +2035,27 @@ export class Interface {
       [
         'World name: Shift+F10 / Menu key',
         'Open Choose Option; ↑ / ↓ selects, Enter confirms, Escape cancels',
+        'desktop',
       ],
       [
         'W A S D / arrow keys',
         sailing ? 'Steer relative to the camera' : 'Move relative to the camera',
+        'desktop',
       ],
-      ['E', 'Interact with a nearby person or place'],
+      ['E', 'Interact with a nearby person or place', 'desktop'],
       ['Middle or right mouse drag / two fingers', 'Rotate the camera'],
       ['Mouse wheel / pinch / zoom buttons', 'Zoom in or out'],
       ['Q / rotate buttons', 'Rotate the view'],
-      ['R', 'Reset the camera'],
-      ['J / I / M', 'Journal / satchel / map'],
-      ['Escape', 'Pause or close a menu'],
+      ['R', 'Reset the camera', 'desktop'],
+      ['J / I / M', 'Journal / satchel / map', 'desktop'],
+      ['Escape', 'Pause or close a menu', 'desktop'],
     ];
     this.show(
       'help',
       this.panelShell(
         'Find your own pace',
         'A LITTLE GUIDANCE',
-        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn't match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
+        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn't match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ' class="desktop-only"' : ''}><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
       ),
     );
   }
@@ -1920,9 +2064,19 @@ export class Interface {
     const reading = this.sceneControls.hidden
       ? undefined
       : this.sceneControls.getBoundingClientRect();
+    const chat = this.root.querySelector<HTMLElement>('.traveler-card')?.getBoundingClientRect();
     this.actions.readingLayout?.(
       reading
-        ? { left: reading.left, top: reading.top, right: reading.right, bottom: reading.bottom }
+        ? {
+            left: reading.left,
+            top: reading.top,
+            right: reading.right,
+            bottom: reading.bottom,
+            chatbox:
+              chat && chat.width && chat.height
+                ? { left: chat.left, top: chat.top, right: chat.right, bottom: chat.bottom }
+                : undefined,
+          }
         : undefined,
     );
     const panel = this.overlay.querySelector<HTMLElement>('.work-panel');
@@ -2033,6 +2187,10 @@ export class Interface {
       if (!result) return;
       const readingUnchanged = body?.scrollTop === readingTop;
       result.textContent = feedback;
+      // The landing plan's own result line gives way while the same words are the feedback.
+      const planned = this.overlay.querySelector<HTMLElement>('.harbor-test-result');
+      if (planned)
+        planned.hidden = !!feedback.trim() && planned.textContent?.trim() === feedback.trim();
       if (!body || focusTaken || !readingUnchanged) return;
       // The temporary empty live region can clamp scrolling or move a browser anchor.
       // Restore the owned position after its text has regained its actual height.
@@ -2298,7 +2456,7 @@ export class Interface {
         esc(view.title),
         'PEOPLE & PLACES',
         (workTarget(state, id)
-          ? '<button class="secondary-button" data-action="work-open" data-value="' +
+          ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
             esc(id) +
             '">Work in the world</button>'
           : '') + view.body,
@@ -2313,19 +2471,13 @@ export class Interface {
       if (local) return local;
     }
     const id = large ? 'large-map-player' : 'minimap-player';
-    const shorePoints = Array.from({ length: 25 }, (_, i) => {
-      const z = 24 - i * 2;
-      return `${(shoreline(z) + 24) * 4},${i * 8}`;
-    }).join(' ');
-    return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of Capernaum"><rect width="192" height="192" fill="#4f7f9a"/><path d="M0 0H${(shoreline(24) + 24) * 4} ${shorePoints
-      .split(' ')
-      .map((p) => `L${p}`)
-      .join(' ')}H0Z" fill="#6c8a41"/><path d="M${(shoreline(24) + 24) * 4} 0 ${shorePoints
-      .split(' ')
-      .map((p) => `L${p}`)
-      .join(
-        ' ',
-      )}" fill="none" stroke="#ddd0a0" stroke-width="8"/>${capernaumMapScenery()}${capernaumMapIcons()
+    // The shore runs on past the map's square as far as the radar reaches.
+    const reach = 192 * MAP_REACH,
+      shorePoints = Array.from({ length: 25 + 24 * MAP_REACH * 2 }, (_, i) => {
+        const y = i * 8 - reach;
+        return `${(shoreline(24 - y / 4) + 24) * 4},${y}`;
+      });
+    return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of Capernaum">${reachRect(MAP_WATER)}<path d="M${-reach} ${-reach}${shorePoints.map((p) => `L${p}`).join('')}H${-reach}Z" fill="#6c8a41"/><path d="M${shorePoints.join('L')}" fill="none" stroke="#ddd0a0" stroke-width="8"/>${capernaumMapScenery()}${capernaumMapIcons()
       .map(
         (i) =>
           `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${(i.at.x + 24) * 4},${(24 - i.at.z) * 4})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,

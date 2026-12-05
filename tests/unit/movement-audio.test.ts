@@ -12,7 +12,10 @@ function stepsOver(distance: number, frames: number) {
 
 it('sounds the same number of footsteps across low and high frame rates', () => {
   expect(stepsOver(12, 20)).toEqual(stepsOver(12, 240));
-  expect(stepsOver(12, 20)).toEqual(Array(9).fill('step'));
+  // Nine strides, each a footstep of whatever ground it lands on (here path, then beach).
+  const steps = stepsOver(12, 20);
+  expect(steps).toHaveLength(9);
+  for (const step of steps) expect(step).toMatch(/^step/);
 });
 
 it('starts a fresh cadence after teleports, reading pauses and region changes', () => {

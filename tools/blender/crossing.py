@@ -3,6 +3,7 @@
 Executed in the isolated procedural workshop after the existing assets.
 """
 # A low pier: landward end +Y, boats moor beside the outer end.
+# (The jetty that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for i in range(11):
     box('landing_board', (0, -.95 + i*.19, .13), (1.8, .17, .11), 'lightwood')
 for x in [-.83, .83]:
@@ -17,7 +18,11 @@ beam('mooring_rope', (-.85, -.96, .48), (-.85, -.5, .16), .025, 'rope')
 export('landing_pier')
 
 def build_reed_bank():
-    """Keep the landmark's stems and footprint, with broad green reed leaves."""
+    """Keep the landmark's stems and footprint, with broad green reed leaves.
+
+    The shipped `reed_bank` is no longer this one: `shore.py` builds a bed of live reeds on wet
+    mud in its place, and the full build runs it later, so its export wins.
+    """
     from shading import bake_vertex_shading
 
     M['reed_seedhead'] = mat('reed_seedhead', (.24, .14, .06))
@@ -86,17 +91,20 @@ def build_reed_bank():
 build_reed_bank()
 
 # Two pale faces with an unmistakable opening; this geometry carries the clue.
+# The shipped `split_rock` is `shore.py`'s: the same shapes, in weathered limestone.
 ico('split_left', (-.56, 0, .78), (.47, .65, .96), 'sandstone')
 ico('split_right', (.56, .12, .91), (.47, .72, 1.12), 'cloth')
 ico('split_base', (0, .25, .06), (1.35, .95, .18), 'stone')
 export('split_rock')
 
 # Long dark headland, used at both map scales. Geometry stays within export bounds.
+# The shipped `cove_headland` is `shore.py`'s, which replaces this one in the full build.
 for i in range(5):
     ico('headland_rock', (0.18*math.sin(i), -2.6+i*1.3, .5 + (i%2)*.22), (1.45, 1.1, 1.1+(i%2)*.2), 'stone')
     ico('headland_cap', (.1, -2.6+i*1.3, 1.2), (.9, .75, .35), 'leafdark')
 export('cove_headland')
 
+# (The cushion that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box('cushion', (0,0,.09), (.66,.5,.18), 'cloth', .06)
 box('cushion_seam', (0,-.255,.09), (.5,.014,.018), 'rope')
 export('boat_cushion')

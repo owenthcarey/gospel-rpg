@@ -1,6 +1,6 @@
 import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
-import { checkArrangement } from './arrangement';
+import { checkArrangement, supplyList } from './arrangement';
 import { SPRING_HINTS } from './channel';
 import { REST_SUPPLIES } from './types';
 export function galileeGoal(s: GameState): StoryGoal | undefined {
@@ -65,7 +65,7 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
         target = 'rest-supplies';
         text =
           'Carry the remaining supplies from the farm rack: ' +
-          REST_SUPPLIES.filter((id) => !r.placed.includes(id)).join(', ') +
+          supplyList(REST_SUPPLIES.filter((id) => !r.placed.includes(id))) +
           '.';
       } else
         text = checkArrangement(r).ready

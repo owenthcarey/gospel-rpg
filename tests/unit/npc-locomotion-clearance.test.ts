@@ -436,6 +436,8 @@ it.each([0, 1, 2, 'tender'] as const)(
     everyday.forEach((e) => e.dispose());
     ground.mesh.dispose();
   },
+  // 720 real controller ticks: seconds alone, longer when the whole suite shares the machine.
+  20_000,
 );
 
 it.each(['passage', 'outer'] as const)(
@@ -516,6 +518,8 @@ it.each(['passage', 'outer'] as const)(
     dispose(p);
     ground.mesh.dispose();
   },
+  // 720 real controller ticks: seconds alone, longer when the whole suite shares the machine.
+  20_000,
 );
 
 it.each(

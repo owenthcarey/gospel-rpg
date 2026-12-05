@@ -766,6 +766,22 @@ describe('scene-owned presence', () => {
       }
     });
   }
+  it('keeps a scene subject above the desktop chatbox and ignores a chatbox off to one side', () => {
+    // The storm's nearest disciple once stood behind the chatbox at the frame's lower left.
+    const chatbox = { left: 0, top: 588, right: 519, bottom: 720 };
+    const panel = { left: 702, top: 137, right: 1253, bottom: 670, chatbox };
+    const area = compositionArea(1280, 720, panel);
+    expect(area.right).toBeLessThanOrEqual(panel.left);
+    expect(area.bottom).toBeLessThanOrEqual(chatbox.top);
+    expect(area.bottom - area.top).toBeGreaterThanOrEqual(720 * 0.45);
+    // A chatbox beneath only a sliver of the area, or one that would leave too little, is left be.
+    expect(compositionArea(1280, 720, { ...panel, chatbox: { ...chatbox, right: 120 } })).toEqual(
+      compositionArea(1280, 720, { ...panel, chatbox: undefined }),
+    );
+    expect(
+      compositionArea(1280, 720, { ...panel, chatbox: { ...chatbox, top: 300 } }).bottom,
+    ).toBeGreaterThan(300);
+  });
   it('animates imported rigs while preserving navigation, supported carrying and an exact camera/pose bookmark', async () => {
     vi.stubGlobal('document', { hidden: false });
     const { scene, camera, canvas } = studio(),
@@ -840,8 +856,20 @@ describe('scene-owned presence', () => {
       const lift = positions[i + 1]! - slope({ x: positions[i]!, z: positions[i + 2]! });
       expect(lift).toBeGreaterThan(0);
       expect(lift).toBeLessThan(0.05);
-      expect(positions[i + 2]!).toBeGreaterThanOrEqual(0);
-      expect(positions[i + 2]!).toBeLessThanOrEqual(5);
+      // Within the way's worn width of its line, ends included.
+      const x = positions[i]!,
+        z = positions[i + 2]!;
+      expect(Math.hypot(x, Math.max(0, -z, z - 5))).toBeLessThan(2 * 0.63 * 1.12 + 0.3);
+    }
+    // Each end is rounded off: past the end, the tread narrows toward the line.
+    for (const end of [-1, 1]) {
+      const past = [];
+      for (let i = 0; i < positions.length; i += 3) {
+        const beyond = end < 0 ? -positions[i + 2]! : positions[i + 2]! - 5;
+        if (beyond > 0.01) past.push({ x: positions[i]!, beyond });
+      }
+      expect(Math.max(...past.map((p) => p.beyond))).toBeGreaterThan(1);
+      for (const p of past.filter((p) => p.beyond > 0.9)) expect(Math.abs(p.x)).toBeLessThan(0.9);
     }
     for (let i = 0; i < indices.length; i += 3) {
       const swatches = [0, 1, 2].map((n) =>

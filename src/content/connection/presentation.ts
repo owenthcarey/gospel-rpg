@@ -1,17 +1,27 @@
 import type { GameState } from '../../game/types';
 import { gateways } from '../campaign/places';
 import { activeInteractables } from '../region';
+import { campaignLayout } from '../campaign/layouts';
 
-/** A small original wayfinding prop beside, never in the middle of, each land passage. */
+/** Whether a passage is a door into or out of a room: its doorway is its own marker. */
+const doorway = (g: (typeof gateways)[number]) =>
+  !!(campaignLayout(g.from)?.inside || campaignLayout(g.to)?.inside);
+
+/**
+ * A small original wayfinding prop beside, never in the middle of, each land passage on the
+ * road. A door has none: a signpost stood in the jamb indoors, and by the door outside.
+ */
 export function passageMarkers(s: GameState) {
   if (s.region === 'galilee-water') return [];
   const available = new Set(activeInteractables(s).map((p) => p.id));
   return gateways
-    .filter((g) => g.from === s.region)
+    .filter((g) => g.from === s.region && !doorway(g))
     .map((g) => ({
       id: g.id,
       x: g.x - 1.3,
       z: g.z,
+      // The signpost's arm points from the middle of the place out through its passage.
+      heading: Math.atan2(-g.z, g.x),
       available: available.has(g.id),
     }));
 }

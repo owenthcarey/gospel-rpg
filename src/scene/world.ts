@@ -1,16 +1,25 @@
 import { ActionFeedback } from './presentation/action';
-import { InteractionFeedback } from './interaction';
+import { InteractionFeedback, examinable } from './interaction';
+import { clearSight } from './sight';
 import { examineText } from '../content/examine';
 import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
 import { WaterPresentation } from './presentation/water';
 import {
+  CROSSING_LAND,
+  ROAD_LAKE,
+  SHORE_BLEND,
+  SHORE_LAND,
+  SHORE_WATER,
+  coastDistance,
+} from '../content/lake/coast';
+import {
   wornPaths,
   flagstoneFloor,
   shorelineBank,
+  cellBand,
   paintGround,
   backdropTerrain,
-  coastMargin,
   groundColor,
   floorHeight,
   type GroundStyle,
@@ -37,9 +46,15 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
-import { stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
+import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline } from './environment/occlusion';
-import { GroundCover, type CoverOptions } from './environment/cover';
+import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
+import { Butterflies, butterflyHomes } from './environment/butterflies';
+import { CropField, inField } from './environment/field';
+import { ThreshingFloor } from './environment/floor';
+import { onFloor } from '../content/floors';
+import { Bees } from './environment/bees';
+import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
@@ -67,6 +82,8 @@ import { GalileeActivity } from './actors/galilee';
 import { localGalileePlaces } from '../content/galilee/places';
 import { RoadActivity } from './actors/road';
 import { isRoadRegion } from '../game/road/types';
+import { CHANNEL_IDS } from '../game/galilee/types';
+import { channelPosition } from '../game/galilee/channel';
 import { roadPlaces } from '../content/road/places';
 import { regions } from '../content/regions';
 import {
@@ -99,19 +116,26 @@ import {
   episodePlaces,
   activeInteractables,
   isLand,
+  JETTY,
   obstacles,
   props,
+  SAND_REACH,
+  CAPERNAUM_SMOKE,
   shoreline,
   trees,
+  underHull,
   type Interactable,
   type Placement,
 } from '../content/region';
 import { distance, findPath, WalkGrid } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
 import { PausedCadence } from './presentation/cadence';
-import { VILLAGE_PATHS } from '../content/terrain';
+import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
 import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
+import { WildlifeActivity } from './actors/wildlife';
+import { CREATURE_TOUCH, waters } from '../content/wildlife';
+import { stackCalls } from '../game/wildlife';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -129,6 +153,8 @@ export interface WorldCallbacks {
   roadCheckpoint: (step: number) => void;
   interact: (id: string) => void;
   notice: (message: string) => void;
+  /** What Examine reads about a person, place or piece of scenery. */
+  examined?: (message: string) => void;
   /** Running or its energy changed by a whole point. */
   run?: (state: RunState) => void;
   /** The session's running state, carried into each newly loaded region. */
@@ -142,6 +168,12 @@ export interface WorldCallbacks {
     walkTarget?: Point,
     /** The traveler's head on screen, for overhead speech. */
     head?: { x: number; y: number },
+  ) => void;
+  /** Where the region's animals stand, for the minimap's yellow dots. */
+  creatures?: (points: Point[]) => void;
+  /** What nearby animals are saying and where on the canvas, for yellow overhead text. */
+  calls?: (
+    lines: { id: string; text: string; key: string; x: number; y: number; level: number }[],
   ) => void;
 }
 /** The shared lifecycle of optional exploration controllers. Ticks keep their own inputs. */
@@ -157,20 +189,6 @@ export interface ScreenLabel {
   visible: boolean;
 }
 
-/** Distance from a point to the nearest path edge (negative on the path). */
-function pathDistance(p: Point, segments: readonly (readonly [Point, Point, number])[]): number {
-  let best = Infinity;
-  for (const [a, b, width] of segments) {
-    const dx = b.x - a.x,
-      dz = b.z - a.z;
-    const t = Math.max(
-      0,
-      Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)),
-    );
-    best = Math.min(best, Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) - width * 0.63);
-  }
-  return best;
-}
 function groundStyle(region: string): GroundStyle {
   if (['galilean-road', 'roadside-farm', 'nain-gate'].includes(region)) return 'dry';
   if (['reed-landing', 'sheltered-cove'].includes(region)) return 'shore';
@@ -200,6 +218,9 @@ export class World {
   private shadow: ShadowGenerator;
   private stage: StageEnvironment;
   private cover?: GroundCover;
+  private butterflies?: Butterflies;
+  private fires?: Fire[];
+  private bees?: Bees[];
   private floor?: GroundMesh;
   private actorGround = (x: number, z: number): number => this.renderedActorHeight(x, z);
   private renderedActorHeight(x: number, z: number): number {
@@ -241,6 +262,13 @@ export class World {
   private walkRamp = 0;
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
+  private fields: CropField[] = [];
+  private floors: ThreshingFloor[] = [];
+  private wildlife?: WildlifeActivity;
+  /** Whether each calling animal was last found in view, and when that was looked at. */
+  private callSight = new Map<string, { at: number; clear: boolean }>();
+  /** The animal the traveler is walking over to pet. */
+  private petting?: string;
   private pendingRotation = 0;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
@@ -347,7 +375,6 @@ export class World {
       floor.metadata = { ground: true };
       this.floor = floor;
       if (this.layout.height) this.conformToGround(floor);
-      if (shore) this.shapeShore(floor);
       if (inside) {
         // Use the same lighting path as the worn surfaces; a diffuse color is
         // clamped before vertex color in StandardMaterial and would make the base brighter.
@@ -365,7 +392,8 @@ export class World {
         paintGround(
           floor,
           groundStyle(initial.region),
-          shore ? (p) => floorHeight(floor, p) > -0.01 : undefined,
+          // Land is what stands above the water, sloping shore and all.
+          shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
           {
             mosaic: ['galilean-road', 'roadside-farm'].includes(initial.region),
             reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
@@ -387,10 +415,15 @@ export class World {
         lane.material = this.material('surrounding-lane-stone', '#555448');
         lane.receiveShadows = true;
         lane.isPickable = false;
-        const doorstep = CreateGround('exterior-doorstep', { width: 2.8, height: 4 }, this.scene);
-        doorstep.position.set(0, -0.02, -8.1);
-        doorstep.material = this.material('doorstep-earth', '#a18f68');
-        doorstep.receiveShadows = true;
+        // The doorstep is a short worn way out of the door, its far end rounded off as every
+        // way outside is, and not a slab cut square into the dark.
+        const doorstep = wornPaths(
+          this.scene,
+          'exterior-doorstep',
+          [[{ x: 0, z: -7.4 }, { x: 0, z: -9.8 }, 2.2]],
+          () => -0.035,
+          ['#a8946b', '#a18f68', '#8f7e5a'],
+        );
         doorstep.isPickable = false;
       }
       if (inside)
@@ -417,10 +450,21 @@ export class World {
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
-        const lake = CreateGround('distant-galilee', { width: 80, height: 38 }, this.scene);
-        lake.position.set(53, -0.13, -20);
-        lake.material = this.material('distant-lake-blue', '#80aaa9');
-        lake.isPickable = false;
+        // The lake below the road to the east, in the same painted water as on its shores. Its
+        // level meets the road's falling ground along the contour, x 18 m to the south, curving
+        // east to close a metre north of the road's middle; land boxes along that contour band
+        // its shallows and lay its foam at the bank.
+        this.water = new WaterPresentation(this.scene, {
+          name: 'distant-galilee',
+          width: 84,
+          depth: 47,
+          x: 55,
+          z: -21.5,
+          y: ROAD_LAKE.level,
+          land: ROAD_LAKE.land,
+          blend: ROAD_LAKE.blend,
+        });
+        this.stage.attachWater(this.water);
       }
       this.camera.lowerRadiusLimit = this.layout.camera.min;
       this.camera.upperRadiusLimit = this.layout.camera.max;
@@ -432,6 +476,8 @@ export class World {
         size: 280,
         style: 'village',
         water: (p) => p.x > shoreline(p.z) - 0.6,
+        // The beach runs on past the village to the north and south.
+        sand: (p) => p.x > shoreline(p.z) - SAND_REACH,
       });
       this.makeWater();
       this.makePaths();
@@ -473,18 +519,61 @@ export class World {
         const node = this.place(p, p.interactionId);
         node.position.y = groundHeight(this.state.region, p) + (p.y ?? 0);
         node.scaling.x *= p.scaleX ?? 1;
+        if (p.examine)
+          for (const mesh of node.getChildMeshes())
+            if (mesh.metadata) mesh.metadata.examine = p.examine;
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
-        if (p.asset === 'oven')
+        if (p.asset === 'oven') {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 1.25, p.z), 0.7);
+          (this.fires ??= []).push(
+            new Fire(this.scene, ovenMouth(p), node.position.y + 0.3, {
+              size: 0.55,
+              reach: 1,
+              floor: node.position.y + 0.14,
+              facing: p.rotation ?? 0,
+              thrown: 0.45,
+              flat: true,
+            }),
+          );
+        }
+        if (p.asset === 'lampstand')
+          (this.fires ??= []).push(
+            new Fire(this.scene, lampWick(p), node.position.y + 1.03, {
+              size: 0.22,
+              reach: 1.45,
+              floor: node.position.y,
+              facing: p.rotation ?? 0,
+              thrown: 0.9,
+            }),
+          );
+        if (p.asset === 'beehive')
+          (this.bees ??= []).push(new Bees(this.scene, p, node.position.y));
+        if (p.asset === 'campfire') {
+          (this.fires ??= []).push(new Fire(this.scene, p, node.position.y));
+          this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 0.75, p.z), 0.6);
+        }
+      }
+      for (const smoke of this.layout.smoke ?? [])
+        this.stage.atmosphere.addSmoke(
+          new Vector3(smoke.x, groundHeight(this.state.region, smoke) + smoke.y, smoke.z),
+          smoke.scale,
+        );
+      for (const field of this.layout.fields ?? []) {
+        const sown = new CropField(this.library, field, (p) => groundHeight(this.state.region, p));
+        this.fields.push(sown);
+        this.cleanup.push(() => sown.dispose());
+      }
+      for (const floor of this.layout.floors ?? []) {
+        const laid = new ThreshingFloor(this.library, floor, (p) =>
+          groundHeight(this.state.region, p),
+        );
+        this.floors.push(laid);
+        this.cleanup.push(() => laid.dispose());
       }
     } else {
       for (const p of [...buildings, ...trees, ...props]) this.place(p);
-      // Courtyard ovens behind two homes: a quiet sign of an ordinary morning.
-      for (const [x, z] of [
-        [-10.5, 7.5],
-        [-16, -7],
-      ])
-        this.stage.atmosphere.addSmoke(new Vector3(x!, 0.9, z!), 0.9);
+      for (const { x, z, y, scale } of CAPERNAUM_SMOKE)
+        this.stage.atmosphere.addSmoke(new Vector3(x, y, z), scale);
     }
     for (const person of this.layout
       ? isLakeRegion(this.state.region)
@@ -511,9 +600,14 @@ export class World {
     for (let i = 0; i < (this.layout ? 0 : 30); i++) {
       const z = -24 + i * 1.7;
       const x = shoreline(z) - 0.1 + Math.sin(i * 3) * 0.45;
-      if (hulls.some((hull) => Math.hypot(hull.x - x, hull.z - z) < 1.7)) continue;
-      // Nor on the jetty's planks (makeDocks: x 7.7–13.1, z 2.8 ± 0.9).
-      if (x > 7.4 && x < 13.4 && Math.abs(z - 2.8) < 1.2) continue;
+      if (hulls.some((hull) => underHull(hull, { x, z }, 0.45))) continue;
+      // Nor on the jetty's planks.
+      if (
+        x > JETTY.minX - 0.3 &&
+        x < JETTY.maxX + 0.3 &&
+        Math.abs(z - JETTY.z) < JETTY.depth / 2 + 0.3
+      )
+        continue;
       const model = this.library.instantiate(i % 3 === 0 ? 'reeds' : 'rock', 'shore-detail-' + i);
       model.root.position.set(x, 0, z);
       model.root.scaling.setAll(0.45 + (i % 4) * 0.16);
@@ -525,6 +619,15 @@ export class World {
     if (this.state.region === 'capernaum')
       this.harbor = new HarborPresentation(this.scene, this.library);
     this.everyday = new EverydayActivity(this.library, this.actors, this.state, this.actorGround);
+    this.wildlife = new WildlifeActivity(
+      this.library,
+      this.state.region as ExplorationRegion,
+      (p) => this.grid.walkable(p),
+      this.actorGround,
+      (root, radius, length) => this.stage.contact.add(root, radius, length),
+      waters[this.state.region as ExplorationRegion],
+      (from, to) => smoothPath(this.grid, from, findPath(this.grid, from, to)),
+    );
     this.workView = new WorkPresentation(this.scene, this.camera, this.canvas);
     this.player = new TransformNode('player', this.scene);
     const playerModel = this.library.instantiate('traveler', 'traveler');
@@ -607,7 +710,20 @@ export class World {
     this.update(this.state);
     this.setPosition(this.position, true);
     const cover = this.coverOptions();
-    if (cover) this.cover = new GroundCover(this.library, cover);
+    if (cover) {
+      this.cover = new GroundCover(this.library, cover);
+      // Butterflies keep to the same flowers at either quality, so they are chosen from the
+      // full scatter and only inside the ground the traveler can reach.
+      const flowers = coverPlacements(cover, 'high').flowers.map((m) => {
+        const at = m.getTranslation();
+        return { x: at.x, z: at.z };
+      });
+      this.butterflies = new Butterflies(
+        this.scene,
+        butterflyHomes(flowers, (p) => this.grid.walkable(p)),
+        (p) => groundHeight(this.state.region, p),
+      );
+    }
     await this.scene.whenReadyAsync();
   }
   /** Ground cover grows on open land only: never on paths, water, sand or blocked cells. */
@@ -623,7 +739,7 @@ export class World {
         height,
         pathDistance: (p) => pathDistance(p, VILLAGE_PATHS),
         allowed: (p) =>
-          p.x < shoreline(p.z) - 3 &&
+          p.x < shoreline(p.z) - SAND_REACH &&
           p.x > -44 &&
           p.z > -36 &&
           p.z < 42 &&
@@ -632,6 +748,17 @@ export class World {
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
+    const hearths = layout.decor.filter((d) => d.asset === 'campfire');
+    // The spring's channels and its two basins (placed in `actors/galilee.ts`), whose beds are
+    // dressed stone; the channels' cells are walkable, so the traveler can turn them.
+    const stonework =
+      region === 'galilean-road'
+        ? [
+            ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
+            { x: 8, z: -5, half: 0.95 },
+            { x: 8, z: -9, half: 0.95 },
+          ]
+        : [];
     return {
       radius: 26,
       seed: region.length,
@@ -641,6 +768,15 @@ export class World {
       allowed: (p) => {
         if (shore && this.floor && floorHeight(this.floor, p) < -0.01) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
+        // Nothing grows on the trodden, scorched ground round a fire.
+        if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;
+        // Nor in a sown field, where the weeds are pulled, nor on its ploughed edge.
+        if (layout.fields?.some((field) => inField(field, p, 0.5))) return false;
+        // Nor on a threshing floor, which is swept, nor against its kerb.
+        if (layout.floors?.some((floor) => onFloor(floor, p, 0.45))) return false;
+        // Nor in the spring's channels and basins.
+        if (stonework.some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half))
+          return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -653,35 +789,22 @@ export class World {
       width: 160,
       depth: 160,
       z: afloat ? 0 : -60,
-      y: afloat ? -0.04 : -0.12,
+      y: afloat ? -0.04 : SHORE_WATER,
       interactive: afloat,
-      land: afloat
-        ? [
-            { x: -40, z: 0, halfX: 18, halfZ: 50 },
-            { x: 40, z: 0, halfX: 18, halfZ: 50 },
-            { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
-          ]
-        : [
-            { x: 0, z: 3, halfX: 14, halfZ: 11 },
-            { x: 0, z: 513, halfX: 1000, halfZ: 500 },
-          ],
+      land: afloat ? CROSSING_LAND : SHORE_LAND,
       coast: 1,
+      // The landing's land meets the far shore's in a bay; round it as the floor below is rounded.
+      blend: afloat ? 0 : SHORE_BLEND,
     });
     this.stage.attachWater(this.water);
     if (afloat) {
       // Banks and the islet share the water shader's irregular coast, so foam meets real land.
-      const box = (p: Point, cx: number, cz: number, hx: number, hz: number) => {
-        const ex = Math.abs(p.x - cx) - hx,
-          ez = Math.abs(p.z - cz) - hz;
-        return Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) + Math.min(Math.max(ex, ez), 0);
-      };
-      const land = (p: Point) =>
-        Math.min(box(p, -40, 0, 18, 50), box(p, 40, 0, 18, 50), box(p, -5, 3, 2.5, 2)) -
-          coastMargin(p) <
-        0;
+      const coast = (p: Point) => coastDistance('galilee-water', p)!;
+      const land = (p: Point) => coast(p) < 0;
       for (const [x, z, width, depth] of [
-        [-42, 0, 44, 110],
-        [42, 0, 44, 110],
+        // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
+        [-41, 0, 46, 110],
+        [41, 0, 46, 110],
         [-5, 3, 12, 11],
       ] as const) {
         const bank = CreateGround(
@@ -694,7 +817,14 @@ export class World {
         for (let i = 0; i < positions.length; i += 3) {
           const p = { x: positions[i]! + x, z: positions[i + 2]! + z };
           const inland = Math.max(0, Math.abs(p.x) - 26);
-          positions[i + 1] = land(p) ? 0.02 + Math.min(1.6, inland * 0.12) : -0.4;
+          // Height follows the distance to the coast, so the water line crosses each cell where
+          // the shader's own coast is, inside its foam, rather than stepping along the grid.
+          // Inland it rises evenly over more than a cell's diagonal, so no cell the waterline
+          // crosses holds the turn to level ground.
+          const c = coast(p);
+          const beach =
+            c < 0 ? -0.04 + 0.1 * Math.min(1, -c / 1.8) : Math.max(-0.4, -0.04 - c * 0.3);
+          positions[i + 1] = beach + Math.min(1.6, inland * 0.12);
         }
         const normals: number[] = [];
         VertexData.ComputeNormals(positions, bank.getIndices()!, normals);
@@ -773,6 +903,7 @@ export class World {
       this.connection,
       this.galilee,
       this.everyday,
+      this.wildlife,
       harbor && { update: (state: GameState) => harbor.update(state.harbor) },
     ];
     return all.filter((a): a is WorldActivity => Boolean(a));
@@ -821,7 +952,7 @@ export class World {
     return anchor;
   }
   private registerOccluder(asset: string, anchor: TransformNode): void {
-    const foliage = ['olive', 'cypress', 'palm'].includes(asset);
+    const foliage = (FADING_FOLIAGE as readonly string[]).includes(asset);
     if (
       foliage ||
       ['house', 'house_large', 'market', 'farm_shelter', 'door_awning'].includes(asset)
@@ -854,26 +985,6 @@ export class World {
   }
 
   /** Slope unwalkable floor down under the lake so the water meets a real bank. */
-  private shapeShore(mesh: Mesh): void {
-    const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
-    // Land continues behind the landing; only its lake-facing sides fall away.
-    const land = (p: Point) => this.layout!.terrain(p) || p.z > 13;
-    for (let i = 0; i < positions.length; i += 3) {
-      const p = { x: positions[i]!, z: positions[i + 2]! };
-      if (land(p)) continue;
-      let nearest = 7;
-      for (let dz = -6; dz <= 6; dz += 0.5)
-        for (let dx = -6; dx <= 6; dx += 0.5)
-          if (land({ x: p.x + dx, z: p.z + dz })) nearest = Math.min(nearest, Math.hypot(dx, dz));
-      const beyond = nearest - coastMargin(p);
-      positions[i + 1] = beyond <= 0 ? 0 : -0.55 * Math.min(1, beyond / 2.5);
-    }
-    const normals: number[] = [];
-    VertexData.ComputeNormals(positions, mesh.getIndices()!, normals);
-    mesh.setVerticesData(VertexBuffer.PositionKind, positions);
-    mesh.setVerticesData(VertexBuffer.NormalKind, normals);
-    mesh.refreshBoundingInfo();
-  }
   private conformToGround(mesh: Mesh, offset = 0): void {
     const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
     const world = mesh.computeWorldMatrix(true);
@@ -895,24 +1006,32 @@ export class World {
       indices: number[] = [],
       colors: number[] = [];
     const sand = Color3.FromHexString('#b8a882');
+    // Each 2 m cell is cut at the sand's inland edge as well as at the water's, so the beach
+    // follows the shore in a smooth band rather than stepping cell by cell.
+    const band = (
+      x: number,
+      z: number,
+      from: [number, number],
+      to: [number, number],
+      color: Color3,
+    ) => {
+      const piece = cellBand(x, z, 2, from, to);
+      if (!piece) return;
+      const base = positions.length / 3;
+      for (const [px, pz] of piece) {
+        positions.push(px, 0, pz);
+        colors.push(color.r, color.g, color.b, 1);
+      }
+      // A fan over the convex piece, its corners in the cell's own order, which winds as
+      // Babylon's left-handed front faces do when viewed from above.
+      for (let k = 1; k < piece.length - 1; k++) indices.push(base, base + k, base + k + 1);
+    };
     for (let z = -36; z < 42; z += 2) {
       for (let x = -42; x < 12; x += 2) {
-        const edge0 = shoreline(z),
-          edge1 = shoreline(z + 2);
-        if (x > edge0 && x > edge1) continue;
-        const left0 = Math.min(x, edge0),
-          right0 = Math.min(x + 2, edge0);
-        const left1 = Math.min(x, edge1),
-          right1 = Math.min(x + 2, edge1);
-        const base = positions.length / 3;
-        positions.push(left0, 0, z, right0, 0, z, left1, 0, z + 2, right1, 0, z + 2);
-        // Babylon's left-handed front faces wind clockwise when viewed from above.
-        indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-        const color =
-          x > edge0 - 3
-            ? sand.scale(0.96 + this.random(x * 7 + z * 13) * 0.08)
-            : groundColor({ x: x + 1, z: z + 1 }, 'village');
-        for (let i = 0; i < 4; i++) colors.push(color.r, color.g, color.b, 1);
+        const edge: [number, number] = [shoreline(z), shoreline(z + 2)],
+          beach: [number, number] = [edge[0] - SAND_REACH, edge[1] - SAND_REACH];
+        band(x, z, [-Infinity, -Infinity], beach, groundColor({ x: x + 1, z: z + 1 }, 'village'));
+        band(x, z, beach, edge, sand.scale(0.96 + this.random(x * 7 + z * 13) * 0.08));
       }
     }
     const mesh = new Mesh('walkable-terrain', this.scene),
@@ -958,27 +1077,83 @@ export class World {
 
   private makePaths(): void {
     wornPaths(this.scene, 'village-footpaths', VILLAGE_PATHS);
-    const pebbleMat = this.material('path-pebbles', '#b9ab83');
-    const pebbles: Mesh[] = [];
+    // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
+    const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>
+      Color3.FromHexString(hex),
+    );
+    const positions: number[] = [],
+      indices: number[] = [],
+      colors: number[] = [];
+    const facet = (
+      a: number[],
+      b: number[],
+      c: number[],
+      color: Color3,
+      cx: number,
+      cz: number,
+    ) => {
+      const u = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!],
+        v = [c[0]! - a[0]!, c[1]! - a[1]!, c[2]! - a[2]!];
+      const n = [
+        u[1]! * v[2]! - u[2]! * v[1]!,
+        u[2]! * v[0]! - u[0]! * v[2]!,
+        u[0]! * v[1]! - u[1]! * v[0]!,
+      ];
+      const out = [(a[0]! + b[0]! + c[0]!) / 3 - cx, 0.4, (a[2]! + b[2]! + c[2]!) / 3 - cz];
+      // Babylon's front faces wind so this cross product points into the stone.
+      const flip = n[0]! * out[0]! + n[1]! * out[1]! + n[2]! * out[2]! > 0;
+      const base = positions.length / 3;
+      for (const corner of flip ? [a, c, b] : [a, b, c])
+        positions.push(corner[0]!, corner[1]!, corner[2]!);
+      indices.push(base, base + 1, base + 2);
+      for (let k = 0; k < 3; k++) colors.push(color.r, color.g, color.b, 1);
+    };
     for (let i = 0; i < 48; i++) {
-      const x = -4 + this.random(i + 33) * 2.5,
-        z = -22 + this.random(i + 61) * 43;
-      const stone = CreateBox(
-        `path-stone-${i}`,
-        {
-          width: 0.14 + this.random(i) * 0.19,
-          height: 0.035,
-          depth: 0.1 + this.random(i + 6) * 0.18,
-        },
-        this.scene,
-      );
-      stone.position.set(x, 0.034, z);
-      stone.rotation.y = i;
-      stone.material = pebbleMat;
-      stone.isPickable = false;
-      pebbles.push(stone);
+      const cx = -4 + this.random(i + 33) * 2.5,
+        cz = -22 + this.random(i + 61) * 43;
+      const rx = 0.05 + this.random(i) * 0.06,
+        rz = 0.04 + this.random(i + 6) * 0.05,
+        height = 0.035 + this.random(i + 9) * 0.03,
+        turn = i * 1.7,
+        sides = 6 + (i % 2);
+      const tone = tones[i % tones.length]!.scale(0.94 + this.random(i + 14) * 0.1);
+      const ring = (radius: number, y: number, seed: number) =>
+        Array.from({ length: sides }, (_, k) => {
+          const angle = turn + (k / sides) * Math.PI * 2,
+            wobble = radius * (0.85 + this.random(i * 13 + k + seed) * 0.3);
+          return [cx + Math.cos(angle) * rx * wobble, y, cz + Math.sin(angle) * rz * wobble];
+        });
+      // Sunk a little below the ground, shouldered, with an off-centre crown.
+      const foot = ring(1, -0.01, 0),
+        shoulder = ring(0.8, height * 0.6, 40),
+        crown = [cx + rx * 0.15, height, cz - rz * 0.1];
+      for (let k = 0; k < sides; k++) {
+        const next = (k + 1) % sides,
+          side = tone.scale(0.82 + this.random(i * 7 + k) * 0.08);
+        facet(foot[k]!, foot[next]!, shoulder[k]!, side, cx, cz);
+        facet(foot[next]!, shoulder[next]!, shoulder[k]!, side, cx, cz);
+        facet(
+          shoulder[k]!,
+          shoulder[next]!,
+          crown,
+          tone.scale(1.02 + this.random(i * 5 + k) * 0.06),
+          cx,
+          cz,
+        );
+      }
     }
-    this.mergeStatic(pebbles, 'path-stones');
+    const pebbles = new Mesh('path-stones', this.scene),
+      data = new VertexData();
+    data.positions = positions;
+    data.indices = indices;
+    data.colors = colors;
+    const normals: number[] = [];
+    VertexData.ComputeNormals(positions, indices, normals);
+    data.normals = normals;
+    data.applyToMesh(pebbles);
+    pebbles.material = this.material('path-pebbles', '#ffffff');
+    pebbles.isPickable = false;
+    pebbles.receiveShadows = true;
   }
 
   /** Preserve static same-material geometry in one submission. No actor or GLB source is instanced. */
@@ -1003,7 +1178,7 @@ export class World {
         { width: 0.34, height: 0.12, depth: 1.75 },
         this.scene,
       );
-      plank.position.set(7.7 + i * 0.35, 0.04, 2.8);
+      plank.position.set(7.7 + i * 0.35, 0.04, JETTY.z);
       plank.material = wood;
       plank.isPickable = false;
       plank.receiveShadows = true;
@@ -1044,7 +1219,24 @@ export class World {
       walk,
       movementLabel: this.state.region === 'galilee-water' ? 'Steer here' : 'Walk here',
       examine: (place) => examineText(place, this.state),
+      touch: (mesh) => {
+        const animal = this.wildlife?.owner(mesh);
+        const touch = animal && CREATURE_TOUCH[animal.asset];
+        if (!animal || !touch || this.travelerBoat) return undefined;
+        return {
+          verb: touch.verb,
+          act: (click) => {
+            this.callbacks.manualMove?.();
+            if (this.pet(animal.id) && click) this.interactionFeedback?.accepted('object', click);
+          },
+        };
+      },
+      touchable: (mesh) => {
+        const animal = this.travelerBoat ? undefined : this.wildlife?.owner(mesh);
+        return !!animal && !!CREATURE_TOUCH[animal.asset];
+      },
       notice: this.callbacks.notice,
+      examined: this.callbacks.examined,
       cancelTap: () => this.explorationInput?.cancelTap(),
     });
     this.explorationInput = bindExplorationInput({
@@ -1055,6 +1247,11 @@ export class World {
       navigate,
       manualMove: this.callbacks.manualMove,
       walk,
+      touch: (click, within) => {
+        const living = this.interactionFeedback?.touchAt(click.x, click.y, within);
+        living?.act(click);
+        return !!living;
+      },
       nearest: () => this.nearest()?.id,
       resetCamera: () => this.resetCamera(),
       notice: this.callbacks.notice,
@@ -1062,6 +1259,66 @@ export class World {
     this.cleanup.push(() => this.explorationInput?.dispose());
   }
 
+  /**
+   * Walk over to an animal and reach out to it. Cosmetic: the animal waits while the
+   * traveler comes, and nothing about it is saved.
+   */
+  pet(id: string): boolean {
+    const at = this.wildlife?.at(id);
+    if (this.paused || this.travelerBoat || !at) return false;
+    this.clearSeatedAction();
+    const reach = this.wildlife!.reach(id);
+    if (distance(this.position, at) < reach) {
+      this.stop();
+      this.finishPet(id);
+      return true;
+    }
+    const path = smoothPath(
+      this.grid,
+      this.position,
+      approachPath(this.grid, this.position, at, reach),
+    );
+    if (!path.length) {
+      this.callbacks.notice('There is no clear path to it.');
+      return false;
+    }
+    // Only now is another animal the traveler was on the way to let go: one that cannot
+    // be reached does not cost the walk to the first.
+    this.dropPet();
+    this.path = path;
+    this.destination = undefined;
+    this.petting = id;
+    this.wildlife?.hold(id, 40);
+    const end = path.at(-1)!;
+    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.setEnabled(true);
+    this.showRoute();
+    return true;
+  }
+  /** Going somewhere else instead: the animal is free to wander again. */
+  private dropPet(): void {
+    if (this.petting) this.wildlife?.hold(this.petting, 1);
+    this.petting = undefined;
+  }
+  private finishPet(id: string): void {
+    const at = this.wildlife?.at(id);
+    const animal = this.wildlife?.kind(id);
+    const touch = animal && CREATURE_TOUCH[animal];
+    if (!at || !touch) return;
+    if (distance(this.position, at) > 2.6) {
+      this.callbacks.notice('It has wandered off.');
+      return;
+    }
+    this.face(at);
+    if (touch.flees) this.wildlife?.startle(id, this.position);
+    else {
+      this.wildlife?.hold(id, 5);
+      this.wildlife?.speak(id);
+      // Stoop for the small ones; a donkey's nose is at hand height.
+      this.emote(animal === 'donkey' ? 'Use' : 'PickUp');
+    }
+    this.callbacks.notice(touch.text);
+  }
   walkTo(target: Point): boolean {
     if (this.paused) return false;
     const path = smoothPath(this.grid, this.position, findPath(this.grid, this.position, target));
@@ -1076,6 +1333,7 @@ export class World {
     this.clearSeatedAction();
     this.path = path;
     this.destination = undefined;
+    this.dropPet();
     const end = path.at(-1)!;
     this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
@@ -1093,6 +1351,7 @@ export class World {
       return;
     }
     this.clearSeatedAction();
+    this.dropPet();
     if (distance(this.position, target) < 2.35) {
       this.stop();
       this.face(target);
@@ -1164,6 +1423,8 @@ export class World {
   }
   stop(cancelSeat = true): void {
     if (cancelSeat) this.clearSeatedAction();
+    // An animal waiting to be reached is waiting for a walk that has just ended.
+    this.dropPet();
     this.walkRamp = 0;
     this.path = [];
     this.destination = undefined;
@@ -1516,6 +1777,7 @@ export class World {
         if ((id !== 'amos' || !this.neighborhood) && !this.everyday?.owns(id))
           actor.tick(dt, this.reducedMotion);
       this.everyday?.tick(dt, this.position);
+      this.wildlife?.tick(dt, this.travelerBoat ? undefined : this.position);
       const dx =
         Number(this.keys.has('d') || this.keys.has('arrowright')) -
         Number(this.keys.has('a') || this.keys.has('arrowleft'));
@@ -1525,10 +1787,12 @@ export class World {
       const beforeMove = this.position;
       const runPace = this.runPace;
       let moving = false;
+      let reached: string | undefined;
       if ((dx || dz) && !this.seatedAction) {
         if (this.path.length) this.routeDots.forEach((dot) => dot.setEnabled(false));
         this.path = [];
         this.destination = undefined;
+        this.dropPet();
         this.marker.setEnabled(false);
         const forward = new Vector3(-Math.cos(this.camera.alpha), 0, -Math.sin(this.camera.alpha));
         const right = new Vector3(forward.z, 0, -forward.x);
@@ -1568,6 +1832,8 @@ export class World {
             this.face(target);
             this.callbacks.interact(target.id);
           }
+          reached = this.petting;
+          this.petting = undefined;
         }
       }
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;
@@ -1589,6 +1855,9 @@ export class World {
       if (travelSpeed > 0 && !this.seatedAction && this.actorPlayer.performing)
         this.actorPlayer.cancelAction();
       this.poseTraveler(moving && !this.paused, dt, travelSpeed);
+      // Only now, with the walk over: started any sooner, the stoop would be cancelled above
+      // as work the traveler was walking away from.
+      if (reached) this.finishPet(reached);
       const target = this.cameraTarget();
       if (this.reducedMotion) this.camera.target.copyFrom(target);
       else Vector3.LerpToRef(this.camera.target, target, 1 - Math.exp(-dt * 3), this.camera.target);
@@ -1602,9 +1871,17 @@ export class World {
         !this.travelerBoat && !this.workView?.active
           ? this.conversationView?.occlusionAnchors
           : undefined;
+    this.wildlife?.clearSight(cameraPoint, participants);
     for (const o of this.occluders) {
+      // Leaves low across the near corners of a dialogue shot fade as well.
       const blocks = participants
-        ? participants.some((point) => this.scenerySightline.blocks(o.meshes, cameraPoint, point))
+        ? participants.some((point) =>
+            this.scenerySightline.blocks(o.meshes, cameraPoint, point),
+          ) ||
+          (o.kind === 'foliage' &&
+            this.scenerySightline.foreground(o.meshes, cameraPoint, participants, (mesh) =>
+              this.camera.isInFrustum(mesh),
+            ))
         : this.scenerySightline.blocks(o.meshes, cameraPoint, focus);
       // Live dialogue needs a clearer window through leaves to frame both people.
       // Architecture and fabric retain their existing fade.
@@ -1669,9 +1946,14 @@ export class World {
     }
     this.water?.tick(this.time, this.reducedMotion);
     this.fishingSpot?.tick(this.time, this.reducedMotion);
+    this.butterflies?.tick(this.time, this.reducedMotion);
+    for (const fire of this.fires ?? []) fire.tick(this.time, this.reducedMotion);
+    for (const bees of this.bees ?? []) bees.tick(this.time, this.reducedMotion);
     this.water?.setRipples([
       ...this.hullRipples(),
       ...(this.fishingSpot ? [this.fishingSpot.ripple()] : []),
+      // Ducks take whatever ripple slots the hulls leave.
+      ...(this.wildlife?.ripples() ?? []),
     ]);
     this.actionFeedback?.tick(
       Math.min(elapsed, 0.1),
@@ -1731,6 +2013,28 @@ export class World {
   flushFrame(): void {
     if (this.active && this.player) this.publishFrame();
   }
+  /**
+   * A word over an animal behind a house would hang on the roof, so one is shown only while
+   * no scenery stands between the camera and the animal. Looked at a few times a second.
+   */
+  private callInSight(id: string, at: Vector3): boolean {
+    const now = performance.now();
+    let sight = this.callSight.get(id);
+    if (!sight || now - sight.at > 300) {
+      sight = {
+        at: now,
+        clear: clearSight(
+          this.scene,
+          this.camera.globalPosition,
+          at,
+          // Drawn scenery only: the undrawn targets of small effects hide nothing.
+          (mesh) => mesh.isVisible && Boolean(examinable(mesh)) && !this.wildlife?.owner(mesh),
+        ),
+      };
+      this.callSight.set(id, sight);
+    }
+    return sight.clear;
+  }
   /** Hand the HUD this frame's position, labels and heading; every 45 ms while rendering. */
   private publishFrame(): void {
     this.lastFrame = performance.now();
@@ -1783,6 +2087,104 @@ export class World {
       this.scene.getTransformMatrix(),
       this.camera.viewport.toGlobal(width, height),
     );
+    this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
+    this.callbacks.calls?.(
+      stackCalls(
+        (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, key, at, level }) => {
+          const v = Vector3.Project(
+            at,
+            Matrix.Identity(),
+            this.scene.getTransformMatrix(),
+            this.camera.viewport.toGlobal(width, height),
+          );
+          const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
+          return onScreen && this.callInSight(id, at)
+            ? [
+                {
+                  id,
+                  text,
+                  key,
+                  level,
+                  x: (v.x / width) * rect.width,
+                  y: (v.y / height) * rect.height,
+                },
+              ]
+            : [];
+        }),
+      ),
+    );
+    const animal = this.wildlife?.nearest(this.position);
+    if (animal) {
+      const at = Vector3.Project(
+        animal.middle,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // Where the nearest animal is on the page, so a browser check can point at it.
+      this.setData(
+        'nearestAnimal',
+        `${animal.asset} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('nearestAnimal', '');
+    const butterfly = this.butterflies?.targets.reduce<Vector3 | undefined>(
+      (best, target) =>
+        !best ||
+        Vector3.DistanceSquared(target.position, this.player.position) <
+          Vector3.DistanceSquared(best, this.player.position)
+          ? target.position
+          : best,
+      undefined,
+    );
+    if (butterfly) {
+      const at = Vector3.Project(
+        butterfly,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // How many butterflies the region has, and where the nearest is on the page.
+      this.setData(
+        'butterflies',
+        `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('butterflies', '0');
+    // How many bees the region has, and where the first of them is in the world just now.
+    const swarm = this.bees?.[0];
+    this.setData(
+      'bees',
+      swarm
+        ? `${this.bees!.reduce((n, b) => n + b.count, 0)} ${swarm.matrices[12]!.toFixed(2)} ${swarm.matrices[13]!.toFixed(2)} ${swarm.matrices[14]!.toFixed(2)}`
+        : '0',
+    );
+    const sown = this.fields.find((field) => field.target);
+    if (sown) {
+      const at = Vector3.Project(
+        sown.target!.position,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // What stands in the region's field, and where the middle of it is on the page.
+      this.setData(
+        'field',
+        `${sown.field.crop} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('field', '');
+    const laid = this.floors[0];
+    if (laid) {
+      const at = Vector3.Project(
+        laid.mark,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      // The region's threshing floor, and where a clear spot on it is on the page.
+      this.setData(
+        'floor',
+        `${laid.floor.kind} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('floor', '');
     this.callbacks.frame(
       this.position,
       labels,
@@ -1952,6 +2354,11 @@ export class World {
     this.cleanup.forEach((fn) => fn());
     for (const activity of this.activities()) activity.dispose?.();
     this.cover?.dispose();
+    this.butterflies?.dispose();
+    for (const fire of this.fires ?? []) fire.dispose();
+    this.fires = undefined;
+    for (const bees of this.bees ?? []) bees.dispose();
+    this.bees = undefined;
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();

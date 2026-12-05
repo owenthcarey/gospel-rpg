@@ -66,12 +66,10 @@ describe('scoop Examine follows the earned physical location', () => {
       const rack = activeInteractables(state).find((place) => place.id === 'spring-tools')!;
       const text = examineText(rack, state);
       if (state.campaign.carrying === 'channel-scoop') {
-        expect(text).toBe(
-          'The scoop rack: The low rack is empty. The wooden scoop is in your hands.',
-        );
+        expect(text).toBe('The low rack is empty. The wooden scoop is in your hands.');
         expect(text).not.toContain('lies on');
       } else {
-        expect(text).toBe('The scoop rack: A wooden scoop lies on a low rack beside the channel.');
+        expect(text).toBe('A wooden scoop lies on a low rack beside the channel.');
         expect(text).toBe(examineText(rack));
         expect(text).not.toContain('empty');
       }

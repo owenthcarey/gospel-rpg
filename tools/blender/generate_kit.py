@@ -74,6 +74,7 @@ box("upper_roof", (.8, .55, 4.52), (2.6, 2.5, .15), "roof", .03)
 export("house_large")
 
 # A striped cloth market canopy, produce baskets, and a simple counter.
+# (The market stall that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for x in [-1.5, 1.5]:
     for y in [-.9, .9]:
         beam("canopy_post", (x, y, 0), (x, y, 2.4), .065, "wood")
@@ -142,13 +143,16 @@ for i in range(11):
 for i in range(7):
     beam("net_weft", (-1,0,.45+i*.185),(1,0,.45+i*.185),.012,"rope")
 export("nets")
+# (The drying rack that ships is the crops kit's, `crops.py`, which the full build runs later.)
 
+# (The crate that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("crate", (0,0,.36), (.72,.66,.72), "wood", .02)
 for z in [.07,.35,.65]:
     box("crate_plank", (0,-.34,z), (.75,.06,.16), "lightwood")
     box("crate_plank", (.38,0,z), (.06,.69,.16), "lightwood")
 export("crate")
 
+# (The amphora that ships is the crops kit's, `crops.py`, which the full build runs later.)
 cone("jar_foot", (0,0,.12), .18,.24,.24,"terra",10)
 cone("jar_body", (0,0,.42), .24,.31,.42,"terra",10)
 cone("jar_shoulder", (0,0,.72), .31,.13,.20,"terra",10)
@@ -169,6 +173,7 @@ export("reeds")
 ico("shore_stone",(0,0,.25),(.65,.52,.46),"sandstone")
 export("rock")
 
+# (The well that ships is the walls kit's, `walls.py`, which the full build runs later.)
 for i in range(10):
     a=i*math.tau/10
     o=box("well_stone",(math.cos(a)*.64,math.sin(a)*.64,.48),(.44,.31,.8),"sandstone",.03)
@@ -221,10 +226,12 @@ person("terra","cloth")
 export("john")
 
 # Portable props, kept separate so state and animation can change their placement.
+# (The oar that ships is the crops kit's, `crops.py`, which the full build runs later.)
 beam("oar_shaft", (0,-1.3,0),(0,1.1,0),.035,"lightwood")
 box("oar_blade",(0,-1.35,0),(.22,.56,.055),"lightwood",.015)
 export("oar")
 
+# (The baskets that ship are the crops kit's, `crops.py`, which the full build runs later.)
 def basket(full=False):
     cone("basket_floor",(0,0,.05),.25,.25,.08,"wood",12)
     # Open basket with a visible woven rim, no opaque top.
@@ -248,12 +255,14 @@ export("basket_empty")
 basket(True)
 export("basket_fish")
 
+# (The folded net that ships is the crops kit's, `crops.py`, which the full build runs later.)
 for i in range(8):
     beam("folded_net",(-.33,-.22+i*.063,.04+(i%2)*.025),(.33,-.22+i*.063,.04+(i%2)*.025),.022,"rope")
 for i in range(5):
     beam("net_fold",(-.3+i*.15,-.25,.06),(-.3+i*.15,.25,.06),.018,"rope")
 export("net_folded")
 
+# (The cast and full nets that ship are the crops kit's, `crops.py`, which the full build runs later.)
 # A flexible-looking curved net is staged as separate lowered/full meshes.
 for full in [False, True]:
     radius=1.05 if not full else .70
@@ -275,11 +284,13 @@ for full in [False, True]:
             ico("net_fish",(math.cos(a)*.36,math.sin(a)*.36,-.45-(i%4)*.10),(.22,.075,.055),"leaflight")
     export("net_full" if full else "net_cast")
 
+# (The bread bundle that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("bread_cloth",(0,0,.05),(.60,.45,.10),"cloth",.02)
 for i in range(3):
     ico("loaf",(-.18+i*.18,0,.17),(.14,.18,.10),"bread")
 export("bread_bundle")
 
+# (The mooring that ships is the crops kit's, `crops.py`, which the full build runs later.)
 beam("mooring_post",(0,0,0),(0,0,.72),.095,"wood")
 for j in range(3):
     for i in range(16):
@@ -289,6 +300,7 @@ for j in range(3):
              (math.cos(b)*r,math.sin(b)*r,.045),.018,"rope")
 export("mooring")
 
+# (The mat that ships is the crops kit's, `crops.py`, which the full build runs later.)
 box("landing_mat",(0,0,.018),(1.45,1.05,.035),"rope")
 for i in range(9):
     beam("mat_weave",(-.68,-.47+i*.115,.047),(.68,-.47+i*.115,.047),.014,"cloth")

@@ -92,6 +92,7 @@ try:
         parts.clear()
 
     # Broad, irregular basalt slabs with a pale dry edge. Repeated in the landing.
+    # (The paving that ships is the walls kit's, `walls.py`, which the full build runs later.)
     box('Dry stone', (0,0,.035),(1.06,1.06,.07),'stone',.04)
     for x,y,w,d in [(-.26,-.24,.47,.48),(.27,-.23,.48,.50),(-.27,.28,.45,.43),(.27,.29,.48,.42)]:
         box('Worn upper course',(x,y,.083),(w,d,.032),'edge',.025)
@@ -115,8 +116,10 @@ try:
         beam('Flax warp',(x,.27,.83),(x,.27,1.43),.014,'rope')
     for z in [.90,1.08,1.26,1.43]: beam('Flax weft',(-.6,.265,z),(.6,.265,z),.013,'rope')
     export('net_workbench')
+    # (The net bench that ships is the crops kit's, `crops.py`, which the full build runs later.)
 
     # A shallow canopy mounted on architecture; no freestanding posts obstruct doors.
+    # (The awning that ships is the crops kit's, `crops.py`, which the full build runs later.)
     for x in [-.72,.72]: beam('Awning bracket',(x,.10,1.58),(x,-.65,2.07),.065,'wood')
     for i in range(5):
         o=box('Linen panel',(-.64+i*.32,-.25,2.18),(.32,.95,.045),'ochre' if i%2 else 'linen')
@@ -124,6 +127,7 @@ try:
     beam('Front rail',(-.86,-.71,2.12),(.86,-.71,2.12),.065,'worn')
     export('door_awning')
 
+    # (The planter that ships is the crops kit's, `crops.py`, which the full build runs later.)
     for x in [-.43,.43]: box('Planter end',(x,0,.18),(.13,.7,.36),'stone',.025)
     for y in [-.31,.31]: box('Planter side',(0,y,.18),(.82,.12,.36),'edge',.025)
     box('Soil',(0,0,.24),(.73,.51,.05),'wood')
@@ -137,6 +141,7 @@ try:
             finish(o,'Sage leaves','leaf' if side==1 else 'silver')
     export('courtyard_planter')
 
+    # (The bread board that ships is the crops kit's, `crops.py`, which the full build runs later.)
     box('Bread board',(0,0,.025),(.8,.56,.05),'worn',.02)
     for x,y in [(-.19,-.10),(.18,-.07),(0,.16)]:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1,location=(x,y,.12))
@@ -146,6 +151,7 @@ try:
     beam('Kneading pin',(-.36,.32,.10),(.36,.32,.10),.055,'wood')
     export('bread_board')
 
+    # (The threshold that ships is the walls kit's, `walls.py`, which the full build runs later.)
     for i in range(3): box('Threshold slab',(-.44+i*.44,0,.055),(.42,.50,.11),'edge',.035)
     export('stone_threshold')
 
@@ -157,7 +163,9 @@ try:
             a,b=j*math.tau/10,(j+1)*math.tau/10
             beam('Coiled flax',(.16*math.cos(a),.16*math.sin(a),.14+i*.036),(.16*math.cos(b),.16*math.sin(b),.14+i*.036),.021,'rope')
     export('harbor_bollard')
+    # (The bollard that ships is the crops kit's, `crops.py`, which the full build runs later.)
 
+    # (The footing that ships is the walls kit's, `walls.py`, which the full build runs later.)
     for row in range(2):
         for i in range(4): box('Basalt footing',(-.60+i*.40+(row%2)*.06,0,.09+row*.16),(.38,.20,.15),'stone' if (i+row)%2 else 'edge',.02)
     export('wall_footing')

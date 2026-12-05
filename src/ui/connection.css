@@ -34,6 +34,15 @@
 .recap-details h4 {
   margin: 0 0 0.55rem;
 }
+/* Each unfinished story is a button of its own; a list bullet beside a stone button reads as stray. */
+.journey-recap .recap-stories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .connection-stories .story-actions {
   margin-top: 0.75rem;
   display: flex;

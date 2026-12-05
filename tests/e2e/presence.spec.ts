@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { newGame } from '../../src/game/types';
-import { makeSave } from '../../src/persistence/schema';
+import { makeSave, parseSave } from '../../src/persistence/schema';
 import { SCENE_IDS } from '../../src/game/episode/types';
 import { onLake } from '../helpers/journey';
 import {
@@ -170,4 +170,103 @@ test('all ten Into the Deep compositions remain complete and readable at desktop
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await writeFile(info.outputPath('reading-compositions.json'), JSON.stringify(records, null, 2));
   expect(errors).toEqual([]);
+});
+
+/**
+ * Ruth, met again after her story, spoke from a dark-headed window on the right while the
+ * story's own people spoke in the chat dialogue at the foot of the world.
+ */
+test('people met again speak in the same chat dialogue as the story', async ({ page }, info) => {
+  const desktop = info.project.name === 'chromium';
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'ruth');
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-conversation', 'ruth');
+  const panel = page.locator('.conversation-context');
+  await expect(panel).toBeVisible();
+  const layout = await panel.evaluate((box) => {
+    const r = box.getBoundingClientRect();
+    const name = box.querySelector('h2')!;
+    const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
+    const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
+    return {
+      bottom: innerHeight - r.bottom,
+      left: r.left,
+      tabsClear: r.right <= document.querySelector('.toolbar')!.getBoundingClientRect().left,
+      colour: getComputedStyle(name).color,
+      headLeft: head.right <= name.getBoundingClientRect().left,
+      nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+      header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
+    };
+  });
+  // Every screen shares the dialogue's parchment and maroon name; the desktop docks it in the
+  // chatbox's place at the lower left, clear of the side tabs.
+  expect(layout.header).toBe('none');
+  expect(layout.colour).toBe('rgb(128, 0, 0)');
+  expect(layout.nameFirst).toBe(true);
+  if (!desktop) return;
+  expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
+  expect(layout.tabsClear).toBe(true);
+  expect(layout.headLeft).toBe(true);
+  await capture(page, info.outputPath('conversation-ruth.png'));
+});
+
+test('the story dialogue takes the chatbox place, clear of the side tabs', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'The chatbox and side tabs share the desktop frame.');
+  await ready(page);
+  await visit(page, 'simon');
+  const box = page.locator('.dialogue-box');
+  await expect(box).toBeVisible();
+  const layout = await box.evaluate((node) => {
+    const r = node.getBoundingClientRect();
+    const tabs = document.querySelector('.toolbar')!.getBoundingClientRect();
+    return { left: r.left, bottom: innerHeight - r.bottom, right: r.right, tabs: tabs.left };
+  });
+  expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
+  expect(layout.right).toBeLessThanOrEqual(layout.tabs);
+  await page.setViewportSize({ width: 1001, height: 600 });
+  await expect
+    .poll(() =>
+      box.evaluate(
+        (node) =>
+          node.getBoundingClientRect().right <=
+          document.querySelector('.toolbar')!.getBoundingClientRect().left,
+      ),
+    )
+    .toBe(true);
+});
+
+test('a phone held wide gives the speech the dialogue’s full width', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'A phone held wide is a touch layout.');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  await visit(page, 'simon');
+  const box = page.locator('.dialogue-box');
+  await expect(box).toBeVisible();
+  const layout = await box.evaluate((node) => {
+    const r = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
+    const frame = node.getBoundingClientRect(),
+      head = r('.dialogue-portrait'),
+      text = r('.dialogue-text'),
+      choices = r('.dialogue-choices');
+    return {
+      frame: frame.width,
+      text: text.width,
+      underHead: text.left < head.right && text.top >= head.bottom - 1,
+      choicesShown: [...node.querySelectorAll('.dialogue-choices button')].filter(
+        (button) => button.getBoundingClientRect().bottom <= frame.bottom,
+      ).length,
+      choicesLeft: choices.left < head.right,
+    };
+  });
+  // The chathead once stood in a full-height column, leaving the words a 239px strip.
+  expect(layout.underHead).toBe(true);
+  expect(layout.choicesLeft).toBe(true);
+  expect(layout.text).toBeGreaterThan(layout.frame * 0.85);
+  expect(layout.choicesShown).toBeGreaterThanOrEqual(2);
 });

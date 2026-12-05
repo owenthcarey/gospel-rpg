@@ -139,14 +139,20 @@ async function examine(
   if (touch) await command.tap();
   else await command.click();
   const text = held
-    ? 'The scoop rack: The low rack is empty. The wooden scoop is in your hands.'
-    : 'The scoop rack: A wooden scoop lies on a low rack beside the channel.';
-  // Read the actual post-input DOM together while the ordinary notice is visible.
+    ? 'The low rack is empty. The wooden scoop is in your hands.'
+    : 'A wooden scoop lies on a low rack beside the channel.';
+  // Read the actual post-input DOM together while the answer is showing.
   const observe = () =>
     page.evaluate(() => {
       const label = document.querySelector('.world-label[data-value="spring-tools"]');
       const menu = document.querySelector<HTMLElement>('[role="menu"][aria-label="Choose Option"]');
       const toast = document.querySelector<HTMLElement>('#toast');
+      // Desktop answers Examine in the chatbox alone; phones in the notice.
+      const framed = matchMedia(
+        '(min-width: 1001px) and (min-height: 560px) and (pointer: fine)',
+      ).matches;
+      const toastVisible = !!toast && !toast.hidden && getComputedStyle(toast).opacity === '1';
+      const said = document.querySelector('.chat-log li:last-child')?.textContent ?? null;
       const rect = (node: Element) => {
         const bounds = node.getBoundingClientRect();
         return {
@@ -175,8 +181,8 @@ async function examine(
           flagHidden:
             getComputedStyle(document.querySelector('.minimap-destination')!).display === 'none',
           player: document.querySelector('#minimap-player')?.getAttribute('transform'),
-          toast: toast?.textContent,
-          toastVisible: !!toast && !toast.hidden && getComputedStyle(toast).opacity === '1',
+          answer: framed ? said : toastVisible ? toast!.textContent : null,
+          doubled: framed && toastVisible && toast!.textContent === said,
           settled: document.querySelector('#ui')?.getAttribute('data-action-pending') === 'false',
         },
         layout: {
@@ -214,8 +220,8 @@ async function examine(
       dialogOpen: false,
       flagHidden: true,
       player: position,
-      toast: text,
-      toastVisible: true,
+      answer: text,
+      doubled: false,
       settled: true,
     });
   expect(observed!.layout.label).not.toBeNull();

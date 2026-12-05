@@ -416,7 +416,12 @@ for (const data of [
                 (node) => !visible(node),
               ),
               noticeCount: notices.length,
-              noticeText: notices[0]?.textContent,
+              // Desktop answers Examine in the chatbox; phones in the notice.
+              noticeText: matchMedia(
+                '(min-width: 1001px) and (min-height: 560px) and (pointer: fine)',
+              ).matches
+                ? document.querySelector('.chat-log li:last-child')?.textContent
+                : notices[0]?.textContent,
             };
           }),
         )

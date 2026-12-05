@@ -11,7 +11,7 @@ export interface RegionView {
   update(state: GameState): void;
   applySettings(settings: Settings): void;
   setPaused(paused: boolean): void;
-  setReadingBounds?(rect?: import('../../game/presence').ScreenRect): void;
+  setReadingBounds?(rect?: import('../../game/presence').ReadingRect): void;
   getPosition(): Point;
   dispose(): void;
 }

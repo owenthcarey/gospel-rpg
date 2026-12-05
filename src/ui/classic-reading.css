@@ -64,6 +64,15 @@
   font-size: 12px;
   margin: 0;
 }
+/* A notice in the overview, the map and journal directories' opening note and their entries read at
+   the body size of the overview's cards; the larger reading size is for conversation. */
+:root .journey-overview .overview-notice,
+:root .journey-overview .overview-notice p,
+:root .panel-body p.directory-lead,
+:root .directory-entry-copy > p {
+  font-size: 12px;
+  line-height: 1.55;
+}
 :root .journey-overview > section > h3 {
   margin: 17px 0 9px;
   font-size: 18px;
@@ -301,6 +310,12 @@
 :root[data-text-size='large'] .opportunity .quest-row-heading h3,
 :root[data-text-size='large'] .opportunity .quest-row-description p,
 :root[data-text-size='large'] .journey-overview .overview-intro p:not(.eyebrow),
+:root[data-text-size='large'] .journey-overview .overview-notice,
+:root[data-text-size='large'] .journey-overview .overview-notice p,
+:root[data-text-size='large'] .panel-body p.directory-lead,
+:root[data-text-size='large'] .directory-entry-copy > p,
+:root[data-text-size='large'] .soundtrack-note p,
+:root[data-text-size='large'] .soundtrack-note small,
 :root[data-text-size='large'] .story-register h3 {
   font-size: 18px;
 }
@@ -453,4 +468,19 @@
   :root .conversation-overlay .dialogue-choices button {
     scroll-margin-block: 2px;
   }
+}
+
+/* Way Pixel draws crisply only at 12, 18, 24, 30 and 36px. These lines sat between them: the
+   tray's subtitle at 10px, a scene's description at 16 and its save note at 13, the journal's
+   story filter and its Elsewhere heading at 16, and a memory's source tag at 13.5. Each takes
+   the nearest size its neighbours use. */
+:root .nearby-choices small,
+:root .scene-observation p,
+:root .scene-save-note,
+:root .journal-filter,
+:root .reference-tag {
+  font-size: 12px;
+}
+:root .elsewhere-stories summary {
+  font-size: 18px;
 }

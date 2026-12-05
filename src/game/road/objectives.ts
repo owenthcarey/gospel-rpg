@@ -81,8 +81,8 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
             : c.stage === 'arrived'
               ? 'Share a final moment with Neri beside the courtyard bench.'
               : c.region !== s.region
-                ? `Neri is waiting in ${regions[c.region].title}. Return to him to continue together.`
-                : `${meeting!.description} Stop ${c.step + 1} / ${COMPANY_PATHS[c.route!].length}. Neri waits if you go too far.`;
+                ? `Neri is waiting ${regions[c.region].where}. Return to him to continue together.`
+                : `${meeting!.description} Stop\u00a0${c.step + 1}\u00a0/\u00a0${COMPANY_PATHS[c.route!].length}. Neri waits if you go too far.`;
     return {
       title: 'Company on the road',
       text,

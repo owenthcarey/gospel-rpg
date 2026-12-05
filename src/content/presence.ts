@@ -2,16 +2,18 @@ import { allInteractables } from './region';
 import { isActorAsset, type ActorAsset } from './assets';
 import type { GameState } from '../game/types';
 
-/** Opening guidance comes from existing progress; there is no tutorial save state. */
+/**
+ * Opening guidance comes from existing progress; there is no tutorial save state. Each line
+ * fits whole in the desktop chat bar beside its filters, as the classic status line does.
+ */
 export function openingGuidance(state: GameState): string | undefined {
   if (state.region !== 'capernaum' || state.episode.stage !== 'not-started') return;
   if (state.quest === 'not-started') return 'Choose a person’s name to walk over and speak.';
   if (state.quest === 'gathering')
     return state.inventory.length < 2
-      ? 'Your satchel keeps what you collect. The map can guide you.'
-      : 'The net and bread are ready. Return to Simon when you wish.';
-  if (state.quest === 'delivered')
-    return 'Conversations wait for you. Read and choose at your own pace.';
+      ? 'Your satchel keeps what you collect. Try the map.'
+      : 'The net and bread are ready. Simon is by the boats.';
+  if (state.quest === 'delivered') return 'Conversations wait for you. Read at your own pace.';
   return;
 }
 

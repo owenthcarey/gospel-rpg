@@ -36,7 +36,8 @@ export class NeighborhoodActivity {
         ['handle', 'cart_handle', 4, -2, 'tool-shelf'],
       ] as const) {
         const model = library.instantiate(asset, 'shelf-' + id, target);
-        model.root.position.set(x, id === 'handle' ? 0.12 : 1.53, z);
+        // The handle lies on the floor, its iron-bound ends resting on it.
+        model.root.position.set(x, id === 'handle' ? 0.04 : 1.53, z);
         model.root.scaling.setAll(0.72);
         this.shelves.set(id, model);
       }

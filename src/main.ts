@@ -41,7 +41,7 @@ import { MusicUnlocks } from './audio/unlocks';
 import { emote } from './content/emotes';
 import { heldReturn } from './game/life/objectives';
 import { FRESH_RUN, type RunState } from './game/run';
-import { cueForState } from './content/audio/cues';
+import { cueForState, journeyTracks } from './content/audio/cues';
 import { musicTracks, type TrackId } from './content/audio/music';
 import { leavePresentationEvent } from './game/presentation';
 import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game/commands';
@@ -138,6 +138,7 @@ const ui = new Interface(document.querySelector('#ui')!, {
     }
   },
   presentationLayout: (id, rect, paused) => world?.setConversation(id, rect, paused),
+  voice: (text, level, across) => audio.voice(text, level, across),
   importFile: (file) => {
     audio.unlock();
     runAction(() => loadFile(file));
@@ -853,7 +854,14 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     case 'music-play':
     case 'music-area': {
       const id = name === 'music-play' ? value : undefined;
-      if (id && !(id in musicTracks && musicUnlocks.list().includes(id))) break;
+      if (
+        id &&
+        !(
+          id in musicTracks &&
+          (musicUnlocks.list().includes(id) || journeyTracks(state).has(id as TrackId))
+        )
+      )
+        break;
       audio.setManualTrack(id as TrackId | undefined);
       ui.chosenTrack = id;
       audio.play('click');
@@ -1270,11 +1278,14 @@ async function boot(): Promise<void> {
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),
     notice: (message) => ui.toast(message),
+    examined: (message) => ui.examine(message),
     run: (run) => {
       lastRun = run;
       ui.setRun(run.on, run.energy);
     },
     runState: () => lastRun,
+    creatures: (points) => ui.setCreatures(points),
+    calls: (lines) => ui.setCalls(lines),
     frame: (position, labels, heading, nearest, destination, walkTarget, head) => {
       audio.movement(
         position,

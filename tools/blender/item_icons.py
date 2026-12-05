@@ -60,9 +60,20 @@ def enum_value(owner, property_name, preferred):
 
 
 def filled_jug_surface(meshes):
-    """Use the mouth's existing flat cap as matte water in the icon copy only."""
-    points = [obj.matrix_world @ vertex.co for obj in meshes for vertex in obj.data.vertices]
-    top = max(point.z for point in points)
+    """Use the mouth's existing flat cap as matte water in the icon copy only.
+
+    The mouth sits a little inside the lip, so the water is the highest level
+    face that looks up, not the highest point of the jug.
+    """
+    def level(obj, face):
+        heights = [(obj.matrix_world @ obj.data.vertices[i].co).z for i in face.vertices]
+        normal = obj.matrix_world.to_3x3() @ face.normal
+        return heights[0] if max(heights) - min(heights) < .0001 and normal.z > 0 else None
+
+    caps = [z for obj in meshes for face in obj.data.polygons if (z := level(obj, face)) is not None]
+    if not caps:
+        raise RuntimeError('The imported jug needs a flat mouth for its filled icon')
+    top = max(caps)
     material = bpy.data.materials.new('Item water matte blue')
     material.use_nodes = True
     shader = next(node for node in material.node_tree.nodes if node.type == 'BSDF_PRINCIPLED')
@@ -74,8 +85,7 @@ def filled_jug_surface(meshes):
         slot = len(obj.data.materials)
         obj.data.materials.append(material)
         for face in obj.data.polygons:
-            if all(abs((obj.matrix_world @ obj.data.vertices[i].co).z - top) < .0001
-                   for i in face.vertices):
+            if (z := level(obj, face)) is not None and abs(z - top) < .0001:
                 face.material_index = slot
                 faces += 1
     if not faces:

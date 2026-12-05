@@ -80,6 +80,7 @@ try:
         kit_common.export_static(name, str(OUT), report=shaded, **kwargs)
 
     # Olive: a few broad faceted crowns give the tree a readable, compact silhouette.
+    # (The olive that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(1101)
     trunk = [Vector((0, 0, 0))]
     for i in range(5):
@@ -102,6 +103,7 @@ try:
     export('olive')
 
     # Palm: a ringed, gently curving trunk with drooping, notched fronds and a date cluster.
+    # (The palm that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(2203)
     rings = []
     for i in range(9):
@@ -131,6 +133,7 @@ try:
     export('palm')
 
     # Cypress: four broad tiers taper to a narrow flame, without fine surface noise.
+    # (The cypress that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(3307)
     cone('cypress_trunk', (0, 0, .45), .13, .1, .9, 'wood', 7)
     for i, (z, r, h) in enumerate([(1.25, .62, 1.4), (2.05, .51, 1.35), (2.9, .37, 1.35), (3.65, .22, 1.1)]):
@@ -153,6 +156,7 @@ try:
     export('reeds')
 
     # Rock: a faceted field stone with a smaller companion, same footprint as before.
+    # (The rock that ships is the shore kit's, `shore.py`, which the full build runs later.)
     rng = random.Random(5501)
     jitter(ico('shore_stone', (0, 0, .22), (.62, .5, .42), 'sandstone', 1), rng, .06)
     jitter(ico('shore_stone_small', (.42, -.2, .09), (.2, .17, .14), 'stone', 1), rng, .03)
@@ -172,6 +176,7 @@ try:
     # Thin blades occlude themselves; a lighter bake keeps them readable from above.
     export('grass_tuft', strength=.22)
 
+    # (The shrub that ships is the crops kit's, `crops.py`, which the full build runs later.)
     rng = random.Random(7703)
     for i in range(3):
         a = i * math.tau / 3

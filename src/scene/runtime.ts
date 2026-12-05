@@ -261,7 +261,7 @@ export class GameRuntime {
   setConversation(id?: string, rect?: import('../game/presence').ScreenRect, paused = false): void {
     if (this.view instanceof World) this.view.setConversation(id, rect, paused);
   }
-  setReadingBounds(rect?: import('../game/presence').ScreenRect): void {
+  setReadingBounds(rect?: import('../game/presence').ReadingRect): void {
     this.view?.setReadingBounds?.(rect);
   }
   playArrival(): void {

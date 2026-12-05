@@ -14,6 +14,7 @@ import { approachPath } from '../../src/game/navigation';
 import { obstacles, isLand, activeInteractables } from '../../src/content/region';
 import { stationPose, VILLAGE_STATIONS, stationActive } from '../../src/game/harbor/activity';
 import { explorationAssets } from '../../src/content/inventories';
+import { wildlifeAssets } from '../../src/content/wildlife';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { campaignGoal } from '../../src/game/campaign/objectives';
 import { parseHarbor } from '../../src/persistence/harbor';
@@ -199,9 +200,36 @@ describe('ordinary village activity and budgets', () => {
       const cover = ['galilee-water', 'gathering-house', 'bakehouse'].includes(id)
         ? []
         : GROUND_COVER;
-      if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id))
-        expect(explorationAssets(id as ExplorationRegion), id).toEqual([...old.assets, ...cover]);
-      else
+      if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
+        // The evening cove alone also keeps a fire, the farm its wheat, sheaves and hives, the road
+        // its vines, sheepfold and fig and Nain its threshing floor, awnings, cypresses, fig and
+        // larger houses, listed among their scenery.
+        const added =
+          {
+            'sheltered-cove': ['campfire', 'fish_rack', 'stone_seat'],
+            'reed-landing': ['reed_bundle', 'mat_rolled', 'stone_seat'],
+            'roadside-farm': ['sheaf', 'wheat', 'beehive'],
+            'galilean-road': ['vine', 'low_wall', 'fig_tree'],
+            'nain-gate': [
+              'door_awning',
+              'cypress',
+              'threshing_sledge',
+              'grain_heap',
+              'straw_heap',
+              'rock',
+              'fig_tree',
+              'well',
+              'house_large',
+            ],
+          }[id] ?? [];
+        const now = explorationAssets(id as ExplorationRegion);
+        for (const asset of added) expect(now, id).toContain(asset);
+        // Animals join the outdoor regions that show them, after the ground cover.
+        expect(
+          now.filter((asset) => !added.includes(asset)),
+          id,
+        ).toEqual([...old.assets, ...cover, ...wildlifeAssets(id as ExplorationRegion)]);
+      } else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
           expect.arrayContaining(old.assets),
         );

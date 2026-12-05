@@ -8,6 +8,7 @@ import {
   act,
   passage,
   exported,
+  examined,
 } from '../helpers/connection-browser';
 
 test('native Examine follows an earned pouch return without moving or changing saved progress', async ({
@@ -70,8 +71,9 @@ test('native Examine follows an earned pouch return without moving or changing s
   await expect(menu).toBeHidden();
   await expect(label).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('#toast')).toContainText(
-    'A pouch by the shore: The resting place is empty. Ruth’s pouch is safe beside her in the courtyard.',
+  await examined(
+    page,
+    'The resting place is empty. Ruth’s pouch is safe beside her in the courtyard.',
   );
   await expect(player).toHaveAttribute('transform', position!);
   await page.screenshot({ path: info.outputPath('returned-pouch-examined.png'), scale: 'css' });

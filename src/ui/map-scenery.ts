@@ -33,13 +33,20 @@ function houseGlyph(house: Placement): string {
 
 function treeGlyph(tree: Placement): string {
   const point = mapPoint(tree, bounds);
-  const size = tree.scale ?? 1;
+  return treeMark(tree.asset, point.x, point.y, tree.scale ?? 1);
+}
+
+/**
+ * A tree seen from above at a map point: its crown, and the dark centre that marks its
+ * narrow blocked trunk. `size` is the crown's scale on a map of four pixels to the metre.
+ */
+export function treeMark(asset: string, x: number, y: number, size: number): string {
   // Crowns are scenery; the dark center marks the narrow, blocked trunk.
   const crown =
-    tree.asset === 'palm'
+    asset === 'palm'
       ? '<path d="M0-7 1-2 5-5 2-1 7 0 2 1 5 5 1 2 0 7-1 2-5 5-2 1-7 0-2-1-5-5-1-2Z"/>'
-      : tree.asset === 'cypress'
+      : asset === 'cypress'
         ? '<path d="M0-3 2-2 3 0 2 2 0 3-2 2-3 0-2-2Z"/>'
         : '<path d="M-4-5 1-6 5-3 6 1 3 5-2 6-6 2-6-2Z"/>';
-  return `<g class="map-tree" transform="translate(${point.x},${point.y})"><g transform="scale(${size})" fill="#3d6629" stroke="#2c4c1d" stroke-width="0.6">${crown}</g><rect x="-1.8" y="-1.8" width="3.6" height="3.6" fill="#514733"/></g>`;
+  return `<g class="map-tree" transform="translate(${x},${y})"><g transform="scale(${size})" fill="#3d6629" stroke="#2c4c1d" stroke-width="0.6">${crown}</g><rect x="-1.8" y="-1.8" width="3.6" height="3.6" fill="#514733"/></g>`;
 }

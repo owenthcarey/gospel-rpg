@@ -8,8 +8,11 @@ import '@babylonjs/loaders/glTF/2.0/glTFLoader';
 import '@babylonjs/loaders/glTF/glTFFileLoader';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
-import { isActorAsset, type AssetId } from '../content/assets';
+import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import type { Geometry } from '@babylonjs/core/Meshes/geometry';
+import { WARDROBES, crowdDress, dressColors } from '../content/crowd-dress';
 import type { ContactShadows } from './environment/contact';
 
 export interface Model {
@@ -20,6 +23,7 @@ export interface Model {
 /** One library belongs to one region scene. It never shares disposable Babylon objects. */
 export class AssetLibrary {
   private containers = new Map<AssetId, AssetContainer>();
+  private dresses = new Map<string, Geometry>();
   private disposed = false;
   constructor(
     readonly scene: Scene,
@@ -84,9 +88,11 @@ export class AssetLibrary {
     visual.parent = root;
     // Preserve the established authored presentation orientation. In the final imported
     // geometry the face points toward -Z; Actor.face owns that heading correction.
-    if (isActorAsset(id)) visual.rotation.y = Math.PI;
+    if (isActorAsset(id) || isCreatureAsset(id)) visual.rotation.y = Math.PI;
     for (const node of instance.rootNodes) node.parent = visual;
     for (const group of instance.animationGroups) group.stop();
+    // Someone in a crowd wears one of their model's dresses; a named person stays as drawn.
+    if (!interactionId) this.dress(id, root, crowdDress(id, name));
     for (const mesh of root.getChildMeshes()) {
       mesh.isPickable = Boolean(interactionId);
       const metadata = { interactionId, assetId: id, placement: name, renderedFrame: -1 };
@@ -124,6 +130,34 @@ export class AssetLibrary {
     this.disposed = true;
     for (const container of this.containers.values()) container.dispose();
     this.containers.clear();
+    for (const geometry of this.dresses.values()) geometry.dispose();
+    this.dresses.clear();
+  }
+  /** Give a crowd member's clone a recoloured copy of its geometry, one shared per dress. */
+  private dress(id: AssetId, root: TransformNode, choice: number | undefined): void {
+    const wardrobe = WARDROBES[id];
+    if (!choice || !wardrobe) return;
+    for (const [index, mesh] of root.getChildMeshes().entries()) {
+      if (!(mesh instanceof Mesh) || !mesh.geometry) continue;
+      const colors = mesh.geometry.getVerticesData(VertexBuffer.ColorKind);
+      if (!colors) continue;
+      const key = `${id}-dress-${choice}-${index}`;
+      let geometry = this.dresses.get(key);
+      // Babylon disposes a geometry with the last mesh that used it, so a dress whose wearers
+      // have all gone is made again for the next.
+      if (!geometry || geometry.isDisposed()) {
+        geometry = mesh.geometry.copy(key);
+        const stride = colors.length / mesh.geometry.getTotalVertices();
+        geometry.setVerticesData(
+          VertexBuffer.ColorKind,
+          dressColors(Float32Array.from(colors), stride, wardrobe, wardrobe.dresses[choice]!),
+          false,
+          stride,
+        );
+        this.dresses.set(key, geometry);
+      }
+      geometry.applyToMesh(mesh);
+    }
   }
   /** Merge only explicitly supplied static, unpickable placements with one shared material. */
   batch(id: AssetId, models: readonly Model[]): void {

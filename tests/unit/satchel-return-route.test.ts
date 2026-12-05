@@ -65,7 +65,7 @@ describe('Satchel return and task destinations', () => {
         'Return the scoop, then turn the channel sections with free hands.',
       );
       expect(completedClearing).toContain('IN YOUR HANDS');
-      expect(completedClearing).toContain('<h3>wooden scoop</h3>');
+      expect(completedClearing).toContain('<h3>Wooden scoop</h3>');
       expect(completedClearing).toContain(
         'return the wooden scoop to the scoop rack on the Galilean road.',
       );

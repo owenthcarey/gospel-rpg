@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { destinationMarker, storyStarts } from '../../src/ui/interface';
+import { objectiveTarget } from '../../src/game/quest';
+
+const state = parseSave(
+  JSON.parse(readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8')),
+).state;
+
+/**
+ * The local map's destination list gave every person a pale round badge with a figure in it and
+ * every place one with a pin, so it did not read against the map's own yellow dots, rings and
+ * blue story marks beside it.
+ */
+describe('The local map’s destinations', () => {
+  const marker = (id: string, kind: string) =>
+    destinationMarker({ id, kind }, state, storyStarts(state));
+
+  it('wear the marker each has on the map', () => {
+    expect(marker('tamar', 'person')).toBe(
+      '<i class="destination-marker person" aria-hidden="true"></i>',
+    );
+    // The story waiting at the spring channel, and the next stop ringed.
+    expect(storyStarts(state).has('spring-source')).toBe(true);
+    expect(marker('spring-source', 'place')).toContain('destination-marker place quest');
+    expect(objectiveTarget(state)).not.toBe('spring-source');
+    expect(marker(objectiveTarget(state), 'place')).toContain('destination-marker place target');
+  });
+
+  it('are drawn in the map’s own colours, without the old badge', () => {
+    const minimap = readFileSync('src/ui/minimap.css', 'utf8');
+    expect(minimap).toMatch(/\.destination-marker\.person \{\s*background: #ffe435;/);
+    expect(minimap).toMatch(/\.destination-marker\.quest \{\s*background: #2a58d6;/);
+    expect(readFileSync('src/ui/styles.css', 'utf8')).not.toMatch(
+      /\.map-destinations button > \.icon:first-child/,
+    );
+  });
+});

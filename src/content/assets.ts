@@ -56,6 +56,20 @@ export const ACTOR_ASSETS = [
   'leah',
 ] as const;
 export type ActorAsset = (typeof ACTOR_ASSETS)[number];
+/** Village animals: small rigid skins with their own short clips, never part of a story. */
+export const CREATURE_ASSETS = [
+  'goat',
+  'sheep',
+  'donkey',
+  'hen',
+  'duck',
+  'dog',
+  'gull',
+  'cat',
+] as const;
+export type CreatureAsset = (typeof CREATURE_ASSETS)[number];
+export const CREATURE_CLIPS = ['Idle', 'Walk', 'Graze'] as const;
+export type CreatureClip = (typeof CREATURE_CLIPS)[number];
 export const PROP_ASSETS = [
   'quay_stones',
   'crossing_plank',
@@ -140,15 +154,31 @@ export const PROP_ASSETS = [
   'shrub',
   'flowers',
   'pebbles',
+  'campfire',
+  'lampstand',
+  'wheat',
+  'sheaf',
+  'vine',
+  'straw_heap',
+  'grain_heap',
+  'threshing_sledge',
+  'reed_bundle',
+  'fig_tree',
+  'beehive',
+  'fish_rack',
+  'olive_mill',
+  'hand_mill',
+  'loom',
+  'stone_seat',
 ] as const;
 /** RFC-011 ground cover, scattered with thin instances outside walkable space. */
 export const GROUND_COVER = ['grass_tuft', 'shrub', 'flowers', 'pebbles'] as const;
-export type AssetId = ActorAsset | (typeof PROP_ASSETS)[number];
+export type AssetId = ActorAsset | CreatureAsset | (typeof PROP_ASSETS)[number];
 export interface AssetDefinition {
   id: AssetId;
-  kind: 'actor' | 'prop';
+  kind: 'actor' | 'creature' | 'prop';
   maxTriangles: number;
-  clips: readonly ActorClip[];
+  clips: readonly (ActorClip | CreatureClip)[];
   attachments: readonly string[];
 }
 export const assets: readonly AssetDefinition[] = [
@@ -169,6 +199,13 @@ export const assets: readonly AssetDefinition[] = [
             : []),
     ],
     attachments: ['carry_socket'],
+  })),
+  ...CREATURE_ASSETS.map((id) => ({
+    id,
+    kind: 'creature' as const,
+    maxTriangles: 900,
+    clips: CREATURE_CLIPS,
+    attachments: [],
   })),
   ...PROP_ASSETS.map((id) => ({
     id,
@@ -260,4 +297,7 @@ export const NAIN_ASSETS: readonly AssetId[] = [
 ];
 export function isActorAsset(id: string): id is ActorAsset {
   return ACTOR_ASSETS.some((candidate) => candidate === id);
+}
+export function isCreatureAsset(id: string): id is CreatureAsset {
+  return CREATURE_ASSETS.some((candidate) => candidate === id);
 }

@@ -9,13 +9,17 @@ import type { ExplorationRegion } from '../game/campaign/types';
 import { isRoadRegion } from '../game/road/types';
 import { roadPlaces } from './road/places';
 import { villageAssets } from './harbor/scenery';
+import { wildlifeAssets } from './wildlife';
 
-/** RFC-011: outdoor spaces also scatter the shared ground-cover kit. */
+/**
+ * RFC-011: outdoor spaces also scatter the shared ground-cover kit. Every region loads the
+ * animals it shows: on the open lake the gulls, and indoors only the bakehouse cat.
+ */
 export function explorationAssets(region: ExplorationRegion): AssetId[] {
   const base = regionAssets(region);
-  const outdoor =
-    region !== 'galilee-water' && region !== 'gathering-house' && region !== 'bakehouse';
-  return outdoor ? [...new Set([...base, ...GROUND_COVER])] : base;
+  const inside = region === 'gathering-house' || region === 'bakehouse';
+  const cover = inside || region === 'galilee-water' ? [] : GROUND_COVER;
+  return [...new Set([...base, ...cover, ...wildlifeAssets(region)])];
 }
 /** Interiors only load their own architecture, actors and activity props. */
 function regionAssets(region: ExplorationRegion): AssetId[] {
@@ -33,6 +37,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
       ...new Set([
         ...shared,
         ...layout.decor.map((p) => p.asset),
+        ...(layout.fields ?? []).map((field) => field.crop),
         ...lakePlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
         'boat' as const,
         'oar' as const,
@@ -60,6 +65,9 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
           'asset' in p ? [p.asset as AssetId] : [],
         ),
         ...layout.decor.map((p) => p.asset),
+        ...(layout.fields ?? []).map((field) => field.crop),
+        // A threshing floor's kerb is the kit's rock, set small.
+        ...(layout.floors?.length ? (['rock'] as AssetId[]) : []),
         ...roadPlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
         'amos' as const,
       ]),
@@ -69,6 +77,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
     ...new Set([
       ...shared,
       ...layout.decor.map((p) => p.asset),
+      ...(layout.fields ?? []).map((field) => field.crop),
       ...neighborhoodPlaces[region].flatMap((p) => (p.asset ? [p.asset as AssetId] : [])),
       ...activity,
     ]),

@@ -439,7 +439,7 @@ it('resolves the earned observation when Examine is activated, after opening the
   expect(menu.hidden).toBe(true);
   expect(examine).toHaveBeenCalledExactlyOnceWith(place);
   expect(notice).toHaveBeenCalledExactlyOnceWith(
-    'A pouch by the shore: The dry resting place is empty. Ruth’s pouch is in your hands.',
+    'The dry resting place is empty. Ruth’s pouch is in your hands.',
   );
   expect(state).toEqual(before);
 });
@@ -454,7 +454,7 @@ it('retains the default observation when no state-aware callback is provided', (
   document.dispatchEvent(key);
   const choice = menu.children.find((node) => node.children[0]?.textContent === 'Examine ');
   choice!.dispatchEvent(new Event('click'));
-  expect(notice).toHaveBeenCalledExactlyOnceWith('Board the lake boat: Landing.');
+  expect(notice).toHaveBeenCalledExactlyOnceWith('Landing.');
 });
 
 it.each(['Inspect', 'Walk here'])('keeps %s separate from observational feedback', (option) => {

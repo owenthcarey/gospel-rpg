@@ -74,6 +74,74 @@ it('cancels canonical taps without clearing movement keys and accepts a fresh ge
   }
 });
 
+it('offers a tap to whatever living thing is under it before walking, and never ahead of a place', () => {
+  const engine = new NullEngine();
+  const scene = new Scene(engine);
+  const floor = new Mesh('ground', scene);
+  floor.metadata = { ground: true };
+  const door = new Mesh('door', scene);
+  door.metadata = { interactionId: 'door' };
+  const hit = (mesh: Mesh, distance: number) => {
+    const pick = new PickingInfo();
+    pick.hit = true;
+    pick.pickedMesh = mesh;
+    pick.pickedPoint = new Vector3(4, 0, 7);
+    pick.distance = distance;
+    return pick;
+  };
+  const surface = new EventTarget();
+  const events = new EventTarget();
+  vi.stubGlobal('window', events);
+  const walk = vi.fn();
+  const navigate = vi.fn();
+  let animal = true;
+  const touch = vi.fn(() => animal);
+  const binding = bindExplorationInput({
+    scene,
+    canvas: surface as HTMLCanvasElement,
+    keys: new Set(),
+    paused: () => false,
+    navigate,
+    walk,
+    touch,
+    nearest: () => undefined,
+    resetCamera: vi.fn(),
+    notice: vi.fn(),
+  });
+  let id = 0;
+  const tap = (pick: PickingInfo) => {
+    id++;
+    const at = { pointerId: id, clientX: 10, clientY: 10, button: 0 };
+    surface.dispatchEvent(Object.assign(new Event('pointerdown'), at));
+    const event = Object.assign(new Event('pointerup'), at);
+    events.dispatchEvent(event);
+    scene.onPointerObservable.notifyObservers(
+      new PointerInfo(PointerEventTypes.POINTERTAP, event as unknown as PointerInfo['event'], pick),
+    );
+  };
+  try {
+    tap(hit(floor, 12));
+    expect(touch).toHaveBeenCalledExactlyOnceWith({ x: 10, y: 10 }, 12);
+    expect(walk).not.toHaveBeenCalled();
+    // Nothing living there: the same tap walks.
+    animal = false;
+    tap(hit(floor, 12));
+    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 4, z: 7 }, { x: 10, y: 10 });
+    // A place under the pointer keeps its own action.
+    animal = true;
+    tap(hit(door, 5));
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('door', { x: 10, y: 10 });
+    expect(touch).toHaveBeenCalledTimes(2);
+    // An animal seen against open sky has no ground behind it to measure against.
+    tap(new PickingInfo());
+    expect(touch).toHaveBeenLastCalledWith({ x: 10, y: 10 }, undefined);
+    expect(walk).toHaveBeenCalledTimes(1);
+  } finally {
+    binding.dispose();
+    engine.dispose();
+  }
+});
+
 class ControlBoundary extends EventTarget {
   constructor(
     private interactive = false,
