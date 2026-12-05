@@ -70,3 +70,19 @@ test('a window offers its Esc key only where there is a keyboard', async ({ page
   if (isMobile) await expect(esc).toBeHidden();
   else await expect(esc).toBeVisible();
 });
+
+/** A phone's controls list taught W A S D, E, R, J / I / M, Shift+F10 and Escape. */
+test('the controls list names only the controls the device has', async ({ page, isMobile }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Show all controls' }).click();
+  const rows = page.locator('.controls-list > div');
+  const keys = page.locator('.controls-list > .desktop-only');
+  await expect(keys.filter({ hasText: 'W A S D' })).toHaveCount(1);
+  await expect(keys.filter({ hasText: 'Escape' })).not.toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Click / tap the ground' })).toBeVisible();
+  await expect(rows.filter({ hasText: 'Emotes tab' })).toBeVisible();
+  if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
+  else for (const key of await keys.all()) await expect(key).toBeVisible();
+  await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
+});

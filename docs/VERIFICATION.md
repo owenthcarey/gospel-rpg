@@ -5,6 +5,10 @@
 
 
 
+
+## Controls a phone has · 2026-12-04
+
+On a phone the controls window taught W A S D, E, R, J / I / M, Shift+F10, Escape, the number keys, the Enter chat line, a right click on the compass and the desktop's Music and Rest tabs, none of which a touch screen has. Those rows are now marked for the desktop and hidden where the pointer is a finger, which also lets the desktop drop its "(desktop)" asides. Definition text joins the prose that never leaves one word alone, so "Choose an action or Examine it" no longer ends on "it". `tests/e2e/toolbar-fit.spec.ts` opens the list on both projects and checks the keyboard rows are shown only on desktop while the tap rows stay; `tests/unit/references.test.ts` holds the wrap rule.
 ## Names coloured on the nearby button · 2026-12-04
 
 Near a place the nearby button read "Explore The terrace marker" all in one gold, the name and its capital article lost in the sentence. The name now takes the classic menus' colour, cyan for places and yellow for people, so it reads as the label it is, and the accessible name is unchanged. `tests/e2e/nearby-name.spec.ts` imports the v7-road-investigation save and checks the button's name and its cyan on desktop and phone; the nearby-actions, route-anchor and objective-announcements specs pass on both.

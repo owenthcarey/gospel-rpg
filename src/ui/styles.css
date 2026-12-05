@@ -915,8 +915,9 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
-/* A finger has no E key to press, nor Esc to close a window. */
+/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list. */
 @media (pointer: coarse) {
+  .controls-list > .desktop-only,
   .nearby-action kbd,
   .panel-footer kbd {
     display: none;
@@ -1239,6 +1240,7 @@ kbd {
    break evenly, as a set page would. */
 #ui p,
 #ui li,
+#ui dd,
 #ui blockquote {
   text-wrap: pretty;
 }

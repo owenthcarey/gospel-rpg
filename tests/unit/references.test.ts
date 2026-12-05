@@ -32,7 +32,7 @@ describe('Scripture references in running text', () => {
 describe('Running text', () => {
   it('never ends a paragraph on one word alone, and the title’s lines break evenly', () => {
     const styles = readFileSync('src/ui/styles.css', 'utf8');
-    expect(styles).toMatch(/#ui p,\s*#ui li,\s*#ui blockquote \{\s*text-wrap: pretty;/);
+    expect(styles).toMatch(/#ui p,\s*#ui li,\s*#ui dd,\s*#ui blockquote \{\s*text-wrap: pretty;/);
     // The balance rule must outrank the prose rule to take effect on the title's paragraphs.
     expect(styles).toMatch(/#ui \.welcome-copy,[^{]*\{\s*text-wrap: balance;/);
   });
