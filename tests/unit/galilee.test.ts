@@ -23,6 +23,7 @@ import { makeSave, parseSave, parseSettings } from '../../src/persistence/schema
 import { WalkGrid } from '../../src/game/pathfinding';
 import { approachPath, clearancePosition } from '../../src/game/navigation';
 import { campaignGoal } from '../../src/game/campaign/objectives';
+import { galileeGoal } from '../../src/game/galilee/objectives';
 import { at, action, gateway } from '../helpers/campaign';
 import { roadStart } from '../helpers/road';
 import {
@@ -293,5 +294,25 @@ describe('v8 validation and regional contracts', () => {
   it('keeps every action ID unique and every journal event backed by authored content', () => {
     expect(new Set(galileeActions.map((a) => a.id)).size).toBe(galileeActions.length);
     for (const id of CHANNEL_IDS) expect(ports(id, 0)).toHaveLength(2);
+  });
+});
+
+describe('Room under the olives card', () => {
+  it('names the supplies still on the farm rack as a list a person would write', () => {
+    // The card once read “Carry the remaining supplies from the farm rack: water, screen.”
+    const save = readFileSync('tests/fixtures/saves/v8-resting-place-unfinished.json', 'utf8');
+    const state = parseSave(JSON.parse(save)).state;
+    const card = (placed: (typeof REST_SUPPLIES)[number][]) => {
+      const s = structuredClone(state);
+      s.galilee.shelter.placed = placed;
+      return galileeGoal(s)!.text;
+    };
+    expect(card(['mat'])).toBe(
+      'Carry the remaining supplies from the farm rack: the resting water jar and the folding reed screen.',
+    );
+    expect(card([])).toContain(
+      ': the woven mat, the resting water jar and the folding reed screen.',
+    );
+    expect(card(['mat', 'water'])).toMatch(/: the folding reed screen\.$/);
   });
 });

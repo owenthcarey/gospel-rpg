@@ -3,6 +3,12 @@ import type { StoryGoal } from '../campaign/objectives';
 import { checkArrangement } from './arrangement';
 import { SPRING_HINTS } from './channel';
 import { REST_SUPPLIES } from './types';
+import { heldItems } from '../life/objectives';
+
+/** “the mat”, “the mat and the jar”, “the mat, the jar and the screen”. */
+function listed(items: string[]): string {
+  return items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items.at(-1) : items.join('');
+}
 export function galileeGoal(s: GameState): StoryGoal | undefined {
   if (s.tracking !== 'spring' && s.tracking !== 'shelter') return;
   const spring = s.tracking === 'spring';
@@ -65,7 +71,11 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
         target = 'rest-supplies';
         text =
           'Carry the remaining supplies from the farm rack: ' +
-          REST_SUPPLIES.filter((id) => !r.placed.includes(id)).join(', ') +
+          listed(
+            REST_SUPPLIES.filter((id) => !r.placed.includes(id)).map(
+              (id) => 'the ' + heldItems[`rest-${id}`].name,
+            ),
+          ) +
           '.';
       } else
         text = checkArrangement(r).ready

@@ -148,3 +148,27 @@ test('each line of a person’s journal entry keeps to the column beside the cha
   for (const entry of entries)
     for (const left of entry.lines) expect(left, entry.name!).toBeGreaterThanOrEqual(entry.head);
 });
+
+/**
+ * The walk with Amos once ended a quest card line on “1” and began the next with “/ 5”, and then
+ * began a line with the “·” that joins the count to its words.
+ */
+test('a quest card keeps its step count on one line', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v5-interrupted-walk.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  const card = page.locator('#quest-card');
+  await expect(card).toContainText('1 / 5');
+  const lines = await card.evaluate((node) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const at = /turn\s·\s1\s\/\s5/.exec(text.textContent ?? '');
+      if (!at) continue;
+      const range = document.createRange();
+      range.setStart(text, at.index);
+      range.setEnd(text, at.index + at[0].length);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    }
+    return 0;
+  });
+  expect(lines).toBe(1);
+});

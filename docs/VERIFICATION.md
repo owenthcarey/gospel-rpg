@@ -2,6 +2,18 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Supplies named on the card · 2026-12-05
+
+Room under the olives listed what was left on the farm rack by its internal ids: “Carry the remaining supplies from the farm rack: water, screen.” The card now names the items as the satchel does and lists them as a sentence would: “the resting water jar and the folding reed screen.” A unit test covers one, two and three remaining supplies from the v8-resting-place-unfinished fixture.
+
+## Where Neri waits, in a sentence · 2026-12-05
+
+Leaving Neri behind on the walk to Nain set the region's title into the quest card mid-sentence: “Neri is waiting in The roadside farm.” The card now names each place as a sentence would: at the roadside farm, on the Galilean road, at the gate of Nain. A unit test reads the v7-companion-waiting fixture's card and each road region's line.
+
+## Step counts kept whole · 2026-12-05
+
+The quest card's walk with Amos read “…meet at the next turn · 1” and then “/ 5.” on the next line, at 1440×900. The walk's, Neri's and the village story's counts now join their numbers, slash and leading “·” with no-break spaces, so a count moves to the next line whole. An end-to-end check measures that “turn · 1 / 5” lies on one line of the quest card.
+
 ## Scenes framed above the chatbox · 2026-12-05
 
 On the desktop frame, a Gospel scene framed its subject in the whole space beside the reading panel, so the storm's nearest disciple stood behind the chatbox at the lower left. The reading panel's report now carries the chatbox's place, and when the chatbox spans most of the composition's foot the camera frames the subject above it, as long as that still leaves at least 45% of the screen's height. A unit test covers the storm's 1280×720 layout and the cases a chatbox is left be; the storm, roof, Nain and lake scenes were checked by screenshot at 1280×720.

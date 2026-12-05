@@ -6,6 +6,7 @@ import {
   COMPANY_ROUTES,
   NAIN_REFLECTIONS,
   NAIN_SCENES,
+  ROAD_REGIONS,
   TRAIL_ENDINGS,
   newRoad,
 } from '../../src/game/road/types';
@@ -23,7 +24,7 @@ import { groundHeight } from '../../src/content/campaign/layouts';
 import { WalkGrid, distance, findPath } from '../../src/game/pathfinding';
 import { approachPath } from '../../src/game/navigation';
 import { localTarget } from '../../src/game/campaign/objectives';
-import { trailHint, trailTarget } from '../../src/game/road/objectives';
+import { roadGoal, trailHint, trailTarget } from '../../src/game/road/objectives';
 import { roadSummary, trailEvidenceView } from '../../src/ui/views/road';
 
 describe('Road unlock and durable investigation', () => {
@@ -289,4 +290,21 @@ describe('Road save validation and terrain', () => {
           expect(Math.abs(h - groundHeight(region, { x, z: z + 1 }))).toBeLessThan(0.2);
         }
     });
+});
+
+describe('Company on the road', () => {
+  it('names the place Neri waits as part of the sentence', () => {
+    // The card once read “Neri is waiting in The roadside farm.”
+    const save = readFileSync('tests/fixtures/saves/v7-companion-waiting.json', 'utf8');
+    const state = parseSave(JSON.parse(save)).state;
+    expect(roadGoal(state)!.text).toBe(
+      'Neri is waiting at the roadside farm. Return to him to continue together.',
+    );
+    for (const region of ROAD_REGIONS) {
+      const away = structuredClone(state);
+      away.road.company.region = region;
+      away.region = region === 'galilean-road' ? 'roadside-farm' : 'galilean-road';
+      expect(roadGoal(away)!.text).toMatch(/^Neri is waiting (at|on) the [^.]+\. Return/);
+    }
+  });
 });
