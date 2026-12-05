@@ -113,3 +113,31 @@ test('a notice keeps clear of the time of day in the desktop frame', async ({ pa
     expect(apart, `at ${width}px`).toEqual([true, true]);
   }
 });
+
+/** In a short desktop window a notice covered the title of the scene's reading panel. */
+test('a notice in a scene keeps clear of its reading panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v9-storm-waking.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [1024, 640],
+    [1600, 640],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const clear = await page.evaluate(() => {
+      const [a, b] = ['#toast', '#scene-controls'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return a!.right <= b!.left || a!.bottom <= b!.top;
+    });
+    expect(clear, `at ${width}×${height}`).toBe(true);
+  }
+});

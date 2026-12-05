@@ -1095,6 +1095,11 @@
     transform: translateX(-50%);
     max-width: min(600px, calc(100vw - 600px));
   }
+  /* In a scene they centre in the world left of the reading panel, which can reach the top. */
+  :root #ui.scene-mode > .toast {
+    left: calc((100vw - min(560px, 43vw) - 28px) / 2);
+    max-width: min(600px, calc(100vw - min(560px, 43vw) - 60px));
+  }
 }
 
 /* Interface windows title in the classic orange. */

@@ -10,6 +10,10 @@
 
 
 
+
+## Scene notices clear of the reading panel · 2026-12-04
+
+In a short desktop window a scene's reading panel reaches nearly to the top of the screen, and the notice centred above the world covered its title: at 1024×640, "Your imported journey is ready" lay over "Scene 4 of 7 · Asleep on the cushion". In a scene the notice now centres in the world to the left of the panel, which is `min(560px, 43vw)` wide and 28px from the edge, and is never wider than that space. `tests/e2e/toolbar-fit.spec.ts` imports the v9-storm-waking save and checks the notice against the panel at 1024×640, 1600×640 and 1440×900; it fails at 1024×640 without the change. The episode and campaign specs pass on desktop.
 ## Notices clear of the time of day · 2026-12-04
 
 In a 1024px desktop window the notice at the top centre, such as "Your imported journey is ready", ran over the time of day beside the minimap. The time of day sits on the top 24px line, and the notice now comes down to the quest tracker's top, so it stays below the caption at any width. `tests/e2e/toolbar-fit.spec.ts` checks the notice against the time of day and the tracker at 1024, 1280 and 1440px; it fails at 1024px without the change. The labels, save-recovery and arrival-clearance specs pass on desktop.
