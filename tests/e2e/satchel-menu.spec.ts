@@ -65,6 +65,8 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   expect(Math.abs(dock.gap)).toBeLessThanOrEqual(4);
   expect(dock.width).toBeLessThanOrEqual(360);
   expect(dock.dim).toBe('nonergba(0, 0, 0, 0)');
+  // A side tab is no window: notices keep their place over the world, not inside its frame.
+  await expect(panel.locator('#toast')).toHaveCount(0);
   // It appears at once, as the other tabs do: a window's zoom left it 1.5px from its edge.
   expect(await panel.evaluate((box) => box.getAnimations().length)).toBe(0);
   // The item is a sprite alone, named for screen readers and in its tooltip.

@@ -1025,9 +1025,13 @@ export class Interface {
     }
   }
   private placeNotice(refresh = false): void {
-    const footer = this.panel
-      ? this.overlay.querySelector<HTMLElement>('.panel > .panel-footer')
-      : null;
+    // A window keeps its notices above its footer. The satchel docked as a desktop side tab is
+    // no window over the world, and in its fixed frame a notice hid the item's Examine pane.
+    const docked = this.classicFrame.matches && !!this.overlay.querySelector('.satchel-surface');
+    const footer =
+      this.panel && !docked
+        ? this.overlay.querySelector<HTMLElement>('.panel > .panel-footer')
+        : null;
     // Short landscapes have a dedicated action column; let its tray make room for feedback.
     const parent =
       footer?.parentElement ??

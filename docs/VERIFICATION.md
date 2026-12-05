@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Notices stay out of the docked satchel · 2026-12-05
+
+An open window takes in the game's notices above its footer, which suits a window in the middle of the screen. The desktop satchel is docked as a side tab, and in its fixed frame a notice such as the imported-journey line took the lower third and hid the item's Examine pane. With the satchel docked, notices now keep their usual place at the top of the world; centred windows and phones keep theirs inside. The satchel dock case in `tests/e2e/satchel-menu.spec.ts` checks the notice is not inside its frame, and fails on the old interface.
+
 ## One frame for the side tabs · 2026-12-05
 
 On the desktop frame Emotes, Music and Rest stood 347, 236 and 139px tall at 236px wide, and the docked satchel at 340 by 342, so the frame over the tabs jumped in size and edge with every tab. The classic side tabs share one frame and change only their contents. All four now open at the tab bar's 330px width and one height, 346px or less on short screens, standing on the tabs; Music's list fills the frame. Below 1320px the nearby action stands above the tabs and an open tab covered it, as it already did at 236px wide; it now rises above the frame, and on short screens the frame gives up height so both fit under the minimap (measured at 1280 by 720, 1024 by 768 and 1024 by 560). The new case in `tests/e2e/satchel-menu.spec.ts` opens each tab at 1280 by 720, checks one frame as wide as the tab bar and resting on it, and checks the nearby action is in sight and uncovered; it fails on the old styles.
