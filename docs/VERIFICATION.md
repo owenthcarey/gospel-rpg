@@ -2,42 +2,42 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
-
-
-
-
-
-
-
-
-
 ## Scene notices clear of the reading panel · 2026-12-04
 
 In a short desktop window a scene's reading panel reaches nearly to the top of the screen, and the notice centred above the world covered its title: at 1024×640, "Your imported journey is ready" lay over "Scene 4 of 7 · Asleep on the cushion". In a scene the notice now centres in the world to the left of the panel, which is `min(560px, 43vw)` wide and 28px from the edge, and is never wider than that space. `tests/e2e/toolbar-fit.spec.ts` imports the v9-storm-waking save and checks the notice against the panel at 1024×640, 1600×640 and 1440×900; it fails at 1024×640 without the change. The episode and campaign specs pass on desktop.
+
 ## Notices clear of the time of day · 2026-12-04
 
 In a 1024px desktop window the notice at the top centre, such as "Your imported journey is ready", ran over the time of day beside the minimap. The time of day sits on the top 24px line, and the notice now comes down to the quest tracker's top, so it stays below the caption at any width. `tests/e2e/toolbar-fit.spec.ts` checks the notice against the time of day and the tracker at 1024, 1280 and 1440px; it fails at 1024px without the change. The labels, save-recovery and arrival-clearance specs pass on desktop.
+
 ## Nearby actions clear of the tabs · 2026-12-04
 
 In a 1024px desktop window the nearby actions sat centred between the chatbox and a right edge set 212px in, from before the Music and Rest tabs widened the stone tabs to 330px, so "Explore Courtyard table" and the "Within reach" tray ran under the tabs and were cut off. The column now stops clear of the tabs. Below 1320px, where the gap is too narrow for the tray, the column stands over the tabs at the world's right edge instead. `tests/e2e/context-actions.spec.ts` measures the tray against the tabs and the chatbox at 1024, 1280, 1440 and 1920px wide; it fails at 1024px without the change. Checked by eye at 1024×640 and 1280×720. The HUD layout specs (hud-input, arrival-clearance, route-anchor, nearby-actions, labels, graphics-resize, route-recap, navigation-pause, action-motion) pass on desktop.
+
 ## Scenery clear of buildings · 2026-12-04
 
 Measuring every placed model's footprint against its neighbours turned up three clashes. On the lake's west shore an olive grew inside the house by Capernaum's landing, and on the east shore a rock stood inside the shelter by the cove's jetty. Beyond the lanes' north-east corner, the far lane's last house ran a metre into the corner house of the east lane. The olive and the rock move along their shores, keeping the house and shelter at their landings. The lane house moves to x 15.8, and the olive between it and its neighbour is centred in the gap. `tests/unit/scenery-clearance.test.ts` checks Capernaum and every exploration layout: no two buildings overlap, and no tree or rock stands inside one. It fails on the old placements, naming all three. Doorways, steps, a loom and mats set against houses, and tree crowns over walls, are left as intended.
+
 ## A boat moored beside the jetty · 2026-12-04
 
 One of the boats off the Capernaum landing lay at x 10.7, z 1.4, its four-metre length pointing straight across the jetty, so its hull ran through the planks. It is now moored along the jetty's south side at x 11.9, z 0.95, turned to lie with the planks, bow to the open water and its landward end still afloat. The jetty's extent and the hull's size are named in `src/content/region.ts`, and the shore's reeds and rocks now keep clear of each hull's own outline rather than a circle round its middle. `tests/unit/moored-boats.test.ts` checks that no hull covers the deck and that the moored boat lies with the jetty, afloat. Checked at close zoom from two camera turns; the moored-boat and capernaum-navigation specs pass on desktop and phone.
+
 ## Controls a phone has · 2026-12-04
 
 On a phone the controls window taught W A S D, E, R, J / I / M, Shift+F10, Escape, the number keys, the Enter chat line, a right click on the compass and the desktop's Music and Rest tabs, none of which a touch screen has. Those rows are now marked for the desktop and hidden where the pointer is a finger, which also lets the desktop drop its "(desktop)" asides. Definition text joins the prose that never leaves one word alone, so "Choose an action or Examine it" no longer ends on "it". `tests/e2e/toolbar-fit.spec.ts` opens the list on both projects and checks the keyboard rows are shown only on desktop while the tap rows stay; `tests/unit/references.test.ts` holds the wrap rule.
+
 ## Names coloured on the nearby button · 2026-12-04
 
 Near a place the nearby button read "Explore The terrace marker" all in one gold, the name and its capital article lost in the sentence. The name now takes the classic menus' colour, cyan for places and yellow for people, so it reads as the label it is, and the accessible name is unchanged. `tests/e2e/nearby-name.spec.ts` imports the v7-road-investigation save and checks the button's name and its cyan on desktop and phone; the nearby-actions, route-anchor and objective-announcements specs pass on both.
+
 ## Even music rows on a phone · 2026-12-04
 
 On a phone the settings window's music list gave each heard score a 44px row for a finger, while the scores still ahead kept the list's 18px line, so the green names stood far apart and the red ones crowded together. Every score now takes the same 44px row, the heard ones' buttons filling it, and the playing note keeps its gap beside the name. `tests/e2e/music-tab.spec.ts` measures all nine rows on the phone. Checked at 390px with two scores heard; the desktop music tab is unchanged.
+
 ## No Esc key on a touch screen · 2026-12-04
 
 On a phone every window's footer read "Return to your journey" beside an Esc key cap, a key a finger cannot press. The cap now shows only where the pointer is a mouse, as the nearby action's E already did. `tests/e2e/toolbar-fit.spec.ts` checks the settings window's footer on both projects: the cap is shown on desktop and hidden on the phone, and the button itself stays.
+
 ## Courtyard guest seated on the bench · 2026-12-04
 
 After the courtyard table is set, the neighbor on the far bench sat at x 7, the bench's very end (its seat runs 4.8 to 7.2), so half his body hung past it onto nothing. He now sits at x 6.5, across the table from the near bench's neighbor. `tests/unit/seated-company.test.ts` keeps every seated villager station well inside a bench of its own place, whichever way the bench turns. Checked in the v6-living-capernaum fixture at close zoom.
