@@ -60,3 +60,13 @@ test('the walk hint keeps one line wherever a phone shows it', async ({ page, is
     expect(hint.lines, `hint lines at ${width}px`).toBeLessThan(1.5);
   }
 });
+
+/** A phone's window footer offered an Esc key to press, which a finger does not have. */
+test('a window offers its Esc key only where there is a keyboard', async ({ page, isMobile }) => {
+  await ready(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const esc = page.locator('.panel-footer kbd');
+  await expect(page.locator('.panel-footer [data-action="close"]')).toBeVisible();
+  if (isMobile) await expect(esc).toBeHidden();
+  else await expect(esc).toBeVisible();
+});

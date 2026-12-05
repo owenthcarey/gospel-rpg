@@ -915,9 +915,10 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
-/* A finger has no E key to press. */
+/* A finger has no E key to press, nor Esc to close a window. */
 @media (pointer: coarse) {
-  .nearby-action kbd {
+  .nearby-action kbd,
+  .panel-footer kbd {
     display: none;
   }
 }

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+
+## No Esc key on a touch screen · 2026-12-04
+
+On a phone every window's footer read "Return to your journey" beside an Esc key cap, a key a finger cannot press. The cap now shows only where the pointer is a mouse, as the nearby action's E already did. `tests/e2e/toolbar-fit.spec.ts` checks the settings window's footer on both projects: the cap is shown on desktop and hidden on the phone, and the button itself stays.
 ## Courtyard guest seated on the bench · 2026-12-04
 
 After the courtyard table is set, the neighbor on the far bench sat at x 7, the bench's very end (its seat runs 4.8 to 7.2), so half his body hung past it onto nothing. He now sits at x 6.5, across the table from the near bench's neighbor. `tests/unit/seated-company.test.ts` keeps every seated villager station well inside a bench of its own place, whichever way the bench turns. Checked in the v6-living-capernaum fixture at close zoom.
