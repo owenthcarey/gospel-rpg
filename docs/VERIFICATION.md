@@ -9,6 +9,10 @@
 
 
 
+
+## Notices clear of the time of day · 2026-12-04
+
+In a 1024px desktop window the notice at the top centre, such as "Your imported journey is ready", ran over the time of day beside the minimap. The time of day sits on the top 24px line, and the notice now comes down to the quest tracker's top, so it stays below the caption at any width. `tests/e2e/toolbar-fit.spec.ts` checks the notice against the time of day and the tracker at 1024, 1280 and 1440px; it fails at 1024px without the change. The labels, save-recovery and arrival-clearance specs pass on desktop.
 ## Nearby actions clear of the tabs · 2026-12-04
 
 In a 1024px desktop window the nearby actions sat centred between the chatbox and a right edge set 212px in, from before the Music and Rest tabs widened the stone tabs to 330px, so "Explore Courtyard table" and the "Within reach" tray ran under the tabs and were cut off. The column now stops clear of the tabs. Below 1320px, where the gap is too narrow for the tray, the column stands over the tabs at the world's right edge instead. `tests/e2e/context-actions.spec.ts` measures the tray against the tabs and the chatbox at 1024, 1280, 1440 and 1920px wide; it fails at 1024px without the change. Checked by eye at 1024×640 and 1280×720. The HUD layout specs (hud-input, arrival-clearance, route-anchor, nearby-actions, labels, graphics-resize, route-recap, navigation-pause, action-motion) pass on desktop.

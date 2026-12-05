@@ -1086,10 +1086,10 @@
   }
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  /* Notices pop up at the top centre, clear of the quest tracker and minimap; the chatbox
-     keeps the same line afterwards. */
+  /* Notices pop up at the top centre, clear of the quest tracker and minimap, level with the
+     tracker's top so the time of day above stays clear; the chatbox keeps the same line. */
   :root #ui > .toast {
-    top: 8px !important;
+    top: 30px !important;
     bottom: auto !important;
     left: 50%;
     transform: translateX(-50%);

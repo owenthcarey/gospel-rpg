@@ -86,3 +86,30 @@ test('the controls list names only the controls the device has', async ({ page, 
   else for (const key of await keys.all()) await expect(key).toBeVisible();
   await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
 });
+
+/** In a 1024px desktop window the top notice ran over the time of day beside the minimap. */
+test('a notice keeps clear of the time of day in the desktop frame', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  const toast = page.locator('#toast');
+  await expect(toast).toBeVisible();
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.waitForTimeout(100);
+    const apart = await page.evaluate(() => {
+      const [a, b, c] = ['#toast', '.time-of-day', '.quest-card'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      const clear = (x: DOMRect, y: DOMRect) =>
+        x.right <= y.left || y.right <= x.left || x.bottom <= y.top || y.bottom <= x.top;
+      return [clear(a!, b!), clear(a!, c!)];
+    });
+    expect(apart, `at ${width}px`).toEqual([true, true]);
+  }
+});
