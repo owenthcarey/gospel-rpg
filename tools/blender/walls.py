@@ -79,9 +79,11 @@ WALL_PALETTE = {
     'quay_grey': ('quay_limestone_grey', (.42, .42, .37)),
     'quay_basalt': ('quay_basalt', (.32, .33, .30)),
     # A flat roof: mud packed over a bed of brushwood laid across beams, as the friends dug through.
-    'roof_mud': ('roof_mud', (.45, .37, .24)),
-    'roof_mud_pale': ('roof_mud_pale', (.49, .41, .27)),
-    'roof_mud_dark': ('roof_mud_dark', (.40, .32, .20)),
+    # Earth, a good deal darker than the limed plaster of the walls under it, so a roof seen from
+    # above reads as packed mud inside its pale parapet and not as one block with the walls.
+    'roof_mud': ('roof_mud', (.31, .245, .15)),
+    'roof_mud_pale': ('roof_mud_pale', (.36, .29, .185)),
+    'roof_mud_dark': ('roof_mud_dark', (.255, .20, .12)),
     'roof_brush': ('roof_brushwood', (.43, .33, .17)),
     'roof_beam': ('roof_beam', (.30, .20, .11)),
     # The well: the shaft's wet dark stone, the water far down it, the rope and the vessels.
