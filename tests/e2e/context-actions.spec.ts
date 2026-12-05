@@ -68,3 +68,42 @@ test('nearby boat actions stay inside the HUD and replace the duplicate object p
   expect(saved.campaign.roof).toEqual(state.campaign.roof);
   expect(saved.road.chapter).toEqual(state.road.chapter);
 });
+
+/**
+ * In a 1024px desktop window the nearby actions sat centred in a gap that ran 130px under the
+ * stone tabs, so "Explore Courtyard table" was cut off behind them.
+ */
+test('nearby actions keep clear of the stone tabs at every desktop width', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  await ready(page, dock(sail(), 'reed-landing'));
+  const tray = page.locator('#action-tray');
+  await expect(tray.getByRole('button', { name: /Board the boat/ })).toBeVisible();
+  for (const viewport of [
+    { width: 1024, height: 640 },
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(100);
+    const fit = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const [actions, tabs, chat] = [box('#action-tray'), box('.toolbar'), box('.traveler-card')];
+      const apart = (a: DOMRect, b: DOMRect) =>
+        a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+      return {
+        tabs: apart(actions, tabs),
+        chat: apart(actions, chat),
+        inside: actions.right <= innerWidth && actions.width >= 300,
+      };
+    });
+    expect(fit, `${viewport.width}×${viewport.height}`).toEqual({
+      tabs: true,
+      chat: true,
+      inside: true,
+    });
+  }
+});

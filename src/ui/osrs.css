@@ -233,7 +233,8 @@
   /* Hints, Messages and Controls become the chatbox's tab row. */
   :root #ui .bottom-center {
     left: calc(var(--osrs-chat-width) + 12px);
-    right: 212px;
+    /* Clear of the seven stone tabs, 330px across. */
+    right: 342px;
     bottom: 10px;
     width: auto;
     max-width: none;
@@ -286,6 +287,17 @@
   }
   :root #ui .control-hints button:hover {
     color: #fff;
+  }
+}
+/* Where the gap between chatbox and tabs is too narrow for the action tray, the nearby
+   actions stand over the tabs instead, at the world's right edge. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .bottom-center {
+    left: auto;
+    right: 6px;
+    bottom: 54px;
+    width: min(440px, calc(100vw - var(--osrs-chat-width) - 18px));
+    align-items: flex-end;
   }
 }
 

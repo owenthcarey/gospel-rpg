@@ -8,6 +8,10 @@
 
 
 
+
+## Nearby actions clear of the tabs · 2026-12-04
+
+In a 1024px desktop window the nearby actions sat centred between the chatbox and a right edge set 212px in, from before the Music and Rest tabs widened the stone tabs to 330px, so "Explore Courtyard table" and the "Within reach" tray ran under the tabs and were cut off. The column now stops clear of the tabs. Below 1320px, where the gap is too narrow for the tray, the column stands over the tabs at the world's right edge instead. `tests/e2e/context-actions.spec.ts` measures the tray against the tabs and the chatbox at 1024, 1280, 1440 and 1920px wide; it fails at 1024px without the change. Checked by eye at 1024×640 and 1280×720. The HUD layout specs (hud-input, arrival-clearance, route-anchor, nearby-actions, labels, graphics-resize, route-recap, navigation-pause, action-motion) pass on desktop.
 ## Scenery clear of buildings · 2026-12-04
 
 Measuring every placed model's footprint against its neighbours turned up three clashes. On the lake's west shore an olive grew inside the house by Capernaum's landing, and on the east shore a rock stood inside the shelter by the cove's jetty. Beyond the lanes' north-east corner, the far lane's last house ran a metre into the corner house of the east lane. The olive and the rock move along their shores, keeping the house and shelter at their landings. The lane house moves to x 15.8, and the olive between it and its neighbour is centred in the gap. `tests/unit/scenery-clearance.test.ts` checks Capernaum and every exploration layout: no two buildings overlap, and no tree or rock stands inside one. It fails on the old placements, naming all three. Doorways, steps, a loom and mats set against houses, and tree crowns over walls, are left as intended.
