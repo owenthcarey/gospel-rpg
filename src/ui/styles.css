@@ -1234,6 +1234,19 @@ kbd {
   height: 15px;
   color: var(--gold-300);
 }
+/* Prose never leaves one word alone on its last line, and the title's short centred lines
+   break evenly, as a set page would. */
+#ui p,
+#ui li,
+#ui blockquote {
+  text-wrap: pretty;
+}
+#ui .welcome-card h1,
+#ui .welcome-copy,
+#ui .welcome-note,
+#ui .welcome-meta {
+  text-wrap: balance;
+}
 /* A scripture reference keeps to one line: "Mark 4:35–41", never "Mark 4:35–" and "41". */
 .scripture-ref {
   white-space: nowrap;

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## No lone last words · 2026-12-04
+
+On a phone the title's line "Walk the shore. Meet its people. Find your place along the way." ended with "way." alone, and the same could happen to any paragraph in the journal, dialogue or work panels. Prose in the interface now never leaves one word alone on its last line, and the title's short centred lines break evenly, as a set page would. `tests/unit/references.test.ts` holds both rules, and that the balance rule outranks the prose rule. Checked on the title at 390px; the opening, dialogue-reading, work-feedback, journey, menu-notices and toolbar-fit specs pass on desktop and phone.
+
 ## Scripture references kept whole · 2026-12-04
 
 The title screen's chapter list broke "Mark 4:35–41" after its dash, leaving "41." alone at the start of the next line, and the quest tracker's objectives could break a reference the same way. A reference in running text now keeps to one line, wrapped in a span the browser will not break, with the text itself unchanged for reading and for screen readers. `tests/unit/references.test.ts` holds the wrapping and where it is applied. Checked on the title screen at 1440px; the opening and campaign specs pass.
