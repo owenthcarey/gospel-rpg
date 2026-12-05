@@ -40,6 +40,14 @@ test('an early traveler reopens the northern landing, recovers failed tests and 
   await visit(page, 'harbor-entrance');
   await act(page, 'test');
   await expect(page.locator('.harbor-test-result')).toContainText('north passage is clear');
+  // The result reads once: not as the status, the plan's line and the feedback together.
+  await expect(
+    page.locator('.work-panel p').filter({ hasText: 'north passage is clear', visible: true }),
+  ).toHaveCount(1);
+  // An action redraws the panel in place rather than fading it in again.
+  expect(
+    await page.locator('.work-panel').evaluate((panel) => getComputedStyle(panel).animationName),
+  ).toBe('none');
   await page.screenshot({ path: info.outputPath('north-passage-tested.png') });
   await visit(page, 'eliab');
   await act(page, 'remember-patience');

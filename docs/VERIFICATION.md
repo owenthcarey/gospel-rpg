@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Work that redraws in place · 2026-12-04
+
+Each action in a work panel rebuilt the panel, and the rebuilt panel replayed its opening fade from nothing, so every turn, placement or test blinked the whole window; a landing test then printed its result three times, as the target's status, under the plan and as the feedback. Only opening fades the panel in now, and an action redraws it in place as classic windows do. The tested landing's status line no longer repeats the result, and the plan's own line steps aside while the same words are the announced feedback, so the result reads once. `tests/e2e/harbor.spec.ts` holds the single visible result and the redrawn panel's lack of an animation. The harbor, work-feedback and work-messages specs pass on desktop and phone.
+
 ## The landing plan on stone · 2026-12-04
 
 The landing plan, in Eliab's work panel and in the inspection, was drawn on near-white paper in pastel blue and green, paler than the channel plan beside it in the same story. It now sits on the same stone, its dry stones in the channel's tile colour, its wet stones a muted grey-blue with a darker dashed edge, and a tested passage in the olive of the classic answer with a dark olive rule. `tests/unit/classic-cards.test.ts` holds the stone, the dry stones' colour and the absence of the old pastels. Checked at the crossing plank's work panel; the harbor spec passes on desktop.

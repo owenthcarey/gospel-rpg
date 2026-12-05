@@ -2087,6 +2087,8 @@ export class Interface {
     // even when an action also replaces the list of available controls.
     this.show('work', workSurface(state, target, '', preview), !wasWork);
     const surface = this.overlay.firstElementChild;
+    // Only opening fades the panel in; an action redraws it in place, as classic windows do.
+    if (wasWork && surface instanceof HTMLElement) surface.classList.add('work-redrawn');
     if (wasWork) {
       this.overlay.querySelectorAll<HTMLDetailsElement>('details').forEach((node) => {
         if (open.includes(node.className)) node.open = true;
@@ -2114,6 +2116,10 @@ export class Interface {
       if (!result) return;
       const readingUnchanged = body?.scrollTop === readingTop;
       result.textContent = feedback;
+      // The landing plan's own result line gives way while the same words are the feedback.
+      const planned = this.overlay.querySelector<HTMLElement>('.harbor-test-result');
+      if (planned)
+        planned.hidden = !!feedback.trim() && planned.textContent?.trim() === feedback.trim();
       if (!body || focusTaken || !readingUnchanged) return;
       // The temporary empty live region can clamp scrolling or move a browser anchor.
       // Restore the owned position after its text has regained its actual height.
