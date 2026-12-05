@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The satchel as an inventory tab · 2026-12-04
+
+On the desktop frame the Satchel tab opened a 640px window in the middle of a dimmed world, while Emotes, Music and Rest beside it open as stone panels docked above the tabs, as the classic inventory does. The satchel now docks the same way, flush right above the tabs, with the world left undimmed: a compact title, the space count, the item strip, the examined item and any carried supplies below, scrolling within the panel when long. Items show as sprites alone, each slot keeping its name as its label and tooltip. A click on the world still closes it. A new test in `tests/e2e/satchel-menu.spec.ts` holds the dock, the undimmed backdrop and the named sprite. Checked with bread in the satchel, an empty satchel and a pouch in hand; the satchel-menu, tab-flash, journey and life specs pass.
+
 ## Windows that change in place · 2026-12-04
 
 Every window rebuilt itself on a click, and the rebuilt window replayed its entrance: switching a journal tab faded the backdrop and rose the panel in again, and each answer in a conversation slid the dialogue box up anew, so the screen blinked at every step. A window already open now redraws in place, as classic interface windows do, and only opening one plays its entrance; the work panel's own fix is folded into this. Scene reveals inside a window keep their motion. A new `tests/e2e/window-redraw.spec.ts` holds that a journal tab and a conversation answer start no entrance on the window, and fails without the change. The dialogue, episode, journal, menu, settings, presence, harbor and work-feedback specs pass on desktop and phone.

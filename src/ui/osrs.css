@@ -909,6 +909,91 @@
   text-shadow: 1px 1px 0 #000;
 }
 
+/* On the desktop frame the satchel is the classic inventory tab: a stone-edged panel docked
+   above the tabs beside the world, as Emotes and Music are, rather than a window over a dimmed
+   world. A click on the world still closes it. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay:has(.satchel-surface) {
+    padding: 0;
+  }
+  :root #ui #overlay:has(.satchel-surface) > .panel-backdrop {
+    background: none;
+    backdrop-filter: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    position: absolute;
+    right: 0;
+    bottom: 46px;
+    width: 340px;
+    max-height: calc(100dvh - 240px);
+    margin: 0;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header {
+    padding: 8px 12px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .eyebrow {
+    display: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-header .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    padding: 10px 12px;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer > span {
+    display: none;
+  }
+  :root #ui #overlay:has(.satchel-surface) .panel-footer {
+    justify-content: flex-end;
+    padding: 6px 12px;
+  }
+  :root #ui .satchel-surface .satchel-capacity {
+    margin-bottom: 8px;
+  }
+  :root #ui .satchel-surface .satchel-help {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-slots {
+    padding: 8px 6px;
+    margin-bottom: 10px;
+  }
+  /* Items show as sprites alone; each button keeps its name as its label and tooltip. */
+  :root #ui .satchel-surface .satchel-slot h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root #ui .satchel-surface .satchel-inspection,
+  :root #ui .satchel-surface .satchel-carried .carried-object,
+  :root #ui .satchel-surface .satchel-carried.carried-object {
+    gap: 10px;
+    padding: 10px;
+  }
+  :root #ui .satchel-surface .satchel-inspection {
+    grid-template-columns: 58px minmax(0, 1fr);
+    min-height: 0;
+  }
+  :root #ui .satchel-surface .satchel-inspection-art,
+  :root #ui .satchel-surface .satchel-carried .item-art {
+    width: 58px;
+    height: 62px;
+    padding: 3px;
+  }
+  :root #ui .satchel-surface .satchel-return {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}
+
 /* Pixel tab icons at every size. */
 :root #ui .toolbar .icon {
   display: none;
