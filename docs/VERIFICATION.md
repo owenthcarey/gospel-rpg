@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Courtyard guest seated on the bench · 2026-12-04
+
+After the courtyard table is set, the neighbor on the far bench sat at x 7, the bench's very end (its seat runs 4.8 to 7.2), so half his body hung past it onto nothing. He now sits at x 6.5, across the table from the near bench's neighbor. `tests/unit/seated-company.test.ts` keeps every seated villager station well inside a bench of its own place, whichever way the bench turns. Checked in the v6-living-capernaum fixture at close zoom.
+
 ## No lone last words · 2026-12-04
 
 On a phone the title's line "Walk the shore. Meet its people. Find your place along the way." ended with "way." alone, and the same could happen to any paragraph in the journal, dialogue or work panels. Prose in the interface now never leaves one word alone on its last line, and the title's short centred lines break evenly, as a set page would. `tests/unit/references.test.ts` holds both rules, and that the balance rule outranks the prose rule. Checked on the title at 390px; the opening, dialogue-reading, work-feedback, journey, menu-notices and toolbar-fit specs pass on desktop and phone.
