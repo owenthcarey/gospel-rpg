@@ -26,10 +26,10 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'landing_pier', x: -20, z: -13, rotation: Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: -12, rotation: -Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: 17, rotation: -Math.PI / 2 },
-      ...[-14, -4, 8, 18].flatMap((z) => [
-        { asset: 'olive' as const, x: -26, z, scale: 1.4 },
-        { asset: 'rock' as const, x: 25, z, scale: 1.6 },
-      ]),
+      // Olives on the west shore and rocks on the east, clear of the house by Capernaum's
+      // landing and the shelter by the cove's.
+      ...[-19, -4, 8, 18].map((z) => ({ asset: 'olive' as const, x: -26, z, scale: 1.4 })),
+      ...[-14, -4, 8, 21].map((z) => ({ asset: 'rock' as const, x: 25, z, scale: 1.6 })),
       { asset: 'farm_shelter', x: 26, z: 17 },
       { asset: 'house', x: -27, z: -14 },
     ],

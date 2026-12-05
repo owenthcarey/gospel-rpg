@@ -181,13 +181,14 @@ export const districtLayout: ExplorationLayout = {
         rotation: x < 0 ? -Math.PI / 2 : Math.PI / 2,
       })),
     ),
-    ...[-15, -6, 7, 17].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
+    // The far lane's last house keeps clear of the corner house beyond the east lane.
+    ...[-15, -6, 7, 15.8].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
     // Olives behind the far lane, between its houses, and two along the south edge.
     ...(
       [
         [-10.5, 20],
         [-8, -19],
-        [12, 20],
+        [11.3, 20],
         [14, -19],
       ] as const
     ).map(([x, z]) => ({ asset: 'olive' as const, x, z, scale: 1.3 })),

@@ -7,6 +7,10 @@
 
 
 
+
+## Scenery clear of buildings · 2026-12-04
+
+Measuring every placed model's footprint against its neighbours turned up three clashes. On the lake's west shore an olive grew inside the house by Capernaum's landing, and on the east shore a rock stood inside the shelter by the cove's jetty. Beyond the lanes' north-east corner, the far lane's last house ran a metre into the corner house of the east lane. The olive and the rock move along their shores, keeping the house and shelter at their landings. The lane house moves to x 15.8, and the olive between it and its neighbour is centred in the gap. `tests/unit/scenery-clearance.test.ts` checks Capernaum and every exploration layout: no two buildings overlap, and no tree or rock stands inside one. It fails on the old placements, naming all three. Doorways, steps, a loom and mats set against houses, and tree crowns over walls, are left as intended.
 ## A boat moored beside the jetty · 2026-12-04
 
 One of the boats off the Capernaum landing lay at x 10.7, z 1.4, its four-metre length pointing straight across the jetty, so its hull ran through the planks. It is now moored along the jetty's south side at x 11.9, z 0.95, turned to lie with the planks, bow to the open water and its landward end still afloat. The jetty's extent and the hull's size are named in `src/content/region.ts`, and the shore's reeds and rocks now keep clear of each hull's own outline rather than a circle round its middle. `tests/unit/moored-boats.test.ts` checks that no hull covers the deck and that the moored boat lies with the jetty, afloat. Checked at close zoom from two camera turns; the moored-boat and capernaum-navigation specs pass on desktop and phone.
