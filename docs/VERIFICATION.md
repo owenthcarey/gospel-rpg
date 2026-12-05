@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## One frame for the side tabs · 2026-12-05
+
+On the desktop frame Emotes, Music and Rest stood 347, 236 and 139px tall at 236px wide, and the docked satchel at 340 by 342, so the frame over the tabs jumped in size and edge with every tab. The classic side tabs share one frame and change only their contents. All four now open at the tab bar's 330px width and one height, 346px or less on short screens, standing on the tabs; Music's list fills the frame. Below 1320px the nearby action stands above the tabs and an open tab covered it, as it already did at 236px wide; it now rises above the frame, and on short screens the frame gives up height so both fit under the minimap (measured at 1280 by 720, 1024 by 768 and 1024 by 560). The new case in `tests/e2e/satchel-menu.spec.ts` opens each tab at 1280 by 720, checks one frame as wide as the tab bar and resting on it, and checks the nearby action is in sight and uncovered; it fails on the old styles.
+
 ## A compass N that reads · 2026-12-05
 
 The compass drew its N in the pixel face at 8 units, about 9px on a desktop, at the tip of the needle and over its red point. The compass turns with the camera, and a bitmap face turned through any angle blurs, so the letter and the tip ran together into one pale mark. The needle now starts lower, the N stands above its tip with a dark outline, and the one turning letter is drawn in a vector bold face. Captured at 1x turned and facing north, it reads as N both ways. The new case in `tests/e2e/compass-menu.spec.ts` checks the letter's foot is above the needle and that it is not the bitmap face.

@@ -118,3 +118,55 @@ test('a tab opens in one click while another window is open', async ({ page, isM
   await page.mouse.click(canvas.x + canvas.width * 0.4, canvas.y + canvas.height * 0.45);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+/**
+ * Emotes, Music and Rest stood 347, 236 and 139px tall at 236px wide, and the satchel at 340 by
+ * 342, so the frame jumped with every tab; and below 1320px an open tab covered the nearby
+ * action standing above the tabs.
+ */
+test('the side tabs share one frame over the tab bar', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'The desktop frame');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, state);
+  await dismiss(page);
+  const nearby = page.locator('#nearby-action');
+  await expect(nearby).toBeVisible();
+  const frames = [];
+  for (const [tab, panel] of [
+    ['emotes', '#emote-panel'],
+    ['music', '#music-panel'],
+    ['logout-panel', '#logout-panel'],
+    ['inventory', '[role="dialog"]'],
+  ] as const) {
+    await page.locator(`.toolbar [data-action="${tab}"]`).click();
+    await expect(page.locator(panel)).toBeVisible();
+    frames.push(
+      await page.locator(panel).evaluate((node) => {
+        const r = node.getBoundingClientRect();
+        const bar = document.querySelector('.toolbar')!.getBoundingClientRect();
+        const button = document.querySelector('#nearby-action')!.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          button.left + button.width / 2,
+          button.top + button.height / 2,
+        );
+        return {
+          frame: [r.left, r.top, r.width, r.height].map(Math.round),
+          bar: [Math.round(bar.left), Math.round(bar.width), Math.round(bar.top - r.bottom)],
+          clear: button.bottom <= r.top && !!hit?.closest('#nearby-action'),
+        };
+      }),
+    );
+    await page.keyboard.press('Escape');
+  }
+  for (const seen of frames) {
+    expect(seen.frame).toEqual(frames[0]!.frame);
+    // As wide as the tab bar, standing on it.
+    expect([seen.frame[0], seen.frame[2]]).toEqual([seen.bar[0], seen.bar[1]]);
+    expect(Math.abs(seen.bar[2]!)).toBeLessThanOrEqual(2);
+  }
+  // The nearby action stays in sight above an open tab (the docked satchel makes it inert).
+  expect(frames.slice(0, 3).map((seen) => seen.clear)).toEqual([true, true, true]);
+});

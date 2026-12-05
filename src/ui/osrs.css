@@ -2079,3 +2079,43 @@
   scrollbar-width: thin;
   scrollbar-color: #5c4d37 #1d1812;
 }
+
+/* The side tabs share one frame, as the classic tabs do: as wide as the tab bar above which
+   they stand and of one height, so changing tab changes the contents and not the frame. Emotes,
+   Music and Rest stood 347, 236 and 139px tall at 236px wide, and the satchel at 340 by 342. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .emote-panel,
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    box-sizing: border-box;
+    width: 330px;
+    height: min(346px, calc(100dvh - 240px));
+    max-height: none;
+  }
+  :root #ui .music-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  :root #ui .music-panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :root #ui .music-panel .music-list {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+  }
+}
+/* Below 1320px the nearby action stands above the tabs, where an open side tab covered it. It
+   rises above the frame instead, and on short screens the frame gives up height so both fit
+   under the minimap. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .emote-panel,
+  :root #ui #overlay:has(.satchel-surface) > .panel {
+    height: min(346px, calc(100dvh - 320px));
+  }
+  :root #ui:has(.emote-panel:not([hidden]), #overlay .satchel-surface) .bottom-center {
+    bottom: calc(54px + min(346px, calc(100dvh - 320px)));
+  }
+}
