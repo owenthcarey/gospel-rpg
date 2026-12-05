@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Interface text at one body size and whole pixels · 2026-12-05
+
+The journal set its cards in the 12px body face, but three other lines on the same pages read larger: the overview's remembered-story notice at 16px, the People, Places and map panels' opening notes at 18px, and each person's role and status line at 16px. They now read at 12px, and 18px under the large text setting, like the cards around them. The soundtrack note in Settings set its title, description and note in rem, at 19.2, 14.72 and 13.12px, and a narrow desktop window's key hint on the nearby button read at 9.5px; the pixel face blurs between its whole sizes. The note now matches the save slots beside it (18 and 12px) and the key hint reads at 12px. `tests/e2e/type-sizes.spec.ts` measures the journal and map lines against the overview's body line, and checks that no visible interface text sits at a fractional size on the HUD, in Settings and in a 600px desktop window. Both cases fail on the old styles.
+
 ## Examine reads in the chatbox · 2026-12-04
 
 On desktop every Examine put its line in the chatbox and again as a notice at the top of the screen. The classic game answers Examine in the chatbox alone. The notice also guessed a kind from the words, so examining a basket whose cord is "in your hands" flashed the satchel tab. In the desktop frame, where the chatbox is always in view, Examine now writes only to the chat and to Messages, as an ordinary game line. A visually hidden status beside the chat reads it out, since the drawn chat is hidden from assistive technology. On phones and short or touch screens, where the chat is folded away, it still shows as a notice. The examine checks in the field, wildlife, lane-well, bench-material-inspection, examine, pouch-examine and bakehouse-props specs now share `examined()`. It expects the chat line, no notice and the spoken status on desktop, and the notice elsewhere. The README says so.

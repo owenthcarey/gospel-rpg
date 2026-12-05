@@ -58,7 +58,7 @@ export function threadEvidence(s: GameState): string {
 }
 export function journalPeople(s: GameState): string {
   const seen = new Set<string>();
-  return `<p class="panel-lead">People in the places you know. Their destinations follow the paths between regions.</p><div class="journal-directory">${allInteractables
+  return `<p class="panel-lead directory-lead">People in the places you know. Their destinations follow the paths between regions.</p><div class="journal-directory">${allInteractables
     .filter((p) => {
       if (p.id === 'joel' && s.road.chapter.stage !== 'complete') return false;
       if (p.kind !== 'person' || seen.has(p.id)) return false;
@@ -85,7 +85,7 @@ export function journalPeople(s: GameState): string {
     .join('')}</div>`;
 }
 export function journalPlaces(s: GameState): string {
-  return `<p class="panel-lead">Places you have reached in this artistic interpretation of Galilee. Follow paths and lake crossings to reach your destination.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
+  return `<p class="panel-lead directory-lead">Places you have reached in this artistic interpretation of Galilee. Follow paths and lake crossings to reach your destination.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
     s,
   )
     .map(

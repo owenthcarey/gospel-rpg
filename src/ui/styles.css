@@ -2400,14 +2400,15 @@ kbd {
 .soundtrack-note strong {
   display: block;
   margin-top: 0.3rem;
+  /* Whole pixel sizes, as the save slots beside it: rem sizes blurred the pixel face. */
   font:
-    500 1.2rem var(--font-serif),
+    500 18px var(--font-serif),
     serif;
   color: var(--fg);
 }
 .soundtrack-note p {
   margin: 0.4rem 0;
-  font-size: 0.92rem;
+  font-size: 12px;
   line-height: 1.55;
   color: var(--fg-2);
 }
@@ -2415,7 +2416,7 @@ kbd {
   display: block;
   color: var(--fg-2);
   line-height: 1.5;
-  font-size: 0.82rem;
+  font-size: 12px;
 }
 
 /* ── Village story (journal) ───────────────────────────────────────────────── */

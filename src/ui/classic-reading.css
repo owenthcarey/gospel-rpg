@@ -64,6 +64,15 @@
   font-size: 12px;
   margin: 0;
 }
+/* A notice in the overview, the map and journal directories' opening note and their entries read at
+   the body size of the overview's cards; the larger reading size is for conversation. */
+:root .journey-overview .overview-notice,
+:root .journey-overview .overview-notice p,
+:root .panel-body p.directory-lead,
+:root .directory-entry-copy > p {
+  font-size: 12px;
+  line-height: 1.55;
+}
 :root .journey-overview > section > h3 {
   margin: 17px 0 9px;
   font-size: 18px;
@@ -301,6 +310,12 @@
 :root[data-text-size='large'] .opportunity .quest-row-heading h3,
 :root[data-text-size='large'] .opportunity .quest-row-description p,
 :root[data-text-size='large'] .journey-overview .overview-intro p:not(.eyebrow),
+:root[data-text-size='large'] .journey-overview .overview-notice,
+:root[data-text-size='large'] .journey-overview .overview-notice p,
+:root[data-text-size='large'] .panel-body p.directory-lead,
+:root[data-text-size='large'] .directory-entry-copy > p,
+:root[data-text-size='large'] .soundtrack-note p,
+:root[data-text-size='large'] .soundtrack-note small,
 :root[data-text-size='large'] .story-register h3 {
   font-size: 18px;
 }

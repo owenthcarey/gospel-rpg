@@ -345,7 +345,8 @@
   }
   :root .nearby-action kbd {
     height: 18px;
-    font-size: 9.5px;
+    /* The pixel face's own small size: 9.5px blurred the key's letter. */
+    font-size: 12px;
   }
   :root .label-name {
     font-size: 12px;
