@@ -4,6 +4,10 @@
 
 
 
+
+## Names coloured on the nearby button · 2026-12-04
+
+Near a place the nearby button read "Explore The terrace marker" all in one gold, the name and its capital article lost in the sentence. The name now takes the classic menus' colour, cyan for places and yellow for people, so it reads as the label it is, and the accessible name is unchanged. `tests/e2e/nearby-name.spec.ts` imports the v7-road-investigation save and checks the button's name and its cyan on desktop and phone; the nearby-actions, route-anchor and objective-announcements specs pass on both.
 ## Even music rows on a phone · 2026-12-04
 
 On a phone the settings window's music list gave each heard score a 44px row for a finger, while the scores still ahead kept the list's 18px line, so the green names stood far apart and the red ones crowded together. Every score now takes the same 44px row, the heard ones' buttons filling it, and the playing note keeps its gap beside the name. `tests/e2e/music-tab.spec.ts` measures all nine rows on the phone. Checked at 390px with two scores heard; the desktop music tab is unchanged.

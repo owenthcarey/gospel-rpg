@@ -473,6 +473,13 @@
 :root .nearby-action:hover {
   background: #7a613d;
 }
+/* The name takes its colour from the classic menus: yellow for people, cyan for places. */
+:root .nearby-action .nearby-name.is-person {
+  color: #ffff00;
+}
+:root .nearby-action .nearby-name.is-object {
+  color: #00ffff;
+}
 :root .nearby-action kbd {
   color: #efe0b9;
   background: #342719;

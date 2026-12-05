@@ -906,7 +906,7 @@ export class Interface {
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
       if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} ${esc(person.name)} ${icon('arrow')}`;
+        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
