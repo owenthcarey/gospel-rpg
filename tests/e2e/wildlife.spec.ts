@@ -4,7 +4,7 @@ import { BUTTERFLY_EXAMINE, sceneryExamine } from '../../src/content/scenery-exa
 import { CREATURE_CALLS, CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
 import { newGame } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
-import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
+import { ready, settled, exported, dismiss, examined } from '../helpers/connection-browser';
 
 const dots = (page: Page) =>
   page.evaluate(() =>
@@ -45,7 +45,7 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
     await page.mouse.click(x!, y!, { button: 'right' });
     await menu.getByRole('menuitem', { name: 'Examine Donkey', exact: true }).click();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toContainText(sceneryExamine('donkey')!.text);
+    await examined(page, sceneryExamine('donkey')!.text);
     await expect(page.getByRole('dialog')).toBeHidden();
     // Examining an animal is a look, never a walk.
     await expect(player).toHaveAttribute('transform', position!);
@@ -97,7 +97,7 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
     const menu = page.getByRole('menu', { name: 'Choose Option' });
     await page.mouse.click(bx!, by!, { button: 'right' });
     await menu.getByRole('menuitem', { name: 'Examine Butterfly', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(BUTTERFLY_EXAMINE.text);
+    await examined(page, BUTTERFLY_EXAMINE.text);
   }
 
   const after = await exported(page);
@@ -138,7 +138,7 @@ test('a cat keeps its place by the bakehouse oven and lets itself be stroked', a
     await page.mouse.click(x!, y!, { button: 'right' });
     await expect(menu.getByRole('menuitem').first()).toHaveText('Pet Cat');
     await menu.getByRole('menuitem', { name: 'Examine Cat', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(sceneryExamine('cat')!.text);
+    await examined(page, sceneryExamine('cat')!.text);
     await page.mouse.click(x!, y!, { button: 'right' });
     await menu.getByRole('menuitem', { name: 'Pet Cat', exact: true }).click();
     await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.cat!.text, {

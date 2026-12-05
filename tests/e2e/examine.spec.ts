@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { examineText } from '../../src/content/examine';
 import { interactables } from '../../src/content/region';
-import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
+import { ready, settled, exported, dismiss, examined } from '../helpers/connection-browser';
 
 test('Examine describes a distant person without moving or changing the journey and stays in messages', async ({
   page,
@@ -23,7 +23,7 @@ test('Examine describes a distant person without moving or changing the journey 
   await expect(simon).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('.world-click-feedback')).toBeHidden();
-  await expect(page.locator('#toast')).toContainText(description);
+  await examined(page, description);
   await expect(player).toHaveAttribute('transform', position!);
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   await expect(player).toHaveAttribute('transform', position!);

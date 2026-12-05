@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { THRESHING_FLOOR_EXAMINE, sceneryExamine } from '../../src/content/scenery-examine';
 import { parseSave } from '../../src/persistence/schema';
-import { ready, settled, exported, dismiss } from '../helpers/connection-browser';
+import { ready, settled, exported, dismiss, examined } from '../helpers/connection-browser';
 
 test('the farm keeps a wheat field that is drawn, mapped, examined and walked through', async ({
   page,
@@ -51,7 +51,7 @@ test('the farm keeps a wheat field that is drawn, mapped, examined and walked th
     await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
     await menu.getByRole('menuitem', { name: 'Examine Wheat', exact: true }).click();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toContainText(sceneryExamine('wheat')!.text);
+    await examined(page, sceneryExamine('wheat')!.text);
 
     // And the traveler wades in among the stalks.
     const player = page.locator('#minimap-player');
@@ -108,7 +108,7 @@ test('the road keeps a vineyard that is drawn, mapped, examined and walked betwe
     await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
     await menu.getByRole('menuitem', { name: 'Examine Vines', exact: true }).click();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toContainText(sceneryExamine('vine')!.text);
+    await examined(page, sceneryExamine('vine')!.text);
 
     // A click on the middle row brings the traveler into an alley beside it, not onto it.
     const player = page.locator('#minimap-player');
@@ -172,7 +172,7 @@ test('Nain keeps a threshing floor that is drawn, mapped, examined and walked on
     await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
     await menu.getByRole('menuitem', { name: 'Examine Threshing floor', exact: true }).click();
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toContainText(THRESHING_FLOOR_EXAMINE.text);
+    await examined(page, THRESHING_FLOOR_EXAMINE.text);
 
     // A plain click walks the traveler onto it.
     const player = page.locator('#minimap-player');

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { transition } from '../../src/game/quest';
 import { examineText } from '../../src/content/examine';
-import { dismiss, exported, settled } from '../helpers/connection-browser';
+import { dismiss, exported, settled, examined } from '../helpers/connection-browser';
 import {
   wellFixture,
   well,
@@ -50,7 +50,7 @@ test('the lane well model exposes native Inspect, Examine and cancellation witho
   if (hasExamine) {
     await activateWellControl(examine, isMobile);
     await expect(menu).toBeHidden();
-    await expect(page.locator('#toast')).toContainText(examineText(well));
+    await examined(page, examineText(well));
     await page.screenshot({ path: info.outputPath('native-well-examined.png'), scale: 'css' });
   } else {
     // Preserve an honest before-code result; missing Examine cannot be activated.

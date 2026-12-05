@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Examine reads in the chatbox · 2026-12-04
+
+On desktop every Examine put its line in the chatbox and again as a notice at the top of the screen. The classic game answers Examine in the chatbox alone. The notice also guessed a kind from the words, so examining a basket whose cord is "in your hands" flashed the satchel tab. In the desktop frame, where the chatbox is always in view, Examine now writes only to the chat and to Messages, as an ordinary game line. A visually hidden status beside the chat reads it out, since the drawn chat is hidden from assistive technology. On phones and short or touch screens, where the chat is folded away, it still shows as a notice. The examine checks in the field, wildlife, lane-well, bench-material-inspection, examine, pouch-examine and bakehouse-props specs now share `examined()`. It expects the chat line, no notice and the spoken status on desktop, and the notice elsewhere. The README says so.
+
 ## Whole names on the journey map · 2026-12-04
 
 On the journey map "Capernaum lanes" read "Canernaum lanes": each name carried its own parchment halo, and the second line's halo painted over the first line's descender. Every name is now drawn twice, its halo first and then its letters, so no halo covers a letter, and route lines still part around each name. Places on the water keep their blue edge the same way. `tests/unit/journey-labels.test.ts` checks the order and that only the halo has a stroke; the campaign-map unit tests and the campaign-map and journey specs pass. Checked by eye on the land map and on the map with the lake.

@@ -1278,6 +1278,7 @@ async function boot(): Promise<void> {
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),
     notice: (message) => ui.toast(message),
+    examined: (message) => ui.examine(message),
     run: (run) => {
       lastRun = run;
       ui.setRun(run.on, run.energy);

@@ -153,6 +153,8 @@ export interface WorldCallbacks {
   roadCheckpoint: (step: number) => void;
   interact: (id: string) => void;
   notice: (message: string) => void;
+  /** What Examine reads about a person, place or piece of scenery. */
+  examined?: (message: string) => void;
   /** Running or its energy changed by a whole point. */
   run?: (state: RunState) => void;
   /** The session's running state, carried into each newly loaded region. */
@@ -1234,6 +1236,7 @@ export class World {
         return !!animal && !!CREATURE_TOUCH[animal.asset];
       },
       notice: this.callbacks.notice,
+      examined: this.callbacks.examined,
       cancelTap: () => this.explorationInput?.cancelTap(),
     });
     this.explorationInput = bindExplorationInput({

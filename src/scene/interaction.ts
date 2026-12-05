@@ -45,6 +45,8 @@ interface InteractionOptions {
   /** A cheap test for the few meshes `touch` answers, so a hover need not pick all scenery. */
   touchable?: (mesh: AbstractMesh) => boolean;
   notice: (message: string) => void;
+  /** What Examine reads, which the classic chatbox shows without a notice. */
+  examined?: (message: string) => void;
   cancelTap: () => void;
 }
 
@@ -434,13 +436,16 @@ export class InteractionFeedback {
     if (place)
       this.option(
         place,
-        () => this.input.notice(this.input.examine?.(place) ?? examineText(place)),
+        () =>
+          (this.input.examined ?? this.input.notice)(
+            this.input.examine?.(place) ?? examineText(place),
+          ),
         'Examine',
       );
     else if (scenery)
       this.option(
         { name: scenery.name, kind: scenery.living ? 'person' : 'object' },
-        () => this.input.notice(scenery.text),
+        () => (this.input.examined ?? this.input.notice)(scenery.text),
         'Examine',
       );
     this.option('Cancel', () => {});

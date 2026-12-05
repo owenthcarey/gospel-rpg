@@ -12,7 +12,15 @@ import {
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
 import { WalkGrid } from '../../src/game/pathfinding';
-import { dismiss, exported, settled, visit, act, passage } from './connection-browser';
+import {
+  dismiss,
+  examined as readExamine,
+  exported,
+  settled,
+  visit,
+  act,
+  passage,
+} from './connection-browser';
 
 // These are the three functional shelf placements in NeighborhoodActivity, not label anchors.
 export const bakehouseProps = [
@@ -671,7 +679,7 @@ export async function bakehouseProp(page: Page, info: TestInfo, prop: ShelfProp,
   expect(options).toContain(`Examine ${prop.name}`);
   // Examination gives the real object's observation without approaching it or changing story.
   await nativeOption(page, `Examine ${prop.name}`, touch);
-  await expect(page.locator('#toast')).toContainText(prop.name + ':');
+  await readExamine(page, prop.name + ':');
   await page.screenshot({ path: info.outputPath('native-examine.png'), scale: 'css' });
   const examined = await exported(page);
   expect({ ...examined, playTime: unlocked.playTime }).toEqual(unlocked);
