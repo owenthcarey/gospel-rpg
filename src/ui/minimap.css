@@ -124,6 +124,7 @@
 :root .minimap-compass svg {
   width: 28px;
   height: 28px;
+  pointer-events: none;
   transform: rotate(var(--map-bearing));
 }
 :root .minimap-compass:hover {

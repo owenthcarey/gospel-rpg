@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A compass that takes a thumb at its centre · 2026-12-05
+
+The compass's drawn N, added so it reads clear of the needle, made Chrome's touch adjustment move a phone tap's click 3 to 4 pixels off the point the thumb touched, which the moored-boat camera checks caught on all three berths. The compass's art now ignores pointers, so a tap lands where it touches. The old art passes, the new art fails, and the new art with the change passes: moored-boat and compass-menu, 10 passed.
+
 ## The satchel dressed as a side tab · 2026-12-05
 
 Docked over the tabs, the desktop satchel still wore a reading window's dress beside the stone Emotes, Music and Rest tabs: a parchment ground, a title bar with an 18px name, a footer with Return to your journey and Esc. It now wears theirs: the same stone, its name in their 12px orange, and no footer; a small stone cross still closes it, as do its tab, Esc and a click on the world. Its capacity line and the Find Simon note, which sit straight on the stone, read in the same orange, where the note had been dark text on dark stone. Its item cards keep their parchment, as a scroll on the stone. Captured with bread, the filled jug, Ruth's pouch and the reed screen. The satchel dock case in `tests/e2e/satchel-menu.spec.ts` now checks the hidden footer and that the satchel's stone and title colour match the Emotes tab's, and fails on the old dressing.
