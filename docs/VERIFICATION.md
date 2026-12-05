@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A traveler card clear of the hints · 2026-12-05
+
+On a touch screen from 1001 to about 1057 px wide (a 1024 by 768 tablet held wide, or 1024 by 1366 upright), the traveler card returns at the lower left while the hints bar, 584 px wide on touch, is centred under the world. Its left edge fell up to 24 px inside the card and cut its save line to 'on this devic'. The card now stands aside on touch screens narrower than 1100 px, as it already does at 1000 px and below. A new classic-interface spec sweeps tablet and desktop sizes and finds no overlap. The touch sweep fails without the change. Labels, arrival-clearance, route-anchor, scoop-examine and context-actions: 22 passed.
+
 ## Tab names that stay in their slots · 2026-12-05
 
 Wherever the stone tabs sit at the top in 44 px slots (any touch screen, and windows too short or narrow for the classic frame), their names were hidden only at 900 px wide and below. On a tablet held wide (1024 by 768 or 1280 by 800) or a 1100 by 520 window, Journal, Satchel and Emotes showed as clipped words (Jo, Sat, Emot) printed over the next tab's icon. The names are now hidden visually in every 44 px layout, as on the desktop frame, and stay the tabs' accessible names. A new classic-interface spec checks that no tab's name reaches outside its slot at 1100 by 520 (desktop) and 1024 by 768 (touch); it fails on both without the change. Toolbar-fit, context-actions, work-feedback and classic-interface: 26 passed.

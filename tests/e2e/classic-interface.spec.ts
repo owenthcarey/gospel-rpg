@@ -591,3 +591,42 @@ test('each stone tab keeps its name inside its own slot on a wide touch screen o
   for (const tab of tabs) expect(tab.spill, tab.name!).toBe(0);
   await expect(page.getByRole('button', { name: /Journal/ }).first()).toBeVisible();
 });
+
+test('the bottom hints never cover the traveler card at tablet and desktop widths', async ({
+  page,
+}, info) => {
+  // Just over 1000px wide, a touch screen centred its hints bar over the card's save line.
+  const sizes =
+    info.project.name === 'chromium'
+      ? [
+          { width: 1001, height: 600 },
+          { width: 1050, height: 520 },
+          { width: 1280, height: 720 },
+        ]
+      : [
+          { width: 1001, height: 700 },
+          { width: 1024, height: 768 },
+          { width: 1050, height: 700 },
+          { width: 1100, height: 800 },
+          { width: 1366, height: 1024 },
+        ];
+  await page.setViewportSize(sizes[0]!);
+  await ready(page);
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const card = document.querySelector('.traveler-card')!.getBoundingClientRect();
+            const hints = document.querySelector('.bottom-center')!.getBoundingClientRect();
+            if (card.width === 0 || hints.width === 0) return 0;
+            const across = Math.min(card.right, hints.right) - Math.max(card.left, hints.left);
+            const down = Math.min(card.bottom, hints.bottom) - Math.max(card.top, hints.top);
+            return across > 0 && down > 0 ? Math.round(across) : 0;
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toBe(0);
+  }
+});

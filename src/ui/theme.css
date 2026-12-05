@@ -1415,6 +1415,13 @@
     display: none;
   }
 }
+/* A touch screen just over 1000px wide centres its wider hints bar over the traveler card's
+   right edge, cutting off its save line; the card stands aside there, as it does below. */
+@media (max-width: 1099px) and (pointer: coarse) {
+  :root .traveler-card {
+    display: none;
+  }
+}
 @media (max-width: 699px) {
   :root .topbar,
   :root .working .topbar,
