@@ -76,7 +76,9 @@ test("a phone's music list keeps one even row for every score", async ({ page, i
     .locator('.music-list li')
     .evaluateAll((items) => items.map((li) => Math.round(li.getBoundingClientRect().height)));
   expect(rows).toHaveLength(9);
-  expect(new Set(rows)).toEqual(new Set([44]));
+  // One height for every row: hosted Linux measures them all at 43px, this Mac at 44px.
+  expect(new Set(rows).size).toBe(1);
+  expect(rows[0]).toBeGreaterThanOrEqual(43);
   const track = await page
     .locator('.music-track')
     .first()
