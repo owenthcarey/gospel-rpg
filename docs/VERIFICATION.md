@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## An islet without steps · 2026-12-04
+
+On the crossing the islet's ground rose from the water to level within half a metre of its coast, so the 1.2 m cells its waterline crossed each held that turn, and its outline stepped along the grid on its east and south-west sides. The crossing's banks now rise evenly over 1.8 m, more than a cell's diagonal, from the water's level exactly at the coast, so the land meets the water where the shader draws the coast. The broken foam along the edge is the shader's style and is unchanged. A case in `tests/unit/coast.test.ts` holds the rise's width and its level at the coast. Checked in game on the crossing; the lake specs pass on desktop and phone.
+
 ## A waterline without teeth · 2026-12-04
 
 At the reed landing and the cove the floor stood level up to the coast and dropped within a metre past it. Every 1 m cell the waterline crossed held that kink, so the land's edge stepped along the grid in square teeth against the water. The floor (`shoreFloor` in `src/content/lake/coast.ts`) now falls in one even slope over the last 1.6 m of land, wider than a cell is across, to the water's level exactly at the coast, then more steeply into the lake. The water's edge follows the coast the shader draws. The slope is these layouts' ground height too, so walkers, the pier and the reed beds stand on it. Land is painted as land wherever it stands above the water. The broken foam's drifting cells along the edge are the shader's own style and are unchanged. `tests/unit/coast.test.ts` holds the slope, its width and the walkers' height on it. Checked in game at the landing and the cove; the lake, lake-restore, moored-boat and reed-rock specs pass on desktop and phone.

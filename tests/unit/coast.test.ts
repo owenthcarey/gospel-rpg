@@ -64,4 +64,18 @@ describe('The landing shores have one rounded coast', () => {
     expect(shoreFloor('reed-landing', { x: 0, z: 0 })).toBe(0);
     expect(shoreFloor('reed-landing', { x: 0, z: -14 })).toBeLessThan(SHORE_WATER - 0.4);
   });
+
+  /**
+   * The crossing's islet rose to level ground within half a metre of its coast, so the 1.2 m
+   * cells its waterline crossed held that turn and its outline stepped along the grid.
+   */
+  it('raises the crossing banks evenly over more than a cell’s diagonal', () => {
+    const world = readFileSync('src/scene/world.ts', 'utf8');
+    const rise = /c < 0 \? -0\.04 \+ 0\.1 \* Math\.min\(1, -c \/ ([\d.]+)\)/.exec(world);
+    expect(rise).not.toBeNull();
+    expect(Number(rise![1])).toBeGreaterThan(1.2 * Math.SQRT2);
+    // The banks meet the crossing's water level exactly at the coast.
+    expect(world).toMatch(/Math\.max\(-0\.4, -0\.04 - c \* 0\.3\)/);
+    expect(world).toMatch(/y: afloat \? -0\.04 : SHORE_WATER/);
+  });
 });

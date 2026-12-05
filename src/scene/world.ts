@@ -813,7 +813,11 @@ export class World {
           const inland = Math.max(0, Math.abs(p.x) - 26);
           // Height follows the distance to the coast, so the water line crosses each cell where
           // the shader's own coast is, inside its foam, rather than stepping along the grid.
-          const beach = Math.min(0.06, Math.max(-0.4, -0.04 - coast(p) * 0.3));
+          // Inland it rises evenly over more than a cell's diagonal, so no cell the waterline
+          // crosses holds the turn to level ground.
+          const c = coast(p);
+          const beach =
+            c < 0 ? -0.04 + 0.1 * Math.min(1, -c / 1.8) : Math.max(-0.4, -0.04 - c * 0.3);
           positions[i + 1] = beach + Math.min(1.6, inland * 0.12);
         }
         const normals: number[] = [];
