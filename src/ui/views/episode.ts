@@ -14,6 +14,7 @@ import { SCENE_IDS } from '../../game/episode/types';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
+import { keepReferences } from '../references';
 
 export function questView(state: GameState): string {
   const campaign = campaignQuest(state);
@@ -57,7 +58,7 @@ export function questView(state: GameState): string {
       (done ? 'COMPLETE' : count + ' / ' + rows.length) +
       '</span></div>',
     '<h1>' + esc(title) + '</h1>',
-    '<p class="current-objective">' + esc(objective) + '</p>',
+    '<p class="current-objective">' + keepReferences(esc(objective)) + '</p>',
     '<div class="quest-details"><ol class="quest-steps">',
     ...rows.map(
       (row) =>

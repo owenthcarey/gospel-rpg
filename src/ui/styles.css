@@ -1234,6 +1234,10 @@ kbd {
   height: 15px;
   color: var(--gold-300);
 }
+/* A scripture reference keeps to one line: "Mark 4:35–41", never "Mark 4:35–" and "41". */
+.scripture-ref {
+  white-space: nowrap;
+}
 .welcome-note {
   font-size: 12px;
   line-height: 1.6;

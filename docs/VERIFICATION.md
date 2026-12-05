@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Scripture references kept whole · 2026-12-04
+
+The title screen's chapter list broke "Mark 4:35–41" after its dash, leaving "41." alone at the start of the next line, and the quest tracker's objectives could break a reference the same way. A reference in running text now keeps to one line, wrapped in a span the browser will not break, with the text itself unchanged for reading and for screen readers. `tests/unit/references.test.ts` holds the wrapping and where it is applied. Checked on the title screen at 1440px; the opening and campaign specs pass.
+
 ## The dialogue's skin on phones too · 2026-12-04
 
 People met outside the story's own dialogue now spoke in the classic dialogue on desktop, but on phones they still had a dark header band, a gold name and grey speech, unlike Simon's parchment box in the same place. Every screen now gives them the dialogue's parchment, the name in maroon above its line and the speech in black; the phone keeps its own layout. The test in `tests/e2e/presence.spec.ts` now runs on the phone project as well, holding the header's plain parchment, the maroon name and its place above the line. Checked with Ruth at 390px and on desktop.
