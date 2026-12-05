@@ -1795,6 +1795,34 @@
   }
 }
 
+/* People met outside the story's own dialogue wear its skin on every screen: parchment rather
+   than a dark header band, the name in maroon above its line, the speech in black. */
+:root #ui .conversation-context > .panel-header {
+  color: inherit;
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+:root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+  display: flex;
+  flex-direction: column-reverse;
+}
+:root #ui .conversation-context > .panel-header h2 {
+  margin: 0;
+  color: #800000;
+  font-size: 18px;
+  text-shadow: none;
+}
+:root #ui .conversation-context > .panel-header .eyebrow {
+  color: #4b3b22;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root #ui .conversation-context .panel-lead {
+  color: #000;
+}
+
 /* People met outside the story's own dialogue speak in the same chat dialogue: docked at the
    foot of the world, the chathead to the left, the name in maroon over plain black speech,
    rather than a dark-headed side window. */
@@ -1829,24 +1857,10 @@
   :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
     grid-column: 2 / -1;
     grid-row: 1;
-    display: flex;
-    flex-direction: column-reverse;
     justify-content: flex-end;
     min-width: 0;
     min-height: 44px;
     text-align: center;
-  }
-  :root #ui .conversation-context > .panel-header h2 {
-    margin: 0;
-    color: #800000;
-    font-size: 18px;
-    text-shadow: none;
-  }
-  :root #ui .conversation-context > .panel-header .eyebrow {
-    color: #4b3b22;
-    font-size: 12px;
-    letter-spacing: 0;
-    text-transform: none;
   }
   :root #ui .conversation-context > .panel-header > .icon-button {
     grid-column: 3;
@@ -1869,7 +1883,6 @@
     text-align: center;
   }
   :root #ui .conversation-context .panel-lead {
-    color: #000;
     font-size: 18px;
     line-height: 1.3334;
     text-align: center;

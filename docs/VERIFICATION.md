@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The dialogue's skin on phones too · 2026-12-04
+
+People met outside the story's own dialogue now spoke in the classic dialogue on desktop, but on phones they still had a dark header band, a gold name and grey speech, unlike Simon's parchment box in the same place. Every screen now gives them the dialogue's parchment, the name in maroon above its line and the speech in black; the phone keeps its own layout. The test in `tests/e2e/presence.spec.ts` now runs on the phone project as well, holding the header's plain parchment, the maroon name and its place above the line. Checked with Ruth at 390px and on desktop.
+
 ## The satchel as an inventory tab · 2026-12-04
 
 On the desktop frame the Satchel tab opened a 640px window in the middle of a dimmed world, while Emotes, Music and Rest beside it open as stone panels docked above the tabs, as the classic inventory does. The satchel now docks the same way, flush right above the tabs, with the world left undimmed: a compact title, the space count, the item strip, the examined item and any carried supplies below, scrolling within the panel when long. Items show as sprites alone, each slot keeping its name as its label and tooltip. A click on the world still closes it. A new test in `tests/e2e/satchel-menu.spec.ts` holds the dock, the undimmed backdrop and the named sprite. Checked with bread in the satchel, an empty satchel and a pouch in hand; the satchel-menu, tab-flash, journey and life specs pass.

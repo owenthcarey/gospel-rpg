@@ -177,7 +177,7 @@ test('all ten Into the Deep compositions remain complete and readable at desktop
  * story's own people spoke in the chat dialogue at the foot of the world.
  */
 test('people met again speak in the same chat dialogue as the story', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'The desktop frame');
+  const desktop = info.project.name === 'chromium';
   const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await visit(page, 'ruth');
@@ -196,13 +196,17 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
       colour: getComputedStyle(name).color,
       headLeft: head.right <= name.getBoundingClientRect().left,
       nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+      header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
     };
   });
+  // Every screen shares the dialogue's parchment and maroon name; the desktop docks it too.
+  expect(layout.header).toBe('none');
+  expect(layout.colour).toBe('rgb(128, 0, 0)');
+  expect(layout.nameFirst).toBe(true);
+  if (!desktop) return;
   expect(layout.bottom).toBeGreaterThanOrEqual(16);
   expect(layout.bottom).toBeLessThanOrEqual(32);
   expect(Math.abs(layout.centre)).toBeLessThanOrEqual(2);
-  expect(layout.colour).toBe('rgb(128, 0, 0)');
   expect(layout.headLeft).toBe(true);
-  expect(layout.nameFirst).toBe(true);
   await capture(page, info.outputPath('conversation-ruth.png'));
 });
