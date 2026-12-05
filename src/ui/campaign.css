@@ -17,6 +17,9 @@
 .campaign-stories p {
   line-height: 1.6;
 }
+.campaign-stories .status-pill + p {
+  margin-top: 8px;
+}
 .context-actions {
   display: grid;
   gap: 10px;

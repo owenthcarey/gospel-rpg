@@ -742,7 +742,16 @@
 :root .village-summary,
 :root .episode-summary,
 :root .soundtrack-note,
-:root .scene-observation {
+:root .scene-observation,
+:root .crossing-evidence,
+:root .thread-evidence,
+:root .road-evidence,
+:root .company-overview,
+:root .journey-companion,
+:root .campaign-stories article,
+:root .connection-stories article,
+:root .recap-details article,
+:root .replay-library section {
   border: 1px solid #93734d;
   border-radius: 1px;
   background: var(--stone-grain), #cbb78f;
@@ -757,6 +766,21 @@
 :root .current-opportunity {
   background: #b8b38a;
   border-left: 3px solid #536039;
+}
+/* Each landmark or clue is a darker inset on the stone card. */
+:root .evidence-cards article {
+  border-color: #93734d;
+  border-radius: 1px;
+  background: #b8a079;
+}
+:root .crossing-observations article {
+  border-radius: 1px;
+  background: #b8a079;
+  border-left: 3px solid var(--lake);
+}
+:root .crossing-feedback {
+  background: #b8b38a;
+  border-left-color: #536039;
 }
 :root .opportunity .opportunity-place {
   color: #3b452b;

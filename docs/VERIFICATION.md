@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Stone cards for every clue · 2026-12-04
+
+The lake's clue panel in the journal and in Joel's window was a pale green card with rounded corners, white landmark cards and its own green buttons, as though from another game. The story cards, the road's clues, the recap's stories and the replay library kept a thick pale rim from before the classic theme. They now share the theme's stone card, with a 1px bevel and square corners. Each landmark or clue is a darker inset, the lake's with a lake-blue rule, and the buttons are the game's own. The road marker's study picture had large rounded corners and stood in a wider box than the drawing; it is now square, framed in a dark line around the drawing alone, with its caption centred beneath. Status tags no longer touch the text below them, and the question under the lake's two landmarks no longer touches them. `tests/unit/classic-cards.test.ts` holds that every card keeping the old rim is restyled and that the lake's panel has no colours of its own. Checked in the journal for the lake and the road, on desktop and phone, and in the replay library; the connection and campaign specs pass.
+
 ## An islet without steps · 2026-12-04
 
 On the crossing the islet's ground rose from the water to level within half a metre of its coast, so the 1.2 m cells its waterline crossed each held that turn, and its outline stepped along the grid on its east and south-west sides. The crossing's banks now rise evenly over 1.8 m, more than a cell's diagonal, from the water's level exactly at the coast, so the land meets the water where the shader draws the coast. The broken foam along the edge is the shader's style and is unchanged. A case in `tests/unit/coast.test.ts` holds the rise's width and its level at the coast. Checked in game on the crossing; the lake specs pass on desktop and phone.
