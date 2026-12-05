@@ -125,6 +125,44 @@ export function shorelineBank(
   mesh.isPickable = false;
   return mesh;
 }
+/**
+ * Ways that leave a region run on out of sight instead of stopping in the grass: each end that
+ * stands at an exit, toward the edge of the walkable ground, is carried straight on until the
+ * hills beyond the playable floor have risen over it. Other ends keep their place.
+ */
+export function runOutExits(
+  segments: readonly PathSegment[],
+  exits: readonly Point[],
+  options: { edge?: number; reach?: number; within?: number } = {},
+): PathSegment[] {
+  const edge = options.edge ?? 11,
+    reach = options.reach ?? 34,
+    within = options.within ?? 3;
+  const atExit = (p: Point) =>
+    Math.max(Math.abs(p.x), Math.abs(p.z)) >= edge &&
+    exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) <= within);
+  return segments.map(([a, b, width]) => {
+    const run = (end: Point, from: Point): Point => {
+      if (!atExit(end)) return end;
+      const dx = end.x - from.x,
+        dz = end.z - from.z,
+        length = Math.hypot(dx, dz);
+      // Only a way heading outward runs on; one that ends at an exit along the edge stops.
+      if (!length || dx * end.x + dz * end.z <= 0) return end;
+      const ux = dx / length,
+        uz = dz / length;
+      // How far along this heading the farther of |x| and |z| reaches the run-out distance.
+      const steps = [
+        ux ? (Math.sign(ux) * reach - end.x) / ux : Infinity,
+        uz ? (Math.sign(uz) * reach - end.z) / uz : Infinity,
+      ].filter((t) => t > 0);
+      const t = Math.min(...steps);
+      return Number.isFinite(t) ? { x: end.x + ux * t, z: end.z + uz * t } : end;
+    };
+    return [run(a, b), run(b, a), width];
+  });
+}
+
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
   scene: Scene,

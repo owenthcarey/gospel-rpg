@@ -22,7 +22,9 @@ import {
   backdropTerrain,
   groundColor,
   floorHeight,
+  runOutExits,
   type GroundStyle,
+  type PathSegment,
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
@@ -92,7 +94,7 @@ import {
   layoutObstacles,
   type ExplorationLayout,
 } from '../content/campaign/layouts';
-import { neighborhoodPlaces } from '../content/campaign/places';
+import { gateways, neighborhoodPlaces } from '../content/campaign/places';
 import { explorationAssets } from '../content/inventories';
 import { LifeActivity } from './actors/life';
 import type { ExplorationRegion } from '../game/campaign/types';
@@ -400,7 +402,7 @@ export class World {
           },
         );
       if (this.layout.paths.length)
-        wornPaths(this.scene, 'worn-regional-paths', this.layout.paths, (p) =>
+        wornPaths(this.scene, 'worn-regional-paths', this.regionPaths(initial.region), (p) =>
           groundHeight(initial.region, p),
         );
       if (inside) {
@@ -748,6 +750,7 @@ export class World {
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
+    const paths = this.regionPaths(region);
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
     // The spring's channels and its two basins (placed in `actors/galilee.ts`), whose beds are
     // dressed stone; the channels' cells are walkable, so the traveler can turn them.
@@ -764,7 +767,7 @@ export class World {
       seed: region.length,
       height,
       density: region === 'capernaum-lanes' ? 0.6 : 1,
-      pathDistance: (p) => pathDistance(p, layout.paths),
+      pathDistance: (p) => pathDistance(p, paths),
       allowed: (p) => {
         if (shore && this.floor && floorHeight(this.floor, p) < -0.01) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
@@ -1432,6 +1435,17 @@ export class World {
     this.routeDots.forEach((dot) => dot.setEnabled(false));
     this.poseTraveler(false, 0);
     this.keys.clear();
+  }
+  /** The region's worn ways, those leaving it carried on out of sight under the hills. */
+  private regionPaths(region: string): PathSegment[] {
+    const layout = this.layout;
+    if (!layout) return [];
+    if (layout.inside) return [...layout.paths];
+    return runOutExits(
+      layout.paths,
+      gateways.filter((g) => g.from === region),
+      { edge: layout.bounds.max - 5 },
+    );
   }
   /** Route dots every 1.6 m along the remaining straight legs. */
   private showRoute(): void {
