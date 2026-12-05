@@ -371,20 +371,30 @@
   fill: #ffe599;
   font: 700 18px var(--font-sans);
 }
+/* A name is drawn twice: first its halo, wide enough to part the route lines that pass
+   behind it, then its letters, so a second line's halo never cuts the first line's
+   descenders. */
+:root .journey-map-halo,
 :root .journey-map-label {
-  fill: #382516;
   font: 700 18px var(--font-sans);
-  paint-order: stroke;
+}
+:root .journey-map-halo {
+  fill: #c5ae82;
   stroke: #c5ae82;
-  /* Wide enough to part the route lines that pass behind a label. */
   stroke-width: 9;
   stroke-linejoin: round;
 }
+:root .journey-map-label {
+  fill: #382516;
+}
 /* Places on the water are named in pale letters edged in the lake's own deep blue. */
-:root .journey-map-place.afloat .journey-map-label {
-  fill: #fff1c4;
+:root .journey-map-place.afloat .journey-map-halo {
+  fill: #2f5468;
   stroke: #2f5468;
   stroke-width: 4;
+}
+:root .journey-map-place.afloat .journey-map-label {
+  fill: #fff1c4;
 }
 :root .journey-map-legend {
   display: flex;

@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Whole names on the journey map · 2026-12-04
+
+On the journey map "Capernaum lanes" read "Canernaum lanes": each name carried its own parchment halo, and the second line's halo painted over the first line's descender. Every name is now drawn twice, its halo first and then its letters, so no halo covers a letter, and route lines still part around each name. Places on the water keep their blue edge the same way. `tests/unit/journey-labels.test.ts` checks the order and that only the halo has a stroke; the campaign-map unit tests and the campaign-map and journey specs pass. Checked by eye on the land map and on the map with the lake.
+
 ## Scene notices clear of the reading panel · 2026-12-04
 
 In a short desktop window a scene's reading panel reaches nearly to the top of the screen, and the notice centred above the world covered its title: at 1024×640, "Your imported journey is ready" lay over "Scene 4 of 7 · Asleep on the cushion". In a scene the notice now centres in the world to the left of the panel, which is `min(560px, 43vw)` wide and 28px from the edge, and is never wider than that space. `tests/e2e/toolbar-fit.spec.ts` imports the v9-storm-waking save and checks the notice against the panel at 1024×640, 1600×640 and 1440×900; it fails at 1024×640 without the change. The episode and campaign specs pass on desktop.
