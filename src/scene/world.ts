@@ -1439,6 +1439,33 @@ export class World {
     this.poseTraveler(false, 0);
     this.keys.clear();
   }
+  /** Each place's own pickable meshes, found once and looked for again a second later. */
+  private labelMeshes = new Map<string, { meshes: AbstractMesh[]; at: number }>();
+  /** The top of the thing a place's name stands for, where it stands at the place itself. */
+  private labelTop(p: Point & { id: string }): number | undefined {
+    const now = performance.now();
+    let found = this.labelMeshes.get(p.id);
+    if (
+      !found ||
+      found.meshes.some((m) => m.isDisposed()) ||
+      (!found.meshes.length && now - found.at > 1000)
+    ) {
+      found = {
+        meshes: this.scene.meshes.filter((m) => m.metadata?.interactionId === p.id),
+        at: now,
+      };
+      this.labelMeshes.set(p.id, found);
+    }
+    let top: number | undefined;
+    for (const mesh of found.meshes) {
+      if (!mesh.isEnabled() || !mesh.isVisible) continue;
+      const box = mesh.getBoundingInfo().boundingBox;
+      // Only the thing at its own place: not a carried or stowed one gone elsewhere.
+      if (Math.hypot(box.centerWorld.x - p.x, box.centerWorld.z - p.z) > 1.5) continue;
+      top = Math.max(top ?? -Infinity, box.maximumWorld.y);
+    }
+    return top;
+  }
   /** The region's worn ways, those leaving it carried on out of sight under the hills. */
   private regionPaths(region: string): PathSegment[] {
     const layout = this.layout;
@@ -2071,11 +2098,15 @@ export class World {
           ? this.road.conversationActor.model.socket('head').getAbsolutePosition()
           : undefined;
       const anchor = seatedHead ?? hull;
+      const ground = groundHeight(this.state.region, p);
+      // A thing lying low, a cloth or a brace on the floor, carries its name just over itself.
+      const low = !anchor && p.kind !== 'person' ? this.labelTop(p) : undefined;
       const v = Vector3.Project(
         new Vector3(
           anchor?.x ?? p.x,
-          (anchor?.y ?? groundHeight(this.state.region, p)) +
-            (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
+          low !== undefined
+            ? Math.min(ground + 1.9, low + 0.3)
+            : (anchor?.y ?? ground) + (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
           anchor?.z ?? p.z,
         ),
         Matrix.Identity(),
