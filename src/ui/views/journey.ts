@@ -29,6 +29,27 @@ function placeGlyph(id: ExplorationRegion): string {
   return '<path d="m-15-3 15-10 15 10Z"/><path d="M-11-3v16h22V-3M-3 13V3h6v10"/>';
 }
 
+/**
+ * The lake painted under the boat's places, Capernaum on its north shore. The shore keeps
+ * below the labels of Capernaum and the bakehouse; the water runs past the chart's edges.
+ */
+const JOURNEY_SHORE =
+  'M-120 272C10 268 96 276 122 318S150 418 220 424 380 404 460 414 620 420 760 412';
+function journeyLake(minX: number, minY: number, width: number, height: number): string {
+  const waves = [
+    [150, 452],
+    [330, 498],
+    [560, 452],
+    [160, 532],
+    [600, 530],
+  ]
+    .map(([x, y]) => `<path d="M${x! - 9} ${y}q4.5-4 9 0t9 0"/>`)
+    .join('');
+  // Past the sides and top the chart's frame clips it; at the foot the legend follows, which
+  // the map would paint over, so the water stops at the map's own edge.
+  return `<clipPath id="journey-map-frame"><rect x="${minX - 40}" y="${minY - 40}" width="${width + 80}" height="${height + 40}"/></clipPath><g class="journey-map-lake" aria-hidden="true" clip-path="url(#journey-map-frame)"><path class="journey-map-water" d="${JOURNEY_SHORE}V700H-120Z"/><path class="journey-map-shore" d="${JOURNEY_SHORE}"/><g class="journey-map-waves">${waves}</g><text class="journey-map-sea" x="386" y="450" text-anchor="middle">Sea of Galilee</text></g>`;
+}
+
 export function journeyMap(s: GameState): string {
   const known = knownRegions(s),
     here = travelerRegion(s),
@@ -76,10 +97,10 @@ export function journeyMap(s: GameState): string {
     .map((id, index) => {
       const p = journeyPlaces[id],
         status = id === here ? 'here' : known.includes(id) ? 'visited' : 'unvisited';
-      return `<g class="journey-map-place ${status}" transform="translate(${p.x} ${p.y})"><title>${esc(regions[id].title)} · ${id === here ? 'You are here' : known.includes(id) ? 'Visited' : 'Not yet visited'}</title><rect class="journey-map-marker" x="-22" y="-22" width="44" height="44"/>${id === here ? '<rect class="journey-map-current" x="-27" y="-27" width="54" height="54"/>' : ''}<g class="journey-map-glyph">${placeGlyph(id)}</g><g class="journey-map-badge"><rect class="journey-map-number-back" x="13" y="-31" width="23" height="23"/><text class="journey-map-number" x="24.5" y="-14" text-anchor="middle">${index + 1}</text></g><text class="journey-map-label" text-anchor="middle" y="42">${labels[id].map((line, row) => `<tspan x="0" dy="${row ? '17' : '0'}">${esc(line)}</tspan>`).join('')}</text></g>`;
+      return `<g class="journey-map-place ${status}${isLakeRegion(id) ? ' afloat' : ''}" transform="translate(${p.x} ${p.y})"><title>${esc(regions[id].title)} · ${id === here ? 'You are here' : known.includes(id) ? 'Visited' : 'Not yet visited'}</title><rect class="journey-map-marker" x="-22" y="-22" width="44" height="44"/>${id === here ? '<rect class="journey-map-current" x="-27" y="-27" width="54" height="54"/>' : ''}<g class="journey-map-glyph">${placeGlyph(id)}</g><g class="journey-map-badge"><rect class="journey-map-number-back" x="13" y="-31" width="23" height="23"/><text class="journey-map-number" x="24.5" y="-14" text-anchor="middle">${index + 1}</text></g><text class="journey-map-label" text-anchor="middle" y="42">${labels[id].map((line, row) => `<tspan x="0" dy="${row ? '17' : '0'}">${esc(line)}</tspan>`).join('')}</text></g>`;
     })
     .join('');
-  return `<section class="journey-atlas-surface" aria-label="Journey map"><div class="journey-guidance"><div>${icon('compass')}<div><strong>You are at ${esc(regions[here].title)}.</strong><p>${next ? 'Next passage for your tracked story: ' + esc(next.name) + '.' : finished ? 'Your tracked story is complete. Choose any destination to explore.' : 'Your tracked destination is within this region.'}</p></div></div>${next ? `<button class="primary-button" data-action="travel" data-value="${next.id}">Approach the next passage ${icon('arrow')}</button>` : ''}</div><div class="journey-atlas"><figure class="journey-chart"><div class="journey-chart-title"><span>GALILEE</span><span>${visible.filter((id) => known.includes(id)).length} / ${visible.length} places visited</span></div><svg class="journey-map" style="--journey-map-units:${width}" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="Connected places. You are at ${esc(regions[here].title)}. ${visible.map((id) => esc(regions[id].title)).join(', ')}."><desc>Solid paths join visited places. Dashed paths lead to places still to discover. Numbers match the destination list.</desc>${routes}${places}</svg><figcaption class="journey-map-legend"><span><i class="journey-key-here" aria-hidden="true"></i>You are here</span><span><i class="journey-key-visited" aria-hidden="true"></i>Visited</span><span><i class="journey-key-unvisited" aria-hidden="true"></i>Not yet visited</span><span class="journey-key-paths">Numbers match the destination list</span></figcaption></figure><div class="journey-destinations" aria-label="Connected destinations">${visible
+  return `<section class="journey-atlas-surface" aria-label="Journey map"><div class="journey-guidance"><div>${icon('compass')}<div><strong>You are at ${esc(regions[here].title)}.</strong><p>${next ? 'Next passage for your tracked story: ' + esc(next.name) + '.' : finished ? 'Your tracked story is complete. Choose any destination to explore.' : 'Your tracked destination is within this region.'}</p></div></div>${next ? `<button class="primary-button" data-action="travel" data-value="${next.id}">Approach the next passage ${icon('arrow')}</button>` : ''}</div><div class="journey-atlas"><figure class="journey-chart"><div class="journey-chart-title"><span>GALILEE</span><span>${visible.filter((id) => known.includes(id)).length} / ${visible.length} places visited</span></div><svg class="journey-map" style="--journey-map-units:${width}" viewBox="${minX} ${minY} ${width} ${height}" role="img" aria-label="Connected places. You are at ${esc(regions[here].title)}. ${visible.map((id) => esc(regions[id].title)).join(', ')}."><desc>Solid paths join visited places. Dashed paths lead to places still to discover. Numbers match the destination list.</desc>${visible.some(isLakeRegion) ? journeyLake(minX, minY, width, height) : ''}${routes}${places}</svg><figcaption class="journey-map-legend"><span><i class="journey-key-here" aria-hidden="true"></i>You are here</span><span><i class="journey-key-visited" aria-hidden="true"></i>Visited</span><span><i class="journey-key-unvisited" aria-hidden="true"></i>Not yet visited</span><span class="journey-key-paths">Numbers match the destination list</span></figcaption></figure><div class="journey-destinations" aria-label="Connected destinations">${visible
     .map((id, index) => {
       const p = journeyPlaces[id],
         doorway = nextGateway(here, id);

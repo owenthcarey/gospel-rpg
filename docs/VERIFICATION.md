@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A lake on the journey map · 2026-12-04
+
+The journey map drew every place as boxes and lines on bare parchment, with the lake's three places in a row along its foot, though Capernaum stands on the lake and the boat crosses open water. Once the lake is open the map now paints it under those places: blue water edged with sand, with Capernaum on its north shore, a few wave marks and the name "Sea of Galilee". Places on the water are named in pale letters edged in deep blue. The shore keeps clear of the labels of Capernaum and the bakehouse. The water stops at the map's foot, where on a phone it had run on behind the legend's text. A case in `tests/unit/campaign-map.test.ts` holds when the lake appears, its place beneath the routes and its three places. Checked on desktop and on a phone, before and after the lake's places are visited.
+
 ## A radar without a rim · 2026-12-04
 
 The radar centres on the traveler, so near a place's edge it showed half of a square of map. Beyond it was a straight seam and flat olive backing, and the cove's lake and Capernaum's shore stopped in a straight line. Outdoors the ground, the lake and its sand now run half a map past every edge, as far as the radar can see, and each lake's coast is drawn once per place rather than on every refresh. Indoors, the bakehouse and the gathering house drew their floor colour out past the walls. Their floor now ends at the walls' outer faces, with black beyond, as the classic radar shows unmapped space. The local map's north mark was dark green, lost on that black, and is now pale with a black edge. `tests/unit/layout-map.test.ts` holds the reach, the cove's water past the layout and the rooms' floors. Checked in game at the resting place, the cove, Capernaum, the bakehouse and the gathering house.
