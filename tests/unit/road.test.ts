@@ -26,6 +26,7 @@ import { approachPath } from '../../src/game/navigation';
 import { localTarget } from '../../src/game/campaign/objectives';
 import { roadGoal, trailHint, trailTarget } from '../../src/game/road/objectives';
 import { roadSummary, trailEvidenceView } from '../../src/ui/views/road';
+import { regions } from '../../src/content/regions';
 
 describe('Road unlock and durable investigation', () => {
   it('migrates every v1–v6 fixture without changing any existing state field or earned memory', () => {
@@ -305,6 +306,13 @@ describe('Company on the road', () => {
       away.road.company.region = region;
       away.region = region === 'galilean-road' ? 'roadside-farm' : 'galilean-road';
       expect(roadGoal(away)!.text).toMatch(/^Neri is waiting (at|on) the [^.]+\. Return/);
+    }
+  });
+  it('gives every place a phrase that ends a sentence, so no title lands mid-sentence', () => {
+    // The journey map once read “You are at The roadside farm.”
+    for (const region of Object.values(regions)) {
+      expect(region.where).toMatch(/^(at|on|in) /);
+      expect(region.where).not.toMatch(/\bThe\b/);
     }
   });
 });

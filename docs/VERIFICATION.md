@@ -6,9 +6,9 @@
 
 Room under the olives listed what was left on the farm rack by its internal ids: “Carry the remaining supplies from the farm rack: water, screen.” The card now names the items as the satchel does and lists them as a sentence would: “the resting water jar and the folding reed screen.” A unit test covers one, two and three remaining supplies from the v8-resting-place-unfinished fixture.
 
-## Where Neri waits, in a sentence · 2026-12-05
+## Places named in a sentence · 2026-12-05
 
-Leaving Neri behind on the walk to Nain set the region's title into the quest card mid-sentence: “Neri is waiting in The roadside farm.” The card now names each place as a sentence would: at the roadside farm, on the Galilean road, at the gate of Nain. A unit test reads the v7-companion-waiting fixture's card and each road region's line.
+Region titles were set into sentences as they stood: the quest card read “Neri is waiting in The roadside farm.”, the journey map “You are at The Galilean road.”, and the replay notice and Neri's connection note did the same. Each region now carries a phrase that ends a sentence (at the roadside farm, on the Galilean road, in Capernaum, in Hannah’s bakehouse), and those four sentences use it. Unit tests read the v7-companion-waiting fixture's card, each road region's line and every region's phrase; the journey map was read in the browser: “You are on the Galilean road.”
 
 ## Step counts kept whole · 2026-12-05
 

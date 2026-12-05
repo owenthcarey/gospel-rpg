@@ -1,14 +1,7 @@
 import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
 import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
-import type { RoadRegion } from './types';
-
-/** Where Neri waits, as the middle of a sentence. */
-const WAITING_PLACE: Record<RoadRegion, string> = {
-  'galilean-road': 'on the Galilean road',
-  'roadside-farm': 'at the roadside farm',
-  'nain-gate': 'at the gate of Nain',
-};
+import { regions } from '../../content/regions';
 export function trailTarget(s: GameState): string {
   const t = s.road.trail;
   if (t.stage === 'interpreted') return 'farm-landmark';
@@ -88,7 +81,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
             : c.stage === 'arrived'
               ? 'Share a final moment with Neri beside the courtyard bench.'
               : c.region !== s.region
-                ? `Neri is waiting ${WAITING_PLACE[c.region]}. Return to him to continue together.`
+                ? `Neri is waiting ${regions[c.region].where}. Return to him to continue together.`
                 : `${meeting!.description} Stop\u00a0${c.step + 1}\u00a0/\u00a0${COMPANY_PATHS[c.route!].length}. Neri waits if you go too far.`;
     return {
       title: 'Company on the road',
