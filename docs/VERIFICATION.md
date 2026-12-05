@@ -3,6 +3,10 @@
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
 
+
+## Even music rows on a phone · 2026-12-04
+
+On a phone the settings window's music list gave each heard score a 44px row for a finger, while the scores still ahead kept the list's 18px line, so the green names stood far apart and the red ones crowded together. Every score now takes the same 44px row, the heard ones' buttons filling it, and the playing note keeps its gap beside the name. `tests/e2e/music-tab.spec.ts` measures all nine rows on the phone. Checked at 390px with two scores heard; the desktop music tab is unchanged.
 ## No Esc key on a touch screen · 2026-12-04
 
 On a phone every window's footer read "Return to your journey" beside an Esc key cap, a key a finger cannot press. The cap now shows only where the pointer is a mouse, as the nearby action's E already did. `tests/e2e/toolbar-fit.spec.ts` checks the settings window's footer on both projects: the cap is shown on desktop and hidden on the phone, and the button itself stays.

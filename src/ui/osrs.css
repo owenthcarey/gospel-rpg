@@ -1530,11 +1530,21 @@
 :root #ui .music-area {
   margin-top: 6px;
 }
+/* A finger's row for every track, locked or not, so the list keeps one even line spacing. */
 @media (pointer: coarse) {
-  :root #ui .music-list .music-track {
-    display: inline-flex;
+  :root #ui .music-list li {
+    display: flex;
     align-items: center;
     min-height: 44px;
+  }
+  :root #ui .music-list .current::before {
+    margin-right: 0.3em;
+  }
+  :root #ui .music-list .music-track {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
   }
 }
 /* Satchel item names read orange, as items do in the classic menus. */
