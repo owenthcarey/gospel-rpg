@@ -12,6 +12,7 @@ import {
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
 import { WalkGrid } from '../../src/game/pathfinding';
+import { examinations } from '../../src/content/examine';
 import {
   dismiss,
   examined as readExamine,
@@ -679,7 +680,7 @@ export async function bakehouseProp(page: Page, info: TestInfo, prop: ShelfProp,
   expect(options).toContain(`Examine ${prop.name}`);
   // Examination gives the real object's observation without approaching it or changing story.
   await nativeOption(page, `Examine ${prop.name}`, touch);
-  await readExamine(page, prop.name + ':');
+  await readExamine(page, examinations[prop.target]!);
   await page.screenshot({ path: info.outputPath('native-examine.png'), scale: 'css' });
   const examined = await exported(page);
   expect({ ...examined, playTime: unlocked.playTime }).toEqual(unlocked);
