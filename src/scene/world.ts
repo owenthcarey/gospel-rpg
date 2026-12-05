@@ -116,12 +116,14 @@ import {
   episodePlaces,
   activeInteractables,
   isLand,
+  JETTY,
   obstacles,
   props,
   SAND_REACH,
   CAPERNAUM_SMOKE,
   shoreline,
   trees,
+  underHull,
   type Interactable,
   type Placement,
 } from '../content/region';
@@ -596,9 +598,14 @@ export class World {
     for (let i = 0; i < (this.layout ? 0 : 30); i++) {
       const z = -24 + i * 1.7;
       const x = shoreline(z) - 0.1 + Math.sin(i * 3) * 0.45;
-      if (hulls.some((hull) => Math.hypot(hull.x - x, hull.z - z) < 1.7)) continue;
-      // Nor on the jetty's planks (makeDocks: x 7.7–13.1, z 2.8 ± 0.9).
-      if (x > 7.4 && x < 13.4 && Math.abs(z - 2.8) < 1.2) continue;
+      if (hulls.some((hull) => underHull(hull, { x, z }, 0.45))) continue;
+      // Nor on the jetty's planks.
+      if (
+        x > JETTY.minX - 0.3 &&
+        x < JETTY.maxX + 0.3 &&
+        Math.abs(z - JETTY.z) < JETTY.depth / 2 + 0.3
+      )
+        continue;
       const model = this.library.instantiate(i % 3 === 0 ? 'reeds' : 'rock', 'shore-detail-' + i);
       model.root.position.set(x, 0, z);
       model.root.scaling.setAll(0.45 + (i % 4) * 0.16);
@@ -1169,7 +1176,7 @@ export class World {
         { width: 0.34, height: 0.12, depth: 1.75 },
         this.scene,
       );
-      plank.position.set(7.7 + i * 0.35, 0.04, 2.8);
+      plank.position.set(7.7 + i * 0.35, 0.04, JETTY.z);
       plank.material = wood;
       plank.isPickable = false;
       plank.receiveShadows = true;

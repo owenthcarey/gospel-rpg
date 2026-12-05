@@ -205,9 +205,24 @@ export const CAPERNAUM_SMOKE = [
   { x: -8.6, z: 5.6, y: 3.3, scale: 0.9 },
   { x: -15.6, z: -12.6, y: 3.3, scale: 0.9 },
 ] as const;
+/** The jetty's planks off the Capernaum landing, as the world lays them. */
+export const JETTY = { minX: 7.53, maxX: 13.12, z: 2.8, depth: 1.75 } as const;
+/** A hull's half breadth and half length, from the boat model's bounds. */
+export const HULL = { breadth: 0.78, length: 2.03 } as const;
+/** Whether a point lies within a boat's outline, widened by a margin all round. */
+export const underHull = (hull: Placement, p: Point, margin = 0): boolean => {
+  const turn = hull.rotation ?? 0;
+  const dx = p.x - hull.x,
+    dz = p.z - hull.z;
+  // Into the hull's own frame: its length runs along local z.
+  const across = dx * Math.cos(turn) - dz * Math.sin(turn);
+  const along = dx * Math.sin(turn) + dz * Math.cos(turn);
+  return Math.abs(across) <= HULL.breadth + margin && Math.abs(along) <= HULL.length + margin;
+};
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
-  { asset: 'boat', x: 10.7, z: 1.4, rotation: 0.25 },
+  // Moored along the jetty's south side, bow to the open water, not across its planks.
+  { asset: 'boat', x: 11.9, z: 0.95, rotation: Math.PI / 2 + 0.05 },
   { asset: 'boat', x: 11.7, z: 6, rotation: -0.35 },
   { asset: 'boat', x: 6.8, z: -5, rotation: -1.2 },
   { asset: 'amphora', x: -5.6, z: 2.5 },

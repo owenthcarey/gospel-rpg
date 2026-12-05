@@ -6,6 +6,10 @@
 
 
 
+
+## A boat moored beside the jetty · 2026-12-04
+
+One of the boats off the Capernaum landing lay at x 10.7, z 1.4, its four-metre length pointing straight across the jetty, so its hull ran through the planks. It is now moored along the jetty's south side at x 11.9, z 0.95, turned to lie with the planks, bow to the open water and its landward end still afloat. The jetty's extent and the hull's size are named in `src/content/region.ts`, and the shore's reeds and rocks now keep clear of each hull's own outline rather than a circle round its middle. `tests/unit/moored-boats.test.ts` checks that no hull covers the deck and that the moored boat lies with the jetty, afloat. Checked at close zoom from two camera turns; the moored-boat and capernaum-navigation specs pass on desktop and phone.
 ## Controls a phone has · 2026-12-04
 
 On a phone the controls window taught W A S D, E, R, J / I / M, Shift+F10, Escape, the number keys, the Enter chat line, a right click on the compass and the desktop's Music and Rest tabs, none of which a touch screen has. Those rows are now marked for the desktop and hidden where the pointer is a finger, which also lets the desktop drop its "(desktop)" asides. Definition text joins the prose that never leaves one word alone, so "Choose an action or Examine it" no longer ends on "it". `tests/e2e/toolbar-fit.spec.ts` opens the list on both projects and checks the keyboard rows are shown only on desktop while the tap rows stay; `tests/unit/references.test.ts` holds the wrap rule.
