@@ -52,6 +52,13 @@ describe('Journal cards', () => {
     expect(plain.body).toMatch(/box-shadow: none/);
   });
 
+  it('draw the landing plan on the channel plan’s stone, without its pastels', () => {
+    const harbor = css('harbor.css');
+    expect(harbor).toMatch(/\.harbor-plan svg \{[^}]*background: var\(--stone-grain\), #cbb78f/);
+    expect(harbor).toMatch(/\.harbor-plan \.dry \{\s*fill: #ddd0a3;/);
+    expect(harbor).not.toMatch(/#f2ecd4|#afc3bf|#b8d7a7|#d9cc9c/);
+  });
+
   it('keep no colours or rounding of their own on the lake’s clues', () => {
     const lake = css('lake.css');
     expect(lake).not.toMatch(/border-radius/);

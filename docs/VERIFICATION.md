@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The landing plan on stone · 2026-12-04
+
+The landing plan, in Eliab's work panel and in the inspection, was drawn on near-white paper in pastel blue and green, paler than the channel plan beside it in the same story. It now sits on the same stone, its dry stones in the channel's tile colour, its wet stones a muted grey-blue with a darker dashed edge, and a tested passage in the olive of the classic answer with a dark olive rule. `tests/unit/classic-cards.test.ts` holds the stone, the dry stones' colour and the absence of the old pastels. Checked at the crossing plank's work panel; the harbor spec passes on desktop.
+
 ## Readable help at the spring channel · 2026-12-04
 
 Giving the work plans the stone card also caught the spring channel's "Help with the channel" disclosure inside the dark work panel, where it became a pale block under the panel's cream text and could hardly be read. In the work panel it is again a plain disclosure like "Choose a nearby work target" beside it. `tests/unit/classic-cards.test.ts` holds the work panel's own rule after the stone card's. Checked at the turn channel.
