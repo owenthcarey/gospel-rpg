@@ -74,3 +74,49 @@ test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
   await expect(page.locator('#nearby-action kbd')).toBeVisible();
   expect(await fractional(page)).toEqual([]);
 });
+
+/**
+ * Way Pixel draws crisply only at 12, 18, 24, 30 and 36px, and on a desktop each CSS pixel is a
+ * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
+ * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
+ */
+const offGrid = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#ui *')]
+      .filter(
+        (node) =>
+          node.getClientRects().length &&
+          !node.closest('.sr-only, svg') &&
+          getComputedStyle(node).visibility !== 'hidden' &&
+          getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
+          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
+      )
+      .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+      // A 0px label is text hidden behind an icon.
+      .filter(([, size]) => size > 0 && ![12, 18, 24, 30, 36].includes(size))
+      .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+  );
+const open = async (page: Page, fixture: string) => {
+  const save = readFileSync(`tests/fixtures/saves/${fixture}.json`, 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+};
+
+test('desktop pixel text keeps to the sizes its face draws', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Phones draw two or three screen pixels a point');
+  await open(page, 'v6-interrupted-repair');
+  await expect(page.locator('.nearby-choices small').first()).toBeVisible();
+  expect(await offGrid(page), 'tray').toEqual([]);
+  await open(page, 'v9-storm-waking');
+  await page.locator('.scene-observation summary').click();
+  await expect(page.locator('.scene-observation p').first()).toBeVisible();
+  expect(await offGrid(page), 'scene').toEqual([]);
+  await open(page, 'v8-living-galilee-complete');
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.locator('.elsewhere-stories summary')).toBeVisible();
+  expect(await offGrid(page), 'overview').toEqual([]);
+  await page.locator('[data-action="journal-category"][data-value="memories"]').click();
+  await expect(page.locator('.reference-tag').first()).toBeVisible();
+  expect(await offGrid(page), 'memories').toEqual([]);
+});
