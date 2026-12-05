@@ -656,6 +656,20 @@ export function groundColor(p: Point, style: GroundStyle, rise = 0): Color3 {
   return color;
 }
 
+/**
+ * A tile corner's lightness offset, in [-0.11, 0.11]: two hashes averaged so neighbouring
+ * corners rarely jump from one extreme to the other.
+ */
+export function tileShade(x: number, z: number): number {
+  const ix = Math.round(x),
+    iz = Math.round(z);
+  return (
+    ((noise(ix * 0.37 + 5.1, iz * 0.41 - 2.3) + noise(ix * 1.13 - 7.7, iz * 0.97 + 4.4)) / 2 -
+      0.5) *
+    0.22
+  );
+}
+
 /** Repaint a playable floor with the shared ground palette; positions are unchanged. */
 export function paintGround(
   mesh: Mesh,
@@ -686,6 +700,10 @@ export function paintGround(
     let c = options.mosaic && borderMix === 0 ? base : groundColor(p, style);
     // Return to the shared palette where backdrop hills rise above the playable floor.
     if (options.mosaic && borderMix > 0 && borderMix < 1) c = Color3.Lerp(base, c, borderMix);
+    // Each tile corner takes its own small shade, blended across the tile as the classic
+    // engines lit their ground: a soft mottle up close that settles to the broad paint far off.
+    // It fades out over the backdrop transition, so the floor still meets the hills seamlessly.
+    c = c.scale(1 + tileShade(x, z) * (1 - borderMix));
     // A pale strand at the water's edge, darkening where the bank slopes under.
     if (land && !land({ x, z })) c = Color3.Lerp(sand, wet, Math.min(1, -positions[i + 1]! * 2.2));
     else if (land && [1, -1].some((d) => !land({ x: x + d, z }) || !land({ x, z: z + d })))

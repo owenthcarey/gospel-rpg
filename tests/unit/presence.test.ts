@@ -15,6 +15,7 @@ import {
   floorHeight,
   groundMosaic,
   paintGround,
+  tileShade,
   wornPaths,
 } from '../../src/scene/presentation/ground';
 import {
@@ -962,9 +963,20 @@ describe('scene-owned presence', () => {
       const index = source.findIndex((p, i) => i % 3 === 0 && p === x && source[i + 2] === z);
       return values.slice((index / 3) * 4, (index / 3) * 4 + 4);
     };
-    const flat = swatch(0, 0);
-    expect(swatch(18, 0)).toEqual(flat);
-    expect(swatch(-18, 18)).toEqual(flat);
+    // Each tile corner carries its own small shade, faded out over the six metres before the
+    // reserve's edge; divide it out to compare the paint beneath.
+    const mix = (x: number, z: number) =>
+      Math.max(0, Math.min(1, 1 - Math.min(24 - Math.abs(x), 24 - Math.abs(z)) / 6));
+    const unshaded = (x: number, z: number, values = colors, faded = true) => {
+      const scale = 1 + tileShade(x, z) * (faded ? 1 - mix(x, z) : 1);
+      return [...swatch(x, z, values)].map((v, i) => (i < 3 ? v / scale : v));
+    };
+    const close = (a: ArrayLike<number>, b: ArrayLike<number>) =>
+      Array.from(a).forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
+    const flat = unshaded(0, 0);
+    expect(swatch(18, 0)).not.toEqual(swatch(0, 0));
+    close(unshaded(18, 0), flat);
+    close(unshaded(-18, 18), flat);
     for (const [x, z] of [
       [24, 0],
       [-24, 0],
@@ -972,9 +984,9 @@ describe('scene-owned presence', () => {
       [0, -24],
       [30, 30],
     ])
-      expect(swatch(x!, z!)).toEqual(swatch(x!, z!, natural));
-    const mid = swatch(21, 0),
-      outer = swatch(21, 0, natural);
+      close(swatch(x!, z!), unshaded(x!, z!, natural, false));
+    const mid = unshaded(21, 0),
+      outer = unshaded(21, 0, natural, false);
     for (let channel = 0; channel < 4; channel++)
       expect(mid[channel]).toBeCloseTo((flat[channel]! + outer[channel]!) / 2, 6);
     const paint = scene.getMeshByName('reserved-floor-paint')!;
