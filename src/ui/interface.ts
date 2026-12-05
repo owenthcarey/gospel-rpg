@@ -1536,7 +1536,7 @@ export class Interface {
   private updateMessageCount(): void {
     const count = this.root.querySelector<HTMLElement>('.message-count')!;
     count.hidden = this.unreadMessages === 0;
-    count.textContent = String(this.unreadMessages);
+    count.textContent = this.unreadMessages > 9 ? '9+' : String(this.unreadMessages);
     this.root.querySelector('#unread-message-description')!.textContent = this.unreadMessages
       ? `${this.unreadMessages} unread game message${this.unreadMessages === 1 ? '' : 's'}`
       : 'No unread game messages';
@@ -2016,7 +2016,7 @@ export class Interface {
           ? 'Steer to that point; the flag clears when you arrive'
           : 'Walk to that point; the flag clears when you arrive',
       ],
-      ['Compass / map orb or LOCAL MAP', 'Look north / open local destinations'],
+      ['Compass / world map orb', 'Look north / open local destinations'],
       ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],

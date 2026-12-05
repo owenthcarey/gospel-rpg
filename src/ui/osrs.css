@@ -1738,6 +1738,12 @@
     background: linear-gradient(#6a5a42, #4f4332);
     box-shadow: inset 1px 1px #9a8560;
   }
+  /* The messages button keeps one width with or without its unread count, so the chat tabs
+     beside it hold still as the classic chat buttons do. */
+  :root #ui .control-hints .messages-button {
+    min-width: 64px;
+    justify-content: center;
+  }
 }
 
 /* Classic answers are centred lines with no row rules or arrows; the number stays at the left

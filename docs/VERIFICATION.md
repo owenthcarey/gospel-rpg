@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Chat tabs that hold still · 2026-12-05
+
+On the desktop frame the All, Game and Public chat tabs sit beside the Messages button, which grew and shrank with its unread count, so the tabs slid 15 px each time a message arrived or was read, where the classic chat buttons never move. The button now keeps one 64 px width, its count stops at 9+ (the window lists every message), and the Controls window names the world map orb that replaced the LOCAL MAP bar. A new messages spec holds the tabs' left edge through a count, the widest count and a read; it fails without the change (293 against 292 px) and passes with it.
+
 ## A compass that takes a thumb at its centre · 2026-12-05
 
 The compass's drawn N, added so it reads clear of the needle, made Chrome's touch adjustment move a phone tap's click 3 to 4 pixels off the point the thumb touched, which the moored-boat camera checks caught on all three berths. The compass's art now ignores pointers, so a tap lands where it touches. The old art passes, the new art fails, and the new art with the change passes: moored-boat and compass-menu, 10 passed.
