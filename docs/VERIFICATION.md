@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Earth and reed in the resting place's work · 2026-12-04
+
+Working at a resting place, its southern approach showed as a glowing mint strip running out into the wheat, clay-pink where the screen blocked it, and a proposed screen as a cyan dotted frame. The approach is now a strip of trodden earth that takes the light as the path does, darker clay where blocked, and the proposed screen a ghost of pale reed, clay where it would not stand. `tests/unit/rest-markings.test.ts` holds every one of these colours to warm earth or reed, and the approach to no glow. Checked at the olive shade in work and with a screen preview; the screen-preview exploration spec and the work-staging tests pass.
+
 ## People met again speak in the chat dialogue · 2026-12-04
 
 The story's own conversations, Simon's first word on the shore among them, sit in the classic chat dialogue at the foot of the world: the chathead to the left, the name in maroon over plain black speech. Everyone met outside that dialogue (Ruth after her story, Leah, Neri, Tamar and the rest) spoke instead from a tall window on the right with a dark header, a gold name and small grey text. On the desktop frame that window is now the same dialogue: docked at the foot, the chathead pixel for pixel on the left, the name above its "People & places" line, the speech centred in black at the dialogue's size (24px with large text), and any choices and notes below it, scrolling within the box. A new test in `tests/e2e/presence.spec.ts` holds Ruth's dialogue to the foot of the screen, centred, with the chathead left of a maroon name. Checked with Ruth and Leah, at standard and large text; the presence and dialogue-reading specs pass.
