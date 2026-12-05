@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Hover text that counts the options · 2026-12-04
+
+The action in the top-left corner always ended "/ 3 more options", though Choose Option under it held Talk-to, Walk here, Examine and Cancel for a person or place, and one fewer for an animal off the ground. As the classic client counts, it now leaves out the action itself and Cancel: "Talk-to Simon / 2 more options", and "Pet Donkey / 1 more options" where there is no ground to walk to, the old plural kept. `tests/e2e/classic-interface.spec.ts` holds Simon's four entries and the count of two. Checked by hovering and right-clicking in Capernaum; the Choose Option specs pass on desktop and phone.
+
 ## Phone tabs inside the top bar · 2026-12-04
 
 On a 390px phone the top bar's stone tabs were 48px each, the gear's 44px, and the row ran 10px past the bar's padding to the screen's very edge, the gear's tab cut by it; on 375px and narrower phones it ran further. Every tab on a touch screen is now one 44px slot, and below 385px the bar shows the crest alone beside them, the name "The Way" kept for screen readers. A new `tests/e2e/toolbar-fit.spec.ts` checks the slots and the bar's edge at 414, 390, 375, 360 and 320px. Checked at 390 and 360px; the opening, emotes, satchel-menu, music-tab and graphics-resize specs pass.

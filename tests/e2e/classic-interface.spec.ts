@@ -189,6 +189,8 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   expect(box!.y).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
   expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+  // Talk-to, Walk here, Examine and Cancel: the hover counts the two between.
+  await expect(menu.getByRole('menuitem')).toHaveCount(4);
   await menu.getByRole('menuitem', { name: 'Cancel' }).click();
   await expect(menu).toBeHidden();
   // The hover phase needs a still camera after the independent native orbit checks.
@@ -196,6 +198,7 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   await page.waitForTimeout(150);
   await page.locator('.world-label[data-value="simon"]').hover();
   await expect(page.locator('.world-action-hint')).toContainText('Talk-to Simon');
+  await expect(page.locator('.world-action-hint')).toHaveAttribute('data-more', '2');
   await expect(page.locator('.world-action-hint')).toBeVisible();
   await page.locator('#game-canvas').focus();
   // Orbit is sampled by the render loop; hold the key until the camera actually moves.

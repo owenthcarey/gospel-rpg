@@ -248,6 +248,8 @@ export class InteractionFeedback {
         this.hoverView = this.captureView();
         this.input.canvas.style.cursor = 'pointer';
         this.describe(this.hint, { name: living.name, kind: 'person' }, living.verb);
+        // Choose Option adds Examine, and Walk here when ground lies under the pointer.
+        this.hint.dataset.more = picked?.ground ? '2' : '1';
         this.hint.hidden = false;
         this.position(this.hint, e.clientX + 16, e.clientY + 18);
         return;
@@ -263,6 +265,8 @@ export class InteractionFeedback {
     this.hoverView = this.captureView();
     this.input.canvas.style.cursor = 'pointer';
     this.describe(this.hint, place);
+    // Walk here and Examine; Cancel is never counted.
+    this.hint.dataset.more = '2';
     this.hint.hidden = false;
     this.position(this.hint, e.clientX + 16, e.clientY + 18);
   };

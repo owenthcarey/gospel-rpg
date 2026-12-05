@@ -304,9 +304,9 @@
     text-shadow: 0.0834em 0.0834em 0 #000;
     white-space: nowrap;
   }
-  /* Choose Option also offers walking, examining and cancelling. */
-  :root .world-action-hint::after {
-    content: ' / 3 more options';
+  /* The count leaves out the action itself and Cancel, and keeps the old plural. */
+  :root .world-action-hint[data-more]::after {
+    content: ' / ' attr(data-more) ' more options';
     color: #fff;
     font-weight: 400;
   }
