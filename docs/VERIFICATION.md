@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Reading room on the smallest phones held wide · 2026-12-05
+
+At 568 by 320 the scene panel's title still wrapped, the reading area held 9 px, and the import notice spanned the screen over the panel, since the earlier change began at 700 px wide. The scene rules now begin at 560 px. Below 400 px tall the panel rises to just under the top bar and widens to 60 percent of the screen, its title keeps one line, and the small line above the title stands aside; the progress bar still counts the scenes. The reading area is now 58 px at 568 by 320 and 128 px at 844 by 390, where the whole narration shows. The scene-landscape spec now checks both sizes; it fails without the change. Toolbar-fit, road, menu-notices, reading-focus and campaign on phones: 25 passed.
+
 ## Reading room for a scene on a phone held wide · 2026-12-05
 
 Held wide (844 by 390), a phone reads a Gospel scene in a panel on the right half of the screen. The panel's 24 px title wrapped to two lines, and with roomy padding the header took 107 px and the actions 129 px of its 295. That left the narration and scripture a 29 px reading area: one line, with the scripture out of sight. The import notice also lay across the scene's title. The title now takes one line at the face's 18 px size and the frame's padding tightens, so the reading area holds 100 px, three lines of narration. Notices centre in the world beside the panel, as on the desktop frame. A new scene-landscape spec checks a one-line title, at least 90 px of reading room and a notice clear of the panel; it fails without the change. The scene suites (toolbar-fit, connection-render, campaign, road, connection, lake, episode, arrival-clearance, type-sizes): 103 passed.

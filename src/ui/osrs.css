@@ -2216,7 +2216,7 @@
    18px size and the frame's padding tightens, so the narration and scripture keep a reading
    area rather than a single line. Notices centre in the world beside it, as on the desktop
    frame, rather than over the scene's title. */
-@media (max-height: 540px) and (min-width: 700px) {
+@media (max-height: 540px) and (min-width: 560px) {
   :root #ui .scene-heading {
     padding: 8px 14px;
   }
@@ -2241,5 +2241,21 @@
     left: calc((50vw - 12px) / 2);
     transform: translateX(-50%);
     max-width: calc(50vw - 36px);
+  }
+}
+/* On the smallest phones held wide the scene panel rises to just under the top bar and widens
+   so its title keeps one line; the progress bar already counts the scenes, so the small line
+   above the title stands aside for the words. */
+@media (max-height: 400px) and (min-width: 560px) {
+  :root #ui .scene-controls {
+    width: 60vw;
+    max-height: calc(100dvh - 70px);
+  }
+  :root #ui .scene-heading .eyebrow {
+    display: none;
+  }
+  :root #ui.scene-mode > .toast {
+    left: calc((40vw - 12px) / 2);
+    max-width: calc(40vw - 36px);
   }
 }
