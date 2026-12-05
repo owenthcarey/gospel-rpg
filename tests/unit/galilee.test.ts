@@ -314,5 +314,9 @@ describe('Room under the olives card', () => {
       ': the woven mat, the resting water jar and the folding reed screen.',
     );
     expect(card(['mat', 'water'])).toMatch(/: the folding reed screen\.$/);
+    // The resting place's own check named them the same way: “Still needed here: water, screen.”
+    expect(checkArrangement({ ...state.galilee.shelter, placed: ['mat'] }).message).toBe(
+      'Still needed here: the resting water jar and the folding reed screen. Supplies wait on the farm rack.',
+    );
   });
 });

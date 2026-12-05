@@ -4,7 +4,7 @@
 
 ## Supplies named on the card · 2026-12-05
 
-Room under the olives listed what was left on the farm rack by its internal ids: “Carry the remaining supplies from the farm rack: water, screen.” The card now names the items as the satchel does and lists them as a sentence would: “the resting water jar and the folding reed screen.” A unit test covers one, two and three remaining supplies from the v8-resting-place-unfinished fixture.
+Room under the olives listed what was left on the farm rack by its internal ids: “Carry the remaining supplies from the farm rack: water, screen.” The card, and the resting place's own check (“Still needed here: water, screen.”), now name the items as the satchel does and list them as a sentence would: “the resting water jar and the folding reed screen.” A unit test covers one, two and three remaining supplies from the v8-resting-place-unfinished fixture, and the check's message.
 
 ## Places named in a sentence · 2026-12-05
 

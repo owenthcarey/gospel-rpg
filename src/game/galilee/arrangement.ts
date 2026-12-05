@@ -1,4 +1,11 @@
 import { REST_SUPPLIES, type GalileeState, type RestSite, type RestSupply } from './types';
+import { heldItems } from '../life/objectives';
+
+/** “the woven mat”, “the woven mat and the resting water jar”, and so on, as a sentence lists them. */
+export function supplyList(supplies: readonly RestSupply[]): string {
+  const names = supplies.map((id) => 'the ' + heldItems[`rest-${id}`].name);
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names.join('');
+}
 export const REST_LAYOUTS = {
   shade: {
     x: -5,
@@ -41,7 +48,7 @@ export function checkArrangement(s: GalileeState['shelter']): { ready: boolean; 
   if (missing.length)
     return {
       ready: false,
-      message: `Still needed here: ${missing.join(', ')}. Supplies wait on the farm rack.`,
+      message: `Still needed here: ${supplyList(missing)}. Supplies wait on the farm rack.`,
     };
   if (!(REST_LAYOUTS[s.site].goodScreens as readonly number[]).includes(s.screen))
     return {
