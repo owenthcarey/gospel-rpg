@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Smoke from the roofs · 2026-12-04
+
+Capernaum's two "courtyard ovens behind two homes" were plumes of smoke starting a metre off open grass, with no oven, courtyard or wall beneath them, so from the usual camera they hung as white smears beside an olive and among the sheep. They now rise from the roofs of two homes, as the smoke over Hannah's bakehouse does in the lanes, where a fire burns out of sight. `tests/unit/capernaum-smoke.test.ts` holds that each plume stands over a home's footprint at its parapet's height. Checked in game in Capernaum; the static-render and opening specs pass.
+
 ## Square knobs on the volume sliders · 2026-12-04
 
 The settings' volume sliders kept round gold beads on a soft two-tone line, though the theme gave them square knobs: its rule named Chrome's and Firefox's thumbs in one list, and a browser drops a whole rule whose list holds a pseudo-element it does not know, so neither applied it. Each engine's parts now have their own rules: a dark sunken groove and a small bevelled stone knob, as the checkbox beside them is drawn. `tests/unit/css-vendor-rules.test.ts` holds that no stylesheet lists two engines' pseudo-elements in one rule, and the knob and groove in each engine. Checked in the settings on desktop; the audio and menu-notices specs pass.

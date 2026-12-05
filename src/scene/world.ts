@@ -119,6 +119,7 @@ import {
   obstacles,
   props,
   SAND_REACH,
+  CAPERNAUM_SMOKE,
   shoreline,
   trees,
   type Interactable,
@@ -567,12 +568,8 @@ export class World {
       }
     } else {
       for (const p of [...buildings, ...trees, ...props]) this.place(p);
-      // Courtyard ovens behind two homes: a quiet sign of an ordinary morning.
-      for (const [x, z] of [
-        [-10.5, 7.5],
-        [-16, -7],
-      ])
-        this.stage.atmosphere.addSmoke(new Vector3(x!, 0.9, z!), 0.9);
+      for (const { x, z, y, scale } of CAPERNAUM_SMOKE)
+        this.stage.atmosphere.addSmoke(new Vector3(x, y, z), scale);
     }
     for (const person of this.layout
       ? isLakeRegion(this.state.region)

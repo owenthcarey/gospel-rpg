@@ -197,6 +197,14 @@ export function activeInteractables(state: GameState): Interactable[] {
 /** Where fish rise off the Capernaum landing; cosmetic, marked on the minimap. */
 export const FISHING_SPOT: Point = { x: 16, z: -3 };
 
+/**
+ * Two homes' ovens are lit for an ordinary morning. Their smoke rises from the roofs, as over
+ * Hannah's bakehouse in the lanes, where no oven stands in sight to burn on bare ground.
+ */
+export const CAPERNAUM_SMOKE = [
+  { x: -8.6, z: 5.6, y: 3.3, scale: 0.9 },
+  { x: -15.6, z: -12.6, y: 3.3, scale: 0.9 },
+] as const;
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
   { asset: 'boat', x: 10.7, z: 1.4, rotation: 0.25 },
