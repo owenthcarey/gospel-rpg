@@ -37,7 +37,7 @@ describe('ways that leave a region', () => {
       const run = runOutExits(layout.paths, exits, { edge: layout.bounds.max - 5 });
       layout.paths.forEach(([a, b], i) =>
         [a, b].forEach((end, k) => {
-          const exit = exits.find((e) => Math.hypot(e.x - end.x, e.z - end.z) <= 3);
+          const exit = exits.find((e) => Math.hypot(e.x - end.x, e.z - end.z) <= 4.5);
           const inward = k ? a : b;
           if (
             !exit ||
@@ -55,6 +55,6 @@ describe('ways that leave a region', () => {
       );
     }
     // The road's three exits and the gate's and the farm's ways out.
-    expect(carried).toBeGreaterThanOrEqual(4);
+    expect(carried).toBeGreaterThanOrEqual(5);
   });
 });

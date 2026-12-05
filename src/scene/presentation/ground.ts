@@ -137,7 +137,7 @@ export function runOutExits(
 ): PathSegment[] {
   const edge = options.edge ?? 11,
     reach = options.reach ?? 34,
-    within = options.within ?? 3;
+    within = options.within ?? 4.5;
   const atExit = (p: Point) =>
     Math.max(Math.abs(p.x), Math.abs(p.z)) >= edge &&
     exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) <= within);
