@@ -2,6 +2,10 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## Phone tabs inside the top bar · 2026-12-04
+
+On a 390px phone the top bar's stone tabs were 48px each, the gear's 44px, and the row ran 10px past the bar's padding to the screen's very edge, the gear's tab cut by it; on 375px and narrower phones it ran further. Every tab on a touch screen is now one 44px slot, and below 385px the bar shows the crest alone beside them, the name "The Way" kept for screen readers. A new `tests/e2e/toolbar-fit.spec.ts` checks the slots and the bar's edge at 414, 390, 375, 360 and 320px. Checked at 390 and 360px; the opening, emotes, satchel-menu, music-tab and graphics-resize specs pass.
+
 ## Smoke from the roofs · 2026-12-04
 
 Capernaum's two "courtyard ovens behind two homes" were plumes of smoke starting a metre off open grass, with no oven, courtyard or wall beneath them, so from the usual camera they hung as white smears beside an olive and among the sheep. They now rise from the roofs of two homes, as the smoke over Hannah's bakehouse does in the lanes, where a fire burns out of sight. `tests/unit/capernaum-smoke.test.ts` holds that each plume stands over a home's footprint at its parapet's height. Checked in game in Capernaum; the static-render and opening specs pass.

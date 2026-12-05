@@ -1381,6 +1381,18 @@
     padding-inline: 9px;
   }
 }
+/* On the narrowest phones the five tabs need the whole bar beside the mark; the name stays for
+   screen readers. */
+@media (max-width: 384px) {
+  :root .logo-hud .logo-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media (max-width: 1000px) {
   :root .traveler-card {
     display: none;
@@ -1779,8 +1791,12 @@
     min-height: 44px;
     height: 44px;
   }
+  /* Every tab is one 44px stone slot, so the row is even and keeps inside the top bar's edge. */
+  :root .toolbar button,
   :root .toolbar .icon-button {
     width: 44px;
+    padding-inline: 0;
+    justify-content: center;
   }
   :root .minimap-wrap {
     width: 144px;
