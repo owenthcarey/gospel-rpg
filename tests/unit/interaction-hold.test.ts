@@ -482,7 +482,7 @@ it.each(['Inspect', 'Walk here'])('keeps %s separate from observational feedback
     expect(navigate).toHaveBeenCalledExactlyOnceWith(place.id, undefined);
     expect(walk).not.toHaveBeenCalled();
   } else {
-    expect(walk).toHaveBeenCalledExactlyOnceWith(place, undefined);
+    expect(walk).toHaveBeenCalledExactlyOnceWith(place, undefined, false);
     expect(navigate).not.toHaveBeenCalled();
   }
 });

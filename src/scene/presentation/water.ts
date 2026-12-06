@@ -152,6 +152,8 @@ export class WaterPresentation {
       /** Meters over which meeting boxes of land round into one another (see smoothUnion). */
       blend?: number;
       interactive?: boolean;
+      /** Water beside land takes a walk click, as the classic client does, to the nearest bank. */
+      bank?: boolean;
       storm?: boolean;
     },
   ) {
@@ -166,8 +168,13 @@ export class WaterPresentation {
       scene,
     );
     this.mesh.position.set(options.x ?? 0, options.y ?? -0.18, options.z ?? 0);
-    this.mesh.isPickable = options.interactive ?? false;
-    this.mesh.metadata = { ground: options.interactive ?? false, waterPresentation: true };
+    const ground = !!(options.interactive || options.bank);
+    this.mesh.isPickable = ground;
+    this.mesh.metadata = {
+      ground,
+      waterPresentation: true,
+      shore: !options.interactive && !!options.bank,
+    };
     this.material = new ShaderMaterial(
       options.name + '-surface',
       scene,

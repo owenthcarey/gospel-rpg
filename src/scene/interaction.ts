@@ -31,7 +31,7 @@ interface InteractionOptions {
   paused: () => boolean;
   place: (id: string) => Interactable | undefined;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   movementLabel?: 'Walk here' | 'Steer here';
   examine?: (place: Interactable) => string;
   /** A second thing to do with living scenery, such as petting an animal. */
@@ -440,7 +440,11 @@ export class InteractionFeedback {
       this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
     if (ground || place)
       this.option(this.input.movementLabel ?? 'Walk here', () =>
-        this.input.walk(ground ?? place!, click),
+        this.input.walk(
+          ground ?? place!,
+          click,
+          !!ground && pick?.pickedMesh?.metadata?.shore === true,
+        ),
       );
     if (place)
       this.option(

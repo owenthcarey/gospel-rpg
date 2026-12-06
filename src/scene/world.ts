@@ -468,6 +468,7 @@ export class World {
           y: ROAD_LAKE.level,
           land: ROAD_LAKE.land,
           blend: ROAD_LAKE.blend,
+          bank: true,
         });
         this.stage.attachWater(this.water);
       }
@@ -797,6 +798,7 @@ export class World {
       z: afloat ? 0 : -60,
       y: afloat ? -0.04 : SHORE_WATER,
       interactive: afloat,
+      bank: !afloat,
       land: afloat ? CROSSING_LAND : SHORE_LAND,
       coast: 1,
       // The landing's land meets the far shore's in a bay; round it as the floor below is rounded.
@@ -1074,6 +1076,7 @@ export class World {
       cellsX: cells,
       land: [{ x: 9.3 - 500, z: 0, halfX: 500, halfZ: 1000 }],
       wobble: { amplitude: 1.5, frequency: 0.16 },
+      bank: true,
     });
     this.stage.attachWater(this.water);
     // Offshore of the landing, clear of the moored boats.
@@ -1212,9 +1215,11 @@ export class World {
       if (this.callbacks.requestNavigate) this.callbacks.requestNavigate(id);
       else this.navigate(id);
     };
-    const walk = (point: Point, click?: ScreenClick) => {
+    const walk = (point: Point, click?: ScreenClick, shore = false) => {
       this.callbacks.manualMove?.();
-      if (this.walkTo(point) && click) this.interactionFeedback?.accepted('ground', click);
+      // As in the classic client, a click on the water still crosses where it landed.
+      if ((this.walkTo(point, shore) || (shore && !this.paused)) && click)
+        this.interactionFeedback?.accepted('ground', click);
     };
     this.interactionFeedback = new InteractionFeedback({
       scene: this.scene,
@@ -1325,10 +1330,12 @@ export class World {
     }
     this.callbacks.notice(touch.text);
   }
-  walkTo(target: Point): boolean {
+  /** `quiet` leaves an unreachable click on open water unanswered, as the classic client does. */
+  walkTo(target: Point, quiet = false): boolean {
     if (this.paused) return false;
     const path = smoothPath(this.grid, this.position, findPath(this.grid, this.position, target));
     if (!path.length) {
+      if (quiet) return false;
       this.callbacks.notice(
         this.travelerBoat
           ? 'That route is out of reach. Try the open water or choose a landing on the map.'
