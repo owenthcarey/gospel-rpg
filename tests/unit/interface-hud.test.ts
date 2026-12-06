@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { galileePlaces } from '../../src/content/galilee/places';
 import { homePlaces } from '../../src/content/connection/home';
+import { allInteractables } from '../../src/content/region';
 import {
   HintFade,
   LABEL_NEAR,
@@ -179,10 +180,21 @@ describe('A person beside a place of the same spot', () => {
     const leah = galileePlaces['roadside-farm'].find((p) => p.id === 'leah')!,
       room = homePlaces.find((p) => p.id === 'home-farm')!;
     expect(sharesSpot(leah, room)).toBe(true);
+    // The familiar landing stands a pace and a half from Miriam, whom it returns to.
+    const miriam = allInteractables.find((p) => p.id === 'miriam')!,
+      landing = homePlaces.find((p) => p.id === 'home-shore')!;
+    expect(sharesSpot(miriam, landing)).toBe(true);
     const nearest = label({ kind: 'place', nearest: true, distance: 1 });
     expect(labelPlacementPriority(nearest, true)).toBeLessThan(
       labelPriority(label({ distance: 2 })),
     );
+    // Not only the nearest: a place in view beside its host gives way to the host's name too.
+    const beside = label({ kind: 'place', distance: 3 });
+    expect(labelPlacementPriority(beside, true)).toBeLessThan(
+      labelPriority(label({ distance: 2 })),
+    );
+    // And a place that has receded keeps its low place in the order.
+    expect(labelPlacementPriority(label({ kind: 'place', distance: 20 }), true)).toBe(0);
     expect(readFileSync('src/ui/interface.ts', 'utf8')).toContain(
       'nearbyPeople.some((person) => sharesSpot(person, point))',
     );
