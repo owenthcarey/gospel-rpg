@@ -1699,10 +1699,11 @@ export class Interface {
                 : undefined;
           if (answer && pointerLast)
             answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
+          // A neighbour's speech stays in view above a focused answer it may run past.
           (
             answer ??
             this.overlay.querySelector<HTMLElement>('button:not([disabled]),[tabindex="0"]')
-          )?.focus();
+          )?.focus({ preventScroll: panel === 'context' });
         }
       });
   }
