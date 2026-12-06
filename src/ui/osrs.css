@@ -2322,4 +2322,9 @@
   :root #ui .world-label:not(.quest-target):not(:focus-visible) .label-symbol {
     opacity: 0;
   }
+  /* A name that is showing stands just over the head, as overhead words do, rather than over
+     the empty space of its hidden marker. */
+  :root #ui .world-label.expanded:not(.quest-target):not(:focus-visible) .label-symbol {
+    display: none;
+  }
 }
