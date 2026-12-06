@@ -226,7 +226,13 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'bench', x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1 },
       { asset: 'olive', x: -10, z: -5, scale: 1.2 },
       { asset: 'amphora', x: -6, z: 7 },
-      ...[-12, -9, -6, 6, 9, 12].map((x) => ({ asset: 'low_wall' as const, x, z: -0.3 })),
+      // The town wall runs on out of sight either side of the gate, past the edge of the walkable
+      // land, so it never ends loose in the grass.
+      ...[-27, -24, -21, -18, -15, -12, -9, -6, 6, 9, 12, 15, 18, 21, 24, 27].map((x) => ({
+        asset: 'low_wall' as const,
+        x,
+        z: -0.3,
+      })),
       // The far houses were built one at a time: two are larger, and none stands quite square
       // to the lane.
       ...(
