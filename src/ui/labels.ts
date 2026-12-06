@@ -115,3 +115,34 @@ export function travelerClearance(head?: { x: number; y: number; feet?: number }
     { left: head.x - half, right: head.x + half, top: head.y + tall * 0.17, bottom: head.feet },
   ];
 }
+
+/**
+ * Where to centre an overhead line, of the given width with its foot at `bottom`, so that it
+ * stays clear of the interface: a line that would run under a panel steps sideways to the near
+ * side of it, and stays on screen. A line with nowhere clear to go keeps its place.
+ */
+export function sidestep(
+  x: number,
+  bottom: number,
+  size: { width: number; height: number },
+  reserved: readonly LabelBox[],
+  width: number,
+  gap = 6,
+): number {
+  const half = size.width / 2;
+  const box = (at: number): LabelBox => ({
+    left: at - half,
+    right: at + half,
+    top: bottom - size.height,
+    bottom,
+  });
+  const onScreen = (at: number) => Math.min(Math.max(at, half + gap), width - half - gap);
+  const start = onScreen(x);
+  if (!reserved.some((r) => overlaps(box(start), r))) return start;
+  const tries = reserved
+    .flatMap((r) => [r.right + gap + half, r.left - gap - half])
+    .map(onScreen)
+    .filter((at) => !reserved.some((r) => overlaps(box(at), r)))
+    .sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
+  return tries[0] ?? start;
+}

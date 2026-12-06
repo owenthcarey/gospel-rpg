@@ -50,7 +50,7 @@ import { allInteractables, activeInteractables, shoreline } from '../content/reg
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { arrangeLabels, measureLabels, travelerClearance } from './labels';
+import { arrangeLabels, measureLabels, sidestep, travelerClearance, type LabelBox } from './labels';
 import {
   journalToolbar,
   memoryEntries,
@@ -311,6 +311,7 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
+  private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
@@ -892,7 +893,7 @@ export class Interface {
       node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
       node.hidden = !label.visible;
     }
-    this.speakOverhead(placed, states);
+    this.speakOverhead(placed, states, reserved);
     this.voiceAnimals();
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
@@ -1324,6 +1325,7 @@ export class Interface {
   private speakOverhead(
     placed: readonly { id: string; x: number; y: number; visible: boolean }[],
     states: ReadonlyMap<string, LabelState>,
+    reserved: readonly LabelBox[] = [],
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
@@ -1355,8 +1357,17 @@ export class Interface {
         this.overhead.append(node);
         this.overheadNodes.set(line.id, node);
       }
-      if (node.textContent !== line.text) node.textContent = line.text;
-      node.style.transform = `translate(${label.x}px,${label.y - anchor.offsetHeight - 2}px) translate(-50%,-100%)`;
+      let size = this.overheadSizes.get(node);
+      if (node.textContent !== line.text || !size) {
+        node.textContent = line.text;
+        // Measured once as the words change, not on every frame.
+        size = { width: node.offsetWidth, height: node.offsetHeight };
+        this.overheadSizes.set(node, size);
+      }
+      const foot = label.y - anchor.offsetHeight - 2;
+      // A remark that would run under a panel steps aside to be read whole, as names do.
+      const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
+      node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;
     }
   }
   /** Walking about with nothing open: the only time overhead words are shown. */
