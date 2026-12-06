@@ -166,6 +166,23 @@ interface AnimalCall {
   level?: number;
 }
 
+/**
+ * Whether the last thing the player did was with a pointer rather than a key. A conversation
+ * opened by a click still focuses its first answer for the keyboard, but marks it only once a
+ * key is pressed: until then an answer lights only under the pointer, as in the classic games.
+ */
+let pointerLast = false;
+globalThis.addEventListener?.('pointerdown', () => (pointerLast = true), true);
+globalThis.addEventListener?.(
+  'keydown',
+  () => {
+    pointerLast = false;
+    for (const choices of document.querySelectorAll('.dialogue-choices.pointer-opened'))
+      choices.classList.remove('pointer-opened');
+  },
+  true,
+);
+
 /** A destination wears its own map marker, so the list reads as the local map's key. */
 export function destinationMarker(
   p: { id: string; kind: string },
@@ -1674,6 +1691,7 @@ export class Interface {
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
               : undefined;
+          if (answer && pointerLast) answer.parentElement?.classList.add('pointer-opened');
           (
             answer ??
             this.overlay.querySelector<HTMLElement>('button:not([disabled]),[tabindex="0"]')

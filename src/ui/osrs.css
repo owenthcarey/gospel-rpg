@@ -361,12 +361,21 @@
 :root #ui .dialogue-choices button:focus-visible {
   outline: 0;
 }
+/* Opened by a click, no answer is lit until the pointer is over it or a key is pressed. */
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
+}
 :root #ui .dialogue-choices .choice-index {
   color: #800000;
 }
 :root #ui .dialogue-choices button:hover .choice-index,
 :root #ui .dialogue-choices button:focus-visible .choice-index {
   color: #ffff00;
+}
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
+  color: #800000;
 }
 
 /* Title: a crest between two burning torches over a black login box. */
@@ -1804,6 +1813,12 @@
     #ui
     .dialogue-choices:not(:has(> button:nth-of-type(2)))
     button:not(:hover, :focus-visible) {
+    color: #0000c0;
+  }
+  :root
+    #ui
+    .dialogue-choices.pointer-opened:not(:has(> button:nth-of-type(2)))
+    button:focus-visible:not(:hover) {
     color: #0000c0;
   }
   :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
