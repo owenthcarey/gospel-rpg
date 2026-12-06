@@ -1002,6 +1002,26 @@
     height: 62px;
     padding: 3px;
   }
+  /* With nothing to examine, the tab says so in its own orange words on the stone, as Rest
+     does, rather than on a parchment card. */
+  :root #ui .satchel-surface .satchel-inspection-empty {
+    display: block;
+    padding: 2px 8px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty .satchel-inspection-art {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty strong,
+  :root #ui .satchel-surface .satchel-inspection-empty p {
+    margin: 0;
+    color: #ff981f;
+    font: 12px/1.5 var(--font-sans);
+    text-shadow: 1px 1px 0 #000;
+  }
   :root #ui .satchel-surface .satchel-return {
     flex-direction: column;
     align-items: stretch;
