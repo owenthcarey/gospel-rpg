@@ -1916,7 +1916,7 @@
     max-height: min(48dvh, 440px);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     column-gap: 18px;
     row-gap: 0;
     padding: 20px 20px 0;
@@ -1970,9 +1970,16 @@
     font-size: 24px;
     line-height: 1.25;
   }
-  :root #ui .conversation-context > .panel-footer {
+  /* A notice raised by an answer has its own row under the speech, beside the chathead,
+     rather than an unplanned row under it that squeezes the speech away. */
+  :root #ui .conversation-context > #toast {
     grid-column: 2 / -1;
     grid-row: 3;
+    margin: 0 0 8px;
+  }
+  :root #ui .conversation-context > .panel-footer {
+    grid-column: 2 / -1;
+    grid-row: 4;
     margin: 0;
     padding: 8px 0 10px;
     background: none;
@@ -2029,11 +2036,22 @@
     text-shadow: 0.0834em 0.0834em 0 #000;
     outline: 0;
   }
+  /* Opened by a click, the focused first answer is not lit until a key is pressed. */
+  :root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+  }
   :root
     #ui
     .conversation-context
     .context-actions:not(:has(> :nth-child(2)))
-    button:not(:hover, :focus-visible, :disabled) {
+    button:not(:hover, :focus-visible, :disabled),
+  :root
+    #ui
+    .conversation-context
+    .context-actions.pointer-opened:not(:has(> :nth-child(2)))
+    button:focus-visible:not(:hover) {
     color: #0000c0;
   }
   :root #ui .conversation-context .context-actions button:disabled {

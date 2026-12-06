@@ -1212,6 +1212,14 @@ const keydown = (event: KeyboardEvent) => {
     runAction(() => handleAction('choice', '0', choice));
     return;
   }
+  // People met outside the story answer to the same keys.
+  if (
+    (/^[1-9]$/.test(key) && ui.answerConversation(Number(key) - 1, false)) ||
+    (key === ' ' && !(event.target instanceof HTMLButtonElement) && ui.answerConversation(0, true))
+  ) {
+    event.preventDefault();
+    return;
+  }
   if (!started || ui.panel === 'welcome' || ui.panel === 'dialogue') return;
   if (
     key === 'enter' &&

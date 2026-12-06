@@ -177,7 +177,9 @@ globalThis.addEventListener?.(
   'keydown',
   () => {
     pointerLast = false;
-    for (const choices of document.querySelectorAll('.dialogue-choices.pointer-opened'))
+    for (const choices of document.querySelectorAll(
+      '.dialogue-choices.pointer-opened,.context-actions.pointer-opened',
+    ))
       choices.classList.remove('pointer-opened');
   },
   true,
@@ -1690,8 +1692,13 @@ export class Interface {
           const answer =
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
-              : undefined;
-          if (answer && pointerLast) answer.parentElement?.classList.add('pointer-opened');
+              : panel === 'context'
+                ? this.overlay.querySelector<HTMLElement>(
+                    '.conversation-context .context-actions button:not([disabled])',
+                  )
+                : undefined;
+          if (answer && pointerLast)
+            answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
           (
             answer ??
             this.overlay.querySelector<HTMLElement>('button:not([disabled]),[tabindex="0"]')
@@ -2498,6 +2505,19 @@ export class Interface {
         `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button><button class="secondary-button" data-action="settings">Back to saves</button></div>`,
       ),
     );
+  }
+  /**
+   * Keys 1 to 9, or Space for a lone answer, answer a person met outside the story as they
+   * answer its own dialogue. Says whether an answer was given.
+   */
+  answerConversation(index: number, lone: boolean): boolean {
+    const surface = this.overlay.querySelector('.conversation-context');
+    if (this.panel !== 'context' || !surface) return false;
+    const answers = [...surface.querySelectorAll<HTMLButtonElement>('.context-actions button')];
+    const answer = answers[index];
+    if ((lone && answers.length !== 1) || !answer || answer.disabled) return false;
+    answer.click();
+    return true;
   }
   context(id: string, state: GameState): boolean {
     const view = harborContext(id, state) ?? homeContext(id, state) ?? contextView(id, state);
