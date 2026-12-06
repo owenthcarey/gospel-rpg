@@ -16,7 +16,7 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture, leftMenu } from '../game/gestures';
+import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
@@ -24,14 +24,6 @@ import '../ui/interaction.css';
 export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
 export const interactionVerb = (kind: Interactable['kind'], name = '') =>
   namesAction(name) ? '' : kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
-
-/** Keep menus and hover hints inside the viewport, including short landscape screens. */
-export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
-  return {
-    x: Math.max(8, Math.min(x, vw - w - 8)),
-    y: Math.max(8, Math.min(y, vh - h - 8)),
-  };
-}
 
 interface InteractionOptions {
   scene: Scene;

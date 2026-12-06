@@ -6,7 +6,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import type { WorkRect } from '../scene/work';
-import { leftMenu } from '../game/gestures';
+import { leftMenu, menuPosition } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
@@ -1261,8 +1261,14 @@ export class Interface {
       if (!(event.target as Element).closest('button')) event.preventDefault();
     });
     host.append(menu);
-    const left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8));
-    const top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8));
+    const { x: left, y: top } = menuPosition(
+      x,
+      y,
+      menu.offsetWidth,
+      menu.offsetHeight,
+      innerWidth,
+      innerHeight,
+    );
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);

@@ -56,3 +56,14 @@ export function leftMenu(
     y > box.bottom + margin
   );
 }
+
+/**
+ * Open a menu centred under the pointer, its title where the pointer is, as the classic client
+ * does; then keep it inside the viewport, including short landscape screens.
+ */
+export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
+  return {
+    x: Math.max(8, Math.min(x - w / 2, vw - w - 8)),
+    y: Math.max(8, Math.min(y, vh - h - 8)),
+  };
+}
