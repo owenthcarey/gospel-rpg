@@ -2328,3 +2328,43 @@
     display: none;
   }
 }
+
+/* What is within reach is offered on the same dark stone as the nearby action beside it, in
+   the classic frame's own orange and yellow, rather than on a reading menu's parchment. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .action-tray {
+    padding: 6px 8px 8px;
+    background: var(--stone-grain), #3e3529;
+    border: 2px solid #1c160d;
+    box-shadow:
+      var(--bevel-raised),
+      1px 2px #17120b;
+  }
+  :root #ui .action-tray > .eyebrow {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .nearby-choices button {
+    background: var(--stone-grain), #695234;
+    border: 2px solid #1c160d;
+    box-shadow: var(--bevel-raised);
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
+  }
+  :root #ui .nearby-choices button:hover:not(:disabled) {
+    background: var(--stone-grain), #7a613d;
+    box-shadow: var(--bevel-raised);
+  }
+  :root #ui .nearby-choices button small {
+    color: #00ffff;
+    opacity: 1;
+  }
+  :root #ui .nearby-choices p {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .action-tray .nearby-more-actions .text-button {
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
+  }
+}
