@@ -99,6 +99,9 @@ export class InteractionFeedback {
   /** The open menu came up under the pointer, not from the keyboard. */
   private pointerOpened = false;
   private timer?: ReturnType<typeof setTimeout>;
+  /** Waits for the pointer to rest on open ground before the slower look for scenery. */
+  private settle?: ReturnType<typeof setTimeout>;
+  private pointer = { x: 0, y: 0 };
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -216,6 +219,7 @@ export class InteractionFeedback {
     if (accepted) this.accepted('object', pending.click);
   }
   private move = (e: PointerEvent) => {
+    this.pointer = { x: e.clientX, y: e.clientY };
     const touch = this.touches.get(e.pointerId);
     if (touch && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 8) this.rejectTouches();
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
@@ -264,6 +268,7 @@ export class InteractionFeedback {
         this.hoverView = this.captureView();
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
         this.walkHint.hidden = false;
+        this.examineAtRest();
       }
       return;
     }
@@ -596,10 +601,29 @@ export class InteractionFeedback {
     // A resized label can disappear. Keep keyboard control on the visible world.
     this.restoreWorldFocus();
   };
+  /**
+   * As the classic corner does, open ground with scenery on it counts the Examine that Choose
+   * Option will offer. The look through all scenery waits until the pointer rests.
+   */
+  private examineAtRest() {
+    if (this.settle) clearTimeout(this.settle);
+    delete this.walkHint.dataset.more;
+    this.settle = setTimeout(() => {
+      this.settle = undefined;
+      if (this.walkHint.hidden || this.disposed || this.input.paused()) return;
+      const { x, y } = this.pointer;
+      const hit = this.pick(x, y);
+      if (!hit?.pickedMesh?.metadata?.ground) return;
+      if (this.scenery(x, y, hit.distance)) this.walkHint.dataset.more = '1';
+    }, 120);
+  }
   private clearHover = () => {
     this.hoverView = undefined;
     this.hint.hidden = true;
     this.walkHint.hidden = true;
+    if (this.settle) clearTimeout(this.settle);
+    this.settle = undefined;
+    delete this.walkHint.dataset.more;
     this.input.canvas.style.cursor = '';
   };
   /** Menus and hints must disappear as soon as the world pauses or changes region. */
@@ -612,6 +636,7 @@ export class InteractionFeedback {
     this.disposed = true;
     this.touches.clear();
     if (this.timer) clearTimeout(this.timer);
+    if (this.settle) clearTimeout(this.settle);
     this.releaseView?.();
     document.removeEventListener('pointerdown', this.down, true);
     document.removeEventListener('pointermove', this.move, true);

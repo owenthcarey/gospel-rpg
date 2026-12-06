@@ -317,7 +317,8 @@
     white-space: nowrap;
   }
   /* The count leaves out the action itself and Cancel, and keeps the old plural. */
-  :root .world-action-hint[data-more]::after {
+  :root .world-action-hint[data-more]::after,
+  :root .world-walk-hint[data-more]::after {
     content: ' / ' attr(data-more) ' more options';
     color: #fff;
     font-weight: 400;
