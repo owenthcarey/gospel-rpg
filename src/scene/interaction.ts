@@ -2,7 +2,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import type { Interactable } from '../content/region';
+import { namesAction, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
@@ -20,10 +20,10 @@ import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
-/** A name that is already an action, such as Return to the lanes, takes no verb before it. */
-export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
-export const interactionVerb = (kind: Interactable['kind'], name = '') =>
-  namesAction(name) ? '' : kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
+export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
+  namesAction(name)
+    ? ''
+    : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
 
 interface InteractionOptions {
   scene: Scene;
@@ -463,8 +463,8 @@ export class InteractionFeedback {
   }
   private describe(
     node: HTMLElement,
-    place: Pick<Interactable, 'name' | 'kind'>,
-    verb = interactionVerb(place.kind, place.name),
+    place: Pick<Interactable, 'name' | 'kind' | 'verb'>,
+    verb = interactionVerb(place.kind, place.name, place.verb),
   ) {
     const name = document.createElement('span');
     name.className = 'world-option-name ' + (place.kind === 'person' ? 'is-person' : 'is-object');
@@ -473,7 +473,7 @@ export class InteractionFeedback {
     else node.replaceChildren(name);
   }
   private option(
-    label: string | Pick<Interactable, 'name' | 'kind'>,
+    label: string | Pick<Interactable, 'name' | 'kind' | 'verb'>,
     action: () => void,
     verb?: string,
   ) {

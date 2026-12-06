@@ -60,6 +60,7 @@ export const galileePlaces = {
       name: REST_LAYOUTS[site].title,
       role: 'Inspect · Arrange a place to rest',
       kind: 'place' as const,
+      verb: 'Inspect',
       x: REST_LAYOUTS[site].x,
       z: REST_LAYOUTS[site].z,
     })),
