@@ -4,11 +4,13 @@ import type { GameState } from '../game/types';
 
 /**
  * Opening guidance comes from existing progress; there is no tutorial save state. Each line
- * fits whole in the desktop chat bar beside its filters, as the classic status line does.
+ * fits whole in the desktop chat bar beside its filters, as the classic status line does. A
+ * touch screen's first line is shorter still: its hint shares a narrow column with the camera pad.
  */
-export function openingGuidance(state: GameState): string | undefined {
+export function openingGuidance(state: GameState, touch = false): string | undefined {
   if (state.region !== 'capernaum' || state.episode.stage !== 'not-started') return;
-  if (state.quest === 'not-started') return 'Choose a person’s name to walk over and speak.';
+  if (state.quest === 'not-started')
+    return touch ? 'Tap a name to speak.' : 'Click a name to walk over and speak.';
   if (state.quest === 'gathering')
     return state.inventory.length < 2
       ? 'Your satchel keeps what you collect. Try the map.'

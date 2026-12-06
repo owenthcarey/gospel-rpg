@@ -583,7 +583,7 @@ export class Interface {
       icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
-        openingGuidance(state) ??
+        openingGuidance(state, this.touch.matches) ??
           (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
