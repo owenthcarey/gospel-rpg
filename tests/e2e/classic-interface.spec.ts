@@ -279,6 +279,9 @@ test('phone two-finger gestures rotate and pinch while rejecting world actions',
   await page.setViewportSize({ width: 844, height: 390 });
   const simon = page.locator('.world-label[data-value="simon"]');
   await simon.click({ trial: true });
+  // The welcome notice sits over the probed ground until it goes; a busy machine keeps it up
+  // longer than the probe would wait.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
   const point = await bareGround(page, 95);
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   const flash = page.locator('.world-click-feedback');
