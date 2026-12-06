@@ -24,6 +24,7 @@ export const harborPlaces: Interactable[] = [
     name: 'Marks on the landing',
     role: 'Notice the wet stone',
     kind: 'place',
+    verb: 'Look-at',
     x: HARBOR_CENTER.x + 2.3,
     z: HARBOR_CENTER.z,
   },

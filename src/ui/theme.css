@@ -1840,17 +1840,24 @@
     margin-left: auto;
     float: none;
   }
+  /* Three turning buttons over two zoom buttons, the lower pair sharing the row evenly. */
   :root .camera-controls {
     display: grid;
-    grid-template-columns: repeat(3, 44px);
+    grid-template-columns: repeat(6, 1fr);
     width: 144px;
     gap: 2px;
     margin-top: 10px;
   }
   :root .camera-controls button {
-    width: 44px;
+    grid-column: span 2;
+    width: auto;
+    min-width: 44px;
     height: 44px;
     min-height: 44px;
+  }
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: span 3;
   }
 }
 :root .camera-command-buttons {
@@ -1881,10 +1888,16 @@
     #ui:not(.scene-mode):not(.working)
     .camera-controls.camera-compact.camera-expanded
     .camera-disclosure {
-    grid-column: 3;
+    grid-column: 5 / span 2;
     grid-row: 2;
-    width: 44px;
+    width: auto;
     padding: 0;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .camera-controls.camera-compact.camera-expanded
+    :is([data-action='zoom-in'], [data-action='zoom-out']) {
+    grid-column: span 2;
   }
 }
 @media (max-width: 699px) and (min-height: 641px) and (orientation: portrait) {
@@ -2117,6 +2130,11 @@
   }
   :root .camera-controls {
     grid-template-columns: repeat(5, 44px);
+  }
+  :root .camera-controls button,
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: auto;
   }
   :root .bottom-center {
     left: 308px;

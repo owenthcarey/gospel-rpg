@@ -38,3 +38,12 @@
     padding: 0.85rem;
   }
 }
+
+/* A landing's way on and its map sit side by side, level and apart, as one row of choices. */
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}

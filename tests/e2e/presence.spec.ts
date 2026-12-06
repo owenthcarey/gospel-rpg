@@ -210,7 +210,46 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
   expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
   expect(layout.tabsClear).toBe(true);
   expect(layout.headLeft).toBe(true);
+  // With nothing to answer, no empty answer band is drawn.
+  await expect(panel.locator('.context-actions')).toBeHidden();
   await capture(page, info.outputPath('conversation-ruth.png'));
+  // A neighbour's answer is the dialogue's plain blue line on its band, not a brown button.
+  await dismiss(page);
+  await visit(page, 'amos');
+  await expect(canvas).toHaveAttribute('data-conversation', 'amos');
+  await page.mouse.move(2, 2);
+  const answer = await panel.locator('.context-actions').evaluate((list) => {
+    const s = getComputedStyle(list.querySelector('button')!);
+    return {
+      band: getComputedStyle(list).backgroundColor,
+      count: list.querySelectorAll('button').length,
+      line: [s.backgroundColor, s.boxShadow, s.fontWeight, s.color].join('|'),
+    };
+  });
+  expect(answer).toEqual({
+    band: 'rgb(187, 165, 122)',
+    count: 1,
+    line: 'rgba(0, 0, 0, 0)|none|400|rgb(0, 0, 192)',
+  });
+  // Space and the number keys answer as in the story's dialogue, and the notice an answer
+  // raises has its own row rather than squeezing the speech out of the chatbox.
+  await page.keyboard.press('Space');
+  await expect(panel.locator('.context-actions button')).toHaveCount(2);
+  await expect(page.locator('#toast')).toBeVisible();
+  const fit = await panel.evaluate((box) => {
+    const lead = box.querySelector('.panel-lead')!.getBoundingClientRect();
+    const body = box.querySelector('.panel-body')!.getBoundingClientRect();
+    const toast = box.querySelector('#toast')!.getBoundingClientRect();
+    const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
+    return {
+      speechShown: lead.top >= body.top - 1 && lead.height > 20,
+      besideHead: toast.left >= head.right,
+      underAnswers: toast.top >= body.bottom - 1,
+    };
+  });
+  expect(fit).toEqual({ speechShown: true, besideHead: true, underAnswers: true });
+  await page.keyboard.press('2');
+  await expect(panel.locator('.panel-lead')).toContainText('The outer lane is a little longer');
 });
 
 test('the story dialogue takes the chatbox place, clear of the side tabs', async ({

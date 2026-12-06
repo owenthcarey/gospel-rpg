@@ -317,7 +317,8 @@
     white-space: nowrap;
   }
   /* The count leaves out the action itself and Cancel, and keeps the old plural. */
-  :root .world-action-hint[data-more]::after {
+  :root .world-action-hint[data-more]::after,
+  :root .world-walk-hint[data-more]::after {
     content: ' / ' attr(data-more) ' more options';
     color: #fff;
     font-weight: 400;
@@ -357,12 +358,25 @@
   text-decoration: none;
   text-shadow: 0.0834em 0.0834em 0 #000;
 }
+/* The white line on its darker band is the focus mark here, without a modern ring round it. */
+:root #ui .dialogue-choices button:focus-visible {
+  outline: 0;
+}
+/* Opened by a click, no answer is lit until the pointer is over it or a key is pressed. */
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
+}
 :root #ui .dialogue-choices .choice-index {
   color: #800000;
 }
 :root #ui .dialogue-choices button:hover .choice-index,
 :root #ui .dialogue-choices button:focus-visible .choice-index {
   color: #ffff00;
+}
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
+  color: #800000;
 }
 
 /* Title: a crest between two burning torches over a black login box. */
@@ -793,7 +807,8 @@
   background: #120d08;
 }
 
-/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places. */
+/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places and
+   things, as in the menus; the tracked one keeps its own colour and the arrow marks it. */
 :root #ui .label-name,
 :root #ui .world-label.place .label-name {
   padding: 1px 3px 2px;
@@ -804,8 +819,7 @@
     1px 1px 0 #000,
     0 0 1px #000;
 }
-:root #ui .world-label.person .label-name,
-:root #ui .world-label.quest-target .label-name {
+:root #ui .world-label.person .label-name {
   color: #ffff00;
 }
 :root #ui .world-label:hover .label-name,
@@ -997,6 +1011,26 @@
     width: 58px;
     height: 62px;
     padding: 3px;
+  }
+  /* With nothing to examine, the tab says so in its own orange words on the stone, as Rest
+     does, rather than on a parchment card. */
+  :root #ui .satchel-surface .satchel-inspection-empty {
+    display: block;
+    padding: 2px 8px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty .satchel-inspection-art {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty strong,
+  :root #ui .satchel-surface .satchel-inspection-empty p {
+    margin: 0;
+    color: #ff981f;
+    font: 12px/1.5 var(--font-sans);
+    text-shadow: 1px 1px 0 #000;
   }
   :root #ui .satchel-surface .satchel-return {
     flex-direction: column;
@@ -1782,6 +1816,12 @@
     button:not(:hover, :focus-visible) {
     color: #0000c0;
   }
+  :root
+    #ui
+    .dialogue-choices.pointer-opened:not(:has(> button:nth-of-type(2)))
+    button:focus-visible:not(:hover) {
+    color: #0000c0;
+  }
   :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
     opacity: 0;
   }
@@ -1877,7 +1917,7 @@
     max-height: min(48dvh, 440px);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     column-gap: 18px;
     row-gap: 0;
     padding: 20px 20px 0;
@@ -1931,13 +1971,106 @@
     font-size: 24px;
     line-height: 1.25;
   }
-  :root #ui .conversation-context > .panel-footer {
+  /* A notice raised by an answer has its own row under the speech, beside the chathead,
+     rather than an unplanned row under it that squeezes the speech away. */
+  :root #ui .conversation-context > #toast {
     grid-column: 2 / -1;
     grid-row: 3;
+    margin: 0 0 8px;
+  }
+  :root #ui .conversation-context > .panel-footer {
+    grid-column: 2 / -1;
+    grid-row: 4;
     margin: 0;
     padding: 8px 0 10px;
     background: none;
     border-top: 1px solid #a68b60;
+  }
+  /* A neighbour's answers are the story dialogue's own: plain centred lines on one band, white
+     under the pointer, a lone answer in the blue that continues, and several introduced by
+     Select an Option, rather than a stack of brown buttons. */
+  :root #ui .conversation-context .context-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 4px 0 0;
+    padding: 2px 0;
+    background: #bba57a;
+    border: 1px solid #9b8158;
+  }
+  :root #ui .conversation-context .context-actions:empty {
+    display: none;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2))::before {
+    content: 'Select an Option';
+    display: block;
+    padding: 2px 10px 4px;
+    color: #800000;
+    font: 12px/1.2 var(--font-sans);
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions button {
+    justify-content: center;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 40px;
+    color: #000;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+    text-shadow: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .context-actions button {
+    font-size: 18px;
+  }
+  :root #ui .conversation-context .context-actions button > .icon {
+    display: none;
+  }
+  :root #ui .conversation-context .context-actions button:not(:disabled):hover,
+  :root #ui .conversation-context .context-actions button:focus-visible {
+    color: #fff;
+    background: #a48d63;
+    text-shadow: 0.0834em 0.0834em 0 #000;
+    outline: 0;
+  }
+  /* Opened by a click, the focused first answer is not lit until a key is pressed. */
+  :root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:not(:has(> :nth-child(2)))
+    button:not(:hover, :focus-visible, :disabled),
+  :root
+    #ui
+    .conversation-context
+    .context-actions.pointer-opened:not(:has(> :nth-child(2)))
+    button:focus-visible:not(:hover) {
+    color: #0000c0;
+  }
+  :root #ui .conversation-context .context-actions button:disabled {
+    color: #6b5a3a;
+  }
+  :root #ui .conversation-context .content-note {
+    margin: 6px 0 0;
+    padding: 0;
+    color: #4b3b22;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions .action-blocker {
+    margin: 0 0 4px;
+    padding: 0 12px;
+    text-align: center;
   }
 }
 
@@ -2270,5 +2403,62 @@
   :root #ui.scene-mode > .toast {
     left: calc((40vw - 12px) / 2);
     max-width: calc(40vw - 36px);
+  }
+}
+
+/*
+ * In the classic frame the world is its own cue: pointing at a person or a place reads its
+ * action in the corner, as the classic games do, so no glyph hangs over a resting name. A name
+ * still opens when it is near, pointed at, focused or chosen, and the tracked one keeps its
+ * bobbing arrow; the hidden marker keeps its place to be pointed at.
+ */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) and (hover: hover) {
+  :root #ui .world-label:not(.quest-target):not(:focus-visible) .label-symbol {
+    opacity: 0;
+  }
+  /* A name that is showing stands just over the head, as overhead words do, rather than over
+     the empty space of its hidden marker. */
+  :root #ui .world-label.expanded:not(.quest-target):not(:focus-visible) .label-symbol {
+    display: none;
+  }
+}
+
+/* What is within reach is offered on the same dark stone as the nearby action beside it, in
+   the classic frame's own orange and yellow, rather than on a reading menu's parchment. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .action-tray {
+    padding: 6px 8px 8px;
+    background: var(--stone-grain), #3e3529;
+    border: 2px solid #1c160d;
+    box-shadow:
+      var(--bevel-raised),
+      1px 2px #17120b;
+  }
+  :root #ui .action-tray > .eyebrow {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .nearby-choices button {
+    background: var(--stone-grain), #695234;
+    border: 2px solid #1c160d;
+    box-shadow: var(--bevel-raised);
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
+  }
+  :root #ui .nearby-choices button:hover:not(:disabled) {
+    background: var(--stone-grain), #7a613d;
+    box-shadow: var(--bevel-raised);
+  }
+  :root #ui .nearby-choices button small {
+    color: #00ffff;
+    opacity: 1;
+  }
+  :root #ui .nearby-choices p {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .action-tray .nearby-more-actions .text-button {
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
   }
 }

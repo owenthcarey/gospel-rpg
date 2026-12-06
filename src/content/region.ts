@@ -19,7 +19,11 @@ export interface Interactable extends Point {
   role: string;
   kind: 'person' | 'object' | 'place';
   asset?: string;
+  /** The classic first option, such as Look-at, where Visit says too little. */
+  verb?: string;
 }
+/** A name that is already an action, such as Return to the lanes, takes no verb before it. */
+export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
 /** Metres of sand inland of the shoreline: the beach's breadth. */
@@ -86,6 +90,7 @@ export const interactables: Interactable[] = [
     name: 'Village well',
     role: 'A place to gather',
     kind: 'place',
+    verb: 'Pause-at',
     asset: 'well',
     x: -1,
     z: 5,
@@ -95,10 +100,19 @@ export const interactables: Interactable[] = [
     name: 'Sea of Galilee',
     role: 'Look out over the water',
     kind: 'place',
+    verb: 'Look-at',
     x: 8,
     z: -3,
   },
-  { id: 'olive', name: 'Olive grove', role: 'Rest in the shade', kind: 'place', x: -17, z: 6 },
+  {
+    id: 'olive',
+    name: 'Olive grove',
+    role: 'Rest in the shade',
+    kind: 'place',
+    verb: 'Rest-in',
+    x: -17,
+    z: 6,
+  },
 ];
 export const episodePlaces: Interactable[] = [
   {
@@ -139,6 +153,7 @@ export const episodePlaces: Interactable[] = [
     name: 'A boat at rest',
     role: 'An observation along the way',
     kind: 'place',
+    verb: 'Look-at',
     x: 6,
     z: -5,
   },
@@ -147,6 +162,7 @@ export const episodePlaces: Interactable[] = [
     name: 'Cord and patient hands',
     role: 'Look closely at the nets',
     kind: 'place',
+    verb: 'Look-at',
     x: 3,
     z: -9,
   },

@@ -55,6 +55,13 @@
   outline: 1px solid #b5a17b;
   outline-offset: -1px;
 }
+/* Opened under the pointer, the menu holds focus for the keyboard without lighting an entry:
+   only the one under the pointer turns yellow, until an arrow key moves the focus. */
+:root .world-option-menu.pointer-opened button:focus-visible:not(:hover) {
+  color: inherit;
+  background: transparent;
+  outline: 0;
+}
 .world-label {
   -webkit-touch-callout: none;
   user-select: none;

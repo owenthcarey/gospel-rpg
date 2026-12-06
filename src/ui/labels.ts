@@ -50,6 +50,8 @@ export function arrangeLabels(
   reserved: readonly LabelBox[],
   width: number,
   height: number,
+  /** Space kept clear where a name can go elsewhere, but given up before the name is lost. */
+  preferClear: readonly LabelBox[] = [],
 ): ScreenLabel[] {
   const occupied = [...reserved],
     result = new Map<string, ScreenLabel>();
@@ -59,22 +61,24 @@ export function arrangeLabels(
     let placement: ScreenLabel = { ...label, visible: false };
     if (label.visible) {
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
-      const place = (y: number): boolean => {
-        const box = {
-          left: x - label.width / 2,
-          right: x + label.width / 2,
-          top: y - label.height,
-          bottom: y,
+      const fit = (avoid: readonly LabelBox[]): boolean => {
+        const blocked = [...occupied, ...avoid];
+        const place = (y: number): boolean => {
+          const box = {
+            left: x - label.width / 2,
+            right: x + label.width / 2,
+            top: y - label.height,
+            bottom: y,
+          };
+          if (box.top < 8 || box.bottom > height - 8 || blocked.some((r) => overlaps(r, box)))
+            return false;
+          placement = { id: label.id, x, y, visible: true };
+          occupied.push(box);
+          return true;
         };
-        if (box.top < 8 || box.bottom > height - 8 || occupied.some((r) => overlaps(r, box)))
-          return false;
-        placement = { id: label.id, x, y, visible: true };
-        occupied.push(box);
-        return true;
-      };
-      // Preserve the usual placements before fitting a measured gap between occupied edges.
-      if (![0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) {
-        const edges = occupied
+        // Preserve the usual placements before fitting a measured gap between occupied edges.
+        if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
+        const edges = blocked
           .filter((r) => x - label.width / 2 < r.right + 5 && x + label.width / 2 > r.left - 5)
           .flatMap((r) => [r.bottom + label.height + 5, r.top - 5])
           // A new notice can cover the label just restored by Examine. Give only
@@ -83,10 +87,62 @@ export function arrangeLabels(
         for (const y of [...new Set(edges)].sort(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
-          if (place(y)) break;
-      }
+          if (place(y)) return true;
+        return false;
+      };
+      if (!fit(preferClear) && preferClear.length) fit([]);
     }
     result.set(label.id, placement);
   }
   return labels.map((label) => result.get(label.id)!);
+}
+
+/**
+ * The traveler's head and shoulders on the page, kept clear of names, so a name that stands
+ * where the traveler stands (an exit just arrived through, a person close behind) steps up
+ * over the head instead of lying across the body. `head` is the point 2.18 m up, where the
+ * traveler's own speech hangs; nothing is kept while either end is off the page. Pass it as
+ * `arrangeLabels`' preferClear: a name with nowhere else to go still shows over the traveler.
+ */
+export function travelerClearance(head?: { x: number; y: number; feet?: number }): LabelBox[] {
+  if (!head || head.feet === undefined) return [];
+  const tall = head.feet - head.y;
+  if (!(tall > 8)) return [];
+  const half = tall * 0.12;
+  // From the crown, about 1.8 m up, down to the feet: a name moved off the face goes over the
+  // head, not across the waist.
+  return [
+    { left: head.x - half, right: head.x + half, top: head.y + tall * 0.17, bottom: head.feet },
+  ];
+}
+
+/**
+ * Where to centre an overhead line, of the given width with its foot at `bottom`, so that it
+ * stays clear of the interface: a line that would run under a panel steps sideways to the near
+ * side of it, and stays on screen. A line with nowhere clear to go keeps its place.
+ */
+export function sidestep(
+  x: number,
+  bottom: number,
+  size: { width: number; height: number },
+  reserved: readonly LabelBox[],
+  width: number,
+  gap = 6,
+): number {
+  const half = size.width / 2;
+  const box = (at: number): LabelBox => ({
+    left: at - half,
+    right: at + half,
+    top: bottom - size.height,
+    bottom,
+  });
+  const onScreen = (at: number) => Math.min(Math.max(at, half + gap), width - half - gap);
+  const start = onScreen(x);
+  if (!reserved.some((r) => overlaps(box(start), r))) return start;
+  const tries = reserved
+    .flatMap((r) => [r.right + gap + half, r.left - gap - half])
+    .map(onScreen)
+    .filter((at) => !reserved.some((r) => overlaps(box(at), r)))
+    .sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
+  return tries[0] ?? start;
 }

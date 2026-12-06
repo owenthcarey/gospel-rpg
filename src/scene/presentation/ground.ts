@@ -125,6 +125,44 @@ export function shorelineBank(
   mesh.isPickable = false;
   return mesh;
 }
+/**
+ * Ways that leave a region run on out of sight instead of stopping in the grass: each end that
+ * stands at an exit, toward the edge of the walkable ground, is carried straight on until the
+ * hills beyond the playable floor have risen over it. Other ends keep their place.
+ */
+export function runOutExits(
+  segments: readonly PathSegment[],
+  exits: readonly Point[],
+  options: { edge?: number; reach?: number; within?: number } = {},
+): PathSegment[] {
+  const edge = options.edge ?? 11,
+    reach = options.reach ?? 34,
+    within = options.within ?? 4.5;
+  const atExit = (p: Point) =>
+    Math.max(Math.abs(p.x), Math.abs(p.z)) >= edge &&
+    exits.some((e) => Math.hypot(e.x - p.x, e.z - p.z) <= within);
+  return segments.map(([a, b, width]) => {
+    const run = (end: Point, from: Point): Point => {
+      if (!atExit(end)) return end;
+      const dx = end.x - from.x,
+        dz = end.z - from.z,
+        length = Math.hypot(dx, dz);
+      // Only a way heading outward runs on; one that ends at an exit along the edge stops.
+      if (!length || dx * end.x + dz * end.z <= 0) return end;
+      const ux = dx / length,
+        uz = dz / length;
+      // How far along this heading the farther of |x| and |z| reaches the run-out distance.
+      const steps = [
+        ux ? (Math.sign(ux) * reach - end.x) / ux : Infinity,
+        uz ? (Math.sign(uz) * reach - end.z) / uz : Infinity,
+      ].filter((t) => t > 0);
+      const t = Math.min(...steps);
+      return Number.isFinite(t) ? { x: end.x + ux * t, z: end.z + uz * t } : end;
+    };
+    return [run(a, b), run(b, a), width];
+  });
+}
+
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
   scene: Scene,
@@ -656,6 +694,20 @@ export function groundColor(p: Point, style: GroundStyle, rise = 0): Color3 {
   return color;
 }
 
+/**
+ * A tile corner's lightness offset, in [-0.11, 0.11]: two hashes averaged so neighbouring
+ * corners rarely jump from one extreme to the other.
+ */
+export function tileShade(x: number, z: number): number {
+  const ix = Math.round(x),
+    iz = Math.round(z);
+  return (
+    ((noise(ix * 0.37 + 5.1, iz * 0.41 - 2.3) + noise(ix * 1.13 - 7.7, iz * 0.97 + 4.4)) / 2 -
+      0.5) *
+    0.22
+  );
+}
+
 /** Repaint a playable floor with the shared ground palette; positions are unchanged. */
 export function paintGround(
   mesh: Mesh,
@@ -686,6 +738,10 @@ export function paintGround(
     let c = options.mosaic && borderMix === 0 ? base : groundColor(p, style);
     // Return to the shared palette where backdrop hills rise above the playable floor.
     if (options.mosaic && borderMix > 0 && borderMix < 1) c = Color3.Lerp(base, c, borderMix);
+    // Each tile corner takes its own small shade, blended across the tile as the classic
+    // engines lit their ground: a soft mottle up close that settles to the broad paint far off.
+    // It fades out over the backdrop transition, so the floor still meets the hills seamlessly.
+    c = c.scale(1 + tileShade(x, z) * (1 - borderMix));
     // A pale strand at the water's edge, darkening where the bank slopes under.
     if (land && !land({ x, z })) c = Color3.Lerp(sand, wet, Math.min(1, -positions[i + 1]! * 2.2));
     else if (land && [1, -1].some((d) => !land({ x: x + d, z }) || !land({ x, z: z + d })))

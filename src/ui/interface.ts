@@ -6,6 +6,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import type { WorkRect } from '../scene/work';
+import { leftMenu, menuPosition } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
@@ -45,11 +46,11 @@ import {
 } from './views/episode';
 import { regions } from '../content/regions';
 import type { Diagnostics } from '../scene/runtime';
-import { allInteractables, activeInteractables, shoreline } from '../content/region';
+import { allInteractables, activeInteractables, namesAction, shoreline } from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { arrangeLabels, measureLabels } from './labels';
+import { arrangeLabels, measureLabels, sidestep, travelerClearance, type LabelBox } from './labels';
 import {
   journalToolbar,
   memoryEntries,
@@ -164,6 +165,25 @@ interface AnimalCall {
   y: number;
   level?: number;
 }
+
+/**
+ * Whether the last thing the player did was with a pointer rather than a key. A conversation
+ * opened by a click still focuses its first answer for the keyboard, but marks it only once a
+ * key is pressed: until then an answer lights only under the pointer, as in the classic games.
+ */
+let pointerLast = false;
+globalThis.addEventListener?.('pointerdown', () => (pointerLast = true), true);
+globalThis.addEventListener?.(
+  'keydown',
+  () => {
+    pointerLast = false;
+    for (const choices of document.querySelectorAll(
+      '.dialogue-choices.pointer-opened,.context-actions.pointer-opened',
+    ))
+      choices.classList.remove('pointer-opened');
+  },
+  true,
+);
 
 /** A destination wears its own map marker, so the list reads as the local map's key. */
 export function destinationMarker(
@@ -310,6 +330,7 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
+  private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
@@ -450,7 +471,9 @@ export class Interface {
       button.dataset.value = p.id;
       button.setAttribute(
         'aria-label',
-        `${p.kind === 'person' ? 'Speak with' : 'Visit'} ${p.name}`,
+        namesAction(p.name)
+          ? p.name
+          : `${p.kind === 'person' ? 'Speak with' : (p.verb?.replace('-', ' ') ?? 'Visit')} ${p.name}`,
       );
       button.innerHTML = `<span class="label-symbol">${icon(p.kind === 'person' ? 'marker' : 'pin')}</span><span class="label-name">${esc(p.name)}</span>`;
       this.labels.append(button);
@@ -580,7 +603,7 @@ export class Interface {
       icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
-        openingGuidance(state) ??
+        openingGuidance(state, this.touch.matches) ??
           (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
@@ -790,7 +813,7 @@ export class Interface {
     nearest: string | null,
     destination?: string,
     walkTarget?: Point,
-    head?: { x: number; y: number },
+    head?: { x: number; y: number; feet?: number },
   ): void {
     this.placeSpeech(head);
     this.activeWalkTarget = this.worldPaused || this.graphicsPaused ? undefined : walkTarget;
@@ -880,6 +903,8 @@ export class Interface {
       reserved,
       this.root.clientWidth,
       height,
+      // Phones keep their names where they stand: touch markers there must not shuffle.
+      globalThis.matchMedia?.('(pointer: fine)').matches ? travelerClearance(head) : [],
     );
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
@@ -887,7 +912,7 @@ export class Interface {
       node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
       node.hidden = !label.visible;
     }
-    this.speakOverhead(placed, states);
+    this.speakOverhead(placed, states, reserved);
     this.voiceAnimals();
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
@@ -916,7 +941,7 @@ export class Interface {
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
       if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
+        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : namesAction(person.name) ? '' : (person.verb?.replace('-', ' ') ?? 'Explore')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
@@ -1182,14 +1207,15 @@ export class Interface {
     host: HTMLElement = this.overlay,
   ): void {
     // A menu opened from the keyboard has no pointer position; open it at the control instead.
-    if (x === 0 && y === 0) {
+    const pointer = x !== 0 || y !== 0;
+    if (!pointer) {
       const rect = button.getBoundingClientRect();
       x = rect.left + rect.width / 2;
       y = rect.top + rect.height / 2;
     }
     document.querySelector('.item-option-menu')?.remove();
     const menu = document.createElement('div');
-    menu.className = 'world-option-menu item-option-menu';
+    menu.className = 'world-option-menu item-option-menu' + (pointer ? ' pointer-opened' : '');
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Choose Option');
     const title = document.createElement('div');
@@ -1199,10 +1225,20 @@ export class Interface {
     const close = (restore: boolean) => {
       menu.remove();
       document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('pointermove', wander, true);
       if (restore && button.isConnected) button.focus({ preventScroll: true });
     };
     const outside = (event: PointerEvent) => {
       if (!menu.contains(event.target as Node)) close(false);
+    };
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    const wander = (event: PointerEvent) => {
+      if (
+        event.pointerType === 'mouse' &&
+        menu.classList.contains('pointer-opened') &&
+        leftMenu(menu.getBoundingClientRect(), event.clientX, event.clientY)
+      )
+        close(false);
     };
     const option = (verb: string, item: string, action: () => void) => {
       const entry = document.createElement('button');
@@ -1233,6 +1269,7 @@ export class Interface {
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         event.stopPropagation();
+        menu.classList.remove('pointer-opened');
         const step = event.key === 'ArrowDown' ? 1 : -1;
         entries[(at + step + entries.length) % entries.length]?.focus();
       }
@@ -1244,11 +1281,18 @@ export class Interface {
       if (!(event.target as Element).closest('button')) event.preventDefault();
     });
     host.append(menu);
-    const left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8));
-    const top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8));
+    const { x: left, y: top } = menuPosition(
+      x,
+      y,
+      menu.offsetWidth,
+      menu.offsetHeight,
+      innerWidth,
+      innerHeight,
+    );
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('pointermove', wander, true);
     menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   /** Classic interface controls describe themselves in the corner, as world actions do. */
@@ -1300,6 +1344,7 @@ export class Interface {
   private speakOverhead(
     placed: readonly { id: string; x: number; y: number; visible: boolean }[],
     states: ReadonlyMap<string, LabelState>,
+    reserved: readonly LabelBox[] = [],
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
@@ -1331,8 +1376,17 @@ export class Interface {
         this.overhead.append(node);
         this.overheadNodes.set(line.id, node);
       }
-      if (node.textContent !== line.text) node.textContent = line.text;
-      node.style.transform = `translate(${label.x}px,${label.y - anchor.offsetHeight - 2}px) translate(-50%,-100%)`;
+      let size = this.overheadSizes.get(node);
+      if (node.textContent !== line.text || !size) {
+        node.textContent = line.text;
+        // Measured once as the words change, not on every frame.
+        size = { width: node.offsetWidth, height: node.offsetHeight };
+        this.overheadSizes.set(node, size);
+      }
+      const foot = label.y - anchor.offsetHeight - 2;
+      // A remark that would run under a panel steps aside to be read whole, as names do.
+      const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
+      node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;
     }
   }
   /** Walking about with nothing open: the only time overhead words are shown. */
@@ -1638,11 +1692,18 @@ export class Interface {
           const answer =
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
-              : undefined;
+              : panel === 'context'
+                ? this.overlay.querySelector<HTMLElement>(
+                    '.conversation-context .context-actions button:not([disabled])',
+                  )
+                : undefined;
+          if (answer && pointerLast)
+            answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
+          // A neighbour's speech stays in view above a focused answer it may run past.
           (
             answer ??
             this.overlay.querySelector<HTMLElement>('button:not([disabled]),[tabindex="0"]')
-          )?.focus();
+          )?.focus({ preventScroll: panel === 'context' });
         }
       });
   }
@@ -1861,7 +1922,7 @@ export class Interface {
       this.panelShell(
         'Your satchel',
         'A FEW THINGS FOR THE ROAD',
-        `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small quest items'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>The people of Capernaum may have something for you to carry.</p></div>`}</section>`}${state.inventory.length ? '<div class="satchel-return"><p>Bring these supplies to Simon by the boats.</p><button class="secondary-button" data-action="travel" data-value="simon">Find Simon ' + icon('arrow') + '</button></div>' : ''}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
+        `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small quest items'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection${inspected ? '' : ' satchel-inspection-empty'}" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>${state.quest === 'not-started' || state.quest === 'gathering' ? 'The people of Capernaum may have something for you to carry.' : 'The supplies reached Simon’s boats. Nothing else needs carrying for now.'}</p></div>`}</section>`}${state.inventory.length ? '<div class="satchel-return"><p>Bring these supplies to Simon by the boats.</p><button class="secondary-button" data-action="travel" data-value="simon">Find Simon ' + icon('arrow') + '</button></div>' : ''}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
       ),
     );
     // Inspecting supplies changes this reading surface only; it never dispatches a game event.
@@ -2445,6 +2506,19 @@ export class Interface {
         `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button><button class="secondary-button" data-action="settings">Back to saves</button></div>`,
       ),
     );
+  }
+  /**
+   * Keys 1 to 9, or Space for a lone answer, answer a person met outside the story as they
+   * answer its own dialogue. Says whether an answer was given.
+   */
+  answerConversation(index: number, lone: boolean): boolean {
+    const surface = this.overlay.querySelector('.conversation-context');
+    if (this.panel !== 'context' || !surface) return false;
+    const answers = [...surface.querySelectorAll<HTMLButtonElement>('.context-actions button')];
+    const answer = answers[index];
+    if ((lone && answers.length !== 1) || !answer || answer.disabled) return false;
+    answer.click();
+    return true;
   }
   context(id: string, state: GameState): boolean {
     const view = harborContext(id, state) ?? homeContext(id, state) ?? contextView(id, state);

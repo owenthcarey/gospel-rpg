@@ -90,11 +90,10 @@ void main(void) {
   float line = step(0.91, fract(phase)) * step(0.16, fract(strokes.x)) * step(fract(strokes.x), 0.7);
   line *= step(0.68, hash(cell)) * (1.0 - smoothstep(35.0, 80.0, eye));
   color = mix(color, shallowColor, line * 0.22 * (1.0 - storm * 0.4));
-  // Broken cream-colored foam at the bank and around active hulls.
+  // Cream-colored foam at the bank and around active hulls: one flat band, like the water's
+  // own bands, that laps in and out. Broken into squares it read as stray tiles at the shore.
   float lap = sin(t * 0.85 - d * 3.5) * 0.5 + 0.5;
-  float edge = 1.0 - smoothstep(0.0, 0.2 + lap * 0.2, d);
-  float grain = hash(floor(p * 2.2 + vec2(t * 0.06, 0.0)));
-  float foam = edge * step(0.32, grain + edge * 0.2) * 0.6;
+  float foam = step(d, 0.16 + lap * 0.2) * 0.55;
 #ifndef LOW
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     if (float(i) >= rippleCount || lowDetail > 0.5) break;
@@ -153,6 +152,8 @@ export class WaterPresentation {
       /** Meters over which meeting boxes of land round into one another (see smoothUnion). */
       blend?: number;
       interactive?: boolean;
+      /** Water beside land takes a walk click, as the classic client does, to the nearest bank. */
+      bank?: boolean;
       storm?: boolean;
     },
   ) {
@@ -167,8 +168,13 @@ export class WaterPresentation {
       scene,
     );
     this.mesh.position.set(options.x ?? 0, options.y ?? -0.18, options.z ?? 0);
-    this.mesh.isPickable = options.interactive ?? false;
-    this.mesh.metadata = { ground: options.interactive ?? false, waterPresentation: true };
+    const ground = !!(options.interactive || options.bank);
+    this.mesh.isPickable = ground;
+    this.mesh.metadata = {
+      ground,
+      waterPresentation: true,
+      shore: !options.interactive && !!options.bank,
+    };
     this.material = new ShaderMaterial(
       options.name + '-surface',
       scene,

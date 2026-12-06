@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { interactionVerb } from '../../src/scene/interaction';
+import { allInteractables, namesAction } from '../../src/content/region';
+
+describe('the first option a place offers', () => {
+  it('names what is done there, in the classic hyphenated form, where Visit says too little', () => {
+    const well = allInteractables.find((p) => p.id === 'well')!;
+    expect(interactionVerb(well.kind, well.name, well.verb)).toBe('Pause-at');
+    expect(interactionVerb('place', 'A quiet corner')).toBe('Visit');
+    expect(interactionVerb('object', 'A jar')).toBe('Inspect');
+    expect(interactionVerb('person', 'Ruth')).toBe('Talk-to');
+  });
+
+  it('keeps a name that is already an action alone, whatever verb it carries', () => {
+    expect(interactionVerb('place', 'Return to the lanes', 'Look-at')).toBe('');
+  });
+
+  it('agrees with a role that already says the verb', () => {
+    for (const place of allInteractables) {
+      if (place.verb) expect(place.verb).toMatch(/^[A-Z][a-z]+(-[a-z]+)?$/);
+      if (place.kind !== 'place' || namesAction(place.name)) continue;
+      const said = /^(Inspect) ·/.exec(place.role)?.[1];
+      if (said) expect(interactionVerb(place.kind, place.name, place.verb), place.name).toBe(said);
+    }
+  });
+});
