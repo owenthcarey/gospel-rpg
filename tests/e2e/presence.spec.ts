@@ -210,7 +210,27 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
   expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
   expect(layout.tabsClear).toBe(true);
   expect(layout.headLeft).toBe(true);
+  // With nothing to answer, no empty answer band is drawn.
+  await expect(panel.locator('.context-actions')).toBeHidden();
   await capture(page, info.outputPath('conversation-ruth.png'));
+  // A neighbour's answer is the dialogue's plain blue line on its band, not a brown button.
+  await dismiss(page);
+  await visit(page, 'amos');
+  await expect(canvas).toHaveAttribute('data-conversation', 'amos');
+  await page.mouse.move(2, 2);
+  const answer = await panel.locator('.context-actions').evaluate((list) => {
+    const s = getComputedStyle(list.querySelector('button')!);
+    return {
+      band: getComputedStyle(list).backgroundColor,
+      count: list.querySelectorAll('button').length,
+      line: [s.backgroundColor, s.boxShadow, s.fontWeight, s.color].join('|'),
+    };
+  });
+  expect(answer).toEqual({
+    band: 'rgb(187, 165, 122)',
+    count: 1,
+    line: 'rgba(0, 0, 0, 0)|none|400|rgb(0, 0, 192)',
+  });
 });
 
 test('the story dialogue takes the chatbox place, clear of the side tabs', async ({

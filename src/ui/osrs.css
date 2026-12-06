@@ -1978,6 +1978,81 @@
     background: none;
     border-top: 1px solid #a68b60;
   }
+  /* A neighbour's answers are the story dialogue's own: plain centred lines on one band, white
+     under the pointer, a lone answer in the blue that continues, and several introduced by
+     Select an Option, rather than a stack of brown buttons. */
+  :root #ui .conversation-context .context-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 4px 0 0;
+    padding: 2px 0;
+    background: #bba57a;
+    border: 1px solid #9b8158;
+  }
+  :root #ui .conversation-context .context-actions:empty {
+    display: none;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2))::before {
+    content: 'Select an Option';
+    display: block;
+    padding: 2px 10px 4px;
+    color: #800000;
+    font: 12px/1.2 var(--font-sans);
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions button {
+    justify-content: center;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 40px;
+    color: #000;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+    text-shadow: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .context-actions button {
+    font-size: 18px;
+  }
+  :root #ui .conversation-context .context-actions button > .icon {
+    display: none;
+  }
+  :root #ui .conversation-context .context-actions button:not(:disabled):hover,
+  :root #ui .conversation-context .context-actions button:focus-visible {
+    color: #fff;
+    background: #a48d63;
+    text-shadow: 0.0834em 0.0834em 0 #000;
+    outline: 0;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:not(:has(> :nth-child(2)))
+    button:not(:hover, :focus-visible, :disabled) {
+    color: #0000c0;
+  }
+  :root #ui .conversation-context .context-actions button:disabled {
+    color: #6b5a3a;
+  }
+  :root #ui .conversation-context .content-note {
+    margin: 6px 0 0;
+    padding: 0;
+    color: #4b3b22;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions .action-blocker {
+    margin: 0 0 4px;
+    padding: 0 12px;
+    text-align: center;
+  }
 }
 
 /* Gains rise beside the orbs, as classic experience drops do; only in the desktop frame. */
