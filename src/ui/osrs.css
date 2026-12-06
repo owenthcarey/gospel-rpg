@@ -806,7 +806,8 @@
   background: #120d08;
 }
 
-/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places. */
+/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places and
+   things, as in the menus; the tracked one keeps its own colour and the arrow marks it. */
 :root #ui .label-name,
 :root #ui .world-label.place .label-name {
   padding: 1px 3px 2px;
@@ -817,8 +818,7 @@
     1px 1px 0 #000,
     0 0 1px #000;
 }
-:root #ui .world-label.person .label-name,
-:root #ui .world-label.quest-target .label-name {
+:root #ui .world-label.person .label-name {
   color: #ffff00;
 }
 :root #ui .world-label:hover .label-name,
