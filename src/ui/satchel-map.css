@@ -272,6 +272,9 @@
   gap: 14px;
 }
 :root .journey-chart {
+  /* Beside a long destination list the chart stays in view, as a map pinned open on the table. */
+  position: sticky;
+  top: 0;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -572,6 +575,9 @@
   }
   :root .journey-atlas {
     grid-template-columns: minmax(0, 1fr);
+  }
+  :root .journey-chart {
+    position: static;
   }
   :root .journey-chart .journey-map {
     max-height: 380px;
