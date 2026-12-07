@@ -457,6 +457,7 @@
     position: static;
   }
   :root .large-map {
+    position: relative;
     max-width: 280px;
     width: 100%;
     margin: auto;
