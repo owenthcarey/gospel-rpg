@@ -124,7 +124,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
     done: c.stage === 'complete',
     reached: {
       'not-started': 0,
-      exploring: s.region === 'nain-gate' ? 1 : 0,
+      exploring: s.road.visited['nain-gate'] ? 1 : 0,
       witnessing: 1,
       aftermath: 2,
       complete: 3,

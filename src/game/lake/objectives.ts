@@ -71,7 +71,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
     done: c.stage === 'complete',
     reached: {
       'not-started': 0,
-      exploring: s.region === 'sheltered-cove' ? 1 : 0,
+      exploring: s.lake.visited['sheltered-cove'] ? 1 : 0,
       witnessing: 1,
       aftermath: 2,
       complete: 3,

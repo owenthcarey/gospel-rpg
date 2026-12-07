@@ -66,4 +66,20 @@ describe('story steps', () => {
       'done',
     ]);
   });
+
+  it('keeps the road to Nain crossed off after the traveler steps back out of the gate', () => {
+    const [, saved] = saves.find(([name]) => name === 'v7-nain-checkpoint.json')!;
+    const exploring = {
+      ...saved,
+      tracking: 'nain' as const,
+      region: 'galilean-road' as const,
+      road: { ...saved.road, chapter: { ...saved.road.chapter, stage: 'exploring' as const } },
+    };
+    expect(campaignGoal(exploring)!.reached).toBe(1);
+    const unvisited = { ...exploring.road.visited };
+    delete unvisited['nain-gate'];
+    expect(
+      campaignGoal({ ...exploring, road: { ...exploring.road, visited: unvisited } })!.reached,
+    ).toBe(0);
+  });
 });
