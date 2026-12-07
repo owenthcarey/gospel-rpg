@@ -186,22 +186,23 @@
     color: #000;
   }
   /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
-     an arrow at each end, rather than a system bar that hides until it is scrolled. */
+     an arrow at each end, rather than a system bar that hides until it is scrolled. The music
+     list and the emotes on a short screen scroll on the same stone, as every classic list does. */
   @supports selector(::-webkit-scrollbar) {
-    :root #ui .chat-log {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel) {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
-    :root #ui .chat-log::-webkit-scrollbar {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar {
       width: 16px;
     }
-    :root #ui .chat-log::-webkit-scrollbar-track {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar-track {
       background: #4a3f30;
       box-shadow:
         inset 1px 0 #2a2219,
         inset -1px 0 #2a2219;
     }
-    :root #ui .chat-log::-webkit-scrollbar-thumb {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar-thumb {
       min-height: 16px;
       background: #6b5a42;
       border: 1px solid #2a2219;
@@ -209,13 +210,25 @@
         inset 1px 1px #8f7b5a,
         inset -1px -1px #4a3d2c;
     }
-    :root #ui .chat-log::-webkit-scrollbar-button:single-button {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel
+      )::-webkit-scrollbar-button:single-button {
       display: block;
       width: 16px;
       height: 16px;
       background: var(--chat-scroll-up) center / 16px 16px no-repeat;
     }
-    :root #ui .chat-log::-webkit-scrollbar-button:single-button:vertical:increment {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel
+      )::-webkit-scrollbar-button:single-button:vertical:increment {
       background-image: var(--chat-scroll-down);
     }
   }
@@ -2275,8 +2288,12 @@
   max-height: 228px;
   margin: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #5c4d37 #1d1812;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root #ui .music-panel .music-list {
+    scrollbar-width: thin;
+    scrollbar-color: #5c4d37 #1d1812;
+  }
 }
 :root #ui .music-panel .music-area {
   display: block;
