@@ -1727,6 +1727,13 @@ kbd {
 .settings-grid > div {
   min-width: 0;
 }
+/* The saves stay in view beside the longer list of settings, rather than scrolling away and
+   leaving an empty column. */
+.settings-grid > div:last-child {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
 .setting-row {
   display: flex;
   justify-content: space-between;
