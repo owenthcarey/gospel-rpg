@@ -8,7 +8,7 @@ import { hasReturned } from '../../game/episode/progress';
 import { allInteractables } from '../../content/region';
 import { placeRegion } from '../../content/campaign/places';
 import { regions } from '../../content/regions';
-import { knownRegions, journeyPlaces } from '../../content/journey';
+import { knownRegions, journeyPlaces, travelerRegion } from '../../content/journey';
 import { escapeHtml as esc } from '../icons';
 import { isActorAsset } from '../../content/assets';
 import { portraitUrl } from '../../content/presence';
@@ -84,13 +84,20 @@ export function journalPeople(s: GameState): string {
     })
     .join('')}</div>`;
 }
+/** A landmark named mid-sentence: "the split rock", not "The split rock". */
+function landmark(id: string): string {
+  const name = allInteractables.find((p) => p.id === id)?.name ?? 'its landmark';
+  return name.replace(/^(The|A) /, (article) => article.toLowerCase());
+}
 export function journalPlaces(s: GameState): string {
+  const here = travelerRegion(s);
   return `<p class="panel-lead directory-lead">Places you have reached in this artistic interpretation of Galilee. Follow paths and lake crossings to reach your destination.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
     s,
   )
     .map(
       (id) =>
-        `<article><div class="directory-entry-copy"><h3>${esc(regions[id].title)}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">Travel to this place</button></article>`,
+        // The place underfoot is marked, as a map's "you are here", and its button walks within it.
+        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? `Walk to ${esc(landmark(journeyPlaces[id].destination))}` : 'Travel to this place'}</button></article>`,
     )
     .join('')}</div>`;
 }
