@@ -1934,10 +1934,10 @@ export class World {
               this.camera.isInFrustum(mesh),
             ))
         : this.scenerySightline.blocks(o.meshes, cameraPoint, focus);
-      // Live dialogue needs a clearer window through leaves to frame both people.
-      // Architecture and fabric retain their existing fade.
+      // Live dialogue clears leaves from the shot altogether: a sparse screen of them over
+      // the speakers' faces reads as grime on the lens. Architecture keeps its faint trace.
       // Geometry, shadows and collision remain in place throughout the transition.
-      const target = blocks ? (o.kind === 'solid' ? 0.18 : participants ? 0.12 : 0.3) : 1;
+      const target = blocks ? (o.kind === 'solid' ? 0.18 : participants ? 0 : 0.3) : 1;
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));
