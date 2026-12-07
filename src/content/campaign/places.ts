@@ -172,6 +172,7 @@ export const neighborhoodPlaces: Record<
     {
       id: 'house-note',
       name: 'The threshold',
+      verb: 'Pause-at',
       role: 'Notice the house',
       kind: 'place',
       x: -3,

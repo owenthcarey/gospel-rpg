@@ -138,6 +138,7 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'gathering',
     name: 'The gathering',
+    verb: 'Join',
     role: 'Make room for a neighbor',
     kind: 'place',
     x: 3,
