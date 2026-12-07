@@ -54,9 +54,12 @@ export const bakehouseProps = [
     asset: 'cart_handle',
     target: 'tool-shelf',
     name: 'The handcart handle',
-    x: 4,
-    y: 0.04,
+    x: 5.57,
+    y: 0.47,
     z: -2,
+    // Stood on end against the east wall: pitch, then yaw, as Babylon's Euler rotation applies.
+    pitch: -1.2,
+    yaw: Math.PI / 2,
     take: 'borrow-handle',
     return: 'return-handle',
     held: 'cart-handle',
@@ -122,7 +125,9 @@ async function projectedGeometry(
   const handed = Matrix.Compose(new Vector3(1, 1, -1), new Quaternion(0, 1, 0, 0), Vector3.Zero());
   const placement = Matrix.Compose(
     new Vector3(0.72, 0.72, 0.72),
-    Quaternion.Identity(),
+    'yaw' in prop
+      ? Quaternion.RotationYawPitchRoll(prop.yaw, prop.pitch, 0)
+      : Quaternion.Identity(),
     new Vector3(prop.x, prop.y, prop.z),
   );
   const transform = handed.multiply(placement);

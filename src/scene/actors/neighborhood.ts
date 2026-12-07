@@ -36,9 +36,14 @@ export class NeighborhoodActivity {
         ['handle', 'cart_handle', 4, -2, 'tool-shelf'],
       ] as const) {
         const model = library.instantiate(asset, 'shelf-' + id, target);
-        // The handle lies on the floor, its iron-bound ends resting on it.
-        model.root.position.set(x, id === 'handle' ? 0.04 : 1.53, z);
+        model.root.position.set(x, 1.53, z);
         model.root.scaling.setAll(0.72);
+        if (id === 'handle') {
+          // Stood on end against the wall beside the shelf, as its examine text has it: laid flat
+          // in the open floor the pale frame read as an outline drawn on the flagstones.
+          model.root.position.set(5.57, 0.47, z);
+          model.root.rotation.set(-1.2, Math.PI / 2, 0);
+        }
         this.shelves.set(id, model);
       }
     }

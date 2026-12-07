@@ -17,7 +17,8 @@ const ends = handle.filter((v) => v.z < -0.5);
  * The handcart's handle, borrowed from the bakehouse, was three sticks bent into a U. It is two
  * ash shafts tapering to the grip, a crossbar between them there worn pale in its middle, a
  * thinner stretcher lashed across nearer the cart, and squared ends bound with iron, a peg hole
- * through each, where they fit the cart's bed. It lies on the bakehouse floor, where it floated.
+ * through each, where they fit the cart's bed. It stands on those ends against the bakehouse wall,
+ * where it had lain flat in the open floor as a pale outline.
  */
 describe('The handcart handle is shafts, a grip and iron-bound ends', () => {
   it('keeps the first handle’s reach', () => {
@@ -44,13 +45,29 @@ describe('The handcart handle is shafts, a grip and iron-bound ends', () => {
     }
   });
 
-  it('lies on the bakehouse floor', () => {
+  it('stands on its iron ends with the grip against the bakehouse wall', () => {
     const scene = readFileSync('src/scene/actors/neighborhood.ts', 'utf8');
-    const y = Number(/id === 'handle' \? ([\d.]+) :/.exec(scene)?.[1]);
-    // The shelf sets it at .72 of its size.
-    const lowest = y + 0.72 * Math.min(...handle.map((v) => v.y));
+    const [x, y] = /position\.set\(([\d.]+), ([\d.]+), z\);\s+model\.root\.rotation/
+      .exec(scene)!
+      .slice(1)
+      .map(Number) as [number, number];
+    const pitch = Number(/rotation\.set\((-[\d.]+), Math\.PI \/ 2, 0\)/.exec(scene)?.[1]);
+    // The shelf sets it at .72 of its size; pitched about x, then turned a quarter so that the
+    // grip's lean runs toward +x, the east wall.
+    const placed = handle.map((v) => ({
+      ...v,
+      up: y + 0.72 * (v.y * Math.cos(pitch) - v.z * Math.sin(pitch)),
+      east: x + 0.72 * (v.y * Math.sin(pitch) + v.z * Math.cos(pitch)),
+    }));
+    const lowest = Math.min(...placed.map((v) => v.up));
     expect(lowest).toBeGreaterThanOrEqual(-0.001);
     expect(lowest).toBeLessThan(0.01);
+    const top = placed.reduce((a, b) => (b.up > a.up ? b : a));
+    expect(top.z).toBeGreaterThan(0.6);
+    expect(top.up).toBeGreaterThan(0.8);
+    // The wall's inner face is at 5.85.
+    expect(Math.max(...placed.map((v) => v.east))).toBeLessThan(5.85);
+    expect(top.east).toBeGreaterThan(5.6);
   });
 
   it('is built by the crops kit', () => {
