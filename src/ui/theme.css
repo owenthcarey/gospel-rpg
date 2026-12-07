@@ -238,6 +238,32 @@
 :root .quest-steps li.current {
   color: #f2cf67;
 }
+/* On a journal page the same list is written in ink: dark for what lies ahead, the next step in the
+   blue of a page's highlighted line, and what is done struck through in a faded brown. */
+:root .campaign-stories .quest-steps {
+  border-color: #93734d;
+}
+:root .campaign-stories .quest-steps li {
+  color: #2d2416;
+}
+:root .campaign-stories .quest-steps li.current {
+  color: #000080;
+}
+:root .campaign-stories .quest-steps li.done {
+  color: #54442c;
+  text-decoration-color: #54442cb0;
+}
+:root .campaign-stories .step-mark {
+  border-color: #6b5a42;
+  background: transparent;
+}
+:root .campaign-stories .current .step-mark {
+  border-color: #000080;
+  background: #000080;
+}
+:root .campaign-stories .done .step-mark {
+  color: #2d2416;
+}
 :root .quest-card .objective-toggle,
 :root .quest-card .compact-journal,
 :root .quest-track {

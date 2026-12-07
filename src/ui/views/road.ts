@@ -26,6 +26,7 @@ import { nainReadyReflection } from '../../game/road/progress';
 import { regions } from '../../content/regions';
 import type { JournalFilter } from './journal';
 import { gospelControls } from './gospel';
+import { storySteps } from './steps';
 import { escapeHtml as esc, icon } from '../icons';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
@@ -51,7 +52,7 @@ export function roadSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const ch = chapters[id],
         available = ch.available(s);
-      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the Roof.'}</p>${available ? button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id) : ''}</article>`;
+      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the Roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id) : ''}</article>`;
     })
     .join(
       '',

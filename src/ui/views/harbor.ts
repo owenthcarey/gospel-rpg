@@ -10,6 +10,7 @@ import {
 } from '../../game/harbor/arrangement';
 import { harborGoal } from '../../game/harbor/objectives';
 import { escapeHtml as esc } from '../icons';
+import { storySteps } from './steps';
 import type { JournalFilter } from './journal';
 const button = (label: string, action: string, value = '', disabled = false) =>
   `<button class="secondary-button" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -65,5 +66,5 @@ export function harborContext(
 export function harborSummary(s: GameState, filter: JournalFilter): string {
   if (filter !== 'all' && filter !== 'harbor') return '';
   const goal = harborGoal({ ...s, tracking: 'harbor' })!;
-  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">OPTIONAL · ORIGINAL SHORE ADVENTURE</p><h3>${goal.title}</h3><span class="status-pill">${s.harbor.stage === 'not-started' ? 'Available' : s.harbor.stage === 'complete' ? 'Complete' : 'In progress'}</span><p>${esc(goal.text)}</p>${button(s.tracking === 'harbor' ? 'Tracked' : 'Track this story', 'track-story', 'harbor')}${button(goal.done ? 'Visit Eliab again' : 'Find the next stop', 'travel', goal.target)}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
+  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">OPTIONAL · ORIGINAL SHORE ADVENTURE</p><h3>${goal.title}</h3><span class="status-pill">${s.harbor.stage === 'not-started' ? 'Available' : s.harbor.stage === 'complete' ? 'Complete' : 'In progress'}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${button(s.tracking === 'harbor' ? 'Tracked' : 'Track this story', 'track-story', 'harbor')}${button(goal.done ? 'Visit Eliab again' : 'Find the next stop', 'travel', goal.target)}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
 }

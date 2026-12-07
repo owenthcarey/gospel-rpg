@@ -22,6 +22,7 @@ import { stormBeat, stormBeats } from '../../content/lake/scenes';
 import { STORM_SOURCE, stormVerses } from '../../content/lake/scripture';
 import { gospelControls } from './gospel';
 import type { JournalFilter } from './journal';
+import { storySteps } from './steps';
 import { escapeHtml as esc } from '../icons';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
@@ -41,7 +42,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     .filter((id) => filter === 'all' || filter === id)
     .map(
       (id) =>
-        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`,
+        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`,
     )
     .join(
       '',

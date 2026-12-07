@@ -29,6 +29,7 @@ import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
 import { heldItemStatus } from './item-status';
+import { storySteps } from './steps';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 export function campaignQuest(s: GameState): string | undefined {
@@ -43,7 +44,7 @@ export function campaignQuest(s: GameState): string | undefined {
     s.tracking === 'crossing' &&
     s.lake.trail.stage === 'exploring' &&
     s.lake.trail.evidence.length === 2;
-  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details"><ol class="quest-steps">${goal.steps.map((t, i) => `<li class="${goal.done || i < goal.reached ? 'done' : i === goal.reached ? 'current' : ''}"><span class="step-mark">${goal.done || i < goal.reached ? icon('check') : ''}</span>${esc(t)}</li>`).join('')}</ol></div>${button(goal.done ? 'Read your memories' : discovering || comparing ? 'Review the clues' : 'Follow the path', goal.done ? 'journal' : comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.done ? 'memories' : (goal.destination ?? goal.target))}<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button><div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p></div>`;
+  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details">${storySteps(goal)}</div>${button(goal.done ? 'Read your memories' : discovering || comparing ? 'Review the clues' : 'Follow the path', goal.done ? 'journal' : comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.done ? 'memories' : (goal.destination ?? goal.target))}<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button><div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p></div>`;
 }
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';
@@ -54,7 +55,7 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
     .map((id) => {
       const chapter = chapters[id];
       const status = storyStatus(s, id);
-      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Complete · Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`;
+      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Complete · Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`;
     })
     .join(
       '',
