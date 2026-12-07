@@ -1089,6 +1089,41 @@
     font: 12px/1.5 var(--font-sans);
     text-shadow: 1px 1px 0 #000;
   }
+  /* What is in the traveler's hands is told on the stone as well: the tab's orange words, its
+     name in yellow, its picture in a dark slot and the Rest tab's stone button. */
+  :root #ui .satchel-surface .satchel-carried .carried-object,
+  :root #ui .satchel-surface .satchel-carried.carried-object {
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root #ui .satchel-surface .carried-object .item-art {
+    background: #3e3529;
+    border: 1px solid #191510;
+    box-shadow: inset 1px 1px #0e0b08;
+  }
+  :root #ui .satchel-surface .carried-object :is(.eyebrow, p) {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .satchel-surface .carried-object h3 {
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .satchel-surface .carried-object button {
+    color: #ff981f;
+    background: linear-gradient(#4a3f30, #362e23);
+    border: 1px solid #191510;
+    border-radius: 2px;
+    box-shadow: inset 1px 1px #7a6849;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .satchel-surface .carried-object button:is(:hover, :focus-visible) {
+    color: #ffff00;
+  }
+  :root #ui .satchel-surface .carried-object button .icon {
+    color: inherit;
+  }
   :root #ui .satchel-surface .satchel-return {
     flex-direction: column;
     align-items: stretch;
