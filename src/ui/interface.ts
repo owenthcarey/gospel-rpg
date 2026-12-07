@@ -665,7 +665,7 @@ export class Interface {
         : ['galilean-road', 'roadside-farm', 'nain-gate', 'nain-account'].includes(state.region)
           ? 'Later in the journey'
           : 'Some days later');
-    const minimap = this.root.querySelector('.minimap')!;
+    const minimap = this.root.querySelector<HTMLElement>('.minimap')!;
     minimap.innerHTML = this.mapSvg(false, state.position, state);
     const sailing = state.region === 'galilee-water';
     minimap.setAttribute(
@@ -674,12 +674,12 @@ export class Interface {
         ? 'Steer using minimap; press Enter to open local map'
         : 'Walk using minimap; press Enter to open local map',
     );
-    minimap.setAttribute(
-      'title',
-      sailing
-        ? 'Click to steer. Enter opens the local map.'
-        : 'Click to walk. Enter opens the local map.',
-    );
+    const minimapTitle = sailing
+      ? 'Click to steer. Enter opens the local map.'
+      : 'Click to walk. Enter opens the local map.';
+    // Under the mouse its tooltip waits for the pointer to leave; the new words wait with it.
+    if (minimap.dataset.quietTitle !== undefined) minimap.dataset.quietTitle = minimapTitle;
+    else minimap.setAttribute('title', minimapTitle);
     const region = regions[view.region];
     const regionTitle = this.root.querySelector('.region-title')!;
     regionTitle.innerHTML =

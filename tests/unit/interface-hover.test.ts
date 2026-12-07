@@ -44,6 +44,12 @@ describe('interface hover text', () => {
     expect(interfaceHover(element({ classes: ['toolbar'], action: 'emotes' }))).toEqual({
       verb: 'Emotes',
     });
+    expect(interfaceHover(element({ classes: ['minimap'], label: 'Walk using minimap' }))).toEqual({
+      verb: 'Walk here',
+    });
+    expect(interfaceHover(element({ classes: ['minimap'], label: 'Steer using minimap' }))).toEqual(
+      { verb: 'Steer here' },
+    );
     const icon = element({
       classes: ['pixel-icon'],
       parent: { classes: ['button'], action: 'inventory' },

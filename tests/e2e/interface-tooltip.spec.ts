@@ -30,4 +30,17 @@ test('a hovered interface control is named in the corner without a browser toolt
   await expect(hint).toBeHidden();
   await expect(satchel).toHaveAttribute('title', 'Satchel (I)');
   await expect(page.locator('[data-quiet-title]')).toHaveCount(0);
+  // The minimap reads as the ground does, and a walk it starts redraws it without the box.
+  const minimap = page.locator('.minimap');
+  const box = (await minimap.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.4);
+  await expect(hint).toHaveText('Walk here');
+  await expect(minimap).not.toHaveAttribute('title');
+  const player = page.locator('#minimap-player');
+  const start = await player.getAttribute('transform');
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.4);
+  await expect.poll(() => player.getAttribute('transform')).not.toBe(start);
+  await expect(minimap).not.toHaveAttribute('title');
+  await page.mouse.move(500, 300);
+  await expect(minimap).toHaveAttribute('title', 'Click to walk. Enter opens the local map.');
 });
