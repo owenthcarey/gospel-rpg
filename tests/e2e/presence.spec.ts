@@ -189,7 +189,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
     const r = box.getBoundingClientRect();
     const name = box.querySelector('h2')!;
     const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
-    const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
+    const eyebrowNode = box.querySelector('.panel-header .eyebrow')!;
+    const eyebrow = eyebrowNode.getBoundingClientRect();
     return {
       bottom: innerHeight - r.bottom,
       left: r.left,
@@ -197,6 +198,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
       colour: getComputedStyle(name).color,
       headLeft: head.right <= name.getBoundingClientRect().left,
       nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+      // The desktop's name stands alone, as the classic dialogue's does.
+      nameAlone: getComputedStyle(eyebrowNode).display === 'none',
       header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
     };
   });
@@ -204,7 +207,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
   // chatbox's place at the lower left, clear of the side tabs.
   expect(layout.header).toBe('none');
   expect(layout.colour).toBe('rgb(128, 0, 0)');
-  expect(layout.nameFirst).toBe(true);
+  expect(layout.nameAlone).toBe(desktop);
+  if (!desktop) expect(layout.nameFirst).toBe(true);
   if (!desktop) return;
   expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
   expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
