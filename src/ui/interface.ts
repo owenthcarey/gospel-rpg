@@ -329,6 +329,8 @@ export class Interface {
   private chatter = new ChatterSchedule(CHATTER);
   private heardTracks = new Set<string>();
   private interfaceHintKey = '';
+  /** The control whose browser tooltip waits while the corner names it. */
+  private quietTitle?: HTMLElement;
   private speechUntil = 0;
   /** Lives on the body, like the world-action hint, so it reads above open panels. */
   private interfaceHint = Object.assign(document.createElement('div'), {
@@ -1307,6 +1309,7 @@ export class Interface {
     if (!hint) return;
     const target = e.type === 'pointerover' && e.target instanceof Element ? e.target : null;
     const described = target ? interfaceHover(target) : undefined;
+    this.quietTooltip(described && e.pointerType === 'mouse' ? target : null);
     // Touch the DOM only when the description changes; most crossings are over the world.
     const key = described ? described.verb + '\n' + (described.item ?? '') : '';
     if (key === this.interfaceHintKey) return;
@@ -1321,6 +1324,28 @@ export class Interface {
       hint.append(name);
     }
   };
+  /**
+   * The corner already names a control under the mouse, as the classic client's does; its
+   * browser tooltip would say it again in a box of the system's own, so it waits until the
+   * pointer leaves. Focus, touch and assistive technology still read the title.
+   */
+  private quietTooltip(target: Element | null): void {
+    const titled =
+      target && this.classicFrame.matches
+        ? (target.closest<HTMLElement>('[title],[data-quiet-title]') ?? undefined)
+        : undefined;
+    if (titled === this.quietTitle) return;
+    const previous = this.quietTitle;
+    if (previous?.dataset.quietTitle !== undefined) {
+      previous.title = previous.dataset.quietTitle;
+      delete previous.dataset.quietTitle;
+    }
+    this.quietTitle = titled;
+    if (titled?.title) {
+      titled.dataset.quietTitle = titled.title;
+      titled.removeAttribute('title');
+    }
+  }
   /** Enter from the world moves typing into the chatbox where it is shown. */
   focusChat(): boolean {
     const chat = this.root.querySelector<HTMLInputElement>('.chat-input');

@@ -6,6 +6,7 @@ type Fake = {
   action?: string;
   label?: string;
   title?: string;
+  quietTitle?: string;
   parent?: Fake;
 };
 const element = (fake: Fake): Element => {
@@ -16,7 +17,7 @@ const element = (fake: Fake): Element => {
       return !!last && fake.classes.includes(last);
     });
   const self: Record<string, unknown> = {
-    dataset: { action: fake.action },
+    dataset: { action: fake.action, quietTitle: fake.quietTitle },
     matches,
     getAttribute: (name: string) =>
       name === 'aria-label' ? (fake.label ?? null) : name === 'title' ? (fake.title ?? null) : null,
@@ -53,6 +54,10 @@ describe('interface hover text', () => {
   it('offers to examine satchel items by name and falls back to labels', () => {
     expect(
       interfaceHover(element({ classes: ['satchel-slot-button'], title: 'Barley loaves' })),
+    ).toEqual({ verb: 'Examine', item: 'Barley loaves' });
+    // Under the mouse the slot's tooltip waits in its dataset; the corner still names it.
+    expect(
+      interfaceHover(element({ classes: ['satchel-slot-button'], quietTitle: 'Barley loaves' })),
     ).toEqual({ verb: 'Examine', item: 'Barley loaves' });
     expect(interfaceHover(element({ classes: ['run-orb'], label: 'Unknown' }))).toEqual({
       verb: 'Unknown',
