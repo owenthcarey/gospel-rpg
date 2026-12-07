@@ -862,6 +862,19 @@
 :root #ui .story-register .status-pill {
   background: #120d08;
 }
+/* A story offered here and nearby wears the same pill as in the register, red until it is begun
+   and yellow while it is underway. */
+:root #ui .opportunity .quest-state {
+  background: #120d08;
+  border-color: #8d7049;
+  color: #ff3a2a;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-shadow: 0.0834em 0.0834em 0 #000;
+}
+:root #ui .opportunity[data-story-status='in-progress'] .quest-state {
+  color: #ffff00;
+}
 
 /* World names: bare pixel text with a hard shadow, yellow for people and cyan for places and
    things, as in the menus; the tracked one keeps its own colour and the arrow marks it. */
