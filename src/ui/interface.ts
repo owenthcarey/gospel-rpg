@@ -912,7 +912,9 @@ export class Interface {
       this.root.clientWidth,
       height,
       // Phones keep their names where they stand: touch markers there must not shuffle.
-      globalThis.matchMedia?.('(pointer: fine)').matches ? travelerClearance(head) : [],
+      globalThis.matchMedia?.('(pointer: fine)').matches
+        ? [...travelerClearance(head), ...this.spokenBounds()]
+        : [],
     );
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
@@ -1375,6 +1377,13 @@ export class Interface {
     const show = !!head && performance.now() < this.speechUntil && !this.panel;
     speech.hidden = !show;
     if (show) speech.style.transform = `translate(${head!.x}px,${head!.y}px) translate(-50%,-100%)`;
+  }
+  /** What the traveler is saying overhead, which names step clear of as they do the traveler. */
+  private spokenBounds(): LabelBox[] {
+    const speech = this.root.querySelector<HTMLElement>('.traveler-speech');
+    return speech && !speech.hidden && speech.offsetWidth > 0
+      ? [speech.getBoundingClientRect()]
+      : [];
   }
   /** Neighbors nearby remark now and then above their names while the traveler explores. */
   private speakOverhead(

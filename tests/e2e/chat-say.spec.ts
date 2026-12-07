@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { exported, ready, settled } from '../helpers/connection-browser';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 test('typing in the chatbox speaks overhead without moving or interacting', async ({
   page,
@@ -49,4 +51,46 @@ test('typing in the chatbox speaks overhead without moving or interacting', asyn
   await expect(page.locator('.message-list')).not.toContainText('Peace to you');
   const after = await exported(page);
   expect({ ...after, playTime: before.playTime }).toEqual(before);
+});
+
+test('names nearby step clear of what the traveler says overhead', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The chat line belongs to the desktop frame');
+  // Beside the courtyard table, whose name stood exactly where the traveler's words float at
+  // this size of window.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Peace be with you');
+  await page.keyboard.press('Enter');
+  const speech = page.locator('.traveler-speech');
+  await expect(speech).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const speech = document.querySelector<HTMLElement>('.traveler-speech')!;
+          // A line that has already faded proves nothing.
+          if (speech.hidden) return ['(faded)'];
+          const said = speech.getBoundingClientRect();
+          return [...document.querySelectorAll<HTMLElement>('.world-label:not([hidden])')]
+            .filter((label) => {
+              const r = label.getBoundingClientRect();
+              return (
+                r.width > 0 &&
+                r.left < said.right &&
+                r.right > said.left &&
+                r.top < said.bottom &&
+                r.bottom > said.top
+              );
+            })
+            .map((label) => label.textContent?.trim());
+        }),
+      { timeout: 3_000 },
+    )
+    .toEqual([]);
 });
