@@ -129,6 +129,12 @@
     color: #ffff00;
     text-shadow: 1px 1px 0 #000;
   }
+  /* Its sun is drawn in the line's yellow with the same black shadow, not a pale gold that
+     fades into a bright sky. */
+  :root #ui .time-of-day .icon {
+    color: #ffff00;
+    filter: drop-shadow(1px 1px 0 #000);
+  }
 
   /* The quest tracker sits under the mouseover line. */
   :root #ui .quest-card,
