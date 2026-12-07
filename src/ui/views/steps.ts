@@ -7,7 +7,7 @@ export function storySteps(goal: StoryGoal): string {
   return `<ol class="quest-steps">${goal.steps
     .map((step, i) => {
       const done = goal.done || i < goal.reached;
-      return `<li class="${done ? 'done' : i === goal.reached ? 'current' : ''}"><span class="step-mark">${done ? icon('check') : ''}</span>${esc(step)}</li>`;
+      return `<li class="${done ? 'done' : i === goal.reached ? 'current' : ''}"><span class="step-mark">${done ? icon('check') : ''}</span>${done ? '<span class="sr-only">Done: </span>' : i === goal.reached ? '<span class="sr-only">Next: </span>' : ''}${esc(step)}</li>`;
     })
     .join('')}</ol>`;
 }

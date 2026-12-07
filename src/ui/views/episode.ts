@@ -67,6 +67,11 @@ export function questView(state: GameState): string {
         '"><span class="step-mark">' +
         (row.done ? icon('check') : '') +
         '</span>' +
+        (row.done
+          ? '<span class="sr-only">Done: </span>'
+          : row.id === current
+            ? '<span class="sr-only">Next: </span>'
+            : '') +
         esc(row.label) +
         '</li>',
     ),
