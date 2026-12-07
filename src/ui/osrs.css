@@ -13,6 +13,9 @@
   --osrs-chat-width: 519px;
   --osrs-chat-height: 132px;
   --osrs-tab-row: 30px;
+  /* The chat scrollbar's end arrows: a pale arrow on a bevelled stone square. */
+  --chat-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%232a2219'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%236b5a42'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%238f7b5a'/%3E%3Crect x='1' y='1' width='1' height='14' fill='%238f7b5a'/%3E%3Crect x='1' y='14' width='14' height='1' fill='%234a3d2c'/%3E%3Crect x='14' y='1' width='1' height='14' fill='%234a3d2c'/%3E%3Crect x='7' y='6' width='2' height='1' fill='%23e0cf9f'/%3E%3Crect x='6' y='7' width='4' height='1' fill='%23e0cf9f'/%3E%3Crect x='5' y='8' width='6' height='1' fill='%23e0cf9f'/%3E%3Crect x='4' y='9' width='8' height='1' fill='%23e0cf9f'/%3E%3C/svg%3E");
+  --chat-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%232a2219'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%236b5a42'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%238f7b5a'/%3E%3Crect x='1' y='1' width='1' height='14' fill='%238f7b5a'/%3E%3Crect x='1' y='14' width='14' height='1' fill='%234a3d2c'/%3E%3Crect x='14' y='1' width='1' height='14' fill='%234a3d2c'/%3E%3Crect x='7' y='9' width='2' height='1' fill='%23e0cf9f'/%3E%3Crect x='6' y='8' width='4' height='1' fill='%23e0cf9f'/%3E%3Crect x='5' y='7' width='6' height='1' fill='%23e0cf9f'/%3E%3Crect x='4' y='6' width='8' height='1' fill='%23e0cf9f'/%3E%3C/svg%3E");
   /* The world map orb beside the minimap, at every size. */
   --world-map-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E");
 }
@@ -181,6 +184,40 @@
     scrollbar-color: #5c4d37 #a8946a;
     font: 12px/14px var(--font-sans);
     color: #000;
+  }
+  /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
+     an arrow at each end, rather than a system bar that hides until it is scrolled. */
+  @supports selector(::-webkit-scrollbar) {
+    :root #ui .chat-log {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    :root #ui .chat-log::-webkit-scrollbar {
+      width: 16px;
+    }
+    :root #ui .chat-log::-webkit-scrollbar-track {
+      background: #4a3f30;
+      box-shadow:
+        inset 1px 0 #2a2219,
+        inset -1px 0 #2a2219;
+    }
+    :root #ui .chat-log::-webkit-scrollbar-thumb {
+      min-height: 16px;
+      background: #6b5a42;
+      border: 1px solid #2a2219;
+      box-shadow:
+        inset 1px 1px #8f7b5a,
+        inset -1px -1px #4a3d2c;
+    }
+    :root #ui .chat-log::-webkit-scrollbar-button:single-button {
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--chat-scroll-up) center / 16px 16px no-repeat;
+    }
+    :root #ui .chat-log::-webkit-scrollbar-button:single-button:vertical:increment {
+      background-image: var(--chat-scroll-down);
+    }
   }
   /* Few lines rest at the bottom of the box, as in the classic chat. */
   :root #ui .chat-log li:first-child {
