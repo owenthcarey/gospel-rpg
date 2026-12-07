@@ -466,6 +466,8 @@ async function begin(saved?: GameState): Promise<void> {
   ui.update(state);
   syncPause();
   audio.update(state);
+  // A saved journey has played its own music already; only a new one hears its first track.
+  if (saved) musicUnlocks.know(journeyTracks(state));
   noteMusic();
   audio.set(settings);
   if (isPresenting(state)) ui.focusScene();
