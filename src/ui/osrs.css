@@ -878,7 +878,8 @@
 :root #ui .world-label.person .label-name {
   color: #ffff00;
 }
-:root #ui .world-label:hover .label-name,
+/* The pointer over a name changes nothing on it, as nothing in the classic world lights under
+   the mouse: the corner says what a click will do. A name reached by the keyboard is boxed. */
 :root #ui .world-label:focus-visible .label-name {
   background: #000000a8;
   border-color: #000;
