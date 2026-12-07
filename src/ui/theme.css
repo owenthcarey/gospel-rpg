@@ -228,6 +228,16 @@
   background: #e4be55;
   box-shadow: none;
 }
+/* A step behind the traveler is struck through, as a quest journal crosses off what is done,
+   so the eye falls on the first line still standing. */
+:root .quest-steps li.done {
+  color: #9c8a68;
+  text-decoration: line-through;
+  text-decoration-color: #9c8a68b0;
+}
+:root .quest-steps li.current {
+  color: #f2cf67;
+}
 :root .quest-card .objective-toggle,
 :root .quest-card .compact-journal,
 :root .quest-track {

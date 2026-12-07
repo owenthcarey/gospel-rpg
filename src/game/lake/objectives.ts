@@ -33,6 +33,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: t.stage === 'complete',
+      reached: { 'not-started': 0, exploring: 1, interpreted: 2, arrived: 2, complete: 3 }[t.stage],
       steps: [
         'Listen to Joel',
         'Observe both landmarks and compare',
@@ -68,6 +69,13 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
     text,
     target,
     done: c.stage === 'complete',
+    reached: {
+      'not-started': 0,
+      exploring: s.region === 'sheltered-cove' ? 1 : 0,
+      witnessing: 1,
+      aftermath: 2,
+      complete: 3,
+    }[c.stage],
     steps: [
       'Cross to the sheltered cove',
       'Witness Mark 4:35–41',

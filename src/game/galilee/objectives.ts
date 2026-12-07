@@ -14,12 +14,17 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
       target: 'house-viewpoint',
       done: false,
       steps: ['Complete Through the Roof', 'Follow the road beyond Capernaum'],
+      reached: 0,
     };
-  let text: string, target: string, done: boolean;
+  let text: string, target: string, done: boolean, reached: number;
   if (spring) {
     const p = s.galilee.spring;
     target = 'spring-source';
     done = p.stage === 'complete';
+    reached =
+      p.stage === 'working'
+        ? Number(p.notes.includes('source') && p.notes.includes('basins'))
+        : { 'not-started': 0, flowing: 2, complete: 3 }[p.stage];
     text = 'Inspect the small channel east of the Galilean road.';
     if (p.stage === 'working') {
       if (!p.notes.includes('source')) text = 'Inspect the inlet at the spring source.';
@@ -49,6 +54,12 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
     const r = s.galilee.shelter;
     target = 'leah';
     done = r.stage === 'complete';
+    reached =
+      r.stage === 'arranging'
+        ? r.placed.length < 3
+          ? 1
+          : 2
+        : { 'not-started': 0, planning: 0, ready: 2, complete: 3 }[r.stage];
     text = 'Speak with Leah beside the farm path.';
     if (r.stage === 'planning') {
       target = !r.inspected.includes('shade') ? 'rest-shade' : 'rest-breeze';
@@ -80,6 +91,7 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
     text,
     target,
     done,
+    reached,
     steps: spring
       ? [
           'Inspect the source and both basins',

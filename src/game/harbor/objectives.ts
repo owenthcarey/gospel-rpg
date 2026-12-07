@@ -31,6 +31,14 @@ export function harborGoal(s: GameState): StoryGoal | undefined {
     target,
     text,
     done: h.stage === 'complete',
+    reached:
+      h.stage === 'complete'
+        ? 3
+        : h.stage === 'ready'
+          ? 2
+          : h.notes.includes('passage') && h.notes.includes('water')
+            ? 1
+            : 0,
     steps: [
       'Inspect the passage and water marks',
       'Arrange a dry crossing with open approaches',

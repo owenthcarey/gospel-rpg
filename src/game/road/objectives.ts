@@ -41,6 +41,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       target: 'house-viewpoint',
       done: false,
       steps: ['Complete Through the Roof', 'Continue to the road beyond Capernaum'],
+      reached: 0,
     };
   if (s.tracking === 'trail') {
     const t = s.road.trail;
@@ -59,6 +60,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       text,
       target: trailTarget(s),
       done: t.stage === 'complete',
+      reached: { 'not-started': 0, exploring: 1, interpreted: 2, arrived: 2, complete: 3 }[t.stage],
       steps: [
         'Listen to Tamar’s recollection',
         'Inspect two markers in either order and interpret the route',
@@ -88,6 +90,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       text,
       target: c.stage === 'walking' && c.region === s.region ? 'neri-meeting' : 'neri',
       done: c.stage === 'complete',
+      reached: { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[c.stage],
       steps: [
         'Choose a route with Neri',
         'Meet at each turn and doorway together',
@@ -119,6 +122,13 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
     text,
     target,
     done: c.stage === 'complete',
+    reached: {
+      'not-started': 0,
+      exploring: s.region === 'nain-gate' ? 1 : 0,
+      witnessing: 1,
+      aftermath: 2,
+      complete: 3,
+    }[c.stage],
     steps: [
       'Follow the road to Nain',
       'Witness Luke 7:11–17',

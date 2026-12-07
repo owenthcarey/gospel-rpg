@@ -13,6 +13,8 @@ export interface StoryGoal {
   destination?: string;
   done: boolean;
   steps: string[];
+  /** How many of the steps lie behind the traveler: the next one is current, those before it are struck through. */
+  reached: number;
 }
 export function localTarget(s: GameState, target: string): string {
   const region = placeRegion(target, s) ?? 'capernaum';
@@ -36,6 +38,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       target: localTarget(s, homeTarget(s)),
       destination: homeTarget(s),
       done: !!s.connection.home.reflection,
+      reached: s.connection.home.reflection ? 3 : homeReady(s) ? 2 : 0,
       steps: [
         'Return to three familiar faces',
         'Remember each visit',
@@ -88,6 +91,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: w.stage === 'complete',
+      reached: { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[w.stage],
       steps: [
         'Offer company and choose a route',
         'Walk at Amos’s pace',
@@ -124,6 +128,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: t.stage === 'complete',
+      reached: t.stage === 'complete' ? 3 : !t.location ? 0 : t.delivered.length === 2 ? 2 : 1,
       steps: [
         'Choose a table with Hannah',
         'Bring bread and water in either order',
@@ -162,6 +167,13 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: r.stage === 'complete',
+      reached: {
+        'not-started': 0,
+        exploring: s.campaign.visited['gathering-house'] ? 1 : 0,
+        witnessing: 1,
+        aftermath: 2,
+        complete: 3,
+      }[r.stage],
       steps: [
         'Visit the gathering house',
         'Witness Mark 2:1–12',

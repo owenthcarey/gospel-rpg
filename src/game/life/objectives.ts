@@ -123,6 +123,9 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: thread.stage === 'complete',
+      reached: { 'not-started': 0, searching: 1, identified: 2, returned: 2, complete: 3 }[
+        thread.stage
+      ],
       steps: [
         'Listen to Ruth',
         'Remember two clues in either order',
@@ -160,6 +163,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: bench.stage === 'complete',
+      reached: { 'not-started': 0, planning: 0, working: 1, fitted: 2, complete: 3 }[bench.stage],
       steps: [
         'Inspect and choose a repair',
         'Clear the seat and bring material in either order',

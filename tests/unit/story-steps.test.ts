@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { campaignGoal } from '../../src/game/campaign/objectives';
+import { campaignQuest } from '../../src/ui/views/campaign';
+import { STORY_TRACKS } from '../../src/game/campaign/types';
+
+const saves = readdirSync('tests/fixtures/saves').map(
+  (name) =>
+    [
+      name,
+      parseSave(JSON.parse(readFileSync('tests/fixtures/saves/' + name, 'utf8'))).state,
+    ] as const,
+);
+
+describe('story steps', () => {
+  it('cross off only the steps behind the traveler, and every step once a story is done', () => {
+    for (const [name, saved] of saves)
+      for (const tracking of STORY_TRACKS) {
+        const goal = campaignGoal({ ...saved, tracking });
+        if (!goal) continue;
+        const where = `${name} ${tracking}`;
+        expect(goal.reached, where).toBeGreaterThanOrEqual(0);
+        expect(goal.reached, where).toBeLessThanOrEqual(goal.steps.length);
+        if (goal.done) expect(goal.reached, where).toBe(goal.steps.length);
+        else expect(goal.reached, where).toBeLessThan(goal.steps.length);
+      }
+  });
+
+  it('marks the road walked and the account current at the gate of Nain', () => {
+    const [, saved] = saves.find(([name]) => name === 'v7-nain-checkpoint.json')!;
+    const html = campaignQuest(saved)!;
+    const rows = [...html.matchAll(/<li class="(\w*)">/g)].map((m) => m[1]);
+    expect(rows).toEqual(['done', 'current', '']);
+    expect(html).toContain('Follow the road to Nain');
+  });
+
+  it('crosses off every step of a finished story', () => {
+    let finished = 0;
+    for (const [name, saved] of saves)
+      for (const tracking of STORY_TRACKS) {
+        const state = { ...saved, tracking };
+        if (!campaignGoal(state)?.done) continue;
+        finished++;
+        const rows = [...campaignQuest(state)!.matchAll(/<li class="(\w*)">/g)].map((m) => m[1]);
+        expect(new Set(rows), `${name} ${tracking}`).toEqual(new Set(['done']));
+      }
+    expect(finished).toBeGreaterThan(5);
+  });
+});
