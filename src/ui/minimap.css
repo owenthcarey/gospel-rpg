@@ -67,7 +67,12 @@
   fill: #28241d;
 }
 :root .map-legend .legend-player {
-  background: #ffffff;
+  /* The traveler's own marker, a white disc with its dark arrow, so it is told apart from a place. */
+  width: 12px;
+  height: 12px;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 10 10'%3E%3Cpath d='m0-3 2 5-2-1-2 1z' fill='%2328241d'/%3E%3C/svg%3E")
+    center / 10px 10px no-repeat;
   border: 1px solid #28241d;
 }
 :root .map-legend .legend-person {
