@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { campaignGoal } from '../../src/game/campaign/objectives';
-import { campaignQuest } from '../../src/ui/views/campaign';
+import { campaignQuest, campaignSummary } from '../../src/ui/views/campaign';
+import { roadSummary } from '../../src/ui/views/road';
 import { STORY_TRACKS } from '../../src/game/campaign/types';
 
 const saves = readdirSync('tests/fixtures/saves').map(
@@ -47,5 +48,22 @@ describe('story steps', () => {
         expect(new Set(rows), `${name} ${tracking}`).toEqual(new Set(['done']));
       }
     expect(finished).toBeGreaterThan(5);
+  });
+
+  it('lists the same steps on the journal page of each story', () => {
+    const [, saved] = saves.find(([name]) => name === 'v7-nain-checkpoint.json')!;
+    const page = roadSummary(saved, 'nain');
+    expect([...page.matchAll(/<li class="(\w*)">/g)].map((m) => m[1])).toEqual([
+      'done',
+      'current',
+      '',
+    ]);
+    const lanes = campaignSummary(saved, 'roof');
+    expect(lanes).toContain('quest-steps');
+    expect([...lanes.matchAll(/<li class="(\w*)">/g)].map((m) => m[1])).toEqual([
+      'done',
+      'done',
+      'done',
+    ]);
   });
 });
