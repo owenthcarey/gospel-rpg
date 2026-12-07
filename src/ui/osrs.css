@@ -2056,6 +2056,37 @@
   :root #ui .conversation-context .context-actions button > .icon {
     display: none;
   }
+  /* Several answers carry their keys at the left edge in red, as the story's own do; the keys
+     count every answer in order, a closed one too, so the numbers count them all. */
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) {
+    counter-reset: answer;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button {
+    position: relative;
+    counter-increment: answer;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button::before {
+    content: counter(answer) / '';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #800000;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2))
+    button:is(:not(:disabled):hover, :focus-visible)::before {
+    color: #ffff00;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions.pointer-opened:has(> :nth-child(2))
+    button:focus-visible:not(:hover)::before {
+    color: #800000;
+  }
   :root #ui .conversation-context .context-actions button:not(:disabled):hover,
   :root #ui .conversation-context .context-actions button:focus-visible {
     color: #fff;
