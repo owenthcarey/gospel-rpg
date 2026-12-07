@@ -2072,6 +2072,7 @@
     top: 50%;
     transform: translateY(-50%);
     color: #800000;
+    font-weight: 700;
   }
   :root
     #ui
