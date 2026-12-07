@@ -44,7 +44,7 @@ test('nearby overflow keeps a fully placed resting place reachable from the quic
   await expect(more).toContainText('More actions at ');
   // The tray's More actions stands in for the nearby button.
   await expect(
-    page.locator('#nearby-action:visible', { hasText: /The olive shade|The open resting place/ }),
+    page.locator('#nearby-action:visible', { hasText: /Olive shade|Open resting place/ }),
   ).toHaveCount(0);
   await readableContrast(page, '.nearby-more-actions button');
   const sizes = phone

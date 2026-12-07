@@ -24,7 +24,7 @@ const captured = (): WellLabelObservation => ({
       hovered: false,
       focused: false,
     })),
-    nearest: { text: 'Explore The water point', action: 'nearest', hidden: false },
+    nearest: { text: 'Explore Water point', action: 'nearest', hidden: false },
     ui: { ...canvas },
     canvas: { ...canvas },
     reserved: [

@@ -46,7 +46,13 @@ import {
 } from './views/episode';
 import { regions } from '../content/regions';
 import type { Diagnostics } from '../scene/runtime';
-import { allInteractables, activeInteractables, namesAction, shoreline } from '../content/region';
+import {
+  allInteractables,
+  activeInteractables,
+  menuName,
+  namesAction,
+  shoreline,
+} from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
@@ -941,7 +947,7 @@ export class Interface {
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
       if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : namesAction(person.name) ? '' : (person.verb?.replace('-', ' ') ?? 'Explore')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
+        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : namesAction(person.name) ? '' : (person.verb?.replace('-', ' ') ?? 'Explore')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(person.name))}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
