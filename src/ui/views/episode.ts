@@ -71,18 +71,18 @@ export function questView(state: GameState): string {
         '</li>',
     ),
     '</ol></div>',
-    '<button class="quest-track" data-action="' +
+    // The same brown button and story selector as every later chapter's card, so the card keeps
+    // its look when Chapter I gives way to the next.
+    '<button class="secondary-button" data-action="' +
       (done ? 'journal' : 'navigate') +
       '" data-value="' +
       esc(done ? 'memories' : target) +
       '">' +
-      icon(done ? 'journal' : 'compass') +
-      '<span>' +
       (done ? 'Read your memories' : 'Follow the path') +
-      '</span>' +
+      ' ' +
       icon('arrow') +
       '</button>',
-    '<button class="compact-journal text-button" data-action="journal" data-value="stories">Open full journal</button>',
+    '<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>',
     '<div class="quest-details"><div class="quest-reference">' +
       (village
         ? 'An optional story · Your own pace'
@@ -98,7 +98,7 @@ export function questView(state: GameState): string {
       (village ? 'Track the main story' : 'An ordinary morning') +
       '<small>' +
       (village ? 'Into the Deep' : 'Track Ezra’s optional village story') +
-      '</small>' +
+      '</small></span>' +
       icon('arrow') +
       '</button></div>',
   ].join('');
