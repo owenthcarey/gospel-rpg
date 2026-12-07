@@ -1203,7 +1203,12 @@ export class Interface {
   /** A small Choose Option menu for a satchel item; it closes on choice, Escape or elsewhere. */
   private itemMenu(button: HTMLElement, x: number, y: number, onExamine: () => void): void {
     this.optionMenu(button, x, y, [
-      { verb: 'Examine', item: button.getAttribute('title') ?? '', action: onExamine },
+      {
+        verb: 'Examine',
+        // Under the mouse the item's name waits in its dataset while its tooltip is held.
+        item: button.getAttribute('title') ?? button.dataset.quietTitle ?? '',
+        action: onExamine,
+      },
     ]);
   }
   /** The classic Choose Option menu for interface controls, ending with Cancel. */

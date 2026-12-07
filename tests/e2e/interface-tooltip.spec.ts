@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ready, settled } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 /**
  * A stone tab named itself twice under the mouse: Journal in the corner, as the classic client
@@ -12,7 +12,7 @@ test('a hovered interface control is named in the corner without a browser toolt
   test.skip(isMobile, 'Hover belongs to the desktop pointer');
   await ready(page);
   await settled(page);
-  await page.getByRole('button', { name: 'Close menu', exact: true }).click();
+  await dismiss(page);
   const journal = page.locator('.toolbar [data-action="journal"]');
   const satchel = page.locator('.toolbar [data-action="inventory"]');
   const hint = page.locator('.interface-hint');
