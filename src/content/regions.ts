@@ -88,7 +88,7 @@ export const regions: Record<RegionId, RegionDefinition> = {
     id: 'capernaum-lanes',
     title: 'Capernaum lanes',
     where: 'in the Capernaum lanes',
-    subtitle: 'Some days later · Through the Roof',
+    subtitle: 'Houses and courtyards · Through the Roof',
     mode: 'exploration',
     arrival: { x: 0, z: -12 },
     returnRegion: 'capernaum',
