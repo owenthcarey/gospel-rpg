@@ -33,6 +33,7 @@ describe('story steps', () => {
     const rows = [...html.matchAll(/<li class="(\w*)">/g)].map((m) => m[1]);
     expect(rows).toEqual(['done', 'current', '']);
     expect(html).toContain('Follow the road to Nain');
+    expect(html).toContain('<span class="quest-count">1 / 3</span>');
   });
 
   it('crosses off every step of a finished story', () => {
