@@ -1389,6 +1389,10 @@
 :root[data-text-size='large'] .current-objective {
   font-size: 18px;
 }
+/* A story's steps grow with the objective above them, on its card and its journal page. */
+:root[data-text-size='large'] .quest-steps li {
+  font-size: 18px;
+}
 :root[data-text-size='large'] .conversation-overlay .dialogue-text {
   font-size: 18px;
 }
