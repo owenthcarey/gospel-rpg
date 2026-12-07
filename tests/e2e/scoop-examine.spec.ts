@@ -135,7 +135,7 @@ async function examine(
   const player = page.locator('#minimap-player');
   const position = await player.getAttribute('transform');
   const { menu } = await nativeOptions(page, touch);
-  const command = menu.getByRole('menuitem', { name: 'Examine The scoop rack', exact: true });
+  const command = menu.getByRole('menuitem', { name: 'Examine Scoop rack', exact: true });
   if (touch) await command.tap();
   else await command.click();
   const text = held

@@ -13,6 +13,7 @@ import {
 } from '../../src/content/campaign/layouts';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { examinations } from '../../src/content/examine';
+import { menuName } from '../../src/content/region';
 import {
   dismiss,
   examined as readExamine,
@@ -670,16 +671,16 @@ export async function bakehouseProp(page: Page, info: TestInfo, prop: ShelfProp,
   const hint = page.locator('.world-action-hint');
   if (!touch) {
     await page.mouse.move(before.point.x, before.point.y);
-    await expect(hint).toHaveText(`Inspect ${prop.name}`);
+    await expect(hint).toHaveText(`Inspect ${menuName(prop.name)}`);
     await expect(hint).toBeVisible();
     await page.screenshot({ path: info.outputPath('native-hover.png'), scale: 'css' });
   }
   const options = await nativeOptions(page, before.point, touch, info, 'before');
   await page.screenshot({ path: info.outputPath('native-options.png'), scale: 'css' });
-  expect(options).toContain(`Inspect ${prop.name}`);
-  expect(options).toContain(`Examine ${prop.name}`);
+  expect(options).toContain(`Inspect ${menuName(prop.name)}`);
+  expect(options).toContain(`Examine ${menuName(prop.name)}`);
   // Examination gives the real object's observation without approaching it or changing story.
-  await nativeOption(page, `Examine ${prop.name}`, touch);
+  await nativeOption(page, `Examine ${menuName(prop.name)}`, touch);
   await readExamine(page, examinations[prop.target]!);
   await page.screenshot({ path: info.outputPath('native-examine.png'), scale: 'css' });
   const examined = await exported(page);
@@ -708,8 +709,8 @@ export async function bakehouseProp(page: Page, info: TestInfo, prop: ShelfProp,
   // longer offer its object options. This also checks actual enabled/picking lifecycle.
   const heldPose = await actualModelPoint(page, prop, info, 'held', touch);
   const removedOptions = await nativeOptions(page, heldPose.point, touch, info, 'held');
-  expect(removedOptions).not.toContain(`Inspect ${prop.name}`);
-  expect(removedOptions).not.toContain(`Examine ${prop.name}`);
+  expect(removedOptions).not.toContain(`Inspect ${menuName(prop.name)}`);
+  expect(removedOptions).not.toContain(`Examine ${menuName(prop.name)}`);
   await nativeOption(page, 'Cancel', touch);
   await page.screenshot({ path: info.outputPath('native-held.png'), scale: 'css' });
   // The authored return remains available through its normal navigation; no fabricated action.
@@ -719,8 +720,8 @@ export async function bakehouseProp(page: Page, info: TestInfo, prop: ShelfProp,
   expectWholeState(returned, expected, travelled);
   const restored = await actualModelPoint(page, prop, info, 'restored', touch);
   const restoredOptions = await nativeOptions(page, restored.point, touch, info, 'restored');
-  expect(restoredOptions).toContain(`Inspect ${prop.name}`);
-  expect(restoredOptions).toContain(`Examine ${prop.name}`);
+  expect(restoredOptions).toContain(`Inspect ${menuName(prop.name)}`);
+  expect(restoredOptions).toContain(`Examine ${menuName(prop.name)}`);
   await nativeOption(page, 'Cancel', touch);
   await nativeModelTap(page, restored.point, touch, info, 'restored-tap');
   await expect(page.locator('#overlay h2').first()).toHaveText(prop.name);

@@ -2,7 +2,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import { namesAction, type Interactable } from '../content/region';
+import { menuName, namesAction, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
@@ -477,7 +477,7 @@ export class InteractionFeedback {
   ) {
     const name = document.createElement('span');
     name.className = 'world-option-name ' + (place.kind === 'person' ? 'is-person' : 'is-object');
-    name.textContent = place.name;
+    name.textContent = menuName(place.name);
     if (verb) node.replaceChildren(document.createTextNode(verb + ' '), name);
     else node.replaceChildren(name);
   }

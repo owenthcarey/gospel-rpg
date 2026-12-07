@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { action, at, district } from '../helpers/campaign';
 import { ready, visit, dismiss, settled, exported, examined } from '../helpers/connection-browser';
 import { transition } from '../../src/game/quest';
-import { allInteractables } from '../../src/content/region';
+import { allInteractables, menuName } from '../../src/content/region';
 
 async function inspect(page: Page, id: string) {
   await visit(page, id);
@@ -38,7 +38,7 @@ async function examine(page: Page, id: string, text: string) {
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   await expect(menu).toBeVisible();
   const name = allInteractables.find((place) => place.id === id)!.name;
-  await menu.getByRole('menuitem', { name: 'Examine ' + name, exact: true }).click();
+  await menu.getByRole('menuitem', { name: 'Examine ' + menuName(name), exact: true }).click();
   await expect(menu).toBeHidden();
   await expect(label).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();

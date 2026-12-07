@@ -24,6 +24,9 @@ export interface Interactable extends Point {
 }
 /** A name that is already an action, such as Return to the lanes, takes no verb before it. */
 export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
+/** The classic menus name a thing bare, Water point rather than The water point. */
+export const menuName = (name: string) =>
+  name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
 /** Metres of sand inland of the shoreline: the beach's breadth. */

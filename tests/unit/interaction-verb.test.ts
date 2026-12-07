@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { interactionVerb } from '../../src/scene/interaction';
-import { allInteractables, namesAction } from '../../src/content/region';
+import { allInteractables, menuName, namesAction } from '../../src/content/region';
 
 describe('the first option a place offers', () => {
   it('names what is done there, in the classic hyphenated form, where Visit says too little', () => {
@@ -21,6 +21,27 @@ describe('the first option a place offers', () => {
       if (place.kind !== 'place' || namesAction(place.name)) continue;
       const said = /^(Inspect) ·/.exec(place.role)?.[1];
       if (said) expect(interactionVerb(place.kind, place.name, place.verb), place.name).toBe(said);
+    }
+  });
+});
+
+describe('a name in the classic menu', () => {
+  it('drops its article, as Water point rather than The water point', () => {
+    expect(menuName('The water point')).toBe('Water point');
+    expect(menuName('An empty jug')).toBe('Empty jug');
+    expect(menuName('A spare wooden brace')).toBe('Spare wooden brace');
+    expect(menuName('Amos')).toBe('Amos');
+    expect(menuName('Return to the lanes')).toBe('Return to the lanes');
+    expect(menuName('Theophilus')).toBe('Theophilus');
+    expect(menuName('Andrew')).toBe('Andrew');
+  });
+
+  it('leaves no menu name of a place empty or still opening with an article', () => {
+    for (const place of allInteractables) {
+      const name = menuName(place.name);
+      expect(name.length, place.name).toBeGreaterThan(2);
+      expect(name, place.name).not.toMatch(/^(The|An?) /);
+      expect(name[0], place.name).toBe(name[0]!.toUpperCase());
     }
   });
 });
