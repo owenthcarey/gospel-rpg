@@ -197,6 +197,10 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
 };
 export const neighborhoodChapters = ['roof', 'neighbors', 'table', 'belonging', 'rest'] as const;
 export const roadChapters = ['nain', 'trail', 'company'] as const;
+/** The Gospel chapter a journey has reached, as the title names it for a returning traveler. */
+export function titleChapter(s?: GameState): string {
+  return s ? trackedChapter({ ...s, tracking: 'main' }).label.split(' · ')[0]! : 'Chapter I';
+}
 export function trackedChapter(s: GameState): ChapterDefinition {
   return chapters[
     ['main', 'nain'].includes(s.tracking) && s.road.chapter.stage === 'complete'
