@@ -84,10 +84,13 @@ export function journalPeople(s: GameState): string {
     })
     .join('')}</div>`;
 }
-/** A landmark named mid-sentence: "the split rock", not "The split rock". */
-function landmark(id: string): string {
-  const name = allInteractables.find((p) => p.id === id)?.name ?? 'its landmark';
-  return name.replace(/^(The|A) /, (article) => article.toLowerCase());
+/** A landmark named mid-sentence: "the split rock" and "the Sea of Galilee", but plain "Hannah". */
+export function landmark(id: string): string {
+  const place = allInteractables.find((p) => p.id === id);
+  if (!place) return 'its landmark';
+  if (/^(The|A|An) /.test(place.name))
+    return place.name.replace(/^\w+/, (article) => article.toLowerCase());
+  return place.kind === 'person' ? place.name : 'the ' + place.name;
 }
 export function journalPlaces(s: GameState): string {
   const here = travelerRegion(s);

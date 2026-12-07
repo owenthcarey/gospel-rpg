@@ -101,7 +101,7 @@ describe('Journey map respects the tracked story completion boundary', () => {
         'house-viewpoint',
         'hannah',
       ]);
-      expect(html).toContain('Explore here');
+      expect(html).toContain('Walk to the Sea of Galilee');
       expect(state).toEqual(before);
     },
   );
@@ -115,7 +115,7 @@ describe('Journey map respects the tracked story completion boundary', () => {
     expect(html).toContain('Your tracked story is complete. Choose any destination to explore.');
     expect(html).not.toContain('Your tracked destination is within this region.');
     expect(destinationCommands(html)).toContain('water-point');
-    expect(html).toContain('Explore here');
+    expect(html).toContain('Walk to the water point');
     expect(state).toEqual(before);
   });
 
