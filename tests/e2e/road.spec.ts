@@ -1,4 +1,5 @@
 import { renderingCadence } from '../helpers/rendering';
+import { passage, through } from '../helpers/connection-browser';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { roadStart, completedRoof, roadAction, roadAt } from '../helpers/road';
@@ -37,11 +38,7 @@ async function act(page: Page, id: string, type = 'road-action') {
   await page.locator(`[data-action="${type}"][data-value="${id}"]`).click();
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
-async function door(page: Page, id: string, region: string) {
-  await visit(page, id);
-  await act(page, id, 'journey');
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
-}
+const door = passage;
 async function exported(page: Page) {
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const download = page.waitForEvent('download');
@@ -304,9 +301,9 @@ test('an imported waiting companion stays put through Gospel reading, reload and
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('company');
   await page.locator('.company-overview [data-value="neri"]').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await act(page, 'nain-exit', 'journey');
-  await door(page, 'to-farm', 'roadside-farm');
+  // Neri's way back runs through both gates, which ask only while walking together.
+  await through(page, 'nain-exit', 'galilean-road');
+  await through(page, 'to-farm', 'roadside-farm');
   await visit(page, 'neri');
   await expect(page.getByRole('dialog')).toContainText('I will wait here');
   await close(page);

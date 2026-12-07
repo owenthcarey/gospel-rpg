@@ -9,7 +9,7 @@ import {
 import { workCommand } from './ui/views/exploration';
 import './ui/connection.css';
 import { displayRegion, isPresenting } from './game/connection/accounts';
-import { routePlan } from './game/connection/routes';
+import { gatewayAsks, routePlan } from './game/connection/routes';
 import {
   ACCOUNTS,
   HOME_VISITS,
@@ -48,6 +48,7 @@ import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game
 import { motionFor, noticeFor } from './content/notices';
 import { dialogueFor, type Dialogue, type Choice } from './content/story';
 import { transition } from './game/quest';
+import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
@@ -393,6 +394,13 @@ async function apply(event: GameEvent): Promise<void> {
     world?.fireworks();
   }
   await enqueueSave();
+}
+/** An ordinary door or road is walked through; see gatewayAsks for the ones that still ask. */
+function walksThrough(id: string): boolean {
+  const current = snapshot();
+  if (!gateways.some((g) => g.id === id && g.from === current.region)) return false;
+  if (gatewayAsks(current, id)) return false;
+  return transition(current, { type: 'journey', gateway: id }) !== current;
 }
 function openDialogue(id: string): void {
   // Physical Galilee tasks open beside the world; conversations retain their reading surface.
@@ -1283,7 +1291,8 @@ async function boot(): Promise<void> {
     interact: (id) =>
       runAction(async () => {
         await apply({ type: 'route-arrive', target: id });
-        openDialogue(id);
+        if (walksThrough(id)) await handleAction('journey', id);
+        else openDialogue(id);
       }),
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),

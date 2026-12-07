@@ -9,7 +9,6 @@ import {
   settled,
   visit,
   dismiss,
-  act,
   exported,
   readableContrast,
 } from '../helpers/connection-browser';
@@ -49,9 +48,12 @@ test('named-person framing survives resize, a failed region load and a return vi
   await capture(page, info.outputPath('conversation-hannah.png'));
   await dismiss(page);
   await expect(canvas).not.toHaveAttribute('data-conversation');
-  await visit(page, 'bakehouse-exit');
   await page.route('**/house.glb', (route) => route.abort());
-  await act(page, 'journey', 'bakehouse-exit');
+  // The door is walked through on arrival; the lanes cannot load, so the traveler stays inside.
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="bakehouse-exit"]').click();
+  await expect(page.locator('#toast')).toBeVisible({ timeout: 60_000 });
+  await settled(page);
   await expect(canvas).toHaveAttribute('data-region', 'bakehouse');
   await expect(canvas).not.toHaveAttribute('data-conversation');
   await page.unroute('**/house.glb');

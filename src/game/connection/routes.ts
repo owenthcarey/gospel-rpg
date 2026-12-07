@@ -101,3 +101,16 @@ export function routePlan(
     message: 'There is no open route from this place. You can choose another destination.',
   };
 }
+/**
+ * Whether reaching a gateway stops on its panel rather than walking straight through, as an
+ * ordinary door or road does in the classic games. The panel stays where it has something to
+ * say or offer: a boat to board or leave, the first walk up into the lanes, Neri's place on the
+ * walk. A way still shut is not passed either, but that is the transition's to refuse.
+ */
+export function gatewayAsks(s: GameState, id: string): boolean {
+  const gate = gateways.find((g) => g.id === id);
+  if (!gate) return false;
+  if (gate.from === 'galilee-water' || gate.to === 'galilee-water') return true;
+  if (id === 'to-lanes' && s.campaign.roof.stage === 'not-started') return true;
+  return s.road.company.stage === 'walking';
+}

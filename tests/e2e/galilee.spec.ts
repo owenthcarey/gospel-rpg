@@ -11,6 +11,7 @@ import {
   galileeAction,
 } from '../helpers/galilee';
 import { traceWater } from '../../src/game/galilee/channel';
+import { passage } from '../helpers/connection-browser';
 import { renderingCadence } from '../helpers/rendering';
 
 async function ready(page: Page, state = roadStart()) {
@@ -132,8 +133,7 @@ test('prepare either resting place, recover supplies across travel, correct its 
   await act(page, 'shelter-place-' + site + '-mat');
   await visit(page, 'rest-' + site);
   await act(page, 'shelter-recover-' + site + '-mat');
-  await visit(page, 'farm-exit');
-  await act(page, 'farm-exit', 'journey');
+  await passage(page, 'farm-exit', 'galilean-road');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilean-road');
   const interrupted = await exported(page);
   expect(interrupted.state.campaign.carrying).toBe('rest-mat');
@@ -142,8 +142,7 @@ test('prepare either resting place, recover supplies across travel, correct its 
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await page.locator('.toolbar [data-action="inventory"]').click();
   await expect(page.getByRole('dialog')).toContainText('return');
-  await visit(page, 'to-farm');
-  await act(page, 'to-farm', 'journey');
+  await passage(page, 'to-farm', 'roadside-farm');
   await visit(page, 'rest-supplies');
   await act(page, 'shelter-return-mat');
   for (const supply of site === 'shade' ? ['screen', 'water', 'mat'] : ['water', 'mat', 'screen']) {
@@ -306,8 +305,7 @@ test('a farm supply survives Gospel reading and returns to its rack without chan
   let state = galileeAction(chosenShelter(waiting), 'shelter-take-screen');
   state = gateway(state, 'farm-exit');
   await ready(page, state);
-  await visit(page, 'to-nain');
-  await act(page, 'to-nain', 'journey');
+  await passage(page, 'to-nain', 'nain-gate');
   await visit(page, 'nain-viewpoint');
   await act(page, 'nain-enter', 'road-action');
   await page.locator('.scene-continue').click();
@@ -319,12 +317,10 @@ test('a farm supply survives Gospel reading and returns to its rack without chan
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'procession');
   await page.locator('[data-action="scene-leave"]').click();
-  await visit(page, 'nain-exit');
-  await act(page, 'nain-exit', 'journey');
+  await passage(page, 'nain-exit', 'galilean-road');
   const stillWaiting = await exported(page);
   expect(stillWaiting.state.road.company).toEqual(waiting.road.company);
-  await visit(page, 'to-farm');
-  await act(page, 'to-farm', 'journey');
+  await passage(page, 'to-farm', 'roadside-farm');
   await visit(page, 'rest-supplies');
   await act(page, 'shelter-return-screen');
   const returned = await exported(page);

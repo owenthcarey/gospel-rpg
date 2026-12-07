@@ -70,21 +70,22 @@ export async function approachLaneWell(page: Page, touch: boolean, info: TestInf
   expect(imported).toEqual({ ...original, playTime: imported.playTime });
   await dismiss(page);
 
-  // Setup uses real Map/door controls, never claims those are model contacts.
-  await nativeVisit(page, 'house-exit', touch);
-  const houseStanding = await radarPoint(page, -8, 8);
+  // Setup uses the real Map, never claims it is a model contact. The door is walked through on
+  // arrival, so where the traveler stood at it is read from the journey's remembered place.
+  await dismiss(page);
+  await activateWellControl(page.locator('.toolbar [data-action="map"]'), touch);
+  await activateWellControl(page.locator('.map-destinations [data-value="house-exit"]'), touch);
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum-lanes', {
+    timeout: 60_000,
+  });
+  await settled(page);
+  const entered = await exported(page);
+  const houseStanding = entered.campaign.visited['gathering-house']!;
   expect(distance(houseStanding, { x: 0, z: -6 })).toBeLessThan(2.35);
   let expected = transition(imported, { type: 'route-select', target: 'house-exit' });
   expected.position = { ...houseStanding };
   expected = transition(expected, { type: 'route-arrive', target: 'house-exit' });
-  await activateWellControl(
-    page.locator('[data-action="journey"][data-value="house-exit"]'),
-    touch,
-  );
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum-lanes');
-  await settled(page);
   expected = transition(expected, { type: 'journey', gateway: 'house-exit' });
-  const entered = await exported(page);
   expect(entered).toEqual({ ...expected, playTime: entered.playTime });
   await dismiss(page);
 
