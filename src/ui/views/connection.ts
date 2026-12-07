@@ -17,6 +17,7 @@ import { heldReturn } from '../../game/life/objectives';
 import { distance } from '../../game/pathfinding';
 import { escapeHtml as esc } from '../icons';
 import { heldItemStatus } from './item-status';
+import { travelerRegion } from '../../content/journey';
 export const STORY_STATUSES = ['all', 'active', 'available', 'completed'] as const;
 export type StoryStatusFilter = (typeof STORY_STATUSES)[number];
 const button = (label: string, action: string, value = '', disabled = false) =>
@@ -77,7 +78,7 @@ export function recap(s: GameState, compact = false): string {
   const unfinished = STORY_TRACKS.filter((id) => storyStatus(s, id) === 'in-progress');
   const held = heldReturn(s);
   const replay = s.connection.replay;
-  const summary = `<p><strong>${esc(regions[s.region].title)}</strong> · ${esc(chapter.title)}</p>${replay ? `<p>Replay: ${esc(accounts[replay.account].title)} · ${esc(accounts[replay.account].scenes.find((b) => b.id === replay.checkpoint)!.title)}</p>` : ''}<p class="recap-memory"><strong>Last remembered: ${esc(last.title)}</strong></p>`;
+  const summary = `<p><strong>${esc(regions[travelerRegion(s)].title)}</strong> · ${esc(chapter.title)}</p>${replay ? `<p>Replay: ${esc(accounts[replay.account].title)} · ${esc(accounts[replay.account].scenes.find((b) => b.id === replay.checkpoint)!.title)}</p>` : ''}<p class="recap-memory"><strong>Last remembered: ${esc(last.title)}</strong></p>`;
   const detail = `<p>${esc(last.text)}</p><div class="recap-details">${route ? `<article><h4>Your saved route</h4><p>${esc(route.title)} · ${esc(route.message)}</p>${button('Resume route', 'route-resume', '', !route.available)}${button('Cancel route', 'cancel-navigation')}</article>` : ''}${held ? `<article><h4>${esc(heldItemStatus(s))}</h4><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</article>` : s.episode.carrying ? `<article><h4>In your hands</h4><p>The empty basket belongs at the shore landing.</p>${button('Find the landing', 'travel', 'landing')}</article>` : ''}${['walking', 'arrived', 'invited'].includes(s.campaign.walk.stage) ? `<article><h4>Amos · Capernaum lanes</h4><p>Your walk waits where you left it.</p>${button('Find Amos', 'travel', 'amos')}</article>` : ''}${['invited', 'walking', 'arrived'].includes(s.road.company.stage) ? `<article><h4>Neri · ${esc(regions[s.road.company.region].title)}</h4><p>Your companion keeps his place on the road.</p>${button('Find Neri', 'travel', 'neri')}</article>` : ''}</div><h4>Unfinished stories</h4>${unfinished.length ? `<ul class="recap-stories">${unfinished.map((id) => `<li>${button(chapters[id].title, 'open-story', id)}</li>`).join('')}</ul>` : '<p>No stories are currently in progress. Choose a story whenever you are ready.</p>'}${homeAvailable(s) && !s.connection.home.reflection ? `<p>The way home offers three return visits after Peace, be still.</p>${button('See The way home', 'open-story', 'home')}` : ''}`;
   // Welcome is informative only: controls requiring a loaded world appear in the in-game recap.
   return compact

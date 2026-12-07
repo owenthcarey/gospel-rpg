@@ -748,7 +748,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     case 'new-journey':
       pause();
       menuRequest++;
-      ui.confirmNew();
+      ui.confirmNew(!started);
       break;
     case 'confirm-new':
       await begin();

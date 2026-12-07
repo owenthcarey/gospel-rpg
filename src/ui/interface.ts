@@ -2542,13 +2542,14 @@ export class Interface {
     this.noteInteraction();
     if (dialogue.provenance !== 'Original narration') this.decorateConversation(dialogue.speaker);
   }
-  confirmNew(): void {
+  /** Asked from the title, the way back is the title; asked from the saves, it is the saves. */
+  confirmNew(fromTitle = false): void {
     this.show(
       'settings',
       this.panelShell(
         'Begin again?',
         'A NEW JOURNEY',
-        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button><button class="secondary-button" data-action="settings">Back to saves</button></div>`,
+        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '<button class="secondary-button" data-action="close">Back to the title</button>' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
       ),
     );
   }

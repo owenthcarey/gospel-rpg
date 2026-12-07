@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { titleChapter } from '../../src/content/campaign/chapters';
+import { recap } from '../../src/ui/views/connection';
 
 const load = (name: string) =>
   parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
@@ -19,5 +20,10 @@ describe('title chapter', () => {
     );
     expect(titleChapter(load('v7-nain-checkpoint'))).toBe('Chapter III');
     expect(titleChapter(load('v9-storm-waking'))).toBe('Chapter IV');
+  });
+
+  it('names the place a saved Gospel scene stands in, not the scene twice', () => {
+    const html = recap(load('v7-nain-checkpoint'), true);
+    expect(html).toContain('<strong>The gate of Nain</strong> · At the gate');
   });
 });
