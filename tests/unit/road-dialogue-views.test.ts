@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { transition } from '../../src/game/quest';
 import { roadContext, trailEvidenceView } from '../../src/ui/views/road';
+import { trailHint } from '../../src/game/road/objectives';
 import { roadStart, roadAction, roadAt } from '../helpers/road';
 import { contextView } from '../../src/ui/views/campaign';
 import { inSentence } from '../../src/content/region';
@@ -59,5 +60,17 @@ describe('doorway windows', () => {
     expect(inSentence('The gate of Nain')).toBe('the gate of Nain');
     expect(inSentence('Capernaum lanes')).toBe('Capernaum lanes');
     expect(inSentence('Peace, be still')).toBe('Peace, be still');
+  });
+});
+
+describe('trail hints after one marker', () => {
+  it('acknowledge the recorded marker at the first two hint levels', () => {
+    let s = roadAction(roadStart(), 'trail-accept');
+    s = transition(roadAt(s, 'road-terrace'), { type: 'road-evidence', id: 'terrace' });
+    expect(trailHint(s)).toBe(
+      'One marker is recorded. Look at the road itself for the other; water may help you remember.',
+    );
+    s = { ...s, road: { ...s.road, trail: { ...s.road.trail, hint: 1 } } };
+    expect(trailHint(s)).toBe('One marker is recorded. The other is near water.');
   });
 });

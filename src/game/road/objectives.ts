@@ -24,8 +24,12 @@ export function trailHint(s: GameState): string {
   if (t.evidence.length === 2)
     return 'Both markers are recorded. Return to Tamar and choose the way that fits both details.';
   return [
-    'Look at the road itself. Water, stones and a branching mark may help you remember.',
-    'There are two markers: one near water, another where the path turns across the terraces.',
+    t.evidence.length
+      ? `One marker is recorded. Look at the road itself for the other; ${t.evidence.includes('spring') ? 'stones where the path turns' : 'water'} may help you remember.`
+      : 'Look at the road itself. Water, stones and a branching mark may help you remember.',
+    t.evidence.length
+      ? `One marker is recorded. The other is ${t.evidence.includes('spring') ? 'where the path turns across the terraces' : 'near water'}.`
+      : 'There are two markers: one near water, another where the path turns across the terraces.',
     t.evidence.length
       ? `One marker remains: ${t.evidence.includes('spring') ? 'the paired terrace stones on the eastern rise' : 'the spring west of the fork'}.`
       : 'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
