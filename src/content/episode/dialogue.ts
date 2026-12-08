@@ -50,7 +50,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
             event: { type: 'start-episode' },
             close: true,
           },
-          { label: 'Tell me about the boats', next: 'boat-study' },
+          { label: 'Tell me about the boats', say: true, next: 'boat-study' },
           { label: 'I’ll return when I am ready', close: true },
         ],
       };
@@ -88,7 +88,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           : ''),
       choices: [
         ...action(s, 'talk-miriam'),
-        { label: 'Tell me about the village', next: 'miriam-village' },
+        { label: 'Tell me about the village', say: true, next: 'miriam-village' },
         leave,
       ],
     };
@@ -100,7 +100,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       text: 'A morning can leave more than one kind of memory. When you are ready, tell yourself what will stay with you. It need not be the same thing that stays with anyone else. There is no answer I am waiting for you to give.',
       choices: [
         ...action(s, 'talk-ezra'),
-        { label: 'About our ordinary morning', next: 'ezra-village' },
+        { label: 'About our ordinary morning', say: true, next: 'ezra-village' },
         leave,
       ],
     };
@@ -121,7 +121,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         : 'Water, boats, voices on the shore: you have a morning to remember. When you have visited Miriam and helped by the landing, return to the viewpoint and choose a memory of your own.',
       choices: [
         ...action(s, 'talk-ezra'),
-        { label: 'About our ordinary morning', next: 'ezra-village' },
+        { label: 'About our ordinary morning', say: true, next: 'ezra-village' },
         leave,
       ],
     };

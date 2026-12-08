@@ -15,6 +15,8 @@ import type { GameEvent, GameState, ItemId } from '../game/types';
 
 export interface Choice {
   label: string;
+  /** The traveler says this answer aloud on a page of its own before the reply, as in the classic chatbox. */
+  say?: boolean;
   next?: string;
   event?: GameEvent;
   close?: boolean;
@@ -26,6 +28,16 @@ export interface Dialogue {
   provenance: 'Original dialogue' | 'Original narration' | 'Scripture · WEB';
   reference?: string;
   choices: Choice[];
+}
+/** The traveler's own line, spoken before the conversation goes on to `next`. */
+export function travelerSays(text: string, next: string): Dialogue {
+  return {
+    speaker: 'Traveler',
+    subtitle: 'You',
+    text,
+    provenance: 'Original dialogue',
+    choices: [{ label: 'Click here to continue', next }],
+  };
 }
 export const items: Record<ItemId, { name: string; description: string; icon: string }> = {
   net: {
@@ -125,8 +137,8 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           reference: 'Inspired by Luke 5:1–3',
           text: 'Peace to you, traveler. A long night on the water, and little to show for it. Now people are gathering to hear the teacher. Would you lend a hand while I ready the boat?',
           choices: [
-            { label: 'Of course. What do you need?', next: 'simon-request' },
-            { label: 'Tell me about the teacher', next: 'simon-teacher' },
+            { label: 'Of course. What do you need?', say: true, next: 'simon-request' },
+            { label: 'Tell me about the teacher', say: true, next: 'simon-teacher' },
             { label: 'I’ll return in a moment', close: true },
           ],
         };
@@ -172,7 +184,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'Fisherman of Capernaum',
         provenance: original,
         text: 'Jesus of Nazareth. People have come from the village to hear him. See for yourself; he is here beside the lake.',
-        choices: [{ label: 'How can I help?', next: 'simon-request' }, goodbye],
+        choices: [{ label: 'How can I help?', say: true, next: 'simon-request' }, goodbye],
       };
     case 'miriam':
       if (state.quest === 'gathering' && !state.inventory.includes('bread'))
@@ -187,7 +199,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
               event: { type: 'collect', item: 'bread' },
               close: true,
             },
-            { label: 'Tell me about the village', next: 'miriam-village' },
+            { label: 'Tell me about the village', say: true, next: 'miriam-village' },
           ],
         };
       return {
@@ -197,7 +209,10 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         text:
           galileeAcknowledgement('miriam', state) ||
           'Peace to you. The morning’s bread is cooling, and everyone seems to be going down to the water. If you are looking for Simon, you will find him by the boats.',
-        choices: [{ label: 'Tell me about the village', next: 'miriam-village' }, goodbye],
+        choices: [
+          { label: 'Tell me about the village', say: true, next: 'miriam-village' },
+          goodbye,
+        ],
       };
     case 'miriam-village':
       return {
@@ -205,7 +220,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'Life in Capernaum',
         provenance: original,
         text: 'The lake gives us fish, and the fields give us grain. We depend on one another for the rest. Speak with Ezra near the olive trees; he is always glad of company.',
-        choices: [{ label: 'About the bread…', next: 'miriam' }, goodbye],
+        choices: [{ label: 'About the bread…', say: true, next: 'miriam' }, goodbye],
       };
     case 'nets':
       return {
@@ -275,7 +290,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
               next: state.villageMemory ? 'ezra-' + state.villageMemory : 'ezra-choose-memory',
             },
             ...(state.episode.stage === 'aftermath' || state.episode.stage === 'complete'
-              ? [{ label: 'About the boats and the morning', next: 'ezra-after' }]
+              ? [{ label: 'About the boats and the morning', say: true, next: 'ezra-after' }]
               : []),
             goodbye,
           ],
@@ -318,8 +333,8 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         provenance: original,
         text: 'A traveler sees what those of us at home can forget to notice. The water, the shade of the olives, a friend at the well. Look around. There are gifts in an ordinary morning.',
         choices: [
-          { label: 'What should I look for?', next: 'ezra-invitation' },
-          { label: 'What is this place?', next: 'ezra-place' },
+          { label: 'What should I look for?', say: true, next: 'ezra-invitation' },
+          { label: 'What is this place?', say: true, next: 'ezra-place' },
           { label: 'I’ll return another time', close: true },
         ],
       };

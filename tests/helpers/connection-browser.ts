@@ -58,9 +58,24 @@ export async function act(page: Page, type: string, value?: string) {
     .click();
   await settled(page);
 }
+/** Answers a conversation; an answer the traveler says aloud is carried on past its own page. */
 export async function choice(page: Page, label: string) {
   await page.getByRole('button', { name: new RegExp(label) }).click();
   await settled(page);
+  await answered(page);
+}
+/** Continues past the traveler's spoken answer, if one is showing. */
+export async function answered(page: Page) {
+  const spoken = page.locator('.dialogue-box.traveler-speaks');
+  const shown = await spoken
+    .waitFor({ state: 'visible', timeout: 600 })
+    .then(() => true)
+    .catch(() => false);
+  if (shown) {
+    await spoken.getByRole('button', { name: /here to continue/ }).click();
+    await expect(spoken).toBeHidden();
+    await settled(page);
+  }
 }
 /**
  * Carry a route on past a gate. One that asks, such as a boat, is answered; an ordinary door or

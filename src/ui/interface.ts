@@ -320,6 +320,8 @@ export class Interface {
   private journalStatus: StoryStatusFilter = 'all';
   private objectiveExpanded = false;
   private conversationPaused = false;
+  /** Whom the traveler is talking with, kept in view while the traveler answers. */
+  private conversationPartner?: string;
   private workObserver?: ResizeObserver;
   private onClick: (e: MouseEvent) => void;
   private onChange: (e: Event) => void;
@@ -2221,17 +2223,19 @@ export class Interface {
       );
     } else this.actions.presentationLayout?.();
   }
-  private decorateConversation(idOrName: string): void {
+  /** Gives a conversation its chathead; while the traveler answers, the traveler's own. */
+  private decorateConversation(idOrName: string, answering = false): void {
     const person = personIdentity(idOrName);
     const surface = this.overlay.querySelector<HTMLElement>('[role="dialog"]');
     if (!person || !surface) return;
+    this.conversationPartner = person.id;
     surface.dataset.conversationPerson = person.id;
     this.workObserver?.observe(surface);
     this.root.classList.add('conversing');
     this.overlay.classList.add('conversation-overlay');
     if (this.panel === 'context') surface.classList.add('conversation-context');
     const portrait = this.overlay.querySelector('.dialogue-portrait');
-    const art = `<img src="${esc(portraitUrl(person.asset))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
+    const art = `<img src="${esc(portraitUrl(answering ? 'traveler' : person.asset))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
     if (portrait) portrait.innerHTML = art;
     else
       surface
@@ -2555,11 +2559,17 @@ export class Interface {
   dialogue(dialogue: Dialogue): void {
     this.show(
       'dialogue',
-      `<section class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-portrait">${icon(dialogue.provenance === 'Original narration' ? 'leaf' : 'person')}<span>${icon('marker')}</span></div><div class="dialogue-main"><header><div><h2 id="dialogue-speaker">${dialogue.speaker}</h2><p>${dialogue.subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Leave conversation">${icon('close')}</button></header><p class="dialogue-text reveal ${dialogue.provenance === 'Scripture · WEB' ? 'scripture' : ''}">${dialogue.text}</p><div class="dialogue-choices">${dialogue.choices.map((choice, index) => `<button data-action="choice" data-value="${index}" ${requiresWorldEvent(choice.event) ? 'data-world-action' : ''}><span class="choice-index"><span>${index + 1}</span></span>${choice.label}${icon('arrow')}</button>`).join('')}</div><div class="dialogue-source">${icon(dialogue.provenance === 'Scripture · WEB' ? 'scroll' : dialogue.provenance === 'Original narration' ? 'memory' : 'quote')}<span>${dialogue.provenance}${dialogue.reference ? ` <span>·</span> ${dialogue.reference}` : ''}</span></div></div></section>`,
+      `<section class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-portrait">${icon(dialogue.provenance === 'Original narration' ? 'leaf' : 'person')}<span>${icon('marker')}</span></div><div class="dialogue-main"><header><div><h2 id="dialogue-speaker">${dialogue.speaker}</h2><p>${dialogue.subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Leave conversation">${icon('close')}</button></header><p class="dialogue-text reveal ${dialogue.provenance === 'Scripture · WEB' ? 'scripture' : ''}">${dialogue.text}</p><div class="dialogue-choices">${dialogue.choices.map((choice, index) => `<button data-action="choice" data-value="${index}" ${requiresWorldEvent(choice.event) ? 'data-world-action' : ''}><span class="choice-index"><span>${index + 1}</span></span>${this.touch.matches && choice.label === 'Click here to continue' ? 'Tap here to continue' : choice.label}${icon('arrow')}</button>`).join('')}</div><div class="dialogue-source">${icon(dialogue.provenance === 'Scripture · WEB' ? 'scroll' : dialogue.provenance === 'Original narration' ? 'memory' : 'quote')}<span>${dialogue.provenance}${dialogue.reference ? ` <span>·</span> ${dialogue.reference}` : ''}</span></div></div></section>`,
     );
     this.startReveal();
     this.noteInteraction();
-    if (dialogue.provenance !== 'Original narration') this.decorateConversation(dialogue.speaker);
+    const answering = dialogue.speaker === 'Traveler';
+    this.overlay.querySelector('.dialogue-box')?.classList.toggle('traveler-speaks', answering);
+    if (dialogue.provenance !== 'Original narration')
+      this.decorateConversation(
+        answering ? (this.conversationPartner ?? '') : dialogue.speaker,
+        answering,
+      );
   }
   /** Asked from the title, the way back is the title; asked from the saves, it is the saves. */
   confirmNew(fromTitle = false): void {

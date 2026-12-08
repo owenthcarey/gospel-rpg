@@ -46,7 +46,7 @@ import { musicTracks, type TrackId } from './content/audio/music';
 import { leavePresentationEvent } from './game/presentation';
 import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game/commands';
 import { motionFor, noticeFor } from './content/notices';
-import { dialogueFor, type Dialogue, type Choice } from './content/story';
+import { dialogueFor, travelerSays, type Dialogue, type Choice } from './content/story';
 import { transition } from './game/quest';
 import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
@@ -945,7 +945,10 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (!chosen) break;
       // The clicked choice is captured before asynchronous work, never looked up in a later dialogue.
       if (chosen.event) await apply(chosen.event);
-      if (chosen.next) openDialogue(chosen.next);
+      if (chosen.next && chosen.say && conversation) {
+        conversation = travelerSays(chosen.label, chosen.next);
+        ui.dialogue(conversation);
+      } else if (chosen.next) openDialogue(chosen.next);
       else if (chosen.close) await close();
       break;
     }

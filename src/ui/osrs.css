@@ -1601,6 +1601,14 @@
     padding: 0;
     border: 0;
   }
+  /* The traveler answers from the right, turned toward whoever they are talking with, as the
+     classic chatbox sets the player's own head opposite the other speaker's. */
+  :root #ui .conversation-overlay .dialogue-box.traveler-speaks {
+    flex-direction: row-reverse;
+  }
+  :root #ui .conversation-overlay .traveler-speaks .dialogue-portrait {
+    transform: scaleX(-1);
+  }
 }
 
 /* Stories waiting to begin nearby carry a blue quest-start marker on the maps. */

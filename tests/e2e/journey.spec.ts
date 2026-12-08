@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready, exported, readableContrast } from '../helpers/connection-browser';
+import { answered, ready, exported, readableContrast } from '../helpers/connection-browser';
 
 async function start(page: Page) {
   await page.goto('/');
@@ -19,6 +19,7 @@ async function travel(page: Page, id: string) {
 }
 async function choice(page: Page, name: string) {
   await page.getByRole('button', { name: new RegExp(name) }).click();
+  await answered(page);
 }
 
 test('satchel examination supports keyboard selection without changing carried supplies', async ({
