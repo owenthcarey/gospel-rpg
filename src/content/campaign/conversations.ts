@@ -13,7 +13,9 @@ export function neighborhoodText(id: string, s: GameState): string {
     if (c.walk.route === 'passage')
       return c.walk.gateOpen
         ? '“The passage is clear now,” Amos says. “We can take that way when you are ready.” The handcart stands beside the wall.'
-        : '“The passage is shorter,” Amos says, “but that handcart is across it. Hannah keeps its removable handle on the tool shelf. We can move it aside without rushing anyone.”';
+        : c.carrying === 'cart-handle'
+          ? '“You have the handle,” Amos says. “Fit it to the cart and we can move it aside without rushing anyone.”'
+          : '“The passage is shorter,” Amos says, “but that handcart is across it. Hannah keeps its removable handle on the tool shelf. We can move it aside without rushing anyone.”';
     if (c.walk.route === 'outer')
       return '“The outer lane is a little longer. There is room for two to walk there.” Amos waits until you are ready.';
     if (c.walk.stage === 'invited')
