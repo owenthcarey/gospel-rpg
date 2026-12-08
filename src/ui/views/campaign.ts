@@ -194,7 +194,14 @@ export function carriedView(s: GameState): string {
   const item = heldItems[s.campaign.carrying];
   const next = campaignGoal({ ...s, tracking: item.story });
   const nextDestination = next?.destination ?? next?.target;
-  return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name[0]!.toUpperCase() + item.name.slice(1))}</h3><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}${next && !next.done ? `<div class="carried-next-step"><span class="eyebrow">${esc(next.title)}</span><p>${esc(next.text)}</p>${nextDestination !== item.target ? button('Find the next stop', 'travel', nextDestination) : ''}</div>` : ''}</div></article>`;
+  const ahead = next && !next.done ? next : undefined;
+  // What the thing is carried for comes first; putting it back is the way out, read after.
+  const onward = ahead && nextDestination !== item.target;
+  const step = (lead: boolean) =>
+    ahead
+      ? `<div class="carried-next-step${lead ? ' carried-lead' : ''}"><span class="eyebrow">${esc(ahead.title)}</span><p>${esc(ahead.text)}</p>${onward ? button('Find the next stop', 'travel', nextDestination) : ''}</div>`
+      : '';
+  return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name[0]!.toUpperCase() + item.name.slice(1))}</h3>${onward ? step(true) : ''}<div class="carried-return${onward ? ' carried-after' : ''}"><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}</div>${onward ? '' : step(false)}</div></article>`;
 }
 
 /** What the satchel asks next: the supply still to collect, or Simon once both are carried. */

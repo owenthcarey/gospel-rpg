@@ -46,12 +46,12 @@ describe('Satchel return and task destinations', () => {
     (first) => {
       const borrowed = borrowedScoop();
       const initial = unchangedView(borrowed);
-      expect(destinations(initial)).toEqual(['spring-tools', 'spring-source']);
+      expect(destinations(initial)).toEqual(['spring-source', 'spring-tools']);
       expect(initial).toContain('Use the scoop to clear the inlet and entry silt in either order.');
 
       const once = galileeAction(borrowed, 'spring-clear-' + first);
       const remaining = first === 'inlet' ? 'channel-entry' : 'spring-source';
-      expect(destinations(unchangedView(once))).toEqual(['spring-tools', remaining]);
+      expect(destinations(unchangedView(once))).toEqual([remaining, 'spring-tools']);
 
       const twice = galileeAction(once, 'spring-clear-' + (first === 'inlet' ? 'silt' : 'inlet'));
       const completedClearing = unchangedView(twice);
@@ -85,7 +85,7 @@ describe('Satchel return and task destinations', () => {
     expect(campaignGoal(returned)?.destination).toBe('spring-tools');
     const again = galileeAction(returned, 'spring-borrow');
     expect(again.galilee.spring.cleared).toEqual(['inlet']);
-    expect(destinations(unchangedView(again))).toEqual(['spring-tools', 'channel-entry']);
+    expect(destinations(unchangedView(again))).toEqual(['channel-entry', 'spring-tools']);
     expect(again.journal).toEqual(returned.journal);
   });
 
@@ -125,7 +125,7 @@ describe('Satchel return and task destinations', () => {
     const state = transition(fixture(file!), { type: 'track-story', story: 'roof' });
     expect(state.tracking).toBe('roof');
     const html = unchangedView(state);
-    expect(destinations(html)).toEqual([returnPoint, nextStop]);
+    expect(destinations(html)).toEqual([nextStop, returnPoint]);
     expect(html).toContain('Find the return point');
     expect(html).toContain('Find the next stop');
     expect(html).toContain(text);
@@ -143,7 +143,7 @@ describe('Satchel return and task destinations', () => {
       destination: 'courtyard-table',
     });
     const html = unchangedView(shore);
-    expect(destinations(html)).toEqual(['jug-shelf', 'courtyard-table']);
+    expect(destinations(html)).toEqual(['courtyard-table', 'jug-shelf']);
     const returnRoute = transition(shore, { type: 'route-select', target: 'jug-shelf' });
     const taskRoute = transition(shore, { type: 'route-select', target: 'courtyard-table' });
     expect(routePlan(returnRoute)).toMatchObject({
