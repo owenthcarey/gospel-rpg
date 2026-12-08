@@ -121,9 +121,13 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: thread.stage === 'complete',
-      reached: { 'not-started': 0, searching: 1, identified: 2, returned: 2, complete: 3 }[
-        thread.stage
-      ],
+      // Both clues remembered finish the second step before the comparison is made.
+      reached:
+        thread.stage === 'searching' && thread.clues.length === 2
+          ? 2
+          : { 'not-started': 0, searching: 1, identified: 2, returned: 2, complete: 3 }[
+              thread.stage
+            ],
       steps: [
         'Listen to Ruth',
         'Remember two clues in either order',
@@ -161,7 +165,13 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: bench.stage === 'complete',
-      reached: { 'not-started': 0, planning: 0, working: 1, fitted: 2, complete: 3 }[bench.stage],
+      // A cleared seat with the material in hand finishes the second step before the fitting.
+      reached:
+        bench.stage === 'working' &&
+        bench.cleared &&
+        s.campaign.carrying === (bench.method === 'lashing' ? 'lashing-cord' : 'wood-brace')
+          ? 2
+          : { 'not-started': 0, planning: 0, working: 1, fitted: 2, complete: 3 }[bench.stage],
       steps: [
         'Inspect and choose a repair',
         'Clear the seat and bring material in either order',

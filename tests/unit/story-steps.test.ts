@@ -82,4 +82,32 @@ describe('story steps', () => {
       campaignGoal({ ...exploring, road: { ...exploring.road, visited: unvisited } })!.reached,
     ).toBe(0);
   });
+
+  it('crosses off an either-order step once both halves are done, before the next step begins', () => {
+    const [, repair] = saves.find(([name]) => name === 'v6-interrupted-repair.json')!;
+    expect(campaignGoal(repair)!.reached).toBe(2);
+    expect(campaignQuest(repair)).toContain('<span class="quest-count">2 / 3</span>');
+    // The brace set down again leaves the material still to bring.
+    expect(
+      campaignGoal({ ...repair, campaign: { ...repair.campaign, carrying: null } })!.reached,
+    ).toBe(1);
+    const searching = {
+      ...repair,
+      tracking: 'belonging' as const,
+      campaign: { ...repair.campaign, carrying: null },
+      life: {
+        ...repair.life,
+        thread: { stage: 'searching' as const, clues: ['water' as const], ending: null },
+      },
+    };
+    expect(campaignGoal(searching)!.reached).toBe(1);
+    const both = {
+      ...searching,
+      life: {
+        ...searching.life,
+        thread: { ...searching.life.thread, clues: ['water' as const, 'cloth' as const] },
+      },
+    };
+    expect(campaignGoal(both)!.reached).toBe(2);
+  });
 });
