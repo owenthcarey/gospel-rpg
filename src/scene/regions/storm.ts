@@ -120,11 +120,14 @@ export class StormRegion implements RegionView {
       actor.root.position.set(0, 0.2, i === 0 ? 1.1 : i === 1 ? -0.8 : 0.25);
       this.actors.push(actor);
     }
+    // No one rows while the teacher sleeps and the wind rises: the oars lie shipped along
+    // the gunwales, clear of the seated disciples, instead of reaching across the hull.
     for (const side of [-1, 1]) {
       const oar = this.library.instantiate('oar', 'storm-oar-' + side).root;
       oar.parent = this.boat.root;
-      oar.position.set(side * 0.7, 0.65, -0.5);
-      oar.rotation.y = (side * Math.PI) / 2;
+      oar.scaling.set(1 / 1.45, 1, 1 / 1.7);
+      oar.position.set(side * 0.36, 0.62, -0.35);
+      oar.rotation.set(0, side * 0.04, side * 0.12);
       this.oars.push(oar);
     }
     for (let i = 0; i < 2; i++) {
@@ -174,6 +177,7 @@ export class StormRegion implements RegionView {
     this.boat.root.rotation.z = this.reduced ? 0 : Math.sin(this.time * 1.5) * 0.045 * rough;
     this.flood.setEnabled(rough > 0.05);
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
+    const facesTeacher = ['waking', 'command', 'calm', 'question'].includes(id);
     this.actors.forEach((a, i) => {
       const clip: ActorClip =
         i === 0
@@ -190,7 +194,9 @@ export class StormRegion implements RegionView {
         i === 0 ? (sleeping ? 0.7 : 0.57) : 0.2,
         i === 0 ? (sleeping ? 0.05 : 0.7) : i === 1 ? -1.05 : -0.2,
       );
-      a.root.rotation.y = i === 0 && !sleeping ? Math.PI : 0;
+      // From the waking on, the scene text has the disciples turn to the stern and Jesus,
+      // once risen, face them: everyone looks inward along the boat rather than out to sea.
+      a.root.rotation.y = i === 0 ? 0 : facesTeacher ? Math.PI : 0;
       a.sampleAt(clip, this.reduced || sleeping || clip === 'Sit' ? 0 : (this.time % 2) / 2);
     });
     this.water.setStorm(rough);
