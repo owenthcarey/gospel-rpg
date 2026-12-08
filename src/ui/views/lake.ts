@@ -71,7 +71,15 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
           : '“I am glad there was a welcome at the far landing. You are welcome here again, too.”'
         : t.stage === 'arrived'
           ? '“You found the sheltered landing beyond the headland. What will you remember of the crossing?”'
-          : '“There is a boat you may use at the landing. Two shores lie across this stretch of water. I remember a sheltered place beyond the stone headland. Would you look for it?”',
+          : t.stage === 'interpreted'
+            ? '“Behind the headland, then. Take the boat across and see whether the landing is as I remember it.”'
+            : t.stage === 'exploring'
+              ? t.evidence.length === 2
+                ? '“You have seen the reeds and the split rock. Which landing fits them both?”'
+                : t.evidence.length
+                  ? `“You have seen ${t.evidence[0] === 'reeds' ? 'the reed bank' : 'the split rock'}. The other landmark is still out on the water, and the boat is yours to use.”`
+                  : '“The boat is yours to use. Study the reed bank and the split rock from the water, and tell me what you notice.”'
+              : '“There is a boat you may use at the landing. Two shores lie across this stretch of water. I remember a sheltered place beyond the stone headland. Would you look for it?”',
     'lake-reeds': lakeEvidence.reeds.text,
     'lake-split-rock': lakeEvidence['split-rock'].text,
     'reed-shore':
