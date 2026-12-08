@@ -816,6 +816,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         'all',
       );
       if (name === 'lake-guide') ui.focusCrossing('review');
+      if (name === 'road-guide') ui.focusTrail('review');
       break;
     case 'cancel-navigation':
       if (state.connection.replay) await apply(leavePresentationEvent(state));
@@ -1047,6 +1048,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       )
         await close();
       else if (contextId) ui.context(contextId, snapshot());
+      if (name === 'road-interpret') ui.focusTrail('feedback');
       break;
     }
     case 'road-hint':

@@ -77,10 +77,15 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.reload();
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await visit(page, 'tamar');
+  await expect(page.getByRole('button', { name: 'Compare with Tamar' })).toHaveCount(0);
   await act(page, 'ridge', 'road-interpret');
   await expect(page.locator('.route-interpretation')).toContainText(
     'exposed ridge has no resting shelter',
   );
+  // Her reply is shown once, beside the choices, and brought into view.
+  await expect(page.locator('#overlay .interpretation-feedback')).toHaveCount(1);
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeFocused();
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeInViewport();
   await act(page, 'shelter', 'road-interpret');
   for (let i = 0; i < 3; i++)
     await page.getByRole('button', { name: 'Show a more specific hint' }).click();

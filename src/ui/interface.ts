@@ -1937,6 +1937,21 @@ export class Interface {
       behavior: 'instant',
     });
   }
+  /** Brings Tamar's clues, or her reply to a chosen route, into view as the lake's are. */
+  focusTrail(mode: 'review' | 'feedback'): void {
+    if (this.panel !== 'journal' && this.panel !== 'context') return;
+    const target = this.overlay.querySelector<HTMLElement>(
+      mode === 'review' ? '.road-evidence h3' : '.route-interpretation .interpretation-feedback',
+    );
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      block: mode === 'review' ? 'start' : 'nearest',
+      inline: 'nearest',
+      behavior: 'instant',
+    });
+  }
   focusCrossing(mode: 'review' | 'feedback' | 'hint'): void {
     // Own the newly mounted reading target now; show() respects focus in this surface.
     if (this.panel !== 'journal' && this.panel !== 'context') return;
