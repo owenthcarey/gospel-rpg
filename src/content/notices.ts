@@ -73,7 +73,9 @@ export function noticeFor(
     case 'lake-action':
       if (event.id === 'enter') return undefined;
       return event.id.startsWith('evidence-')
-        ? 'Observation recorded. Compare your clues in A sheltered way in the journal.'
+        ? state.lake.trail.evidence.length >= 2
+          ? 'Both landmarks are recorded. Compare your clues in A sheltered way in the journal.'
+          : `Observation recorded. One landmark remains: ${state.lake.trail.evidence.includes('reeds') ? 'the split rock at the turn' : 'the reeds on the open shore'}.`
         : event.id === 'accept'
           ? 'Joel’s recollection is in your journal. Both shores are open to explore.'
           : event.id === 'arrive'
@@ -95,7 +97,9 @@ export function noticeFor(
     case 'road-action':
       return roadActions.find((a) => a.id === event.id)?.notice ?? 'Remembered.';
     case 'road-evidence':
-      return 'Observation recorded. The other marker may be inspected in either order.';
+      return state.road.trail.evidence.length >= 2
+        ? 'Both markers are recorded. Return to Tamar to compare them.'
+        : `Observation recorded. One marker remains: ${state.road.trail.evidence.includes('spring') ? 'the paired stones on the eastern rise' : 'the spring west of the fork'}.`;
     case 'road-step':
       return state.road.company.stage === 'arrived'
         ? 'You have arrived together. Speak with Neri beside the bench.'

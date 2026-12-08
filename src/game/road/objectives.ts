@@ -21,10 +21,14 @@ export function trailHint(s: GameState): string {
     ][t.hint]!;
   if (t.stage === 'arrived')
     return 'Tamar is waiting beside the southern part of the Galilean road. Return to share your memory.';
+  if (t.evidence.length === 2)
+    return 'Both markers are recorded. Return to Tamar and choose the way that fits both details.';
   return [
     'Look at the road itself. Water, stones and a branching mark may help you remember.',
     'There are two markers: one near water, another where the path turns across the terraces.',
-    'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
+    t.evidence.length
+      ? `One marker remains: ${t.evidence.includes('spring') ? 'the paired terrace stones on the eastern rise' : 'the spring west of the fork'}.`
+      : 'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
     'Use Find the next detail to approach the next unrecorded marker, then return to Tamar to compare both details.',
   ][t.hint]!;
 }

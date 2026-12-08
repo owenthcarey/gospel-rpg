@@ -20,7 +20,9 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       text =
         t.evidence.length === 2
           ? 'Compare the two observations in A sheltered way in your journal.'
-          : 'Board and study the reed bank and split rock, in either order.';
+          : t.evidence.length
+            ? `Study the remaining landmark: ${t.evidence.includes('reeds') ? 'the split rock at the turn' : 'the reeds on the open shore'}.`
+            : 'Board and study the reed bank and split rock, in either order.';
     }
     if (t.stage === 'interpreted') {
       target = 'cove-shore';
