@@ -272,6 +272,8 @@ export class InteractionFeedback {
       }
       return;
     }
+    // The ground's Walk here gives way to the thing's own action in the same corner.
+    this.hideWalkHint();
     // A new native pointer pick owns the baseline; camera notifications never refresh it.
     this.hoverView = this.captureView();
     this.input.canvas.style.cursor = 'pointer';
@@ -621,13 +623,16 @@ export class InteractionFeedback {
       if (this.scenery(x, y, hit.distance)) this.walkHint.dataset.more = '1';
     }, 120);
   }
-  private clearHover = () => {
-    this.hoverView = undefined;
-    this.hint.hidden = true;
+  private hideWalkHint() {
     this.walkHint.hidden = true;
     if (this.settle) clearTimeout(this.settle);
     this.settle = undefined;
     delete this.walkHint.dataset.more;
+  }
+  private clearHover = () => {
+    this.hoverView = undefined;
+    this.hint.hidden = true;
+    this.hideWalkHint();
     this.input.canvas.style.cursor = '';
   };
   /** Menus and hints must disappear as soon as the world pauses or changes region. */

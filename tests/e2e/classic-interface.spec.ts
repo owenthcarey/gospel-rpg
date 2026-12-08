@@ -196,7 +196,15 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   // The hover phase needs a still camera after the independent native orbit checks.
   await page.getByRole('button', { name: 'Reset camera', exact: true }).click();
   await page.waitForTimeout(150);
+  // The ground's Walk here gives way to the person's action rather than sharing the corner.
+  if (info.project.name === 'chromium') {
+    const ground = await bareGround(page);
+    await page.mouse.move(ground.x, ground.y);
+    await expect(page.locator('.world-walk-hint')).toBeVisible();
+    await page.waitForTimeout(100);
+  }
   await page.locator('.world-label[data-value="simon"]').hover();
+  await expect(page.locator('.world-walk-hint')).toBeHidden();
   await expect(page.locator('.world-action-hint')).toContainText('Talk-to Simon');
   await expect(page.locator('.world-action-hint')).toHaveAttribute('data-more', '2');
   await expect(page.locator('.world-action-hint')).toBeVisible();
