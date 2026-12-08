@@ -11,7 +11,12 @@ import {
   newConnection,
 } from '../../src/game/connection/types';
 import { routeDestination, routePlan } from '../../src/game/connection/routes';
-import { homeAvailable, homeConversation, homePlaces } from '../../src/content/connection/home';
+import {
+  homeAvailable,
+  homeConversation,
+  homePlaces,
+  homeRole,
+} from '../../src/content/connection/home';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
 import { chapters, storyStatus } from '../../src/content/campaign/chapters';
@@ -192,6 +197,15 @@ describe('The way home', () => {
         expect(s.road.company).toEqual(before.road.company);
         expect(chapters.home.complete(s)).toBe(true);
       });
+  it('names a stop already visited as one to visit again in the directory', () => {
+    let s = completedJourney();
+    expect(homeRole('home-shore', s)).toBe('The way home · Return to Miriam');
+    s = homeAt(s, 'shore');
+    s = transition(s, { type: 'home-remember', visit: 'shore', choice: HOME_CHOICES.shore[0] });
+    expect(homeRole('home-shore', s)).toBe('The way home · Visit again');
+    expect(homeRole('home-table', s)).toBe('The way home · Return to Hannah');
+    expect(homeRole('miriam', s)).toBeUndefined();
+  });
   it('guards location, distance, choices and chapter availability', () => {
     for (const visit of HOME_VISITS) {
       const event = { type: 'home-remember', visit, choice: HOME_CHOICES[visit][0] } as const;

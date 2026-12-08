@@ -37,6 +37,12 @@ export const homePlaces: readonly (Interactable & {
     z: -1,
   },
 ];
+/** How the directory describes a way-home stop: one already visited is there to visit again. */
+export function homeRole(id: string, s: GameState): string | undefined {
+  const place = homePlaces.find((p) => p.id === id);
+  if (!place) return;
+  return s.connection.home.visits[place.visit] ? 'The way home · Visit again' : place.role;
+}
 export const homeChoices: Record<string, { title: string; text: string }> = {
   room: {
     title: 'Remember making room',
