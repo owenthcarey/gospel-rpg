@@ -8,7 +8,11 @@ export function harborText(id: string, s: GameState): string {
         ? 'There is a dry way through. The cargo is safe, and I can reach the water again. What will you remember about the work?'
         : h.stage === 'not-started'
           ? 'This little landing has become awkward to use. Would you look at the water marks and the passage with me? We can move a plank and store the cargo. There is no hurry, and either side will do.'
-          : 'Look at the marks on the stone before moving anything. Then try a crossing and check both ends. The plank and cargo can always be moved back.';
+          : h.notes.length < 2
+            ? 'Look at the marks on the stone before moving anything. Then try a crossing and check both ends. The plank and cargo can always be moved back.'
+            : h.tested
+              ? 'That last try showed where the way still catches. Move what needs moving and walk it again from the west. Nothing is lost by trying.'
+              : 'You have read the marks and the passage. Lay the plank where both ends rest on dry stone, clear an approach, then walk it from the west. The plank and cargo can always be moved back.';
   if (id === 'harbor-water')
     return 'Water marks darken the middle strip. The north and south edges both have dry stone on either side. The plank must span the gap east–west, with its ends supported.';
   if (id === 'harbor-entrance')

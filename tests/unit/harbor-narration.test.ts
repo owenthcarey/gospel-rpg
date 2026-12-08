@@ -83,3 +83,15 @@ it.each([
     expect(state).toEqual(before);
   },
 );
+
+it('lets Eliab follow the notes and the last attempt', () => {
+  const save = (name: string) =>
+    parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+  const s = save('v11-landing-observed');
+  s.harbor = { ...s.harbor, stage: 'working', notes: [], tested: false };
+  expect(harborText('eliab', s)).toContain('Look at the marks on the stone');
+  s.harbor.notes = ['water', 'passage'];
+  expect(harborText('eliab', s)).toContain('You have read the marks and the passage.');
+  s.harbor.tested = true;
+  expect(harborText('eliab', s)).toContain('That last try showed where the way still catches.');
+});
