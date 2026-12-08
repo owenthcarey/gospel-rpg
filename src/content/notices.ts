@@ -79,8 +79,17 @@ export function noticeFor(
           : event.id === 'arrive'
             ? 'The sheltered landing fits both clues. Return to Joel when you are ready.'
             : 'Your lake memory is recorded.';
+    case 'lake-interpret':
+      return state.lake.trail.stage === 'interpreted' && previous.lake.trail.stage !== 'interpreted'
+        ? 'Both clues point to the sheltered cove. Pass the headland and dock there.'
+        : undefined;
+    case 'storm-next':
+    case 'storm-summary':
+      return state.lake.chapter.stage === 'aftermath' && previous.lake.chapter.stage !== 'aftermath'
+        ? 'Mark’s account is witnessed. Visit the landing, the lookout and Dalia at the cove.'
+        : undefined;
     case 'storm-reflect':
-      return 'Peace, be still complete · The way home is now available in your journal.';
+      return '“Peace, be still” complete · The way home is now available in your journal.';
     case 'lake-ending':
       return 'A sheltered way complete · Your memory is in the journal.';
     case 'road-action':
