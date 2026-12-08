@@ -40,3 +40,17 @@ describe('Leah follows the resting place as it takes shape', () => {
     );
   });
 });
+
+describe('the supply rack names what it still holds', () => {
+  it('lists all three before any is taken', () => {
+    expect(galileeText('rest-supplies', roadStart())).toContain('one woven mat, one jar of water');
+  });
+  it('leaves out what is placed or carried', () => {
+    expect(galileeText('rest-supplies', arranging(['mat'], 'rest-water'))).toContain(
+      'The rack still holds the folding reed screen.',
+    );
+    expect(galileeText('rest-supplies', arranging(['mat', 'water'], 'rest-screen'))).toContain(
+      'The rack is empty',
+    );
+  });
+});

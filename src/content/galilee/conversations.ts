@@ -57,7 +57,16 @@ export function galileeText(id: string, s: GameState): string {
   if (id === 'rest-supplies') {
     if (g.shelter.stage === 'complete')
       return `Your work with Leah is complete. Travelers use ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} you prepared. Your chosen memory remains in the journal.`;
-    return 'Leah has set aside one woven mat, one jar of water and one folding reed screen. Carry one at a time. Unplaced supplies remain here; placed supplies can be picked up again until you finish with Leah.';
+    const waiting = REST_SUPPLIES.filter(
+      (id) => !g.shelter.placed.includes(id) && s.campaign.carrying !== `rest-${id}`,
+    );
+    if (waiting.length === REST_SUPPLIES.length)
+      return 'Leah has set aside one woven mat, one jar of water and one folding reed screen. Carry one at a time. Unplaced supplies remain here; placed supplies can be picked up again until you finish with Leah.';
+    return `${
+      waiting.length
+        ? `The rack still holds ${supplyList(waiting)}.`
+        : 'The rack is empty; every supply is in your hands or at the resting place.'
+    } Carry one at a time. Placed supplies can be picked up again until you finish with Leah.`;
   }
   if (id === 'rest-shade' || id === 'rest-breeze')
     return REST_LAYOUTS[id === 'rest-shade' ? 'shade' : 'breeze'].description;
