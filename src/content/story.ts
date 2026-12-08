@@ -11,7 +11,7 @@ import { roadJournal } from './road/journal';
 import { episodeDialogue } from './episode/dialogue';
 import { episodeJournal } from './episode/journal';
 import { hasMemories, hasSupplies } from '../game/quest';
-import type { GameEvent, GameState, ItemId } from '../game/types';
+import type { DiscoveryId, GameEvent, GameState, ItemId } from '../game/types';
 
 export interface Choice {
   label: string;
@@ -112,6 +112,24 @@ export const journalEntries: Record<string, { title: string; text: string; refer
 };
 
 const goodbye: Choice = { label: 'Until we speak again', close: true };
+/** Ezra's “visit the well and rest beneath the olive trees”, naming only places not yet remembered. */
+function remainingPlaces(found: readonly DiscoveryId[]): string {
+  const places = (['well', 'olive', 'shore'] as const)
+    .filter((id) => !found.includes(id))
+    .map(
+      (id) =>
+        ({
+          well: 'visit the well',
+          olive: 'rest beneath the olive trees',
+          shore: 'look out over the lake',
+        })[id],
+    );
+  const text =
+    places.length > 1
+      ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1)
+      : (places[0] ?? '');
+  return text[0]!.toUpperCase() + text.slice(1);
+}
 export function dialogueFor(id: string, state: GameState): Dialogue {
   const harbor = harborPlace(id);
   if (harbor)
@@ -333,7 +351,9 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           speaker: 'Ezra',
           subtitle: `${state.discoveries.length} of 3 places remembered`,
           provenance: original,
-          text: 'There is no hurry. Visit the well, rest beneath the olive trees, and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
+          text: state.discoveries.length
+            ? `There is no hurry. ${remainingPlaces(state.discoveries)}. Come back when you have a memory of each, and we will sit a while.`
+            : 'There is no hurry. Visit the well, rest beneath the olive trees, and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
           choices: [{ label: 'I’ll keep exploring', close: true }, goodbye],
         };
       return {

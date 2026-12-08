@@ -20,3 +20,24 @@ describe('Simon follows the errand as it is gathered', () => {
     expect(bread).toContain('You have Miriam’s bread. The mended net is still on the drying rack');
   });
 });
+
+describe('Ezra names only the places still to remember', () => {
+  const exploring = (discoveries: ('well' | 'olive' | 'shore')[]) => ({
+    ...newGame(),
+    villageStory: 'exploring' as const,
+    discoveries,
+  });
+  it('lists all three before any is found', () => {
+    expect(dialogueFor('ezra', exploring([])).text).toContain(
+      'Visit the well, rest beneath the olive trees, and look out over the lake.',
+    );
+  });
+  it('drops the places already remembered', () => {
+    expect(dialogueFor('ezra', exploring(['well'])).text).toContain(
+      'There is no hurry. Rest beneath the olive trees and look out over the lake. Come back',
+    );
+    expect(dialogueFor('ezra', exploring(['well', 'shore'])).text).toContain(
+      'There is no hurry. Rest beneath the olive trees. Come back',
+    );
+  });
+});
