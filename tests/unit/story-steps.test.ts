@@ -147,4 +147,21 @@ describe('story steps', () => {
     expect(neri(null)).toBe(0);
     expect(neri('shade')).toBe(1);
   });
+
+  it('names only the familiar faces still to visit on the way home', () => {
+    const [, saved] = saves.find(([name]) => name === 'v10-return-visits.json')!;
+    const home = (visits: typeof saved.connection.home.visits) =>
+      campaignGoal({
+        ...saved,
+        tracking: 'home',
+        connection: { ...saved.connection, home: { ...saved.connection.home, visits } },
+      })!.text;
+    expect(home({})).toBe('Visit Leah, Hannah and Miriam, in any order. There is time to return.');
+    expect(home({ farm: 'company' })).toBe(
+      'Visit Hannah and Miriam, in any order. There is time to return.',
+    );
+    expect(home({ farm: 'company', shore: saved.connection.home.visits.farm })).toBe(
+      'Visit Hannah. There is time to return.',
+    );
+  });
 });

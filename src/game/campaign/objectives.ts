@@ -3,6 +3,7 @@ import { homeAvailable, homeReady, homeTarget } from '../../content/connection/h
 import { lakeGoal } from '../lake/objectives';
 import { galileeGoal } from '../galilee/objectives';
 import type { GameState } from '../types';
+import { HOME_VISITS, type HomeVisit } from '../connection/types';
 import { nextGateway, placeRegion, WALK_ROUTES } from '../../content/campaign/places';
 import { lifeGoal, withHeldGuidance } from '../life/objectives';
 import { roadGoal } from '../road/objectives';
@@ -20,6 +21,15 @@ export function localTarget(s: GameState, target: string): string {
   const region = placeRegion(target, s) ?? 'capernaum';
   return region === s.region ? target : (nextGateway(s.region, region) ?? target);
 }
+const HOME_FACES: Record<HomeVisit, string> = { farm: 'Leah', table: 'Hannah', shore: 'Miriam' };
+/** The way home names only the faces still to visit, so a finished visit drops away. */
+function homeStillToVisit(s: GameState): string {
+  const left = HOME_VISITS.filter((visit) => !s.connection.home.visits[visit]).map(
+    (visit) => HOME_FACES[visit],
+  );
+  const names = left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left.at(-1) : left[0];
+  return `Visit ${names}${left.length > 1 ? ', in any order' : ''}. There is time to return.`;
+}
 export function campaignGoal(s: GameState): StoryGoal | undefined {
   const harbor = harborGoal(s);
   if (harbor) {
@@ -34,7 +44,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
         ? 'This part of your journey is remembered. All paths and unfinished stories remain open.'
         : homeReady(s)
           ? 'Return to the familiar landing and choose what to carry from this journey.'
-          : 'Visit Leah, Hannah and Miriam, in any order. There is time to return.',
+          : homeStillToVisit(s),
       target: localTarget(s, homeTarget(s)),
       destination: homeTarget(s),
       done: !!s.connection.home.reflection,
