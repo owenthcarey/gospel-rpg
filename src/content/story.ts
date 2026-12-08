@@ -27,6 +27,8 @@ export interface Dialogue {
   text: string;
   provenance: 'Original dialogue' | 'Original narration' | 'Scripture · WEB';
   reference?: string;
+  /** An object's own picture, shown where a person's chathead would be. */
+  art?: string;
   choices: Choice[];
 }
 /** The traveler's own line, spoken before the conversation goes on to `next`. */
@@ -226,13 +228,16 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
       return {
         speaker: 'The drying rack',
         subtitle: 'Along the southern shore',
+        art: 'net',
         provenance: narration,
         text:
           state.inventory.includes('net') ||
           state.quest === 'delivered' ||
           state.quest === 'complete'
             ? 'You have already taken the mended net for Simon. The remaining cords sway gently in the lake breeze.'
-            : 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. This is the net Simon needs.',
+            : state.quest === 'not-started'
+              ? 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. Someone by the boats will be glad of it.'
+              : 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. This is the net Simon needs.',
         choices:
           state.quest === 'gathering' && !state.inventory.includes('net')
             ? [

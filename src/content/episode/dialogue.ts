@@ -130,6 +130,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       return {
         speaker: 'The basket beside the stall',
         subtitle: 'Carry · An imagined act of help',
+        art: 'empty-basket',
         provenance: narration,
         text: e.preparations.includes('basket')
           ? 'The empty basket you carried is at the landing now. There are other baskets beside the stall, but none needs to be moved.'

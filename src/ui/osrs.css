@@ -2657,3 +2657,19 @@
     text-shadow: 1px 1px #21170b;
   }
 }
+
+/* A thing's narration shows the thing itself where a person's chathead would be, as an item's
+   message does, pixel for pixel on the parchment. */
+:root #ui .dialogue-portrait.item-portrait {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:root #ui .item-portrait .satchel-sprite {
+  width: 64px;
+  height: 64px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
