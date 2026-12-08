@@ -200,6 +200,20 @@ function groundStyle(region: string): GroundStyle {
   return 'village';
 }
 
+/**
+ * Whether a point lies in the spring's channels or its two basins (placed in
+ * `actors/galilee.ts`), whose beds are dressed stone. The channels' cells are walkable, so the
+ * traveler can cross them, but nothing grows there and no one stands in them to work.
+ */
+function inStonework(region: string, p: Point): boolean {
+  if (region !== 'galilean-road') return false;
+  return [
+    ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
+    { x: 8, z: -5, half: 0.95 },
+    { x: 8, z: -9, half: 0.95 },
+  ].some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half);
+}
+
 export class World {
   grid: WalkGrid;
   private layout?: ExplorationLayout;
@@ -758,16 +772,6 @@ export class World {
     const shore = isLakeRegion(region);
     const paths = this.regionPaths(region);
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
-    // The spring's channels and its two basins (placed in `actors/galilee.ts`), whose beds are
-    // dressed stone; the channels' cells are walkable, so the traveler can turn them.
-    const stonework =
-      region === 'galilean-road'
-        ? [
-            ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
-            { x: 8, z: -5, half: 0.95 },
-            { x: 8, z: -9, half: 0.95 },
-          ]
-        : [];
     return {
       radius: 26,
       seed: region.length,
@@ -784,8 +788,7 @@ export class World {
         // Nor on a threshing floor, which is swept, nor against its kerb.
         if (layout.floors?.some((floor) => onFloor(floor, p, 0.45))) return false;
         // Nor in the spring's channels and basins.
-        if (stonework.some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half))
-          return false;
+        if (inStonework(region, p)) return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -1377,7 +1380,10 @@ export class World {
     const path = smoothPath(
       this.grid,
       this.position,
-      approachPath(this.grid, this.position, target),
+      // Work on the spring is done from beside its stonework, not standing in a channel.
+      approachPath(this.grid, this.position, target, undefined, (p) =>
+        inStonework(this.state.region, p),
+      ),
     );
     if (!path.length) {
       this.interactionFeedback?.completeNavigate(id, false);
