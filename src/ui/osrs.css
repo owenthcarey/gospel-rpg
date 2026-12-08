@@ -2673,3 +2673,18 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+/* A shelf or basket that keeps a prop shows that prop beside its name, as an item window does. */
+:root #ui .context-item-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: 10px;
+}
+:root #ui .context-item-art .satchel-sprite {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}

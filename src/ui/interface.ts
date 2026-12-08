@@ -84,7 +84,7 @@ import { escapeHtml as esc, icon } from './icons';
 import { keepReferences } from './references';
 import { openingGuidance, personIdentity, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
-import { itemArtwork } from './item-art';
+import { itemArtwork, placeArt } from './item-art';
 import {
   HintFade,
   LABEL_NEAR,
@@ -2623,6 +2623,14 @@ export class Interface {
       ),
     );
     this.decorateConversation(id);
+    const art = placeArt[id];
+    if (art && !this.overlay.querySelector('.context-portrait'))
+      this.overlay
+        .querySelector('.panel-header')
+        ?.insertAdjacentHTML(
+          'afterbegin',
+          `<div class="context-item-art">${itemArtwork(art)}</div>`,
+        );
     return true;
   }
   private mapSvg(large: boolean, position?: Point, state?: GameState): string {

@@ -199,7 +199,9 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   // The ground's Walk here gives way to the person's action rather than sharing the corner.
   if (info.project.name === 'chromium') {
     const ground = await bareGround(page);
-    await page.mouse.move(ground.x, ground.y);
+    // Finding the ground leaves the pointer on it; a real move over it is what shows the hint.
+    await page.mouse.move(ground.x - 12, ground.y - 6);
+    await page.mouse.move(ground.x, ground.y, { steps: 4 });
     await expect(page.locator('.world-walk-hint')).toBeVisible();
     await page.waitForTimeout(100);
   }

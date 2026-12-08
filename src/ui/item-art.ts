@@ -18,6 +18,14 @@ export const itemSprites: Readonly<Record<string, string>> = {
   'rest-screen': 'rest-screen',
 };
 
+/** Places that keep one of those props, shown with it as an item's window is. */
+export const placeArt: Readonly<Record<string, string>> = {
+  'bread-shelf': 'bread-basket',
+  'jug-shelf': 'jug',
+  'cord-basket': 'lashing-cord',
+  'brace-shelf': 'wood-brace',
+};
+
 /** Names belong to the enclosing control/heading, so the sprite is decorative. */
 export function itemArtwork(id: string, fallbackIcon = 'bag'): string {
   const sprite = itemSprites[id];
