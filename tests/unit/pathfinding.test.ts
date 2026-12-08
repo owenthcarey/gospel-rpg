@@ -37,6 +37,23 @@ describe('walkability and A*', () => {
     expect(path.length).toBeGreaterThan(0);
     expect(grid.walkable(path.at(-1)!)).toBe(true);
   });
+  it('still comes as close as it can to the middle of a wide rock or roof', () => {
+    const grid = new WalkGrid([{ x: 0, z: 0, width: 11, depth: 11 }]);
+    const path = findPath(grid, { x: -12, z: 0 }, { x: 0, z: 0 });
+    expect(path.at(-1)).toEqual({ x: -6, z: 0 });
+    // Ground further than the widened search from any open cell is still refused.
+    expect(
+      findPath(
+        new WalkGrid([{ x: 0, z: 0, width: 40, depth: 40 }]),
+        { x: -23, z: 0 },
+        { x: 0, z: 0 },
+      ),
+    ).toEqual([]);
+  });
+  it('walks to the edge of the ground toward scenery past it', () => {
+    const grid = new WalkGrid([], (p) => Math.abs(p.x) < 15 && Math.abs(p.z) < 15, -16, 16);
+    expect(findPath(grid, { x: 0, z: 0 }, { x: 25, z: 12 }).at(-1)).toEqual({ x: 14, z: 12 });
+  });
   it('chooses the shortest approach among equally near sides of a blocked destination', () => {
     const grid = new WalkGrid([{ x: 0, z: 0, width: 2, depth: 2 }]);
     const from = { x: 5, z: 0 };
