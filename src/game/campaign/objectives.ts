@@ -116,9 +116,11 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
         target = 'tool-shelf';
       } else {
         const bread = !t.delivered.includes('bread');
-        text = bread
-          ? 'Carry bread from the bakehouse shelf. Water can come first, if you prefer.'
-          : 'Carry the empty jug from the bakehouse shelf.';
+        text = !bread
+          ? 'Carry the empty jug from the bakehouse shelf.'
+          : t.delivered.includes('water')
+            ? 'Carry bread from the bakehouse shelf.'
+            : 'Carry bread from the bakehouse shelf. Water can come first, if you prefer.';
         target = bread ? 'bread-shelf' : 'jug-shelf';
       }
     }
