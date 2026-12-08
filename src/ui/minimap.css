@@ -172,3 +172,11 @@
     min-height: 44px;
   }
 }
+/* The tracked story's next stop stands out in the list as its ring does on the map. */
+:root .map-destinations button.next-stop {
+  background-color: rgba(255, 243, 168, 0.28);
+}
+:root .map-destinations button.next-stop small {
+  color: #800000;
+  font-weight: 700;
+}

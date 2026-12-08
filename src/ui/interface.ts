@@ -2067,6 +2067,8 @@ export class Interface {
       return;
     }
     const starts = storyStarts(state);
+    const nextStop = (id: string) =>
+      id === objectiveTarget(state) && !trackedChapter(state).complete(state);
     showMap(
       this.panelShell(
         regions[state.region].title,
@@ -2076,7 +2078,7 @@ export class Interface {
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}">${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',
@@ -2090,6 +2092,15 @@ export class Interface {
       ),
     );
     this.markMaps(state);
+    // The tracked story's next stop is brought into the list's own view, wherever it falls in
+    // it; the window itself stays where it opened.
+    const list = this.overlay.querySelector<HTMLElement>('.map-destinations');
+    const next = list?.querySelector<HTMLElement>('.next-stop');
+    if (list && next && list.scrollHeight > list.clientHeight) {
+      const top = next.offsetTop - list.offsetTop;
+      if (top + next.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = top + next.offsetHeight - list.clientHeight;
+    }
   }
   settings(settings: Settings, slots: SlotSummary[], persistent: boolean, started: boolean): void {
     const wasSettings = this.panel === 'settings';
