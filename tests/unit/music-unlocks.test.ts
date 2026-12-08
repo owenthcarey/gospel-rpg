@@ -75,6 +75,12 @@ describe('a journey’s own music', () => {
     expect(html).toContain('data-action="music-play" data-value="gathering-wind"');
     // A fresh journey on a fresh device has only its first score.
     expect(musicPanel(fixture('v1-arrival'), new Set()).match(/<li class="heard/g)).toHaveLength(1);
+    // Beneath the list, the tally of scores found.
+    const total = Object.keys(musicTracks).length;
+    expect(musicPanel(fixture('v1-arrival'), new Set())).toContain(`Unlocked: <b>1 / ${total}</b>`);
+    expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
+      `Unlocked: <b>2 / ${total}</b>`,
+    );
     // What this browser heard in other journeys stays green too.
     expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
       'data-value="small-sails"',

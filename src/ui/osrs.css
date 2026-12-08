@@ -2373,6 +2373,17 @@
     scrollbar-color: #5c4d37 #1d1812;
   }
 }
+:root #ui .music-panel .music-count {
+  margin: 4px 0 0;
+  color: #ff981f;
+  font: 12px/1.4 var(--font-sans);
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .music-panel .music-count b {
+  color: #ffff00;
+  font-weight: 400;
+}
 :root #ui .music-panel .music-area {
   display: block;
   margin: 6px auto 0;

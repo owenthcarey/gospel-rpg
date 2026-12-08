@@ -42,7 +42,11 @@ export function musicPanel(
 ): string {
   const { current, list, area } = musicList(state, heard, chosen);
   const track = musicTracks[current as keyof typeof musicTracks];
-  return `<p class="music-now">Playing: <b>${escapeHtml(track.title)}</b></p><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul>${area}`;
+  // The tally beneath the list, as many scores found as there are to find.
+  const found = unlocked(state, heard),
+    tracks = Object.keys(musicTracks);
+  const count = tracks.filter((id) => found.has(id)).length;
+  return `<p class="music-now">Playing: <b>${escapeHtml(track.title)}</b></p><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul><p class="music-count">Unlocked: <b>${count} / ${tracks.length}</b></p>${area}`;
 }
 
 export function audioSettings(
