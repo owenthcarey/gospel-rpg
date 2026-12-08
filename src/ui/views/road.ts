@@ -77,7 +77,11 @@ function roadProse(id: string, s: GameState): string {
         ? '“Here we are, together.” Neri looks toward the quiet bench. “The road feels different when someone remembers it with you.”'
         : c.stage === 'walking'
           ? '“I will wait here whenever you need to leave. We can continue from the same place.” Neri’s next meeting point is marked on the road and in your journal.'
-          : '“I am going to Nain. Would you care to walk together? We can follow the olives or take the open terraces. Either road will bring us to the gate.”';
+          : c.stage === 'invited'
+            ? c.route
+              ? `“${c.route === 'shade' ? 'Beneath the olives, then' : 'Across the terraces, then'},” Neri says. “I am ready when you are.”`
+              : '“Shall we follow the olives or take the open terraces?” Neri asks. “Either road will bring us to the gate.”'
+            : '“I am going to Nain. Would you care to walk together? We can follow the olives or take the open terraces. Either road will bring us to the gate.”';
   if (id === 'farm-landmark')
     return 'The shelter stands on dry ground. An olive trunk divides into two branches beside it. Two pale stones mark the approach. These are the details Tamar remembers.';
   if (id === 'lake-view')

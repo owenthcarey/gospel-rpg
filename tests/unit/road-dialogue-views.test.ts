@@ -31,6 +31,16 @@ describe('road dialogues', () => {
     expect(s.road.company.stage).not.toBe('not-started');
     expect(roadContext('neri', s)!.body).not.toContain('Find Neri');
   });
+  it('lets Neri move on from the invitation once it is accepted', () => {
+    const invited = roadAction(roadStart(), 'company-accept');
+    const asked = roadContext('neri', invited)!.body;
+    expect(asked).toContain('Shall we follow the olives or take the open terraces?');
+    expect(asked).not.toContain('Would you care to walk together?');
+    const chosen = transition(invited, { type: 'road-route', id: 'terrace' });
+    const ready = roadContext('neri', chosen)!.body;
+    expect(ready).toContain('“Across the terraces, then,” Neri says.');
+    expect(ready).not.toContain('Shall we follow');
+  });
 });
 
 describe('doorway windows', () => {
