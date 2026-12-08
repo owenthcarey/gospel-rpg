@@ -157,7 +157,8 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
 export const roadDynamicPlaces: readonly Interactable[] = [
   {
     id: 'neri-meeting',
-    name: 'Walk with Neri',
+    name: 'Meeting place',
+    verb: 'Walk-to',
     role: 'The next meeting place',
     kind: 'place',
     x: 0,

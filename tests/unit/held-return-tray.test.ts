@@ -57,7 +57,7 @@ describe('nearby return guidance for an actually held object', () => {
     expect(s.campaign.carrying).toBe('rest-mat');
     const view = nearbyActions(s);
     expect(commands(view)).toContainEqual({ id: 'galilee:spring-borrow', disabled: true });
-    expect(view).toContain('Your hands are occupied');
+    expect(view).toContain('You are carrying the mat.');
     expect(view).not.toContain('galilee:spring-return');
   });
 

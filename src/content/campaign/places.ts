@@ -153,7 +153,8 @@ export const neighborhoodPlaces: Record<
     },
     {
       id: 'amos-waypoint',
-      name: 'Walk with Amos',
+      name: 'Meeting place',
+      verb: 'Walk-to',
       role: 'He will wait when you stop',
       kind: 'place',
       x: 4,
