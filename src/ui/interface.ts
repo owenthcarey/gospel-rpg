@@ -2623,6 +2623,14 @@ export class Interface {
       ),
     );
     this.decorateConversation(id);
+    // A person's words with nothing to answer end on the blue line that closes them, as every
+    // reply in the classic chatbox does.
+    const words = this.overlay.querySelector('.conversation-context .panel-body');
+    if (words && !words.querySelector('button'))
+      words.insertAdjacentHTML(
+        'beforeend',
+        `<div class="context-actions"><button data-action="close">${this.touch.matches ? 'Tap' : 'Click'} here to continue</button></div>`,
+      );
     const art = placeArt[id];
     if (art && !this.overlay.querySelector('.context-portrait'))
       this.overlay
