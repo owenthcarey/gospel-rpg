@@ -5,6 +5,7 @@ import { campaignGoal } from '../../src/game/campaign/objectives';
 import { campaignQuest, campaignSummary } from '../../src/ui/views/campaign';
 import { roadSummary } from '../../src/ui/views/road';
 import { STORY_TRACKS } from '../../src/game/campaign/types';
+import type { Direction } from '../../src/game/galilee/types';
 
 const saves = readdirSync('tests/fixtures/saves').map(
   (name) =>
@@ -109,5 +110,21 @@ describe('story steps', () => {
       },
     };
     expect(campaignGoal(both)!.reached).toBe(2);
+  });
+
+  it('keeps the resting supplies current until the screen leaves the approach open', () => {
+    const [, unfinished] = saves.find(([name]) => name === 'v8-resting-place-unfinished.json')!;
+    const shelter = unfinished.galilee.shelter;
+    const placed = (screen: Direction) =>
+      campaignGoal({
+        ...unfinished,
+        galilee: {
+          ...unfinished.galilee,
+          shelter: { ...shelter, placed: ['mat', 'water', 'screen'], screen },
+        },
+      })!.reached;
+    expect(campaignGoal(unfinished)!.reached).toBe(1);
+    expect(placed(2)).toBe(1);
+    expect(placed(0)).toBe(2);
   });
 });

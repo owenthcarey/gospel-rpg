@@ -56,7 +56,7 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
     done = r.stage === 'complete';
     reached =
       r.stage === 'arranging'
-        ? r.placed.length < 3
+        ? r.placed.length < 3 || !checkArrangement(r).ready
           ? 1
           : 2
         : { 'not-started': 0, planning: 0, ready: 2, complete: 3 }[r.stage];
