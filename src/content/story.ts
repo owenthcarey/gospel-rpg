@@ -159,7 +159,11 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           speaker: 'Simon',
           subtitle: 'Fisherman of Capernaum',
           provenance: original,
-          text: 'The mended net is on the drying rack south of here. Miriam has a stall by the village path. When you have both the net and the bread, bring them back to me.',
+          text: state.inventory.includes('net')
+            ? 'You have the mended net. Miriam has bread at her stall by the village path. When you have that as well, bring both back to me.'
+            : state.inventory.includes('bread')
+              ? 'You have Miriam’s bread. The mended net is still on the drying rack south of here. When you have that as well, bring both back to me.'
+              : 'The mended net is on the drying rack south of here. Miriam has a stall by the village path. When you have both the net and the bread, bring them back to me.',
           choices: [goodbye],
         };
       return {
