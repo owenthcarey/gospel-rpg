@@ -91,7 +91,9 @@ export function neighborhoodText(id: string, s: GameState): string {
   if (id === 'passage')
     return c.walk.gateOpen
       ? 'The handcart stands beside the wall. The passage remains open for the rest of your visit.'
-      : 'A handcart rests across the narrow passage. Its handle is stored in the bakehouse. The outer lane stays open.';
+      : c.carrying === 'cart-handle'
+        ? 'A handcart rests across the narrow passage. The handle in your hands fits its bracket, and with it the cart can be moved aside. The outer lane stays open.'
+        : 'A handcart rests across the narrow passage. Its handle is stored in the bakehouse. The outer lane stays open.';
   if (id === 'amos-waypoint')
     return 'This is the next meeting point. Stay near Amos as he walks; the next turn appears once you have both arrived. Menus pause the walk.';
   if (id.endsWith('-table')) {
