@@ -1,5 +1,6 @@
 import type { Interactable } from './region';
 import type { GameState } from '../game/types';
+import { villagePresentation } from '../game/episode/presentation';
 
 /**
  * Original observational text, read on its own in the chatbox as the classic game's Examine is.
@@ -123,6 +124,10 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'The place on the shelf is empty. Its wooden brace is in your hands.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {
     observation = 'The low rack is empty. The wooden scoop is in your hands.';
+  } else if (place.id === 'nets' && state && villagePresentation(state).tookNet) {
+    observation = state.inventory.includes('net')
+      ? 'A drying rack with a gap where the mended net hung. The net is in your satchel.'
+      : 'A drying rack with a gap where the mended net hung. Simon has the net now.';
   } else if (place.id === 'bread-shelf' && state) {
     if (state.campaign.table.delivered.includes('bread'))
       observation = 'An empty shelf. The bread is on your chosen table.';

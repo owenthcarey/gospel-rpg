@@ -81,7 +81,7 @@ for (const [method, source, item, otherSource] of [
         expect(saved).toEqual(before);
         expect(lifeText(otherSource, saved)).toBe(lifeText(otherSource, initial));
         for (const other of allInteractables.filter((p) => p.id !== source))
-          expect(examineText(other, saved)).toBe(examineText(other));
+          expect(examineText(other, saved)).toBe(examineText(other, initial));
       });
     }
 

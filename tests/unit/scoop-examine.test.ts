@@ -76,7 +76,7 @@ describe('scoop Examine follows the earned physical location', () => {
       expect(text).not.toContain('hanging');
       if (stage === 'complete') expect(state.galilee.spring.stage).toBe('complete');
       for (const other of allInteractables.filter((place) => place.id !== 'spring-tools'))
-        expect(examineText(other, state)).toBe(examineText(other));
+        expect(examineText(other, state)).toBe(examineText(other, roadStart()));
       expect(state).toEqual(before);
     });
   }

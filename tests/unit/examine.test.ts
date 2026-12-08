@@ -62,9 +62,9 @@ it('observes the pouch at its earned location through carrying, setting back and
       );
     }
     expect(saved).toEqual(before);
-    // State awareness must leave every other original description intact.
+    // The pouch's state must leave every other description as it was before the pouch work.
     for (const other of allInteractables.filter((p) => p.id !== 'sewing-rest'))
-      expect(examineText(other, saved)).toBe(examineText(other));
+      expect(examineText(other, saved)).toBe(examineText(other, district()));
   }
 });
 
@@ -89,4 +89,17 @@ it('examines the shelves, rack and plank as they are now', () => {
   expect(examineText(place('rest-supplies'), s)).toContain('An empty rack.');
   s.harbor = { ...s.harbor, plank: 'north' };
   expect(examineText(place('harbor-plank'), s)).toContain('laid at the crossing');
+});
+
+it('examines the drying rack after the mended net is taken', () => {
+  const rack = allInteractables.find((p) => p.id === 'nets')!;
+  const s = district();
+  const fresh = { ...s, quest: 'gathering' as const, inventory: [] };
+  expect(examineText(rack, fresh)).toContain('hung up to dry');
+  expect(examineText(rack, { ...fresh, inventory: ['net' as const] })).toContain(
+    'The net is in your satchel.',
+  );
+  expect(examineText(rack, { ...fresh, quest: 'complete' as const })).toContain(
+    'Simon has the net now.',
+  );
 });
