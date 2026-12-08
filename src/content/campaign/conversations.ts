@@ -94,16 +94,33 @@ export function neighborhoodText(id: string, s: GameState): string {
       : 'A handcart rests across the narrow passage. Its handle is stored in the bakehouse. The outer lane stays open.';
   if (id === 'amos-waypoint')
     return 'This is the next meeting point. Stay near Amos as he walks; the next turn appears once you have both arrived. Menus pause the walk.';
-  if (id.endsWith('-table'))
-    return c.table.location
-      ? 'You chose the ' +
-          c.table.location +
-          ' table. Bread and water placed there remain visible when you return.'
-      : 'A plain table offers a place to share bread and water. Hannah can help you choose where to prepare a welcome.';
+  if (id.endsWith('-table')) {
+    const chosen = c.table.location && id === c.table.location + '-table';
+    if (!c.table.location)
+      return 'A plain table offers a place to share bread and water. Hannah can help you choose where to prepare a welcome.';
+    if (!chosen)
+      return `A plain table. You chose the ${c.table.location} table for your welcome; this one stays as it is.`;
+    const on = (['bread', 'water'] as const).filter((i) => c.table.delivered.includes(i));
+    return `You chose the ${c.table.location} table. ${
+      on.length === 2
+        ? 'Bread and water stand on it together, and they remain whenever you return.'
+        : on.length
+          ? `The ${on[0] === 'bread' ? 'bread basket' : 'filled jug'} is already here, waiting for the ${on[0] === 'bread' ? 'water' : 'bread'}.`
+          : 'It is still bare. Bread and water placed here remain visible when you return.'
+    }`;
+  }
   if (id === 'bread-shelf')
-    return 'A woven basket holds fresh bread. Carry one object at a time; this basket can be returned to its shelf whenever you wish.';
+    return c.table.delivered.includes('bread')
+      ? `The shelf is bare. Its basket of bread is on the ${c.table.location} table.`
+      : c.carrying === 'bread-basket'
+        ? 'The shelf is bare while you carry its basket of bread. You can return the basket here whenever you wish.'
+        : 'A woven basket holds fresh bread. Carry one object at a time; this basket can be returned to its shelf whenever you wish.';
   if (id === 'jug-shelf')
-    return 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.';
+    return c.table.delivered.includes('water')
+      ? `The shelf is bare. Its jug, filled with water, is on the ${c.table.location} table.`
+      : c.carrying === 'empty-jug' || c.carrying === 'water-jug'
+        ? `The shelf is bare while you carry its jug${c.carrying === 'water-jug' ? ', now filled' : ''}. ${c.carrying === 'water-jug' ? 'Bring it to your chosen table.' : 'Fill it at the water point in the lanes.'}`
+        : 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.';
   if (id === 'tool-shelf')
     return 'The removable handle fits the handcart outside. Borrow it after choosing the passage with Amos, then use it at the cart.';
   return 'Pause and notice the everyday details of this neighborhood. The places and objects are an artistic reconstruction; journal notes distinguish observation from scripture.';

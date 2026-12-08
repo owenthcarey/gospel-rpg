@@ -56,3 +56,38 @@ describe('Amos moves on from his invitation once it is accepted', () => {
     expect(asked).not.toContain('Would you walk with me?');
   });
 });
+
+describe('the shelves and tables follow the bread and water', () => {
+  it('describe the bread shelf by where its basket is', () => {
+    expect(neighborhoodText('bread-shelf', table([]))).toContain(
+      'A woven basket holds fresh bread.',
+    );
+    expect(neighborhoodText('bread-shelf', table([], 'bread-basket'))).toContain(
+      'The shelf is bare while you carry its basket of bread.',
+    );
+    expect(neighborhoodText('bread-shelf', table(['bread']))).toBe(
+      'The shelf is bare. Its basket of bread is on the courtyard table.',
+    );
+  });
+  it('describe the jug shelf by where its jug is', () => {
+    expect(neighborhoodText('jug-shelf', table([], 'empty-jug'))).toContain(
+      'Fill it at the water point',
+    );
+    expect(neighborhoodText('jug-shelf', table([], 'water-jug'))).toContain(
+      'its jug, now filled. Bring it to your chosen table.',
+    );
+    expect(neighborhoodText('jug-shelf', table(['water']))).toContain('on the courtyard table');
+  });
+  it('describe the chosen table by what is on it, and leave the other one aside', () => {
+    expect(neighborhoodText('courtyard-table', table([]))).toContain('It is still bare.');
+    expect(neighborhoodText('courtyard-table', table(['water']))).toContain(
+      'The filled jug is already here, waiting for the bread.',
+    );
+    expect(neighborhoodText('courtyard-table', table(['bread', 'water']))).toContain(
+      'Bread and water stand on it together',
+    );
+    expect(neighborhoodText('bakehouse-table', table(['bread']))).toContain(
+      'You chose the courtyard table for your welcome',
+    );
+  });
+});
