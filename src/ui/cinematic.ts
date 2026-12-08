@@ -295,6 +295,8 @@ export class ChapterCard {
 
 export interface VeilCover {
   reduced: boolean;
+  /** The line over the place's name: a new journey begins, any other change continues it. */
+  eyebrow?: string;
   title?: string;
   line?: string;
   /** Scene tint for the veil, any CSS color. */
@@ -330,6 +332,7 @@ export class Veil {
     el.classList.remove('is-revealing');
     if (opts.tint) el.style.setProperty('--veil-tint', opts.tint);
     else el.style.removeProperty('--veil-tint');
+    el.querySelector('.veil-eyebrow')!.textContent = opts.eyebrow ?? 'The journey continues';
     el.querySelector('.veil-title')!.textContent = opts.title ?? '';
     el.querySelector('.veil-line')!.textContent = opts.line ?? '';
     el.classList.toggle('has-title', !!opts.title);

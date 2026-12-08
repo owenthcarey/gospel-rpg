@@ -157,7 +157,7 @@ function runAction(action: () => Promise<void>): void {
     })
     .catch(reportError);
 }
-async function changeRegion(next: GameState): Promise<void> {
+async function changeRegion(next: GameState, opening = false): Promise<void> {
   if (!world) return;
   const workBefore = working;
   clearWorking();
@@ -168,6 +168,7 @@ async function changeRegion(next: GameState): Promise<void> {
   ui.setBusy(true);
   await veil.cover({
     reduced: settings.reducedMotion,
+    eyebrow: opening ? 'The journey begins' : 'The journey continues',
     title: regions[destination].title,
     line: placeLines[destination],
   });
@@ -459,7 +460,7 @@ async function begin(saved?: GameState): Promise<void> {
   const firstJourney = !saved && !settings.openingSeen && !navigator.webdriver;
   if (firstJourney) await playOpening();
   const next = saved ? structuredClone(saved) : newGame();
-  await changeRegion(next);
+  await changeRegion(next, !saved);
   state = next;
   state.position = state.connection.replay
     ? state.position
