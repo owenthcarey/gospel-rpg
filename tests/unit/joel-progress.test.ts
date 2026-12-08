@@ -35,3 +35,17 @@ describe('Joel follows the crossing instead of asking again', () => {
     );
   });
 });
+
+describe('the cove shore before and after Joel’s story', () => {
+  it('names Joel’s memory only once you have heard it', () => {
+    const shore = (stage: GameState['lake']['trail']['stage']) => {
+      const s = structuredClone(base);
+      s.region = 'sheltered-cove';
+      s.lake.trail = { ...s.lake.trail, stage };
+      return lakeContext('cove-shore', s)?.body ?? '';
+    };
+    expect(shore('not-started')).toContain('visible through its entrance.');
+    expect(shore('not-started')).not.toContain('Joel remembered');
+    expect(shore('exploring')).toContain('This is the sheltered landing Joel remembered.');
+  });
+});
