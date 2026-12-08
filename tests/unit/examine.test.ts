@@ -103,3 +103,30 @@ it('examines the drying rack after the mended net is taken', () => {
     'Simon has the net now.',
   );
 });
+
+it('examines the loose mooring rope and the carried basket during preparations', () => {
+  const find = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  const started = {
+    ...s,
+    episode: {
+      ...s.episode,
+      stage: 'preparing' as typeof s.episode.stage,
+      preparations: [],
+      carrying: null,
+    },
+  };
+  expect(examineText(find('mooring'), started)).toContain('A loose length trails');
+  expect(
+    examineText(find('mooring'), {
+      ...started,
+      episode: { ...started.episode, preparations: ['mooring'] },
+    }),
+  ).toBe('Coiled rope for keeping a boat close to shore.');
+  expect(
+    examineText(find('supply-basket'), {
+      ...started,
+      episode: { ...started.episode, carrying: 'empty-basket' },
+    }),
+  ).toContain('The basket is in your hands.');
+});

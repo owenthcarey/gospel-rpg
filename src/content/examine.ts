@@ -124,6 +124,13 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'The place on the shelf is empty. Its wooden brace is in your hands.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {
     observation = 'The low rack is empty. The wooden scoop is in your hands.';
+  } else if (place.id === 'mooring' && state) {
+    const p = villagePresentation(state);
+    if (p.episodeStarted && !p.ropeCoiled)
+      observation =
+        'Rope for keeping a boat close to shore. A loose length trails across the stones.';
+  } else if (place.id === 'supply-basket' && state && villagePresentation(state).carrying) {
+    observation = 'An empty space beside the stall. The basket is in your hands.';
   } else if (place.id === 'nets' && state && villagePresentation(state).tookNet) {
     observation = state.inventory.includes('net')
       ? 'A drying rack with a gap where the mended net hung. The net is in your satchel.'
