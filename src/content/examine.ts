@@ -123,6 +123,30 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'The place on the shelf is empty. Its wooden brace is in your hands.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {
     observation = 'The low rack is empty. The wooden scoop is in your hands.';
+  } else if (place.id === 'bread-shelf' && state) {
+    if (state.campaign.table.delivered.includes('bread'))
+      observation = 'An empty shelf. The bread is on your chosen table.';
+    else if (state.campaign.carrying === 'bread-basket')
+      observation = 'An empty shelf. The basket of bread is in your hands.';
+  } else if (place.id === 'jug-shelf' && state) {
+    if (state.campaign.table.delivered.includes('water'))
+      observation = 'An empty shelf. The jug is on your chosen table, full of water.';
+    else if (state.campaign.carrying === 'water-jug')
+      observation = 'An empty shelf. The jug is in your hands, full of water.';
+    else if (state.campaign.carrying === 'empty-jug')
+      observation = 'An empty shelf. The jug is in your hands, waiting to be filled.';
+  } else if (place.id === 'tool-shelf' && state?.campaign.carrying === 'cart-handle') {
+    observation = 'An empty shelf. The handcart handle is in your hands.';
+  } else if (place.id === 'rest-supplies' && state) {
+    const shelter = state.galilee.shelter;
+    if (
+      (['mat', 'water', 'screen'] as const).every(
+        (id) => shelter.placed.includes(id) || state.campaign.carrying === `rest-${id}`,
+      )
+    )
+      observation = 'An empty rack. Its supplies have gone to the resting place.';
+  } else if (place.id === 'harbor-plank' && state && state.harbor.plank !== 'rack') {
+    observation = 'A broad wooden plank laid at the crossing. Useful for keeping your sandals dry.';
   }
   const description =
     observation ??

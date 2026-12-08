@@ -67,3 +67,26 @@ it('observes the pouch at its earned location through carrying, setting back and
       expect(examineText(other, saved)).toBe(examineText(other));
   }
 });
+
+it('examines the shelves, rack and plank as they are now', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(place('bread-shelf'), s)).toContain('Loaves cooling');
+  s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
+  s.campaign.carrying = 'empty-jug';
+  expect(examineText(place('bread-shelf'), s)).toBe(
+    'An empty shelf. The bread is on your chosen table.',
+  );
+  expect(examineText(place('jug-shelf'), s)).toBe(
+    'An empty shelf. The jug is in your hands, waiting to be filled.',
+  );
+  s.campaign.carrying = 'cart-handle';
+  expect(examineText(place('tool-shelf'), s)).toBe(
+    'An empty shelf. The handcart handle is in your hands.',
+  );
+  s.galilee.shelter = { ...s.galilee.shelter, placed: ['mat', 'water'] };
+  s.campaign.carrying = 'rest-screen';
+  expect(examineText(place('rest-supplies'), s)).toContain('An empty rack.');
+  s.harbor = { ...s.harbor, plank: 'north' };
+  expect(examineText(place('harbor-plank'), s)).toContain('laid at the crossing');
+});
