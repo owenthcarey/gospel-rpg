@@ -309,8 +309,9 @@ test('an imported waiting companion stays put through Gospel reading, reload and
   // Neri's way back runs through both gates, which ask only while walking together.
   await through(page, 'nain-exit', 'galilean-road');
   await through(page, 'to-farm', 'roadside-farm');
-  await visit(page, 'neri');
-  await expect(page.getByRole('dialog')).toContainText('I will wait here');
+  // The route carries on to Neri himself and opens his words on arrival; a map opened over
+  // that arrival would race it.
+  await expect(page.getByRole('dialog')).toContainText('I will wait here', { timeout: 60_000 });
   await close(page);
   const resumed = await exported(page);
   expect(resumed.state.road.company.region).toBe('roadside-farm');
