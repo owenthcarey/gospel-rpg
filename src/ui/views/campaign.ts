@@ -152,7 +152,7 @@ export function neighborhoodMap(
   const p = position ?? s.position;
   const target = objectiveTarget(s);
   const finished = trackedChapter(s).complete(s);
-  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(regions[s.region].title)}">${layout.room ? `${reachRect('#000000')}<rect class="map-room" x="${x(layout.room.x - layout.room.width / 2)}" y="${z(layout.room.z + layout.room.depth / 2)}" width="${layout.room.width * scale}" height="${layout.room.depth * scale}" fill="#8a7d68"/>` : reachRect(layout.inside ? '#8a7d68' : '#6c8a41')}${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
+  return `<svg class="map-svg" viewBox="0 0 192 192" aria-label="Map of ${esc(inSentence(regions[s.region].title))}">${layout.room ? `${reachRect('#000000')}<rect class="map-room" x="${x(layout.room.x - layout.room.width / 2)}" y="${z(layout.room.z + layout.room.depth / 2)}" width="${layout.room.width * scale}" height="${layout.room.depth * scale}" fill="#8a7d68"/>` : reachRect(layout.inside ? '#8a7d68' : '#6c8a41')}${coastLayer(s.region, frame)}${(layout.floors ?? []).map((f) => `<circle class="map-floor" cx="${x(f.x)}" cy="${z(f.z)}" r="${f.radius * scale}" fill="#d2ba74" stroke="#8d7a5c" stroke-width="0.8"/>`).join('')}${(
     layout.fields ?? []
   )
     .map((f) =>

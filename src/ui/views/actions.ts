@@ -1,5 +1,5 @@
 import type { GameState } from '../../game/types';
-import { activeInteractables } from '../../content/region';
+import { activeInteractables, inSentence } from '../../content/region';
 import { practicalActions } from '../../content/practical';
 import { distance } from '../../game/pathfinding';
 import type { HeldItem } from '../../game/campaign/types';
@@ -43,5 +43,5 @@ export function nearbyActions(s: GameState): string {
     )
     .join(
       '',
-    )}</div>${moreTargets.length ? `<div class="nearby-more-actions">${moreTargets.map((p) => `<button data-action="navigate" data-value="${p.id}" data-target="${p.id}" class="text-button"><span>More actions at ${esc(p.name)}</span>${icon('arrow')}</button>`).join('')}</div>` : ''}`;
+    )}</div>${moreTargets.length ? `<div class="nearby-more-actions">${moreTargets.map((p) => `<button data-action="navigate" data-value="${p.id}" data-target="${p.id}" class="text-button"><span>More actions at ${esc(inSentence(p.name))}</span>${icon('arrow')}</button>`).join('')}</div>` : ''}`;
 }
