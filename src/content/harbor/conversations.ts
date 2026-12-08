@@ -17,6 +17,8 @@ export function harborText(id: string, s: GameState): string {
     return 'Water marks darken the middle strip. The north and south edges both have dry stone on either side. The plank must span the gap east–west, with its ends supported.';
   if (id === 'harbor-entrance')
     return `The working passage runs from this western entrance to the landing on the east. ${h.cleared ? 'The rope is coiled beside the work, leaving the western entrance clear.' : 'A loose rope crosses the western entrance.'} Either northern or southern crossing can make a useful route.`;
+  if (id === 'harbor-plank' && h.plank !== 'rack')
+    return `The stout plank lies at the ${h.plank} crossing, ${h.turn === 0 ? 'turned east–west so both ends rest on dry stone' : 'running north–south along the water, with its ends unsupported'}. It can be turned again or returned to its rack.`;
   if (id === 'harbor-plank')
     return 'A stout plank rests on a low rack when not in use. It can span the north or south gap. Turn it so both ends rest on dry stone; placing it along the water leaves the crossing unsupported.';
   if (id === 'harbor-nets')

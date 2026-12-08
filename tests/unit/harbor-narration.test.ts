@@ -95,3 +95,18 @@ it('lets Eliab follow the notes and the last attempt', () => {
   s.harbor.tested = true;
   expect(harborText('eliab', s)).toContain('That last try showed where the way still catches.');
 });
+
+it('describes the plank where it lies and how it is turned', () => {
+  const s = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  expect(harborText('harbor-plank', s)).toContain('rests on a low rack');
+  s.harbor = { ...s.harbor, plank: 'south', turn: 1 };
+  expect(harborText('harbor-plank', s)).toContain(
+    'at the south crossing, running north–south along the water',
+  );
+  s.harbor.turn = 0;
+  expect(harborText('harbor-plank', s)).toContain(
+    'turned east–west so both ends rest on dry stone',
+  );
+});
