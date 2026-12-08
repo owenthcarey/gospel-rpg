@@ -130,3 +130,15 @@ it('examines the loose mooring rope and the carried basket during preparations',
     }),
   ).toContain('The basket is in your hands.');
 });
+
+it('examines the landing bench and harbor cargo as they are', () => {
+  const find = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(find('landing-bench'), s)).toContain('rocks on a loose support');
+  s.life.bench = { ...s.life.bench, stage: 'complete', method: 'brace', cleared: true };
+  expect(examineText(find('landing-bench'), s)).toContain('steady on its mended support');
+  expect(examineText(find('harbor-jars'), s)).toContain('Jars waiting');
+  s.harbor = { ...s.harbor, cargo: { nets: true, jars: true } };
+  expect(examineText(find('harbor-nets'), s)).toContain('stowed in its bay');
+  expect(examineText(find('harbor-jars'), s)).toContain('stowed in their bay');
+});

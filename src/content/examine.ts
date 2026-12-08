@@ -131,6 +131,15 @@ export function examineText(place: Interactable, state?: GameState): string {
         'Rope for keeping a boat close to shore. A loose length trails across the stones.';
   } else if (place.id === 'supply-basket' && state && villagePresentation(state).carrying) {
     observation = 'An empty space beside the stall. The basket is in your hands.';
+  } else if (place.id === 'landing-bench' && state) {
+    observation = ['fitted', 'complete'].includes(state.life.bench.stage)
+      ? 'A low wooden bench beside the landing, steady on its mended support.'
+      : 'A low wooden bench beside the landing. It rocks on a loose support.';
+  } else if (place.id === 'harbor-nets' && state?.harbor.cargo.nets) {
+    observation = 'Fishing gear stowed in its bay, clear of the northern approach.';
+  } else if (place.id === 'harbor-jars' && state?.harbor.cargo.jars) {
+    observation =
+      'Jars stowed in their bay. A busy shore needs a little room, and now it has some.';
   } else if (place.id === 'nets' && state && villagePresentation(state).tookNet) {
     observation = state.inventory.includes('net')
       ? 'A drying rack with a gap where the mended net hung. The net is in your satchel.'

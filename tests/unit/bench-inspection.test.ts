@@ -80,7 +80,10 @@ for (const [method, source, item, otherSource] of [
         }
         expect(saved).toEqual(before);
         expect(lifeText(otherSource, saved)).toBe(lifeText(otherSource, initial));
-        for (const other of allInteractables.filter((p) => p.id !== source))
+        // The bench itself is described as repaired once fitted; nothing else changes.
+        for (const other of allInteractables.filter(
+          (p) => p.id !== source && p.id !== 'landing-bench',
+        ))
           expect(examineText(other, saved)).toBe(examineText(other, initial));
       });
     }
