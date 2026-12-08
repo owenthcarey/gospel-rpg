@@ -24,6 +24,11 @@ export interface Interactable extends Point {
 }
 /** A name that is already an action, such as Return to the lanes, takes no verb before it. */
 export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
+/** The verb the menus and prompts share: Talk-to a person, Inspect an object, Visit a place. */
+export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
+  namesAction(name)
+    ? ''
+    : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
 /** The classic menus name a thing bare, Water point rather than The water point. */
 export const menuName = (name: string) =>
   name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());

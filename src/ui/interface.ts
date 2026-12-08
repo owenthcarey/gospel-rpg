@@ -53,6 +53,7 @@ import {
   activeInteractables,
   menuName,
   namesAction,
+  interactionVerb,
   shoreline,
 } from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
@@ -954,7 +955,7 @@ export class Interface {
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
       if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : namesAction(person.name) ? '' : (person.verb?.replace('-', ' ') ?? 'Explore')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(person.name))}</span> ${icon('arrow')}`;
+        button.innerHTML = `<kbd>E</kbd> ${interactionVerb(person.kind, person.name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(person.name))}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {

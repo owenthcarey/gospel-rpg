@@ -479,7 +479,7 @@ export async function openDialogueNotice(page: Page) {
     };
   });
   expect(nearby).toMatchObject({ disabled: false, hidden: false, exposed: true });
-  expect(nearby.text).toContain('Speak with Simon');
+  expect(nearby.text).toContain('Talk to Simon');
   expect(nearby.width).toBeGreaterThan(0);
   expect(nearby.height).toBeGreaterThan(0);
   await page.mouse.click(nearby.x, nearby.y);

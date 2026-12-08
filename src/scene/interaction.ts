@@ -2,7 +2,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import { menuName, namesAction, type Interactable } from '../content/region';
+import { interactionVerb, menuName, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
@@ -20,10 +20,7 @@ import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
-export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
-  namesAction(name)
-    ? ''
-    : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
+export { interactionVerb };
 
 interface InteractionOptions {
   scene: Scene;
