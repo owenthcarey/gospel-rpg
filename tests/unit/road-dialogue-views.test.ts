@@ -74,3 +74,15 @@ describe('trail hints after one marker', () => {
     expect(trailHint(s)).toBe('One marker is recorded. The other is near water.');
   });
 });
+
+describe('the farm landmark before Tamar has asked', () => {
+  it('names Tamar only once her story has begun', () => {
+    const before = roadContext('farm-landmark', roadAt(roadStart(), 'farm-landmark'))?.body ?? '';
+    expect(before).toContain('Two pale stones mark the approach.');
+    expect(before).not.toContain('Tamar remembers');
+    const asked =
+      roadContext('farm-landmark', roadAt(roadAction(roadStart(), 'trail-accept'), 'farm-landmark'))
+        ?.body ?? '';
+    expect(asked).toContain('These are the details Tamar remembers.');
+  });
+});

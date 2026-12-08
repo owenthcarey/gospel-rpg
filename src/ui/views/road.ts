@@ -83,7 +83,7 @@ function roadProse(id: string, s: GameState): string {
               : '“Shall we follow the olives or take the open terraces?” Neri asks. “Either road will bring us to the gate.”'
             : '“I am going to Nain. Would you care to walk together? We can follow the olives or take the open terraces. Either road will bring us to the gate.”';
   if (id === 'farm-landmark')
-    return 'The shelter stands on dry ground. An olive trunk divides into two branches beside it. Two pale stones mark the approach. These are the details Tamar remembers.';
+    return `The shelter stands on dry ground. An olive trunk divides into two branches beside it. Two pale stones mark the approach.${t.stage === 'not-started' ? '' : ' These are the details Tamar remembers.'}`;
   if (id === 'lake-view')
     return 'The low land opens behind the road. A distant blue glimmer recalls the lake. This view and the compressed route are artistic interpretations, not a surveyed landscape or a precise travel itinerary.';
   if (id === 'adina')

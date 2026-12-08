@@ -27,3 +27,14 @@ describe('Ruth remembers which clues you have already seen', () => {
     );
   });
 });
+
+describe('the clues before Ruth has asked', () => {
+  it('do not name Ruth until her story has begun', () => {
+    const s = district();
+    expect(lifeText('thread-clue', s)).not.toContain('Ruth');
+    expect(lifeText('sewing-rest', s)).toContain('Someone in the village may be missing it.');
+    const asked = searching([]);
+    expect(lifeText('thread-clue', asked)).toContain('Ruth’s description');
+    expect(lifeText('sewing-rest', asked)).toContain('the pouch Ruth misplaced');
+  });
+});

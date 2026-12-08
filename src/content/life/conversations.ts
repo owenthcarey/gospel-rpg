@@ -24,6 +24,8 @@ export function lifeText(id: string, s: GameState): string | undefined {
         }`;
       return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or perhaps when I left my mending in Hannah’s bakehouse. I walked down to the shore afterward.” She would welcome help, whenever you have time.';
     case 'thread-clue':
+      if (thread.stage === 'not-started')
+        return 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes; on its own, it tells you little.';
       return thread.clues.includes('water')
         ? 'The deep blue thread remains caught on the low stone. You have remembered its color. The journal keeps it beside the other evidence.'
         : 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes. Ruth’s description gives this small trace a meaning; it is a clue to compare, not a conclusion by itself.';
@@ -36,6 +38,8 @@ export function lifeText(id: string, s: GameState): string | undefined {
         return 'This is the dry resting place where you found the pouch. You may set it back safely and recover it later; the clues and its identity will remain in your journal.';
       if (thread.stage === 'identified')
         return 'The pouch’s deep blue edging matches the water-point thread. The seam carries the same paired stitches as Ruth’s cloth. You have compared both details and can carry it back to her.';
+      if (thread.stage === 'not-started')
+        return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. Someone in the village may be missing it.';
       return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. It may be the pouch Ruth misplaced. Before taking it, remember the thread by the water point and the cloth in the bakehouse, then compare both details here.';
     case 'landing-bench':
       if (bench.stage === 'complete')
