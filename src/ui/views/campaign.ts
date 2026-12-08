@@ -196,3 +196,14 @@ export function carriedView(s: GameState): string {
   const nextDestination = next?.destination ?? next?.target;
   return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name[0]!.toUpperCase() + item.name.slice(1))}</h3><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}${next && !next.done ? `<div class="carried-next-step"><span class="eyebrow">${esc(next.title)}</span><p>${esc(next.text)}</p>${nextDestination !== item.target ? button('Find the next stop', 'travel', nextDestination) : ''}</div>` : ''}</div></article>`;
 }
+
+/** What the satchel asks next: the supply still to collect, or Simon once both are carried. */
+export function satchelReturn(state: GameState): string {
+  if (!state.inventory.length) return '';
+  const [text, id, label] = !state.inventory.includes('bread')
+    ? ['Miriam’s bread is still to collect at the market stall.', 'miriam', 'Find Miriam']
+    : !state.inventory.includes('net')
+      ? ['The mended net still waits on the drying rack by the shore.', 'nets', 'Find the net']
+      : ['Bring these supplies to Simon by the boats.', 'simon', 'Find Simon'];
+  return `<div class="satchel-return"><p>${text}</p><button class="secondary-button" data-action="travel" data-value="${id}">${label} ${icon('arrow')}</button></div>`;
+}

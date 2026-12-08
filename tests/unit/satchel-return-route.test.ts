@@ -4,8 +4,8 @@ import { parseSave } from '../../src/persistence/schema';
 import { campaignGoal, localTarget } from '../../src/game/campaign/objectives';
 import { routePlan } from '../../src/game/connection/routes';
 import { transition } from '../../src/game/quest';
-import { carriedView } from '../../src/ui/views/campaign';
-import type { GameState } from '../../src/game/types';
+import { carriedView, satchelReturn } from '../../src/ui/views/campaign';
+import { newGame, type GameState } from '../../src/game/types';
 import { action, district, gateway } from '../helpers/campaign';
 import { galileeAction } from '../helpers/galilee';
 import { roadStart } from '../helpers/road';
@@ -162,5 +162,25 @@ describe('Satchel return and task destinations', () => {
     const state = roadStart();
     expect(state.campaign.carrying).toBeNull();
     expect(unchangedView(state)).toBe('');
+  });
+});
+
+describe('The satchel’s first errand', () => {
+  const gathering = (...items: ('net' | 'bread')[]) => {
+    let state = transition(newGame(), { type: 'accept-quest' });
+    for (const item of items) state = transition(state, { type: 'collect', item });
+    return state;
+  };
+  it('points to the supply still to collect before sending the traveler to Simon', () => {
+    expect(satchelReturn(gathering())).toBe('');
+    const net = satchelReturn(gathering('net'));
+    expect(destinations(net)).toEqual(['miriam']);
+    expect(net).toContain('Miriam’s bread is still to collect');
+    const bread = satchelReturn(gathering('bread'));
+    expect(destinations(bread)).toEqual(['nets']);
+    expect(bread).toContain('The mended net still waits');
+    const both = satchelReturn(gathering('net', 'bread'));
+    expect(destinations(both)).toEqual(['simon']);
+    expect(both).toContain('Bring these supplies to Simon');
   });
 });
