@@ -2502,8 +2502,10 @@
 }
 
 /* Dialogue takes the chatbox's place at the foot of the world's left side, as in the classic
-   frame, and leaves the side tabs beside it clear rather than covering half of them. */
+   frame, and leaves the side tabs beside it clear rather than covering half of them. A thing's
+   narration, such as the drying rack's, stands there too, as a person's words do. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .dialogue-overlay .dialogue-box,
   :root #ui .conversation-overlay .dialogue-box,
   :root #ui .conversation-overlay .conversation-context {
     left: 0;
@@ -2511,6 +2513,14 @@
     bottom: 0;
     transform: none;
     width: min(780px, calc(100vw - 340px));
+  }
+}
+
+/* The nearby prompt stood half behind a thing's docked narration; it answers again when the
+   narration closes, as it does after a person's words. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui:has(#overlay.dialogue-overlay) .bottom-center {
+    visibility: hidden;
   }
 }
 
