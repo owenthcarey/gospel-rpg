@@ -80,6 +80,17 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   // The item is a sprite alone, named for screen readers and in its tooltip.
   await expect(page.locator('.satchel-slot h3')).toHaveCSS('width', '1px');
   await expect(page.locator('.satchel-slot-button')).toHaveAccessibleName(/Barley loaves/);
+  // The errand's next stop fits whole in the tab's fixed frame, its button clear of the tabs.
+  const fit = await panel.evaluate((box) => {
+    const body = box.querySelector('.panel-body')!;
+    const button = box.querySelector('.satchel-return button')!.getBoundingClientRect();
+    return {
+      overflow: body.scrollHeight - body.clientHeight,
+      clearance: document.querySelector('.toolbar')!.getBoundingClientRect().top - button.bottom,
+    };
+  });
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.clearance).toBeGreaterThan(0);
 });
 
 /**

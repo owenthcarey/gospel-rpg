@@ -1137,10 +1137,20 @@
   :root #ui .satchel-surface .carried-object button .icon {
     color: inherit;
   }
+  /* The errand's next stop and its button share one row, so the tab's fixed frame keeps the
+     button whole above the tabs rather than half behind them. */
   :root #ui .satchel-surface .satchel-return {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
+  }
+  :root #ui .satchel-surface .satchel-return p {
+    flex: 1;
+    margin: 0;
+  }
+  :root #ui .satchel-surface .satchel-return .secondary-button {
+    flex: none;
+    width: auto;
   }
 }
 
