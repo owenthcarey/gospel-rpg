@@ -19,6 +19,13 @@ describe('road dialogues', () => {
     expect(tamar).not.toContain('Compare with Tamar');
     expect(count(tamar, 'interpretation-feedback')).toBe(1);
   });
+  it('does not quote Tamar’s recollection beneath her saying it', () => {
+    const s = roadAction(roadStart(), 'trail-accept');
+    const tamar = roadContext('tamar', s)!.body;
+    expect(count(tamar, 'two pale stones stood together')).toBe(0);
+    expect(count(tamar, 'Two pale stones stood together')).toBe(1);
+    expect(trailEvidenceView(s)).toContain('<blockquote>');
+  });
   it('does not offer to find Neri while talking with him', () => {
     const s = roadAction(roadStart(), 'company-accept');
     expect(s.road.company.stage).not.toBe('not-started');
