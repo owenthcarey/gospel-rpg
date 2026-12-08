@@ -85,12 +85,7 @@ export function distance(a: Point, b: Point): number {
 export function findPath(grid: WalkGrid, from: Point, to: Point): Point[] {
   const start = grid.nearest(from, 2);
   if (!start) return [];
-  // Scenery past the edge of the walkable ground is brought in to that edge, so the click
-  // walks as far toward it as the ground allows.
-  const target = grid.cell({
-    x: Math.min(grid.max, Math.max(grid.min, to.x)),
-    z: Math.min(grid.max, Math.max(grid.min, to.z)),
-  });
+  const target = grid.cell(to);
   const goals = new Map<string, { point: Point; distance: number }>();
   // A blocked click can have equally near cells on opposite sides of a building.
   // Keep their reachability and travel cost until the search can choose a useful side.

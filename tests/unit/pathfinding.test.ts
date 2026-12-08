@@ -50,9 +50,10 @@ describe('walkability and A*', () => {
       ),
     ).toEqual([]);
   });
-  it('walks to the edge of the ground toward scenery past it', () => {
+  it('walks to the edge of the ground toward scenery just past it, as far as ten cells out', () => {
     const grid = new WalkGrid([], (p) => Math.abs(p.x) < 15 && Math.abs(p.z) < 15, -16, 16);
-    expect(findPath(grid, { x: 0, z: 0 }, { x: 25, z: 12 }).at(-1)).toEqual({ x: 14, z: 12 });
+    expect(findPath(grid, { x: 0, z: 0 }, { x: 24, z: 12 }).at(-1)).toEqual({ x: 14, z: 12 });
+    expect(findPath(grid, { x: 0, z: 0 }, { x: 26, z: 12 })).toEqual([]);
   });
   it('chooses the shortest approach among equally near sides of a blocked destination', () => {
     const grid = new WalkGrid([{ x: 0, z: 0, width: 2, depth: 2 }]);
