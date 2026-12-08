@@ -1379,7 +1379,7 @@ export function measureHullOptions({ boatName }: { boatName: string }) {
     );
     return nodes.length === 1 ? nodes[0] : undefined;
   };
-  const visit = namedOption('Visit ' + boatName);
+  const visit = namedOption('Board ' + boatName);
   const examine = namedOption('Examine ' + boatName);
   const exposed = (node?: Element) => {
     if (!(node instanceof HTMLButtonElement) || node.disabled || node.closest('[inert]'))

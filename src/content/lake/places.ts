@@ -9,6 +9,7 @@ export const lakeGateways: readonly Gateway[] = BERTHS.flatMap((berth) => [
     id: 'board-' + berth,
     name: 'Lake boat',
     role: 'Board · Steer or choose a map destination',
+    verb: 'Board',
     kind: 'place' as const,
     ...LANDINGS[berth].land,
     from: berth,
