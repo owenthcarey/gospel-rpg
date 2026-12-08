@@ -15,7 +15,13 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ? 'Ruth recognizes the blue edging in your hands. “You found it. Those two little stitches are mine.”'
           : 'Ruth listens as you describe the matching thread and paired stitches. “That does sound like mine. I will be here when you bring it.”';
       if (thread.stage === 'searching')
-        return '“I paused at the water point, left some mending with Hannah, and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” Both clues can be remembered in your journal.';
+        return `“I paused at the water point, left some mending with Hannah, and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” ${
+          thread.clues.length === 2
+            ? 'You have seen both: the blue thread by the water point and the paired stitches on her cloth. The shore is the place left to look.'
+            : thread.clues.length
+              ? `You have already seen ${thread.clues.includes('water') ? 'the blue thread by the water point' : 'the paired stitches on her cloth'}. ${thread.clues.includes('water') ? 'Her mending in the bakehouse' : 'The water point'} may tell you the rest.`
+              : 'Both clues can be remembered in your journal.'
+        }`;
       return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or perhaps when I left my mending in Hannah’s bakehouse. I walked down to the shore afterward.” She would welcome help, whenever you have time.';
     case 'thread-clue':
       return thread.clues.includes('water')
