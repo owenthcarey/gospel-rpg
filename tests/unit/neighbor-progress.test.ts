@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { neighborhoodText } from '../../src/content/campaign/conversations';
 import { district } from '../helpers/campaign';
+import { contextView } from '../../src/ui/views/campaign';
 import type { GameState } from '../../src/game/types';
 
 function table(
@@ -146,5 +147,35 @@ describe('Ruth and Hannah look toward the finished table', () => {
     s.campaign.table.location = 'bakehouse';
     expect(neighborhoodText('ruth', s)).toContain('Ruth smiles toward the bakehouse.');
     expect(neighborhoodText('hannah', s)).toContain('Hannah glances toward the table.');
+  });
+});
+
+describe('The note beneath a conversation with nothing left to choose', () => {
+  const note = (id: string, s: GameState) =>
+    contextView(id, s)!.body.match(/<p class="content-note">([^<]*)<\/p>/)?.[1];
+
+  it('names the step still ahead on a walk with Amos, not the one behind', () => {
+    const s = district();
+    s.campaign.walk.stage = 'walking';
+    s.campaign.walk.route = 'outer';
+    expect(note('amos', s)).toBe('Reach the courtyard together.');
+    s.campaign.walk.stage = 'complete';
+    expect(note('amos', s)).toBeUndefined();
+  });
+
+  it('says nothing stale once a story is finished', () => {
+    const s = district();
+    s.life.thread = { ...s.life.thread, stage: 'complete' };
+    s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
+    for (const id of ['thread-clue', 'cloth-clue', 'sewing-rest', 'bread-shelf', 'jug-shelf'])
+      expect(note(id, s), id).toBeUndefined();
+    expect(note('water-point', s) ?? '').not.toContain('Carry the empty jug');
+    expect(note('bakehouse-table', s)).toBeUndefined();
+  });
+
+  it('still says what comes first before a story begins', () => {
+    const s = district();
+    expect(note('thread-clue', s)).toBe('First speak with Ruth about her missing sewing pouch.');
+    expect(note('bread-shelf', s)).toBe('Choose a table and set down anything in your hands.');
   });
 });

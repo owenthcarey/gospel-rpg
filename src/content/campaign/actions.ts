@@ -14,6 +14,8 @@ export interface WorldAction {
   available: (s: GameState) => boolean;
   requirement: string;
   visible?: (s: GameState) => boolean;
+  /** Already behind the traveler: its requirement no longer says what to do next. */
+  done?: (s: GameState) => boolean;
   motion?: ActionMotion;
   needsFreeHands?: boolean;
 }
@@ -22,6 +24,7 @@ const preparingTable = (s: GameState) =>
   s.campaign.table.stage === 'preparing' && s.campaign.table.location !== null;
 const tableAt = (s: GameState, location: string) =>
   preparingTable(s) && s.campaign.table.location === location;
+const tableDone = (s: GameState) => s.campaign.table.stage === 'complete';
 const after = (s: GameState) => s.campaign.roof.stage === 'aftermath';
 export const worldActions: readonly WorldAction[] = [
   ...lifeActions,
@@ -33,6 +36,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Mark 2:1–12 · Your place is saved at each scene.',
     available: (s) => ['exploring', 'witnessing'].includes(s.campaign.roof.stage),
     requirement: 'Available during Chapter II. Neighborhood help is optional.',
+    done: (s) => ['aftermath', 'complete'].includes(s.campaign.roof.stage),
   },
   {
     id: 'after-ruth',
@@ -42,6 +46,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Ruth’s company remembered.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('ruth'),
     requirement: 'After witnessing the account.',
+    done: (s) => s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('ruth'),
   },
   {
     id: 'after-hannah',
@@ -51,6 +56,8 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Hannah’s words remembered.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('hannah'),
     requirement: 'After witnessing the account.',
+    done: (s) =>
+      s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('hannah'),
   },
   {
     id: 'after-house',
@@ -60,6 +67,8 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'The room is remembered in your journal.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('house'),
     requirement: 'After witnessing the account.',
+    done: (s) =>
+      s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('house'),
   },
   {
     id: 'walk-accept',
@@ -69,6 +78,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'A way together · Choose the passage or outer lane.',
     available: (s) => s.campaign.walk.stage === 'not-started',
     requirement: 'Amos is waiting by the water point.',
+    done: (s) => s.campaign.walk.stage !== 'not-started',
   },
   {
     id: 'walk-passage',
@@ -78,6 +88,8 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Borrow the handcart handle from the bakehouse to open the passage.',
     available: (s) => s.campaign.walk.stage === 'invited' && !s.campaign.walk.route,
     requirement: 'First offer Amos your company.',
+    done: (s) =>
+      !!s.campaign.walk.route || !['not-started', 'invited'].includes(s.campaign.walk.stage),
   },
   {
     id: 'walk-outer',
@@ -87,6 +99,8 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'The outer lane · Return to Amos when you are ready to walk.',
     available: (s) => s.campaign.walk.stage === 'invited' && !s.campaign.walk.route,
     requirement: 'First offer Amos your company.',
+    done: (s) =>
+      !!s.campaign.walk.route || !['not-started', 'invited'].includes(s.campaign.walk.stage),
   },
   {
     id: 'borrow-handle',
@@ -117,6 +131,7 @@ export const worldActions: readonly WorldAction[] = [
       s.campaign.walk.stage === 'invited' &&
       (s.campaign.walk.route === 'outer' || s.campaign.walk.gateOpen),
     requirement: 'Choose a route; clear the cart if taking the passage.',
+    done: (s) => ['walking', 'arrived', 'complete'].includes(s.campaign.walk.stage),
   },
   {
     id: 'walk-finish',
@@ -126,6 +141,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'A way together complete · Amos is at home in the courtyard.',
     available: (s) => s.campaign.walk.stage === 'arrived',
     requirement: 'Reach the courtyard together.',
+    done: (s) => s.campaign.walk.stage === 'complete',
   },
   {
     id: 'table-accept',
@@ -135,6 +151,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Choose the courtyard or the bakehouse table.',
     available: (s) => s.campaign.table.stage === 'not-started',
     requirement: 'Hannah has bread to share.',
+    done: (s) => s.campaign.table.stage !== 'not-started',
   },
   {
     id: 'table-courtyard',
@@ -144,6 +161,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'A table in the courtyard · Bring bread and water in either order.',
     available: (s) => s.campaign.table.stage === 'preparing' && !s.campaign.table.location,
     requirement: 'Accept Hannah’s invitation first.',
+    done: (s) => !!s.campaign.table.location || tableDone(s),
   },
   {
     id: 'table-bakehouse',
@@ -153,6 +171,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'A table in the bakehouse · Bring bread and water in either order.',
     available: (s) => s.campaign.table.stage === 'preparing' && !s.campaign.table.location,
     requirement: 'Accept Hannah’s invitation first.',
+    done: (s) => !!s.campaign.table.location || tableDone(s),
   },
   {
     id: 'take-bread',
@@ -163,6 +182,7 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('bread') && freeHands(s),
     requirement: 'Choose a table and set down anything in your hands.',
+    done: tableDone,
   },
   {
     id: 'take-jug',
@@ -173,6 +193,7 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('water') && freeHands(s),
     requirement: 'Choose a table and set down anything in your hands.',
+    done: tableDone,
   },
   {
     id: 'fill-jug',
@@ -182,6 +203,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Jug filled · Take it to your chosen table.',
     available: (s) => s.campaign.carrying === 'empty-jug',
     requirement: 'Carry the empty jug from the bakehouse shelf.',
+    done: tableDone,
   },
   ...(['courtyard', 'bakehouse'] as const).flatMap((location) =>
     (['bread', 'water'] as const).map((item) => ({
@@ -199,6 +221,7 @@ export const worldActions: readonly WorldAction[] = [
         s.campaign.carrying === (item === 'bread' ? 'bread-basket' : 'water-jug') &&
         !s.campaign.table.delivered.includes(item),
       requirement: 'Bring ' + item + ' to the table you chose with Hannah.',
+      done: tableDone,
     })),
   ),
   {
@@ -210,6 +233,7 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       s.campaign.table.stage === 'preparing' && s.campaign.table.delivered.length === 2,
     requirement: 'Place bread and water on your chosen table.',
+    done: tableDone,
   },
   {
     id: 'return-bread',
@@ -219,6 +243,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'The bread is safe on the shelf. You can carry it again later.',
     available: (s) => s.campaign.carrying === 'bread-basket',
     requirement: 'While carrying the bread basket.',
+    done: tableDone,
   },
   {
     id: 'return-jug',
@@ -228,6 +253,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'The jug is back on the shelf. Fill it again when you are ready.',
     available: (s) => ['empty-jug', 'water-jug'].includes(s.campaign.carrying ?? ''),
     requirement: 'While carrying a jug.',
+    done: tableDone,
   },
   {
     id: 'return-handle',
