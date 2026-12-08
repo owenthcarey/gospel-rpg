@@ -106,3 +106,17 @@ describe('the tool shelf follows the handcart handle', () => {
     expect(neighborhoodText('tool-shelf', s)).toContain('the passage stays open');
   });
 });
+
+describe('Hannah after the roof account', () => {
+  it('keeps her reflection for the aftermath and the table work after it', () => {
+    const s = table(['bread']);
+    s.campaign.roof = { ...s.campaign.roof, stage: 'aftermath' };
+    expect(neighborhoodText('hannah', s)).toContain('the room before, and the room after');
+    s.campaign.roof = { ...s.campaign.roof, stage: 'complete' };
+    expect(neighborhoodText('hannah', s)).toContain('The bread is already there.');
+    s.campaign.table = { stage: 'preparing', location: null, delivered: [] };
+    expect(neighborhoodText('hannah', s)).toContain('choose the place');
+    s.campaign.table = { stage: 'not-started', location: null, delivered: [] };
+    expect(neighborhoodText('hannah', s)).toContain('the room before, and the room after');
+  });
+});

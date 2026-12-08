@@ -43,12 +43,8 @@ export function neighborhoodText(id: string, s: GameState): string {
         '. “Bread and water, and a place to stop. That is a welcome I know how to make.”' +
         (roofReturned(s) ? ' The afternoon holds a quiet amazement.' : ' The oven is cooling.')
       );
-    if (roofReturned(s))
-      return (
-        'Hannah sets down a cloth. “I keep thinking of the room before, and the room after. I have no clever words for it. Will you sit for a moment?” Her response is an imagined conversation, not a quotation from the Gospel.' +
-        prior
-      );
-    if (c.table.stage === 'preparing' && c.table.location) {
+    // The table's progress answers first, except in the hour just after the roof account.
+    if (c.table.stage === 'preparing' && c.table.location && c.roof.stage !== 'aftermath') {
       const has = (item: 'bread' | 'water') => c.table.delivered.includes(item);
       const bread = has('bread')
         ? ''
@@ -71,6 +67,11 @@ export function neighborhoodText(id: string, s: GameState): string {
             : 'Bread and water, both in place. Tell me when you are ready to call it done.';
       return `“The ${c.table.location} table it is,” Hannah says. “${need}”`;
     }
+    if (roofReturned(s) && (c.roof.stage === 'aftermath' || c.table.stage === 'not-started'))
+      return (
+        'Hannah sets down a cloth. “I keep thinking of the room before, and the room after. I have no clever words for it. Will you sit for a moment?” Her response is an imagined conversation, not a quotation from the Gospel.' +
+        prior
+      );
     return '“There is bread on the shelf and an empty jug opposite it,” Hannah says. “We could set a table here, or out in the courtyard. If you would like to help, choose the place. Bring bread and water in whichever order suits your walk.”';
   }
   if (id === 'ruth' && c.table.stage === 'complete')
