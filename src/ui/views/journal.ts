@@ -1,6 +1,6 @@
 import type { GameState } from '../../game/types';
 import type { StoryTrack } from '../../game/campaign/types';
-import { STORY_TRACKS } from '../../game/campaign/types';
+import { REGISTER_ORDER } from './connection';
 import { chapters } from '../../content/campaign/chapters';
 import { journalEntries } from '../../content/story';
 import { lifeJournal } from '../../content/life/journal';
@@ -17,7 +17,7 @@ export const JOURNAL_CATEGORIES = ['overview', 'stories', 'people', 'places', 'm
 export type JournalCategory = (typeof JOURNAL_CATEGORIES)[number];
 export type JournalFilter = 'all' | StoryTrack;
 export function journalToolbar(category: JournalCategory, filter: JournalFilter): string {
-  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${STORY_TRACKS.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}`;
+  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${REGISTER_ORDER.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}`;
 }
 export function journalTrack(id: string): StoryTrack {
   if (id.startsWith('harbor-')) return 'harbor';

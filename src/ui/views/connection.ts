@@ -25,8 +25,10 @@ const button = (label: string, action: string, value = '', disabled = false) =>
 export function statusToolbar(status: StoryStatusFilter): string {
   return `<nav class="story-status-tabs" aria-label="Story status">${STORY_STATUSES.map((id) => `<button class="secondary-button" data-action="journal-status" data-value="${id}" aria-pressed="${id === status}">${id === 'all' ? 'All statuses' : id === 'active' ? 'Active' : id === 'available' ? 'Available' : 'Completed'}</button>`).join('')}</nav>`;
 }
+/** The register reads in journey order: the way home closes it, after Chapter IV. */
+export const REGISTER_ORDER = [...STORY_TRACKS.filter((id) => id !== 'home'), 'home' as const];
 export function statusStories(s: GameState, status: StoryStatusFilter, filter: string): string {
-  const ids = STORY_TRACKS.filter(
+  const ids = REGISTER_ORDER.filter(
     (id) =>
       (filter === 'all' || filter === id) &&
       (status === 'all' ||
