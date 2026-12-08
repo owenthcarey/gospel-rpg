@@ -91,7 +91,11 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: w.stage === 'complete',
-      reached: { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[w.stage],
+      // A chosen route finishes the first step before the walk begins.
+      reached:
+        w.stage === 'invited' && w.route
+          ? 1
+          : { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[w.stage],
       steps: [
         'Offer company and choose a route',
         'Walk at Amos’s pace',

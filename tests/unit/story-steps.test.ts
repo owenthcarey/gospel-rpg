@@ -127,4 +127,24 @@ describe('story steps', () => {
     expect(placed(2)).toBe(1);
     expect(placed(0)).toBe(2);
   });
+
+  it('crosses off choosing a route before the walk with Amos or Neri begins', () => {
+    const [, saved] = saves.find(([name]) => name === 'v7-road-complete.json')!;
+    const amos = (route: 'passage' | null) =>
+      campaignGoal({
+        ...saved,
+        tracking: 'neighbors',
+        campaign: { ...saved.campaign, walk: { ...saved.campaign.walk, stage: 'invited', route } },
+      })!.reached;
+    expect(amos(null)).toBe(0);
+    expect(amos('passage')).toBe(1);
+    const neri = (route: 'shade' | null) =>
+      campaignGoal({
+        ...saved,
+        tracking: 'company',
+        road: { ...saved.road, company: { ...saved.road.company, stage: 'invited', route } },
+      })!.reached;
+    expect(neri(null)).toBe(0);
+    expect(neri('shade')).toBe(1);
+  });
 });

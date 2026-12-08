@@ -94,7 +94,11 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       text,
       target: c.stage === 'walking' && c.region === s.region ? 'neri-meeting' : 'neri',
       done: c.stage === 'complete',
-      reached: { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[c.stage],
+      // A chosen route finishes the first step before the walk begins.
+      reached:
+        c.stage === 'invited' && c.route
+          ? 1
+          : { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[c.stage],
       steps: [
         'Choose a route with Neri',
         'Meet at each turn and doorway together',
