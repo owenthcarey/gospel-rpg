@@ -26,8 +26,9 @@ test('typing in the chatbox speaks overhead without moving or interacting', asyn
   await page.keyboard.press('Enter');
   await expect(chat).toHaveValue('');
   await expect(page.locator('.traveler-speech')).toBeVisible();
-  await expect(page.locator('.traveler-speech')).toHaveText('wasd e Peace to you');
-  await expect(page.locator('.chat-log .chat-said').last()).toHaveText('wasd e Peace to you');
+  // As the classic chat did, the first letter of what is said is raised to a capital.
+  await expect(page.locator('.traveler-speech')).toHaveText('Wasd e Peace to you');
+  await expect(page.locator('.chat-log .chat-said').last()).toHaveText('Wasd e Peace to you');
   // Public shows only what was said aloud; Game shows only the game's own lines.
   const lines = page.getByRole('group', { name: 'Chat lines' });
   const log = page.locator('.chat-log');

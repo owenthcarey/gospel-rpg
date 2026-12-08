@@ -1,3 +1,4 @@
+import { spokenLine } from './speech';
 import { harborContext, harborSummary } from './views/harbor';
 import { audioSettings, musicPanel, volumePercent } from './views/audio';
 import { journeyOverview, workSurface } from './views/exploration';
@@ -1362,7 +1363,7 @@ export class Interface {
   }
   /** The traveler says a line aloud: it joins the chatbox and floats overhead for a while. */
   say(text: string): void {
-    const line = text.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const line = spokenLine(text);
     if (!line) return;
     this.messageHistory.add('Traveler: ' + line, 'story', true);
     this.renderChat();
