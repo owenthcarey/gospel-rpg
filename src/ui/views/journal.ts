@@ -56,6 +56,50 @@ export function threadEvidence(s: GameState): string {
   const returned = s.life.thread.stage === 'returned';
   return `<section class="thread-evidence" aria-label="Investigation evidence"><h3>Ruth’s pouch · Evidence</h3><p>Ruth remembers blue edging and two short stitches together. ${s.life.thread.stage === 'complete' ? 'Ruth’s pouch is beside her. Your chosen memory remains in the journal.' : returned ? 'Ruth has her pouch again. Return to her to choose what to remember.' : 'Compare both details before claiming the pouch.'}</p>${(['water', 'cloth'] as const).map((id) => `<article><h4>${id === 'water' ? 'Color · Water point' : 'Stitch · Bakehouse cloth'}</h4><p>${s.life.thread.clues.includes(id) ? esc(lifeJournal['thread-clue-' + id]!.text) : 'Not yet examined.'}</p><button class="text-button" data-action="travel" data-value="${id === 'water' ? 'thread-clue' : 'cloth-clue'}">${s.life.thread.clues.includes(id) ? 'Return to' : 'Find'} this clue</button></article>`).join('')}<button class="secondary-button" data-action="travel" data-value="${returned ? 'ruth' : 'sewing-rest'}">${s.life.thread.stage === 'complete' ? 'Visit the shore resting place again' : returned ? 'Return to Ruth' : 'Find the shore resting place'}</button></section>`;
 }
+/** A neighbour's directory line once the story shared with them is finished. */
+function rememberedWith(id: string, s: GameState): string | undefined {
+  const lines: Record<string, [boolean, string]> = {
+    ruth: [
+      s.life.thread.stage === 'complete',
+      'Her pouch is safe beside her. Your shared memory is kept.',
+    ],
+    miriam: [
+      s.life.bench.stage === 'complete',
+      'Miriam remembers the useful seat beside the landing.',
+    ],
+    amos: [
+      s.campaign.walk.stage === 'complete',
+      'Your walk is remembered. Amos remains in the courtyard.',
+    ],
+    hannah: [
+      s.campaign.table.stage === 'complete',
+      `Bread and water remain on the ${s.campaign.table.location} table you prepared with her.`,
+    ],
+    ezra: [
+      s.villageStory === 'complete',
+      'Your morning in the village is remembered. Ezra keeps a seat in the shade.',
+    ],
+    eliab: [
+      s.harbor.stage === 'complete',
+      `The ${s.harbor.plank} crossing stays clear at his landing.`,
+    ],
+    tamar: [
+      s.road.trail.stage === 'complete',
+      'Her resting place is found again. Your memory of it is kept.',
+    ],
+    neri: [
+      s.road.company.stage === 'complete',
+      'Your walk to Nain is remembered. Neri rests in the courtyard.',
+    ],
+    leah: [
+      s.galilee.shelter.stage === 'complete',
+      'Travelers use the resting place you prepared with her.',
+    ],
+    joel: [s.lake.trail.stage === 'complete', 'The sheltered way across the lake is remembered.'],
+  };
+  const line = lines[id];
+  return line?.[0] ? line[1] : undefined;
+}
 export function journalPeople(s: GameState): string {
   const seen = new Set<string>();
   return `<p class="panel-lead directory-lead">People in the places you know. Their destinations follow the paths between regions.</p><div class="journal-directory">${allInteractables
@@ -68,14 +112,7 @@ export function journalPeople(s: GameState): string {
     })
     .map((p) => {
       const departed = hasReturned(s.episode) && ['simon', 'jesus', 'james', 'john'].includes(p.id);
-      const detail =
-        p.id === 'ruth' && s.life.thread.stage === 'complete'
-          ? 'Her pouch is safe beside her. Your shared memory is kept.'
-          : p.id === 'miriam' && s.life.bench.stage === 'complete'
-            ? 'Miriam remembers the useful seat beside the landing.'
-            : p.id === 'amos' && s.campaign.walk.stage === 'complete'
-              ? 'Your walk is remembered. Amos remains in the courtyard.'
-              : p.role;
+      const detail = rememberedWith(p.id, s) ?? p.role;
       const head =
         p.asset && isActorAsset(p.asset)
           ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`

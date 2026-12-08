@@ -120,3 +120,19 @@ describe('Hannah after the roof account', () => {
     expect(neighborhoodText('hannah', s)).toContain('the room before, and the room after');
   });
 });
+
+describe('the people directory remembers every finished story', () => {
+  it('gives the neighbours of finished stories their own remembered line', async () => {
+    const { journalPeople } = await import('../../src/ui/views/journal');
+    const s = district();
+    expect(journalPeople(s)).not.toContain('you prepared with her');
+    s.campaign.table = { stage: 'complete', location: 'bakehouse', delivered: ['bread', 'water'] };
+    s.campaign.visited = { ...s.campaign.visited, bakehouse: { x: 0, z: 0 } };
+    s.villageStory = 'complete';
+    s.harbor = { ...s.harbor, stage: 'complete', plank: 'north' };
+    const html = journalPeople(s);
+    expect(html).toContain('Bread and water remain on the bakehouse table you prepared with her.');
+    expect(html).toContain('Ezra keeps a seat in the shade.');
+    expect(html).toContain('The north crossing stays clear at his landing.');
+  });
+});
