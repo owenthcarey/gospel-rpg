@@ -360,6 +360,11 @@ describe('world and journal continuity', () => {
     expect(journalPeople(s)).toContain('Her pouch is safe beside her');
     expect(journalPeople(returnedShore())).not.toContain('Find Jesus');
     expect(journalPeople(returnedShore())).not.toContain('Find Simon');
+    // Each who has gone on reads as themselves, not as the fishermen together.
+    expect(journalPeople(returnedShore())).toContain(
+      'Jesus has gone on, and the fishermen with him.',
+    );
+    expect(journalPeople(returnedShore())).toContain('Simon has left the boats to follow Jesus.');
     expect(journalPlaces(s)).toContain('data-value="hannah"');
     const oldPosition = { ...s.campaign.walk.position };
     lifePresentation(s);
