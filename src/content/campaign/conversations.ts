@@ -44,6 +44,29 @@ export function neighborhoodText(id: string, s: GameState): string {
         'Hannah sets down a cloth. “I keep thinking of the room before, and the room after. I have no clever words for it. Will you sit for a moment?” Her response is an imagined conversation, not a quotation from the Gospel.' +
         prior
       );
+    if (c.table.stage === 'preparing' && c.table.location) {
+      const has = (item: 'bread' | 'water') => c.table.delivered.includes(item);
+      const bread = has('bread')
+        ? ''
+        : c.carrying === 'bread-basket'
+          ? 'the bread is in your hands'
+          : 'the bread waits on the shelf';
+      const water = has('water')
+        ? ''
+        : c.carrying === 'water-jug'
+          ? 'the filled jug is in your hands'
+          : c.carrying === 'empty-jug'
+            ? 'the jug in your hands still needs filling at the water point'
+            : 'the jug still needs filling at the water point';
+      const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+      const need =
+        bread && water
+          ? `${cap(bread)}, and ${water}. Bring them in whichever order suits your walk.`
+          : bread || water
+            ? `The ${bread ? 'water' : 'bread'} is already there. ${cap(bread || water)}.`
+            : 'Bread and water, both in place. Tell me when you are ready to call it done.';
+      return `“The ${c.table.location} table it is,” Hannah says. “${need}”`;
+    }
     return '“There is bread on the shelf and an empty jug opposite it,” Hannah says. “We could set a table here, or out in the courtyard. If you would like to help, choose the place. Bring bread and water in whichever order suits your walk.”';
   }
   if (id === 'ruth' && c.table.stage === 'complete')
