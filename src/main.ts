@@ -567,6 +567,16 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
                     ? 'Screen moved. Check the approach when you are ready.'
                     : (action.notice ?? 'Your work is saved.');
       }
+      // Taking a supply in hand ends the work here: the next step is wherever it is carried.
+      const done = action.event;
+      const pickedUp =
+        state !== oldState &&
+        done.type === 'galilee-action' &&
+        galileeActions.find((a) => a.id === done.id)?.motion === 'PickUp';
+      if (pickedUp) {
+        await close();
+        return;
+      }
       refreshWork();
       if (action.event.type === 'journey') {
         await close();

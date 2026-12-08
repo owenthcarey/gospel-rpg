@@ -268,7 +268,9 @@ export function galileeInReach(s: GameState, target: string): boolean {
 export function galileeBlocker(s: GameState, action: GalileeAction): string | undefined {
   if (s.campaign.roof.stage !== 'complete') return 'Complete Through the Roof to reach the road.';
   if (action.freeHands && s.campaign.carrying)
-    return 'Your hands are occupied. Use the satchel to find this object’s return point.';
+    return s.campaign.carrying.startsWith('rest-')
+      ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`
+      : 'Your hands are occupied. Open the satchel to see where what you carry belongs.';
   if (!action.available(s)) return action.requirement;
   if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
 }
