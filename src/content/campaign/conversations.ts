@@ -39,7 +39,7 @@ export function neighborhoodText(id: string, s: GameState): string {
     if (c.table.stage === 'complete')
       return (
         'Hannah glances toward the ' +
-        c.table.location +
+        (c.table.location === 'bakehouse' ? 'table' : c.table.location) +
         '. “Bread and water, and a place to stop. That is a welcome I know how to make.”' +
         (roofReturned(s) ? ' The afternoon holds a quiet amazement.' : ' The oven is cooling.')
       );
@@ -77,7 +77,7 @@ export function neighborhoodText(id: string, s: GameState): string {
   if (id === 'ruth' && c.table.stage === 'complete')
     return (
       'Ruth smiles toward the ' +
-      c.table.location +
+      (c.table.location === 'courtyard' ? 'table' : c.table.location) +
       '. “You have made a place for us. I will sit there when the afternoon is quiet.”' +
       (roofReturned(s)
         ? ' She leaves room for you to reflect on the account together.'

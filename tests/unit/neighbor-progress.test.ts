@@ -136,3 +136,15 @@ describe('the people directory remembers every finished story', () => {
     expect(html).toContain('The north crossing stays clear at his landing.');
   });
 });
+
+describe('Ruth and Hannah look toward the finished table', () => {
+  it('say “the table” when it stands where they are', () => {
+    const s = district();
+    s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
+    expect(neighborhoodText('ruth', s)).toContain('Ruth smiles toward the table.');
+    expect(neighborhoodText('hannah', s)).toContain('Hannah glances toward the courtyard.');
+    s.campaign.table.location = 'bakehouse';
+    expect(neighborhoodText('ruth', s)).toContain('Ruth smiles toward the bakehouse.');
+    expect(neighborhoodText('hannah', s)).toContain('Hannah glances toward the table.');
+  });
+});
