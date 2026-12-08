@@ -34,6 +34,14 @@ export function musicList(
   return { current, list, area: areaButton };
 }
 
+/** The tally beneath the list, as many scores found as there are to find. */
+function musicTally(state: GameState | undefined, heard: ReadonlySet<string>): string {
+  const found = unlocked(state, heard),
+    tracks = Object.keys(musicTracks);
+  const count = tracks.filter((id) => found.has(id)).length;
+  return `<p class="music-count">Unlocked: <b>${count} / ${tracks.length}</b></p>`;
+}
+
 /** The desktop Music tab: what is playing and the list, without the volume settings. */
 export function musicPanel(
   state: GameState | undefined,
@@ -42,11 +50,7 @@ export function musicPanel(
 ): string {
   const { current, list, area } = musicList(state, heard, chosen);
   const track = musicTracks[current as keyof typeof musicTracks];
-  // The tally beneath the list, as many scores found as there are to find.
-  const found = unlocked(state, heard),
-    tracks = Object.keys(musicTracks);
-  const count = tracks.filter((id) => found.has(id)).length;
-  return `<p class="music-now">Playing: <b>${escapeHtml(track.title)}</b></p><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul><p class="music-count">Unlocked: <b>${count} / ${tracks.length}</b></p>${area}`;
+  return `<p class="music-now">Playing: <b>${escapeHtml(track.title)}</b></p><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul>${musicTally(state, heard)}${area}`;
 }
 
 export function audioSettings(
@@ -72,6 +76,6 @@ export function audioSettings(
         return `<label class="setting-row"><span>${title}<small>${detail}</small></span><span class="audio-control"><output for="audio-${key}" aria-hidden="true">${level}</output><input id="audio-${key}" type="range" min="0" max="1" step="0.05" value="${settings[key]}" data-setting="${key}" aria-label="${title}" aria-valuetext="${level}"></span></label>`;
       })
       .join('')}
-    <div class="soundtrack-note"><span class="eyebrow">${chosen && heard.has(chosen) ? 'NOW PLAYING · CHOSEN' : 'MUSIC FOR THIS PLACE'}</span><strong>${escapeHtml(track.title)}</strong><p>${escapeHtml(track.description)}</p><small>Nine original compositions follow your journey. Music softens while you read. Set any channel to zero to silence it.</small><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul>${areaButton}</div>
+    <div class="soundtrack-note"><span class="eyebrow">${chosen && heard.has(chosen) ? 'NOW PLAYING · CHOSEN' : 'MUSIC FOR THIS PLACE'}</span><strong>${escapeHtml(track.title)}</strong><p>${escapeHtml(track.description)}</p><small>Nine original compositions follow your journey. Music softens while you read. Set any channel to zero to silence it.</small><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul>${musicTally(state, heard)}${areaButton}</div>
     </div>`;
 }

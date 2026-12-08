@@ -4,7 +4,8 @@ import { MUSIC_UNLOCK_KEY, MusicUnlocks } from '../../src/audio/unlocks';
 import { journeyTracks } from '../../src/content/audio/cues';
 import { musicTracks } from '../../src/content/audio/music';
 import { parseSave } from '../../src/persistence/schema';
-import { musicPanel } from '../../src/ui/views/audio';
+import { audioSettings, musicPanel } from '../../src/ui/views/audio';
+import { DEFAULT_SETTINGS } from '../../src/game/types';
 
 function memory(initial?: string) {
   const values = new Map<string, string>(initial ? [[MUSIC_UNLOCK_KEY, initial]] : []);
@@ -80,6 +81,10 @@ describe('a journey’s own music', () => {
     expect(musicPanel(fixture('v1-arrival'), new Set())).toContain(`Unlocked: <b>1 / ${total}</b>`);
     expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
       `Unlocked: <b>2 / ${total}</b>`,
+    );
+    // Phones keep the list in Settings, with the same tally.
+    expect(audioSettings(DEFAULT_SETTINGS, fixture('v1-arrival'))).toContain(
+      `Unlocked: <b>1 / ${total}</b>`,
     );
     // What this browser heard in other journeys stays green too.
     expect(musicPanel(fixture('v1-arrival'), new Set(['small-sails']))).toContain(
