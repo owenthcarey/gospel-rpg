@@ -1,5 +1,6 @@
 import type { GameState } from '../../game/types';
-import { REST_LAYOUTS } from '../../game/galilee/arrangement';
+import { REST_LAYOUTS, supplyList } from '../../game/galilee/arrangement';
+import { REST_SUPPLIES } from '../../game/galilee/types';
 export function galileeText(id: string, s: GameState): string {
   const g = s.galilee;
   if (id === 'leah') {
@@ -7,6 +8,18 @@ export function galileeText(id: string, s: GameState): string {
       return `Leah pauses beside the path. “There is company at ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} now. The approach you left clear makes it easy to join them.” ${g.spring.stage === 'complete' ? 'She has heard that water reaches the roadside basin again. “A useful stop on either side of the journey,” she says.' : 'She looks toward the road. “A small place can make a long walk easier.”'}`;
     if (g.shelter.stage === 'ready')
       return 'Leah looks over the resting place. “A mat, water, shelter, and room to enter. You thought about the person who would arrive.” She invites you to remember the welcome or the care that went into it.';
+    if (g.shelter.site) {
+      const place =
+        g.shelter.site === 'shade' ? 'the olive shade' : 'the open patch east of the path';
+      const missing = REST_SUPPLIES.filter((id) => !g.shelter.placed.includes(id));
+      const onRack = missing.filter((id) => s.campaign.carrying !== `rest-${id}`);
+      const progress = onRack.length
+        ? `The rack still holds ${supplyList(onRack)}. Carry ${onRack.length > 1 ? 'them over one at a time' : 'it over'} when you are ready.`
+        : missing.length
+          ? 'Set down what you carry, then check the place as a traveler would find it.'
+          : 'Everything is there now. Check the place as a traveler would find it.';
+      return `Leah glances toward ${place}, where you have begun. “${progress} Anything can still be moved if it does not suit.”`;
+    }
     return 'Leah folds a length of linen beside the farm path. “Some travelers would welcome a place to stop. There is shade west of the path and a breezier patch to the east. Look at both before choosing. The rack has a mat, a jar of water and a folding screen. You may move them again if the first arrangement does not suit.”';
   }
   if (id === 'spring-source') {
