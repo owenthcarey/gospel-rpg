@@ -45,3 +45,14 @@ describe('Hannah follows the table once a place is chosen', () => {
     expect(neighborhoodText('hannah', table(['bread', 'water']))).toContain('both in place');
   });
 });
+
+describe('Amos moves on from his invitation once it is accepted', () => {
+  it('asks only which way once you have agreed to walk', () => {
+    const s = district();
+    expect(neighborhoodText('amos', s)).toContain('Would you walk with me?');
+    s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: null };
+    const asked = neighborhoodText('amos', s);
+    expect(asked).toContain('Which way shall we go?');
+    expect(asked).not.toContain('Would you walk with me?');
+  });
+});
