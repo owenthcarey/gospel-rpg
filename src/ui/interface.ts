@@ -54,6 +54,7 @@ import {
   menuName,
   namesAction,
   interactionVerb,
+  inSentence,
   shoreline,
 } from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
@@ -781,8 +782,7 @@ export class Interface {
     if (cancel.textContent !== cancelText) cancel.textContent = cancelText;
     travel.hidden = !selected && !plan && !walking;
     const currentTravel = selected
-      ? // Mid-sentence, a place's leading article drops to lowercase: "Approaching the landing".
-        'Approaching ' + selected.name.replace(/^(The|A|An) /, (article) => article.toLowerCase())
+      ? 'Approaching ' + inSentence(selected.name)
       : walking
         ? this.currentState?.region === 'galilee-water'
           ? 'Steering to chosen point'

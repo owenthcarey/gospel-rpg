@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { transition } from '../../src/game/quest';
 import { roadContext, trailEvidenceView } from '../../src/ui/views/road';
 import { roadStart, roadAction, roadAt } from '../helpers/road';
+import { contextView } from '../../src/ui/views/campaign';
+import { inSentence } from '../../src/content/region';
 
 const count = (html: string, text: string) => html.split(text).length - 1;
 
@@ -21,5 +23,24 @@ describe('road dialogues', () => {
     const s = roadAction(roadStart(), 'company-accept');
     expect(s.road.company.stage).not.toBe('not-started');
     expect(roadContext('neri', s)!.body).not.toContain('Find Neri');
+  });
+});
+
+describe('doorway windows', () => {
+  it('name the next place mid-sentence, and where Neri waits', () => {
+    let s = roadAction(roadStart(), 'company-accept');
+    s = transition(s, { type: 'road-route', id: 'shade' });
+    s = roadAction(s, 'company-start');
+    expect(s.road.company.stage).toBe('walking');
+    expect(s.region).toBe('roadside-farm');
+    const body = contextView('farm-exit', s)!.body;
+    expect(body).toContain('Continue to the Galilean road.');
+    expect(body).toContain('Neri will stay at the roadside farm.');
+    expect(body).not.toMatch(/Continue to The|stay in The/);
+  });
+  it('keeps a title’s capital where it is not an article', () => {
+    expect(inSentence('The gate of Nain')).toBe('the gate of Nain');
+    expect(inSentence('Capernaum lanes')).toBe('Capernaum lanes');
+    expect(inSentence('Peace, be still')).toBe('Peace, be still');
   });
 });

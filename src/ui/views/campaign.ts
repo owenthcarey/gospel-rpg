@@ -23,7 +23,7 @@ import { ROOF_SOURCE } from '../../content/campaign/scripture';
 import { campaignLayout, decorFootprints } from '../../content/campaign/layouts';
 import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
-import { activeInteractables } from '../../content/region';
+import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
@@ -74,7 +74,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
   if (gateway)
     return {
       title: place.name,
-      body: `<p class="panel-lead">${gateway.id === 'to-lanes' && s.campaign.roof.stage === 'not-started' ? 'Some days later, your imagined journey continues into the neighborhood. Your shore memories remain in the journal.' : 'Continue to ' + esc(regions[gateway.to].title) + '. Your place here will be remembered.'}</p>${s.road.company.stage === 'walking' ? `<p class="held-notice">${companyTravelsThrough(s, gateway) ? 'Neri is here and ready. You will continue through this doorway together.' : 'Neri will stay in ' + esc(regions[s.road.company.region].title) + '. Find him again in the journal or journey map.'}</p>` : ''}${button('Continue to ' + regions[gateway.to].title, 'journey', id, true)}`,
+      body: `<p class="panel-lead">${gateway.id === 'to-lanes' && s.campaign.roof.stage === 'not-started' ? 'Some days later, your imagined journey continues into the neighborhood. Your shore memories remain in the journal.' : 'Continue to ' + esc(inSentence(regions[gateway.to].title)) + '. Your place here will be remembered.'}</p>${s.road.company.stage === 'walking' ? `<p class="held-notice">${companyTravelsThrough(s, gateway) ? 'Neri is here and ready. You will continue through this doorway together.' : 'Neri will stay ' + esc(regions[s.road.company.region].where) + '. Find him again in the journal or journey map.'}</p>` : ''}${button('Continue to ' + inSentence(regions[gateway.to].title), 'journey', id, true)}`,
     };
   const actions = worldActions.filter((a) => a.target === id);
   const available = actions.filter((a) => a.available(s));
