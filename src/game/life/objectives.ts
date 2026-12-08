@@ -75,18 +75,16 @@ export const heldItems: Record<
 };
 export function heldReturn(s: GameState): { text: string; target: string } | undefined {
   const item = s.campaign.carrying && heldItems[s.campaign.carrying];
-  return item
-    ? {
-        text:
-          'To free your hands, return ' +
-          (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') +
-          item.name +
-          ' to ' +
-          item.place +
-          '. Your progress will be remembered.',
-        target: item.target,
-      }
-    : undefined;
+  if (!item) return undefined;
+  const thing = (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') + item.name;
+  return {
+    // Afloat, the thing rides stowed in the boat: there are no hands to free until the shore.
+    text:
+      s.region === 'galilee-water'
+        ? `It rides aboard for the crossing. Once ashore, return ${thing} to ${item.place} to free your hands. Your progress will be remembered.`
+        : `To free your hands, return ${thing} to ${item.place}. Your progress will be remembered.`,
+    target: item.target,
+  };
 }
 
 export function lifeGoal(s: GameState): StoryGoal | undefined {

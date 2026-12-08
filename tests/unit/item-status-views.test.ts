@@ -73,13 +73,19 @@ describe('earned supplies stay consistent across reading views', () => {
       const headings = [
         satchel.match(/<span class="eyebrow">([^<]+)<\/span>/)![1]!.toLowerCase(),
         overview.match(/<aside class="overview-notice"><h4>([^<]+)<\/h4>/)![1]!.toLowerCase(),
-        journey.match(/<article><h4>([^<]+)<\/h4><p>To free your hands,/)![1]!.toLowerCase(),
+        journey
+          .match(/<article><h4>([^<]+)<\/h4><p>(?:To free your hands,|It rides aboard)/)![1]!
+          .toLowerCase(),
       ];
       expect(headings).toEqual(Array(3).fill(status!.toLowerCase()));
       // Its name heads the satchel's card as a title, and runs on lowercase in the sentences.
       expect(satchel).toContain('<h3>Folding reed screen</h3>');
       for (const view of [satchel, overview, journey]) {
-        expect(view).toContain('return the folding reed screen to the farm supplies rack.');
+        expect(view).toContain(
+          region === 'galilee-water'
+            ? 'Once ashore, return the folding reed screen to the farm supplies rack to free your hands.'
+            : 'To free your hands, return the folding reed screen to the farm supplies rack.',
+        );
         expect(returnTarget(view)).toBe('rest-supplies');
       }
       expect(state).toEqual(before);
