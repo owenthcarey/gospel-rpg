@@ -91,3 +91,15 @@ describe('the shelves and tables follow the bread and water', () => {
     );
   });
 });
+
+describe('the tool shelf follows the handcart handle', () => {
+  it('is bare while the handle is carried and settled once the passage is open', () => {
+    const s = district();
+    expect(neighborhoodText('tool-shelf', s)).toContain('The removable handle fits the handcart');
+    s.campaign.carrying = 'cart-handle';
+    expect(neighborhoodText('tool-shelf', s)).toContain('The shelf is bare while you carry');
+    s.campaign.carrying = null;
+    s.campaign.walk = { ...s.campaign.walk, gateOpen: true };
+    expect(neighborhoodText('tool-shelf', s)).toContain('the passage stays open');
+  });
+});

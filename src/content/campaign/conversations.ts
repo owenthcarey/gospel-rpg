@@ -121,6 +121,10 @@ export function neighborhoodText(id: string, s: GameState): string {
       : c.carrying === 'empty-jug' || c.carrying === 'water-jug'
         ? `The shelf is bare while you carry its jug${c.carrying === 'water-jug' ? ', now filled' : ''}. ${c.carrying === 'water-jug' ? 'Bring it to your chosen table.' : 'Fill it at the water point in the lanes.'}`
         : 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.';
+  if (id === 'tool-shelf' && c.carrying === 'cart-handle')
+    return 'The shelf is bare while you carry the handcart handle. Use it on the cart in the passage, or return it here to free your hands.';
+  if (id === 'tool-shelf' && c.walk.gateOpen)
+    return 'The removable handle is back on its shelf. The handcart stands beside the wall, and the passage stays open.';
   if (id === 'tool-shelf')
     return 'The removable handle fits the handcart outside. Borrow it after choosing the passage with Amos, then use it at the cart.';
   return 'Pause and notice the everyday details of this neighborhood. The places and objects are an artistic reconstruction; journal notes distinguish observation from scripture.';
