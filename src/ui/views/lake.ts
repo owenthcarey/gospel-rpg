@@ -1,5 +1,6 @@
 import { lakePracticalActions } from '../../content/lake/actions';
 import type { GameState } from '../../game/types';
+import type { Berth } from '../../game/lake/types';
 import { chapters, storyStatus } from '../../content/campaign/chapters';
 import { lakeGateways, localLakePlaces } from '../../content/lake/places';
 import { lakeGateAllowed } from '../../game/lake/progress';
@@ -46,7 +47,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     )
     .join(
       '',
-    )}</section>${filter === 'all' || filter === 'storm' ? button('Read Peace, be still transcript', 'transcript', 'storm') : ''}${filter === 'all' || filter === 'crossing' ? crossingEvidence(s) : ''}<p class="content-note">Ordinary boating and the navigation story are original fiction. The Gospel viewpoint follows Mark 4:35–41 separately. Your boat and supplies stay at the cove.</p>`;
+    )}</section>${filter === 'all' || filter === 'storm' ? button('Read Peace, be still transcript', 'transcript', 'storm') : ''}${filter === 'all' || filter === 'crossing' ? crossingEvidence(s) : ''}<p class="content-note">Ordinary boating and the navigation story are original fiction. The Gospel viewpoint follows Mark 4:35–41 separately. ${esc(boatWhereabouts(s))}</p>`;
 }
 export function lakeContext(id: string, s: GameState): { title: string; body: string } | undefined {
   if (s.road.chapter.stage !== 'complete') return;
@@ -130,4 +131,17 @@ export function stormTranscript(): string {
 }
 export function stormSummary(s: GameState): string {
   return `<p class="caption-source">Original summary of Mark 4:35–41</p><p class="panel-lead">At evening Jesus and the disciples cross the sea, with other small boats. A storm fills their boat with water while Jesus sleeps at the stern. The disciples wake him. He rebukes the wind and commands the sea to be still; a great calm follows. He questions their fear and faith, and they ask who he is, that even the wind and sea obey him.</p><p>All seven scenes and the complete words remain in the journal. Return to your ordinary boat and the cove’s aftermath.</p>${button('Return to the aftermath', 'storm-summary', s.lake.chapter.checkpoint ?? '', true)}`;
+}
+
+const BERTH_NAMES: Record<Berth, string> = {
+  capernaum: 'Capernaum’s landing',
+  'reed-landing': 'the reed landing',
+  'sheltered-cove': 'the sheltered cove',
+};
+/** Where the traveler's boat is now: under them on the water, or waiting at its berth. */
+export function boatWhereabouts(s: GameState): string {
+  const boat = s.lake.boat;
+  if (boat.mode === 'afloat' || !boat.berth)
+    return 'Your boat is out on the water, and what you carry rides aboard.';
+  return `Your boat waits at ${BERTH_NAMES[boat.berth]} for your return.`;
 }
