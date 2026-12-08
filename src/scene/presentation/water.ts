@@ -125,6 +125,26 @@ export interface Ripple {
 }
 
 /** One draw call for a coherent surface. Navigation and boat positions stay on their own plane. */
+/** The morning sun the water's own colours were chosen under. */
+const MORNING_SUN = { color: '#fff7e4', elevation: 0.72 };
+/**
+ * The unlit water takes part of the sun's colour and lowness, measured against the morning
+ * it was painted for: a morning lake keeps its colours, and an evening one warms and dims.
+ */
+export function waterLight(profile: EnvironmentProfile | undefined): Color3 {
+  if (!profile) return Color3.White();
+  const sun = Color3.FromHexString(profile.sun.color),
+    reference = Color3.FromHexString(MORNING_SUN.color);
+  const low = Math.min(1, Math.max(0, profile.sun.elevation) / 0.5);
+  const dim = profile.sun.elevation >= 0.5 ? 1 : 0.8 + 0.2 * low;
+  const channel = (value: number, base: number) =>
+    (1 + (Math.min(1.1, Math.max(0.6, value / base)) - 1) * 0.6) * dim;
+  return new Color3(
+    channel(sun.r, reference.r),
+    channel(sun.g, reference.g),
+    channel(sun.b, reference.b),
+  );
+}
 export class WaterPresentation {
   readonly mesh: Mesh;
   readonly material: ShaderMaterial;
@@ -245,18 +265,14 @@ export class WaterPresentation {
     this.storm = Math.max(0, Math.min(1, value));
     const m = this.material;
     m.setFloat('storm', this.stormy ? this.storm : 0);
-    m.setColor3(
-      'deepColor',
-      Color3.Lerp(Color3.FromHexString('#346c95'), Color3.FromHexString('#2e475b'), this.storm),
-    );
-    m.setColor3(
-      'shallowColor',
-      Color3.Lerp(Color3.FromHexString('#5c9ca8'), Color3.FromHexString('#537782'), this.storm),
-    );
-    m.setColor3(
-      'foamColor',
-      Color3.Lerp(Color3.FromHexString('#d4e0cd'), Color3.FromHexString('#b9c9ca'), this.storm),
-    );
+    const light = waterLight(this.profile);
+    const lit = (calm: string, rough: string) =>
+      Color3.Lerp(Color3.FromHexString(calm), Color3.FromHexString(rough), this.storm).multiply(
+        light,
+      );
+    m.setColor3('deepColor', lit('#346c95', '#2e475b'));
+    m.setColor3('shallowColor', lit('#5c9ca8', '#537782'));
+    m.setColor3('foamColor', lit('#d4e0cd', '#b9c9ca'));
   }
   /** Cosmetic rings, for example around a moving hull. Never affects navigation. */
   setRipples(ripples: readonly Ripple[]): void {

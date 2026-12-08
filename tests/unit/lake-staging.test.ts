@@ -198,10 +198,10 @@ describe('actual imported lake geometry', () => {
   it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);
-    scene = region.scene;
+    const stage = (scene = region.scene);
     await region.load(() => {});
     const forward = (name: string) => {
-      const node = scene.getTransformNodeByName(name)!;
+      const node = stage.getTransformNodeByName(name)!;
       node.computeWorldMatrix(true);
       return Vector3.TransformNormal(new Vector3(0, 0, 1), node.getWorldMatrix()).z;
     };
@@ -213,9 +213,9 @@ describe('actual imported lake geometry', () => {
     const evening = facing();
     // While he sleeps, the disciples sit facing the bow, away from him.
     expect(evening.simon).toBe(evening.john);
-    const boat = bounds(points(scene.getTransformNodeByName('gospel-storm-boat')!));
+    const boat = bounds(points(stage.getTransformNodeByName('gospel-storm-boat')!));
     for (const side of [-1, 1]) {
-      const oar = bounds(points(scene.getTransformNodeByName('storm-oar-' + side)!));
+      const oar = bounds(points(stage.getTransformNodeByName('storm-oar-' + side)!));
       expect(oar.min[0]!).toBeGreaterThan(boat.min[0]!);
       expect(oar.max[0]!).toBeLessThan(boat.max[0]!);
     }
