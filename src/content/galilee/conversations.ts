@@ -1,6 +1,7 @@
 import type { GameState } from '../../game/types';
 import { REST_LAYOUTS, supplyList } from '../../game/galilee/arrangement';
 import { REST_SUPPLIES } from '../../game/galilee/types';
+import { traceWater } from '../../game/galilee/channel';
 export function galileeText(id: string, s: GameState): string {
   const g = s.galilee;
   if (id === 'leah') {
@@ -36,6 +37,11 @@ export function galileeText(id: string, s: GameState): string {
         ].join(' ')
       : 'Loose stones interrupt the inlet and silt fills the entry trough.';
     return `A small source enters the stone channel from the west. ${clearance} Beyond it, loose sections can be turned by hand. The water will only reach a basin if their open ends meet.`;
+  }
+  if (id === 'spring-basins' && ['flowing', 'complete'].includes(g.spring.stage)) {
+    const outlet = traceWater(g.spring.turns).outlet;
+    if (outlet)
+      return `Two shallow basins stand east of the work. Water now reaches the ${outlet} basin, where a traveler can drink. The ${outlet === 'north' ? 'south' : 'north'} basin stays dry, and nothing more is needed of it.`;
   }
   if (id === 'spring-basins')
     return 'Two shallow basins stand east of the work, one north and one south. Both are useful. Follow the openings from the source through the entry, central turn and one branch. The unused branch can remain dry.';

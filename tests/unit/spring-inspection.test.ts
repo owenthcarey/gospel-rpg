@@ -124,3 +124,14 @@ describe('the channel plan', () => {
     expect(plan).not.toMatch(/rx="1[02]"/);
   });
 });
+
+describe('the basins after the water flows', () => {
+  it.each(['north', 'south'] as const)('name the %s basin as the one that fills', (outlet) => {
+    expect(galileeText('spring-basins', borrowScoop())).toContain('Both are useful');
+    const s = connectSpring(undefined, outlet);
+    expect(s.galilee.spring.stage).toBe('flowing');
+    const text = galileeText('spring-basins', s);
+    expect(text).toContain(`Water now reaches the ${outlet} basin`);
+    expect(text).toContain(`The ${outlet === 'north' ? 'south' : 'north'} basin stays dry`);
+  });
+});
