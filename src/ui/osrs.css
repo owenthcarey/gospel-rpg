@@ -434,6 +434,11 @@
 :root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
   color: #800000;
 }
+/* A lone answer is the line that continues on every screen, with no key number before it;
+   Space and 1 still answer it. */
+:root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
+  visibility: hidden;
+}
 
 /* Title: a crest between two burning torches over a black login box. */
 
