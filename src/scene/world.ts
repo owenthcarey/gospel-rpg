@@ -280,6 +280,8 @@ export class World {
   private lastPace = 1;
   private path: Point[] = [];
   private destination?: string;
+  /** Where the destination stood when the walk to it was planned. */
+  private destinationAt?: Point;
   private keys = new Set<string>();
   private paused = true;
   private reducedMotion = false;
@@ -1384,6 +1386,7 @@ export class World {
     }
     this.path = path;
     this.destination = id;
+    this.destinationAt = { x: target.x, z: target.z };
     const end = path.at(-1)!;
     this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
@@ -1882,7 +1885,14 @@ export class World {
           if (target && distance(this.position, target) < 2.4) {
             this.face(target);
             this.callbacks.interact(target.id);
-          }
+          } else if (
+            target?.kind === 'person' &&
+            this.destinationAt &&
+            distance(target, this.destinationAt) > 0.5
+          )
+            // Someone who walked on while the traveler came is followed to where they stand
+            // now, as a moving neighbour is in the classic game, rather than left behind.
+            this.navigate(target.id);
           reached = this.petting;
           this.petting = undefined;
         }

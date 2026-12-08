@@ -1307,6 +1307,9 @@ async function boot(): Promise<void> {
     interact: (id) =>
       runAction(async () => {
         await apply({ type: 'route-arrive', target: id });
+        // The world met them where they actually stand, which a walking companion's saved
+        // place may not be: a route to them is over either way.
+        if (snapshot().connection.route?.target === id) await apply({ type: 'route-cancel' });
         if (walksThrough(id)) await handleAction('journey', id);
         else openDialogue(id);
       }),
