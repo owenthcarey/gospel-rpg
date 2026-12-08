@@ -32,10 +32,14 @@ describe('persistent travel intent', () => {
       'to-bakehouse',
       'home-table',
     ]);
+    // Each leg names its own act: boarding, docking, then crossing on foot.
+    expect(routePlan(s)?.message).toMatch(/\. Board when you are ready\.$/);
     s = roundTrip(sail(s));
     expect(routePlan(s)?.leg).toBe('dock-capernaum');
+    expect(routePlan(s)?.message).toMatch(/\. Dock when you are ready\.$/);
     s = roundTrip(dock(s, 'capernaum'));
     expect(routePlan(s)?.steps).toEqual(['to-lanes', 'to-bakehouse', 'home-table']);
+    expect(routePlan(s)?.message).toMatch(/\. Cross when you are ready\.$/);
     expect(transition(s, { type: 'route-arrive', target: 'home-table' })).toBe(s);
     s = homeAt(s, 'table');
     expect(s.connection.route?.target).toBe('home-table');

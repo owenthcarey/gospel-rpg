@@ -182,6 +182,9 @@ describe('active walk status', () => {
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Approaching Olive grove');
     expect(resume.hidden).toBe(true);
+    // A leading article falls to lowercase mid-sentence.
+    frame({ x: -7, z: -5 }, 'landing');
+    expect(guidance.textContent).toMatch(/^(.* · )?Approaching the landing$/);
     frame();
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');

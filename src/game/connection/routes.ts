@@ -74,7 +74,13 @@ export function routePlan(
         steps: [...current.steps, target],
         available: true,
         message: current.steps.length
-          ? 'Next: ' + gateways.find((g) => g.id === leg)!.name + '. Cross when you are ready.'
+          ? 'Next: ' +
+            gateways.find((g) => g.id === leg)!.name +
+            (leg.startsWith('dock-')
+              ? '. Dock when you are ready.'
+              : leg.startsWith('board-')
+                ? '. Board when you are ready.'
+                : '. Cross when you are ready.')
           : 'Your destination is in this region.',
       };
     }
