@@ -59,3 +59,15 @@ describe('The table set for neighbors', () => {
     expect(role('courtyard-table')).toBe('A place for neighbors');
   });
 });
+
+describe('A work place once its work is done', () => {
+  it('says the spring is finished rather than that nothing is available', async () => {
+    const { workSurface } = await import('../../src/ui/views/exploration');
+    const s = fixture('v8-living-galilee-complete.json');
+    s.region = 'galilean-road';
+    s.position = { x: 4, z: -6 };
+    const html = workSurface(s, 'channel-turn');
+    expect(html).toContain('The spring is finished.');
+    expect(html).not.toContain('No action is available here right now');
+  });
+});

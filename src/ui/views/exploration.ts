@@ -37,6 +37,16 @@ export function workCommand(action: WorkAction): { name: string; value: string }
   if (e.type === 'journey') return { name: e.type, value: e.gateway };
   return { name: 'work-act', value: action.id };
 }
+/** What a work place says once its work is done and nothing is left to do there. */
+function finishedWork(family: string, s: GameState): string | undefined {
+  if (family === 'spring' && s.galilee.spring.stage === 'complete')
+    return 'The spring is finished. Water runs through the channel to the basins.';
+  if (family === 'shelter' && s.galilee.shelter.stage === 'complete')
+    return 'Your work with Leah is finished. Travelers rest in the place you prepared.';
+  if (family === 'harbor' && s.harbor.stage === 'complete')
+    return 'The landing is clear. Your work with Eliab is finished.';
+  return undefined;
+}
 export function workSurface(
   s: GameState,
   targetId: string,
@@ -71,5 +81,5 @@ export function workSurface(
   const related = target.related.length
     ? `<details class="work-targets"><summary>Choose a nearby work target</summary><p>Select a target to approach it. Actions become available within reach.</p><div class="work-target-list">${target.related.map((p) => button(p.title + (p.status ? ' · ' + p.status : ''), 'work-visit', p.id, p.id === targetId)).join('')}</div></details>`
     : '';
-  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}${target.family === 'harbor' ? harborPlan(s) : ''}<div class="work-actions">${actionButtons || '<p>No action is available here right now. You can look closely or continue exploring.</p>'}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer">${button('Read the full inspection', 'work-inspect', target.id)}${button('Frame the work', 'work-frame', target.id)}<span>Walk away or press Escape to leave. Progress is saved.</span></footer></section>`;
+  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}${target.family === 'harbor' ? harborPlan(s) : ''}<div class="work-actions">${actionButtons || `<p>${esc(finishedWork(target.family, s) ?? 'No action is available here right now. You can look closely or continue exploring.')}</p>`}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer">${button('Read the full inspection', 'work-inspect', target.id)}${button('Frame the work', 'work-frame', target.id)}<span>Walk away or press Escape to leave. Progress is saved.</span></footer></section>`;
 }
