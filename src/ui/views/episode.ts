@@ -81,7 +81,7 @@ export function questView(state: GameState): string {
     '<button class="secondary-button" data-action="' +
       (done ? 'journal' : 'navigate') +
       '" data-value="' +
-      esc(done ? 'memories' : target) +
+      esc(done ? 'memories:' + (village ? 'village' : 'main') : target) +
       '">' +
       (done ? 'Read your memories' : 'Follow the path') +
       ' ' +
