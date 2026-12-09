@@ -71,3 +71,17 @@ describe('A work place once its work is done', () => {
     expect(html).not.toContain('No action is available here right now');
   });
 });
+
+describe('The working landing once it is clear', () => {
+  it('says how the landing was left rather than what is still to do', async () => {
+    const { activeHarborPlaces } = await import('../../src/content/harbor/places');
+    const h = fixture('v11-landing-north.json').harbor;
+    const role = (id: string) => activeHarborPlaces(h).find((p) => p.id === id)?.role;
+    expect(role('harbor-entrance')).toBe('A clear way to the water');
+    expect(role('harbor-plank')).toBe(`Laid at the ${h.plank} crossing`);
+    const working = fixture('v11-landing-observed.json').harbor;
+    expect(activeHarborPlaces(working).find((p) => p.id === 'harbor-plank')?.role).toBe(
+      'Place and turn the plank',
+    );
+  });
+});
