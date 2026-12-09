@@ -421,9 +421,13 @@ export class LakeRegion implements RegionView {
           actor.root.position.z = -0.05;
           actor.root.rotation.y = -Math.PI / 2;
         }
+        // Luke 5:8: he falls down at Jesus' knees, not a thwart short of them.
+        if (id === 'simon' && this.current?.simon === 'Kneel') actor.root.position.z = 0.38;
       }
     }
     this.shoreNets.forEach((net) => net.root.setEnabled(this.checkpoint === 'gathering'));
+    // While Simon kneels before the teacher, the folded net lies stowed behind him.
+    this.nets.get('folded')!.root.position.z = this.current?.simon === 'Kneel' ? -0.2 : 0.25;
     this.extras.forEach((actor, i) => {
       if (this.checkpoint === 'gathering') {
         // Gathered close about him on the land side, clear of the nets being washed.
