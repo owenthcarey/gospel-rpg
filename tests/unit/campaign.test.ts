@@ -245,3 +245,18 @@ describe('region contracts and reachable actions', () => {
     }
   });
 });
+
+describe('the roof account quotes Mark 2:12 once across its last two scenes', () => {
+  it('gives the rising and the amazement each their own part of the verse', async () => {
+    const { roofScripture } = await import('../../src/content/campaign/scenes');
+    const rise = roofScripture(roofBeats.find((b) => b.id === 'rise')!),
+      amazement = roofScripture(roofBeats.find((b) => b.id === 'amazement')!);
+    expect(rise).toBe(
+      'He arose, and immediately took up the mat and went out in front of them all…',
+    );
+    expect(amazement).toBe(
+      '…so that they were all amazed and glorified God, saying, “We never saw anything like this!”',
+    );
+    expect(rise.slice(0, -1) + ', ' + amazement.slice(1)).toBe(roofVerses['2:12']);
+  });
+});
