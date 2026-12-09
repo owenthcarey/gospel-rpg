@@ -2419,6 +2419,24 @@
   font: 12px/1 var(--font-sans);
   text-shadow: 1px 1px 0 #000;
 }
+:root #ui .logout-panel .logout-place {
+  margin: 14px 6px 0;
+  color: #ff981f;
+  font: 12px/1.5 var(--font-sans);
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .logout-panel .logout-place strong {
+  display: block;
+  margin-top: 2px;
+  color: #ffff00;
+  font-size: 14px;
+}
+:root #ui .logout-panel .logout-place small {
+  display: block;
+  color: #c8b28a;
+  font-size: 11px;
+}
 :root #ui .logout-panel .logout-button:hover,
 :root #ui .logout-panel .logout-button:focus-visible {
   color: #ffff00;
