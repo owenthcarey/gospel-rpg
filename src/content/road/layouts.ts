@@ -105,8 +105,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       // The south side stands beyond where the traveler can go.
       { asset: 'low_wall', examine: 'sheepfold', x: -11.5, z: -14 },
       { asset: 'low_wall', examine: 'sheepfold', x: -8.5, z: -14 },
-      // A fig where the spring keeps the ground damp, shading the water and the road's edge.
-      { asset: 'fig_tree', x: -3, z: 4, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
+      // A fig where the spring keeps the ground damp, by the road's edge and back from the
+      // spring's carved marker, which its crown would otherwise hide from above.
+      { asset: 'fig_tree', x: -3, z: 6, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
     ],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 14 }, 2.5],
