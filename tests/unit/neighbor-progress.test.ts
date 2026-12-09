@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { conversationContinues } from '../../src/content/campaign/actions';
+import { parseSave } from '../../src/persistence/schema';
 import { neighborhoodText } from '../../src/content/campaign/conversations';
 import { district } from '../helpers/campaign';
 import { contextView } from '../../src/ui/views/campaign';
@@ -177,5 +180,26 @@ describe('The note beneath a conversation with nothing left to choose', () => {
     const s = district();
     expect(note('thread-clue', s)).toBe('First speak with Ruth about her missing sewing pouch.');
     expect(note('bread-shelf', s)).toBe('Choose a table and set down anything in your hands.');
+  });
+});
+
+describe('A conversation that goes on after something changes hands', () => {
+  const fixture = (file: string) =>
+    parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${file}`, 'utf8'))).state;
+
+  it('keeps Ruth talking once her pouch is back, with the endings still to choose', () => {
+    const carrying = fixture('v6-carrying-pouch.json');
+    const returned = structuredClone(carrying);
+    returned.region = 'capernaum-lanes';
+    returned.position = { x: 6, z: 4 };
+    returned.campaign.carrying = null;
+    returned.life.thread.stage = 'returned';
+    expect(conversationContinues('life-return-pouch', returned)).toBe(true);
+  });
+
+  it('lets a shelf or table close the panel, since no one is there to go on talking', () => {
+    const s = district();
+    expect(conversationContinues('take-jug', s)).toBe(false);
+    expect(conversationContinues('return-bread', s)).toBe(false);
   });
 });

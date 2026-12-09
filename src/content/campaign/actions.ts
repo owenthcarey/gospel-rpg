@@ -277,6 +277,18 @@ export const noteTargets: Record<string, NeighborNote> = {
 export function worldAction(id: string): WorldAction | undefined {
   return worldActions.find((a) => a.id === id);
 }
+/**
+ * Whether doing this leaves the conversation open afterwards: something handed to a person
+ * who has more to say, as a dialogue goes on after an item changes hands.
+ */
+export function conversationContinues(id: string, s: GameState): boolean {
+  const action = worldAction(id);
+  const person = localNeighborhoodPlaces(s).find((p) => p.id === action?.target);
+  return (
+    person?.kind === 'person' &&
+    worldActions.some((a) => a.target === person.id && a.id !== id && a.available(s))
+  );
+}
 export function actionAllowed(s: GameState, id: string): boolean {
   const action = worldAction(id);
   const place = action && localNeighborhoodPlaces(s).find((p) => p.id === action.target);

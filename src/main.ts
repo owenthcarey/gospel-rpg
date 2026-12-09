@@ -28,7 +28,7 @@ import { traceWater } from './game/galilee/channel';
 import { checkArrangement } from './game/galilee/arrangement';
 import './ui/galilee.css';
 import { STORY_TRACKS } from './game/campaign/types';
-import { worldAction, actionMotion } from './content/campaign/actions';
+import { worldAction, actionMotion, conversationContinues } from './content/campaign/actions';
 import './ui/styles.css';
 import './ui/episode.css';
 import './ui/campaign.css';
@@ -1032,7 +1032,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         if (
           isPresenting(state) ||
           worldAction(value)?.verb === 'Accompany' ||
-          !!(worldAction(value) && actionMotion(worldAction(value)!))
+          (!!(worldAction(value) && actionMotion(worldAction(value)!)) &&
+            !conversationContinues(value, snapshot()))
         )
           await close();
         else if (contextId) ui.context(contextId, snapshot());
