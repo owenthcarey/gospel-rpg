@@ -184,10 +184,12 @@ export class NainRegion implements RegionView {
       if (name === 'jesus') {
         // At the command he touches the bier's near corner, before the front bearer rather than
         // between the two on that side, where the nearer stood across him.
+        // Before the command he stands out toward the widow, clear of the bearers' line.
+        const meeting = id === 'procession' || id === 'compassion';
         actor.root.position.set(
-          approaching ? -1.3 : id === 'command' ? -0.98 : -1.35,
+          approaching ? -1.3 : id === 'command' ? -0.98 : meeting ? -1.9 : -1.35,
           0,
-          approaching ? -5 : id === 'command' ? -1.35 : -0.25,
+          approaching ? -5 : id === 'command' ? -1.35 : meeting ? -0.45 : -0.25,
         );
         this.face(
           actor,
@@ -235,10 +237,12 @@ export class NainRegion implements RegionView {
         const i = Number(name.split('-')[1]),
           town = i < 5;
         actor.root.setEnabled(!this.low || i % 2 === 0);
+        // Those with Jesus follow him in: behind him on the road as he comes, then close behind
+        // once he is at the bier, rather than standing cut off at the foot of a nearer shot.
         actor.root.position.set(
           ((i % 5) - 2) * 1.2,
           0,
-          town ? 4 + (i % 2) * 0.8 : -5.5 - (i % 2) * 0.8,
+          town ? 4 + (i % 2) * 0.8 : (approaching ? -5.5 : -3.4) - (i % 2) * 0.8,
         );
         this.face(actor, { x: -1, z: 0 });
         clip = id === 'wonder' ? 'Gesture' : 'Idle';
