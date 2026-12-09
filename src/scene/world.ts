@@ -2155,7 +2155,7 @@ export class World {
           (this.guidance === 'full' ||
             distance(p, this.position) < 5 ||
             p.id === this.destination) &&
-          !(p.id === 'amos-waypoint' && amos && distance(amos, p) <= 1.2),
+          !(p.id === 'amos-waypoint' && amos && distance(amos, p) <= 0.3),
       };
     });
     const head = Vector3.Project(
