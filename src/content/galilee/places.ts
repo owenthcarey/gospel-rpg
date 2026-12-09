@@ -95,6 +95,8 @@ function settledRole(id: string, s: GameState): string | undefined {
   if (spring.stage === 'complete') {
     if (id.startsWith('channel-')) return 'The water runs through it now';
     if (id === 'spring-source') return 'A spring for travelers · Flowing';
+    if (id === 'spring-basins') return 'Filled from the spring';
+    if (id === 'spring-tools') return 'The wooden scoop, put back on its rack';
   }
   return undefined;
 }
