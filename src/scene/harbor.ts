@@ -150,6 +150,10 @@ export class HarborPresentation {
     this.plank.root.position.set(p.x, 0.08, p.z);
     this.plank.root.rotation.y = (h.turn * Math.PI) / 2;
     this.nets.root.position.set(n.x, h.cargo.nets ? 0.02 : 0.12, n.z);
+    // Left on the stones it is heaped deep enough to read as a load in the way; stowed in
+    // its bay it lies spread flat, low enough to step past.
+    if (h.cargo.nets) this.nets.root.scaling.setAll(0.75);
+    else this.nets.root.scaling.set(0.9, 2.6, 0.9);
     this.jars.root.position.set(j.x, h.cargo.jars ? 0 : 0.12, j.z);
     this.rope.setEnabled(!h.cleared);
     this.route.dispose();
