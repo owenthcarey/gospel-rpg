@@ -110,7 +110,6 @@ export const sceneBeats: readonly SceneBeat[] = [
       narration(
         'The fishermen lower the net. Cord slips over the side, and the water closes around it.',
       ),
-      scripture('5:6'),
     ],
     observation:
       'The broad net settles beneath the surface, its cords drawing away from the side of the boat.',
@@ -127,7 +126,7 @@ export const sceneBeats: readonly SceneBeat[] = [
     subtitle: 'Luke 5:6–7',
     staging: 'catch',
     captions: [
-      scripture('5:6', '5:7'),
+      scripture('5:6'),
       narration(
         'The weight draws everyone’s attention. Across the water, the partners see the signal for help.',
       ),
