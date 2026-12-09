@@ -784,6 +784,9 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (name === 'journal') {
         if (value === 'memories' || value === 'stories')
           ui.journal(snapshot(), value, 'all', 'all');
+        // A finished story's card opens the memories it left, not every story's together.
+        else if (value?.startsWith('memories:'))
+          ui.journal(snapshot(), 'memories', value.slice(9) as JournalFilter, 'all');
         else ui.journal(snapshot());
       }
       if (name === 'transcript') ui.transcript(state, value);
