@@ -86,14 +86,15 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: SLATE, mantle: FLAX },
     ],
   },
-  // Hannah's model fills out the women at Nain's gate. None takes the widow's slate and indigo.
+  // Hannah's model fills out the women at Nain's gate. None takes the widow's slate and indigo,
+  // nor a linen robe under a dark mantle: with her long hair, from above, that read as Jesus.
   hannah: {
     named: true,
     parts: { robe: LINEN_CLOTH, mantle: OCHRE_CLOTH },
     dresses: [
       { robe: LINEN, mantle: OCHRE },
       { robe: FLAX, mantle: OLIVE },
-      { robe: LINEN, mantle: UMBER },
+      { robe: TAN, mantle: FLAX },
       { robe: OLIVE, mantle: FLAX },
       { robe: FAWN, mantle: LINEN },
     ],

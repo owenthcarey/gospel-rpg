@@ -182,10 +182,12 @@ export class NainRegion implements RegionView {
       let clip: ActorClip = 'Idle';
       actor.root.setEnabled(true);
       if (name === 'jesus') {
+        // At the command he touches the bier's near corner, before the front bearer rather than
+        // between the two on that side, where the nearer stood across him.
         actor.root.position.set(
-          approaching ? -1.3 : id === 'command' ? -0.95 : -1.35,
+          approaching ? -1.3 : id === 'command' ? -0.98 : -1.35,
           0,
-          approaching ? -5 : -0.25,
+          approaching ? -5 : id === 'command' ? -1.35 : -0.25,
         );
         this.face(
           actor,
