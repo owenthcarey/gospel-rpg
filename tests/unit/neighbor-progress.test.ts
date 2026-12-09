@@ -203,3 +203,18 @@ describe('A conversation that goes on after something changes hands', () => {
     expect(conversationContinues('return-bread', s)).toBe(false);
   });
 });
+
+describe('The people directory after the fishermen have gone', () => {
+  it('no longer places Jesus by the water once he has gone on', async () => {
+    const { journalPeople } = await import('../../src/ui/views/journal');
+    const s = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8')),
+    ).state;
+    const jesus = journalPeople(s).match(/<h3>Jesus<\/h3><p>([^<]+)<\/p>/)![1];
+    expect(jesus).toBe('Teacher from Nazareth');
+    const arrival = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v1-arrival.json', 'utf8')),
+    ).state;
+    expect(journalPeople(arrival)).toMatch(/<h3>Jesus<\/h3><p>By the water<\/p>/);
+  });
+});

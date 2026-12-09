@@ -112,7 +112,10 @@ export function journalPeople(s: GameState): string {
     })
     .map((p) => {
       const departed = hasReturned(s.episode) && ['simon', 'jesus', 'james', 'john'].includes(p.id);
-      const detail = rememberedWith(p.id, s) ?? p.role;
+      // Once Jesus has gone on, he is no longer to be found by the water.
+      const detail =
+        rememberedWith(p.id, s) ??
+        (departed && p.id === 'jesus' ? 'Teacher from Nazareth' : p.role);
       const head =
         p.asset && isActorAsset(p.asset)
           ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`
