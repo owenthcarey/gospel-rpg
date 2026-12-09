@@ -55,6 +55,8 @@ describe('The table set for neighbors', () => {
     expect(role(s.campaign.table.location + '-table')).toBe(
       'Bread and water set out for neighbors',
     );
+    s.campaign.walk.stage = 'complete';
+    expect(role('water-point')).toBe('A place to draw water');
     s.campaign.table.stage = 'working' as typeof s.campaign.table.stage;
     expect(role('courtyard-table')).toBe('A place for neighbors');
   });

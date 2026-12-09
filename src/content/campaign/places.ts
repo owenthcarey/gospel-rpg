@@ -294,6 +294,13 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'amos') return { ...p, ...walk.position };
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
+        // With the jug filled and the walk done, the water point is simply a place to draw water.
+        if (
+          p.id === 'water-point' &&
+          state.campaign.table.stage === 'complete' &&
+          walk.stage === 'complete'
+        )
+          return { ...p, role: 'A place to draw water' };
         // The table you chose keeps what you set on it.
         const table = state.campaign.table;
         if (table.stage === 'complete' && p.id === table.location + '-table')
