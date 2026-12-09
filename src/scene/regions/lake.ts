@@ -399,7 +399,8 @@ export class LakeRegion implements RegionView {
         if (id === 'jesus' && ['gathering', 'teaching'].includes(this.checkpoint))
           actor.root.rotation.y = Math.PI / 2;
         if (id === 'simon' && work) {
-          actor.root.position.z = 0.25;
+          // Beside the net and clear of the teacher's knees on the thwart before him.
+          actor.root.position.z = -0.05;
           actor.root.rotation.y = -Math.PI / 2;
         }
       }
