@@ -32,3 +32,17 @@ describe('Finished work reads as done on the map and in the menus', () => {
     expect(roles(s)['rest-shade']).toBe('Inspect · Arrange a place to rest');
   });
 });
+
+describe('The gate at Nain after the account', () => {
+  it('reads as witnessed once the account is complete, and as an invitation before', async () => {
+    const { localRoadPlaces } = await import('../../src/content/road/places');
+    const done = fixture('v7-road-complete.json');
+    done.region = 'nain-gate';
+    const role = (s: typeof done) =>
+      localRoadPlaces(s).find((p) => p.id === 'nain-viewpoint')?.role;
+    expect(role(done)).toBe('Luke 7:11–17 witnessed · Read the transcript');
+    const before = structuredClone(done);
+    before.road.chapter.stage = 'not-started';
+    expect(role(before)).toBe('Witness Luke 7:11–17');
+  });
+});

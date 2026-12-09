@@ -170,7 +170,14 @@ export function localRoadPlaces(s: GameState): Interactable[] {
   const c = s.road.company,
     meeting = companyMeeting(c);
   return [
-    ...roadPlaces[s.region].filter((p) => p.id !== 'neri'),
+    ...roadPlaces[s.region]
+      .filter((p) => p.id !== 'neri')
+      // Once witnessed, the gate is a place to remember the account rather than to begin it.
+      .map((p) =>
+        p.id === 'nain-viewpoint' && s.road.chapter.stage === 'complete'
+          ? { ...p, role: 'Luke 7:11–17 witnessed · Read the transcript' }
+          : p,
+      ),
     ...(c.region === s.region
       ? [
           {
