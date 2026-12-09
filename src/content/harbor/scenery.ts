@@ -39,6 +39,12 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     { asset: 'mat_rolled', x: -2.7, z: 5.4, y: 1.63, scale: 0.7 },
     { asset: 'basket_empty', x: -4.9, z: -3.3, scale: 0.9 },
     { asset: 'mat_rolled', x: -4.9, z: -4.3, y: 0.15, scale: 0.8 },
+    // Stores along the bare east wall, where a household keeps its oil, grain and water.
+    { asset: 'amphora', x: 5, z: -0.7, scale: 0.9 },
+    { asset: 'amphora', x: 5.05, z: -1.45, scale: 0.75, rotation: 1.1 },
+    { asset: 'basket_empty', x: 4.8, z: -4.65, scale: 0.85, rotation: 0.4 },
+    { asset: 'jug', x: 4.95, z: -3.95, scale: 0.6, rotation: 2.2 },
+    { asset: 'jug', x: -5, z: -1.3, scale: 0.65, rotation: 0.6 },
   ],
   bakehouse: [
     { asset: 'stone_threshold', x: 0, z: -5.9 },
@@ -73,6 +79,9 @@ export const villageObstacles: Record<string, readonly Obstacle[]> = {
     { x: -2.7, z: 5.4, width: 1.9, depth: 0.8 },
     { x: -4.9, z: -3.3, width: 0.9, depth: 0.9 },
     { x: -4.9, z: -4.3, width: 0.9, depth: 0.5 },
+    { x: 5, z: -1.05, width: 0.7, depth: 1.4 },
+    { x: 4.8, z: -4.3, width: 0.9, depth: 1.4 },
+    { x: -5, z: -1.3, width: 0.4, depth: 0.4 },
   ],
   bakehouse: [
     { x: 4.9, z: 4.8, width: 1, depth: 0.8 },
