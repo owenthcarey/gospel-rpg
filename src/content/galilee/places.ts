@@ -74,6 +74,27 @@ export function galileePlaceRegion(id: string): 'galilean-road' | 'roadside-farm
 }
 export function localGalileePlaces(s: GameState): Interactable[] {
   return s.campaign.roof.stage === 'complete'
-    ? (galileePlaces[s.region as keyof typeof galileePlaces] ?? [])
+    ? (galileePlaces[s.region as keyof typeof galileePlaces] ?? []).map((p) => {
+        const role = settledRole(p.id, s);
+        return role ? { ...p, role } : p;
+      })
     : [];
+}
+/**
+ * What a finished piece of work reads as on the map and in the menus: the place travelers now
+ * rest, the channel the water runs through, rather than the work still asked of them.
+ */
+function settledRole(id: string, s: GameState): string | undefined {
+  const { spring, shelter } = s.galilee;
+  if (shelter.stage === 'complete' && shelter.site) {
+    if (id === 'rest-' + shelter.site) return 'Travelers rest here now';
+    if (id.startsWith('rest-') && id !== 'rest-supplies') return 'A place you considered';
+    if (id === 'rest-supplies')
+      return 'Set out in ' + REST_LAYOUTS[shelter.site].title.replace(/^The /, 'the ');
+  }
+  if (spring.stage === 'complete') {
+    if (id.startsWith('channel-')) return 'The water runs through it now';
+    if (id === 'spring-source') return 'A spring for travelers · Flowing';
+  }
+  return undefined;
 }
