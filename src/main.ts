@@ -929,7 +929,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const chosenEmote = emote(value);
       if (!chosenEmote) break;
       if (heldReturn(state) || state.episode.carrying) ui.toast('Your hands are full.', 'warning');
-      else if (!world.emote(chosenEmote.clip)) ui.toast("You can't do that right now.", 'warning');
+      else if (!world.emote(chosenEmote.clip)) ui.toast('You can’t do that right now.', 'warning');
       break;
     }
     case 'run-toggle': {
