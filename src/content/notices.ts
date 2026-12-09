@@ -3,6 +3,7 @@ import type { ActionMotion } from './campaign/actions';
 import { worldAction, actionMotion } from './campaign/actions';
 import { harborActions, harborNotice } from './harbor/actions';
 import { galileeActions } from './galilee/actions';
+import { channelName } from './galilee/places';
 import { roadActions } from './road/actions';
 import { actionFor } from './episode/interactions';
 import { DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
@@ -59,7 +60,7 @@ export function noticeFor(
       const rotation = state.galilee.spring.turns[event.id];
       if (rotation === previous.galilee.spring.turns[event.id]) return undefined;
       const openings = ports(event.id, rotation).map((direction) => DIRECTIONS[direction]);
-      return `${event.id[0]!.toUpperCase() + event.id.slice(1)} channel turned. Open ends: ${openings.join(' / ')}.`;
+      return `${channelName(event.id)} turned. Open ends: ${openings.join(' / ')}.`;
     }
     case 'galilee-screen': {
       const shelter = state.galilee.shelter;

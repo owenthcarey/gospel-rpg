@@ -1,8 +1,13 @@
 import type { Interactable } from '../region';
 import type { GameState } from '../../game/types';
-import { CHANNEL_IDS, REST_SITES } from '../../game/galilee/types';
+import { CHANNEL_IDS, REST_SITES, type ChannelId } from '../../game/galilee/types';
 import { channelPosition } from '../../game/galilee/channel';
 import { REST_LAYOUTS } from '../../game/galilee/arrangement';
+
+/** Each section named as the other places are; the bend is named for its shape, not the turning. */
+export function channelName(id: ChannelId): string {
+  return `The ${id === 'turn' ? 'bending' : id} channel`;
+}
 export const galileePlaces = {
   'galilean-road': [
     {
@@ -31,7 +36,7 @@ export const galileePlaces = {
     },
     ...CHANNEL_IDS.map((id) => ({
       id: 'channel-' + id,
-      name: id[0]!.toUpperCase() + id.slice(1) + ' channel',
+      name: channelName(id),
       role: 'Turn a section · Follow its open ends',
       kind: 'object' as const,
       ...channelPosition(id),
