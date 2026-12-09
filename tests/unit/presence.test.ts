@@ -1116,3 +1116,54 @@ describe('scene-owned presence', () => {
     }
   });
 });
+
+describe('the roof account’s doorway', () => {
+  it('is crowded until the man rises, then parts to leave his way out clear', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      const crowd = [...actors].filter(([name]) => name.startsWith('doorway-listener-'));
+      expect(crowd.length).toBeGreaterThanOrEqual(4);
+      const where = () => crowd.map(([, a]) => ({ x: a.root.position.x, z: a.root.position.z }));
+      for (const checkpoint of ROOF_SCENES) {
+        roof.update(state);
+        expect(state.campaign.roof.checkpoint).toBe(checkpoint);
+        const people = where();
+        if (checkpoint === 'rise' || checkpoint === 'amazement') {
+          // He walks out along x = 0 from the room's middle through the door at z = -6.
+          for (const p of people) expect(Math.abs(p.x), checkpoint).toBeGreaterThan(1.1);
+        } else {
+          // "Not even around the door": someone stands in it, inside and out.
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z > -6 && p.z < -4),
+            checkpoint,
+          ).toBe(true);
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z < -6.4),
+            checkpoint,
+          ).toBe(true);
+        }
+        // Nobody stands inside another, or inside one of the seated and standing neighbors.
+        const everyone = [...actors]
+          .filter(([name]) => /^(doorway-listener|neighbor)-/.test(name))
+          .map(([, a]) => a.root.position);
+        for (let i = 0; i < everyone.length; i++)
+          for (let j = i + 1; j < everyone.length; j++)
+            expect(
+              Math.hypot(everyone[i]!.x - everyone[j]!.x, everyone[i]!.z - everyone[j]!.z),
+              checkpoint,
+            ).toBeGreaterThan(0.7);
+        // The scene's own Continue names the scene being left.
+        if (checkpoint !== 'amazement')
+          state = transition(state, { type: 'roof-next', checkpoint });
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+});
