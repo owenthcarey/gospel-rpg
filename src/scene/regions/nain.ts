@@ -195,7 +195,10 @@ export class NainRegion implements RegionView {
           actor,
           id === 'compassion'
             ? { x: -2.9, z: 1 }
-            : { x: 0, z: id === 'command' ? actor.root.position.z : z },
+            : // Having given him back, he looks to the son and his mother, not the empty bier.
+              restored
+              ? { x: -2.85, z: -0.2 }
+              : { x: 0, z: id === 'command' ? actor.root.position.z : z },
         );
         clip = id === 'command' ? 'TouchFrame' : id === 'compassion' ? 'Gesture' : 'Idle';
       } else if (name === 'mother') {
