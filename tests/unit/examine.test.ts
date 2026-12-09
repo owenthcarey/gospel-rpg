@@ -91,6 +91,19 @@ it('examines the shelves, rack and plank as they are now', () => {
   expect(examineText(place('harbor-plank'), s)).toContain('laid at the crossing');
 });
 
+it('examines the chosen table by what has been set on it', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
+  expect(examineText(place('courtyard-table'), s)).toContain('A basket of bread waits here');
+  // The other table holds nothing of yours.
+  expect(examineText(place('bakehouse-table'), s)).toContain('A plain wooden table');
+  s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
+  expect(examineText(place('courtyard-table'), s)).toBe(
+    'Bread and a jug of water wait here for whoever comes by.',
+  );
+});
+
 it('examines the drying rack after the mended net is taken', () => {
   const rack = allInteractables.find((p) => p.id === 'nets')!;
   const s = district();

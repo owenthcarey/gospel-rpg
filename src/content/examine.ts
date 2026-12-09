@@ -156,6 +156,20 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'An empty shelf. The jug is in your hands, full of water.';
     else if (state.campaign.carrying === 'empty-jug')
       observation = 'An empty shelf. The jug is in your hands, waiting to be filled.';
+  } else if (
+    (place.id === 'courtyard-table' || place.id === 'bakehouse-table') &&
+    state &&
+    state.campaign.table.location + '-table' === place.id &&
+    state.campaign.table.delivered.length
+  ) {
+    // What you set on the chosen table stays there for neighbors.
+    const delivered = state.campaign.table.delivered;
+    observation =
+      delivered.length === 2
+        ? 'Bread and a jug of water wait here for whoever comes by.'
+        : delivered[0] === 'bread'
+          ? 'A basket of bread waits here, with room beside it for water.'
+          : 'A jug of water waits here, with room beside it for bread.';
   } else if (place.id === 'tool-shelf' && state?.campaign.carrying === 'cart-handle') {
     observation = 'An empty shelf. The handcart handle is in your hands.';
   } else if (place.id === 'rest-supplies' && state) {
