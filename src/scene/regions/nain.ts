@@ -197,13 +197,16 @@ export class NainRegion implements RegionView {
         );
         clip = id === 'command' ? 'TouchFrame' : id === 'compassion' ? 'Gesture' : 'Idle';
       } else if (name === 'mother') {
-        actor.root.position.set(-2.9, 0, approaching ? 2 : 1);
-        this.face(actor, { x: restored ? -2 : -1.35, z: restored ? 0.2 : -0.25 });
+        // Given back her son, she stands across the view from Jesus with him between them, so
+        // the three do not stand one behind another.
+        if (restored) actor.root.position.set(-3.4, 0, -0.1);
+        else actor.root.position.set(-2.9, 0, approaching ? 2 : 1);
+        this.face(actor, { x: restored ? -2.3 : -1.35, z: restored ? -0.35 : -0.25 });
       } else if (name === 'son') {
         actor.root.rotation.y = 0;
         if (restored) {
-          actor.root.position.set(-2, 0, 0.2);
-          this.face(actor, { x: -2.9, z: 1 });
+          actor.root.position.set(-2.3, 0, -0.35);
+          this.face(actor, { x: -3.4, z: -0.1 });
         } else if (id === 'restored') {
           const progress = Math.min(this.time / 2, 1);
           const eased = progress * progress * (3 - 2 * progress);
