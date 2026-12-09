@@ -201,7 +201,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
     ],
     'capernaum-lanes': [
-      ...flock('lane-hen', 'hen', { x: -8, z: -11 }, 2.4, [
+      ...flock('lane-hen', 'hen', { x: -10, z: -11 }, 2, [
         [0, 0],
         [1, 0.8],
         [-1.1, 0.4],

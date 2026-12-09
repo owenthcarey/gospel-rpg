@@ -201,6 +201,8 @@ export const districtLayout: ExplorationLayout = {
       scale: 0.5,
     })),
   ],
+  // A household's vines below the cross lane, south of Amos's outer way.
+  fields: [{ crop: 'vine', x: -4.6, z: -11.6, width: 4.6, depth: 4.2 }],
   // Hannah's oven is lit inside: its smoke rises from the roof of her bakehouse.
   smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
