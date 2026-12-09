@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ChatterSchedule } from '../../src/ui/chatter';
-import { CHATTER } from '../../src/content/chatter';
+import { CHATTER, chatterLines } from '../../src/content/chatter';
+import { district } from '../helpers/campaign';
 import { allInteractables } from '../../src/content/region';
 
 const lines = { a: ['A one', 'A two'], b: ['B one'], c: ['C one'] };
@@ -45,5 +46,26 @@ describe('overhead chatter', () => {
     for (const id of Object.keys(CHATTER)) expect(people.has(id), id).toBe(true);
     for (const id of ['jesus', 'simon', 'james', 'john']) expect(CHATTER[id]).toBeUndefined();
     for (const text of Object.values(CHATTER).flat()) expect(text.length).toBeLessThanOrEqual(40);
+  });
+
+  it('lets neighbors mention finished work, and only once it is finished', () => {
+    const s = district();
+    expect(chatterLines('hannah', s)).toEqual(CHATTER.hannah);
+    s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
+    const lines = chatterLines('hannah', s)!;
+    expect(lines.length).toBe(CHATTER.hannah!.length + 1);
+    expect(lines[0]).toContain('table');
+    for (const text of lines) expect(text.length).toBeLessThanOrEqual(40);
+    expect(chatterLines('jesus', s)).toBeUndefined();
+  });
+
+  it('reads its lines afresh, so a remark can follow the story', () => {
+    let said = ['Before'];
+    const chatter = new ChatterSchedule(() => said, 1_000, 60_000, 1);
+    let t = 0;
+    while (!chatter.tick(t, ['a']).length && t < 20_000) t += 100;
+    expect(chatter.tick(t, ['a'])[0]!.text).toBe('Before');
+    said = ['After'];
+    expect(chatter.tick(t, ['a'])[0]!.text).toBe('After');
   });
 });

@@ -125,7 +125,7 @@ import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
 import { interfaceHover } from './interface-hover';
-import { CHATTER, CHATTER_RANGE } from '../content/chatter';
+import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
 /** Browser storage, when the page may use it at all. */
@@ -333,7 +333,7 @@ export class Interface {
   private messageHistory = new MessageHistory();
   private unreadMessages = 0;
   private storyScrollTimer?: ReturnType<typeof setTimeout>;
-  private chatter = new ChatterSchedule(CHATTER);
+  private chatter = new ChatterSchedule((id) => chatterLines(id, this.currentState));
   private heardTracks = new Set<string>();
   private interfaceHintKey = '';
   /** The control whose browser tooltip waits while the corner names it. */

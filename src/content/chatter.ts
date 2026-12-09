@@ -1,3 +1,4 @@
+import type { GameState } from '../game/types';
 /**
  * Original overhead remarks for ordinary neighbors, spoken now and then while the traveler
  * is nearby. Gospel figures never receive invented ambient speech.
@@ -57,3 +58,43 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
 
 /** Chatter is heard within this distance of the traveler, in meters. */
 export const CHATTER_RANGE = 11;
+
+/**
+ * Remarks that notice what the traveler helped with, heard alongside the ordinary ones once
+ * that work is done. Like the rest, they belong only to ordinary neighbors.
+ */
+const SETTLED: Readonly<
+  Record<string, { done: (s: GameState) => boolean; lines: readonly string[] }>
+> = {
+  hannah: {
+    done: (s) => s.campaign.table.stage === 'complete',
+    lines: ['The table’s set. Sit, if you like.'],
+  },
+  ruth: {
+    done: (s) => s.life.thread.stage === 'complete',
+    lines: ['My pouch, safe and dry again.'],
+  },
+  amos: {
+    done: (s) => s.campaign.walk.stage === 'complete',
+    lines: ['Good walking with you, friend.'],
+  },
+  eliab: {
+    done: (s) => s.life.bench.stage === 'complete',
+    lines: ['That bench won’t rock again.'],
+  },
+  leah: {
+    done: (s) => s.galilee.shelter.stage === 'complete',
+    lines: ['Two travelers rested here at noon.'],
+  },
+  tamar: {
+    done: (s) => s.road.trail.stage === 'complete',
+    lines: ['The pale stones. I remember now.'],
+  },
+};
+
+/** What someone might say overhead now: their ordinary lines, and any about finished work. */
+export function chatterLines(id: string, s?: GameState): readonly string[] | undefined {
+  const lines = CHATTER[id];
+  const settled = SETTLED[id];
+  return lines && s && settled?.done(s) ? [...settled.lines, ...lines] : lines;
+}

@@ -19,15 +19,19 @@ function stagger(id: string, span: number): number {
 
 export class ChatterSchedule {
   private speakers = new Map<string, Speaker>();
+  private lines: (id: string) => readonly string[] | undefined;
   constructor(
-    private lines: Readonly<Record<string, readonly string[]>>,
+    lines:
+      Readonly<Record<string, readonly string[]>> | ((id: string) => readonly string[] | undefined),
     readonly interval = 15_000,
     readonly duration = 4_500,
     readonly maxActive = 2,
-  ) {}
+  ) {
+    this.lines = typeof lines === 'function' ? lines : (id) => lines[id];
+  }
   /** Lines showing at `now` among the eligible people; ineligible speakers fall silent. */
   tick(now: number, eligible: readonly string[]): ChatterLine[] {
-    const allowed = new Set(eligible.filter((id) => this.lines[id]?.length));
+    const allowed = new Set(eligible.filter((id) => this.lines(id)?.length));
     for (const id of allowed)
       if (!this.speakers.has(id))
         this.speakers.set(id, {
@@ -52,7 +56,7 @@ export class ChatterSchedule {
       .filter((id) => this.speakers.get(id)!.until > now)
       .map((id) => {
         const s = this.speakers.get(id)!;
-        const options = this.lines[id]!;
+        const options = this.lines(id)!;
         return { id, text: options[(s.spoken - 1) % options.length]! };
       });
   }
