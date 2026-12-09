@@ -55,7 +55,7 @@ export function harborContext(
   const actions = harborActions(s).filter((a) => a.target === id);
   return {
     title: p.name,
-    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p>${harborPlan(s)}<div class="context-actions">${actions.map((a) => `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`).join('')}</div>${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${harborPlaces
+    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p><div class="context-actions">${actions.map((a) => `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`).join('')}</div>${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${harborPlaces
       .filter((p) => p.id !== id)
       .map((p) => button('Approach ' + p.name, 'travel', p.id))
       .join(
