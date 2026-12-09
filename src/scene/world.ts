@@ -433,7 +433,7 @@ export class World {
           this.scene,
         );
         lane.position.y = -0.03;
-        lane.material = this.material('surrounding-lane-stone', '#555448');
+        lane.material = this.material('surrounding-lane-stone', '#2f2d26');
         lane.receiveShadows = true;
         lane.isPickable = false;
         // The doorstep is a short worn way out of the door, its far end rounded off as every
