@@ -102,6 +102,20 @@ const SETTLED: Readonly<
     done: (s) => s.lake.trail.stage === 'complete',
     lines: ['You read the lake well, friend.'],
   },
+  ezra: {
+    done: (s) => s.villageStory === 'complete',
+    lines: ['You know our lanes as we do now.'],
+  },
+  // The two neighbors met after a Gospel account remember only the traveler's company, and
+  // never speak for the people in it.
+  adina: {
+    done: (s) => s.road.chapter.aftermath.includes('neighbor'),
+    lines: ['Stop by the well when you pass.'],
+  },
+  dalia: {
+    done: (s) => s.lake.chapter.aftermath.includes('neighbor'),
+    lines: ['Back again? Sit by the fire.'],
+  },
 };
 
 /** What someone might say overhead now: their ordinary lines, and any about finished work. */

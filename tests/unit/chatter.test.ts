@@ -80,6 +80,9 @@ describe('overhead chatter', () => {
     s.road.trail.stage = 'complete';
     s.road.company.stage = 'complete';
     s.lake.trail.stage = 'complete';
+    s.villageStory = 'complete';
+    s.road.chapter.aftermath = ['neighbor'];
+    s.lake.chapter.aftermath = ['neighbor'];
     for (const id of Object.keys(CHATTER)) {
       const lines = chatterLines(id, s)!;
       for (const text of lines) expect(text.length, text).toBeLessThanOrEqual(40);
@@ -88,5 +91,8 @@ describe('overhead chatter', () => {
     expect(chatterLines('eliab', s)!.some((l) => l.includes('landing is clear'))).toBe(true);
     expect(chatterLines('neri', s)![0]).toBe('Good company made the road short.');
     expect(chatterLines('joel', s)![0]).toBe('You read the lake well, friend.');
+    expect(chatterLines('ezra', s)![0]).toBe('You know our lanes as we do now.');
+    expect(chatterLines('adina', s)![0]).toBe('Stop by the well when you pass.');
+    expect(chatterLines('dalia', s)![0]).toBe('Back again? Sit by the fire.');
   });
 });
