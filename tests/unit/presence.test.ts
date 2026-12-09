@@ -1167,3 +1167,51 @@ describe('the roof account’s doorway', () => {
     }
   });
 });
+
+describe('Into the Deep follows Luke’s order of places', () => {
+  it('stands Jesus on the shore before he boards, and brings Simon to his knees, clear of the net', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+      const box = (name: string) => {
+        const node = lake.scene.getTransformNodeByName(name)!;
+        let min = new Vector3(Infinity, Infinity, Infinity),
+          max = new Vector3(-Infinity, -Infinity, -Infinity);
+        for (const mesh of node.getChildMeshes()) {
+          mesh.computeWorldMatrix(true);
+          const b = mesh.getBoundingInfo().boundingBox;
+          min = Vector3.Minimize(min, b.minimumWorld);
+          max = Vector3.Maximize(max, b.maximumWorld);
+        }
+        return { min, max };
+      };
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        lake.renderFrame();
+        const jesus = lake.scene.getTransformNodeByName('lake-jesus')!;
+        if (id === 'gathering') {
+          // Luke 5:1–2: by the lake, both boats empty, the fishermen ashore at their nets.
+          expect(jesus.parent).toBeNull();
+          expect(jesus.position.x).toBeLessThan(-12);
+        } else if (id !== 'return') expect(jesus.parent, id).not.toBeNull();
+        if (id === 'astonishment' || id === 'calling') {
+          const simon = box('lake-simon'),
+            teacher = box('lake-jesus'),
+            net = box('lake-net-folded');
+          // Along the boat, his reach ends at the teacher's knees.
+          expect(teacher.min.z - simon.max.z, id).toBeLessThan(0.45);
+          expect(teacher.min.z - simon.max.z, id).toBeGreaterThan(-0.05);
+          expect(simon.min.z - net.max.z, `${id}: the net lies behind him`).toBeGreaterThan(0);
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+});
