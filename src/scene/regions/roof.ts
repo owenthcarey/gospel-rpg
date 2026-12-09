@@ -30,6 +30,25 @@ interface RoofComposition {
   roof: boolean;
   patient: ActorClip;
 }
+/**
+ * Mark's "no more room, not even around the door": listeners packed in the doorway and out
+ * past it, where the four cannot get through. Once the man rises they part, two ways, to let
+ * him carry his mat out in front of them all.
+ */
+const DOORWAY_CROWD: readonly (readonly [number, number])[] = [
+  [0.5, -5],
+  [-0.5, -4.4],
+  [1.4, -4.4],
+  [0.6, -7],
+  [1.6, -6.9],
+];
+const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
+  [1.4, -5.2],
+  [-1.4, -4.4],
+  [2.2, -4.2],
+  [1.4, -7.2],
+  [2.3, -6.8],
+];
 const compositions: Record<RoofSceneId, RoofComposition> = {
   house: {
     alpha: -1.1,
@@ -216,6 +235,8 @@ export class RoofRegion implements RegionView {
       make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2);
     for (let i = 0; i < 8; i++)
       make('neighbor-' + i, 'villager', i < 4 ? -3.5 : 3.5, -2 + (i % 4) * 1.5);
+    for (let i = 0; i < DOORWAY_CROWD.length; i++)
+      make('doorway-listener-' + i, 'villager', ...DOORWAY_CROWD[i]!);
     this.cover = new GroundCover(this.library, {
       radius: 17,
       seed: 17,
@@ -314,6 +335,16 @@ export class RoofRegion implements RegionView {
           (i < 2 ? -1.3 : 1.3) + (before ? -7 : 0),
         );
         clip = lowering ? 'Haul' : before ? 'Carry' : 'Idle';
+      }
+      if (name.startsWith('doorway-listener-')) {
+        const i = Number(name.at(-1));
+        actor.root.setEnabled(!this.low || i % 2 === 0);
+        const parted = rising || id === 'amazement';
+        const [x, z] = (parted ? DOORWAY_PARTED : DOORWAY_CROWD)[i]!;
+        actor.root.position.set(x, 0, z);
+        // Those outside look in toward the teacher; once parted, all watch the man go out.
+        actor.face(parted ? { x: 0, z: -6 } : { x: 0, z: 3 });
+        clip = id === 'amazement' ? 'Gesture' : 'Idle';
       }
       if (name.startsWith('neighbor-')) {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
