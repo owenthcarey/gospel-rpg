@@ -205,9 +205,11 @@ export function transitionCampaign(state: GameState, event: CampaignEvent): Game
         return state;
       const route = WALK_ROUTES[c.walk.route],
         target = route[c.walk.step];
+      // Met at the meeting place: on it, or beside Amos once he stands there.
       if (
         !target ||
-        distance(state.position, target) > 2.6 ||
+        (distance(state.position, target) > 2.6 &&
+          distance(state.position, c.walk.position) > 2.4) ||
         distance(c.walk.position, target) > 1.2
       )
         return state;

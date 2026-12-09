@@ -2108,6 +2108,9 @@ export class World {
     const width = this.engine.getRenderWidth(),
       height = this.engine.getRenderHeight();
     const rect = this.canvas.getBoundingClientRect();
+    // Amos waiting on the meeting place is the meeting place: its name would only cover him,
+    // and coming to him there is the same arrival.
+    const amos = this.neighborhood?.position();
     const labels = this.destinations.map((p) => {
       const hull =
         p.id === 'board-' + this.state.region && this.mooredBoat?.isEnabled()
@@ -2149,7 +2152,10 @@ export class World {
           v.x < width &&
           v.y > 0 &&
           v.y < height &&
-          (this.guidance === 'full' || distance(p, this.position) < 5 || p.id === this.destination),
+          (this.guidance === 'full' ||
+            distance(p, this.position) < 5 ||
+            p.id === this.destination) &&
+          !(p.id === 'amos-waypoint' && amos && distance(amos, p) <= 1.2),
       };
     });
     const head = Vector3.Project(

@@ -149,6 +149,18 @@ describe('independent neighborhood stories', () => {
       roundtrip(s);
     },
   );
+  it('counts arriving beside Amos at the meeting place as meeting him there', () => {
+    let s = action(action(action(district(), 'walk-accept'), 'walk-outer'), 'walk-start');
+    const target = WALK_ROUTES.outer[0]!;
+    // Amos stands just past the mark; the traveler comes to his side, beyond the mark's reach.
+    const amos = { x: target.x + 1, z: target.z };
+    s = { ...s, region: 'capernaum-lanes', position: { x: amos.x + 2.2, z: amos.z } };
+    s.campaign.walk.position = amos;
+    expect(transition(s, { type: 'walk-step' }).campaign.walk.step).toBe(1);
+    // Nearer neither, nothing is counted.
+    s = { ...s, position: { x: amos.x + 3, z: amos.z } };
+    expect(transition(s, { type: 'walk-step' })).toBe(s);
+  });
   it('returns held objects without losing the option to help', () => {
     let s = action(action(district(), 'table-accept'), 'table-bakehouse');
     for (const [take, put] of [

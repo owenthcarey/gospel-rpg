@@ -181,10 +181,12 @@ export class NeighborhoodActivity {
       amos.setStrideSpeed(0);
       amos.sample('Idle', dt, this.still);
     }
+    // Met at the meeting place: there, or beside Amos once he stands on it.
+    const at = this.position()!;
     if (
       !this.requested &&
-      distance(this.position()!, target) <= 1.2 &&
-      distance(player, target) <= 2.6
+      distance(at, target) <= 1.2 &&
+      (distance(player, target) <= 2.6 || distance(player, at) <= 2.4)
     ) {
       this.requested = true;
       this.checkpoint();
