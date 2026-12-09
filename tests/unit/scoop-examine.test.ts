@@ -75,7 +75,13 @@ describe('scoop Examine follows the earned physical location', () => {
       }
       expect(text).not.toContain('hanging');
       if (stage === 'complete') expect(state.galilee.spring.stage).toBe('complete');
-      for (const other of allInteractables.filter((place) => place.id !== 'spring-tools'))
+      // The finished spring describes its running water; that is the work, not the scoop.
+      const settled = (id: string) =>
+        stage === 'complete' &&
+        (id.startsWith('channel-') || id === 'spring-source' || id === 'spring-basins');
+      for (const other of allInteractables.filter(
+        (place) => place.id !== 'spring-tools' && !settled(place.id),
+      ))
         expect(examineText(other, state)).toBe(examineText(other, roadStart()));
       expect(state).toEqual(before);
     });

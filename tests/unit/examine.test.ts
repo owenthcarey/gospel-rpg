@@ -104,6 +104,18 @@ it('examines the chosen table by what has been set on it', () => {
   );
 });
 
+it('examines the spring and the resting place as they are once the work is done', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(place('channel-turn'), s)).toBe('A short stone channel with open ends.');
+  s.galilee.spring = { ...s.galilee.spring, stage: 'complete' };
+  expect(examineText(place('channel-turn'), s)).toContain('Water runs through it');
+  expect(examineText(place('spring-basins'), s)).toContain('filling with clear water');
+  s.galilee.shelter = { ...s.galilee.shelter, stage: 'complete', site: 'shade' };
+  expect(examineText(place('rest-shade'), s)).toContain('where travelers can rest');
+  expect(examineText(place('rest-breeze'), s)).toBe('An open spot where the breeze comes through.');
+});
+
 it('examines the drying rack after the mended net is taken', () => {
   const rack = allInteractables.find((p) => p.id === 'nets')!;
   const s = district();

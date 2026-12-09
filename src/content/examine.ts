@@ -122,6 +122,26 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'The place on the shelf is empty. Its wooden brace supports the landing bench.';
     else if (state.campaign.carrying === 'wood-brace')
       observation = 'The place on the shelf is empty. Its wooden brace is in your hands.';
+  } else if (
+    state &&
+    ['flowing', 'complete'].includes(state.galilee.spring.stage) &&
+    (place.id.startsWith('channel-') ||
+      place.id === 'spring-source' ||
+      place.id === 'spring-basins')
+  ) {
+    // Once the channels are turned true, the water runs where it was meant to.
+    observation =
+      place.id === 'spring-source'
+        ? 'A spring feeding the stone channel beside the road. The water runs clear and steady.'
+        : place.id === 'spring-basins'
+          ? 'Stone basins at the end of the channel, filling with clear water.'
+          : 'A short stone channel. Water runs through it toward the basins.';
+  } else if (
+    state?.galilee.shelter.stage === 'complete' &&
+    place.id === 'rest-' + state.galilee.shelter.site
+  ) {
+    observation =
+      'Mats, a jar of water and a reed screen, set out where travelers can rest a while.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {
     observation = 'The low rack is empty. The wooden scoop is in your hands.';
   } else if (place.id === 'mooring' && state) {
