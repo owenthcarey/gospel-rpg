@@ -78,11 +78,15 @@ describe('overhead chatter', () => {
     s.harbor.stage = 'complete';
     s.galilee.shelter.stage = 'complete';
     s.road.trail.stage = 'complete';
+    s.road.company.stage = 'complete';
+    s.lake.trail.stage = 'complete';
     for (const id of Object.keys(CHATTER)) {
       const lines = chatterLines(id, s)!;
       for (const text of lines) expect(text.length, text).toBeLessThanOrEqual(40);
     }
     expect(chatterLines('miriam', s)!.some((l) => l.includes('bench'))).toBe(true);
     expect(chatterLines('eliab', s)!.some((l) => l.includes('landing is clear'))).toBe(true);
+    expect(chatterLines('neri', s)![0]).toBe('Good company made the road short.');
+    expect(chatterLines('joel', s)![0]).toBe('You read the lake well, friend.');
   });
 });

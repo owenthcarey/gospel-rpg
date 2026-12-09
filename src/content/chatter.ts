@@ -94,6 +94,14 @@ const SETTLED: Readonly<
     done: (s) => s.road.trail.stage === 'complete',
     lines: ['The pale stones. I remember now.'],
   },
+  neri: {
+    done: (s) => s.road.company.stage === 'complete',
+    lines: ['Good company made the road short.'],
+  },
+  joel: {
+    done: (s) => s.lake.trail.stage === 'complete',
+    lines: ['You read the lake well, friend.'],
+  },
 };
 
 /** What someone might say overhead now: their ordinary lines, and any about finished work. */
