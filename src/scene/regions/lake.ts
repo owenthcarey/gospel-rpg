@@ -421,6 +421,12 @@ export class LakeRegion implements RegionView {
           actor.root.position.z = -0.05;
           actor.root.rotation.y = -Math.PI / 2;
         }
+        // Answering, he stands a step to port and turned to the teacher, not squarely in
+        // front of him from the shore's side.
+        if (id === 'simon' && this.checkpoint === 'answer') {
+          actor.root.position.x = -0.26;
+          actor.face({ x: 0, z: 1.05 });
+        }
         // Luke 5:8: he falls down at Jesus' knees, not a thwart short of them.
         if (id === 'simon' && this.current?.simon === 'Kneel') actor.root.position.z = 0.38;
       }
