@@ -68,4 +68,21 @@ describe('overhead chatter', () => {
     said = ['After'];
     expect(chatter.tick(t, ['a'])[0]!.text).toBe('After');
   });
+
+  it('keeps every remark about finished work as short as the rest', () => {
+    const s = district();
+    s.campaign.table.stage = 'complete';
+    s.campaign.walk.stage = 'complete';
+    s.life.thread.stage = 'complete';
+    s.life.bench.stage = 'complete';
+    s.harbor.stage = 'complete';
+    s.galilee.shelter.stage = 'complete';
+    s.road.trail.stage = 'complete';
+    for (const id of Object.keys(CHATTER)) {
+      const lines = chatterLines(id, s)!;
+      for (const text of lines) expect(text.length, text).toBeLessThanOrEqual(40);
+    }
+    expect(chatterLines('miriam', s)!.some((l) => l.includes('bench'))).toBe(true);
+    expect(chatterLines('eliab', s)!.some((l) => l.includes('landing is clear'))).toBe(true);
+  });
 });
