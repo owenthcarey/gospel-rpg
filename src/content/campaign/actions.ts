@@ -45,7 +45,8 @@ export const worldActions: readonly WorldAction[] = [
     label: 'Sit a moment with Ruth',
     notice: 'Ruth’s company remembered.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('ruth'),
-    requirement: 'After witnessing the account.',
+    requirement:
+      'Ruth will have more to say once you have witnessed the account in the gathering house.',
     done: (s) => s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('ruth'),
   },
   {
@@ -55,7 +56,8 @@ export const worldActions: readonly WorldAction[] = [
     label: 'Share the afternoon with Hannah',
     notice: 'Hannah’s words remembered.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('hannah'),
-    requirement: 'After witnessing the account.',
+    requirement:
+      'Hannah will have more to say once you have witnessed the account in the gathering house.',
     done: (s) =>
       s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('hannah'),
   },
@@ -66,7 +68,7 @@ export const worldActions: readonly WorldAction[] = [
     label: 'Remember the open room',
     notice: 'The room is remembered in your journal.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('house'),
-    requirement: 'After witnessing the account.',
+    requirement: 'Return to this room once you have witnessed the account.',
     done: (s) =>
       s.campaign.roof.stage === 'complete' || s.campaign.roof.aftermath.includes('house'),
   },
