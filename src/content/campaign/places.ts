@@ -176,8 +176,8 @@ export const neighborhoodPlaces: Record<
       verb: 'Pause-at',
       role: 'Notice the house',
       kind: 'place',
-      x: -3,
-      z: -3,
+      x: -1.5,
+      z: -5,
     },
     {
       id: 'beam-note',
