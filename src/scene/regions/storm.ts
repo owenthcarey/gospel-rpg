@@ -18,6 +18,7 @@ import type { ActorClip, AssetId } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { boatSupport } from '../actors/boat';
+import { fitOar, handGrip } from '../presentation/attachments';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
@@ -30,6 +31,7 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'john',
   'rock',
   'cove_headland',
+  'villager',
 ];
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
@@ -41,6 +43,8 @@ export class StormRegion implements RegionView {
   private others: Model[] = [];
   private actors: Actor[] = [];
   private oars: TransformNode[] = [];
+  /** A rower in each of the other small boats, and the pair of oars he pulls. */
+  private crews: { actor: Actor; boat: TransformNode; oars: TransformNode[] }[] = [];
   private water: WaterPresentation;
   private flood: Mesh;
   private sea: StandardMaterial;
@@ -130,11 +134,26 @@ export class StormRegion implements RegionView {
       oar.rotation.set(0, side * 0.04, side * 0.12);
       this.oars.push(oar);
     }
+    // Mark's other small boats go with him, each rowed by someone of the crowd left on shore,
+    // not set adrift empty on the water.
     for (let i = 0; i < 2; i++) {
       const boat = this.library.instantiate('boat', 'other-small-boat-' + i);
       boat.root.position.set(i ? 7 : -8, -0.12, 8 + i * 2);
       boat.root.rotation.y = -0.2;
+      boat.root.scaling.set(1.35, 1, 1.25);
+      boatSupport(boat.root, 'other-boat-seat-' + i, 1.15, 0.25, 0.59, -0.15);
       this.others.push(boat);
+      const actor = new Actor(this.library.instantiate('villager', 'other-boat-rower-' + i));
+      actor.root.parent = boat.root;
+      actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
+      actor.root.position.set(0, 0.22, -0.15);
+      actor.root.rotation.y = Math.PI;
+      const oars = (['left', 'right'] as const).map((side) => {
+        const oar = this.library.instantiate('oar', `other-boat-${i}-oar-${side}`).root;
+        oar.parent = boat.root;
+        return oar;
+      });
+      this.crews.push({ actor, boat: boat.root, oars });
     }
     for (let i = 0; i < 4; i++) {
       const rock = this.library.instantiate(
@@ -203,7 +222,36 @@ export class StormRegion implements RegionView {
     this.water.quality(this.low);
     this.water.tick(this.time, this.reduced);
     this.water.setRipples([{ x: 0, z: 0, radius: 2.2, strength: 0.4 + rough * 0.5 }]);
-    this.others.forEach((b) => b.root.setEnabled(id !== 'waking'));
+    this.others.forEach((b, i) => {
+      b.root.setEnabled(id !== 'waking');
+      // They ride the same swell, a beat apart from the teacher's boat and each other.
+      const sway = this.reduced ? 0 : Math.sin(this.time * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
+      b.root.position.y = -0.12 + sway;
+      b.root.rotation.z = sway;
+    });
+    this.crews.forEach(({ actor, boat, oars }, i) => {
+      // They pull for the far shore on calm water; in the storm they hold on, oars shipped.
+      const rowing = rough < 0.5;
+      actor.sampleAt(
+        rowing ? 'Row' : 'Sit',
+        this.reduced || !rowing ? 0 : ((this.time + i * 0.7) % 2) / 2,
+      );
+      oars.forEach((oar, side) => {
+        const sign = side ? 1 : -1;
+        if (rowing)
+          fitOar(
+            oar,
+            handGrip(actor, side ? 'right' : 'left', boat),
+            sign *
+              (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.time + i * 0.7) * Math.PI) * 0.16)),
+            0.3,
+          );
+        else {
+          oar.rotation.set(0, sign * 0.04, sign * 0.12);
+          oar.position.set(sign * 0.36, 0.62, 0.3);
+        }
+      });
+    });
     const alpha = id === 'waking' ? -1.5 : -1.05,
       beta = 0.9;
     const canvas = this.engine.getRenderingCanvas()!;
