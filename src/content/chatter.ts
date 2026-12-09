@@ -79,6 +79,10 @@ const SETTLED: Readonly<
     lines: ['Good walking with you, friend.'],
   },
   eliab: {
+    done: (s) => s.harbor.stage === 'complete',
+    lines: ['The landing is clear, thanks to you.'],
+  },
+  miriam: {
     done: (s) => s.life.bench.stage === 'complete',
     lines: ['That bench won’t rock again.'],
   },
