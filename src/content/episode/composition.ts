@@ -19,12 +19,13 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   gathering: {
     boat: [-7, 0],
     partner: [-6, 6],
-    target: [-8, 0.5, 1],
-    extent: 5.6,
+    // Between the teacher with the crowd about him on the shore and the two empty boats.
+    target: [-10.6, 0.5, 0],
+    extent: 6,
     alpha: -1.1,
     beta: 0.85,
     simon: 'Haul',
-    jesus: 'Sit',
+    jesus: 'Gesture',
     partners: 'Haul',
     net: 'folded',
     cargo: false,

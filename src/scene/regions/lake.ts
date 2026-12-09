@@ -27,6 +27,18 @@ import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
 /** Disposable presentation region. No spatial player input, physics or quest rewards. */
+/** Where Jesus stands on the shore before he boards, and the crowd about him there. */
+const SHORE_TEACHER = [-12.3, 0, -2.4] as const;
+const SHORE_CROWD: readonly (readonly [number, number])[] = [
+  [-13.7, -3.6],
+  [-13.8, -2.4],
+  [-13.7, -1.2],
+  [-14.9, -3],
+  [-15, -1.8],
+  [-12.9, -3.9],
+  [-12.9, -0.9],
+  [-16, -2.6],
+];
 export class LakeRegion implements RegionView {
   readonly scene: Scene;
   readonly camera: ArcRotateCamera;
@@ -370,7 +382,13 @@ export class LakeRegion implements RegionView {
       const boatIndex = id === 'jesus' || id === 'simon' ? 0 : 1;
       const front = id === 'jesus' || id === 'james';
       const returning = this.checkpoint === 'return' && (this.reduced || transition >= 0.8);
-      if (this.checkpoint === 'gathering' && id !== 'jesus') {
+      if (this.checkpoint === 'gathering' && id === 'jesus') {
+        // Luke 5:1: he stands by the lake while the crowd presses on him; he boards next.
+        actor.root.parent = null;
+        actor.root.scaling.setAll(1);
+        actor.root.position.set(...SHORE_TEACHER);
+        actor.face({ x: -14.2, z: -4.4 });
+      } else if (this.checkpoint === 'gathering' && id !== 'jesus') {
         actor.root.parent = null;
         actor.root.scaling.setAll(1);
         actor.root.position.set(
@@ -407,11 +425,19 @@ export class LakeRegion implements RegionView {
     }
     this.shoreNets.forEach((net) => net.root.setEnabled(this.checkpoint === 'gathering'));
     this.extras.forEach((actor, i) => {
+      if (this.checkpoint === 'gathering') {
+        // Gathered close about him on the land side, clear of the nets being washed.
+        const [x, z] = SHORE_CROWD[i]!;
+        actor.root.position.set(x, 0, z);
+        actor.face({ x: SHORE_TEACHER[0], z: SHORE_TEACHER[2] });
+        return;
+      }
       actor.root.position.set(
         (this.checkpoint === 'return' ? -15.5 : -12.4) - (i % 2) * 1.1,
         0,
         -3.4 + Math.floor(i / 2) * 1.55,
       );
+      actor.root.rotation.y = Math.PI / 2;
     });
   }
   get atmosphere(): string {
