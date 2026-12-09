@@ -46,3 +46,16 @@ describe('The gate at Nain after the account', () => {
     expect(role(before)).toBe('Witness Luke 7:11–17');
   });
 });
+
+describe('The table set for neighbors', () => {
+  it('names what was set out on the chosen table, once the story is complete', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v6-living-capernaum.json');
+    const role = (id: string) => localNeighborhoodPlaces(s).find((p) => p.id === id)?.role;
+    expect(role(s.campaign.table.location + '-table')).toBe(
+      'Bread and water set out for neighbors',
+    );
+    s.campaign.table.stage = 'working' as typeof s.campaign.table.stage;
+    expect(role('courtyard-table')).toBe('A place for neighbors');
+  });
+});

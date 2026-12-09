@@ -294,6 +294,10 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'amos') return { ...p, ...walk.position };
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
+        // The table you chose keeps what you set on it.
+        const table = state.campaign.table;
+        if (table.stage === 'complete' && p.id === table.location + '-table')
+          return { ...p, role: 'Bread and water set out for neighbors' };
         return { ...p };
       }),
     ...exits,
