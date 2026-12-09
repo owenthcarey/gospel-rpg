@@ -189,7 +189,7 @@ export class NainRegion implements RegionView {
         actor.root.position.set(
           approaching ? -1.3 : id === 'command' ? -0.98 : meeting ? -1.9 : -1.35,
           0,
-          approaching ? -5 : id === 'command' ? -1.35 : meeting ? -0.45 : -0.25,
+          approaching ? -5 : id === 'command' ? -1.45 : meeting ? -0.45 : -0.25,
         );
         this.face(
           actor,
@@ -242,7 +242,7 @@ export class NainRegion implements RegionView {
         actor.root.position.set(
           ((i % 5) - 2) * 1.2,
           0,
-          town ? 4 + (i % 2) * 0.8 : (approaching ? -5.5 : -3.4) - (i % 2) * 0.8,
+          town ? 4 + (i % 2) * 0.8 : (approaching ? -6.3 : -3.4) - (i % 2) * 0.8,
         );
         this.face(actor, { x: -1, z: 0 });
         clip = id === 'wonder' ? 'Gesture' : 'Idle';
