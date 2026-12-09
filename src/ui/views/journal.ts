@@ -11,7 +11,7 @@ import { regions } from '../../content/regions';
 import { knownRegions, journeyPlaces, travelerRegion } from '../../content/journey';
 import { escapeHtml as esc } from '../icons';
 import { isActorAsset } from '../../content/assets';
-import { portraitUrl } from '../../content/presence';
+import { personTitle, portraitUrl } from '../../content/presence';
 
 export const JOURNAL_CATEGORIES = ['overview', 'stories', 'people', 'places', 'memories'] as const;
 export type JournalCategory = (typeof JOURNAL_CATEGORIES)[number];
@@ -112,10 +112,10 @@ export function journalPeople(s: GameState): string {
     })
     .map((p) => {
       const departed = hasReturned(s.episode) && ['simon', 'jesus', 'james', 'john'].includes(p.id);
-      // Once Jesus has gone on, he is no longer to be found by the water.
+      // Until he has gone on, Jesus is found by the water; everyone else by who they are.
       const detail =
         rememberedWith(p.id, s) ??
-        (departed && p.id === 'jesus' ? 'Teacher from Nazareth' : p.role);
+        (p.id === 'jesus' && !departed ? p.role : (personTitle(p.id) ?? p.role));
       const head =
         p.asset && isActorAsset(p.asset)
           ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`

@@ -19,6 +19,32 @@ export function openingGuidance(state: GameState, touch = false): string | undef
   return;
 }
 
+/**
+ * Who each person is, in a few words: shown under their name when they speak and beside it in
+ * the journal. Their map roles may name a story instead; this names the person.
+ */
+const PERSON_TITLES: Readonly<Record<string, string>> = {
+  simon: 'Fisherman of Capernaum',
+  miriam: 'Village baker',
+  jesus: 'Teacher from Nazareth',
+  ezra: 'Village elder',
+  james: 'Fisherman, Simon’s partner',
+  john: 'Fisherman, Simon’s partner',
+  ruth: 'Neighbor in the courtyard',
+  amos: 'Neighbor who knows the lanes',
+  hannah: 'Keeper of the bakehouse',
+  tamar: 'Traveler on the road',
+  neri: 'Traveler bound for Nain',
+  adina: 'Neighbor by the gate of Nain',
+  leah: 'Keeper of the roadside farm',
+  joel: 'Boatkeeper',
+  dalia: 'Neighbor at the cove',
+  eliab: 'Dock worker',
+};
+export function personTitle(id: string): string | undefined {
+  return PERSON_TITLES[id];
+}
+
 /** Identity is derived from authored people; narration never acquires a fictional speaker. */
 export function personIdentity(
   idOrName: string,

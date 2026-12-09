@@ -83,7 +83,7 @@ import type { SlotSummary } from '../persistence/saves';
 import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
 import { keepReferences } from './references';
-import { openingGuidance, personIdentity, portraitUrl } from '../content/presence';
+import { openingGuidance, personIdentity, personTitle, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
 import { itemArtwork, placeArt } from './item-art';
 import {
@@ -2612,11 +2612,13 @@ export class Interface {
     const view = harborContext(id, state) ?? homeContext(id, state) ?? contextView(id, state);
     if (!view) return false;
     this.noteInteraction();
+    // A person is introduced by who they are, as the story's own dialogue introduces Simon.
+    const person = personIdentity(id);
     this.show(
       'context',
       this.panelShell(
         esc(view.title),
-        'PEOPLE & PLACES',
+        esc((person && personTitle(person.id)) ?? 'PEOPLE & PLACES'),
         (workTarget(state, id)
           ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
             esc(id) +

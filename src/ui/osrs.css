@@ -2070,10 +2070,10 @@
     min-height: 44px;
     text-align: center;
   }
-  /* The speaker's name stands alone over the speech, as in the classic dialogue; the panel's
-     own category line under it named nothing about who is speaking. */
+  /* Under the speaker's name, who they are, as the story's own dialogue gives it. */
   :root #ui .conversation-context > .panel-header .eyebrow {
-    display: none;
+    margin: 0;
+    font-family: var(--font-sans);
   }
   :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
     justify-content: center;
