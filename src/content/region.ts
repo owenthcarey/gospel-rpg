@@ -232,14 +232,14 @@ export function activeInteractables(state: GameState): Interactable[] {
   const returned = hasReturned(state.episode);
   const base = [...interactables, ...activeHarborPlaces(state.harbor)]
     .filter((p) => !returned || !['simon', 'jesus'].includes(p.id))
-    // Once the mended net is taken down, its rack no longer has a net drying on it.
+    // Once the mended net is taken down, its place on the rack says where it has gone.
     .map((p) =>
       p.id === 'nets' && villagePresentation(state).tookNet
         ? {
             ...p,
             role: state.inventory.includes('net')
-              ? 'An empty rack · The net is in your satchel'
-              : 'An empty rack · Simon has the net',
+              ? 'Where the mended net hung · Now in your satchel'
+              : 'Where the mended net hung · Simon has it now',
           }
         : p,
     );

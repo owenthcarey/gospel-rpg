@@ -169,16 +169,16 @@ describe('Peace, be still once it is witnessed', () => {
 });
 
 describe('The mended net once it is taken down', () => {
-  it('leaves an empty rack, saying where the net has gone', async () => {
+  it('says where the mended net hung, and where it has gone', async () => {
     const { activeInteractables } = await import('../../src/content/region');
     const role = (state: ReturnType<typeof fixture>) =>
       activeInteractables(state).find((p) => p.id === 'nets')?.role;
     expect(role(fixture('v1-arrival.json'))).toBe('Drying by the shore');
     const taken = fixture('v1-arrival.json');
     taken.inventory = ['net'];
-    expect(role(taken)).toBe('An empty rack · The net is in your satchel');
+    expect(role(taken)).toBe('Where the mended net hung · Now in your satchel');
     expect(role(fixture('v9-across-the-lake-complete.json'))).toBe(
-      'An empty rack · Simon has the net',
+      'Where the mended net hung · Simon has it now',
     );
   });
 });
