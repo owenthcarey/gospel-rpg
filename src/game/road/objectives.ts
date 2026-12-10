@@ -121,7 +121,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
     c.stage === 'not-started'
       ? 'Later in your imagined journey · Take the road beyond Capernaum’s lanes.'
       : c.stage === 'exploring'
-        ? 'Follow the Galilean road to Nain and witness Luke’s account. The farm and travelers are optional.'
+        ? 'Follow the Galilean road to Nain and witness Luke’s account. The farm and its travelers can wait.'
         : c.stage === 'witnessing'
           ? 'Continue At the gate at your own pace.'
           : c.stage === 'aftermath'

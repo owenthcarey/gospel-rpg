@@ -156,7 +156,8 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     let text = 'Some days later · Follow the road into the neighborhood.',
       target = 'to-lanes';
     if (r.stage === 'exploring') {
-      text = 'Enter the gathering house and witness Mark’s account. Helping neighbors is optional.';
+      text =
+        'Enter the gathering house and witness Mark’s account. Your neighbors’ errands can wait.';
       target = 'house-viewpoint';
     }
     if (r.stage === 'witnessing') {
