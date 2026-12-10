@@ -211,7 +211,8 @@ export const districtLayout: ExplorationLayout = {
     [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
     [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
-    [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
+    // The east lane meets the cross lane and stops there, rather than running a stub into the grass.
+    [{ x: 11, z: -6 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
     // As at Nain, the street runs on north past the big house to a lane along the far houses,
     // whose doors face the village.
