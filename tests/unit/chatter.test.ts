@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ChatterSchedule } from '../../src/ui/chatter';
 import { CHATTER, chatterLines } from '../../src/content/chatter';
+import { tamarRecollection } from '../../src/content/road/journal';
 import { district } from '../helpers/campaign';
 import { allInteractables } from '../../src/content/region';
 
@@ -95,4 +96,13 @@ describe('overhead chatter', () => {
     expect(chatterLines('adina', s)![0]).toBe('Stop by the well when you pass.');
     expect(chatterLines('dalia', s)![0]).toBe('Back again? Sit by the fire.');
   });
+});
+
+// Tamar wondered aloud about a fig tree and a well, neither of which she remembers.
+it('has Tamar wonder only about what she remembers of the resting place', () => {
+  const [wonder] = CHATTER.tamar!;
+  expect(tamarRecollection).toContain('split olive');
+  expect(tamarRecollection).toContain('pale stones');
+  expect(wonder).toMatch(/split olive.*pale stones/);
+  expect(CHATTER.tamar!.join(' ')).not.toMatch(/fig|well/i);
 });

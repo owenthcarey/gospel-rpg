@@ -47,7 +47,8 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'The well water is cold today.',
     'The figs are early this year.',
   ],
-  tamar: ['Was it the fig tree, or the well?', 'Every road has its landmarks.'],
+  // What she remembers is a split olive and two pale stones, so that is what she wonders about.
+  tamar: ['A split olive, and two pale stones…', 'Every road has its landmarks.'],
   neri: ['A long road is shorter in company.', 'My sandals have seen better days.'],
   amos: [
     'Slow and steady gets there.',
