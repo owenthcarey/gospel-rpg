@@ -119,11 +119,11 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
         : 'nain-viewpoint';
   const text =
     c.stage === 'not-started'
-      ? 'Later in your imagined journey · Take the road beyond Capernaum’s lanes.'
+      ? 'Some days later · Take the road beyond Capernaum’s lanes.'
       : c.stage === 'exploring'
         ? 'Follow the Galilean road to Nain and witness Luke’s account. The farm and its travelers can wait.'
         : c.stage === 'witnessing'
-          ? 'Continue At the gate at your own pace.'
+          ? 'Return to Nain’s gate to resume Luke’s account.'
           : c.stage === 'aftermath'
             ? c.aftermath.length === 3
               ? 'Choose a reflection at the gate.'

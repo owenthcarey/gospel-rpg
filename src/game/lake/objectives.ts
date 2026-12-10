@@ -50,7 +50,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       s.region === 'sheltered-cove'
         ? 'Approach the view over the lake to witness Mark 4:35–41.'
         : `Dock at the sheltered cove to witness Mark 4:35–41.${s.lake.trail.stage === 'complete' ? '' : ' Joel’s landmarks can wait.'}`;
-  if (c.stage === 'witnessing') text = 'Resume Peace, be still at the cove’s viewpoint.';
+  if (c.stage === 'witnessing') text = 'Return to the cove’s viewpoint to resume Mark’s account.';
   if (c.stage === 'aftermath') {
     target = !c.aftermath.includes('landing')
       ? 'cove-shore'

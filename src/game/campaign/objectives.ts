@@ -161,7 +161,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       target = 'house-viewpoint';
     }
     if (r.stage === 'witnessing') {
-      text = 'Continue Through the Roof at your own pace.';
+      text = 'Return to the gathering house to resume Mark’s account.';
       target = 'house-viewpoint';
     }
     if (r.stage === 'aftermath') {
