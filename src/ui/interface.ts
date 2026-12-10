@@ -2135,7 +2135,7 @@ export class Interface {
           .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
           .join(
             '',
-          )}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
+          )}<span>${state.region === 'capernaum' && state.villageStory === 'exploring' ? state.discoveries.length + ' / 3 places remembered' : ''}</span></div>`,
         true,
       ),
     );
