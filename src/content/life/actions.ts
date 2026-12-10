@@ -72,7 +72,7 @@ export const lifeActions: readonly WorldAction[] = [
     target: 'sewing-rest',
     verb: 'Place',
     label: 'Set the pouch back in its resting place',
-    notice: 'Pouch set down safely · Its identity is remembered. Recover it whenever you wish.',
+    notice: 'Pouch set down safely · Pick it up again whenever you are ready.',
     available: (s) => s.campaign.carrying === 'sewing-pouch',
     requirement: 'While carrying Ruth’s pouch.',
     done: returned,
