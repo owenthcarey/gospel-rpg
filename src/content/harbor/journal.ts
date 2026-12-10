@@ -1,7 +1,7 @@
 export const harborJournal: Record<string, { title: string; text: string; reference?: string }> = {
   'harbor-start': {
     title: 'A clear way to the water',
-    text: 'Eliab, an imagined dock worker, invited me to look at a working landing. A plank, two cargo stacks and a loose rope can be arranged so there is a dry way across. This ordinary work is independent of the Gospel account.',
+    text: 'Eliab, a dock worker, invited me to look at a working landing. A plank, two cargo stacks and a loose rope can be arranged so there is a dry way across.',
   },
   'harbor-note-water': {
     title: 'A wet strip between dry stones',

@@ -29,7 +29,7 @@ export const galileeJournal: Record<string, { title: string; text: string; refer
   },
   'galilee-shelter-start': {
     title: 'Room under the olives',
-    text: 'Leah, an imagined farm host, has a mat, a water jar and a folding reed screen to share. She asks me to look at both possible resting places before arranging one.',
+    text: 'Leah, who keeps the farm by the road, has a mat, a water jar and a folding reed screen to share. She asks me to look at both possible resting places before arranging one.',
   },
   'galilee-shelter-site-shade': {
     title: 'The olive shade',

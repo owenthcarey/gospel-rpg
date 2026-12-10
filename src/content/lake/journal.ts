@@ -36,7 +36,7 @@ export const crossingHints = [
 export const stormReflections = {
   stillness: {
     title: 'Room for stillness',
-    text: 'I remember the great calm in Mark’s account. At this imagined shore, I chose to leave a little space for stillness.',
+    text: 'I remember the great calm in Mark’s account. At the cove, I chose to leave a little space for stillness.',
   },
   trust: {
     title: 'A question carried onward',
@@ -55,7 +55,7 @@ const original = (title: string, text: string): JournalEntry => ({
 export const lakeJournal: Record<string, JournalEntry> = {
   'storm-invitation': original(
     'Across the lake',
-    'An ordinary boat opens a new part of the imagined journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. Joel’s way by the landmarks can wait for another day.',
+    'An ordinary boat opens a new part of the journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. Joel’s way by the landmarks can wait for another day.',
   ),
   ...Object.fromEntries(
     stormBeats.map((b) => [
@@ -69,7 +69,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-after-landing': original(
     'The landing after the account',
-    'The ordinary boat is still at its berth. Its small journey belongs to my imagined travels; the Gospel account remains whole in the transcript.',
+    'The ordinary boat is still at its berth, rocking a little where I left it.',
   ),
   'storm-after-lookout': original(
     'A quiet view',
@@ -77,7 +77,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-after-neighbor': original(
     'A neighbor at the cove',
-    'Dalia welcomed me back. Her ordinary hospitality belongs to this imagined shore.',
+    'Dalia welcomed me back, with room beside the shelter if I wished to rest.',
   ),
   ...Object.fromEntries(
     Object.entries(stormReflections).map(([id, entry]) => [

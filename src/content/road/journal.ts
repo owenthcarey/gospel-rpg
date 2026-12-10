@@ -43,7 +43,7 @@ export const interpretationText: Record<TrailInterpretation, { label: string; re
 export const nainReflections: Record<NainReflection, JournalEntry> = {
   compassion: {
     title: 'Compassion at the gate',
-    text: 'I remember the Lord seeing the mother and having compassion on her. In the ordinary places of my imagined journey, I want to make room to notice the people around me.',
+    text: 'I remember the Lord seeing the mother and having compassion on her. In the ordinary places of my own journey, I want to make room to notice the people around me.',
   },
   restoration: {
     title: 'Given to his mother',
@@ -57,7 +57,7 @@ export const nainReflections: Record<NainReflection, JournalEntry> = {
 export const roadJournal: Record<string, JournalEntry> = {
   'nain-invitation': {
     title: 'Beyond Capernaum',
-    text: 'At a later time in the traveler’s imagined journey, a compact road leads through Galilee to Nain. The route, farm and buildings are artistic interpretations. Luke 7:11–17 awaits at the gate; no optional task is required.',
+    text: 'Some days later, a road leads out of Capernaum through Galilee to Nain. Luke 7:11–17 awaits at the gate; the farm and its travelers can wait.',
     reference: 'Luke 7:11–17',
   },
   'nain-after-gate': {

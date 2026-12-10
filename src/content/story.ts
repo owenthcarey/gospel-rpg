@@ -99,7 +99,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   well: {
     title: 'At the village well',
-    text: 'In this imagined village, the well is a meeting place. A pause in the daily work becomes a chance to hear a neighbor’s story.',
+    text: 'The well is where the village meets. A pause in the daily work becomes a chance to hear a neighbor’s story.',
   },
   olive: {
     title: 'Under the olive trees',
@@ -107,7 +107,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   'ezra-invitation': {
     title: 'An ordinary morning',
-    text: 'Ezra invited me to notice three places: the village well, the olive grove, and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and places I have already visited are part of the story.',
+    text: 'Ezra invited me to notice three places: the village well, the olive grove, and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and the places I have already seen count as well.',
   },
   'ezra-memory': {
     title: 'A place among neighbors',
@@ -282,7 +282,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           subtitle: 'An invitation to listen',
           provenance: narration,
           reference: 'Luke 5:1–11',
-          text: 'You find a place among those gathered along the shore. Your first errand is finished. There is room to listen. Return to Simon to help prepare the shore; the narrated Gospel account follows in its own time. An optional scripture reading is available in your journal.',
+          text: 'You find a place among those gathered along the shore. Your first errand is finished. There is room to listen. Afterward, Simon will be glad of help preparing the shore.',
           choices: [
             { label: 'Stay a moment and listen', event: { type: 'listen' }, close: true },
             { label: 'Return to the village', close: true },

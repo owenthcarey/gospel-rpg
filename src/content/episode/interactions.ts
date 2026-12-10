@@ -58,7 +58,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'carry' },
     journal: {
       title: 'An empty basket',
-      text: 'In this imagined moment, I offered to carry an empty basket from the market to the landing. It is light, and there is no hurry.',
+      text: 'I offered to carry an empty basket from the market to the landing. It is light, and there is no hurry.',
     },
     notice: 'You are carrying the basket. Take it to the landing.',
   },
@@ -126,7 +126,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'aftermath', task: 'landing' },
     journal: {
       title: 'Back on the shore',
-      text: 'After the narrated Gospel scene, my imagined traveler helped set a filled basket beside the landing. The boats are still, and the fishermen’s journey has taken a new direction.',
+      text: 'After the boats came in, I helped set a filled basket beside the landing. The boats are still, and the fishermen’s journey has taken a new direction.',
     },
     notice: 'The basket rests beside the landing. Miriam and Ezra are nearby.',
   },

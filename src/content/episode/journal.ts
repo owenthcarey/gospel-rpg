@@ -12,14 +12,14 @@ export const reflectionEntries = {
   },
   community: {
     title: 'The other boat',
-    text: 'I will remember the partners coming to help, and the neighbors who shared this imagined morning with me. I want to notice the people beside me on the way.',
+    text: 'I will remember the partners coming to help, and the neighbors who shared this morning with me. I want to notice the people beside me on the way.',
   },
 } as const;
 
 export const noteEntries = {
   landing: {
     title: 'Where land meets water',
-    text: 'The landing brings two kinds of movement together: feet on the village path and boats on the lake. In this imagined place, I pause at their meeting point.',
+    text: 'The landing brings two kinds of movement together: feet on the village path and boats on the lake. I pause where they meet.',
   },
   boat: {
     title: 'A boat at rest',
@@ -27,7 +27,7 @@ export const noteEntries = {
   },
   net: {
     title: 'Cord and patient hands',
-    text: 'In this imagined village, a net can be folded, carried, lowered, and lifted. Its knots suggest work repeated over many mornings. I stop to notice the ordinary object before returning to the story.',
+    text: 'A net can be folded, carried, lowered, and lifted. Its knots suggest work repeated over many mornings. I stop to notice the ordinary thing before going on.',
   },
 } as const;
 

@@ -8,7 +8,7 @@ export interface JournalEntry {
 export const roofReflections: Record<RoofReflection, JournalEntry> = {
   welcome: {
     title: 'A doorway with room',
-    text: 'I remember the doorway and the people around it. In the imagined neighborhood beyond the account, I want to notice who has found a place and who is still waiting to be welcomed.',
+    text: 'I remember the doorway and the people around it. Among my neighbors, I want to notice who has found a place and who is still waiting to be welcomed.',
   },
   persistence: {
     title: 'Those who stayed together',
@@ -49,12 +49,12 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
 export const campaignJournal: Record<string, JournalEntry> = {
   'roof-invitation': {
     title: 'Some days later',
-    text: 'After the morning beside the lake, my imagined journey continues into Capernaum’s lanes. Mark tells of Jesus returning to Capernaum after some days. There is a gathering house to visit and a neighborhood to know.',
+    text: 'After the morning beside the lake, my journey continues into Capernaum’s lanes. Mark tells of Jesus returning to Capernaum after some days. There is a gathering house to visit and a neighborhood to know.',
     reference: 'Mark 2:1–12',
   },
   'roof-after-ruth': {
     title: 'Company in the courtyard',
-    text: 'Ruth and I spoke in the imagined courtyard after the Gospel account. She made room for a moment of company without asking me to explain everything I had seen.',
+    text: 'Ruth and I spoke in the courtyard after the Gospel account. She made room for a moment of company without asking me to explain everything I had seen.',
   },
   'roof-after-hannah': {
     title: 'The ordinary work continues',
