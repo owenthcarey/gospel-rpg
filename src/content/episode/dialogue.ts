@@ -129,7 +129,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     case 'supply-basket':
       return {
         speaker: 'The basket beside the stall',
-        subtitle: 'Carry · An imagined act of help',
+        subtitle: 'Carry · A small act of help',
         art: 'empty-basket',
         provenance: narration,
         text: e.preparations.includes('basket')
@@ -162,7 +162,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     case 'mooring':
       return {
         speaker: 'A loose mooring rope',
-        subtitle: 'Assist · An imagined act of help',
+        subtitle: 'Assist · A small act of help',
         provenance: narration,
         text: e.preparations.includes('mooring')
           ? 'The rope rests in a tidy coil beside the post. The path is clear. Your small task is finished.'

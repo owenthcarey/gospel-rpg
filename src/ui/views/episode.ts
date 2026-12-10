@@ -238,7 +238,7 @@ export function sceneSummaryView(state: GameState): string {
     '<div class="summary-account"><p class="caption-source">Original narration · Summary of Luke 5:1–11</p>' +
     '<p>Jesus taught from Simon’s boat, then asked him to put out into the deep and lower the nets. After a night without a catch, Simon answered that he would do so at Jesus’ word.</p>' +
     '<p>The catch was so great that the net began to break. Their partners came to help, and both boats filled. Simon responded in astonishment. Jesus told him not to be afraid and spoke of his calling.</p>' +
-    '<p>When they brought their boats to land, they left everything and followed him. Your imagined traveler now returns to the shore, where there is time to help, speak with neighbors, and reflect.</p></div>' +
+    '<p>When they brought their boats to land, they left everything and followed him. You return to the shore, where there is time to help, speak with neighbors, and reflect.</p></div>' +
     '<p>The complete words and scene narration remain available in <strong>Read transcript</strong>.</p>' +
     '<div class="story-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
     esc(state.episode.checkpoint ?? '') +
