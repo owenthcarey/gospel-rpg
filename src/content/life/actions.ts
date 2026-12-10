@@ -164,7 +164,7 @@ export const lifeActions: readonly WorldAction[] = [
       target,
       verb: 'Place' as const,
       label: 'Return the ' + name,
-      notice: 'Material returned safely. Your work on the bench is remembered.',
+      notice: `The ${name} is back in its place. The bench waits as you left it.`,
       available: (s: GameState) => s.campaign.carrying === item,
       requirement: 'While carrying the ' + name + '.',
       done: fitted,

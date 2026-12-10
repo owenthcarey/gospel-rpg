@@ -73,7 +73,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-tools',
     label: 'Return the wooden scoop',
     requirement: 'Carry the scoop back to its rack.',
-    notice: 'The scoop is back on its rack. Your work is remembered.',
+    notice: 'The scoop is back on its rack, and your hands are free.',
     motion: 'PutDown',
     available: (s) => s.campaign.carrying === 'channel-scoop',
     apply: (s) => {
