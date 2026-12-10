@@ -314,3 +314,14 @@ describe('The way out of the lanes to the road', () => {
     expect(role()).toBe('Toward Nain · Chapter III');
   });
 });
+
+describe('The lanes’ other ways out', () => {
+  it('name the shore by its places, and the house as a place to remember once witnessed', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v10-way-home-complete.json');
+    s.region = 'capernaum-lanes';
+    const role = (id: string) => localNeighborhoodPlaces(s).find((p) => p.id === id)?.role;
+    expect(role('to-shore')).toBe('The landing, the boats and the well');
+    expect(role('to-house')).toBe('Through the Roof · A place to remember');
+  });
+});

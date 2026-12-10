@@ -43,7 +43,7 @@ export const gateways: readonly Gateway[] = [
   {
     id: 'to-shore',
     name: 'Return to the shore',
-    role: 'Into the Deep · Ezra and Miriam',
+    role: 'The landing, the boats and the well',
     kind: 'place',
     x: 0,
     z: -13,
@@ -321,6 +321,8 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
       .map((g) => {
         if (g.id === 'to-lanes' && state.campaign.roof.stage === 'complete')
           return { ...g, role: 'The lanes, house and bakehouse' };
+        if (g.id === 'to-house' && state.campaign.roof.stage === 'complete')
+          return { ...g, role: 'Through the Roof · A place to remember' };
         // Once Luke 7:11–17 is witnessed, the road out is the way back to the places along it.
         if (g.id === 'to-road' && state.road.chapter.stage === 'complete')
           return { ...g, role: 'The road, the farm and Nain' };
