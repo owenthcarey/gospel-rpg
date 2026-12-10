@@ -194,15 +194,18 @@ describe('active walk status', () => {
   });
 
   it('keeps a saved destination resumable during an anonymous walk and after its interruption', () => {
-    const { ui, frame, travel, resume, guidance } = studio(savedRoute());
+    const { ui, frame, travel, resume, cancel, guidance } = studio(savedRoute());
     frame({ x: -12, z: -3 });
     expect(guidance.textContent).toBe('Olive grove · Walking to chosen point');
+    expect(cancel.textContent).toBe('Cancel walk');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
     ui.setWorldPaused(true);
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
     expect(resume.hidden).toBe(false);
+    // With no walk under way, the control only clears the saved route, and names it.
+    expect(cancel.textContent).toBe('Cancel route');
   });
 
   it('preserves an unavailable saved route and its disabled Resume control', () => {

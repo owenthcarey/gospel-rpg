@@ -801,8 +801,13 @@ export class Interface {
     const plan = this.travelPlan;
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
     const cancel = travel.querySelector<HTMLButtonElement>('[data-action="cancel-navigation"]')!;
+    // The control also clears a saved route; on land, with only that route left to cancel, say so.
     const cancelText =
-      this.currentState?.region === 'galilee-water' ? 'Cancel course' : 'Cancel walk';
+      this.currentState?.region === 'galilee-water'
+        ? 'Cancel course'
+        : plan && !walking && !selected
+          ? 'Cancel route'
+          : 'Cancel walk';
     if (cancel.textContent !== cancelText) cancel.textContent = cancelText;
     travel.hidden = !selected && !plan && !walking;
     const currentTravel = selected
