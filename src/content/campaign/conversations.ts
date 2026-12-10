@@ -135,5 +135,5 @@ export function neighborhoodText(id: string, s: GameState): string {
     return 'The removable handle is back on its shelf. The handcart stands beside the wall, and the passage stays open.';
   if (id === 'tool-shelf')
     return 'The removable handle fits the handcart outside. Borrow it after choosing the passage with Amos, then use it at the cart.';
-  return 'Pause and notice the everyday details of this neighborhood. The places and objects are an artistic reconstruction; journal notes distinguish observation from scripture.';
+  return 'You stop for a moment and look around.';
 }

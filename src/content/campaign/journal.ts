@@ -26,7 +26,7 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
   },
   oven: {
     title: 'The work before the bread',
-    text: 'Hannah’s oven is warm, and the loaves on the shelf have a place to go. The bakehouse and its daily work are imagined for this neighborhood.',
+    text: 'Hannah’s oven is warm, and the loaves on the shelf have a place to go.',
   },
   'roof-beams': {
     title: 'Above the room',
@@ -35,7 +35,7 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
   },
   water: {
     title: 'A place to fill a jug',
-    text: 'Neighbors come to the water point carrying different things: an empty vessel, a question, a moment to spare. This meeting place is an imagined part of Capernaum.',
+    text: 'Neighbors come to the water point carrying different things: an empty vessel, a question, a moment to spare.',
   },
   lane: {
     title: 'The longer way',

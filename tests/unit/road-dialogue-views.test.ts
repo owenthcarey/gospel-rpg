@@ -52,7 +52,9 @@ describe('doorway windows', () => {
     expect(s.road.company.stage).toBe('walking');
     expect(s.region).toBe('roadside-farm');
     const body = contextView('farm-exit', s)!.body;
-    expect(body).toContain('Continue to the Galilean road.');
+    // The doorway reads as itself, as Examine sees it, above the button that names the way.
+    expect(body).toContain('The farm track, back out to the road.');
+    expect(body).toContain('Continue to the Galilean road');
     expect(body).toContain('Neri will stay at the roadside farm.');
     expect(body).not.toMatch(/Continue to The|stay in The/);
   });

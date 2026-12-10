@@ -1,3 +1,4 @@
+import { examineText } from '../../content/examine';
 import { lakeContext } from './lake';
 import { galileeContext } from './galilee';
 import { galileeAcknowledgement } from '../../content/galilee/conversations';
@@ -99,7 +100,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
   if (gateway)
     return {
       title: place.name,
-      body: `<p class="panel-lead">${gateway.id === 'to-lanes' && s.campaign.roof.stage === 'not-started' ? 'Some days later, your imagined journey continues into the neighborhood. Your shore memories remain in the journal.' : 'Continue to ' + esc(inSentence(regions[gateway.to].title)) + '. Your place here will be remembered.'}</p>${s.road.company.stage === 'walking' ? `<p class="held-notice">${companyTravelsThrough(s, gateway) ? 'Neri is here and ready. You will continue through this doorway together.' : 'Neri will stay ' + esc(regions[s.road.company.region].where) + '. Find him again in the journal or journey map.'}</p>` : ''}${button('Continue to ' + inSentence(regions[gateway.to].title), 'journey', id, true)}`,
+      body: `<p class="panel-lead">${gateway.id === 'to-lanes' && s.campaign.roof.stage === 'not-started' ? 'Some days later, the way up into the neighborhood is open. Your shore memories remain in the journal.' : esc(examineText(place, s))}</p>${s.road.company.stage === 'walking' ? `<p class="held-notice">${companyTravelsThrough(s, gateway) ? 'Neri is here and ready. You will continue through this doorway together.' : 'Neri will stay ' + esc(regions[s.road.company.region].where) + '. Find him again in the journal or journey map.'}</p>` : ''}${button('Continue to ' + inSentence(regions[gateway.to].title), 'journey', id, true)}`,
     };
   const actions = worldActions.filter((a) => a.target === id);
   const available = actions.filter((a) => a.available(s));
