@@ -435,8 +435,10 @@ const compositions = [
     },
   },
   {
+    // Every account resolves to this score: the catch, the roof, Nain and the storm. Its name
+    // was the storm's own verse, heard first at Luke's catch; amazement belongs to all four.
     id: 'a-great-calm',
-    title: 'And There Was a Great Calm',
+    title: 'And All Were Amazed',
     description: 'An unhurried major-key answer, with clear flute and ringing harp.',
     bpm: 70,
     meter: 4,
