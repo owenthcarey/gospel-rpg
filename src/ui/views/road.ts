@@ -88,8 +88,8 @@ function roadProse(id: string, s: GameState): string {
     return 'The low land opens behind the road. A distant blue glimmer recalls the lake. This view and the compressed route are artistic interpretations, not a surveyed landscape or a precise travel itinerary.';
   if (id === 'adina')
     return ['aftermath', 'complete'].includes(s.road.chapter.stage)
-      ? 'Adina makes room beside her. “You may stay a while. There is no need to have words ready.” This fictional neighbor offers company after the account; she does not supply testimony or dialogue for Luke’s unnamed people.'
-      : '“There is room by the gate.” Adina points toward the open way. “You can come and go at your own pace.” Adina is a fictional neighbor in the traveler’s story.';
+      ? 'Adina makes room for you beside the well. “You may stay a while. There is no need to have words ready.” She asks nothing of what you saw at the gate, and says nothing of it herself.'
+      : '“There is room by the gate.” Adina points toward the open way. “You can come and go at your own pace.”';
   if (id === 'nain-courtyard')
     return 'A bench, a little shade and room beside the wall. This courtyard belongs to the original traveler’s setting. You may rest here before or after reading the account.';
   if (id === 'nain-viewpoint')

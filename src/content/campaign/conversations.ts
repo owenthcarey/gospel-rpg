@@ -85,7 +85,7 @@ export function neighborhoodText(id: string, s: GameState): string {
     );
   if (id === 'ruth')
     return roofReturned(s)
-      ? 'Ruth makes room beside her. “I came with so many thoughts. For a little while, I only want to listen.” Her company does not explain the miracle; it gives your traveler a place to reflect.'
+      ? 'Ruth makes room beside her. “I came with so many thoughts. For a little while, I only want to listen.” She does not try to explain what happened; she only keeps you company while you think it over.'
       : 'Ruth looks toward the gathering house. “There is a room full of people up ahead. You can go in, or stay among the lanes a while.” Some days have passed since the morning by the lake; the lanes have settled back into their work.';
   if (id === 'house-viewpoint')
     return roofReturned(s)
