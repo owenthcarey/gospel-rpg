@@ -287,12 +287,21 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
   if (found && p.id === 'thread-clue')
     return { ...p, role: 'A clue followed · Ruth’s pouch is found' };
   if (found && p.id === 'cloth-clue') return { ...p, role: 'Ruth’s stitch · Her pouch is found' };
-  if (mended && (p.id === 'cord-basket' || p.id === 'brace-shelf')) {
-    const used = (p.id === 'cord-basket') === (bench.method === 'lashing');
-    return {
-      ...p,
-      role: used ? 'Now holding the landing bench' : 'A spare · The bench is mended',
-    };
+  if (p.id === 'cord-basket' || p.id === 'brace-shelf') {
+    // Once its material is in hand or fitted, the place is named for what holds it, as its
+    // examine says: the basket or the shelf is empty.
+    const cord = p.id === 'cord-basket';
+    const used = mended && bench.method === (cord ? 'lashing' : 'brace');
+    const taken = state.campaign.carrying === (cord ? 'lashing-cord' : 'wood-brace');
+    const name = used || taken ? (cord ? 'The cord basket' : 'The brace shelf') : p.name;
+    if (used)
+      return {
+        ...p,
+        name,
+        role: cord ? 'Its cord holds the landing bench' : 'Its brace supports the landing bench',
+      };
+    if (taken) return { ...p, name, role: 'Return what you borrowed here' };
+    if (mended) return { ...p, role: 'A spare · The bench is mended' };
   }
   return p;
 }

@@ -106,7 +106,10 @@ describe('The neighbors’ errands once they are done', () => {
     expect(role(s, 'water-point')).toBe('A place to draw water · Notice the meeting place');
     const shore = structuredClone(s);
     shore.region = 'capernaum';
-    expect(role(shore, 'cord-basket')).toBe('Now holding the landing bench');
+    expect(role(shore, 'cord-basket')).toBe('Its cord holds the landing bench');
+    expect(localNeighborhoodPlaces(shore).find((p) => p.id === 'cord-basket')?.name).toBe(
+      'The cord basket',
+    );
     const bakehouse = structuredClone(s);
     bakehouse.region = 'bakehouse';
     expect(role(bakehouse, 'brace-shelf')).toBe('A spare · The bench is mended');
