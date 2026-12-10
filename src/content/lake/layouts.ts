@@ -97,6 +97,14 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'olive', x: -12, z: 10.5, scale: 1.2, blocks: { width: 0.8, depth: 0.8 } },
       { asset: 'olive', x: 3.5, z: 11.5, scale: 1.3, blocks: { width: 0.8, depth: 0.8 } },
       { asset: 'fig_tree', x: 11.5, z: -3.5, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
+      // Past the top of the landing the land rises on without end; a few trees stand there,
+      // beyond where anyone walks, so the rise is not left bare.
+      { asset: 'olive', x: -6, z: 19.5, scale: 1.3 },
+      { asset: 'olive', x: 6.5, z: 21, scale: 1.15 },
+      { asset: 'cypress', x: 13, z: 18.5, scale: 1.2 },
+      { asset: 'olive', x: -15, z: 22, scale: 1.25 },
+      { asset: 'fig_tree', x: 0.5, z: 25, scale: 1.2 },
+      { asset: 'olive', x: 19, z: 24.5, scale: 1.1 },
       // Where the way out to the open shore runs out, a seat of field stones facing the water.
       {
         asset: 'stone_seat',
