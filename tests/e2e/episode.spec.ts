@@ -135,7 +135,7 @@ test('scene exit, resume, summary and reduced motion keep the same checkpoint', 
   await enterLake(page);
   await page.locator('.scene-continue').click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'teaching');
-  await page.getByRole('button', { name: 'Return to village', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to the shore', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
   await page.reload();

@@ -184,7 +184,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
       description: b.journal.text,
       noticeLabel: 'Pause and notice',
       nextAction: 'scene-next',
-      returnLabel: 'Return to village',
+      returnLabel: 'Return to the shore',
     },
     paused,
     state.connection.replay?.account,
