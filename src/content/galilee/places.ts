@@ -81,7 +81,9 @@ export function localGalileePlaces(s: GameState): Interactable[] {
   return s.campaign.roof.stage === 'complete'
     ? (galileePlaces[s.region as keyof typeof galileePlaces] ?? []).map((p) => {
         const role = settledRole(p.id, s);
-        return role ? { ...p, role } : p;
+        // Once everything is carried out, the label no longer promises supplies on the rack.
+        const emptied = p.id === 'rest-supplies' && s.galilee.shelter.stage === 'complete';
+        return role ? { ...p, role, ...(emptied ? { name: 'The supply rack' } : {}) } : p;
       })
     : [];
 }

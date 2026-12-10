@@ -19,7 +19,7 @@ import {
   canTurnChannel,
   galileeInReach,
 } from '../../content/galilee/actions';
-import { allGalileePlaces } from '../../content/galilee/places';
+import { allGalileePlaces, localGalileePlaces } from '../../content/galilee/places';
 import { galileeText } from '../../content/galilee/conversations';
 import { galileeGoal } from '../../game/galilee/objectives';
 import { heldReturn } from '../../game/life/objectives';
@@ -72,7 +72,9 @@ export function galileeContext(
   id: string,
   s: GameState,
 ): { title: string; body: string } | undefined {
-  const place = allGalileePlaces.find((p) => p.id === id);
+  // As the place stands now, so a renamed one is headed by its present name.
+  const place =
+    localGalileePlaces(s).find((p) => p.id === id) ?? allGalileePlaces.find((p) => p.id === id);
   if (!place || s.campaign.roof.stage !== 'complete') return;
   const spring = id.startsWith('spring-') || id.startsWith('channel-'),
     p = s.galilee.spring,

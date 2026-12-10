@@ -18,6 +18,9 @@ describe('Finished work reads as done on the map and in the menus', () => {
     expect(r['rest-' + site]).toBe('Travelers rest here now');
     expect(r['rest-' + other]).toBe('A place you considered');
     expect(r['rest-supplies']).toMatch(/^Set out in the /);
+    // The rack is empty, so its label stops promising supplies.
+    const names = Object.fromEntries(localGalileePlaces(s).map((p) => [p.id, p.name]));
+    expect(names['rest-supplies']).toBe('The supply rack');
   });
 
   it('lets the spring’s channels say the water runs through them', () => {
