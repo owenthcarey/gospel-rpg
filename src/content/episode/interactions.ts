@@ -128,7 +128,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
       title: 'Back on the shore',
       text: 'After the narrated Gospel scene, my imagined traveler helped set a filled basket beside the landing. The boats are still, and the fishermen’s journey has taken a new direction.',
     },
-    notice: 'The basket rests on shore. Miriam and Ezra are nearby.',
+    notice: 'The basket rests beside the landing. Miriam and Ezra are nearby.',
   },
   {
     id: 'talk-miriam',
