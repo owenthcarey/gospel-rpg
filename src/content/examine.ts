@@ -203,6 +203,12 @@ export function examineText(place: Interactable, state?: GameState): string {
       )
     )
       observation = 'An empty rack. Its supplies have gone to the resting place.';
+  } else if (place.id === 'passage' && state) {
+    observation = state.campaign.walk.gateOpen
+      ? 'A narrow passage between the houses. The handcart stands aside now.'
+      : 'A narrow passage between the houses. A handcart stands across it, missing its handle.';
+  } else if (place.id === 'viewpoint' && state?.episode.stage === 'complete') {
+    observation = 'A place to look out over the water and remember the catch and the calling.';
   } else if (place.id === 'harbor-plank' && state && state.harbor.plank !== 'rack') {
     observation = 'A broad wooden plank laid at the crossing. Useful for keeping your sandals dry.';
   }

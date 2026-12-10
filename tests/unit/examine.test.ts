@@ -182,3 +182,18 @@ it('observes Neri as he is once the walk to Nain is done, and titles him truly o
   expect(examineText(neri, arrived)).toContain('resting in Nain');
   expect(personTitle('neri')).not.toMatch(/bound for/);
 });
+
+it('describes the handcart across the passage until it is moved, and the viewpoint once witnessed', () => {
+  const s = importSave(
+    readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'),
+  ).state;
+  const passage = allInteractables.find((p) => p.id === 'passage')!;
+  const viewpoint = allInteractables.find((p) => p.id === 'viewpoint')!;
+  s.campaign.walk.gateOpen = false;
+  expect(examineText(passage, s)).toContain('A handcart stands across it, missing its handle.');
+  s.campaign.walk.gateOpen = true;
+  expect(examineText(passage, s)).toContain('The handcart stands aside now.');
+  expect(examineText(viewpoint, s)).toBe(
+    'A place to look out over the water and remember the catch and the calling.',
+  );
+});
