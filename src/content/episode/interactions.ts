@@ -158,7 +158,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'aftermath', task: 'ezra' },
     journal: {
       title: 'A question beneath the olives',
-      text: 'In an original conversation, Ezra asked what I would carry away from this morning. He did not ask for a correct answer, only for a memory of my own.',
+      text: 'Ezra asked what I would carry away from this morning. He did not ask for a correct answer, only for a memory of my own.',
     },
     notice: 'Ezra’s question remembered. Return to the shore when you are ready.',
   },

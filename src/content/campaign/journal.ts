@@ -58,7 +58,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'roof-after-hannah': {
     title: 'The ordinary work continues',
-    text: 'Hannah spoke about the bread still to share and the people still to welcome. Our conversation belongs to the original aftermath, alongside Mark’s account.',
+    text: 'Hannah spoke about the bread still to share and the people still to welcome. Her ordinary work went on, as it does.',
   },
   'roof-after-house': {
     title: 'An open room',

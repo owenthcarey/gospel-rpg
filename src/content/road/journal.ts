@@ -70,7 +70,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'nain-after-neighbor': {
     title: 'Company after the account',
-    text: 'Adina, a fictional neighbor, offered company beside the gate. Our conversation belongs to the original traveler story; she does not speak for the people in Luke’s account.',
+    text: 'Adina, who lives by the gate, offered me company there. She asked nothing about what I had seen, and spoke for no one in Luke’s account; she simply made room.',
   },
   'nain-complete': {
     title: 'At the gate',
@@ -82,7 +82,7 @@ export const roadJournal: Record<string, JournalEntry> = {
     text:
       'Tamar shared her recollection: “' +
       tamarRecollection +
-      '” I can inspect the spring and terrace markers in either order. This is an original traveler story.',
+      '” I can inspect the spring and terrace markers in either order.',
   },
   'trail-interpreted': {
     title: 'Two details agree',

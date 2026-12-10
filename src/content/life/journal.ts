@@ -2,7 +2,7 @@ import type { JournalEntry } from '../campaign/journal';
 export const lifeJournal: Record<string, JournalEntry> = {
   'thread-invitation': {
     title: 'A familiar thread',
-    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse, and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces. This is an original neighborhood story.',
+    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse, and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces.',
   },
   'thread-clue-water': {
     title: 'Blue at the water point',
@@ -30,7 +30,7 @@ export const lifeJournal: Record<string, JournalEntry> = {
   },
   'bench-inspected': {
     title: 'A place to rest',
-    text: 'The bench beside the landing rocks where a support has loosened. Miriam has set its loose pieces underneath. A rope lashing or a fitted wooden brace could make this ordinary seat useful again. This is an original practical adventure.',
+    text: 'The bench beside the landing rocks where a support has loosened. Miriam has set its loose pieces underneath. A rope lashing or a fitted wooden brace could make this ordinary seat useful again.',
   },
   'bench-method-lashing': {
     title: 'A lashing for the seat',
