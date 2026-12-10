@@ -59,7 +59,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       subtitle: hasReturned(e) ? 'The road ahead' : 'Making room on the shore',
       provenance: hasReturned(e) ? narration : original,
       text: hasReturned(e)
-        ? 'The boats are here, but Simon and his partners have followed Jesus. Their departure belongs to Luke’s account. Your imagined traveler can remain with the village, or read the account again in the journal.'
+        ? 'The boats are here, but Simon and his partners have followed Jesus. Their departure belongs to Luke’s account. You can stay with the village, or read the account again in the journal.'
         : preparationsReady(e)
           ? 'Everything is in its place. Find a spot near the water, friend. There is room for you to listen.'
           : 'There is an empty basket beside Miriam’s stall. Set it at the landing, coil the loose rope by the boats, and find a place at the edge of the gathering. Take your time.',
@@ -146,13 +146,13 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         provenance: narration,
         text: hasReturned(e)
           ? e.aftermath.includes('landing')
-            ? 'A filled basket rests beside the landing. The boats are quiet, their cargo still visible. The fishermen have followed Jesus; the imagined village aftermath is yours to explore.'
-            : 'You are back with your imagined traveler. The boats have returned, and a filled basket waits at the edge of the landing. You can help set it down nearby. This action is connective fiction after the Gospel scene.'
+            ? 'A filled basket rests beside the landing. The boats are quiet, their cargo still visible. The fishermen have followed Jesus; the village is still here to explore.'
+            : 'You are back on the shore. The boats have returned, and a filled basket waits at the edge of the landing. You can help set it down nearby.'
           : e.carrying
             ? 'There is a clear patch of ground beside the landing. You can set the empty basket here, within reach of anyone returning from the boats.'
             : e.preparations.includes('basket')
               ? 'The empty basket is where you left it. The landing is ready. A short path leads north to the gathering and the shoreline viewpoint.'
-              : 'A clear patch of shore offers a place to put things down. In the traveler’s imagined errand, an empty basket waits by Miriam’s stall.',
+              : 'A clear patch of shore offers a place to put things down. An empty basket waits by Miriam’s stall.',
         choices: [
           ...action(s, hasReturned(e) ? 'receive-catch' : 'place-basket'),
           { label: 'Look more closely at the landing', next: 'landing-study' },
@@ -228,7 +228,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         provenance: narration,
         text: preparationsReady(e)
           ? 'The shore is ready. Your traveler finds a place near the water. The next scenes are a narrated dramatization of Luke’s account, with closer views of the boats. Read at your own pace. You can pause, return to the village, or finish with a summary at any time.'
-          : 'From here, you can look toward the boats. First, speak with Simon and help make room on the shore. The basket, loose rope, and gathering each offer a small imagined act of help.',
+          : 'From here, you can look toward the boats. First, speak with Simon and help make room on the shore. There is a basket to carry, a loose rope to coil and room to make in the gathering.',
         choices:
           e.stage === 'preparing' && preparationsReady(e)
             ? [
