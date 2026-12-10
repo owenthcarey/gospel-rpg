@@ -182,3 +182,19 @@ describe('The mended net once it is taken down', () => {
     );
   });
 });
+
+describe('Ruth’s pouch’s place on the shore', () => {
+  it('stops promising a pouch once it has been taken up, in its label and its window', async () => {
+    const { activeInteractables } = await import('../../src/content/region');
+    const { contextView } = await import('../../src/ui/views/campaign');
+    const carrying = fixture('v6-carrying-pouch.json');
+    const name = (s: typeof carrying) =>
+      activeInteractables(s).find((p) => p.id === 'sewing-rest')?.name;
+    expect(name(carrying)).toBe('The pouch’s resting place');
+    expect(contextView('sewing-rest', carrying)?.title).toBe('The pouch’s resting place');
+    const waiting = structuredClone(carrying);
+    waiting.campaign.carrying = null;
+    waiting.life.thread.stage = 'identified';
+    expect(name(waiting)).toBe('A pouch by the shore');
+  });
+});

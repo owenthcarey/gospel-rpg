@@ -267,7 +267,9 @@ test('a carried pouch has a usable return route while journal travel preserves a
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   // Follow the return route to its destination without interrupting it with another map visit.
   await expect(
-    page.getByRole('dialog').getByRole('heading', { name: 'A pouch by the shore', exact: true }),
+    page
+      .getByRole('dialog')
+      .getByRole('heading', { name: 'The pouch’s resting place', exact: true }),
   ).toBeVisible();
   await close(page);
   await expect(page.getByRole('dialog')).toHaveCount(0);

@@ -15,7 +15,10 @@ describe('The words a place is offered with', () => {
 
   it('are the same on a world label as in the E prompt and the menus', () => {
     const source = readFileSync('src/ui/interface.ts', 'utf8');
-    const label = source.slice(source.indexOf('button.className = `world-label'));
+    const made = source.slice(source.indexOf('button.className = `world-label'));
+    expect(made.slice(0, 600)).toContain('nameLabel(button, p)');
+    // Labels are named, and renamed as places change, by the one helper.
+    const label = source.slice(source.indexOf('function nameLabel('));
     expect(label.slice(0, 600)).toContain('interactionVerb(p.kind, p.name, p.verb)');
     expect(label.slice(0, 600)).toContain('menuName(p.name)');
   });

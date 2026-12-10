@@ -15,7 +15,11 @@ import { worldActions, noteTargets, actionBlocker } from '../../content/campaign
 import { lifeText } from '../../content/life/conversations';
 import { heldReturn, heldItems } from '../../game/life/objectives';
 import type { JournalFilter } from './journal';
-import { allNeighborhoodPlaces, gateways } from '../../content/campaign/places';
+import {
+  allNeighborhoodPlaces,
+  gateways,
+  localNeighborhoodPlaces,
+} from '../../content/campaign/places';
 import { neighborhoodText } from '../../content/campaign/conversations';
 import { neighborNotes, roofReflections } from '../../content/campaign/journal';
 import { roofBeat, roofBeats, roofScripture } from '../../content/campaign/scenes';
@@ -70,7 +74,10 @@ export function contextView(id: string, s: GameState): { title: string; body: st
   if (galilee) return galilee;
   const road = roadContext(id, s);
   if (road) return road;
-  const place = allNeighborhoodPlaces.find((p) => p.id === id);
+  // As the place stands now, so a renamed one is headed by its present name.
+  const place =
+    localNeighborhoodPlaces(s).find((p) => p.id === id) ??
+    allNeighborhoodPlaces.find((p) => p.id === id);
   if (!place) return;
   const gateway = gateways.find((g) => g.id === id && g.from === s.region);
   if (gateway)

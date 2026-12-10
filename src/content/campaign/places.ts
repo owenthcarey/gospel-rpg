@@ -277,10 +277,12 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
   const found = ['returned', 'complete'].includes(state.life.thread.stage);
   const bench = state.life.bench;
   const mended = ['fitted', 'complete'].includes(bench.stage);
+  // The label over the shore stops promising a pouch once it has been taken up.
+  const rest = 'The pouch’s resting place';
   if (p.id === 'sewing-rest') {
     if (state.campaign.carrying === 'sewing-pouch')
-      return { ...p, role: 'Where it rested · Set it back to free your hands' };
-    if (found) return { ...p, role: 'Where it rested · Back with Ruth' };
+      return { ...p, name: rest, role: 'Where it rested · Set it back to free your hands' };
+    if (found) return { ...p, name: rest, role: 'Where it rested · Back with Ruth' };
   }
   if (found && p.id === 'thread-clue')
     return { ...p, role: 'A clue followed · Ruth’s pouch is found' };
