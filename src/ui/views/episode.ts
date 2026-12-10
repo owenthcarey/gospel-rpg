@@ -234,7 +234,7 @@ export function transcriptView(state: GameState): string {
 }
 export function sceneSummaryView(state: GameState): string {
   return (
-    '<p class="panel-lead">Finish the lake presentation at your own pace. This action records the remaining scenes and returns your traveler to the village aftermath.</p>' +
+    '<p class="panel-lead">Finish the lake presentation at your own pace. This records the remaining scenes and returns you to the village.</p>' +
     '<div class="summary-account"><p class="caption-source">Original narration · Summary of Luke 5:1–11</p>' +
     '<p>Jesus taught from Simon’s boat, then asked him to put out into the deep and lower the nets. After a night without a catch, Simon answered that he would do so at Jesus’ word.</p>' +
     '<p>The catch was so great that the net began to break. Their partners came to help, and both boats filled. Simon responded in astonishment. Jesus told him not to be afraid and spoke of his calling.</p>' +

@@ -204,7 +204,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           provenance: narration,
           text: aftermathReady(e)
             ? 'You have helped at the landing and spent a little time with Miriam and Ezra. Pause beside the water. Which part of this morning would you like to carry in your journal? There is no preferred answer.'
-            : 'The boats are back, and your traveler has returned to the village. Help set down a filled basket at the landing, visit Miriam, and speak with Ezra. Then return here to choose a memory of your own.',
+            : 'The boats are back, and you have returned to the village. Help set down a filled basket at the landing, visit Miriam, and speak with Ezra. Then return here to choose a memory of your own.',
           choices: aftermathReady(e) ? reflectionChoices() : [leave],
         };
       if (e.stage === 'witnessing')

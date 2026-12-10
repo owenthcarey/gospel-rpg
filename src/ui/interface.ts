@@ -2104,7 +2104,7 @@ export class Interface {
         this.panelShell(
           regions[state.region].title,
           'A NARRATED GOSPEL ACCOUNT',
-          '<p class="panel-lead">Your traveler waits while the narrated scenes present the Gospel account. Return to exploration whenever you wish; your scene checkpoint will be kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
+          '<p class="panel-lead">Your traveler waits while the narrated scenes present the Gospel account. Return to exploring whenever you wish; your place in the account is kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
         ),
       );
       return;
