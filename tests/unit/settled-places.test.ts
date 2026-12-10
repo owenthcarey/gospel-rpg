@@ -116,3 +116,27 @@ describe('The neighbors’ errands once they are done', () => {
     expect(role(open, 'cloth-clue')).toBe('Inspect · A distinctive stitch');
   });
 });
+
+describe('Through the Roof once it is witnessed', () => {
+  // The house's place to stand still asked the traveler to witness the account, and the way up
+  // from the shore still named the chapter, long after both were done.
+  it('names the room as a place to remember and the way up as the way to the lanes', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v7-beyond-capernaum.json');
+    expect(s.campaign.roof.stage).toBe('complete');
+    const role = (state: typeof s, id: string) =>
+      localNeighborhoodPlaces(state).find((p) => p.id === id)?.role;
+    const house = structuredClone(s);
+    house.region = 'gathering-house';
+    expect(role(house, 'house-viewpoint')).toBe('Mark 2:1–12 witnessed · A place to remember');
+    expect(role(house, 'beam-note')).not.toMatch(/interpretation/i);
+    const shore = structuredClone(s);
+    shore.region = 'capernaum';
+    expect(role(shore, 'to-lanes')).toBe('The lanes, house and bakehouse');
+    const before = structuredClone(house);
+    before.campaign.roof.stage = 'not-started';
+    expect(role(before, 'house-viewpoint')).toBe('Witness Mark 2:1–12');
+    before.region = 'capernaum';
+    expect(role(before, 'to-lanes')).toBe('Chapter II · Through the Roof');
+  });
+});

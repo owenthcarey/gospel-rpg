@@ -182,7 +182,7 @@ export const neighborhoodPlaces: Record<
     {
       id: 'beam-note',
       name: 'The roof beams',
-      role: 'Look up · Artistic interpretation',
+      role: 'Look up · Branches and packed earth',
       kind: 'place',
       verb: 'Look-at',
       x: 3,
@@ -299,12 +299,19 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
   const home = homeAvailable(state) ? homePlaces.filter((p) => p.region === state.region) : [];
   const exits = [
     ...home,
-    ...gateways.filter(
-      (g) =>
-        g.from === state.region &&
-        (!roadGateways.includes(g) || state.campaign.roof.stage === 'complete') &&
-        (!lakeGateways.includes(g) || state.road.chapter.stage === 'complete'),
-    ),
+    ...gateways
+      .filter(
+        (g) =>
+          g.from === state.region &&
+          (!roadGateways.includes(g) || state.campaign.roof.stage === 'complete') &&
+          (!lakeGateways.includes(g) || state.road.chapter.stage === 'complete'),
+      )
+      // Once Through the Roof is witnessed, the way up is simply the way to the lanes.
+      .map((g) =>
+        g.id === 'to-lanes' && state.campaign.roof.stage === 'complete'
+          ? { ...g, role: 'The lanes, house and bakehouse' }
+          : g,
+      ),
   ];
   if (isRoadRegion(state.region))
     return [...exits, ...localRoadPlaces(state), ...localGalileePlaces(state)];
@@ -324,6 +331,9 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'amos') return { ...p, ...walk.position };
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
+        // Once witnessed, the room is a place to remember the account rather than to begin it.
+        if (p.id === 'house-viewpoint' && state.campaign.roof.stage === 'complete')
+          return { ...p, role: 'Mark 2:1–12 witnessed · A place to remember' };
         // With the jug filled and the walk done, the water point is simply a place to draw water.
         if (p.id === 'water-point' && state.campaign.table.stage === 'complete')
           return {
