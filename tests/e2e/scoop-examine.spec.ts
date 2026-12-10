@@ -261,6 +261,9 @@ test('native scoop rack Examine follows borrowing and return without moving or c
   page,
   isMobile,
 }, info) => {
+  // Three Examines and two practical actions, each settling the scene: a starved runner can
+  // spend most of the default budget on the phone layout alone.
+  test.setTimeout(300_000);
   let state = roadStart();
   for (const id of ['spring-start', 'spring-note-source', 'spring-note-basins'])
     state = galileeAction(state, id);
