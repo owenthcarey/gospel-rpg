@@ -80,7 +80,7 @@ export const lakePlaces: Record<LakeRegion, readonly Interactable[]> = {
       id: 'storm-viewpoint',
       name: 'A view over the lake',
       verb: 'Approach',
-      role: 'Peace, be still · Mark 4:35–41',
+      role: 'Witness Mark 4:35–41',
       kind: 'place',
       x: -2,
       z: 0,

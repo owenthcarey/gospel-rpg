@@ -156,7 +156,7 @@ describe('Into the Deep once it is witnessed', () => {
     expect(role(s)).toBe('Luke 5:1–11 witnessed · A place to remember');
     const witnessing = structuredClone(s);
     witnessing.episode.stage = 'witnessing';
-    expect(role(witnessing)).toBe('Follow the account on the lake');
+    expect(role(witnessing)).toBe('Witness Luke 5:1–11');
   });
 });
 
@@ -170,7 +170,7 @@ describe('Peace, be still once it is witnessed', () => {
     s.lake.chapter.stage = 'complete';
     expect(role(s)).toBe('Mark 4:35–41 witnessed · A place to remember');
     s.lake.chapter.stage = 'witnessing';
-    expect(role(s)).toBe('Peace, be still · Mark 4:35–41');
+    expect(role(s)).toBe('Witness Mark 4:35–41');
   });
 });
 

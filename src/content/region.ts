@@ -189,7 +189,7 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'viewpoint',
     name: 'Shoreline viewpoint',
-    role: 'Follow the account on the lake',
+    role: 'Witness Luke 5:1–11',
     kind: 'place',
     x: 6,
     z: 5,
