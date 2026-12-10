@@ -167,3 +167,18 @@ describe('Peace, be still once it is witnessed', () => {
     expect(role(s)).toBe('Peace, be still · Mark 4:35–41');
   });
 });
+
+describe('The mended net once it is taken down', () => {
+  it('leaves an empty rack, saying where the net has gone', async () => {
+    const { activeInteractables } = await import('../../src/content/region');
+    const role = (state: ReturnType<typeof fixture>) =>
+      activeInteractables(state).find((p) => p.id === 'nets')?.role;
+    expect(role(fixture('v1-arrival.json'))).toBe('Drying by the shore');
+    const taken = fixture('v1-arrival.json');
+    taken.inventory = ['net'];
+    expect(role(taken)).toBe('An empty rack · The net is in your satchel');
+    expect(role(fixture('v9-across-the-lake-complete.json'))).toBe(
+      'An empty rack · Simon has the net',
+    );
+  });
+});

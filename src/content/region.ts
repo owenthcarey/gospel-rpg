@@ -5,6 +5,7 @@ import { localNeighborhoodPlaces, allNeighborhoodPlaces } from './campaign/place
 import type { Obstacle } from '../game/pathfinding';
 import type { GameState, Point } from '../game/types';
 import { hasReturned } from '../game/episode/progress';
+import { villagePresentation } from '../game/episode/presentation';
 import { BENCH_FOOTPRINT } from './life/places';
 import { crateFootprints } from './crate-footprints';
 
@@ -229,9 +230,19 @@ export const allInteractables = [
 export function activeInteractables(state: GameState): Interactable[] {
   if (state.region !== 'capernaum') return localNeighborhoodPlaces(state);
   const returned = hasReturned(state.episode);
-  const base = [...interactables, ...activeHarborPlaces(state.harbor)].filter(
-    (p) => !returned || !['simon', 'jesus'].includes(p.id),
-  );
+  const base = [...interactables, ...activeHarborPlaces(state.harbor)]
+    .filter((p) => !returned || !['simon', 'jesus'].includes(p.id))
+    // Once the mended net is taken down, its rack no longer has a net drying on it.
+    .map((p) =>
+      p.id === 'nets' && villagePresentation(state).tookNet
+        ? {
+            ...p,
+            role: state.inventory.includes('net')
+              ? 'An empty rack · The net is in your satchel'
+              : 'An empty rack · Simon has the net',
+          }
+        : p,
+    );
   if (state.episode.stage === 'not-started') return base;
   return [
     ...base,
