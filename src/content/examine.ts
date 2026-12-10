@@ -79,7 +79,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'bread-shelf': 'A basket of loaves cooling on the shelf. They smell wonderful.',
   'jug-shelf': 'An empty jug. It would be more use with water in it.',
   'tool-shelf': 'The handle of a handcart, leaning against the shelf.',
-  'oven-note': 'A clay oven, still warm from the morning’s baking.',
+  'oven-note': 'A clay oven, its fire kept low and steady for the day’s bread.',
   tamar: 'A traveler who once rested somewhere along this road.',
   'lake-view': 'Far off, the lake shines between the hills.',
   'farm-landmark':
