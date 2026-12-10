@@ -31,7 +31,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
   ],
   joel: [
     'The wind is turning.',
-    'Keep the reeds on your left.',
+    'Mind the split rock at the turn.',
     'A boat is only as good as its rope.',
   ],
   leah: [

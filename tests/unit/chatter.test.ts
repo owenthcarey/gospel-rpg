@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ChatterSchedule } from '../../src/ui/chatter';
 import { CHATTER, chatterLines } from '../../src/content/chatter';
 import { tamarRecollection } from '../../src/content/road/journal';
+import { joelRecollection } from '../../src/content/lake/journal';
 import { district } from '../helpers/campaign';
 import { allInteractables } from '../../src/content/region';
 
@@ -98,11 +99,17 @@ describe('overhead chatter', () => {
   });
 });
 
-// Tamar wondered aloud about a fig tree and a well, neither of which she remembers.
+// Tamar wondered aloud about a fig tree and a well, neither of which she remembers, and Joel
+// told the traveler to keep reeds on the left that lie to the right of the way out.
 it('has Tamar wonder only about what she remembers of the resting place', () => {
   const [wonder] = CHATTER.tamar!;
   expect(tamarRecollection).toContain('split olive');
   expect(tamarRecollection).toContain('pale stones');
   expect(wonder).toMatch(/split olive.*pale stones/);
   expect(CHATTER.tamar!.join(' ')).not.toMatch(/fig|well/i);
+});
+it('gives Joel no steering advice his recollection does not', () => {
+  expect(CHATTER.joel!.join(' ')).not.toMatch(/\b(left|right)\b/);
+  expect(CHATTER.joel).toContain('Mind the split rock at the turn.');
+  expect(joelRecollection).toContain('split rock marks the turn');
 });
