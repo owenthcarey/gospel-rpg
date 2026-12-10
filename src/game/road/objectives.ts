@@ -17,7 +17,7 @@ export function trailHint(s: GameState): string {
       'Follow the direction in the marks. The resting place is dry.',
       'The branching marks point west, away from the exposed ridge.',
       'Take the western fork to the farm. Look for the split olive beside the shelter.',
-      'Use Find the next detail to approach the resting shelter at the roadside farm.',
+      'Use “Find the next detail” to approach the resting shelter at the roadside farm.',
     ][t.hint]!;
   if (t.stage === 'arrived')
     return 'Tamar is waiting beside the southern part of the Galilean road. Return to share your memory.';
@@ -33,7 +33,7 @@ export function trailHint(s: GameState): string {
     t.evidence.length
       ? `One marker remains: ${t.evidence.includes('spring') ? 'the paired terrace stones on the eastern rise' : 'the spring west of the fork'}.`
       : 'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
-    'Use Find the next detail to approach the next unrecorded marker, then return to Tamar to compare both details.',
+    'Use “Find the next detail” to approach the next unrecorded marker, then return to Tamar to compare both details.',
   ][t.hint]!;
 }
 export function roadGoal(s: GameState): StoryGoal | undefined {
