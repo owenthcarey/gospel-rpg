@@ -101,7 +101,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'lake-view',
       name: 'The distant lake',
-      role: 'A view back toward the lake',
+      role: 'Look back toward Capernaum',
       kind: 'place',
       verb: 'Look-at',
       x: 7,
