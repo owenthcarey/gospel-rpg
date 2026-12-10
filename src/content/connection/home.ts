@@ -28,7 +28,7 @@ export const homePlaces: readonly (Interactable & {
   },
   {
     id: 'home-shore',
-    name: 'The familiar landing',
+    name: 'The familiar shore',
     role: 'The way home · Return to Miriam',
     kind: 'place',
     region: 'capernaum',
@@ -70,7 +70,7 @@ export const homeChoices: Record<string, { title: string; text: string }> = {
   },
   onward: {
     title: 'Carry the welcome onward',
-    text: 'This part of my journey is complete. I will carry the welcome of these places onward: room on the road, a shared table, and a familiar landing. There are still paths to walk and people to visit.',
+    text: 'This part of my journey is complete. I will carry the welcome of these places onward: room on the road, a shared table, and a familiar shore. There are still paths to walk and people to visit.',
   },
   remain: {
     title: 'Remain awhile',

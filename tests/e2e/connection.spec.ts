@@ -249,7 +249,7 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   // The final reflection stays local to Miriam: travel back through the actual route.
   await journal(page);
   await page.locator('[data-journal-filter]').selectOption('home');
-  await page.getByRole('button', { name: 'Return to the familiar landing', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to the familiar shore', exact: true }).click();
   await settled(page);
   const plan = routePlan(final, 'home-shore')!;
   for (const gate of plan.steps.slice(0, -1)) await onward(page, final, gate);

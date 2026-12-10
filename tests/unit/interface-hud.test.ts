@@ -180,7 +180,7 @@ describe('A person beside a place of the same spot', () => {
     const leah = galileePlaces['roadside-farm'].find((p) => p.id === 'leah')!,
       room = homePlaces.find((p) => p.id === 'home-farm')!;
     expect(sharesSpot(leah, room)).toBe(true);
-    // The familiar landing stands a pace and a half from Miriam, whom it returns to.
+    // The familiar shore stands a pace and a half from Miriam, whom it returns to.
     const miriam = allInteractables.find((p) => p.id === 'miriam')!,
       landing = homePlaces.find((p) => p.id === 'home-shore')!;
     expect(sharesSpot(miriam, landing)).toBe(true);

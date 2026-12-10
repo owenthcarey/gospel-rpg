@@ -39,7 +39,7 @@ export function labelPriority(s: LabelState): number {
 
 /**
  * A place and a person a step apart share a spot: the way home's places stand beside the
- * person they return to, a metre or so off (the familiar landing is a pace and a half from
+ * person they return to, a metre or so off (the familiar shore is a pace and a half from
  * Miriam), and on screen their names would take the same space.
  */
 export const SHARED_SPOT = 1.5;
