@@ -62,7 +62,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'nain-after-gate': {
     title: 'An open gate',
-    text: 'I returned to the gate after the account. This imagined place holds a memory of the meeting described by Luke, without claiming to reconstruct the gate itself.',
+    text: 'I returned to the gate after the account and stayed a while, remembering the meeting Luke describes.',
   },
   'nain-after-courtyard': {
     title: 'Room to be still',

@@ -109,7 +109,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'prepare', preparation: 'gathering' },
     journal: {
       title: 'Room for one more',
-      text: 'I found a place at the edge of the gathering and made space for another neighbor. This original moment does not add words to Jesus’ teaching.',
+      text: 'I found a place at the edge of the gathering and made space for another neighbor.',
     },
     notice: 'A place to listen · Neighbors gather by the water.',
   },

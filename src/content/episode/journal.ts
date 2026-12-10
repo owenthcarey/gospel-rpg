@@ -34,7 +34,7 @@ export const noteEntries = {
 export const episodeJournal: Record<string, { title: string; text: string; reference?: string }> = {
   'episode-invitation': {
     title: 'Into the Deep',
-    text: 'My first errand is complete. There is still room to help on the shore before following the Gospel account through the catch and calling. The traveler’s further errands are imagined.',
+    text: 'My first errand is complete. There is still room to help on the shore before following the Gospel account through the catch and calling.',
     reference: 'Luke 5:1–11',
   },
   ...Object.fromEntries(episodeActions.map((action) => ['action-' + action.id, action.journal])),
