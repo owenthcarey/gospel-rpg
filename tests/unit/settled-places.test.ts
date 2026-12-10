@@ -201,3 +201,14 @@ describe('Ruth’s pouch’s place on the shore', () => {
     expect(name(waiting)).toBe('A pouch by the shore');
   });
 });
+
+describe('The journal’s people', () => {
+  it('calls the travelers on the road travelers, not neighbors', async () => {
+    const { journalPeople } = await import('../../src/ui/views/journal');
+    const html = journalPeople(fixture('v10-way-home-complete.json'));
+    const entry = (name: string) =>
+      html.split('<article>').find((a) => a.includes(`<h3>${name}</h3>`)) ?? '';
+    expect(entry('Neri')).toContain('Original fictional traveler.');
+    expect(entry('Leah')).toContain('Original fictional neighbor.');
+  });
+});

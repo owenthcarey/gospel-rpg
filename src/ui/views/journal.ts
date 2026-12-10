@@ -120,7 +120,7 @@ export function journalPeople(s: GameState): string {
         p.asset && isActorAsset(p.asset)
           ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`
           : '';
-      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p><p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : 'Original fictional neighbor.'}</p>${departed ? `<p>${p.id === 'jesus' ? 'Jesus has gone on, and the fishermen with him.' : esc(p.name) + ' has left the boats to follow Jesus.'} The account remains in the transcripts.</p>` : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
+      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p><p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : ['tamar', 'neri'].includes(p.id) ? 'Original fictional traveler.' : 'Original fictional neighbor.'}</p>${departed ? `<p>${p.id === 'jesus' ? 'Jesus has gone on, and the fishermen with him.' : esc(p.name) + ' has left the boats to follow Jesus.'} The account remains in the transcripts.</p>` : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
     })
     .join('')}</div>`;
 }
