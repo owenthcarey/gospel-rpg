@@ -77,7 +77,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
       title: 'A place to set things down',
       text: 'I left the empty basket at the landing. A little space has been made ready beside the water. This helper action belongs to the imagined traveler’s story.',
     },
-    notice: 'Basket placed · the landing is ready.',
+    notice: 'Basket placed · The landing is ready.',
   },
   {
     id: 'secure-mooring',
@@ -94,7 +94,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
       title: 'A clear path by the boats',
       text: 'I coiled a loose length of rope away from the path. It was a small, ordinary task on an extraordinary morning, imagined for this journey.',
     },
-    notice: 'Rope coiled · the path beside the boats is clear.',
+    notice: 'Rope coiled · The path beside the boats is clear.',
   },
   {
     id: 'join-gathering',
@@ -111,7 +111,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
       title: 'Room for one more',
       text: 'I found a place at the edge of the gathering and made space for another neighbor. This original moment does not add words to Jesus’ teaching.',
     },
-    notice: 'A place to listen · neighbors gather by the water.',
+    notice: 'A place to listen · Neighbors gather by the water.',
   },
   {
     id: 'receive-catch',
