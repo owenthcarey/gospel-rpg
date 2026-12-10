@@ -185,7 +185,9 @@ def person(spec, seed, source_roles=None):
     cover = spec.get('cover')
     if cover == 'mantle':
         faceted(ico('head_cover', (0, .045, 1.765), (.19 * hx, .18 * hy, .14), mantle, 1))
-        drape('head_cover_veil', [(1.84, .205 * hx, .195 * hy), (1.68, .222 * hx, .214 * hy),
+        # The veil starts inside the crown cap and falls out from beneath it: a top ring wider
+        # than the cap at its height stood up past the crown as a flat rim, like a pail.
+        drape('head_cover_veil', [(1.8, .17 * hx, .16 * hy), (1.68, .222 * hx, .214 * hy),
                                   (1.52, .205, .19), (1.4, .27 * sw, .21), (1.14, .29 * g, .22 * g)],
               (-.75, math.pi + .75), mantle, 8, .02, False)
     elif cover == 'scarf':
