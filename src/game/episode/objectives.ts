@@ -102,7 +102,7 @@ export function mainObjective(s: GameState): string {
 }
 export function preludeObjective(s: GameState): string {
   return s.quest === 'complete'
-    ? 'Supplies delivered and a place found beside the water. The prelude is complete.'
+    ? 'Supplies delivered and a place found beside the water. Your first errand is complete.'
     : preludeRows(s).find((row) => !row.done)!.label;
 }
 export function mainTarget(s: GameState): string {

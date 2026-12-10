@@ -57,7 +57,7 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('main');
-  await expect(page.locator('.journal-summary')).toContainText('The prelude is complete');
+  await expect(page.locator('.journal-summary')).toContainText('Your first errand is complete');
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('nain');
   await expect(page.locator('.road-stories')).toContainText('At the gate');
   await close(page);
