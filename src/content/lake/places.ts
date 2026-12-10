@@ -71,7 +71,7 @@ export const lakePlaces: Record<LakeRegion, readonly Interactable[]> = {
     {
       id: 'cove-shore',
       name: 'The inward landing',
-      role: 'Confirm the shelter behind the headland',
+      role: 'Notice the inward landing',
       kind: 'place',
       x: 4,
       z: -3,
@@ -123,6 +123,9 @@ export function localLakePlaces(s: GameState): Interactable[] {
             return { ...p, role: 'Recorded in your journal · The exposed shore' };
           if (p.id === 'lake-split-rock' && t.evidence.includes('split-rock'))
             return { ...p, role: 'Recorded in your journal · The turning landmark' };
+          // The landing asks to be confirmed only once Joel's landmarks point to it.
+          if (p.id === 'cove-shore' && t.stage === 'interpreted')
+            return { ...p, role: 'Confirm the shelter behind the headland' };
           // And the shelter, once reached, is the one Joel remembered.
           if (p.id === 'cove-shore' && t.stage === 'arrived')
             return { ...p, role: 'The shelter confirmed · Tell Joel' };

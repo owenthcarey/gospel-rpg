@@ -339,6 +339,10 @@ describe('Joel’s landmarks once studied, and the cove once reached', () => {
       'Recorded in your journal · The exposed shore',
     );
     expect(role('galilee-water', 'lake-split-rock')).toBe('Study the turning landmark');
+    s.lake.trail.stage = 'not-started';
+    expect(role('sheltered-cove', 'cove-shore')).toBe('Notice the inward landing');
+    s.lake.trail.stage = 'interpreted';
+    expect(role('sheltered-cove', 'cove-shore')).toBe('Confirm the shelter behind the headland');
     s.lake.trail.stage = 'arrived';
     expect(role('sheltered-cove', 'cove-shore')).toBe('The shelter confirmed · Tell Joel');
     s.lake.trail.stage = 'complete';
