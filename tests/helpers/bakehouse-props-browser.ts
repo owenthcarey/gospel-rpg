@@ -29,7 +29,7 @@ export const bakehouseProps = [
   {
     asset: 'bread_basket',
     target: 'bread-shelf',
-    name: 'Bread for the table',
+    name: 'Bread basket',
     x: -4.7,
     y: 1.53,
     z: 0,

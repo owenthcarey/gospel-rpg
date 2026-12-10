@@ -201,7 +201,7 @@ export const neighborhoodPlaces: Record<
     },
     {
       id: 'bread-shelf',
-      name: 'Bread for the table',
+      name: 'Bread basket',
       role: 'Carry · A basket to share',
       kind: 'object',
       x: -4,
