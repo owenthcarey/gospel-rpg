@@ -497,7 +497,7 @@ export class Interface {
         namesAction(p.name)
           ? p.name
           : // The words the E prompt and the Choose Option menu use: Inspect Fishing net.
-            `${p.kind === 'person' ? 'Speak with' : interactionVerb(p.kind, p.name, p.verb).replace('-', ' ')} ${menuName(p.name)}`,
+            `${p.kind === 'person' && !p.verb ? 'Speak with' : interactionVerb(p.kind, p.name, p.verb).replace('-', ' ')} ${menuName(p.name)}`,
       );
       button.innerHTML = `<span class="label-symbol">${icon(p.kind === 'person' ? 'marker' : 'pin')}</span><span class="label-name">${esc(p.name)}</span>`;
       this.labels.append(button);

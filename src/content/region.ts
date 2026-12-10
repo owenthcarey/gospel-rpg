@@ -88,7 +88,17 @@ export const interactables: Interactable[] = [
     x: -6,
     z: 0,
   },
-  { id: 'jesus', name: 'Jesus', role: 'By the water', kind: 'person', asset: 'jesus', x: 6, z: 7 },
+  // Jesus is never given invented speech: going to him finds a place among those listening.
+  {
+    id: 'jesus',
+    name: 'Jesus',
+    role: 'By the water',
+    kind: 'person',
+    verb: 'Listen-to',
+    asset: 'jesus',
+    x: 6,
+    z: 7,
+  },
   {
     id: 'ezra',
     name: 'Ezra',

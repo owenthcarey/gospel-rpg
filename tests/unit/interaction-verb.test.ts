@@ -11,6 +11,12 @@ describe('the first option a place offers', () => {
     expect(interactionVerb('person', 'Ruth')).toBe('Talk-to');
   });
 
+  // Going to Jesus opens narration among those listening, never a conversation.
+  it('offers to listen to Jesus, who is never given invented speech', () => {
+    const jesus = allInteractables.find((p) => p.id === 'jesus')!;
+    expect(interactionVerb(jesus.kind, jesus.name, jesus.verb)).toBe('Listen-to');
+  });
+
   it('keeps a name that is already an action alone, whatever verb it carries', () => {
     expect(interactionVerb('place', 'Return to the lanes', 'Look-at')).toBe('');
   });
