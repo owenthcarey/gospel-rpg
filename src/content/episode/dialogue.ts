@@ -114,7 +114,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
             wonder:
               'Wonder is a good companion if you let it ask its questions. You need not put the whole morning into words before you go.',
             trust:
-              'Then carry that question gently. A journey is made of steps, and there is time to notice each one.',
+              'Trust is learned along the road as much as at its start. A journey is made of steps, and there is time to notice each one.',
             community:
               'I am glad you remember the people. A place is more than its paths and buildings; it is also the company we find there.',
           }[e.reflection]
