@@ -375,5 +375,11 @@ describe('Hannah’s shelves once their things are taken', () => {
       name: 'The handcart handle',
       role: 'Back on its shelf · The passage is open',
     });
+    s.campaign.walk.gateOpen = false;
+    s.campaign.walk.route = 'outer';
+    expect(place('tool-shelf')?.role).toBe('Resting on its shelf');
+    s.campaign.walk.route = null;
+    s.campaign.walk.stage = 'not-started';
+    expect(place('tool-shelf')?.role).toBe('Borrow · Clear the passage');
   });
 });
