@@ -19,8 +19,8 @@ export function neighborhoodText(id: string, s: GameState): string {
     if (c.walk.route === 'outer')
       return '“The outer lane is a little longer. There is room for two to walk there.” Amos waits until you are ready.';
     if (c.walk.stage === 'invited')
-      return '“Which way shall we go?” Amos asks. “The narrow passage is shorter; the outer lane has more room.” Neither route is a better answer.';
-    return '“I was going to sit in the courtyard,” Amos says. “Would you walk with me? We can take the narrow passage, or go around by the outer lane.” Neither route is a better answer.';
+      return '“Which way shall we go?” Amos asks. “The narrow passage is shorter; the outer lane has more room. Either suits me.”';
+    return '“I was going to sit in the courtyard,” Amos says. “Would you walk with me? We can take the narrow passage, or go around by the outer lane. Either way suits me.”';
   }
   if (id === 'hannah') {
     const prior =
