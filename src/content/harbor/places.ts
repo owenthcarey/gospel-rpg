@@ -5,7 +5,7 @@ export const harborPlaces: Interactable[] = [
   {
     id: 'eliab',
     name: 'Eliab',
-    role: 'A clear way to the water · An original dock worker',
+    role: 'A clear way to the water · Dock worker',
     kind: 'person',
     asset: 'villager',
     x: 0.1,

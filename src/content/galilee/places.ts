@@ -46,7 +46,7 @@ export const galileePlaces = {
     {
       id: 'leah',
       name: 'Leah',
-      role: 'Room under the olives · A fictional farm host',
+      role: 'Room under the olives · Keeper of the farm',
       kind: 'person',
       asset: 'leah',
       x: -5,

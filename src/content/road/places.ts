@@ -76,7 +76,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'tamar',
       name: 'Tamar',
-      role: 'A way remembered · An original traveler story',
+      role: 'A way remembered · Traveler on the road',
       kind: 'person',
       asset: 'ruth',
       x: -3,
@@ -121,7 +121,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'neri',
       name: 'Neri',
-      role: 'Company on the road · An original traveler story',
+      role: 'Company on the road · Bound for Nain',
       kind: 'person',
       asset: 'amos',
       ...NERI_START,
@@ -146,7 +146,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'adina',
       name: 'Adina',
-      role: 'A fictional neighbor by the gate',
+      role: 'A neighbor by the gate',
       kind: 'person',
       asset: 'hannah',
       x: -5,

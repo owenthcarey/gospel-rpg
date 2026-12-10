@@ -96,7 +96,7 @@ export const lakePlaces: Record<LakeRegion, readonly Interactable[]> = {
     {
       id: 'dalia',
       name: 'Dalia',
-      role: 'An original neighbor at the cove',
+      role: 'A neighbor at the cove',
       kind: 'person',
       asset: 'miriam',
       x: -5,
