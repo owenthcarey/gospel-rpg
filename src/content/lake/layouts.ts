@@ -141,6 +141,13 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       // A fisherman's driftwood fire, lit for the evening.
       { asset: 'campfire', x: -1.5, z: 8.5, rotation: 2.2, blocks: { width: 1.2, depth: 1.2 } },
       { asset: 'reed_bank', x: -8, z: -9 },
+      // Behind the shelter the land rises on, out of reach; olives and a cypress stand there
+      // against the evening so the cove does not end in bare grass.
+      { asset: 'olive', x: -11, z: 19, scale: 1.25 },
+      { asset: 'olive', x: 2.5, z: 20.5, scale: 1.15 },
+      { asset: 'cypress', x: -3, z: 23.5, scale: 1.2 },
+      { asset: 'olive', x: 12, z: 21.5, scale: 1.3 },
+      { asset: 'olive', x: -19, z: 24, scale: 1.1 },
       // What the boats brought in: the catch split and hung to dry in the wind above the
       // landing, and the salt jar it was dressed from.
       { asset: 'fish_rack', x: -5, z: -2, rotation: 0.05, blocks: { width: 2, depth: 0.5 } },
