@@ -50,7 +50,7 @@ export function galileeText(id: string, s: GameState): string {
     if (g.spring.stage === 'complete')
       return 'The wooden scoop rests on its low rack. The inlet stones lie beside the source and the entry trough is clear of silt. Water follows the channel to a roadside basin. The work is remembered.';
     if (!carrying && !g.spring.cleared.length)
-      return 'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands. You can leave and return without losing work.';
+      return 'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands.';
     const rack = carrying
       ? 'The rack is empty while you carry the wooden scoop.'
       : 'A wooden scoop lies on a low rack.';
@@ -58,7 +58,7 @@ export function galileeText(id: string, s: GameState): string {
       g.spring.cleared.length === 2
         ? `The inlet and entry trough are clear. ${carrying ? 'Put the scoop back before turning the channel with both hands.' : 'Turn the channel sections with free hands.'}`
         : `Use it to ${g.spring.cleared.length ? 'clear the remaining ' + (g.spring.cleared.includes('inlet') ? 'entry silt' : 'inlet stones') : 'lift the inlet stones and entry silt'}. Put it back before turning the channel with both hands.`;
-    return `${rack} ${task} You can leave and return without losing work.`;
+    return `${rack} ${task}`;
   }
   if (id === 'rest-supplies') {
     if (g.shelter.stage === 'complete')

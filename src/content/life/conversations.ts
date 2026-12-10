@@ -70,7 +70,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
               : ' You can clear the loose pieces while holding the chosen material.'
             : ' Clearing and fetching can happen in either order; you can leave and return to either step.')
         );
-      return 'The landing bench rocks against a loose support. Miriam has placed the fallen pieces underneath so nobody trips over them. A rope lashing around the support would steady it; a fitted wooden brace could do the same. The bench is an ordinary village seat, separate from the boats and landing.';
+      return 'The landing bench rocks against a loose support. Miriam has placed the fallen pieces underneath so nobody trips over them. A rope lashing around the support would steady it; a fitted wooden brace could do the same.';
     case 'cord-basket':
       if (bench.method === 'lashing') {
         if (['fitted', 'complete'].includes(bench.stage))

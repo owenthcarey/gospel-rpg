@@ -102,7 +102,7 @@ function roadProse(id: string, s: GameState): string {
         ? 'Your place in Luke’s account is kept. Resume where you left off.'
         : s.road.chapter.stage === 'aftermath'
           ? 'The account is complete. Return to the gate, spend a moment in the courtyard, and listen to Adina. Then choose what stays with you; all three reflections are welcome.'
-          : 'At this gate, a narrated presentation follows Luke 7:11–17. You remain an observer. Optional work on the road is never a condition for the account. The scene includes a funeral procession and a mother’s grief, without graphic imagery. You may leave or read a summary at any time.';
+          : 'At this gate, a narrated presentation follows Luke 7:11–17. You remain an observer. The scene includes a funeral procession and a mother’s grief, without graphic imagery. You may leave or read a summary at any time.';
   return '';
 }
 export function roadContext(id: string, s: GameState): { title: string; body: string } | undefined {

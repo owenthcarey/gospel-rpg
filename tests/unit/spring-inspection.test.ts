@@ -19,7 +19,7 @@ describe('spring inspections follow the physical work', () => {
       'A small source enters the stone channel from the west. Loose stones interrupt the inlet and silt fills the entry trough. Beyond it, loose sections can be turned by hand. The water will only reach a basin if their open ends meet.',
     );
     expect(galileeText('spring-tools', s)).toBe(
-      'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands. You can leave and return without losing work.',
+      'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands.',
     );
   });
 

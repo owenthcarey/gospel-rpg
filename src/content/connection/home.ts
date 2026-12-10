@@ -112,7 +112,7 @@ export function homeConversation(
         '“You have come back along the road. Sit for a moment, if you like. A return can be a visit of its own.”',
         r.stage === 'complete'
           ? `The resting place you arranged ${r.site === 'shade' ? 'under the olive shade' : 'in the open breeze'} is still welcoming company.`
-          : 'The farm offers its ordinary shade. Leah does not ask you to finish the resting-place work before you sit together.',
+          : 'The farm offers its ordinary shade, and a bench beside the path.',
         s.galilee.spring.stage === 'complete'
           ? '“There is water at the channel again. I think of the hands that cleared it whenever a traveler stops there.”'
           : '“People arrive with different needs. Sometimes there is work to do, and sometimes someone simply needs company.”',
@@ -127,7 +127,7 @@ export function homeConversation(
         '“I wondered whether our paths would meet again. There is time to talk while the bread cools.”',
         s.campaign.table.stage === 'complete'
           ? `The ${s.campaign.table.location === 'courtyard' ? 'courtyard' : 'indoor'} table you chose remains a place for neighbors.`
-          : 'An ordinary table stands nearby. You are welcome here whether or not you have prepared a table with Hannah.',
+          : 'An ordinary table stands nearby, with room enough for two.',
         ...(s.life.thread.stage === 'complete'
           ? [
               '“Ruth has her pouch beside her again. Something small can hold a great deal of familiar work.”',
@@ -172,7 +172,7 @@ export function homeConversation(
             `The ${s.harbor.plank} crossing at Eliab’s working landing is still clear. You remember ${s.harbor.ending === 'patience' ? 'taking time to understand the work' : 'making room for another person’s passage'}.`,
           ]
         : []),
-      'Beyond the landing lies the lake you crossed. Your reflection after Peace, be still remains yours; returning here does not replace it.',
+      'Beyond the landing lies the lake you crossed.',
       '“A familiar place can teach us to look closely. It can also give us somewhere to begin again. Which thought will you carry from the shore?”',
     ],
   };

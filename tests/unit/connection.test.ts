@@ -222,9 +222,10 @@ describe('The way home', () => {
   });
   it('acknowledges only earned optional memories and preserves equal alternatives', () => {
     const s = completedJourney();
-    expect(homeConversation(s, 'farm').paragraphs.join(' ')).toContain(
-      'does not ask you to finish',
-    );
+    // Unfinished farm work is neither credited nor asked for: Leah simply offers the shade.
+    const farm = homeConversation(s, 'farm').paragraphs.join(' ');
+    expect(farm).toContain('ordinary shade');
+    expect(farm).not.toMatch(/resting place you arranged|finish/);
     expect(homeConversation(s, 'table').paragraphs.join(' ')).not.toContain('Ruth has her pouch');
     const earned = structuredClone(s);
     earned.galilee.shelter.stage = 'complete';

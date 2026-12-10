@@ -56,7 +56,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     const boarding = gate.to === 'galilee-water';
     return {
       title: boarding ? 'An ordinary crossing' : gate.name,
-      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? 'Steer with WASD or arrow keys, or click/tap clear water. Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore. You can always return to Capernaum.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `Menus pause the crossing. Cancel course also stops the boat. Nothing is lost by taking another route. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'There is no timer or damage.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
+      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? 'Steer with WASD or arrow keys, or click/tap clear water. Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `Menus pause the crossing. Cancel course also stops the boat. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'There is no timer or damage.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
     };
   }
   const p = localLakePlaces(s).find((p) => p.id === id);
@@ -92,7 +92,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
         ? 'Your chosen reflection remains in the journal. The full account is available to read again.'
         : 'From this quiet cove, follow a narrated view of Mark 4:35–41. Your traveler does not steer the Gospel boat or change the account. Storm motion is restrained, without flashing imagery; pause, reduced motion and a summary are available.',
     'cove-lookout':
-      'The rock headland lies below the lookout. Beyond its shelter, open water catches the light. You can stay a moment without a task to finish.',
+      'The rock headland lies below the lookout. Beyond its shelter, open water catches the light.',
     dalia:
       c.stage === 'aftermath' || c.stage === 'complete'
         ? '“Welcome back. There is room beside the shelter if you would like to rest. I am glad you found your way here.”'
