@@ -140,3 +140,16 @@ describe('Through the Roof once it is witnessed', () => {
     expect(role(before, 'to-lanes')).toBe('Chapter II · Through the Roof');
   });
 });
+
+describe('Into the Deep once it is witnessed', () => {
+  it('names the shore’s viewpoint as a place to remember', async () => {
+    const { activeInteractables } = await import('../../src/content/region');
+    const s = fixture('v9-across-the-lake-complete.json');
+    const role = (state: typeof s) =>
+      activeInteractables(state).find((p) => p.id === 'viewpoint')?.role;
+    expect(role(s)).toBe('Luke 5:1–11 witnessed · A place to remember');
+    const witnessing = structuredClone(s);
+    witnessing.episode.stage = 'witnessing';
+    expect(role(witnessing)).toBe('Follow the account on the lake');
+  });
+});

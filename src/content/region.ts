@@ -236,12 +236,19 @@ export function activeInteractables(state: GameState): Interactable[] {
   return [
     ...base,
     ...localNeighborhoodPlaces(state),
-    ...episodePlaces.filter((p) => {
-      if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
-        return false;
-      if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
-      return true;
-    }),
+    ...episodePlaces
+      .filter((p) => {
+        if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
+          return false;
+        if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
+        return true;
+      })
+      // Once witnessed, the shore's viewpoint keeps the traveler's reflection, not the account.
+      .map((p) =>
+        p.id === 'viewpoint' && state.episode.stage === 'complete'
+          ? { ...p, role: 'Luke 5:1–11 witnessed · A place to remember' }
+          : p,
+      ),
   ];
 }
 
