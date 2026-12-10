@@ -80,7 +80,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
               trust:
                 'There are paths we know, and steps we have yet to take. I hope you find good company along yours.',
               community:
-                'Then remember that there is room beside the stall whenever you return. A neighbor is glad to be remembered.',
+                'There is room beside the stall whenever you return. It is good to be remembered by a neighbor.',
             }[e.reflection]
           : 'The shore seems quieter now. I have no great speech for such a morning. There is still bread to share, though, and a place beside me if you would like to sit. Sometimes company is enough.') +
         (s.life.bench.stage === 'complete'
