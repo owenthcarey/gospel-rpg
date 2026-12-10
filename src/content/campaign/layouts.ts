@@ -260,7 +260,7 @@ export const bakehouseLayout: ExplorationLayout = {
   ],
   decor: [
     ...roomDecor(),
-    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI },
+    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI, interactionId: 'oven-note' },
     { asset: 'worktable', x: 0, z: 2, interactionId: 'bakehouse-table' },
     { asset: 'bench', x: 0, z: 0.6 },
     { asset: 'shelf', x: -4.7, z: 0, rotation: Math.PI / 2 },

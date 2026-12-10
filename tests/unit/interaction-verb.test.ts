@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { interactionVerb } from '../../src/scene/interaction';
 import { allInteractables, menuName, namesAction } from '../../src/content/region';
+import { campaignLayout } from '../../src/content/campaign/layouts';
 
 describe('the first option a place offers', () => {
   it('names what is done there, in the classic hyphenated form, where Visit says too little', () => {
@@ -54,5 +55,21 @@ describe('a name in the classic menu', () => {
       expect(name, place.name).not.toMatch(/^(The|An?) /);
       expect(name[0], place.name).toBe(name[0]!.toUpperCase());
     }
+  });
+});
+
+// The bakehouse oven and the farm's shelter examined only as a bare Oven and Shelter, while the
+// landmarks named for them stood as invisible points a step away.
+describe('a landmark drawn as scenery', () => {
+  it.each([
+    ['bakehouse', 'oven', 'oven-note'],
+    ['roadside-farm', 'farm_shelter', 'farm-landmark'],
+    ['roadside-farm', 'split_olive', 'farm-landmark'],
+    ['galilee-water', 'split_rock', 'lake-split-rock'],
+  ])('answers for itself in %s: %s', (region, asset, id) => {
+    const decor = campaignLayout(region)!.decor.find((d) => d.asset === asset)!;
+    expect(decor.interactionId).toBe(id);
+    const place = allInteractables.find((p) => p.id === id)!;
+    expect(Math.hypot(place.x - decor.x, place.z - decor.z)).toBeLessThan(6);
   });
 });

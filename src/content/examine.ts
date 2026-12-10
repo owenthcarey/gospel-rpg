@@ -82,7 +82,8 @@ export const examinations: Readonly<Record<string, string>> = {
   'oven-note': 'A clay oven, still warm from the morning’s baking.',
   tamar: 'A traveler who once rested somewhere along this road.',
   'lake-view': 'Far off, the lake shines between the hills.',
-  'farm-landmark': 'An old olive tree, split down the middle.',
+  'farm-landmark':
+    'A field shelter beside an old olive split down the middle, and two pale stones.',
   neri: 'A traveler bound for Nain, glad of company on the road.',
   'nain-viewpoint': 'A place by the gate to stand and watch.',
   'nain-courtyard': 'A quiet courtyard inside the town gate.',

@@ -154,9 +154,10 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
     ],
     decor: [
       { asset: 'house_large', x: -7, z: 8, rotation: Math.PI },
-      { asset: 'farm_shelter', x: 5, z: 6.5 },
-      { asset: 'split_olive', x: 8.5, z: 6 },
-      { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6 },
+      // Tamar's landmark is the three together: the shelter, the split olive and the stones.
+      { asset: 'farm_shelter', x: 5, z: 6.5, interactionId: 'farm-landmark' },
+      { asset: 'split_olive', x: 8.5, z: 6, interactionId: 'farm-landmark' },
+      { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6, interactionId: 'farm-landmark' },
       { asset: 'worktable', x: 6, z: 0 },
       // The farm's table is in use: a jug of water and the day's bread set out on it.
       { asset: 'jug', x: 5.4, z: -0.15, y: 0.91, scale: 0.65, rotation: 0.4 },
