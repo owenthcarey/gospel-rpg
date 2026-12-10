@@ -51,7 +51,7 @@ export const examinations: Readonly<Record<string, string>> = {
   john: 'One of Simon’s partners, working beside his brother James.',
   'home-farm': 'Leah’s farm, where there is always room for a traveler.',
   'home-table': 'Hannah’s table, where neighbors share bread.',
-  'home-shore': 'The landing where this journey began.',
+  'home-shore': 'The shore where this journey began.',
   'to-road': 'The road climbs away from Capernaum toward the hills.',
   'road-to-lanes': 'The road back down into Capernaum.',
   'to-farm': 'A farm track bends off the road toward the olive trees.',
