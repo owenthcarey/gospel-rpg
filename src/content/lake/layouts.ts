@@ -92,6 +92,11 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
         rotation: 0.6,
         blocks: { width: 0.3, depth: 0.3 },
       },
+      // Trees on the rise behind the landing, so the open shore has a little shade and the
+      // grass above the reeds is not left bare.
+      { asset: 'olive', x: -12, z: 10.5, scale: 1.2, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'olive', x: 3.5, z: 11.5, scale: 1.3, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'fig_tree', x: 11.5, z: -3.5, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
       // Where the way out to the open shore runs out, a seat of field stones facing the water.
       {
         asset: 'stone_seat',
