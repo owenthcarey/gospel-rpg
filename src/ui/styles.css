@@ -1613,13 +1613,18 @@ kbd {
   font:
     700 12px var(--font-display),
     serif;
-  /* Pale with a black edge, so it reads on grass, water and a room's dark surround alike. */
+  /* Pale with a black edge on a small dark plate, so it reads on grass, water, a pale road
+     running along the map's top edge, and a room's dark surround alike. */
   color: #fff1c4;
   text-shadow: 1px 1px 0 #000;
   letter-spacing: 0.14em;
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 4px 2px 6px;
+  background: rgba(29, 18, 9, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
 }
 .large-map-north .icon {
   width: 14px;
