@@ -49,6 +49,7 @@ import {
   sceneSummaryView,
 } from './views/episode';
 import { regions } from '../content/regions';
+import { atmosphereIcon } from '../content/environment';
 import type { Diagnostics } from '../scene/runtime';
 import {
   allInteractables,
@@ -1696,7 +1697,14 @@ export class Interface {
   /** The HUD's time-of-day line, for example from the region's environment profile. */
   setAtmosphere(label: string): void {
     this.atmosphere = label;
-    this.root.querySelector('.time-of-day span')!.textContent = label;
+    const line = this.root.querySelector('.time-of-day')!;
+    line.querySelector('span')!.textContent = label;
+    const glyph = atmosphereIcon(label);
+    if (line.getAttribute('data-icon') !== glyph) {
+      line.setAttribute('data-icon', glyph);
+      line.querySelector('svg')?.remove();
+      line.insertAdjacentHTML('afterbegin', icon(glyph));
+    }
   }
   /** The traveler card's line, for example the current chapter's journey line. */
   setTraveler(line: string): void {

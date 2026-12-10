@@ -276,3 +276,15 @@ export function blendProfiles(
     flock: late.flock,
   };
 }
+
+/** The HUD's time-of-day glyph: a low sun at dawn and evening, a door indoors, waves in a storm. */
+export type AtmosphereIcon = 'sun' | 'dawn' | 'door' | 'wave';
+export function atmosphereIcon(label: string): AtmosphereIcon {
+  const profile = [...Object.values(environmentProfiles), stormProfile].find(
+    (p) => p.label === label,
+  );
+  if (!profile) return 'sun';
+  if (profile.particles.includes('rain')) return 'wave';
+  if (profile.interior) return 'door';
+  return profile.sun.elevation < 0.4 ? 'dawn' : 'sun';
+}
