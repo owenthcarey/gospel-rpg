@@ -212,3 +212,14 @@ describe('The journal’s people', () => {
     expect(entry('Leah')).toContain('Original fictional neighbor.');
   });
 });
+
+describe('Tamar once the farm has been reached', () => {
+  it('wonders whether the traveler passed the place she remembers', async () => {
+    const { roadContext } = await import('../../src/ui/views/road');
+    const s = fixture('v8-channel-prepared.json');
+    expect(s.road.trail.stage).toBe('not-started');
+    expect(roadContext('tamar', s)?.body).not.toContain('Perhaps you passed it');
+    s.road.visited['roadside-farm'] = { x: -4, z: 3 };
+    expect(roadContext('tamar', s)?.body).toContain('Perhaps you passed it.');
+  });
+});

@@ -69,7 +69,10 @@ function roadProse(id: string, s: GameState): string {
       ? 'Tamar smiles at the shared recollection. “Now the place has a way leading to it again. Thank you for taking time to look.”'
       : t.stage === 'arrived'
         ? '“The split olive, and the two pale stones! That is the place.” Tamar makes room beside her. “What shall we remember about finding it again?”'
-        : tamarRecollection;
+        : t.stage === 'not-started' && s.road.visited['roadside-farm']
+          ? // The traveler has walked to the farm already; she wonders whether they passed it.
+            tamarRecollection + ' You have been along the road already. Perhaps you passed it.'
+          : tamarRecollection;
   if (id === 'neri')
     return c.stage === 'complete'
       ? `“I am glad we shared the ${c.route === 'shade' ? 'shade beneath the olives' : 'view across the terraces'}.” Neri remains seated in the courtyard. “There is still room for company here.”`
