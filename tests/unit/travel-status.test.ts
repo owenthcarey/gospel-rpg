@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Interface } from '../../src/ui/interface';
+import { approachName } from '../../src/content/region';
 import { newGame, type Point } from '../../src/game/types';
 import { routePlan, type RoutePlan } from '../../src/game/connection/routes';
 
@@ -274,4 +275,18 @@ describe('nearby prompt focus handoff', () => {
       expect(canvas.focus).not.toHaveBeenCalled();
     },
   );
+});
+
+// A gateway is named as its own action, and the ribbon read "Approaching Continue to Nain".
+describe('the approach ribbon names a gateway by where it leads', () => {
+  it.each([
+    ['Continue to Nain', 'the way to Nain'],
+    ['Return to the lanes', 'the way to the lanes'],
+    ['Enter Hannah’s bakehouse', 'Hannah’s bakehouse'],
+    ['Enter the gathering house', 'the gathering house'],
+    ['The landing', 'the landing'],
+    ['Olive grove', 'Olive grove'],
+  ])('%s', (name, approach) => {
+    expect(approachName(name)).toBe(approach);
+  });
 });

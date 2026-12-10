@@ -128,7 +128,7 @@ describe('Journey map respects the tracked story completion boundary', () => {
     const before = structuredClone(state),
       html = journeyMap(state);
     expect(passageCommand(html, 'to-lanes')).toBe(true);
-    expect(html).toContain('Next passage for your tracked story: The road into Capernaum.');
+    expect(html).toContain('Next passage for your tracked story: Continue to the lanes.');
     expect(html).toContain('class="journey-map-route tracked"');
     expect(html).not.toContain('Your tracked story is complete.');
     expect(state).toEqual(before);

@@ -32,6 +32,17 @@ export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: st
   namesAction(name)
     ? ''
     : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
+/**
+ * Where the traveler is heading, for "Approaching …". A gateway named as its own action is
+ * read as the place it leads: Continue to Nain is the way to Nain, and Enter Hannah's
+ * bakehouse is the bakehouse.
+ */
+export const approachName = (name: string) => {
+  const onward = /^(?:Return|Continue) to (.+)$/.exec(name);
+  if (onward) return 'the way to ' + inSentence(onward[1]!);
+  const into = /^(?:Enter|Board|Walk with) (.+)$/.exec(name);
+  return inSentence(into ? into[1]! : name);
+};
 /** The classic menus name a thing bare, Water point rather than The water point. */
 export const menuName = (name: string) =>
   name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());

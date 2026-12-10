@@ -31,7 +31,7 @@ export const gateways: readonly Gateway[] = [
   ...lakeGateways,
   {
     id: 'to-lanes',
-    name: 'The road into Capernaum',
+    name: 'Continue to the lanes',
     role: 'Chapter II · Through the Roof',
     kind: 'place',
     x: -3,

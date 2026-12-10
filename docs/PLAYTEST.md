@@ -1,12 +1,12 @@
 # Playing the four-chapter build
 
-Run `npm ci` and `npm run dev`, then open the printed local URL. A fresh journey begins on the shore. Complete the net-and-bread prelude, return to Simon, prepare the landing and gathering, witness Into the Deep, and finish its aftermath with a reflection. The next chapter appears in the journal and on the road into Capernaum.
+Run `npm ci` and `npm run dev`, then open the printed local URL. A fresh journey begins on the shore. Complete the net-and-bread prelude, return to Simon, prepare the landing and gathering, witness Into the Deep, and finish its aftermath with a reflection. The next chapter appears in the journal and on the way up into the lanes.
 
 For a focused Chapter II review, choose **Saves & settings → Import** and select `tests/fixtures/saves/v4-complete-episode.json`. Importing replaces the current autosave, so export a journey you want to keep first. The supplied save contains completed Chapter I progress and automatically migrates to v10.
 
 ## Through the Roof
 
-1. Choose **The road into Capernaum** on the map and continue through the gateway. Notice the explicit passage of some days.
+1. Choose **Continue to the lanes** on the map and continue through the gateway. Notice the explicit passage of some days.
 2. Choose **Enter the gathering house**, then **A place in the house**. Neighborhood tasks are optional; the account is already available.
 3. Witness the eight scenes. Check the separation of original narration and WEB scripture. Pause motion, read a scene description, and open the complete transcript.
 4. At a checkpoint, return to the house, export or reload, then resume at the same scene. Alternatively, finish with the summary; the journal retains all scene memories.

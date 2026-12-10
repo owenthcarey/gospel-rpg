@@ -55,8 +55,8 @@ import {
   activeInteractables,
   menuName,
   namesAction,
+  approachName,
   interactionVerb,
-  inSentence,
   shoreline,
 } from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
@@ -795,7 +795,7 @@ export class Interface {
     if (cancel.textContent !== cancelText) cancel.textContent = cancelText;
     travel.hidden = !selected && !plan && !walking;
     const currentTravel = selected
-      ? 'Approaching ' + inSentence(selected.name)
+      ? 'Approaching ' + approachName(selected.name)
       : walking
         ? this.currentState?.region === 'galilee-water'
           ? 'Steering to chosen point'
