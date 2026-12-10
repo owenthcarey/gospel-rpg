@@ -60,7 +60,7 @@ export function harborContext(
       .map((p) => button('Approach ' + p.name, 'travel', p.id))
       .join(
         '',
-      )}</div></details><p class="content-note">An original traveler story. Your arrangements are saved; either crossing is equally useful. This work does not change the Gospel account.</p></section>`,
+      )}</div></details>${s.harbor.stage === 'complete' ? '' : '<p class="content-note">Your arrangements are saved; either crossing is equally useful.</p>'}</section>`,
   };
 }
 export function harborSummary(s: GameState, filter: JournalFilter): string {
