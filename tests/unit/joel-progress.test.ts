@@ -17,6 +17,15 @@ describe('Joel follows the crossing instead of asking again', () => {
   it('invites before the story starts', () => {
     expect(joel({ stage: 'not-started', evidence: [] })).toContain('Would you look for it?');
   });
+  it('knows when the cove has already been reached another way', () => {
+    // After Peace, be still the traveler has berthed in the cove; Joel no longer asks them to
+    // look for a place they have been, only whether his landmarks still lead there.
+    const s = structuredClone(base);
+    s.lake.visited['sheltered-cove'] = { x: 0, z: -6 };
+    const body = lakeContext('joel', s)?.body ?? '';
+    expect(body).toContain('already been across to the cove');
+    expect(body).not.toContain('Would you look for it?');
+  });
   it('names what has been seen while exploring', () => {
     expect(joel({ stage: 'exploring', evidence: [] })).toContain(
       'Study the reed bank and the split rock',
