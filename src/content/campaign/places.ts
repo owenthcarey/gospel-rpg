@@ -367,6 +367,29 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
           };
         // The table you chose keeps what you set on it.
         const table = state.campaign.table;
+        // Hannah's shelves say where their bread, jug and handle have gone.
+        const carrying = state.campaign.carrying;
+        if (p.id === 'bread-shelf' && table.delivered.includes('bread'))
+          return { ...p, name: 'The bread shelf', role: 'Its bread is on your chosen table' };
+        if (p.id === 'bread-shelf' && carrying === 'bread-basket')
+          return { ...p, name: 'The bread shelf', role: 'Its basket is in your hands' };
+        if (p.id === 'jug-shelf' && table.delivered.includes('water'))
+          return { ...p, name: 'The jug shelf', role: 'Its jug is on your chosen table' };
+        if (p.id === 'jug-shelf' && (carrying === 'empty-jug' || carrying === 'water-jug'))
+          return {
+            ...p,
+            name: 'The jug shelf',
+            role:
+              carrying === 'water-jug'
+                ? 'Its jug is in your hands, filled'
+                : 'Its jug is in your hands · Fill at the water point',
+          };
+        if (p.id === 'tool-shelf' && carrying === 'cart-handle')
+          return { ...p, name: 'The handle shelf', role: 'Its handle is in your hands' };
+        if (p.id === 'tool-shelf' && walk.gateOpen)
+          return { ...p, role: 'Back on its shelf · The passage is open' };
+        if (p.id === 'hannah' && table.stage === 'complete')
+          return { ...p, role: 'Bread and water shared · Keeper of the bakehouse' };
         if (table.stage === 'complete' && p.id === table.location + '-table')
           return { ...p, role: 'Bread and water set out for neighbors' };
         return { ...p };

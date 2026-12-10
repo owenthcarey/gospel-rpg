@@ -346,3 +346,34 @@ describe('Joel’s landmarks once studied, and the cove once reached', () => {
     expect(role('capernaum', 'joel')).toBe('A sheltered way remembered · Boatkeeper');
   });
 });
+
+describe('Hannah’s shelves once their things are taken', () => {
+  it('say where the bread, jug and handle have gone, and Hannah’s table is shared', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v11-lane-amphora-crossing-low.json');
+    s.region = 'bakehouse';
+    const place = (id: string) => localNeighborhoodPlaces(s).find((p) => p.id === id);
+    expect(s.campaign.table.stage).toBe('complete');
+    expect(place('bread-shelf')).toMatchObject({
+      name: 'The bread shelf',
+      role: 'Its bread is on your chosen table',
+    });
+    expect(place('jug-shelf')).toMatchObject({
+      name: 'The jug shelf',
+      role: 'Its jug is on your chosen table',
+    });
+    expect(place('hannah')?.role).toBe('Bread and water shared · Keeper of the bakehouse');
+    s.campaign.walk.gateOpen = false;
+    s.campaign.carrying = 'cart-handle';
+    expect(place('tool-shelf')).toMatchObject({
+      name: 'The handle shelf',
+      role: 'Its handle is in your hands',
+    });
+    s.campaign.carrying = null;
+    s.campaign.walk.gateOpen = true;
+    expect(place('tool-shelf')).toMatchObject({
+      name: 'The handcart handle',
+      role: 'Back on its shelf · The passage is open',
+    });
+  });
+});
