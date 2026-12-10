@@ -122,7 +122,7 @@ export const neighborhoodPlaces: Record<
     {
       id: 'passage',
       name: 'The narrow passage',
-      role: 'Open · A handcart blocks the way',
+      role: 'Blocked · A handcart stands across it',
       kind: 'object',
       x: 0,
       z: 0,
