@@ -45,7 +45,9 @@ async function examine(page: Page, id: string, text: string) {
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   await expect(menu).toBeVisible();
-  const name = allInteractables.find((place) => place.id === id)!.name;
+  // The place is named as it stands now: the cord basket once its cord is taken up.
+  const name = (await label.locator('.label-name').textContent())!;
+  expect(allInteractables.some((place) => place.id === id)).toBe(true);
   await menu.getByRole('menuitem', { name: 'Examine ' + menuName(name), exact: true }).click();
   await expect(menu).toBeHidden();
   await expect(label).toBeFocused();
