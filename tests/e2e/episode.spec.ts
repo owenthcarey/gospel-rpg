@@ -66,7 +66,7 @@ test('a migrated traveler completes preparation, every lake scene and a remember
     'aria-pressed',
     'true',
   );
-  await page.getByRole('button', { name: 'Read all scenes', exact: true }).click();
+  await page.getByRole('button', { name: 'Read transcript', exact: true }).click();
   await expect(page.locator('.transcript-beat')).toHaveCount(10);
   await expect(page.locator('.transcript')).toContainText(
     'they left everything, and followed him.',
@@ -146,7 +146,7 @@ test('scene exit, resume, summary and reduced motion keep the same checkpoint', 
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page.locator('[data-setting="reducedMotion"]').check();
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
-  await page.getByRole('button', { name: 'Finish with summary', exact: true }).click();
+  await page.getByRole('button', { name: 'Finish with a summary', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('left everything and followed him');
   await page.getByRole('button', { name: 'Return to the aftermath', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'aftermath');

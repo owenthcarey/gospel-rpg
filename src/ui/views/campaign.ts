@@ -151,8 +151,6 @@ export function roofControls(s: GameState, paused: boolean): string {
       ],
       nextAction: 'roof-next',
       returnLabel: 'Return to the house',
-      transcriptLabel: 'Read transcript',
-      summaryLabel: 'Finish with a summary',
     },
     paused,
     s.connection.replay?.account,
