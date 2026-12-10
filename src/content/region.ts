@@ -77,6 +77,13 @@ export const trees: Placement[] = [
   { asset: 'cypress', x: -12, z: -9 },
   { asset: 'palm', x: 6, z: 12 },
   { asset: 'palm', x: 7, z: -11, scale: 0.95 },
+  // Beyond the north edge of the village, where the way up to the lanes leaves the shore, the
+  // hillside is not left bare: olives and a cypress stand on ground no one needs to cross.
+  { asset: 'olive', x: -10, z: 25, scale: 1.3 },
+  { asset: 'olive', x: -16, z: 23.5, scale: 1.1 },
+  { asset: 'cypress', x: 0.5, z: 24.5, scale: 1.15 },
+  { asset: 'olive', x: 4, z: 28, scale: 1.2 },
+  { asset: 'olive', x: -4, z: 29, scale: 1.4 },
 ];
 export const interactables: Interactable[] = [
   { id: 'simon', name: 'Simon', role: 'Fisherman', kind: 'person', asset: 'simon', x: 5, z: 1 },
