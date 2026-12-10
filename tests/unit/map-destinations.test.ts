@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { destinationMarker, storyStarts } from '../../src/ui/interface';
 import { objectiveTarget } from '../../src/game/quest';
+import { activeInteractables } from '../../src/content/region';
 
 const state = parseSave(
   JSON.parse(readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8')),
@@ -55,5 +56,24 @@ describe('A carried thing’s resting place', () => {
     expect(destinationMarker({ id: 'sewing-rest', kind: 'place' }, carrying, starts)).toBe(
       '<i class="destination-marker place" aria-hidden="true"></i>',
     );
+  });
+});
+
+// With the pouch in hand, its empty resting place still asked to be compared.
+describe('Ruth’s pouch’s resting place', () => {
+  it('says what it is once the pouch has left it', () => {
+    const carrying = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')),
+    ).state;
+    const rest = (s: typeof carrying) =>
+      activeInteractables(s).find((p) => p.id === 'sewing-rest')!.role;
+    expect(rest(carrying)).toBe('Where it rested · Set it back to free your hands');
+    const returned = structuredClone(carrying);
+    returned.campaign.carrying = null;
+    returned.life.thread.stage = 'complete';
+    expect(rest(returned)).toBe('Where it rested · Back with Ruth');
+    const waiting = structuredClone(carrying);
+    waiting.campaign.carrying = null;
+    expect(rest(waiting)).toBe('Compare · A familiar thread');
   });
 });

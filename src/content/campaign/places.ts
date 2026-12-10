@@ -268,6 +268,18 @@ export const allNeighborhoodPlaces: readonly Interactable[] = [
   boatkeeper,
   ...Object.values(lakePlaces).flat(),
 ];
+/**
+ * Once Ruth's pouch has left the shore, in hand or back with her, its resting place no longer
+ * asks to be compared; the destination list says what the place is now.
+ */
+function pouchRest(p: Interactable, state: GameState): Interactable {
+  if (p.id !== 'sewing-rest') return p;
+  if (state.campaign.carrying === 'sewing-pouch')
+    return { ...p, role: 'Where it rested · Set it back to free your hands' };
+  if (['returned', 'complete'].includes(state.life.thread.stage))
+    return { ...p, role: 'Where it rested · Back with Ruth' };
+  return p;
+}
 export function localNeighborhoodPlaces(state: GameState): Interactable[] {
   if (state.episode.stage !== 'complete') return [];
   const home = homeAvailable(state) ? homePlaces.filter((p) => p.region === state.region) : [];
@@ -284,7 +296,11 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
     return [...exits, ...localRoadPlaces(state), ...localGalileePlaces(state)];
   if (isLakeRegion(state.region)) return [...exits, ...localLakePlaces(state)];
   if (state.region === 'capernaum')
-    return [...exits, ...lifePlaces.capernaum, ...localLakePlaces(state)];
+    return [
+      ...exits,
+      ...lifePlaces.capernaum.map((p) => pouchRest(p, state)),
+      ...localLakePlaces(state),
+    ];
   if (!(state.region in neighborhoodPlaces)) return [];
   const walk = state.campaign.walk;
   return [
