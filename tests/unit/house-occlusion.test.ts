@@ -11,6 +11,7 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { ScenerySightline } from '../../src/scene/environment/occlusion';
 import { stylePlugin } from '../../src/scene/environment/matte';
 import { World } from '../../src/scene/world';
+import { examinable } from '../../src/scene/interaction';
 import { PausedCadence } from '../../src/scene/presentation/cadence';
 import { newGame } from '../../src/game/types';
 import { obstacles, isLand } from '../../src/content/region';
@@ -256,6 +257,31 @@ describe('the gate of Nain', () => {
     fixture.player.position.set(-3.4, 0, 8);
     fixture.updateOcclusion(0.05);
     expect(stylePlugin(mesh.material!).fade).toBe(1);
+    library.dispose();
+  });
+});
+
+describe('Capernaum’s boats', () => {
+  it('examine as riding on the water or drawn up on the stones, as each lies', async () => {
+    // The two at the jetty, afloat and bobbing, said they were drawn up on the stones.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load(['boat'], () => {});
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+    });
+    const text = (p: Placement) =>
+      examinable(
+        (fixture.place(p) as TransformNode).getChildMeshes().find((m) => m.getTotalVertices())!,
+      )?.text;
+    expect(text({ asset: 'boat', x: 11.7, z: 6 })).toMatch(/riding on the water/);
+    expect(text({ asset: 'boat', x: 6.8, z: -5 })).toMatch(/drawn up on the stones/);
+    expect(fixture.boats).toHaveLength(1);
     library.dispose();
   });
 });

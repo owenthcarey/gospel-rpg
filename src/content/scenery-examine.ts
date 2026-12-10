@@ -159,6 +159,10 @@ export const namedScenery = {
     name: 'Sheepfold',
     text: 'Dry-stone walls to keep the flock together through the night.',
   },
+  'boat-afloat': {
+    name: 'Fishing boat',
+    text: 'A wooden fishing boat, riding on the water close to shore.',
+  },
 } as const satisfies Record<string, SceneryExamine>;
 export type NamedScenery = keyof typeof namedScenery;
 

@@ -960,7 +960,12 @@ export class World {
     anchor.rotation.y =
       (p.rotation ?? 0) + (!this.layout && p.asset.startsWith('house') ? Math.PI : 0);
     anchor.scaling.setAll(p.scale ?? 1);
-    if (p.asset === 'boat' && p.x > shoreline(p.z)) this.boats.push(anchor);
+    if (p.asset === 'boat' && p.x > shoreline(p.z)) {
+      this.boats.push(anchor);
+      // One riding off the shore is not drawn up on the stones as its model's line says.
+      for (const mesh of anchor.getChildMeshes())
+        if (mesh.metadata) mesh.metadata.examine = 'boat-afloat';
+    }
     this.registerOccluder(p.asset, anchor);
     return anchor;
   }
