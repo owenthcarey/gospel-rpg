@@ -9,7 +9,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ? '“You noticed the small things,” Ruth says. Her blue-edged pouch rests beside her. “When I take that walk again, I will remember the way you told it.” She makes room for your company.'
           : 'Ruth’s pouch rests beside her. She looks up and makes room without hurrying you into conversation. The quiet welcome you shared is still here.';
       if (thread.stage === 'returned')
-        return 'Ruth opens the pouch and finds her folded cloth safe inside. “There it is. Thank you for bringing it back.” You may tell her where the clues led, or stay for a quiet welcome. Neither asks anything more of you.';
+        return 'Ruth opens the pouch and finds her folded cloth safe inside. “There it is. Thank you for bringing it back. Tell me where the clues led, if you like, or only sit with me a while.”';
       if (thread.stage === 'identified')
         return s.campaign.carrying === 'sewing-pouch'
           ? 'Ruth recognizes the blue edging in your hands. “You found it. Those two little stitches are mine.”'
