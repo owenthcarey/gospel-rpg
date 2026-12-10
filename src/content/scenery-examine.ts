@@ -120,7 +120,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   mat_flat: { name: 'Mat', text: 'A woven sleeping mat.' },
   mat_rolled: { name: 'Mat', text: 'A woven mat, rolled up for the day.' },
   oar: { name: 'Oar', text: 'A spare oar.' },
-  basket_fish: { name: 'Basket', text: 'A basket of the night’s small catch.' },
+  basket_fish: { name: 'Basket', text: 'A basket of fish, still wet from the lake.' },
   basket_empty: { name: 'Basket', text: 'A woven basket, empty for now.' },
   net_workbench: { name: 'Workbench', text: 'A bench for mending nets, worn smooth by hands.' },
   net_folded: { name: 'Net', text: 'A net, folded and ready for the boat.' },

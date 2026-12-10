@@ -155,7 +155,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           subtitle: 'Fisherman of Capernaum',
           provenance: original,
           reference: 'Inspired by Luke 5:1–3',
-          text: 'Peace to you, traveler. A long night on the water, and little to show for it. Now people are gathering to hear the teacher. Would you lend a hand while I ready the boat?',
+          text: 'Peace to you, traveler. A long night on the water, and nothing to show for it. Now people are gathering to hear the teacher. Would you lend a hand while I ready the boat?',
           choices: [
             { label: 'Of course. What do you need?', say: true, next: 'simon-request' },
             { label: 'Tell me about the teacher', say: true, next: 'simon-teacher' },
