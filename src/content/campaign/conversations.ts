@@ -28,7 +28,8 @@ export function neighborhoodText(id: string, s: GameState): string {
         ? {
             wonder: ' You remember the astonishment you carried from the lake.',
             trust: ' You remember Simon’s response and your reflection on trust.',
-            community: ' You remember the other boat and your reflection on shared work.',
+            community:
+              ' You remember the partners who came from the other boat to help, and your reflection on shared work.',
           }[s.episode.reflection]
         : '') +
       (s.villageMemory
