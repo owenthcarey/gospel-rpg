@@ -228,3 +228,34 @@ describe('shipped exterior house fading', () => {
     },
   );
 });
+
+describe('the gate of Nain', () => {
+  it('gives way, as a house does, to a traveler standing just inside its towers', async () => {
+    // Talking to Adina by the well, the traveler stood hidden behind a solid gate tower.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load(['town_gate'], () => {});
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+      scenerySightline: new ScenerySightline(),
+      player: new TransformNode('traveler', scene),
+      camera: { position: new Vector3(-3.4, 10, -12) },
+      reducedMotion: true,
+    });
+    const gate: TransformNode = fixture.place({ asset: 'town_gate', x: 0, z: -0.3 });
+    expect(fixture.occluders.map((o: { kind: string }) => o.kind)).toEqual(['solid']);
+    const mesh = gate.getChildMeshes().find((m) => m.getTotalVertices())!;
+    fixture.player.position.set(-3.4, 0, 1.6);
+    fixture.updateOcclusion(0.05);
+    expect(stylePlugin(mesh.material!).fade).toBeCloseTo(0.18, 2);
+    fixture.player.position.set(-3.4, 0, 8);
+    fixture.updateOcclusion(0.05);
+    expect(stylePlugin(mesh.material!).fade).toBe(1);
+    library.dispose();
+  });
+});

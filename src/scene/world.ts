@@ -968,7 +968,9 @@ export class World {
     const foliage = (FADING_FOLIAGE as readonly string[]).includes(asset);
     if (
       foliage ||
-      ['house', 'house_large', 'market', 'farm_shelter', 'door_awning'].includes(asset)
+      // Nain's gate towers stand as tall as a house, and the courtyard and well lie just
+      // behind them from the usual view.
+      ['house', 'house_large', 'market', 'farm_shelter', 'door_awning', 'town_gate'].includes(asset)
     ) {
       // Each view-blocking placement owns a material so other scenery remains opaque.
       const meshes = anchor.getChildMeshes();
