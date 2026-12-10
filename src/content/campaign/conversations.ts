@@ -94,7 +94,7 @@ export function neighborhoodText(id: string, s: GameState): string {
       ? `The room is quiet now. You remember the words, the opened roof, and a man walking away with his mat. Your reflection, “${roofReflections[c.roof.reflection].title},” is kept in your journal with the full account.`
       : roofReturned(s)
         ? 'The room is quiet now. You remember the words, the opened roof, and a man walking away with his mat. What will your traveler carry from this account?'
-        : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and resume at any checkpoint.';
+        : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and return to the same scene.';
   if (id === 'passage')
     return c.walk.gateOpen
       ? 'The handcart stands beside the wall. The passage remains open for the rest of your visit.'

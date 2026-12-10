@@ -99,7 +99,7 @@ function roadProse(id: string, s: GameState): string {
     return s.road.chapter.stage === 'complete'
       ? 'Your reflection is kept in the journal. The complete Gospel transcript remains available, and the road is still open.'
       : s.road.chapter.stage === 'witnessing'
-        ? 'Your place in Luke’s account is kept. Resume the presentation at the same checkpoint.'
+        ? 'Your place in Luke’s account is kept. Resume where you left off.'
         : s.road.chapter.stage === 'aftermath'
           ? 'The account is complete. Return to the gate, spend a moment in the courtyard, and listen to Adina. Then choose what stays with you; all three reflections are welcome.'
           : 'At this gate, a narrated presentation follows Luke 7:11–17. You remain an observer. Optional work on the road is never a condition for the account. The scene includes a funeral procession and a mother’s grief, without graphic imagery. You may leave or read a summary at any time.';
