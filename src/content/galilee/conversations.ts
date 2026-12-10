@@ -92,11 +92,11 @@ export function galileeAcknowledgement(id: string, s: GameState): string {
   if (s.galilee.shelter.stage === 'complete')
     lines.push(
       id === 'neri'
-        ? 'Neri remembers the resting place at the farm, without leaving the place where your own walk brought him.'
+        ? 'Neri speaks well of the resting place at the farm.'
         : 'Leah’s resting place welcomes travelers back at the farm.',
     );
   if (lines.length && s.episode.reflection === 'community')
-    lines.push('It recalls the company you remembered after the boats returned.');
+    lines.push('It brings to mind the neighbors who kept you company after the boats returned.');
   if (lines.length && s.villageMemory === 'olive')
     lines.push('The shade brings back the grove you remembered with Ezra.');
   return lines.join(' ');

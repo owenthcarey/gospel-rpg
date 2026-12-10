@@ -81,9 +81,8 @@ export function neighborhoodText(id: string, s: GameState): string {
       'Ruth smiles toward the ' +
       (c.table.location === 'courtyard' ? 'table' : c.table.location) +
       '. “You have made a place for us. I will sit there when the afternoon is quiet.”' +
-      (roofReturned(s)
-        ? ' She leaves room for you to reflect on the account together.'
-        : ' The gathering house remains open whenever you wish to visit.')
+      // Before the account, the note beneath says she will have more to say after it.
+      (roofReturned(s) ? ' She leaves room for you to reflect on the account together.' : '')
     );
   if (id === 'ruth')
     return roofReturned(s)
