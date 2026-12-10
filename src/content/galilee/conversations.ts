@@ -25,7 +25,7 @@ export function galileeText(id: string, s: GameState): string {
   }
   if (id === 'spring-source') {
     if (g.spring.stage === 'complete')
-      return 'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin. The work remains part of this imagined road.';
+      return 'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin.';
     const clearance = g.spring.cleared.length
       ? [
           g.spring.cleared.includes('inlet')

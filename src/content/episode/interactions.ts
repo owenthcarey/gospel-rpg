@@ -75,7 +75,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'place', preparation: 'basket' },
     journal: {
       title: 'A place to set things down',
-      text: 'I left the empty basket at the landing. A little space has been made ready beside the water. This helper action belongs to the imagined traveler’s story.',
+      text: 'I left the empty basket at the landing. A little space has been made ready beside the water.',
     },
     notice: 'Basket placed · The landing is ready.',
   },
@@ -92,7 +92,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'prepare', preparation: 'mooring' },
     journal: {
       title: 'A clear path by the boats',
-      text: 'I coiled a loose length of rope away from the path. It was a small, ordinary task on an extraordinary morning, imagined for this journey.',
+      text: 'I coiled a loose length of rope away from the path. It was a small, ordinary task on an extraordinary morning.',
     },
     notice: 'Rope coiled · The path beside the boats is clear.',
   },
