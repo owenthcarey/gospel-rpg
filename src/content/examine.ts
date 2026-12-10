@@ -143,6 +143,8 @@ export function examineText(place: Interactable, state?: GameState): string {
   ) {
     observation =
       'Mats, a jar of water and a reed screen, set out where travelers can rest a while.';
+  } else if (place.id === 'tamar' && state?.road.trail.stage === 'complete') {
+    observation = 'A traveler who has found again the place she once rested along this road.';
   } else if (place.id === 'neri' && state?.road.company.stage === 'complete') {
     observation = 'A traveler resting in Nain after the road. He was glad of the company.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {

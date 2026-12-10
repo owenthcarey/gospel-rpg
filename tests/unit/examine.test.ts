@@ -217,3 +217,11 @@ it('lets each witnessed viewpoint remember its account when examined', () => {
     'A place to look out over the lake and remember the great calm.',
   );
 });
+
+it('lets Tamar’s observation follow her once her resting place is found', () => {
+  const s = importSave(readFileSync('tests/fixtures/saves/v7-road-complete.json', 'utf8')).state;
+  const tamar = allInteractables.find((p) => p.id === 'tamar')!;
+  expect(examineText(tamar, s)).toBe(
+    'A traveler who has found again the place she once rested along this road.',
+  );
+});
