@@ -207,6 +207,12 @@ export function examineText(place: Interactable, state?: GameState): string {
     observation = state.campaign.walk.gateOpen
       ? 'A narrow passage between the houses. The handcart stands aside now.'
       : 'A narrow passage between the houses. A handcart stands across it, missing its handle.';
+  } else if (place.id === 'house-viewpoint' && state?.campaign.roof.stage === 'complete') {
+    observation = 'A place in the house to remember the man lowered through the roof.';
+  } else if (place.id === 'nain-viewpoint' && state?.road.chapter.stage === 'complete') {
+    observation = 'A place by the gate to remember the widow’s son given back to her.';
+  } else if (place.id === 'storm-viewpoint' && state?.lake.chapter.stage === 'complete') {
+    observation = 'A place to look out over the lake and remember the great calm.';
   } else if (place.id === 'viewpoint' && state?.episode.stage === 'complete') {
     observation = 'A place to look out over the water and remember the catch and the calling.';
   } else if (place.id === 'harbor-plank' && state && state.harbor.plank !== 'rack') {

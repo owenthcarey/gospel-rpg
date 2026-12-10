@@ -197,3 +197,23 @@ it('describes the handcart across the passage until it is moved, and the viewpoi
     'A place to look out over the water and remember the catch and the calling.',
   );
 });
+
+it('lets each witnessed viewpoint remember its account when examined', () => {
+  const s = importSave(
+    readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'),
+  ).state;
+  const text = (id: string) =>
+    examineText(
+      allInteractables.find((p) => p.id === id)!,
+      s,
+    );
+  expect(text('house-viewpoint')).toBe(
+    'A place in the house to remember the man lowered through the roof.',
+  );
+  expect(text('nain-viewpoint')).toBe(
+    'A place by the gate to remember the widow’s son given back to her.',
+  );
+  expect(text('storm-viewpoint')).toBe(
+    'A place to look out over the lake and remember the great calm.',
+  );
+});
