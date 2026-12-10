@@ -55,7 +55,7 @@ const original = (title: string, text: string): JournalEntry => ({
 export const lakeJournal: Record<string, JournalEntry> = {
   'storm-invitation': original(
     'Across the lake',
-    'An ordinary boat opens a new part of the imagined journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. The navigation adventure is optional.',
+    'An ordinary boat opens a new part of the imagined journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. Joel’s way by the landmarks can wait for another day.',
   ),
   ...Object.fromEntries(
     stormBeats.map((b) => [
