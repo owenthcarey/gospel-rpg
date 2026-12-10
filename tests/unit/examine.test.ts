@@ -73,7 +73,7 @@ it('observes the pouch at its earned location through carrying, setting back and
 it('examines the shelves, rack and plank as they are now', () => {
   const place = (id: string) => allInteractables.find((p) => p.id === id)!;
   const s = district();
-  expect(examineText(place('bread-shelf'), s)).toContain('Loaves cooling');
+  expect(examineText(place('bread-shelf'), s)).toContain('loaves cooling');
   s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
   s.campaign.carrying = 'empty-jug';
   expect(examineText(place('bread-shelf'), s)).toBe(

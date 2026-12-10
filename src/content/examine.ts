@@ -76,7 +76,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'house-note': 'The threshold of the gathering house, worn smooth by many feet.',
   'beam-note': 'Roof beams overhead, laid with branches and packed earth.',
   hannah: 'Hannah keeps the bakehouse warm and the table full.',
-  'bread-shelf': 'Loaves cooling on a shelf. They smell wonderful.',
+  'bread-shelf': 'A basket of loaves cooling on the shelf. They smell wonderful.',
   'jug-shelf': 'An empty jug. It would be more use with water in it.',
   'tool-shelf': 'The handle of a handcart, leaning against the shelf.',
   'oven-note': 'A clay oven, still warm from the morning’s baking.',
