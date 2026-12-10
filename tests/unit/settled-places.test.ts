@@ -241,3 +241,15 @@ describe('Ruth after the gathering house', () => {
     expect(again.match(/makes room/g)).toHaveLength(1);
   });
 });
+
+describe('The gathering house once the reflection is chosen', () => {
+  it('names the reflection kept instead of asking for one with nothing to choose', async () => {
+    const { contextView } = await import('../../src/ui/views/campaign');
+    const s = fixture('v7-beyond-capernaum.json');
+    s.region = 'gathering-house';
+    expect(s.campaign.roof.stage).toBe('complete');
+    const body = contextView('house-viewpoint', s)!.body;
+    expect(body).not.toContain('What will your traveler carry');
+    expect(body).toContain('is kept in your journal');
+  });
+});

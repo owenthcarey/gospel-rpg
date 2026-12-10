@@ -1,5 +1,6 @@
 import type { GameState } from '../../game/types';
 import { roofReturned } from '../../game/campaign/progress';
+import { roofReflections } from './journal';
 /** Every voice here is an original fictional neighbor or traveler narration. */
 export function neighborhoodText(id: string, s: GameState): string {
   const c = s.campaign;
@@ -89,9 +90,11 @@ export function neighborhoodText(id: string, s: GameState): string {
       ? 'Ruth makes room beside her. “I came with so many thoughts. For a little while, I only want to listen.” She does not try to explain what happened; she only keeps you company while you think it over.'
       : 'Ruth looks toward the gathering house. “There is a room full of people up ahead. You can go in, or stay among the lanes a while.” Some days have passed since the morning by the lake; the lanes have settled back into their work.';
   if (id === 'house-viewpoint')
-    return roofReturned(s)
-      ? 'The room is quiet now. You remember the words, the opened roof, and a man walking away with his mat. What will your traveler carry from this account?'
-      : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and resume at any checkpoint.';
+    return c.roof.stage === 'complete' && c.roof.reflection
+      ? `The room is quiet now. You remember the words, the opened roof, and a man walking away with his mat. Your reflection, “${roofReflections[c.roof.reflection].title},” is kept in your journal with the full account.`
+      : roofReturned(s)
+        ? 'The room is quiet now. You remember the words, the opened roof, and a man walking away with his mat. What will your traveler carry from this account?'
+        : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and resume at any checkpoint.';
   if (id === 'passage')
     return c.walk.gateOpen
       ? 'The handcart stands beside the wall. The passage remains open for the rest of your visit.'
