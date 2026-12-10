@@ -269,15 +269,29 @@ export const allNeighborhoodPlaces: readonly Interactable[] = [
   ...Object.values(lakePlaces).flat(),
 ];
 /**
- * Once Ruth's pouch has left the shore, in hand or back with her, its resting place no longer
- * asks to be compared; the destination list says what the place is now.
+ * The neighbors' small errands leave their places changed: a pouch gone home, a clue that has
+ * done its work, cord or a brace now holding the bench. Once an errand has moved on, its places
+ * stop asking to be compared or borrowed from, and the destination list says what each is now.
  */
-function pouchRest(p: Interactable, state: GameState): Interactable {
-  if (p.id !== 'sewing-rest') return p;
-  if (state.campaign.carrying === 'sewing-pouch')
-    return { ...p, role: 'Where it rested · Set it back to free your hands' };
-  if (['returned', 'complete'].includes(state.life.thread.stage))
-    return { ...p, role: 'Where it rested · Back with Ruth' };
+function lifeRole(p: Interactable, state: GameState): Interactable {
+  const found = ['returned', 'complete'].includes(state.life.thread.stage);
+  const bench = state.life.bench;
+  const mended = ['fitted', 'complete'].includes(bench.stage);
+  if (p.id === 'sewing-rest') {
+    if (state.campaign.carrying === 'sewing-pouch')
+      return { ...p, role: 'Where it rested · Set it back to free your hands' };
+    if (found) return { ...p, role: 'Where it rested · Back with Ruth' };
+  }
+  if (found && p.id === 'thread-clue')
+    return { ...p, role: 'A clue followed · Ruth’s pouch is found' };
+  if (found && p.id === 'cloth-clue') return { ...p, role: 'Ruth’s stitch · Her pouch is found' };
+  if (mended && (p.id === 'cord-basket' || p.id === 'brace-shelf')) {
+    const used = (p.id === 'cord-basket') === (bench.method === 'lashing');
+    return {
+      ...p,
+      role: used ? 'Now holding the landing bench' : 'A spare · The bench is mended',
+    };
+  }
   return p;
 }
 export function localNeighborhoodPlaces(state: GameState): Interactable[] {
@@ -298,7 +312,7 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
   if (state.region === 'capernaum')
     return [
       ...exits,
-      ...lifePlaces.capernaum.map((p) => pouchRest(p, state)),
+      ...lifePlaces.capernaum.map((p) => lifeRole(p, state)),
       ...localLakePlaces(state),
     ];
   if (!(state.region in neighborhoodPlaces)) return [];
@@ -311,12 +325,13 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
         // With the jug filled and the walk done, the water point is simply a place to draw water.
-        if (
-          p.id === 'water-point' &&
-          state.campaign.table.stage === 'complete' &&
-          walk.stage === 'complete'
-        )
-          return { ...p, role: 'A place to draw water' };
+        if (p.id === 'water-point' && state.campaign.table.stage === 'complete')
+          return {
+            ...p,
+            role:
+              'A place to draw water' +
+              (walk.stage === 'complete' ? '' : ' · Notice the meeting place'),
+          };
         // The table you chose keeps what you set on it.
         const table = state.campaign.table;
         if (table.stage === 'complete' && p.id === table.location + '-table')
@@ -324,7 +339,7 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         return { ...p };
       }),
     ...exits,
-    ...(lifePlaces[state.region as ExplorationRegion] ?? []),
+    ...(lifePlaces[state.region as ExplorationRegion] ?? []).map((p) => lifeRole(p, state)),
   ];
 }
 export function placeRegion(id: string, state?: GameState): RegionId | undefined {

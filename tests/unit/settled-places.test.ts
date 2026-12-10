@@ -87,3 +87,32 @@ describe('The working landing once it is clear', () => {
     );
   });
 });
+
+describe('The neighbors’ errands once they are done', () => {
+  // With the pouch home and the bench mended, the lanes' loose thread still asked to be
+  // inspected for a missing pouch, the spare cord to be borrowed and the jug to be filled.
+  it('stops asking for the clue, the spare cord and the jug', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v6-living-capernaum.json');
+    expect(s.life.thread.stage).toBe('complete');
+    expect(s.life.bench).toMatchObject({ stage: 'complete', method: 'lashing' });
+    const role = (state: typeof s, id: string) =>
+      localNeighborhoodPlaces(state).find((p) => p.id === id)?.role;
+    expect(role(s, 'thread-clue')).toBe('A clue followed · Ruth’s pouch is found');
+    // The walk with Amos is still to come, so the meeting place is still worth noticing.
+    expect(role(s, 'water-point')).toBe('A place to draw water · Notice the meeting place');
+    const shore = structuredClone(s);
+    shore.region = 'capernaum';
+    expect(role(shore, 'cord-basket')).toBe('Now holding the landing bench');
+    const bakehouse = structuredClone(s);
+    bakehouse.region = 'bakehouse';
+    expect(role(bakehouse, 'brace-shelf')).toBe('A spare · The bench is mended');
+    expect(role(bakehouse, 'cloth-clue')).toBe('Ruth’s stitch · Her pouch is found');
+    // While the errands are open, the places still ask for them.
+    const open = structuredClone(bakehouse);
+    open.life.thread.stage = 'searching';
+    open.life.bench.stage = 'working';
+    expect(role(open, 'brace-shelf')).toBe('Borrow · Mend the landing bench');
+    expect(role(open, 'cloth-clue')).toBe('Inspect · A distinctive stitch');
+  });
+});
