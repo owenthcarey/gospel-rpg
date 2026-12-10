@@ -20,9 +20,10 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     paths: [],
     camera: { ...camera, radius: 44, max: 66 },
     decor: [
-      { asset: 'split_rock', x: -5, z: 3, scale: 1.8 },
+      // The two landmarks Joel remembers answer for themselves, as the road's markers do.
+      { asset: 'split_rock', x: -5, z: 3, scale: 1.8, interactionId: 'lake-split-rock' },
       { asset: 'cove_headland', x: 11, z: 7, scale: 1.3 },
-      { asset: 'reed_bank', x: 21, z: -5, scale: 1.2 },
+      { asset: 'reed_bank', x: 21, z: -5, scale: 1.2, interactionId: 'lake-reeds' },
       { asset: 'landing_pier', x: -20, z: -13, rotation: Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: -12, rotation: -Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: 17, rotation: -Math.PI / 2 },
