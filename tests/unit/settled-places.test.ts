@@ -256,3 +256,14 @@ describe('The gathering house once the reflection is chosen', () => {
     expect(body).toContain('is kept in your journal');
   });
 });
+
+describe('The landing’s wet stone once the way is clear', () => {
+  it('says the plank crosses it rather than asking to be noticed', async () => {
+    const { activeHarborPlaces } = await import('../../src/content/harbor/places');
+    const h = fixture('v11-landing-north.json').harbor;
+    expect(h.stage).toBe('complete');
+    expect(activeHarborPlaces(h).find((p) => p.id === 'harbor-water')?.role).toBe(
+      'The wet stone, crossed by the plank',
+    );
+  });
+});
