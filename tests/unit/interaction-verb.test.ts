@@ -12,9 +12,14 @@ describe('the first option a place offers', () => {
   });
 
   // Going to Jesus opens narration among those listening, never a conversation.
-  it('offers to listen to Jesus, who is never given invented speech', () => {
+  it('offers to listen to Jesus and to watch Simon’s partners, none given invented speech', () => {
     const jesus = allInteractables.find((p) => p.id === 'jesus')!;
     expect(interactionVerb(jesus.kind, jesus.name, jesus.verb)).toBe('Listen-to');
+    // James and John are introduced in narration at their work by the boats.
+    for (const id of ['james', 'john']) {
+      const partner = allInteractables.find((p) => p.id === id)!;
+      expect(interactionVerb(partner.kind, partner.name, partner.verb)).toBe('Watch');
+    }
   });
 
   it('keeps a name that is already an action alone, whatever verb it carries', () => {
