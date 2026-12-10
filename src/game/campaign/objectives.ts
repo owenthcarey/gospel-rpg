@@ -41,7 +41,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     return {
       title: 'The way home',
       text: s.connection.home.reflection
-        ? 'This part of your journey is remembered. All paths and unfinished stories remain open.'
+        ? 'The way home complete. Every path and unfinished story remains open.'
         : homeReady(s)
           ? 'Return to the familiar shore and choose what to carry from this journey.'
           : homeStillToVisit(s),
