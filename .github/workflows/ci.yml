@@ -42,7 +42,9 @@ jobs:
           retention-days: 7
   browser:
     needs: build
-    runs-on: ubuntu-latest
+    # Playwright's --with-deps cannot find its font packages on the newest ubuntu-26.04 image
+    # (20261207), so browser jobs stay on the release whose packages it knows.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -80,7 +82,7 @@ jobs:
           retention-days: 7
   continuous:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
