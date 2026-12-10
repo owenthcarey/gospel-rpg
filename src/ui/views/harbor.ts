@@ -53,14 +53,26 @@ export function harborContext(
   const p = harborPlace(id);
   if (!p) return;
   const actions = harborActions(s).filter((a) => a.target === id);
+  // Once the landing is clear, Eliab is simply company: the plan and the list of places to
+  // approach belong to the work, and his window keeps to what he says.
+  const settled = id === 'eliab' && s.harbor.stage === 'complete';
+  const targets = harborPlaces
+    .filter((p) => p.id !== id)
+    .map((p) => button('Approach ' + p.name, 'travel', p.id))
+    .join('');
+  const actionList = actions
+    .map(
+      (a) =>
+        `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`,
+    )
+    .join('');
   return {
     title: p.name,
-    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p><div class="context-actions">${actions.map((a) => `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`).join('')}</div>${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${harborPlaces
-      .filter((p) => p.id !== id)
-      .map((p) => button('Approach ' + p.name, 'travel', p.id))
-      .join(
-        '',
-      )}</div></details>${s.harbor.stage === 'complete' ? '' : '<p class="content-note">Your arrangements are saved; either crossing is equally useful.</p>'}</section>`,
+    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p><div class="context-actions">${actionList}</div>${
+      settled
+        ? ''
+        : `${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${targets}</div></details>`
+    }${s.harbor.stage === 'complete' ? '' : '<p class="content-note">Your arrangements are saved; either crossing is equally useful.</p>'}</section>`,
   };
 }
 export function harborSummary(s: GameState, filter: JournalFilter): string {
