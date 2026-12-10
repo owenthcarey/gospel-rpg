@@ -191,17 +191,31 @@ export function neighborhoodMap(
       '',
     )}<g id="${large ? 'large' : 'mini'}map-player" transform="translate(${x(p.x)},${z(p.z)})"><circle r="5" fill="#29443e" stroke="#fff1c4"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
 }
+/**
+ * Where the carried thing is going in its own story, when that is somewhere other than back to
+ * its resting place: the step it is carried for, read before the way to set it down.
+ */
+export function heldOnward(
+  s: GameState,
+): { title: string; text: string; target: string } | undefined {
+  if (!s.campaign.carrying) return undefined;
+  const item = heldItems[s.campaign.carrying];
+  const next = campaignGoal({ ...s, tracking: item.story });
+  const target = next?.destination ?? next?.target;
+  return next && !next.done && target && target !== item.target
+    ? { title: next.title, text: next.text, target }
+    : undefined;
+}
 export function carriedView(s: GameState): string {
   if (!s.campaign.carrying) return '';
   const item = heldItems[s.campaign.carrying];
   const next = campaignGoal({ ...s, tracking: item.story });
-  const nextDestination = next?.destination ?? next?.target;
   const ahead = next && !next.done ? next : undefined;
   // What the thing is carried for comes first; putting it back is the way out, read after.
-  const onward = ahead && nextDestination !== item.target;
+  const onward = heldOnward(s);
   const step = (lead: boolean) =>
     ahead
-      ? `<div class="carried-next-step${lead ? ' carried-lead' : ''}"><span class="eyebrow">${esc(ahead.title)}</span><p>${esc(ahead.text)}</p>${onward ? button('Find the next stop', 'travel', nextDestination) : ''}</div>`
+      ? `<div class="carried-next-step${lead ? ' carried-lead' : ''}"><span class="eyebrow">${esc(ahead.title)}</span><p>${esc(ahead.text)}</p>${onward ? button('Find the next stop', 'travel', onward.target) : ''}</div>`
       : '';
   return `<article class="carried-object"><span class="item-art">${icon('bag')}</span><div><span class="eyebrow">${esc(heldItemStatus(s).toUpperCase())}</span><h3>${esc(item.name[0]!.toUpperCase() + item.name.slice(1))}</h3>${onward ? step(true) : ''}<div class="carried-return${onward ? ' carried-after' : ''}"><p>${esc(heldReturn(s)!.text)}</p>${button('Find the return point', 'travel', item.target)}</div>${onward ? '' : step(false)}</div></article>`;
 }

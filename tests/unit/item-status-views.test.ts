@@ -49,6 +49,20 @@ describe('earned supplies stay consistent across reading views', () => {
     },
   );
 
+  // The journal's overview and recap offered only the way back, so Ruth's pouch read as a thing
+  // to put down while its own story asked for it to be carried to her.
+  it('leads every reading view with where the carried thing is going', () => {
+    const state = fixture('v6-carrying-pouch.json');
+    for (const view of [carriedView(state), journeyOverview(state), recap(state)]) {
+      expect(nextTarget(view)).toBe('ruth');
+      expect(view).toContain('Return the pouch to Ruth in the courtyard.');
+      expect(view.indexOf('Find the next stop')).toBeLessThan(
+        view.indexOf('Find the return point'),
+      );
+      expect(returnTarget(view)).toBe('sewing-rest');
+    }
+  });
+
   it('offers only the return point when the carried item’s story is complete', () => {
     const state = fixture('v8-supply-on-the-road.json');
     state.galilee.shelter.stage = 'complete';
@@ -74,7 +88,9 @@ describe('earned supplies stay consistent across reading views', () => {
         satchel.match(/<span class="eyebrow">([^<]+)<\/span>/)![1]!.toLowerCase(),
         overview.match(/<aside class="overview-notice"><h4>([^<]+)<\/h4>/)![1]!.toLowerCase(),
         journey
-          .match(/<article><h4>([^<]+)<\/h4><p>(?:To free your hands,|It rides aboard)/)![1]!
+          .match(
+            /<article><h4>([^<]+)<\/h4>(?:(?!<\/article>)[^])*?(?:To free your hands,|It rides aboard)/,
+          )![1]!
           .toLowerCase(),
       ];
       expect(headings).toEqual(Array(3).fill(status!.toLowerCase()));

@@ -39,6 +39,10 @@
 .recap-details article .secondary-button + .secondary-button {
   margin-left: 8px;
 }
+/* A carried thing's onward step reads above its way back, each with its own button. */
+.recap-details article .secondary-button + p {
+  margin-top: 0.85rem;
+}
 /* Each unfinished story is a button of its own; a list bullet beside a stone button reads as stray. */
 .journey-recap .recap-stories {
   display: flex;
