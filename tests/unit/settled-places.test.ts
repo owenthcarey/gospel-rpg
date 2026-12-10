@@ -301,3 +301,16 @@ describe('The way to the farm once its stories are done', () => {
     expect(role()).toBe('The olives and the resting shelter');
   });
 });
+
+describe('The way out of the lanes to the road', () => {
+  it('points toward Nain, then names the places along it once the gate is witnessed', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v10-way-home-complete.json');
+    s.region = 'capernaum-lanes';
+    const role = () => localNeighborhoodPlaces(s).find((p) => p.id === 'to-road')?.role;
+    expect(s.road.chapter.stage).toBe('complete');
+    expect(role()).toBe('The road, the farm and Nain');
+    s.road.chapter.stage = 'not-started';
+    expect(role()).toBe('Toward Nain · Chapter III');
+  });
+});

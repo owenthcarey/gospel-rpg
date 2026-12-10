@@ -7,7 +7,7 @@ export const roadGateways: readonly Gateway[] = [
   {
     id: 'to-road',
     name: 'The road beyond Capernaum',
-    role: 'Later in the journey · Chapter III',
+    role: 'Toward Nain · Chapter III',
     kind: 'place',
     x: 13,
     z: 6,
