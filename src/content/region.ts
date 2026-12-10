@@ -162,7 +162,7 @@ export const episodePlaces: Interactable[] = [
   },
   {
     id: 'boat-study',
-    name: 'A boat at rest',
+    name: 'Beached boat',
     role: 'An observation along the way',
     kind: 'place',
     verb: 'Look-at',
@@ -171,7 +171,7 @@ export const episodePlaces: Interactable[] = [
   },
   {
     id: 'net-study',
-    name: 'Cord and patient hands',
+    name: 'Net racks',
     role: 'Look closely at the nets',
     kind: 'place',
     verb: 'Look-at',
