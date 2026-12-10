@@ -4,6 +4,8 @@ import { examinations, examineText } from '../../src/content/examine';
 import { lifePresentation } from '../../src/content/life/presentation';
 import { action, at, district } from '../helpers/campaign';
 import { importSave, makeSave } from '../../src/persistence/schema';
+import { personTitle } from '../../src/content/presence';
+import { readFileSync } from 'node:fs';
 
 it('authors observations only for existing people, objects and places', () => {
   const ids = new Set(allInteractables.map((place) => place.id));
@@ -166,4 +168,17 @@ it('examines the landing bench and harbor cargo as they are', () => {
   s.harbor = { ...s.harbor, cargo: { nets: true, jars: true } };
   expect(examineText(find('harbor-nets'), s)).toContain('stowed in its bay');
   expect(examineText(find('harbor-jars'), s)).toContain('stowed in their bay');
+});
+
+it('observes Neri as he is once the walk to Nain is done, and titles him truly on both sides of it', () => {
+  // Resting in Nain's courtyard, he was still described, and titled, as bound for Nain.
+  const read = (file: string) =>
+    importSave(readFileSync(`tests/fixtures/saves/${file}.json`, 'utf8')).state;
+  const neri = allInteractables.find((p) => p.id === 'neri')!;
+  const walking = read('v7-companion-waiting');
+  const arrived = read('v7-road-complete');
+  expect(arrived.road.company.stage).toBe('complete');
+  expect(examineText(neri, walking)).toBe(examinations.neri);
+  expect(examineText(neri, arrived)).toContain('resting in Nain');
+  expect(personTitle('neri')).not.toMatch(/bound for/);
 });

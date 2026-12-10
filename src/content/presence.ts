@@ -34,7 +34,8 @@ const PERSON_TITLES: Readonly<Record<string, string>> = {
   amos: 'Neighbor who knows the lanes',
   hannah: 'Keeper of the bakehouse',
   tamar: 'Traveler on the road',
-  neri: 'Traveler bound for Nain',
+  // True on the road and after it: he is still the one you walked to Nain with.
+  neri: 'Companion on the road to Nain',
   adina: 'Neighbor by the gate of Nain',
   leah: 'Keeper of the roadside farm',
   joel: 'Boatkeeper',
