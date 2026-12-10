@@ -32,11 +32,15 @@ export interface Dialogue {
   choices: Choice[];
 }
 /** The traveler's own line, spoken before the conversation goes on to `next`. */
+/**
+ * The traveler speaks the chosen answer aloud. An option reads as a heading, "Tell me about the
+ * teacher", but said aloud it is a sentence and ends as one.
+ */
 export function travelerSays(text: string, next: string): Dialogue {
   return {
     speaker: 'Traveler',
     subtitle: 'You',
-    text,
+    text: /[.?!…”]$/.test(text) ? text : text + '.',
     provenance: 'Original dialogue',
     choices: [{ label: 'Click here to continue', next }],
   };
