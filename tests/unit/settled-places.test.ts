@@ -223,3 +223,21 @@ describe('Tamar once the farm has been reached', () => {
     expect(roadContext('tamar', s)?.body).toContain('Perhaps you passed it.');
   });
 });
+
+describe('Ruth after the gathering house', () => {
+  it('keeps you company first and asks about her pouch after a while', async () => {
+    const { contextView } = await import('../../src/ui/views/campaign');
+    const s = fixture('v10-way-home-complete.json');
+    expect(s.life.thread.stage).toBe('not-started');
+    const body = contextView('ruth', s)!.body;
+    expect(body.indexOf('I came with so many thoughts')).toBeLessThan(
+      body.indexOf('After a while, Ruth turns an empty fold'),
+    );
+    // Once the pouch is home she does not make room for you twice.
+    const home = structuredClone(s);
+    home.life.thread.stage = 'complete';
+    home.life.thread.ending = 'welcome';
+    const again = contextView('ruth', home)!.body;
+    expect(again.match(/makes room/g)).toHaveLength(1);
+  });
+});

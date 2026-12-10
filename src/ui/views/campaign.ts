@@ -13,6 +13,7 @@ import { ROOF_SCENES, ROOF_REFLECTIONS } from '../../game/campaign/types';
 import { roofReadyReflection } from '../../game/campaign/progress';
 import { worldActions, noteTargets, actionBlocker } from '../../content/campaign/actions';
 import { lifeText } from '../../content/life/conversations';
+import { roofReturned } from '../../game/campaign/progress';
 import { heldReturn, heldItems } from '../../game/life/objectives';
 import type { JournalFilter } from './journal';
 import {
@@ -67,6 +68,21 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
 }
 /** An item named on its own, as the satchel names it: Filled jug, not filled jug. */
 const itemLabel = (name: string) => name[0]!.toUpperCase() + name.slice(1);
+/**
+ * Ruth's errand and her thoughts after the gathering house, in an order that reads as one visit:
+ * after the account her quiet company comes first and the pouch follows after a while; once the
+ * pouch is home, she does not make room for you twice.
+ */
+function ruthProse(errand: string, s: GameState): string {
+  const company = neighborhoodText('ruth', s);
+  if (!roofReturned(s) || s.campaign.table.stage === 'complete') return errand + ' ' + company;
+  if (['returned', 'complete'].includes(s.life.thread.stage))
+    return (
+      errand +
+      ' She does not try to explain what happened at the house; she keeps you company while you think it over.'
+    );
+  return company + ' ' + errand.replace(/^Ruth turns/, 'After a while, Ruth turns');
+}
 export function contextView(id: string, s: GameState): { title: string; body: string } | undefined {
   const lake = lakeContext(id, s);
   if (lake) return lake;
@@ -90,7 +106,9 @@ export function contextView(id: string, s: GameState): { title: string; body: st
   const blocked = actions.filter((a) => a.visible?.(s) && !a.available(s));
   const narration = lifeText(id, s);
   const prose = narration
-    ? narration + (id === 'ruth' ? ' ' + neighborhoodText(id, s) : '')
+    ? id === 'ruth'
+      ? ruthProse(narration, s)
+      : narration
     : neighborhoodText(id, s);
   const note = noteTargets[id];
   const reflection =
