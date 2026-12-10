@@ -175,7 +175,7 @@ export function localRoadPlaces(s: GameState): Interactable[] {
       // Once witnessed, the gate is a place to remember the account rather than to begin it.
       .map((p) => {
         if (p.id === 'nain-viewpoint' && s.road.chapter.stage === 'complete')
-          return { ...p, role: 'Luke 7:11–17 witnessed · Read the transcript' };
+          return { ...p, role: 'Luke 7:11–17 witnessed · A place to remember' };
         // A marker you have recorded no longer asks to be inspected, and the shelter Tamar
         // remembered is named for what it became once she found it.
         const recorded =

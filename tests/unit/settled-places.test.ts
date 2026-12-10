@@ -43,7 +43,7 @@ describe('The gate at Nain after the account', () => {
     done.region = 'nain-gate';
     const role = (s: typeof done) =>
       localRoadPlaces(s).find((p) => p.id === 'nain-viewpoint')?.role;
-    expect(role(done)).toBe('Luke 7:11–17 witnessed · Read the transcript');
+    expect(role(done)).toBe('Luke 7:11–17 witnessed · A place to remember');
     const before = structuredClone(done);
     before.road.chapter.stage = 'not-started';
     expect(role(before)).toBe('Witness Luke 7:11–17');
