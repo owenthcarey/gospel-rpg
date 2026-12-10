@@ -29,6 +29,7 @@ import { journeyMap } from './views/journey';
 import { accountFor } from '../game/presentation';
 import { begunCalls } from '../game/wildlife';
 import { preludeObjective } from '../game/episode/objectives';
+import { heldReturn } from '../game/life/objectives';
 import {
   campaignSummary,
   contextView,
@@ -206,12 +207,19 @@ export function destinationMarker(
   const mark = target ? ' target' : starts.has(p.id) ? ' quest' : '';
   return `<i class="destination-marker ${p.kind === 'person' ? 'person' : 'place'}${mark}" aria-hidden="true"></i>`;
 }
-/** Stories waiting to begin in this region, by the person or place where each starts. */
+/**
+ * Stories waiting to begin in this region, by the person or place where each starts. While the
+ * hands are full, a waiting story first sends the traveler to put the carried thing back; that
+ * resting place is a detour, not where any story begins, so it is never marked as one.
+ */
 export function storyStarts(state: GameState): Set<string> {
+  const detour = heldReturn(state)?.target;
   return new Set(
     STORY_TRACKS.flatMap((track) => {
       const story = suggestStory(state, track);
-      return story?.status === 'available' && story.local ? [story.target] : [];
+      return story?.status === 'available' && story.local && story.target !== detour
+        ? [story.target]
+        : [];
     }),
   );
 }

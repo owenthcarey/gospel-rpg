@@ -37,3 +37,23 @@ describe('The local map’s destinations', () => {
     );
   });
 });
+
+/**
+ * Carrying Ruth's pouch, three waiting stories first ask for it to be set back on the shore,
+ * and the map marked that resting place "A story to begin" in blue, as if a story opened there.
+ */
+describe('A carried thing’s resting place', () => {
+  const carrying = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')),
+  ).state;
+
+  it('is not marked as where a story begins', () => {
+    expect(carrying.campaign.carrying).toBe('sewing-pouch');
+    const starts = storyStarts(carrying);
+    expect(starts.has('sewing-rest')).toBe(false);
+    expect(starts.has('ezra')).toBe(true);
+    expect(destinationMarker({ id: 'sewing-rest', kind: 'place' }, carrying, starts)).toBe(
+      '<i class="destination-marker place" aria-hidden="true"></i>',
+    );
+  });
+});
