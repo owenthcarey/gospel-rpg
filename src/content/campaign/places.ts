@@ -318,11 +318,18 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
           (!lakeGateways.includes(g) || state.road.chapter.stage === 'complete'),
       )
       // Once Through the Roof is witnessed, the way up is simply the way to the lanes.
-      .map((g) =>
-        g.id === 'to-lanes' && state.campaign.roof.stage === 'complete'
-          ? { ...g, role: 'The lanes, house and bakehouse' }
-          : g,
-      ),
+      .map((g) => {
+        if (g.id === 'to-lanes' && state.campaign.roof.stage === 'complete')
+          return { ...g, role: 'The lanes, house and bakehouse' };
+        // With Tamar's place found and the walk with Neri done, the farm is simply the farm.
+        if (
+          g.id === 'to-farm' &&
+          state.road.trail.stage === 'complete' &&
+          state.road.company.stage === 'complete'
+        )
+          return { ...g, role: 'The olives and the resting shelter' };
+        return g;
+      }),
   ];
   if (isRoadRegion(state.region))
     return [...exits, ...localRoadPlaces(state), ...localGalileePlaces(state)];

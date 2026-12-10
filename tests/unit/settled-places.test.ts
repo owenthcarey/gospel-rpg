@@ -288,3 +288,16 @@ describe('Tamar’s markers once recorded', () => {
     );
   });
 });
+
+describe('The way to the farm once its stories are done', () => {
+  it('names the farm rather than the errands it once promised', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v7-road-complete.json');
+    s.region = 'galilean-road';
+    const role = () => localNeighborhoodPlaces(s).find((p) => p.id === 'to-farm')?.role;
+    s.road.company.stage = 'not-started';
+    expect(role()).toBe('Tamar’s resting place · Company for the road');
+    s.road.company.stage = 'complete';
+    expect(role()).toBe('The olives and the resting shelter');
+  });
+});
