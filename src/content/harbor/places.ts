@@ -66,6 +66,7 @@ function harborPlacement(place: Interactable, h: HarborState): Interactable {
 function settledRole(id: string, h: HarborState): string | undefined {
   if (h.stage !== 'complete') return undefined;
   if (id === 'harbor-entrance') return 'A clear way to the water';
+  if (id === 'eliab') return 'The way kept clear · Dock worker';
   if (id === 'harbor-water' && h.plank !== 'rack') return 'The wet stone, crossed by the plank';
   if (id === 'harbor-plank' && h.plank !== 'rack') return `Laid at the ${h.plank} crossing`;
   if (id === 'harbor-nets') return h.cargo.nets ? 'Stowed in its bay' : 'Waiting by the landing';

@@ -325,6 +325,8 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
       .map((g) => {
         if (g.id === 'to-lanes' && state.campaign.roof.stage === 'complete')
           return { ...g, role: 'The lanes, house and bakehouse' };
+        if (g.id === 'to-bakehouse' && state.campaign.table.stage === 'complete')
+          return { ...g, role: 'A warm oven and a shared table' };
         if (g.id === 'to-house' && state.campaign.roof.stage === 'complete')
           return { ...g, role: 'Through the Roof · A place to remember' };
         // Once Luke 7:11–17 is witnessed, the road out is the way back to the places along it.

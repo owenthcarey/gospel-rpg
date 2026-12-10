@@ -403,3 +403,19 @@ describe('Ruth’s clues before she asks for help', () => {
     );
   });
 });
+
+describe('Eliab and the bakehouse door once their stories are done', () => {
+  it('say how things were left rather than name the story again', async () => {
+    const { activeHarborPlaces } = await import('../../src/content/harbor/places');
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const landed = fixture('v11-landing-north.json');
+    expect(activeHarborPlaces(landed.harbor).find((p) => p.id === 'eliab')?.role).toBe(
+      'The way kept clear · Dock worker',
+    );
+    const s = fixture('v11-lane-amphora-crossing-low.json');
+    expect(s.campaign.table.stage).toBe('complete');
+    expect(localNeighborhoodPlaces(s).find((p) => p.id === 'to-bakehouse')?.role).toBe(
+      'A warm oven and a shared table',
+    );
+  });
+});
