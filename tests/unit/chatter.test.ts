@@ -113,3 +113,17 @@ it('gives Joel no steering advice his recollection does not', () => {
   expect(CHATTER.joel).toContain('Mind the split rock at the turn.');
   expect(joelRecollection).toContain('split rock marks the turn');
 });
+
+describe('Ruth’s chatter while her pouch is lost', () => {
+  it('turns from needle and thread to the search, and back once it is found', () => {
+    const s = district();
+    expect(chatterLines('ruth', s)).toEqual(CHATTER.ruth);
+    s.life.thread.stage = 'searching';
+    const searching = chatterLines('ruth', s)!;
+    expect(searching).toContain('Where could that pouch have gone?');
+    expect(searching).not.toContain('Needle, thread and patience.');
+    for (const text of searching) expect(text.length).toBeLessThanOrEqual(40);
+    s.life.thread.stage = 'complete';
+    expect(chatterLines('ruth', s)![0]).toBe('My pouch, safe and dry again.');
+  });
+});

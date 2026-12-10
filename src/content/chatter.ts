@@ -119,8 +119,27 @@ const SETTLED: Readonly<
   },
 };
 
+/**
+ * Remarks that stand in for the ordinary ones while a neighbor's own trouble is unresolved:
+ * Ruth cannot talk of needle and thread with her sewing pouch lost.
+ */
+const UNSETTLED: Readonly<
+  Record<string, { now: (s: GameState) => boolean; lines: readonly string[] }>
+> = {
+  ruth: {
+    now: (s) => ['searching', 'identified'].includes(s.life.thread.stage),
+    lines: [
+      'Where could that pouch have gone?',
+      'Blue edging, and my own double stitch…',
+      'The courtyard is cool in the shade.',
+    ],
+  },
+};
+
 /** What someone might say overhead now: their ordinary lines, and any about finished work. */
 export function chatterLines(id: string, s?: GameState): readonly string[] | undefined {
+  const unsettled = UNSETTLED[id];
+  if (s && unsettled?.now(s)) return unsettled.lines;
   const lines = CHATTER[id];
   const settled = SETTLED[id];
   return lines && s && settled?.done(s) ? [...settled.lines, ...lines] : lines;
