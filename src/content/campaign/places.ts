@@ -284,6 +284,10 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
       return { ...p, name: rest, role: 'Where it rested · Set it back to free your hands' };
     if (found) return { ...p, name: rest, role: 'Where it rested · Back with Ruth' };
   }
+  // Before Ruth has asked for help, neither the thread nor the pouch gives her story away.
+  const unasked = state.life.thread.stage === 'not-started';
+  if (unasked && p.id === 'thread-clue') return { ...p, role: 'Inspect · Caught on a low stone' };
+  if (unasked && p.id === 'sewing-rest') return { ...p, role: 'Inspect · Left near the water' };
   if (found && p.id === 'thread-clue')
     return { ...p, role: 'A clue followed · Ruth’s pouch is found' };
   if (found && p.id === 'cloth-clue') return { ...p, role: 'Ruth’s stitch · Her pouch is found' };

@@ -383,3 +383,23 @@ describe('Hannah’s shelves once their things are taken', () => {
     expect(place('tool-shelf')?.role).toBe('Borrow · Clear the passage');
   });
 });
+
+describe('Ruth’s clues before she asks for help', () => {
+  it('do not name her missing pouch on the map', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v11-opened-cart-crossing-high.json');
+    expect(s.life.thread.stage).toBe('not-started');
+    s.region = 'capernaum-lanes';
+    expect(localNeighborhoodPlaces(s).find((p) => p.id === 'thread-clue')?.role).toBe(
+      'Inspect · Caught on a low stone',
+    );
+    s.region = 'capernaum';
+    expect(localNeighborhoodPlaces(s).find((p) => p.id === 'sewing-rest')?.role).toBe(
+      'Inspect · Left near the water',
+    );
+    s.life.thread.stage = 'searching';
+    expect(localNeighborhoodPlaces(s).find((p) => p.id === 'sewing-rest')?.role).toBe(
+      'Compare · A familiar thread',
+    );
+  });
+});
