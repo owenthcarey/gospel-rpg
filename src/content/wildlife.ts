@@ -118,7 +118,8 @@ export const CREATURE_CALLS: Readonly<
 > = {
   goat: { calls: ['Maa!'] },
   sheep: { calls: ['Baa!'] },
-  donkey: { calls: ['Hee-haw!'] },
+  // A rubbed nose gets a soft blow through it, not the bray it gives the whole field.
+  donkey: { calls: ['Hee-haw!'], answer: 'Hrrmf.' },
   hen: { calls: ['Cluck.', 'Cluck cluck.'], alarm: 'Bwark!' },
   duck: { calls: ['Quack!'] },
   dog: { calls: ['Woof!'] },
