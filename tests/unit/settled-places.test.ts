@@ -153,3 +153,17 @@ describe('Into the Deep once it is witnessed', () => {
     expect(role(witnessing)).toBe('Follow the account on the lake');
   });
 });
+
+describe('Peace, be still once it is witnessed', () => {
+  it('names the cove’s view as a place to remember', async () => {
+    const { localLakePlaces } = await import('../../src/content/lake/places');
+    const s = fixture('v10-saved-route.json');
+    s.region = 'sheltered-cove';
+    const role = (state: typeof s) =>
+      localLakePlaces(state).find((p) => p.id === 'storm-viewpoint')?.role;
+    s.lake.chapter.stage = 'complete';
+    expect(role(s)).toBe('Mark 4:35–41 witnessed · A place to remember');
+    s.lake.chapter.stage = 'witnessing';
+    expect(role(s)).toBe('Peace, be still · Mark 4:35–41');
+  });
+});

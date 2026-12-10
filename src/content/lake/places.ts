@@ -109,7 +109,12 @@ export function localLakePlaces(s: GameState): Interactable[] {
   return s.region === 'capernaum'
     ? [boatkeeper]
     : isLakeRegion(s.region)
-      ? [...lakePlaces[s.region]]
+      ? lakePlaces[s.region].map((p) =>
+          // Once witnessed, the cove's view is a place to remember the account, not begin it.
+          p.id === 'storm-viewpoint' && s.lake.chapter.stage === 'complete'
+            ? { ...p, role: 'Mark 4:35–41 witnessed · A place to remember' }
+            : { ...p },
+        )
       : [];
 }
 export function lakePlaceRegion(id: string): 'capernaum' | LakeRegion | undefined {
