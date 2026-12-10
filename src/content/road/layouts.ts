@@ -235,6 +235,16 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
         x,
         z: -0.3,
       })),
+      // At its far ends it turns the corner and runs back along the town's flanks, so a camera
+      // pulled all the way out sees a walled town rather than a wall cut off in the field.
+      ...[-28.5, 28.5].flatMap((x) =>
+        [1.2, 4.2, 7.2, 10.2, 13.2, 16.2, 19.2].map((z) => ({
+          asset: 'low_wall' as const,
+          x,
+          z,
+          rotation: Math.PI / 2,
+        })),
+      ),
       // The far houses were built one at a time: two are larger, and none stands quite square
       // to the lane.
       ...(
