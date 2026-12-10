@@ -106,15 +106,30 @@ export const lakePlaces: Record<LakeRegion, readonly Interactable[]> = {
 };
 export function localLakePlaces(s: GameState): Interactable[] {
   if (s.road.chapter.stage !== 'complete') return [];
+  const t = s.lake.trail;
   return s.region === 'capernaum'
-    ? [boatkeeper]
+    ? [
+        t.stage === 'complete'
+          ? { ...boatkeeper, role: 'A sheltered way remembered · Boatkeeper' }
+          : boatkeeper,
+      ]
     : isLakeRegion(s.region)
-      ? lakePlaces[s.region].map((p) =>
+      ? lakePlaces[s.region].map((p) => {
           // Once witnessed, the cove's view is a place to remember the account, not begin it.
-          p.id === 'storm-viewpoint' && s.lake.chapter.stage === 'complete'
-            ? { ...p, role: 'Mark 4:35–41 witnessed · A place to remember' }
-            : { ...p },
-        )
+          if (p.id === 'storm-viewpoint' && s.lake.chapter.stage === 'complete')
+            return { ...p, role: 'Mark 4:35–41 witnessed · A place to remember' };
+          // A landmark you have studied no longer asks to be studied.
+          if (p.id === 'lake-reeds' && t.evidence.includes('reeds'))
+            return { ...p, role: 'Recorded in your journal · The exposed shore' };
+          if (p.id === 'lake-split-rock' && t.evidence.includes('split-rock'))
+            return { ...p, role: 'Recorded in your journal · The turning landmark' };
+          // And the shelter, once reached, is the one Joel remembered.
+          if (p.id === 'cove-shore' && t.stage === 'arrived')
+            return { ...p, role: 'The shelter confirmed · Tell Joel' };
+          if (p.id === 'cove-shore' && t.stage === 'complete')
+            return { ...p, role: 'The shelter Joel remembered' };
+          return { ...p };
+        })
       : [];
 }
 export function lakePlaceRegion(id: string): 'capernaum' | LakeRegion | undefined {

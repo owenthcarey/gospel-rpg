@@ -325,3 +325,24 @@ describe('The lanes’ other ways out', () => {
     expect(role('to-house')).toBe('Through the Roof · A place to remember');
   });
 });
+
+describe('Joel’s landmarks once studied, and the cove once reached', () => {
+  it('stop asking to be studied or confirmed', async () => {
+    const { localLakePlaces } = await import('../../src/content/lake/places');
+    const s = fixture('v10-way-home-complete.json');
+    const role = (region: string, id: string) => {
+      s.region = region as never;
+      return localLakePlaces(s).find((p) => p.id === id)?.role;
+    };
+    s.lake.trail.evidence = ['reeds'];
+    expect(role('galilee-water', 'lake-reeds')).toBe(
+      'Recorded in your journal · The exposed shore',
+    );
+    expect(role('galilee-water', 'lake-split-rock')).toBe('Study the turning landmark');
+    s.lake.trail.stage = 'arrived';
+    expect(role('sheltered-cove', 'cove-shore')).toBe('The shelter confirmed · Tell Joel');
+    s.lake.trail.stage = 'complete';
+    expect(role('sheltered-cove', 'cove-shore')).toBe('The shelter Joel remembered');
+    expect(role('capernaum', 'joel')).toBe('A sheltered way remembered · Boatkeeper');
+  });
+});
