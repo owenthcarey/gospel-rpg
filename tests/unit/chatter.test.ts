@@ -93,7 +93,7 @@ describe('overhead chatter', () => {
     expect(chatterLines('eliab', s)!.some((l) => l.includes('landing is clear'))).toBe(true);
     expect(chatterLines('neri', s)![0]).toBe('Good company made the road short.');
     expect(chatterLines('joel', s)![0]).toBe('You read the lake well, friend.');
-    expect(chatterLines('ezra', s)![0]).toBe('You know our lanes as we do now.');
+    expect(chatterLines('ezra', s)![0]).toBe('You know our shore as we do now.');
     expect(chatterLines('adina', s)![0]).toBe('Stop by the well when you pass.');
     expect(chatterLines('dalia', s)![0]).toBe('Back again? Sit by the fire.');
   });

@@ -105,7 +105,7 @@ const SETTLED: Readonly<
   },
   ezra: {
     done: (s) => s.villageStory === 'complete',
-    lines: ['You know our lanes as we do now.'],
+    lines: ['You know our shore as we do now.'],
   },
   // The two neighbors met after a Gospel account remember only the traveler's company, and
   // never speak for the people in it.
