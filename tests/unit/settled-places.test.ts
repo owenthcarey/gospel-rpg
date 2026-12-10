@@ -267,3 +267,24 @@ describe('The landing’s wet stone once the way is clear', () => {
     );
   });
 });
+
+describe('Tamar’s markers once recorded', () => {
+  it('stop asking to be inspected, and the shelter is named as the place she remembered', async () => {
+    const { localRoadPlaces } = await import('../../src/content/road/places');
+    const s = fixture('v8-living-galilee-complete.json');
+    s.region = 'galilean-road';
+    s.road.trail.stage = 'complete';
+    s.road.trail.evidence = ['spring'];
+    const road = localRoadPlaces(s);
+    expect(road.find((p) => p.id === 'road-spring')?.role).toBe(
+      'Recorded in your journal · Water and a carved branch',
+    );
+    expect(road.find((p) => p.id === 'road-terrace')?.role).toBe(
+      'Inspect · Two stones and a turning path',
+    );
+    s.region = 'roadside-farm';
+    expect(localRoadPlaces(s).find((p) => p.id === 'farm-landmark')?.role).toBe(
+      'The place Tamar remembered · Found again',
+    );
+  });
+});
