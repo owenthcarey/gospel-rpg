@@ -30,8 +30,9 @@ SPRITES = [
     ('bread', 'bread_bundle', (0.8, -2.2, 4.2)),
     ('empty-basket', 'basket_empty', (2.0, -3.0, 2.6)),
     ('bread-basket', 'bread_basket', (2.0, -3.0, 2.6)),
-    ('jug', 'jug', (1.2, -4.0, 2.0)),
-    ('water-jug', 'jug', (1.2, -4.0, 2.0)),
+    # From high enough to see into the mouth: dark when empty, water when filled.
+    ('jug', 'jug', (1.2, -3.0, 3.4)),
+    ('water-jug', 'jug', (1.2, -3.0, 3.4)),
     ('cart-handle', 'cart_handle', (1.5, -2.0, 4.2)),
     ('sewing-pouch', 'sewing_pouch', (1.4, -3.8, 2.5)),
     ('lashing-cord', 'lashing_cord', (1.4, -2.0, 4.3)),
