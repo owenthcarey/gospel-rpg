@@ -366,6 +366,18 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## A seat at the shoreline viewpoint · 2026-12-11
+
+Capernaum's “Shoreline viewpoint” named a patch of bare sand, though the reed landing and the cove lookout each have a seat of field stones facing the water. A `stone_seat` now stands beside it along the shore, with its own small obstacle, and Examine reads it as at the lake. The Capernaum navigation, harbor, examine, exploration and draw-budget specs pass on both projects.
+
+## Answers kept in view under a long speech · 2026-12-11
+
+On a phone, Neri's invitation is longer than the conversation's reading, so its one answer sat half below the fold and needed a scroll. A neighbour's answers now keep to the foot of the reading on their own parchment while the speech scrolls behind them, with a strip under them covering the reading's bottom padding so no scrolled line shows there; scrolled to the end, they sit in their usual place above the source line. Read at 390×844 and 844×390; the presence, context-actions, conversation, dialogue and notice specs pass on both projects.
+
+## Saves named in their notices · 2026-12-11
+
+Saving to a slot said only “Your journey has been saved.” and loading one “Your saved journey has been restored.” They now name the slot (“Your journey has been saved to Journey 1.”, “Journey 2 has been restored.”, “Your autosave has been restored.”). The menu-notice and settings-refresh specs read the new lines.
+
 ## Scripture marked below a scene's fold · 2026-12-11
 
 On a phone, and above all one held wide, a scene's reading window holds about 112 px, enough for the narration but not the Scripture under it, and the only hint was a faint scroll shadow. A small dark plate under the reading now says “Scripture below ↓” while the quotation has not come into view, and “More below ↓” once it has but there is more, then hides when the reading is scrolled to its end. It is a 14px line in the flow below the reading rather than over its last line, so an 844×390 phone keeps 96px of reading, and stands aside on screens under 340px tall, where every line counts; it is measured again when the reveal finishes, as the window scrolls and when the description opens. Read at 844×390 and 390×844 on the Nain, roof and storm scenes, and hidden on desktop at 1440×900 and 1280×720; the scene specs pass on both projects.
