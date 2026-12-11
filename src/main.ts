@@ -1177,7 +1177,11 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         const save = await saves.load(value as SlotId);
         if (save) {
           await begin(save.state);
-          ui.toast('Your saved journey has been restored.');
+          ui.toast(
+            value === 'auto'
+              ? 'Your autosave has been restored.'
+              : `Journey ${value.at(-1)} has been restored.`,
+          );
         }
       }
       break;
