@@ -893,6 +893,9 @@
 :root .journal-empty {
   font-size: 12px;
 }
+:root .journal-empty {
+  margin: 6px 0 14px;
+}
 :root .entry-number {
   font-family: var(--font-sans);
   font-size: 12px;
