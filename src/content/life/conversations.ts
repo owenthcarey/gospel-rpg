@@ -76,9 +76,9 @@ export function lifeText(id: string, s: GameState): string | undefined {
         if (['fitted', 'complete'].includes(bench.stage))
           return 'The basket is empty. Its spare cord now forms the crossed lashing around the landing bench support.';
         if (s.campaign.carrying === 'lashing-cord')
-          return 'The basket is empty while you carry its spare cord. Bring it to the landing bench, or return it here safely whenever you need free hands.';
+          return 'The basket is empty while you carry its spare cord. Bring it to the landing bench, or set it back here to free your hands.';
       }
-      return 'A small basket holds spare cord beside the landing. There is enough here for a crossing lashing on the bench support. Borrow it if you chose that method; you can put it back whenever you need free hands.';
+      return 'A small basket holds spare cord beside the landing. There is enough here for a crossing lashing on the bench support. Borrow it if you chose that method; you can set it back here to free your hands.';
     case 'brace-shelf':
       if (bench.method === 'brace') {
         if (['fitted', 'complete'].includes(bench.stage))

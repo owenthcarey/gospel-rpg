@@ -111,7 +111,7 @@ export function neighborhoodText(id: string, s: GameState): string {
     const on = (['bread', 'water'] as const).filter((i) => c.table.delivered.includes(i));
     return `You chose the ${c.table.location} table. ${
       on.length === 2
-        ? 'Bread and water stand on it together, and they remain whenever you return.'
+        ? 'Bread and water stand on it together.'
         : on.length
           ? `The ${on[0] === 'bread' ? 'bread basket' : 'filled jug'} is already here, waiting for the ${on[0] === 'bread' ? 'water' : 'bread'}.`
           : 'It is still bare. Bread and water placed here remain visible when you return.'

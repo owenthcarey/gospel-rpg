@@ -79,7 +79,7 @@ function roadProse(id: string, s: GameState): string {
       : c.stage === 'arrived'
         ? '“Here we are, together.” Neri looks toward the quiet bench. “The road feels different when someone remembers it with you.”'
         : c.stage === 'walking'
-          ? '“I will wait here whenever you need to leave. We can continue from the same place.” Neri’s next meeting point is marked on the road and in your journal.'
+          ? '“If you need to go, I will wait here,” Neri says. “We can go on from this same place.” His next meeting point is marked on the road and in your journal.'
           : c.stage === 'invited'
             ? c.route
               ? `“${c.route === 'shade' ? 'Beneath the olives, then' : 'Across the terraces, then'},” Neri says. “I am ready when you are.”`
