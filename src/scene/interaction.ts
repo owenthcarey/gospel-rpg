@@ -433,7 +433,10 @@ export class InteractionFeedback {
     heading.className = 'world-option-title';
     heading.textContent = 'Choose Option';
     this.menu.append(heading);
+    this.returnFocus?.removeAttribute('data-menu-open');
     this.returnFocus = label ?? this.input.canvas;
+    // While its menu holds focus, the label still owns it: it keeps its place so focus can return.
+    label?.setAttribute('data-menu-open', '');
     if (place) this.option(place, () => this.input.navigate(place.id, click));
     if (touch && scenery)
       this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
@@ -566,6 +569,7 @@ export class InteractionFeedback {
     const returnToWorld = !this.menu.hidden && restore;
     // Remove the menu before checking whether its former label is exposed.
     this.menu.hidden = true;
+    this.returnFocus?.removeAttribute('data-menu-open');
     if (returnToWorld) this.restoreWorldFocus();
   }
   private restoreWorldFocus() {

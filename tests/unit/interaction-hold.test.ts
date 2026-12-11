@@ -46,6 +46,9 @@ class ElementBoundary extends BrowserEventBoundary {
   hasAttribute(name: string) {
     return this.attributes.has(name);
   }
+  removeAttribute(name: string) {
+    this.attributes.delete(name);
+  }
   closest(selector: string): ElementBoundary | null {
     if (
       (selector === '.world-label' && this.className.split(' ').includes('world-label')) ||
@@ -271,6 +274,14 @@ describe('Choose Option resize focus', () => {
     expect(state.navigate).not.toHaveBeenCalled();
     expect(state.walk).not.toHaveBeenCalled();
     expect(state.notice).not.toHaveBeenCalled();
+  });
+
+  it('marks the label as the focus owner only while its menu is open', () => {
+    const state = openMenu();
+    // Focus is in the menu, but the label keeps its place for focus to return to.
+    expect(state.label.hasAttribute('data-menu-open')).toBe(true);
+    state.window.dispatchEvent(new Event('resize'));
+    expect(state.label.hasAttribute('data-menu-open')).toBe(false);
   });
 
   it('returns a canvas-opened menu to its canvas', () => {

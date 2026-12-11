@@ -883,7 +883,8 @@ export class Interface {
         target: node.classList.contains('quest-target'),
         selected: id === destination,
         hovered: node.matches(':hover'),
-        focused: node === focused,
+        // A label whose Choose Option menu is open keeps its focus allowance until focus returns.
+        focused: node === focused || node.hasAttribute('data-menu-open'),
       };
       states.set(id, s);
       node.classList.toggle('expanded', labelExpanded(s));
