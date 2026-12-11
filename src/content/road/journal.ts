@@ -66,7 +66,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'nain-after-courtyard': {
     title: 'Room to be still',
-    text: 'I spent a quiet moment in the courtyard. There was no task to perform and no explanation to provide. The full account remains in my journal.',
+    text: 'I spent a quiet moment in the courtyard. There was no task to perform and no explanation to provide. I can read the whole account again whenever I wish.',
   },
   'nain-after-neighbor': {
     title: 'Company after the account',

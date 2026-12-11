@@ -70,7 +70,7 @@ export function replayLibrary(s: GameState): string {
     (id) => {
       const account = accounts[id],
         complete = account.complete(s);
-      return `<section><p class="eyebrow">${esc(account.reference)}</p><h3>${esc(account.title)}</h3>${complete ? `<ol>${account.scenes.map((b) => `<li><button class="secondary-button" data-action="replay-open" data-value="${id}:${b.id}" ${ordinaryScene ? 'disabled' : ''}>${esc(b.title)}</button></li>`).join('')}</ol>` : '<p>Available after completing this chapter. The transcript remains available in the journal.</p>'}</section>`;
+      return `<section><p class="eyebrow">${esc(account.reference)}</p><h3>${esc(account.title)}</h3>${complete ? `<ol>${account.scenes.map((b) => `<li><button class="secondary-button" data-action="replay-open" data-value="${id}:${b.id}" ${ordinaryScene ? 'disabled' : ''}>${esc(b.title)}</button></li>`).join('')}</ol>` : '<p>Available after completing this chapter. Its transcript can be read in the journal now.</p>'}</section>`;
     },
   ).join('')}</div>`;
 }

@@ -44,7 +44,7 @@ export const stormReflections = {
   },
   wonder: {
     title: 'Wonder on the water',
-    text: 'I remember the disciples’ question: who then is this? The full account remains in my journal as I continue.',
+    text: 'I remember the disciples’ question: who then is this? I can read the whole account again whenever I wish.',
   },
 } as const;
 const original = (title: string, text: string): JournalEntry => ({

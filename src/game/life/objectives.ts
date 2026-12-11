@@ -115,7 +115,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text =
         'Share the route you followed or a quiet welcome with Ruth. Both memories are welcome.';
     if (thread.stage === 'complete')
-      text = 'Ruth’s pouch is beside her. Your chosen memory remains in the journal.';
+      text = 'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.';
     return {
       title: 'A familiar thread',
       text,

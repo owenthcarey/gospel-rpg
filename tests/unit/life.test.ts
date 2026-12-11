@@ -86,7 +86,7 @@ describe('A familiar thread', () => {
         const completedBefore = structuredClone(s),
           evidence = threadEvidence(s);
         expect(evidence).toContain(
-          'Ruth’s pouch is beside her. Your chosen memory remains in the journal.',
+          'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.',
         );
         expect(evidence).not.toContain('Compare both details before claiming the pouch.');
         expect(evidence).not.toContain('Find the shore resting place');

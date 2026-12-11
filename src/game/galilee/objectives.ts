@@ -49,7 +49,7 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
     }
     if (p.stage === 'flowing')
       text = 'Water reaches a basin. Choose what to remember at the source.';
-    if (done) text = 'Water flows beside the road. Your chosen memory remains in the journal.';
+    if (done) text = 'Water flows beside the road. Your chosen memory is kept in the journal.';
   } else {
     const r = s.galilee.shelter;
     target = 'leah';

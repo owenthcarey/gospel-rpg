@@ -62,7 +62,7 @@ export function galileeText(id: string, s: GameState): string {
   }
   if (id === 'rest-supplies') {
     if (g.shelter.stage === 'complete')
-      return `Your work with Leah is complete. Travelers use ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} you prepared. Your chosen memory remains in the journal.`;
+      return `Your work with Leah is complete. Travelers use ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} you prepared. Your chosen memory is kept in the journal.`;
     const waiting = REST_SUPPLIES.filter(
       (id) => !g.shelter.placed.includes(id) && s.campaign.carrying !== `rest-${id}`,
     );
