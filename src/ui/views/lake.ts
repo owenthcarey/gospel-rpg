@@ -89,7 +89,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     'cove-shore': `The wooden berth faces inward behind the long stone headland. The open lake is visible through its entrance.${t.stage === 'not-started' ? '' : ' This is the sheltered landing Joel remembered.'}`,
     'storm-viewpoint':
       c.stage === 'complete'
-        ? 'Your chosen reflection remains in the journal. The full account is available to read again.'
+        ? 'Your reflection is kept in the journal, and the whole account can be read again in its transcript.'
         : 'From this quiet cove, follow a narrated view of Mark 4:35–41. Your traveler does not steer the Gospel boat or change the account. Storm motion is restrained, without flashing imagery; pause, reduced motion and a summary are available.',
     'cove-lookout':
       'The rock headland lies below the lookout. Beyond its shelter, open water catches the light.',

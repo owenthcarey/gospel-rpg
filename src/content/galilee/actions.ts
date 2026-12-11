@@ -116,7 +116,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-source',
     label: ending === 'patience' ? 'Remember the patient work' : 'Remember the shared water',
     requirement: 'Test a connected route to either basin.',
-    notice: 'A spring for travelers complete · Water and your memory remain.',
+    notice: 'A spring for travelers complete · Water runs for the next traveler.',
     available: (s) => s.galilee.spring.stage === 'flowing',
     apply: (s) => {
       s.galilee.spring.stage = 'complete';
