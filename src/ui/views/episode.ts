@@ -192,7 +192,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
 }
 export function transcriptView(state: GameState): string {
   return (
-    '<p class="panel-lead">The account of the catch and calling, with the same scripture and original narration as the scenes by the lake. Your traveler watches from the shore. Reading the transcript leaves your place in the account as it is.</p>' +
+    '<p class="panel-lead">The account of the catch and calling, with the same Scripture and original narration as the scenes by the lake. Your traveler watches from the shore. Reading the transcript leaves your place in the account as it is.</p>' +
     '<a class="source-link" href="' +
     SCRIPTURE_SOURCE.url +
     '" target="_blank" rel="noopener noreferrer">Luke 5:1–11 · World English Bible ' +
