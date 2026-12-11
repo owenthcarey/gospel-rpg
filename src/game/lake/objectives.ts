@@ -29,7 +29,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       text = 'Dock at the sheltered cove and confirm its inward-facing landing.';
     }
     if (t.stage === 'arrived') text = 'Return by boat to Joel and share a memory of the crossing.';
-    if (t.stage === 'complete') text = 'A sheltered way remembered. Both shores remain open.';
+    if (t.stage === 'complete') text = 'The sheltered landing Joel remembered is found again.';
     return {
       title: 'A sheltered way',
       text,

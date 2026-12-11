@@ -111,7 +111,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'crossing-complete': original(
     'A sheltered way remembered',
-    'The two landings remain open. I can return by boat whenever I wish.',
+    'I can cross back to either landing by boat whenever I wish.',
   ),
   'lake-note-reed-shore': original(
     'Reeds beside open water',

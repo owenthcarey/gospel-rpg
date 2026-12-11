@@ -24,7 +24,7 @@ export function harborGoal(s: GameState): StoryGoal | undefined {
     text =
       'The ' +
       h.plank +
-      ' crossing remains open. Eliab remembers your ' +
+      ' crossing stays clear. Eliab remembers your ' +
       (h.ending === 'patience' ? 'patient work.' : 'care in making room.');
   return {
     title: 'A clear way to the water',

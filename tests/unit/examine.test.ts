@@ -233,7 +233,9 @@ it('asks nothing more of the passage or the handle shelf once the cart is moved'
   const s = district();
   s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage', gateOpen: true };
   expect(contextView('passage', s)?.body).not.toContain('Bring the handcart handle');
-  expect(contextView('passage', s)?.body).toContain('The handcart stands beside the wall.');
+  expect(contextView('passage', s)?.body).toContain(
+    'The handcart stands beside the wall with its handle in the bed',
+  );
   s.region = 'bakehouse';
   expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
   expect(contextView('tool-shelf', s)?.body).toContain(

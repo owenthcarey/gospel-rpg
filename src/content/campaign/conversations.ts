@@ -96,7 +96,7 @@ export function neighborhoodText(id: string, s: GameState): string {
         : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and return to the same scene.';
   if (id === 'passage')
     return c.walk.gateOpen
-      ? 'The handcart stands beside the wall. The passage remains open for the rest of your visit.'
+      ? 'The handcart stands beside the wall with its handle in the bed, and the way through is clear.'
       : c.carrying === 'cart-handle'
         ? 'A handcart rests across the narrow passage. The handle in your hands fits the iron sockets at its front, and with it the cart can be moved aside. The outer lane stays open.'
         : 'A handcart rests across the narrow passage. Its handle is stored in the bakehouse. The outer lane stays open.';
