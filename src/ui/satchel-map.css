@@ -589,6 +589,9 @@
     max-height: 380px;
     padding: 4px 4px 0;
   }
+  /* The numbers name the places here, so a name's halo goes with it: on the lake the halo is
+     the name again in deep blue, and stood alone as small dark letters. */
+  :root .journey-map-halo,
   :root .journey-map-label {
     display: none;
   }
