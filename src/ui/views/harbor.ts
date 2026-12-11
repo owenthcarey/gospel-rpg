@@ -2,6 +2,7 @@ import { harborText } from '../../content/harbor/conversations';
 import type { GameState } from '../../game/types';
 import { harborActions } from '../../content/harbor/actions';
 import { harborPlace, harborPlaces } from '../../content/harbor/places';
+import { inSentence } from '../../content/region';
 import {
   HARBOR_CELLS,
   HARBOR_HINTS,
@@ -58,7 +59,20 @@ export function harborContext(
   const settled = id === 'eliab' && s.harbor.stage === 'complete';
   const targets = harborPlaces
     .filter((p) => p.id !== id)
-    .map((p) => button('Approach ' + p.name, 'travel', p.id))
+    // Inside the sentence a thing takes a lowercase article: Approach the crossing plank, the marks
+    // on the landing; Eliab keeps his name as it is.
+    .map((p) =>
+      button(
+        'Approach ' +
+          (p.kind === 'person'
+            ? p.name
+            : /^(The|A|An) /.test(p.name)
+              ? inSentence(p.name)
+              : 'the ' + p.name.charAt(0).toLowerCase() + p.name.slice(1)),
+        'travel',
+        p.id,
+      ),
+    )
     .join('');
   const actionList = actions
     .map(

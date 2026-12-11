@@ -19,7 +19,8 @@ import {
   canTurnChannel,
   galileeInReach,
 } from '../../content/galilee/actions';
-import { allGalileePlaces, localGalileePlaces } from '../../content/galilee/places';
+import { allGalileePlaces, channelName, localGalileePlaces } from '../../content/galilee/places';
+import { inSentence } from '../../content/region';
 import { galileeText } from '../../content/galilee/conversations';
 import { galileeGoal } from '../../game/galilee/objectives';
 import { heldReturn } from '../../game/life/objectives';
@@ -60,7 +61,9 @@ export function channelPlan(s: GameState): string {
     (id) =>
       `<li><strong>${id[0]!.toUpperCase() + id.slice(1)}</strong>: ${ports(id, p.turns[id])
         .map((d) => DIRECTIONS[d])
-        .join(' / ')} ${button('Approach ' + id, 'travel', 'channel-' + id)}</li>`,
+        .join(
+          ' / ',
+        )} ${button('Approach ' + inSentence(channelName(id)), 'travel', 'channel-' + id)}</li>`,
   ).join('')}</ul>`;
 }
 function restPlan(s: GameState, site: RestSite): string {
