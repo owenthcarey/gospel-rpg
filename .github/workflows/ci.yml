@@ -64,13 +64,15 @@ jobs:
         with:
           name: game-build
           path: dist/
-      # The runner's apt mirrors sometimes answer mid-sync (exit 100); a short retry rides it out.
+      # Some runners' preinstalled Microsoft apt source answers 403, failing apt-get update (exit 100).
+      # Chromium's libraries come from Ubuntu's own archive, so after a failure drop that source.
       - name: Install Chromium and its system libraries
         run: |
           for attempt in 1 2 3; do
             npx playwright install --with-deps chromium && exit 0
-            echo "Install attempt $attempt failed; retrying in 30 s"
-            sleep 30
+            echo "Install attempt $attempt failed; dropping unreachable extra apt sources and retrying"
+            grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f
+            sleep 10
           done
           exit 1
       - uses: actions/download-artifact@v4
@@ -105,13 +107,15 @@ jobs:
         with:
           name: game-build
           path: dist/
-      # The runner's apt mirrors sometimes answer mid-sync (exit 100); a short retry rides it out.
+      # Some runners' preinstalled Microsoft apt source answers 403, failing apt-get update (exit 100).
+      # Chromium's libraries come from Ubuntu's own archive, so after a failure drop that source.
       - name: Install Chromium and its system libraries
         run: |
           for attempt in 1 2 3; do
             npx playwright install --with-deps chromium && exit 0
-            echo "Install attempt $attempt failed; retrying in 30 s"
-            sleep 30
+            echo "Install attempt $attempt failed; dropping unreachable extra apt sources and retrying"
+            grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f
+            sleep 10
           done
           exit 1
       # Keep the uninterrupted four-chapter journey out of mixed software-WebGL shards.
