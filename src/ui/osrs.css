@@ -2865,3 +2865,23 @@
     display: none;
   }
 }
+
+/* A neighbour's long speech scrolls behind the answers, which keep to the foot of the reading
+   on their own parchment, so an answer is never half out of sight. */
+:root #ui .conversation-context > .panel-body > .context-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+/* Below the answers, the reading's own bottom padding is covered too, so no scrolled line shows
+   under them; unpinned, this lies only over the empty space above the source line. */
+:root #ui .conversation-context > .panel-body > .context-actions::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 16px;
+  background: inherit;
+  pointer-events: none;
+}
