@@ -1739,8 +1739,13 @@ export class World {
   }
   private cameraTarget(): Vector3 {
     if (this.workView?.focusPoint) return this.workView.focusPoint;
-    if (this.state.region === 'galilee-water')
-      return new Vector3(this.position.x * 0.65, 0, this.position.z * 0.65 + 2);
+    if (this.state.region === 'galilee-water') {
+      // At the usual height the view leans toward the middle of the lake so the shores stay in
+      // frame; zoomed in, it follows the boat itself so the traveler never slips off the edge.
+      const radius = this.camera.radius / this.cameraAspectScale;
+      const follow = 1 - 0.35 * Math.max(0, Math.min(1, (radius - 18) / (44 - 18)));
+      return new Vector3(this.position.x * follow, 0, this.position.z * follow + 2);
+    }
     if (this.layout?.inside) return new Vector3(0, 0, 0);
     if (this.layout) {
       // The land beyond each region is dressed now, so the view may follow further out.
