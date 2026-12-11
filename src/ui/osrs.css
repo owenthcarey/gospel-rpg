@@ -2536,6 +2536,25 @@
   :root #ui #overlay:has(.satchel-surface) .panel-footer {
     display: none;
   }
+  /* The slot well fills the tab, as the classic inventory does, items resting at its top and
+     the note beneath, instead of a short well over a band of bare stone. */
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :root #ui .satchel-surface {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  :root #ui .satchel-surface .satchel-slots {
+    flex: 1 0 auto;
+    align-content: start;
+    width: 100%;
+    max-width: none;
+  }
   :root #ui .satchel-surface .satchel-capacity,
   :root #ui .satchel-surface .satchel-return p {
     color: #ff981f;
