@@ -95,7 +95,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text = `Stay near Amos and meet at the next turn\u00a0·\u00a0${w.step + 1}\u00a0/\u00a0${WALK_ROUTES[w.route!].length}. He waits if you go too far.`;
     }
     if (w.stage === 'arrived') text = 'Share a final moment with Amos in the courtyard.';
-    if (w.stage === 'complete') text = 'A way together remembered. Amos remains in the courtyard.';
+    if (w.stage === 'complete') text = 'A way together remembered. Amos rests in the shade by the courtyard wall.';
     goal = {
       title: 'A way together',
       text,
