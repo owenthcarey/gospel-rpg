@@ -112,7 +112,7 @@ describe('The neighbors’ errands once they are done', () => {
     );
     const bakehouse = structuredClone(s);
     bakehouse.region = 'bakehouse';
-    expect(role(bakehouse, 'brace-shelf')).toBe('A spare · The bench is mended');
+    expect(role(bakehouse, 'brace-shelf')).toBe('Left unused · The bench is mended');
     expect(role(bakehouse, 'cloth-clue')).toBe('Ruth’s stitch · Her pouch is found');
     // While the errands are open, the places still ask for them.
     const open = structuredClone(bakehouse);

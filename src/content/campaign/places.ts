@@ -305,7 +305,7 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
         role: cord ? 'Its cord holds the landing bench' : 'Its brace supports the landing bench',
       };
     if (taken) return { ...p, name, role: 'Return what you borrowed here' };
-    if (mended) return { ...p, role: 'A spare · The bench is mended' };
+    if (mended) return { ...p, role: 'Left unused · The bench is mended' };
   }
   return p;
 }
