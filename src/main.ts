@@ -326,7 +326,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
       if (notify)
         ui.toast(
           saves.persistent
-            ? 'Your journey has been saved.'
+            ? `Your journey has been saved${slot === 'auto' ? '' : ` to Journey ${slot.at(-1)}`}.`
             : 'Saved for this session. Export a file to keep it.',
         );
     });
