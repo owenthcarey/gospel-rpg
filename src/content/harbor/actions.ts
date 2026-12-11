@@ -102,7 +102,7 @@ export function harborActions(s: GameState): HarborAction[] {
 export function harborNotice(s: GameState, event: HarborEvent): string {
   if (event.id === 'test') return traceHarbor(s.harbor).message;
   if (event.id.startsWith('remember-'))
-    return 'A clear way to the water is remembered. The landing remains open.';
+    return 'A clear way to the water complete · Your memory is in the journal.';
   if (event.id === 'hint') return 'A more specific hint is available in the landing plan.';
   if (event.id === 'turn')
     return 'The plank runs ' + (s.harbor.turn === 0 ? 'east–west' : 'north–south') + '.';

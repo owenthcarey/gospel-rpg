@@ -122,7 +122,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'company-complete': {
     title: 'A road shared',
-    text: 'Our chosen route is remembered. Neri remains seated in the courtyard at Nain, glad to see a familiar traveler again.',
+    text: 'Neri and I sat a while in the courtyard at Nain before I went on. He rests there now, glad to see a familiar traveler.',
   },
   ...Object.fromEntries(
     Object.entries(trailEvidence).map(([id, e]) => [

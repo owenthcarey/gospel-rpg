@@ -61,7 +61,7 @@ function rememberedWith(id: string, s: GameState): string | undefined {
   const lines: Record<string, [boolean, string]> = {
     ruth: [
       s.life.thread.stage === 'complete',
-      'Her pouch is safe beside her. Your shared memory is kept.',
+      'Her sewing pouch is back at her side, every needle in it.',
     ],
     miriam: [
       s.life.bench.stage === 'complete',
@@ -69,7 +69,7 @@ function rememberedWith(id: string, s: GameState): string | undefined {
     ],
     amos: [
       s.campaign.walk.stage === 'complete',
-      'Your walk is remembered. Amos remains in the courtyard.',
+      'He keeps the shaded place by the courtyard wall you reached together.',
     ],
     hannah: [
       s.campaign.table.stage === 'complete',
@@ -77,7 +77,7 @@ function rememberedWith(id: string, s: GameState): string | undefined {
     ],
     ezra: [
       s.villageStory === 'complete',
-      'Your morning in the village is remembered. Ezra keeps a seat in the shade.',
+      'He keeps a seat in the shade, with room beside him after your ordinary morning.',
     ],
     eliab: [
       s.harbor.stage === 'complete',
@@ -85,17 +85,20 @@ function rememberedWith(id: string, s: GameState): string | undefined {
     ],
     tamar: [
       s.road.trail.stage === 'complete',
-      'Her resting place is found again. Your memory of it is kept.',
+      'The resting place she remembered stands found again beside the road.',
     ],
     neri: [
       s.road.company.stage === 'complete',
-      'Your walk to Nain is remembered. Neri rests in the courtyard.',
+      'He rests by the courtyard bench at Nain, where you arrived together.',
     ],
     leah: [
       s.galilee.shelter.stage === 'complete',
       'Travelers use the resting place you prepared with her.',
     ],
-    joel: [s.lake.trail.stage === 'complete', 'The sheltered way across the lake is remembered.'],
+    joel: [
+      s.lake.trail.stage === 'complete',
+      'The sheltered landing he spoke of is found again across the lake.',
+    ],
   };
   const line = lines[id];
   return line?.[0] ? line[1] : undefined;

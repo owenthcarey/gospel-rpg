@@ -194,7 +194,7 @@ export function localRoadPlaces(s: GameState): Interactable[] {
             ...c.position,
             role:
               c.stage === 'complete'
-                ? 'Your walk is remembered · Resting in the courtyard'
+                ? 'Walked the road with you · Resting in the courtyard'
                 : 'Company on the road · He waits when you stop',
           },
         ]

@@ -91,7 +91,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'walk-complete': {
     title: 'Good company on the way',
-    text: 'Our walk is remembered. Amos will remain in the courtyard, glad to see a familiar face.',
+    text: 'Amos and I sat a while in the courtyard before I went on. He stays in the shade by the wall, glad to see a familiar face.',
   },
   'table-invitation': {
     title: 'A table for neighbors',

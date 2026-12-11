@@ -357,7 +357,7 @@ describe('world and journal continuity', () => {
     expect(memoryEntries(s, 'belonging')).toContain('thread-ending-route');
     expect(memoryEntries(s, 'belonging')).not.toContain('roof-invitation');
     expect(memoryEntries(s, 'main')).toContain('Luke 5');
-    expect(journalPeople(s)).toContain('Her pouch is safe beside her');
+    expect(journalPeople(s)).toContain('Her sewing pouch is back at her side');
     expect(journalPeople(returnedShore())).not.toContain('Find Jesus');
     expect(journalPeople(returnedShore())).not.toContain('Find Simon');
     // Each who has gone on reads as themselves, not as the fishermen together.

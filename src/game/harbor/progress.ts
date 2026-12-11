@@ -37,9 +37,9 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
   if (!target) return 'This action is not available.';
   if (distance(s.position, target) >= 2.8) return 'Approach this part of the landing to act.';
   if (id === 'accept')
-    return h.stage === 'not-started' ? undefined : 'Eliab’s invitation is already remembered.';
+    return h.stage === 'not-started' ? undefined : 'You have already accepted Eliab’s invitation.';
   if (h.stage === 'not-started') return 'Speak with Eliab to begin this optional story.';
-  if (h.stage === 'complete') return 'This arrangement is remembered and remains in use.';
+  if (h.stage === 'complete') return 'The landing is arranged and stays in use.';
   if (id.startsWith('observe-')) {
     const note = id.slice(8);
     return HARBOR_NOTES.some((n) => n === note) && !h.notes.some((n) => n === note)

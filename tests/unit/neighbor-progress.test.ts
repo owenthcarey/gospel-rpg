@@ -136,7 +136,9 @@ describe('the people directory remembers every finished story', () => {
     s.harbor = { ...s.harbor, stage: 'complete', plank: 'north' };
     const html = journalPeople(s);
     expect(html).toContain('Bread and water remain on the bakehouse table you prepared with her.');
-    expect(html).toContain('Ezra keeps a seat in the shade.');
+    expect(html).toContain(
+      'He keeps a seat in the shade, with room beside him after your ordinary morning.',
+    );
     expect(html).toContain('The north crossing stays clear at his landing.');
   });
 });

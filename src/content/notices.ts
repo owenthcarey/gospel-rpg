@@ -106,13 +106,13 @@ export function noticeFor(
         ? 'You have arrived together. Speak with Neri beside the bench.'
         : undefined;
     case 'nain-reflect':
-      return 'At the gate complete · Your reflection is remembered.';
+      return 'At the gate complete · Your reflection is in the journal.';
     case 'road-ending':
       return 'A way remembered complete · Your shared memory is in the journal.';
     case 'campaign-action':
       return worldAction(event.id)?.notice ?? 'Remembered.';
     case 'roof-reflect':
-      return 'Through the Roof complete · Your reflection is remembered.';
+      return 'Through the Roof complete · Your reflection is in the journal.';
     case 'walk-step':
       return state.campaign.walk.stage === 'arrived'
         ? 'You have arrived together. Speak with Amos.'
