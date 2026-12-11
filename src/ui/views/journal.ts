@@ -105,7 +105,7 @@ function rememberedWith(id: string, s: GameState): string | undefined {
 }
 export function journalPeople(s: GameState): string {
   const seen = new Set<string>();
-  return `<p class="panel-lead directory-lead">The people you have met, and where to find them.</p><div class="journal-directory">${allInteractables
+  return `<p class="panel-lead directory-lead">People along your journey, and where to find them.</p><div class="journal-directory">${allInteractables
     .filter((p) => {
       if (p.id === 'joel' && s.road.chapter.stage !== 'complete') return false;
       if (p.kind !== 'person' || seen.has(p.id)) return false;
