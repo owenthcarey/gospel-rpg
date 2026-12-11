@@ -70,7 +70,7 @@ export function noticeFor(
     }
     case 'journey':
       return event.gateway.startsWith('board-')
-        ? 'Steer with arrows or WASD, or choose a map destination. Approach a landing to dock.'
+        ? 'Choose a point on the water or a map destination to steer. Approach a landing to dock.'
         : undefined;
     case 'lake-action':
       if (event.id === 'enter') return undefined;
