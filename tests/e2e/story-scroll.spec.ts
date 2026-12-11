@@ -57,7 +57,7 @@ test('completing a story unrolls the congratulations scroll once and adds a chat
   // The chatbox keeps the line; the Messages history keeps only real feedback.
   await expect(
     page.locator('.chat-log [data-chat="celebration"]', { hasText: 'An ordinary morning' }),
-  ).toContainText("Congratulations, you've completed a story");
+  ).toContainText('Congratulations, you’ve completed a story');
   await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
   await expect(page.locator('.message-list')).not.toContainText('Congratulations');
 
