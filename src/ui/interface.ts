@@ -1877,7 +1877,7 @@ export class Interface {
     wide = false,
     bodyClass = '',
   ): string {
-    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><span>Your journey waits for you.</span><button class="text-button" data-action="close">Return to your journey <kbd>Esc</kbd></button></footer></section>`;
+    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><button class="text-button" data-action="close">Return to your journey <kbd>Esc</kbd></button></footer></section>`;
   }
   private villageSummary(state: GameState): string {
     const complete = state.villageStory === 'complete';

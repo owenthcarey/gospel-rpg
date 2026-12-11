@@ -1431,6 +1431,10 @@ kbd {
 .panel-footer kbd {
   margin-left: 6px;
 }
+/* With nothing beside it, the way back sits at the right, where a reader's eye ends. */
+.panel-footer > .text-button:only-child {
+  margin-left: auto;
+}
 .panel-lead {
   font:
     400 18px/1.6 var(--font-serif),
