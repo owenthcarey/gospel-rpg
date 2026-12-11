@@ -193,22 +193,39 @@
   }
   /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
      an arrow at each end, rather than a system bar that hides until it is scrolled. The music
-     list and the emotes on a short screen scroll on the same stone, as every classic list does. */
+     list, the emotes on a short screen and a long list of local destinations scroll on the same
+     stone, as every classic list does, so the places below its edge are not mistaken for none. */
   @supports selector(::-webkit-scrollbar) {
-    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel) {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations) {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
-    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar {
+    :root
+      #ui
+      :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations)::-webkit-scrollbar {
       width: 16px;
     }
-    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar-track {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-track {
       background: #4a3f30;
       box-shadow:
         inset 1px 0 #2a2219,
         inset -1px 0 #2a2219;
     }
-    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel)::-webkit-scrollbar-thumb {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-thumb {
       min-height: 16px;
       background: #6b5a42;
       border: 1px solid #2a2219;
@@ -221,7 +238,8 @@
       :is(
         .chat-log,
         .music-panel .music-list,
-        .emote-panel
+        .emote-panel,
+        .map-destinations
       )::-webkit-scrollbar-button:single-button {
       display: block;
       width: 16px;
@@ -233,7 +251,8 @@
       :is(
         .chat-log,
         .music-panel .music-list,
-        .emote-panel
+        .emote-panel,
+        .map-destinations
       )::-webkit-scrollbar-button:single-button:vertical:increment {
       background-image: var(--chat-scroll-down);
     }
