@@ -191,7 +191,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           provenance: narration,
           text:
             reflectionEntries[e.reflection!].text +
-            ' The episode is complete. The full account remains in your journal, and the village is open for walking, conversation, and Ezra’s optional story.',
+            ' The full account is in your journal. Your neighbors are about the village, and Ezra still has an invitation for you.',
           choices: [
             { label: 'Remember the reflection I chose', next: 'reflection-' + e.reflection },
             leave,

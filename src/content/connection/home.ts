@@ -156,7 +156,7 @@ export function homeConversation(
           ? 'You remember choosing trust after the catch and calling.'
           : reflection === 'community'
             ? 'You remember the partners and the community you chose to carry from the first account.'
-            : 'The first account remains in your journal.',
+            : 'The first account is in your journal.',
       ...(memory
         ? [
             `You recall the ${memory === 'well' ? 'voices at the well' : memory === 'olive' ? 'quiet of the grove' : 'open lake'} you remembered with Ezra.`,

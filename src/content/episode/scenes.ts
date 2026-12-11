@@ -208,7 +208,7 @@ export const sceneBeats: readonly SceneBeat[] = [
       ),
     ],
     observation:
-      'The boats return, but the fishermen’s journey is beginning. The quiet village will remain available for your own reflection.',
+      'The boats return, but the fishermen’s journey is beginning. The village is quiet again behind them.',
     continueLabel: 'Return to your traveler',
     journal: {
       title: 'They followed him',
