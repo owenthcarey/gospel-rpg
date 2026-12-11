@@ -16,7 +16,7 @@ export const harborJournal: Record<string, { title: string; text: string; refere
     text: 'I coiled the loose rope and left it beside the working landing. It lies to one side, within reach and clear of the entrance.',
   },
   'harbor-patience': {
-    title: 'Look, try, and look again',
+    title: 'Look, try and look again',
     text: 'I remember the patient work of noticing what was in the way. A test made the problem clearer; a different arrangement opened the landing. Eliab returns to his ordinary work.',
   },
   'harbor-room': {

@@ -131,7 +131,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       steps: [
         'Listen to Ruth',
         'Remember two clues in either order',
-        'Compare, return, and share a memory',
+        'Compare, return and share a memory',
       ],
     };
   }

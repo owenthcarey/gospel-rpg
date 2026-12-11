@@ -197,7 +197,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       steps: [
         'Visit the gathering house',
         'Witness Mark 2:1–12',
-        'Listen, remember, and choose a reflection',
+        'Listen, remember and choose a reflection',
       ],
     };
   }
