@@ -228,6 +228,7 @@ export function storyStarts(state: GameState): Set<string> {
 
 /** A world label's visible name and the words the E prompt and Choose Option menu use for it. */
 function nameLabel(button: HTMLElement, p: Interactable): void {
+  button.dataset.name = p.name;
   button.setAttribute(
     'aria-label',
     namesAction(p.name)
@@ -235,7 +236,11 @@ function nameLabel(button: HTMLElement, p: Interactable): void {
       : // The words the E prompt and the Choose Option menu use: Inspect Fishing net.
         `${p.kind === 'person' && !p.verb ? 'Speak with' : interactionVerb(p.kind, p.name, p.verb).replace('-', ' ')} ${menuName(p.name)}`,
   );
-  button.querySelector('.label-name')!.textContent = p.name;
+  // Named bare over the world as in the menus and the prompt, Terrace marker rather than The
+  // terrace marker; a name that is its own action is written whole.
+  button.querySelector('.label-name')!.textContent = namesAction(p.name)
+    ? p.name
+    : menuName(p.name);
 }
 export class Interface {
   panel: Panel = null;
@@ -728,8 +733,7 @@ export class Interface {
       const place = available.find((p) => p.id === id);
       if (!place) node.hidden = true;
       // A place renamed by what has happened there, such as the pouch's empty resting place.
-      else if (node.querySelector('.label-name')?.textContent !== place.name)
-        nameLabel(node, place);
+      else if (node.dataset.name !== place.name) nameLabel(node, place);
       node.classList.toggle('quest-target', id === objectiveTarget(state) && !finished);
       node.classList.toggle(
         'remembered',
