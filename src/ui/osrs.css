@@ -1128,7 +1128,8 @@
     color: #ffff00;
     text-shadow: 1px 1px 0 #000;
   }
-  :root #ui .satchel-surface .carried-object button {
+  :root #ui .satchel-surface .carried-object button,
+  :root #ui .satchel-surface .satchel-return .secondary-button {
     color: #ff981f;
     background: linear-gradient(#4a3f30, #362e23);
     border: 1px solid #191510;
@@ -1136,8 +1137,54 @@
     box-shadow: inset 1px 1px #7a6849;
     text-shadow: 1px 1px 0 #000;
   }
-  :root #ui .satchel-surface .carried-object button:is(:hover, :focus-visible) {
+  :root
+    #ui
+    .satchel-surface
+    :is(.carried-object button, .satchel-return .secondary-button):is(:hover, :focus-visible) {
     color: #ffff00;
+  }
+  /* Stone buttons as compact as the Rest tab's, so a carried errand's next stop and its way
+     back both stand inside the tab's fixed frame. */
+  :root #ui .satchel-surface .carried-object button {
+    min-height: 30px;
+    margin-top: 6px;
+    padding: 4px 12px;
+  }
+  :root #ui .satchel-surface .carried-object p {
+    margin: 4px 0 0;
+  }
+  :root #ui .satchel-surface :is(.carried-next-step, .carried-return.carried-after) {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  :root #ui .satchel-surface .carried-next-step.carried-lead {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  /* With nothing in the satchel and something in hand, the empty well steps back to a strip
+     and the errand's card loses its inner margin, so both its buttons stay in the frame. */
+  :root #ui .satchel-carried-only .satchel-slots {
+    flex: none;
+    padding: 3px 6px;
+  }
+  :root #ui .satchel-carried-only .satchel-empty-mark {
+    height: 28px;
+  }
+  :root #ui .satchel-surface .satchel-carried .carried-object {
+    padding: 0 6px 0 0;
+  }
+  /* The picture stands beside the name alone; what to do next runs under it at full width. */
+  :root #ui .satchel-surface .satchel-carried .carried-object > div > div {
+    margin-left: -56px;
+  }
+  :root #ui .satchel-surface .satchel-carried .carried-object .item-art {
+    width: 46px;
+    height: 46px;
+    padding: 2px;
+  }
+  :root #ui .satchel-surface .satchel-carried .carried-object > div > h3 {
+    min-height: 31px;
+    margin: 0;
   }
   :root #ui .satchel-surface .carried-object button .icon {
     color: inherit;

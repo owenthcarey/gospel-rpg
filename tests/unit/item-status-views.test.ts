@@ -89,7 +89,7 @@ describe('earned supplies stay consistent across reading views', () => {
         overview.match(/<aside class="overview-notice"><h4>([^<]+)<\/h4>/)![1]!.toLowerCase(),
         journey
           .match(
-            /<article><h4>([^<]+)<\/h4>(?:(?!<\/article>)[^])*?(?:To free your hands,|It rides aboard)/,
+            /<article><h4>([^<]+)<\/h4>(?:(?!<\/article>)[^])*?(?:To free your hands,|Once ashore,)/,
           )![1]!
           .toLowerCase(),
       ];
@@ -99,7 +99,7 @@ describe('earned supplies stay consistent across reading views', () => {
       for (const view of [satchel, overview, journey]) {
         expect(view).toContain(
           region === 'galilee-water'
-            ? 'Once ashore, return the folding reed screen to the farm supplies rack to free your hands.'
+            ? 'Once ashore, return the folding reed screen to the farm supplies rack.'
             : 'To free your hands, return the folding reed screen to the farm supplies rack.',
         );
         expect(returnTarget(view)).toBe('rest-supplies');

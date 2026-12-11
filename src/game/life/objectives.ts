@@ -81,8 +81,8 @@ export function heldReturn(s: GameState): { text: string; target: string } | und
     // Afloat, the thing rides stowed in the boat: there are no hands to free until the shore.
     text:
       s.region === 'galilee-water'
-        ? `It rides aboard for the crossing. Once ashore, return ${thing} to ${item.place} to free your hands. Your progress will be remembered.`
-        : `To free your hands, return ${thing} to ${item.place}. Your progress will be remembered.`,
+        ? `Once ashore, return ${thing} to ${item.place}.`
+        : `To free your hands, return ${thing} to ${item.place}.`,
     target: item.target,
   };
 }
