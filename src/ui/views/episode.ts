@@ -192,7 +192,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
 }
 export function transcriptView(state: GameState): string {
   return (
-    '<p class="panel-lead">The account of the catch and calling, with the same scripture and original narration used in the lake scenes. Your traveler remains a shore-side witness. Reading this transcript does not advance the episode.</p>' +
+    '<p class="panel-lead">The account of the catch and calling, with the same scripture and original narration as the scenes by the lake. Your traveler watches from the shore. Reading the transcript leaves your place in the account as it is.</p>' +
     '<a class="source-link" href="' +
     SCRIPTURE_SOURCE.url +
     '" target="_blank" rel="noopener noreferrer">Luke 5:1–11 · World English Bible ' +
@@ -234,7 +234,7 @@ export function transcriptView(state: GameState): string {
 }
 export function sceneSummaryView(state: GameState): string {
   return (
-    '<p class="panel-lead">Finish the lake presentation at your own pace. This records the remaining scenes and returns you to the village.</p>' +
+    '<p class="panel-lead">The rest of Luke’s account, told briefly. Finishing here closes the scenes and returns you to the village.</p>' +
     '<div class="summary-account"><p class="caption-source">Original narration · Summary of Luke 5:1–11</p>' +
     '<p>Jesus taught from Simon’s boat, then asked him to put out into the deep and lower the nets. After a night without a catch, Simon answered that he would do so at Jesus’ word.</p>' +
     '<p>The catch was so great that the net began to break. Their partners came to help, and both boats filled. Simon responded in astonishment. Jesus told him not to be afraid and spoke of his calling.</p>' +

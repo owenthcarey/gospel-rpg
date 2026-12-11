@@ -50,7 +50,7 @@ export const roadActions: readonly RoadAction[] = [
     id: 'nain-enter',
     target: 'nain-viewpoint',
     label: 'Witness Luke’s account',
-    notice: 'At the gate · Continue at your own pace.',
+    notice: 'At the gate · Luke 7:11–17',
     available: (s) => ['exploring', 'witnessing'].includes(s.road.chapter.stage),
   },
   ...(['gate', 'courtyard', 'neighbor'] as const).map((id) => ({

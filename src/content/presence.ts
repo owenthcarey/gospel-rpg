@@ -15,7 +15,8 @@ export function openingGuidance(state: GameState, touch = false): string | undef
     return state.inventory.length < 2
       ? 'Your satchel keeps what you collect. Try the map.'
       : 'The net and bread are ready. Simon is by the boats.';
-  if (state.quest === 'delivered') return 'Conversations wait for you. Read at your own pace.';
+  if (state.quest === 'delivered')
+    return touch ? 'Tap Simon’s name to speak with him.' : 'Click Simon’s name to speak with him.';
   return;
 }
 
