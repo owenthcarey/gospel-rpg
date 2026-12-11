@@ -124,7 +124,8 @@ export function toastKind(message: string): ToastKind {
     )
   )
     return 'item';
-  if (/satchel|delivered|basket|supplies|in your hands|carry|carrying/.test(text)) return 'item';
+  if (/satchel|delivered|basket|supplies|in your hands|carry|carrying|handle back/.test(text))
+    return 'item';
   if (/arrived|welcome to|landing|dock|shore|steer|route|walk|approach/.test(text)) return 'place';
   return 'story';
 }
