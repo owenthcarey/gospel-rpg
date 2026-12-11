@@ -19,13 +19,16 @@
 }
 :root .journal-directory {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 7px;
   margin-top: 14px;
 }
+/* Every card shares the directory's button column, so the named buttons line up as one
+   column of equal width down the list. */
 :root .journal-directory > article {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   gap: 10px 16px;
   padding: 11px 13px;
@@ -119,8 +122,11 @@
     line-height: 1.35;
     white-space: normal;
   }
+  :root .journal-directory,
   :root .journal-directory > article {
     grid-template-columns: minmax(0, 1fr);
+  }
+  :root .journal-directory > article {
     gap: 9px;
     padding: 11px;
   }
