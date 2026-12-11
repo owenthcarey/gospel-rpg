@@ -113,7 +113,8 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       s.campaign.walk.route === 'passage' && !s.campaign.walk.gateOpen && freeHands(s),
     requirement: 'Choose the passage with Amos and leave one hand free.',
-    done: (s) => s.campaign.walk.gateOpen,
+    // Moved aside, or the walk takes the outer lane instead: the handle is not wanted.
+    done: (s) => s.campaign.walk.gateOpen || s.campaign.walk.route === 'outer',
   },
   {
     id: 'open-passage',
@@ -123,7 +124,8 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Passage open · You draw the cart aside and lay its handle in the bed.',
     available: (s) => s.campaign.carrying === 'cart-handle' && !s.campaign.walk.gateOpen,
     requirement: 'Bring the handcart handle from Hannah’s bakehouse.',
-    done: (s) => s.campaign.walk.gateOpen,
+    // Moved aside, or the walk takes the outer lane instead: the handle is not wanted.
+    done: (s) => s.campaign.walk.gateOpen || s.campaign.walk.route === 'outer',
   },
   {
     id: 'walk-start',
@@ -313,6 +315,13 @@ export function actionMotion(action: WorldAction): ActionMotion | undefined {
     ]
   );
 }
+/** What an action still needs, said for where the walk with Amos stands. */
+export function actionRequirement(action: WorldAction, s: GameState): string {
+  // The handle is no use until the passage is the way chosen with Amos.
+  if (action.id === 'open-passage' && s.campaign.walk.route !== 'passage')
+    return 'Choose this way with Amos first, then bring the handcart handle from Hannah’s bakehouse.';
+  return action.requirement;
+}
 export function actionBlocker(action: WorldAction, s: GameState): string | undefined {
   if (action.available(s)) return;
   const held = heldReturn(s);
@@ -321,5 +330,5 @@ export function actionBlocker(action: WorldAction, s: GameState): string | undef
     (action.needsFreeHands || action.verb === 'Carry' || action.id === 'life-clear-bench')
   )
     return held.text;
-  return action.requirement;
+  return actionRequirement(action, s);
 }

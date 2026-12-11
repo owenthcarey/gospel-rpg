@@ -240,3 +240,17 @@ it('asks nothing more of the passage or the handle shelf once the cart is moved'
     'Its handle lies in the bed of the handcart',
   );
 });
+
+it('sends the traveller to Amos before the handle, and lets the handle be once the outer lane is chosen', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const s = district();
+  expect(contextView('passage', s)?.body).toContain('Choose this way with Amos first');
+  s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage' };
+  expect(contextView('passage', s)?.body).toContain(
+    'Bring the handcart handle from Hannah’s bakehouse.',
+  );
+  s.campaign.walk = { ...s.campaign.walk, stage: 'complete', route: 'outer' };
+  expect(contextView('passage', s)?.body).not.toContain('handcart handle from');
+  s.region = 'bakehouse';
+  expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
+});
