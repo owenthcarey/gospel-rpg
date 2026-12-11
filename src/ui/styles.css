@@ -1614,9 +1614,8 @@ kbd {
   position: absolute;
   top: 12px;
   left: 14px;
-  font:
-    700 12px var(--font-display),
-    serif;
+  /* In the interface's own pixel face, like the map's other marks. */
+  font: 700 12px var(--font-sans);
   /* Pale with a black edge on a small dark plate, so it reads on grass, water, a pale road
      running along the map's top edge, and a room's dark surround alike. */
   color: #fff1c4;
