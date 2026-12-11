@@ -121,8 +121,8 @@ export function neighborhoodText(id: string, s: GameState): string {
     return c.table.delivered.includes('bread')
       ? `The shelf is bare. Its basket of bread is on the ${c.table.location} table.`
       : c.carrying === 'bread-basket'
-        ? 'The shelf is bare while you carry its basket of bread. You can return the basket here whenever you wish.'
-        : 'A woven basket holds fresh bread. Carry one object at a time; this basket can be returned to its shelf whenever you wish.';
+        ? 'The shelf is bare while you carry its basket of bread.'
+        : 'A woven basket holds fresh bread.';
   if (id === 'jug-shelf')
     return c.table.delivered.includes('water')
       ? `The shelf is bare. Its jug, filled with water, is on the ${c.table.location} table.`

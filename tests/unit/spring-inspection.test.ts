@@ -88,7 +88,7 @@ describe('spring inspections follow the physical work', () => {
       'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin.',
     );
     expect(galileeText('spring-tools', s)).toBe(
-      'The wooden scoop rests on its low rack. The inlet stones lie beside the source and the entry trough is clear of silt. Water follows the channel to a roadside basin. The work is remembered.',
+      'The wooden scoop rests on its low rack. The inlet stones lie beside the source and the entry trough is clear of silt. Water follows the channel to a roadside basin.',
     );
   });
 });
