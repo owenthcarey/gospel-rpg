@@ -366,6 +366,18 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Scripture marked below a scene's fold · 2026-12-11
+
+On a phone, and above all one held wide, a scene's reading window holds about 112 px, enough for the narration but not the Scripture under it, and the only hint was a faint scroll shadow. A small dark plate under the reading now says “Scripture below ↓” while the quotation has not come into view, and “More below ↓” once it has but there is more, then hides when the reading is scrolled to its end. It is a 14px line in the flow below the reading rather than over its last line, so an 844×390 phone keeps 96px of reading, and stands aside on screens under 340px tall, where every line counts; it is measured again when the reveal finishes, as the window scrolls and when the description opens. Read at 844×390 and 390×844 on the Nain, roof and storm scenes, and hidden on desktop at 1440×900 and 1280×720; the scene specs pass on both projects.
+
+## A focused name keeps its place while its menu is open · 2026-12-11
+
+Opening Choose Option on a focused world name moves focus into the menu, so the name lost the extra step of room a focused name gets and, beside the phone's quest card, hid; Escape then had nothing to return to. CI's mobile label-input check failed this way twice, and holding W for 1.5 s before the menu reproduced it locally. The name that opened the menu is now still counted as focused until the menu closes, and a unit test checks the marker is set and cleared.
+
+## One speech size in both conversations on phones · 2026-12-11
+
+On phones the story's own dialogue was set at 15 px (its name at 19 px), while a neighbour's conversation spoke at 18 px. Both now use 18 px for the name, the speech and the answers, as on desktop; the dialogue and conversation specs pass on both projects.
+
 ## Answers read at the speech's size · 2026-12-11
 
 Dialogue answers, the story's own and a neighbour's, were set at 12 px under 18 px speech on desktop and tablets, so the choices read as small print beneath the line they answer; the classic option list is set in its dialogue's font. They are now set at the speech's size: 18 px on desktop and tablets ("Select an Option" and the key numbers too) and 24 px at large text. Phones already used one size for both. Seen with Simon's three answers and Leah's single answer at 1440×900, 1024×768 and 390×844, and at large text on desktop.
