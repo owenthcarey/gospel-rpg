@@ -70,10 +70,10 @@ describe('trail hints after one marker', () => {
     let s = roadAction(roadStart(), 'trail-accept');
     s = transition(roadAt(s, 'road-terrace'), { type: 'road-evidence', id: 'terrace' });
     expect(trailHint(s)).toBe(
-      'One marker is recorded. Look at the road itself for the other; water may help you remember.',
+      'One marker found. Look along the road for the other; water may lead you to it.',
     );
     s = { ...s, road: { ...s.road, trail: { ...s.road.trail, hint: 1 } } };
-    expect(trailHint(s)).toBe('One marker is recorded. The other is near water.');
+    expect(trailHint(s)).toBe('One marker found. The other is near water.');
   });
 });
 

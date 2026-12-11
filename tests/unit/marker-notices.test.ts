@@ -23,11 +23,11 @@ describe('recording a marker says what is left', () => {
       s = transition(s, { type: 'road-hint' });
       s = transition(s, { type: 'road-hint' });
       const one = say(roadAt(s, 'road-' + first), { type: 'road-evidence', id: first });
-      expect(one.notice).toBe(`Observation recorded. One marker remains: ${remains}.`);
+      expect(one.notice).toBe(`You note the marker. One remains: ${remains}.`);
       expect(trailHint(one.next)).toContain('One marker remains');
       expect(trailEvidenceView(one.next)).not.toContain('either marker first');
       const both = say(roadAt(one.next, 'road-' + second), { type: 'road-evidence', id: second });
-      expect(both.notice).toBe('Both markers are recorded. Return to Tamar to compare them.');
+      expect(both.notice).toBe('Both markers found. Return to Tamar to compare them.');
       expect(trailHint(both.next)).toContain('Return to Tamar');
       expect(trailEvidenceView(both.next)).not.toContain('Show a more specific hint');
       expect(trailEvidenceView(both.next)).toContain('Compare with Tamar');
@@ -35,9 +35,7 @@ describe('recording a marker says what is left', () => {
   it('names the lake landmark still to find, then sends the player to compare', () => {
     const s = sail(lakeAction(lakeStart(), 'accept', 'joel'));
     const one = say(lakeAt(s, 'lake-reeds'), { type: 'lake-action', id: 'evidence-reeds' });
-    expect(one.notice).toBe(
-      'Observation recorded. One landmark remains: the split rock at the turn.',
-    );
+    expect(one.notice).toBe('You note the landmark. One remains: the split rock at the turn.');
     expect(lakeGoal({ ...one.next, tracking: 'crossing' })?.text).toBe(
       'Study the remaining landmark: the split rock at the turn.',
     );
@@ -46,7 +44,7 @@ describe('recording a marker says what is left', () => {
       id: 'evidence-split-rock',
     });
     expect(both.notice).toBe(
-      'Both landmarks are recorded. Compare your clues in A sheltered way in the journal.',
+      'Both landmarks found. Compare your clues in A sheltered way in the journal.',
     );
   });
 });

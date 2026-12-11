@@ -47,7 +47,7 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
     const note = id.slice(8);
     return HARBOR_NOTES.some((n) => n === note) && !h.notes.some((n) => n === note)
       ? undefined
-      : 'This detail is already recorded.';
+      : 'You have already looked at this.';
   }
   if (id.startsWith('remember-'))
     return HARBOR_ENDINGS.some((n) => id === 'remember-' + n) && h.stage === 'ready'

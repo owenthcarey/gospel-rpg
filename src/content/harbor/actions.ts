@@ -17,8 +17,7 @@ export function harborActions(s: GameState): HarborAction[] {
     definitions.push({
       id: 'accept',
       label: 'Help reopen the working landing',
-      notice:
-        'Eliab’s invitation is recorded. Inspect the passage and water marks in either order.',
+      notice: 'You accept Eliab’s invitation. Inspect the passage and water marks in either order.',
     });
   else {
     if (!h.notes.includes('water'))
@@ -83,12 +82,13 @@ export function harborActions(s: GameState): HarborAction[] {
       definitions.push({
         id: 'remember-patience',
         label: 'Remember the patient work',
-        notice: 'A clear way to the water · Your memory of patient work is recorded.',
+        notice:
+          'A clear way to the water complete · Your memory of patient work is in the journal.',
       });
       definitions.push({
         id: 'remember-room',
         label: 'Remember making room',
-        notice: 'A clear way to the water · Your memory of making room is recorded.',
+        notice: 'A clear way to the water complete · Your memory of making room is in the journal.',
       });
     }
   }
