@@ -152,7 +152,7 @@ export function noticeFor(
         : 'A new memory has been added to your journal.';
     case 'listen':
       return previous.quest === 'delivered'
-        ? 'Prelude complete · Speak with Simon to continue Into the Deep.'
+        ? 'A place by the water complete · Speak with Simon about the morning.'
         : undefined;
     case 'accept-village-story':
       return 'Village story begun · An ordinary morning. Find your next stop in the journal.';
