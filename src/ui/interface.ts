@@ -1887,7 +1887,7 @@ export class Interface {
     wide = false,
     bodyClass = '',
   ): string {
-    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><button class="text-button" data-action="close">Return to your journey <kbd>Esc</kbd></button></footer></section>`;
+    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><button class="text-button" data-action="close">${this.active ? 'Return to your journey' : 'Back to the title'} <kbd>Esc</kbd></button></footer></section>`;
   }
   private villageSummary(state: GameState): string {
     const complete = state.villageStory === 'complete';
@@ -2668,14 +2668,14 @@ export class Interface {
         answering,
       );
   }
-  /** Asked from the title, the way back is the title; asked from the saves, it is the saves. */
+  /** Asked from the title, the footer leads back to it; asked from the saves, a button returns there. */
   confirmNew(fromTitle = false): void {
     this.show(
       'settings',
       this.panelShell(
         'Begin again?',
         'A NEW JOURNEY',
-        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '<button class="secondary-button" data-action="close">Back to the title</button>' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
+        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots stay as they are. ${fromTitle ? 'To keep this journey, continue it and save it to a slot first.' : 'Save or export your current journey first if you want to keep it.'}</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
       ),
     );
   }
