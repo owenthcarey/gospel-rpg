@@ -115,15 +115,15 @@ export function journalPeople(s: GameState): string {
     })
     .map((p) => {
       const departed = hasReturned(s.episode) && ['simon', 'jesus', 'james', 'john'].includes(p.id);
-      // Until he has gone on, Jesus is found by the water; everyone else by who they are.
-      const detail =
-        rememberedWith(p.id, s) ??
-        (p.id === 'jesus' && !departed ? p.role : (personTitle(p.id) ?? p.role));
+      // Until he has gone on, Jesus is found by the water; everyone else by who they are,
+      // and, once a story with them is finished, by what it left behind.
+      const detail = p.id === 'jesus' && !departed ? p.role : (personTitle(p.id) ?? p.role);
+      const remembered = rememberedWith(p.id, s);
       const head =
         p.asset && isActorAsset(p.asset)
           ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset, p.id))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`
           : '';
-      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p><p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : ['tamar', 'neri'].includes(p.id) ? 'Original fictional traveler.' : 'Original fictional neighbor.'}</p>${departed ? `<p>${p.id === 'jesus' ? 'Jesus has gone on, and the fishermen with him.' : esc(p.name) + ' has left the boats to follow Jesus.'} The account can be read again in Stories.</p>` : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
+      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p>${remembered ? `<p>${esc(remembered)}</p>` : ''}<p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : ['tamar', 'neri'].includes(p.id) ? 'Original fictional traveler.' : 'Original fictional neighbor.'}</p>${departed ? `<p>${p.id === 'jesus' ? 'Jesus has gone on, and the fishermen with him.' : esc(p.name) + ' has left the boats to follow Jesus.'} The account can be read again in Stories.</p>` : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
     })
     .join('')}</div>`;
 }
