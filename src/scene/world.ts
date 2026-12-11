@@ -20,6 +20,7 @@ import {
   cellBand,
   paintGround,
   backdropTerrain,
+  wayHeight,
   groundColor,
   floorHeight,
   runOutExits,
@@ -213,6 +214,13 @@ function inStonework(region: string, p: Point): boolean {
     { x: 8, z: -9, half: 0.95 },
   ].some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half);
 }
+
+/** The square each outdoor region keeps as its own ground; the backdrop's hills rise beyond it. */
+const REGION_RESERVE = { minX: -24, maxX: 24, minZ: -24, maxZ: 24 };
+/** The village's own ground; the backdrop's hills rise beyond it. */
+const VILLAGE_RESERVE = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
+/** On a shore the backdrop rises inland only, the lake side staying low. */
+const lakeRise = (p: Point) => Math.min(1, Math.max(0, (p.z - 14) / 10));
 
 export class World {
   grid: WalkGrid;
@@ -417,12 +425,19 @@ export class World {
           shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
           {
             mosaic: ['galilean-road', 'roadside-farm'].includes(initial.region),
-            reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+            reserve: REGION_RESERVE,
           },
         );
       if (this.layout.paths.length)
         wornPaths(this.scene, 'worn-regional-paths', this.regionPaths(initial.region), (p) =>
-          groundHeight(initial.region, p),
+          inside
+            ? groundHeight(initial.region, p)
+            : // Past the reserve a way leaving the region climbs the backdrop's hills with the land.
+              wayHeight(p, {
+                reserve: REGION_RESERVE,
+                base: (q) => groundHeight(initial.region, q),
+                rise: shore ? lakeRise : undefined,
+              }),
         );
       if (inside) {
         // A darker cutaway surround gives the room an edge; the pale doorstep keeps
@@ -458,7 +473,7 @@ export class World {
       if (initial.region === 'galilee-water') floor.setEnabled(false);
       else if (!inside)
         backdropTerrain(this.scene, {
-          reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+          reserve: REGION_RESERVE,
           size: 260,
           style: groundStyle(initial.region),
           base: (p) => groundHeight(initial.region, p),
@@ -467,7 +482,7 @@ export class World {
             : initial.region === 'galilean-road'
               ? (p) => p.x > 30 && p.z < 0 && p.z > -40
               : undefined,
-          rise: shore ? (p) => Math.min(1, Math.max(0, (p.z - 14) / 10)) : undefined,
+          rise: shore ? lakeRise : undefined,
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
@@ -494,7 +509,7 @@ export class World {
     } else {
       this.makeTerrain();
       backdropTerrain(this.scene, {
-        reserve: { minX: -42, maxX: 12, minZ: -36, maxZ: 42 },
+        reserve: VILLAGE_RESERVE,
         size: 280,
         style: 'village',
         water: (p) => p.x > shoreline(p.z) - 0.6,
@@ -1097,7 +1112,12 @@ export class World {
   }
 
   private makePaths(): void {
-    wornPaths(this.scene, 'village-footpaths', VILLAGE_PATHS);
+    // The shore road leads out at both ends, north past the way up to the lanes and south; it
+    // runs on over the land and up the backdrop's hills rather than stopping in the grass.
+    const [south, north] = [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]];
+    wornPaths(this.scene, 'village-footpaths', runOutExits(VILLAGE_PATHS, [south, north]), (p) =>
+      wayHeight(p, { reserve: VILLAGE_RESERVE }),
+    );
     // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
     const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>
       Color3.FromHexString(hex),
