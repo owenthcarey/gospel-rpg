@@ -83,7 +83,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'walk-gate': {
     title: 'Room in the passage',
-    text: 'I borrowed the handcart handle, moved the empty cart aside and returned the handle to its bracket. The narrow passage is open now.',
+    text: 'I borrowed the handcart handle from the bakehouse, fitted it to the empty cart and drew the cart aside to the wall, then laid the handle in its bed. The narrow passage is open now.',
   },
   'walk-arrived': {
     title: 'At the courtyard together',

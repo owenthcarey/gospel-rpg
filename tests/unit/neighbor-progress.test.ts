@@ -102,7 +102,9 @@ describe('the tool shelf follows the handcart handle', () => {
     expect(neighborhoodText('tool-shelf', s)).toContain('The removable handle fits the handcart');
     s.campaign.carrying = 'cart-handle';
     expect(neighborhoodText('tool-shelf', s)).toContain('The shelf is bare while you carry');
-    expect(neighborhoodText('passage', s)).toContain('The handle in your hands fits its bracket');
+    expect(neighborhoodText('passage', s)).toContain(
+      'The handle in your hands fits the iron sockets at its front',
+    );
     s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage' };
     expect(neighborhoodText('amos', s)).toContain('“You have the handle,” Amos says.');
     s.campaign.carrying = null;

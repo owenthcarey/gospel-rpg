@@ -197,6 +197,8 @@ export function examineText(place: Interactable, state?: GameState): string {
           : 'A jug of water waits here, with room beside it for bread.';
   } else if (place.id === 'tool-shelf' && state?.campaign.carrying === 'cart-handle') {
     observation = 'An empty shelf. The handcart handle is in your hands.';
+  } else if (place.id === 'tool-shelf' && state?.campaign.walk.gateOpen) {
+    observation = 'An empty shelf. Its handle lies in the handcart in the lanes now.';
   } else if (place.id === 'rest-supplies' && state) {
     const shelter = state.galilee.shelter;
     if (
@@ -207,7 +209,7 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'An empty rack. Its supplies have gone to the resting place.';
   } else if (place.id === 'passage' && state) {
     observation = state.campaign.walk.gateOpen
-      ? 'A narrow passage between the houses. The handcart stands aside now.'
+      ? 'A narrow passage between the houses. The handcart stands aside now, its handle in the bed.'
       : 'A narrow passage between the houses. A handcart stands across it, missing its handle.';
   } else if (place.id === 'house-viewpoint' && state?.campaign.roof.stage === 'complete') {
     observation = 'A place in the house to remember the man lowered through the roof.';

@@ -366,6 +366,10 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## The handle stays with the cart · 2026-12-10
+
+Opening the passage took the handle out of the traveller's hands and put it back on the bakehouse shelf, unseen, while the notice called it "back in its bracket"; the passage and the shelf also went on asking for the handle after the cart was moved. The handle now lies in the moved cart's bed, inside its own footprint so the measured way round it and the saved-crossing recoveries are unchanged, and the bakehouse shelf stands bare and says where the handle went. Both handle actions count as done once the passage is open. `tests/unit/examine.test.ts` checks that neither place asks for the handle again.
+
 ## The handcart across the passage · 2026-12-10
 
 The handcart in the lanes was still the base kit's box on two solid discs, and it stood along the passage with a closed field gate through its middle. The crops kit now builds `handcart` with a plank bed and sides, spoked wheels, iron-bound sockets for the borrowed handle and legs to rest on; the scene turns it across the passage and drops the gate, which the story never mentions, and the closed barrier is 1.7 m deep so the traveller stops clear of its wheels. Reviewed in Blender and in game, closed and set aside by the wall; `tests/unit/opened-cart-navigation.test.ts` keeps both escort routes and the opened crossings.

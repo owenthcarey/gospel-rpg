@@ -113,15 +113,17 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       s.campaign.walk.route === 'passage' && !s.campaign.walk.gateOpen && freeHands(s),
     requirement: 'Choose the passage with Amos and leave one hand free.',
+    done: (s) => s.campaign.walk.gateOpen,
   },
   {
     id: 'open-passage',
     target: 'passage',
     verb: 'Open',
     label: 'Move the cart and open the passage',
-    notice: 'Passage open · The handle is back in its bracket.',
+    notice: 'Passage open · You draw the cart aside and lay its handle in the bed.',
     available: (s) => s.campaign.carrying === 'cart-handle' && !s.campaign.walk.gateOpen,
     requirement: 'Bring the handcart handle from Hannah’s bakehouse.',
+    done: (s) => s.campaign.walk.gateOpen,
   },
   {
     id: 'walk-start',

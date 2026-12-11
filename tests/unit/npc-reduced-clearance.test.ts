@@ -50,7 +50,7 @@ beforeAll(async () => {
   scene = new Scene(engine);
   library = new AssetLibrary(scene);
   await library.load(
-    ['amos', 'traveler', 'jug', 'villager', 'bread_basket', 'gate', 'handcart'],
+    ['amos', 'traveler', 'jug', 'villager', 'bread_basket', 'gate', 'handcart', 'cart_handle'],
     () => {},
   );
 });

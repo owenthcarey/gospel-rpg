@@ -13,6 +13,7 @@ export class NeighborhoodActivity {
   private bread: Model;
   private jug: Model;
   private cart?: Model;
+  private handle?: Model;
   private path: Point[] = [];
   private shelves = new Map<string, Model>();
   private crowd: { actor: Actor; a: Point; b: Point; period: number }[] = [];
@@ -67,6 +68,11 @@ export class NeighborhoodActivity {
       // The cart stands across the passage, wheels to either end; set aside, it lies along the wall.
       this.cart = library.instantiate('handcart', 'passage-cart', 'passage');
       this.cart.root.rotation.y = Math.PI / 2;
+      // Once the cart is drawn aside its handle lies flat in the bed, the shafts along it, on the
+      // planks at 0.64 m: within the cart's own footprint, so the way round it is unchanged.
+      this.handle = library.instantiate('cart_handle', 'passage-cart-handle', 'passage');
+      this.handle.root.parent = this.cart.root;
+      this.handle.root.position.set(0, 0.685, 0);
     }
   }
   update(state: GameState): void {
@@ -84,7 +90,10 @@ export class NeighborhoodActivity {
         !['empty-jug', 'water-jug'].includes(state.campaign.carrying ?? '') &&
           !state.campaign.table.delivered.includes('water'),
       );
-    this.shelves.get('handle')?.root.setEnabled(state.campaign.carrying !== 'cart-handle');
+    // Once fitted to the cart in the lanes, the handle stays there and its shelf stands bare.
+    this.shelves
+      .get('handle')
+      ?.root.setEnabled(state.campaign.carrying !== 'cart-handle' && !state.campaign.walk.gateOpen);
     const table = state.campaign.table;
     const here =
       (table.location === 'courtyard' && state.region === 'capernaum-lanes') ||
@@ -96,6 +105,7 @@ export class NeighborhoodActivity {
     this.jug.root.setEnabled(here && table.delivered.includes('water'));
     const walk = state.campaign.walk;
     this.cart?.root.position.set(walk.gateOpen ? 2.4 : 0, 0, walk.gateOpen ? -2 : 0);
+    this.handle?.root.setEnabled(walk.gateOpen);
     const amos = this.actors.get('amos');
     if (amos) {
       // Ordinary reducer snapshots already contain the current visible position.

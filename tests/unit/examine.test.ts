@@ -192,7 +192,9 @@ it('describes the handcart across the passage until it is moved, and the viewpoi
   s.campaign.walk.gateOpen = false;
   expect(examineText(passage, s)).toContain('A handcart stands across it, missing its handle.');
   s.campaign.walk.gateOpen = true;
-  expect(examineText(passage, s)).toContain('The handcart stands aside now.');
+  expect(examineText(passage, s)).toContain(
+    'The handcart stands aside now, its handle in the bed.',
+  );
   expect(examineText(viewpoint, s)).toBe(
     'A place to look out over the water and remember the catch and the calling.',
   );
@@ -223,5 +225,18 @@ it('lets Tamar’s observation follow her once her resting place is found', () =
   const tamar = allInteractables.find((p) => p.id === 'tamar')!;
   expect(examineText(tamar, s)).toBe(
     'A traveler who has found again the place she once rested along this road.',
+  );
+});
+
+it('asks nothing more of the passage or the handle shelf once the cart is moved', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const s = district();
+  s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage', gateOpen: true };
+  expect(contextView('passage', s)?.body).not.toContain('Bring the handcart handle');
+  expect(contextView('passage', s)?.body).toContain('The handcart stands beside the wall.');
+  s.region = 'bakehouse';
+  expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
+  expect(contextView('tool-shelf', s)?.body).toContain(
+    'Its handle lies in the bed of the handcart',
   );
 });

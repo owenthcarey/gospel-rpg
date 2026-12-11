@@ -393,7 +393,7 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'tool-shelf' && carrying === 'cart-handle')
           return { ...p, name: 'The handle shelf', role: 'Its handle is in your hands' };
         if (p.id === 'tool-shelf' && walk.gateOpen)
-          return { ...p, role: 'Back on its shelf · The passage is open' };
+          return { ...p, name: 'The handle shelf', role: 'Its handle is with the handcart now' };
         if (
           p.id === 'tool-shelf' &&
           (walk.route === 'outer' || ['arrived', 'complete'].includes(walk.stage))
