@@ -1741,16 +1741,18 @@ export class World {
     if (this.workView?.focusPoint) return this.workView.focusPoint;
     // How far the view is pulled back, from the closest zoom (0) to the region's usual height
     // (1). Zoomed in, the view is narrow enough to follow the traveler right up to the edge.
-    const pulledBack = this.layout
-      ? Math.max(
-          0,
-          Math.min(
-            1,
-            (this.camera.radius / this.cameraAspectScale - this.layout.camera.min) /
-              (this.layout.camera.radius - this.layout.camera.min),
-          ),
-        )
-      : 1;
+    // A camera still being built frames the region at its usual height.
+    const pulledBack =
+      this.layout && (this.camera as ArcRotateCamera | undefined)
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (this.camera.radius / this.cameraAspectScale - this.layout.camera.min) /
+                (this.layout.camera.radius - this.layout.camera.min),
+            ),
+          )
+        : 1;
     if (this.state.region === 'galilee-water') {
       // At the usual height the view leans toward the middle of the lake so the shores stay in
       // frame; zoomed in, it follows the boat itself so the traveler never slips off the edge.
