@@ -277,7 +277,7 @@ describe('Tamar’s markers once recorded', () => {
     s.road.trail.evidence = ['spring'];
     const road = localRoadPlaces(s);
     expect(road.find((p) => p.id === 'road-spring')?.role).toBe(
-      'Recorded in your journal · Water and a carved branch',
+      'Noted in your journal · Water and a carved branch',
     );
     expect(road.find((p) => p.id === 'road-terrace')?.role).toBe(
       'Inspect · Two stones and a turning path',
@@ -336,7 +336,7 @@ describe('Joel’s landmarks once studied, and the cove once reached', () => {
     };
     s.lake.trail.evidence = ['reeds'];
     expect(role('galilee-water', 'lake-reeds')).toBe(
-      'Recorded in your journal · The exposed shore',
+      'Noted in your journal · The exposed shore',
     );
     expect(role('galilee-water', 'lake-split-rock')).toBe('Study the turning landmark');
     s.lake.trail.stage = 'not-started';

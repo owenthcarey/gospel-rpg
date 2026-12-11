@@ -182,7 +182,7 @@ export function localRoadPlaces(s: GameState): Interactable[] {
           (p.id === 'road-spring' && s.road.trail.evidence.includes('spring')) ||
           (p.id === 'road-terrace' && s.road.trail.evidence.includes('terrace'));
         if (recorded)
-          return { ...p, role: 'Recorded in your journal' + p.role.slice('Inspect'.length) };
+          return { ...p, role: 'Noted in your journal' + p.role.slice('Inspect'.length) };
         if (p.id === 'farm-landmark' && s.road.trail.stage === 'complete')
           return { ...p, role: 'The place Tamar remembered · Found again' };
         return p;

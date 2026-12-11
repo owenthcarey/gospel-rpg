@@ -120,9 +120,9 @@ export function localLakePlaces(s: GameState): Interactable[] {
             return { ...p, role: 'Mark 4:35–41 witnessed · A place to remember' };
           // A landmark you have studied no longer asks to be studied.
           if (p.id === 'lake-reeds' && t.evidence.includes('reeds'))
-            return { ...p, role: 'Recorded in your journal · The exposed shore' };
+            return { ...p, role: 'Noted in your journal · The exposed shore' };
           if (p.id === 'lake-split-rock' && t.evidence.includes('split-rock'))
-            return { ...p, role: 'Recorded in your journal · The turning landmark' };
+            return { ...p, role: 'Noted in your journal · The turning landmark' };
           // The landing asks to be confirmed only once Joel's landmarks point to it.
           if (p.id === 'cove-shore' && t.stage === 'interpreted')
             return { ...p, role: 'Confirm the shelter behind the headland' };
