@@ -555,3 +555,12 @@
 :root .elsewhere-stories summary {
   font-size: 18px;
 }
+/* The fold's name sits in the middle of its tap height rather than at its top, so a closed fold
+   leaves no blank band before the footnote below it. */
+:root .journey-overview .elsewhere-stories summary {
+  box-sizing: border-box;
+  padding-block: 8px;
+}
+:root .journey-overview .elsewhere-stories:not([open]) {
+  margin-bottom: 18px;
+}
