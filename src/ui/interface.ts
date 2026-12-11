@@ -2370,7 +2370,7 @@ export class Interface {
     this.overlay.classList.add('conversation-overlay');
     if (this.panel === 'context') surface.classList.add('conversation-context');
     const portrait = this.overlay.querySelector('.dialogue-portrait');
-    const art = `<img src="${esc(portraitUrl(answering ? 'traveler' : person.asset))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
+    const art = `<img src="${esc(answering ? portraitUrl('traveler') : portraitUrl(person.asset, person.id))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
     if (portrait) portrait.innerHTML = art;
     else
       surface

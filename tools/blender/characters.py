@@ -256,6 +256,21 @@ def build(names=None, report=None):
 PORTRAIT_SIZE = (96, 112)
 
 
+def own_dress(mesh, parts):
+    """Recolour a mesh's cloth by hue, keeping each vertex's share of light, as the game does."""
+    for attribute in mesh.color_attributes:
+        for element in attribute.data:
+            r, g, b, a = element.color
+            if max(r, g, b) < .1:
+                continue
+            green, blue = g / r, b / r
+            for part in parts.values():
+                if part['green'][0] <= green < part['green'][1] and part['blue'][0] < blue < part['blue'][1]:
+                    light = (r + g + b) / sum(part['from'])
+                    element.color = (*(min(1, c * light) for c in part['to']), a)
+                    break
+
+
 def portraits(names=None):
     """Render head-and-shoulders chatheads from the exported GLBs, not source meshes."""
     from item_icons import classic_edge
@@ -292,13 +307,22 @@ def portraits(names=None):
             review.collection.objects.link(obj)
             obj.location = pos
             obj.rotation_euler = (Vector((0, 0, 1.5)) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+        # People drawn on another's model are rendered in their own clothes, as the game
+        # recolours them (`src/content/crowd-dress.ts`, whose test keeps this file in step).
+        own = json.loads((ROOT / 'tools/blender/own_dresses.json').read_text())
         rendered = []
-        for name, _ in SPECS:
-            if names and name not in names:
+        sitters = [(name, name, None) for name, _ in SPECS]
+        sitters += [(person, o['asset'], o['parts']) for person, o in own.items()]
+        for name, model, parts in sitters:
+            if names and name not in names and model not in names:
                 continue
             before = set(review.objects)
-            bpy.ops.import_scene.gltf(filepath=str(OUT / (name + '.glb')))
+            bpy.ops.import_scene.gltf(filepath=str(OUT / (model + '.glb')))
             imported = set(review.objects) - before
+            if parts:
+                for obj in imported:
+                    if obj.type == 'MESH':
+                        own_dress(obj.data, parts)
             rig = next(o for o in imported if o.type == 'ARMATURE')
             if rig.animation_data:
                 rig.animation_data.action = None

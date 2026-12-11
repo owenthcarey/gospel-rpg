@@ -26,6 +26,7 @@ import {
   waterHeight,
 } from '../../src/game/presence';
 import { ACTOR_ASSETS } from '../../src/content/assets';
+import { OWN_DRESSES } from '../../src/content/crowd-dress';
 import { personIdentity } from '../../src/content/presence';
 import { lakeCompositions } from '../../src/content/episode/composition';
 import { sceneBeats } from '../../src/content/episode/scenes';
@@ -1062,9 +1063,9 @@ describe('scene-owned presence', () => {
       readdirSync(directory)
         .map((n) => n.replace('.webp', ''))
         .sort(),
-    ).toEqual([...ACTOR_ASSETS].sort());
+    ).toEqual([...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)].sort());
     let portraitBytes = 0;
-    for (const id of ACTOR_ASSETS) {
+    for (const id of [...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)]) {
       const bytes = readFileSync(directory + id + '.webp');
       portraitBytes += bytes.length;
       expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');

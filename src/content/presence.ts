@@ -1,6 +1,7 @@
 import { allInteractables } from './region';
 import { isActorAsset, type ActorAsset } from './assets';
 import type { GameState } from '../game/types';
+import { ownDress } from './crowd-dress';
 
 /**
  * Opening guidance comes from existing progress; there is no tutorial save state. Each line
@@ -63,6 +64,8 @@ export function personIdentity(
   if (!person?.asset || !isActorAsset(person.asset)) return;
   return { id: person.id, name: person.name, asset: person.asset };
 }
-export function portraitUrl(asset: ActorAsset): string {
-  return import.meta.env.BASE_URL + 'assets/portraits/' + asset + '.webp';
+/** A person's portrait: their model's, or their own when they wear their own clothes on it. */
+export function portraitUrl(asset: ActorAsset, person?: string): string {
+  const id = person && ownDress(asset, person) ? person : asset;
+  return import.meta.env.BASE_URL + 'assets/portraits/' + id + '.webp';
 }

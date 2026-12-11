@@ -12,7 +12,7 @@ import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { Geometry } from '@babylonjs/core/Meshes/geometry';
-import { WARDROBES, crowdDress, dressColors } from '../content/crowd-dress';
+import { WARDROBES, crowdDress, dressColors, ownDress } from '../content/crowd-dress';
 import type { ContactShadows } from './environment/contact';
 
 export interface Model {
@@ -91,8 +91,9 @@ export class AssetLibrary {
     if (isActorAsset(id) || isCreatureAsset(id)) visual.rotation.y = Math.PI;
     for (const node of instance.rootNodes) node.parent = visual;
     for (const group of instance.animationGroups) group.stop();
-    // Someone in a crowd wears one of their model's dresses; a named person stays as drawn.
-    if (!interactionId) this.dress(id, root, crowdDress(id, name));
+    // Someone in a crowd wears one of their model's dresses; a named person stays as drawn,
+    // unless they are drawn on someone else's model and wear their own clothes.
+    this.dress(id, root, interactionId ?? crowdDress(id, name));
     for (const mesh of root.getChildMeshes()) {
       mesh.isPickable = Boolean(interactionId);
       const metadata = { interactionId, assetId: id, placement: name, renderedFrame: -1 };
@@ -133,10 +134,19 @@ export class AssetLibrary {
     for (const geometry of this.dresses.values()) geometry.dispose();
     this.dresses.clear();
   }
-  /** Give a crowd member's clone a recoloured copy of its geometry, one shared per dress. */
-  private dress(id: AssetId, root: TransformNode, choice: number | undefined): void {
+  /**
+   * Give a clone a recoloured copy of its geometry, one shared per dress: a crowd member's by
+   * the dress's number, a named person's own clothes by their id.
+   */
+  private dress(id: AssetId, root: TransformNode, choice: number | string | undefined): void {
     const wardrobe = WARDROBES[id];
-    if (!choice || !wardrobe) return;
+    const dress =
+      typeof choice === 'string'
+        ? ownDress(id, choice)
+        : choice
+          ? wardrobe?.dresses[choice]
+          : undefined;
+    if (!dress || !wardrobe) return;
     for (const [index, mesh] of root.getChildMeshes().entries()) {
       if (!(mesh instanceof Mesh) || !mesh.geometry) continue;
       const colors = mesh.geometry.getVerticesData(VertexBuffer.ColorKind);
@@ -150,7 +160,7 @@ export class AssetLibrary {
         const stride = colors.length / mesh.geometry.getTotalVertices();
         geometry.setVerticesData(
           VertexBuffer.ColorKind,
-          dressColors(Float32Array.from(colors), stride, wardrobe, wardrobe.dresses[choice]!),
+          dressColors(Float32Array.from(colors), stride, wardrobe, dress),
           false,
           stride,
         );
