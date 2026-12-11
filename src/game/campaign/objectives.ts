@@ -92,7 +92,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     }
     if (w.stage === 'walking') {
       target = 'amos-waypoint';
-      text = `Stay near Amos and meet at the next turn\u00a0·\u00a0${w.step + 1}\u00a0/\u00a0${WALK_ROUTES[w.route!].length}. He waits if you go too far.`;
+      text = `Stay near Amos; he waits if you go too far. Meet at the next turn\u00a0·\u00a0${w.step + 1}\u00a0/\u00a0${WALK_ROUTES[w.route!].length}`;
     }
     if (w.stage === 'arrived') text = 'Share a final moment with Amos in the courtyard.';
     if (w.stage === 'complete')
