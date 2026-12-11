@@ -997,6 +997,14 @@
 :root #ui .satchel-empty-mark .icon {
   display: none;
 }
+/* With nothing in the satchel and something in hand, the empty well steps back to a strip. */
+:root #ui .satchel-carried-only .satchel-slots {
+  flex: none;
+  padding: 3px 6px;
+}
+:root #ui .satchel-carried-only .satchel-empty-mark {
+  height: 28px;
+}
 :root #ui .satchel-slot-empty > :not(.satchel-empty-mark) {
   position: absolute;
   width: 1px;
@@ -1161,15 +1169,7 @@
     margin-top: 0;
     padding-top: 0;
   }
-  /* With nothing in the satchel and something in hand, the empty well steps back to a strip
-     and the errand's card loses its inner margin, so both its buttons stay in the frame. */
-  :root #ui .satchel-carried-only .satchel-slots {
-    flex: none;
-    padding: 3px 6px;
-  }
-  :root #ui .satchel-carried-only .satchel-empty-mark {
-    height: 28px;
-  }
+  /* The errand's card loses its inner margin, so both its buttons stay in the frame. */
   :root #ui .satchel-surface .satchel-carried .carried-object {
     padding: 0 6px 0 0;
   }
