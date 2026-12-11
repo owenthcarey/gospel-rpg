@@ -2966,3 +2966,14 @@
     font-size: 12px;
   }
 }
+
+/* The spring channel's inspection: the sections' ends, the plan's note and the help are set in the
+   panel's crisp small print on desktop, as the rest of its fine detail is, not a blurred 16 px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .panel-body .channel-directions li,
+  :root:not([data-text-size='large']) #ui .panel-body .channel-plan figcaption,
+  :root:not([data-text-size='large']) #ui .panel-body .work-hints summary,
+  :root:not([data-text-size='large']) #ui .panel-body .work-hints p {
+    font-size: 12px;
+  }
+}

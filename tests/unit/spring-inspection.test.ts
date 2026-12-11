@@ -107,7 +107,7 @@ describe('the channel plan', () => {
     ].map((m) => ({ x: +m[1]!, y: +m[2]!, rx: +m[3]! }));
     const names = [
       ...plan.matchAll(
-        /<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle">(entry|turn|north|south)</g,
+        /<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle">(Entry|Bending|North|South)</g,
       ),
     ].map((m) => ({ x: +m[1]!, y: +m[2]! }));
     expect(tiles).toHaveLength(4);
