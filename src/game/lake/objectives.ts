@@ -65,7 +65,8 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
         : 'Visit the landing, quiet lookout and Dalia after the account.';
   }
   if (c.stage === 'complete')
-    text = '“Peace, be still” complete. Explore the shores or return to an earlier story.';
+    text =
+      'The lake lies calm. Its shores, and the stories you have yet to finish, are there to return to.';
   return {
     title: 'Peace, be still',
     text,

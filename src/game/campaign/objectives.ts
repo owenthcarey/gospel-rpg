@@ -41,7 +41,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     return {
       title: 'The way home',
       text: s.connection.home.reflection
-        ? 'The way home complete. Every path and unfinished story remains open.'
+        ? 'Capernaum is familiar ground now, its paths and people there to return to.'
         : homeReady(s)
           ? 'Return to the familiar shore and choose what to carry from this journey.'
           : homeStillToVisit(s),
@@ -176,7 +176,8 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
           : 'Spend time with Ruth, Hannah, and the room you remember.';
     }
     if (r.stage === 'complete') {
-      text = 'Through the Roof complete. Your neighbors and the shore remain open to explore.';
+      text =
+        'The gathering house is quiet again. Your neighbors are about the lanes and the shore.';
       target = 'house-viewpoint';
     }
     goal = {

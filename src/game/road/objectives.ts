@@ -128,7 +128,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
             ? c.aftermath.length === 3
               ? 'Choose a reflection at the gate.'
               : 'Remember the gate and courtyard, and listen to Adina.'
-            : 'At the gate complete. The road, farm and Capernaum remain open.';
+            : 'Nain’s gate stands quiet. The road leads back past the farm to Capernaum.';
   return {
     title: 'At the gate',
     text,

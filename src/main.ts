@@ -724,7 +724,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (HOME_REFLECTIONS.some((id) => id === value)) {
         await apply({ type: name, choice: value as (typeof HOME_REFLECTIONS)[number] });
         await close();
-        ui.toast('The way home complete. Every path and unfinished story remains open.');
+        ui.toast('The way home complete · Your memories are in the journal.');
       }
       break;
     case 'route-resume':

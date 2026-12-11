@@ -93,7 +93,8 @@ export function mainObjective(s: GameState): string {
   // The rows are step labels; as an objective each reads as a sentence, like every later chapter's.
   if (s.quest !== 'complete') return preludeRows(s).find((row) => !row.done)!.label + '.';
   const e = s.episode;
-  if (e.stage === 'complete') return 'Into the Deep complete. The village is yours to explore.';
+  if (e.stage === 'complete')
+    return 'The boats are drawn up, and the village goes on with its morning.';
   if (e.stage === 'witnessing') return 'Continue: ' + beatFor(e.checkpoint!).title;
   if (e.stage === 'preparing' && preparationsReady(e))
     return 'Find your place at the shoreline viewpoint.';
