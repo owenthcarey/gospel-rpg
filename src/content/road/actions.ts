@@ -62,7 +62,7 @@ export const roadActions: readonly RoadAction[] = [
         : id === 'courtyard'
           ? 'Spend a quiet moment here'
           : 'Listen to Adina',
-    notice: 'A moment after the account is recorded in your journal.',
+    notice: 'You take a quiet moment. Your journal has been updated.',
     available: (s: GameState) => aftermath(s) && !s.road.chapter.aftermath.includes(id),
   })),
 ];

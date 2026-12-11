@@ -66,7 +66,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'house-viewpoint',
     verb: 'Inspect',
     label: 'Remember the open room',
-    notice: 'The open room’s memory is in your journal.',
+    notice: 'You stand a while in the open room. Your journal has been updated.',
     available: (s) => after(s) && !s.campaign.roof.aftermath.includes('house'),
     requirement: 'Return to this room once you have witnessed the account.',
     done: (s) =>

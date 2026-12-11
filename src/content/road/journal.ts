@@ -102,7 +102,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'trail-complete': {
     title: 'A way found again',
-    text: 'Tamar’s resting place is found and our chosen memory is recorded. I can revisit both markers and the shelter whenever I like.',
+    text: 'We found Tamar’s resting place again, just where she remembered it. Both markers and the shelter stand beside the road, and I can visit them whenever I like.',
   },
   'company-invitation': {
     title: 'Company on the road',

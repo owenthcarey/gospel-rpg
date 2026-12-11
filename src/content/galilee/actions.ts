@@ -141,7 +141,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-' + site,
       label: site === 'shade' ? 'Inspect the olive shade' : 'Inspect the open resting place',
       requirement: 'Speak with Leah first. Both sites deserve a look.',
-      notice: 'The site and its clear approach are recorded.',
+      notice: 'You look over the site and the clear way in to it.',
       available: (s) =>
         ['planning', 'arranging'].includes(s.galilee.shelter.stage) &&
         !s.galilee.shelter.inspected.includes(site),

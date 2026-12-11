@@ -116,5 +116,5 @@ export function harborNotice(s: GameState, event: HarborEvent): string {
     ? 'The western entrance is clear.'
     : event.id === 'accept'
       ? 'Inspect the passage and water marks in either order.'
-      : 'Your observation is recorded in the landing plan.';
+      : 'You note it in the landing plan.';
 }
