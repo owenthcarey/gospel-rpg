@@ -45,7 +45,7 @@ export const episodeJournal: Record<string, { title: string; text: string; refer
   ),
   'episode-complete': {
     title: 'The shore, and the road ahead',
-    text: 'I have followed the account of the catch and calling, returned to my neighbors, and chosen a memory to carry. The village remains open. I can rest, finish Ezra’s invitation, or read the words again.',
+    text: 'I have followed the account of the catch and calling, returned to my neighbors, and chosen a memory to carry. I can rest, finish Ezra’s invitation, or read the words again.',
     reference: 'Luke 5:1–11',
   },
 };

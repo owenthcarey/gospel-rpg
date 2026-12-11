@@ -66,7 +66,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'roof-complete': {
     title: 'Through the Roof',
-    text: 'I have witnessed the account, returned to the neighborhood and chosen a reflection. Capernaum’s lanes, the bakehouse and the shore remain open to me.',
+    text: 'I have witnessed the account, returned to the neighborhood and chosen a reflection. The lanes, the bakehouse and the shore are all close by.',
     reference: 'Mark 2:1–12',
   },
   'walk-invitation': {

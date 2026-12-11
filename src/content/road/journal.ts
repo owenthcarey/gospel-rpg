@@ -74,7 +74,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'nain-complete': {
     title: 'At the gate',
-    text: 'I have read Luke’s account, returned to the gate and courtyard, listened to Adina and chosen a reflection. The road, farm and Capernaum remain open.',
+    text: 'I have read Luke’s account, returned to the gate and courtyard, listened to Adina and chosen a reflection. The road leads back past the farm to Capernaum.',
     reference: 'Luke 7:11–17',
   },
   'trail-invitation': {

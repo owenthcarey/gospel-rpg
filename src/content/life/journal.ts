@@ -34,15 +34,15 @@ export const lifeJournal: Record<string, JournalEntry> = {
   },
   'bench-method-lashing': {
     title: 'A lashing for the seat',
-    text: 'I chose to secure the support with spare cord from the landing. Clearing the loose pieces and fetching the cord can happen in either order. The lashing will remain visible when the seat is ready.',
+    text: 'I chose to lash the support with spare cord from the landing. I can clear the loose pieces or fetch the cord first; the lashing will show once the seat is mended.',
   },
   'bench-method-brace': {
     title: 'A brace beneath the seat',
-    text: 'I chose the spare wooden brace from Hannah’s bakehouse. Clearing the loose pieces and fetching the brace can happen in either order. The fitted wood will remain visible when the seat is ready.',
+    text: 'I chose the spare wooden brace from Hannah’s bakehouse. I can clear the loose pieces or fetch the brace first; the fitted wood will show once the seat is mended.',
   },
   'bench-cleared': {
     title: 'Room beneath the bench',
-    text: 'I stacked the loose pieces safely beside the seat. There is space to fit the chosen repair. Work can wait here if I need to leave.',
+    text: 'I stacked the loose pieces safely beside the seat. There is space to fit the chosen repair, and the seat will wait until I bring it.',
   },
   'bench-fitted': {
     title: 'A steady support',

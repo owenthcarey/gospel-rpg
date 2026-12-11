@@ -68,7 +68,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
             ? bench.cleared
               ? ' You can fit the repair now.'
               : ' You can clear the loose pieces while holding the chosen material.'
-            : ' Clearing and fetching can happen in either order; you can leave and return to either step.')
+            : ' Clear the loose pieces or fetch the repair first, as you like.')
         );
       return 'The landing bench rocks against a loose support. Miriam has placed the fallen pieces underneath so nobody trips over them. A rope lashing around the support would steady it; a fitted wooden brace could do the same.';
     case 'cord-basket':
