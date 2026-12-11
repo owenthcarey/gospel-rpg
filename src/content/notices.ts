@@ -8,6 +8,7 @@ import { roadActions } from './road/actions';
 import { actionFor } from './episode/interactions';
 import { DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
+import { trackedChapter } from './campaign/chapters';
 
 /** The visible physical motion an accepted event plays, if any. Cosmetic only. */
 export function motionFor(
@@ -134,8 +135,11 @@ export function noticeFor(
       return state.region === 'capernaum'
         ? 'Back on shore · Help at the landing, then visit Miriam and Ezra.'
         : undefined;
-    case 'track-story':
-      return 'Your selected story is now tracked.';
+    case 'track-story': {
+      // Name what the chapter card now follows: the main story goes on to its next chapter.
+      const title = trackedChapter(state).title;
+      return event.story === 'main' ? `Main story tracked · ${title}.` : `${title} is now tracked.`;
+    }
     case 'collect':
       return previous.inventory.includes(event.item)
         ? undefined
