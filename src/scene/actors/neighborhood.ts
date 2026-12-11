@@ -12,7 +12,6 @@ export class NeighborhoodActivity {
   private state!: GameState;
   private bread: Model;
   private jug: Model;
-  private gate?: Model;
   private cart?: Model;
   private path: Point[] = [];
   private shelves = new Map<string, Model>();
@@ -65,8 +64,9 @@ export class NeighborhoodActivity {
     this.bread = library.instantiate('bread_basket', 'table-bread');
     this.jug = library.instantiate('jug', 'table-water');
     if (region === 'capernaum-lanes') {
-      this.gate = library.instantiate('gate', 'passage-gate', 'passage');
+      // The cart stands across the passage, wheels to either end; set aside, it lies along the wall.
       this.cart = library.instantiate('handcart', 'passage-cart', 'passage');
+      this.cart.root.rotation.y = Math.PI / 2;
     }
   }
   update(state: GameState): void {
@@ -95,7 +95,6 @@ export class NeighborhoodActivity {
     this.bread.root.setEnabled(here && table.delivered.includes('bread'));
     this.jug.root.setEnabled(here && table.delivered.includes('water'));
     const walk = state.campaign.walk;
-    this.gate?.root.setEnabled(!walk.gateOpen);
     this.cart?.root.position.set(walk.gateOpen ? 2.4 : 0, 0, walk.gateOpen ? -2 : 0);
     const amos = this.actors.get('amos');
     if (amos) {

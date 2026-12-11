@@ -72,7 +72,7 @@ function regionAssets(region: ExplorationRegion): AssetId[] {
         'amos' as const,
       ]),
     ];
-  const activity: AssetId[] = region === 'capernaum-lanes' ? ['villager', 'gate', 'handcart'] : [];
+  const activity: AssetId[] = region === 'capernaum-lanes' ? ['villager', 'handcart'] : [];
   return [
     ...new Set([
       ...shared,

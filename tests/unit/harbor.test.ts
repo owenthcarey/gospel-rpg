@@ -231,7 +231,10 @@ describe('ordinary village activity and budgets', () => {
         ).toEqual([...old.assets, ...cover, ...wildlifeAssets(id as ExplorationRegion)]);
       } else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
-          expect.arrayContaining(old.assets),
+          // The lanes' passage gate was retired: the story's barrier is the handcart alone.
+          expect.arrayContaining(
+            old.assets.filter((asset) => !(id === 'capernaum-lanes' && asset === 'gate')),
+          ),
         );
     }
   });
