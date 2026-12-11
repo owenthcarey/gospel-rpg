@@ -15,7 +15,8 @@ describe('journal places', () => {
     expect(html.match(/aria-current="location"/g)).toHaveLength(1);
     expect(html).toMatch(/The roadside farm <span class="here-mark">You are here<\/span>/);
     expect(html).toContain('>Walk to the resting shelter</button>');
-    expect(html).toContain('>Travel to this place</button>');
+    expect(html).toContain('>Travel to Capernaum lanes</button>');
+    expect(html).toContain('>Travel to the gathering house</button>');
   });
 
   it('counts a Gospel scene as the place it was entered from', () => {

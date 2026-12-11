@@ -5,7 +5,7 @@ import { chapters } from '../../content/campaign/chapters';
 import { journalEntries } from '../../content/story';
 import { lifeJournal } from '../../content/life/journal';
 import { hasReturned } from '../../game/episode/progress';
-import { allInteractables } from '../../content/region';
+import { allInteractables, inSentence } from '../../content/region';
 import { placeRegion } from '../../content/campaign/places';
 import { regions } from '../../content/regions';
 import { knownRegions, journeyPlaces, travelerRegion } from '../../content/journey';
@@ -143,7 +143,7 @@ export function journalPlaces(s: GameState): string {
     .map(
       (id) =>
         // The place underfoot is marked, as a map's "you are here", and its button walks within it.
-        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? `Walk to ${esc(landmark(journeyPlaces[id].destination))}` : 'Travel to this place'}</button></article>`,
+        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? `Walk to ${esc(landmark(journeyPlaces[id].destination))}` : `Travel to ${esc(inSentence(regions[id].title))}`}</button></article>`,
     )
     .join('')}</div>`;
 }
