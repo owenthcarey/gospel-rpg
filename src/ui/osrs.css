@@ -2875,7 +2875,8 @@
   z-index: 1;
 }
 /* Below the answers, the reading's own bottom padding is covered too, so no scrolled line shows
-   under them; unpinned, this lies only over the empty space above the source line. */
+   under them; it is the page's own parchment, so unpinned it vanishes into the space above the
+   source line. */
 :root #ui .conversation-context > .panel-body > .context-actions::after {
   content: '';
   position: absolute;
@@ -2883,7 +2884,7 @@
   right: 0;
   left: 0;
   height: 16px;
-  background: inherit;
+  background: var(--paper-grain), var(--paper);
   pointer-events: none;
 }
 
