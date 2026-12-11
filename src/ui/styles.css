@@ -917,17 +917,17 @@ kbd {
 }
 /* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list;
    a control named both ways reads as a tap or a hold under a finger, a click under a mouse. */
-.controls-list .touch-key {
+.touch-key {
   display: none;
 }
 @media (pointer: coarse) {
   .controls-list > .desktop-only,
-  .controls-list .pointer-key,
+  .pointer-key,
   .nearby-action kbd,
   .panel-footer kbd {
     display: none;
   }
-  .controls-list .touch-key {
+  .touch-key {
     display: inline;
   }
 }
