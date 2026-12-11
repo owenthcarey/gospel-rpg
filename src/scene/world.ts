@@ -91,6 +91,7 @@ import { roadPlaces } from '../content/road/places';
 import { regions } from '../content/regions';
 import {
   campaignLayout,
+  cameraFollow,
   groundHeight,
   layoutObstacles,
   type ExplorationLayout,
@@ -1739,37 +1740,23 @@ export class World {
   }
   private cameraTarget(): Vector3 {
     if (this.workView?.focusPoint) return this.workView.focusPoint;
-    // How far the view is pulled back, from the closest zoom (0) to the region's usual height
-    // (1). Zoomed in, the view is narrow enough to follow the traveler right up to the edge.
-    // A camera still being built frames the region at its usual height.
-    const pulledBack =
-      this.layout && (this.camera as ArcRotateCamera | undefined)
-        ? Math.max(
-            0,
-            Math.min(
-              1,
-              (this.camera.radius / this.cameraAspectScale - this.layout.camera.min) /
-                (this.layout.camera.radius - this.layout.camera.min),
-            ),
-          )
-        : 1;
-    if (this.state.region === 'galilee-water') {
-      // At the usual height the view leans toward the middle of the lake so the shores stay in
-      // frame; zoomed in, it follows the boat itself so the traveler never slips off the edge.
-      const follow = 1 - 0.35 * pulledBack;
-      return new Vector3(this.position.x * follow, 0, this.position.z * follow + 2);
-    }
     if (this.layout?.inside) return new Vector3(0, 0, 0);
     if (this.layout) {
-      // The land beyond each region is dressed now, so the view may follow further out.
-      const reach = this.layout.bounds.max - 9 * pulledBack;
+      // A camera still being built frames the region at its usual height.
+      const built = this.camera as ArcRotateCamera | undefined;
+      const aim = built
+        ? cameraFollow(
+            this.state.region,
+            this.layout,
+            this.position,
+            built.radius,
+            this.cameraAspectScale,
+          )
+        : cameraFollow(this.state.region, this.layout, this.position, this.layout.camera.radius, 1);
       return new Vector3(
-        Math.max(-reach, Math.min(reach, this.position.x)),
-        groundHeight(this.state.region, this.position),
-        Math.max(
-          -reach + 1,
-          Math.min(reach + 1, this.position.z + this.layout.camera.targetOffset * 2),
-        ),
+        aim.x,
+        this.state.region === 'galilee-water' ? 0 : groundHeight(this.state.region, this.position),
+        aim.z,
       );
     }
     return new Vector3(this.position.x, 0, this.position.z + 2);

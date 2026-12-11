@@ -302,6 +302,36 @@ export function campaignLayout(region: string): ExplorationLayout | undefined {
     } as Record<string, ExplorationLayout>
   )[region];
 }
+/**
+ * Where the camera aims for a traveler at `position` in a region with this layout, viewed from
+ * `radius` (already scaled by the screen's aspect). At the region's usual height the view holds
+ * 9 m back from the edge, or on the open lake leans toward its middle so the shores stay in
+ * frame; zoomed all the way in, it follows the traveler right to the edge.
+ */
+export function cameraFollow(
+  region: string,
+  layout: ExplorationLayout,
+  position: Point,
+  radius: number,
+  aspectScale: number,
+): Point {
+  const pulledBack = Math.max(
+    0,
+    Math.min(
+      1,
+      (radius / aspectScale - layout.camera.min) / (layout.camera.radius - layout.camera.min),
+    ),
+  );
+  if (region === 'galilee-water') {
+    const follow = 1 - 0.35 * pulledBack;
+    return { x: position.x * follow, z: position.z * follow + 2 };
+  }
+  const reach = layout.bounds.max - 9 * pulledBack;
+  return {
+    x: Math.max(-reach, Math.min(reach, position.x)),
+    z: Math.max(-reach + 1, Math.min(reach + 1, position.z + layout.camera.targetOffset * 2)),
+  };
+}
 /** Shared by mesh vertices, actors, labels and routes. All legacy regions remain level. */
 export function groundHeight(region: string, point: Point): number {
   return campaignLayout(region)?.height?.(point) ?? 0;

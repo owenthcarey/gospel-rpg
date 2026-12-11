@@ -11,7 +11,7 @@ import { Viewport } from '@babylonjs/core/Maths/math.viewport.js';
 import { Ray } from '@babylonjs/core/Culling/ray.js';
 import '@babylonjs/loaders/glTF/2.0/glTFLoader.js';
 import '@babylonjs/loaders/glTF/glTFFileLoader.js';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { campaignLayout, cameraFollow } from '../../src/content/campaign/layouts';
 import type { Point } from '../../src/game/types';
 import type { Berth } from '../../src/game/lake/types';
 
@@ -1255,14 +1255,10 @@ export async function hullFaces(
       ),
       beta = layout?.camera.beta ?? 0.78,
       alpha = -Math.PI / 2 + (bearingDegrees * Math.PI) / 180;
-    const reach = layout ? layout.bounds.max - 9 : Infinity;
-    const target = layout
-      ? new Vector3(
-          Math.max(-reach, Math.min(reach, standing.x)),
-          0,
-          Math.max(-reach + 1, Math.min(reach + 1, standing.z + layout.camera.targetOffset * 2)),
-        )
-      : new Vector3(standing.x, 0, standing.z + 2);
+    const aim = layout
+      ? cameraFollow(berth, layout, standing, radius, aspectScale)
+      : { x: standing.x, z: standing.z + 2 };
+    const target = new Vector3(aim.x, 0, aim.z);
     const camera = target.add(
       new Vector3(
         Math.cos(alpha) * Math.sin(beta) * radius,
