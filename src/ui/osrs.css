@@ -2988,3 +2988,13 @@
     font-size: 12px;
   }
 }
+/* An account not yet open for replay says so in the library's crisp small print on desktop. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .replay-library section > p:not(.eyebrow) {
+    font-size: 12px;
+  }
+}
+:root #ui .replay-library section > button {
+  width: auto;
+  margin-top: 8px;
+}
