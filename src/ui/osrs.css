@@ -1820,6 +1820,11 @@
   top: 30%;
   color: #cfe6f2;
   text-shadow: 1px 1px 0 #0b2233;
+  /* Level, upright and at a size the pixel face draws crisply, as the classic map writes its
+     water names, rather than a smeared, tilted 21 px. */
+  font-size: 18px;
+  font-style: normal;
+  transform: none;
 }
 
 /* A tab with something new flashes, in two hard frames, until it is opened. */
@@ -2898,5 +2903,20 @@
      face draws crisply, rather than a blurred 16 px. */
   :root:not([data-text-size='large']) #ui .campaign-stories article > p:not([class]) {
     font-size: 18px;
+  }
+}
+
+/* On a phone the destinations stand in two columns under the map. Each row takes its entry's
+   full height rather than being squeezed to the list's height, which ran one entry's words into
+   the next, and each marker sits level with its name rather than midway down the entry. */
+@media (max-width: 640px) {
+  :root #ui .map-destinations {
+    grid-auto-rows: max-content;
+  }
+  :root #ui .map-destinations button {
+    align-items: flex-start;
+  }
+  :root #ui .map-destinations .destination-marker {
+    margin-top: 1px;
   }
 }
