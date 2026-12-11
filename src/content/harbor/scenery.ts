@@ -16,6 +16,9 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     ...course([-6.5, -3.5], -8.92),
     { asset: 'harbor_bollard', x: 6.3, z: -11.8 },
     { asset: 'harbor_bollard', x: 6.3, z: -14.5 },
+    // The shoreline viewpoint is a seat of field stones facing the water, as at the reed
+    // landing and the cove lookout, rather than a name over bare sand.
+    { asset: 'stone_seat', x: 7.2, z: 5.2, rotation: Math.PI / 2 },
   ],
   'capernaum-lanes': [
     { asset: 'door_awning', x: -9, z: 6.1, rotation: Math.PI },
@@ -69,7 +72,10 @@ export function villageAssets(region: string): AssetId[] {
   ];
 }
 export const villageObstacles: Record<string, readonly Obstacle[]> = {
-  capernaum: [{ x: 0.1, z: -9.05, width: 1.5, depth: 0.8 }],
+  capernaum: [
+    { x: 0.1, z: -9.05, width: 1.5, depth: 0.8 },
+    { x: 7.2, z: 5.2, width: 0.7, depth: 1.7 },
+  ],
   'capernaum-lanes': [
     // The original upright lane amphora is solid; thresholds and low clutter stay traversable.
     { x: -6, z: 6, width: 0.64, depth: 0.64 },
