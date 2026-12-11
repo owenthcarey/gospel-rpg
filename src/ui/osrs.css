@@ -2931,3 +2931,38 @@
 :root #ui .panel-body > .panel-lead + p:not([class]) + .primary-button {
   margin-top: 12px;
 }
+
+/* Work shown in a neighbor's dialogue (Eliab's landing): the help and the places nearby are the
+   same plain fold under a rule, in the dialogue's crisp small print, and the plan's status line
+   sits centered under the plan like the rest of the dialogue. */
+:root #ui .conversation-context .work-hints,
+:root #ui .conversation-context .work-targets {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(75, 59, 34, 0.35);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root #ui .conversation-context .work-hints summary,
+:root #ui .conversation-context .work-targets summary {
+  padding: 9px 2px;
+  cursor: pointer;
+}
+:root #ui .conversation-context .harbor-plan figcaption {
+  text-align: center;
+}
+:root #ui .conversation-context .work-hints > :last-child,
+:root #ui .conversation-context .work-target-list {
+  margin-bottom: 10px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .conversation-context .work-hints summary,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-targets summary,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-hints p,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-targets p,
+  :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan figcaption {
+    font-size: 12px;
+  }
+}
