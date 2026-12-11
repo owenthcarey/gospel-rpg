@@ -138,7 +138,8 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
         target = bread ? 'bread-shelf' : 'jug-shelf';
       }
     }
-    if (t.stage === 'complete') text = 'Bread and water remain on your chosen table.';
+    if (t.stage === 'complete')
+      text = `Neighbors share bread and water at the ${t.location === 'courtyard' ? 'courtyard' : 'bakehouse'} table.`;
     goal = {
       title: 'A table for neighbors',
       text,
