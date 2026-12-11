@@ -32,7 +32,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'thread-clue': 'A loose thread beside the water.',
   'cloth-clue': 'A piece of carefully mended cloth.',
   'brace-shelf': 'A spare wooden brace. There may be another useful day in it.',
-  'water-point': 'A water point tucked beside the village lanes.',
+  'water-point': 'The lanes’ well, where the neighbors draw their water.',
   'courtyard-table': 'A table in the courtyard. A place is better with company.',
   'bakehouse-table':
     'A plain wooden table in Hannah’s bakehouse, with room to share bread and water.',
