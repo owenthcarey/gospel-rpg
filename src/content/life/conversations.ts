@@ -35,7 +35,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
       if (['returned', 'complete'].includes(thread.stage))
         return 'The little resting place is empty. Ruth’s pouch is safe beside her in the courtyard.';
       if (s.campaign.carrying === 'sewing-pouch')
-        return 'This is the dry resting place where you found the pouch. You may set it back here and take it up again later; your clues stay in your journal.';
+        return 'This is the dry resting place where you found the pouch. You can set it back here to free your hands; your clues stay in your journal.';
       if (thread.stage === 'identified')
         return 'The pouch’s deep blue edging matches the water-point thread. The seam carries the same paired stitches as Ruth’s cloth. You have compared both details and can carry it back to her.';
       if (thread.stage === 'not-started')
