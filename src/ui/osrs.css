@@ -2977,3 +2977,14 @@
     font-size: 12px;
   }
 }
+/* The resting place plan names its supplies as the work panel does, Mat, Water and Screen, and on
+   desktop its note and names sit in the panel's crisp sizes rather than a blurred 16 px. */
+:root #ui .rest-plan .rest-socket strong {
+  text-transform: capitalize;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .panel-body .rest-plan > p,
+  :root:not([data-text-size='large']) #ui .panel-body .rest-plan .rest-socket strong {
+    font-size: 12px;
+  }
+}
