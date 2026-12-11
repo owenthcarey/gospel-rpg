@@ -64,7 +64,15 @@ jobs:
         with:
           name: game-build
           path: dist/
-      - run: npx playwright install --with-deps chromium
+      # The runner's apt mirrors sometimes answer mid-sync (exit 100); a short retry rides it out.
+      - name: Install Chromium and its system libraries
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Install attempt $attempt failed; retrying in 30 s"
+            sleep 30
+          done
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           name: browser-plan
@@ -97,7 +105,15 @@ jobs:
         with:
           name: game-build
           path: dist/
-      - run: npx playwright install --with-deps chromium
+      # The runner's apt mirrors sometimes answer mid-sync (exit 100); a short retry rides it out.
+      - name: Install Chromium and its system libraries
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Install attempt $attempt failed; retrying in 30 s"
+            sleep 30
+          done
+          exit 1
       # Keep the uninterrupted four-chapter journey out of mixed software-WebGL shards.
       - run: npm run test:e2e -- tests/e2e/continuous-journey.spec.ts --project=chromium --global-timeout=1200000
       - name: Keep continuous journey report
