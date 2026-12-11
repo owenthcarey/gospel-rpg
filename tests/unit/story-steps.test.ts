@@ -156,12 +156,10 @@ describe('story steps', () => {
         tracking: 'home',
         connection: { ...saved.connection, home: { ...saved.connection.home, visits } },
       })!.text;
-    expect(home({})).toBe('Visit Leah, Hannah and Miriam, in any order. There is time to return.');
-    expect(home({ farm: 'company' })).toBe(
-      'Visit Hannah and Miriam, in any order. There is time to return.',
-    );
+    expect(home({})).toBe('Visit Leah, Hannah and Miriam, in any order.');
+    expect(home({ farm: 'company' })).toBe('Visit Hannah and Miriam, in any order.');
     expect(home({ farm: 'company', shore: saved.connection.home.visits.farm })).toBe(
-      'Visit Hannah. There is time to return.',
+      'Visit Hannah.',
     );
   });
 });
