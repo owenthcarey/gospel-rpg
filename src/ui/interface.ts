@@ -2577,7 +2577,7 @@ export class Interface {
             ? 'At the gate · Transcript'
             : account === 'roof'
               ? 'Through the Roof · Transcript'
-              : 'Words beside the water',
+              : 'Into the Deep · Transcript',
         'THE COMPLETE SCENE TRANSCRIPT',
         account === 'storm'
           ? stormTranscript()

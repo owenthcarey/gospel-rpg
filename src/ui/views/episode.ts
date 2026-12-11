@@ -219,12 +219,13 @@ export function transcriptView(state: GameState): string {
                 ' · ' +
                 esc(caption.provenance) +
                 (caption.reference ? ' · ' + esc(caption.reference) : '') +
-                '</p><p>' +
-                esc(caption.text) +
-                '</p>',
+                // Scripture is quoted apart from the narration, as in the other transcripts.
+                (caption.provenance === 'Scripture · WEB'
+                  ? '</p><blockquote>' + esc(caption.text) + '</blockquote>'
+                  : '</p><p>' + esc(caption.text) + '</p>'),
             )
             .join('') +
-          '<p class="transcript-notice">' +
+          '<p>' +
           esc(beat.observation) +
           '</p></article>',
       )

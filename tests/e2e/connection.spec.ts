@@ -110,9 +110,7 @@ test('all four replay accounts keep the journey intact through transcripts, prev
       'true',
     );
     await page.locator('#scene-controls [data-action="transcript"]').click();
-    await expect(page.locator('.transcript-beat, .transcript-scene')).toHaveCount(
-      accounts[account].scenes.length,
-    );
+    await expect(page.locator('.transcript-beat')).toHaveCount(accounts[account].scenes.length);
     await dismiss(page);
     await page.locator('[data-action="replay-previous"]').click();
     await settled(page);

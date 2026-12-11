@@ -404,11 +404,8 @@
   margin-top: 14px;
   font-size: 12px;
 }
-.transcript-notice {
-  border-left: 2px solid var(--sage);
-  padding-left: 16px;
-  color: var(--fg-2);
-  font-style: italic;
+.transcript-beat + p:has(> a[target='_blank']:only-child) {
+  margin-top: 12px;
 }
 .source-link {
   display: inline-flex;

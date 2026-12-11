@@ -1627,6 +1627,12 @@
   :root #ui .conversation-overlay .dialogue-choices button {
     font-size: 18px;
   }
+  /* A transcript's scene toggle and its source link are set as the scene panel's own toggle
+     is, at a size the pixel face draws crisply rather than a blurred 16 px. */
+  :root #ui .transcript-beat summary,
+  :root #ui .panel-body p:has(> a[target='_blank']:only-child) {
+    font-size: 12px;
+  }
   /* The key numbers are written in the same size, as a neighbour's answers have them. */
   :root #ui .conversation-overlay .dialogue-choices .choice-index {
     font-size: inherit;
