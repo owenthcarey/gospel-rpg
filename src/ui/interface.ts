@@ -2218,14 +2218,15 @@ export class Interface {
     this.hints.reset();
     this.setHintsFaded(false);
     const sailing = this.currentState?.region === 'galilee-water';
-    // Rows marked desktop name keys, tabs or a right click that a touch screen does not have.
-    const rows: [string, string, 'desktop'?][] = [
+    // Rows marked desktop name keys, tabs or a right click that a touch screen does not have. A
+    // control named as a pair reads one way under a mouse and the other under a finger.
+    const rows: [string | [string, string], string, 'desktop'?][] = [
       [
-        sailing ? 'Click / tap open water' : 'Click / tap the ground',
+        sailing ? ['Click open water', 'Tap open water'] : ['Click the ground', 'Tap the ground'],
         sailing ? 'Steer to a point' : 'Walk to a place',
       ],
       [
-        'Click / tap the minimap',
+        ['Click the minimap', 'Tap the minimap'],
         sailing
           ? 'Steer to that point; the flag clears when you arrive'
           : 'Walk to that point; the flag clears when you arrive',
@@ -2239,12 +2240,12 @@ export class Interface {
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
       ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
       [
-        'Click / tap a person or object',
+        ['Click a person or object', 'Tap a person or object'],
         sailing
           ? 'Steer over and interact; names and map destinations work too'
           : 'Walk over and interact; names and map destinations work too',
       ],
-      ['Right-click / hold a world target', 'Choose an action or Examine it'],
+      [['Right-click a world target', 'Hold a world target'], 'Choose an action or Examine it'],
       [
         'World name: Shift+F10 / Menu key',
         'Open Choose Option; ↑ / ↓ selects, Enter confirms, Escape cancels',
@@ -2256,9 +2257,9 @@ export class Interface {
         'desktop',
       ],
       ['E', 'Interact with a nearby person or place', 'desktop'],
-      ['Middle or right mouse drag / two fingers', 'Rotate the camera'],
-      ['Mouse wheel / pinch / zoom buttons', 'Zoom in or out'],
-      ['Q / rotate buttons', 'Rotate the view'],
+      [['Middle or right mouse drag', 'Drag with two fingers'], 'Rotate the camera'],
+      [['Mouse wheel / zoom buttons', 'Pinch / zoom buttons'], 'Zoom in or out'],
+      [['Q / rotate buttons', 'Rotate buttons'], 'Rotate the view'],
       ['R', 'Reset the camera', 'desktop'],
       ['J / I / M', 'Journal / satchel / map', 'desktop'],
       ['Escape', 'Pause or close a menu', 'desktop'],
@@ -2268,7 +2269,7 @@ export class Interface {
       this.panelShell(
         'Find your own pace',
         'A LITTLE GUIDANCE',
-        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ' class="desktop-only"' : ''}><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
+        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ' class="desktop-only"' : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
       ),
     );
   }
