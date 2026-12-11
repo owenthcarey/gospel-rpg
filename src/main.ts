@@ -209,11 +209,19 @@ function presentArrival(): void {
     { reduced: settings.reducedMotion },
   );
 }
-async function playOpening(): Promise<void> {
+/**
+ * The opening before a first journey, or watched again from Settings (`replay`); `veiled` plays
+ * it over darkness, where the world behind is not the lake it describes.
+ */
+async function playOpening(replay = false, veiled = false): Promise<void> {
   cinematic = true;
   syncPause();
   try {
-    await coldOpen.play(openingCards, OPENING_PROVENANCE, { reduced: settings.reducedMotion });
+    await coldOpen.play(openingCards, OPENING_PROVENANCE, {
+      reduced: settings.reducedMotion,
+      veiled,
+      replay,
+    });
   } finally {
     cinematic = false;
     syncPause();
@@ -802,7 +810,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       break;
     case 'replay-opening':
       await close();
-      await playOpening();
+      // Watched again away from Capernaum's shore, the opening's lake is not the place behind it.
+      await playOpening(true, started && state.region !== 'capernaum');
       if (!started) await close();
       break;
     case 'journey-map':

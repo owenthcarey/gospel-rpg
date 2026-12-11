@@ -54,6 +54,7 @@ export class ColdOpen {
   private resolve?: (result: ColdOpenResult) => void;
   private cards: readonly OpeningCardText[] = [];
   private reduced = false;
+  private replay = false;
   private leaving = false;
   private focusBefore?: Element | null;
   private onKey = (e: KeyboardEvent) => this.key(e);
@@ -67,16 +68,18 @@ export class ColdOpen {
   play(
     cards: readonly OpeningCardText[],
     provenance: string,
-    opts: { reduced: boolean },
+    opts: { reduced: boolean; veiled?: boolean; replay?: boolean },
   ): Promise<ColdOpenResult> {
     this.finish('skipped', true);
     if (!cards.length) return Promise.resolve('finished');
     this.cards = cards;
     this.reduced = opts.reduced;
+    this.replay = !!opts.replay;
     this.state = { index: 0, total: cards.length, result: null };
     this.focusBefore = document.activeElement;
     const el = document.createElement('section');
-    el.className = 'cold-open' + (opts.reduced ? ' is-reduced' : '');
+    el.className =
+      'cold-open' + (opts.reduced ? ' is-reduced' : '') + (opts.veiled ? ' is-veiled' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'Opening');
@@ -132,7 +135,8 @@ export class ColdOpen {
       li.classList.toggle('is-current', i === this.state.index);
     });
     const next = el.querySelector<HTMLElement>('.cold-open-continue')!;
-    next.innerHTML = `${last ? 'Begin' : 'Continue'} ${icon('arrow')}`;
+    // Watched again, the last card closes the opening rather than beginning a journey.
+    next.innerHTML = `${last ? (this.replay ? 'Finish' : 'Begin') : 'Continue'} ${icon('arrow')}`;
     if (this.reduced) return;
     const t = COLD_OPEN_TIMING;
     this.timers.push(
