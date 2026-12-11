@@ -250,6 +250,27 @@
   margin: 0;
   font-size: 12px;
 }
+/* Wide enough for one line per story, the register keeps its badges and buttons in shared
+   columns, as a quest list does, rather than letting each row's labels set its own edges. */
+@media (min-width: 700px) {
+  :root .story-register {
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  }
+  :root .story-register > * {
+    grid-column: 1 / -1;
+  }
+  :root .story-register > article {
+    grid-template-columns: subgrid;
+    column-gap: 10px;
+  }
+  :root .story-register > article > .story-actions {
+    display: contents;
+  }
+  :root .story-register .status-pill {
+    justify-content: center;
+    margin-right: 4px;
+  }
+}
 :root .dialogue-choices {
   gap: 0;
   padding: 3px;
