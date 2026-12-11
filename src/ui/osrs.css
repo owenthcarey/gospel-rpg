@@ -2843,3 +2843,25 @@
     font-size: 18px;
   }
 }
+
+/* A scene whose reading runs below its fold says what is left there, on a small dark plate
+   under the reading's last line rather than over it. */
+:root #ui .scene-more {
+  align-self: center;
+  width: max-content;
+  margin: 2px auto 0;
+  padding: 0 6px;
+  color: #ffff00;
+  font: 12px/12px var(--font-sans);
+  text-shadow: 1px 1px 0 #000;
+  background: #30291f;
+  border: 1px solid #17120b;
+  pointer-events: none;
+}
+/* On the smallest phones held wide the reading keeps every line it can; its scroll shadow
+   still marks what is below. */
+@media (max-height: 340px) {
+  :root #ui .scene-more {
+    display: none;
+  }
+}

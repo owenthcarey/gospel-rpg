@@ -590,6 +590,10 @@ export class Interface {
     this.workObserver.observe(root);
     this.workObserver.observe(this.overlay);
     this.workObserver.observe(this.sceneControls);
+    // Scrolling the reading, or opening its description, changes what is left below.
+    this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
+    this.sceneControls.addEventListener('toggle', () => this.updateSceneMore(), true);
+    this.sceneControls.addEventListener('animationend', () => this.updateSceneMore());
     root.addEventListener('click', this.onClick);
     root.addEventListener('change', this.onChange);
     root.addEventListener('input', this.onInput);
@@ -632,6 +636,7 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
+    this.updateSceneMore();
     const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
       icon(this.touch.matches ? 'hand' : 'mouse') +
@@ -2263,7 +2268,27 @@ export class Interface {
       ),
     );
   }
+  /**
+   * A short screen can hold a scene's narration and leave its Scripture below the fold of the
+   * reading: say so, as the classic interface marks a list with more below, until it is read.
+   */
+  private updateSceneMore(): void {
+    const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
+    const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
+    if (!reading || !cue) return;
+    const below =
+      reading.clientHeight > 0 &&
+      reading.scrollTop + reading.clientHeight < reading.scrollHeight - 1;
+    const scripture = reading.querySelector('.scene-scripture');
+    const unseen =
+      !!scripture &&
+      scripture.getBoundingClientRect().top > reading.getBoundingClientRect().bottom - 24;
+    cue.hidden = !below;
+    const text = unseen ? 'Scripture below ↓' : 'More below ↓';
+    if (cue.textContent !== text) cue.textContent = text;
+  }
   private measureWork(): void {
+    this.updateSceneMore();
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined
