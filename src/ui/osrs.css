@@ -2886,3 +2886,16 @@
   background: inherit;
   pointer-events: none;
 }
+
+/* Two answers on a story card stand apart, as a pair of buttons does everywhere else, rather
+   than pressed edge to edge. */
+:root #ui .campaign-stories article > .secondary-button + .secondary-button {
+  margin-left: 8px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* A story's next step is written at the size the chapter's own summary uses, which the pixel
+     face draws crisply, rather than a blurred 16 px. */
+  :root:not([data-text-size='large']) #ui .campaign-stories article > p:not([class]) {
+    font-size: 18px;
+  }
+}

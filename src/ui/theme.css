@@ -889,7 +889,8 @@
   gap: 13px;
   padding: 14px 0;
 }
-:root .journal-entry p {
+:root .journal-entry p,
+:root .journal-empty {
   font-size: 12px;
 }
 :root .entry-number {
@@ -1405,6 +1406,7 @@
   line-height: 1.65;
 }
 :root[data-text-size='large'] .journal-reading .journal-entry p:not(.eyebrow),
+:root[data-text-size='large'] .journal-reading .journal-empty,
 :root[data-text-size='large'] .journal-reading .opportunity p:not(.eyebrow, .opportunity-place) {
   font-size: 18px;
   line-height: 1.75;

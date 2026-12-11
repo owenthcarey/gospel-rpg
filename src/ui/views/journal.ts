@@ -48,7 +48,7 @@ export function memoryEntries(s: GameState, filter: JournalFilter = 'all', limit
         const entry = journalEntries[id]!;
         return `<article class="journal-entry" data-memory="${id}"><span class="entry-number">${String(s.journal.indexOf(id) + 1).padStart(2, '0')}</span><div><p class="eyebrow">${esc(chapters[journalTrack(id)].title)}</p><h3>${esc(entry.title)}</h3><p>${esc(entry.text)}</p><span class="reference-tag">${esc(entry.reference ?? 'Original traveler memory')}</span></div></article>`;
       })
-      .join('') || '<p>No memories recorded for this story yet.</p>'
+      .join('') || '<p class="journal-empty">No memories recorded for this story yet.</p>'
   }</div>`;
 }
 export function threadEvidence(s: GameState): string {
