@@ -81,6 +81,8 @@ const itemLabel = (name: string) => name[0]!.toUpperCase() + name.slice(1);
  */
 function ruthProse(errand: string, s: GameState): string {
   const company = neighborhoodText('ruth', s);
+  // As she takes the pouch back she asks you to stay a while; the gathering house can wait.
+  if (s.life.thread.stage === 'returned' && !roofReturned(s)) return errand;
   if (!roofReturned(s) || s.campaign.table.stage === 'complete') return errand + ' ' + company;
   if (['returned', 'complete'].includes(s.life.thread.stage))
     return (
