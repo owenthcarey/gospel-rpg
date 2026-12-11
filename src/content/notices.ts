@@ -78,7 +78,7 @@ export function noticeFor(
           ? 'Both landmarks found. Compare your clues in A sheltered way in the journal.'
           : `You note the landmark. One remains: ${state.lake.trail.evidence.includes('reeds') ? 'the split rock at the turn' : 'the reeds on the open shore'}.`
         : event.id === 'accept'
-          ? 'Joel’s recollection is in your journal. Both shores are open to explore.'
+          ? 'Joel’s recollection is in your journal. Look for the reeds and the split rock from the boat.'
           : event.id === 'arrive'
             ? 'The sheltered landing fits both clues. Return to Joel when you are ready.'
             : 'Your lake memory is in the journal.';
