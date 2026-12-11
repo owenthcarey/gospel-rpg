@@ -366,6 +366,14 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## One form for the chapter summaries · 2026-12-11
+
+“Finish with a summary” read four ways. Into the Deep had an introduction, the account in a boxed serif card in the past tense, a 16 px note and a second “Keep reading this scene” button beside the footer's own way back. Through the Roof put its source at the bottom and said the transcript “stays available”, Peace, be still's button had no arrow, and every note under the lead was a blurred 16 px. All four now open with the source line, give the account in the present tense, add a 12 px note saying all the scenes and the transcript can be read in the journal and where the traveler goes next, and end with one “Return to the aftermath →”. The campaign, lake, lake-restore, road and episode specs pass; the episode spec reads the present-tense line.
+
+## Tracking named · 2026-12-11
+
+“Track this story” on the finished Into the Deep switched the chapter card to At the gate under the notice “Your selected story is now tracked.” The main story's row now reads “Track main story”, and the notice names what the card follows: “Main story tracked · At the gate.”, or “A way remembered is now tracked.” for any other story. The life, quest-focus, journal-refresh, episode and menu-notice specs pass on both projects.
+
 ## Names written bare over the world · 2026-12-11
 
 The menus and the E prompt already wrote “Inspect Terrace marker”, but the label over the stones said “The terrace marker” and the “Within reach” card under the action said “The net cargo”. Both now use the menus' bare name; a name that is its own action, such as “Return to the lanes”, is written whole, and “More actions at the crossing plank” keeps its sentence. Labels are still renamed when a place's name changes, keyed on the stored name rather than the text shown. The label, label-input, examine, road, harbor, nearby-action and type-size specs pass on both projects.
