@@ -427,6 +427,16 @@
     flex: 1 1 calc(33.333% - 4px);
     min-width: 0;
   }
+  /* Five tabs sit two over three, so "Your journey" has a half-width tab and stays on one
+     line beside its neighbors instead of wrapping in a third. */
+  :root .journal-categories > .secondary-button:nth-child(-n + 2) {
+    flex-basis: calc(50% - 4px);
+  }
+  /* The four story statuses pair off two by two rather than leaving Completed alone. */
+  :root .story-status-tabs > .secondary-button {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
 }
 
 /* Short conversations keep their first question and complete selected answer together. */
