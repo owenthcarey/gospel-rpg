@@ -164,7 +164,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<button class="secondary-button" data-action="transcript" data-value="lake">' +
     icon('journal') +
-    'Read the Gospel scenes</button></div></section>'
+    'Read Into the Deep transcript</button></div></section>'
   );
 }
 export function sceneControls(state: GameState, paused: boolean): string {
