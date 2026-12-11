@@ -366,6 +366,14 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## The camera follows the traveller when zoomed in · 2026-12-11
+
+Zoomed in on the lake, the view kept leaning toward the lake's middle, as it does at the usual height to keep the shores in frame, and the boat slipped to the bottom edge under the chat box. On land the view stopped 9 m short of a region's edge whatever the zoom, so at the farm's west edge the traveller stood behind the chat box. Both now scale with the zoom: unchanged at the usual height, following the traveller (or boat) itself at the closest zoom. Reviewed in game on the lake and at the farm's edge, both zoomed in and at the usual height. `tests/unit/camera-follow.test.ts` covers both.
+
+## The nearby prompt names a place as it is now · 2026-12-11
+
+The nearby prompt and the "Approaching …" travel line took a place's name from the fixed list, so after the passage opened, the bare bakehouse shelf was offered as "Inspect Handcart handle" while its label read "The handle shelf". Both now use the place's current name and refresh after each change. Seen in the bakehouse in game.
+
 ## Leah's and Ruth's scarves · 2026-12-10
 
 Leah's and Ruth's head scarves sat a little behind their hair caps, so the bound hair, the puffs at the temples and the bun pushed out through them; from the play camera and in the conversation portraits the scarf read as a hood framing a head of hair. The scarf now wraps the whole crown with the hair cap inside it, the bun and temples are left off under it, and a thin fringe of hair shows beneath its edge above the brow. Reviewed in Blender from the front, side and above, and in the rebuilt portraits; both GLBs are about 4.4 KB smaller.
