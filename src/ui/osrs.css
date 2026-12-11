@@ -2998,3 +2998,8 @@
   width: auto;
   margin-top: 8px;
 }
+/* The title card arrives whole, its words already in it, rather than as an empty frame that
+   fills line by line. */
+:root #ui .welcome-card > * {
+  animation: none;
+}
