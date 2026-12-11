@@ -73,7 +73,7 @@ describe('A work place once its work is done', () => {
     s.position = { x: 4, z: -6 };
     const html = workSurface(s, 'channel-turn');
     expect(html).toContain('The spring is finished.');
-    expect(html).not.toContain('No action is available here right now');
+    expect(html).not.toContain('There is nothing to do here just now');
   });
 });
 
