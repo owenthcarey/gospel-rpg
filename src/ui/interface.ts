@@ -605,6 +605,8 @@ export class Interface {
   }
   update(state: GameState, trackingRefresh = false): void {
     this.currentState = structuredClone(state);
+    // A place may be renamed by what just happened; name the nearby prompt afresh.
+    this.lastNearest = null;
     this.travelPlan = routePlan(state);
     if (this.graphicsPaused) this.renderTravelStatus();
     const inScene = isPresenting(state);
@@ -797,7 +799,10 @@ export class Interface {
   }
   private renderTravelStatus(destination?: string): void {
     const travel = this.root.querySelector<HTMLElement>('#travel-status')!;
-    const selected = allInteractables.find((p) => p.id === destination);
+    const selected =
+      (this.currentState &&
+        activeInteractables(this.currentState).find((p) => p.id === destination)) ||
+      allInteractables.find((p) => p.id === destination);
     const plan = this.travelPlan;
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
     const cancel = travel.querySelector<HTMLButtonElement>('[data-action="cancel-navigation"]')!;
@@ -983,8 +988,13 @@ export class Interface {
       document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
-      if (person)
-        button.innerHTML = `<kbd>E</kbd> ${interactionVerb(person.kind, person.name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(person.name))}</span> ${icon('arrow')}`;
+      // Named as the world labels it now: a shelf whose handle has gone is the handle shelf.
+      const name =
+        (this.currentState &&
+          activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??
+        person?.name;
+      if (person && name)
+        button.innerHTML = `<kbd>E</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
