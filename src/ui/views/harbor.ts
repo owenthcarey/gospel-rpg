@@ -72,7 +72,7 @@ export function harborContext(
       settled
         ? ''
         : `${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${targets}</div></details>`
-    }${['not-started', 'complete'].includes(s.harbor.stage) ? '' : '<p class="content-note">Your arrangements are saved; either crossing is equally useful.</p>'}</section>`,
+    }${['not-started', 'complete'].includes(s.harbor.stage) ? '' : '<p class="content-note">Either crossing serves the landing equally well.</p>'}</section>`,
   };
 }
 export function harborSummary(s: GameState, filter: JournalFilter): string {
