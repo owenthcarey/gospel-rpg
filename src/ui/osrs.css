@@ -3003,3 +3003,8 @@
 :root #ui .welcome-card > * {
   animation: none;
 }
+/* What a person says is there the moment the dialogue opens, as in the chat dialogue it copies;
+   only a Gospel scene's captions keep their gentle rise. */
+:root #ui .dialogue-text.reveal {
+  animation: none;
+}
