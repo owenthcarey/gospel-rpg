@@ -98,7 +98,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   village: {
     id: 'village',
     title: 'An ordinary morning',
-    label: 'Optional · Ezra’s village story',
+    label: 'Optional · Share a morning with Ezra',
     region: 'capernaum',
     optional: true,
     source: null,
