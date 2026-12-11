@@ -2920,3 +2920,14 @@
     margin-top: 1px;
   }
 }
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* The note under a summary's lead, where to read on and where the traveler waits, is set in the
+     panel's small print, which the pixel face draws crisply, rather than a blurred 16 px. */
+  :root:not([data-text-size='large']) #ui .panel-body > .panel-lead + p:not([class]) {
+    font-size: 12px;
+  }
+}
+/* A summary's way back stands clear of the note above it, as the storm's does. */
+:root #ui .panel-body > .panel-lead + p:not([class]) + .primary-button {
+  margin-top: 12px;
+}

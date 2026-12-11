@@ -235,17 +235,13 @@ export function transcriptView(state: GameState): string {
 }
 export function sceneSummaryView(state: GameState): string {
   return (
-    '<p class="panel-lead">The rest of Luke’s account, told briefly. Finishing here closes the scenes and returns you to the village.</p>' +
-    '<div class="summary-account"><p class="caption-source">Original narration · Summary of Luke 5:1–11</p>' +
-    '<p>Jesus taught from Simon’s boat, then asked him to put out into the deep and lower the nets. After a night without a catch, Simon answered that he would do so at Jesus’ word.</p>' +
-    '<p>The catch was so great that the net began to break. Their partners came to help, and both boats filled. Simon responded in astonishment. Jesus told him not to be afraid and spoke of his calling.</p>' +
-    '<p>When they brought their boats to land, they left everything and followed him. You return to the shore, where there is time to help, speak with neighbors, and reflect.</p></div>' +
-    '<p>The complete words and scene narration are in <strong>Read transcript</strong>.</p>' +
-    '<div class="story-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
+    '<p class="caption-source">Original summary of Luke 5:1–11</p>' +
+    '<p class="panel-lead">Jesus teaches from Simon’s boat, then asks him to put out into the deep and let down the nets. After a night without a catch, Simon answers that he will do so at Jesus’ word. The catch is so great that the net begins to break; their partners come to help, and both boats fill. Simon responds in astonishment, and Jesus tells him not to be afraid and speaks of his calling. When they bring their boats to land, they leave everything and follow him.</p>' +
+    '<p>All ten scenes and the complete transcript can be read in the journal. Return to the shore, where there is time to help, speak with neighbors, and reflect.</p>' +
+    '<div class="gate-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
     esc(state.episode.checkpoint ?? '') +
     '">Return to the aftermath ' +
     icon('arrow') +
-    '</button>' +
-    '<button class="secondary-button" data-action="close">Keep reading this scene</button></div>'
+    '</button></div>'
   );
 }

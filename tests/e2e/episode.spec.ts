@@ -147,7 +147,7 @@ test('scene exit, resume, summary and reduced motion keep the same checkpoint', 
   await page.locator('[data-setting="reducedMotion"]').check();
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Finish with a summary', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('left everything and followed him');
+  await expect(page.getByRole('dialog')).toContainText('they leave everything and follow him');
   await page.getByRole('button', { name: 'Return to the aftermath', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'aftermath');
   const exported = await exportCurrent(page);
