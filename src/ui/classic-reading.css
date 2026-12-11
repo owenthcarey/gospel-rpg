@@ -299,6 +299,43 @@
   box-shadow: none;
   font-size: 12px;
 }
+/* A neighbour's answers sit in the same list as the story's own; on the desktop layout the
+   classic interface restyles both as one band. */
+:root .conversation-context .context-actions {
+  display: grid;
+  gap: 0;
+  padding: 3px;
+  border: 2px solid #8a6d44;
+  background: var(--stone-grain), #c5ae82;
+  box-shadow: var(--bevel-sunken);
+}
+:root .conversation-context .context-actions:empty {
+  display: none;
+}
+:root .conversation-context .context-actions button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #102e56;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a58a5e;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-shadow: none;
+}
+:root .conversation-context .context-actions button:last-child {
+  border-bottom: 0;
+}
+:root .conversation-context .context-actions button:hover,
+:root .conversation-context .context-actions button:focus-visible {
+  color: #0c2a51;
+  background: #dfcba3;
+}
 :root .dialogue-choices button .icon {
   color: inherit;
   opacity: 1;
