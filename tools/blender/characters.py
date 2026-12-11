@@ -170,10 +170,12 @@ def person(spec, seed, source_roles=None):
         faceted(ico('hair', (0, .075, 1.715), (.19 * hx, .15 * hy, .135), hair, 2))
         for x in [-.155, .155]:
             faceted(ico('hair_side', (x * hx, .05, 1.63), (.05, .1, .085), hair, 1))
-    if style == 'bound':
+    # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
+    scarf = spec.get('cover') == 'scarf'
+    if style == 'bound' and not scarf:
         faceted(ico('hair_bun', (0, .18, 1.68), (.075, .06, .065), hair, 1))
     for x in [-.14, .14]:
-        if style not in ('receding',):
+        if style not in ('receding',) and not scarf:
             faceted(ico('hair_temple', (x * hx, .035, 1.69), (.06, .12, .12 if spec['beard'] else .09), hair, 1))
     beard = spec['beard']
     if beard:
@@ -191,7 +193,10 @@ def person(spec, seed, source_roles=None):
                                   (1.52, .205, .19), (1.4, .27 * sw, .21), (1.14, .29 * g, .22 * g)],
               (-.75, math.pi + .75), mantle, 8, .02, False)
     elif cover == 'scarf':
-        faceted(ico('head_scarf', (0, .055, 1.755), (.185 * hx, .175 * hy, .13), mantle, 1))
+        # Wrapped close over the whole crown and down behind the ears, the hair cap inside it;
+        # the face is left open from the brow, where a fringe of hair shows beneath its edge.
+        faceted(ico('head_scarf', (0, .035, 1.755), (.19 * hx, .185 * hy, .14), mantle, 1))
+        faceted(ico('hair_fringe', (0, -.122 * hy, 1.742), (.1 * hx, .036, .021), hair, 1))
         drape('head_scarf_tail', [(1.72, .2 * hx, .19 * hy), (1.56, .19, .18), (1.44, .16, .15)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
     # Mantle over the left shoulder, hugging the chest and back down to the hip.

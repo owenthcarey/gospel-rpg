@@ -366,6 +366,10 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Leah's and Ruth's scarves · 2026-12-10
+
+Leah's and Ruth's head scarves sat a little behind their hair caps, so the bound hair, the puffs at the temples and the bun pushed out through them; from the play camera and in the conversation portraits the scarf read as a hood framing a head of hair. The scarf now wraps the whole crown with the hair cap inside it, the bun and temples are left off under it, and a thin fringe of hair shows beneath its edge above the brow. Reviewed in Blender from the front, side and above, and in the rebuilt portraits; both GLBs are about 4.4 KB smaller.
+
 ## The handle stays with the cart · 2026-12-10
 
 Opening the passage took the handle out of the traveller's hands and put it back on the bakehouse shelf, unseen, while the notice called it "back in its bracket"; the passage and the shelf also went on asking for the handle after the cart was moved. The handle now lies in the moved cart's bed, inside its own footprint so the measured way round it and the saved-crossing recoveries are unchanged, and the bakehouse shelf stands bare and says where the handle went. Both handle actions count as done once the passage is open. `tests/unit/examine.test.ts` checks that neither place asks for the handle again.
