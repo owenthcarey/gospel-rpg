@@ -366,6 +366,18 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Names written bare over the world · 2026-12-11
+
+The menus and the E prompt already wrote “Inspect Terrace marker”, but the label over the stones said “The terrace marker” and the “Within reach” card under the action said “The net cargo”. Both now use the menus' bare name; a name that is its own action, such as “Return to the lanes”, is written whole, and “More actions at the crossing plank” keeps its sentence. Labels are still renamed when a place's name changes, keyed on the stored name rather than the text shown. The label, label-input, examine, road, harbor, nearby-action and type-size specs pass on both projects.
+
+## The local map's destinations on a phone · 2026-12-11
+
+At 390×844 the destination list's two columns had rows squeezed to the list's capped height, so “Where the mended net hung · Simon has it now” ran straight into “Sea of Galilee”, with each marker centred on its whole entry. Rows now take their entry's full height and each marker sits level with its name. The map's “Sea of Galilee” is written level at 18 px rather than a tilted, synthetic-italic 21 px. The campaign-map, map-focus, minimap, moored-boat and life specs pass on both projects.
+
+## Story cards in the journal · 2026-12-11
+
+A story's next step was a blurred 16 px under its 18 px chapter summary, the working landing's two buttons touched edge to edge, and “No memories recorded for this story yet.” was 16 px among 12 px memories. The step is 18 px on desktop (large text keeps its own size), paired buttons stand 8 px apart, and the empty line takes the memories' small print. Into the Deep's card reads “Read Into the Deep transcript” as the other chapters' cards do, and its transcript's Bible link is 12 px. A font scan of all nine story pages is clean.
+
 ## A seat at the shoreline viewpoint · 2026-12-11
 
 Capernaum's “Shoreline viewpoint” named a patch of bare sand, though the reed landing and the cove lookout each have a seat of field stones facing the water. A `stone_seat` now stands beside it along the shore, with its own small obstacle, and Examine reads it as at the lake. The Capernaum navigation, harbor, examine, exploration and draw-budget specs pass on both projects.
