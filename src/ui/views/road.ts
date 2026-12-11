@@ -97,7 +97,7 @@ function roadProse(id: string, s: GameState): string {
     return 'A bench, a little shade and room beside the wall. You may rest here before or after the account at the gate.';
   if (id === 'nain-viewpoint')
     return s.road.chapter.stage === 'complete'
-      ? 'Your reflection is kept in the journal. The complete Gospel transcript remains available, and the road is still open.'
+      ? 'Your reflection is kept in the journal, and the whole account can be read again in its transcript. The road is open when you are ready.'
       : s.road.chapter.stage === 'witnessing'
         ? 'Your place in Luke’s account is kept. Resume where you left off.'
         : s.road.chapter.stage === 'aftermath'

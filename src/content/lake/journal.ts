@@ -87,7 +87,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-complete': original(
     'Peace, be still',
-    'I followed Mark’s account, returned to the cove and chose a memory. The four Gospel transcripts and all earlier places remain available.',
+    'I followed Mark’s account, returned to the cove and chose a memory. The lake lies calm now, and the boat waits to carry me back across.',
   ),
   'crossing-invitation': original('A sheltered way', joelRecollection),
   ...Object.fromEntries(

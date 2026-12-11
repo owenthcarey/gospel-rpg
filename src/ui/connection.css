@@ -113,13 +113,19 @@
   margin: 0.35rem 0;
   padding-left: 0.2rem;
 }
+/* The scene numbers keep to a size the pixel face draws crisply, the size of the scene names. */
+.replay-library li::marker {
+  font-size: 12px;
+}
 .replay-library button {
   width: 100%;
   text-align: left;
 }
 .journey-recap {
   color: var(--fg);
-  line-height: 1.6;
+  /* A size the pixel face draws crisply, as the panel leads are set; 16 px blurs it. */
+  font-size: 18px;
+  line-height: 1.3334;
 }
 .journey-recap ul {
   padding-left: 1.2rem;
