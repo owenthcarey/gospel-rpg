@@ -335,9 +335,7 @@ describe('Joel’s landmarks once studied, and the cove once reached', () => {
       return localLakePlaces(s).find((p) => p.id === id)?.role;
     };
     s.lake.trail.evidence = ['reeds'];
-    expect(role('galilee-water', 'lake-reeds')).toBe(
-      'Noted in your journal · The exposed shore',
-    );
+    expect(role('galilee-water', 'lake-reeds')).toBe('Noted in your journal · The exposed shore');
     expect(role('galilee-water', 'lake-split-rock')).toBe('Study the turning landmark');
     s.lake.trail.stage = 'not-started';
     expect(role('sheltered-cove', 'cove-shore')).toBe('Notice the inward landing');
