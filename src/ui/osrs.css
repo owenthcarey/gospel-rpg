@@ -2833,3 +2833,13 @@
     max-height: min(460px, max(240px, calc(100dvh - 400px)));
   }
 }
+
+/* On phones the story's own dialogue speaks at a neighbour's size, 18 px for the name, the
+   speech and the answers, rather than 15 px beside an 18 px neighbour. */
+@media (max-width: 699px) {
+  :root #ui .conversation-overlay .dialogue-main h2,
+  :root:not([data-text-size='large']) #ui .conversation-overlay .dialogue-text:not(.scripture),
+  :root:not([data-text-size='large']) #ui .conversation-overlay .dialogue-choices button {
+    font-size: 18px;
+  }
+}
