@@ -33,7 +33,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'house-viewpoint',
     verb: 'Listen',
     label: 'Witness Through the Roof',
-    notice: 'Mark 2:1–12 · Your place is saved at each scene.',
+    notice: 'Through the Roof · Mark 2:1–12',
     available: (s) => ['exploring', 'witnessing'].includes(s.campaign.roof.stage),
     requirement: 'Available during Chapter II. Neighborhood help is optional.',
     done: (s) => ['aftermath', 'complete'].includes(s.campaign.roof.stage),

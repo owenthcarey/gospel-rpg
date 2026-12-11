@@ -212,7 +212,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           speaker: 'A view across the water',
           subtitle: 'Resume the Gospel account',
           provenance: narration,
-          text: 'Your place in the narrated account has been kept. Return to the same scene whenever you are ready. Your traveler remains on shore while the presentation takes a closer view of the boats.',
+          text: 'Your place in the narrated account is kept, and you return to the same scene. Your traveler stays on the shore while the account takes a closer view of the boats.',
           choices: [
             {
               label: 'Resume the account on the lake',
