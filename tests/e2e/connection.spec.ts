@@ -262,7 +262,9 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   await expect(page.locator('.connection-stories')).toContainText('The way home');
   await act(page, 'recap');
   await expect(page.locator('.recap-memory')).toContainText(
-    info.project.name === 'chromium' ? 'Carry the welcome onward' : 'Remain awhile',
+    info.project.name === 'chromium'
+      ? 'The welcome carried onward'
+      : 'A while longer among neighbors',
   );
   contrast.recap = await readableContrast(page, '.journey-recap > p');
   contrast.recapHeading = await readableContrast(page, '.journey-recap h4');

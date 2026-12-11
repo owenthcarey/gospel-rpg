@@ -43,37 +43,46 @@ export function homeRole(id: string, s: GameState): string | undefined {
   if (!place) return;
   return s.connection.home.visits[place.visit] ? 'The way home · Visit again' : place.role;
 }
-export const homeChoices: Record<string, { title: string; text: string }> = {
+/** `choice` labels the button; `title` names the memory it leaves in the journal. */
+export const homeChoices: Record<string, { choice: string; title: string; text: string }> = {
   room: {
-    title: 'Remember making room',
+    choice: 'Remember making room',
+    title: 'Room for a stranger',
     text: 'A place can offer welcome before anyone arrives. I want to leave room for someone whose journey I do not yet know.',
   },
   company: {
-    title: 'Remember accepting company',
+    choice: 'Remember accepting company',
+    title: 'Company offered on the road',
     text: 'I have been a guest as often as a helper. On the road, I want to receive the company that is offered to me.',
   },
   listening: {
-    title: 'Remember listening',
+    choice: 'Remember listening',
+    title: 'Time to listen',
     text: 'The people I met had stories beyond the small part I heard. I want to make time to listen when our paths meet again.',
   },
   sharing: {
-    title: 'Remember what is at hand',
+    choice: 'Remember what is at hand',
+    title: 'What is already at hand',
     text: 'An ordinary table can begin with what is already near us. I want to notice what I can share without waiting for a perfect occasion.',
   },
   attention: {
-    title: 'Remember looking closely',
+    choice: 'Remember looking closely',
+    title: 'A familiar shore, looked at closely',
     text: 'The landing is familiar now, but the water keeps moving. I want familiarity to deepen my attention rather than end it.',
   },
   beginning: {
-    title: 'Remember beginning again',
+    choice: 'Remember beginning again',
+    title: 'A place to begin again',
     text: 'This shore was once the beginning of an unfamiliar road. I can begin again with the people and places I have come to know.',
   },
   onward: {
-    title: 'Carry the welcome onward',
+    choice: 'Carry the welcome onward',
+    title: 'The welcome carried onward',
     text: 'This part of my journey is complete. I will carry the welcome of these places onward: room on the road, a shared table, and a familiar shore. There are still paths to walk and people to visit.',
   },
   remain: {
-    title: 'Remain awhile',
+    choice: 'Remain awhile',
+    title: 'A while longer among neighbors',
     text: 'This part of my journey is complete, and I choose to remain awhile. The road and lake will still be here. Today there is time for the people nearby and the work I left unfinished.',
   },
 };
@@ -82,12 +91,20 @@ export const homeJournal: Record<string, { title: string; text: string; referenc
     ...HOME_VISITS.flatMap((visit) =>
       HOME_CHOICES[visit].map((choice) => [
         'home-' + visit + '-' + choice,
-        { ...homeChoices[choice]!, reference: 'Original traveler memory · The way home' },
+        {
+          title: homeChoices[choice]!.title,
+          text: homeChoices[choice]!.text,
+          reference: 'Original traveler memory · The way home',
+        },
       ]),
     ),
     ...(['onward', 'remain'] as const).map((choice) => [
       'home-reflection-' + choice,
-      { ...homeChoices[choice]!, reference: 'Original traveler memory · The way home' },
+      {
+        title: homeChoices[choice]!.title,
+        text: homeChoices[choice]!.text,
+        reference: 'Original traveler memory · The way home',
+      },
     ]),
   ]);
 export function homeAvailable(s: GameState): boolean {

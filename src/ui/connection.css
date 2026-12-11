@@ -13,6 +13,11 @@
   gap: 0.85rem;
   margin: 1rem 0;
 }
+/* Nothing on the way or in hand: a paragraph's space before the story list, not a section's. */
+.recap-details:empty {
+  display: block;
+  margin: 0.9rem 0 0;
+}
 .connection-stories article,
 .recap-details article,
 .replay-library section {
