@@ -2361,10 +2361,11 @@
   display: none;
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* Clear of the run orb (214px in from the edge), so a rising drop never crosses its count. */
   :root #ui .gain-drops {
     position: fixed;
     top: 150px;
-    right: 196px;
+    right: 222px;
     z-index: 5;
     display: flex;
     flex-direction: column;
