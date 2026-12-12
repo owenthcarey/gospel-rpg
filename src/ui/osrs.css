@@ -2536,12 +2536,13 @@
   display: block;
   margin-top: 2px;
   color: #ffff00;
-  font-size: 14px;
+  /* Whole-pixel sizes for the pixel face, as the rest of the tab is set. */
+  font-size: 18px;
 }
 :root #ui .logout-panel .logout-place small {
   display: block;
   color: #c8b28a;
-  font-size: 11px;
+  font-size: 12px;
 }
 :root #ui .logout-panel .logout-button:hover,
 :root #ui .logout-panel .logout-button:focus-visible {
