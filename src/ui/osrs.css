@@ -873,7 +873,7 @@
 }
 :root #ui .story-register [data-story-status='available'] h3,
 :root #ui .story-register [data-story-status='available'] .status-pill {
-  color: #ff3a2a;
+  color: #ff4a3a;
 }
 :root #ui .story-register [data-story-status='in-progress'] h3,
 :root #ui .story-register [data-story-status='in-progress'] .status-pill {
@@ -891,7 +891,7 @@
 :root #ui .opportunity .quest-state {
   background: #120d08;
   border-color: #8d7049;
-  color: #ff3a2a;
+  color: #ff4a3a;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   text-shadow: 0.0834em 0.0834em 0 #000;
@@ -1350,7 +1350,8 @@
   color: #00ff00;
 }
 :root .music-list .unheard {
-  color: #ff3a2a;
+  /* The classic red, lifted just enough for 4.6:1 on the list's dark ground. */
+  color: #ff4a3a;
 }
 :root .music-list .current::before {
   content: '♪ ';
@@ -1372,7 +1373,7 @@
   box-shadow: none;
 }
 :root #ui .run-orb-energy {
-  color: color-mix(in srgb, #00ff00 calc(var(--run-energy) * 100%), #ff3a2a);
+  color: color-mix(in srgb, #00ff00 calc(var(--run-energy) * 100%), #ff4a3a);
   text-shadow: 1px 1px 0 #000;
   background: #1f1a13;
   border: 1px solid #000;
