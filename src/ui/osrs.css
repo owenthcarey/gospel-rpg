@@ -3027,3 +3027,16 @@
 :root #ui .dialogue-text.reveal {
   animation: none;
 }
+
+/*
+ * The journal keeps one size from tab to tab, as a classic interface window does: a short
+ * page leaves room below it rather than drawing the frame in, and a long one scrolls inside.
+ */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay > .panel:has(> .panel-body.journal-reading) {
+    height: 90dvh;
+  }
+  :root #ui #overlay > .panel > .panel-body.journal-reading {
+    flex: 1 1 auto;
+  }
+}
