@@ -90,7 +90,7 @@ test('the controls list names only the controls the device has', async ({ page, 
   await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
   // The Music and Rest tabs stand only in the desktop frame; elsewhere Settings holds them.
   const frame = rows.filter({ hasText: 'Music tab' }),
-    settings = rows.filter({ hasText: 'Music, sound and saved journeys' });
+    settings = rows.filter({ hasText: 'Music, sound, saved journeys and rest' });
   await expect(isMobile ? frame : settings).toBeHidden();
   await expect(isMobile ? settings : frame).toBeVisible();
 });

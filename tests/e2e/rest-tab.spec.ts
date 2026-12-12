@@ -49,3 +49,21 @@ test('the Rest tab saves the journey and returns to the title, ready to continue
   expect(after.position).toEqual(before.position);
   expect({ ...after, playTime: before.playTime }).toEqual(before);
 });
+
+/** Without the desktop frame's Rest tab a phone had no way to set the journey down. */
+test('a phone rests from Settings, and the desktop frame leaves that to its Rest tab', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const rest = page.getByRole('dialog').getByRole('button', { name: 'Rest for now' });
+  if (!isMobile) {
+    await expect(rest).toBeHidden();
+    return;
+  }
+  await Promise.all([page.waitForEvent('load'), rest.click()]);
+  await expect(page.getByRole('button', { name: 'Continue your journey' })).toBeVisible();
+});

@@ -2475,7 +2475,8 @@
   }
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  :root #ui .controls-list > .compact-only {
+  :root #ui .controls-list > .compact-only,
+  :root #ui .settings-rest {
     display: none;
   }
 }

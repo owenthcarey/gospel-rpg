@@ -1998,9 +1998,20 @@ kbd {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+/* Without the desktop frame's Rest tab, Settings is where a journey is set down. */
+.settings-rest {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 18px;
+}
 .new-journey {
   margin-top: 22px;
   font-size: 12px;
+}
+.settings-rest + .new-journey {
+  display: block;
+  margin: 14px auto 0;
 }
 .controls-list {
   margin: 0;
