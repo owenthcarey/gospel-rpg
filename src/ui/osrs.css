@@ -2805,7 +2805,7 @@
     text-shadow: 1px 1px #21170b;
   }
   :root #ui .nearby-choices button:hover:not(:disabled) {
-    background: var(--stone-grain), #7a613d;
+    background: var(--stone-grain), #725a38;
     box-shadow: var(--bevel-raised);
   }
   :root #ui .nearby-choices button small {

@@ -507,7 +507,8 @@
   text-shadow: 1px 1px #21170b;
 }
 :root .nearby-action:hover {
-  background: #7a613d;
+  /* Lighter than at rest, while its yellow still reads at 5:1. */
+  background: #725a38;
 }
 /* The name takes its colour from the classic menus: yellow for people, cyan for places. */
 :root .nearby-action .nearby-name.is-person {
