@@ -25,10 +25,10 @@ export interface Interactable extends Point {
 }
 /** A name that is already an action, such as Return to the lanes, takes no verb before it. */
 export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
-/** The verb the menus and prompts share: Talk-to a person, Inspect an object, Visit a place. */
 /** A place's name inside a sentence, its leading article lowercased: "Continue to the roadside farm". */
 export const inSentence = (name: string) =>
   name.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+/** The verb the menus and prompts share: Talk-to a person, Inspect an object, Visit a place. */
 export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
   namesAction(name)
     ? ''
