@@ -1549,7 +1549,7 @@ export class Interface {
     // Without animation (reduced motion or none supported) the drop still leaves.
     setTimeout(remove, 2400);
   }
-  /** A score heard for the first time on this device is announced in the chatbox. */
+  /** A tab lights while something new waits in it, as a classic tab flashes. */
   private flashTab(action: 'journal' | 'inventory', on: boolean): void {
     this.root
       .querySelector<HTMLElement>(`.toolbar [data-action="${action}"]`)
@@ -1666,6 +1666,7 @@ export class Interface {
     this.heardTracks = new Set(ids);
     if (this.musicOpen) this.renderMusic();
   }
+  /** A score heard for the first time on this device is announced in the chatbox. */
   musicUnlocked(title: string): void {
     this.messageHistory.add(`You have unlocked a new music track: ${title}.`, 'memory', true);
     this.drop('music', '+1 Track');
