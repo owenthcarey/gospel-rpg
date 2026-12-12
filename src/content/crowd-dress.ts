@@ -131,7 +131,7 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
 /**
  * The people met on the road, the harbor and the lake who are drawn on a neighbor's model.
  * Each wears clothes of their own, and their portrait (`portraits/<id>.webp`) shows them, so
- * Tamar is not Ruth again, nor Dalia Miriam beside her on the same shore.
+ * Tamar is not Ruth again, nor Dalia at the cove Miriam.
  */
 export const OWN_DRESSES: Readonly<Record<string, { asset: AssetId; dress: Dress }>> = {
   tamar: { asset: 'ruth', dress: { robe: OLIVE, mantle: LINEN } },
