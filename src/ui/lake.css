@@ -6,6 +6,10 @@
 .panel .crossing-evidence h4 {
   scroll-margin-top: 1rem;
 }
+/* Room beneath the recollection's heading for the focus ring it takes when reviewed. */
+.panel .crossing-evidence > h3 {
+  margin-bottom: 6px;
+}
 .crossing-observations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
