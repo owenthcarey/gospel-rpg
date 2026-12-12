@@ -3051,3 +3051,18 @@
     flex: 1 1 auto;
   }
 }
+
+/* Way Pixel draws crisply only where its 12-pixel em lands on whole pixels. The route bar sat at
+   12.48px on phones and 11px on a landscape phone, and the landing's and spring channel's plan
+   notes at 14.4 and 12.8px: sizes no screen draws cleanly. Each takes the panel's small print,
+   and the plan notes grow to 18px with large text as their neighbours do. */
+:root #ui #travel-status,
+:root #ui #travel-status button {
+  font-size: 12px;
+}
+:root #ui :is(.harbor-plan, .channel-plan) figcaption {
+  font-size: 12px;
+}
+:root[data-text-size='large'] #ui :is(.harbor-plan, .channel-plan) figcaption {
+  font-size: 18px;
+}
