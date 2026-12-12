@@ -317,7 +317,7 @@ export class World {
   private cadence = new PausedCadence();
   private cameraAspectScale = 1;
   /** A short, wide phone keeps its prompts and chat in the lower part of the screen. */
-  private shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
+  private shortLandscape?: MediaQueryList;
   private position: Point = { x: -1, z: -3 };
   private cleanup: (() => void)[] = [];
 
@@ -1770,16 +1770,18 @@ export class World {
    * screen centres its traveler above the chatbox. Work and conversation views frame their own.
    */
   private frameAboveHud(): void {
+    const offset = this.camera.targetScreenOffset;
+    if (!offset) return;
+    this.shortLandscape ??= globalThis.matchMedia?.('(min-width: 480px) and (max-height: 420px)');
     const lift =
-      this.shortLandscape.matches &&
+      this.shortLandscape?.matches &&
       this.layout &&
       !this.layout.inside &&
       !this.workView?.active &&
       !this.conversationView?.active
         ? 0.09
         : 0;
-    this.camera.targetScreenOffset.y =
-      lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
+    offset.y = lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
   }
   resetCamera(): void {
     if (this.workView?.active) {
