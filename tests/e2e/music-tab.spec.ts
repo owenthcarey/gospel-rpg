@@ -27,10 +27,15 @@ test('the Music tab replays heard scores beside the world without opening Settin
   await expect(panel).toBeVisible();
   await expect(tab).toHaveAttribute('aria-expanded', 'true');
   await expect(panel.locator('.music-now')).toHaveText('Playing: First Light on the Water');
-  // Heard scores are buttons; scores still ahead are plain red names.
+  // Heard scores play; scores still ahead stay red and say in the chatbox where they are heard.
   const tracks = panel.locator('.music-track');
   await expect(tracks).toHaveCount(2);
   await expect(panel.locator('.music-list li.unheard')).toHaveCount(7);
+  await panel.locator('.music-locked[data-value="olive-path"]').click();
+  await expect(page.locator('.chat-log')).toContainText(
+    'You have not heard this music yet. It plays along the Galilean road.',
+  );
+  await expect(panel.locator('.music-now')).toHaveText('Playing: First Light on the Water');
   await tracks.nth(1).click();
   await expect(panel.locator('.music-now')).toHaveText('Playing: Lanterns in the Lanes');
   await expect(tracks.nth(1)).toHaveAttribute('aria-pressed', 'true');

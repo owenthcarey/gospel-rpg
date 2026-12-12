@@ -9,6 +9,21 @@ export interface AudioCue {
   track: TrackId;
   ambience: Soundscape;
 }
+/**
+ * Where each score is first heard, read in the chatbox when a track still ahead is chosen,
+ * as the classic music list answers a locked tune.
+ */
+export const trackPlaces: Record<TrackId, string> = {
+  'first-light': 'on the Capernaum shore',
+  'lantern-lanes': 'in the lanes of Capernaum',
+  'bread-and-embers': 'in Hannah’s bakehouse',
+  'olive-path': 'along the Galilean road',
+  'small-sails': 'out on the lake',
+  'open-door': 'in the gathering house',
+  'at-the-gate': 'at the gate of Nain',
+  'gathering-wind': 'when a storm rises on the lake',
+  'a-great-calm': 'in the sheltered cove',
+};
 export const regionAudio: Record<RegionId, AudioCue> = {
   capernaum: { track: 'first-light', ambience: 'shore' },
   'capernaum-lanes': { track: 'lantern-lanes', ambience: 'village' },

@@ -23,7 +23,7 @@ export function musicList(
       const state = `${heard.has(id) ? 'heard' : 'not yet heard'}${id === current ? ', playing' : ''}`;
       const item = heard.has(id)
         ? `<button class="music-track" data-action="music-play" data-value="${id}" aria-pressed="${id === current}">${escapeHtml(t.title)}<span class="sr-only"> · ${state}</span></button>`
-        : `${escapeHtml(t.title)}<span class="sr-only"> · ${state}</span>`;
+        : `<button class="music-locked" data-action="music-locked" data-value="${id}">${escapeHtml(t.title)}<span class="sr-only"> · ${state}</span></button>`;
       return `<li class="${heard.has(id) ? 'heard' : 'unheard'}${id === current ? ' current' : ''}">${item}</li>`;
     })
     .join('');

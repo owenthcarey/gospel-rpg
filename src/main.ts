@@ -41,7 +41,7 @@ import { MusicUnlocks } from './audio/unlocks';
 import { emote } from './content/emotes';
 import { heldReturn } from './game/life/objectives';
 import { FRESH_RUN, type RunState } from './game/run';
-import { cueForState, journeyTracks } from './content/audio/cues';
+import { cueForState, journeyTracks, trackPlaces } from './content/audio/cues';
 import { musicTracks, type TrackId } from './content/audio/music';
 import { leavePresentationEvent } from './game/presentation';
 import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game/commands';
@@ -905,6 +905,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       else await showSettings();
       break;
     }
+    case 'music-locked':
+      // A score still ahead answers in the chatbox with where it is first heard.
+      if (value && value in trackPlaces) {
+        audio.play('click');
+        ui.examine(`You have not heard this music yet. It plays ${trackPlaces[value as TrackId]}.`);
+      }
+      break;
     case 'music':
       audio.play('click');
       ui.toggleMusic();

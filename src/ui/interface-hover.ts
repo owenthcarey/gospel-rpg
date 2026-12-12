@@ -10,7 +10,7 @@ export function interfaceHover(target: Element): { verb: string; item?: string }
   // first text is its title; the hidden heard/playing state follows it.
   const emote = target.closest<HTMLElement>('.emote-grid button');
   if (emote?.textContent?.trim()) return { verb: emote.textContent.trim() };
-  const track = target.closest<HTMLElement>('.music-panel .music-track');
+  const track = target.closest<HTMLElement>('.music-panel :is(.music-track, .music-locked)');
   const title = track?.childNodes[0]?.textContent?.trim();
   if (title) return { verb: title };
   // A click on the minimap walks, or steers the boat, so it reads as the ground does.
