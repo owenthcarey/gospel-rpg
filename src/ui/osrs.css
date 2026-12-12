@@ -3067,3 +3067,13 @@
 :root[data-text-size='large'] #ui :is(.harbor-plan, .channel-plan) figcaption {
   font-size: 18px;
 }
+/* A marker's detail study: its caption in the same small print as the plans' notes, and the
+   journal note beneath at the size of the description it follows, rather than 12.8 and 16px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .marker-study figcaption {
+    font-size: 12px;
+  }
+  :root #ui .remembered-detail {
+    font-size: 18px;
+  }
+}
