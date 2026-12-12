@@ -775,6 +775,11 @@
 :root .secondary-button[aria-pressed='true'] .icon {
   color: #ffe08a;
 }
+/* The chapter card's tan stone button sits on the dark HUD, whose gold accent all but
+   vanishes on tan; its arrow takes the label's ink. */
+:root .quest-card > .secondary-button .icon {
+  color: inherit;
+}
 :root .text-button {
   font-size: 12px;
   font-weight: 700;
