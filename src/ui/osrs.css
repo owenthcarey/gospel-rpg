@@ -704,19 +704,24 @@
   background: #000;
   gap: 0;
 }
+/* The name stands over its subtitle, as in the title card's lockup the loading gives way to. */
 :root #loading .loading-mark {
+  order: -3;
   width: 44px;
   height: 44px;
   margin-bottom: 8px;
   color: #f2c84b;
 }
 :root #loading .eyebrow {
+  order: -1;
+  margin: 0 0 18px;
   color: #ff981f;
   letter-spacing: 0.12em;
   text-shadow: 1px 1px 0 #000;
 }
 :root #loading h1 {
-  margin: 4px 0 18px;
+  order: -2;
+  margin: 4px 0 6px;
   font: 700 36px/1 var(--font-display);
   color: #f2c84b;
   text-shadow: 3px 3px 0 #2a1c08;
