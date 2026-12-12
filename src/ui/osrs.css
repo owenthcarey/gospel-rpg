@@ -962,6 +962,7 @@
 :root #ui .transcript-beat p:not(.caption-source),
 :root #ui .transcript-beat blockquote,
 :root #ui .home-encounter blockquote,
+:root #ui .home-encounter .closing-memory,
 :root #ui .road-evidence blockquote,
 :root #ui .summary-account p,
 :root .cold-open-text,

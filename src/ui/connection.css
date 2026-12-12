@@ -94,7 +94,11 @@
   display: grid;
   gap: 0.6rem;
 }
+/* The traveler's closing words read as the remembered choice above them does, with room before
+   the button that follows. */
 .closing-memory {
+  margin: 0 0 1rem;
+  font-size: 1.05em;
   padding: 1rem 1.1rem;
   background: var(--parch-0);
   color: #2c3a2c;
