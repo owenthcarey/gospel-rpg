@@ -49,7 +49,7 @@ export interface Wardrobe {
   parts: Partial<Record<Part, Match>>;
   /** The first is the model as built; the rest are everyday undyed and plant-dyed wools. */
   dresses: readonly Dress[];
-  /** The model as built is too like someone else in the scene, so no one wears it. */
+  /** The model as built is someone else in the scene, or too like them, so no one wears it. */
   rebuilt?: boolean;
   /**
    * The model is a named person's, standing in for others in a crowd. Only the crowd's
@@ -59,7 +59,10 @@ export interface Wardrobe {
 }
 
 export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
+  // Ezra is the villager as built, so none of the neighbors who share his model wears his
+  // clothes: a crowd on his shore never holds his double.
   villager: {
+    rebuilt: true,
     parts: {
       robe: match(UMBER, [0.585, 0.618], [0.34, 0.42]),
       mantle: FLAX_CLOTH,
@@ -73,6 +76,10 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: SLATE, mantle: FLAX, hair: [0.12, 0.09, 0.06] },
       // Fawn, undyed wool, under an umber mantle, grey-haired.
       { robe: FAWN, mantle: UMBER, hair: GREY_HAIR },
+      // Tan under linen, black-haired.
+      { robe: TAN, mantle: LINEN, hair: [0.045, 0.038, 0.032] },
+      // Ochre under flax, his hair and beard brown.
+      { robe: OCHRE, mantle: FLAX, hair: BROWN_HAIR },
     ],
   },
   // The four who carry the mat to the roof and the bier out of Nain: Mark's four are told

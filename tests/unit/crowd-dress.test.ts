@@ -109,9 +109,9 @@ describe('The dresses of the people in a crowd', () => {
       const numbered = crowd.map((name) => Number(/\d+$/.exec(name)?.[0] ?? NaN));
       for (let i = 1; i < crowd.length; i++)
         if (numbered[i] === numbered[i - 1]! + 1) expect(worn[i], crowd[i]).not.toBe(worn[i - 1]);
-      // A named person's model never wears that person's clothes in a crowd, nor a bearer the
-      // flax and linen that make him Jesus's double.
-      if (asset !== 'villager') expect(worn, asset).not.toContain(0);
+      // A named person's model never wears that person's clothes in a crowd (Ezra's included,
+      // for he is the villager as built), nor a bearer the flax and linen of Jesus's double.
+      expect(worn, asset).not.toContain(0);
     }
   });
 
