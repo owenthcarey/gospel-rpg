@@ -2238,7 +2238,9 @@ export class Interface {
     const sailing = this.currentState?.region === 'galilee-water';
     // Rows marked desktop name keys, tabs or a right click that a touch screen does not have. A
     // control named as a pair reads one way under a mouse and the other under a finger.
-    const rows: [string | [string, string], string, 'desktop'?][] = [
+    // 'desktop' rows need keys or a mouse; 'frame' rows name the classic frame's own tabs, and
+    // 'compact' rows say where the other layouts keep what those tabs hold.
+    const rows: [string | [string, string], string, ('desktop' | 'frame' | 'compact')?][] = [
       [
         sailing ? ['Click open water', 'Tap open water'] : ['Click the ground', 'Tap the ground'],
         sailing ? 'Steer to a point' : 'Walk to a place',
@@ -2253,8 +2255,9 @@ export class Interface {
       ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],
-      ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'desktop'],
-      ['Rest tab', 'Save and return to the title', 'desktop'],
+      ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'frame'],
+      ['Rest tab', 'Save and return to the title', 'frame'],
+      ['Settings', 'Music, sound and saved journeys', 'compact'],
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
       ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
       [
@@ -2287,7 +2290,7 @@ export class Interface {
       this.panelShell(
         'Find your own pace',
         'A LITTLE GUIDANCE',
-        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ' class="desktop-only"' : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
+        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ` class="${only}-only"` : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
       ),
     );
   }

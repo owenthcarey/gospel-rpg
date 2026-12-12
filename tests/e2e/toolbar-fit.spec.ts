@@ -88,6 +88,11 @@ test('the controls list names only the controls the device has', async ({ page, 
   if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
   else for (const key of await keys.all()) await expect(key).toBeVisible();
   await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
+  // The Music and Rest tabs stand only in the desktop frame; elsewhere Settings holds them.
+  const frame = rows.filter({ hasText: 'Music tab' }),
+    settings = rows.filter({ hasText: 'Music, sound and saved journeys' });
+  await expect(isMobile ? frame : settings).toBeHidden();
+  await expect(isMobile ? settings : frame).toBeVisible();
 });
 
 /** In a 1024px desktop window the top notice ran over the time of day beside the minimap. */
