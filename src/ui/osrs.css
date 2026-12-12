@@ -103,6 +103,10 @@
     top: 4px;
     right: 4px;
   }
+  /* The compass sits on the map's rim, whole: the shared -9px offset left its top off-screen. */
+  :root #ui .minimap-compass {
+    top: -3px;
+  }
   :root #ui .minimap-open {
     position: absolute;
     left: -10px;
