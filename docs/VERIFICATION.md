@@ -366,6 +366,10 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Drops beside the orb, and the next stop keyed · 2026-12-11
+
+Gain drops rose from 196px in from the right edge, so on a story's completion "+1 Memory" crossed the run orb's energy count, whose left edge sits 214px in at every width. The drops now rise from 222px in and pass beside the orb. The local map drew the tracked story's next stop with a pale ring that its legend never named; while the place holds that stop the legend now keys it as Next stop, and it wraps to a second line on a 390px phone. Checked at 1440 by 900 mid-rise on the completion scroll and on the farm's map; `tests/e2e/story-scroll.spec.ts`, `tests/e2e/tab-flash.spec.ts` and the three map specs pass.
+
 ## One figure on the Emotes tab · 2026-12-11
 
 The fourteen emote icons were a mix: a hand for Wave, a lone head for Think, Beckon, Yes and No, an ear for Listen, a green tick for Agree and a speech bubble for Explain, beside the odd small figure. Each is now the same 16-pixel figure in the traveler's teal, with dark hair, a face, a robe shaded on one side, a tan sash and sandals, drawn in its pose; a speech bubble, a tick, a question mark and small motion marks stay beside the figure where the pose alone would not say it. A darker teal joins the icon palette for the robe's shaded side. Checked on the desktop frame and a 390 px phone; `tests/unit/pixel-icons.test.ts` holds the grids to known palette letters, and `tests/e2e/emotes.spec.ts` passes.
