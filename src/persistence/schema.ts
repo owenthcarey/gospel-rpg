@@ -61,13 +61,15 @@ export function makeSave(state: GameState): SaveFile {
 
 /** Treat both IndexedDB records and uploaded JSON as untrusted input. */
 export function parseSave(raw: unknown): SaveFile {
-  // Some other file altogether, rather than a journey whose record is damaged.
-  if (!record(raw) || typeof raw.version !== 'number' || !record(raw.state))
-    throw new SaveError('This file is not a valid journey save.');
+  if (!record(raw)) throw new SaveError('This file is not a valid journey save.');
+  // A newer game may shape its save in ways this one cannot read, so its version speaks first.
   if (typeof raw.version === 'number' && raw.version > SAVE_VERSION)
     throw new SaveError(
       'This save is from a newer version of The Way. Update the game before importing it.',
     );
+  // Some other file altogether, rather than a journey whose record is damaged.
+  if (typeof raw.version !== 'number' || !record(raw.state))
+    throw new SaveError('This file is not a valid journey save.');
   if (raw.version === 1 && record(raw.state)) {
     raw = {
       ...raw,
