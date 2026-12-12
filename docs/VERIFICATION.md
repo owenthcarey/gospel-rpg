@@ -366,6 +366,14 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## One figure on the Emotes tab · 2026-12-11
+
+The fourteen emote icons were a mix: a hand for Wave, a lone head for Think, Beckon, Yes and No, an ear for Listen, a green tick for Agree and a speech bubble for Explain, beside the odd small figure. Each is now the same 16-pixel figure in the traveler's teal, with dark hair, a face, a robe shaded on one side, a tan sash and sandals, drawn in its pose; a speech bubble, a tick, a question mark and small motion marks stay beside the figure where the pose alone would not say it. A darker teal joins the icon palette for the robe's shaded side. Checked on the desktop frame and a 390 px phone; `tests/unit/pixel-icons.test.ts` holds the grids to known palette letters, and `tests/e2e/emotes.spec.ts` passes.
+
+## Arrows drawn in the label's colour · 2026-12-11
+
+The satchel's errand button (Find the net, Find Miriam, Find Simon) drew its arrow in the parchment's dark brown on the dark stone, where it could not be seen, and the chapter card's tan button drew its arrow in the HUD's pale gold, a contrast of 2.1. Both arrows now take the label's own colour. A scan of every visible icon against its background on the world, the journal's tabs, settings, a scene and a conversation finds none under 3:1.
+
 ## Work named in the sentence · 2026-12-11
 
 Eliab's places read “Approach The working landing” and “Approach Marks on the landing”, and the spring channel's read “Approach entry” and “Approach turn”. They now read “Approach the working landing”, “Approach the marks on the landing” and “Approach the bending channel”. The channel's plan, its list and its buttons all call the turning section Bending, and the list lost the stray space flex put before each colon. Eliab's help and his list of places are now one plain fold at every width, not a pale card beside a bare disclosure. On desktop, the plank's status, the channel's ends and note, the help and the resting place's note and supply names (Mat, Water and Screen, as the work panel has them) are set in crisp 12 px. The font scan of Eliab's dialogue and both inspections is clean. The harbor, galilee, spring-inspection, hud-input and classic-interface specs pass on both projects, and the spring plan's unit test reads the new tile names.
