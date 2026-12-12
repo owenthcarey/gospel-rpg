@@ -1666,11 +1666,22 @@ export class Interface {
     this.heardTracks = new Set(ids);
     if (this.musicOpen) this.renderMusic();
   }
-  /** A score heard for the first time on this device is announced in the chatbox. */
+  /**
+   * A score heard for the first time on this device is celebrated in the chatbox, kept in
+   * Messages and read out, since no other notice names it.
+   */
   musicUnlocked(title: string): void {
-    this.messageHistory.add(`You have unlocked a new music track: ${title}.`, 'memory', true);
+    const line = `You have unlocked a new music track: ${title}.`;
+    this.messageHistory.add(line, 'memory', true, false);
     this.drop('music', '+1 Track');
     this.renderChat();
+    this.unreadMessages = Math.min(40, this.unreadMessages + 1);
+    this.updateMessageCount();
+    const announcer = this.root.querySelector<HTMLElement>('.chat-announcer');
+    if (announcer) {
+      announcer.textContent = '';
+      requestAnimationFrame(() => (announcer.textContent = line));
+    }
   }
   /** The classic completion scroll: a passing celebration that never takes focus or input. */
   storyComplete(title: string, points: number): void {
