@@ -32,6 +32,16 @@ test('right-clicking a satchel item offers Examine and Cancel and returns focus'
   await expect(menu).toHaveCount(0);
   await expect(page.locator('#satchel-inspection')).toContainText('Barley loaves');
   await expect(item).toHaveAttribute('aria-pressed', 'true');
+  // The examined item shows pixel for pixel, as its slot does, and inside its frame.
+  const art = await page.locator('.satchel-inspection-art').evaluate((frame) => {
+    const box = frame.getBoundingClientRect(),
+      sprite = frame.querySelector('img')!.getBoundingClientRect();
+    return {
+      width: sprite.width,
+      inside: sprite.left >= box.left && sprite.right <= box.right && sprite.bottom <= box.bottom,
+    };
+  });
+  expect(art).toEqual({ width: 64, inside: true });
 });
 
 /**

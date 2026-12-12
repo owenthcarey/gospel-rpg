@@ -1114,15 +1114,22 @@
     gap: 10px;
     padding: 10px;
   }
+  /* The examined item shows pixel for pixel, as its slot does: at 56px the nearest-neighbour
+     scale dropped every eighth row and broke its one-pixel outline. */
   :root #ui .satchel-surface .satchel-inspection {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 66px minmax(0, 1fr);
     min-height: 0;
   }
   :root #ui .satchel-surface .satchel-inspection-art,
   :root #ui .satchel-surface .satchel-carried .item-art {
-    width: 58px;
-    height: 62px;
-    padding: 3px;
+    width: 66px;
+    height: 66px;
+    padding: 0;
+  }
+  :root #ui .satchel-surface .satchel-inspection-art .satchel-sprite,
+  :root #ui .satchel-surface .satchel-carried .item-art .satchel-sprite {
+    width: 64px;
+    height: 64px;
   }
   /* With nothing to examine, the tab says so in its own orange words on the stone, as Rest
      does, rather than on a parchment card. */
@@ -1210,6 +1217,14 @@
     width: 46px;
     height: 46px;
     padding: 2px;
+  }
+  /* The slot beside the name is too small for the item whole, so it shows at exactly half,
+     where smooth scaling averages each 2×2 block and keeps the outline unbroken; at 56px it
+     spilled past the slot's frame. */
+  :root #ui .satchel-surface .satchel-carried .carried-object .item-art .satchel-sprite {
+    width: 32px;
+    height: 32px;
+    image-rendering: auto;
   }
   :root #ui .satchel-surface .satchel-carried .carried-object > div > h3 {
     min-height: 31px;
@@ -2862,6 +2877,18 @@
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
+}
+/* In the classic frame the heading has room for the prop pixel for pixel, as the satchel's
+   slots show it; at 48px every fourth row of the 64px picture was dropped. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .context-item-art {
+    width: 64px;
+    height: 64px;
+  }
+  :root #ui .context-item-art .satchel-sprite {
+    width: 64px;
+    height: 64px;
+  }
 }
 
 /* The local map kept its full square on a laptop's 768px screen and pushed its own key below the
