@@ -8,7 +8,7 @@ export interface JournalEntry {
 export const roofReflections: Record<RoofReflection, JournalEntry> = {
   welcome: {
     title: 'A doorway with room',
-    text: 'I remember the doorway and the people around it. In the imagined neighborhood beyond the account, I want to notice who has found a place and who is still waiting to be welcomed.',
+    text: 'I remember the doorway and the people around it. Among my neighbors, I want to notice who has found a place and who is still waiting to be welcomed.',
   },
   persistence: {
     title: 'Those who stayed together',
@@ -26,7 +26,7 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
   },
   oven: {
     title: 'The work before the bread',
-    text: 'Hannah’s oven is warm, and the loaves on the shelf have a place to go. The bakehouse and its daily work are imagined for this neighborhood.',
+    text: 'Hannah’s oven is warm, and the loaves on the shelf have a place to go.',
   },
   'roof-beams': {
     title: 'Above the room',
@@ -35,7 +35,7 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
   },
   water: {
     title: 'A place to fill a jug',
-    text: 'Neighbors come to the water point carrying different things: an empty vessel, a question, a moment to spare. This meeting place is an imagined part of Capernaum.',
+    text: 'Neighbors come to the water point carrying different things: an empty vessel, a question, a moment to spare.',
   },
   lane: {
     title: 'The longer way',
@@ -49,16 +49,16 @@ export const neighborNotes: Record<NeighborNote, JournalEntry> = {
 export const campaignJournal: Record<string, JournalEntry> = {
   'roof-invitation': {
     title: 'Some days later',
-    text: 'After the morning beside the lake, my imagined journey continues into Capernaum’s lanes. Mark tells of Jesus returning to Capernaum after some days. There is a gathering house to visit and a neighborhood to know.',
+    text: 'After the morning beside the lake, my journey continues into Capernaum’s lanes. Mark tells of Jesus returning to Capernaum after some days. There is a gathering house to visit and a neighborhood to know.',
     reference: 'Mark 2:1–12',
   },
   'roof-after-ruth': {
     title: 'Company in the courtyard',
-    text: 'Ruth and I spoke in the imagined courtyard after the Gospel account. She made room for a moment of company without asking me to explain everything I had seen.',
+    text: 'Ruth and I spoke in the courtyard after the Gospel account. She made room for a moment of company without asking me to explain everything I had seen.',
   },
   'roof-after-hannah': {
     title: 'The ordinary work continues',
-    text: 'Hannah spoke about the bread still to share and the people still to welcome. Our conversation belongs to the original aftermath, alongside Mark’s account.',
+    text: 'Hannah spoke about the bread still to share and the people still to welcome. Her ordinary work went on, as it does.',
   },
   'roof-after-house': {
     title: 'An open room',
@@ -66,7 +66,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'roof-complete': {
     title: 'Through the Roof',
-    text: 'I have witnessed the account, returned to the neighborhood and chosen a reflection. Capernaum’s lanes, the bakehouse and the shore remain open to me.',
+    text: 'I have witnessed the account, returned to the neighborhood and chosen a reflection. The lanes, the bakehouse and the shore are all close by.',
     reference: 'Mark 2:1–12',
   },
   'walk-invitation': {
@@ -83,7 +83,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'walk-gate': {
     title: 'Room in the passage',
-    text: 'I borrowed the handcart handle, moved the empty cart aside and returned the handle to its bracket. The narrow passage is open now.',
+    text: 'I borrowed the handcart handle from the bakehouse, fitted it to the empty cart and drew the cart aside to the wall, then laid the handle in its bed. The narrow passage is open now.',
   },
   'walk-arrived': {
     title: 'At the courtyard together',
@@ -91,7 +91,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'walk-complete': {
     title: 'Good company on the way',
-    text: 'Our walk is remembered. Amos will remain in the courtyard, glad to see a familiar face.',
+    text: 'Amos and I sat a while in the courtyard before I went on. He stays in the shade by the wall, glad to see a familiar face.',
   },
   'table-invitation': {
     title: 'A table for neighbors',

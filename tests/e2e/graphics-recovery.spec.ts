@@ -385,8 +385,12 @@ test('paused collection choices retain the conversation while reading and keyboa
     await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
     await expect(bread).toBeDisabled();
     await page.keyboard.press('2');
+    // The traveler asks aloud first, then Miriam answers.
+    await expect(page.locator('.dialogue-text')).toContainText('Tell me about the village');
+    await page.keyboard.press('Space');
     await expect(page.locator('.dialogue-text')).toContainText('The lake gives us fish');
     await page.getByRole('button', { name: /About the bread/ }).click();
+    await page.getByRole('button', { name: /here to continue/ }).click();
     await expect(bread).toBeDisabled();
     await expect(reading).toBeFocused();
     await expect(page.locator('.dialogue-box')).toHaveCSS('opacity', '1');

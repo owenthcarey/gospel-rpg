@@ -83,4 +83,39 @@ describe('Nain imported-geometry staging', () => {
       }
     }
   });
+
+  it('keeps everyone standing apart in every tableau, with Jesus clear of the bearers as he meets the widow', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    region = new NainRegion(engine, state);
+    await region.load(() => {});
+    const at = (name: string) => region!.scene.getTransformNodeByName(name)!.position;
+    const apart = (a: string, b: string) => Math.hypot(at(a).x - at(b).x, at(a).z - at(b).z);
+    for (const checkpoint of NAIN_SCENES) {
+      region.update(state);
+      expect(state.road.chapter.checkpoint).toBe(checkpoint);
+      const shown = ['jesus', 'mother', 'son', ...[0, 1, 2, 3].map((i) => 'bearer-' + i)];
+      const crowd = Array.from({ length: 10 }, (_, i) => 'neighbor-' + i);
+      // The son lies on the bier among the bearers until he is restored.
+      const lying = !['restored', 'wonder'].includes(checkpoint);
+      for (const a of [...shown, ...crowd])
+        for (const b of [...shown, ...crowd])
+          if (a < b && !(lying && (a === 'son' || b === 'son')))
+            expect(apart(a, b), `${checkpoint}: ${a} and ${b}`).toBeGreaterThan(0.6);
+      if (checkpoint === 'procession' || checkpoint === 'compassion')
+        for (let i = 0; i < 4; i++)
+          expect(apart('jesus', 'bearer-' + i), checkpoint).toBeGreaterThan(0.8);
+      if (!lying)
+        for (const [a, b] of [
+          ['jesus', 'son'],
+          ['son', 'mother'],
+          ['jesus', 'mother'],
+        ] as const)
+          expect(apart(a, b), `${checkpoint}: ${a} and ${b}`).toBeGreaterThan(0.8);
+      if (checkpoint !== 'wonder') state = transition(state, { type: 'nain-next', checkpoint });
+    }
+  });
 });

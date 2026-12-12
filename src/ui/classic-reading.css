@@ -68,6 +68,7 @@
    the body size of the overview's cards; the larger reading size is for conversation. */
 :root .journey-overview .overview-notice,
 :root .journey-overview .overview-notice p,
+:root .journey-overview .opportunity-list > p,
 :root .panel-body p.directory-lead,
 :root .directory-entry-copy > p {
   font-size: 12px;
@@ -249,6 +250,27 @@
   margin: 0;
   font-size: 12px;
 }
+/* Wide enough for one line per story, the register keeps its badges and buttons in shared
+   columns, as a quest list does, rather than letting each row's labels set its own edges. */
+@media (min-width: 700px) {
+  :root .story-register {
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  }
+  :root .story-register > * {
+    grid-column: 1 / -1;
+  }
+  :root .story-register > article {
+    grid-template-columns: subgrid;
+    column-gap: 10px;
+  }
+  :root .story-register > article > .story-actions {
+    display: contents;
+  }
+  :root .story-register .status-pill {
+    justify-content: center;
+    margin-right: 4px;
+  }
+}
 :root .dialogue-choices {
   gap: 0;
   padding: 3px;
@@ -267,8 +289,9 @@
   border-bottom: 1px solid #a58a5e;
   border-radius: 0;
   box-shadow: none;
-  font-size: 12px;
-  font-weight: 700;
+  /* The answers are read at the speech's own size, not as small print beneath it. */
+  font-size: 18px;
+  font-weight: 400;
   text-shadow: none;
 }
 :root .dialogue-choices button:last-child {
@@ -297,7 +320,44 @@
   background: transparent;
   border: 0;
   box-shadow: none;
-  font-size: 12px;
+  font-size: inherit;
+}
+/* A neighbour's answers sit in the same list as the story's own; on the desktop layout the
+   classic interface restyles both as one band. */
+:root .conversation-context .context-actions {
+  display: grid;
+  gap: 0;
+  padding: 3px;
+  border: 2px solid #8a6d44;
+  background: var(--stone-grain), #c5ae82;
+  box-shadow: var(--bevel-sunken);
+}
+:root .conversation-context .context-actions:empty {
+  display: none;
+}
+:root .conversation-context .context-actions button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #102e56;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a58a5e;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: left;
+  text-shadow: none;
+}
+:root .conversation-context .context-actions button:last-child {
+  border-bottom: 0;
+}
+:root .conversation-context .context-actions button:hover,
+:root .conversation-context .context-actions button:focus-visible {
+  color: #0c2a51;
+  background: #dfcba3;
 }
 :root .dialogue-choices button .icon {
   color: inherit;
@@ -312,6 +372,7 @@
 :root[data-text-size='large'] .journey-overview .overview-intro p:not(.eyebrow),
 :root[data-text-size='large'] .journey-overview .overview-notice,
 :root[data-text-size='large'] .journey-overview .overview-notice p,
+:root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
 :root[data-text-size='large'] .directory-entry-copy > p,
 :root[data-text-size='large'] .soundtrack-note p,
@@ -385,6 +446,16 @@
 @media (max-width: 519px) {
   :root .journal-categories > .secondary-button {
     flex: 1 1 calc(33.333% - 4px);
+    min-width: 0;
+  }
+  /* Five tabs sit two over three, so "Your journey" has a half-width tab and stays on one
+     line beside its neighbors instead of wrapping in a third. */
+  :root .journal-categories > .secondary-button:nth-child(-n + 2) {
+    flex-basis: calc(50% - 4px);
+  }
+  /* The four story statuses pair off two by two rather than leaving Completed alone. */
+  :root .story-status-tabs > .secondary-button {
+    flex: 1 1 calc(50% - 4px);
     min-width: 0;
   }
 }
@@ -483,4 +554,13 @@
 }
 :root .elsewhere-stories summary {
   font-size: 18px;
+}
+/* The fold's name sits in the middle of its tap height rather than at its top, so a closed fold
+   leaves no blank band before the footnote below it. */
+:root .journey-overview .elsewhere-stories summary {
+  box-sizing: border-box;
+  padding-block: 8px;
+}
+:root .journey-overview .elsewhere-stories:not([open]) {
+  margin-bottom: 18px;
 }

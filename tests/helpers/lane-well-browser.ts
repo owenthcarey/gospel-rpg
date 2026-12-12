@@ -11,7 +11,7 @@ import { Viewport } from '@babylonjs/core/Maths/math.viewport.js';
 import { Ray } from '@babylonjs/core/Culling/ray.js';
 import '@babylonjs/loaders/glTF/2.0/glTFLoader.js';
 import '@babylonjs/loaders/glTF/glTFFileLoader.js';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { campaignLayout, cameraFollow } from '../../src/content/campaign/layouts';
 import { neighborhoodPlaces } from '../../src/content/campaign/places';
 import { parseSave } from '../../src/persistence/schema';
 import { transition } from '../../src/game/quest';
@@ -70,21 +70,22 @@ export async function approachLaneWell(page: Page, touch: boolean, info: TestInf
   expect(imported).toEqual({ ...original, playTime: imported.playTime });
   await dismiss(page);
 
-  // Setup uses real Map/door controls, never claims those are model contacts.
-  await nativeVisit(page, 'house-exit', touch);
-  const houseStanding = await radarPoint(page, -8, 8);
+  // Setup uses the real Map, never claims it is a model contact. The door is walked through on
+  // arrival, so where the traveler stood at it is read from the journey's remembered place.
+  await dismiss(page);
+  await activateWellControl(page.locator('.toolbar [data-action="map"]'), touch);
+  await activateWellControl(page.locator('.map-destinations [data-value="house-exit"]'), touch);
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum-lanes', {
+    timeout: 60_000,
+  });
+  await settled(page);
+  const entered = await exported(page);
+  const houseStanding = entered.campaign.visited['gathering-house']!;
   expect(distance(houseStanding, { x: 0, z: -6 })).toBeLessThan(2.35);
   let expected = transition(imported, { type: 'route-select', target: 'house-exit' });
   expected.position = { ...houseStanding };
   expected = transition(expected, { type: 'route-arrive', target: 'house-exit' });
-  await activateWellControl(
-    page.locator('[data-action="journey"][data-value="house-exit"]'),
-    touch,
-  );
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum-lanes');
-  await settled(page);
   expected = transition(expected, { type: 'journey', gateway: 'house-exit' });
-  const entered = await exported(page);
   expect(entered).toEqual({ ...expected, playTime: entered.playTime });
   await dismiss(page);
 
@@ -555,14 +556,10 @@ async function wellFaces(
       ),
       beta = layout?.camera.beta ?? 0.78,
       alpha = -Math.PI / 2 + (bearingDegrees * Math.PI) / 180;
-    const reach = layout ? layout.bounds.max - 9 : Infinity;
-    const target = layout
-      ? new Vector3(
-          Math.max(-reach, Math.min(reach, standing.x)),
-          0,
-          Math.max(-reach + 1, Math.min(reach + 1, standing.z + layout.camera.targetOffset * 2)),
-        )
-      : new Vector3(standing.x, 0, standing.z + 2);
+    const aim = layout
+      ? cameraFollow('capernaum-lanes', layout, standing, radius, aspectScale)
+      : { x: standing.x, z: standing.z + 2 };
+    const target = new Vector3(aim.x, 0, aim.z);
     const camera = target.add(
       new Vector3(
         Math.cos(alpha) * Math.sin(beta) * radius,
@@ -597,6 +594,8 @@ async function wellFaces(
                   .add(triangle.vertices[2]!)
                   .scale(1 / 3),
             length = Vector3.Distance(camera, center);
+          // The well's footing runs below the lane; the ground covers those faces in game.
+          if (center.y < placement.y + 0.05) return [];
           const ray = new Ray(camera, center.subtract(camera).normalize(), length + 0.001),
             first = meshes
               .map((mesh) => ray.intersectsMesh(mesh, false))

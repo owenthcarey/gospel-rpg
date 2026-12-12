@@ -182,26 +182,36 @@ export class NainRegion implements RegionView {
       let clip: ActorClip = 'Idle';
       actor.root.setEnabled(true);
       if (name === 'jesus') {
+        // At the command he touches the bier's near corner, before the front bearer rather than
+        // between the two on that side, where the nearer stood across him.
+        // Before the command he stands out toward the widow, clear of the bearers' line.
+        const meeting = id === 'procession' || id === 'compassion';
         actor.root.position.set(
-          approaching ? -1.3 : id === 'command' ? -0.95 : -1.35,
+          approaching ? -1.3 : id === 'command' ? -0.98 : meeting ? -1.9 : -1.35,
           0,
-          approaching ? -5 : -0.25,
+          approaching ? -5 : id === 'command' ? -1.45 : meeting ? -0.45 : -0.25,
         );
         this.face(
           actor,
           id === 'compassion'
             ? { x: -2.9, z: 1 }
-            : { x: 0, z: id === 'command' ? actor.root.position.z : z },
+            : // Having given him back, he looks to the son and his mother, not the empty bier.
+              restored
+              ? { x: -2.85, z: -0.2 }
+              : { x: 0, z: id === 'command' ? actor.root.position.z : z },
         );
         clip = id === 'command' ? 'TouchFrame' : id === 'compassion' ? 'Gesture' : 'Idle';
       } else if (name === 'mother') {
-        actor.root.position.set(-2.9, 0, approaching ? 2 : 1);
-        this.face(actor, { x: restored ? -2 : -1.35, z: restored ? 0.2 : -0.25 });
+        // Given back her son, she stands across the view from Jesus with him between them, so
+        // the three do not stand one behind another.
+        if (restored) actor.root.position.set(-3.4, 0, -0.1);
+        else actor.root.position.set(-2.9, 0, approaching ? 2 : 1);
+        this.face(actor, { x: restored ? -2.3 : -1.35, z: restored ? -0.35 : -0.25 });
       } else if (name === 'son') {
         actor.root.rotation.y = 0;
         if (restored) {
-          actor.root.position.set(-2, 0, 0.2);
-          this.face(actor, { x: -2.9, z: 1 });
+          actor.root.position.set(-2.3, 0, -0.35);
+          this.face(actor, { x: -3.4, z: -0.1 });
         } else if (id === 'restored') {
           const progress = Math.min(this.time / 2, 1);
           const eased = progress * progress * (3 - 2 * progress);
@@ -230,10 +240,12 @@ export class NainRegion implements RegionView {
         const i = Number(name.split('-')[1]),
           town = i < 5;
         actor.root.setEnabled(!this.low || i % 2 === 0);
+        // Those with Jesus follow him in: behind him on the road as he comes, then close behind
+        // once he is at the bier, rather than standing cut off at the foot of a nearer shot.
         actor.root.position.set(
           ((i % 5) - 2) * 1.2,
           0,
-          town ? 4 + (i % 2) * 0.8 : -5.5 - (i % 2) * 0.8,
+          town ? 4 + (i % 2) * 0.8 : (approaching ? -6.3 : -3.4) - (i % 2) * 0.8,
         );
         this.face(actor, { x: -1, z: 0 });
         clip = id === 'wonder' ? 'Gesture' : 'Idle';

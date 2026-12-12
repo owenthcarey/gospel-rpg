@@ -58,7 +58,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'carry' },
     journal: {
       title: 'An empty basket',
-      text: 'In this imagined moment, I offered to carry an empty basket from the market to the landing. It is light, and there is no hurry.',
+      text: 'I offered to carry an empty basket from the market to the landing. It is light, and there is no hurry.',
     },
     notice: 'You are carrying the basket. Take it to the landing.',
   },
@@ -75,9 +75,9 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'place', preparation: 'basket' },
     journal: {
       title: 'A place to set things down',
-      text: 'I left the empty basket at the landing. A little space has been made ready beside the water. This helper action belongs to the imagined traveler’s story.',
+      text: 'I left the empty basket at the landing. A little space has been made ready beside the water.',
     },
-    notice: 'Basket placed · the landing is ready.',
+    notice: 'Basket placed · The landing is ready.',
   },
   {
     id: 'secure-mooring',
@@ -92,9 +92,9 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'prepare', preparation: 'mooring' },
     journal: {
       title: 'A clear path by the boats',
-      text: 'I coiled a loose length of rope away from the path. It was a small, ordinary task on an extraordinary morning, imagined for this journey.',
+      text: 'I coiled a loose length of rope away from the path. It was a small, ordinary task on an extraordinary morning.',
     },
-    notice: 'Rope coiled · the path beside the boats is clear.',
+    notice: 'Rope coiled · The path beside the boats is clear.',
   },
   {
     id: 'join-gathering',
@@ -109,9 +109,9 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'prepare', preparation: 'gathering' },
     journal: {
       title: 'Room for one more',
-      text: 'I found a place at the edge of the gathering and made space for another neighbor. This original moment does not add words to Jesus’ teaching.',
+      text: 'I found a place at the edge of the gathering and made space for another neighbor.',
     },
-    notice: 'A place to listen · neighbors gather by the water.',
+    notice: 'A place to listen · Neighbors gather by the water.',
   },
   {
     id: 'receive-catch',
@@ -126,9 +126,9 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'aftermath', task: 'landing' },
     journal: {
       title: 'Back on the shore',
-      text: 'After the narrated Gospel scene, my imagined traveler helped set a filled basket beside the landing. The boats are still, and the fishermen’s journey has taken a new direction.',
+      text: 'After the boats came in, I helped set a filled basket beside the landing. The boats are still, and the fishermen’s journey has taken a new direction.',
     },
-    notice: 'The basket rests on shore. Miriam and Ezra are nearby.',
+    notice: 'The basket rests beside the landing. Miriam and Ezra are nearby.',
   },
   {
     id: 'talk-miriam',
@@ -158,7 +158,7 @@ export const episodeActions: readonly InteractionDefinition[] = [
     effect: { kind: 'aftermath', task: 'ezra' },
     journal: {
       title: 'A question beneath the olives',
-      text: 'In an original conversation, Ezra asked what I would carry away from this morning. He did not ask for a correct answer, only for a memory of my own.',
+      text: 'Ezra asked what I would carry away from this morning. He did not ask for a correct answer, only for a memory of my own.',
     },
     notice: 'Ezra’s question remembered. Return to the shore when you are ready.',
   },

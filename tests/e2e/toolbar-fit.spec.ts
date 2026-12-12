@@ -80,7 +80,10 @@ test('the controls list names only the controls the device has', async ({ page, 
   const keys = page.locator('.controls-list > .desktop-only');
   await expect(keys.filter({ hasText: 'W A S D' })).toHaveCount(1);
   await expect(keys.filter({ hasText: 'Escape' })).not.toHaveCount(0);
-  await expect(rows.filter({ hasText: 'Click / tap the ground' })).toBeVisible();
+  const ground = rows.filter({ hasText: 'the ground' });
+  await expect(ground).toBeVisible();
+  await expect(ground.locator(isMobile ? '.touch-key' : '.pointer-key')).toBeVisible();
+  await expect(ground.locator(isMobile ? '.pointer-key' : '.touch-key')).toBeHidden();
   await expect(rows.filter({ hasText: 'Emotes tab' })).toBeVisible();
   if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
   else for (const key of await keys.all()) await expect(key).toBeVisible();

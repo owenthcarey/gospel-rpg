@@ -73,7 +73,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-tools',
     label: 'Return the wooden scoop',
     requirement: 'Carry the scoop back to its rack.',
-    notice: 'The scoop is back on its rack. Your work is remembered.',
+    notice: 'The scoop is back on its rack, and your hands are free.',
     motion: 'PutDown',
     available: (s) => s.campaign.carrying === 'channel-scoop',
     apply: (s) => {
@@ -116,7 +116,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-source',
     label: ending === 'patience' ? 'Remember the patient work' : 'Remember the shared water',
     requirement: 'Test a connected route to either basin.',
-    notice: 'A spring for travelers complete · Water and your memory remain.',
+    notice: 'A spring for travelers complete · Water runs for the next traveler.',
     available: (s) => s.galilee.spring.stage === 'flowing',
     apply: (s) => {
       s.galilee.spring.stage = 'complete';
@@ -141,7 +141,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-' + site,
       label: site === 'shade' ? 'Inspect the olive shade' : 'Inspect the open resting place',
       requirement: 'Speak with Leah first. Both sites deserve a look.',
-      notice: 'The site and its clear approach are recorded.',
+      notice: 'You look over the site and the clear way in to it.',
       available: (s) =>
         ['planning', 'arranging'].includes(s.galilee.shelter.stage) &&
         !s.galilee.shelter.inspected.includes(site),
@@ -227,7 +227,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-supplies',
       label: `Carry the ${supply}`,
       requirement:
-        'Choose a resting site, leave your hands free, and take a supply not already placed.',
+        'Choose a resting site, leave your hands free and take a supply not already placed.',
       notice: `Carry the ${supply} to your chosen resting place.`,
       motion: 'PickUp',
       freeHands: true,
@@ -268,7 +268,9 @@ export function galileeInReach(s: GameState, target: string): boolean {
 export function galileeBlocker(s: GameState, action: GalileeAction): string | undefined {
   if (s.campaign.roof.stage !== 'complete') return 'Complete Through the Roof to reach the road.';
   if (action.freeHands && s.campaign.carrying)
-    return 'Your hands are occupied. Use the satchel to find this object’s return point.';
+    return s.campaign.carrying.startsWith('rest-')
+      ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`
+      : 'Your hands are occupied. Open the satchel to see where what you carry belongs.';
   if (!action.available(s)) return action.requirement;
   if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
 }

@@ -32,6 +32,16 @@ test('right-clicking a satchel item offers Examine and Cancel and returns focus'
   await expect(menu).toHaveCount(0);
   await expect(page.locator('#satchel-inspection')).toContainText('Barley loaves');
   await expect(item).toHaveAttribute('aria-pressed', 'true');
+  // The examined item shows pixel for pixel, as its slot does, and inside its frame.
+  const art = await page.locator('.satchel-inspection-art').evaluate((frame) => {
+    const box = frame.getBoundingClientRect(),
+      sprite = frame.querySelector('img')!.getBoundingClientRect();
+    return {
+      width: sprite.width,
+      inside: sprite.left >= box.left && sprite.right <= box.right && sprite.bottom <= box.bottom,
+    };
+  });
+  expect(art).toEqual({ width: 64, inside: true });
 });
 
 /**
@@ -80,6 +90,17 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   // The item is a sprite alone, named for screen readers and in its tooltip.
   await expect(page.locator('.satchel-slot h3')).toHaveCSS('width', '1px');
   await expect(page.locator('.satchel-slot-button')).toHaveAccessibleName(/Barley loaves/);
+  // The errand's next stop fits whole in the tab's fixed frame, its button clear of the tabs.
+  const fit = await panel.evaluate((box) => {
+    const body = box.querySelector('.panel-body')!;
+    const button = box.querySelector('.satchel-return button')!.getBoundingClientRect();
+    return {
+      overflow: body.scrollHeight - body.clientHeight,
+      clearance: document.querySelector('.toolbar')!.getBoundingClientRect().top - button.bottom,
+    };
+  });
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.clearance).toBeGreaterThan(0);
 });
 
 /**

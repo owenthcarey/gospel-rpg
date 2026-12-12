@@ -14,6 +14,7 @@ import { REST_SUPPLIES } from '../../game/galilee/types';
 import { regions } from '../../content/regions';
 import { escapeHtml as esc, icon } from '../icons';
 import { heldItemStatus, restSupplyStatus } from './item-status';
+import { heldOnward } from './campaign';
 
 const button = (label: string, action: string, value = '', disabled = false, extra = '') =>
   `<button class="secondary-button" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''} ${extra}>${esc(label)}</button>`;
@@ -21,9 +22,17 @@ const button = (label: string, action: string, value = '', disabled = false, ext
 function suggestionCard(s: StorySuggestion, current = false): string {
   return `<article class="opportunity ${current ? 'current-opportunity' : ''}" data-story="${s.id}" data-story-status="${s.status}"><div class="quest-row-heading"><div><p class="eyebrow">${current ? 'YOUR SELECTED STORY' : esc(s.label)}</p><h3>${esc(s.title)}</h3></div><span class="quest-state">${s.status === 'in-progress' ? 'In progress' : 'Available'}</span></div><div class="quest-row-description"><p>${esc(s.text)}</p><p class="opportunity-place">${icon('pin')} ${esc(regions[s.region as keyof typeof regions].title)} · ${esc(s.destination)}</p></div><div class="story-actions">${button('Follow the path', 'follow-story', s.id, !s.available)}${button('Open story', 'open-story', s.id)}</div></article>`;
 }
+/**
+ * What is in the traveler's hands. A thing carried onward in its own story says where it is
+ * going first; setting it back down to free the hands is the way out, offered after.
+ */
+function heldNotice(s: GameState, held: { text: string; target: string }): string {
+  const onward = heldOnward(s);
+  return `<aside class="overview-notice"><h4>${esc(heldItemStatus(s))}</h4>${onward ? `<p><strong>${esc(onward.title)}:</strong> ${esc(onward.text)}</p>${button('Find the next stop', 'travel', onward.target)}` : ''}<p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>`;
+}
 export function journeyOverview(s: GameState): string {
   const suggestions = journeySuggestions(s);
-  return `<section class="journey-overview" aria-label="Your journey now"><div class="overview-intro"><p class="eyebrow">AT YOUR OWN PACE</p><h3>Your journey now</h3><p>Continue a story or see what is nearby. Every invitation can wait.</p></div>${suggestions.replay ? `<aside class="overview-notice"><strong>Replaying ${esc(suggestions.replay)}</strong><p>Your ordinary traveler is waiting ${esc(regions[s.region].where)}. Return to explore or continue reading.</p>${button('Return to your traveler', 'scene-leave')}</aside>` : ''}${suggestions.held ? `<aside class="overview-notice"><h4>${esc(heldItemStatus(s))}</h4><p>${esc(suggestions.held.text)}</p>${button('Find the return point', 'travel', suggestions.held.target)}</aside>` : ''}${suggestions.current ? suggestionCard(suggestions.current, true) : '<p class="overview-notice">Your selected story is remembered. Choose an available invitation below, or revisit your memories.</p>'}<section aria-label="Nearby opportunities"><h3>Here and nearby</h3><div class="opportunity-list">${suggestions.nearby.map((a) => suggestionCard(a)).join('') || '<p>No unfinished invitations begin here. There is still room to explore or return to a familiar face.</p>'}</div></section>${suggestions.elsewhere.length ? `<details class="elsewhere-stories"><summary>Elsewhere on your journey · ${suggestions.elsewhere.length} invitations</summary><div class="opportunity-list">${suggestions.elsewhere.map((a) => suggestionCard(a)).join('')}</div></details>` : ''}<p class="overview-footnote">${suggestions.completed} stories remembered. Stories keeps the complete journey, including later chapters and every Gospel transcript.</p>${button('Browse all stories', 'journal-category', 'stories')}</section>`;
+  return `<section class="journey-overview" aria-label="Your journey now"><div class="overview-intro"><p class="eyebrow">AT YOUR OWN PACE</p><h3>Your journey now</h3><p>Continue a story or see what is nearby.</p></div>${suggestions.replay ? `<aside class="overview-notice"><strong>Replaying ${esc(suggestions.replay)}</strong><p>Your traveler is waiting ${esc(regions[s.region].where)}. Return to them, or keep reading.</p>${button('Return to your traveler', 'scene-leave')}</aside>` : ''}${suggestions.held ? heldNotice(s, suggestions.held) : ''}${suggestions.current ? suggestionCard(suggestions.current, true) : '<p class="overview-notice">You are not following a story just now. Choose one below, or revisit your memories.</p>'}<section aria-label="Nearby opportunities"><h3>Here and nearby</h3><div class="opportunity-list">${suggestions.nearby.map((a) => suggestionCard(a)).join('') || '<p>No unfinished invitations begin here. There is still room to explore or return to a familiar face.</p>'}</div></section>${suggestions.elsewhere.length ? `<details class="elsewhere-stories"><summary>Elsewhere on your journey · ${suggestions.elsewhere.length} ${suggestions.elsewhere.length === 1 ? 'invitation' : 'invitations'}</summary><div class="opportunity-list">${suggestions.elsewhere.map((a) => suggestionCard(a)).join('')}</div></details>` : ''}<p class="overview-footnote">${suggestions.completed === 0 ? 'No stories remembered yet.' : suggestions.completed === 1 ? '1 story remembered.' : `${suggestions.completed} stories remembered.`} The Stories tab keeps the complete journey, including later chapters and every Gospel transcript.</p>${button('Browse all stories', 'journal-category', 'stories')}</section>`;
 }
 
 /** Keep stable authored command names for readable and focused alternatives. */
@@ -36,6 +45,16 @@ export function workCommand(action: WorkAction): { name: string; value: string }
     return { name: e.type, value: e.id };
   if (e.type === 'journey') return { name: e.type, value: e.gateway };
   return { name: 'work-act', value: action.id };
+}
+/** What a work place says once its work is done and nothing is left to do there. */
+function finishedWork(family: string, s: GameState): string | undefined {
+  if (family === 'spring' && s.galilee.spring.stage === 'complete')
+    return 'The spring is finished. Water runs through the channel to the basins.';
+  if (family === 'shelter' && s.galilee.shelter.stage === 'complete')
+    return 'Your work with Leah is finished. Travelers rest in the place you prepared.';
+  if (family === 'harbor' && s.harbor.stage === 'complete')
+    return 'The landing is clear. Your work with Eliab is finished.';
+  return undefined;
 }
 export function workSurface(
   s: GameState,
@@ -71,5 +90,5 @@ export function workSurface(
   const related = target.related.length
     ? `<details class="work-targets"><summary>Choose a nearby work target</summary><p>Select a target to approach it. Actions become available within reach.</p><div class="work-target-list">${target.related.map((p) => button(p.title + (p.status ? ' · ' + p.status : ''), 'work-visit', p.id, p.id === targetId)).join('')}</div></details>`
     : '';
-  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}${target.family === 'harbor' ? harborPlan(s) : ''}<div class="work-actions">${actionButtons || '<p>No action is available here right now. You can look closely or continue exploring.</p>'}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer">${button('Read the full inspection', 'work-inspect', target.id)}${button('Frame the work', 'work-frame', target.id)}<span>Walk away or press Escape to leave. Progress is saved.</span></footer></section>`;
+  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}${target.family === 'harbor' ? harborPlan(s) : ''}<div class="work-actions">${actionButtons || `<p>${esc(finishedWork(target.family, s) ?? 'There is nothing to do here just now.')}</p>`}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer">${button('Read the full inspection', 'work-inspect', target.id)}${button('Frame the work', 'work-frame', target.id)}<span>Walk away or press Escape to leave.</span></footer></section>`;
 }

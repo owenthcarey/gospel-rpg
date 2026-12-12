@@ -19,13 +19,16 @@
 }
 :root .journal-directory {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 7px;
   margin-top: 14px;
 }
+/* Every card shares the directory's button column, so the named buttons line up as one
+   column of equal width down the list. */
 :root .journal-directory > article {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   gap: 10px 16px;
   padding: 11px 13px;
@@ -40,6 +43,24 @@
 }
 :root .directory-entry-copy {
   min-width: 0;
+}
+/* The place underfoot carries a small dark tag beside its name and a deeper rule at its edge. */
+:root .journal-directory > article.directory-here {
+  border-left-color: #000080;
+}
+:root .here-mark {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  vertical-align: 2px;
+  border: 1px solid #8d7049;
+  background: #120d08;
+  color: #ffff00;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0.0834em 0.0834em 0 #000;
 }
 :root .directory-entry-copy:only-child {
   grid-column: 1 / -1;
@@ -101,8 +122,11 @@
     line-height: 1.35;
     white-space: normal;
   }
+  :root .journal-directory,
   :root .journal-directory > article {
     grid-template-columns: minmax(0, 1fr);
+  }
+  :root .journal-directory > article {
     gap: 9px;
     padding: 11px;
   }

@@ -1,8 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import { action, at, district } from '../helpers/campaign';
-import { ready, visit, dismiss, settled, exported, examined } from '../helpers/connection-browser';
+import {
+  ready,
+  visit,
+  dismiss,
+  settled,
+  exported,
+  examined,
+  passage,
+} from '../helpers/connection-browser';
 import { transition } from '../../src/game/quest';
-import { allInteractables } from '../../src/content/region';
+import { allInteractables, menuName } from '../../src/content/region';
 
 async function inspect(page: Page, id: string) {
   await visit(page, id);
@@ -37,8 +45,10 @@ async function examine(page: Page, id: string, text: string) {
   await page.keyboard.press('Shift+F10');
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   await expect(menu).toBeVisible();
-  const name = allInteractables.find((place) => place.id === id)!.name;
-  await menu.getByRole('menuitem', { name: 'Examine ' + name, exact: true }).click();
+  // The place is named as it stands now: the cord basket once its cord is taken up.
+  const name = (await label.locator('.label-name').textContent())!;
+  expect(allInteractables.some((place) => place.id === id)).toBe(true);
+  await menu.getByRole('menuitem', { name: 'Examine ' + menuName(name), exact: true }).click();
   await expect(menu).toBeHidden();
   await expect(label).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -71,12 +81,8 @@ test('bench material inspections follow native borrowing, return and fitting', a
   await dismiss(page);
   await practical(page, 'life-take-' + method);
   if (isMobile) {
-    await visit(page, 'bakehouse-exit');
-    await page.locator('[data-action="journey"][data-value="bakehouse-exit"]').click();
-    await settled(page);
-    await visit(page, 'to-shore');
-    await page.locator('[data-action="journey"][data-value="to-shore"]').click();
-    await settled(page);
+    await passage(page, 'bakehouse-exit', 'capernaum-lanes');
+    await passage(page, 'to-shore', 'capernaum');
   }
   await expect(await inspect(page, 'landing-bench')).toContainText('in your hands');
   await expect(page.getByRole('dialog').locator('.panel-lead')).toContainText(
@@ -85,12 +91,8 @@ test('bench material inspections follow native borrowing, return and fitting', a
   await dismiss(page);
   await practical(page, 'life-fit-' + method);
   if (isMobile) {
-    await visit(page, 'to-lanes');
-    await page.locator('[data-action="journey"][data-value="to-lanes"]').click();
-    await settled(page);
-    await visit(page, 'to-bakehouse');
-    await page.locator('[data-action="journey"][data-value="to-bakehouse"]').click();
-    await settled(page);
+    await passage(page, 'to-lanes', 'capernaum-lanes');
+    await passage(page, 'to-bakehouse', 'bakehouse');
   }
   await expect(await inspect(page, source)).toContainText('empty.');
   await expect(page.getByRole('dialog').locator('.panel-lead')).toContainText('landing bench');

@@ -2,7 +2,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import type { Interactable } from '../content/region';
+import { interactionVerb, menuName, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
@@ -16,20 +16,11 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture } from '../game/gestures';
+import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
-export const interactionVerb = (kind: Interactable['kind']) =>
-  kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
-
-/** Keep menus and hover hints inside the viewport, including short landscape screens. */
-export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
-  return {
-    x: Math.max(8, Math.min(x, vw - w - 8)),
-    y: Math.max(8, Math.min(y, vh - h - 8)),
-  };
-}
+export { interactionVerb };
 
 interface InteractionOptions {
   scene: Scene;
@@ -37,7 +28,7 @@ interface InteractionOptions {
   paused: () => boolean;
   place: (id: string) => Interactable | undefined;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   movementLabel?: 'Walk here' | 'Steer here';
   examine?: (place: Interactable) => string;
   /** A second thing to do with living scenery, such as petting an animal. */
@@ -102,7 +93,12 @@ export class InteractionFeedback {
   private disposed = false;
   private lastPick = 0;
   private returnFocus?: HTMLElement;
+  /** The open menu came up under the pointer, not from the keyboard. */
+  private pointerOpened = false;
   private timer?: ReturnType<typeof setTimeout>;
+  /** Waits for the pointer to rest on open ground before the slower look for scenery. */
+  private settle?: ReturnType<typeof setTimeout>;
+  private pointer = { x: 0, y: 0 };
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -220,11 +216,20 @@ export class InteractionFeedback {
     if (accepted) this.accepted('object', pending.click);
   }
   private move = (e: PointerEvent) => {
+    this.pointer = { x: e.clientX, y: e.clientY };
     const touch = this.touches.get(e.pointerId);
     if (touch && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 8) this.rejectTouches();
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
     if (this.origin && Math.hypot(e.clientX - this.origin.x, e.clientY - this.origin.y) > 8)
       this.origin.moved = true;
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    if (
+      !this.menu.hidden &&
+      e.pointerType === 'mouse' &&
+      this.pointerOpened &&
+      leftMenu(this.menu.getBoundingClientRect(), e.clientX, e.clientY)
+    )
+      this.close(false);
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
       this.clearHover();
       return;
@@ -260,9 +265,12 @@ export class InteractionFeedback {
         this.hoverView = this.captureView();
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
         this.walkHint.hidden = false;
+        this.examineAtRest();
       }
       return;
     }
+    // The ground's Walk here gives way to the thing's own action in the same corner.
+    this.hideWalkHint();
     // A new native pointer pick owns the baseline; camera notifications never refresh it.
     this.hoverView = this.captureView();
     this.input.canvas.style.cursor = 'pointer';
@@ -425,13 +433,20 @@ export class InteractionFeedback {
     heading.className = 'world-option-title';
     heading.textContent = 'Choose Option';
     this.menu.append(heading);
+    this.returnFocus?.removeAttribute('data-menu-open');
     this.returnFocus = label ?? this.input.canvas;
+    // While its menu holds focus, the label still owns it: it keeps its place so focus can return.
+    label?.setAttribute('data-menu-open', '');
     if (place) this.option(place, () => this.input.navigate(place.id, click));
     if (touch && scenery)
       this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
     if (ground || place)
       this.option(this.input.movementLabel ?? 'Walk here', () =>
-        this.input.walk(ground ?? place!, click),
+        this.input.walk(
+          ground ?? place!,
+          click,
+          !!ground && pick?.pickedMesh?.metadata?.shore === true,
+        ),
       );
     if (place)
       this.option(
@@ -452,20 +467,24 @@ export class InteractionFeedback {
     this.menu.hidden = false;
     this.clearHover();
     this.position(this.menu, x, y);
+    // Opened under the pointer, no entry lights until the pointer or a key goes to one.
+    this.pointerOpened = !!click;
+    this.menu.className = 'world-option-menu' + (click ? ' pointer-opened' : '');
     this.menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   private describe(
     node: HTMLElement,
-    place: Pick<Interactable, 'name' | 'kind'>,
-    verb = interactionVerb(place.kind),
+    place: Pick<Interactable, 'name' | 'kind' | 'verb'>,
+    verb = interactionVerb(place.kind, place.name, place.verb),
   ) {
     const name = document.createElement('span');
     name.className = 'world-option-name ' + (place.kind === 'person' ? 'is-person' : 'is-object');
-    name.textContent = place.name;
-    node.replaceChildren(document.createTextNode(verb + ' '), name);
+    name.textContent = menuName(place.name);
+    if (verb) node.replaceChildren(document.createTextNode(verb + ' '), name);
+    else node.replaceChildren(name);
   }
   private option(
-    label: string | Pick<Interactable, 'name' | 'kind'>,
+    label: string | Pick<Interactable, 'name' | 'kind' | 'verb'>,
     action: () => void,
     verb?: string,
   ) {
@@ -507,6 +526,8 @@ export class InteractionFeedback {
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      this.pointerOpened = false;
+      this.menu.className = 'world-option-menu';
       const buttons = [...this.menu.querySelectorAll<HTMLButtonElement>('button')];
       const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
       const index =
@@ -548,6 +569,7 @@ export class InteractionFeedback {
     const returnToWorld = !this.menu.hidden && restore;
     // Remove the menu before checking whether its former label is exposed.
     this.menu.hidden = true;
+    this.returnFocus?.removeAttribute('data-menu-open');
     if (returnToWorld) this.restoreWorldFocus();
   }
   private restoreWorldFocus() {
@@ -586,10 +608,32 @@ export class InteractionFeedback {
     // A resized label can disappear. Keep keyboard control on the visible world.
     this.restoreWorldFocus();
   };
+  /**
+   * As the classic corner does, open ground with scenery on it counts the Examine that Choose
+   * Option will offer. The look through all scenery waits until the pointer rests.
+   */
+  private examineAtRest() {
+    if (this.settle) clearTimeout(this.settle);
+    delete this.walkHint.dataset.more;
+    this.settle = setTimeout(() => {
+      this.settle = undefined;
+      if (this.walkHint.hidden || this.disposed || this.input.paused()) return;
+      const { x, y } = this.pointer;
+      const hit = this.pick(x, y);
+      if (!hit?.pickedMesh?.metadata?.ground) return;
+      if (this.scenery(x, y, hit.distance)) this.walkHint.dataset.more = '1';
+    }, 120);
+  }
+  private hideWalkHint() {
+    this.walkHint.hidden = true;
+    if (this.settle) clearTimeout(this.settle);
+    this.settle = undefined;
+    delete this.walkHint.dataset.more;
+  }
   private clearHover = () => {
     this.hoverView = undefined;
     this.hint.hidden = true;
-    this.walkHint.hidden = true;
+    this.hideWalkHint();
     this.input.canvas.style.cursor = '';
   };
   /** Menus and hints must disappear as soon as the world pauses or changes region. */
@@ -602,6 +646,7 @@ export class InteractionFeedback {
     this.disposed = true;
     this.touches.clear();
     if (this.timer) clearTimeout(this.timer);
+    if (this.settle) clearTimeout(this.settle);
     this.releaseView?.();
     document.removeEventListener('pointerdown', this.down, true);
     document.removeEventListener('pointermove', this.move, true);

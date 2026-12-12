@@ -1,20 +1,53 @@
 import { allInteractables } from './region';
 import { isActorAsset, type ActorAsset } from './assets';
 import type { GameState } from '../game/types';
+import { ownDress } from './crowd-dress';
 
 /**
  * Opening guidance comes from existing progress; there is no tutorial save state. Each line
- * fits whole in the desktop chat bar beside its filters, as the classic status line does.
+ * fits whole in the desktop chat bar beside its filters, as the classic status line does. A
+ * touch screen's first line is shorter still: its hint shares a narrow column with the camera pad.
  */
-export function openingGuidance(state: GameState): string | undefined {
+export function openingGuidance(state: GameState, touch = false, names = true): string | undefined {
   if (state.region !== 'capernaum' || state.episode.stage !== 'not-started') return;
-  if (state.quest === 'not-started') return 'Choose a person’s name to walk over and speak.';
+  // With quieter labels a name shows only up close, so the line points to the people themselves.
+  const who = names ? 'a name' : 'a person';
+  if (state.quest === 'not-started')
+    return touch ? `Tap ${who} to speak.` : `Click ${who} to walk over and speak.`;
   if (state.quest === 'gathering')
     return state.inventory.length < 2
       ? 'Your satchel keeps what you collect. Try the map.'
       : 'The net and bread are ready. Simon is by the boats.';
-  if (state.quest === 'delivered') return 'Conversations wait for you. Read at your own pace.';
+  if (state.quest === 'delivered')
+    return `${touch ? 'Tap' : 'Click'} ${names ? 'Simon’s name' : 'Simon'} to speak with him.`;
   return;
+}
+
+/**
+ * Who each person is, in a few words: shown under their name when they speak and beside it in
+ * the journal. Their map roles may name a story instead; this names the person.
+ */
+const PERSON_TITLES: Readonly<Record<string, string>> = {
+  simon: 'Fisherman of Capernaum',
+  miriam: 'Village baker',
+  jesus: 'Teacher from Nazareth',
+  ezra: 'Village elder',
+  james: 'Fisherman, Simon’s partner',
+  john: 'Fisherman, Simon’s partner',
+  ruth: 'Neighbor in the courtyard',
+  amos: 'Neighbor who knows the lanes',
+  hannah: 'Keeper of the bakehouse',
+  tamar: 'Traveler on the road',
+  // True on the road and after it: he is still the one you walked to Nain with.
+  neri: 'Companion on the road to Nain',
+  adina: 'Neighbor by the gate of Nain',
+  leah: 'Keeper of the roadside farm',
+  joel: 'Boatkeeper',
+  dalia: 'Neighbor at the cove',
+  eliab: 'Dock worker',
+};
+export function personTitle(id: string): string | undefined {
+  return PERSON_TITLES[id];
 }
 
 /** Identity is derived from authored people; narration never acquires a fictional speaker. */
@@ -33,6 +66,8 @@ export function personIdentity(
   if (!person?.asset || !isActorAsset(person.asset)) return;
   return { id: person.id, name: person.name, asset: person.asset };
 }
-export function portraitUrl(asset: ActorAsset): string {
-  return import.meta.env.BASE_URL + 'assets/portraits/' + asset + '.webp';
+/** A person's portrait: their model's, or their own when they wear their own clothes on it. */
+export function portraitUrl(asset: ActorAsset, person?: string): string {
+  const id = person && ownDress(asset, person) ? person : asset;
+  return import.meta.env.BASE_URL + 'assets/portraits/' + id + '.webp';
 }

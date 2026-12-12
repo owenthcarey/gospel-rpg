@@ -218,10 +218,16 @@
   margin: 0 5px 5px 0;
   white-space: normal;
 }
-:root .carried-next-step {
+:root .carried-next-step,
+:root .carried-return.carried-after {
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px solid #876b42;
+}
+:root .carried-next-step.carried-lead {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 :root .journey-atlas-surface {
   color: var(--text-ink);
@@ -272,6 +278,9 @@
   gap: 14px;
 }
 :root .journey-chart {
+  /* Beside a long destination list the chart stays in view, as a map pinned open on the table. */
+  position: sticky;
+  top: 0;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -573,10 +582,16 @@
   :root .journey-atlas {
     grid-template-columns: minmax(0, 1fr);
   }
+  :root .journey-chart {
+    position: static;
+  }
   :root .journey-chart .journey-map {
     max-height: 380px;
     padding: 4px 4px 0;
   }
+  /* The numbers name the places here, so a name's halo goes with it: on the lake the halo is
+     the name again in deep blue, and stood alone as small dark letters. */
+  :root .journey-map-halo,
   :root .journey-map-label {
     display: none;
   }

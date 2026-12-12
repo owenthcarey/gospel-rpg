@@ -26,6 +26,13 @@ describe('message history and chatbox', () => {
     expect(history.view()).not.toContain('Congratulations');
   });
 
+  it('keeps a celebration that nothing else announces in Messages', () => {
+    const history = new MessageHistory();
+    history.add('You have unlocked a new music track: Bread and Embers.', 'memory', true, false);
+    expect(history.chat(5)).toContain('data-chat="celebration"');
+    expect(history.view()).toContain('Bread and Embers');
+  });
+
   it('escapes message text', () => {
     const history = new MessageHistory();
     history.add('<b>bold</b>', 'story');

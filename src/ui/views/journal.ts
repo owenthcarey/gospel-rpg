@@ -1,23 +1,23 @@
 import type { GameState } from '../../game/types';
 import type { StoryTrack } from '../../game/campaign/types';
-import { STORY_TRACKS } from '../../game/campaign/types';
+import { REGISTER_ORDER } from './connection';
 import { chapters } from '../../content/campaign/chapters';
 import { journalEntries } from '../../content/story';
 import { lifeJournal } from '../../content/life/journal';
 import { hasReturned } from '../../game/episode/progress';
-import { allInteractables } from '../../content/region';
+import { allInteractables, inSentence } from '../../content/region';
 import { placeRegion } from '../../content/campaign/places';
 import { regions } from '../../content/regions';
-import { knownRegions, journeyPlaces } from '../../content/journey';
+import { knownRegions, journeyPlaces, travelerRegion } from '../../content/journey';
 import { escapeHtml as esc } from '../icons';
 import { isActorAsset } from '../../content/assets';
-import { portraitUrl } from '../../content/presence';
+import { personTitle, portraitUrl } from '../../content/presence';
 
 export const JOURNAL_CATEGORIES = ['overview', 'stories', 'people', 'places', 'memories'] as const;
 export type JournalCategory = (typeof JOURNAL_CATEGORIES)[number];
 export type JournalFilter = 'all' | StoryTrack;
 export function journalToolbar(category: JournalCategory, filter: JournalFilter): string {
-  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${STORY_TRACKS.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}`;
+  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${REGISTER_ORDER.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}`;
 }
 export function journalTrack(id: string): StoryTrack {
   if (id.startsWith('harbor-')) return 'harbor';
@@ -48,17 +48,64 @@ export function memoryEntries(s: GameState, filter: JournalFilter = 'all', limit
         const entry = journalEntries[id]!;
         return `<article class="journal-entry" data-memory="${id}"><span class="entry-number">${String(s.journal.indexOf(id) + 1).padStart(2, '0')}</span><div><p class="eyebrow">${esc(chapters[journalTrack(id)].title)}</p><h3>${esc(entry.title)}</h3><p>${esc(entry.text)}</p><span class="reference-tag">${esc(entry.reference ?? 'Original traveler memory')}</span></div></article>`;
       })
-      .join('') || '<p>No memories recorded for this story yet.</p>'
+      .join('') || '<p class="journal-empty">No memories recorded for this story yet.</p>'
   }</div>`;
 }
 export function threadEvidence(s: GameState): string {
   if (s.life.thread.stage === 'not-started') return '';
   const returned = s.life.thread.stage === 'returned';
-  return `<section class="thread-evidence" aria-label="Investigation evidence"><h3>Ruth’s pouch · Evidence</h3><p>Ruth remembers blue edging and two short stitches together. ${s.life.thread.stage === 'complete' ? 'Ruth’s pouch is beside her. Your chosen memory remains in the journal.' : returned ? 'Ruth has her pouch again. Return to her to choose what to remember.' : 'Compare both details before claiming the pouch.'}</p>${(['water', 'cloth'] as const).map((id) => `<article><h4>${id === 'water' ? 'Color · Water point' : 'Stitch · Bakehouse cloth'}</h4><p>${s.life.thread.clues.includes(id) ? esc(lifeJournal['thread-clue-' + id]!.text) : 'Not yet examined.'}</p><button class="text-button" data-action="travel" data-value="${id === 'water' ? 'thread-clue' : 'cloth-clue'}">${s.life.thread.clues.includes(id) ? 'Return to' : 'Find'} this clue</button></article>`).join('')}<button class="secondary-button" data-action="travel" data-value="${returned ? 'ruth' : 'sewing-rest'}">${s.life.thread.stage === 'complete' ? 'Visit the shore resting place again' : returned ? 'Return to Ruth' : 'Find the shore resting place'}</button></section>`;
+  return `<section class="thread-evidence" aria-label="Investigation evidence"><h3>Ruth’s pouch · Evidence</h3><p>Ruth remembers blue edging and two short stitches together. ${s.life.thread.stage === 'complete' ? 'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.' : returned ? 'Ruth has her pouch again. Return to her to choose what to remember.' : 'Compare both details before claiming the pouch.'}</p>${(['water', 'cloth'] as const).map((id) => `<article><h4>${id === 'water' ? 'Color · Water point' : 'Stitch · Bakehouse cloth'}</h4><p>${s.life.thread.clues.includes(id) ? esc(lifeJournal['thread-clue-' + id]!.text) : 'Not yet examined.'}</p><button class="text-button" data-action="travel" data-value="${id === 'water' ? 'thread-clue' : 'cloth-clue'}">${s.life.thread.clues.includes(id) ? 'Return to' : 'Find'} this clue</button></article>`).join('')}<button class="secondary-button" data-action="travel" data-value="${returned ? 'ruth' : 'sewing-rest'}">${s.life.thread.stage === 'complete' ? 'Visit the shore resting place again' : returned ? 'Return to Ruth' : 'Find the shore resting place'}</button></section>`;
+}
+/** A neighbour's directory line once the story shared with them is finished. */
+function rememberedWith(id: string, s: GameState): string | undefined {
+  const lines: Record<string, [boolean, string]> = {
+    ruth: [
+      s.life.thread.stage === 'complete',
+      'Her sewing pouch is back at her side, every needle in it.',
+    ],
+    miriam: [
+      s.life.bench.stage === 'complete',
+      'Miriam remembers the useful seat beside the landing.',
+    ],
+    amos: [
+      s.campaign.walk.stage === 'complete',
+      'He keeps the shaded place by the courtyard wall you reached together.',
+    ],
+    hannah: [
+      s.campaign.table.stage === 'complete',
+      `Bread and water remain on the ${s.campaign.table.location} table you prepared with her.`,
+    ],
+    ezra: [
+      s.villageStory === 'complete',
+      'He keeps a seat in the shade, with room beside him after your ordinary morning.',
+    ],
+    eliab: [
+      s.harbor.stage === 'complete',
+      `The ${s.harbor.plank} crossing stays clear at his landing.`,
+    ],
+    tamar: [
+      s.road.trail.stage === 'complete',
+      'The resting place she remembered stands found again beside the road.',
+    ],
+    neri: [
+      s.road.company.stage === 'complete',
+      'He rests by the courtyard bench at Nain, where you arrived together.',
+    ],
+    leah: [
+      s.galilee.shelter.stage === 'complete',
+      'Travelers use the resting place you prepared with her.',
+    ],
+    joel: [
+      s.lake.trail.stage === 'complete',
+      'The sheltered landing he spoke of is found again across the lake.',
+    ],
+  };
+  const line = lines[id];
+  return line?.[0] ? line[1] : undefined;
 }
 export function journalPeople(s: GameState): string {
   const seen = new Set<string>();
-  return `<p class="panel-lead directory-lead">People in the places you know. Their destinations follow the paths between regions.</p><div class="journal-directory">${allInteractables
+  return `<p class="panel-lead directory-lead">People along your journey, and where to find them.</p><div class="journal-directory">${allInteractables
     .filter((p) => {
       if (p.id === 'joel' && s.road.chapter.stage !== 'complete') return false;
       if (p.kind !== 'person' || seen.has(p.id)) return false;
@@ -68,29 +115,35 @@ export function journalPeople(s: GameState): string {
     })
     .map((p) => {
       const departed = hasReturned(s.episode) && ['simon', 'jesus', 'james', 'john'].includes(p.id);
-      const detail =
-        p.id === 'ruth' && s.life.thread.stage === 'complete'
-          ? 'Her pouch is safe beside her. Your shared memory is kept.'
-          : p.id === 'miriam' && s.life.bench.stage === 'complete'
-            ? 'Miriam remembers the useful seat beside the landing.'
-            : p.id === 'amos' && s.campaign.walk.stage === 'complete'
-              ? 'Your walk is remembered. Amos remains in the courtyard.'
-              : p.role;
+      // Until he has gone on, Jesus is found by the water; everyone else by who they are,
+      // and, once a story with them is finished, by what it left behind.
+      const detail = p.id === 'jesus' && !departed ? p.role : (personTitle(p.id) ?? p.role);
+      const remembered = rememberedWith(p.id, s);
       const head =
         p.asset && isActorAsset(p.asset)
-          ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`
+          ? `<img class="directory-chathead" src="${esc(portraitUrl(p.asset, p.id))}" width="48" height="56" alt="" loading="lazy" decoding="async"/>`
           : '';
-      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p><p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : 'Original fictional neighbor.'}</p>${departed ? '<p>The fishermen have followed Jesus. Their account remains in the transcripts.</p>' : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
+      return `<article><div class="directory-entry-copy">${head}<h3>${esc(p.name)}</h3><p>${esc(detail)}</p>${remembered ? `<p>${esc(remembered)}</p>` : ''}<p class="content-note">${['simon', 'jesus', 'james', 'john'].includes(p.id) ? 'Gospel figure · Traveler conversations are dramatized.' : ['tamar', 'neri'].includes(p.id) ? 'Original fictional traveler.' : 'Original fictional neighbor.'}</p>${departed ? `<p>${p.id === 'jesus' ? 'Jesus has gone on, and the fishermen with him.' : esc(p.name) + ' has left the boats to follow Jesus.'} The account can be read again in Stories.</p>` : ''}</div>${departed ? '' : `<button class="secondary-button" data-action="travel" data-value="${p.id}">Find ${esc(p.name)}</button>`}</article>`;
     })
     .join('')}</div>`;
 }
+/** A landmark named mid-sentence: "the split rock" and "the Sea of Galilee", but plain "Hannah". */
+export function landmark(id: string): string {
+  const place = allInteractables.find((p) => p.id === id);
+  if (!place) return 'its landmark';
+  if (/^(The|A|An) /.test(place.name))
+    return place.name.replace(/^\w+/, (article) => article.toLowerCase());
+  return place.kind === 'person' ? place.name : 'the ' + place.name;
+}
 export function journalPlaces(s: GameState): string {
-  return `<p class="panel-lead directory-lead">Places you have reached in this artistic interpretation of Galilee. Follow paths and lake crossings to reach your destination.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
+  const here = travelerRegion(s);
+  return `<p class="panel-lead directory-lead">Places you have reached, joined by paths and lake crossings.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
     s,
   )
     .map(
       (id) =>
-        `<article><div class="directory-entry-copy"><h3>${esc(regions[id].title)}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">Travel to this place</button></article>`,
+        // The place underfoot is marked, as a map's "you are here", and its button walks within it.
+        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? `Walk to ${esc(landmark(journeyPlaces[id].destination))}` : `Travel to ${esc(inSentence(regions[id].title))}`}</button></article>`,
     )
     .join('')}</div>`;
 }

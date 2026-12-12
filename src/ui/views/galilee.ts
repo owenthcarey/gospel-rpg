@@ -19,7 +19,8 @@ import {
   canTurnChannel,
   galileeInReach,
 } from '../../content/galilee/actions';
-import { allGalileePlaces } from '../../content/galilee/places';
+import { allGalileePlaces, channelName, localGalileePlaces } from '../../content/galilee/places';
+import { inSentence } from '../../content/region';
 import { galileeText } from '../../content/galilee/conversations';
 import { galileeGoal } from '../../game/galilee/objectives';
 import { heldReturn } from '../../game/life/objectives';
@@ -27,6 +28,7 @@ import { chapters, storyStatus } from '../../content/campaign/chapters';
 import type { JournalFilter } from './journal';
 import { escapeHtml as esc } from '../icons';
 import { restSupplyStatus } from './item-status';
+import { storySteps } from './steps';
 import { itemArtwork } from '../item-art';
 const button = (label: string, action: string, value: string, disabled = false) =>
   `<button class="secondary-button" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -35,6 +37,11 @@ export function channelPlan(s: GameState): string {
   const p = s.galilee.spring,
     flow = traceWater(p.turns);
   const wet = new Set(p.tested ? flow.path : []);
+  // Each section is named as it is in the world and on its button: the bending channel is Bending.
+  const label = (id: ChannelId) => {
+    const name = channelName(id).replace(/^The | channel$/g, '');
+    return name[0]!.toUpperCase() + name.slice(1);
+  };
   const cell = (id: ChannelId) => {
     const c = CHANNEL_CELLS[id],
       x = 90 + c.x * 95,
@@ -53,13 +60,15 @@ export function channelPlan(s: GameState): string {
       .map((d) => `M${x},${y}l${delta[d]![0]},${delta[d]![1]}`)
       .join(
         ' ',
-      )}" fill="none" stroke="${wet.has(id) ? '#247784' : '#786e51'}" stroke-width="12"/><text x="${x}" y="${y + 48}" text-anchor="middle">${id}</text></g>`;
+      )}" fill="none" stroke="${wet.has(id) ? '#247784' : '#786e51'}" stroke-width="12"/><text x="${x}" y="${y + 48}" text-anchor="middle">${label(id)}</text></g>`;
   };
-  return `<figure class="channel-plan"><svg viewBox="0 0 360 310" role="img" aria-label="Channel plan. Source west of entry; turn east of entry; north and south branches each lead east to a basin."><text x="9" y="140">Source</text><path d="M7 150H54" stroke="#247784" stroke-width="9"/>${CHANNEL_IDS.map(cell).join('')}${(['north', 'south'] as const).map((id) => `<g><rect x="246" y="${id === 'north' ? 26 : 226}" width="67" height="48" rx="1" fill="${p.tested && flow.outlet === id ? '#247784' : '#a8916a'}" stroke="#6c6348"/><text x="279" y="${id === 'north' ? 94 : 294}" text-anchor="middle">${id} basin</text></g>`).join('')}<text x="338" y="18">N ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
+  return `<figure class="channel-plan"><svg viewBox="0 0 360 310" role="img" aria-label="Channel plan. Source west of entry; the bending section east of entry; north and south branches each lead east to a basin."><text x="9" y="140">Source</text><path d="M7 150H54" stroke="#247784" stroke-width="9"/>${CHANNEL_IDS.map(cell).join('')}${(['north', 'south'] as const).map((id) => `<g><rect x="246" y="${id === 'north' ? 26 : 226}" width="67" height="48" rx="1" fill="${p.tested && flow.outlet === id ? '#247784' : '#a8916a'}" stroke="#6c6348"/><text x="279" y="${id === 'north' ? 94 : 294}" text-anchor="middle">${id === 'north' ? 'North' : 'South'} basin</text></g>`).join('')}<text x="338" y="18">N ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
     (id) =>
-      `<li><strong>${id[0]!.toUpperCase() + id.slice(1)}</strong>: ${ports(id, p.turns[id])
+      `<li><span><strong>${label(id)}</strong>: ${ports(id, p.turns[id])
         .map((d) => DIRECTIONS[d])
-        .join(' / ')} ${button('Approach ' + id, 'travel', 'channel-' + id)}</li>`,
+        .join(
+          ' / ',
+        )}</span>${button('Approach ' + inSentence(channelName(id)), 'travel', 'channel-' + id)}</li>`,
   ).join('')}</ul>`;
 }
 function restPlan(s: GameState, site: RestSite): string {
@@ -71,7 +80,9 @@ export function galileeContext(
   id: string,
   s: GameState,
 ): { title: string; body: string } | undefined {
-  const place = allGalileePlaces.find((p) => p.id === id);
+  // As the place stands now, so a renamed one is headed by its present name.
+  const place =
+    localGalileePlaces(s).find((p) => p.id === id) ?? allGalileePlaces.find((p) => p.id === id);
   if (!place || s.campaign.roof.stage !== 'complete') return;
   const spring = id.startsWith('spring-') || id.startsWith('channel-'),
     p = s.galilee.spring,
@@ -93,7 +104,7 @@ export function galileeContext(
       })
       .join(
         '',
-      )}${rotation && p.stage !== 'complete' ? `${button('Turn this section clockwise', 'galilee-turn', rotation + ':' + p.turns[rotation], !canTurnChannel(s, id))}<p>Turn with free hands after inspecting and clearing both ends.</p>` : ''}${(id === 'rest-shade' || id === 'rest-breeze') && r.site === id.slice(5) && r.stage === 'arranging' && r.placed.includes('screen') ? button('Move the screen clockwise', 'galilee-screen', String(r.screen), !!s.campaign.carrying || !galileeInReach(s, id)) : ''}</div>${spring && p.tested ? `<p class="work-result" role="status">${esc(traceWater(p.turns).message)}</p>` : ''}${spring && !['not-started', 'complete'].includes(p.stage) ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[p.hint])}</p>${p.hint < 3 ? button('Show a more specific hint', 'galilee-hint', '') : ''}</details>` : ''}${r.stage === 'ready' && !spring && id !== 'leah' ? button('Return to Leah to remember', 'travel', 'leah') : ''}<p class="content-note">Your work is saved. You can leave, return objects, or follow another story at any time.</p></div>`,
+      )}${rotation && p.stage !== 'complete' ? `${button('Turn this section clockwise', 'galilee-turn', rotation + ':' + p.turns[rotation], !canTurnChannel(s, id))}<p>Turn with free hands after inspecting and clearing both ends.</p>` : ''}${(id === 'rest-shade' || id === 'rest-breeze') && r.site === id.slice(5) && r.stage === 'arranging' && r.placed.includes('screen') ? button('Move the screen clockwise', 'galilee-screen', String(r.screen), !!s.campaign.carrying || !galileeInReach(s, id)) : ''}</div>${spring && p.tested ? `<p class="work-result" role="status">${esc(traceWater(p.turns).message)}</p>` : ''}${spring && !['not-started', 'complete'].includes(p.stage) ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[p.hint])}</p>${p.hint < 3 ? button('Show a more specific hint', 'galilee-hint', '') : ''}</details>` : ''}${r.stage === 'ready' && !spring && id !== 'leah' ? button('Return to Leah to remember', 'travel', 'leah') : ''}</div>`,
   };
 }
 export function galileeSummary(s: GameState, filter: JournalFilter): string {
@@ -104,7 +115,7 @@ export function galileeSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const goal = galileeGoal({ ...s, tracking: id })!,
         c = chapters[id];
-      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(goal.text)}</p>${c.available(s) ? button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id) + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
+      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${c.available(s) ? button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id) + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
     })
     .join('')}</section>`;
 }

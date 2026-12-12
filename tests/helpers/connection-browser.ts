@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import type { GameState } from '../../src/game/types';
 import { displayRegion } from '../../src/game/connection/accounts';
+import { gatewayAsks } from '../../src/game/connection/routes';
 
 export async function dismiss(page: Page) {
   const button = page.getByRole('button', { name: 'Close menu', exact: true });
@@ -57,14 +58,54 @@ export async function act(page: Page, type: string, value?: string) {
     .click();
   await settled(page);
 }
+/** Answers a conversation; an answer the traveler says aloud is carried on past its own page. */
 export async function choice(page: Page, label: string) {
   await page.getByRole('button', { name: new RegExp(label) }).click();
   await settled(page);
+  await answered(page);
 }
-export async function passage(page: Page, id: string, region: string) {
-  await visit(page, id);
-  await act(page, 'journey', id);
+/** Continues past the traveler's spoken answer, if one is showing. */
+export async function answered(page: Page) {
+  const spoken = page.locator('.dialogue-box.traveler-speaks');
+  const shown = await spoken
+    .waitFor({ state: 'visible', timeout: 600 })
+    .then(() => true)
+    .catch(() => false);
+  if (shown) {
+    await spoken.getByRole('button', { name: /here to continue/ }).click();
+    await expect(spoken).toBeHidden();
+    await settled(page);
+  }
+}
+/**
+ * Carry a route on past a gate. One that asks, such as a boat, is answered; an ordinary door or
+ * road the route walks through by itself.
+ */
+export async function onward(page: Page, s: GameState, gate: string) {
+  if (!gatewayAsks(s, gate)) return;
+  const asks = page.locator(`#overlay [data-action="journey"][data-value="${gate}"]`);
+  await expect(asks).toBeVisible({ timeout: 60_000 });
+  await act(page, 'journey', gate);
+}
+/**
+ * Pass a gate a route is already walking to: answer it if it asks, as a boat or a walk in
+ * company does, or wait while an ordinary door or road is walked through.
+ */
+export async function through(page: Page, id: string, region: string) {
+  const asks = page.locator(`#overlay [data-action="journey"][data-value="${id}"]`);
+  await expect(page.locator(`#game-canvas[data-region="${region}"]`).or(asks)).toBeVisible({
+    timeout: 60_000,
+  });
+  if (await asks.isVisible()) await act(page, 'journey', id);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
+  await settled(page);
+}
+/** Travel to a door, road or boat from the map, and through it. */
+export async function passage(page: Page, id: string, region: string) {
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator(`.map-destinations [data-value="${id}"]`).click();
+  await through(page, id, region);
 }
 export async function exported(page: Page) {
   await dismiss(page);

@@ -65,7 +65,10 @@ test('native Examine follows an earned pouch return without moving or changing s
       await touch.detach();
     }
   } else await label.click({ button: 'right' });
-  const examine = menu.getByRole('menuitem', { name: 'Examine A pouch by the shore', exact: true });
+  const examine = menu.getByRole('menuitem', {
+    name: 'Examine Pouch’s resting place',
+    exact: true,
+  });
   if (isMobile) await examine.tap();
   else await examine.click();
   await expect(menu).toBeHidden();

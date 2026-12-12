@@ -90,6 +90,16 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await expect(page.locator('.map-destinations [data-value="to-lanes"] small')).toHaveText(
     'Next stop',
   );
+  // The next stop is the list's one highlighted row, scrolled into the list's view on opening.
+  const nextStop = page.locator('.map-destinations .next-stop');
+  await expect(nextStop).toHaveAttribute('data-value', 'to-lanes');
+  expect(
+    await nextStop.evaluate((row) => {
+      const list = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+    }),
+  ).toBe(true);
   expect(
     await page
       .locator('.map-destinations [data-action="travel"]')

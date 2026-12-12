@@ -67,7 +67,12 @@
   fill: #28241d;
 }
 :root .map-legend .legend-player {
-  background: #ffffff;
+  /* The traveler's own marker, a white disc with its dark arrow, so it is told apart from a place. */
+  width: 12px;
+  height: 12px;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 10 10'%3E%3Cpath d='m0-3 2 5-2-1-2 1z' fill='%2328241d'/%3E%3C/svg%3E")
+    center / 10px 10px no-repeat;
   border: 1px solid #28241d;
 }
 :root .map-legend .legend-person {
@@ -77,6 +82,12 @@
 :root .map-legend .legend-place {
   background: #decda5;
   border: 1px solid #292015;
+}
+/* The next stop's pale ring, as the map and the destination list draw it. */
+:root .map-legend .legend-target {
+  background: #decda5;
+  border: 2px solid #fff3a8;
+  box-shadow: 0 0 0 1px #292015;
 }
 /* Each destination in the list carries the marker it has on the local map. */
 :root .map-destinations .destination-marker {
@@ -166,4 +177,12 @@
     height: 44px;
     min-height: 44px;
   }
+}
+/* The tracked story's next stop stands out in the list as its ring does on the map. */
+:root .map-destinations button.next-stop {
+  background-color: rgba(255, 243, 168, 0.28);
+}
+:root .map-destinations button.next-stop small {
+  color: #800000;
+  font-weight: 700;
 }

@@ -201,6 +201,8 @@ export const districtLayout: ExplorationLayout = {
       scale: 0.5,
     })),
   ],
+  // A household's vines below the cross lane, south of Amos's outer way.
+  fields: [{ crop: 'vine', x: -4.6, z: -11.6, width: 4.6, depth: 4.2 }],
   // Hannah's oven is lit inside: its smoke rises from the roof of her bakehouse.
   smoke: [{ x: -10.7, z: 10.4, y: 3.3, scale: 1.4 }],
   paths: [
@@ -209,7 +211,8 @@ export const districtLayout: ExplorationLayout = {
     [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
     [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
     [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
-    [{ x: 11, z: -9 }, { x: 11, z: 9 }, 2.4],
+    // The east lane meets the cross lane and stops there, rather than running a stub into the grass.
+    [{ x: 11, z: -6 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
     // As at Nain, the street runs on north past the big house to a lane along the far houses,
     // whose doors face the village.
@@ -258,7 +261,7 @@ export const bakehouseLayout: ExplorationLayout = {
   ],
   decor: [
     ...roomDecor(),
-    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI },
+    { asset: 'oven', x: -3, z: 4.7, rotation: Math.PI, interactionId: 'oven-note' },
     { asset: 'worktable', x: 0, z: 2, interactionId: 'bakehouse-table' },
     { asset: 'bench', x: 0, z: 0.6 },
     { asset: 'shelf', x: -4.7, z: 0, rotation: Math.PI / 2 },
@@ -299,6 +302,36 @@ export function campaignLayout(region: string): ExplorationLayout | undefined {
     } as Record<string, ExplorationLayout>
   )[region];
 }
+/**
+ * Where the camera aims for a traveler at `position` in a region with this layout, viewed from
+ * `radius` (already scaled by the screen's aspect). At the region's usual height the view holds
+ * 9 m back from the edge, or on the open lake leans toward its middle so the shores stay in
+ * frame; zoomed all the way in, it follows the traveler right to the edge.
+ */
+export function cameraFollow(
+  region: string,
+  layout: ExplorationLayout,
+  position: Point,
+  radius: number,
+  aspectScale: number,
+): Point {
+  const pulledBack = Math.max(
+    0,
+    Math.min(
+      1,
+      (radius / aspectScale - layout.camera.min) / (layout.camera.radius - layout.camera.min),
+    ),
+  );
+  if (region === 'galilee-water') {
+    const follow = 1 - 0.35 * pulledBack;
+    return { x: position.x * follow, z: position.z * follow + 2 };
+  }
+  const reach = layout.bounds.max - 9 * pulledBack;
+  return {
+    x: Math.max(-reach, Math.min(reach, position.x)),
+    z: Math.max(-reach + 1, Math.min(reach + 1, position.z + layout.camera.targetOffset * 2)),
+  };
+}
 /** Shared by mesh vertices, actors, labels and routes. All legacy regions remain level. */
 export function groundHeight(region: string, point: Point): number {
   return campaignLayout(region)?.height?.(point) ?? 0;
@@ -334,7 +367,7 @@ export function layoutObstacles(s: GameState): Obstacle[] {
         })()
       : []),
     ...(s.region === 'capernaum-lanes'
-      ? [s.campaign.walk.gateOpen ? wall(2.4, -2, 2, 1.8) : wall(0, 0, 3.4, 1)]
+      ? [s.campaign.walk.gateOpen ? wall(2.4, -2, 2, 1.8) : wall(0, 0, 3.4, 1.7)]
       : []),
   ];
 }

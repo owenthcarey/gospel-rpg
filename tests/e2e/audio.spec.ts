@@ -272,7 +272,7 @@ test('storm-to-calm transitions retain one context and retire old voices', async
   await page.locator('[data-action="storm-next"]').click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'command');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.soundtrack-note')).toContainText('And There Was a Great Calm');
+  await expect(page.locator('.soundtrack-note')).toContainText('And All Were Amazed');
   await expect.poll(() => page.evaluate(() => window.__audioProbe.activeSources)).toBeLessThan(50);
   expect(await page.evaluate(() => window.__audioProbe.contexts.length)).toBe(1);
   await expect.poll(() => level(page)).toBeGreaterThan(0.0002);

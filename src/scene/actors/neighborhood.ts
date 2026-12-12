@@ -12,8 +12,8 @@ export class NeighborhoodActivity {
   private state!: GameState;
   private bread: Model;
   private jug: Model;
-  private gate?: Model;
   private cart?: Model;
+  private handle?: Model;
   private path: Point[] = [];
   private shelves = new Map<string, Model>();
   private crowd: { actor: Actor; a: Point; b: Point; period: number }[] = [];
@@ -36,9 +36,14 @@ export class NeighborhoodActivity {
         ['handle', 'cart_handle', 4, -2, 'tool-shelf'],
       ] as const) {
         const model = library.instantiate(asset, 'shelf-' + id, target);
-        // The handle lies on the floor, its iron-bound ends resting on it.
-        model.root.position.set(x, id === 'handle' ? 0.04 : 1.53, z);
+        model.root.position.set(x, 1.53, z);
         model.root.scaling.setAll(0.72);
+        if (id === 'handle') {
+          // Stood on end against the wall beside the shelf, as its examine text has it: laid flat
+          // in the open floor the pale frame read as an outline drawn on the flagstones.
+          model.root.position.set(5.57, 0.47, z);
+          model.root.rotation.set(-1.2, Math.PI / 2, 0);
+        }
         this.shelves.set(id, model);
       }
     }
@@ -60,8 +65,14 @@ export class NeighborhoodActivity {
     this.bread = library.instantiate('bread_basket', 'table-bread');
     this.jug = library.instantiate('jug', 'table-water');
     if (region === 'capernaum-lanes') {
-      this.gate = library.instantiate('gate', 'passage-gate', 'passage');
+      // The cart stands across the passage, wheels to either end; set aside, it lies along the wall.
       this.cart = library.instantiate('handcart', 'passage-cart', 'passage');
+      this.cart.root.rotation.y = Math.PI / 2;
+      // Once the cart is drawn aside its handle lies flat in the bed, the shafts along it, on the
+      // planks at 0.64 m: within the cart's own footprint, so the way round it is unchanged.
+      this.handle = library.instantiate('cart_handle', 'passage-cart-handle', 'passage');
+      this.handle.root.parent = this.cart.root;
+      this.handle.root.position.set(0, 0.685, 0);
     }
   }
   update(state: GameState): void {
@@ -79,7 +90,10 @@ export class NeighborhoodActivity {
         !['empty-jug', 'water-jug'].includes(state.campaign.carrying ?? '') &&
           !state.campaign.table.delivered.includes('water'),
       );
-    this.shelves.get('handle')?.root.setEnabled(state.campaign.carrying !== 'cart-handle');
+    // Once fitted to the cart in the lanes, the handle stays there and its shelf stands bare.
+    this.shelves
+      .get('handle')
+      ?.root.setEnabled(state.campaign.carrying !== 'cart-handle' && !state.campaign.walk.gateOpen);
     const table = state.campaign.table;
     const here =
       (table.location === 'courtyard' && state.region === 'capernaum-lanes') ||
@@ -90,8 +104,8 @@ export class NeighborhoodActivity {
     this.bread.root.setEnabled(here && table.delivered.includes('bread'));
     this.jug.root.setEnabled(here && table.delivered.includes('water'));
     const walk = state.campaign.walk;
-    this.gate?.root.setEnabled(!walk.gateOpen);
     this.cart?.root.position.set(walk.gateOpen ? 2.4 : 0, 0, walk.gateOpen ? -2 : 0);
+    this.handle?.root.setEnabled(walk.gateOpen);
     const amos = this.actors.get('amos');
     if (amos) {
       // Ordinary reducer snapshots already contain the current visible position.

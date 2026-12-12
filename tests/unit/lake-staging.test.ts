@@ -11,6 +11,8 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { TravelerBoat } from '../../src/scene/actors/boat';
 import { stormStart } from '../helpers/lake';
+import { STORM_SCENES } from '../../src/game/lake/types';
+import { transition } from '../../src/game/quest';
 
 // Use the real importer, shipped geometry, skins, clips and scene compositions.
 // Only transport and the canvas are replaced; no GPU is needed to measure contact.
@@ -191,6 +193,45 @@ describe('actual imported lake geometry', () => {
     }
     review.stern = baked(scene);
     review.sleepingContact = { head, cushion, body, platform };
+    region.dispose();
+  });
+  it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    const forward = (name: string) => {
+      const node = stage.getTransformNodeByName(name)!;
+      node.computeWorldMatrix(true);
+      return Vector3.TransformNormal(new Vector3(0, 0, 1), node.getWorldMatrix()).z;
+    };
+    const facing = () => ({
+      jesus: Math.sign(forward('storm-jesus')),
+      simon: Math.sign(forward('storm-simon')),
+      john: Math.sign(forward('storm-john')),
+    });
+    const evening = facing();
+    // While he sleeps, the disciples sit facing the bow, away from him.
+    expect(evening.simon).toBe(evening.john);
+    const boat = bounds(points(stage.getTransformNodeByName('gospel-storm-boat')!));
+    for (const side of [-1, 1]) {
+      const oar = bounds(points(stage.getTransformNodeByName('storm-oar-' + side)!));
+      expect(oar.min[0]!).toBeGreaterThan(boat.min[0]!);
+      expect(oar.max[0]!).toBeLessThan(boat.max[0]!);
+    }
+    for (const next of STORM_SCENES) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+      const checkpoint = state.lake.chapter.checkpoint ?? 'evening';
+      const now = facing();
+      if (['waking', 'command', 'calm', 'question'].includes(checkpoint)) {
+        expect(now.simon, checkpoint).toBe(-evening.simon);
+        expect(now.john, checkpoint).toBe(-evening.john);
+      }
+      // Risen, Jesus faces the disciples who face him.
+      if (['command', 'calm', 'question'].includes(checkpoint))
+        expect(now.jesus, checkpoint).toBe(-now.simon);
+    }
     region.dispose();
   });
 });

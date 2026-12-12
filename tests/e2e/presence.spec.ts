@@ -9,7 +9,6 @@ import {
   settled,
   visit,
   dismiss,
-  act,
   exported,
   readableContrast,
 } from '../helpers/connection-browser';
@@ -49,9 +48,12 @@ test('named-person framing survives resize, a failed region load and a return vi
   await capture(page, info.outputPath('conversation-hannah.png'));
   await dismiss(page);
   await expect(canvas).not.toHaveAttribute('data-conversation');
-  await visit(page, 'bakehouse-exit');
   await page.route('**/house.glb', (route) => route.abort());
-  await act(page, 'journey', 'bakehouse-exit');
+  // The door is walked through on arrival; the lanes cannot load, so the traveler stays inside.
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="bakehouse-exit"]').click();
+  await expect(page.locator('#toast')).toBeVisible({ timeout: 60_000 });
+  await settled(page);
   await expect(canvas).toHaveAttribute('data-region', 'bakehouse');
   await expect(canvas).not.toHaveAttribute('data-conversation');
   await page.unroute('**/house.glb');
@@ -189,7 +191,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
     const r = box.getBoundingClientRect();
     const name = box.querySelector('h2')!;
     const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
-    const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
+    const eyebrowNode = box.querySelector('.panel-header .eyebrow')!;
+    const eyebrow = eyebrowNode.getBoundingClientRect();
     return {
       bottom: innerHeight - r.bottom,
       left: r.left,
@@ -197,6 +200,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
       colour: getComputedStyle(name).color,
       headLeft: head.right <= name.getBoundingClientRect().left,
       nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+      // Under her name, who she is, as the story's own dialogue introduces its speakers.
+      title: getComputedStyle(eyebrowNode).display === 'none' ? '' : eyebrowNode.textContent,
       header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
     };
   });
@@ -204,13 +209,56 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
   // chatbox's place at the lower left, clear of the side tabs.
   expect(layout.header).toBe('none');
   expect(layout.colour).toBe('rgb(128, 0, 0)');
+  expect(layout.title).toBe('Neighbor in the courtyard');
   expect(layout.nameFirst).toBe(true);
   if (!desktop) return;
   expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
   expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
   expect(layout.tabsClear).toBe(true);
   expect(layout.headLeft).toBe(true);
+  // With nothing to answer, her words end on the dialogue's lone blue line that continues.
+  const onward = panel.locator('.context-actions button');
+  await expect(onward).toHaveCount(1);
+  await expect(onward).toHaveText('Click here to continue');
   await capture(page, info.outputPath('conversation-ruth.png'));
+  await page.keyboard.press('Space');
+  await expect(panel).toBeHidden();
+  // A neighbour's answer is the dialogue's plain blue line on its band, not a brown button.
+  await visit(page, 'amos');
+  await expect(canvas).toHaveAttribute('data-conversation', 'amos');
+  await page.mouse.move(2, 2);
+  const answer = await panel.locator('.context-actions').evaluate((list) => {
+    const s = getComputedStyle(list.querySelector('button')!);
+    return {
+      band: getComputedStyle(list).backgroundColor,
+      count: list.querySelectorAll('button').length,
+      line: [s.backgroundColor, s.boxShadow, s.fontWeight, s.color].join('|'),
+    };
+  });
+  expect(answer).toEqual({
+    band: 'rgb(187, 165, 122)',
+    count: 1,
+    line: 'rgba(0, 0, 0, 0)|none|400|rgb(0, 0, 192)',
+  });
+  // Space and the number keys answer as in the story's dialogue, and the notice an answer
+  // raises has its own row rather than squeezing the speech out of the chatbox.
+  await page.keyboard.press('Space');
+  await expect(panel.locator('.context-actions button')).toHaveCount(2);
+  await expect(page.locator('#toast')).toBeVisible();
+  const fit = await panel.evaluate((box) => {
+    const lead = box.querySelector('.panel-lead')!.getBoundingClientRect();
+    const body = box.querySelector('.panel-body')!.getBoundingClientRect();
+    const toast = box.querySelector('#toast')!.getBoundingClientRect();
+    const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
+    return {
+      speechShown: lead.top >= body.top - 1 && lead.height > 20,
+      besideHead: toast.left >= head.right,
+      underAnswers: toast.top >= body.bottom - 1,
+    };
+  });
+  expect(fit).toEqual({ speechShown: true, besideHead: true, underAnswers: true });
+  await page.keyboard.press('2');
+  await expect(panel.locator('.panel-lead')).toContainText('The outer lane is a little longer');
 });
 
 test('the story dialogue takes the chatbox place, clear of the side tabs', async ({

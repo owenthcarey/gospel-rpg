@@ -108,7 +108,7 @@ for (const compact of [false, true]) {
           point,
           peers,
           overlaps,
-          miriam: visible(prompt) && !!prompt.textContent?.includes('Speak with Miriam'),
+          miriam: visible(prompt) && !!prompt.textContent?.includes('Talk to Miriam'),
           prompt: { hidden: prompt.hidden, text: prompt.textContent, ...rect(prompt) },
           flagVisible: visible(flag),
           walking: visible(status) && !!status.textContent?.includes('Walking to chosen point'),

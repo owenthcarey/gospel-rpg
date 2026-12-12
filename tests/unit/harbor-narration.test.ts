@@ -83,3 +83,30 @@ it.each([
     expect(state).toEqual(before);
   },
 );
+
+it('lets Eliab follow the notes and the last attempt', () => {
+  const save = (name: string) =>
+    parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+  const s = save('v11-landing-observed');
+  s.harbor = { ...s.harbor, stage: 'working', notes: [], tested: false };
+  expect(harborText('eliab', s)).toContain('Look at the marks on the stone');
+  s.harbor.notes = ['water', 'passage'];
+  expect(harborText('eliab', s)).toContain('You have read the marks and the passage.');
+  s.harbor.tested = true;
+  expect(harborText('eliab', s)).toContain('That last try showed where the way still catches.');
+});
+
+it('describes the plank where it lies and how it is turned', () => {
+  const s = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  expect(harborText('harbor-plank', s)).toContain('rests on a low rack');
+  s.harbor = { ...s.harbor, plank: 'south', turn: 1 };
+  expect(harborText('harbor-plank', s)).toContain(
+    'at the south crossing, running north–south along the water',
+  );
+  s.harbor.turn = 0;
+  expect(harborText('harbor-plank', s)).toContain(
+    'turned east–west so both ends rest on dry stone',
+  );
+});

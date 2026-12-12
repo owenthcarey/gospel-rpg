@@ -220,6 +220,11 @@
   .conversation-context .panel-body {
     padding: 14px 16px;
   }
+  /* As in the story's own dialogue box, the close button and the line that continues end the
+     conversation; a third way out at the foot only pushes the source line out of sight. */
+  :root #ui .conversation-context > .panel-footer {
+    display: none;
+  }
 }
 @media (max-height: 540px) and (min-width: 700px) {
   :root #ui.conversing:not(.scene-mode) > .toast {

@@ -15,6 +15,7 @@ import {
   floorHeight,
   groundMosaic,
   paintGround,
+  tileShade,
   wornPaths,
 } from '../../src/scene/presentation/ground';
 import {
@@ -25,6 +26,7 @@ import {
   waterHeight,
 } from '../../src/game/presence';
 import { ACTOR_ASSETS } from '../../src/content/assets';
+import { OWN_DRESSES } from '../../src/content/crowd-dress';
 import { personIdentity } from '../../src/content/presence';
 import { lakeCompositions } from '../../src/content/episode/composition';
 import { sceneBeats } from '../../src/content/episode/scenes';
@@ -962,9 +964,20 @@ describe('scene-owned presence', () => {
       const index = source.findIndex((p, i) => i % 3 === 0 && p === x && source[i + 2] === z);
       return values.slice((index / 3) * 4, (index / 3) * 4 + 4);
     };
-    const flat = swatch(0, 0);
-    expect(swatch(18, 0)).toEqual(flat);
-    expect(swatch(-18, 18)).toEqual(flat);
+    // Each tile corner carries its own small shade, faded out over the six metres before the
+    // reserve's edge; divide it out to compare the paint beneath.
+    const mix = (x: number, z: number) =>
+      Math.max(0, Math.min(1, 1 - Math.min(24 - Math.abs(x), 24 - Math.abs(z)) / 6));
+    const unshaded = (x: number, z: number, values = colors, faded = true) => {
+      const scale = 1 + tileShade(x, z) * (faded ? 1 - mix(x, z) : 1);
+      return [...swatch(x, z, values)].map((v, i) => (i < 3 ? v / scale : v));
+    };
+    const close = (a: ArrayLike<number>, b: ArrayLike<number>) =>
+      Array.from(a).forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
+    const flat = unshaded(0, 0);
+    expect(swatch(18, 0)).not.toEqual(swatch(0, 0));
+    close(unshaded(18, 0), flat);
+    close(unshaded(-18, 18), flat);
     for (const [x, z] of [
       [24, 0],
       [-24, 0],
@@ -972,9 +985,9 @@ describe('scene-owned presence', () => {
       [0, -24],
       [30, 30],
     ])
-      expect(swatch(x!, z!)).toEqual(swatch(x!, z!, natural));
-    const mid = swatch(21, 0),
-      outer = swatch(21, 0, natural);
+      close(swatch(x!, z!), unshaded(x!, z!, natural, false));
+    const mid = unshaded(21, 0),
+      outer = unshaded(21, 0, natural, false);
     for (let channel = 0; channel < 4; channel++)
       expect(mid[channel]).toBeCloseTo((flat[channel]! + outer[channel]!) / 2, 6);
     const paint = scene.getMeshByName('reserved-floor-paint')!;
@@ -1050,9 +1063,9 @@ describe('scene-owned presence', () => {
       readdirSync(directory)
         .map((n) => n.replace('.webp', ''))
         .sort(),
-    ).toEqual([...ACTOR_ASSETS].sort());
+    ).toEqual([...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)].sort());
     let portraitBytes = 0;
-    for (const id of ACTOR_ASSETS) {
+    for (const id of [...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)]) {
       const bytes = readFileSync(directory + id + '.webp');
       portraitBytes += bytes.length;
       expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
@@ -1103,4 +1116,103 @@ describe('scene-owned presence', () => {
       );
     }
   });
+});
+
+describe('the roof account’s doorway', () => {
+  it('is crowded until the man rises, then parts to leave his way out clear', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      const crowd = [...actors].filter(([name]) => name.startsWith('doorway-listener-'));
+      expect(crowd.length).toBeGreaterThanOrEqual(4);
+      const where = () => crowd.map(([, a]) => ({ x: a.root.position.x, z: a.root.position.z }));
+      for (const checkpoint of ROOF_SCENES) {
+        roof.update(state);
+        expect(state.campaign.roof.checkpoint).toBe(checkpoint);
+        const people = where();
+        if (checkpoint === 'rise' || checkpoint === 'amazement') {
+          // He walks out along x = 0 from the room's middle through the door at z = -6.
+          for (const p of people) expect(Math.abs(p.x), checkpoint).toBeGreaterThan(1.1);
+        } else {
+          // "Not even around the door": someone stands in it, inside and out.
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z > -6 && p.z < -4),
+            checkpoint,
+          ).toBe(true);
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z < -6.4),
+            checkpoint,
+          ).toBe(true);
+        }
+        // Nobody stands inside another, or inside one of the seated and standing neighbors.
+        const everyone = [...actors]
+          .filter(([name]) => /^(doorway-listener|neighbor)-/.test(name))
+          .map(([, a]) => a.root.position);
+        for (let i = 0; i < everyone.length; i++)
+          for (let j = i + 1; j < everyone.length; j++)
+            expect(
+              Math.hypot(everyone[i]!.x - everyone[j]!.x, everyone[i]!.z - everyone[j]!.z),
+              checkpoint,
+            ).toBeGreaterThan(0.7);
+        // The scene's own Continue names the scene being left.
+        if (checkpoint !== 'amazement')
+          state = transition(state, { type: 'roof-next', checkpoint });
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+});
+
+describe('Into the Deep follows Luke’s order of places', () => {
+  it('stands Jesus on the shore before he boards, and brings Simon to his knees, clear of the net', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+      const box = (name: string) => {
+        const node = lake.scene.getTransformNodeByName(name)!;
+        let min = new Vector3(Infinity, Infinity, Infinity),
+          max = new Vector3(-Infinity, -Infinity, -Infinity);
+        for (const mesh of node.getChildMeshes()) {
+          mesh.computeWorldMatrix(true);
+          const b = mesh.getBoundingInfo().boundingBox;
+          min = Vector3.Minimize(min, b.minimumWorld);
+          max = Vector3.Maximize(max, b.maximumWorld);
+        }
+        return { min, max };
+      };
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        lake.renderFrame();
+        const jesus = lake.scene.getTransformNodeByName('lake-jesus')!;
+        if (id === 'gathering') {
+          // Luke 5:1–2: by the lake, both boats empty, the fishermen ashore at their nets.
+          expect(jesus.parent).toBeNull();
+          expect(jesus.position.x).toBeLessThan(-12);
+        } else if (id !== 'return') expect(jesus.parent, id).not.toBeNull();
+        if (id === 'astonishment' || id === 'calling') {
+          const simon = box('lake-simon'),
+            teacher = box('lake-jesus'),
+            net = box('lake-net-folded');
+          // Along the boat, his reach ends at the teacher's knees.
+          expect(teacher.min.z - simon.max.z, id).toBeLessThan(0.45);
+          expect(teacher.min.z - simon.max.z, id).toBeGreaterThan(-0.05);
+          expect(simon.min.z - net.max.z, `${id}: the net lies behind him`).toBeGreaterThan(0);
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
 });

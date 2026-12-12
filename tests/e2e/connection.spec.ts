@@ -4,7 +4,7 @@ import { completedJourney, homeAt } from '../helpers/connection';
 import { accounts } from '../../src/game/connection/accounts';
 import { ACCOUNTS } from '../../src/game/connection/types';
 import { parseSave } from '../../src/persistence/schema';
-import { routePlan } from '../../src/game/connection/routes';
+import { gatewayAsks, routePlan } from '../../src/game/connection/routes';
 import {
   ready,
   settled,
@@ -14,6 +14,7 @@ import {
   journal,
   library,
   readableContrast,
+  onward,
 } from '../helpers/connection-browser';
 
 // Elapsed seconds can accrue while opening menus before and after replay.
@@ -60,11 +61,16 @@ test('a saved multi-region destination survives interruption and requires delibe
         .locator('#action-tray [data-action="quick-action"][data-value="lake:' + gate + '"]')
         .click();
       await settled(page);
-    } else await act(page, 'journey', gate);
+    } else if (gatewayAsks(s, gate!)) await act(page, 'journey', gate);
+    // An ordinary door or road the route walks through by itself.
+    else continue;
     await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region!);
     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 60_000 });
   }
-  await expect(page.getByRole('heading', { name: 'A shared table', exact: true })).toBeVisible();
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'bakehouse');
+  // The stop's conversation is headed by who speaks there, as every conversation is.
+  await expect(page.getByRole('heading', { name: 'Hannah', exact: true })).toBeVisible();
+  await expect(page.locator('.home-encounter')).toContainText('A shared table');
   const arrived = await exported(page);
   expect(arrived.connection.route).toBeNull();
   expect(arrived.lake.boat.berth).toBe('capernaum');
@@ -106,9 +112,7 @@ test('all four replay accounts keep the journey intact through transcripts, prev
       'true',
     );
     await page.locator('#scene-controls [data-action="transcript"]').click();
-    await expect(page.locator('.transcript-beat, .transcript-scene')).toHaveCount(
-      accounts[account].scenes.length,
-    );
+    await expect(page.locator('.transcript-beat')).toHaveCount(accounts[account].scenes.length);
     await dismiss(page);
     await page.locator('[data-action="replay-previous"]').click();
     await settled(page);
@@ -225,13 +229,9 @@ test('return encounters, recap and journal statuses remain usable with skipped s
     await journal(page);
     await page.locator('[data-journal-filter]').selectOption('home');
     await act(page, 'travel', 'home-' + id);
-    for (const gate of routePlan(saved, 'home-' + id)!.steps.slice(0, -1)) {
-      await expect(
-        page.locator(`#overlay [data-action="journey"][data-value="${gate}"]`),
-      ).toBeVisible({ timeout: 60_000 });
-      await act(page, 'journey', gate);
-    }
-    await expect(page.locator('.home-encounter')).toBeVisible({ timeout: 60_000 });
+    for (const gate of routePlan(saved, 'home-' + id)!.steps.slice(0, -1))
+      await onward(page, saved, gate);
+    await expect(page.locator('.home-encounter')).toBeVisible({ timeout: 120_000 });
     for (const selector of ['p:not(.caption-source)', '.caption-source', '.primary-button'])
       contrast[id + '-' + selector] = await readableContrast(page, '.home-encounter ' + selector);
     await page.locator('[data-action="home-remember"]').first().click();
@@ -249,16 +249,11 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   // The final reflection stays local to Miriam: travel back through the actual route.
   await journal(page);
   await page.locator('[data-journal-filter]').selectOption('home');
-  await page.getByRole('button', { name: 'Return to the familiar landing', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to the familiar shore', exact: true }).click();
   await settled(page);
   const plan = routePlan(final, 'home-shore')!;
-  for (const gate of plan.steps.slice(0, -1)) {
-    await expect(
-      page.locator(`#overlay [data-action="journey"][data-value="${gate}"]`),
-    ).toBeVisible({ timeout: 60_000 });
-    await act(page, 'journey', gate);
-  }
-  await expect(page.locator('[data-action="home-reflect"]')).toHaveCount(2);
+  for (const gate of plan.steps.slice(0, -1)) await onward(page, final, gate);
+  await expect(page.locator('[data-action="home-reflect"]')).toHaveCount(2, { timeout: 120_000 });
   await act(page, 'home-reflect', info.project.name === 'chromium' ? 'onward' : 'remain');
   final = await exported(page);
   expect(final.connection.home.reflection).toBeTruthy();
@@ -267,7 +262,9 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   await expect(page.locator('.connection-stories')).toContainText('The way home');
   await act(page, 'recap');
   await expect(page.locator('.recap-memory')).toContainText(
-    info.project.name === 'chromium' ? 'Carry the welcome onward' : 'Remain awhile',
+    info.project.name === 'chromium'
+      ? 'The welcome carried onward'
+      : 'A while longer among neighbors',
   );
   contrast.recap = await readableContrast(page, '.journey-recap > p');
   contrast.recapHeading = await readableContrast(page, '.journey-recap h4');

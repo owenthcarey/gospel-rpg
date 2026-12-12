@@ -366,6 +366,142 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## The traveler above a sideways phone's prompts · 2026-12-11
+
+On a short, wide phone (844×390) the nearby-action prompt stands just under the middle of the screen. Near a region's edge the camera stops following, and every gateway lies at an edge, so a traveler set down beside one stood half behind "Visit Roadside farm". In plain exploration on screens at least 480px wide and at most 420px tall, the view is now framed 9% of its height higher, through the camera's screen offset rather than its target, so picking and the floating names move with the world: the farm's arrow stays over its post and the traveler stands clear above the prompt. Work and conversation views, and interiors, frame themselves as before. Checked by comparing the same frame with and without the lift at 844×390, and at 568×320 in the lanes; the label, landscape, resize, minimap, nearby-action, exploration, camera, classic-interface, landing, context, route, rendering, presence, movement and label-input specs pass on desktop and phone.
+
+## A gateway sets you down beside it · 2026-12-11
+
+Walking back into a region already visited put the traveler where they had last stood there rather than beside the gateway they came through. Leaving the roadside farm by its track set them down at the road's far Capernaum end, on that exit's own prompt, with the farm track out of sight. The lake's landings already used the gateway's own arrival point; the land crossings now do too, so leaving the farm sets the traveler just outside its track. Positions are still recorded for each region. `tests/unit/road.test.ts` crosses up from Capernaum, into the farm and back out, and checks the traveler stands at the farm track's arrival. The region specs (road, campaign, continuous journey, connection, routes, Galilee, Ruth's thread, arrival clearance, map, journey, the lake and presence) pass on desktop and phone. The road's arrival banner also read "Later in the journey" each time it was entered, even on the way back; like the other regions it now names the place, "Vines and terraces".
+
+## Item pictures on their pixel grid · 2026-12-11
+
+The item pictures are 64-pixel sprites with a one-pixel outline. The satchel's slots showed them pixel for pixel, but the examine card scaled them to 56px and a shelf's heading to 48px with nearest-neighbour sampling, which dropped every eighth or fourth row and broke the outline; at 56px the picture was also wider than the card's 52px slot. In the classic frame both now show the full 64px. The carried item's slot and the resting place's plan are too small for that, so they show exactly half, 32px, which smooth scaling averages over each 2×2 block and keeps the outline whole; the carried mat had spilled past its 46px slot. `tests/e2e/satchel-menu.spec.ts` checks the examined loaves are 64px wide and inside their frame.
+
+The journey map's place cards named the first exit toward each place as "Next: Continue to the road", which read as that place's own next task; they now say "From here:". In the journal's story list the tracked story's "Tracked" button now reads as held down, like a chosen tab, rather than as one more button beside "Track this story". The help list's Music tab line adds that a red score says where it plays.
+
+## A locked track says where it plays · 2026-12-11
+
+A score not yet heard was a plain red name in the music list, with nothing to say where it might be found. Each one is now a red button like the heard ones: choosing it leaves the music as it was and reads "You have not heard this music yet. It plays along the Galilean road." (or wherever it plays) in the chatbox, or as a notice on a phone, as the classic music list answers a locked tune. Pointing at one names it in the corner, as a heard track does. `tests/e2e/music-tab.spec.ts` chooses a locked track and checks the line and that the playing track is unchanged. The title card's recap for a returning traveler is now set at the face's crisp 12px (18px with large text) instead of 15.2px, and the loading screen sets the name over its subtitle, as the title card's lockup does.
+
+## The opening line follows the labels · 2026-12-11
+
+With exploration guidance set to quieter labels, a name shows only within a few steps, so a new journey began with no names in sight while the status line under the chat said "Click a name to walk over and speak." With quieter labels it now says "Click a person to walk over and speak." ("Tap a person to speak." on a touch screen), and the later line about Simon names him rather than his label. The line changes as soon as the setting does, and focus stays on the setting's own list. The help already says a person or object can be clicked. `tests/unit/opening-guidance.test.ts` covers both wordings. The plainest scenery examines (house, wall, gate, jar, mats, the channel's bend and others) also gained a line of character, as the animals' already had.
+
+## Return visits that read as conversations · 2026-12-11
+
+The way home's three stops opened as conversations, with the speaker's chathead and role, but headed the red name line with the stop's name: "Room on the road" above "Keeper of the roadside farm". They are now headed by who speaks, Leah, Hannah or Miriam, and the stop's name ends the source line beneath the speech. The lines themselves were a packed block of 16px text; they now take the lead style a neighbor's words have elsewhere, centred at 18px on desktop (24px with large text) and 18px with roomy lines on a phone. The traveler's closing words on the shore read in the remembered choice's face, with room before the button beneath. What the traveler holds, shown in a conversation's inset, is 18px as well. `tests/unit/connection.test.ts` checks the heading and source line, and the two specs that waited for the stop's heading now wait for the speaker and the stop's name in the encounter.
+
+## Pixel text on whole pixels · 2026-12-11
+
+A scan of every visible line set in Way Pixel, across the world, journal tabs, satchel, map, settings and the landing's work panel, at normal and large text on desktop, a phone and a landscape phone, listed each size off its 12-pixel grid. On desktop only the landing's plan note was off: 0.9rem made it 14.4px, since the rule that set it to 12px named the conversation context and not the work panel. The phone's route bar sat at 12.48px and a landscape phone's at 11px, sizes no common screen density draws cleanly. These, and the spring channel's 12.8px note, are now 12px, and the plan notes grow to 18px with large text. The phone's other sizes (10, 14, 16 and 20px) land on whole device pixels at the 3x density most phones use, and stay as they are. Nothing overflows after the change at 390 by 844 or 844 by 390. Reading the frame's own stylesheet for the same turned up the Rest tab, which only the desktop frame shows: its place name was 14px and the line beneath 11px, and they are now 18 and 12px.
+
+## The compass whole, hovers that keep their contrast, room above the clues · 2026-12-11
+
+On the desktop frame the compass sat 9px above a minimap placed 4px from the top, so its rim ran 5px off the screen; it now sits at -3px and shows whole, turned or not. A scan of every visible element's box against the viewport at 1440 by 900, 1920 by 1080, 1280 by 720 and 1001 by 600, and on phones and a tablet, found nothing else past an edge beyond rotated map and needle boxes inside their round clips. Hovering every control on the world, journal, satchel, map, settings, side tabs, title, a scene and a conversation found one shortfall: the nearby action's hover ground left its yellow at 4.45:1, and a tapped button on a phone keeps that look, so it is now #725a38 (5:1), still lighter than at rest. Reviewing the road's clues scrolled their heading flush under the journal's header, its focus ring touching it; the road's clue heading and hint now keep the 1rem margin the lake's clues already had, and the road hint's heading and Joel's recollection keep 6px beneath so their focus rings clear the line below.
+
+## Small text at 4.5:1, and Tab past a folded list · 2026-12-11
+
+A sweep of every visible text node against its own ground, over the world, journal, satchel, map, settings, the side tabs, a conversation, a scene, the title and the phone layout, found five shortfalls. The chat's save note and its "Press Enter to chat" prompt now share #4f4128 (4.9:1 on the parchment). The classic red for unheard tracks, stories not yet begun and the run orb's empty end is #ff4a3a (4.6:1 on #2a231b). A conversation's lit answer sits on a #86714c band, so its white line reads at 4.7:1 and its yellow number passes too. Even white falls under 4:1 on the map's mid-blue water, so the Sea of Galilee keeps its light blue and gains a one-pixel navy rim. A newly unlocked music track is now kept in Messages, counted unread and read out, since no other notice names it; its chat line stays red.
+
+Walking every Tab stop showed the run orb's focus as a thin dotted box beside the gold rings of the globe and compass; it now takes the frame's gold ring. In the journal, Tab stalled on the folded "Elsewhere on your journey": Chrome lays out a closed disclosure's content while refusing it focus, so the panel's focus trap kept choosing the first hidden story. The trap now skips anything folded inside a closed disclosure, which also covers the lake's optional navigation hints, the work hints and targets and a scene's Pause and notice; `tests/e2e/disclosure-focus.spec.ts` fails without the change and passes with it, on desktop and phone.
+
+## Drops beside the orb, and the next stop keyed · 2026-12-11
+
+Gain drops rose from 196px in from the right edge, so on a story's completion "+1 Memory" crossed the run orb's energy count, whose left edge sits 214px in at every width. The drops now rise from 222px in and pass beside the orb. The local map drew the tracked story's next stop with a pale ring that its legend never named; while the place holds that stop the legend now keys it as Next stop, and it wraps to a second line on a 390px phone. Checked at 1440 by 900 mid-rise on the completion scroll and on the farm's map; `tests/e2e/story-scroll.spec.ts`, `tests/e2e/tab-flash.spec.ts` and the three map specs pass.
+
+## One figure on the Emotes tab · 2026-12-11
+
+The fourteen emote icons were a mix: a hand for Wave, a lone head for Think, Beckon, Yes and No, an ear for Listen, a green tick for Agree and a speech bubble for Explain, beside the odd small figure. Each is now the same 16-pixel figure in the traveler's teal, with dark hair, a face, a robe shaded on one side, a tan sash and sandals, drawn in its pose; a speech bubble, a tick, a question mark and small motion marks stay beside the figure where the pose alone would not say it. A darker teal joins the icon palette for the robe's shaded side. Checked on the desktop frame and a 390 px phone; `tests/unit/pixel-icons.test.ts` holds the grids to known palette letters, and `tests/e2e/emotes.spec.ts` passes.
+
+## Arrows drawn in the label's colour · 2026-12-11
+
+The satchel's errand button (Find the net, Find Miriam, Find Simon) drew its arrow in the parchment's dark brown on the dark stone, where it could not be seen, and the chapter card's tan button drew its arrow in the HUD's pale gold, a contrast of 2.1. Both arrows now take the label's own colour. A scan of every visible icon against its background on the world, the journal's tabs, settings, a scene and a conversation finds none under 3:1.
+
+## Work named in the sentence · 2026-12-11
+
+Eliab's places read “Approach The working landing” and “Approach Marks on the landing”, and the spring channel's read “Approach entry” and “Approach turn”. They now read “Approach the working landing”, “Approach the marks on the landing” and “Approach the bending channel”. The channel's plan, its list and its buttons all call the turning section Bending, and the list lost the stray space flex put before each colon. Eliab's help and his list of places are now one plain fold at every width, not a pale card beside a bare disclosure. On desktop, the plank's status, the channel's ends and note, the help and the resting place's note and supply names (Mat, Water and Screen, as the work panel has them) are set in crisp 12 px. The font scan of Eliab's dialogue and both inspections is clean. The harbor, galilee, spring-inspection, hud-input and classic-interface specs pass on both projects, and the spring plan's unit test reads the new tile names.
+
+## Travelers in their own clothes · 2026-12-11
+
+Six of the people met beyond Capernaum are drawn on a neighbor's model, and each wore that neighbor's clothes and portrait. Tamar on the road was Ruth again, Neri was Amos, Adina was Hannah, Eliab and Joel were the village elder, and Dalia, across the lake at the cove, was Miriam. Each now wears dyes of their own, recolored from the model's own vertex colors as a crowd member's dress is: Tamar in olive under linen, Neri in ochre under linen, Adina in umber under flax, Dalia in tan under linen, Eliab in olive under umber, and Joel, dark-haired, in flax under slate. Each has a portrait rendered in those clothes by the same Blender pass (`tools/blender/characters.py`, reading `tools/blender/own_dresses.json`, which a unit test keeps in step with the game's dyes). Rerun for Ruth, Amos, Hannah, Miriam and the villager, that pass reproduced their shipped portraits pixel for pixel. The six portraits add 34 KB. The People tab and each conversation show the person's own portrait. Ezra is the villager as built, and nine crowd placements wore that same dress, one of them in his own village; no crowd wears it now. Two more dresses (tan under linen with black hair, and ochre under flax with brown hair) keep a row of four apart. The crowd at Nain's gate and the roof's crowd were checked in game.
+
+## Counts, tabs and places named on the phone · 2026-12-11
+
+Amos's and Neri's walks put their step count mid-sentence (“meet at the next turn · 1 / 5. He waits…”); both now end the line with the count, as the shore memories do. On a phone the journal's five tabs sat three over two, wrapping “Your journey” onto a second line, and the four story statuses left Completed alone on a full row; they now sit two over three and two by two. The journey map on a phone hid its place names but left their halos, which on the lake drew the names again as small dark letters; the halos now go with the names. The Places tab's buttons read “Travel to this place” on every card; each now names its place, as People names its person (“Travel to the gathering house”).
+
+## Small print in the journal and the library · 2026-12-11
+
+“No unfinished invitations begin here” was the one 16 px line in the journey overview, and a scene-library account not yet open said its transcript “can be read in the journal now” without saying where. The line now matches the overview's 12 px. Each unopened account says “Replay opens once this chapter is complete; the transcript can be read now.” and offers “Read At the gate transcript” and the like, which opens that transcript. The connection, connection-render and journal-refresh specs pass on both projects.
+
+## One form for the chapter summaries · 2026-12-11
+
+“Finish with a summary” read four ways. Into the Deep had an introduction, the account in a boxed serif card in the past tense, a 16 px note and a second “Keep reading this scene” button beside the footer's own way back. Through the Roof put its source at the bottom and said the transcript “stays available”, Peace, be still's button had no arrow, and every note under the lead was a blurred 16 px. All four now open with the source line, give the account in the present tense, add a 12 px note saying all the scenes and the transcript can be read in the journal and where the traveler goes next, and end with one “Return to the aftermath →”. The campaign, lake, lake-restore, road and episode specs pass; the episode spec reads the present-tense line.
+
+## Tracking named · 2026-12-11
+
+“Track this story” on the finished Into the Deep switched the chapter card to At the gate under the notice “Your selected story is now tracked.” The main story's row now reads “Track main story”, and the notice names what the card follows: “Main story tracked · At the gate.”, or “A way remembered is now tracked.” for any other story. The life, quest-focus, journal-refresh, episode and menu-notice specs pass on both projects.
+
+## Names written bare over the world · 2026-12-11
+
+The menus and the E prompt already wrote “Inspect Terrace marker”, but the label over the stones said “The terrace marker” and the “Within reach” card under the action said “The net cargo”. Both now use the menus' bare name; a name that is its own action, such as “Return to the lanes”, is written whole, and “More actions at the crossing plank” keeps its sentence. Labels are still renamed when a place's name changes, keyed on the stored name rather than the text shown. The label, label-input, examine, road, harbor, nearby-action and type-size specs pass on both projects.
+
+## The local map's destinations on a phone · 2026-12-11
+
+At 390×844 the destination list's two columns had rows squeezed to the list's capped height, so “Where the mended net hung · Simon has it now” ran straight into “Sea of Galilee”, with each marker centred on its whole entry. Rows now take their entry's full height and each marker sits level with its name. The map's “Sea of Galilee” is written level at 18 px rather than a tilted, synthetic-italic 21 px. The campaign-map, map-focus, minimap, moored-boat and life specs pass on both projects.
+
+## Story cards in the journal · 2026-12-11
+
+A story's next step was a blurred 16 px under its 18 px chapter summary, the working landing's two buttons touched edge to edge, and “No memories recorded for this story yet.” was 16 px among 12 px memories. The step is 18 px on desktop (large text keeps its own size), paired buttons stand 8 px apart, and the empty line takes the memories' small print. Into the Deep's card reads “Read Into the Deep transcript” as the other chapters' cards do, and its transcript's Bible link is 12 px. A font scan of all nine story pages is clean.
+
+## A seat at the shoreline viewpoint · 2026-12-11
+
+Capernaum's “Shoreline viewpoint” named a patch of bare sand, though the reed landing and the cove lookout each have a seat of field stones facing the water. A `stone_seat` now stands beside it along the shore, with its own small obstacle, and Examine reads it as at the lake. The Capernaum navigation, harbor, examine, exploration and draw-budget specs pass on both projects.
+
+## Answers kept in view under a long speech · 2026-12-11
+
+On a phone, Neri's invitation is longer than the conversation's reading, so its one answer sat half below the fold and needed a scroll. A neighbour's answers now keep to the foot of the reading on their own parchment while the speech scrolls behind them, with a strip under them covering the reading's bottom padding so no scrolled line shows there; scrolled to the end, they sit in their usual place above the source line. Read at 390×844 and 844×390; the presence, context-actions, conversation, dialogue and notice specs pass on both projects.
+
+## Saves named in their notices · 2026-12-11
+
+Saving to a slot said only “Your journey has been saved.” and loading one “Your saved journey has been restored.” They now name the slot (“Your journey has been saved to Journey 1.”, “Journey 2 has been restored.”, “Your autosave has been restored.”). The menu-notice and settings-refresh specs read the new lines.
+
+## Scripture marked below a scene's fold · 2026-12-11
+
+On a phone, and above all one held wide, a scene's reading window holds about 112 px, enough for the narration but not the Scripture under it, and the only hint was a faint scroll shadow. A small dark plate under the reading now says “Scripture below ↓” while the quotation has not come into view, and “More below ↓” once it has but there is more, then hides when the reading is scrolled to its end. It is a 14px line in the flow below the reading rather than over its last line, so an 844×390 phone keeps 96px of reading, and stands aside on screens under 340px tall, where every line counts; it is measured again when the reveal finishes, as the window scrolls and when the description opens. Read at 844×390 and 390×844 on the Nain, roof and storm scenes, and hidden on desktop at 1440×900 and 1280×720; the scene specs pass on both projects.
+
+## A focused name keeps its place while its menu is open · 2026-12-11
+
+Opening Choose Option on a focused world name moves focus into the menu, so the name lost the extra step of room a focused name gets and, beside the phone's quest card, hid; Escape then had nothing to return to. CI's mobile label-input check failed this way twice, and holding W for 1.5 s before the menu reproduced it locally. The name that opened the menu is now still counted as focused until the menu closes, and a unit test checks the marker is set and cleared.
+
+## One speech size in both conversations on phones · 2026-12-11
+
+On phones the story's own dialogue was set at 15 px (its name at 19 px), while a neighbour's conversation spoke at 18 px. Both now use 18 px for the name, the speech and the answers, as on desktop; the dialogue and conversation specs pass on both projects.
+
+## Answers read at the speech's size · 2026-12-11
+
+Dialogue answers, the story's own and a neighbour's, were set at 12 px under 18 px speech on desktop and tablets, so the choices read as small print beneath the line they answer; the classic option list is set in its dialogue's font. They are now set at the speech's size: 18 px on desktop and tablets ("Select an Option" and the key numbers too) and 24 px at large text. Phones already used one size for both. Seen with Simon's three answers and Leah's single answer at 1440×900, 1024×768 and 390×844, and at large text on desktop.
+
+## The camera follows the traveller when zoomed in · 2026-12-11
+
+Zoomed in on the lake, the view kept leaning toward the lake's middle, as it does at the usual height to keep the shores in frame, and the boat slipped to the bottom edge under the chat box. On land the view stopped 9 m short of a region's edge whatever the zoom, so at the farm's west edge the traveller stood behind the chat box. Both now scale with the zoom: unchanged at the usual height, following the traveller (or boat) itself at the closest zoom. Reviewed in game on the lake and at the farm's edge, both zoomed in and at the usual height. `tests/unit/camera-follow.test.ts` covers both.
+
+## The nearby prompt names a place as it is now · 2026-12-11
+
+The nearby prompt and the "Approaching …" travel line took a place's name from the fixed list, so after the passage opened, the bare bakehouse shelf was offered as "Inspect Handcart handle" while its label read "The handle shelf". Both now use the place's current name and refresh after each change. Seen in the bakehouse in game.
+
+## Leah's and Ruth's scarves · 2026-12-10
+
+Leah's and Ruth's head scarves sat a little behind their hair caps, so the bound hair, the puffs at the temples and the bun pushed out through them; from the play camera and in the conversation portraits the scarf read as a hood framing a head of hair. The scarf now wraps the whole crown with the hair cap inside it, the bun and temples are left off under it, and a thin fringe of hair shows beneath its edge above the brow. Reviewed in Blender from the front, side and above, and in the rebuilt portraits; both GLBs are about 4.4 KB smaller.
+
+## The handle stays with the cart · 2026-12-10
+
+Opening the passage took the handle out of the traveller's hands and put it back on the bakehouse shelf, unseen, while the notice called it "back in its bracket"; the passage and the shelf also went on asking for the handle after the cart was moved. The handle now lies in the moved cart's bed, inside its own footprint so the measured way round it and the saved-crossing recoveries are unchanged, and the bakehouse shelf stands bare and says where the handle went. Both handle actions count as done once the passage is open. `tests/unit/examine.test.ts` checks that neither place asks for the handle again.
+
+## The handcart across the passage · 2026-12-10
+
+The handcart in the lanes was still the base kit's box on two solid discs, and it stood along the passage with a closed field gate through its middle. The crops kit now builds `handcart` with a plank bed and sides, spoked wheels, iron-bound sockets for the borrowed handle and legs to rest on; the scene turns it across the passage and drops the gate, which the story never mentions, and the closed barrier is 1.7 m deep so the traveller stops clear of its wheels. Reviewed in Blender and in game, closed and set aside by the wall; `tests/unit/opened-cart-navigation.test.ts` keeps both escort routes and the opened crossings.
+
 ## The handcart handle · 2026-12-04
 
 The handcart's handle on the bakehouse floor was three sticks in a U, a hand's breadth above the floor. The crops kit now builds `cart_handle` with ash shafts, a grip worn pale in its middle, a stretcher lashed across them and iron-bound ends with peg holes, and the bakehouse lays it on the floor. Reviewed through Blender MCP and on the bakehouse floor in game, where it had read as a bare frame left by the wall. The inventory sprites were rendered again from the shipped models: the handle's, the scoop's, the brace's and the wind screen's had still shown the first models.

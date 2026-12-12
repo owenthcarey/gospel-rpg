@@ -11,7 +11,12 @@ import {
   newConnection,
 } from '../../src/game/connection/types';
 import { routeDestination, routePlan } from '../../src/game/connection/routes';
-import { homeAvailable, homeConversation, homePlaces } from '../../src/content/connection/home';
+import {
+  homeAvailable,
+  homeConversation,
+  homePlaces,
+  homeRole,
+} from '../../src/content/connection/home';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
 import { chapters, storyStatus } from '../../src/content/campaign/chapters';
@@ -32,10 +37,14 @@ describe('persistent travel intent', () => {
       'to-bakehouse',
       'home-table',
     ]);
+    // Each leg names its own act: boarding, docking, then crossing on foot.
+    expect(routePlan(s)?.message).toMatch(/\. Board when you are ready\.$/);
     s = roundTrip(sail(s));
     expect(routePlan(s)?.leg).toBe('dock-capernaum');
+    expect(routePlan(s)?.message).toMatch(/\. Dock when you are ready\.$/);
     s = roundTrip(dock(s, 'capernaum'));
     expect(routePlan(s)?.steps).toEqual(['to-lanes', 'to-bakehouse', 'home-table']);
+    expect(routePlan(s)?.message).toMatch(/\. Cross when you are ready\.$/);
     expect(transition(s, { type: 'route-arrive', target: 'home-table' })).toBe(s);
     s = homeAt(s, 'table');
     expect(s.connection.route?.target).toBe('home-table');
@@ -188,6 +197,15 @@ describe('The way home', () => {
         expect(s.road.company).toEqual(before.road.company);
         expect(chapters.home.complete(s)).toBe(true);
       });
+  it('names a stop already visited as one to visit again in the directory', () => {
+    let s = completedJourney();
+    expect(homeRole('home-shore', s)).toBe('The way home · Return to Miriam');
+    s = homeAt(s, 'shore');
+    s = transition(s, { type: 'home-remember', visit: 'shore', choice: HOME_CHOICES.shore[0] });
+    expect(homeRole('home-shore', s)).toBe('The way home · Visit again');
+    expect(homeRole('home-table', s)).toBe('The way home · Return to Hannah');
+    expect(homeRole('miriam', s)).toBeUndefined();
+  });
   it('guards location, distance, choices and chapter availability', () => {
     for (const visit of HOME_VISITS) {
       const event = { type: 'home-remember', visit, choice: HOME_CHOICES[visit][0] } as const;
@@ -204,9 +222,10 @@ describe('The way home', () => {
   });
   it('acknowledges only earned optional memories and preserves equal alternatives', () => {
     const s = completedJourney();
-    expect(homeConversation(s, 'farm').paragraphs.join(' ')).toContain(
-      'does not ask you to finish',
-    );
+    // Unfinished farm work is neither credited nor asked for: Leah simply offers the shade.
+    const farm = homeConversation(s, 'farm').paragraphs.join(' ');
+    expect(farm).toContain('ordinary shade');
+    expect(farm).not.toMatch(/resting place you arranged|finish/);
     expect(homeConversation(s, 'table').paragraphs.join(' ')).not.toContain('Ruth has her pouch');
     const earned = structuredClone(s);
     earned.galilee.shelter.stage = 'complete';
@@ -221,6 +240,14 @@ describe('The way home', () => {
     expect(homeConversation(earned, 'table').paragraphs.join(' ')).toContain('Ruth has her pouch');
     expect(homeConversation(earned, 'shore').paragraphs.join(' ')).toContain('brace');
     expect(homeContext('home-farm', homeAt(s, 'farm'))!.body).toContain('Original dialogue');
+  });
+
+  it('heads a return visit with who speaks there, and names the stop in its source line', () => {
+    const view = homeContext('home-farm', homeAt(completedJourney(), 'farm'))!;
+    expect(view.title).toBe('Leah');
+    expect(view.body).toMatch(
+      /<p class="caption-source">Original dialogue[^<]*· Room on the road<\/p>/,
+    );
   });
 });
 

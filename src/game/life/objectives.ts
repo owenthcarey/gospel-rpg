@@ -51,7 +51,7 @@ export const heldItems: Record<
   'cart-handle': {
     name: 'handcart handle',
     target: 'tool-shelf',
-    place: 'its bakehouse bracket',
+    place: 'its shelf in the bakehouse',
     story: 'neighbors',
   },
   'sewing-pouch': {
@@ -75,18 +75,16 @@ export const heldItems: Record<
 };
 export function heldReturn(s: GameState): { text: string; target: string } | undefined {
   const item = s.campaign.carrying && heldItems[s.campaign.carrying];
-  return item
-    ? {
-        text:
-          'To free your hands, return ' +
-          (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') +
-          item.name +
-          ' to ' +
-          item.place +
-          '. Your progress will be remembered.',
-        target: item.target,
-      }
-    : undefined;
+  if (!item) return undefined;
+  const thing = (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') + item.name;
+  return {
+    // Afloat, the thing rides stowed in the boat: there are no hands to free until the shore.
+    text:
+      s.region === 'galilee-water'
+        ? `Once ashore, return ${thing} to ${item.place}.`
+        : `To free your hands, return ${thing} to ${item.place}.`,
+    target: item.target,
+  };
 }
 
 export function lifeGoal(s: GameState): StoryGoal | undefined {
@@ -117,16 +115,23 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text =
         'Share the route you followed or a quiet welcome with Ruth. Both memories are welcome.';
     if (thread.stage === 'complete')
-      text = 'Ruth’s pouch is beside her. Your chosen memory remains in the journal.';
+      text = 'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.';
     return {
       title: 'A familiar thread',
       text,
       target,
       done: thread.stage === 'complete',
+      // Both clues remembered finish the second step before the comparison is made.
+      reached:
+        thread.stage === 'searching' && thread.clues.length === 2
+          ? 2
+          : { 'not-started': 0, searching: 1, identified: 2, returned: 2, complete: 3 }[
+              thread.stage
+            ],
       steps: [
         'Listen to Ruth',
         'Remember two clues in either order',
-        'Compare, return, and share a memory',
+        'Compare, return and share a memory',
       ],
     };
   }
@@ -160,6 +165,13 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: bench.stage === 'complete',
+      // A cleared seat with the material in hand finishes the second step before the fitting.
+      reached:
+        bench.stage === 'working' &&
+        bench.cleared &&
+        s.campaign.carrying === (bench.method === 'lashing' ? 'lashing-cord' : 'wood-brace')
+          ? 2
+          : { 'not-started': 0, planning: 0, working: 1, fitted: 2, complete: 3 }[bench.stage],
       steps: [
         'Inspect and choose a repair',
         'Clear the seat and bring material in either order',

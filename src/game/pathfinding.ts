@@ -89,14 +89,17 @@ export function findPath(grid: WalkGrid, from: Point, to: Point): Point[] {
   const goals = new Map<string, { point: Point; distance: number }>();
   // A blocked click can have equally near cells on opposite sides of a building.
   // Keep their reachability and travel cost until the search can choose a useful side.
+  // The middle of a wide rock or roof is further from open ground: widen the search, as the
+  // classic client does, until some cell beside it is found rather than refusing the click.
   if (grid.walkable(target)) goals.set(grid.key(target), { point: target, distance: 0 });
   else
-    for (let x = -3; x <= 3; x++)
-      for (let z = -3; z <= 3; z++) {
-        const point = { x: target.x + x, z: target.z + z };
-        if (grid.walkable(point))
-          goals.set(grid.key(point), { point, distance: distance(point, to) });
-      }
+    for (let reach = 3; reach <= 10 && !goals.size; reach++)
+      for (let x = -reach; x <= reach; x++)
+        for (let z = -reach; z <= reach; z++) {
+          const point = { x: target.x + x, z: target.z + z };
+          if (grid.walkable(point))
+            goals.set(grid.key(point), { point, distance: distance(point, to) });
+        }
   if (!goals.size) return [];
   const closest = Math.min(...[...goals.values()].map((goal) => goal.distance));
   const preferred = [...goals.values()].filter((goal) => goal.distance <= closest + 0.000001);

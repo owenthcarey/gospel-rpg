@@ -4,6 +4,8 @@ import { examinations, examineText } from '../../src/content/examine';
 import { lifePresentation } from '../../src/content/life/presentation';
 import { action, at, district } from '../helpers/campaign';
 import { importSave, makeSave } from '../../src/persistence/schema';
+import { personTitle } from '../../src/content/presence';
+import { readFileSync } from 'node:fs';
 
 it('authors observations only for existing people, objects and places', () => {
   const ids = new Set(allInteractables.map((place) => place.id));
@@ -62,8 +64,195 @@ it('observes the pouch at its earned location through carrying, setting back and
       );
     }
     expect(saved).toEqual(before);
-    // State awareness must leave every other original description intact.
+    // The pouch's state must leave every other description as it was before the pouch work.
     for (const other of allInteractables.filter((p) => p.id !== 'sewing-rest'))
-      expect(examineText(other, saved)).toBe(examineText(other));
+      expect(examineText(other, saved)).toBe(examineText(other, district()));
   }
+});
+
+it('examines the shelves, rack and plank as they are now', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(place('bread-shelf'), s)).toContain('loaves cooling');
+  s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
+  s.campaign.carrying = 'empty-jug';
+  expect(examineText(place('bread-shelf'), s)).toBe(
+    'An empty shelf. The bread is on your chosen table.',
+  );
+  expect(examineText(place('jug-shelf'), s)).toBe(
+    'An empty shelf. The jug is in your hands, waiting to be filled.',
+  );
+  s.campaign.carrying = 'cart-handle';
+  expect(examineText(place('tool-shelf'), s)).toBe(
+    'An empty shelf. The handcart handle is in your hands.',
+  );
+  s.galilee.shelter = { ...s.galilee.shelter, placed: ['mat', 'water'] };
+  s.campaign.carrying = 'rest-screen';
+  expect(examineText(place('rest-supplies'), s)).toContain('An empty rack.');
+  s.harbor = { ...s.harbor, plank: 'north' };
+  expect(examineText(place('harbor-plank'), s)).toContain('laid at the crossing');
+});
+
+it('examines the chosen table by what has been set on it', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
+  expect(examineText(place('courtyard-table'), s)).toContain('A basket of bread waits here');
+  // The other table holds nothing of yours.
+  expect(examineText(place('bakehouse-table'), s)).toContain('A plain wooden table');
+  s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
+  expect(examineText(place('courtyard-table'), s)).toBe(
+    'Bread and a jug of water wait here for whoever comes by.',
+  );
+});
+
+it('examines the spring and the resting place as they are once the work is done', () => {
+  const place = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(place('channel-turn'), s)).toBe('A short stone channel with open ends.');
+  s.galilee.spring = { ...s.galilee.spring, stage: 'complete' };
+  expect(examineText(place('channel-turn'), s)).toContain('Water runs through it');
+  expect(examineText(place('spring-basins'), s)).toContain('filling with clear water');
+  s.galilee.shelter = { ...s.galilee.shelter, stage: 'complete', site: 'shade' };
+  expect(examineText(place('rest-shade'), s)).toContain('where travelers can rest');
+  expect(examineText(place('rest-breeze'), s)).toBe('An open spot where the breeze comes through.');
+});
+
+it('examines the drying rack after the mended net is taken', () => {
+  const rack = allInteractables.find((p) => p.id === 'nets')!;
+  const s = district();
+  const fresh = { ...s, quest: 'gathering' as const, inventory: [] };
+  expect(examineText(rack, fresh)).toContain('hung up to dry');
+  expect(examineText(rack, { ...fresh, inventory: ['net' as const] })).toContain(
+    'The net is in your satchel.',
+  );
+  expect(examineText(rack, { ...fresh, quest: 'complete' as const })).toContain(
+    'Simon has the net now.',
+  );
+});
+
+it('examines the loose mooring rope and the carried basket during preparations', () => {
+  const find = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  const started = {
+    ...s,
+    episode: {
+      ...s.episode,
+      stage: 'preparing' as typeof s.episode.stage,
+      preparations: [],
+      carrying: null,
+    },
+  };
+  expect(examineText(find('mooring'), started)).toContain('A loose length trails');
+  expect(
+    examineText(find('mooring'), {
+      ...started,
+      episode: { ...started.episode, preparations: ['mooring'] },
+    }),
+  ).toBe('Coiled rope for keeping a boat close to shore.');
+  expect(
+    examineText(find('supply-basket'), {
+      ...started,
+      episode: { ...started.episode, carrying: 'empty-basket' },
+    }),
+  ).toContain('The basket is in your hands.');
+});
+
+it('examines the landing bench and harbor cargo as they are', () => {
+  const find = (id: string) => allInteractables.find((p) => p.id === id)!;
+  const s = district();
+  expect(examineText(find('landing-bench'), s)).toContain('rocks on a loose support');
+  s.life.bench = { ...s.life.bench, stage: 'complete', method: 'brace', cleared: true };
+  expect(examineText(find('landing-bench'), s)).toContain('steady on its mended support');
+  expect(examineText(find('harbor-jars'), s)).toContain('Jars waiting');
+  s.harbor = { ...s.harbor, cargo: { nets: true, jars: true } };
+  expect(examineText(find('harbor-nets'), s)).toContain('stowed in its bay');
+  expect(examineText(find('harbor-jars'), s)).toContain('stowed in their bay');
+});
+
+it('observes Neri as he is once the walk to Nain is done, and titles him truly on both sides of it', () => {
+  // Resting in Nain's courtyard, he was still described, and titled, as bound for Nain.
+  const read = (file: string) =>
+    importSave(readFileSync(`tests/fixtures/saves/${file}.json`, 'utf8')).state;
+  const neri = allInteractables.find((p) => p.id === 'neri')!;
+  const walking = read('v7-companion-waiting');
+  const arrived = read('v7-road-complete');
+  expect(arrived.road.company.stage).toBe('complete');
+  expect(examineText(neri, walking)).toBe(examinations.neri);
+  expect(examineText(neri, arrived)).toContain('resting in Nain');
+  expect(personTitle('neri')).not.toMatch(/bound for/);
+});
+
+it('describes the handcart across the passage until it is moved, and the viewpoint once witnessed', () => {
+  const s = importSave(
+    readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'),
+  ).state;
+  const passage = allInteractables.find((p) => p.id === 'passage')!;
+  const viewpoint = allInteractables.find((p) => p.id === 'viewpoint')!;
+  s.campaign.walk.gateOpen = false;
+  expect(examineText(passage, s)).toContain('A handcart stands across it, missing its handle.');
+  s.campaign.walk.gateOpen = true;
+  expect(examineText(passage, s)).toContain(
+    'The handcart stands aside now, its handle in the bed.',
+  );
+  expect(examineText(viewpoint, s)).toBe(
+    'A place to look out over the water and remember the catch and the calling.',
+  );
+});
+
+it('lets each witnessed viewpoint remember its account when examined', () => {
+  const s = importSave(
+    readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'),
+  ).state;
+  const text = (id: string) =>
+    examineText(
+      allInteractables.find((p) => p.id === id)!,
+      s,
+    );
+  expect(text('house-viewpoint')).toBe(
+    'A place in the house to remember the man lowered through the roof.',
+  );
+  expect(text('nain-viewpoint')).toBe(
+    'A place by the gate to remember the widow’s son given back to her.',
+  );
+  expect(text('storm-viewpoint')).toBe(
+    'A place to look out over the lake and remember the great calm.',
+  );
+});
+
+it('lets Tamar’s observation follow her once her resting place is found', () => {
+  const s = importSave(readFileSync('tests/fixtures/saves/v7-road-complete.json', 'utf8')).state;
+  const tamar = allInteractables.find((p) => p.id === 'tamar')!;
+  expect(examineText(tamar, s)).toBe(
+    'A traveler who has found again the place she once rested along this road.',
+  );
+});
+
+it('asks nothing more of the passage or the handle shelf once the cart is moved', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const s = district();
+  s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage', gateOpen: true };
+  expect(contextView('passage', s)?.body).not.toContain('Bring the handcart handle');
+  expect(contextView('passage', s)?.body).toContain(
+    'The handcart stands beside the wall with its handle in the bed',
+  );
+  s.region = 'bakehouse';
+  expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
+  expect(contextView('tool-shelf', s)?.body).toContain(
+    'Its handle lies in the bed of the handcart',
+  );
+});
+
+it('sends the traveller to Amos before the handle, and lets the handle be once the outer lane is chosen', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const s = district();
+  expect(contextView('passage', s)?.body).toContain('Choose this way with Amos first');
+  s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage' };
+  expect(contextView('passage', s)?.body).toContain(
+    'Bring the handcart handle from Hannah’s bakehouse.',
+  );
+  s.campaign.walk = { ...s.campaign.walk, stage: 'complete', route: 'outer' };
+  expect(contextView('passage', s)?.body).not.toContain('handcart handle from');
+  s.region = 'bakehouse';
+  expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
 });

@@ -915,12 +915,20 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
-/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list. */
+/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list;
+   a control named both ways reads as a tap or a hold under a finger, a click under a mouse. */
+.touch-key {
+  display: none;
+}
 @media (pointer: coarse) {
   .controls-list > .desktop-only,
+  .pointer-key,
   .nearby-action kbd,
   .panel-footer kbd {
     display: none;
+  }
+  .touch-key {
+    display: inline;
   }
 }
 
@@ -1431,6 +1439,10 @@ kbd {
 .panel-footer kbd {
   margin-left: 6px;
 }
+/* With nothing beside it, the way back sits at the right, where a reader's eye ends. */
+.panel-footer > .text-button:only-child {
+  margin-left: auto;
+}
 .panel-lead {
   font:
     400 18px/1.6 var(--font-serif),
@@ -1586,7 +1598,9 @@ kbd {
   gap: 26px;
 }
 .large-map {
-  position: relative;
+  /* Sticky still anchors its frame overlay, and keeps the map in view beside a long list. */
+  position: sticky;
+  top: 0;
   border: 1px solid rgba(109, 82, 34, 0.5);
   border-radius: var(--radius);
   align-self: start;
@@ -1608,16 +1622,20 @@ kbd {
   position: absolute;
   top: 12px;
   left: 14px;
-  font:
-    700 12px var(--font-display),
-    serif;
-  /* Pale with a black edge, so it reads on grass, water and a room's dark surround alike. */
+  /* In the interface's own pixel face, like the map's other marks. */
+  font: 700 12px var(--font-sans);
+  /* Pale with a black edge on a small dark plate, so it reads on grass, water, a pale road
+     running along the map's top edge, and a room's dark surround alike. */
   color: #fff1c4;
   text-shadow: 1px 1px 0 #000;
   letter-spacing: 0.14em;
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 4px 2px 6px;
+  background: rgba(29, 18, 9, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
 }
 .large-map-north .icon {
   width: 14px;
@@ -1726,6 +1744,13 @@ kbd {
 }
 .settings-grid > div {
   min-width: 0;
+}
+/* The saves stay in view beside the longer list of settings, rather than scrolling away and
+   leaving an empty column. */
+.settings-grid > div:last-child {
+  position: sticky;
+  top: 0;
+  align-self: start;
 }
 .setting-row {
   display: flex;
@@ -1931,6 +1956,10 @@ kbd {
   display: block;
   margin-top: 2px;
   line-height: 1.45;
+}
+/* A slot's date and time wrap together, never "Dec 11," above "5:42 PM". */
+.save-slot .slot-time {
+  white-space: nowrap;
 }
 .small-button {
   font-size: 12px;

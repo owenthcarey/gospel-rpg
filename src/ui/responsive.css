@@ -453,7 +453,11 @@
     grid-template-columns: 1fr;
     gap: 24px;
   }
+  :root .settings-grid > div:last-child {
+    position: static;
+  }
   :root .large-map {
+    position: relative;
     max-width: 280px;
     width: 100%;
     margin: auto;

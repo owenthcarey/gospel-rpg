@@ -7,6 +7,7 @@ import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Space } from '@babylonjs/core/Maths/math.axis';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import type { Scene } from '@babylonjs/core/scene';
 import type { ActorClip } from '../../content/assets';
 import type { Point } from '../../game/types';
 import { distance } from '../../game/pathfinding';
@@ -30,6 +31,17 @@ export interface ConversationPoseScope {
     locomotion?: ReturnType<LocomotionClearance['bookmark']>,
   ): boolean | undefined;
   release(): void;
+}
+
+/** Every actor not yet disposed, so a shot can see who stands about. */
+const LIVE = new Set<Actor>();
+
+/** The actors standing in a scene now: shown, and not disposed. */
+export function actorsIn(scene: Scene): Actor[] {
+  return [...LIVE].filter(
+    (actor) =>
+      actor.root.getScene() === scene && !actor.root.isDisposed() && actor.root.isEnabled(),
+  );
 }
 
 /** Samples Blender clips using simulation time; no Babylon auto-animation clock. */
@@ -71,6 +83,8 @@ export class Actor {
   ) {
     this.root = model.root;
     requireSupportedFootPair(model);
+    LIVE.add(this);
+    this.root.onDisposeObservable.addOnce(() => LIVE.delete(this));
     if (options.stationaryFeet)
       this.stationaryFeet = new StationaryFeet(model, (ground) => this.footClearance(ground));
     if (options.locomotionClearance)

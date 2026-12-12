@@ -20,9 +20,12 @@ import {
   cellBand,
   paintGround,
   backdropTerrain,
+  wayHeight,
   groundColor,
   floorHeight,
+  runOutExits,
   type GroundStyle,
+  type PathSegment,
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
@@ -88,11 +91,12 @@ import { roadPlaces } from '../content/road/places';
 import { regions } from '../content/regions';
 import {
   campaignLayout,
+  cameraFollow,
   groundHeight,
   layoutObstacles,
   type ExplorationLayout,
 } from '../content/campaign/layouts';
-import { neighborhoodPlaces } from '../content/campaign/places';
+import { gateways, neighborhoodPlaces } from '../content/campaign/places';
 import { explorationAssets } from '../content/inventories';
 import { LifeActivity } from './actors/life';
 import type { ExplorationRegion } from '../game/campaign/types';
@@ -166,8 +170,11 @@ export interface WorldCallbacks {
     nearest: string | null,
     destination?: string,
     walkTarget?: Point,
-    /** The traveler's head on screen, for overhead speech. */
-    head?: { x: number; y: number },
+    /**
+     * The traveler's head on screen, for overhead speech, and how far down the page the feet
+     * stand, so names can keep clear of the traveler.
+     */
+    head?: { x: number; y: number; feet?: number },
   ) => void;
   /** Where the region's animals stand, for the minimap's yellow dots. */
   creatures?: (points: Point[]) => void;
@@ -194,6 +201,27 @@ function groundStyle(region: string): GroundStyle {
   if (['reed-landing', 'sheltered-cove'].includes(region)) return 'shore';
   return 'village';
 }
+
+/**
+ * Whether a point lies in the spring's channels or its two basins (placed in
+ * `actors/galilee.ts`), whose beds are dressed stone. The channels' cells are walkable, so the
+ * traveler can cross them, but nothing grows there and no one stands in them to work.
+ */
+function inStonework(region: string, p: Point): boolean {
+  if (region !== 'galilean-road') return false;
+  return [
+    ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
+    { x: 8, z: -5, half: 0.95 },
+    { x: 8, z: -9, half: 0.95 },
+  ].some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half);
+}
+
+/** The square each outdoor region keeps as its own ground; the backdrop's hills rise beyond it. */
+const REGION_RESERVE = { minX: -24, maxX: 24, minZ: -24, maxZ: 24 };
+/** The village's own ground; the backdrop's hills rise beyond it. */
+const VILLAGE_RESERVE = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
+/** On a shore the backdrop rises inland only, the lake side staying low. */
+const lakeRise = (p: Point) => Math.min(1, Math.max(0, (p.z - 14) / 10));
 
 export class World {
   grid: WalkGrid;
@@ -275,6 +303,8 @@ export class World {
   private lastPace = 1;
   private path: Point[] = [];
   private destination?: string;
+  /** Where the destination stood when the walk to it was planned. */
+  private destinationAt?: Point;
   private keys = new Set<string>();
   private paused = true;
   private reducedMotion = false;
@@ -286,6 +316,8 @@ export class World {
   private lastRender = 0;
   private cadence = new PausedCadence();
   private cameraAspectScale = 1;
+  /** A short, wide phone keeps its prompts and chat in the lower part of the screen. */
+  private shortLandscape?: MediaQueryList;
   private position: Point = { x: -1, z: -3 };
   private cleanup: (() => void)[] = [];
 
@@ -396,12 +428,19 @@ export class World {
           shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
           {
             mosaic: ['galilean-road', 'roadside-farm'].includes(initial.region),
-            reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+            reserve: REGION_RESERVE,
           },
         );
       if (this.layout.paths.length)
-        wornPaths(this.scene, 'worn-regional-paths', this.layout.paths, (p) =>
-          groundHeight(initial.region, p),
+        wornPaths(this.scene, 'worn-regional-paths', this.regionPaths(initial.region), (p) =>
+          inside
+            ? groundHeight(initial.region, p)
+            : // Past the reserve a way leaving the region climbs the backdrop's hills with the land.
+              wayHeight(p, {
+                reserve: REGION_RESERVE,
+                base: (q) => groundHeight(initial.region, q),
+                rise: shore ? lakeRise : undefined,
+              }),
         );
       if (inside) {
         // A darker cutaway surround gives the room an edge; the pale doorstep keeps
@@ -412,7 +451,7 @@ export class World {
           this.scene,
         );
         lane.position.y = -0.03;
-        lane.material = this.material('surrounding-lane-stone', '#555448');
+        lane.material = this.material('surrounding-lane-stone', '#2f2d26');
         lane.receiveShadows = true;
         lane.isPickable = false;
         // The doorstep is a short worn way out of the door, its far end rounded off as every
@@ -437,7 +476,7 @@ export class World {
       if (initial.region === 'galilee-water') floor.setEnabled(false);
       else if (!inside)
         backdropTerrain(this.scene, {
-          reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+          reserve: REGION_RESERVE,
           size: 260,
           style: groundStyle(initial.region),
           base: (p) => groundHeight(initial.region, p),
@@ -446,7 +485,7 @@ export class World {
             : initial.region === 'galilean-road'
               ? (p) => p.x > 30 && p.z < 0 && p.z > -40
               : undefined,
-          rise: shore ? (p) => Math.min(1, Math.max(0, (p.z - 14) / 10)) : undefined,
+          rise: shore ? lakeRise : undefined,
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
@@ -463,6 +502,7 @@ export class World {
           y: ROAD_LAKE.level,
           land: ROAD_LAKE.land,
           blend: ROAD_LAKE.blend,
+          bank: true,
         });
         this.stage.attachWater(this.water);
       }
@@ -472,7 +512,7 @@ export class World {
     } else {
       this.makeTerrain();
       backdropTerrain(this.scene, {
-        reserve: { minX: -42, maxX: 12, minZ: -36, maxZ: 42 },
+        reserve: VILLAGE_RESERVE,
         size: 280,
         style: 'village',
         water: (p) => p.x > shoreline(p.z) - 0.6,
@@ -748,23 +788,14 @@ export class World {
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
+    const paths = this.regionPaths(region);
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
-    // The spring's channels and its two basins (placed in `actors/galilee.ts`), whose beds are
-    // dressed stone; the channels' cells are walkable, so the traveler can turn them.
-    const stonework =
-      region === 'galilean-road'
-        ? [
-            ...CHANNEL_IDS.map((id) => ({ ...channelPosition(id), half: 1.1 })),
-            { x: 8, z: -5, half: 0.95 },
-            { x: 8, z: -9, half: 0.95 },
-          ]
-        : [];
     return {
       radius: 26,
       seed: region.length,
       height,
       density: region === 'capernaum-lanes' ? 0.6 : 1,
-      pathDistance: (p) => pathDistance(p, layout.paths),
+      pathDistance: (p) => pathDistance(p, paths),
       allowed: (p) => {
         if (shore && this.floor && floorHeight(this.floor, p) < -0.01) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
@@ -775,8 +806,7 @@ export class World {
         // Nor on a threshing floor, which is swept, nor against its kerb.
         if (layout.floors?.some((floor) => onFloor(floor, p, 0.45))) return false;
         // Nor in the spring's channels and basins.
-        if (stonework.some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half))
-          return false;
+        if (inStonework(region, p)) return false;
         return Math.abs(p.x) <= bound && Math.abs(p.z) <= bound ? this.grid.walkable(p) : true;
       },
     };
@@ -791,6 +821,7 @@ export class World {
       z: afloat ? 0 : -60,
       y: afloat ? -0.04 : SHORE_WATER,
       interactive: afloat,
+      bank: !afloat,
       land: afloat ? CROSSING_LAND : SHORE_LAND,
       coast: 1,
       // The landing's land meets the far shore's in a bay; round it as the floor below is rounded.
@@ -947,7 +978,12 @@ export class World {
     anchor.rotation.y =
       (p.rotation ?? 0) + (!this.layout && p.asset.startsWith('house') ? Math.PI : 0);
     anchor.scaling.setAll(p.scale ?? 1);
-    if (p.asset === 'boat' && p.x > shoreline(p.z)) this.boats.push(anchor);
+    if (p.asset === 'boat' && p.x > shoreline(p.z)) {
+      this.boats.push(anchor);
+      // One riding off the shore is not drawn up on the stones as its model's line says.
+      for (const mesh of anchor.getChildMeshes())
+        if (mesh.metadata) mesh.metadata.examine = 'boat-afloat';
+    }
     this.registerOccluder(p.asset, anchor);
     return anchor;
   }
@@ -955,7 +991,9 @@ export class World {
     const foliage = (FADING_FOLIAGE as readonly string[]).includes(asset);
     if (
       foliage ||
-      ['house', 'house_large', 'market', 'farm_shelter', 'door_awning'].includes(asset)
+      // Nain's gate towers stand as tall as a house, and the courtyard and well lie just
+      // behind them from the usual view.
+      ['house', 'house_large', 'market', 'farm_shelter', 'door_awning', 'town_gate'].includes(asset)
     ) {
       // Each view-blocking placement owns a material so other scenery remains opaque.
       const meshes = anchor.getChildMeshes();
@@ -1068,6 +1106,7 @@ export class World {
       cellsX: cells,
       land: [{ x: 9.3 - 500, z: 0, halfX: 500, halfZ: 1000 }],
       wobble: { amplitude: 1.5, frequency: 0.16 },
+      bank: true,
     });
     this.stage.attachWater(this.water);
     // Offshore of the landing, clear of the moored boats.
@@ -1076,7 +1115,12 @@ export class World {
   }
 
   private makePaths(): void {
-    wornPaths(this.scene, 'village-footpaths', VILLAGE_PATHS);
+    // The shore road leads out at both ends, north past the way up to the lanes and south; it
+    // runs on over the land and up the backdrop's hills rather than stopping in the grass.
+    const [south, north] = [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]];
+    wornPaths(this.scene, 'village-footpaths', runOutExits(VILLAGE_PATHS, [south, north]), (p) =>
+      wayHeight(p, { reserve: VILLAGE_RESERVE }),
+    );
     // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
     const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>
       Color3.FromHexString(hex),
@@ -1206,9 +1250,11 @@ export class World {
       if (this.callbacks.requestNavigate) this.callbacks.requestNavigate(id);
       else this.navigate(id);
     };
-    const walk = (point: Point, click?: ScreenClick) => {
+    const walk = (point: Point, click?: ScreenClick, shore = false) => {
       this.callbacks.manualMove?.();
-      if (this.walkTo(point) && click) this.interactionFeedback?.accepted('ground', click);
+      // As in the classic client, a click on the water still crosses where it landed.
+      if ((this.walkTo(point, shore) || (shore && !this.paused)) && click)
+        this.interactionFeedback?.accepted('ground', click);
     };
     this.interactionFeedback = new InteractionFeedback({
       scene: this.scene,
@@ -1319,10 +1365,12 @@ export class World {
     }
     this.callbacks.notice(touch.text);
   }
-  walkTo(target: Point): boolean {
+  /** `quiet` leaves an unreachable click on open water unanswered, as the classic client does. */
+  walkTo(target: Point, quiet = false): boolean {
     if (this.paused) return false;
     const path = smoothPath(this.grid, this.position, findPath(this.grid, this.position, target));
     if (!path.length) {
+      if (quiet) return false;
       this.callbacks.notice(
         this.travelerBoat
           ? 'That route is out of reach. Try the open water or choose a landing on the map.'
@@ -1362,7 +1410,10 @@ export class World {
     const path = smoothPath(
       this.grid,
       this.position,
-      approachPath(this.grid, this.position, target),
+      // Work on the spring is done from beside its stonework, not standing in a channel.
+      approachPath(this.grid, this.position, target, undefined, (p) =>
+        inStonework(this.state.region, p),
+      ),
     );
     if (!path.length) {
       this.interactionFeedback?.completeNavigate(id, false);
@@ -1371,6 +1422,7 @@ export class World {
     }
     this.path = path;
     this.destination = id;
+    this.destinationAt = { x: target.x, z: target.z };
     const end = path.at(-1)!;
     this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
@@ -1432,6 +1484,44 @@ export class World {
     this.routeDots.forEach((dot) => dot.setEnabled(false));
     this.poseTraveler(false, 0);
     this.keys.clear();
+  }
+  /** Each place's own pickable meshes, found once and looked for again a second later. */
+  private labelMeshes = new Map<string, { meshes: AbstractMesh[]; at: number }>();
+  /** The top of the thing a place's name stands for, where it stands at the place itself. */
+  private labelTop(p: Point & { id: string }): number | undefined {
+    const now = performance.now();
+    let found = this.labelMeshes.get(p.id);
+    if (
+      !found ||
+      found.meshes.some((m) => m.isDisposed()) ||
+      (!found.meshes.length && now - found.at > 1000)
+    ) {
+      found = {
+        meshes: this.scene.meshes.filter((m) => m.metadata?.interactionId === p.id),
+        at: now,
+      };
+      this.labelMeshes.set(p.id, found);
+    }
+    let top: number | undefined;
+    for (const mesh of found.meshes) {
+      if (!mesh.isEnabled() || !mesh.isVisible) continue;
+      const box = mesh.getBoundingInfo().boundingBox;
+      // Only the thing at its own place: not a carried or stowed one gone elsewhere.
+      if (Math.hypot(box.centerWorld.x - p.x, box.centerWorld.z - p.z) > 1.5) continue;
+      top = Math.max(top ?? -Infinity, box.maximumWorld.y);
+    }
+    return top;
+  }
+  /** The region's worn ways, those leaving it carried on out of sight under the hills. */
+  private regionPaths(region: string): PathSegment[] {
+    const layout = this.layout;
+    if (!layout) return [];
+    if (layout.inside) return [...layout.paths];
+    return runOutExits(
+      layout.paths,
+      gateways.filter((g) => g.from === region),
+      { edge: layout.bounds.max - 5 },
+    );
   }
   /** Route dots every 1.6 m along the remaining straight legs. */
   private showRoute(): void {
@@ -1652,22 +1742,46 @@ export class World {
   }
   private cameraTarget(): Vector3 {
     if (this.workView?.focusPoint) return this.workView.focusPoint;
-    if (this.state.region === 'galilee-water')
-      return new Vector3(this.position.x * 0.65, 0, this.position.z * 0.65 + 2);
     if (this.layout?.inside) return new Vector3(0, 0, 0);
     if (this.layout) {
-      // The land beyond each region is dressed now, so the view may follow further out.
-      const reach = this.layout.bounds.max - 9;
+      // A camera still being built frames the region at its usual height.
+      const built = this.camera as ArcRotateCamera | undefined;
+      const aim = built
+        ? cameraFollow(
+            this.state.region,
+            this.layout,
+            this.position,
+            built.radius,
+            this.cameraAspectScale,
+          )
+        : cameraFollow(this.state.region, this.layout, this.position, this.layout.camera.radius, 1);
       return new Vector3(
-        Math.max(-reach, Math.min(reach, this.position.x)),
-        groundHeight(this.state.region, this.position),
-        Math.max(
-          -reach + 1,
-          Math.min(reach + 1, this.position.z + this.layout.camera.targetOffset * 2),
-        ),
+        aim.x,
+        this.state.region === 'galilee-water' ? 0 : groundHeight(this.state.region, this.position),
+        aim.z,
       );
     }
     return new Vector3(this.position.x, 0, this.position.z + 2);
+  }
+  /**
+   * On a short, wide phone the nearby-action prompt stands just under the middle of the screen,
+   * and a traveler set down beside a gate at a region's edge, where the camera stops following,
+   * stood half behind it. There the view is framed a little higher, as the classic fixed
+   * screen centres its traveler above the chatbox. Work and conversation views frame their own.
+   */
+  private frameAboveHud(): void {
+    const offset = this.camera.targetScreenOffset;
+    if (!offset) return;
+    this.shortLandscape ??= globalThis.matchMedia?.('(min-width: 480px) and (max-height: 420px)');
+    const lift =
+      this.shortLandscape?.matches &&
+      this.layout &&
+      !this.layout.inside &&
+      !this.workView?.active &&
+      !this.conversationView?.active
+        ? 0.09
+        : 0;
+    offset.y = lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
   }
   resetCamera(): void {
     if (this.workView?.active) {
@@ -1831,7 +1945,14 @@ export class World {
           if (target && distance(this.position, target) < 2.4) {
             this.face(target);
             this.callbacks.interact(target.id);
-          }
+          } else if (
+            target?.kind === 'person' &&
+            this.destinationAt &&
+            distance(target, this.destinationAt) > 0.5
+          )
+            // Someone who walked on while the traveler came is followed to where they stand
+            // now, as a moving neighbour is in the classic game, rather than left behind.
+            this.navigate(target.id);
           reached = this.petting;
           this.petting = undefined;
         }
@@ -1883,10 +2004,10 @@ export class World {
               this.camera.isInFrustum(mesh),
             ))
         : this.scenerySightline.blocks(o.meshes, cameraPoint, focus);
-      // Live dialogue needs a clearer window through leaves to frame both people.
-      // Architecture and fabric retain their existing fade.
+      // Live dialogue clears leaves from the shot altogether: a sparse screen of them over
+      // the speakers' faces reads as grime on the lens. Architecture keeps its faint trace.
       // Geometry, shadows and collision remain in place throughout the transition.
-      const target = blocks ? (o.kind === 'solid' ? 0.18 : participants ? 0.12 : 0.3) : 1;
+      const target = blocks ? (o.kind === 'solid' ? 0.18 : participants ? 0 : 0.3) : 1;
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));
@@ -1938,6 +2059,7 @@ export class World {
       this.simulate(step);
       remaining -= step;
     }
+    this.frameAboveHud();
     if (!this.reducedMotion && !document.hidden) {
       this.boats.forEach((boat, i) => {
         boat.position.y = -0.25 + Math.sin(this.time * 1.1 + i) * 0.025;
@@ -2041,6 +2163,9 @@ export class World {
     const width = this.engine.getRenderWidth(),
       height = this.engine.getRenderHeight();
     const rect = this.canvas.getBoundingClientRect();
+    // Amos waiting on the meeting place is the meeting place: its name would only cover him,
+    // and coming to him there is the same arrival.
+    const amos = this.neighborhood?.position();
     const labels = this.destinations.map((p) => {
       const hull =
         p.id === 'board-' + this.state.region && this.mooredBoat?.isEnabled()
@@ -2054,11 +2179,15 @@ export class World {
           ? this.road.conversationActor.model.socket('head').getAbsolutePosition()
           : undefined;
       const anchor = seatedHead ?? hull;
+      const ground = groundHeight(this.state.region, p);
+      // A thing lying low, a cloth or a brace on the floor, carries its name just over itself.
+      const low = !anchor && p.kind !== 'person' ? this.labelTop(p) : undefined;
       const v = Vector3.Project(
         new Vector3(
           anchor?.x ?? p.x,
-          (anchor?.y ?? groundHeight(this.state.region, p)) +
-            (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
+          low !== undefined
+            ? Math.min(ground + 1.9, low + 0.3)
+            : (anchor?.y ?? ground) + (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
           anchor?.z ?? p.z,
         ),
         Matrix.Identity(),
@@ -2078,11 +2207,20 @@ export class World {
           v.x < width &&
           v.y > 0 &&
           v.y < height &&
-          (this.guidance === 'full' || distance(p, this.position) < 5 || p.id === this.destination),
+          (this.guidance === 'full' ||
+            distance(p, this.position) < 5 ||
+            p.id === this.destination) &&
+          !(p.id === 'amos-waypoint' && amos && distance(amos, p) <= 0.3),
       };
     });
     const head = Vector3.Project(
       new Vector3(this.player.position.x, this.player.position.y + 2.18, this.player.position.z),
+      Matrix.Identity(),
+      this.scene.getTransformMatrix(),
+      this.camera.viewport.toGlobal(width, height),
+    );
+    const feet = Vector3.Project(
+      this.player.position,
       Matrix.Identity(),
       this.scene.getTransformMatrix(),
       this.camera.viewport.toGlobal(width, height),
@@ -2193,7 +2331,11 @@ export class World {
       this.destination,
       this.path.at(-1),
       head.z > 0 && head.z < 1
-        ? { x: (head.x / width) * rect.width, y: (head.y / height) * rect.height }
+        ? {
+            x: (head.x / width) * rect.width,
+            y: (head.y / height) * rect.height,
+            feet: feet.z > 0 && feet.z < 1 ? (feet.y / height) * rect.height : undefined,
+          }
         : undefined,
     );
   }

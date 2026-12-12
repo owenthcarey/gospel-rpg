@@ -66,6 +66,9 @@ describe('The local maps of the lake', () => {
     ])
       expect(built.some((o) => o.x === x && o.z === z)).toBe(false);
     const glyphs = sceneryLayer(cove.decor, frameOf('sheltered-cove'));
+    // Only the olive by the shelter: the trees on the rise beyond the walkable ground frame
+    // the view and stay off the map.
+    expect(cove.decor.filter((d) => d.z > 18).length).toBeGreaterThan(0);
     expect(glyphs.match(/class="map-tree"/g)).toHaveLength(1);
     expect(glyphs.match(/class="map-rock"/g)).toHaveLength(2);
     // And the boat's landing stage runs out into the water.

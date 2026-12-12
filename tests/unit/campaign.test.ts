@@ -149,6 +149,18 @@ describe('independent neighborhood stories', () => {
       roundtrip(s);
     },
   );
+  it('counts coming to a waiting Amos at the meeting place as meeting him there', () => {
+    let s = action(action(action(district(), 'walk-accept'), 'walk-outer'), 'walk-start');
+    const target = WALK_ROUTES.outer[0]!;
+    // Amos stops a little short of the mark; walking up to talk to him stops within reach.
+    const amos = { x: target.x + 0.25, z: target.z };
+    s = { ...s, region: 'capernaum-lanes', position: { x: amos.x + 2.25, z: amos.z } };
+    s.campaign.walk.position = amos;
+    expect(transition(s, { type: 'walk-step' }).campaign.walk.step).toBe(1);
+    // A traveler hanging back while Amos walks on to the mark is not yet there.
+    s = { ...s, position: { x: target.x - 2, z: target.z + 2 } };
+    expect(transition(s, { type: 'walk-step' })).toBe(s);
+  });
   it('returns held objects without losing the option to help', () => {
     let s = action(action(district(), 'table-accept'), 'table-bakehouse');
     for (const [take, put] of [
@@ -231,5 +243,20 @@ describe('region contracts and reachable actions', () => {
         from = to;
       }
     }
+  });
+});
+
+describe('the roof account quotes Mark 2:12 once across its last two scenes', () => {
+  it('gives the rising and the amazement each their own part of the verse', async () => {
+    const { roofScripture } = await import('../../src/content/campaign/scenes');
+    const rise = roofScripture(roofBeats.find((b) => b.id === 'rise')!),
+      amazement = roofScripture(roofBeats.find((b) => b.id === 'amazement')!);
+    expect(rise).toBe(
+      'He arose, and immediately took up the mat and went out in front of them all…',
+    );
+    expect(amazement).toBe(
+      '…so that they were all amazed and glorified God, saying, “We never saw anything like this!”',
+    );
+    expect(rise.slice(0, -1) + ', ' + amazement.slice(1)).toBe(roofVerses['2:12']);
   });
 });

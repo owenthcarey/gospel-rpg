@@ -13,6 +13,9 @@
   --osrs-chat-width: 519px;
   --osrs-chat-height: 132px;
   --osrs-tab-row: 30px;
+  /* The chat scrollbar's end arrows: a pale arrow on a bevelled stone square. */
+  --chat-scroll-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%232a2219'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%236b5a42'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%238f7b5a'/%3E%3Crect x='1' y='1' width='1' height='14' fill='%238f7b5a'/%3E%3Crect x='1' y='14' width='14' height='1' fill='%234a3d2c'/%3E%3Crect x='14' y='1' width='1' height='14' fill='%234a3d2c'/%3E%3Crect x='7' y='6' width='2' height='1' fill='%23e0cf9f'/%3E%3Crect x='6' y='7' width='4' height='1' fill='%23e0cf9f'/%3E%3Crect x='5' y='8' width='6' height='1' fill='%23e0cf9f'/%3E%3Crect x='4' y='9' width='8' height='1' fill='%23e0cf9f'/%3E%3C/svg%3E");
+  --chat-scroll-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%232a2219'/%3E%3Crect x='1' y='1' width='14' height='14' fill='%236b5a42'/%3E%3Crect x='1' y='1' width='14' height='1' fill='%238f7b5a'/%3E%3Crect x='1' y='1' width='1' height='14' fill='%238f7b5a'/%3E%3Crect x='1' y='14' width='14' height='1' fill='%234a3d2c'/%3E%3Crect x='14' y='1' width='1' height='14' fill='%234a3d2c'/%3E%3Crect x='7' y='9' width='2' height='1' fill='%23e0cf9f'/%3E%3Crect x='6' y='8' width='4' height='1' fill='%23e0cf9f'/%3E%3Crect x='5' y='7' width='6' height='1' fill='%23e0cf9f'/%3E%3Crect x='4' y='6' width='8' height='1' fill='%23e0cf9f'/%3E%3C/svg%3E");
   /* The world map orb beside the minimap, at every size. */
   --world-map-orb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' shape-rendering='crispEdges'%3E %3Ccircle cx='8.5' cy='8.5' r='8' fill='%232a2219'/%3E%3Ccircle cx='8.5' cy='8.5' r='7' fill='%235b4d3a'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='%232f6f8f'/%3E %3Cpath fill='%234f8a3a' d='M5 5h3v1h1v2H8v1H6V8H5V7H4V6h1zM10 9h2v1h1v2h-1v1h-2v-1H9v-2h1zM10 4h2v1h-2z'/%3E %3Cpath fill='%239cc7d8' d='M6 4h1v1H6zM4 9h1v1H4z'/%3E %3Ccircle cx='8.5' cy='8.5' r='5.6' fill='none' stroke='%2316110b' stroke-width='.6'/%3E %3C/svg%3E");
 }
@@ -100,6 +103,10 @@
     top: 4px;
     right: 4px;
   }
+  /* The compass sits on the map's rim, whole: the shared -9px offset left its top off-screen. */
+  :root #ui .minimap-compass {
+    top: -3px;
+  }
   :root #ui .minimap-open {
     position: absolute;
     left: -10px;
@@ -125,6 +132,12 @@
     font-size: 12px;
     color: #ffff00;
     text-shadow: 1px 1px 0 #000;
+  }
+  /* Its sun is drawn in the line's yellow with the same black shadow, not a pale gold that
+     fades into a bright sky. */
+  :root #ui .time-of-day .icon {
+    color: #ffff00;
+    filter: drop-shadow(1px 1px 0 #000);
   }
 
   /* The quest tracker sits under the mouseover line. */
@@ -181,6 +194,72 @@
     scrollbar-color: #5c4d37 #a8946a;
     font: 12px/14px var(--font-sans);
     color: #000;
+  }
+  /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
+     an arrow at each end, rather than a system bar that hides until it is scrolled. The music
+     list, the emotes on a short screen and a long list of local destinations scroll on the same
+     stone, as every classic list does, so the places below its edge are not mistaken for none. */
+  @supports selector(::-webkit-scrollbar) {
+    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    :root
+      #ui
+      :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations)::-webkit-scrollbar {
+      width: 16px;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-track {
+      background: #4a3f30;
+      box-shadow:
+        inset 1px 0 #2a2219,
+        inset -1px 0 #2a2219;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-thumb {
+      min-height: 16px;
+      background: #6b5a42;
+      border: 1px solid #2a2219;
+      box-shadow:
+        inset 1px 1px #8f7b5a,
+        inset -1px -1px #4a3d2c;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-button:single-button {
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--chat-scroll-up) center / 16px 16px no-repeat;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations
+      )::-webkit-scrollbar-button:single-button:vertical:increment {
+      background-image: var(--chat-scroll-down);
+    }
   }
   /* Few lines rest at the bottom of the box, as in the classic chat. */
   :root #ui .chat-log li:first-child {
@@ -317,7 +396,8 @@
     white-space: nowrap;
   }
   /* The count leaves out the action itself and Cancel, and keeps the old plural. */
-  :root .world-action-hint[data-more]::after {
+  :root .world-action-hint[data-more]::after,
+  :root .world-walk-hint[data-more]::after {
     content: ' / ' attr(data-more) ' more options';
     color: #fff;
     font-weight: 400;
@@ -353,9 +433,19 @@
 :root #ui .dialogue-choices button:hover,
 :root #ui .dialogue-choices button:focus-visible {
   color: #fff;
-  background: #a48d63;
+  background: #86714c;
   text-decoration: none;
   text-shadow: 0.0834em 0.0834em 0 #000;
+}
+/* The white line on its darker band is the focus mark here, without a modern ring round it. */
+:root #ui .dialogue-choices button:focus-visible {
+  outline: 0;
+}
+/* Opened by a click, no answer is lit until the pointer is over it or a key is pressed. */
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
 }
 :root #ui .dialogue-choices .choice-index {
   color: #800000;
@@ -363,6 +453,14 @@
 :root #ui .dialogue-choices button:hover .choice-index,
 :root #ui .dialogue-choices button:focus-visible .choice-index {
   color: #ffff00;
+}
+:root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
+  color: #800000;
+}
+/* A lone answer is the line that continues on every screen, with no key number before it;
+   Space and 1 still answer it. */
+:root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
+  visibility: hidden;
 }
 
 /* Title: a crest between two burning torches over a black login box. */
@@ -606,19 +704,24 @@
   background: #000;
   gap: 0;
 }
+/* The name stands over its subtitle, as in the title card's lockup the loading gives way to. */
 :root #loading .loading-mark {
+  order: -3;
   width: 44px;
   height: 44px;
   margin-bottom: 8px;
   color: #f2c84b;
 }
 :root #loading .eyebrow {
+  order: -1;
+  margin: 0 0 18px;
   color: #ff981f;
   letter-spacing: 0.12em;
   text-shadow: 1px 1px 0 #000;
 }
 :root #loading h1 {
-  margin: 4px 0 18px;
+  order: -2;
+  margin: 4px 0 6px;
   font: 700 36px/1 var(--font-display);
   color: #f2c84b;
   text-shadow: 3px 3px 0 #2a1c08;
@@ -779,7 +882,7 @@
 }
 :root #ui .story-register [data-story-status='available'] h3,
 :root #ui .story-register [data-story-status='available'] .status-pill {
-  color: #ff3a2a;
+  color: #ff4a3a;
 }
 :root #ui .story-register [data-story-status='in-progress'] h3,
 :root #ui .story-register [data-story-status='in-progress'] .status-pill {
@@ -792,8 +895,22 @@
 :root #ui .story-register .status-pill {
   background: #120d08;
 }
+/* A story offered here and nearby wears the same pill as in the register, red until it is begun
+   and yellow while it is underway. */
+:root #ui .opportunity .quest-state {
+  background: #120d08;
+  border-color: #8d7049;
+  color: #ff4a3a;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-shadow: 0.0834em 0.0834em 0 #000;
+}
+:root #ui .opportunity[data-story-status='in-progress'] .quest-state {
+  color: #ffff00;
+}
 
-/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places. */
+/* World names: bare pixel text with a hard shadow, yellow for people and cyan for places and
+   things, as in the menus; the tracked one keeps its own colour and the arrow marks it. */
 :root #ui .label-name,
 :root #ui .world-label.place .label-name {
   padding: 1px 3px 2px;
@@ -804,11 +921,11 @@
     1px 1px 0 #000,
     0 0 1px #000;
 }
-:root #ui .world-label.person .label-name,
-:root #ui .world-label.quest-target .label-name {
+:root #ui .world-label.person .label-name {
   color: #ffff00;
 }
-:root #ui .world-label:hover .label-name,
+/* The pointer over a name changes nothing on it, as nothing in the classic world lights under
+   the mouse: the corner says what a click will do. A name reached by the keyboard is boxed. */
 :root #ui .world-label:focus-visible .label-name {
   background: #000000a8;
   border-color: #000;
@@ -850,6 +967,7 @@
 :root #ui .transcript-beat p:not(.caption-source),
 :root #ui .transcript-beat blockquote,
 :root #ui .home-encounter blockquote,
+:root #ui .home-encounter .closing-memory,
 :root #ui .road-evidence blockquote,
 :root #ui .summary-account p,
 :root .cold-open-text,
@@ -907,6 +1025,14 @@
 }
 :root #ui .satchel-empty-mark .icon {
   display: none;
+}
+/* With nothing in the satchel and something in hand, the empty well steps back to a strip. */
+:root #ui .satchel-carried-only .satchel-slots {
+  flex: none;
+  padding: 3px 6px;
+}
+:root #ui .satchel-carried-only .satchel-empty-mark {
+  height: 28px;
 }
 :root #ui .satchel-slot-empty > :not(.satchel-empty-mark) {
   position: absolute;
@@ -988,20 +1114,140 @@
     gap: 10px;
     padding: 10px;
   }
+  /* The examined item shows pixel for pixel, as its slot does: at 56px the nearest-neighbour
+     scale dropped every eighth row and broke its one-pixel outline. */
   :root #ui .satchel-surface .satchel-inspection {
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 66px minmax(0, 1fr);
     min-height: 0;
   }
   :root #ui .satchel-surface .satchel-inspection-art,
   :root #ui .satchel-surface .satchel-carried .item-art {
-    width: 58px;
-    height: 62px;
-    padding: 3px;
+    width: 66px;
+    height: 66px;
+    padding: 0;
   }
+  :root #ui .satchel-surface .satchel-inspection-art .satchel-sprite,
+  :root #ui .satchel-surface .satchel-carried .item-art .satchel-sprite {
+    width: 64px;
+    height: 64px;
+  }
+  /* With nothing to examine, the tab says so in its own orange words on the stone, as Rest
+     does, rather than on a parchment card. */
+  :root #ui .satchel-surface .satchel-inspection-empty {
+    display: block;
+    padding: 2px 8px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty .satchel-inspection-art {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-inspection-empty strong,
+  :root #ui .satchel-surface .satchel-inspection-empty p {
+    margin: 0;
+    color: #ff981f;
+    font: 12px/1.5 var(--font-sans);
+    text-shadow: 1px 1px 0 #000;
+  }
+  /* What is in the traveler's hands is told on the stone as well: the tab's orange words, its
+     name in yellow, its picture in a dark slot and the Rest tab's stone button. */
+  :root #ui .satchel-surface .satchel-carried .carried-object,
+  :root #ui .satchel-surface .satchel-carried.carried-object {
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root #ui .satchel-surface .carried-object .item-art {
+    background: #3e3529;
+    border: 1px solid #191510;
+    box-shadow: inset 1px 1px #0e0b08;
+  }
+  :root #ui .satchel-surface .carried-object :is(.eyebrow, p) {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .satchel-surface .carried-object h3 {
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .satchel-surface .carried-object button,
+  :root #ui .satchel-surface .satchel-return .secondary-button {
+    color: #ff981f;
+    background: linear-gradient(#4a3f30, #362e23);
+    border: 1px solid #191510;
+    border-radius: 2px;
+    box-shadow: inset 1px 1px #7a6849;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root
+    #ui
+    .satchel-surface
+    :is(.carried-object button, .satchel-return .secondary-button):is(:hover, :focus-visible) {
+    color: #ffff00;
+  }
+  /* Stone buttons as compact as the Rest tab's, so a carried errand's next stop and its way
+     back both stand inside the tab's fixed frame. */
+  :root #ui .satchel-surface .carried-object button {
+    min-height: 30px;
+    margin-top: 6px;
+    padding: 4px 12px;
+  }
+  :root #ui .satchel-surface .carried-object p {
+    margin: 4px 0 0;
+  }
+  :root #ui .satchel-surface :is(.carried-next-step, .carried-return.carried-after) {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  :root #ui .satchel-surface .carried-next-step.carried-lead {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  /* The errand's card loses its inner margin, so both its buttons stay in the frame. */
+  :root #ui .satchel-surface .satchel-carried .carried-object {
+    padding: 0 6px 0 0;
+  }
+  /* The picture stands beside the name alone; what to do next runs under it at full width. */
+  :root #ui .satchel-surface .satchel-carried .carried-object > div > div {
+    margin-left: -56px;
+  }
+  :root #ui .satchel-surface .satchel-carried .carried-object .item-art {
+    width: 46px;
+    height: 46px;
+    padding: 2px;
+  }
+  /* The slot beside the name is too small for the item whole, so it shows at exactly half,
+     where smooth scaling averages each 2×2 block and keeps the outline unbroken; at 56px it
+     spilled past the slot's frame. */
+  :root #ui .satchel-surface .satchel-carried .carried-object .item-art .satchel-sprite {
+    width: 32px;
+    height: 32px;
+    image-rendering: auto;
+  }
+  :root #ui .satchel-surface .satchel-carried .carried-object > div > h3 {
+    min-height: 31px;
+    margin: 0;
+  }
+  /* The arrow takes the label's orange, not the parchment's brown it would vanish into. */
+  :root #ui .satchel-surface :is(.carried-object button, .satchel-return .secondary-button) .icon {
+    color: inherit;
+  }
+  /* The errand's next stop and its button share one row, so the tab's fixed frame keeps the
+     button whole above the tabs rather than half behind them. */
   :root #ui .satchel-surface .satchel-return {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
+  }
+  :root #ui .satchel-surface .satchel-return p {
+    flex: 1;
+    margin: 0;
+  }
+  :root #ui .satchel-surface .satchel-return .secondary-button {
+    flex: none;
+    width: auto;
   }
 }
 
@@ -1129,7 +1375,8 @@
   color: #00ff00;
 }
 :root .music-list .unheard {
-  color: #ff3a2a;
+  /* The classic red, lifted just enough for 4.6:1 on the list's dark ground. */
+  color: #ff4a3a;
 }
 :root .music-list .current::before {
   content: '♪ ';
@@ -1151,7 +1398,7 @@
   box-shadow: none;
 }
 :root #ui .run-orb-energy {
-  color: color-mix(in srgb, #00ff00 calc(var(--run-energy) * 100%), #ff3a2a);
+  color: color-mix(in srgb, #00ff00 calc(var(--run-energy) * 100%), #ff4a3a);
   text-shadow: 1px 1px 0 #000;
   background: #1f1a13;
   border: 1px solid #000;
@@ -1187,9 +1434,6 @@
 }
 :root #ui .run-orb:hover .run-orb-icon {
   filter: brightness(1.15);
-}
-:root #ui .run-orb:focus-visible {
-  outline: 1px dotted #fff;
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui .run-orb {
@@ -1418,8 +1662,28 @@
     display: block;
     padding: 2px 10px 4px;
     color: #800000;
-    font: 12px/1.2 var(--font-sans);
+    font: 18px/1.2 var(--font-sans);
     text-align: center;
+  }
+  /* The answers are set in the speech's own size, as the classic option list is set in its
+     dialogue's font, rather than in small print under it. */
+  :root #ui .conversation-overlay .dialogue-choices button {
+    font-size: 18px;
+  }
+  /* A transcript's scene toggle and its source link are set as the scene panel's own toggle
+     is, at a size the pixel face draws crisply rather than a blurred 16 px. */
+  :root #ui .transcript-beat summary,
+  :root #ui .panel-body p:has(> a[target='_blank']:only-child),
+  :root #ui .panel-body > .source-link {
+    font-size: 12px;
+  }
+  /* The key numbers are written in the same size, as a neighbour's answers have them. */
+  :root #ui .conversation-overlay .dialogue-choices .choice-index {
+    font-size: inherit;
+  }
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-choices button,
+  :root[data-text-size='large'] #ui .dialogue-choices:has(> button:nth-of-type(2))::before {
+    font-size: 24px;
   }
 }
 
@@ -1451,6 +1715,14 @@
     height: 112px;
     padding: 0;
     border: 0;
+  }
+  /* The traveler answers from the right, turned toward whoever they are talking with, as the
+     classic chatbox sets the player's own head opposite the other speaker's. */
+  :root #ui .conversation-overlay .dialogue-box.traveler-speaks {
+    flex-direction: row-reverse;
+  }
+  :root #ui .conversation-overlay .traveler-speaks .dialogue-portrait {
+    transform: scaleX(-1);
   }
 }
 
@@ -1534,7 +1806,7 @@
     width: 236px;
   }
 }
-:root #ui .music-list .music-track {
+:root #ui .music-list :is(.music-track, .music-locked) {
   display: inline;
   min-height: 0;
   padding: 0;
@@ -1547,11 +1819,11 @@
   text-shadow: inherit;
   cursor: pointer;
 }
-:root #ui .music-list .music-track:hover,
-:root #ui .music-list .music-track:focus-visible {
+:root #ui .music-list :is(.music-track, .music-locked):hover,
+:root #ui .music-list :is(.music-track, .music-locked):focus-visible {
   color: #fff;
 }
-:root #ui .music-list .music-track:focus-visible {
+:root #ui .music-list :is(.music-track, .music-locked):focus-visible {
   outline: 1px dotted #fff;
 }
 :root #ui .music-area {
@@ -1567,7 +1839,7 @@
   :root #ui .music-list .current::before {
     margin-right: 0.3em;
   }
-  :root #ui .music-list .music-track {
+  :root #ui .music-list :is(.music-track, .music-locked) {
     display: flex;
     flex: 1;
     align-items: center;
@@ -1590,7 +1862,18 @@
   /* Above the fishing spot's icon, in open water. */
   top: 30%;
   color: #cfe6f2;
-  text-shadow: 1px 1px 0 #0b2233;
+  /* Mid-blue water leaves even white under 4:1, so a navy rim gives each letter its own ground. */
+  text-shadow:
+    1px 1px 0 #0b2233,
+    -1px 0 0 #0b2233,
+    0 -1px 0 #0b2233,
+    1px 0 0 #0b2233,
+    0 1px 0 #0b2233;
+  /* Level, upright and at a size the pixel face draws crisply, as the classic map writes its
+     water names, rather than a smeared, tilted 21 px. */
+  font-size: 18px;
+  font-style: normal;
+  transform: none;
 }
 
 /* A tab with something new flashes, in two hard frames, until it is opened. */
@@ -1678,7 +1961,8 @@
     order: 2;
     margin-left: auto;
     flex: 0 1 auto;
-    color: #5a4a2e;
+    /* 4.9:1 on the parchment, as 12px text needs. */
+    color: #4f4128;
   }
   :root #ui .traveler-card #save-indicator::before {
     content: none;
@@ -1707,7 +1991,7 @@
     font: 12px/16px var(--font-sans);
   }
   :root #ui .chat-input::placeholder {
-    color: #6b5a3a;
+    color: #4f4128;
   }
   :root #ui .chat-input:focus::placeholder {
     color: transparent;
@@ -1780,6 +2064,12 @@
     #ui
     .dialogue-choices:not(:has(> button:nth-of-type(2)))
     button:not(:hover, :focus-visible) {
+    color: #0000c0;
+  }
+  :root
+    #ui
+    .dialogue-choices.pointer-opened:not(:has(> button:nth-of-type(2)))
+    button:focus-visible:not(:hover) {
     color: #0000c0;
   }
   :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
@@ -1877,7 +2167,7 @@
     max-height: min(48dvh, 440px);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     column-gap: 18px;
     row-gap: 0;
     padding: 20px 20px 0;
@@ -1901,6 +2191,14 @@
     min-width: 0;
     min-height: 44px;
     text-align: center;
+  }
+  /* Under the speaker's name, who they are, as the story's own dialogue gives it. */
+  :root #ui .conversation-context > .panel-header .eyebrow {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    justify-content: center;
   }
   :root #ui .conversation-context > .panel-header > .icon-button {
     grid-column: 3;
@@ -1931,13 +2229,160 @@
     font-size: 24px;
     line-height: 1.25;
   }
-  :root #ui .conversation-context > .panel-footer {
+  /* A notice raised by an answer has its own row under the speech, beside the chathead,
+     rather than an unplanned row under it that squeezes the speech away. */
+  :root #ui .conversation-context > #toast {
     grid-column: 2 / -1;
     grid-row: 3;
+    margin: 0 0 8px;
+  }
+  /* There it is written on the parchment in the dialogue's red, as the classic chatbox
+     writes a quest's news, rather than a dark slate laid over the page. */
+  :root #ui .conversation-context > #toast {
+    justify-content: center;
+    padding: 2px 10px;
+    color: #800000;
+    font: 12px/1.3 var(--font-sans);
+    text-align: center;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root[data-text-size='large'] #ui .conversation-context > #toast {
+    font-size: 18px;
+  }
+  :root #ui .conversation-context > #toast > .toast-icon {
+    display: none;
+  }
+  :root #ui .conversation-context > .panel-footer {
+    grid-column: 2 / -1;
+    grid-row: 4;
     margin: 0;
     padding: 8px 0 10px;
     background: none;
     border-top: 1px solid #a68b60;
+  }
+  /* A neighbour's answers are the story dialogue's own: plain centred lines on one band, white
+     under the pointer, a lone answer in the blue that continues, and several introduced by
+     Select an Option, rather than a stack of brown buttons. */
+  :root #ui .conversation-context .context-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 4px 0 0;
+    padding: 2px 0;
+    background: #bba57a;
+    border: 1px solid #9b8158;
+  }
+  :root #ui .conversation-context .context-actions:empty {
+    display: none;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2))::before {
+    content: 'Select an Option';
+    display: block;
+    padding: 2px 10px 4px;
+    color: #800000;
+    font: 18px/1.2 var(--font-sans);
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions button {
+    justify-content: center;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 40px;
+    color: #000;
+    font-size: 18px;
+    font-weight: 400;
+    text-align: center;
+    text-shadow: none;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .context-actions button,
+  :root[data-text-size='large']
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2))::before {
+    font-size: 24px;
+  }
+  :root #ui .conversation-context .context-actions button > .icon {
+    display: none;
+  }
+  /* Several answers carry their keys at the left edge in red, as the story's own do; the keys
+     count every answer in order, a closed one too, so the numbers count them all. */
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) {
+    counter-reset: answer;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button {
+    position: relative;
+    counter-increment: answer;
+  }
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button::before {
+    content: counter(answer) / '';
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #800000;
+    font-weight: 700;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2))
+    button:is(:not(:disabled):hover, :focus-visible)::before {
+    color: #ffff00;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions.pointer-opened:has(> :nth-child(2))
+    button:focus-visible:not(:hover)::before {
+    color: #800000;
+  }
+  :root #ui .conversation-context .context-actions button:not(:disabled):hover,
+  :root #ui .conversation-context .context-actions button:focus-visible {
+    color: #fff;
+    background: #86714c;
+    text-shadow: 0.0834em 0.0834em 0 #000;
+    outline: 0;
+  }
+  /* Opened by a click, the focused first answer is not lit until a key is pressed. */
+  :root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:not(:has(> :nth-child(2)))
+    button:not(:hover, :focus-visible, :disabled),
+  :root
+    #ui
+    .conversation-context
+    .context-actions.pointer-opened:not(:has(> :nth-child(2)))
+    button:focus-visible:not(:hover) {
+    color: #0000c0;
+  }
+  :root #ui .conversation-context .context-actions button:disabled {
+    color: #6b5a3a;
+  }
+  :root #ui .conversation-context .content-note {
+    margin: 6px 0 0;
+    padding: 0;
+    color: #4b3b22;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+  }
+  :root #ui .conversation-context .context-actions .action-blocker {
+    margin: 0 0 4px;
+    padding: 0 12px;
+    text-align: center;
   }
 }
 
@@ -1946,10 +2391,11 @@
   display: none;
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* Clear of the run orb (214px in from the edge), so a rising drop never crosses its count. */
   :root #ui .gain-drops {
     position: fixed;
     top: 150px;
-    right: 196px;
+    right: 222px;
     z-index: 5;
     display: flex;
     flex-direction: column;
@@ -2047,8 +2493,23 @@
   max-height: 228px;
   margin: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #5c4d37 #1d1812;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root #ui .music-panel .music-list {
+    scrollbar-width: thin;
+    scrollbar-color: #5c4d37 #1d1812;
+  }
+}
+:root #ui .music-panel .music-count {
+  margin: 4px 0 0;
+  color: #ff981f;
+  font: 12px/1.4 var(--font-sans);
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .music-panel .music-count b {
+  color: #ffff00;
+  font-weight: 400;
 }
 :root #ui .music-panel .music-area {
   display: block;
@@ -2084,6 +2545,25 @@
   box-shadow: inset 1px 1px #7a6849;
   font: 12px/1 var(--font-sans);
   text-shadow: 1px 1px 0 #000;
+}
+:root #ui .logout-panel .logout-place {
+  margin: 14px 6px 0;
+  color: #ff981f;
+  font: 12px/1.5 var(--font-sans);
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .logout-panel .logout-place strong {
+  display: block;
+  margin-top: 2px;
+  color: #ffff00;
+  /* Whole-pixel sizes for the pixel face, as the rest of the tab is set. */
+  font-size: 18px;
+}
+:root #ui .logout-panel .logout-place small {
+  display: block;
+  color: #c8b28a;
+  font-size: 12px;
 }
 :root #ui .logout-panel .logout-button:hover,
 :root #ui .logout-panel .logout-button:focus-visible {
@@ -2184,6 +2664,25 @@
   :root #ui #overlay:has(.satchel-surface) .panel-footer {
     display: none;
   }
+  /* The slot well fills the tab, as the classic inventory does, items resting at its top and
+     the note beneath, instead of a short well over a band of bare stone. */
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  :root #ui .satchel-surface {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+  :root #ui .satchel-surface .satchel-slots {
+    flex: 1 0 auto;
+    align-content: start;
+    width: 100%;
+    max-width: none;
+  }
   :root #ui .satchel-surface .satchel-capacity,
   :root #ui .satchel-surface .satchel-return p {
     color: #ff981f;
@@ -2192,8 +2691,10 @@
 }
 
 /* Dialogue takes the chatbox's place at the foot of the world's left side, as in the classic
-   frame, and leaves the side tabs beside it clear rather than covering half of them. */
+   frame, and leaves the side tabs beside it clear rather than covering half of them. A thing's
+   narration, such as the drying rack's, stands there too, as a person's words do. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .dialogue-overlay .dialogue-box,
   :root #ui .conversation-overlay .dialogue-box,
   :root #ui .conversation-overlay .conversation-context {
     left: 0;
@@ -2201,6 +2702,23 @@
     bottom: 0;
     transform: none;
     width: min(780px, calc(100vw - 340px));
+  }
+}
+
+/* In a short desktop window, a docked conversation held to half the height ran its source
+   line, "Original dialogue · Inspired by Luke 5:1–3", out of sight below a hidden scroll. It
+   may take a little more of the screen there, so what is said and where it comes from both show. */
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 760px) and (pointer: fine) {
+  :root #ui .conversation-overlay .dialogue-box {
+    max-height: min(60dvh, 440px);
+  }
+}
+
+/* The nearby prompt stood half behind a thing's docked narration; it answers again when the
+   narration closes, as it does after a person's words. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui:has(#overlay.dialogue-overlay) .bottom-center {
+    visibility: hidden;
   }
 }
 
@@ -2270,5 +2788,337 @@
   :root #ui.scene-mode > .toast {
     left: calc((40vw - 12px) / 2);
     max-width: calc(40vw - 36px);
+  }
+}
+
+/*
+ * In the classic frame the world is its own cue: pointing at a person or a place reads its
+ * action in the corner, as the classic games do, so no glyph hangs over a resting name. A name
+ * still opens when it is near, pointed at, focused or chosen, and the tracked one keeps its
+ * bobbing arrow; the hidden marker keeps its place to be pointed at.
+ */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) and (hover: hover) {
+  :root #ui .world-label:not(.quest-target):not(:focus-visible) .label-symbol {
+    opacity: 0;
+  }
+  /* A name that is showing stands just over the head, as overhead words do, rather than over
+     the empty space of its hidden marker. */
+  :root #ui .world-label.expanded:not(.quest-target):not(:focus-visible) .label-symbol {
+    display: none;
+  }
+}
+
+/* What is within reach is offered on the same dark stone as the nearby action beside it, in
+   the classic frame's own orange and yellow, rather than on a reading menu's parchment. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .action-tray {
+    padding: 6px 8px 8px;
+    background: var(--stone-grain), #3e3529;
+    border: 2px solid #1c160d;
+    box-shadow:
+      var(--bevel-raised),
+      1px 2px #17120b;
+  }
+  :root #ui .action-tray > .eyebrow {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .nearby-choices button {
+    background: var(--stone-grain), #695234;
+    border: 2px solid #1c160d;
+    box-shadow: var(--bevel-raised);
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
+  }
+  :root #ui .nearby-choices button:hover:not(:disabled) {
+    background: var(--stone-grain), #725a38;
+    box-shadow: var(--bevel-raised);
+  }
+  :root #ui .nearby-choices button small {
+    color: #00ffff;
+    opacity: 1;
+  }
+  :root #ui .nearby-choices p {
+    color: #ff981f;
+    text-shadow: 1px 1px 0 #000;
+  }
+  :root #ui .action-tray .nearby-more-actions .text-button {
+    color: #ffdf73;
+    text-shadow: 1px 1px #21170b;
+  }
+}
+
+/* A thing's narration shows the thing itself where a person's chathead would be, as an item's
+   message does, pixel for pixel on the parchment. */
+:root #ui .dialogue-portrait.item-portrait {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:root #ui .item-portrait .satchel-sprite {
+  width: 64px;
+  height: 64px;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* A shelf or basket that keeps a prop shows that prop beside its name, as an item window does. */
+:root #ui .context-item-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-right: 10px;
+}
+:root #ui .context-item-art .satchel-sprite {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+/* In the classic frame the heading has room for the prop pixel for pixel, as the satchel's
+   slots show it; at 48px every fourth row of the 64px picture was dropped. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .context-item-art {
+    width: 64px;
+    height: 64px;
+  }
+  :root #ui .context-item-art .satchel-sprite {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* The local map kept its full square on a laptop's 768px screen and pushed its own key below the
+   panel's fold, so the dots and rings on it went unexplained. Beside its list, the map and the
+   list take the height the window has, and the key stays in view under them. */
+@media (min-width: 641px) {
+  :root #ui .map-layout .large-map {
+    width: min(100%, max(240px, calc(100dvh - 400px)));
+    justify-self: center;
+  }
+  :root #ui .map-layout .map-destinations {
+    max-height: min(460px, max(240px, calc(100dvh - 400px)));
+  }
+}
+
+/* On phones the story's own dialogue speaks at a neighbour's size, 18 px for the name, the
+   speech and the answers, rather than 15 px beside an 18 px neighbour. */
+@media (max-width: 699px) {
+  :root #ui .conversation-overlay .dialogue-main h2,
+  :root:not([data-text-size='large']) #ui .conversation-overlay .dialogue-text:not(.scripture),
+  :root:not([data-text-size='large']) #ui .conversation-overlay .dialogue-choices button {
+    font-size: 18px;
+  }
+}
+
+/* A scene whose reading runs below its fold says what is left there, on a small dark plate
+   under the reading's last line rather than over it. */
+:root #ui .scene-more {
+  align-self: center;
+  width: max-content;
+  margin: 2px auto 0;
+  padding: 0 6px;
+  color: #ffff00;
+  font: 12px/12px var(--font-sans);
+  text-shadow: 1px 1px 0 #000;
+  background: #30291f;
+  border: 1px solid #17120b;
+  pointer-events: none;
+}
+/* On the smallest phones held wide the reading keeps every line it can; its scroll shadow
+   still marks what is below. */
+@media (max-height: 340px) {
+  :root #ui .scene-more {
+    display: none;
+  }
+}
+
+/* A neighbour's long speech scrolls behind the answers, which keep to the foot of the reading
+   on their own parchment, so an answer is never half out of sight. */
+:root #ui .conversation-context > .panel-body > .context-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+/* Below the answers, the reading's own bottom padding is covered too, so no scrolled line shows
+   under them; it is the page's own parchment, so unpinned it vanishes into the space above the
+   source line. */
+:root #ui .conversation-context > .panel-body > .context-actions::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 16px;
+  background: var(--paper-grain), var(--paper);
+  pointer-events: none;
+}
+
+/* Two answers on a story card stand apart, as a pair of buttons does everywhere else, rather
+   than pressed edge to edge. */
+:root #ui .campaign-stories article > .secondary-button + .secondary-button {
+  margin-left: 8px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* A story's next step is written at the size the chapter's own summary uses, which the pixel
+     face draws crisply, rather than a blurred 16 px. */
+  :root:not([data-text-size='large']) #ui .campaign-stories article > p:not([class]) {
+    font-size: 18px;
+  }
+}
+
+/* On a phone the destinations stand in two columns under the map. Each row takes its entry's
+   full height rather than being squeezed to the list's height, which ran one entry's words into
+   the next, and each marker sits level with its name rather than midway down the entry. */
+@media (max-width: 640px) {
+  :root #ui .map-destinations {
+    grid-auto-rows: max-content;
+  }
+  :root #ui .map-destinations button {
+    align-items: flex-start;
+  }
+  :root #ui .map-destinations .destination-marker {
+    margin-top: 1px;
+  }
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* The note under a summary's lead, where to read on and where the traveler waits, is set in the
+     panel's small print, which the pixel face draws crisply, rather than a blurred 16 px. */
+  :root:not([data-text-size='large']) #ui .panel-body > .panel-lead + p:not([class]) {
+    font-size: 12px;
+  }
+}
+/* A summary's way back stands clear of the note above it, as the storm's does. */
+:root #ui .panel-body > .panel-lead + p:not([class]) + .primary-button {
+  margin-top: 12px;
+}
+
+/* Work shown in a neighbor's dialogue (Eliab's landing): the help and the places nearby are the
+   same plain fold under a rule, in the dialogue's crisp small print, and the plan's status line
+   sits centered under the plan like the rest of the dialogue. */
+:root #ui .conversation-context .work-hints,
+:root #ui .conversation-context .work-targets {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid rgba(75, 59, 34, 0.35);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root #ui .conversation-context .work-hints summary,
+:root #ui .conversation-context .work-targets summary {
+  padding: 9px 2px;
+  cursor: pointer;
+}
+:root #ui .conversation-context .harbor-plan figcaption {
+  text-align: center;
+}
+:root #ui .conversation-context .work-hints > :last-child,
+:root #ui .conversation-context .work-target-list {
+  margin-bottom: 10px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .conversation-context .work-hints summary,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-targets summary,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-hints p,
+  :root:not([data-text-size='large']) #ui .conversation-context .work-targets p,
+  :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan figcaption {
+    font-size: 12px;
+  }
+}
+
+/* The spring channel's inspection: the sections' ends, the plan's note and the help are set in the
+   panel's crisp small print on desktop, as the rest of its fine detail is, not a blurred 16 px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .panel-body .channel-directions li,
+  :root:not([data-text-size='large']) #ui .panel-body .channel-plan figcaption,
+  :root:not([data-text-size='large']) #ui .panel-body .work-hints summary,
+  :root:not([data-text-size='large']) #ui .panel-body .work-hints p {
+    font-size: 12px;
+  }
+}
+/* The resting place plan names its supplies as the work panel does, Mat, Water and Screen, and on
+   desktop its note and names sit in the panel's crisp sizes rather than a blurred 16 px. */
+:root #ui .rest-plan .rest-socket strong {
+  text-transform: capitalize;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .panel-body .rest-plan > p,
+  :root:not([data-text-size='large']) #ui .panel-body .rest-plan .rest-socket strong {
+    font-size: 12px;
+  }
+}
+/* An account not yet open for replay says so in the library's crisp small print on desktop. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .replay-library section > p:not(.eyebrow) {
+    font-size: 12px;
+  }
+}
+:root #ui .replay-library section > button {
+  width: auto;
+  margin-top: 8px;
+}
+/* The title card arrives whole, its words already in it, rather than as an empty frame that
+   fills line by line. */
+:root #ui .welcome-card > * {
+  animation: none;
+}
+/* What a person says is there the moment the dialogue opens, as in the chat dialogue it copies;
+   only a Gospel scene's captions keep their gentle rise. */
+:root #ui .dialogue-text.reveal {
+  animation: none;
+}
+
+/*
+ * The journal keeps one size from tab to tab, as a classic interface window does: a short
+ * page leaves room below it rather than drawing the frame in, and a long one scrolls inside.
+ */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #overlay > .panel:has(> .panel-body.journal-reading) {
+    height: 90dvh;
+  }
+  :root #ui #overlay > .panel > .panel-body.journal-reading {
+    flex: 1 1 auto;
+  }
+}
+
+/* Way Pixel draws crisply only where its 12-pixel em lands on whole pixels. The route bar sat at
+   12.48px on phones and 11px on a landscape phone, and the landing's and spring channel's plan
+   notes at 14.4 and 12.8px: sizes no screen draws cleanly. Each takes the panel's small print,
+   and the plan notes grow to 18px with large text as their neighbours do. */
+:root #ui #travel-status,
+:root #ui #travel-status button {
+  font-size: 12px;
+}
+:root #ui :is(.harbor-plan, .channel-plan) figcaption {
+  font-size: 12px;
+}
+:root[data-text-size='large'] #ui :is(.harbor-plan, .channel-plan) figcaption {
+  font-size: 18px;
+}
+/* A marker's detail study: its caption in the same small print as the plans' notes, and the
+   journal note beneath at the size of the description it follows, rather than 12.8 and 16px.
+   What the traveler holds reads at the speech's size beside it, not the default 16px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .marker-study figcaption {
+    font-size: 12px;
+  }
+  :root #ui :is(.remembered-detail, .held-notice) {
+    font-size: 18px;
+  }
+}
+
+/* A returning traveler's recap on the title card is set on the face's whole pixels with the
+   card's other copy, rather than at a blurred 15px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root .welcome-recap {
+    font-size: 12px;
+  }
+  :root[data-text-size='large'] .welcome-recap {
+    font-size: 18px;
   }
 }

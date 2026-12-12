@@ -25,6 +25,9 @@ test('the Rest tab saves the journey and returns to the title, ready to continue
   await tab.click();
   await expect(panel).toBeVisible();
   await expect(tab).toHaveAttribute('aria-expanded', 'true');
+  // It names the place the journey will continue from.
+  await expect(panel.locator('.logout-place')).toContainText('You will continue from');
+  await expect(panel.locator('.logout-place strong')).not.toBeEmpty();
   // Escape closes it without resting.
   await panel.getByRole('button', { name: 'Rest for now' }).focus();
   await page.keyboard.press('Escape');

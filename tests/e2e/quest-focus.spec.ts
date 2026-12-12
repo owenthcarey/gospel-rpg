@@ -85,13 +85,17 @@ test('quest story shortcuts retain the inverse control through expanded tracking
   await expect(page.locator('.quest-card h1')).toHaveText('An ordinary morning');
   await page.screenshot({ path: info.outputPath('quest-shortcut-retained.png'), scale: 'css' });
   await writeFile(info.outputPath('quest-shortcut-position.json'), JSON.stringify(positions));
-  const memories = page.locator('.quest-card [data-action="journal"][data-value="memories"]');
+  const memories = page.locator(
+    '.quest-card [data-action="journal"][data-value="memories:village"]',
+  );
   await memories.focus();
   await memories.press('Enter');
   await settled(page);
   await expect(
     page.locator('[data-action="journal-category"][data-value="memories"]'),
   ).toHaveAttribute('aria-pressed', 'true');
+  // The finished story's own memories, not every story's together.
+  await expect(page.locator('[data-journal-filter]')).toHaveValue('village');
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('village');

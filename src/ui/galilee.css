@@ -113,9 +113,11 @@
   justify-content: center;
   height: 32px;
 }
+/* Exactly half the 64px picture, smoothly averaged so its outline stays unbroken. */
 :root .rest-plan .rest-supply-art > .satchel-sprite {
   width: 32px;
   height: 32px;
+  image-rendering: auto;
 }
 .rest-socket.filled {
   border-style: solid;

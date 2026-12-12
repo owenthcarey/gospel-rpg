@@ -42,7 +42,9 @@ jobs:
           retention-days: 7
   browser:
     needs: build
-    runs-on: ubuntu-latest
+    # Playwright's --with-deps cannot find its font packages on the newest ubuntu-26.04 image
+    # (20261207), so browser jobs stay on the release whose packages it knows.
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -62,7 +64,17 @@ jobs:
         with:
           name: game-build
           path: dist/
-      - run: npx playwright install --with-deps chromium
+      # Some runners' preinstalled Microsoft apt source answers 403, failing apt-get update (exit 100).
+      # Chromium's libraries come from Ubuntu's own archive, so after a failure drop that source.
+      - name: Install Chromium and its system libraries
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Install attempt $attempt failed; dropping unreachable extra apt sources and retrying"
+            grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f
+            sleep 10
+          done
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           name: browser-plan
@@ -80,7 +92,7 @@ jobs:
           retention-days: 7
   continuous:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
@@ -95,7 +107,17 @@ jobs:
         with:
           name: game-build
           path: dist/
-      - run: npx playwright install --with-deps chromium
+      # Some runners' preinstalled Microsoft apt source answers 403, failing apt-get update (exit 100).
+      # Chromium's libraries come from Ubuntu's own archive, so after a failure drop that source.
+      - name: Install Chromium and its system libraries
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Install attempt $attempt failed; dropping unreachable extra apt sources and retrying"
+            grep -l packages.microsoft.com /etc/apt/sources.list.d/* 2>/dev/null | xargs -r sudo rm -f
+            sleep 10
+          done
+          exit 1
       # Keep the uninterrupted four-chapter journey out of mixed software-WebGL shards.
       - run: npm run test:e2e -- tests/e2e/continuous-journey.spec.ts --project=chromium --global-timeout=1200000
       - name: Keep continuous journey report

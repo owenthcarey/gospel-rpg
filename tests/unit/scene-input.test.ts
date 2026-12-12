@@ -54,7 +54,7 @@ it('cancels canonical taps without clearing movement keys and accepts a fresh ge
     expect(keys).toEqual(new Set(['w']));
     down(3);
     up(3);
-    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 4, z: 7 }, { x: 10, y: 10 });
+    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 4, z: 7 }, { x: 10, y: 10 }, false);
     down(4);
     binding.clear();
     up(4);
@@ -126,7 +126,7 @@ it('offers a tap to whatever living thing is under it before walking, and never 
     // Nothing living there: the same tap walks.
     animal = false;
     tap(hit(floor, 12));
-    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 4, z: 7 }, { x: 10, y: 10 });
+    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 4, z: 7 }, { x: 10, y: 10 }, false);
     // A place under the pointer keeps its own action.
     animal = true;
     tap(hit(door, 5));
@@ -311,5 +311,45 @@ it('leaves reading controls, context options, typing and reserved key events to 
     expect(resetCamera).not.toHaveBeenCalled();
   } finally {
     dispose();
+  }
+});
+
+it('walks toward the bank from a click on shore water, marked so it can go unanswered', () => {
+  const engine = new NullEngine();
+  const scene = new Scene(engine);
+  const lake = new Mesh('lake', scene);
+  lake.metadata = { ground: true, waterPresentation: true, shore: true };
+  const pick = new PickingInfo();
+  pick.hit = true;
+  pick.pickedMesh = lake;
+  pick.pickedPoint = new Vector3(12, -0.18, 3);
+  const surface = new EventTarget();
+  const events = new EventTarget();
+  vi.stubGlobal('window', events);
+  const walk = vi.fn();
+  const binding = bindExplorationInput({
+    scene,
+    canvas: surface as HTMLCanvasElement,
+    keys: new Set(),
+    paused: () => false,
+    navigate: vi.fn(),
+    walk,
+    nearest: () => undefined,
+    resetCamera: vi.fn(),
+    notice: vi.fn(),
+  });
+  try {
+    const pointer = (type: string) =>
+      Object.assign(new Event(type), { pointerId: 1, clientX: 10, clientY: 10, button: 0 });
+    surface.dispatchEvent(pointer('pointerdown'));
+    const event = pointer('pointerup');
+    events.dispatchEvent(event);
+    scene.onPointerObservable.notifyObservers(
+      new PointerInfo(PointerEventTypes.POINTERTAP, event as unknown as PointerInfo['event'], pick),
+    );
+    expect(walk).toHaveBeenCalledExactlyOnceWith({ x: 12, z: 3 }, { x: 10, y: 10 }, true);
+  } finally {
+    binding.dispose();
+    engine.dispose();
   }
 });

@@ -364,7 +364,7 @@ async function observeDialogueNotice(page: Page) {
     });
     return {
       read,
-      ready: () => wait(() => (dialogue() ? true : undefined), 'Native Simon opening'),
+      opened: () => Boolean(dialogue()),
       capture: () => {
         const key = viewport();
         return wait(() => {
@@ -479,11 +479,19 @@ export async function openDialogueNotice(page: Page) {
     };
   });
   expect(nearby).toMatchObject({ disabled: false, hidden: false, exposed: true });
-  expect(nearby.text).toContain('Speak with Simon');
+  expect(nearby.text).toContain('Talk to Simon');
   expect(nearby.width).toBeGreaterThan(0);
   expect(nearby.height).toBeGreaterThan(0);
   await page.mouse.click(nearby.x, nearby.y);
-  await observation.evaluate((value) => value.ready());
+  // Poll a synchronous read rather than await a page promise: on a busy runner DevTools has
+  // collected that promise before the dialogue opened, failing a run that was going well.
+  await expect
+    .poll(() => observation.evaluate((value) => value.opened()), {
+      message: 'Native Simon opening',
+      timeout: 10000,
+      intervals: [20],
+    })
+    .toBe(true);
   // Complete the real authored reveal immediately, before repeated driver reads can consume the lease.
   await page.keyboard.press('Shift');
   return before;

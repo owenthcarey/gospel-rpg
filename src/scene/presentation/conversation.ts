@@ -1,6 +1,6 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
-import type { Actor } from '../actors/actor';
+import { actorsIn, type Actor } from '../actors/actor';
 import { PresentationClock, turnToward, type ScreenRect } from '../../game/presence';
 import { applyCameraPose, cameraPose, frameSubject, type CameraPose } from './framing';
 
@@ -49,6 +49,61 @@ export function conversationAlpha(
   return alpha + (off < 0 ? -1 : 1) * CONVERSATION_SIDE_ANGLE - off;
 }
 
+/** How near a line of sight to a face a bystander's body may come, in meters. */
+export const BYSTANDER_REACH = 0.34;
+/** Points on a person, above their feet, that stand for the body: seat, chest, head. */
+const BODY = [0.7, 1.15, 1.55];
+/** Points on a speaker that must be seen: chest and face. */
+const FACE = [1.05, 1.5];
+/** The farthest the shot turns, either way, to see past a bystander. */
+export const BYSTANDER_TURN = 0.9;
+const STEP = 0.1;
+
+/**
+ * The orbit nearest `alpha` from which no bystander stands across the view of the two people
+ * talking. `eyeAt` says where the camera would stand at an orbit, and `allowed` which orbits
+ * the shot may take at all; when no turn within reach clears every line, the shot turns
+ * to the one that hides the least, and stays where it is if none hides less.
+ */
+export function pastBystanders(
+  alpha: number,
+  eyeAt: (alpha: number) => Readonly<Vector3>,
+  people: readonly Readonly<Vector3>[],
+  bystanders: readonly Readonly<Vector3>[],
+  allowed: (alpha: number) => boolean = () => true,
+): number {
+  if (!bystanders.length) return alpha;
+  const hidden = (orbit: number) => {
+    const eye = eyeAt(orbit);
+    let count = 0;
+    for (const person of people)
+      for (const h of FACE) {
+        const face = person.add(new Vector3(0, h, 0)),
+          along = face.subtract(eye),
+          length = along.lengthSquared();
+        for (const other of bystanders)
+          for (const b of BODY) {
+            const body = other.add(new Vector3(0, b, 0));
+            const t = Vector3.Dot(body.subtract(eye), along) / length;
+            // Only what stands between the camera and the face, not beside or behind it.
+            if (t <= 0 || t >= 1 || Vector3.Distance(body, face) < BYSTANDER_REACH) continue;
+            if (Vector3.Distance(body, eye.add(along.scale(t))) < BYSTANDER_REACH) count++;
+          }
+      }
+    return count;
+  };
+  let best = alpha,
+    least = hidden(alpha);
+  for (let turn = STEP; least > 0 && turn <= BYSTANDER_TURN + 1e-9; turn += STEP)
+    for (const orbit of [alpha + turn, alpha - turn]) {
+      if (!allowed(orbit)) continue;
+      const count = hidden(orbit);
+      if (count < least) [best, least] = [orbit, count];
+      if (!least) break;
+    }
+  return best;
+}
+
 /** Moves only the camera and rig poses; participant navigation roots never change position. */
 export class ConversationPresentation {
   private bookmark?: CameraPose & {
@@ -64,6 +119,8 @@ export class ConversationPresentation {
   private clock = new PresentationClock();
   private paused = false;
   private layoutChanged = true;
+  /** The orbit chosen to see past bystanders, and the orbit it was chosen from. */
+  private clearOrbit?: { from: number; alpha: number };
   constructor(
     private camera: ArcRotateCamera,
     private canvas: HTMLCanvasElement,
@@ -153,16 +210,23 @@ export class ConversationPresentation {
       .add(b)
       .scale(0.5)
       .add(new Vector3(0, 0.95, 0));
-    const pose = frameSubject(
-      this.camera,
-      Math.max(1, this.canvas.clientWidth),
-      Math.max(1, this.canvas.clientHeight),
-      center,
-      Math.max(1.4, Vector3.Distance(a, b) * 0.5 + 0.8),
-      conversationAlpha(this.bookmark.alpha, a, b),
-      1.12,
-      this.panel,
-    );
+    const frame = (alpha: number) =>
+      frameSubject(
+        this.camera,
+        Math.max(1, this.canvas.clientWidth),
+        Math.max(1, this.canvas.clientHeight),
+        center,
+        Math.max(1.4, Vector3.Distance(a, b) * 0.5 + 0.8),
+        alpha,
+        1.12,
+        this.panel,
+      );
+    const from = conversationAlpha(this.bookmark.alpha, a, b);
+    // Neighbours stay where they sit; the shot turns until none sits across a face. Chosen
+    // once for the shot, so a neighbour's own small movements never swing the camera.
+    if (this.layoutChanged || this.clearOrbit?.from !== from)
+      this.clearOrbit = { from, alpha: this.pastBystanders(from, a, b, frame) };
+    const pose = frame(this.clearOrbit.alpha);
     const amount =
       reduced || this.paused || this.layoutChanged ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 6);
     this.camera.alpha = turnToward(this.camera.alpha, pose.alpha, reduced ? 10 : dt, 6);
@@ -203,6 +267,33 @@ export class ConversationPresentation {
     }
     this.canvas.dataset.conversation = this.targetId;
     this.canvas.dataset.conversationTime = time.toFixed(2);
+  }
+  private pastBystanders(
+    from: number,
+    a: Readonly<Vector3>,
+    b: Readonly<Vector3>,
+    frame: (alpha: number) => CameraPose,
+  ): number {
+    const talking = [this.speaker?.actor, this.listener?.actor];
+    const bystanders = actorsIn(this.camera.getScene())
+      .filter((actor) => !talking.includes(actor))
+      .map((actor) => actor.root.getAbsolutePosition());
+    return pastBystanders(
+      from,
+      (alpha) => {
+        const pose = frame(alpha);
+        return pose.target.add(
+          new Vector3(
+            Math.cos(alpha) * Math.sin(pose.beta),
+            Math.cos(pose.beta),
+            Math.sin(alpha) * Math.sin(pose.beta),
+          ).scale(pose.radius),
+        );
+      },
+      [a, b],
+      bystanders,
+      (alpha) => Math.abs(conversationAlpha(alpha, a, b) - alpha) < 1e-9,
+    );
   }
   private keepsSupportedHold(person: Participant): boolean {
     return (
@@ -248,6 +339,7 @@ export class ConversationPresentation {
           0;
     }
     this.targetId = undefined;
+    this.clearOrbit = undefined;
     this.speaker = this.listener = undefined;
     this.bookmark = undefined;
     this.panel = undefined;

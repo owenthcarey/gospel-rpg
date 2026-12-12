@@ -90,20 +90,22 @@ export function episodeRows(s: GameState): ObjectiveRow[] {
   ];
 }
 export function mainObjective(s: GameState): string {
-  if (s.quest !== 'complete') return preludeRows(s).find((row) => !row.done)!.label;
+  // The rows are step labels; as an objective each reads as a sentence, like every later chapter's.
+  if (s.quest !== 'complete') return preludeRows(s).find((row) => !row.done)!.label + '.';
   const e = s.episode;
-  if (e.stage === 'complete') return 'Into the Deep complete. The village is yours to explore.';
+  if (e.stage === 'complete')
+    return 'The boats are drawn up, and the village goes on with its morning.';
   if (e.stage === 'witnessing') return 'Continue: ' + beatFor(e.checkpoint!).title;
   if (e.stage === 'preparing' && preparationsReady(e))
-    return 'Find your place at the shoreline viewpoint';
+    return 'Find your place at the shoreline viewpoint.';
   if (e.stage === 'aftermath' && aftermathReady(e))
-    return 'Choose what stays with you, beside the water';
-  return episodeRows(s).find((row) => !row.done)!.label;
+    return 'Choose what stays with you, beside the water.';
+  return episodeRows(s).find((row) => !row.done)!.label + '.';
 }
 export function preludeObjective(s: GameState): string {
   return s.quest === 'complete'
-    ? 'Supplies delivered and a place found beside the water. The prelude is complete.'
-    : preludeRows(s).find((row) => !row.done)!.label;
+    ? 'Supplies delivered and a place found beside the water. Your first errand is complete.'
+    : preludeRows(s).find((row) => !row.done)!.label + '.';
 }
 export function mainTarget(s: GameState): string {
   if (s.quest !== 'complete') return preludeRows(s).find((row) => !row.done)!.target;

@@ -1,3 +1,4 @@
+import type { GameState } from '../game/types';
 /**
  * Original overhead remarks for ordinary neighbors, spoken now and then while the traveler
  * is nearby. Gospel figures never receive invented ambient speech.
@@ -30,7 +31,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
   ],
   joel: [
     'The wind is turning.',
-    'Keep the reeds on your left.',
+    'Mind the split rock at the turn.',
     'A boat is only as good as its rope.',
   ],
   leah: [
@@ -46,7 +47,8 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'The well water is cold today.',
     'The figs are early this year.',
   ],
-  tamar: ['Was it the fig tree, or the well?', 'Every road has its landmarks.'],
+  // What she remembers is a split olive and two pale stones, so that is what she wonders about.
+  tamar: ['A split olive, and two pale stones…', 'Every road has its landmarks.'],
   neri: ['A long road is shorter in company.', 'My sandals have seen better days.'],
   amos: [
     'Slow and steady gets there.',
@@ -57,3 +59,88 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
 
 /** Chatter is heard within this distance of the traveler, in meters. */
 export const CHATTER_RANGE = 11;
+
+/**
+ * Remarks that notice what the traveler helped with, heard alongside the ordinary ones once
+ * that work is done. Like the rest, they belong only to ordinary neighbors.
+ */
+const SETTLED: Readonly<
+  Record<string, { done: (s: GameState) => boolean; lines: readonly string[] }>
+> = {
+  hannah: {
+    done: (s) => s.campaign.table.stage === 'complete',
+    lines: ['The table’s set. Sit, if you like.'],
+  },
+  ruth: {
+    done: (s) => s.life.thread.stage === 'complete',
+    lines: ['My pouch, safe and dry again.'],
+  },
+  amos: {
+    done: (s) => s.campaign.walk.stage === 'complete',
+    lines: ['Good walking with you, friend.'],
+  },
+  eliab: {
+    done: (s) => s.harbor.stage === 'complete',
+    lines: ['The landing is clear, thanks to you.'],
+  },
+  miriam: {
+    done: (s) => s.life.bench.stage === 'complete',
+    lines: ['That bench won’t rock again.'],
+  },
+  leah: {
+    done: (s) => s.galilee.shelter.stage === 'complete',
+    lines: ['Two travelers rested here at noon.'],
+  },
+  tamar: {
+    done: (s) => s.road.trail.stage === 'complete',
+    lines: ['The pale stones. I remember now.'],
+  },
+  neri: {
+    done: (s) => s.road.company.stage === 'complete',
+    lines: ['Good company made the road short.'],
+  },
+  joel: {
+    done: (s) => s.lake.trail.stage === 'complete',
+    lines: ['You read the lake well, friend.'],
+  },
+  ezra: {
+    done: (s) => s.villageStory === 'complete',
+    lines: ['You know our shore as we do now.'],
+  },
+  // The two neighbors met after a Gospel account remember only the traveler's company, and
+  // never speak for the people in it.
+  adina: {
+    done: (s) => s.road.chapter.aftermath.includes('neighbor'),
+    lines: ['Stop by the well when you pass.'],
+  },
+  dalia: {
+    done: (s) => s.lake.chapter.aftermath.includes('neighbor'),
+    lines: ['Back again? Sit by the fire.'],
+  },
+};
+
+/**
+ * Remarks that stand in for the ordinary ones while a neighbor's own trouble is unresolved:
+ * Ruth cannot talk of needle and thread with her sewing pouch lost.
+ */
+const UNSETTLED: Readonly<
+  Record<string, { now: (s: GameState) => boolean; lines: readonly string[] }>
+> = {
+  ruth: {
+    now: (s) => ['searching', 'identified'].includes(s.life.thread.stage),
+    lines: [
+      'Where could that pouch have gone?',
+      'Blue edging, and my own double stitch…',
+      'The courtyard is cool in the shade.',
+    ],
+  },
+};
+
+/** What someone might say overhead now: their ordinary lines, and any about finished work. */
+export function chatterLines(id: string, s?: GameState): readonly string[] | undefined {
+  const unsettled = UNSETTLED[id];
+  if (s && unsettled?.now(s)) return unsettled.lines;
+  const lines = CHATTER[id];
+  const settled = SETTLED[id];
+  return lines && s && settled?.done(s) ? [...settled.lines, ...lines] : lines;
+}

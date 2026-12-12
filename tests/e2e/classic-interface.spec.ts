@@ -196,7 +196,17 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   // The hover phase needs a still camera after the independent native orbit checks.
   await page.getByRole('button', { name: 'Reset camera', exact: true }).click();
   await page.waitForTimeout(150);
+  // The ground's Walk here gives way to the person's action rather than sharing the corner.
+  if (info.project.name === 'chromium') {
+    const ground = await bareGround(page);
+    // Finding the ground leaves the pointer on it; a real move over it is what shows the hint.
+    await page.mouse.move(ground.x - 12, ground.y - 6);
+    await page.mouse.move(ground.x, ground.y, { steps: 4 });
+    await expect(page.locator('.world-walk-hint')).toBeVisible();
+    await page.waitForTimeout(100);
+  }
   await page.locator('.world-label[data-value="simon"]').hover();
+  await expect(page.locator('.world-walk-hint')).toBeHidden();
   await expect(page.locator('.world-action-hint')).toContainText('Talk-to Simon');
   await expect(page.locator('.world-action-hint')).toHaveAttribute('data-more', '2');
   await expect(page.locator('.world-action-hint')).toBeVisible();
@@ -279,6 +289,9 @@ test('phone two-finger gestures rotate and pinch while rejecting world actions',
   await page.setViewportSize({ width: 844, height: 390 });
   const simon = page.locator('.world-label[data-value="simon"]');
   await simon.click({ trial: true });
+  // The welcome notice sits over the probed ground until it goes; a busy machine keeps it up
+  // longer than the probe would wait.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
   const point = await bareGround(page, 95);
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   const flash = page.locator('.world-click-feedback');

@@ -99,6 +99,10 @@
 .overview-notice h4 {
   margin: 0 0 8px;
 }
+/* A carried thing's onward step and its way back each keep their own button and room. */
+.overview-notice .secondary-button + p {
+  margin-top: 12px;
+}
 .elsewhere-stories {
   margin: 24px 0;
   border-top: 1px solid var(--line);

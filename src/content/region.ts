@@ -5,6 +5,7 @@ import { localNeighborhoodPlaces, allNeighborhoodPlaces } from './campaign/place
 import type { Obstacle } from '../game/pathfinding';
 import type { GameState, Point } from '../game/types';
 import { hasReturned } from '../game/episode/progress';
+import { villagePresentation } from '../game/episode/presentation';
 import { BENCH_FOOTPRINT } from './life/places';
 import { crateFootprints } from './crate-footprints';
 
@@ -19,7 +20,33 @@ export interface Interactable extends Point {
   role: string;
   kind: 'person' | 'object' | 'place';
   asset?: string;
+  /** The classic first option, such as Look-at, where Visit says too little. */
+  verb?: string;
 }
+/** A name that is already an action, such as Return to the lanes, takes no verb before it. */
+export const namesAction = (name: string) => /^(Return|Continue|Enter|Board|Walk with) /.test(name);
+/** A place's name inside a sentence, its leading article lowercased: "Continue to the roadside farm". */
+export const inSentence = (name: string) =>
+  name.replace(/^(The|A|An) /, (article) => article.toLowerCase());
+/** The verb the menus and prompts share: Talk-to a person, Inspect an object, Visit a place. */
+export const interactionVerb = (kind: Interactable['kind'], name = '', verb?: string) =>
+  namesAction(name)
+    ? ''
+    : (verb ?? (kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit'));
+/**
+ * Where the traveler is heading, for "Approaching …". A gateway named as its own action is
+ * read as the place it leads: Continue to Nain is the way to Nain, and Enter Hannah's
+ * bakehouse is the bakehouse.
+ */
+export const approachName = (name: string) => {
+  const onward = /^(?:Return|Continue) to (.+)$/.exec(name);
+  if (onward) return 'the way to ' + inSentence(onward[1]!);
+  const into = /^(?:Enter|Board|Walk with) (.+)$/.exec(name);
+  return inSentence(into ? into[1]! : name);
+};
+/** The classic menus name a thing bare, Water point rather than The water point. */
+export const menuName = (name: string) =>
+  name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());
 export const REGION_ID = 'capernaum';
 export const shoreline = (z: number): number => 9.3 + Math.sin(z * 0.16) * 1.5;
 /** Metres of sand inland of the shoreline: the beach's breadth. */
@@ -50,6 +77,18 @@ export const trees: Placement[] = [
   { asset: 'cypress', x: -12, z: -9 },
   { asset: 'palm', x: 6, z: 12 },
   { asset: 'palm', x: 7, z: -11, scale: 0.95 },
+  // Beyond the north edge of the village, where the way up to the lanes leaves the shore, the
+  // hillside is not left bare: olives and a cypress stand on ground no one needs to cross.
+  { asset: 'olive', x: -10, z: 25, scale: 1.3 },
+  { asset: 'olive', x: -16, z: 23.5, scale: 1.1 },
+  { asset: 'cypress', x: 0.5, z: 24.5, scale: 1.15 },
+  { asset: 'olive', x: 4, z: 28, scale: 1.2 },
+  { asset: 'olive', x: -4, z: 29, scale: 1.4 },
+  // And to the south, past the working landing, the shore runs on under a few more trees.
+  { asset: 'olive', x: -3, z: -24.5, scale: 1.2 },
+  { asset: 'olive', x: 4, z: -26, scale: 1.1 },
+  { asset: 'cypress', x: -9.5, z: -23 },
+  { asset: 'olive', x: -15, z: -26, scale: 1.3 },
 ];
 export const interactables: Interactable[] = [
   { id: 'simon', name: 'Simon', role: 'Fisherman', kind: 'person', asset: 'simon', x: 5, z: 1 },
@@ -62,7 +101,17 @@ export const interactables: Interactable[] = [
     x: -6,
     z: 0,
   },
-  { id: 'jesus', name: 'Jesus', role: 'By the water', kind: 'person', asset: 'jesus', x: 6, z: 7 },
+  // Jesus is never given invented speech: going to him finds a place among those listening.
+  {
+    id: 'jesus',
+    name: 'Jesus',
+    role: 'By the water',
+    kind: 'person',
+    verb: 'Listen-to',
+    asset: 'jesus',
+    x: 6,
+    z: 7,
+  },
   {
     id: 'ezra',
     name: 'Ezra',
@@ -86,6 +135,7 @@ export const interactables: Interactable[] = [
     name: 'Village well',
     role: 'A place to gather',
     kind: 'place',
+    verb: 'Pause-at',
     asset: 'well',
     x: -1,
     z: 5,
@@ -95,10 +145,19 @@ export const interactables: Interactable[] = [
     name: 'Sea of Galilee',
     role: 'Look out over the water',
     kind: 'place',
+    verb: 'Look-at',
     x: 8,
     z: -3,
   },
-  { id: 'olive', name: 'Olive grove', role: 'Rest in the shade', kind: 'place', x: -17, z: 6 },
+  {
+    id: 'olive',
+    name: 'Olive grove',
+    role: 'Rest in the shade',
+    kind: 'place',
+    verb: 'Rest-in',
+    x: -17,
+    z: 6,
+  },
 ];
 export const episodePlaces: Interactable[] = [
   {
@@ -121,6 +180,7 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'gathering',
     name: 'The gathering',
+    verb: 'Join',
     role: 'Make room for a neighbor',
     kind: 'place',
     x: 3,
@@ -129,24 +189,26 @@ export const episodePlaces: Interactable[] = [
   {
     id: 'viewpoint',
     name: 'Shoreline viewpoint',
-    role: 'Follow the account on the lake',
+    role: 'Witness Luke 5:1–11',
     kind: 'place',
     x: 6,
     z: 5,
   },
   {
     id: 'boat-study',
-    name: 'A boat at rest',
+    name: 'Beached boat',
     role: 'An observation along the way',
     kind: 'place',
+    verb: 'Look-at',
     x: 6,
     z: -5,
   },
   {
     id: 'net-study',
-    name: 'Cord and patient hands',
+    name: 'Net racks',
     role: 'Look closely at the nets',
     kind: 'place',
+    verb: 'Look-at',
     x: 3,
     z: -9,
   },
@@ -155,6 +217,7 @@ export const episodePlaces: Interactable[] = [
     name: 'James',
     role: 'One of Simon’s partners',
     kind: 'person',
+    verb: 'Watch',
     asset: 'james',
     x: 5,
     z: 11,
@@ -164,6 +227,7 @@ export const episodePlaces: Interactable[] = [
     name: 'John',
     role: 'One of Simon’s partners',
     kind: 'person',
+    verb: 'Watch',
     asset: 'john',
     x: 6,
     z: -9,
@@ -178,19 +242,36 @@ export const allInteractables = [
 export function activeInteractables(state: GameState): Interactable[] {
   if (state.region !== 'capernaum') return localNeighborhoodPlaces(state);
   const returned = hasReturned(state.episode);
-  const base = [...interactables, ...activeHarborPlaces(state.harbor)].filter(
-    (p) => !returned || !['simon', 'jesus'].includes(p.id),
-  );
+  const base = [...interactables, ...activeHarborPlaces(state.harbor)]
+    .filter((p) => !returned || !['simon', 'jesus'].includes(p.id))
+    // Once the mended net is taken down, its place on the rack says where it has gone.
+    .map((p) =>
+      p.id === 'nets' && villagePresentation(state).tookNet
+        ? {
+            ...p,
+            role: state.inventory.includes('net')
+              ? 'Where the mended net hung · Now in your satchel'
+              : 'Where the mended net hung · Simon has it now',
+          }
+        : p,
+    );
   if (state.episode.stage === 'not-started') return base;
   return [
     ...base,
     ...localNeighborhoodPlaces(state),
-    ...episodePlaces.filter((p) => {
-      if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
-        return false;
-      if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
-      return true;
-    }),
+    ...episodePlaces
+      .filter((p) => {
+        if (returned && ['supply-basket', 'mooring', 'gathering', 'james', 'john'].includes(p.id))
+          return false;
+        if (p.id === 'supply-basket' && state.episode.preparations.includes('basket')) return false;
+        return true;
+      })
+      // Once witnessed, the shore's viewpoint keeps the traveler's reflection, not the account.
+      .map((p) =>
+        p.id === 'viewpoint' && state.episode.stage === 'complete'
+          ? { ...p, role: 'Luke 5:1–11 witnessed · A place to remember' }
+          : p,
+      ),
   ];
 }
 

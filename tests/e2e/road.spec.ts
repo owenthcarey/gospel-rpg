@@ -1,4 +1,5 @@
 import { renderingCadence } from '../helpers/rendering';
+import { passage, through } from '../helpers/connection-browser';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { roadStart, completedRoof, roadAction, roadAt } from '../helpers/road';
@@ -37,11 +38,7 @@ async function act(page: Page, id: string, type = 'road-action') {
   await page.locator(`[data-action="${type}"][data-value="${id}"]`).click();
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
-async function door(page: Page, id: string, region: string) {
-  await visit(page, id);
-  await act(page, id, 'journey');
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
-}
+const door = passage;
 async function exported(page: Page) {
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const download = page.waitForEvent('download');
@@ -60,7 +57,7 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('main');
-  await expect(page.locator('.journal-summary')).toContainText('The prelude is complete');
+  await expect(page.locator('.journal-summary')).toContainText('Your first errand is complete');
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('nain');
   await expect(page.locator('.road-stories')).toContainText('At the gate');
   await close(page);
@@ -80,10 +77,15 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.reload();
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await visit(page, 'tamar');
+  await expect(page.getByRole('button', { name: 'Compare with Tamar' })).toHaveCount(0);
   await act(page, 'ridge', 'road-interpret');
   await expect(page.locator('.route-interpretation')).toContainText(
     'exposed ridge has no resting shelter',
   );
+  // Her reply is shown once, beside the choices, and brought into view.
+  await expect(page.locator('#overlay .interpretation-feedback')).toHaveCount(1);
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeFocused();
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeInViewport();
   await act(page, 'shelter', 'road-interpret');
   for (let i = 0; i < 3; i++)
     await page.getByRole('button', { name: 'Show a more specific hint' }).click();
@@ -304,11 +306,12 @@ test('an imported waiting companion stays put through Gospel reading, reload and
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('company');
   await page.locator('.company-overview [data-value="neri"]').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await act(page, 'nain-exit', 'journey');
-  await door(page, 'to-farm', 'roadside-farm');
-  await visit(page, 'neri');
-  await expect(page.getByRole('dialog')).toContainText('I will wait here');
+  // Neri's way back runs through both gates, which ask only while walking together.
+  await through(page, 'nain-exit', 'galilean-road');
+  await through(page, 'to-farm', 'roadside-farm');
+  // The route carries on to Neri himself and opens his words on arrival; a map opened over
+  // that arrival would race it.
+  await expect(page.getByRole('dialog')).toContainText('I will wait here', { timeout: 60_000 });
   await close(page);
   const resumed = await exported(page);
   expect(resumed.state.road.company.region).toBe('roadside-farm');

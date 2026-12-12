@@ -40,3 +40,30 @@ export class TapGesture {
     this.candidate = undefined;
   }
 }
+
+/** Whether a pointer at (x, y) has gone further than a short way outside an open menu's box,
+ * where the classic menu closes itself. */
+export function leftMenu(
+  box: { left: number; right: number; top: number; bottom: number },
+  x: number,
+  y: number,
+  margin = 12,
+): boolean {
+  return (
+    x < box.left - margin ||
+    x > box.right + margin ||
+    y < box.top - margin ||
+    y > box.bottom + margin
+  );
+}
+
+/**
+ * Open a menu centred under the pointer, its title where the pointer is, as the classic client
+ * does; then keep it inside the viewport, including short landscape screens.
+ */
+export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
+  return {
+    x: Math.max(8, Math.min(x - w / 2, vw - w - 8)),
+    y: Math.max(8, Math.min(y, vh - h - 8)),
+  };
+}

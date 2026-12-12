@@ -9,7 +9,7 @@ import {
 import { workCommand } from './ui/views/exploration';
 import './ui/connection.css';
 import { displayRegion, isPresenting } from './game/connection/accounts';
-import { routePlan } from './game/connection/routes';
+import { gatewayAsks, routePlan } from './game/connection/routes';
 import {
   ACCOUNTS,
   HOME_VISITS,
@@ -28,7 +28,7 @@ import { traceWater } from './game/galilee/channel';
 import { checkArrangement } from './game/galilee/arrangement';
 import './ui/galilee.css';
 import { STORY_TRACKS } from './game/campaign/types';
-import { worldAction, actionMotion } from './content/campaign/actions';
+import { worldAction, actionMotion, conversationContinues } from './content/campaign/actions';
 import './ui/styles.css';
 import './ui/episode.css';
 import './ui/campaign.css';
@@ -41,13 +41,14 @@ import { MusicUnlocks } from './audio/unlocks';
 import { emote } from './content/emotes';
 import { heldReturn } from './game/life/objectives';
 import { FRESH_RUN, type RunState } from './game/run';
-import { cueForState, journeyTracks } from './content/audio/cues';
+import { cueForState, journeyTracks, trackPlaces } from './content/audio/cues';
 import { musicTracks, type TrackId } from './content/audio/music';
 import { leavePresentationEvent } from './game/presentation';
 import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game/commands';
 import { motionFor, noticeFor } from './content/notices';
-import { dialogueFor, type Dialogue, type Choice } from './content/story';
+import { dialogueFor, travelerSays, type Dialogue, type Choice } from './content/story';
 import { transition } from './game/quest';
+import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
@@ -156,7 +157,7 @@ function runAction(action: () => Promise<void>): void {
     })
     .catch(reportError);
 }
-async function changeRegion(next: GameState): Promise<void> {
+async function changeRegion(next: GameState, opening = false): Promise<void> {
   if (!world) return;
   const workBefore = working;
   clearWorking();
@@ -167,6 +168,7 @@ async function changeRegion(next: GameState): Promise<void> {
   ui.setBusy(true);
   await veil.cover({
     reduced: settings.reducedMotion,
+    eyebrow: opening ? 'The journey begins' : 'The journey continues',
     title: regions[destination].title,
     line: placeLines[destination],
   });
@@ -207,11 +209,19 @@ function presentArrival(): void {
     { reduced: settings.reducedMotion },
   );
 }
-async function playOpening(): Promise<void> {
+/**
+ * The opening before a first journey, or watched again from Settings (`replay`); `veiled` plays
+ * it over darkness, where the world behind is not the lake it describes.
+ */
+async function playOpening(replay = false, veiled = false): Promise<void> {
   cinematic = true;
   syncPause();
   try {
-    await coldOpen.play(openingCards, OPENING_PROVENANCE, { reduced: settings.reducedMotion });
+    await coldOpen.play(openingCards, OPENING_PROVENANCE, {
+      reduced: settings.reducedMotion,
+      veiled,
+      replay,
+    });
   } finally {
     cinematic = false;
     syncPause();
@@ -316,7 +326,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
       if (notify)
         ui.toast(
           saves.persistent
-            ? 'Your journey has been saved.'
+            ? `Your journey has been saved${slot === 'auto' ? '' : ` to Journey ${slot.at(-1)}`}.`
             : 'Saved for this session. Export a file to keep it.',
         );
     });
@@ -394,6 +404,13 @@ async function apply(event: GameEvent): Promise<void> {
   }
   await enqueueSave();
 }
+/** An ordinary door or road is walked through; see gatewayAsks for the ones that still ask. */
+function walksThrough(id: string): boolean {
+  const current = snapshot();
+  if (!gateways.some((g) => g.id === id && g.from === current.region)) return false;
+  if (gatewayAsks(current, id)) return false;
+  return transition(current, { type: 'journey', gateway: id }) !== current;
+}
 function openDialogue(id: string): void {
   // Physical Galilee tasks open beside the world; conversations retain their reading surface.
   const target = workTarget(snapshot(), id);
@@ -451,7 +468,7 @@ async function begin(saved?: GameState): Promise<void> {
   const firstJourney = !saved && !settings.openingSeen && !navigator.webdriver;
   if (firstJourney) await playOpening();
   const next = saved ? structuredClone(saved) : newGame();
-  await changeRegion(next);
+  await changeRegion(next, !saved);
   state = next;
   state.position = state.connection.replay
     ? state.position
@@ -466,6 +483,8 @@ async function begin(saved?: GameState): Promise<void> {
   ui.update(state);
   syncPause();
   audio.update(state);
+  // A saved journey has played its own music already; only a new one hears its first track.
+  if (saved) musicUnlocks.know(journeyTracks(state));
   noteMusic();
   audio.set(settings);
   if (isPresenting(state)) ui.focusScene();
@@ -496,6 +515,9 @@ async function updateSetting(key: keyof Settings, value: string | boolean): Prom
   document.documentElement.classList.toggle('reduce-motion', settings.reducedMotion);
   document.documentElement.dataset.textSize = settings.textSize;
   document.documentElement.dataset.quality = settings.quality;
+  document.documentElement.dataset.guidance = settings.guidance ?? 'full';
+  // The status line's opening hint names what can be clicked, so it follows the labels.
+  if (key === 'guidance') ui.update(snapshot());
   await saves.saveSettings(settings);
 }
 async function loadFile(file: File): Promise<void> {
@@ -555,6 +577,16 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
                   : event.type === 'galilee-screen'
                     ? 'Screen moved. Check the approach when you are ready.'
                     : (action.notice ?? 'Your work is saved.');
+      }
+      // Taking a supply in hand ends the work here: the next step is wherever it is carried.
+      const done = action.event;
+      const pickedUp =
+        state !== oldState &&
+        done.type === 'galilee-action' &&
+        galileeActions.find((a) => a.id === done.id)?.motion === 'PickUp';
+      if (pickedUp) {
+        await close();
+        return;
       }
       refreshWork();
       if (action.event.type === 'journey') {
@@ -703,9 +735,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (HOME_REFLECTIONS.some((id) => id === value)) {
         await apply({ type: name, choice: value as (typeof HOME_REFLECTIONS)[number] });
         await close();
-        ui.toast(
-          'This part of your journey is remembered. All paths and unfinished stories remain open.',
-        );
+        ui.toast('The way home complete · Your memories are in the journal.');
       }
       break;
     case 'route-resume':
@@ -738,7 +768,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     case 'new-journey':
       pause();
       menuRequest++;
-      ui.confirmNew();
+      ui.confirmNew(!started);
       break;
     case 'confirm-new':
       await begin();
@@ -763,6 +793,9 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (name === 'journal') {
         if (value === 'memories' || value === 'stories')
           ui.journal(snapshot(), value, 'all', 'all');
+        // A finished story's card opens the memories it left, not every story's together.
+        else if (value?.startsWith('memories:'))
+          ui.journal(snapshot(), 'memories', value.slice(9) as JournalFilter, 'all');
         else ui.journal(snapshot());
       }
       if (name === 'transcript') ui.transcript(state, value);
@@ -780,7 +813,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       break;
     case 'replay-opening':
       await close();
-      await playOpening();
+      // Watched again away from Capernaum's shore, the opening's lake is not the place behind it.
+      await playOpening(true, started && state.region !== 'capernaum');
       if (!started) await close();
       break;
     case 'journey-map':
@@ -805,6 +839,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         'all',
       );
       if (name === 'lake-guide') ui.focusCrossing('review');
+      if (name === 'road-guide') ui.focusTrail('review');
       break;
     case 'cancel-navigation':
       if (state.connection.replay) await apply(leavePresentationEvent(state));
@@ -870,6 +905,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       else await showSettings();
       break;
     }
+    case 'music-locked':
+      // A score still ahead answers in the chatbox with where it is first heard.
+      if (value && value in trackPlaces) {
+        audio.play('click');
+        ui.examine(`You have not heard this music yet. It plays ${trackPlaces[value as TrackId]}.`);
+      }
+      break;
     case 'music':
       audio.play('click');
       ui.toggleMusic();
@@ -907,7 +949,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const chosenEmote = emote(value);
       if (!chosenEmote) break;
       if (heldReturn(state) || state.episode.carrying) ui.toast('Your hands are full.', 'warning');
-      else if (!world.emote(chosenEmote.clip)) ui.toast("You can't do that right now.", 'warning');
+      else if (!world.emote(chosenEmote.clip)) ui.toast('You can’t do that right now.', 'warning');
       break;
     }
     case 'run-toggle': {
@@ -923,7 +965,10 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (!chosen) break;
       // The clicked choice is captured before asynchronous work, never looked up in a later dialogue.
       if (chosen.event) await apply(chosen.event);
-      if (chosen.next) openDialogue(chosen.next);
+      if (chosen.next && chosen.say && conversation) {
+        conversation = travelerSays(chosen.label, chosen.next);
+        ui.dialogue(conversation);
+      } else if (chosen.next) openDialogue(chosen.next);
       else if (chosen.close) await close();
       break;
     }
@@ -1007,7 +1052,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         if (
           isPresenting(state) ||
           worldAction(value)?.verb === 'Accompany' ||
-          !!(worldAction(value) && actionMotion(worldAction(value)!))
+          (!!(worldAction(value) && actionMotion(worldAction(value)!)) &&
+            !conversationContinues(value, snapshot()))
         )
           await close();
         else if (contextId) ui.context(contextId, snapshot());
@@ -1036,6 +1082,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       )
         await close();
       else if (contextId) ui.context(contextId, snapshot());
+      if (name === 'road-interpret') ui.focusTrail('feedback');
       break;
     }
     case 'road-hint':
@@ -1140,7 +1187,11 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         const save = await saves.load(value as SlotId);
         if (save) {
           await begin(save.state);
-          ui.toast('Your saved journey has been restored.');
+          ui.toast(
+            value === 'auto'
+              ? 'Your autosave has been restored.'
+              : `Journey ${value.at(-1)} has been restored.`,
+          );
         }
       }
       break;
@@ -1212,6 +1263,14 @@ const keydown = (event: KeyboardEvent) => {
     runAction(() => handleAction('choice', '0', choice));
     return;
   }
+  // People met outside the story answer to the same keys.
+  if (
+    (/^[1-9]$/.test(key) && ui.answerConversation(Number(key) - 1, false)) ||
+    (key === ' ' && !(event.target instanceof HTMLButtonElement) && ui.answerConversation(0, true))
+  ) {
+    event.preventDefault();
+    return;
+  }
   if (!started || ui.panel === 'welcome' || ui.panel === 'dialogue') return;
   if (
     key === 'enter' &&
@@ -1273,7 +1332,11 @@ async function boot(): Promise<void> {
     interact: (id) =>
       runAction(async () => {
         await apply({ type: 'route-arrive', target: id });
-        openDialogue(id);
+        // The world met them where they actually stand, which a walking companion's saved
+        // place may not be: a route to them is over either way.
+        if (snapshot().connection.route?.target === id) await apply({ type: 'route-cancel' });
+        if (walksThrough(id)) await handleAction('journey', id);
+        else openDialogue(id);
       }),
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),
@@ -1318,6 +1381,7 @@ async function boot(): Promise<void> {
   document.documentElement.classList.toggle('reduce-motion', settings.reducedMotion);
   document.documentElement.dataset.textSize = settings.textSize;
   document.documentElement.dataset.quality = settings.quality;
+  document.documentElement.dataset.guidance = settings.guidance ?? 'full';
   const autosave = await saves.load('auto').catch(() => {
     ui.toast('The autosave could not be read. You can import a backup in Settings.');
     return null;

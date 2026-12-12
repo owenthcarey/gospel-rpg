@@ -18,7 +18,8 @@ export interface ExplorationInput {
   keys: Set<string>;
   paused: () => boolean;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  /** `shore` is a click on the water beside land, which walks to the bank or quietly not at all. */
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   /** Reach for whatever living thing is under a tap; true when the tap has been answered. */
   touch?: (click: ScreenClick, within?: number) => boolean;
   nearest: () => string | undefined;
@@ -125,7 +126,11 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     if (pick?.hit && id) input.navigate(id, click);
     else if (input.touch?.(click, pick?.hit ? pick.distance : undefined)) return;
     else if (pick?.hit && pick.pickedPoint && pick.pickedMesh?.metadata?.ground)
-      input.walk({ x: pick.pickedPoint.x, z: pick.pickedPoint.z }, click);
+      input.walk(
+        { x: pick.pickedPoint.x, z: pick.pickedPoint.z },
+        click,
+        pick.pickedMesh.metadata.shore === true,
+      );
   });
   const dispose = () => {
     window.removeEventListener('keydown', down);

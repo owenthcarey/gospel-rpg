@@ -5,6 +5,8 @@ export interface RoofBeat {
   title: string;
   reference: string;
   verses: readonly RoofVerseId[];
+  /** Mark 2:12 tells both the rising and the amazement; each of those scenes quotes its own part. */
+  part?: 'rising' | 'amazement';
   narration: string;
   observation: string;
   description: string;
@@ -93,11 +95,12 @@ export const roofBeats: readonly RoofBeat[] = [
     title: 'He arose',
     reference: 'Mark 2:12',
     verses: ['2:12'],
+    part: 'rising',
     narration:
-      'The man rises, takes up his mat, and goes out before them. The traveler does not direct or determine this outcome.',
+      'The man rises, takes up his mat and goes out before them. The traveler does not direct or determine this outcome.',
     observation: 'The object that carried him into the room is now carried by him.',
     description:
-      'The man stands, gathers the mat, and walks toward the open doorway. The neighbors make space as he leaves.',
+      'The man stands, gathers the mat and walks toward the open doorway. The neighbors make space as he leaves.',
     continueLabel: 'Remain with the room a moment',
   },
   {
@@ -105,6 +108,7 @@ export const roofBeats: readonly RoofBeat[] = [
     title: 'We never saw anything like this',
     reference: 'Mark 2:12',
     verses: ['2:12'],
+    part: 'amazement',
     narration:
       'Mark’s account closes with amazement and praise. We now return to the imagined traveler. The conversations, hospitality and reflections that follow belong to the original neighborhood story.',
     observation:
@@ -119,6 +123,11 @@ export function roofBeat(id: RoofSceneId): RoofBeat {
   if (!beat) throw new Error('Unknown roof checkpoint: ' + id);
   return beat;
 }
+/** Where Mark 2:12 turns from the man going out to the people's amazement. */
+const AMAZEMENT = ', so that ';
 export function roofScripture(beat: RoofBeat): string {
-  return beat.verses.map((id) => roofVerses[id]).join(' ');
+  const text = beat.verses.map((id) => roofVerses[id]).join(' ');
+  if (!beat.part) return text;
+  const at = text.indexOf(AMAZEMENT);
+  return beat.part === 'rising' ? text.slice(0, at) + '…' : '…' + text.slice(at + 2);
 }

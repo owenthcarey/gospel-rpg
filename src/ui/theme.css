@@ -228,6 +228,42 @@
   background: #e4be55;
   box-shadow: none;
 }
+/* A step behind the traveler is struck through, as a quest journal crosses off what is done,
+   so the eye falls on the first line still standing. */
+:root .quest-steps li.done {
+  color: #9c8a68;
+  text-decoration: line-through;
+  text-decoration-color: #9c8a68b0;
+}
+:root .quest-steps li.current {
+  color: #f2cf67;
+}
+/* On a journal page the same list is written in ink: dark for what lies ahead, the next step in the
+   blue of a page's highlighted line, and what is done struck through in a faded brown. */
+:root .campaign-stories .quest-steps {
+  border-color: #93734d;
+}
+:root .campaign-stories .quest-steps li {
+  color: #2d2416;
+}
+:root .campaign-stories .quest-steps li.current {
+  color: #000080;
+}
+:root .campaign-stories .quest-steps li.done {
+  color: #54442c;
+  text-decoration-color: #54442cb0;
+}
+:root .campaign-stories .step-mark {
+  border-color: #6b5a42;
+  background: transparent;
+}
+:root .campaign-stories .current .step-mark {
+  border-color: #000080;
+  background: #000080;
+}
+:root .campaign-stories .done .step-mark {
+  color: #2d2416;
+}
 :root .quest-card .objective-toggle,
 :root .quest-card .compact-journal,
 :root .quest-track {
@@ -471,7 +507,8 @@
   text-shadow: 1px 1px #21170b;
 }
 :root .nearby-action:hover {
-  background: #7a613d;
+  /* Lighter than at rest, while its yellow still reads at 5:1. */
+  background: #725a38;
 }
 /* The name takes its colour from the classic menus: yellow for people, cyan for places. */
 :root .nearby-action .nearby-name.is-person {
@@ -724,8 +761,12 @@
     inset -1px -1px #5a3d22;
   transform: none;
 }
+/* A pressed button reads as held down; so does the story being tracked, rather than looking
+   like one more button to press. */
 :root .secondary-button[aria-pressed='true'],
 :root .secondary-button[aria-pressed='true']:hover:not(:disabled),
+:root .story-register .secondary-button.is-tracked,
+:root .story-register .secondary-button.is-tracked:hover:not(:disabled),
 :root .scene-pause[aria-pressed='true'],
 :root .conversation-motion[aria-pressed='true'],
 :root .conversation-context .conversation-motion[aria-pressed='true'] {
@@ -738,6 +779,11 @@
 }
 :root .secondary-button[aria-pressed='true'] .icon {
   color: #ffe08a;
+}
+/* The chapter card's tan stone button sits on the dark HUD, whose gold accent all but
+   vanishes on tan; its arrow takes the label's ink. */
+:root .quest-card > .secondary-button .icon {
+  color: inherit;
 }
 :root .text-button {
   font-size: 12px;
@@ -853,8 +899,12 @@
   gap: 13px;
   padding: 14px 0;
 }
-:root .journal-entry p {
+:root .journal-entry p,
+:root .journal-empty {
   font-size: 12px;
+}
+:root .journal-empty {
+  margin: 6px 0 14px;
 }
 :root .entry-number {
   font-family: var(--font-sans);
@@ -1353,6 +1403,10 @@
 :root[data-text-size='large'] .current-objective {
   font-size: 18px;
 }
+/* A story's steps grow with the objective above them, on its card and its journal page. */
+:root[data-text-size='large'] .quest-steps li {
+  font-size: 18px;
+}
 :root[data-text-size='large'] .conversation-overlay .dialogue-text {
   font-size: 18px;
 }
@@ -1365,6 +1419,7 @@
   line-height: 1.65;
 }
 :root[data-text-size='large'] .journal-reading .journal-entry p:not(.eyebrow),
+:root[data-text-size='large'] .journal-reading .journal-empty,
 :root[data-text-size='large'] .journal-reading .opportunity p:not(.eyebrow, .opportunity-place) {
   font-size: 18px;
   line-height: 1.75;
@@ -1840,17 +1895,24 @@
     margin-left: auto;
     float: none;
   }
+  /* Three turning buttons over two zoom buttons, the lower pair sharing the row evenly. */
   :root .camera-controls {
     display: grid;
-    grid-template-columns: repeat(3, 44px);
+    grid-template-columns: repeat(6, 1fr);
     width: 144px;
     gap: 2px;
     margin-top: 10px;
   }
   :root .camera-controls button {
-    width: 44px;
+    grid-column: span 2;
+    width: auto;
+    min-width: 44px;
     height: 44px;
     min-height: 44px;
+  }
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: span 3;
   }
 }
 :root .camera-command-buttons {
@@ -1881,10 +1943,16 @@
     #ui:not(.scene-mode):not(.working)
     .camera-controls.camera-compact.camera-expanded
     .camera-disclosure {
-    grid-column: 3;
+    grid-column: 5 / span 2;
     grid-row: 2;
-    width: 44px;
+    width: auto;
     padding: 0;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .camera-controls.camera-compact.camera-expanded
+    :is([data-action='zoom-in'], [data-action='zoom-out']) {
+    grid-column: span 2;
   }
 }
 @media (max-width: 699px) and (min-height: 641px) and (orientation: portrait) {
@@ -2117,6 +2185,11 @@
   }
   :root .camera-controls {
     grid-template-columns: repeat(5, 44px);
+  }
+  :root .camera-controls button,
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: auto;
   }
   :root .bottom-center {
     left: 308px;

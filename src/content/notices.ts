@@ -3,10 +3,12 @@ import type { ActionMotion } from './campaign/actions';
 import { worldAction, actionMotion } from './campaign/actions';
 import { harborActions, harborNotice } from './harbor/actions';
 import { galileeActions } from './galilee/actions';
+import { channelName } from './galilee/places';
 import { roadActions } from './road/actions';
 import { actionFor } from './episode/interactions';
 import { DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
+import { trackedChapter } from './campaign/chapters';
 
 /** The visible physical motion an accepted event plays, if any. Cosmetic only. */
 export function motionFor(
@@ -59,7 +61,7 @@ export function noticeFor(
       const rotation = state.galilee.spring.turns[event.id];
       if (rotation === previous.galilee.spring.turns[event.id]) return undefined;
       const openings = ports(event.id, rotation).map((direction) => DIRECTIONS[direction]);
-      return `${event.id[0]!.toUpperCase() + event.id.slice(1)} channel turned. Open ends: ${openings.join(' / ')}.`;
+      return `${channelName(event.id)} turned. Open ends: ${openings.join(' / ')}.`;
     }
     case 'galilee-screen': {
       const shelter = state.galilee.shelter;
@@ -68,37 +70,50 @@ export function noticeFor(
     }
     case 'journey':
       return event.gateway.startsWith('board-')
-        ? 'Steer with arrows or WASD, or choose a map destination. Approach a landing to dock.'
+        ? 'Choose a point on the water or a map destination to steer. Approach a landing to dock.'
         : undefined;
     case 'lake-action':
       if (event.id === 'enter') return undefined;
       return event.id.startsWith('evidence-')
-        ? 'Observation recorded. Compare your clues in A sheltered way in the journal.'
+        ? state.lake.trail.evidence.length >= 2
+          ? 'Both landmarks found. Compare your clues in A sheltered way in the journal.'
+          : `You note the landmark. One remains: ${state.lake.trail.evidence.includes('reeds') ? 'the split rock at the turn' : 'the reeds on the open shore'}.`
         : event.id === 'accept'
-          ? 'Joel’s recollection is in your journal. Both shores are open to explore.'
+          ? 'Joel’s recollection is in your journal. Look for the reeds and the split rock from the boat.'
           : event.id === 'arrive'
             ? 'The sheltered landing fits both clues. Return to Joel when you are ready.'
-            : 'Your lake memory is recorded.';
+            : 'Your lake memory is in the journal.';
+    case 'lake-interpret':
+      return state.lake.trail.stage === 'interpreted' && previous.lake.trail.stage !== 'interpreted'
+        ? 'Both clues point to the sheltered cove. Pass the headland and dock there.'
+        : undefined;
+    case 'storm-next':
+    case 'storm-summary':
+      return state.lake.chapter.stage === 'aftermath' && previous.lake.chapter.stage !== 'aftermath'
+        ? 'Mark’s account is witnessed. Visit the landing, the lookout and Dalia at the cove.'
+        : undefined;
     case 'storm-reflect':
-      return 'Peace, be still complete · The way home is now available in your journal.';
+      return '“Peace, be still” complete · The way home is now available in your journal.';
     case 'lake-ending':
       return 'A sheltered way complete · Your memory is in the journal.';
     case 'road-action':
       return roadActions.find((a) => a.id === event.id)?.notice ?? 'Remembered.';
     case 'road-evidence':
-      return 'Observation recorded. The other marker may be inspected in either order.';
+      return state.road.trail.evidence.length >= 2
+        ? 'Both markers found. Return to Tamar to compare them.'
+        : `You note the marker. One remains: ${state.road.trail.evidence.includes('spring') ? 'the paired stones on the eastern rise' : 'the spring west of the fork'}.`;
     case 'road-step':
       return state.road.company.stage === 'arrived'
         ? 'You have arrived together. Speak with Neri beside the bench.'
         : undefined;
     case 'nain-reflect':
-      return 'At the gate complete · Your reflection is remembered.';
+      return 'At the gate complete · Your reflection is in the journal.';
     case 'road-ending':
       return 'A way remembered complete · Your shared memory is in the journal.';
     case 'campaign-action':
       return worldAction(event.id)?.notice ?? 'Remembered.';
     case 'roof-reflect':
-      return 'Through the Roof complete · Your reflection is remembered.';
+      return 'Through the Roof complete · Your reflection is in the journal.';
     case 'walk-step':
       return state.campaign.walk.stage === 'arrived'
         ? 'You have arrived together. Speak with Amos.'
@@ -120,8 +135,11 @@ export function noticeFor(
       return state.region === 'capernaum'
         ? 'Back on shore · Help at the landing, then visit Miriam and Ezra.'
         : undefined;
-    case 'track-story':
-      return 'Your selected story is now tracked.';
+    case 'track-story': {
+      // Name what the chapter card now follows: the main story goes on to its next chapter.
+      const title = trackedChapter(state).title;
+      return event.story === 'main' ? `Main story tracked · ${title}.` : `${title} is now tracked.`;
+    }
     case 'collect':
       return previous.inventory.includes(event.item)
         ? undefined
@@ -138,7 +156,7 @@ export function noticeFor(
         : 'A new memory has been added to your journal.';
     case 'listen':
       return previous.quest === 'delivered'
-        ? 'Prelude complete · Speak with Simon to continue Into the Deep.'
+        ? 'A place by the water complete · Speak with Simon about the morning.'
         : undefined;
     case 'accept-village-story':
       return 'Village story begun · An ordinary morning. Find your next stop in the journal.';

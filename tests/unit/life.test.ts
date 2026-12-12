@@ -86,7 +86,7 @@ describe('A familiar thread', () => {
         const completedBefore = structuredClone(s),
           evidence = threadEvidence(s);
         expect(evidence).toContain(
-          'Ruth’s pouch is beside her. Your chosen memory remains in the journal.',
+          'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.',
         );
         expect(evidence).not.toContain('Compare both details before claiming the pouch.');
         expect(evidence).not.toContain('Find the shore resting place');
@@ -357,9 +357,14 @@ describe('world and journal continuity', () => {
     expect(memoryEntries(s, 'belonging')).toContain('thread-ending-route');
     expect(memoryEntries(s, 'belonging')).not.toContain('roof-invitation');
     expect(memoryEntries(s, 'main')).toContain('Luke 5');
-    expect(journalPeople(s)).toContain('Her pouch is safe beside her');
+    expect(journalPeople(s)).toContain('Her sewing pouch is back at her side');
     expect(journalPeople(returnedShore())).not.toContain('Find Jesus');
     expect(journalPeople(returnedShore())).not.toContain('Find Simon');
+    // Each who has gone on reads as themselves, not as the fishermen together.
+    expect(journalPeople(returnedShore())).toContain(
+      'Jesus has gone on, and the fishermen with him.',
+    );
+    expect(journalPeople(returnedShore())).toContain('Simon has left the boats to follow Jesus.');
     expect(journalPlaces(s)).toContain('data-value="hannah"');
     const oldPosition = { ...s.campaign.walk.position };
     lifePresentation(s);

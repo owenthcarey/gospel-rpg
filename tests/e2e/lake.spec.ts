@@ -227,7 +227,7 @@ test('Peace, be still supports all seven scenes, descriptions, pause, leave, rel
   await visit(page, 'storm-viewpoint');
   await act(page, 'enter');
   await page.locator('#scene-controls [data-action="transcript"]').click();
-  await expect(page.locator('.transcript-scene')).toHaveCount(7);
+  await expect(page.locator('.transcript-beat')).toHaveCount(7);
   await expect(page.getByRole('dialog')).toContainText('even the wind and the sea obey him');
   await expect(page.locator('a[href="https://ebible.org/engwebp/MRK04.htm"]')).toBeVisible();
   await dismiss(page);

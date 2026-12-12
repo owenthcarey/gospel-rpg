@@ -20,9 +20,10 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
     paths: [],
     camera: { ...camera, radius: 44, max: 66 },
     decor: [
-      { asset: 'split_rock', x: -5, z: 3, scale: 1.8 },
+      // The two landmarks Joel remembers answer for themselves, as the road's markers do.
+      { asset: 'split_rock', x: -5, z: 3, scale: 1.8, interactionId: 'lake-split-rock' },
       { asset: 'cove_headland', x: 11, z: 7, scale: 1.3 },
-      { asset: 'reed_bank', x: 21, z: -5, scale: 1.2 },
+      { asset: 'reed_bank', x: 21, z: -5, scale: 1.2, interactionId: 'lake-reeds' },
       { asset: 'landing_pier', x: -20, z: -13, rotation: Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: -12, rotation: -Math.PI / 2 },
       { asset: 'landing_pier', x: 20, z: 17, rotation: -Math.PI / 2 },
@@ -91,6 +92,19 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
         rotation: 0.6,
         blocks: { width: 0.3, depth: 0.3 },
       },
+      // Trees on the rise behind the landing, so the open shore has a little shade and the
+      // grass above the reeds is not left bare.
+      { asset: 'olive', x: -12, z: 10.5, scale: 1.2, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'olive', x: 3.5, z: 11.5, scale: 1.3, blocks: { width: 0.8, depth: 0.8 } },
+      { asset: 'fig_tree', x: 11.5, z: -3.5, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
+      // Past the top of the landing the land rises on without end; a few trees stand there,
+      // beyond where anyone walks, so the rise is not left bare.
+      { asset: 'olive', x: -6, z: 19.5, scale: 1.3 },
+      { asset: 'olive', x: 6.5, z: 21, scale: 1.15 },
+      { asset: 'cypress', x: 13, z: 18.5, scale: 1.2 },
+      { asset: 'olive', x: -15, z: 22, scale: 1.25 },
+      { asset: 'fig_tree', x: 0.5, z: 25, scale: 1.2 },
+      { asset: 'olive', x: 19, z: 24.5, scale: 1.1 },
       // Where the way out to the open shore runs out, a seat of field stones facing the water.
       {
         asset: 'stone_seat',
@@ -127,6 +141,13 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       // A fisherman's driftwood fire, lit for the evening.
       { asset: 'campfire', x: -1.5, z: 8.5, rotation: 2.2, blocks: { width: 1.2, depth: 1.2 } },
       { asset: 'reed_bank', x: -8, z: -9 },
+      // Behind the shelter the land rises on, out of reach; olives and a cypress stand there
+      // against the evening so the cove does not end in bare grass.
+      { asset: 'olive', x: -11, z: 19, scale: 1.25 },
+      { asset: 'olive', x: 2.5, z: 20.5, scale: 1.15 },
+      { asset: 'cypress', x: -3, z: 23.5, scale: 1.2 },
+      { asset: 'olive', x: 12, z: 21.5, scale: 1.3 },
+      { asset: 'olive', x: -19, z: 24, scale: 1.1 },
       // What the boats brought in: the catch split and hung to dry in the wind above the
       // landing, and the salt jar it was dressed from.
       { asset: 'fish_rack', x: -5, z: -2, rotation: 0.05, blocks: { width: 2, depth: 0.5 } },

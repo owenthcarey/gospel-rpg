@@ -68,7 +68,7 @@ beforeAll(async () => {
   expect(villagerBytes.length).toBe(membership.artifact.bytes);
   expect(createHash('sha256').update(villagerBytes).digest('hex')).toBe(membership.artifact.sha256);
   await library.load(
-    ['amos', 'villager', 'traveler', 'bread_basket', 'jug', 'gate', 'handcart'],
+    ['amos', 'villager', 'traveler', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
     () => {},
   );
 }, 60_000);

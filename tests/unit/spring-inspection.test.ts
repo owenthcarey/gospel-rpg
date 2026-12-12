@@ -19,7 +19,7 @@ describe('spring inspections follow the physical work', () => {
       'A small source enters the stone channel from the west. Loose stones interrupt the inlet and silt fills the entry trough. Beyond it, loose sections can be turned by hand. The water will only reach a basin if their open ends meet.',
     );
     expect(galileeText('spring-tools', s)).toBe(
-      'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands. You can leave and return without losing work.',
+      'A wooden scoop lies on a low rack. Use it to lift the inlet stones and entry silt. Put it back before turning the channel with both hands.',
     );
   });
 
@@ -85,10 +85,10 @@ describe('spring inspections follow the physical work', () => {
     const s = galileeAction(connectSpring(), 'spring-finish-patience');
     expect(s.galilee.spring.stage).toBe('complete');
     expect(galileeText('spring-source', s)).toBe(
-      'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin. The work remains part of this imagined road.',
+      'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin.',
     );
     expect(galileeText('spring-tools', s)).toBe(
-      'The wooden scoop rests on its low rack. The inlet stones lie beside the source and the entry trough is clear of silt. Water follows the channel to a roadside basin. The work is remembered.',
+      'The wooden scoop rests on its low rack. The inlet stones lie beside the source and the entry trough is clear of silt. Water follows the channel to a roadside basin.',
     );
   });
 });
@@ -107,7 +107,7 @@ describe('the channel plan', () => {
     ].map((m) => ({ x: +m[1]!, y: +m[2]!, rx: +m[3]! }));
     const names = [
       ...plan.matchAll(
-        /<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle">(entry|turn|north|south)</g,
+        /<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle">(Entry|Bending|North|South)</g,
       ),
     ].map((m) => ({ x: +m[1]!, y: +m[2]! }));
     expect(tiles).toHaveLength(4);
@@ -122,5 +122,16 @@ describe('the channel plan', () => {
     for (const t of tiles) expect(t.y + 72).toBeLessThanOrEqual(+viewBox[1]!);
     for (const n of names) expect(n.y + 3).toBeLessThanOrEqual(+viewBox[1]!);
     expect(plan).not.toMatch(/rx="1[02]"/);
+  });
+});
+
+describe('the basins after the water flows', () => {
+  it.each(['north', 'south'] as const)('name the %s basin as the one that fills', (outlet) => {
+    expect(galileeText('spring-basins', borrowScoop())).toContain('Both are useful');
+    const s = connectSpring(undefined, outlet);
+    expect(s.galilee.spring.stage).toBe('flowing');
+    const text = galileeText('spring-basins', s);
+    expect(text).toContain(`Water now reaches the ${outlet} basin`);
+    expect(text).toContain(`The ${outlet === 'north' ? 'south' : 'north'} basin stays dry`);
   });
 });

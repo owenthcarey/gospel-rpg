@@ -7,7 +7,7 @@ export const roadGateways: readonly Gateway[] = [
   {
     id: 'to-road',
     name: 'The road beyond Capernaum',
-    role: 'Later in the journey · Chapter III',
+    role: 'Toward Nain · Chapter III',
     kind: 'place',
     x: 13,
     z: 6,
@@ -76,7 +76,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'tamar',
       name: 'Tamar',
-      role: 'A way remembered · An original traveler story',
+      role: 'A way remembered · Traveler on the road',
       kind: 'person',
       asset: 'ruth',
       x: -3,
@@ -101,8 +101,9 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'lake-view',
       name: 'The distant lake',
-      role: 'An imagined view back toward Galilee',
+      role: 'Look back toward Capernaum',
       kind: 'place',
+      verb: 'Look-at',
       x: 7,
       z: -8,
     },
@@ -113,13 +114,14 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
       name: 'The resting shelter',
       role: 'Inspect · A split olive beside two pale stones',
       kind: 'place',
+      verb: 'Inspect',
       x: 4,
       z: 6,
     },
     {
       id: 'neri',
       name: 'Neri',
-      role: 'Company on the road · An original traveler story',
+      role: 'Company on the road · Bound for Nain',
       kind: 'person',
       asset: 'amos',
       ...NERI_START,
@@ -144,7 +146,7 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
     {
       id: 'adina',
       name: 'Adina',
-      role: 'A fictional neighbor by the gate',
+      role: 'A neighbor by the gate',
       kind: 'person',
       asset: 'hannah',
       x: -5,
@@ -155,7 +157,8 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
 export const roadDynamicPlaces: readonly Interactable[] = [
   {
     id: 'neri-meeting',
-    name: 'Walk with Neri',
+    name: 'Meeting place',
+    verb: 'Walk-to',
     role: 'The next meeting place',
     kind: 'place',
     x: 0,
@@ -167,7 +170,23 @@ export function localRoadPlaces(s: GameState): Interactable[] {
   const c = s.road.company,
     meeting = companyMeeting(c);
   return [
-    ...roadPlaces[s.region].filter((p) => p.id !== 'neri'),
+    ...roadPlaces[s.region]
+      .filter((p) => p.id !== 'neri')
+      // Once witnessed, the gate is a place to remember the account rather than to begin it.
+      .map((p) => {
+        if (p.id === 'nain-viewpoint' && s.road.chapter.stage === 'complete')
+          return { ...p, role: 'Luke 7:11–17 witnessed · A place to remember' };
+        // A marker you have recorded no longer asks to be inspected, and the shelter Tamar
+        // remembered is named for what it became once she found it.
+        const recorded =
+          (p.id === 'road-spring' && s.road.trail.evidence.includes('spring')) ||
+          (p.id === 'road-terrace' && s.road.trail.evidence.includes('terrace'));
+        if (recorded)
+          return { ...p, role: 'Noted in your journal' + p.role.slice('Inspect'.length) };
+        if (p.id === 'farm-landmark' && s.road.trail.stage === 'complete')
+          return { ...p, role: 'The place Tamar remembered · Found again' };
+        return p;
+      }),
     ...(c.region === s.region
       ? [
           {
@@ -175,7 +194,7 @@ export function localRoadPlaces(s: GameState): Interactable[] {
             ...c.position,
             role:
               c.stage === 'complete'
-                ? 'Your walk is remembered · Resting in the courtyard'
+                ? 'Walked the road with you · Resting in the courtyard'
                 : 'Company on the road · He waits when you stop',
           },
         ]

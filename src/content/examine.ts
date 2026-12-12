@@ -1,5 +1,6 @@
 import type { Interactable } from './region';
 import type { GameState } from '../game/types';
+import { villagePresentation } from '../game/episode/presentation';
 
 /**
  * Original observational text, read on its own in the chatbox as the classic game's Examine is.
@@ -31,7 +32,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'thread-clue': 'A loose thread beside the water.',
   'cloth-clue': 'A piece of carefully mended cloth.',
   'brace-shelf': 'A spare wooden brace. There may be another useful day in it.',
-  'water-point': 'A water point tucked beside the village lanes.',
+  'water-point': 'The lanes’ well, where the neighbors draw their water.',
   'courtyard-table': 'A table in the courtyard. A place is better with company.',
   'bakehouse-table':
     'A plain wooden table in Hannah’s bakehouse, with room to share bread and water.',
@@ -50,7 +51,7 @@ export const examinations: Readonly<Record<string, string>> = {
   john: 'One of Simon’s partners, working beside his brother James.',
   'home-farm': 'Leah’s farm, where there is always room for a traveler.',
   'home-table': 'Hannah’s table, where neighbors share bread.',
-  'home-shore': 'The landing where this journey began.',
+  'home-shore': 'The shore where this journey began.',
   'to-road': 'The road climbs away from Capernaum toward the hills.',
   'road-to-lanes': 'The road back down into Capernaum.',
   'to-farm': 'A farm track bends off the road toward the olive trees.',
@@ -75,13 +76,14 @@ export const examinations: Readonly<Record<string, string>> = {
   'house-note': 'The threshold of the gathering house, worn smooth by many feet.',
   'beam-note': 'Roof beams overhead, laid with branches and packed earth.',
   hannah: 'Hannah keeps the bakehouse warm and the table full.',
-  'bread-shelf': 'Loaves cooling on a shelf. They smell wonderful.',
+  'bread-shelf': 'A basket of loaves cooling on the shelf. They smell wonderful.',
   'jug-shelf': 'An empty jug. It would be more use with water in it.',
   'tool-shelf': 'The handle of a handcart, leaning against the shelf.',
-  'oven-note': 'A clay oven, still warm from the morning’s baking.',
+  'oven-note': 'A clay oven, its fire kept low and steady for the day’s bread.',
   tamar: 'A traveler who once rested somewhere along this road.',
   'lake-view': 'Far off, the lake shines between the hills.',
-  'farm-landmark': 'An old olive tree, split down the middle.',
+  'farm-landmark':
+    'A field shelter beside an old olive split down the middle, and two pale stones.',
   neri: 'A traveler bound for Nain, glad of company on the road.',
   'nain-viewpoint': 'A place by the gate to stand and watch.',
   'nain-courtyard': 'A quiet courtyard inside the town gate.',
@@ -121,8 +123,104 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = 'The place on the shelf is empty. Its wooden brace supports the landing bench.';
     else if (state.campaign.carrying === 'wood-brace')
       observation = 'The place on the shelf is empty. Its wooden brace is in your hands.';
+  } else if (
+    state &&
+    ['flowing', 'complete'].includes(state.galilee.spring.stage) &&
+    (place.id.startsWith('channel-') ||
+      place.id === 'spring-source' ||
+      place.id === 'spring-basins')
+  ) {
+    // Once the channels are turned true, the water runs where it was meant to.
+    observation =
+      place.id === 'spring-source'
+        ? 'A spring feeding the stone channel beside the road. The water runs clear and steady.'
+        : place.id === 'spring-basins'
+          ? 'Stone basins at the end of the channel, filling with clear water.'
+          : 'A short stone channel. Water runs through it toward the basins.';
+  } else if (
+    state?.galilee.shelter.stage === 'complete' &&
+    place.id === 'rest-' + state.galilee.shelter.site
+  ) {
+    observation =
+      'Mats, a jar of water and a reed screen, set out where travelers can rest a while.';
+  } else if (place.id === 'tamar' && state?.road.trail.stage === 'complete') {
+    observation = 'A traveler who has found again the place she once rested along this road.';
+  } else if (place.id === 'neri' && state?.road.company.stage === 'complete') {
+    observation = 'A traveler resting in Nain after the road. He was glad of the company.';
   } else if (place.id === 'spring-tools' && state?.campaign.carrying === 'channel-scoop') {
     observation = 'The low rack is empty. The wooden scoop is in your hands.';
+  } else if (place.id === 'mooring' && state) {
+    const p = villagePresentation(state);
+    if (p.episodeStarted && !p.ropeCoiled)
+      observation =
+        'Rope for keeping a boat close to shore. A loose length trails across the stones.';
+  } else if (place.id === 'supply-basket' && state && villagePresentation(state).carrying) {
+    observation = 'An empty space beside the stall. The basket is in your hands.';
+  } else if (place.id === 'landing-bench' && state) {
+    observation = ['fitted', 'complete'].includes(state.life.bench.stage)
+      ? 'A low wooden bench beside the landing, steady on its mended support.'
+      : 'A low wooden bench beside the landing. It rocks on a loose support.';
+  } else if (place.id === 'harbor-nets' && state?.harbor.cargo.nets) {
+    observation = 'Fishing gear stowed in its bay, clear of the northern approach.';
+  } else if (place.id === 'harbor-jars' && state?.harbor.cargo.jars) {
+    observation =
+      'Jars stowed in their bay. A busy shore needs a little room, and now it has some.';
+  } else if (place.id === 'nets' && state && villagePresentation(state).tookNet) {
+    observation = state.inventory.includes('net')
+      ? 'A drying rack with a gap where the mended net hung. The net is in your satchel.'
+      : 'A drying rack with a gap where the mended net hung. Simon has the net now.';
+  } else if (place.id === 'bread-shelf' && state) {
+    if (state.campaign.table.delivered.includes('bread'))
+      observation = 'An empty shelf. The bread is on your chosen table.';
+    else if (state.campaign.carrying === 'bread-basket')
+      observation = 'An empty shelf. The basket of bread is in your hands.';
+  } else if (place.id === 'jug-shelf' && state) {
+    if (state.campaign.table.delivered.includes('water'))
+      observation = 'An empty shelf. The jug is on your chosen table, full of water.';
+    else if (state.campaign.carrying === 'water-jug')
+      observation = 'An empty shelf. The jug is in your hands, full of water.';
+    else if (state.campaign.carrying === 'empty-jug')
+      observation = 'An empty shelf. The jug is in your hands, waiting to be filled.';
+  } else if (
+    (place.id === 'courtyard-table' || place.id === 'bakehouse-table') &&
+    state &&
+    state.campaign.table.location + '-table' === place.id &&
+    state.campaign.table.delivered.length
+  ) {
+    // What you set on the chosen table stays there for neighbors.
+    const delivered = state.campaign.table.delivered;
+    observation =
+      delivered.length === 2
+        ? 'Bread and a jug of water wait here for whoever comes by.'
+        : delivered[0] === 'bread'
+          ? 'A basket of bread waits here, with room beside it for water.'
+          : 'A jug of water waits here, with room beside it for bread.';
+  } else if (place.id === 'tool-shelf' && state?.campaign.carrying === 'cart-handle') {
+    observation = 'An empty shelf. The handcart handle is in your hands.';
+  } else if (place.id === 'tool-shelf' && state?.campaign.walk.gateOpen) {
+    observation = 'An empty shelf. Its handle lies in the handcart in the lanes now.';
+  } else if (place.id === 'rest-supplies' && state) {
+    const shelter = state.galilee.shelter;
+    if (
+      (['mat', 'water', 'screen'] as const).every(
+        (id) => shelter.placed.includes(id) || state.campaign.carrying === `rest-${id}`,
+      )
+    )
+      observation = 'An empty rack. Its supplies have gone to the resting place.';
+  } else if (place.id === 'passage' && state) {
+    observation = state.campaign.walk.gateOpen
+      ? 'A narrow passage between the houses. The handcart stands aside now, its handle in the bed.'
+      : 'A narrow passage between the houses. A handcart stands across it, missing its handle.';
+  } else if (place.id === 'house-viewpoint' && state?.campaign.roof.stage === 'complete') {
+    observation = 'A place in the house to remember the man lowered through the roof.';
+  } else if (place.id === 'nain-viewpoint' && state?.road.chapter.stage === 'complete') {
+    observation = 'A place by the gate to remember the widow’s son given back to her.';
+  } else if (place.id === 'storm-viewpoint' && state?.lake.chapter.stage === 'complete') {
+    observation = 'A place to look out over the lake and remember the great calm.';
+  } else if (place.id === 'viewpoint' && state?.episode.stage === 'complete') {
+    observation = 'A place to look out over the water and remember the catch and the calling.';
+  } else if (place.id === 'harbor-plank' && state && state.harbor.plank !== 'rack') {
+    observation = 'A broad wooden plank laid at the crossing. Useful for keeping your sandals dry.';
   }
   const description =
     observation ??

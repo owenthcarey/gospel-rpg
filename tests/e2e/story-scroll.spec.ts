@@ -21,7 +21,8 @@ test('completing a story unrolls the congratulations scroll once and adds a chat
   for (let i = 0; i < 4; i++) {
     const remember = dialog.getByRole('button', { name: /Remember this morning/ });
     if (await remember.isVisible()) break;
-    await dialog.getByRole('button', { name: /^1/ }).first().click();
+    // A lone answer carries no key number, so take the first answer by its place.
+    await dialog.locator('.dialogue-choices button').first().click();
     await settled(page);
   }
   // Drops leave within two seconds, so record each as it arrives rather than racing it.
@@ -56,7 +57,7 @@ test('completing a story unrolls the congratulations scroll once and adds a chat
   // The chatbox keeps the line; the Messages history keeps only real feedback.
   await expect(
     page.locator('.chat-log [data-chat="celebration"]', { hasText: 'An ordinary morning' }),
-  ).toContainText("Congratulations, you've completed a story");
+  ).toContainText('Congratulations, you’ve completed a story');
   await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
   await expect(page.locator('.message-list')).not.toContainText('Congratulations');
 

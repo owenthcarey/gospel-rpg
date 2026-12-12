@@ -81,6 +81,12 @@ describe('Every word over an animal has a voice', () => {
         .flatMap(([, notes]) => notes.filter((n) => n.instrument !== 'drum').map((n) => n.pitch)),
     );
     expect(animalVoices['Purr.']![0]!.pitch).toBeLessThan(lowest);
+    // A donkey under a hand blows softly through its nose, lower and quieter than its bray.
+    const [snort] = animalVoices['Hrrmf.']!;
+    const bray = animalVoices['Hee-haw!']!;
+    expect(snort!.pitch).toBeLessThan(Math.min(...bray.map((n) => n.pitch)));
+    expect(snort!.velocity).toBeLessThan(Math.min(...bray.map((n) => n.velocity)));
+    expect(CREATURE_CALLS.donkey!.answer).toBe('Hrrmf.');
   });
 });
 

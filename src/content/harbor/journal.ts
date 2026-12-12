@@ -1,7 +1,7 @@
 export const harborJournal: Record<string, { title: string; text: string; reference?: string }> = {
   'harbor-start': {
     title: 'A clear way to the water',
-    text: 'Eliab, an imagined dock worker, invited me to look at a working landing. A plank, two cargo stacks and a loose rope can be arranged so there is a dry way across. This ordinary work is independent of the Gospel account.',
+    text: 'Eliab, a dock worker, invited me to look at a working landing. A plank, two cargo stacks and a loose rope can be arranged so there is a dry way across.',
   },
   'harbor-note-water': {
     title: 'A wet strip between dry stones',
@@ -13,10 +13,10 @@ export const harborJournal: Record<string, { title: string; text: string; refere
   },
   'harbor-cleared': {
     title: 'The rope beside the passage',
-    text: 'I coiled the loose rope and left it beside the working landing. It remains available without crossing the entrance.',
+    text: 'I coiled the loose rope and left it beside the working landing. It lies to one side, within reach and clear of the entrance.',
   },
   'harbor-patience': {
-    title: 'Look, try, and look again',
+    title: 'Look, try and look again',
     text: 'I remember the patient work of noticing what was in the way. A test made the problem clearer; a different arrangement opened the landing. Eliab returns to his ordinary work.',
   },
   'harbor-room': {

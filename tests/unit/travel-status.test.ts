@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Interface } from '../../src/ui/interface';
+import { approachName } from '../../src/content/region';
 import { newGame, type Point } from '../../src/game/types';
 import { routePlan, type RoutePlan } from '../../src/game/connection/routes';
 
@@ -182,6 +183,9 @@ describe('active walk status', () => {
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Approaching Olive grove');
     expect(resume.hidden).toBe(true);
+    // A leading article falls to lowercase mid-sentence.
+    frame({ x: -7, z: -5 }, 'landing');
+    expect(guidance.textContent).toMatch(/^(.* · )?Approaching the landing$/);
     frame();
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
@@ -190,15 +194,18 @@ describe('active walk status', () => {
   });
 
   it('keeps a saved destination resumable during an anonymous walk and after its interruption', () => {
-    const { ui, frame, travel, resume, guidance } = studio(savedRoute());
+    const { ui, frame, travel, resume, cancel, guidance } = studio(savedRoute());
     frame({ x: -12, z: -3 });
     expect(guidance.textContent).toBe('Olive grove · Walking to chosen point');
+    expect(cancel.textContent).toBe('Cancel walk');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
     ui.setWorldPaused(true);
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
     expect(resume.hidden).toBe(false);
+    // With no walk under way, the control only clears the saved route, and names it.
+    expect(cancel.textContent).toBe('Cancel route');
   });
 
   it('preserves an unavailable saved route and its disabled Resume control', () => {
@@ -271,4 +278,18 @@ describe('nearby prompt focus handoff', () => {
       expect(canvas.focus).not.toHaveBeenCalled();
     },
   );
+});
+
+// A gateway is named as its own action, and the ribbon read "Approaching Continue to Nain".
+describe('the approach ribbon names a gateway by where it leads', () => {
+  it.each([
+    ['Continue to Nain', 'the way to Nain'],
+    ['Return to the lanes', 'the way to the lanes'],
+    ['Enter Hannah’s bakehouse', 'Hannah’s bakehouse'],
+    ['Enter the gathering house', 'the gathering house'],
+    ['The landing', 'the landing'],
+    ['Olive grove', 'Olive grove'],
+  ])('%s', (name, approach) => {
+    expect(approachName(name)).toBe(approach);
+  });
 });

@@ -26,11 +26,13 @@ SIZE = 64
 # the same physical silhouette; the filled icon adds water inside its dark rim.
 SPRITES = [
     ('net', 'net_folded', (1.4, -2.0, 4.5)),
-    ('bread', 'bread_bundle', (1.5, -3.0, 3.7)),
+    # From higher up, so the loaves and the knot read at slot size rather than a cloth rim.
+    ('bread', 'bread_bundle', (0.8, -2.2, 4.2)),
     ('empty-basket', 'basket_empty', (2.0, -3.0, 2.6)),
     ('bread-basket', 'bread_basket', (2.0, -3.0, 2.6)),
-    ('jug', 'jug', (1.2, -4.0, 2.0)),
-    ('water-jug', 'jug', (1.2, -4.0, 2.0)),
+    # From high enough to see into the mouth: dark when empty, water when filled.
+    ('jug', 'jug', (1.2, -3.0, 3.4)),
+    ('water-jug', 'jug', (1.2, -3.0, 3.4)),
     ('cart-handle', 'cart_handle', (1.5, -2.0, 4.2)),
     ('sewing-pouch', 'sewing_pouch', (1.4, -3.8, 2.5)),
     ('lashing-cord', 'lashing_cord', (1.4, -2.0, 4.3)),
