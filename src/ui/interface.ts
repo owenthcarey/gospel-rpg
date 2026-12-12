@@ -2253,7 +2253,7 @@ export class Interface {
       ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],
-      ['Music tab', 'Replay any score you have heard', 'desktop'],
+      ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'desktop'],
       ['Rest tab', 'Save and return to the title', 'desktop'],
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
       ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
