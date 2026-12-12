@@ -2146,6 +2146,8 @@ export class Interface {
     const starts = storyStarts(state);
     const nextStop = (id: string) =>
       id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+    // The pale ring is keyed only while this place holds the tracked story's next stop.
+    const nextHere = activeInteractables(state).some((p) => nextStop(p.id));
     showMap(
       this.panelShell(
         regions[state.region].title,
@@ -2159,7 +2161,7 @@ export class Interface {
           )
           .join(
             '',
-          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${mapIconNames
+          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${nextHere ? '<span><i class="legend-target" aria-hidden="true"></i> Next stop</span>' : ''}${mapIconNames
           .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
           .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
           .join(

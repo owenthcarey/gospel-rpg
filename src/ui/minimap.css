@@ -83,6 +83,12 @@
   background: #decda5;
   border: 1px solid #292015;
 }
+/* The next stop's pale ring, as the map and the destination list draw it. */
+:root .map-legend .legend-target {
+  background: #decda5;
+  border: 2px solid #fff3a8;
+  box-shadow: 0 0 0 1px #292015;
+}
 /* Each destination in the list carries the marker it has on the local map. */
 :root .map-destinations .destination-marker {
   flex: none;
