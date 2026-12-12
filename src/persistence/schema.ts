@@ -213,13 +213,13 @@ export function parseSave(raw: unknown): SaveFile {
     throw new SaveError('The tracked road story is not available in this save.');
   const lake = parseLake(s.lake, road.chapter.stage, raw.region as RegionId, s.position);
   if (['storm', 'crossing'].includes(String(s.tracking)) && road.chapter.stage !== 'complete')
-    throw new SaveError('The tracked lake story is not available.');
+    throw new SaveError('The tracked lake story is not available in this save.');
   const harbor = parseHarbor(s.harbor);
   if (Number(raw.version) < 11 && s.tracking === 'harbor')
     throw new SaveError('This older save contains unknown landing progress.');
   const galilee = parseGalilee(s.galilee, campaign);
   if (['spring', 'shelter'].includes(String(s.tracking)) && campaign.roof.stage !== 'complete')
-    throw new SaveError('The tracked Galilee story is not available.');
+    throw new SaveError('The tracked Galilee story is not available in this save.');
   if (
     !record(s.position) ||
     !finite(s.position.x) ||
