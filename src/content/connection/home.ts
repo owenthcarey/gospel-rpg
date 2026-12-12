@@ -86,27 +86,24 @@ export const homeChoices: Record<string, { choice: string; title: string; text: 
     text: 'This part of my journey is complete, and I choose to remain awhile. The road and lake will still be here. Today there is time for the people nearby and the work I left unfinished.',
   },
 };
-export const homeJournal: Record<string, { title: string; text: string; reference: string }> =
-  Object.fromEntries([
-    ...HOME_VISITS.flatMap((visit) =>
-      HOME_CHOICES[visit].map((choice) => [
-        'home-' + visit + '-' + choice,
-        {
-          title: homeChoices[choice]!.title,
-          text: homeChoices[choice]!.text,
-          reference: 'Original traveler memory · The way home',
-        },
-      ]),
-    ),
-    ...(['onward', 'remain'] as const).map((choice) => [
-      'home-reflection-' + choice,
+export const homeJournal: Record<string, { title: string; text: string }> = Object.fromEntries([
+  ...HOME_VISITS.flatMap((visit) =>
+    HOME_CHOICES[visit].map((choice) => [
+      'home-' + visit + '-' + choice,
       {
         title: homeChoices[choice]!.title,
         text: homeChoices[choice]!.text,
-        reference: 'Original traveler memory · The way home',
       },
     ]),
-  ]);
+  ),
+  ...(['onward', 'remain'] as const).map((choice) => [
+    'home-reflection-' + choice,
+    {
+      title: homeChoices[choice]!.title,
+      text: homeChoices[choice]!.text,
+    },
+  ]),
+]);
 export function homeAvailable(s: GameState): boolean {
   return s.lake.chapter.stage === 'complete';
 }
