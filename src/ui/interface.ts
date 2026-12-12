@@ -648,8 +648,11 @@ export class Interface {
       icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
-        openingGuidance(state, this.touch.matches) ??
-          (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
+        openingGuidance(
+          state,
+          this.touch.matches,
+          document.documentElement.dataset.guidance !== 'explore',
+        ) ?? (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
       state.region === 'galilee-water' ? ' Steer' : ' Move';

@@ -8,16 +8,18 @@ import { ownDress } from './crowd-dress';
  * fits whole in the desktop chat bar beside its filters, as the classic status line does. A
  * touch screen's first line is shorter still: its hint shares a narrow column with the camera pad.
  */
-export function openingGuidance(state: GameState, touch = false): string | undefined {
+export function openingGuidance(state: GameState, touch = false, names = true): string | undefined {
   if (state.region !== 'capernaum' || state.episode.stage !== 'not-started') return;
+  // With quieter labels a name shows only up close, so the line points to the people themselves.
+  const who = names ? 'a name' : 'a person';
   if (state.quest === 'not-started')
-    return touch ? 'Tap a name to speak.' : 'Click a name to walk over and speak.';
+    return touch ? `Tap ${who} to speak.` : `Click ${who} to walk over and speak.`;
   if (state.quest === 'gathering')
     return state.inventory.length < 2
       ? 'Your satchel keeps what you collect. Try the map.'
       : 'The net and bread are ready. Simon is by the boats.';
   if (state.quest === 'delivered')
-    return touch ? 'Tap Simon’s name to speak with him.' : 'Click Simon’s name to speak with him.';
+    return `${touch ? 'Tap' : 'Click'} ${names ? 'Simon’s name' : 'Simon'} to speak with him.`;
   return;
 }
 
