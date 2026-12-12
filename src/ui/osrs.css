@@ -1205,7 +1205,8 @@
     min-height: 31px;
     margin: 0;
   }
-  :root #ui .satchel-surface .carried-object button .icon {
+  /* The arrow takes the label's orange, not the parchment's brown it would vanish into. */
+  :root #ui .satchel-surface :is(.carried-object button, .satchel-return .secondary-button) .icon {
     color: inherit;
   }
   /* The errand's next stop and its button share one row, so the tab's fixed frame keeps the
