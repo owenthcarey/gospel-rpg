@@ -1840,7 +1840,13 @@
   /* Above the fishing spot's icon, in open water. */
   top: 30%;
   color: #cfe6f2;
-  text-shadow: 1px 1px 0 #0b2233;
+  /* Mid-blue water leaves even white under 4:1, so a navy rim gives each letter its own ground. */
+  text-shadow:
+    1px 1px 0 #0b2233,
+    -1px 0 0 #0b2233,
+    0 -1px 0 #0b2233,
+    1px 0 0 #0b2233,
+    0 1px 0 #0b2233;
   /* Level, upright and at a size the pixel face draws crisply, as the classic map writes its
      water names, rather than a smeared, tilted 21 px. */
   font-size: 18px;
