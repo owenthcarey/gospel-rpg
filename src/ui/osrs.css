@@ -1410,9 +1410,6 @@
 :root #ui .run-orb:hover .run-orb-icon {
   filter: brightness(1.15);
 }
-:root #ui .run-orb:focus-visible {
-  outline: 1px dotted #fff;
-}
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui .run-orb {
     left: -58px;
