@@ -47,7 +47,8 @@
   padding-top: 1rem;
 }
 .road-hint h4 {
-  margin: 0;
+  /* Room beneath for the focus ring it takes when a hint is shown. */
+  margin: 0 0 6px;
 }
 .road-hint button,
 .company-overview > button,
