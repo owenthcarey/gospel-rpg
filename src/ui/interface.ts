@@ -233,7 +233,8 @@ function nameLabel(button: HTMLElement, p: Interactable): void {
     'aria-label',
     namesAction(p.name)
       ? p.name
-      : // The words the E prompt and the Choose Option menu use: Inspect Fishing net.
+      : // The words the E prompt and the Choose Option menu use, Inspect Fishing net, except
+        // that a person is named as one is spoken with: Speak with Simon.
         `${p.kind === 'person' && !p.verb ? 'Speak with' : interactionVerb(p.kind, p.name, p.verb).replace('-', ' ')} ${menuName(p.name)}`,
   );
   // Named bare over the world as in the menus and the prompt, Terrace marker rather than The
