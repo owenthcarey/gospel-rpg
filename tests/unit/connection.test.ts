@@ -241,6 +241,14 @@ describe('The way home', () => {
     expect(homeConversation(earned, 'shore').paragraphs.join(' ')).toContain('brace');
     expect(homeContext('home-farm', homeAt(s, 'farm'))!.body).toContain('Original dialogue');
   });
+
+  it('heads a return visit with who speaks there, and names the stop in its source line', () => {
+    const view = homeContext('home-farm', homeAt(completedJourney(), 'farm'))!;
+    expect(view.title).toBe('Leah');
+    expect(view.body).toMatch(
+      /<p class="caption-source">Original dialogue[^<]*· Room on the road<\/p>/,
+    );
+  });
 });
 
 describe('v10 validation and journey surfaces', () => {

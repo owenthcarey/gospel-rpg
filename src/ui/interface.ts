@@ -2345,7 +2345,6 @@ export class Interface {
       );
     } else this.actions.presentationLayout?.();
   }
-  /** Gives a conversation its chathead; while the traveler answers, the traveler's own. */
   /**
    * A neighbor's words say where they come from on the line under them, as Simon's do in the
    * story's own dialogue, rather than in a heading of each region's own style above the speech.
@@ -2374,6 +2373,7 @@ export class Interface {
     source.remove();
     (home ?? surface.querySelector('.panel-body'))?.append(foot);
   }
+  /** Gives a conversation its chathead; while the traveler answers, the traveler's own. */
   private decorateConversation(idOrName: string, answering = false): void {
     const person = personIdentity(idOrName);
     const surface = this.overlay.querySelector<HTMLElement>('[role="dialog"]');

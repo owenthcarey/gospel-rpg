@@ -3078,3 +3078,12 @@
     font-size: 18px;
   }
 }
+/* A return visit's words read as every conversation's do: centred at the speech's size, a pause
+   between one line and the next, rather than a packed block of 16px text. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .home-encounter > p:not(.closing-memory) {
+    margin: 0 0 12px;
+    font-size: 18px;
+    text-align: center;
+  }
+}

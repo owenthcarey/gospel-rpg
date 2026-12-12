@@ -68,7 +68,9 @@ test('a saved multi-region destination survives interruption and requires delibe
     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 60_000 });
   }
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'bakehouse');
-  await expect(page.getByRole('heading', { name: 'A shared table', exact: true })).toBeVisible();
+  // The stop's conversation is headed by who speaks there, as every conversation is.
+  await expect(page.getByRole('heading', { name: 'Hannah', exact: true })).toBeVisible();
+  await expect(page.locator('.home-encounter')).toContainText('A shared table');
   const arrived = await exported(page);
   expect(arrived.connection.route).toBeNull();
   expect(arrived.lake.boat.berth).toBe('capernaum');
