@@ -10,6 +10,12 @@
   border-radius: var(--radius);
   background: rgba(255, 252, 243, 0.55);
 }
+/* Brought to the top of the journal when reviewed, as the lake's clues are, with room above the
+   heading for its focus ring. */
+.panel .road-evidence h3,
+.panel .road-hint {
+  scroll-margin-top: 1rem;
+}
 .road-evidence blockquote {
   margin: 1rem 0;
   padding: 0.85rem 1rem;
