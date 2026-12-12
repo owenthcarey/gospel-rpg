@@ -188,7 +188,7 @@ export const sceneBeats: readonly SceneBeat[] = [
       narration('Jesus’ words open a future beyond the morning’s catch.'),
     ],
     observation:
-      'The boats, nets, and fish remain present, but the calling gives the scene a different horizon.',
+      'The boats, nets and fish remain present, but the calling gives the scene a different horizon.',
     continueLabel: 'Return with the boats',
     journal: {
       title: 'A calling beyond the catch',

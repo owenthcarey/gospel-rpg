@@ -31,7 +31,7 @@ export const crossingHints = [
   'Joel remembers an inward-facing landing. Observe the reeds and the split rock from the water.',
   'The reeds mark the exposed eastern bank; the split rock is on the low island. The map can guide your boat to either.',
   'The correct landing lies beyond the headland, northeast of the split rock. Compare both observations in the journal.',
-  'Study the reed bank and the split rock on the lake map. Choose “The cove behind the northeastern headland,” navigate to the sheltered cove, dock, and inspect the inward landing. Return to Joel afterward.',
+  'Study the reed bank and the split rock on the lake map. Choose “The cove behind the northeastern headland,” navigate to the sheltered cove, dock and inspect the inward landing. Return to Joel afterward.',
 ] as const;
 export const stormReflections = {
   stillness: {

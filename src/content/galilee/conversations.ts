@@ -8,7 +8,7 @@ export function galileeText(id: string, s: GameState): string {
     if (g.shelter.stage === 'complete')
       return `Leah pauses beside the path. “There is company at ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} now. The approach you left clear makes it easy to join them.” ${g.spring.stage === 'complete' ? 'She has heard that water reaches the roadside basin again. “A useful stop on either side of the journey,” she says.' : 'She looks toward the road. “A small place can make a long walk easier.”'}`;
     if (g.shelter.stage === 'ready')
-      return 'Leah looks over the resting place. “A mat, water, shelter, and room to enter. You thought about the person who would arrive.” She invites you to remember the welcome or the care that went into it.';
+      return 'Leah looks over the resting place. “A mat, water, shelter and room to enter. You thought about the person who would arrive.” She invites you to remember the welcome or the care that went into it.';
     if (g.shelter.site) {
       const place =
         g.shelter.site === 'shade' ? 'the olive shade' : 'the open patch east of the path';

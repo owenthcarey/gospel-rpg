@@ -62,7 +62,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         ? 'The boats are here, but Simon and his partners have followed Jesus. Their departure belongs to Luke’s account. You can stay with the village, or read the account again in the journal.'
         : preparationsReady(e)
           ? 'Everything is in its place. Find a spot near the water, friend. There is room for you to listen.'
-          : 'There is an empty basket beside Miriam’s stall. Set it at the landing, coil the loose rope by the boats, and find a place at the edge of the gathering. Take your time.',
+          : 'There is an empty basket beside Miriam’s stall. Set it at the landing, coil the loose rope by the boats and find a place at the edge of the gathering. Take your time.',
       choices: [{ label: 'About the work by the water', next: 'landing' }, leave],
     };
   }
@@ -204,7 +204,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           provenance: narration,
           text: aftermathReady(e)
             ? 'You have helped at the landing and spent a little time with Miriam and Ezra. Pause beside the water. Which part of this morning would you like to carry in your journal? There is no preferred answer.'
-            : 'The boats are back, and you have returned to the village. Help set down a filled basket at the landing, visit Miriam, and speak with Ezra. Then return here to choose a memory of your own.',
+            : 'The boats are back, and you have returned to the village. Help set down a filled basket at the landing, visit Miriam and speak with Ezra. Then return here to choose a memory of your own.',
           choices: aftermathReady(e) ? reflectionChoices() : [leave],
         };
       if (e.stage === 'witnessing')

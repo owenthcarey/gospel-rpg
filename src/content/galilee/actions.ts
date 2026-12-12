@@ -227,7 +227,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-supplies',
       label: `Carry the ${supply}`,
       requirement:
-        'Choose a resting site, leave your hands free, and take a supply not already placed.',
+        'Choose a resting site, leave your hands free and take a supply not already placed.',
       notice: `Carry the ${supply} to your chosen resting place.`,
       motion: 'PickUp',
       freeHands: true,

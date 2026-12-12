@@ -1967,7 +1967,7 @@ export class Interface {
       this.panelShell(
         'A traveler’s journal',
         'PEOPLE, PLACES & SMALL DISCOVERIES',
-        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p>Into the Deep follows Luke 5:1–11; Through the Roof follows Mark 2:1–12; At the gate follows Luke 7:11–17; Peace, be still follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs, and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
+        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p>Into the Deep follows Luke 5:1–11; Through the Roof follows Mark 2:1–12; At the gate follows Luke 7:11–17; Peace, be still follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
         true,
         'journal-reading',
       ),
@@ -2676,7 +2676,7 @@ export class Interface {
         'DIAGNOSTICS · NO TELEMETRY',
         '<p>This snapshot describes this browser and graphics setting. FPS is sampled immediately before opening this panel; it is not a hardware compatibility certification.</p><table class="diagnostics-table">' +
           rows +
-          '</table><h3>Authored assets</h3><p>Placed geometry, enabled geometry, and geometry submitted in the most recent frame. Offscreen objects may be enabled without being drawn.</p><table class="asset-diagnostics"><thead><tr><th>Asset</th><th>Placed</th><th>Enabled</th><th>Drawn</th></tr></thead><tbody>' +
+          '</table><h3>Authored assets</h3><p>Placed geometry, enabled geometry and geometry submitted in the most recent frame. Offscreen objects may be enabled without being drawn.</p><table class="asset-diagnostics"><thead><tr><th>Asset</th><th>Placed</th><th>Enabled</th><th>Drawn</th></tr></thead><tbody>' +
           Object.entries(data.assets)
             .map(
               ([id, a]) =>

@@ -78,7 +78,7 @@ export const homeChoices: Record<string, { choice: string; title: string; text: 
   onward: {
     choice: 'Carry the welcome onward',
     title: 'The welcome carried onward',
-    text: 'This part of my journey is complete. I will carry the welcome of these places onward: room on the road, a shared table, and a familiar shore. There are still paths to walk and people to visit.',
+    text: 'This part of my journey is complete. I will carry the welcome of these places onward: room on the road, a shared table and a familiar shore. There are still paths to walk and people to visit.',
   },
   remain: {
     choice: 'Remain awhile',

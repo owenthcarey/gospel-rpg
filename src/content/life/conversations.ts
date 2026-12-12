@@ -15,7 +15,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ? 'Ruth recognizes the blue edging in your hands. “You found it. Those two little stitches are mine.”'
           : 'Ruth listens as you describe the matching thread and paired stitches. “That does sound like mine. I will be here when you bring it.”';
       if (thread.stage === 'searching')
-        return `“I paused at the water point, left some mending with Hannah, and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” ${
+        return `“I paused at the water point, left some mending with Hannah and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” ${
           thread.clues.length === 2
             ? 'You have seen both: the blue thread by the water point and the paired stitches on her cloth. The shore is the place left to look.'
             : thread.clues.length

@@ -175,7 +175,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text =
         r.aftermath.length === 3
           ? 'Choose a reflection in the gathering house.'
-          : 'Spend time with Ruth, Hannah, and the room you remember.';
+          : 'Spend time with Ruth, Hannah and the room you remember.';
     }
     if (r.stage === 'complete') {
       text =

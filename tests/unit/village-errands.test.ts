@@ -29,7 +29,7 @@ describe('Ezra names only the places still to remember', () => {
   });
   it('lists all three before any is found', () => {
     expect(dialogueFor('ezra', exploring([])).text).toContain(
-      'Visit the well, rest beneath the olive trees, and look out over the lake.',
+      'Visit the well, rest beneath the olive trees and look out over the lake.',
     );
   });
   it('drops the places already remembered', () => {

@@ -94,7 +94,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   shore: {
     title: 'One lake, many names',
-    text: 'The Sea of Galilee is also called the lake of Gennesaret in Luke. Here, water connects villages, livelihoods, and the journeys of Jesus.',
+    text: 'The Sea of Galilee is also called the lake of Gennesaret in Luke. Here, water connects villages, livelihoods and the journeys of Jesus.',
     reference: 'Luke 5:1',
   },
   well: {
@@ -107,11 +107,11 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   'ezra-invitation': {
     title: 'An ordinary morning',
-    text: 'Ezra invited me to notice three places: the village well, the olive grove, and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and the places I have already seen count as well.',
+    text: 'Ezra invited me to notice three places: the village well, the olive grove and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and the places I have already seen count as well.',
   },
   'ezra-memory': {
     title: 'A place among neighbors',
-    text: 'I returned to Ezra with memories of water, shade, and the lake. We sat together beneath the olives. A village that was unfamiliar this morning now holds faces I know, and paths I can find again. I came as a traveler; for a little while, I was a neighbor.',
+    text: 'I returned to Ezra with memories of water, shade and the lake. We sat together beneath the olives. A village that was unfamiliar this morning now holds faces I know, and paths I can find again. I came as a traveler; for a little while, I was a neighbor.',
   },
 };
 
@@ -357,7 +357,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           provenance: original,
           text: state.discoveries.length
             ? `There is no hurry. ${remainingPlaces(state.discoveries)}. Come back when you have a memory of each, and we will sit a while.`
-            : 'There is no hurry. Visit the well, rest beneath the olive trees, and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
+            : 'There is no hurry. Visit the well, rest beneath the olive trees and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
           choices: [{ label: 'I’ll keep exploring', close: true }, goodbye],
         };
       return {

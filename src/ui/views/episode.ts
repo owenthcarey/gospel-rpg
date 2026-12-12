@@ -237,7 +237,7 @@ export function sceneSummaryView(state: GameState): string {
   return (
     '<p class="caption-source">Original summary of Luke 5:1–11</p>' +
     '<p class="panel-lead">Jesus teaches from Simon’s boat, then asks him to put out into the deep and let down the nets. After a night without a catch, Simon answers that he will do so at Jesus’ word. The catch is so great that the net begins to break; their partners come to help, and both boats fill. Simon responds in astonishment, and Jesus tells him not to be afraid and speaks of his calling. When they bring their boats to land, they leave everything and follow him.</p>' +
-    '<p>All ten scenes and the complete transcript can be read in the journal. Return to the shore, where there is time to help, speak with neighbors, and reflect.</p>' +
+    '<p>All ten scenes and the complete transcript can be read in the journal. Return to the shore, where there is time to help, speak with neighbors and reflect.</p>' +
     '<div class="gate-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
     esc(state.episode.checkpoint ?? '') +
     '">Return to the aftermath ' +

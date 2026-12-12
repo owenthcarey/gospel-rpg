@@ -59,7 +59,7 @@ const compositions = [
   {
     id: 'lantern-lanes',
     title: 'Lanterns in the Lanes',
-    description: 'A nimble reed melody, woody strings, and little bell replies.',
+    description: 'A nimble reed melody, woody strings and little bell replies.',
     bpm: 112,
     meter: 4,
     lead: 'reed',
@@ -275,7 +275,7 @@ const compositions = [
   {
     id: 'open-door',
     title: 'Through an Open Door',
-    description: 'A spacious flute, harp, and strings meditation for gathered listeners.',
+    description: 'A spacious flute, harp and strings meditation for gathered listeners.',
     bpm: 72,
     meter: 4,
     lead: 'flute',
@@ -383,7 +383,7 @@ const compositions = [
   {
     id: 'gathering-wind',
     title: 'When the Wind Gathers',
-    description: 'Low drums, restless plucked figures, and an unsettled reed line.',
+    description: 'Low drums, restless plucked figures and an unsettled reed line.',
     bpm: 108,
     meter: 4,
     lead: 'reed',

@@ -115,7 +115,7 @@ export function villageObjective(state: GameState): string {
     return 'A morning remembered. Ezra keeps a seat for you in the olive shade.';
   if (state.villageStory === 'not-started') return 'Speak with Ezra near the olive trees.';
   if (hasMemories(state)) return 'Share your morning with Ezra.';
-  return `Remember the well, the grove, and the shore\u00a0·\u00a0${state.discoveries.length}\u00a0/\u00a03`;
+  return `Remember the well, the grove and the shore\u00a0·\u00a0${state.discoveries.length}\u00a0/\u00a03`;
 }
 
 export function villageTarget(state: GameState): string {

@@ -2,7 +2,7 @@ import type { JournalEntry } from '../campaign/journal';
 export const lifeJournal: Record<string, JournalEntry> = {
   'thread-invitation': {
     title: 'A familiar thread',
-    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse, and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces.',
+    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces.',
   },
   'thread-clue-water': {
     title: 'Blue at the water point',
@@ -22,7 +22,7 @@ export const lifeJournal: Record<string, JournalEntry> = {
   },
   'thread-ending-route': {
     title: 'The route between small things',
-    text: 'I told Ruth about the thread, the cloth, and the pouch beside the shore. We retraced her morning in words. A few ordinary details had carried me back to a familiar face.',
+    text: 'I told Ruth about the thread, the cloth and the pouch beside the shore. We retraced her morning in words. A few ordinary details had carried me back to a familiar face.',
   },
   'thread-ending-welcome': {
     title: 'A quiet welcome with Ruth',

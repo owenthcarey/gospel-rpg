@@ -97,10 +97,10 @@ export const roofBeats: readonly RoofBeat[] = [
     verses: ['2:12'],
     part: 'rising',
     narration:
-      'The man rises, takes up his mat, and goes out before them. The traveler does not direct or determine this outcome.',
+      'The man rises, takes up his mat and goes out before them. The traveler does not direct or determine this outcome.',
     observation: 'The object that carried him into the room is now carried by him.',
     description:
-      'The man stands, gathers the mat, and walks toward the open doorway. The neighbors make space as he leaves.',
+      'The man stands, gathers the mat and walks toward the open doorway. The neighbors make space as he leaves.',
     continueLabel: 'Remain with the room a moment',
   },
   {
