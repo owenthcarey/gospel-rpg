@@ -1957,6 +1957,10 @@ kbd {
   margin-top: 2px;
   line-height: 1.45;
 }
+/* A slot's date and time wrap together, never "Dec 11," above "5:42 PM". */
+.save-slot .slot-time {
+  white-space: nowrap;
+}
 .small-button {
   font-size: 12px;
   font-weight: 600;
