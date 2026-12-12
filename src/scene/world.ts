@@ -316,6 +316,8 @@ export class World {
   private lastRender = 0;
   private cadence = new PausedCadence();
   private cameraAspectScale = 1;
+  /** A short, wide phone keeps its prompts and chat in the lower part of the screen. */
+  private shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
   private position: Point = { x: -1, z: -3 };
   private cleanup: (() => void)[] = [];
 
@@ -1761,6 +1763,24 @@ export class World {
     }
     return new Vector3(this.position.x, 0, this.position.z + 2);
   }
+  /**
+   * On a short, wide phone the nearby-action prompt stands just under the middle of the screen,
+   * and a traveler set down beside a gate at a region's edge, where the camera stops following,
+   * stood half behind it. There the view is framed a little higher, as the classic fixed
+   * screen centres its traveler above the chatbox. Work and conversation views frame their own.
+   */
+  private frameAboveHud(): void {
+    const lift =
+      this.shortLandscape.matches &&
+      this.layout &&
+      !this.layout.inside &&
+      !this.workView?.active &&
+      !this.conversationView?.active
+        ? 0.09
+        : 0;
+    this.camera.targetScreenOffset.y =
+      lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
+  }
   resetCamera(): void {
     if (this.workView?.active) {
       this.frameWork();
@@ -2037,6 +2057,7 @@ export class World {
       this.simulate(step);
       remaining -= step;
     }
+    this.frameAboveHud();
     if (!this.reducedMotion && !document.hidden) {
       this.boats.forEach((boat, i) => {
         boat.position.y = -0.25 + Math.sin(this.time * 1.1 + i) * 0.025;
