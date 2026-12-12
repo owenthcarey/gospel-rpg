@@ -3079,3 +3079,14 @@
     font-size: 18px;
   }
 }
+
+/* A returning traveler's recap on the title card is set on the face's whole pixels with the
+   card's other copy, rather than at a blurred 15px. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root .welcome-recap {
+    font-size: 12px;
+  }
+  :root[data-text-size='large'] .welcome-recap {
+    font-size: 18px;
+  }
+}
