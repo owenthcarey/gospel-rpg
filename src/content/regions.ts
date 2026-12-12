@@ -52,7 +52,7 @@ export const regions: Record<RegionId, RegionDefinition> = {
     id: 'galilean-road',
     title: 'The Galilean road',
     where: 'on the Galilean road',
-    subtitle: 'Later in the journey · Toward Nain',
+    subtitle: 'Vines and terraces · Toward Nain',
     mode: 'exploration',
     arrival: { x: 0, z: -12 },
     returnRegion: 'capernaum-lanes',
