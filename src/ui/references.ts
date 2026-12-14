@@ -7,3 +7,36 @@ const REFERENCE = /\b(?:[1-3] )?[A-Z][a-z]+ \d+:\d+(?:[–-]\d+(?::\d+)?)?/g;
  */
 export const keepReferences = (html: string): string =>
   html.replace(REFERENCE, (reference) => `<span class="scripture-ref">${reference}</span>`);
+
+/**
+ * The same, over text already in the page: each reference in a text node under `root` is
+ * wrapped in place, so a window keeps "Mark 4:35–41" on one line whichever view drew it.
+ * Attributes, form fields and references already wrapped are left alone.
+ */
+export function keepReferencesIn(root: ParentNode): void {
+  const doc = (root as Node).ownerDocument ?? (root as Document);
+  const walker = doc.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
+  const found: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node as Text;
+    REFERENCE.lastIndex = 0;
+    if (!REFERENCE.test(text.data)) continue;
+    if (text.parentElement?.closest('.scripture-ref, textarea, script, style, option')) continue;
+    found.push(text);
+  }
+  for (const text of found) {
+    const parts = doc.createDocumentFragment();
+    let last = 0;
+    for (const match of text.data.matchAll(REFERENCE)) {
+      const at = match.index;
+      if (at > last) parts.append(text.data.slice(last, at));
+      const span = doc.createElement('span');
+      span.className = 'scripture-ref';
+      span.textContent = match[0];
+      parts.append(span);
+      last = at + match[0].length;
+    }
+    if (last < text.data.length) parts.append(text.data.slice(last));
+    text.replaceWith(parts);
+  }
+}

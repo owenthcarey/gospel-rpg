@@ -85,7 +85,7 @@ import type { GameState, Point, Settings } from '../game/types';
 import type { SlotSummary } from '../persistence/saves';
 import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
-import { keepReferences } from './references';
+import { keepReferences, keepReferencesIn } from './references';
 import { openingGuidance, personIdentity, personTitle, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
 import { itemArtwork, placeArt } from './item-art';
@@ -1802,6 +1802,7 @@ export class Interface {
     );
     if (previousWork) this.workObserver?.unobserve(previousWork);
     this.overlay.innerHTML = content;
+    keepReferencesIn(this.overlay);
     this.placeNotice();
     const workPanel = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
