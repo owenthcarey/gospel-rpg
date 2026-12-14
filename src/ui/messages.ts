@@ -1,5 +1,6 @@
 import { escapeHtml, icon } from './icons';
 import { TOAST_ICONS, type ToastKind } from './hud';
+import { keepReferences } from './references';
 
 interface GameMessage {
   text: string;
@@ -35,7 +36,7 @@ function speech(text: string): string {
   const match = SPOKEN.exec(text);
   return match
     ? `<span class="chat-name">${match[1]}:</span> <span class="chat-said">${escapeHtml(match[2]!)}</span>`
-    : escapeHtml(text);
+    : keepReferences(escapeHtml(text));
 }
 
 /** Session feedback stays available after its toast fades, without changing a saved journey. */

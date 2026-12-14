@@ -1097,7 +1097,7 @@ export class Interface {
     const held = this.heldNotice?.message === message && this.heldNotice.kind === kind;
     toast.dataset.held = String(held);
     toast.dataset.kind = kind;
-    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${esc(message)}</span>`;
+    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${keepReferences(esc(message))}</span>`;
     // Restart the ribbon animation when one notice replaces another.
     toast.hidden = true;
     void toast.offsetWidth;
