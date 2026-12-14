@@ -7,6 +7,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { FOREGROUND_SHARE, ScenerySightline } from '../../src/scene/environment/occlusion';
 import {
   BYSTANDER_TURN,
+  CONVERSATION_FRONT_ANGLE,
   CONVERSATION_SIDE_ANGLE,
   conversationAlpha,
   pastBystanders,
@@ -31,9 +32,9 @@ describe('The conversation camera', () => {
   });
 
   it('turns the least it can when one would stand in front of the other', () => {
-    // From every side, standing in line with the camera or nearly so.
+    // From every side, the traveler standing in line with the camera beyond Leah, or nearly so.
     for (let alpha = -Math.PI; alpha < Math.PI; alpha += 0.37)
-      for (const skew of [0, 0.15, -0.3, Math.PI, Math.PI - 0.2]) {
+      for (const skew of [0, 0.15, -0.3]) {
         const traveler = leah.add(
           new Vector3(Math.cos(alpha + skew), 0, Math.sin(alpha + skew)).scale(1.1),
         );
@@ -43,6 +44,25 @@ describe('The conversation camera', () => {
         const turn = Math.abs(wrap(turned - alpha));
         expect(turn).toBeLessThanOrEqual(CONVERSATION_SIDE_ANGLE + 1e-9);
         expect(turn).toBeCloseTo(CONVERSATION_SIDE_ANGLE - offLine(alpha, leah, traveler), 6);
+      }
+  });
+
+  /** Leah, nearer the camera than the traveler she spoke to, was framed from behind. */
+  it('never frames the speaker from behind, turning the least it can to see her face', () => {
+    for (let alpha = -Math.PI; alpha < Math.PI; alpha += 0.37)
+      for (const skew of [Math.PI, Math.PI - 0.2, Math.PI + 0.5, 2]) {
+        const traveler = leah.add(
+          new Vector3(Math.cos(alpha + skew), 0, Math.sin(alpha + skew)).scale(1.1),
+        );
+        const turned = conversationAlpha(alpha, leah, traveler);
+        const facing = Math.atan2(traveler.z - leah.z, traveler.x - leah.x);
+        const round = Math.abs(wrap(turned - facing));
+        expect(round).toBeCloseTo(CONVERSATION_FRONT_ANGLE, 6);
+        // From the side the camera was already on, and no further than to the speaker's profile.
+        expect(Math.abs(wrap(turned - alpha))).toBeCloseTo(
+          Math.abs(wrap(alpha - facing)) - CONVERSATION_FRONT_ANGLE,
+          6,
+        );
       }
   });
 

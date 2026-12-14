@@ -27,11 +27,14 @@ export function conversationAnchor(actor: Actor): Readonly<Vector3> | undefined 
 
 /** How far off the line between two people the conversation camera stays, at least. */
 export const CONVERSATION_SIDE_ANGLE = (60 * Math.PI) / 180;
+/** How far round from the speaker’s face the camera may stand: short of profile, as seen from above. */
+export const CONVERSATION_FRONT_ANGLE = (75 * Math.PI) / 180;
 
 /**
- * The orbit that frames two people talking. The camera stays where it was unless it looks
- * along the line between them, one standing in front of the other; then it turns the least
- * it can, staying on the same side, until both are seen.
+ * The orbit that frames two people talking, `a` speaking to `b`. The camera stays where it
+ * was while it sees the speaker's face and both people; otherwise it turns the least it can,
+ * staying on the same side, until the one is no longer in front of the other and the speaker
+ * is no longer seen from behind.
  */
 export function conversationAlpha(
   alpha: number,
@@ -41,12 +44,15 @@ export function conversationAlpha(
   const dx = b.x - a.x,
     dz = b.z - a.z;
   if (Math.hypot(dx, dz) < 0.3) return alpha;
-  // The camera sits at (cos alpha, sin alpha) from its target; the pair's line has no head.
+  // The camera sits at (cos alpha, sin alpha) from its target, and the speaker looks along
+  // the line to the listener: an orbit along that line sees the speaker's face.
   const line = Math.atan2(dz, dx);
-  let off = alpha - line;
-  off -= Math.PI * Math.round(off / Math.PI);
-  if (Math.abs(off) >= CONVERSATION_SIDE_ANGLE) return alpha;
-  return alpha + (off < 0 ? -1 : 1) * CONVERSATION_SIDE_ANGLE - off;
+  const off = Math.atan2(Math.sin(alpha - line), Math.cos(alpha - line)),
+    reach = Math.abs(off);
+  if (reach >= CONVERSATION_SIDE_ANGLE && reach <= CONVERSATION_FRONT_ANGLE) return alpha;
+  const bound =
+    reach < CONVERSATION_SIDE_ANGLE ? CONVERSATION_SIDE_ANGLE : CONVERSATION_FRONT_ANGLE;
+  return alpha + (off < 0 ? -1 : 1) * bound - off;
 }
 
 /** How near a line of sight to a face a bystander's body may come, in meters. */
