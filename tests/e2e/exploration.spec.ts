@@ -354,6 +354,7 @@ test('canvas dragging leaves work selected while a deliberate ground tap leaves 
 
 test('modal focus includes disclosures and the import control, while work remains nonmodal', async ({
   page,
+  isMobile,
 }) => {
   await ready(page, preparedSpring());
   await visit(page, 'channel-entry');
@@ -375,6 +376,11 @@ test('modal focus includes disclosures and the import control, while work remain
   await file.focus();
   await expect(file).toBeFocused();
   await page.keyboard.press('Tab');
+  // Without the desktop frame's Rest tab, Settings offers resting first.
+  if (isMobile) {
+    await expect(page.getByRole('button', { name: 'Rest for now', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
   await expect(
     page.getByRole('button', { name: 'Start a new journey…', exact: true }),
   ).toBeFocused();
