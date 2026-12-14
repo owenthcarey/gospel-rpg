@@ -61,20 +61,21 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
       { timeout: 30_000 },
     );
     await menu.getByRole('menuitem', { name: 'Pet Donkey', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text, {
-      timeout: 30_000,
-    });
     await reached;
+    // The pat reads in the chatbox, as an examine does, not as a notice.
+    await examined(page, CREATURE_TOUCH.donkey!.text);
     await expect(player).not.toHaveAttribute('transform', position!);
 
     // As with a person, hovering names the plain click and the plain click does it.
-    await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    // A second pat folds into the first line's count, as repeated game messages do.
+    const pat = page.locator('.chat-log li').last();
     const [, hx, hy] = (await canvas.getAttribute('data-nearest-animal'))!.split(' ').map(Number);
     await page.mouse.move(hx! + 3, hy! + 3);
     await page.mouse.move(hx!, hy!);
     await expect(page.locator('.world-action-hint')).toHaveText('Pet Donkey');
     await page.mouse.click(hx!, hy!);
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text);
+    await expect(pat.locator('.chat-repeat')).toHaveText('(×2)', { timeout: 30_000 });
+    await expect(pat).toContainText(CREATURE_TOUCH.donkey!.text);
   }
 
   // Reduce motion holds every animal where it stands, and takes the gulls out of the sky
@@ -141,9 +142,10 @@ test('a cat keeps its place by the bakehouse oven and lets itself be stroked', a
     await examined(page, sceneryExamine('cat')!.text);
     await page.mouse.click(x!, y!, { button: 'right' });
     await menu.getByRole('menuitem', { name: 'Pet Cat', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.cat!.text, {
+    await expect(page.locator('.chat-log li').last()).toContainText(CREATURE_TOUCH.cat!.text, {
       timeout: 30_000,
     });
+    await examined(page, CREATURE_TOUCH.cat!.text);
     // And it answers.
     await expect(call).toHaveText(CREATURE_CALLS.cat!.answer!);
   }

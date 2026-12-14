@@ -1352,7 +1352,7 @@ export class World {
     const touch = animal && CREATURE_TOUCH[animal];
     if (!at || !touch) return;
     if (distance(this.position, at) > 2.6) {
-      this.callbacks.notice('It has wandered off.');
+      (this.callbacks.examined ?? this.callbacks.notice)('It has wandered off.');
       return;
     }
     this.face(at);
@@ -1363,7 +1363,8 @@ export class World {
       // Stoop for the small ones; a donkey's nose is at hand height.
       this.emote(animal === 'donkey' ? 'Use' : 'PickUp');
     }
-    this.callbacks.notice(touch.text);
+    // A pat is a game message, read in the chatbox as an examine is, not a notice.
+    (this.callbacks.examined ?? this.callbacks.notice)(touch.text);
   }
   /** `quiet` leaves an unreachable click on open water unanswered, as the classic client does. */
   walkTo(target: Point, quiet = false): boolean {
