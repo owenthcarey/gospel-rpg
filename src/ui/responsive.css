@@ -536,7 +536,7 @@
   }
   :root .controls-list > div {
     gap: 16px;
-    font-size: 13px;
+    font-size: 12px;
   }
   :root .controls-list dt {
     max-width: 45%;

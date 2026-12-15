@@ -152,9 +152,16 @@ test('phone pixel text keeps to sizes its face draws at two or three screen pixe
   await page.locator('.toolbar [data-action="settings"]').click();
   await expect(page.locator('.soundtrack-note')).toBeVisible();
   expect(await offGrid(page, true), 'settings').toEqual([]);
+  await page.locator('#overlay [data-action="help"]').click();
+  await expect(page.locator('.controls-list')).toBeVisible();
+  expect(await offGrid(page, true), 'controls').toEqual([]);
   await open(page, 'v5-interrupted-roof');
   await expect(page.locator('.scene-pause')).toBeVisible();
   expect(await offGrid(page, true), 'scene').toEqual([]);
+  await open(page, 'v2-complete-prelude');
+  await page.locator('#nearby-action').click();
+  await expect(page.locator('.dialogue-choices button').first()).toBeVisible();
+  expect(await offGrid(page, true), 'story dialogue').toEqual([]);
 });
 
 /** A person's long last note once wrapped back under their chathead, out of line with the rest. */

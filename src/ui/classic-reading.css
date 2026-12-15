@@ -452,7 +452,7 @@
   :root .dialogue-choices button,
   :root .conversation-overlay .dialogue-choices button {
     min-height: 44px;
-    font-size: 15px;
+    font-size: 16px;
     padding: 8px;
   }
 }
