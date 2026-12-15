@@ -45,3 +45,34 @@ test('keyboard rings on the frame’s edge controls stay whole on screen', async
     expect(ring.bottom, `${name} bottom`).toBeLessThanOrEqual(800);
   }
 });
+
+/** The map's destination list scrolls, and cut away all but the lower edge of a row's ring. */
+test('a destination row’s keyboard ring stays whole within its scrolling list', async ({
+  page,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  const rows = await list.locator('button').all();
+  expect(rows.length).toBeGreaterThan(2);
+  for (const row of rows.slice(0, 4)) {
+    await page.keyboard.press('Shift');
+    await row.focus();
+    const ring = await row.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const box = node.getBoundingClientRect();
+      const edges = node.closest('.map-destinations')!.getBoundingClientRect();
+      return {
+        shown: node.matches(':focus-visible') && style.outlineStyle !== 'none',
+        inside:
+          box.left - reach >= edges.left - 0.5 &&
+          box.right + reach <= edges.right + 0.5 &&
+          box.top - reach >= edges.top - 0.5,
+      };
+    });
+    expect(ring.shown).toBe(true);
+    expect(ring.inside).toBe(true);
+  }
+});

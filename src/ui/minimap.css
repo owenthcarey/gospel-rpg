@@ -178,6 +178,11 @@
     min-height: 44px;
   }
 }
+/* The list scrolls within its window, so a row's keyboard ring is drawn just inside the row;
+   outside it, the list's edges cut away all but the ring's lower edge. */
+:root .map-destinations button:focus-visible {
+  outline-offset: -3px;
+}
 /* The tracked story's next stop stands out in the list as its ring does on the map. */
 :root .map-destinations button.next-stop {
   background-color: rgba(255, 243, 168, 0.28);

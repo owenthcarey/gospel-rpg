@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## A map destination's keyboard ring kept whole · 2026-12-14
+
+The local map's destination list scrolls inside its window. A row's keyboard ring, drawn 3px outside the row, was cut away by the list's edges, leaving only a thin line under the focused row. The ring is now drawn 3px inside each row. `tests/e2e/focus-ring.spec.ts` focuses the first rows on desktop and phone and keeps each ring within the list. It failed on both before the change.
+
 ## The title's quiet-adventure line wraps with its leaf · 2026-12-14
 
 At 320px the title's "A quiet adventure · Explore at your own pace" wrapped as one flex item, and its leaf icon stood apart at the card's left beside the second line. The line now runs as text: the leaf leads the first line, and each phrase keeps whole ("A quiet adventure ·" then "Explore at your own pace"). At 390px and on desktop it still sits on one line. `tests/e2e/title-meta.spec.ts` checks this at 320px.
