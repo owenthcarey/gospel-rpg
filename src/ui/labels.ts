@@ -52,6 +52,13 @@ export function arrangeLabels(
   height: number,
   /** Space kept clear where a name can go elsewhere, but given up before the name is lost. */
   preferClear: readonly LabelBox[] = [],
+  /**
+   * Space a name never crosses, such as a line said aloud: a name with nowhere else to go waits
+   * hidden until the line fades rather than writing over it. A focused name only prefers it
+   * clear, as it does preferClear, so keyboard focus is never lost to a passing line. A line's
+   * owner, the name it is said above, keeps its place beneath it.
+   */
+  giveWay: readonly (LabelBox & { owner?: string })[] = [],
 ): ScreenLabel[] {
   const occupied = [...reserved],
     result = new Map<string, ScreenLabel>();
@@ -90,7 +97,10 @@ export function arrangeLabels(
           if (place(y)) return true;
         return false;
       };
-      if (!fit(preferClear) && preferClear.length) fit([]);
+      const lines = giveWay.filter(({ owner }) => owner !== label.id),
+        kept = label.focused ? [] : lines,
+        preferred = label.focused ? [...preferClear, ...lines] : preferClear;
+      if (!fit([...kept, ...preferred]) && preferred.length) fit(kept);
     }
     result.set(label.id, placement);
   }

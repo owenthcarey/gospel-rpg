@@ -408,6 +408,8 @@ export class Interface {
   });
   private overheadNodes = new Map<string, HTMLElement>();
   private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
+  /** Where each neighbor's remark stood last frame, which other names give way to. */
+  private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
@@ -1007,6 +1009,7 @@ export class Interface {
         ? [point]
         : [];
     });
+    const fine = !!globalThis.matchMedia?.('(pointer: fine)').matches;
     const placed = arrangeLabels(
       measureLabels(
         labels.map((label) => {
@@ -1028,9 +1031,8 @@ export class Interface {
       this.root.clientWidth,
       height,
       // Phones keep their names where they stand: touch markers there must not shuffle.
-      globalThis.matchMedia?.('(pointer: fine)').matches
-        ? [...travelerClearance(head), ...this.spokenBounds()]
-        : [],
+      fine ? travelerClearance(head) : [],
+      fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
     );
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
@@ -1539,10 +1541,12 @@ export class Interface {
       if (!speaking.has(id)) {
         node.remove();
         this.overheadNodes.delete(id);
+        this.remarkBoxes.delete(id);
       }
     for (const line of lines) {
       const label = placed.find(({ id }) => id === line.id);
       const anchor = this.labelNodes.get(line.id);
+      this.remarkBoxes.delete(line.id);
       if (!label || !anchor) continue;
       let node = this.overheadNodes.get(line.id);
       if (!node) {
@@ -1562,6 +1566,14 @@ export class Interface {
       // A remark that would run under a panel steps aside to be read whole, as names do.
       const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
       node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;
+      if (label.visible)
+        this.remarkBoxes.set(line.id, {
+          left: x - size.width / 2,
+          right: x + size.width / 2,
+          top: foot - size.height,
+          bottom: foot,
+          owner: line.id,
+        });
     }
   }
   /** Walking about with nothing open: the only time overhead words are shown. */

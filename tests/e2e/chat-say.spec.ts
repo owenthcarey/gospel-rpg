@@ -95,3 +95,94 @@ test('names nearby step clear of what the traveler says overhead', async ({ page
     )
     .toEqual([]);
 });
+
+/**
+ * A long line said where the traveler stood beside the Familiar shore ran straight through that
+ * place's name: the name gave up its clearance and both were written over each other.
+ */
+test('a name steps clear of a line said aloud rather than writing over it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The chat line belongs to the desktop frame');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.keyboard.press('Enter');
+  await page.keyboard.type(
+    'Peace to this house and to all who live here, may the lamp burn long tonight ok',
+  );
+  await page.keyboard.press('Enter');
+  const speech = page.locator('.traveler-speech');
+  await expect(speech).toBeVisible();
+  const crossing = () =>
+    page.evaluate(() => {
+      const line = document.querySelector('.traveler-speech')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.world-label')]
+        .filter((label) => !label.hidden && label.checkVisibility())
+        .filter((label) => {
+          const box = label.getBoundingClientRect();
+          return (
+            box.left < line.right &&
+            box.right > line.left &&
+            box.top < line.bottom &&
+            box.bottom > line.top
+          );
+        })
+        .map((label) => label.textContent!.trim());
+    });
+  // Over the whole life of the line, as the labels settle frame by frame.
+  for (let check = 0; check < 6; check++) {
+    expect(await crossing()).toEqual([]);
+    await page.waitForTimeout(250);
+  }
+  // Once the line fades, the name is where it stood.
+  await expect(speech).toBeHidden({ timeout: 8000 });
+  await expect(page.locator('.world-label', { hasText: 'Familiar shore' })).toBeVisible();
+});
+
+/**
+ * Neighbors' remarks were placed above their own names after every name had settled, so Miriam's
+ * "Bread, warm from the oven!" ran through the Familiar shore's name beneath her stall.
+ */
+test('no overhead remark is written across a name', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones keep their names where they stand');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const crossings = new Set<string>();
+  let heard = 0;
+  // Long enough for the neighbors here to take their turns.
+  for (let sample = 0; sample < 50; sample++) {
+    const found = await page.evaluate(() => {
+      const lines = [...document.querySelectorAll<HTMLElement>('.overhead-line')].filter(
+        (line) => !line.hidden && line.checkVisibility() && line.textContent!.trim(),
+      );
+      const names = [...document.querySelectorAll<HTMLElement>('.world-label')].filter(
+        (name) => !name.hidden && name.checkVisibility(),
+      );
+      const crossing = lines.flatMap((line) => {
+        const said = line.getBoundingClientRect();
+        return names
+          .filter((name) => {
+            const box = name.getBoundingClientRect();
+            return (
+              box.left < said.right &&
+              box.right > said.left &&
+              box.top < said.bottom &&
+              box.bottom > said.top
+            );
+          })
+          .map((name) => `${line.textContent} × ${name.textContent!.trim()}`);
+      });
+      return { crossing, heard: lines.length };
+    });
+    found.crossing.forEach((crossing) => crossings.add(crossing));
+    heard += found.heard;
+    await page.waitForTimeout(300);
+  }
+  expect(heard).toBeGreaterThan(0);
+  expect([...crossings]).toEqual([]);
+});

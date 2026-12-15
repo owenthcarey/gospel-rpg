@@ -62,3 +62,72 @@ describe('a name with nowhere else to go', () => {
     expect(placed.y).toBe(500);
   });
 });
+
+describe('a name beneath a line said aloud', () => {
+  // The traveler's line across the head, and a wide place name standing right where it is said.
+  const speech = { left: 431, right: 913, top: 367, bottom: 379 };
+  const place: SizedLabel = {
+    id: 'familiar-shore',
+    x: 671,
+    y: 398,
+    visible: true,
+    priority: 4,
+    width: 104,
+    height: 26,
+  };
+  // Neighbors' names just above and below leave the place name only its own spot.
+  const neighbors = [
+    { left: 560, right: 780, top: 300, bottom: 367 },
+    { left: 560, right: 780, top: 403, bottom: 470 },
+  ];
+  it('waits hidden rather than writing over the line', () => {
+    const [placed] = arrangeLabels([place], neighbors, 1280, 800, [], [speech]);
+    expect(placed!.visible).toBe(false);
+  });
+  it('steps clear of the line where it can', () => {
+    const [placed] = arrangeLabels([place], [], 1280, 800, [], [speech]);
+    expect(placed!.visible).toBe(true);
+    const box = {
+      left: placed!.x - place.width / 2,
+      right: placed!.x + place.width / 2,
+      top: placed!.y - place.height,
+      bottom: placed!.y,
+    };
+    expect(overlaps(box, speech)).toBe(false);
+  });
+  it('keeps a focused name, so the keyboard does not lose it to a passing line', () => {
+    const [placed] = arrangeLabels(
+      [{ ...place, focused: true }],
+      neighbors,
+      1280,
+      800,
+      [],
+      [speech],
+    );
+    expect(placed!.visible).toBe(true);
+  });
+});
+
+describe('a name beneath its own remark', () => {
+  it('keeps its place under what its neighbor says, while other names give way', () => {
+    const remark = { left: 520, right: 760, top: 300, bottom: 316, owner: 'miriam' };
+    const speaker: SizedLabel = {
+      id: 'miriam',
+      x: 640,
+      // Close enough beneath that any other name would have to step away.
+      y: 330,
+      visible: true,
+      priority: 3,
+      width: 60,
+      height: 16,
+    };
+    const crossing = { ...speaker, id: 'well', x: 600, y: 316 };
+    const placed = arrangeLabels([speaker, crossing], [], 1280, 800, [], [remark]);
+    expect(placed[0]).toMatchObject({ x: 640, y: 330, visible: true });
+    const well = placed[1]!;
+    expect(well.visible).toBe(true);
+    expect(
+      overlaps({ left: well.x - 30, right: well.x + 30, top: well.y - 16, bottom: well.y }, remark),
+    ).toBe(false);
+  });
+});
