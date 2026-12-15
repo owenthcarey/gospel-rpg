@@ -402,3 +402,48 @@ test('a lone prompt to continue stands centred in its band', async ({ page }) =>
   });
   expect(sides).toBeLessThanOrEqual(2);
 });
+
+/**
+ * The story's narration spoke from the left of the same box in which every person's words stand
+ * centred, kept to 18px when large reading raised a person's to 24, and on a phone its answers
+ * were smaller than a person's.
+ */
+test('a story’s narration reads as every line of the dialogue does', async ({ page }, info) => {
+  const save = await readFile('tests/fixtures/saves/v4-complete-episode.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const text = page.locator('.dialogue-overlay .dialogue-text');
+  await expect(text).toBeVisible();
+  await expect(page.locator('.dialogue-overlay')).not.toHaveClass(/conversation-overlay/);
+  const read = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('.dialogue-main')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('#dialogue-speaker')!);
+      const title = range.getBoundingClientRect();
+      const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+      return {
+        align: style('.dialogue-text').textAlign,
+        // The title's middle against the speech's: off by no more than a pixel.
+        off: Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2),
+        speech: style('.dialogue-text').fontSize,
+        answer: style('.dialogue-choices button').fontSize,
+      };
+    });
+  if (info.project.name === 'mobile-chromium') {
+    const phone = await read();
+    expect(phone.answer).toBe(phone.speech);
+    return;
+  }
+  expect(await read()).toMatchObject({ align: 'center', speech: '18px' });
+  expect((await read()).off).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  await expect(text).toBeVisible();
+  expect(await read()).toMatchObject({ align: 'center', speech: '24px' });
+});

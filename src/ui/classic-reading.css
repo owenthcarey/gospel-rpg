@@ -452,7 +452,8 @@
   :root .dialogue-choices button,
   :root .conversation-overlay .dialogue-choices button {
     min-height: 44px;
-    font-size: 16px;
+    /* A story's answers are read at its speech's size, as a neighbour's are. */
+    font-size: 18px;
     padding: 8px;
   }
 }

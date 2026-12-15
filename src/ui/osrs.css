@@ -1599,9 +1599,13 @@
   text-decoration-thickness: 0.0834em;
 }
 
-/* Large reading steps conversation speech up to the next crisp size where there is room. */
+/* Large reading steps conversation speech, and the story's narration in the same box, up to
+   the next crisp size where there is room. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-text:not(.scripture) {
+  :root[data-text-size='large']
+    #ui
+    :is(.conversation-overlay, .dialogue-overlay)
+    .dialogue-text:not(.scripture) {
     font-size: 24px;
     line-height: 1.25;
   }
@@ -2137,14 +2141,20 @@
    Scripture keeps its reading alignment. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   /* Centred over the whole speech, not just the space left of the buttons. Large text keeps
-     the flowing header, where a long subtitle could otherwise reach the buttons. */
-  :root:not([data-text-size='large']) #ui .conversation-overlay .dialogue-main header {
+     the flowing header, where a long subtitle could otherwise reach the buttons. The story's
+     narration is a message in the same box, and its lines stand centred too, as every line of
+     the classic chat dialogue does; the Scripture keeps its own setting. */
+  :root:not([data-text-size='large'])
+    #ui
+    :is(.conversation-overlay, .dialogue-overlay)
+    .dialogue-main
+    header {
     position: relative;
     min-height: 44px;
   }
   :root:not([data-text-size='large'])
     #ui
-    .conversation-overlay
+    :is(.conversation-overlay, .dialogue-overlay)
     .dialogue-main
     header
     > div:first-child {
@@ -2152,19 +2162,28 @@
     inset: 0 0 auto;
     pointer-events: none;
   }
+  /* A narration's title keeps clear of the close button beside it. */
   :root:not([data-text-size='large'])
     #ui
-    .conversation-overlay
+    .dialogue-overlay:not(.conversation-overlay)
+    .dialogue-main
+    header
+    > div:first-child {
+    padding-inline: 48px;
+  }
+  :root:not([data-text-size='large'])
+    #ui
+    :is(.conversation-overlay, .dialogue-overlay)
     .dialogue-main
     header
     > button:first-of-type {
     margin-left: auto;
   }
-  :root #ui .conversation-overlay .dialogue-main header > div:first-child {
+  :root #ui :is(.conversation-overlay, .dialogue-overlay) .dialogue-main header > div:first-child {
     flex: 1 1 auto;
     text-align: center;
   }
-  :root #ui .conversation-overlay .dialogue-text:not(.scripture) {
+  :root #ui :is(.conversation-overlay, .dialogue-overlay) .dialogue-text:not(.scripture) {
     text-align: center;
   }
 }
