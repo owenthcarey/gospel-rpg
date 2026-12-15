@@ -414,6 +414,10 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 On a slow phone, switching the tracked story from an open, scrolled quest card could lose the reader's place. The old notice left before the new one arrived, so the card grew for a moment. The browser clamped its scroll to the taller card's end, then clamped it again for the card's new, shorter words, and the place never came back when the new notice shrank the card. At 320×568 under 6× CPU throttling the place fell from 318 to 229, with 279 reachable. CI's phone run failed the same way once the card's text grew to 12px. The card now holds the reader's place through these changes until the reader scrolls it themselves (wheel, touch, pointer, or a scrolling key). `tests/e2e/quest-focus.spec.ts` runs the story switch at 6× throttling on the phone project. It fails without the fix.
 
+## The quest card's foot keeps its two links apart · 2026-12-15
+
+On a desktop, "Choose a story" and "Show steps" sat 10px apart at the left of the quest card's foot and read as one phrase. The steps toggle now floats to the card's right text edge, under the story count, whether the card is open or closed. On phones up to 640px, the open card pinned "Choose a story" to the bottom-right, where the toggle now sits, so the two overlapped. It also sat 6px above the toggle. It now pins to the bottom-left at the text edge, on the toggle's line, matching the closed phone card. Checked at 1280×800 in both text sizes, and at 1024×768, 768×1024, 844×390, 640×900, 390×844 and 320×568. `tests/e2e/quest-focus.spec.ts` checks the toggle's edge, its line and that the links don't overlap, open and closed, on both projects.
+
 ## The title's footnote at a size its face draws on phones · 2026-12-15
 
 The title screen's footnote ("Four Gospel chapters: Luke 5:1–11, …") was set at 10px on phones, crisp on neither 2× nor 3× screens. It now takes 12px. At 320×568 the title card already scrolled, and the footnote adds 28px to it. `tests/e2e/type-sizes.spec.ts` now checks the title screen first on the phone project.

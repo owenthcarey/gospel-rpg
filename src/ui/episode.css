@@ -560,6 +560,13 @@
     font-size: 12px;
     min-height: 40px;
   }
+  /* Open, the card's foot keeps the order it has closed: the story choice at the text's left
+     edge and the steps toggle at its right, on one line. */
+  :root .quest-card.objective-expanded > .compact-journal {
+    left: 12px;
+    right: auto;
+    bottom: 6px;
+  }
   :root .quest-track {
     width: 52%;
   }

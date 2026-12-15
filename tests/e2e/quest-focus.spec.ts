@@ -135,3 +135,40 @@ test('quest shortcut replacement respects a later toolbar focus choice before it
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('village');
 });
+
+/**
+ * “Choose a story” and “Show steps” once sat ten pixels apart at the card's foot and read as one
+ * phrase. The toggle keeps to the card's far edge, under the story count, open or closed, and a
+ * phone's open card keeps the choice to the left of its foot, as the closed card does.
+ */
+test('the steps toggle keeps to the quest card’s far edge, apart from the story choice', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const toggle = page.locator('.quest-card .objective-toggle');
+  const place = () =>
+    page.evaluate(() => {
+      const box = (selector: string) =>
+        document.querySelector(`.quest-card ${selector}`)!.getBoundingClientRect();
+      return {
+        toggle: Math.round(box('.objective-toggle').right),
+        count: Math.round(box('.quest-count').right),
+        top: Math.round(box('.objective-toggle').top - box('.quest-story-selector').top),
+        inside: box('.objective-toggle').bottom <= box('').bottom,
+        apart:
+          box('.quest-story-selector').right <= box('.objective-toggle').left ||
+          box('.quest-story-selector').bottom <= box('.objective-toggle').top,
+      };
+    });
+  await expect(toggle).toHaveText(/Show steps/);
+  expect(await place()).toMatchObject({ top: 0, inside: true, apart: true });
+  expect((await place()).toggle).toBe((await place()).count);
+  await toggle.click();
+  await expect(toggle).toHaveText(/Hide steps/);
+  // A phone's open card once laid the story choice over the toggle at its foot.
+  expect(await place()).toMatchObject({ inside: true, apart: true });
+  expect((await place()).toggle).toBe((await place()).count);
+});

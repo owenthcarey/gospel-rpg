@@ -16,6 +16,12 @@
   min-height: 36px;
   margin-top: 4px;
 }
+/* Beside "Choose a story" the toggle read as one phrase with it, so it keeps to the card's far
+   edge, open or closed, under the story count. A phone's card is a grid and places it there. */
+#ui .quest-card > .objective-toggle {
+  float: right;
+  margin: 0;
+}
 .quest-card .compact-journal {
   display: inline-flex;
 }
