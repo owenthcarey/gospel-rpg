@@ -8,6 +8,24 @@ import { Constants } from '@babylonjs/core/Engines/constants';
 import type { Scene } from '@babylonjs/core/scene';
 import type { EnvironmentProfile } from '../../content/environment';
 
+/**
+ * The sun is a flat disc with a crisp rim, as the dome's banded clouds are flat: the cosine of
+ * its radius for a disc of 1 is SUN_RIM - SUN_RIM_PER_DISC, and it shades from sky to sun over
+ * SUN_RIM_SOFTNESS either side of that, about one pixel at the game's fields of view, rather
+ * than over half its radius as a soft glow.
+ */
+export const SUN_RIM = 0.9997;
+export const SUN_RIM_PER_DISC = 0.000125;
+export const SUN_RIM_SOFTNESS = 0.00002;
+/** How much of a sky point is sun, from the cosine of its angle to the sun's centre. */
+export function sunCover(toward: number, disc: number): number {
+  if (disc < 0.001) return 0;
+  const rim = SUN_RIM - disc * SUN_RIM_PER_DISC;
+  const t = Math.min(1, Math.max(0, (toward - (rim - SUN_RIM_SOFTNESS)) / (2 * SUN_RIM_SOFTNESS)));
+  return t * t * (3 - 2 * t);
+}
+const glsl = (value: number) => value.toFixed(6);
+
 const vertexSource = `
 precision highp float;
 attribute vec3 position;
@@ -69,7 +87,8 @@ void main(void) {
   // The horizon band and everything below it dissolve into the scene fog.
   color = mix(color, fogColor, smoothstep(0.1, -0.03, d.y));
   // The disc sits in front of the haze so a low sun still reads warm and bright.
-  float sun = smoothstep(0.99955 - disc * 0.00025, 0.99985, toward) * step(0.001, disc);
+  float rim = ${glsl(SUN_RIM)} - disc * ${glsl(SUN_RIM_PER_DISC)};
+  float sun = smoothstep(rim - ${glsl(SUN_RIM_SOFTNESS)}, rim + ${glsl(SUN_RIM_SOFTNESS)}, toward) * step(0.001, disc);
   color = mix(color, sunColor, sun * (1.0 - cover * 0.5) * step(-0.01, d.y));
   gl_FragColor = vec4(linearOutput > 0.5 ? pow(max(color, 0.0), vec3(2.2)) : min(color, 1.0), 1.0);
 }`;
