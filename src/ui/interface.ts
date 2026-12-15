@@ -1810,7 +1810,7 @@ export class Interface {
   /** The classic completion scroll: a passing celebration that never takes focus or input. */
   storyComplete(title: string, points: number): void {
     this.messageHistory.add(`Congratulations, you’ve completed a story: ${title}!`, 'memory', true);
-    this.drop('journal', '+1 Story point');
+    this.drop('scroll', '+1 Story point');
     this.renderChat();
     this.root.querySelector('.story-scroll')?.remove();
     const scroll = document.createElement('section');

@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story point rises with its own scroll icon · 2026-12-15
+
+When a story was completed, the two gain drops beside the orbs, "+1 Memory" and "+1 Story point", both rose with the journal icon. They looked like two drops of the same kind, though a classic drop shows the icon of what was gained. A story point now rises with the new pixel scroll, the reward art on the congratulations scroll, and a memory keeps the journal. `tests/e2e/story-scroll.spec.ts` records each drop's icon as it arrives and holds the journal then the scroll. With the story point set back to the journal, the assertion fails. Both projects pass.
+
 ## The congratulations scroll shows its reward as a pixel item · 2026-12-15
 
 The scroll that unrolls when a story is completed drew its reward as the thin line icon used for buttons. Every other reward and tab in the frame is a pixel-art item sprite, so the line drawing looked borrowed from another interface. A new 16-cell `scroll` glyph in `src/ui/pixel-icons.ts` draws a parchment scroll with rolled ends, three lines of writing and a red ribbon seal. Like the tab icons, it gets the shared black outline and shadow pixel. The scroll shows it at 48 px, three screen pixels to each glyph pixel. Completing Ezra's story at 1440×900 and on a phone, the scroll shows the sprite crisp beside "You are awarded". `tests/e2e/story-scroll.spec.ts` now holds that the scroll's art is a pixel icon and not a line icon. The pixel-icon grid test covers the new glyph's palette.
