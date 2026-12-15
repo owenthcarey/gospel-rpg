@@ -378,6 +378,18 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## A Gospel figure's note in the journal · 2026-12-14
+
+The journal's People page told Jesus, James and John apart from the neighbors with "Gospel figure · Traveler conversations are dramatized.", yet only Simon talks with the traveler: Jesus is never given invented speech, and James and John are watched and introduced by narration. Their note now reads "Met through narration and Scripture, never invented words." `tests/unit/life.test.ts` checks each person's note.
+
+## Windows clear of the minimap and tabs · 2026-12-14
+
+In the desktop frame a 900px window stood centered over the whole screen, so at 1280px the journal covered the run orb's energy and at 1100px the minimap itself; every window's foot also lay over the top of the tab row. In the world they now keep 226px from the right and 57px from the foot, centered where there is room and narrowed only where there is not. The title and the narrated accounts, which have no minimap, keep their windows centered. `tests/e2e/window-clearance.spec.ts` checks 1100, 1280 and 1600px and the title.
+
+## A scene's reading ends on a whole line · 2026-12-14
+
+On a phone a Gospel scene's reading ran out through the middle of the Scripture's first line, its letters sliced just above the "Scripture below" cue. The reading now shortens by less than a line so its fold falls between two lines; the panel grows a few pixels shorter and the world above it a few taller. It refits when the scene changes, settles after rising in, the screen turns or a description opens. `tests/unit/reading-fold.test.ts` checks the measure; `tests/e2e/scene-fold.spec.ts` checks two accounts upright, held wide and upright again.
+
 ## A pat in the chatbox · 2026-12-14
 
 Petting an animal wrote its line in the chatbox and also popped it up as a notice at the top of the desktop frame. It now reads as an examine does: in the chatbox alone where the frame shows one, as a notice elsewhere. A second pat folds into the first line as "(×2)". `tests/e2e/wildlife.spec.ts` checks both pats.
