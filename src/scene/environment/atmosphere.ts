@@ -48,6 +48,18 @@ function spriteTexture(scene: Scene): RawTexture {
 /** Puffs a hearth sends up each second: a few solid ones, not a haze of many faint ones. */
 const smokeRate = (low: boolean) => (low ? 1.3 : 1.6);
 
+/** The longest a falling drop may draw, as a share of the shorter side of the view. */
+export const DROP_SPAN = 0.06;
+/**
+ * The scale that keeps a drop of this world length, this far in front of the camera, within the
+ * cap: rain that falls right past a close camera otherwise swells into a long pale shard across
+ * the view instead of a streak. 1 leaves the drop as it is.
+ */
+export function dropScale(length: number, depth: number, focal: number, shorter: number): number {
+  if (!(depth > 0) || !(length > 0) || !(focal > 0)) return 1;
+  return Math.min(1, (DROP_SPAN * shorter * depth) / (focal * length));
+}
+
 const AMBIENT: Record<AmbientParticles, AmbientDefinition> = {
   motes: {
     capacity: 90,
@@ -359,7 +371,30 @@ export class Atmosphere {
     // Scene consumes queued camera input before this callback; pose once for the view it draws.
     this.renderObserver = scene.onBeforeRenderObservable.add(() => {
       if (this.flock && !this.reduced) this.flock.pose(this.time, this.flockCenter);
+      this.keepDropsSmall();
     });
+  }
+  /** Drops that fall right past the camera shrink to a streak rather than draw as long shards. */
+  private keepDropsSmall(): void {
+    const camera = this.scene.activeCamera;
+    if (!camera) return;
+    const weather = [this.ambient.get('rain'), this.ambient.get('spray')].filter(
+      (system): system is ParticleSystem => !!system,
+    );
+    if (!weather.length) return;
+    const view = camera.getViewMatrix().m,
+      engine = this.scene.getEngine(),
+      height = engine.getRenderHeight(true),
+      shorter = Math.min(engine.getRenderWidth(true), height),
+      focal = (height * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2,
+      sign = this.scene.useRightHandedSystem ? -1 : 1;
+    for (const system of weather)
+      for (const drop of system.particles) {
+        const { x, y, z } = drop.position;
+        const depth = (x * view[2]! + y * view[6]! + z * view[10]! + view[14]!) * sign;
+        // Shrinking only ever narrows a drop as it falls nearer; it is born afresh at full size.
+        drop.size *= dropScale(drop.size * Math.max(1, drop.scale.y), depth, focal, shorter);
+      }
   }
   setProfile(profile: EnvironmentProfile): void {
     this.profile = profile;

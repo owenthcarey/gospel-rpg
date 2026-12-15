@@ -6,8 +6,8 @@ import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Viewport } from '@babylonjs/core/Maths/math.viewport';
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 import { Constants } from '@babylonjs/core/Engines/constants';
-import { Atmosphere } from '../../src/scene/environment/atmosphere';
-import { environmentFor } from '../../src/content/environment';
+import { Atmosphere, DROP_SPAN, dropScale } from '../../src/scene/environment/atmosphere';
+import { environmentFor, stormProfile } from '../../src/content/environment';
 
 function studio(width = 1280, height = 720, completeRawSprite = false) {
   const engine = new NullEngine({
@@ -418,6 +418,57 @@ describe('hearth smoke', () => {
         sizes = s.getSizeGradients()!,
         swollen = ((s.minSize + s.maxSize) / 2) * sizes[sizes.length - 1]!.factor1;
       expect(rise / s.emitRate).toBeGreaterThanOrEqual(swollen);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
+  });
+});
+
+describe('storm rain', () => {
+  it('caps how long a drop may draw, and leaves a distant drop as it is', () => {
+    // A 0.6 m drop two metres from a 900-pixel focal camera would draw 270 px long.
+    const near = dropScale(0.6, 2, 900, 800);
+    expect((900 * 0.6 * near) / 2).toBeCloseTo(DROP_SPAN * 800, 5);
+    expect(dropScale(0.6, 40, 900, 800)).toBe(1);
+    expect(dropScale(0.6, 0, 900, 800)).toBe(1);
+    expect(dropScale(0.6, -3, 900, 800)).toBe(1);
+  });
+
+  it('draws a drop falling right past a close camera as a streak, never a long shard', async () => {
+    const { engine, scene, camera, atmosphere } = studio(1280, 720, true);
+    try {
+      scene.useConstantAnimationDeltaTime = true;
+      atmosphere.setProfile(stormProfile);
+      atmosphere.setIntensity(1);
+      await scene.whenReadyAsync();
+      // The camera stands inside the downpour, as the storm's close shots do.
+      camera.setTarget(new Vector3(0, 9, 0));
+      camera.radius = 2.5;
+      const rain = scene.particleSystems.find((system) => system.name === 'ambient-rain');
+      expect(rain).toBeInstanceOf(ParticleSystem);
+      const drops = rain as ParticleSystem;
+      let longest = 0,
+        seen = 0;
+      // Runs after the atmosphere's own check, before the drops are drawn.
+      const review = scene.onBeforeRenderObservable.add(() => {
+        const view = camera.getViewMatrix().m,
+          focal = (720 * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2;
+        for (const drop of drops.particles) {
+          const { x, y, z } = drop.position;
+          const depth = x * view[2]! + y * view[6]! + z * view[10]! + view[14]!;
+          if (depth <= camera.minZ) continue;
+          seen++;
+          longest = Math.max(longest, (focal * drop.size * drop.scale.y) / depth);
+        }
+      });
+      for (let frame = 0; frame < 30; frame++) {
+        atmosphere.tick(0.016, true);
+        scene.render();
+      }
+      scene.onBeforeRenderObservable.remove(review);
+      expect(seen).toBeGreaterThan(50);
+      expect(longest).toBeLessThanOrEqual(DROP_SPAN * 720 + 1e-6);
     } finally {
       scene.dispose();
       engine.dispose();
