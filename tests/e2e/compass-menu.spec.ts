@@ -113,3 +113,33 @@ test('the compass sets its N clear of the needle', async ({ page }) => {
   // A bitmap face turned through any angle blurs; the one turning letter is drawn as outlines.
   expect(shapes.face).not.toContain('Way Pixel');
 });
+
+/** Under a mouse a menu of short entries stood 170px wide, empty stone right of "Walk here". */
+test('a menu is as wide as its widest line', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger keeps the wider target');
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  const menu = page.locator('.world-option-menu:not([hidden])');
+  const spare = () =>
+    menu.evaluate((node) => {
+      const range = document.createRange();
+      const widest = Math.max(
+        ...[...node.children].map((line) => {
+          range.selectNodeContents(line);
+          return range.getBoundingClientRect().width;
+        }),
+      );
+      return node.getBoundingClientRect().width - widest;
+    });
+  // Open ground offers only Walk here and Cancel under the title.
+  await page.mouse.click(640, 520, { button: 'right' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitem')).toHaveText(['Walk here', 'Cancel']);
+  expect(await spare()).toBeLessThanOrEqual(12);
+  await page.keyboard.press('Escape');
+  // The compass's four directions read the same way.
+  await page.locator('.minimap-compass').click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  expect(await spare()).toBeLessThanOrEqual(12);
+});

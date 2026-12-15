@@ -1353,6 +1353,13 @@
     min-height: 44px;
   }
 }
+/* Under a mouse the menu is as wide as its widest line, title or entry, with no band of empty
+   stone to the right of "Walk here" and "Cancel"; a finger keeps the wider target. */
+@media (pointer: fine) {
+  :root .world-option-menu {
+    min-width: 0;
+  }
+}
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   /* Notices pop up at the top centre, clear of the quest tracker and minimap, level with the
      tracker's top so the time of day above stays clear; the chatbox keeps the same line. */
