@@ -1272,16 +1272,24 @@
   }
 }
 
-/* Chatheads: the speaker's head rests on the parchment without a frame, pixel for pixel. */
+/* Chatheads: the speaker's head rests on the parchment without a frame, pixel for pixel. No
+   border either, which would take its width from the head. */
 :root #ui .conversation-overlay .dialogue-portrait,
 :root #ui .context-portrait {
   background: transparent;
-  border-color: transparent;
+  border: 0;
   box-shadow: none;
 }
+/* A chathead is drawn pixel for pixel only at its own size, in the desktop frame. Scaled down
+   pixel by pixel it would lose every other pixel of its one-pixel outline, so elsewhere it is
+   scaled smoothly and keeps an unbroken edge. */
 :root .speaker-portrait {
-  image-rendering: pixelated;
   object-fit: contain;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root .speaker-portrait {
+    image-rendering: pixelated;
+  }
 }
 @media (max-width: 1000px) {
   /* Pixel lines need less leading; a wrapped hint stays compact on narrow screens. */

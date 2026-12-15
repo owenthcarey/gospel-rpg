@@ -318,3 +318,42 @@ test('a phone held wide gives the speech the dialogue’s full width', async ({ 
   expect(layout.text).toBeGreaterThan(layout.frame * 0.85);
   expect(layout.choicesShown).toBeGreaterThanOrEqual(2);
 });
+
+/**
+ * A chathead is drawn pixel for pixel only at its own size. A transparent border once took four
+ * pixels from it in the desktop frame, and on phones nearest-neighbor scaling broke its one-pixel
+ * outline into dots.
+ */
+test('chatheads are drawn at their own size in the desktop frame and smoothly elsewhere', async ({
+  page,
+  isMobile,
+}) => {
+  const drawn = async () => {
+    const portrait = page.locator('.speaker-portrait');
+    await expect
+      .poll(() => portrait.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(96);
+    return portrait.evaluate((img) => {
+      const rect = img.getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        rendering: getComputedStyle(img).imageRendering,
+      };
+    });
+  };
+  const check = async () => {
+    const head = await drawn();
+    if (isMobile) expect(head.rendering).not.toBe('pixelated');
+    else expect(head).toEqual({ width: 96, height: 112, rendering: 'pixelated' });
+  };
+  await ready(page, newGame());
+  await visit(page, 'simon');
+  await check();
+  // Someone met again speaks in the conversation window, whose head once had a border.
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'ruth');
+  await expect(page.locator('.conversation-context .speaker-portrait')).toBeVisible();
+  await check();
+});

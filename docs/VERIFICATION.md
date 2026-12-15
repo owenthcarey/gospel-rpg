@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Chatheads with unbroken outlines · 2026-12-15
+
+Chatheads are 96 by 112 pixels and were drawn with `image-rendering: pixelated` at every size. On a phone they are drawn at 55 by 65, where nearest-neighbor scaling dropped about half of the one-pixel outline and left a dotted edge. In the desktop frame, the conversation window's chathead kept a transparent 2px border, which shrank the head to 92 by 108 and dropped four rows and columns. Chatheads now have no border. Nearest-neighbor scaling is kept for the desktop frame, where every chathead is drawn at its own size; elsewhere they scale smoothly and keep an unbroken edge. `tests/e2e/presence.spec.ts` checks Simon's dialogue and Ruth's conversation window in both projects. Both projects failed without the change.
+
 ## The story card and camera controls drawn on whole pixels · 2026-12-15
 
 The phone story card's "COMPLETE" count sat half a pixel off the grid, and so did the camera's "Camera" toggle at 320px. The story card, the camera controls and the control hints are now among the surfaces `crisp.ts` keeps on the grid. At 390px and 1280px the HUD scans clean, apart from overhead chat, which moves with the world.
