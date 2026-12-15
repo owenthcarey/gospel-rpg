@@ -3,9 +3,11 @@
  * pixel in whenever the two widths differ by an odd number, and on a 1× screen the face then
  * smears into the stone, as "Your satchel" and the emote "Cheer" did. Each single line of the
  * face within the given surfaces is moved onto the pixel grid with a text indent: the smallest
- * shift there is, which moves no box, border or background.
+ * shift there is, which moves no box, border or background. A paragraph of several lines set
+ * from the left is moved as a whole.
  */
 const INDENTED = 'data-pixel-indent';
+const SHIFTED = 'data-pixel-shift';
 
 const isPixelFace = (style: CSSStyleDeclaration) => style.fontFamily.includes('Way Pixel');
 
@@ -32,6 +34,31 @@ function lineStart(texts: Text[]): number | undefined {
   if (!first) return undefined;
   const oneLine = rects.every((rect) => rect.top < first.bottom - 1 && rect.bottom > first.top + 1);
   return oneLine ? Math.min(...rects.map((rect) => rect.left)) : undefined;
+}
+
+/**
+ * Where a block's lines start, when it holds nothing but text and inline elements and every
+ * line is equally far from a whole pixel, whatever its alignment: such a block can be moved as
+ * a whole, without disturbing anything set within or around it.
+ */
+function blockStart(block: HTMLElement, texts: Text[]): number | undefined {
+  if ([...block.children].some((child) => getComputedStyle(child).display !== 'inline'))
+    return undefined;
+  const lines = new Map<number, number>();
+  for (const text of texts) {
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const rect of range.getClientRects()) {
+      if (rect.width <= 0) continue;
+      const top = Math.round(rect.top);
+      lines.set(top, Math.min(lines.get(top) ?? Infinity, rect.left));
+    }
+  }
+  const starts = [...lines.values()];
+  const first = starts[0];
+  if (first === undefined) return undefined;
+  const even = starts.every((start) => Math.abs(offGrid(start) - offGrid(first)) < ON_GRID);
+  return even ? first : undefined;
 }
 
 const offGrid = (start: number) => start - Math.round(start);
@@ -71,7 +98,26 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
         block.style.textIndent = '';
         block.removeAttribute(INDENTED);
       }
+  for (const surface of shown)
+    for (const block of [surface, ...surface.querySelectorAll(`[${SHIFTED}]`)])
+      if (block instanceof HTMLElement && block.hasAttribute(SHIFTED)) {
+        block.style.translate = '';
+        block.removeAttribute(SHIFTED);
+      }
   const lines = candidates(shown);
+  // A block of several lines moves as a whole, by exactly its fraction: a translation, which
+  // draws it elsewhere without laying anything out again.
+  const paragraphs = lines.flatMap((line) => {
+    if (lineStart(line.texts) !== undefined) return [];
+    const start = blockStart(line.block, line.texts);
+    return start === undefined || Math.abs(offGrid(start)) < ON_GRID
+      ? []
+      : [{ block: line.block, shift: -offGrid(start) }];
+  });
+  for (const { block, shift } of paragraphs) {
+    block.style.translate = `${shift}px 0`;
+    block.setAttribute(SHIFTED, '');
+  }
   // How far an indent moves a line depends on how the line is set: a centered line moves half of
   // it, one in a centered flex box less again, as its box grows too. So each off-grid line is
   // measured after a first guess and its indent solved from how far that moved it, a few times
@@ -99,13 +145,21 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       return true;
     });
   }
-  // A line that could not be brought onto the grid keeps the place it was given.
-  for (const line of pending) {
+  // A line an indent cannot bring onto the grid, as one set from the right, is moved whole if
+  // it can be; otherwise it keeps the place it was given.
+  const unmoved = pending.filter((line) => {
     const start = lineStart(line.texts);
-    if (start === undefined || Math.abs(start - line.target) >= ON_GRID) {
-      line.block.style.textIndent = '';
-      line.block.removeAttribute(INDENTED);
-    }
+    return start === undefined || Math.abs(start - line.target) >= ON_GRID;
+  });
+  for (const line of unmoved) {
+    line.block.style.textIndent = '';
+    line.block.removeAttribute(INDENTED);
+  }
+  for (const line of unmoved) {
+    const start = blockStart(line.block, line.texts);
+    if (start === undefined || Math.abs(offGrid(start)) < ON_GRID) continue;
+    line.block.style.translate = `${-offGrid(start)}px 0`;
+    line.block.setAttribute(SHIFTED, '');
   }
 }
 

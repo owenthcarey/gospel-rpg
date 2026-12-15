@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Paragraphs and right-set values drawn on whole pixels · 2026-12-15
+
+Many cards are inset `1.1rem` (17.6px), so every line of their paragraphs began 0.4px off the grid. Settings' music card was one, and its two columns (`1fr 1.15fr`) divide unevenly too. Right-set values such as the volume percentages couldn't be moved by an indent. `crisp.ts` now moves a block holding only text and inline elements as a whole, with a `translate`, whenever its lines share one fraction. This covers paragraphs set from the left and lines set from the right. A translation lays nothing out again. The Settings window, the journal and the side tabs scan clean at 1280px, except the Rest tab's centered two-line note, whose lines differ in parity. `tests/e2e/pixel-grid.spec.ts` checks a two-line paragraph inset by 10.4px in an open window. It failed without the shift.
+
 ## Tab rows share their width evenly · 2026-12-15
 
 The journal's category tabs, the Stories window's status tabs and the map's two tabs each took their width from their label. "Your journey" was wider than "Stories", and since an indent on one label moved its neighbors, no label could be set on whole pixels. From 768px each tab row now shares its width evenly, as a classic tab strip does, and every label sits on the grid. Narrower screens keep their two-over-three arrangement. `tests/e2e/pixel-grid.spec.ts` checks the journal's tabs at 1280px.

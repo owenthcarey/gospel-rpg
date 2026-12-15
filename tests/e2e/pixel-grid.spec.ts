@@ -55,3 +55,38 @@ test('the journal’s tabs share their row evenly with their labels on whole pix
   expect(new Set(widths.map(Math.round)).size).toBe(1);
   for (const tab of tabs) await expect.poll(() => offGrid(tab)).toBeLessThan(0.1);
 });
+
+/**
+ * Many cards are inset 1.1rem, 17.6px, so every line of their paragraphs began 0.4px off the
+ * grid. A paragraph of the face inset by such a fraction in an open window is moved onto it.
+ */
+test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('#overlay .panel-body').evaluate((body) => {
+    const note = document.createElement('p');
+    note.className = 'inset-probe';
+    note.style.cssText = `font: 12px/1.5 'Way Pixel'; width: 140px; padding-left: 10.4px; margin: 0`;
+    note.textContent = 'Nine original compositions follow your journey.';
+    body.prepend(note);
+  });
+  const lines = () =>
+    page.locator('.inset-probe').evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const starts = new Map<number, number>();
+      for (const rect of range.getClientRects()) {
+        const top = Math.round(rect.top);
+        if (rect.width > 0) starts.set(top, Math.min(starts.get(top) ?? Infinity, rect.left));
+      }
+      return [...starts.values()].map((start) => Math.abs(start - Math.round(start)));
+    });
+  await expect.poll(async () => (await lines()).length).toBeGreaterThan(1);
+  await expect.poll(async () => Math.max(...(await lines()))).toBeLessThan(0.02);
+});
