@@ -366,6 +366,18 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Faces in conversation · 2026-12-14
+
+The conversation camera kept the player's side and only turned until neither person stood in front of the other, so a neighbour nearer the camera than the traveler, Leah at the farm, spoke with her back to it. It now also turns until the speaker's face is no more than 75° from the camera, the least it can from the side it was on. A neighbour also counted as in the way only within 0.34 m of the line to a face, so one standing a shoulder's width aside covered Miriam's chest at her stall; the reach is now 0.5 m, and the shot may turn as far as both people stay in sight to see past them. `tests/unit/conversation-side.test.ts` covers the speaker never framed from behind and a shoulder in the way; the dialogue, presence, life and connection specs pass on desktop and phone.
+
+## Scripture references whole in every window · 2026-12-14
+
+Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
+
+## A pat in the chatbox · 2026-12-14
+
+Petting an animal wrote its line in the chatbox and also popped it up as a notice at the top of the desktop frame. It now reads as an examine does: in the chatbox alone where the frame shows one, as a notice elsewhere. A second pat folds into the first line as "(×2)". `tests/e2e/wildlife.spec.ts` checks both pats.
+
 ## Resting without the Rest tab · 2026-12-12
 
 The Music and Rest tabs stand only in the desktop frame, yet the help listed them wherever a mouse was used, so a 900px window named two tabs it did not have. Phones and narrow windows also had no way to rest at all: "Rest for now", which saves the journey and returns to the title, lived only in the Rest tab. The help now names those tabs only in the frame and lists "Settings: Music, sound, saved journeys and rest" elsewhere, and Settings outside the frame ends with its own "Rest for now" over "Start a new journey…". `tests/e2e/toolbar-fit.spec.ts` checks which row each layout shows; `tests/e2e/rest-tab.spec.ts` rests a phone from Settings to the title's Continue and checks the desktop frame leaves that to its tab.
