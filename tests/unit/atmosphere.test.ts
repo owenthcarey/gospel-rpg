@@ -5,6 +5,7 @@ import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Viewport } from '@babylonjs/core/Maths/math.viewport';
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
+import { Constants } from '@babylonjs/core/Engines/constants';
 import { Atmosphere } from '../../src/scene/environment/atmosphere';
 import { environmentFor } from '../../src/content/environment';
 
@@ -390,5 +391,25 @@ describe('ambient bird silhouettes', () => {
       expect(live()).toBe(0);
       atmosphere.applySettings(false, false);
     });
+  });
+});
+
+describe('hearth smoke', () => {
+  it('rises in a few solid puffs whose hard bands stay sharp when near', () => {
+    const { engine, scene, atmosphere } = studio();
+    try {
+      atmosphere.addSmoke(new Vector3(-3, 1.25, 4.7), 0.7);
+      const smoke = scene.particleSystems.find((system) => system.name === 'hearth-smoke');
+      expect(smoke).toBeInstanceOf(ParticleSystem);
+      const s = smoke as ParticleSystem;
+      // A smeared sprite turns the two bands into a blur; nearest keeps them.
+      expect(s.particleTexture?.samplingMode).toBe(Constants.TEXTURE_NEAREST_SAMPLINGMODE);
+      // A handful of puffs at once, each solid enough to read as a puff, not a haze of many.
+      expect(s.emitRate * s.maxLifeTime).toBeLessThanOrEqual(8);
+      expect(Math.min(s.color1.a, s.color2.a)).toBeGreaterThanOrEqual(0.3);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
   });
 });

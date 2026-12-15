@@ -1,6 +1,7 @@
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 import '@babylonjs/core/Particles/particleSystemComponent';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { Constants } from '@babylonjs/core/Engines/constants';
 import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -28,11 +29,24 @@ function spriteTexture(scene: Scene): RawTexture {
       data[i] = data[i + 1] = data[i + 2] = 255;
       data[i + 3] = Math.round(255 * a);
     }
-  const texture = RawTexture.CreateRGBATexture(data, size, size, scene, false);
+  // Sampled nearest, so a magnified puff keeps its two hard bands rather than smearing into a
+  // soft blur.
+  const texture = RawTexture.CreateRGBATexture(
+    data,
+    size,
+    size,
+    scene,
+    false,
+    false,
+    Constants.TEXTURE_NEAREST_SAMPLINGMODE,
+  );
   texture.hasAlpha = true;
   texture.name = 'atmosphere-sprite';
   return texture;
 }
+
+/** Puffs a hearth sends up each second: a few solid ones, not a haze of many faint ones. */
+const smokeRate = (low: boolean) => (low ? 1.3 : 1.6);
 
 const AMBIENT: Record<AmbientParticles, AmbientDefinition> = {
   motes: {
@@ -396,18 +410,18 @@ export class Atmosphere {
     s.emitter = at.clone();
     s.minEmitBox = new Vector3(-0.08, 0, -0.08);
     s.maxEmitBox = new Vector3(0.08, 0.1, 0.08);
-    s.color1 = new Color4(0.7, 0.67, 0.59, 0.18);
-    s.color2 = new Color4(0.62, 0.59, 0.52, 0.12);
+    s.color1 = new Color4(0.7, 0.67, 0.59, 0.42);
+    s.color2 = new Color4(0.62, 0.59, 0.52, 0.32);
     s.colorDead = new Color4(0.8, 0.8, 0.78, 0);
-    s.minSize = 0.12 * scale;
-    s.maxSize = 0.28 * scale;
+    s.minSize = 0.2 * scale;
+    s.maxSize = 0.32 * scale;
     s.minLifeTime = 3;
     s.maxLifeTime = 5;
     s.direction1 = new Vector3(0.05, 0.5, 0.02);
     s.direction2 = new Vector3(0.25, 0.8, 0.12);
     s.minEmitPower = 0.35;
     s.maxEmitPower = 0.55;
-    s.emitRate = this.low ? 2 : 4;
+    s.emitRate = smokeRate(this.low);
     s.addSizeGradient(0, 0.4);
     s.addSizeGradient(1, 1.8);
     s.blendMode = ParticleSystem.BLENDMODE_STANDARD;
@@ -470,7 +484,7 @@ export class Atmosphere {
       } else if (resuming || !system.isStarted()) system.start();
     }
     for (const s of this.smoke) {
-      s.emitRate = low ? 2 : 4;
+      s.emitRate = smokeRate(low);
       if (reduced) {
         s.stop();
         s.reset();
