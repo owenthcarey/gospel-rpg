@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## People's cards in one order · 2026-12-14
+
+On the journal's People page a neighbor's card put what was remembered with them before "Original fictional neighbor.", while a Gospel figure's card put its note first and what had happened after. Every card now reads alike: name, who they are, where they come from, then what is remembered or has happened. `tests/unit/life.test.ts` checks Ruth's card.
+
 ## A Gospel figure's note in the journal · 2026-12-14
 
 The journal's People page told Jesus, James and John apart from the neighbors with "Gospel figure · Traveler conversations are dramatized.", yet only Simon talks with the traveler: Jesus is never given invented speech, and James and John are watched and introduced by narration. Their note now reads "Met through narration and Scripture, never invented words." `tests/unit/life.test.ts` checks each person's note.

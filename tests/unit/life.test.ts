@@ -375,6 +375,11 @@ describe('world and journal continuity', () => {
       expect(note(name)).not.toContain('dramatized');
     }
     expect(people).toContain('<h3>Jesus</h3>');
+    // Every card reads alike: who they are, where they come from, then what is remembered.
+    const ruth = journalPeople(s).split('<h3>Ruth</h3>')[1]!.split('</article>')[0]!;
+    expect(ruth.indexOf('Original fictional neighbor.')).toBeLessThan(
+      ruth.indexOf('Her sewing pouch is back at her side'),
+    );
     expect(journalPlaces(s)).toContain('data-value="hannah"');
     const oldPosition = { ...s.campaign.walk.position };
     lifePresentation(s);
