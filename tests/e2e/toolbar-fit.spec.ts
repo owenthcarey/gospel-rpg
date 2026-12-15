@@ -149,3 +149,17 @@ test('a notice in a scene keeps clear of its reading panel', async ({ page, isMo
     expect(clear, `at ${width}×${height}`).toBe(true);
   }
 });
+
+/** A tablet's hints beside the chat taught W A S D to a screen with no keys. */
+test('the hints beside the chat name keys only where there are keys', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 1024, height: 768 } : { width: 960, height: 700 });
+  await ready(page);
+  await dismiss(page);
+  const keys = page.locator('.control-hints > span:nth-child(2)');
+  await expect(page.locator('.control-hints > span').first()).toBeVisible();
+  if (isMobile) await expect(keys).toBeHidden();
+  else await expect(keys).toBeVisible();
+});

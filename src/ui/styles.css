@@ -915,13 +915,15 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
-/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list;
-   a control named both ways reads as a tap or a hold under a finger, a click under a mouse. */
+/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list,
+   nor W A S D for the hints beside the chat; a control named both ways reads as a tap or a
+   hold under a finger, a click under a mouse. */
 .touch-key {
   display: none;
 }
 @media (pointer: coarse) {
   .controls-list > .desktop-only,
+  .control-hints > span:nth-child(2),
   .pointer-key,
   .nearby-action kbd,
   .panel-footer kbd {
