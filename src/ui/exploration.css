@@ -134,6 +134,7 @@
   right: 16px;
   bottom: 16px;
   width: min(380px, 43vw);
+  width: min(380px, round(down, 43vw, 1px));
   display: flex;
   flex-direction: column;
   pointer-events: auto;

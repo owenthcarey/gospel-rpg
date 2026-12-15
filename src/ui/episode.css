@@ -137,6 +137,9 @@
   right: 28px;
   bottom: 28px;
   width: min(560px, 43vw);
+  /* A whole number of pixels wide, so the leaf's left edge, and the pixel face set from it,
+     lands on the pixel grid rather than 0.4px off it at 1280px. */
+  width: min(560px, round(down, 43vw, 1px));
   max-height: calc(100dvh - 125px);
   display: flex;
   flex-direction: column;
@@ -486,6 +489,7 @@
 @media (min-width: 1100px) {
   .scene-controls {
     width: min(560px, 43vw);
+    width: min(560px, round(down, 43vw, 1px));
   }
 }
 @media (max-width: 900px) {

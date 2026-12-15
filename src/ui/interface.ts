@@ -87,6 +87,7 @@ import type { SlotSummary } from '../persistence/saves';
 import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
 import { wholeParts } from './parts';
+import { keepPixelLinesCrisp } from './crisp';
 import { keepReferences, keepReferencesIn } from './references';
 import { openingGuidance, personIdentity, personTitle, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
@@ -466,6 +467,11 @@ export class Interface {
       node,
       lower: node.matches('.bottom-center,.minimap-wrap,.minimap-compass,.run-orb,.emote-panel'),
     }));
+    keepPixelLinesCrisp([
+      this.overlay,
+      this.sceneControls,
+      ...this.hud.querySelectorAll('.emote-panel, #nearby-action'),
+    ]);
     this.labels = root.querySelector('#world-labels')!;
     this.overhead = root.querySelector('.overhead-chat')!;
     this.interfaceHint.setAttribute('aria-hidden', 'true');
