@@ -2811,12 +2811,11 @@
   }
 }
 
-/* The nearby prompt stood half behind a thing's docked narration; it answers again when the
-   narration closes, as it does after a person's words. */
-@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  :root #ui:has(#overlay.dialogue-overlay) .bottom-center {
-    visibility: hidden;
-  }
+/* The nearby prompt stood half behind a thing's docked narration, and on a tablet the hints'
+   foot showed beneath a story's dialogue box; both answer again when the narration closes, as
+   they do after a person's words. */
+:root #ui:has(#overlay.dialogue-overlay) .bottom-center {
+  visibility: hidden;
 }
 
 /* A phone held wide gives the dialogue half the screen: the chathead sits small beside the

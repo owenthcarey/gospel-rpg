@@ -447,3 +447,56 @@ test('a story’s narration reads as every line of the dialogue does', async ({ 
   await expect(text).toBeVisible();
   expect(await read()).toMatchObject({ align: 'center', speech: '24px' });
 });
+
+/**
+ * Away from the classic frame, a notice kept its place over the world while a story's dialogue
+ * box rose beneath it: on a phone it covered the story's title, and on a tablet held upright its
+ * words and answer. The hints' foot also showed beneath the box there.
+ */
+test('a notice stands above a story’s dialogue box, and the hints step away', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The classic frame keeps its notices at the top of the world');
+  const save = await readFile('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const box = page.locator('.dialogue-overlay .dialogue-box');
+  await expect(box).toBeVisible();
+  await expect(page.locator('.dialogue-overlay')).not.toHaveClass(/conversation-overlay/);
+  // The notice is held up as it stands, rather than raced against its own few seconds.
+  await page.evaluate(() => {
+    const toast = document.querySelector<HTMLElement>('#toast')!;
+    toast.querySelector('.toast-text')!.textContent =
+      'Your imported journey is ready. Open Journey recap in the journal to see where you left off.';
+    toast.hidden = false;
+    new MutationObserver(() => {
+      if (toast.hidden) toast.hidden = false;
+    }).observe(toast, { attributes: true, attributeFilter: ['hidden'] });
+  });
+  const gap = () =>
+    page.evaluate(() => {
+      const notice = document.querySelector('#toast')!.getBoundingClientRect();
+      const dialogue = document.querySelector('.dialogue-box')!.getBoundingClientRect();
+      return notice.height > 0 ? dialogue.top - notice.bottom : -Infinity;
+    });
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect.poll(gap).toBeGreaterThanOrEqual(8);
+    await expect(page.locator('.bottom-center')).toBeHidden();
+  }
+  // A longer line makes the box taller; the notice rises with it.
+  await page.evaluate(() => {
+    document.querySelector('.dialogue-text')!.textContent +=
+      ' The boats rest on the sand while the nets dry, and the crowd presses closer to listen.';
+  });
+  await expect.poll(gap).toBeGreaterThanOrEqual(8);
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(page.locator('.bottom-center')).toBeVisible();
+});

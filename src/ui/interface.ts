@@ -386,6 +386,7 @@ export class Interface {
   private workObserver?: ResizeObserver;
   /** The neighbour's speech the work observer watches, refitted as a notice comes and goes. */
   private watchedSpeech?: HTMLElement;
+  private watchedStory?: HTMLElement;
   private onClick: (e: MouseEvent) => void;
   private onChange: (e: Event) => void;
   private onInput: (e: Event) => void;
@@ -1289,8 +1290,18 @@ export class Interface {
           : undefined;
     reveal?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
+  /** A story's own dialogue box, held low over the world wherever the classic frame is not. */
+  private storyDialogue(): HTMLElement | null {
+    return !this.classicFrame.matches &&
+      this.overlay.matches('.dialogue-overlay:not(.conversation-overlay)')
+      ? this.overlay.querySelector<HTMLElement>('.dialogue-box')
+      : null;
+  }
   private setNoticeClearance(height: number, bounds: { lower: boolean; rect: DOMRect }[]): void {
-    const lower = bounds.filter(
+    // A notice stands above an open story's dialogue box, as it does above the lower HUD,
+    // rather than over the story's title and words.
+    const story = this.storyDialogue()?.getBoundingClientRect();
+    const lower = [...bounds, ...(story ? [{ lower: true, rect: story }] : [])].filter(
       ({ lower, rect }) => lower && rect.height > 0 && rect.bottom > height / 2,
     );
     if (lower.length)
@@ -2424,6 +2435,20 @@ export class Interface {
       if (speech) this.workObserver?.observe(speech);
       this.watchedSpeech = speech ?? undefined;
     }
+    // Each line of a story's dialogue sizes its box afresh; a notice above it keeps clear.
+    const story = this.storyDialogue();
+    if (story !== this.watchedStory) {
+      if (this.watchedStory) this.workObserver?.unobserve(this.watchedStory);
+      if (story) this.workObserver?.observe(story);
+      this.watchedStory = story ?? undefined;
+    }
+    if (story)
+      this.setNoticeClearance(
+        this.root.clientHeight,
+        this.hudReservations
+          .filter(({ node, lower }) => lower && node.offsetHeight > 0)
+          .map(({ node, lower }) => ({ lower, rect: node.getBoundingClientRect() })),
+      );
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined
