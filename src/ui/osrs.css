@@ -146,6 +146,15 @@
     left: 4px;
     top: 30px;
   }
+  /* Open on a short screen it scrolls above the chatbox, rather than running behind it with
+     its last line out of reach. */
+  :root #ui .quest-card,
+  :root #ui .quest-card.objective-expanded {
+    max-height: min(
+      calc(100dvh - var(--osrs-tab-row) - var(--osrs-chat-height) - 36px),
+      var(--quest-notice-max-height, 100dvh)
+    );
+  }
 
   /* Parchment chatbox. */
   :root #ui .traveler-card {

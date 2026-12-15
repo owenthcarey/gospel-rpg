@@ -210,3 +210,25 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
   await expect.poll(async () => (await place()).top).toBe(0);
   expect(await place()).toMatchObject({ inside: true, apart: true });
 });
+
+/** In the smallest desktop frame the open card ran behind the chatbox, its last line unseen. */
+test('an open quest card stops above the chatbox in a short desktop frame', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'The desktop frame’s chatbox');
+  await page.setViewportSize({ width: 1001, height: 560 });
+  const save = await readFile('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.quest-card .objective-toggle').click();
+  await expect(page.locator('.quest-card .objective-toggle')).toHaveText(/Hide steps/);
+  const card = await page.locator('.quest-card').boundingBox();
+  const chat = await page.locator('.traveler-card').boundingBox();
+  expect(card!.y + card!.height).toBeLessThanOrEqual(chat!.y);
+  // Its foot is still within reach, by scrolling the card.
+  await page.locator('.quest-card').evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(page.locator('.quest-card .objective-toggle')).toBeInViewport({ ratio: 1 });
+  const toggle = await page.locator('.quest-card .objective-toggle').boundingBox();
+  expect(toggle!.y + toggle!.height).toBeLessThanOrEqual(chat!.y);
+});
