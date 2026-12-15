@@ -561,11 +561,13 @@
     min-height: 40px;
   }
   /* Open, the card's foot keeps the order it has closed: the story choice at the text's left
-     edge and the steps toggle at its right, on one line. */
+     edge and the steps toggle at its right, on one line. It follows the steps in the card's own
+     flow, so a card scrolled on a short screen never draws it over them. The toggle's own
+     padding keeps the two apart, so the narrowest card still holds both. */
   :root .quest-card.objective-expanded > .compact-journal {
-    left: 12px;
-    right: auto;
-    bottom: 6px;
+    display: inline-flex;
+    position: static;
+    margin-right: 0;
   }
   :root .quest-track {
     width: 52%;

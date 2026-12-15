@@ -168,6 +168,18 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
         apart:
           box('.quest-story-selector').right <= box('.objective-toggle').left ||
           box('.quest-story-selector').bottom <= box('.objective-toggle').top,
+        // Nothing else the card shows lies under the story choice.
+        clear: [
+          ...document.querySelectorAll(
+            '.quest-card :is(.quest-steps li, .quest-reference, .current-objective, .secondary-button)',
+          ),
+        ]
+          .filter((node) => node.checkVisibility())
+          .every((node) => {
+            const a = node.getBoundingClientRect();
+            const b = box('.quest-story-selector');
+            return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+          }),
       };
     });
   await expect(toggle).toHaveText(/Show steps/);
@@ -175,10 +187,22 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
   expect((await place()).toggle).toBe((await place()).count);
   await toggle.click();
   await expect(toggle).toHaveText(/Hide steps/);
-  // A phone's open card once laid the story choice over the toggle at its foot.
-  expect(await place()).toMatchObject({ inside: true, apart: true });
+  // A phone's open card once laid the story choice over the toggle at its foot; a desktop's
+  // put the Scripture's reference between them, so they stood on separate lines.
+  expect(await place()).toMatchObject({ top: 0, inside: true, apart: true, clear: true });
   expect((await place()).toggle).toBe((await place()).count);
   if (!isMobile) return;
+  // A short phone held wide scrolls the open card, and its story choice once stayed pinned to
+  // the card's edge over the steps.
+  await page.setViewportSize({ width: 568, height: 320 });
+  for (const scroll of [0, 10_000]) {
+    await page.locator('.quest-card').evaluate((card, top) => (card.scrollTop = top), scroll);
+    await expect
+      .poll(async () => (await place()).clear, { message: `scrolled ${scroll}` })
+      .toBe(true);
+  }
+  expect(await place()).toMatchObject({ top: 0, apart: true });
+  await page.setViewportSize({ width: 390, height: 844 });
   // Held wide, a phone's card keeps a desktop's column with touch-sized controls.
   await toggle.click();
   await expect(toggle).toHaveText(/Show steps/);

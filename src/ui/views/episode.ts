@@ -88,7 +88,6 @@ export function questView(state: GameState): string {
       ' ' +
       icon('arrow') +
       '</button>',
-    '<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>',
     '<div class="quest-details"><div class="quest-reference">' +
       (village
         ? 'An optional story · Your own pace'
@@ -107,6 +106,8 @@ export function questView(state: GameState): string {
       '</small></span>' +
       icon('arrow') +
       '</button></div>',
+    // The story choice closes the card, beside the steps toggle, open or closed.
+    '<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>',
   ].join('');
 }
 export function episodeSummary(state: GameState): string {
