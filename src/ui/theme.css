@@ -1857,6 +1857,7 @@
   :root .quest-card > .secondary-button,
   :root .quest-card .quest-track,
   :root .quest-card .objective-toggle,
+  :root .quest-card > .quest-story-selector,
   :root #travel-status button,
   :root .import-button,
   :root .conversation-motion {

@@ -143,6 +143,7 @@ test('quest shortcut replacement respects a later toolbar focus choice before it
  */
 test('the steps toggle keeps to the quest card’s far edge, apart from the story choice', async ({
   page,
+  isMobile,
 }) => {
   const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
@@ -153,10 +154,16 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
     page.evaluate(() => {
       const box = (selector: string) =>
         document.querySelector(`.quest-card ${selector}`)!.getBoundingClientRect();
+      const words = (selector: string) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(`.quest-card ${selector}`)!);
+        return range.getClientRects()[0]!.top;
+      };
       return {
         toggle: Math.round(box('.objective-toggle').right),
         count: Math.round(box('.quest-count').right),
-        top: Math.round(box('.objective-toggle').top - box('.quest-story-selector').top),
+        // The words, not the buttons: a touch toggle once stood taller than the choice beside it.
+        top: Math.round(words('.objective-toggle') - words('.quest-story-selector')),
         inside: box('.objective-toggle').bottom <= box('').bottom,
         apart:
           box('.quest-story-selector').right <= box('.objective-toggle').left ||
@@ -171,4 +178,11 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
   // A phone's open card once laid the story choice over the toggle at its foot.
   expect(await place()).toMatchObject({ inside: true, apart: true });
   expect((await place()).toggle).toBe((await place()).count);
+  if (!isMobile) return;
+  // Held wide, a phone's card keeps a desktop's column with touch-sized controls.
+  await toggle.click();
+  await expect(toggle).toHaveText(/Show steps/);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await place()).top).toBe(0);
+  expect(await place()).toMatchObject({ inside: true, apart: true });
 });

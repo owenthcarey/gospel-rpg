@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The quest card's two links share a line on touch screens · 2026-12-15
+
+On touch screens wider than a phone (a phone held wide, a tablet), the quest card's "Show steps" toggle is a 44px touch target, but "Choose a story" beside it stayed 36px. With the toggle now floated to the card's edge, the two buttons' tops lined up and their words sat 4px apart. The story choice now takes the same 44px touch height. At 844×390, 1024×768 and 768×1024 the two labels share a text line, open or closed, and on a desktop both stay 36px. `tests/e2e/quest-focus.spec.ts` now compares the words' tops rather than the buttons', and also checks a phone held wide.
+
 ## The title card is solid · 2026-12-15
 
 The title screen's card was 88% black, so the boats sailing behind it showed through its headline as dark ghosts. A login box in this style is solid. The card now uses an opaque `#05080a`, the black it had over the evening water, on every layout. `tests/e2e/opening.spec.ts` checks the color at every size on both projects.
