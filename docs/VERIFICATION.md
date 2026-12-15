@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## The title's quiet-adventure line wraps with its leaf · 2026-12-14
+
+At 320px the title's "A quiet adventure · Explore at your own pace" wrapped as one flex item, and its leaf icon stood apart at the card's left beside the second line. The line now runs as text: the leaf leads the first line, and each phrase keeps whole ("A quiet adventure ·" then "Explore at your own pace"). At 390px and on desktop it still sits on one line. `tests/e2e/title-meta.spec.ts` checks this at 320px.
+
 ## A story's name kept whole on the title card · 2026-12-14
 
 On a phone, the title screen's resume card broke its first line inside the story's name: "The Galilean road · A spring / for travelers". The story's name now wraps as a whole, so at 390px and 320px the card reads "The Galilean road ·" and then "A spring for travelers". Memory names are left free to wrap, since some run to 45 characters. `tests/unit/title-chapter.test.ts` checks the name's span.
