@@ -65,7 +65,14 @@ import {
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { arrangeLabels, measureLabels, sidestep, travelerClearance, type LabelBox } from './labels';
+import {
+  arrangeLabels,
+  measureLabels,
+  remarksCross,
+  sidestep,
+  travelerClearance,
+  type LabelBox,
+} from './labels';
 import {
   journalToolbar,
   memoryEntries,
@@ -411,6 +418,7 @@ export class Interface {
   private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
   /** Where each neighbor's remark stood last frame, which other names give way to. */
   private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
+  private remarkLines: readonly { id: string; text: string }[] = [];
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
@@ -1011,37 +1019,47 @@ export class Interface {
         : [];
     });
     const fine = !!globalThis.matchMedia?.('(pointer: fine)').matches;
-    const placed = arrangeLabels(
-      measureLabels(
-        labels.map((label) => {
-          const s = states.get(label.id),
-            point = this.activePoints.get(label.id);
-          const personSharesPoint =
-            this.labelNodes.get(label.id)?.classList.contains('place') &&
-            !!point &&
-            nearbyPeople.some((person) => sharesSpot(person, point));
-          return {
-            ...label,
-            priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
-            focused: s?.focused ?? false,
-          };
-        }),
-        this.labelNodes,
-      ),
-      reserved,
-      this.root.clientWidth,
-      height,
-      // Phones keep their names where they stand: touch markers there must not shuffle.
-      fine ? travelerClearance(head) : [],
-      fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
+    const sized = measureLabels(
+      labels.map((label) => {
+        const s = states.get(label.id),
+          point = this.activePoints.get(label.id);
+        const personSharesPoint =
+          this.labelNodes.get(label.id)?.classList.contains('place') &&
+          !!point &&
+          nearbyPeople.some((person) => sharesSpot(person, point));
+        return {
+          ...label,
+          priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
+          focused: s?.focused ?? false,
+        };
+      }),
+      this.labelNodes,
     );
+    const arrange = () =>
+      arrangeLabels(
+        sized,
+        reserved,
+        this.root.clientWidth,
+        height,
+        // Phones keep their names where they stand: touch markers there must not shuffle.
+        fine ? travelerClearance(head) : [],
+        fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
+      );
+    let placed = arrange();
+    this.speakOverhead(placed, states, reserved);
+    // A remark is placed above its own name once the names have settled. One said for the
+    // first time this frame has had no say in where the others stand, so they settle again
+    // now rather than standing under it for a frame, which a slow device holds long enough to read.
+    if (fine && remarksCross(placed, sized, this.remarkBoxes.values())) {
+      placed = arrange();
+      this.placeRemarks(placed, reserved);
+    }
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
       if (!node) continue;
       node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
       node.hidden = !label.visible;
     }
-    this.speakOverhead(placed, states, reserved);
     this.voiceAnimals();
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
@@ -1546,15 +1564,22 @@ export class Interface {
           })
           .map(({ id }) => id)
       : [];
-    const lines = this.chatter.tick(performance.now(), eligible);
-    const speaking = new Set(lines.map((line) => line.id));
+    this.remarkLines = this.chatter.tick(performance.now(), eligible);
+    const speaking = new Set(this.remarkLines.map((line) => line.id));
     for (const [id, node] of this.overheadNodes)
       if (!speaking.has(id)) {
         node.remove();
         this.overheadNodes.delete(id);
         this.remarkBoxes.delete(id);
       }
-    for (const line of lines) {
+    this.placeRemarks(placed, reserved);
+  }
+  /** Each remark stands just above its speaker's name, stepping aside from the panels. */
+  private placeRemarks(
+    placed: readonly { id: string; x: number; y: number; visible: boolean }[],
+    reserved: readonly LabelBox[],
+  ): void {
+    for (const line of this.remarkLines) {
       const label = placed.find(({ id }) => id === line.id);
       const anchor = this.labelNodes.get(line.id);
       this.remarkBoxes.delete(line.id);

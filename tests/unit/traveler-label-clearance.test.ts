@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { arrangeLabels, overlaps, travelerClearance, type SizedLabel } from '../../src/ui/labels';
+import {
+  arrangeLabels,
+  overlaps,
+  remarksCross,
+  travelerClearance,
+  type SizedLabel,
+} from '../../src/ui/labels';
 
 describe('names beside the traveler', () => {
   // The traveler 120 px tall on the page: the speech point 2.18 m up at y 400, the feet at 520.
@@ -129,5 +135,20 @@ describe('a name beneath its own remark', () => {
     expect(
       overlaps({ left: well.x - 30, right: well.x + 30, top: well.y - 16, bottom: well.y }, remark),
     ).toBe(false);
+  });
+});
+
+describe('a remark said for the first time', () => {
+  const remark = { left: 520, right: 760, top: 300, bottom: 316, owner: 'miriam' };
+  const sized: SizedLabel[] = [
+    { id: 'miriam', x: 640, y: 330, visible: true, priority: 3, width: 60, height: 16 },
+    { id: 'well', x: 600, y: 316, visible: true, priority: 2, width: 60, height: 16 },
+  ];
+  it('finds a name standing under it, but never its own speaker', () => {
+    const placed = sized.map(({ id, x, y }) => ({ id, x, y, visible: true }));
+    expect(remarksCross(placed, sized, [remark])).toBe(true);
+    expect(remarksCross(placed.slice(0, 1), sized.slice(0, 1), [remark])).toBe(false);
+    expect(remarksCross([{ ...placed[1]!, visible: false }], sized.slice(1), [remark])).toBe(false);
+    expect(remarksCross(placed, sized, [])).toBe(false);
   });
 });

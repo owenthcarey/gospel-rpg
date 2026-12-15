@@ -152,6 +152,8 @@ test('no overhead remark is written across a name', async ({ page, isMobile }) =
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);
+  // A slow device, as the hosted runners are, holds each frame long enough to be sampled, so a
+  // name left under a remark for a single frame shows here.
   const crossings = new Set<string>();
   let heard = 0;
   // Long enough for the neighbors here to take their turns.

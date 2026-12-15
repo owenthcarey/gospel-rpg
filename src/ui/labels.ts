@@ -44,6 +44,27 @@ export function measureLabels(
   }
 }
 
+/** Whether any shown name stands under a remark other than its own. */
+export function remarksCross(
+  placed: readonly ScreenLabel[],
+  sized: readonly SizedLabel[],
+  remarks: Iterable<LabelBox & { owner?: string }>,
+): boolean {
+  const boxes = [...remarks];
+  if (!boxes.length) return false;
+  return placed.some((label, index) => {
+    const size = sized[index];
+    if (!label.visible || !size) return false;
+    const box = {
+      left: label.x - size.width / 2,
+      right: label.x + size.width / 2,
+      top: label.y - size.height,
+      bottom: label.y,
+    };
+    return boxes.some((remark) => remark.owner !== label.id && overlaps(box, remark));
+  });
+}
+
 /** Keep names near their projection; blocked names remain available on the map. */
 export function arrangeLabels(
   labels: readonly SizedLabel[],
