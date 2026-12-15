@@ -53,3 +53,22 @@ test('a map destination’s line keeps each part whole', async ({ page }) => {
   );
   expect(parts).toEqual([1, 1]);
 });
+
+/** A Gospel scene's eyebrow broke "SCENE 3" above "OF 8" at 320px. */
+test('a Gospel scene’s eyebrow keeps its scene count whole', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v5-interrupted-roof.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  const eyebrow = page.locator('.scene-heading .eyebrow');
+  await expect(eyebrow).toHaveText('THROUGH THE ROOF · SCENE 3 OF 8');
+  const lines = await eyebrow.evaluate((node) =>
+    [...node.querySelectorAll('.whole-part')].map((part) => {
+      const range = document.createRange();
+      range.selectNodeContents(part);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    }),
+  );
+  expect(lines).toEqual([1, 1]);
+});
