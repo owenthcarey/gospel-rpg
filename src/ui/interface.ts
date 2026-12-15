@@ -1816,7 +1816,7 @@ export class Interface {
     const scroll = document.createElement('section');
     scroll.className = 'story-scroll';
     scroll.setAttribute('aria-hidden', 'true');
-    scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${icon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
+    scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${pixelIcon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
     this.root.append(scroll);
     clearTimeout(this.storyScrollTimer);
     this.storyScrollTimer = setTimeout(() => {

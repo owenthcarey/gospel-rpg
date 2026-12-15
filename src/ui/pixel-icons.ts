@@ -405,6 +405,24 @@ const GLYPHS = {
     '................',
     '................',
   ],
+  scroll: [
+    '................',
+    '..qqqqqqqqqqq...',
+    '.qpqpppppppppq..',
+    '..qqqqqqqqqqqq..',
+    '...pppppppppp...',
+    '...pddddddddp...',
+    '...pppppppppp...',
+    '...pddddddppp...',
+    '...pppppppppp...',
+    '...pdddddddpp...',
+    '...pppppppppp...',
+    '...pppppprrpp...',
+    '..qqqqqqqRrqqq..',
+    '.qpqpppppprppq..',
+    '..qqqqqqqqqqq...',
+    '................',
+  ],
 } as const;
 
 export type PixelIconName = keyof typeof GLYPHS;

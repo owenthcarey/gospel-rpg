@@ -43,6 +43,9 @@ test('completing a story unrolls the congratulations scroll once and adds a chat
   await expect(scroll).toBeVisible();
   await expect(scroll).toContainText('Congratulations!');
   await expect(scroll).toContainText('An ordinary morning');
+  // The reward is drawn as a pixel item, as the tab icons are, not as a line drawing.
+  await expect(scroll.locator('.story-scroll-art .pixel-icon')).toHaveCount(1);
+  await expect(scroll.locator('.story-scroll-art .icon')).toHaveCount(0);
   await expect(scroll).toHaveAttribute('aria-hidden', 'true');
   // Gains rise beside the orbs as classic drops, decorative and gone on their own.
   await expect

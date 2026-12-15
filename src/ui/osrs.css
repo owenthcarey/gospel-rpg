@@ -843,9 +843,10 @@
   height: 64px;
   color: #6b3d0a;
 }
-:root .story-scroll-art .icon {
-  width: 52px;
-  height: 52px;
+/* The reward is drawn as a pixel item, at three screen pixels to each of its sixteen. */
+:root .story-scroll-art .pixel-icon {
+  width: 48px;
+  height: 48px;
 }
 :root .story-scroll ul {
   margin: 4px 0 0;
