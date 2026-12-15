@@ -154,6 +154,14 @@ glyph('→', 6, '....#.. ....##. ####### ....##. ....#..')
 glyph('↑', 8, '..#.. .###. #.#.# ..#.. ..#.. ..#.. ..#.. ..#..')
 glyph('↓', 8, '..#.. ..#.. ..#.. ..#.. ..#.. #.#.# .###. ..#..')
 
+# Emboldening inks each pixel's right neighbour, which closes a one-pixel gap between marks:
+# the ellipsis would become a bar and the double prime a block. These are drawn for the bold
+# face as its own marks would stand side by side: three bold periods, two bold primes.
+BOLD = {
+    '…': '##.##.##',
+    '″': '##.## ##.## ##.##',
+}
+
 SPACE_ADVANCE = 4  # pixels, including spacing
 
 
@@ -213,7 +221,7 @@ def build(bold: bool) -> Path:
     for chars, asc, rows in G.values():
         lines = bitmap(rows)
         if bold:
-            lines = embolden(lines)
+            lines = bitmap(BOLD[chars]) if chars in BOLD else embolden(lines)
         name = 'uni%04X' % ord(chars)
         order.append(name)
         cmap[ord(chars)] = name

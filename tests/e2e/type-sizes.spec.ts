@@ -172,3 +172,33 @@ test('a quest card keeps its step count on one line', async ({ page }) => {
   });
   expect(lines).toBe(1);
 });
+
+/**
+ * Way Pixel's bold face is drawn by inking each pixel's right neighbour, which closed the gaps
+ * of its ellipsis: a neighbour's trailing "…" overhead read as an underscore.
+ */
+test('the bold ellipsis draws three dots, as three bold periods do', async ({ page }) => {
+  await page.goto('/');
+  const marks = await page.evaluate(async () => {
+    await document.fonts.load('700 12px "Way Pixel"');
+    const canvas = document.createElement('canvas');
+    canvas.width = 40;
+    canvas.height = 16;
+    const context = canvas.getContext('2d', { willReadFrequently: true })!;
+    const runs = (text: string) => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.font = '700 12px "Way Pixel"';
+      context.fillStyle = '#000';
+      context.fillText(text, 2, 12);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      const inked = (x: number) =>
+        [...Array(canvas.height).keys()].some((y) => data[(y * canvas.width + x) * 4 + 3]! > 127);
+      let count = 0;
+      for (let x = 0; x < canvas.width; x++) if (inked(x) && !inked(x - 1)) count++;
+      return { count, width: context.measureText(text).width };
+    };
+    return { ellipsis: runs('…'), periods: runs('...') };
+  });
+  expect(marks.ellipsis.count).toBe(3);
+  expect(marks.ellipsis.width).toBe(marks.periods.width);
+});

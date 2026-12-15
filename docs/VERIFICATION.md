@@ -378,6 +378,10 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## Three dots in bold · 2026-12-14
+
+Way Pixel's bold face inks each pixel's right neighbour, which closed the one-pixel gaps of its ellipsis, so every bold "…" was a short bar: Tamar's "A split olive, and two pale stones…" overhead ended in what looked like an underscore, as did "Start a new journey…". The bold ellipsis is now drawn as three bold periods, and the double prime as two bold primes; every other glyph is unchanged. `tests/e2e/type-sizes.spec.ts` draws the bold ellipsis and counts three dots as wide as three periods.
+
 ## Things and places headed by where they stand · 2026-12-14
 
 Every window opened on a thing or a place, from the scoop rack to the place at the gate, was headed "PEOPLE & PLACES", which said nothing of either. People keep their own titles; a thing or a place is now headed by the region it stands in: "THE GALILEAN ROAD" over the scoop rack, "CAPERNAUM" over the pouch's resting place, "THE GATE OF NAIN" over the place at the gate.
