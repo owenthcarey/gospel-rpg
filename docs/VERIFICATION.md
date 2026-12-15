@@ -378,6 +378,10 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## A phone's guidance in two lines · 2026-12-14
+
+On a phone the opening guidance shares a column barely 70px wide with the camera pad, so "Your satchel keeps what you collect. Try the map." stood in four cramped lines. A touch screen now has short lines of its own, each two lines there at most: "Find the rest on the map.", "Simon is by the boats." and "Tap Simon’s name to speak." The desktop chat bar keeps the longer lines. `tests/unit/opening-guidance.test.ts` checks every touch line's length.
+
 ## Three dots in bold · 2026-12-14
 
 Way Pixel's bold face inks each pixel's right neighbour, which closed the one-pixel gaps of its ellipsis, so every bold "…" was a short bar: Tamar's "A split olive, and two pale stones…" overhead ended in what looked like an underscore, as did "Start a new journey…". The bold ellipsis is now drawn as three bold periods, and the double prime as two bold primes; every other glyph is unchanged. `tests/e2e/type-sizes.spec.ts` draws the bold ellipsis and counts three dots as wide as three periods.

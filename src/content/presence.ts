@@ -6,7 +6,8 @@ import { ownDress } from './crowd-dress';
 /**
  * Opening guidance comes from existing progress; there is no tutorial save state. Each line
  * fits whole in the desktop chat bar beside its filters, as the classic status line does. A
- * touch screen's first line is shorter still: its hint shares a narrow column with the camera pad.
+ * touch screen's lines are shorter still: its hint shares a column barely 70px wide with the
+ * camera pad, so each keeps to two lines there rather than four.
  */
 export function openingGuidance(state: GameState, touch = false, names = true): string | undefined {
   if (state.region !== 'capernaum' || state.episode.stage !== 'not-started') return;
@@ -14,12 +15,17 @@ export function openingGuidance(state: GameState, touch = false, names = true): 
   const who = names ? 'a name' : 'a person';
   if (state.quest === 'not-started')
     return touch ? `Tap ${who} to speak.` : `Click ${who} to walk over and speak.`;
-  if (state.quest === 'gathering')
-    return state.inventory.length < 2
-      ? 'Your satchel keeps what you collect. Try the map.'
-      : 'The net and bread are ready. Simon is by the boats.';
+  if (state.quest === 'gathering') {
+    if (state.inventory.length < 2)
+      return touch
+        ? 'Find the rest on the map.'
+        : 'Your satchel keeps what you collect. Try the map.';
+    return touch ? 'Simon is by the boats.' : 'The net and bread are ready. Simon is by the boats.';
+  }
   if (state.quest === 'delivered')
-    return `${touch ? 'Tap' : 'Click'} ${names ? 'Simon’s name' : 'Simon'} to speak with him.`;
+    return touch
+      ? `Tap ${names ? 'Simon’s name' : 'Simon'} to speak.`
+      : `Click ${names ? 'Simon’s name' : 'Simon'} to speak with him.`;
   return;
 }
 
