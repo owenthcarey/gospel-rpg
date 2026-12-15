@@ -13,7 +13,7 @@ export const openingCards: readonly OpeningCard[] = [
   },
   {
     eyebrow: 'The northern shore',
-    text: 'Capernaum is a fishing town of dark stone and open doorways. Its people rise early, work with their hands and know one another by name.',
+    text: 'Capernaum is a fishing town of pale stone and open doorways. Its people rise early, work with their hands and know one another by name.',
   },
   {
     eyebrow: 'A traveler arrives',
