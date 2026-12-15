@@ -12,6 +12,7 @@ import { DIRECTIONS, SPRING_HINTS } from '../../game/galilee/channel';
 import { traceHarbor } from '../../game/harbor/arrangement';
 import { REST_SUPPLIES } from '../../game/galilee/types';
 import { regions } from '../../content/regions';
+import { trackedChapter } from '../../content/campaign/chapters';
 import { escapeHtml as esc, icon } from '../icons';
 import { heldItemStatus, restSupplyStatus } from './item-status';
 import { heldOnward } from './campaign';
@@ -30,9 +31,16 @@ function heldNotice(s: GameState, held: { text: string; target: string }): strin
   const onward = heldOnward(s);
   return `<aside class="overview-notice"><h4>${esc(heldItemStatus(s))}</h4>${onward ? `<p><strong>${esc(onward.title)}:</strong> ${esc(onward.text)}</p>${button('Find the next stop', 'travel', onward.target)}` : ''}<p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>`;
 }
+/** Where the journal's overview stands with no story to continue: a finished one says so. */
+function followed(s: GameState): string {
+  const chapter = trackedChapter(s);
+  return chapter.complete(s)
+    ? `<strong>${esc(chapter.title)}</strong> is complete. Choose another story below, or revisit your memories.`
+    : 'You are not following a story just now. Choose one below, or revisit your memories.';
+}
 export function journeyOverview(s: GameState): string {
   const suggestions = journeySuggestions(s);
-  return `<section class="journey-overview" aria-label="Your journey now"><div class="overview-intro"><p class="eyebrow">AT YOUR OWN PACE</p><h3>Your journey now</h3><p>Continue a story or see what is nearby.</p></div>${suggestions.replay ? `<aside class="overview-notice"><strong>Replaying ${esc(suggestions.replay)}</strong><p>Your traveler is waiting ${esc(regions[s.region].where)}. Return to them, or keep reading.</p>${button('Return to your traveler', 'scene-leave')}</aside>` : ''}${suggestions.held ? heldNotice(s, suggestions.held) : ''}${suggestions.current ? suggestionCard(suggestions.current, true) : '<p class="overview-notice">You are not following a story just now. Choose one below, or revisit your memories.</p>'}<section aria-label="Nearby opportunities"><h3>Here and nearby</h3><div class="opportunity-list">${suggestions.nearby.map((a) => suggestionCard(a)).join('') || '<p>No unfinished invitations begin here. There is still room to explore or return to a familiar face.</p>'}</div></section>${suggestions.elsewhere.length ? `<details class="elsewhere-stories"><summary>Elsewhere on your journey · ${suggestions.elsewhere.length} ${suggestions.elsewhere.length === 1 ? 'invitation' : 'invitations'}</summary><div class="opportunity-list">${suggestions.elsewhere.map((a) => suggestionCard(a)).join('')}</div></details>` : ''}<p class="overview-footnote">${suggestions.completed === 0 ? 'No stories remembered yet.' : suggestions.completed === 1 ? '1 story remembered.' : `${suggestions.completed} stories remembered.`} The Stories tab keeps the complete journey, including later chapters and every Gospel transcript.</p>${button('Browse all stories', 'journal-category', 'stories')}</section>`;
+  return `<section class="journey-overview" aria-label="Your journey now"><div class="overview-intro"><p class="eyebrow">AT YOUR OWN PACE</p><h3>Your journey now</h3><p>Continue a story or see what is nearby.</p></div>${suggestions.replay ? `<aside class="overview-notice"><strong>Replaying ${esc(suggestions.replay)}</strong><p>Your traveler is waiting ${esc(regions[s.region].where)}. Return to them, or keep reading.</p>${button('Return to your traveler', 'scene-leave')}</aside>` : ''}${suggestions.held ? heldNotice(s, suggestions.held) : ''}${suggestions.current ? suggestionCard(suggestions.current, true) : `<p class="overview-notice">${followed(s)}</p>`}<section aria-label="Nearby opportunities"><h3>Here and nearby</h3><div class="opportunity-list">${suggestions.nearby.map((a) => suggestionCard(a)).join('') || '<p>No unfinished invitations begin here. There is still room to explore or return to a familiar face.</p>'}</div></section>${suggestions.elsewhere.length ? `<details class="elsewhere-stories"><summary>Elsewhere on your journey · ${suggestions.elsewhere.length} ${suggestions.elsewhere.length === 1 ? 'invitation' : 'invitations'}</summary><div class="opportunity-list">${suggestions.elsewhere.map((a) => suggestionCard(a)).join('')}</div></details>` : ''}<p class="overview-footnote">${suggestions.completed === 0 ? 'No stories remembered yet.' : suggestions.completed === 1 ? '1 story remembered.' : `${suggestions.completed} stories remembered.`} The Stories tab keeps the complete journey, including later chapters and every Gospel transcript.</p>${button('Browse all stories', 'journal-category', 'stories')}</section>`;
 }
 
 /** Keep stable authored command names for readable and focused alternatives. */
