@@ -4,7 +4,7 @@ import { dismiss, ready } from '../helpers/connection-browser';
 const box = async (page: Page, selector: string) =>
   (await page.locator(selector).first().boundingBox())!;
 
-/** A 900px journal in a 1280px window covered the run orb's energy, and at 1100px the minimap. */
+/** A 900px journal in a 1280px window covered the run orb’s energy and the top of the tab row. */
 test('windows keep clear of the minimap and its orbs in the desktop frame', async ({
   page,
   isMobile,
@@ -23,6 +23,9 @@ test('windows keep clear of the minimap and its orbs in the desktop frame', asyn
     const panel = await box(page, '#overlay .panel');
     const run = await box(page, '.run-orb');
     const map = await box(page, '.minimap');
+    const tabs = await box(page, '.toolbar');
+    // Nor over the tab row beneath it.
+    expect(panel.y + panel.height).toBeLessThanOrEqual(tabs.y);
     expect(panel.x + panel.width).toBeLessThanOrEqual(run.x);
     expect(panel.x + panel.width).toBeLessThanOrEqual(map.x);
     expect(panel.x).toBeGreaterThanOrEqual(0);
