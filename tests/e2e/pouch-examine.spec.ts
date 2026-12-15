@@ -9,6 +9,7 @@ import {
   passage,
   exported,
   examined,
+  restingBox,
 } from '../helpers/connection-browser';
 
 test('native Examine follows an earned pouch return without moving or changing saved progress', async ({
@@ -49,15 +50,12 @@ test('native Examine follows an earned pouch return without moving or changing s
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   await expect(label).toBeVisible();
   if (isMobile) {
-    const bounds = await label.boundingBox();
-    expect(bounds).not.toBeNull();
+    const bounds = await restingBox(page, label);
     const touch = await page.context().newCDPSession(page);
     try {
       await touch.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
-        touchPoints: [
-          { id: 1, x: bounds!.x + bounds!.width / 2, y: bounds!.y + bounds!.height / 2 },
-        ],
+        touchPoints: [{ id: 1, x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }],
       });
       await expect(menu).toBeVisible();
     } finally {

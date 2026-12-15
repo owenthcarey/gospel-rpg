@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import type { GameState } from '../../src/game/types';
@@ -21,6 +21,22 @@ export async function examined(page: Page, text: string) {
   await expect(page.locator('.chat-log li').last()).toContainText(text);
   await expect(page.locator('#toast:not([hidden])').filter({ hasText: text })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: text })).toHaveCount(1);
+}
+/**
+ * A world label's box once the camera has stopped carrying it: after a passage the view can
+ * still be easing toward the traveler, and a press aimed where the label was misses it.
+ */
+export async function restingBox(page: Page, label: Locator) {
+  let box: Awaited<ReturnType<Locator['boundingBox']>> = null;
+  await expect
+    .poll(async () => {
+      const first = await label.boundingBox();
+      await page.waitForTimeout(150);
+      box = await label.boundingBox();
+      return !!first && !!box && Math.abs(first.x - box.x) < 0.5 && Math.abs(first.y - box.y) < 0.5;
+    })
+    .toBe(true);
+  return box!;
 }
 export async function settled(page: Page) {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
