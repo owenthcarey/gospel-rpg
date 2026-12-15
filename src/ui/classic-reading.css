@@ -25,6 +25,14 @@
   line-height: 1.35;
   text-shadow: 1px 1px #1b130b;
 }
+/* Where the row has room, its tabs share it evenly, as a classic tab strip does. A tab no
+   longer takes its width from its label, so each label can be set on whole pixels without
+   moving its neighbors (see crisp.ts). */
+@media (min-width: 768px) {
+  :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
+    flex-basis: 0;
+  }
+}
 :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button:hover {
   color: #fff0ba;
   background-color: #5d472c;

@@ -410,13 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tab rows share their width evenly · 2026-12-15
+
+The journal's category tabs, the Stories window's status tabs and the map's two tabs each took their width from their label. "Your journey" was wider than "Stories", and since an indent on one label moved its neighbors, no label could be set on whole pixels. From 768px each tab row now shares its width evenly, as a classic tab strip does, and every label sits on the grid. Narrower screens keep their two-over-three arrangement. `tests/e2e/pixel-grid.spec.ts` checks the journal's tabs at 1280px.
+
 ## Pixel-face labels drawn on whole pixels · 2026-12-14
 
 Way Pixel draws crisply only on whole pixels. A label centered in its box started half a pixel in whenever the two widths differed by an odd number, and on a 1× screen its glyphs smeared into the stone. This happened with the docked satchel's "Your satchel", the emotes "Cheer", "Agree", "Think" and "Shrug", the Music tab's "Playing:" line, the Rest tab's title and button, and the E prompt's key. Some window text also sat off the grid where columns divide unevenly, such as Settings' save slots.
 
 `src/ui/crisp.ts` now moves each single line of the pixel face in the windows, side tabs and E prompt onto the grid with a text indent, which moves no box, border or background. The amount depends on how the line is set (a centered line moves half its indent), so each line's indent is solved from a measured first guess, for all lines together in at most three layout passes. Passes run once a frame after a change, a resize, a new reading size or the font's arrival, and wait for a window's opening animation to end. The Gospel scene panel is covered too. Its width (`min(560px, 43vw)`, 550.4px at 1280px) is now rounded down to a whole pixel, which put all its text back on the grid without any indent.
 
-The journal's category tabs size themselves from their labels, so an indent on one moves the others; they are left as they were. Multi-line text is also left as it was. `tests/e2e/pixel-grid.spec.ts` checks the emote labels and the satchel's title. A pass over the journal takes about 2ms.
+Multi-line text is left as it was. `tests/e2e/pixel-grid.spec.ts` checks the emote labels and the satchel's title. A pass over the journal takes about 2ms.
 
 ## Wrapped button labels and headings break evenly · 2026-12-14
 

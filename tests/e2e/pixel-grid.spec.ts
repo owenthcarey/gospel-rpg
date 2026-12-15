@@ -36,3 +36,22 @@ test('the side tabs’ centered labels are drawn on whole pixels', async ({ page
   await expect(title).toHaveText('Your satchel');
   await expect.poll(() => offGrid(title)).toBeLessThan(0.1);
 });
+
+/** The journal's tabs took their widths from their labels, so no label could be set alone. */
+test('the journal’s tabs share their row evenly with their labels on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The tabs share a row from 768px');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const tabs = await page.locator('.journal-categories > button').all();
+  expect(tabs).toHaveLength(5);
+  const widths = await Promise.all(
+    tabs.map((tab) => tab.evaluate((node) => node.getBoundingClientRect().width)),
+  );
+  expect(new Set(widths.map(Math.round)).size).toBe(1);
+  for (const tab of tabs) await expect.poll(() => offGrid(tab)).toBeLessThan(0.1);
+});
