@@ -211,3 +211,34 @@ test('the large reading size keeps the story buttons on whole pixels', async ({
   for (const button of (await buttons.all()).slice(0, 8))
     await expect.poll(() => offGrid(button)).toBeLessThan(0.1);
 });
+
+/**
+ * The first notice of a journey, "Welcome to Capernaum…", was centered half a pixel off, and on a
+ * phone it left "begin." alone on its second line.
+ */
+test('notices are drawn on whole pixels and wrap evenly', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  const notice = page.locator('#toast .toast-text');
+  await expect(notice).toContainText('Welcome to Capernaum');
+  // The notice slides in, passing over the grid on its way; it is measured where it rests.
+  await page
+    .locator('#toast')
+    .evaluate((toast) =>
+      Promise.all(toast.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    );
+  if (isMobile) {
+    const lines = await notice.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter((rect) => rect.width > 0).map((r) => r.width);
+    });
+    expect(lines).toHaveLength(2);
+    expect(lines[1]!).toBeGreaterThan(lines[0]! / 2);
+    return;
+  }
+  // A notice fades after a few seconds, and a hidden one sits at no place at all.
+  await expect
+    .poll(async () => ((await notice.isVisible()) ? offGrid(notice) : 1))
+    .toBeLessThan(0.1);
+});

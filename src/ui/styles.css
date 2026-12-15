@@ -1266,6 +1266,12 @@ kbd {
 #ui h3 {
   text-wrap: balance;
 }
+/* So does a notice or hint that wraps on a phone: "Speak with Simon by the boats to begin."
+   rather than "begin." alone, and "Tap a name" over "to speak." */
+#ui .toast-text,
+#ui .control-hints > span {
+  text-wrap: balance;
+}
 /* A line nudged onto the pixel grid (crisp.ts) passes none of its nudge to the blocks inside. */
 [data-pixel-indent] > * {
   text-indent: 0;

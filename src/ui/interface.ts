@@ -470,6 +470,7 @@ export class Interface {
     keepPixelLinesCrisp([
       this.overlay,
       this.sceneControls,
+      this.toastNode,
       ...this.hud.querySelectorAll(
         '.emote-panel, #nearby-action, .quest-card, .camera-controls, .control-hints',
       ),

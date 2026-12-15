@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Notices drawn on whole pixels and wrapped evenly · 2026-12-15
+
+A journey's first notice, "Welcome to Capernaum. Speak with Simon by the boats to begin.", was centered half a pixel off at 1280px. The notice was not among the surfaces `crisp.ts` keeps on the grid, and now it is. On a phone it left "begin." alone on its second line, and the control hint left "speak." alone. Both now wrap with `text-wrap: balance`. `tests/e2e/pixel-grid.spec.ts` measures the notice where it rests after sliding in, and only while it is shown; a hidden notice had measured as on the grid. Without the change, the desktop project found it 0.5px off. Without balance, the phone project found a 28px last line under a 292px first line.
+
 ## The map legend wraps whole entries · 2026-12-15
 
 With a next stop and three map icons, the local map's legend squeezed its entries rather than wrapping them. "You are here", "Story to begin" and "Next stop" each broke onto two lines. Entries now keep to one line, and whole entries move to a second row, which is where the "places remembered" count goes. `tests/e2e/pixel-grid.spec.ts` checks the legend in the v3 save at 1280px. It failed without the change.
