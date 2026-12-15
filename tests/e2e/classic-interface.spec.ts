@@ -454,8 +454,24 @@ test('phone holds open Choose Option without activating the release and keep int
   const simon = page.locator('.world-label[data-value="simon"]');
   const before = await player.getAttribute('transform');
   const hold = { id: 1, ...(await center(simon)) };
+  // Look for the menu in the page itself, a moment into the hold. A busy runner can take longer
+  // than the hold itself to answer a check from the test, but a page timer due before the hold's
+  // own still runs first.
+  await page.evaluate(() => {
+    const early = window as Window & { menuEarly?: boolean };
+    document.addEventListener(
+      'pointerdown',
+      () =>
+        setTimeout(() => {
+          early.menuEarly = !document.querySelector<HTMLElement>('.world-option-menu')?.hidden;
+        }, 100),
+      { capture: true, once: true },
+    );
+  });
   await touch.send('touchStart', [hold]);
-  await expect(menu).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => (window as Window & { menuEarly?: boolean }).menuEarly))
+    .toBe(false);
   await expect(menu).toBeVisible();
   await touch.send('touchEnd', []);
   // Watch rendered frames after Chrome's synthesized compatibility click and the flash lifetime.
