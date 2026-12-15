@@ -200,5 +200,6 @@ test('the bold ellipsis draws three dots, as three bold periods do', async ({ pa
     return { ellipsis: runs('…'), periods: runs('...') };
   });
   expect(marks.ellipsis.count).toBe(3);
-  expect(marks.ellipsis.width).toBe(marks.periods.width);
+  // Hosted Linux measures text a hundred-thousandth of a pixel short.
+  expect(marks.ellipsis.width).toBeCloseTo(marks.periods.width, 2);
 });
