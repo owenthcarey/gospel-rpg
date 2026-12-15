@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## Save slots name Chapter I · 2026-12-14
+
+A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
+
 ## A map destination's keyboard ring kept whole · 2026-12-14
 
 The local map's destination list scrolls inside its window. A row's keyboard ring, drawn 3px outside the row, was cut away by the list's edges, leaving only a thin line under the focused row. The ring is now drawn 3px inside each row. `tests/e2e/focus-ring.spec.ts` focuses the first rows on desktop and phone and keeps each ring within the list. It failed on both before the change.
