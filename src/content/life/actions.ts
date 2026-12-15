@@ -82,7 +82,7 @@ export const lifeActions: readonly WorldAction[] = [
     target: 'ruth',
     verb: 'Place',
     label: 'Return the sewing pouch to Ruth',
-    notice: 'You give Ruth her pouch again.',
+    notice: 'You give Ruth her pouch back.',
     available: (s) => s.campaign.carrying === 'sewing-pouch',
     requirement: 'Bring the identified pouch from the shore.',
     done: returned,
