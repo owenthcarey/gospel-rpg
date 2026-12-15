@@ -108,3 +108,29 @@ test('the docked satchel’s keyboard rings stay whole', async ({ page, isMobile
     expect(ring.inside).toBe(true);
   }
 });
+
+/** A name reached by the keyboard framed its marker in a smooth circle, unlike every tab. */
+test('a name reached by the keyboard frames its marker square, as the tabs are', async ({
+  page,
+}) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  // A neighbour's name, standing over their head, rather than a story's marked target.
+  const label = page.locator('.world-label.person[aria-label="Speak with Leah"]');
+  await expect(label).toBeVisible();
+  await page.keyboard.press('Shift');
+  await label.focus();
+  const ring = await label.locator('.label-symbol').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      shown:
+        node.closest('.world-label')!.matches(':focus-visible') && style.outlineStyle !== 'none',
+      radius: style.borderTopLeftRadius,
+    };
+  });
+  expect(ring.shown).toBe(true);
+  expect(ring.radius).toBe('0px');
+});

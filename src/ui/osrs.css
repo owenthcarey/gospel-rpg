@@ -943,6 +943,10 @@
   border-color: #000;
   color: #fff;
 }
+/* Its marker is framed square, as the stone tabs are, rather than ringed in a smooth circle. */
+:root #ui .world-label:focus-visible .label-symbol {
+  border-radius: 0;
+}
 :root #ui .world-label.selected-destination .label-name {
   box-shadow: none;
   text-decoration: underline;
