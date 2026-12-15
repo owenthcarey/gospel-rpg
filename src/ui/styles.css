@@ -1262,6 +1262,10 @@ kbd {
 .scripture-ref {
   white-space: nowrap;
 }
+/* A story's name after its place wraps as a whole, never half on each line. */
+.story-name {
+  white-space: nowrap;
+}
 .welcome-note {
   font-size: 12px;
   line-height: 1.6;

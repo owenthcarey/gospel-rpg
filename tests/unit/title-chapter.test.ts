@@ -24,6 +24,8 @@ describe('title chapter', () => {
 
   it('names the place a saved Gospel scene stands in, not the scene twice', () => {
     const html = recap(load('v7-nain-checkpoint'), true);
-    expect(html).toContain('<strong>The gate of Nain</strong> · At the gate');
+    expect(html).toContain(
+      '<strong>The gate of Nain</strong> · <span class="story-name">At the gate</span>',
+    );
   });
 });
