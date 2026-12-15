@@ -20,7 +20,7 @@ describe('message history and chatbox', () => {
   it('shows celebrations in the chatbox without adding them to Messages', () => {
     const history = new MessageHistory();
     history.add('The nets are ready.', 'story');
-    history.add("Congratulations, you've completed a story: Into the Deep!", 'memory', true);
+    history.add("Congratulations, you've completed a story: Into the deep!", 'memory', true);
     expect(history.chat(5)).toContain('data-chat="celebration"');
     expect(history.view()).toContain('The nets are ready.');
     expect(history.view()).not.toContain('Congratulations');

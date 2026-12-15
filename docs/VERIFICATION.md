@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## Every story named in one case · 2026-12-14
+
+The journal's Stories list named Chapters I and II in title case ("Into the Deep", "Through the Roof"), while Chapters III and IV ("At the gate", "Peace, be still") and every optional story ("A spring for travelers", "An ordinary morning") used sentence case. The two are now "Into the deep" and "Through the roof" wherever they are named: story cards, the journal, notices, title cards, transcripts and requirements. Unit and e2e expectations are updated to match.
+
 ## The opening names the town as it is seen · 2026-12-14
 
 The opening's second beat said Capernaum was "a fishing town of dark stone and open doorways" while the camera held on its pale sandstone houses. It now says "pale stone", matching the town on screen. The lanes keep "basalt walls" for their grey field walls, and the millstones keep their basalt, since both are dark in the world too.

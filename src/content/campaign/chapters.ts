@@ -86,7 +86,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   },
   main: {
     id: 'main',
-    title: 'Into the Deep',
+    title: 'Into the deep',
     label: 'Chapter I · Luke 5:1–11',
     region: 'capernaum',
     optional: false,
@@ -108,7 +108,7 @@ export const chapters: Record<StoryTrack, ChapterDefinition> = {
   },
   roof: {
     id: 'roof',
-    title: 'Through the Roof',
+    title: 'Through the roof',
     label: 'Chapter II · Mark 2:1–12',
     region: 'gathering-house',
     optional: false,

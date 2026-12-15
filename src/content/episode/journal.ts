@@ -33,7 +33,7 @@ export const noteEntries = {
 
 export const episodeJournal: Record<string, { title: string; text: string; reference?: string }> = {
   'episode-invitation': {
-    title: 'Into the Deep',
+    title: 'Into the deep',
     text: 'My first errand is complete. There is still room to help on the shore before following the Gospel account through the catch and calling.',
     reference: 'Luke 5:1–11',
   },

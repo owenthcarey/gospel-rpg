@@ -10,10 +10,10 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
   if (s.campaign.roof.stage !== 'complete')
     return {
       title,
-      text: 'Complete Through the Roof to take the road beyond Capernaum.',
+      text: 'Complete Through the roof to take the road beyond Capernaum.',
       target: 'house-viewpoint',
       done: false,
-      steps: ['Complete Through the Roof', 'Follow the road beyond Capernaum'],
+      steps: ['Complete Through the roof', 'Follow the road beyond Capernaum'],
       reached: 0,
     };
   let text: string, target: string, done: boolean, reached: number;

@@ -1169,7 +1169,7 @@ describe('the roof account’s doorway', () => {
   });
 });
 
-describe('Into the Deep follows Luke’s order of places', () => {
+describe('Into the deep follows Luke’s order of places', () => {
   it('stands Jesus on the shore before he boards, and brings Simon to his knees, clear of the net', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;

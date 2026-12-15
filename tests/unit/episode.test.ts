@@ -23,7 +23,7 @@ import {
   returnedShore,
 } from '../helpers/journey';
 
-describe('Into the Deep progression', () => {
+describe('Into the deep progression', () => {
   it('unlocks only after the prelude and never changes it', () => {
     expect(transition(newGame(), { type: 'start-episode' })).toEqual(newGame());
     const initial = completedPrelude();

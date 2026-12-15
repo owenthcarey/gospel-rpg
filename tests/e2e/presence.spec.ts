@@ -130,7 +130,7 @@ test('nearby conversations keep identities, motion pause and camera recovery thr
   expect(errors).toEqual([]);
 });
 
-test('all ten Into the Deep compositions remain complete and readable at desktop, portrait and short landscape sizes', async ({
+test('all ten Into the deep compositions remain complete and readable at desktop, portrait and short landscape sizes', async ({
   page,
 }, info) => {
   test.setTimeout(240_000);

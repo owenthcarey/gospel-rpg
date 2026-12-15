@@ -123,7 +123,7 @@ describe('The neighbors’ errands once they are done', () => {
   });
 });
 
-describe('Through the Roof once it is witnessed', () => {
+describe('Through the roof once it is witnessed', () => {
   // The house's place to stand still asked the traveler to witness the account, and the way up
   // from the shore still named the chapter, long after both were done.
   it('names the room as a place to remember and the way up as the way to the lanes', async () => {
@@ -143,11 +143,11 @@ describe('Through the Roof once it is witnessed', () => {
     before.campaign.roof.stage = 'not-started';
     expect(role(before, 'house-viewpoint')).toBe('Witness Mark 2:1–12');
     before.region = 'capernaum';
-    expect(role(before, 'to-lanes')).toBe('Chapter II · Through the Roof');
+    expect(role(before, 'to-lanes')).toBe('Chapter II · Through the roof');
   });
 });
 
-describe('Into the Deep once it is witnessed', () => {
+describe('Into the deep once it is witnessed', () => {
   it('names the shore’s viewpoint as a place to remember', async () => {
     const { activeInteractables } = await import('../../src/content/region');
     const s = fixture('v9-across-the-lake-complete.json');
@@ -322,7 +322,7 @@ describe('The lanes’ other ways out', () => {
     s.region = 'capernaum-lanes';
     const role = (id: string) => localNeighborhoodPlaces(s).find((p) => p.id === id)?.role;
     expect(role('to-shore')).toBe('The landing, the boats and the well');
-    expect(role('to-house')).toBe('Through the Roof · A place to remember');
+    expect(role('to-house')).toBe('Through the roof · A place to remember');
   });
 });
 

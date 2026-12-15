@@ -33,7 +33,7 @@ export const galileeActions: readonly GalileeAction[] = [
     id: 'spring-start',
     target: 'spring-source',
     label: 'Help restore the spring channel',
-    requirement: 'Available after Through the Roof.',
+    requirement: 'Available after Through the roof.',
     notice: 'A spring for travelers · Inspect the source and receiving basins.',
     available: (s) => s.galilee.spring.stage === 'not-started',
     apply: (s) => {
@@ -127,7 +127,7 @@ export const galileeActions: readonly GalileeAction[] = [
     id: 'shelter-start',
     target: 'leah',
     label: 'Make room under the olives',
-    requirement: 'Leah welcomes company after Through the Roof.',
+    requirement: 'Leah welcomes company after Through the roof.',
     notice: 'Room under the olives · Visit both possible resting places.',
     available: (s) => s.galilee.shelter.stage === 'not-started',
     apply: (s) => {
@@ -266,7 +266,7 @@ export function galileeInReach(s: GameState, target: string): boolean {
   return localGalileePlaces(s).some((p) => p.id === target && distance(s.position, p) < 2.6);
 }
 export function galileeBlocker(s: GameState, action: GalileeAction): string | undefined {
-  if (s.campaign.roof.stage !== 'complete') return 'Complete Through the Roof to reach the road.';
+  if (s.campaign.roof.stage !== 'complete') return 'Complete Through the roof to reach the road.';
   if (action.freeHands && s.campaign.carrying)
     return s.campaign.carrying.startsWith('rest-')
       ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`

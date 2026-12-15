@@ -8,7 +8,7 @@ async function importPrelude(page: Page): Promise<void> {
   await page.locator('[data-setting="quality"]').selectOption('low');
   await page.locator('#import-save').setInputFiles('tests/fixtures/saves/v3-complete-village.json');
   await expect(page.locator('#hud')).toBeVisible();
-  await expect(page.locator('#quest-card')).toContainText('Into the Deep');
+  await expect(page.locator('#quest-card')).toContainText('Into the deep');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'not-started');
 }
 async function travel(page: Page, id: string): Promise<void> {
@@ -104,7 +104,7 @@ test('a migrated traveler completes preparation, every lake scene and a remember
   await choose(page, 'The other boat');
   await choose(page, 'Carry this memory with me');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-world-stage', 'complete');
-  await expect(page.locator('#quest-card')).toContainText('Through the Roof');
+  await expect(page.locator('#quest-card')).toContainText('Through the roof');
   const exported = await exportCurrent(page);
   const save = JSON.parse(exported.toString());
   expect(save.version).toBe(11);

@@ -21,7 +21,7 @@ import { makeSave } from '../../src/persistence/schema';
 import { action, at, completedEpisode, district, gateway, witnessed } from '../helpers/campaign';
 const roundtrip = (s: GameState) => expect(makeSave(s).state).toEqual(s);
 
-describe('Through the Roof progression', () => {
+describe('Through the roof progression', () => {
   it('unlocks after Chapter I without replaying prior work', () => {
     const blocked = { ...newGame(), position: { x: -3, z: 19 } };
     expect(transition(blocked, { type: 'journey', gateway: 'to-lanes' })).toBe(blocked);

@@ -195,7 +195,7 @@ export class RoofRegion implements RegionView {
   }
   async load(progress: (message: string) => void): Promise<void> {
     await this.library.load(ROOF_ASSETS, (n, total) =>
-      progress(`Preparing Through the Roof · ${n} of ${total}`),
+      progress(`Preparing Through the roof · ${n} of ${total}`),
     );
     for (const x of [-4.5, -1.5, 1.5, 4.5]) {
       const wall = this.library.instantiate('room_wall', 'house-back');

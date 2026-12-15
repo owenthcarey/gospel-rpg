@@ -32,7 +32,7 @@ export const gateways: readonly Gateway[] = [
   {
     id: 'to-lanes',
     name: 'Continue to the lanes',
-    role: 'Chapter II · Through the Roof',
+    role: 'Chapter II · Through the roof',
     kind: 'place',
     x: -3,
     z: 19,
@@ -54,7 +54,7 @@ export const gateways: readonly Gateway[] = [
   {
     id: 'to-house',
     name: 'Enter the gathering house',
-    role: 'Through the Roof · A place to listen',
+    role: 'Through the roof · A place to listen',
     kind: 'place',
     x: 5,
     z: 10,
@@ -321,14 +321,14 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
           (!roadGateways.includes(g) || state.campaign.roof.stage === 'complete') &&
           (!lakeGateways.includes(g) || state.road.chapter.stage === 'complete'),
       )
-      // Once Through the Roof is witnessed, the way up is simply the way to the lanes.
+      // Once Through the roof is witnessed, the way up is simply the way to the lanes.
       .map((g) => {
         if (g.id === 'to-lanes' && state.campaign.roof.stage === 'complete')
           return { ...g, role: 'The lanes, house and bakehouse' };
         if (g.id === 'to-bakehouse' && state.campaign.table.stage === 'complete')
           return { ...g, role: 'A warm oven and a shared table' };
         if (g.id === 'to-house' && state.campaign.roof.stage === 'complete')
-          return { ...g, role: 'Through the Roof · A place to remember' };
+          return { ...g, role: 'Through the roof · A place to remember' };
         // Once Luke 7:11–17 is witnessed, the road out is the way back to the places along it.
         if (g.id === 'to-road' && state.road.chapter.stage === 'complete')
           return { ...g, role: 'The road, the farm and Nain' };

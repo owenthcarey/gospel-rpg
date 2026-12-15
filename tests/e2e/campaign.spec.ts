@@ -56,7 +56,7 @@ test('a v4 traveler walks into Chapter II, resumes every scene and completes the
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await ready(page);
-  await expect(page.locator('#quest-card')).toContainText('Through the Roof');
+  await expect(page.locator('#quest-card')).toContainText('Through the roof');
   await door(page, 'to-lanes', 'capernaum-lanes');
   await page.screenshot({ path: info.outputPath('district.png') });
   await door(page, 'to-house', 'gathering-house');

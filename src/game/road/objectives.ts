@@ -45,10 +45,10 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
   if (s.campaign.roof.stage !== 'complete')
     return {
       title: 'The Road to Nain',
-      text: 'Complete your reflection in Through the Roof to continue beyond Capernaum.',
+      text: 'Complete your reflection in Through the roof to continue beyond Capernaum.',
       target: 'house-viewpoint',
       done: false,
-      steps: ['Complete Through the Roof', 'Continue to the road beyond Capernaum'],
+      steps: ['Complete Through the roof', 'Continue to the road beyond Capernaum'],
       reached: 0,
     };
   if (s.tracking === 'trail') {

@@ -65,7 +65,7 @@ export function campaignQuest(s: GameState): string | undefined {
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';
   if (s.episode.stage !== 'complete')
-    return '<p class="content-note">Chapter II opens after your reflection in Into the Deep.</p>';
+    return '<p class="content-note">Chapter II opens after your reflection in Into the deep.</p>';
   return `<section class="campaign-stories" aria-label="Neighborhood stories">${neighborhoodChapters
     .filter((id) => filter === 'all' || filter === id)
     .map((id) => {
@@ -75,7 +75,7 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
     })
     .join(
       '',
-    )}</section>${filter === 'all' || filter === 'roof' ? `<div class="context-actions">${filter === 'all' ? button('Read Into the Deep transcript', 'transcript', 'lake') : ''}${button('Read Through the Roof transcript', 'transcript', 'roof')}</div>` : ''}<p class="content-note">Some days later, the journey continues in Capernaum. Amos, Hannah and Ruth are fictional neighbors. Their stories can be completed before or after witnessing the account.</p>`;
+    )}</section>${filter === 'all' || filter === 'roof' ? `<div class="context-actions">${filter === 'all' ? button('Read Into the deep transcript', 'transcript', 'lake') : ''}${button('Read Through the roof transcript', 'transcript', 'roof')}</div>` : ''}<p class="content-note">Some days later, the journey continues in Capernaum. Amos, Hannah and Ruth are fictional neighbors. Their stories can be completed before or after witnessing the account.</p>`;
 }
 /** An item named on its own, as the satchel names it: Filled jug, not filled jug. */
 const itemLabel = (name: string) => name[0]!.toUpperCase() + name.slice(1);
@@ -154,7 +154,7 @@ export function roofControls(s: GameState, paused: boolean): string {
   return gospelControls(
     {
       ...b,
-      chapter: 'Through the Roof',
+      chapter: 'Through the roof',
       index: ROOF_SCENES.indexOf(b.id),
       total: ROOF_SCENES.length,
       captions: [

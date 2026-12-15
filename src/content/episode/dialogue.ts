@@ -41,7 +41,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     if (e.stage === 'not-started')
       return {
         speaker: 'Simon',
-        subtitle: 'Into the Deep · The morning continues',
+        subtitle: 'Into the deep · The morning continues',
         provenance: original,
         text: 'Thank you for the net and bread. There are a few small things left to put in order on the shore. An empty basket by Miriam’s stall needs a place at the landing, and a loose rope is lying across the path. Would you help make room for the people who are gathering?',
         choices: [
@@ -187,7 +187,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       if (e.stage === 'complete')
         return {
           speaker: 'The shore, and the road ahead',
-          subtitle: 'Into the Deep · Complete',
+          subtitle: 'Into the deep · Complete',
           provenance: narration,
           text:
             reflectionEntries[e.reflection!].text +
@@ -224,7 +224,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         };
       return {
         speaker: 'A view across the water',
-        subtitle: 'Into the Deep · Luke 5:1–11',
+        subtitle: 'Into the deep · Luke 5:1–11',
         provenance: narration,
         text: preparationsReady(e)
           ? 'The shore is ready. Your traveler finds a place near the water. The next scenes are a narrated dramatization of Luke’s account, with closer views of the boats. Read at your own pace. You can pause, return to the village, or finish with a summary at any time.'

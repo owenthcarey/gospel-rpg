@@ -89,7 +89,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   complete: {
     title: 'An invitation to trust',
-    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Speak with Simon to begin Into the Deep, or remain in the village a little longer.',
+    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Speak with Simon to begin Into the deep, or remain in the village a little longer.',
     reference: 'Luke 5:1–11',
   },
   shore: {

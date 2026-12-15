@@ -55,7 +55,7 @@ export function roadSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const ch = chapters[id],
         available = ch.available(s);
-      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the Roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? (trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : '') : ''}</article>`;
+      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? (trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : '') : ''}</article>`;
     })
     .join(
       '',

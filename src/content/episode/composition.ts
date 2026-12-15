@@ -1,7 +1,7 @@
 import type { ActorClip } from '../assets';
 import type { SceneId } from '../../game/episode/types';
 
-/** Complete, independent tableaux for all ten durable Into the Deep scenes. */
+/** Complete, independent tableaux for all ten durable Into the deep scenes. */
 export interface LakeComposition {
   boat: [number, number];
   partner: [number, number];

@@ -64,7 +64,7 @@ describe('journey suggestions', () => {
       checkpoint: accounts.lake.scenes[0]!.id,
     });
     expect(replay).not.toBe(s);
-    expect(journeySuggestions(replay).replay).toBe('Into the Deep');
+    expect(journeySuggestions(replay).replay).toBe('Into the deep');
   });
   it('keeps carrying guidance available independently of the selected story', () => {
     const s = borrowedScoop();

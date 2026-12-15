@@ -113,7 +113,7 @@ export function noticeFor(
     case 'campaign-action':
       return worldAction(event.id)?.notice ?? 'Remembered.';
     case 'roof-reflect':
-      return 'Through the Roof complete · Your reflection is in the journal.';
+      return 'Through the roof complete · Your reflection is in the journal.';
     case 'walk-step':
       return state.campaign.walk.stage === 'arrived'
         ? 'You have arrived together. Speak with Amos.'
@@ -123,11 +123,11 @@ export function noticeFor(
     case 'episode-action':
       return actionFor(event.id).notice;
     case 'start-episode':
-      return 'Into the Deep · Make room on the shore.';
+      return 'Into the deep · Make room on the shore.';
     case 'episode-note':
       return 'An observation has been added to your journal.';
     case 'reflect':
-      return 'Into the Deep complete · Your reflection is in the journal.';
+      return 'Into the deep complete · Your reflection is in the journal.';
     case 'leave-scene':
       return 'Your place on the lake is kept. Resume at the shoreline viewpoint.';
     case 'advance-scene':

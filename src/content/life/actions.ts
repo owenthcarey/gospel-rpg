@@ -20,7 +20,7 @@ export const lifeActions: readonly WorldAction[] = [
     label: 'Help Ruth find her sewing pouch',
     notice: 'A familiar thread · Look by the water point and in Hannah’s bakehouse.',
     available: (s) => afterLake(s) && s.life.thread.stage === 'not-started',
-    requirement: 'Ruth is in the neighborhood courtyard after Into the Deep.',
+    requirement: 'Ruth is in the neighborhood courtyard after Into the deep.',
     done: (s) => s.life.thread.stage !== 'not-started',
   },
   {
@@ -107,7 +107,7 @@ export const lifeActions: readonly WorldAction[] = [
     label: 'Look closely at the loose bench',
     notice: 'A place to rest · A lashing or wooden brace can steady this seat.',
     available: (s) => afterLake(s) && s.life.bench.stage === 'not-started',
-    requirement: 'Available after Into the Deep.',
+    requirement: 'Available after Into the deep.',
     done: (s) => s.life.bench.stage !== 'not-started',
   },
   ...(['lashing', 'brace'] as const).map((method) => ({

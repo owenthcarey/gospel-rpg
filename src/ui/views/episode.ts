@@ -103,7 +103,7 @@ export function questView(state: GameState): string {
       '<span>' +
       (village ? 'Track the main story' : 'An ordinary morning') +
       '<small>' +
-      (village ? 'Into the Deep' : 'Track Ezra’s optional village story') +
+      (village ? 'Into the deep' : 'Track Ezra’s optional village story') +
       '</small></span>' +
       icon('arrow') +
       '</button></div>',
@@ -112,10 +112,10 @@ export function questView(state: GameState): string {
 export function episodeSummary(state: GameState): string {
   const e = state.episode;
   return (
-    '<section class="episode-summary" aria-label="Into the Deep">' +
+    '<section class="episode-summary" aria-label="Into the deep">' +
     '<div class="episode-summary-heading"><span class="chapter-icon">' +
     icon('compass') +
-    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the Deep</h3></div><span class="status-pill">' +
+    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the deep</h3></div><span class="status-pill">' +
     (e.stage === 'complete'
       ? 'Complete'
       : e.stage === 'witnessing'
@@ -165,7 +165,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<button class="secondary-button" data-action="transcript" data-value="lake">' +
     icon('journal') +
-    'Read Into the Deep transcript</button></div></section>'
+    'Read Into the deep transcript</button></div></section>'
   );
 }
 export function sceneControls(state: GameState, paused: boolean): string {
@@ -174,7 +174,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
   return gospelControls(
     {
       ...b,
-      chapter: 'Into the Deep',
+      chapter: 'Into the deep',
       index: SCENE_IDS.indexOf(b.id),
       total: SCENE_IDS.length,
       captions: b.captions.map((c) => ({

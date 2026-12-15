@@ -113,5 +113,5 @@ export function mainTarget(s: GameState): string {
   return episodeRows(s).find((row) => !row.done)!.target;
 }
 export function mainTitle(s: GameState): string {
-  return s.quest === 'complete' ? 'Into the Deep' : 'A place by the water';
+  return s.quest === 'complete' ? 'Into the deep' : 'A place by the water';
 }

@@ -25,7 +25,7 @@ test('the journey overview prioritizes local play and deliberately follows the c
   await expect(
     page.locator('[data-action="journal-category"][data-value="overview"]'),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.current-opportunity')).toContainText('Into the Deep');
+  await expect(page.locator('.current-opportunity')).toContainText('Into the deep');
   await expect(page.locator('.opportunity')).toHaveCount(3);
   await expect(page.locator('.journey-overview')).not.toContainText('Room under the olives');
   await readableContrast(page, '.opportunity p');
@@ -70,7 +70,7 @@ test('the journey overview prioritizes local play and deliberately follows the c
   await expect(page.locator('[data-journal-filter]')).toHaveValue('main');
   await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();
   await expect(register).toHaveCount(0);
-  await expect(page.locator('.episode-summary')).toContainText('Into the Deep');
+  await expect(page.locator('.episode-summary')).toContainText('Into the deep');
   await expect(page.locator('.episode-objectives li')).toHaveCount(9);
   await act(page, 'transcript', 'lake');
   await expect(page.locator('.transcript-beat')).toHaveCount(accounts.lake.scenes.length);
@@ -301,7 +301,7 @@ test('replay overview can return to the actual traveler without changing the jou
   await ready(page, s);
   await page.locator('.toolbar [data-action="journal"]').click();
   await expect(page.locator('aside.overview-notice').first()).toContainText(
-    'Replaying Through the Roof',
+    'Replaying Through the roof',
   );
   await act(page, 'scene-leave');
   await settled(page);

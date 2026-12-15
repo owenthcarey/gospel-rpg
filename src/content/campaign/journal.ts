@@ -65,7 +65,7 @@ export const campaignJournal: Record<string, JournalEntry> = {
     text: 'I returned to the threshold. The account is complete, and the room has become part of my traveler’s memory.',
   },
   'roof-complete': {
-    title: 'Through the Roof',
+    title: 'Through the roof',
     text: 'I have witnessed the account, returned to the neighborhood and chosen a reflection. The lanes, the bakehouse and the shore are all close by.',
     reference: 'Mark 2:1–12',
   },

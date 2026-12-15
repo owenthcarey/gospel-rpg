@@ -183,7 +183,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       target = 'house-viewpoint';
     }
     goal = {
-      title: 'Through the Roof',
+      title: 'Through the roof',
       text,
       target,
       done: r.stage === 'complete',

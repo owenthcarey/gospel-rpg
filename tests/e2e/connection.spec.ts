@@ -324,7 +324,7 @@ test('the recap sets unfinished stories as buttons level with their heading', as
   await journal(page);
   await act(page, 'recap');
   const story = page.locator('.recap-stories button').first();
-  await expect(story).toHaveText('Through the Roof');
+  await expect(story).toHaveText('Through the roof');
   const layout = await story.evaluate((button) => {
     const heading = [...button.closest('.journey-recap')!.querySelectorAll('h4')].find((h) =>
       h.textContent?.includes('Unfinished'),
