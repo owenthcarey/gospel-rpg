@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The map's water name drawn on whole pixels · 2026-12-15
+
+The local map's "Sea of Galilee" was a single centered block split by a `<br>`, and its two lines differed in parity, so one of them always smeared. Each line is now its own block within a label of a set 72px width. Setting "Sea of" on the grid no longer widens the label and moves "Galilee". `tests/e2e/pixel-grid.spec.ts` checks both lines. Without the set width, the desktop project failed with "Galilee" 0.19px off the grid.
+
 ## Item pictures scaled smoothly below their own size · 2026-12-15
 
 Item pictures are 64 pixels square. On phones and tablets the satchel, the item's inspection and an item's narration drew them pixel for pixel at 48 pixels, which dropped every fourth row and column, so their outline thickened and thinned around the shape. They now scale smoothly by default. Nearest-neighbor is kept only where the desktop frame shows them whole: the satchel slots, the inspection, the carried item, the narration's portrait and a shelf's prop. `tests/e2e/pixel-grid.spec.ts` checks the satchel with bread in it as well as the journal. Without the change, the phone project found the satchel's sprites drawn pixel for pixel at 47.28 pixels.

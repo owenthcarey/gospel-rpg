@@ -146,3 +146,13 @@ test('pixel art is drawn pixel for pixel only at whole multiples of its size', a
     .toBe(64);
   expect(await unevenPixelArt(page)).toEqual([]);
 });
+
+/** "Sea of" and "Galilee" were one centered block whose lines differed in parity. */
+test('both lines of the map’s water name are drawn on whole pixels', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const lines = page.locator('.lake-label > span');
+  await expect(lines).toHaveText(['Sea of', 'Galilee']);
+  for (const line of await lines.all()) await expect.poll(() => offGrid(line)).toBeLessThan(0.1);
+});

@@ -1673,6 +1673,10 @@ kbd {
   transform: rotate(-8deg);
   letter-spacing: 0.04em;
 }
+/* Each line is its own block, so each can be set on whole pixels (see crisp.ts). */
+.lake-label > span {
+  display: block;
+}
 .map-destinations {
   display: flex;
   flex-direction: column;

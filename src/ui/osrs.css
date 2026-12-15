@@ -1905,6 +1905,8 @@
   font-size: 18px;
   font-style: normal;
   transform: none;
+  /* A set width, so that setting one line on whole pixels does not move the other. */
+  width: 72px;
 }
 
 /* A tab with something new flashes, in two hard frames, until it is opened. */
