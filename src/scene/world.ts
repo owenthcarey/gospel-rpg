@@ -2005,10 +2005,11 @@ export class World {
               this.camera.isInFrustum(mesh),
             ))
         : this.scenerySightline.blocks(o.meshes, cameraPoint, focus);
-      // Live dialogue clears leaves from the shot altogether: a sparse screen of them over
-      // the speakers' faces reads as grime on the lens. Architecture keeps its faint trace.
-      // Geometry, shadows and collision remain in place throughout the transition.
-      const target = blocks ? (o.kind === 'solid' ? 0.18 : participants ? 0 : 0.3) : 1;
+      // Live dialogue clears whatever stands in the shot altogether, a wall as well as leaves:
+      // a sparse screen of dots over the speakers' faces reads as grime on the lens. Out of a
+      // conversation architecture keeps its faint trace, so the traveler can tell it stands
+      // there. Geometry, shadows and collision remain in place throughout the transition.
+      const target = blocks ? (participants ? 0 : o.kind === 'solid' ? 0.18 : 0.3) : 1;
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));

@@ -424,7 +424,7 @@ for (const reduced of [false, true]) {
     }
   });
 
-  it(`keeps solid scenery at the existing dialogue fade; reduced motion ${reduced}`, () => {
+  it(`clears a wall from a conversation shot, and gives it back its trace after; reduced motion ${reduced}`, () => {
     const f = fixture(reduced);
     const root = new TransformNode('dialogue-wall-' + serial++, scene),
       wall = CreateBox(
@@ -442,7 +442,8 @@ for (const reduced of [false, true]) {
       expect(blocked([wall], f.camera.position, f.speaker.root)).toBe(true);
       f.world.setConversation('miriam', panel);
       f.update();
-      expect(stylePlugin(wall.material).fade).toBeCloseTo(0.18, 5);
+      // A wall's dots across the speaker's face read as grime on the lens, as leaves' do.
+      expect(stylePlugin(wall.material).fade).toBeCloseTo(0, 5);
       f.world.setConversation();
       f.update();
       expect(stylePlugin(wall.material).fade).toBeCloseTo(1, 5);
