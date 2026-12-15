@@ -406,6 +406,14 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## One word for a story · 2026-12-14
+
+The game names its threads as stories ("Choose a story", "Track this story", "Optional story"), but three places still said otherwise:
+
+- An empty satchel's line read "Four spaces for small quest items" and now reads "Four spaces for small things you carry".
+- The story card's screen-reader name was "Current quest" and is now "Current story".
+- The help's opening line said "Follow the chapter card" and now says "Follow the story card", since the card also carries optional stories.
+
 ## A map's destinations open on a whole row · 2026-12-14
 
 When the local map opened, its destination list scrolled down until the tracked next stop sat flush with the list's bottom edge. On the Galilean road this left "Return to Capernaum" cut in half at the top. The list now scrolls to the first whole row that still keeps the next stop in view, and a partial row below shows there is more. `tests/e2e/campaign-map.spec.ts` opens the road's map at 1280×800 and checks that no row is cut at the top and the next stop is in view. The Capernaum gateway test makes the same check.
