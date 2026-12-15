@@ -500,3 +500,49 @@ test('a notice stands above a story’s dialogue box, and the hints step away', 
   await expect(box).toBeHidden();
   await expect(page.locator('.bottom-center')).toBeVisible();
 });
+
+/**
+ * On a tablet held wide, a neighbor's window set Pause motion beyond its close button, so the
+ * close button stood second from the corner every other window keeps it in.
+ */
+test('a conversation’s close button keeps the window’s top-right corner', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The touch layouts lay the conversation header out on one row');
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.locator('#nearby-action').click();
+  const header = page.locator('.conversation-context > .panel-header');
+  await expect(header).toBeVisible();
+  const corner = () =>
+    header.evaluate((node) => {
+      const close = node.querySelector('.icon-button')!.getBoundingClientRect();
+      const motion = node.querySelector('.conversation-motion')!.getBoundingClientRect();
+      return {
+        // The close button is the rightmost control, on the header's first row.
+        closeLast: close.left >= motion.right,
+        firstRow:
+          close.top < node.querySelector('.context-portrait')!.getBoundingClientRect().bottom,
+      };
+    });
+  await expect.poll(corner).toEqual({ closeLast: true, firstRow: true });
+  // The wider Resume motion keeps the corner too.
+  await header.locator('.conversation-motion').click();
+  await expect(header.locator('.conversation-motion')).toHaveText('Resume motion');
+  await expect.poll(corner).toEqual({ closeLast: true, firstRow: true });
+  // Held upright, the motion button wraps beneath while the close button keeps the corner.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect
+    .poll(() =>
+      header.evaluate((node) => {
+        const close = node.querySelector('.icon-button')!.getBoundingClientRect();
+        const motion = node.querySelector('.conversation-motion')!.getBoundingClientRect();
+        return motion.top > close.bottom - 4 && close.right > motion.right;
+      }),
+    )
+    .toBe(true);
+});

@@ -274,6 +274,18 @@
   container-type: inline-size;
   container-name: conversation-context;
 }
+/* Where the portrait, the name and both controls share one row, the close button keeps the
+   window's top-right corner, as every window's does, with Pause motion just inside it. The
+   row is measured with the wider "Resume motion". A narrower header wraps the motion button
+   beneath, the close button already in the corner. */
+@container conversation-context (min-width: 414px) {
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    order: 1;
+  }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    order: 2;
+  }
+}
 @media (max-width: 699px) {
   @container conversation-context (max-width: 380px) {
     :root #ui .conversation-context > .panel-header {
