@@ -131,14 +131,18 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
 
 /**
  * Way Pixel has a 12-pixel em, so on a 2× phone it draws crisply at multiples of 6px and on a
- * 3× phone at multiples of 4. The story card's eyebrow and count and the control hints sat at
- * 10px, the objective and journal tabs at 14, window paragraphs at 15, and a scene's pause and
- * continue at 11 and 13: crisp at neither. They take 12, crisp at both.
+ * 3× phone at multiples of 4. The title's footnote, the story card's eyebrow and count and the
+ * control hints sat at 10px, the objective and journal tabs at 14, window paragraphs at 15, and
+ * a scene's pause and continue at 11 and 13: crisp at neither. They take 12, crisp at both, and
+ * the objective 16, as it reads at no less than 14.
  */
 test('phone pixel text keeps to sizes its face draws at two or three screen pixels a point', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'mobile-chromium', 'Phone sizes');
+  await page.goto('/');
+  await expect(page.locator('.welcome-note')).toBeVisible();
+  expect(await offGrid(page, true), 'title').toEqual([]);
   await open(page, 'v8-supply-on-the-road');
   expect(await offGrid(page, true), 'story card').toEqual([]);
   await page.locator('.toolbar [data-action="journal"]').click();
