@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 test('right-clicking the compass offers Look North, East, South and West', async ({
@@ -142,4 +144,52 @@ test('a menu is as wide as its widest line', async ({ page, isMobile }) => {
   await page.locator('.minimap-compass').click({ button: 'right' });
   await expect(menu).toBeVisible();
   expect(await spare()).toBeLessThanOrEqual(12);
+});
+
+/** A notice arriving where the menu opened was drawn over it, hiding all but Cancel. */
+test('an open menu stands over a notice', async ({ page, isMobile }) => {
+  const save = await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  const notice = page.locator('#toast:not([hidden])');
+  await expect(notice).toBeHidden({ timeout: 10_000 });
+  // Hands full with the jug, a wave answers with a notice, fresh for the menu to open across.
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await page.locator('.emote-panel button', { hasText: 'Wave' }).click();
+  await expect(notice).toHaveText(/Your hands are full/);
+  const box = (await notice.boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y - 8 };
+  if (isMobile) {
+    // A finger held on the world opens the menu.
+    await page.locator('#game-canvas').evaluate((canvas, at) => {
+      const init = { bubbles: true, clientX: at.x, clientY: at.y, pointerType: 'touch' };
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { ...init, pointerId: 1 }));
+      return new Promise((done) =>
+        setTimeout(() => {
+          canvas.dispatchEvent(new PointerEvent('pointerup', { ...init, pointerId: 1 }));
+          done(null);
+        }, 900),
+      );
+    }, at);
+  } else await page.mouse.click(at.x, at.y, { button: 'right' });
+  const menu = page.locator('.world-option-menu:not([hidden])');
+  await expect(menu).toBeVisible();
+  await expect(notice).toBeVisible();
+  const lines = await menu.evaluate((node, notice) => {
+    // A notice lets the pointer through, so it is made to catch the point here, to find what
+    // is drawn on top.
+    document.querySelector<HTMLElement>('#toast')!.style.pointerEvents = 'auto';
+    return [...node.children].map((line) => {
+      const r = line.getBoundingClientRect();
+      const x = r.left + r.width / 2,
+        y = r.top + r.height / 2;
+      return {
+        over: y > notice.y && y < notice.y + notice.height,
+        top: node.contains(document.elementFromPoint(x, y)),
+      };
+    });
+  }, box);
+  // The menu does lie across the notice, and every line of it is the one seen.
+  expect(lines.some((line) => line.over)).toBe(true);
+  expect(lines.every((line) => line.top)).toBe(true);
 });

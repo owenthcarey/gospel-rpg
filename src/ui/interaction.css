@@ -18,7 +18,10 @@
   pointer-events: none;
   max-width: calc(100vw - 16px);
 }
+/* An open menu stands over everything in the interface, notices included, as the satchel's
+   item menu does: a notice arriving under the pointer once hid all but Cancel. */
 .world-option-menu {
+  z-index: 60;
   color: #fff;
   min-width: 170px;
   max-width: calc(100vw - 16px);
