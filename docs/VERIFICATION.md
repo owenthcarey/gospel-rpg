@@ -378,6 +378,10 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## Things and places headed by where they stand · 2026-12-14
+
+Every window opened on a thing or a place, from the scoop rack to the place at the gate, was headed "PEOPLE & PLACES", which said nothing of either. People keep their own titles; a thing or a place is now headed by the region it stands in: "THE GALILEAN ROAD" over the scoop rack, "CAPERNAUM" over the pouch's resting place, "THE GATE OF NAIN" over the place at the gate.
+
 ## The story the card follows, marked Tracked · 2026-12-14
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.

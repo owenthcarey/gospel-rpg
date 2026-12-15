@@ -2764,13 +2764,14 @@ export class Interface {
     const view = harborContext(id, state) ?? homeContext(id, state) ?? contextView(id, state);
     if (!view) return false;
     this.noteInteraction();
-    // A person is introduced by who they are, as the story's own dialogue introduces Simon.
+    // A person is introduced by who they are, as the story's own dialogue introduces Simon;
+    // a thing or a place by where it stands.
     const person = personIdentity(id);
     this.show(
       'context',
       this.panelShell(
         esc(view.title),
-        esc((person && personTitle(person.id)) ?? 'PEOPLE & PLACES'),
+        esc((person && personTitle(person.id)) ?? regions[state.region].title.toUpperCase()),
         (workTarget(state, id)
           ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
             esc(id) +
