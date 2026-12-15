@@ -55,8 +55,22 @@ export function conversationAlpha(
   return alpha + (off < 0 ? -1 : 1) * bound - off;
 }
 
-/** How near a line of sight to a face a bystander's body may come, in meters. */
-export const BYSTANDER_REACH = 0.34;
+/**
+ * Whether an orbit sees both people, neither standing in front of the other. To see past a
+ * neighbour the shot may turn this far, even round to the speaker's shoulder.
+ */
+export function bothInSight(alpha: number, a: Readonly<Vector3>, b: Readonly<Vector3>): boolean {
+  const dx = b.x - a.x,
+    dz = b.z - a.z;
+  if (Math.hypot(dx, dz) < 0.3) return true;
+  const off = Math.abs(
+    Math.atan2(Math.sin(alpha - Math.atan2(dz, dx)), Math.cos(alpha - Math.atan2(dz, dx))),
+  );
+  return off >= CONVERSATION_SIDE_ANGLE - 1e-9 && off <= Math.PI - CONVERSATION_SIDE_ANGLE + 1e-9;
+}
+
+/** How near a line of sight to a face a bystander's body may come, in meters: a shoulder's width. */
+export const BYSTANDER_REACH = 0.5;
 /** Points on a person, above their feet, that stand for the body: seat, chest, head. */
 const BODY = [0.7, 1.15, 1.55];
 /** Points on a speaker that must be seen: chest and face. */
@@ -298,7 +312,7 @@ export class ConversationPresentation {
       },
       [a, b],
       bystanders,
-      (alpha) => Math.abs(conversationAlpha(alpha, a, b) - alpha) < 1e-9,
+      (alpha) => bothInSight(alpha, a, b),
     );
   }
   private keepsSupportedHold(person: Participant): boolean {

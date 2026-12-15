@@ -146,6 +146,15 @@ describe('A neighbour sitting across a conversation shot', () => {
     expect(pastBystanders(turned, eyeAt, [speaker, traveler], [neighbour])).toBe(turned);
   });
 
+  /** A neighbour at Miriam's stall stood a shoulder's width off the line and hid her chest. */
+  it('sees past a shoulder as well as a body standing square in the way', () => {
+    const square = between(-1.4, 0.15),
+      aside = new Vector3(-Math.sin(-1.4), 0, Math.cos(-1.4)).scale(0.4);
+    const turned = pastBystanders(-1.4, eyeAt, [speaker, traveler], [square.add(aside)]);
+    expect(turned).not.toBe(-1.4);
+    expect(pastBystanders(turned, eyeAt, [speaker, traveler], [square.add(aside)])).toBe(turned);
+  });
+
   it('keeps to the orbits the shot may take', () => {
     const neighbour = between(-1.4, 0.15);
     const turned = pastBystanders(
