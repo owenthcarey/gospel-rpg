@@ -7,6 +7,7 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
+import { fitReadingFold } from './reading-fold';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
@@ -598,8 +599,9 @@ export class Interface {
     this.workObserver.observe(this.sceneControls);
     // Scrolling the reading, or opening its description, changes what is left below.
     this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
-    this.sceneControls.addEventListener('toggle', () => this.updateSceneMore(), true);
-    this.sceneControls.addEventListener('animationend', () => this.updateSceneMore());
+    this.sceneControls.addEventListener('toggle', () => this.fitScene(), true);
+    // A scene's lines settle into place once it has risen in.
+    this.sceneControls.addEventListener('animationend', () => this.fitScene());
     root.addEventListener('click', this.onClick);
     root.addEventListener('change', this.onChange);
     root.addEventListener('input', this.onInput);
@@ -642,7 +644,7 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
-    this.updateSceneMore();
+    this.fitScene();
     const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
       icon(this.touch.matches ? 'hand' : 'mouse') +
@@ -2295,6 +2297,12 @@ export class Interface {
       ),
     );
   }
+  /** A scene's reading stops between two lines, and says what is left below it. */
+  private fitScene(): void {
+    const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
+    if (reading) fitReadingFold(reading);
+    this.updateSceneMore();
+  }
   /**
    * A short screen can hold a scene's narration and leave its Scripture below the fold of the
    * reading: say so, as the classic interface marks a list with more below, until it is read.
@@ -2315,7 +2323,7 @@ export class Interface {
     if (cue.textContent !== text) cue.textContent = text;
   }
   private measureWork(): void {
-    this.updateSceneMore();
+    this.fitScene();
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined
