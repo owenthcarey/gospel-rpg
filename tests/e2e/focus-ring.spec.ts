@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { dismiss, ready } from '../helpers/connection-browser';
 
 /**
@@ -70,6 +72,36 @@ test('a destination row’s keyboard ring stays whole within its scrolling list'
           box.left - reach >= edges.left - 0.5 &&
           box.right + reach <= edges.right + 0.5 &&
           box.top - reach >= edges.top - 0.5,
+      };
+    });
+    expect(ring.shown).toBe(true);
+    expect(ring.inside).toBe(true);
+  }
+});
+
+/** The docked satchel's buttons stood at the edge of its scrolling body, which cut their ring. */
+test('the docked satchel’s keyboard rings stay whole', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const buttons = await page.locator('.satchel-surface button').all();
+  expect(buttons.length).toBeGreaterThan(1);
+  for (const button of buttons) {
+    await page.keyboard.press('Shift');
+    await button.focus();
+    const ring = await button.evaluate((node) => {
+      const style = getComputedStyle(node);
+      const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const box = node.getBoundingClientRect();
+      const edges = node.closest('.panel-body')!.getBoundingClientRect();
+      return {
+        shown: node.matches(':focus-visible') && style.outlineStyle !== 'none',
+        inside: box.left - reach >= edges.left - 0.5 && box.right + reach <= edges.right + 0.5,
       };
     });
     expect(ring.shown).toBe(true);

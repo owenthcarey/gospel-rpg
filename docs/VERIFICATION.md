@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The docked satchel's keyboard rings kept whole · 2026-12-14
+
+On the desktop frame the docked satchel's buttons ("Find the next stop", "Find the return point") stood at the edge of its scrolling body, which cut away the left side of their keyboard ring. The body now reaches 5px into the tab's stone margin, with matching padding, so the contents keep their place and each ring is drawn whole. `tests/e2e/focus-ring.spec.ts` focuses each satchel button while a supply is carried. It failed before the change.
+
 ## A map destination's keyboard ring kept whole · 2026-12-14
 
 The local map's destination list scrolls inside its window. A row's keyboard ring, drawn 3px outside the row, was cut away by the list's edges, leaving only a thin line under the focused row. The ring is now drawn 3px inside each row. `tests/e2e/focus-ring.spec.ts` focuses the first rows on desktop and phone and keeps each ring within the list. It failed on both before the change.

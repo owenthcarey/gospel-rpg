@@ -2701,8 +2701,11 @@
     border: 1px solid #120e09;
     box-shadow: inset 1px 1px #4b3f2e;
   }
+  /* The tab's contents sit at the stone's inner edge, as before; the scrolling body reaches
+     5px past them into the stone's margin so a button's keyboard ring is drawn whole. */
   :root #ui #overlay:has(.satchel-surface) .panel-body {
-    padding: 0;
+    margin: 0 -5px -5px;
+    padding: 0 5px 5px;
     background: none;
   }
   :root #ui #overlay:has(.satchel-surface) .panel-footer {
