@@ -357,3 +357,29 @@ test('chatheads are drawn at their own size in the desktop frame and smoothly el
   await expect(page.locator('.conversation-context .speaker-portrait')).toBeVisible();
   await check();
 });
+
+/** A conversation's close button sat left of its Pause motion button, not in the window's corner. */
+test('a conversation keeps its close button in the window’s top-right corner', async ({
+  page,
+  isMobile,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  if (isMobile) await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Close menu', exact: true })).toBeVisible();
+  const corner = await dialog.evaluate((panel) => {
+    const right = (node: Element) => node.getBoundingClientRect().right;
+    const header = [...panel.querySelectorAll('header button')];
+    return {
+      close: Math.round(right(panel.querySelector('[data-action="close"]')!)),
+      rightmost: Math.round(Math.max(...header.map(right))),
+      motion: Math.round(right(panel.querySelector('.conversation-motion')!)),
+    };
+  });
+  expect(corner.close).toBe(corner.rightmost);
+  expect(corner.motion).toBeLessThan(corner.close);
+});

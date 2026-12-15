@@ -2235,13 +2235,14 @@
   :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
     justify-content: center;
   }
+  /* The close button keeps the window's top-right corner, as every window's does. */
   :root #ui .conversation-context > .panel-header > .icon-button {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
     align-self: start;
   }
   :root #ui .conversation-context > .panel-header > .conversation-motion {
-    grid-column: 4;
+    grid-column: 3;
     grid-row: 1;
     align-self: start;
   }

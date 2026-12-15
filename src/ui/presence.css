@@ -388,8 +388,8 @@
   :root #ui .conversation-context > .panel-header {
     grid-row: 1;
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px max-content;
-    grid-template-areas: 'portrait title close motion';
+    grid-template-columns: 44px minmax(0, 1fr) max-content 44px;
+    grid-template-areas: 'portrait title motion close';
     gap: 6px;
     align-items: center;
     padding-block: 4px;
