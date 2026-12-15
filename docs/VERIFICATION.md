@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbour's speech is refitted as a notice fades · 2026-12-15
+
+CI caught the speech fold cutting a line at 568×320. A notice such as "Your imported journey is ready" sits in the open window above its footer, taking room from the speech. When it fades, the speech grows back, but the window stays the same size, so the overlay's resize observer never fired and the fold went unfitted. The observer now watches the speech itself. When the speech changes it is refitted, and the observer stops watching the old speech. The conversation test in `tests/e2e/scene-fold.spec.ts` now waits for the notice to fade and checks again. It failed in that step without the fix, and passes three runs over with it.
+
 ## The phone's action tray keeps to the pixel sizes · 2026-12-15
 
 On a phone, the nearby-action tray's buttons ("Return the wooden brace") were 13px, between Way Pixel's crisp sizes. They now take 12px, as their place line beneath does. The phone type-size test in `tests/e2e/type-sizes.spec.ts` now opens the tray in the repair room. It fails on the old size.

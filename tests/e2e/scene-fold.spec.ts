@@ -68,7 +68,8 @@ const cutSpeech = (page: Page) =>
 
 /**
  * In a short desktop window a neighbour's long speech ran under the answers pinned below it, the
- * last line sliced through its letters.
+ * last line sliced through its letters. A notice fading from the window gave the speech more
+ * room without refitting it.
  */
 test('a neighbour’s long speech stops between two lines above the answers', async ({
   page,
@@ -98,4 +99,8 @@ test('a neighbour’s long speech stops between two lines above the answers', as
       .poll(() => cutSpeech(page), { message: `${size.width}×${size.height}` })
       .toEqual([]);
   }
+  // A notice shown in the window takes room from the speech; once it fades, the speech has
+  // that room back and still stops between two lines.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+  await expect.poll(() => cutSpeech(page), { message: 'notice gone' }).toEqual([]);
 });

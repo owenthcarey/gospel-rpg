@@ -384,6 +384,8 @@ export class Interface {
   /** Whom the traveler is talking with, kept in view while the traveler answers. */
   private conversationPartner?: string;
   private workObserver?: ResizeObserver;
+  /** The neighbour's speech the work observer watches, refitted as a notice comes and goes. */
+  private watchedSpeech?: HTMLElement;
   private onClick: (e: MouseEvent) => void;
   private onChange: (e: Event) => void;
   private onInput: (e: Event) => void;
@@ -2391,6 +2393,13 @@ export class Interface {
     const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
     if (speech)
       fitReadingFold(speech, 60, speech.querySelector<HTMLElement>(':scope > .context-actions'));
+    // A notice shown in the window above its footer takes room from the speech, and gives it
+    // back as it fades, with the window itself no larger or smaller.
+    if (speech !== this.watchedSpeech) {
+      if (this.watchedSpeech) this.workObserver?.unobserve(this.watchedSpeech);
+      if (speech) this.workObserver?.observe(speech);
+      this.watchedSpeech = speech ?? undefined;
+    }
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined
