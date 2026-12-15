@@ -378,6 +378,10 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## The story the card follows, marked Tracked · 2026-12-14
+
+Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
+
 ## A Gospel figure's note in the journal · 2026-12-14
 
 The journal's People page told Jesus, James and John apart from the neighbors with "Gospel figure · Traveler conversations are dramatized.", yet only Simon talks with the traveler: Jesus is never given invented speech, and James and John are watched and introduced by narration. Their note now reads "Met through narration and Scripture, never invented words." `tests/unit/life.test.ts` checks each person's note.

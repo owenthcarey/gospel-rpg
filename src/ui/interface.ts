@@ -2005,7 +2005,7 @@ export class Interface {
         if (!restore) {
           // Native touch can leave BODY focused; expose its tracked row without taking focus.
           const tracked = this.overlay.querySelector<HTMLElement>(
-            `[data-action="track-story"][data-value="${state.tracking}"]`,
+            `[data-action="track-story"][data-value="${trackedChapter(state).id}"]`,
           );
           this.revealReadingFocus(tracked);
         } else if (focusFilter) {

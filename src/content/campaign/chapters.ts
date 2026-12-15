@@ -212,6 +212,18 @@ export function trackedChapter(s: GameState): ChapterDefinition {
         : s.tracking
   ];
 }
+/**
+ * What a story list's track button says for one story: "Tracked" on the story the card shows,
+ * whichever track led there, and nothing on a finished chapter that would only hand on to the
+ * next. The main story follows its newest chapter, so its button says so.
+ */
+export function trackLabel(s: GameState, id: StoryTrack): string | undefined {
+  const shown = trackedChapter(s).id;
+  const follows = trackedChapter({ ...s, tracking: id }).id;
+  if (id === 'main') return follows === shown ? 'Main story tracked' : 'Track main story';
+  if (id === shown) return 'Tracked';
+  return follows === id ? 'Track this story' : undefined;
+}
 export function storyStatus(
   s: GameState,
   id: StoryTrack,

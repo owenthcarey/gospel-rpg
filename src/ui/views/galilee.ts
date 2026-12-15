@@ -24,7 +24,7 @@ import { inSentence } from '../../content/region';
 import { galileeText } from '../../content/galilee/conversations';
 import { galileeGoal } from '../../game/galilee/objectives';
 import { heldReturn } from '../../game/life/objectives';
-import { chapters, storyStatus } from '../../content/campaign/chapters';
+import { chapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
 import type { JournalFilter } from './journal';
 import { escapeHtml as esc } from '../icons';
 import { restSupplyStatus } from './item-status';
@@ -115,7 +115,7 @@ export function galileeSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const goal = galileeGoal({ ...s, tracking: id })!,
         c = chapters[id];
-      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${c.available(s) ? button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id) + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
+      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${c.available(s) ? (trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : '') + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
     })
     .join('')}</section>`;
 }

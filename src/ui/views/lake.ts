@@ -1,7 +1,7 @@
 import { lakePracticalActions } from '../../content/lake/actions';
 import type { GameState } from '../../game/types';
 import type { Berth } from '../../game/lake/types';
-import { chapters, storyStatus } from '../../content/campaign/chapters';
+import { chapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
 import { lakeGateways, localLakePlaces } from '../../content/lake/places';
 import { lakeGateAllowed } from '../../game/lake/progress';
 import {
@@ -43,7 +43,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     .filter((id) => filter === 'all' || filter === id)
     .map(
       (id) =>
-        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`,
+        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : ''}</article>`,
     )
     .join(
       '',

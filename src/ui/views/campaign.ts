@@ -6,7 +6,12 @@ import { gospelControls } from './gospel';
 import { roadContext } from './road';
 import { companyTravelsThrough } from '../../game/road/progress';
 import { trackedChapter } from '../../content/campaign/chapters';
-import { chapters, neighborhoodChapters, storyStatus } from '../../content/campaign/chapters';
+import {
+  chapters,
+  neighborhoodChapters,
+  storyStatus,
+  trackLabel,
+} from '../../content/campaign/chapters';
 import type { GameState, Point } from '../../game/types';
 import { campaignGoal } from '../../game/campaign/objectives';
 import { objectiveTarget } from '../../game/quest';
@@ -66,7 +71,7 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
     .map((id) => {
       const chapter = chapters[id];
       const status = storyStatus(s, id);
-      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Complete · Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${button(s.tracking === id ? 'Tracked' : 'Track this story', 'track-story', id)}</article>`;
+      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Complete · Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : ''}</article>`;
     })
     .join(
       '',

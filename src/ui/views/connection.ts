@@ -2,8 +2,8 @@ import type { GameState } from '../../game/types';
 import { ACCOUNTS, HOME_CHOICES, type HomeVisit } from '../../game/connection/types';
 import { accounts, isPresenting } from '../../game/connection/accounts';
 import { routePlan } from '../../game/connection/routes';
-import { chapters, storyStatus, trackedChapter } from '../../content/campaign/chapters';
-import { STORY_TRACKS } from '../../game/campaign/types';
+import { chapters, storyStatus, trackLabel, trackedChapter } from '../../content/campaign/chapters';
+import { STORY_TRACKS, type StoryTrack } from '../../game/campaign/types';
 import {
   homeAvailable,
   homePlaces,
@@ -28,6 +28,15 @@ export function statusToolbar(status: StoryStatusFilter): string {
 }
 /** The register reads in journey order: the way home closes it, after Chapter IV. */
 export const REGISTER_ORDER = [...STORY_TRACKS.filter((id) => id !== 'home'), 'home' as const];
+/** A story's track button, raised as pressed on the story the card follows. */
+function trackButton(s: GameState, id: StoryTrack): string {
+  const label = trackLabel(s, id);
+  if (!label) return '';
+  const html = button(label, 'track-story', id);
+  return label === 'Track this story' || label === 'Track main story'
+    ? html
+    : html.replace('class="secondary-button"', 'class="secondary-button is-tracked"');
+}
 export function statusStories(s: GameState, status: StoryStatusFilter, filter: string): string {
   const ids = REGISTER_ORDER.filter(
     (id) =>
@@ -39,7 +48,7 @@ export function statusStories(s: GameState, status: StoryStatusFilter, filter: s
           ]),
   );
   const points = STORY_TRACKS.filter((id) => storyStatus(s, id) === 'complete').length;
-  return `<p class="story-points">Story points: <strong>${points}</strong> of ${STORY_TRACKS.length}</p><section class="connection-stories story-register" aria-label="Stories by status">${ids.map((id) => `<article data-story-status="${storyStatus(s, id)}"><header><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3></header><span class="status-pill">${esc(storyStatus(s, id).replaceAll('-', ' '))}</span><div class="story-actions">${button('Open story', 'open-story', id)}${chapters[id].available(s) ? (s.tracking === id ? button('Tracked', 'track-story', id).replace('class="secondary-button"', 'class="secondary-button is-tracked"') : button(id === 'main' ? 'Track main story' : 'Track this story', 'track-story', id)) : ''}</div></article>`).join('') || `<p class="connection-empty">${status === 'active' ? 'No stories are in progress. Available stories offer places to begin.' : status === 'completed' ? 'No completed stories match this view. Your journey is still unfolding.' : 'No stories match this view. Choose All statuses to see the whole journey.'}</p>`}</section>`;
+  return `<p class="story-points">Story points: <strong>${points}</strong> of ${STORY_TRACKS.length}</p><section class="connection-stories story-register" aria-label="Stories by status">${ids.map((id) => `<article data-story-status="${storyStatus(s, id)}"><header><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3></header><span class="status-pill">${esc(storyStatus(s, id).replaceAll('-', ' '))}</span><div class="story-actions">${button('Open story', 'open-story', id)}${chapters[id].available(s) ? trackButton(s, id) : ''}</div></article>`).join('') || `<p class="connection-empty">${status === 'active' ? 'No stories are in progress. Available stories offer places to begin.' : status === 'completed' ? 'No completed stories match this view. Your journey is still unfolding.' : 'No stories match this view. Choose All statuses to see the whole journey.'}</p>`}</section>`;
 }
 export function homeSummary(s: GameState): string {
   if (!homeAvailable(s))

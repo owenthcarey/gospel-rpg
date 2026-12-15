@@ -11,6 +11,7 @@ import {
   preludeRows,
 } from '../../game/episode/objectives';
 import { SCENE_IDS } from '../../game/episode/types';
+import { trackLabel } from '../../content/campaign/chapters';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
@@ -153,7 +154,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<div class="story-actions"><button class="secondary-button" data-action="track-story" data-value="main">' +
     icon('compass') +
-    (state.tracking === 'main' ? 'Main story tracked' : 'Track main story') +
+    trackLabel(state, 'main') +
     '</button>' +
     (state.region === 'capernaum' && e.stage !== 'complete'
       ? '<button class="secondary-button" data-action="travel" data-value="' +
