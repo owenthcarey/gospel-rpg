@@ -365,6 +365,16 @@ describe('world and journal continuity', () => {
       'Jesus has gone on, and the fishermen with him.',
     );
     expect(journalPeople(returnedShore())).toContain('Simon has left the boats to follow Jesus.');
+    // Only Simon talks with the traveler; Jesus, James and John are never given invented words.
+    const people = journalPeople(returnedShore());
+    const note = (name: string) => people.split(`<h3>${name}</h3>`)[1]!.split('</article>')[0]!;
+    expect(note('Simon')).toContain('Traveler conversations are dramatized.');
+    for (const name of ['Jesus', 'James', 'John']) {
+      if (!people.includes(`<h3>${name}</h3>`)) continue;
+      expect(note(name)).toContain('never invented words');
+      expect(note(name)).not.toContain('dramatized');
+    }
+    expect(people).toContain('<h3>Jesus</h3>');
     expect(journalPlaces(s)).toContain('data-value="hannah"');
     const oldPosition = { ...s.campaign.walk.position };
     lifePresentation(s);
