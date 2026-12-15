@@ -158,6 +158,9 @@ test('phone pixel text keeps to sizes its face draws at two or three screen pixe
   await open(page, 'v5-interrupted-roof');
   await expect(page.locator('.scene-pause')).toBeVisible();
   expect(await offGrid(page, true), 'scene').toEqual([]);
+  await open(page, 'v6-interrupted-repair');
+  await expect(page.locator('.nearby-choices button').first()).toBeVisible();
+  expect(await offGrid(page, true), 'tray').toEqual([]);
   await open(page, 'v2-complete-prelude');
   await page.locator('#nearby-action').click();
   await expect(page.locator('.dialogue-choices button').first()).toBeVisible();

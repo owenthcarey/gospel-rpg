@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The phone's action tray keeps to the pixel sizes · 2026-12-15
+
+On a phone, the nearby-action tray's buttons ("Return the wooden brace") were 13px, between Way Pixel's crisp sizes. They now take 12px, as their place line beneath does. The phone type-size test in `tests/e2e/type-sizes.spec.ts` now opens the tray in the repair room. It fails on the old size.
+
 ## The controls list and a story's answers keep to the phone's pixel sizes · 2026-12-15
 
 On a phone, Way Pixel is crisp only at multiples of 6px (on 2× screens) or 4px (on 3× screens). Two phone lines fell between: the help window's controls list was 13px, and a story dialogue's answers were 15px. The list now takes 12px, as the rest of the window's small print does. The answers take 16px, close beneath the 18px speech, and still fit in the short compact reading. The phone type-size test in `tests/e2e/type-sizes.spec.ts` now opens the controls and a story dialogue too. It fails on the old sizes.
