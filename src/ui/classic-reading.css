@@ -406,7 +406,7 @@
   :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
     min-height: 44px;
     padding: 8px;
-    font-size: 14px;
+    font-size: 12px;
     white-space: normal;
   }
   :root .journey-overview .opportunity {
@@ -552,7 +552,8 @@
 /* Way Pixel draws crisply only at 12, 18, 24, 30 and 36px. These lines sat between them: the
    tray's subtitle at 10px, a scene's description at 16 and its save note at 13, the journal's
    story filter and its Elsewhere heading at 16, and a memory's source tag at 13.5. Each takes
-   the nearest size its neighbours use. */
+   the nearest size its neighbours use. A phone draws each CSS pixel as two or three of its own,
+   so there the face is crisp at multiples of 6px or of 4, and its smallest lines take 12px. */
 :root .nearby-choices small,
 :root .scene-observation p,
 :root .scene-save-note,

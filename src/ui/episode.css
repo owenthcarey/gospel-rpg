@@ -531,17 +531,17 @@
     margin-top: 6px;
   }
   :root .quest-card .quest-eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.05em;
   }
   :root .quest-card .quest-count {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .quest-details {
     display: none;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     margin-top: 7px;
     line-height: 1.4;
   }
@@ -638,7 +638,7 @@
     font-size: 27px;
   }
   :root .panel-body p {
-    font-size: 15px;
+    font-size: 12px;
   }
   .episode-summary {
     padding: 18px;
@@ -685,14 +685,15 @@
     line-height: 1.2;
   }
   .scene-heading .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
     letter-spacing: 0.03em;
   }
+  /* On one line at the face's own 12px, leaving the scene's title its room beside it. */
   .scene-pause {
-    font-size: 11px;
-    padding: 6px 9px;
-    max-width: 86px;
+    font-size: 12px;
+    padding: 6px 8px;
+    white-space: nowrap;
     flex-shrink: 0;
   }
   .scene-progress {
@@ -712,7 +713,7 @@
     padding: 10px 16px;
   }
   .scene-continue {
-    font-size: 13px;
+    font-size: 12px;
     padding: 10px 12px;
     min-height: 46px;
   }

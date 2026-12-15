@@ -80,21 +80,29 @@ test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
  * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
  * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
  */
-const offGrid = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('#ui *')]
-      .filter(
-        (node) =>
-          node.getClientRects().length &&
-          !node.closest('.sr-only, svg') &&
-          getComputedStyle(node).visibility !== 'hidden' &&
-          getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
-          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
-      )
-      .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
-      // A 0px label is text hidden behind an icon.
-      .filter(([, size]) => size > 0 && ![12, 18, 24, 30, 36].includes(size))
-      .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+const offGrid = (page: Page, phone = false) =>
+  page.evaluate(
+    (phone) =>
+      [...document.querySelectorAll<HTMLElement>('#ui *')]
+        .filter(
+          (node) =>
+            node.getClientRects().length &&
+            !node.closest('.sr-only, svg') &&
+            getComputedStyle(node).visibility !== 'hidden' &&
+            getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
+            [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
+        )
+        .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+        // A 0px label is text hidden behind an icon.
+        .filter(
+          ([, size]) =>
+            size > 0 &&
+            // A phone draws each CSS pixel as two or three of its own, so its sizes need only
+            // be whole pixels of the face at one of those: a multiple of 6 or of 4.
+            (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 30, 36].includes(size)),
+        )
+        .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+    phone,
   );
 const open = async (page: Page, fixture: string) => {
   const save = readFileSync(`tests/fixtures/saves/${fixture}.json`, 'utf8');
@@ -119,6 +127,30 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
   await page.locator('[data-action="journal-category"][data-value="memories"]').click();
   await expect(page.locator('.reference-tag').first()).toBeVisible();
   expect(await offGrid(page), 'memories').toEqual([]);
+});
+
+/**
+ * Way Pixel has a 12-pixel em, so on a 2× phone it draws crisply at multiples of 6px and on a
+ * 3× phone at multiples of 4. The story card's eyebrow and count and the control hints sat at
+ * 10px, the objective and journal tabs at 14, window paragraphs at 15, and a scene's pause and
+ * continue at 11 and 13: crisp at neither. They take 12, crisp at both.
+ */
+test('phone pixel text keeps to sizes its face draws at two or three screen pixels a point', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'Phone sizes');
+  await open(page, 'v8-supply-on-the-road');
+  expect(await offGrid(page, true), 'story card').toEqual([]);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.locator('.journal-categories')).toBeVisible();
+  expect(await offGrid(page, true), 'journal').toEqual([]);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await expect(page.locator('.soundtrack-note')).toBeVisible();
+  expect(await offGrid(page, true), 'settings').toEqual([]);
+  await open(page, 'v5-interrupted-roof');
+  await expect(page.locator('.scene-pause')).toBeVisible();
+  expect(await offGrid(page, true), 'scene').toEqual([]);
 });
 
 /** A person's long last note once wrapped back under their chathead, out of line with the rest. */

@@ -1570,7 +1570,7 @@
     white-space: normal;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
   }
   :root .quest-card.objective-expanded {
@@ -1602,7 +1602,7 @@
   :root .control-hints {
     padding: 4px 5px 4px 8px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     max-width: 100%;
     white-space: normal;
   }
@@ -1666,7 +1666,7 @@
     padding: 14px 16px;
   }
   :root .panel-body p.eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .setting-row:has([data-setting='guidance']) {
     flex-direction: column;
