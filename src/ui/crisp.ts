@@ -37,13 +37,21 @@ function lineStart(texts: Text[]): number | undefined {
 }
 
 /**
+ * Whether a block can be moved whole without carrying another block's text with it: all its text
+ * is its own, set in its lines, though it may hold an icon or other picture.
+ */
+const movable = (block: HTMLElement) =>
+  [...block.children].every(
+    (child) => getComputedStyle(child).display === 'inline' || !child.textContent?.trim(),
+  );
+
+/**
  * Where a block's lines start, when it holds nothing but text and inline elements and every
  * line is equally far from a whole pixel, whatever its alignment: such a block can be moved as
  * a whole, without disturbing anything set within or around it.
  */
 function blockStart(block: HTMLElement, texts: Text[]): number | undefined {
-  if ([...block.children].some((child) => getComputedStyle(child).display !== 'inline'))
-    return undefined;
+  if (!movable(block)) return undefined;
   const lines = new Map<number, number>();
   for (const text of texts) {
     const range = document.createRange();
@@ -105,19 +113,6 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
         block.removeAttribute(SHIFTED);
       }
   const lines = candidates(shown);
-  // A block of several lines moves as a whole, by exactly its fraction: a translation, which
-  // draws it elsewhere without laying anything out again.
-  const paragraphs = lines.flatMap((line) => {
-    if (lineStart(line.texts) !== undefined) return [];
-    const start = blockStart(line.block, line.texts);
-    return start === undefined || Math.abs(offGrid(start)) < ON_GRID
-      ? []
-      : [{ block: line.block, shift: -offGrid(start) }];
-  });
-  for (const { block, shift } of paragraphs) {
-    block.style.translate = `${shift}px 0`;
-    block.setAttribute(SHIFTED, '');
-  }
   // How far an indent moves a line depends on how the line is set: a centered line moves half of
   // it, one in a centered flex box less again, as its box grows too. So each off-grid line is
   // measured after a first guess and its indent solved from how far that moved it, a few times
@@ -145,8 +140,8 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       return true;
     });
   }
-  // A line an indent cannot bring onto the grid, as one set from the right, is moved whole if
-  // it can be; otherwise it keeps the place it was given.
+  // A line an indent cannot bring onto the grid, as one set from the right, gives its indent
+  // back.
   const unmoved = pending.filter((line) => {
     const start = lineStart(line.texts);
     return start === undefined || Math.abs(start - line.target) >= ON_GRID;
@@ -155,11 +150,19 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
     line.block.style.textIndent = '';
     line.block.removeAttribute(INDENTED);
   }
-  for (const line of unmoved) {
+  // Taking those indents back can move lines that had reached the grid, as entries in a row do
+  // when one before them narrows, and a block of several lines has no indent to take. So every
+  // block is measured once more as it now stands, and any still off the grid is moved whole by
+  // its fraction: a translation, which lays nothing out again, all measured before any is moved.
+  const shifts = lines.flatMap((line) => {
     const start = blockStart(line.block, line.texts);
-    if (start === undefined || Math.abs(offGrid(start)) < ON_GRID) continue;
-    line.block.style.translate = `${-offGrid(start)}px 0`;
-    line.block.setAttribute(SHIFTED, '');
+    return start === undefined || Math.abs(offGrid(start)) < ON_GRID
+      ? []
+      : [{ block: line.block, shift: -offGrid(start) }];
+  });
+  for (const { block, shift } of shifts) {
+    block.style.translate = `${shift}px 0`;
+    block.setAttribute(SHIFTED, '');
   }
 }
 

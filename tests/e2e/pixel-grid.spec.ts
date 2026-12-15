@@ -156,3 +156,58 @@ test('both lines of the map’s water name are drawn on whole pixels', async ({ 
   await expect(lines).toHaveText(['Sea of', 'Galilee']);
   for (const line of await lines.all()) await expect.poll(() => offGrid(line)).toBeLessThan(0.1);
 });
+
+/**
+ * With a next stop and three map icons, the legend squeezed "Story to begin" and "You are here"
+ * onto two lines each, and the entries after the first landed on whatever fraction of a pixel the
+ * labels before them left: an indent on one moved the rest, so none could be set.
+ */
+test('the map legend keeps each entry whole and on whole pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const entries = page.locator('.map-legend > span');
+  await expect(entries.filter({ hasText: 'Story to begin' })).toBeVisible();
+  const lines = await entries.evaluateAll((spans) =>
+    spans.map((span) => {
+      const tops = [...span.childNodes].flatMap((node) => {
+        if (!(node instanceof Text) || !node.data.trim()) return [];
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].map((rect) => Math.round(rect.top));
+      });
+      return new Set(tops).size;
+    }),
+  );
+  expect(lines.length).toBeGreaterThan(7);
+  expect(lines.every((count) => count === 1)).toBe(true);
+  for (const entry of await entries.all())
+    await expect.poll(() => offGrid(entry)).toBeLessThan(0.1);
+});
+
+/**
+ * In the large reading size the Stories window's buttons share columns sized to their widest
+ * label, so an indent on one moved the others, and "Track this story" ended half a pixel off.
+ */
+test('the large reading size keeps the story buttons on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'Stories' }).click();
+  const buttons = page.locator('.story-actions > button');
+  await expect(buttons.filter({ hasText: 'Track this story' }).first()).toBeVisible();
+  for (const button of (await buttons.all()).slice(0, 8))
+    await expect.poll(() => offGrid(button)).toBeLessThan(0.1);
+});

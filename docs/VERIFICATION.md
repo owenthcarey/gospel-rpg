@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The map legend wraps whole entries · 2026-12-15
+
+With a next stop and three map icons, the local map's legend squeezed its entries rather than wrapping them. "You are here", "Story to begin" and "Next stop" each broke onto two lines. Entries now keep to one line, and whole entries move to a second row, which is where the "places remembered" count goes. `tests/e2e/pixel-grid.spec.ts` checks the legend in the v3 save at 1280px. It failed without the change.
+
+## Lines that move one another drawn on whole pixels · 2026-12-15
+
+In the large reading size, the Stories window's buttons share grid columns sized to their widest label, so an indent on one button moved the others. "Track this story" ended half a pixel off. `crisp.ts` now finishes with one more measurement of every block, after all indents are settled. Any block still off the grid is moved whole by its fraction with a translation, which moves no other block. A block may also hold an icon. The earlier step that translated several-line blocks first, before indents moved them, is folded into this one. It could previously replace a translation measured against a later layout. The v3 legend, the large-text Stories window and every side window in the v3, v8 and v10 saves scan clean, apart from the Rest tab's two-line note. A pass over the journal takes about 4ms. `tests/e2e/pixel-grid.spec.ts` checks the story buttons in the v10 save. They were 0.5px off without the change.
+
 ## The map's water name drawn on whole pixels · 2026-12-15
 
 The local map's "Sea of Galilee" was a single centered block split by a `<br>`, and its two lines differed in parity, so one of them always smeared. Each line is now its own block within a label of a set 72px width. Setting "Sea of" on the grid no longer widens the label and moves "Galilee". `tests/e2e/pixel-grid.spec.ts` checks both lines. Without the set width, the desktop project failed with "Galilee" 0.19px off the grid.
