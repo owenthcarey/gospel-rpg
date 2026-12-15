@@ -1130,6 +1130,7 @@
   :root #ui .satchel-surface .satchel-carried .item-art .satchel-sprite {
     width: 64px;
     height: 64px;
+    image-rendering: pixelated;
   }
   /* With nothing to examine, the tab says so in its own orange words on the stone, as Rest
      does, rather than on a parchment card. */
@@ -1735,6 +1736,7 @@
   :root #ui .satchel-slot-button .satchel-sprite {
     width: 64px;
     height: 64px;
+    image-rendering: pixelated;
   }
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
@@ -2916,7 +2918,11 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .item-portrait .satchel-sprite {
+    image-rendering: pixelated;
+  }
 }
 
 /* A shelf or basket that keeps a prop shows that prop beside its name, as an item window does. */
@@ -2931,7 +2937,6 @@
 :root #ui .context-item-art .satchel-sprite {
   width: 48px;
   height: 48px;
-  image-rendering: pixelated;
 }
 /* In the classic frame the heading has room for the prop pixel for pixel, as the satchel's
    slots show it; at 48px every fourth row of the 64px picture was dropped. */
@@ -2943,6 +2948,7 @@
   :root #ui .context-item-art .satchel-sprite {
     width: 64px;
     height: 64px;
+    image-rendering: pixelated;
   }
 }
 

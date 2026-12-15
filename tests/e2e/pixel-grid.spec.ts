@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { dismiss, ready } from '../helpers/connection-browser';
@@ -96,20 +96,9 @@ test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', asyn
  * journal's chatheads, at half size, kept every other pixel of their outline, and the world on
  * low quality alternated blocks one and two pixels wide.
  */
-test('pixel art is drawn pixel for pixel only at whole multiples of its size', async ({ page }) => {
-  await ready(page);
-  await dismiss(page);
-  await page.locator('.toolbar [data-action="journal"]').click();
-  await page.locator('.journal-categories > button', { hasText: 'People' }).click();
-  await expect(page.locator('.directory-chathead').first()).toBeVisible();
-  await expect
-    .poll(() =>
-      page
-        .locator('.directory-chathead')
-        .evaluateAll((heads) => heads.every((head) => (head as HTMLImageElement).complete)),
-    )
-    .toBe(true);
-  const scaled = await page.evaluate(() =>
+/** Images drawn pixel for pixel at other than a whole multiple of their size. */
+const unevenPixelArt = (page: Page) =>
+  page.evaluate(() =>
     [...document.querySelectorAll('img, canvas')].flatMap((node) => {
       if (getComputedStyle(node).imageRendering !== 'pixelated') return [];
       const rect = node.getBoundingClientRect();
@@ -126,5 +115,34 @@ test('pixel art is drawn pixel for pixel only at whole multiples of its size', a
         : [`${node.className} ${width}×${height} drawn ${rect.width}×${rect.height}`];
     }),
   );
-  expect(scaled).toEqual([]);
+
+/**
+ * An image drawn pixel for pixel at a fraction of its size loses whole rows and columns: the
+ * journal's chatheads, at half size, kept every other pixel of their outline, the world on low
+ * quality alternated blocks one and two pixels wide, and on phones a satchel item's outline
+ * thickened and thinned at 48 of its 64 pixels.
+ */
+test('pixel art is drawn pixel for pixel only at whole multiples of its size', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'People' }).click();
+  await expect(page.locator('.directory-chathead').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.directory-chathead')
+        .evaluateAll((heads) => heads.every((head) => (head as HTMLImageElement).complete)),
+    )
+    .toBe(true);
+  expect(await unevenPixelArt(page)).toEqual([]);
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const sprite = page.locator('.satchel-slot-button .satchel-sprite');
+  await expect
+    .poll(() => sprite.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBe(64);
+  expect(await unevenPixelArt(page)).toEqual([]);
 });

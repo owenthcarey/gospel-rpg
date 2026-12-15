@@ -67,8 +67,10 @@
   height: 56px;
   flex-shrink: 0;
   object-fit: contain;
-  image-rendering: pixelated;
 }
+/* Item pictures are 64 pixels square. Drawn pixel for pixel at any other size they lose whole
+   rows and columns and their outline thickens and thins, so they are scaled smoothly, and drawn
+   pixel for pixel only where they are shown whole (see osrs.css). */
 :root .satchel-slot-button > .icon,
 :root .satchel-empty-mark > .icon {
   width: 34px;
