@@ -410,20 +410,24 @@ export class Atmosphere {
     s.emitter = at.clone();
     s.minEmitBox = new Vector3(-0.08, 0, -0.08);
     s.maxEmitBox = new Vector3(0.08, 0.1, 0.08);
-    s.color1 = new Color4(0.7, 0.67, 0.59, 0.42);
-    s.color2 = new Color4(0.62, 0.59, 0.52, 0.32);
-    s.colorDead = new Color4(0.8, 0.8, 0.78, 0);
+    // Each puff holds its tone most of the way up and then thins out quickly, and rises fast
+    // enough to clear the one before it: a few separate puffs, not a soft column.
+    const light = new Color4(0.7, 0.67, 0.59, 0.5),
+      dark = new Color4(0.62, 0.59, 0.52, 0.4);
+    s.addColorGradient(0, light, dark);
+    s.addColorGradient(0.62, light, dark);
+    s.addColorGradient(1, new Color4(0.8, 0.8, 0.78, 0));
     s.minSize = 0.2 * scale;
-    s.maxSize = 0.32 * scale;
-    s.minLifeTime = 3;
-    s.maxLifeTime = 5;
-    s.direction1 = new Vector3(0.05, 0.5, 0.02);
-    s.direction2 = new Vector3(0.25, 0.8, 0.12);
-    s.minEmitPower = 0.35;
-    s.maxEmitPower = 0.55;
+    s.maxSize = 0.3 * scale;
+    s.minLifeTime = 2.4;
+    s.maxLifeTime = 3.4;
+    s.direction1 = new Vector3(0.05, 0.8, 0.02);
+    s.direction2 = new Vector3(0.22, 1, 0.12);
+    s.minEmitPower = 0.6;
+    s.maxEmitPower = 0.8;
     s.emitRate = smokeRate(this.low);
-    s.addSizeGradient(0, 0.4);
-    s.addSizeGradient(1, 1.8);
+    s.addSizeGradient(0, 0.5);
+    s.addSizeGradient(1, 1.2);
     s.blendMode = ParticleSystem.BLENDMODE_STANDARD;
     s.preWarmCycles = 80;
     if (!this.reduced) s.start();

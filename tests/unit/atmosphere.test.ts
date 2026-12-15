@@ -406,7 +406,18 @@ describe('hearth smoke', () => {
       expect(s.particleTexture?.samplingMode).toBe(Constants.TEXTURE_NEAREST_SAMPLINGMODE);
       // A handful of puffs at once, each solid enough to read as a puff, not a haze of many.
       expect(s.emitRate * s.maxLifeTime).toBeLessThanOrEqual(8);
-      expect(Math.min(s.color1.a, s.color2.a)).toBeGreaterThanOrEqual(0.3);
+      // Each puff holds its tone most of the way up before it thins, rather than fading from
+      // the moment it leaves the fire into a soft column.
+      const tones = s.getColorGradients()!;
+      const held = tones.filter((g) => Math.min(g.color1.a, (g.color2 ?? g.color1).a) >= 0.3);
+      expect(held[0]?.gradient).toBe(0);
+      expect(Math.max(...held.map((g) => g.gradient))).toBeGreaterThanOrEqual(0.6);
+      // Puffs rise apart faster than they swell, so each one stays its own shape.
+      const rise =
+          ((s.minEmitPower + s.maxEmitPower) / 2) * ((s.direction1.y + s.direction2.y) / 2),
+        sizes = s.getSizeGradients()!,
+        swollen = ((s.minSize + s.maxSize) / 2) * sizes[sizes.length - 1]!.factor1;
+      expect(rise / s.emitRate).toBeGreaterThanOrEqual(swollen);
     } finally {
       scene.dispose();
       engine.dispose();
