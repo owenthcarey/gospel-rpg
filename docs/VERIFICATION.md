@@ -366,6 +366,10 @@ The mat carried out to a resting place on the road was a grey slab striped with 
 
 The mat the paralysed man is let down on was a pale slab striped with cords between two poles. The crops kit now builds `mat_flat` of split reed with red bands near its ends, lashed to rough poles and knotted round them at the corners where the ropes are tied. Reviewed through Blender MCP and in game in the first moments of the lowering, with him lying on it in the opening, its lashings and a red band showing; `tests/unit/lowered-mat.test.ts` holds its knots at the corners the scene ties the ropes to and its bed at the height he lies at.
 
+## Room for an answer's notice · 2026-12-14
+
+Returning Ruth's pouch raised the red line "You give Ruth her pouch again." in her dialogue; it now reads "back". In a 1280×800 window that notice's row pushed the dialogue's source line 16 px past the window's 48% cap, so the reading scrolled and its scroll shadow lay across the notice. The neighbour's dialogue may now take 52% of the window (at most 460 px), which holds the answers, the notice and the source line together, and holds Leah's speech at the Large reading size without a scroll. Shorter windows still scroll the speech behind the answers, as before. The dialogue, notice, source and classic-interface specs pass on desktop and phone.
+
 ## Faces in conversation · 2026-12-14
 
 The conversation camera kept the player's side and only turned until neither person stood in front of the other, so a neighbour nearer the camera than the traveler, Leah at the farm, spoke with her back to it. It now also turns until the speaker's face is no more than 75° from the camera, the least it can from the side it was on. A neighbour also counted as in the way only within 0.34 m of the line to a face, so one standing a shoulder's width aside covered Miriam's chest at her stall; the reach is now 0.5 m, and the shot may turn as far as both people stay in sight to see past them. `tests/unit/conversation-side.test.ts` covers the speaker never framed from behind and a shoulder in the way; the dialogue, presence, life and connection specs pass on desktop and phone.
