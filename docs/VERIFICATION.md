@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A lone prompt to continue stands centred · 2026-12-15
+
+On touch layouts, a neighbour's answers form a left-aligned list, which suits several choices. A lone "Tap here to continue" took the same left alignment, while the desktop frame centers it, as this style always does. A lone answer now stands centered on every layout. Several answers keep their list. At 390×844 the words sit 81px from each side, and at 844×390, 88px. `tests/e2e/presence.spec.ts` checks the centering on both projects.
+
 ## A conversation's close button keeps the top-right corner · 2026-12-15
 
 In the desktop frame and on a short landscape phone, a conversation's header put its close button left of "Pause motion". In this style every window's close button holds the top-right corner. The two now swap places: at 1280×800 the close button ends at the window's right edge (756), and at 844×390 and 568×320 it ends the header row. On a portrait phone, close already stood top-right with "Pause motion" on the row below, and that layout is unchanged. The DOM order is unchanged too, close first, which matches the portrait phone's top-to-bottom reading. `tests/e2e/presence.spec.ts` checks that close is the header's rightmost button on both projects.

@@ -383,3 +383,22 @@ test('a conversation keeps its close button in the window’s top-right corner',
   expect(corner.close).toBe(corner.rightmost);
   expect(corner.motion).toBeLessThan(corner.close);
 });
+
+/** On a phone, a neighbour's lone “Tap here to continue” sat at the left of its band. */
+test('a lone prompt to continue stands centred in its band', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const prompt = page.getByRole('button', { name: /here to continue/ });
+  await expect(prompt).toBeVisible();
+  const sides = await prompt.evaluate((button) => {
+    const words = document.createRange();
+    words.selectNodeContents(button);
+    const text = words.getBoundingClientRect(),
+      box = button.getBoundingClientRect();
+    return Math.abs(text.left - box.left - (box.right - text.right));
+  });
+  expect(sides).toBeLessThanOrEqual(2);
+});

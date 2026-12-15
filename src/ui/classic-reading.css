@@ -362,6 +362,11 @@
 :root .conversation-context .context-actions button:last-child {
   border-bottom: 0;
 }
+/* A lone answer is the prompt that continues, and it stands centred, as it does in the frame. */
+:root .conversation-context .context-actions:not(:has(> :nth-child(2))) button {
+  justify-content: center;
+  text-align: center;
+}
 :root .conversation-context .context-actions button:hover,
 :root .conversation-context .context-actions button:focus-visible {
   color: #0c2a51;
