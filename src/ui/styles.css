@@ -244,6 +244,17 @@ a {
 #ui :is(.topbar, .toolbar, .traveler-card, .camera-controls, .control-hints) {
   pointer-events: auto;
 }
+/* The heads-up frame is the game's own face: a double-click or a drag across it, the chat or
+   the quest card selects no words in browser blue. Windows and scenes keep their text
+   selectable, so Scripture can still be copied, and so does the chat's typed line. */
+#hud {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#hud input {
+  -webkit-user-select: text;
+  user-select: text;
+}
 .world-vignette {
   position: absolute;
   inset: 0;

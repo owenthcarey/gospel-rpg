@@ -703,3 +703,42 @@ test('the interface’s stone and parchment keep the pointer from the world', as
   });
   expect(browserMenu).toBe(false);
 });
+
+/**
+ * A double-click on the quest card or the chat painted the browser's blue selection over the
+ * game's own face. Reading windows keep theirs, so Scripture can still be copied.
+ */
+test('the heads-up frame selects no words, while a window’s text still can', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A double-click is a desktop gesture');
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  const selected = () =>
+    page.evaluate(() => {
+      const text = String(getSelection()).trim();
+      getSelection()?.removeAllRanges();
+      return text;
+    });
+  for (const selector of ['.quest-card h1', '.quest-card p', '.chat-log li', '.control-hints']) {
+    const target = page.locator(selector).first();
+    await expect(target).toBeVisible();
+    const box = (await target.boundingBox())!;
+    await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + box.height / 2);
+    expect(await selected(), selector).toBe('');
+  }
+  // The chat's typed line is still the reader's to select.
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Peace be with you');
+  await page.locator('.chat-input').dblclick();
+  expect(await selected()).not.toBe('');
+  await page.keyboard.press('Escape');
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const reading = page.locator('#overlay .panel-body p').first();
+  await expect(reading).toBeVisible();
+  const box = (await reading.boundingBox())!;
+  await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + 8);
+  expect(await selected()).not.toBe('');
+});
