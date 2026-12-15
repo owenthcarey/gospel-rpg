@@ -536,6 +536,18 @@ export class Interface {
       });
     }
     document.body.append(this.interfaceHint);
+    // The frame's stone and parchment take the pointer, and a right-click on them opens no
+    // browser menu over the game; a typed line or chosen text keeps the browser's own.
+    root.addEventListener('contextmenu', (event) => {
+      const target = event.target as Element;
+      if (
+        this.classicFrame.matches &&
+        target.closest('.toolbar, .traveler-card, .camera-controls, .control-hints') &&
+        !target.closest('input, textarea') &&
+        !String(getSelection() ?? '').trim()
+      )
+        event.preventDefault();
+    });
     this.quest = root.querySelector('#quest-card')!;
     // Once the reader scrolls the card, their new place is the one to keep. Enter on a story
     // choice is not a scroll: it is what moves the notices the place is held through.

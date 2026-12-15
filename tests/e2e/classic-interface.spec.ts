@@ -643,3 +643,63 @@ test('the bottom hints never cover the traveler card at tablet and desktop width
       .toBe(0);
   }
 });
+
+/**
+ * The chatbox, the stone between the tabs and the camera's frame let the pointer through: the
+ * wheel over the chat zoomed the camera instead of scrolling its lines, and a click between two
+ * tabs, or a tap on a phone's top bar or hints card, walked the traveler to the ground behind.
+ */
+test('the interface’s stone and parchment keep the pointer from the world', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  // Nothing in the interface's own bars and panels, seams between the tabs included, reaches
+  // the ground.
+  const reached = await page.evaluate(() =>
+    ['.topbar', '.toolbar', '.traveler-card', '.camera-controls', '.control-hints'].flatMap(
+      (selector) => {
+        const node = document.querySelector(selector)!;
+        if (!node.checkVisibility()) return [];
+        const box = node.getBoundingClientRect();
+        const through: string[] = [];
+        for (let x = box.left + 1; x < box.right - 1; x += 2)
+          for (let y = box.top + 1; y < box.bottom - 1; y += 4)
+            if (document.elementFromPoint(x, y)?.id === 'game-canvas')
+              through.push(`${selector} ${Math.round(x)},${Math.round(y)}`);
+        return through.slice(0, 3);
+      },
+    ),
+  );
+  expect(reached).toEqual([]);
+  if (isMobile) return;
+  // Enough said aloud that the chat's lines run past its box.
+  for (let line = 1; line <= 10; line++) {
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(`Line ${line}`);
+    await page.keyboard.press('Enter');
+  }
+  const log = page.locator('.chat-log');
+  await expect.poll(() => log.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLElement>('#game-canvas')!;
+    canvas.dataset.wheels = '0';
+    canvas.addEventListener('wheel', () => {
+      canvas.dataset.wheels = String(Number(canvas.dataset.wheels) + 1);
+    });
+  });
+  const before = await log.evaluate((node) => node.scrollTop);
+  const chat = (await log.boundingBox())!;
+  await page.mouse.move(chat.x + chat.width / 2, chat.y + chat.height / 2);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(() => log.evaluate((node) => node.scrollTop)).toBeLessThan(before);
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-wheels', '0');
+  // A right-click there opens no browser menu over the game.
+  const browserMenu = await page.locator('.traveler-card').evaluate((card) => {
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    return card.dispatchEvent(event);
+  });
+  expect(browserMenu).toBe(false);
+});

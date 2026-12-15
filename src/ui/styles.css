@@ -237,6 +237,13 @@ a {
 #ui label {
   pointer-events: auto;
 }
+/* The interface's solid bars and panels are stone, not glass: a click or tap between two tabs,
+   on the chatbox, the hints card or the camera's frame stays with the interface rather than
+   walking to the ground behind it, and the wheel over the chat scrolls its lines rather than
+   the camera. */
+#ui :is(.topbar, .toolbar, .traveler-card, .camera-controls, .control-hints) {
+  pointer-events: auto;
+}
 .world-vignette {
   position: absolute;
   inset: 0;
