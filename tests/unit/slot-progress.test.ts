@@ -12,11 +12,11 @@ const state = (file: string) =>
  */
 test('a save slot names Chapter I as it names the later chapters', () => {
   expect(slotProgress(state('v1-arrival'))).toBe('');
-  expect(slotProgress(state('v4-interrupted-lake'))).toBe(' · The net goes down');
-  expect(slotProgress(state('v6-living-capernaum'))).toBe(' · Chapter I complete');
+  expect(slotProgress(state('v4-interrupted-lake'))).toBe('The net goes down');
+  expect(slotProgress(state('v6-living-capernaum'))).toBe('Chapter I complete');
   // The furthest chapter still speaks for the save.
-  expect(slotProgress(state('v5-interrupted-roof'))).toBe(' · A way through the roof');
-  expect(slotProgress(state('v7-nain-checkpoint'))).toBe(' · The bearers stood still');
-  expect(slotProgress(state('v9-storm-waking'))).toBe(' · Asleep on the cushion');
-  expect(slotProgress(state('v10-way-home-complete'))).toBe(' · Chapter IV complete');
+  expect(slotProgress(state('v5-interrupted-roof'))).toBe('A way through the roof');
+  expect(slotProgress(state('v7-nain-checkpoint'))).toBe('The bearers stood still');
+  expect(slotProgress(state('v9-storm-waking'))).toBe('Asleep on the cushion');
+  expect(slotProgress(state('v10-way-home-complete'))).toBe('Chapter IV complete');
 });

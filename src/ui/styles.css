@@ -1965,6 +1965,12 @@ kbd {
 .save-slot .slot-time {
   white-space: nowrap;
 }
+/* A line of parts joined by "·" wraps part by part (see parts.ts): "A way through the roof" or
+   "Company for the road" moves to the next line whole; one longer than the line still wraps. */
+.whole-part {
+  display: inline-block;
+  max-width: 100%;
+}
 .small-button {
   font-size: 12px;
   font-weight: 600;

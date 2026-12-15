@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Lines joined by "·" wrap part by part · 2026-12-14
+
+At 320px two lines broke inside their parts. An autosave read "Through the roof · A way" above "through the roof · Dec 14, …". The roadside farm's map entry left "road" alone beneath "Tamar's resting place · Company for the". A new `wholeParts` helper (`src/ui/parts.ts`) keeps each part of such a line whole, with the separator ending the part before. A part longer than the line still wraps within itself. Both lines use it, and desktop keeps them on one line. `tests/e2e/whole-parts.spec.ts` checks both at 320px, and `tests/unit/whole-parts.test.ts` checks the markup.
+
 ## The docked satchel's keyboard rings kept whole · 2026-12-14
 
 On the desktop frame the docked satchel's buttons ("Find the next stop", "Find the return point") stood at the edge of its scrolling body, which cut away the left side of their keyboard ring. The body now reaches 5px into the tab's stone margin, with matching padding, so the contents keep their place and each ring is drawn whole. `tests/e2e/focus-ring.spec.ts` focuses each satchel button while a supply is carried. It failed before the change.
