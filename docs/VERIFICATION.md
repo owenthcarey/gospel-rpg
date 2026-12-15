@@ -406,6 +406,10 @@ Every window opened on a thing or a place, from the scoop rack to the place at t
 
 Once Chapter III was finished the story card moved on to Chapter IV, yet the journal's story list still marked "At the gate" as Tracked and offered Chapter IV as "Track this story"; Chapter I's "Track main story" also stood unchanged while the main story was the one being followed. Every story list now marks the story the card shows as Tracked, whichever track led there; Chapter I says "Main story tracked" while the main story is followed; and a finished chapter that would only hand on to the next offers no track button of its own. `tests/unit/track-label.test.ts` checks the rule across six saves and the journal's pressed buttons.
 
+## Even spacing around a kept reference · 2026-12-14
+
+To keep a Scripture reference on one line, each reference in a window's text is wrapped in its own span. In a flex row, such as the Chapter I transcript's "Luke 5:1–11 · World English Bible" link or its "Scripture · WEB · Luke 5:1–2" source lines, this split the text into separate flex items. The row's 7–10px gap then opened inside the sentence, and the link's underline broke in two. Where the parent is a flex or grid row, the pieces now stay together in one run. `tests/e2e/scripture-references.spec.ts` checks that each transcript reference sits a single space from its neighbors (under 3px, against 10px before).
+
 ## Every story named in one case · 2026-12-14
 
 The journal's Stories list named Chapters I and II in title case ("Into the Deep", "Through the Roof"), while Chapters III and IV ("At the gate", "Peace, be still") and every optional story ("A spring for travelers", "An ordinary morning") used sentence case. The two are now "Into the deep" and "Through the roof" wherever they are named: story cards, the journal, notices, title cards, transcripts and requirements. Unit and e2e expectations are updated to match.

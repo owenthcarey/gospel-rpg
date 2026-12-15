@@ -29,3 +29,48 @@ test('every window keeps a Scripture reference on one line', async ({ page }) =>
   await whole();
   await expect(page.locator('#overlay .scripture-ref', { hasText: 'Mark 4:35–41' })).toHaveCount(1);
 });
+
+/**
+ * In the Chapter I transcript the reference link and each source line are flex rows; wrapping
+ * the reference split their text into separate items, so the row's gap opened a wide space
+ * inside "Luke 5:1–11 · World English Bible" and after "WEB ·".
+ */
+test('a reference kept whole leaves its line’s spacing as it was', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The spacing is the same in every frame');
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await page.getByRole('button', { name: 'Read transcript', exact: true }).click();
+  const lines = page.locator('#overlay :is(.source-link, .transcript .caption-source)', {
+    has: page.locator('.scripture-ref'),
+  });
+  await expect(lines).not.toHaveCount(0);
+  for (const line of await lines.all()) {
+    // The reference sits in the same run as the words before it, a single space away.
+    const gap = await line
+      .locator('.scripture-ref')
+      .first()
+      .evaluate((reference) => {
+        const range = document.createRange();
+        const before = reference.previousSibling;
+        if (!before) return 0;
+        range.selectNodeContents(before);
+        const end = range.getClientRects();
+        return reference.getBoundingClientRect().left - end[end.length - 1]!.right;
+      });
+    expect(gap, (await line.textContent()) ?? '').toBeLessThan(3);
+    const after = await line
+      .locator('.scripture-ref')
+      .first()
+      .evaluate((reference) => {
+        const next = reference.nextSibling;
+        if (!next || !next.textContent?.trim()) return 0;
+        const range = document.createRange();
+        range.selectNodeContents(next);
+        const [start] = range.getClientRects();
+        return start!.left - reference.getBoundingClientRect().right;
+      });
+    expect(after, (await line.textContent()) ?? '').toBeLessThan(3);
+  }
+});

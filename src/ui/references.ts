@@ -37,6 +37,14 @@ export function keepReferencesIn(root: ParentNode): void {
       last = at + match[0].length;
     }
     if (last < text.data.length) parts.append(text.data.slice(last));
-    text.replaceWith(parts);
+    // In a flex or grid row each piece would stand apart as its own item, the row's gap
+    // falling inside the sentence; there the pieces stay together as one run.
+    const parent = text.parentElement;
+    const display = parent ? (doc.defaultView?.getComputedStyle(parent).display ?? '') : '';
+    if (/flex|grid/.test(display)) {
+      const run = doc.createElement('span');
+      run.append(parts);
+      text.replaceWith(run);
+    } else text.replaceWith(parts);
   }
 }
