@@ -2468,6 +2468,16 @@
   }
 }
 
+/* Windows keep clear of the minimap and its orbs, as classic interfaces keep to the game view:
+   centered where there is room beside the cluster, otherwise against it and only as wide as
+   what is left. The cluster reaches 214px in from the right edge; the title and the narrated
+   accounts have none, and keep their windows centered. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui:not(.scene-mode):has(#hud:not([hidden])) #overlay {
+    padding-right: 226px;
+    padding-left: clamp(24px, calc(100vw - 1126px), 226px);
+  }
+}
 /* The help lists the frame's own tabs only where they stand, and Settings everywhere else. */
 @media not all and (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui .controls-list > .frame-only {
