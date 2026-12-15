@@ -367,7 +367,8 @@ test('the title is the same black login box, yellow headline and stone button at
   ]) {
     await page.setViewportSize(layout);
     const card = page.locator('.welcome-card');
-    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.88)');
+    // Solid: boats sailing behind a see-through card showed through its words as ghosts.
+    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgb(5, 8, 10)');
     await expect(card.locator('h1')).toHaveCSS('color', 'rgb(255, 255, 0)');
     await expect(card.locator('> .eyebrow')).toHaveCSS('color', 'rgb(255, 152, 31)');
     await expect(card.locator('.primary-button')).toHaveCSS('color', 'rgb(255, 255, 255)');

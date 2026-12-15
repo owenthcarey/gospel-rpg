@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title card is solid · 2026-12-15
+
+The title screen's card was 88% black, so the boats sailing behind it showed through its headline as dark ghosts. A login box in this style is solid. The card now uses an opaque `#05080a`, the black it had over the evening water, on every layout. `tests/e2e/opening.spec.ts` checks the color at every size on both projects.
+
 ## An open quest card keeps the reader's place through a notice change · 2026-12-15
 
 On a slow phone, switching the tracked story from an open, scrolled quest card could lose the reader's place. The old notice left before the new one arrived, so the card grew for a moment. The browser clamped its scroll to the taller card's end, then clamped it again for the card's new, shorter words, and the place never came back when the new notice shrank the card. At 320×568 under 6× CPU throttling the place fell from 318 to 229, with 279 reachable. CI's phone run failed the same way once the card's text grew to 12px. The card now holds the reader's place through these changes until the reader scrolls it themselves (wheel, touch, pointer, or a scrolling key). `tests/e2e/quest-focus.spec.ts` runs the story switch at 6× throttling on the phone project. It fails without the fix.
