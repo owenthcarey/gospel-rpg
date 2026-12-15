@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
 import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
@@ -11,7 +13,7 @@ import { smoothPath, stepPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point, type Settings } from '../../src/game/types';
 import { CALL, FLIGHT, begunCalls, callAt, type Companion } from '../../src/game/wildlife';
-import { WildlifeActivity } from '../../src/scene/actors/wildlife';
+import { FLIGHT_SPAN, WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
 describe('animals in the scene', () => {
@@ -210,6 +212,42 @@ describe('animals in the scene', () => {
     // No conversation, no lines: everything shows.
     lake.clearSight(above);
     expect(gull.isEnabled()).toBe(true);
+  });
+
+  it('draws a gull that passes near the camera as a small silhouette, never wing to wing', () => {
+    const winged: AssetLibrary = {
+      instantiate: (_asset: string, name: string) => {
+        const root = new TransformNode(name, scene);
+        // A gull's spread wings, a meter and a quarter across.
+        MeshBuilder.CreateBox(
+          name + ':body',
+          { width: 1.25, height: 0.2, depth: 0.5 },
+          scene,
+        ).parent = root;
+        roots.set(name.replace('wildlife-', ''), root);
+        return { root, animations: [], socket: () => root };
+      },
+    } as unknown as AssetLibrary;
+    const lake = new WildlifeActivity(winged, 'galilee-water', everywhere, flat);
+    const gull = roots.get('lake-gull-1')!;
+    const camera = new FreeCamera('eye', Vector3.Zero(), scene);
+    camera.fov = 0.8;
+    const look = (meters: number) => {
+      camera.position.copyFrom(gull.position.add(new Vector3(0, 0, -meters)));
+      camera.setTarget(gull.position);
+      scene.render();
+      const shorter = Math.min(engine.getRenderWidth(), engine.getRenderHeight());
+      const focal = engine.getRenderHeight() / 2 / Math.tan(camera.fov / 2);
+      return { scale: gull.scaling.x, pixels: ((1.25 * gull.scaling.x) / meters) * focal, shorter };
+    };
+    const near = look(2);
+    expect(near.scale).toBeLessThan(0.5);
+    expect(near.pixels).toBeLessThanOrEqual(FLIGHT_SPAN * near.shorter + 0.5);
+    // Seen from the usual distance it keeps its own size.
+    expect(look(60).scale).toBe(1);
+    lake.dispose();
+    scene.render();
+    expect(scene.onBeforeRenderObservable.hasObservers()).toBe(false);
   });
 
   it('leaves the ground under a gull free for the animals that walk there', () => {

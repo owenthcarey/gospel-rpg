@@ -1,4 +1,6 @@
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
+import type { Observer } from '@babylonjs/core/Misc/observable';
+import type { Scene } from '@babylonjs/core/scene';
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { CreatureAsset, CreatureClip } from '../../content/assets';
@@ -63,6 +65,8 @@ interface Creature {
   companion?: Companion;
   /** A gull's height and lean. */
   flight?: Flight;
+  /** Meters across at its own size, wings spread: what a near camera would blow up. */
+  span: number;
   /** A word it was moved to say just now, and the clock time it stays up until. */
   said?: { text: string; until: number };
   /** How many times it has taken fright, which tells one alarm from the next. */
@@ -81,11 +85,28 @@ let visits = 0;
 const room = (c: Pick<Creature, 'placement'>): number =>
   CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
 
+/**
+ * The most of the view's shorter side a bird in flight may span. A gull at the usual distance
+ * spans about 4%, and keeps its size; a camera brought low over a landing would otherwise meet
+ * one wing to wing, at nearly a third of the view.
+ */
+export const FLIGHT_SPAN = 0.06;
+/**
+ * How far to draw a bird in flight below its own size so it spans no more than FLIGHT_SPAN of
+ * the view: 1 when it is already that small, less the nearer it passes. `focal` is the
+ * camera's focal length in pixels.
+ */
+export function flightScale(span: number, depth: number, focal: number, shorter: number): number {
+  if (!(span > 0) || !(focal > 0)) return 1;
+  return Math.min(1, (FLIGHT_SPAN * shorter * Math.max(0, depth)) / (focal * span));
+}
+
 export class WildlifeActivity {
   private creatures: Creature[] = [];
   /** Each animal's meshes, so asking whose a mesh is costs one lookup. */
   private meshes = new Map<unknown, Creature>();
   private still = false;
+  private framing?: { scene: Scene; observer: Observer<Scene> };
   /** Seconds the animals have been about, which times their calls. */
   private clock = 0;
   private readonly visit = ++visits;
@@ -116,6 +137,11 @@ export class WildlifeActivity {
       const state = newCreature(placement.id, traits);
       if (placement.heading !== undefined) state.heading = placement.heading;
       const model = library.instantiate(placement.asset, 'wildlife-' + placement.id);
+      let span = 0;
+      if (kind.flies) {
+        const { min, max } = model.root.getHierarchyBoundingVectors(true);
+        span = Math.max(max.x - min.x, max.y - min.y, max.z - min.z);
+      }
       model.root.scaling.setAll(scale);
       const clips = new Map<CreatureClip, AnimationGroup>();
       for (const group of model.animations)
@@ -137,6 +163,7 @@ export class WildlifeActivity {
         ground: kind.swims ? () => water!.level : ground,
         calm: 0,
         frights: 0,
+        span: span * scale,
         ...(kind.follows ? { companion: newCompanion() } : {}),
         ...(kind.flies ? { flight: newFlight(state) } : {}),
       };
@@ -169,6 +196,34 @@ export class WildlifeActivity {
       for (const mesh of model.root.getChildMeshes()) this.meshes.set(mesh, creature);
       if (!kind.swims && !kind.flies) shadow?.(model.root, kind.shadow[0] * scale, kind.shadow[1]);
       this.pose(creature, 0);
+    }
+    const flier = this.creatures.find((c) => c.flight);
+    if (flier) {
+      const scene = flier.model.root.getScene();
+      // Posed for the view each frame draws, as the flock is, so it holds while the world waits.
+      this.framing = {
+        scene,
+        observer: scene.onBeforeRenderObservable.add(() => this.keepFlightSmall(scene)),
+      };
+    }
+  }
+  private keepFlightSmall(scene: Scene): void {
+    const camera = scene.activeCamera;
+    if (!camera) return;
+    const view = camera.getViewMatrix().m;
+    const projection = camera.getProjectionMatrix().m;
+    const engine = scene.getEngine();
+    const width = engine.getRenderWidth(true),
+      height = engine.getRenderHeight(true);
+    const focal = (height * Math.abs(projection[5]!)) / 2;
+    const sign = scene.useRightHandedSystem ? -1 : 1;
+    for (const c of this.creatures) {
+      if (!c.flight) continue;
+      const { x, y, z } = c.model.root.position;
+      const depth = (x * view[2]! + y * view[6]! + z * view[10]! + view[14]!) * sign;
+      c.model.root.scaling.setAll(
+        (c.placement.scale ?? 1) * flightScale(c.span, depth, focal, Math.min(width, height)),
+      );
     }
   }
   get count(): number {
@@ -445,6 +500,8 @@ export class WildlifeActivity {
     c.blend = 0;
   }
   dispose(): void {
+    if (this.framing) this.framing.scene.onBeforeRenderObservable.remove(this.framing.observer);
+    this.framing = undefined;
     for (const c of this.creatures) {
       for (const group of c.clips.values()) group.stop();
       c.model.root.dispose();
