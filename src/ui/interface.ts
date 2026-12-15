@@ -2189,13 +2189,19 @@ export class Interface {
     );
     this.markMaps(state);
     // The tracked story's next stop is brought into the list's own view, wherever it falls in
-    // it; the window itself stays where it opened.
+    // it; the window itself stays where it opened. The list then starts on a whole row rather
+    // than half of one.
     const list = this.overlay.querySelector<HTMLElement>('.map-destinations');
     const next = list?.querySelector<HTMLElement>('.next-stop');
     if (list && next && list.scrollHeight > list.clientHeight) {
       const top = next.offsetTop - list.offsetTop;
-      if (top + next.offsetHeight > list.scrollTop + list.clientHeight)
-        list.scrollTop = top + next.offsetHeight - list.clientHeight;
+      const least = top + next.offsetHeight - list.clientHeight;
+      if (least > list.scrollTop) {
+        const rows = [...list.children].map(
+          (row) => (row as HTMLElement).offsetTop - list.offsetTop,
+        );
+        list.scrollTop = Math.min(top, ...rows.filter((row) => row >= least - 1));
+      }
     }
   }
   settings(settings: Settings, slots: SlotSummary[], persistent: boolean, started: boolean): void {

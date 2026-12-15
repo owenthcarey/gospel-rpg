@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
@@ -100,6 +100,7 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
       return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
     }),
   ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
   expect(
     await page
       .locator('.map-destinations [data-action="travel"]')
@@ -114,4 +115,39 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await page.screenshot({ path: info.outputPath('tracked-capernaum-gateway.png'), scale: 'css' });
   const after = await exported(page);
   expect({ ...after, playTime: before.playTime }).toEqual(before);
+});
+
+/** Rows the destination list cuts across its top edge. */
+function halfRowsAtTop(page: Page): Promise<number> {
+  return page.locator('.map-destinations').evaluate((list) => {
+    const edge = list.getBoundingClientRect().top;
+    return [...list.children].filter((row) => {
+      const box = row.getBoundingClientRect();
+      return box.top < edge - 0.5 && box.bottom > edge + 0.5;
+    }).length;
+  });
+}
+
+/** Brought down to the road's next stop, the list opened on half of its first row. */
+test('the destination list opens on a whole row with the next stop in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window holds a list that scrolls within it');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, await fixture('v8-channel-prepared.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  expect(await list.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  const nextStop = list.locator('.next-stop');
+  await expect(nextStop).toBeVisible();
+  expect(
+    await nextStop.evaluate((row) => {
+      const edges = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= edges.top - 1 && box.bottom <= edges.bottom + 1;
+    }),
+  ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
 });
