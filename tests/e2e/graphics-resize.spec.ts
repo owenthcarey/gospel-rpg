@@ -50,23 +50,27 @@ test('low graphics stays sharp on phones after resize and restores the desktop p
   await ready(page);
   const width = () =>
     page.locator('#game-canvas').evaluate((el) => (el as HTMLCanvasElement).width);
+  const ratio = await page.evaluate(() => devicePixelRatio);
+  /**
+   * Low quality draws each rendered pixel as a block of whole screen pixels, nearest a budget of
+   * one CSS pixel on phones and one and a half on a desktop.
+   */
+  const rendered = (cssWidth: number, budget: number) =>
+    Math.floor((cssWidth * ratio) / Math.max(1, Math.round(budget * ratio)));
+  const phone = info.project.name === 'mobile-chromium';
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(width).toBe(390);
+  await expect.poll(width).toBe(rendered(390, 1));
   await phoneControls(page);
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect
-    .poll(width)
-    .toBe(info.project.name === 'mobile-chromium' ? 844 : Math.floor(844 / 1.5));
+  await expect.poll(width).toBe(rendered(844, phone ? 1 : 1.5));
   await phoneControls(page);
   await page.setViewportSize({ width: 844, height: 300 });
-  await expect
-    .poll(width)
-    .toBe(info.project.name === 'mobile-chromium' ? 844 : Math.floor(844 / 1.5));
+  await expect.poll(width).toBe(rendered(844, phone ? 1 : 1.5));
   await phoneControls(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(width).toBe(info.project.name === 'mobile-chromium' ? 1440 : 960);
+  await expect.poll(width).toBe(rendered(1440, phone ? 1 : 1.5));
   await page.setViewportSize({ width: 320, height: 740 });
-  await expect.poll(width).toBe(320);
+  await expect.poll(width).toBe(rendered(320, 1));
   await phoneControls(page);
 });
 

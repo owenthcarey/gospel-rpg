@@ -14,6 +14,7 @@ import { TitleView } from './regions/title';
 import { isExplorationView, type RegionView } from './regions/types';
 import { sceneAssets, type AssetVisibility } from './assets';
 import { isSoftwareEngine } from './environment/renderer';
+import { renderScale } from './render-scale';
 
 export interface Diagnostics {
   region: RegionId | null;
@@ -72,14 +73,13 @@ export class GameRuntime {
     });
     this.resize = () => {
       // Orientation, window size and moving between displays can change the pixel budget.
-      const scale =
-        this.settings?.quality === 'low'
-          ? window.innerWidth < 700 || window.matchMedia('(pointer: coarse)').matches
-            ? 1
-            : 1.5
-          : isSoftwareEngine(this.engine)
-            ? 1
-            : 1 / Math.max(1, Math.min(window.devicePixelRatio, 1.5));
+      const scale = renderScale({
+        quality: this.settings?.quality === 'low' ? 'low' : 'high',
+        width: window.innerWidth,
+        coarse: window.matchMedia('(pointer: coarse)').matches,
+        devicePixelRatio: window.devicePixelRatio,
+        software: isSoftwareEngine(this.engine),
+      });
       if (this.engine.getHardwareScalingLevel() !== scale)
         this.engine.setHardwareScalingLevel(scale);
       else this.engine.resize();

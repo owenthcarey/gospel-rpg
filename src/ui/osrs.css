@@ -1538,7 +1538,7 @@
   left: -4px;
   width: 48px;
   height: 56px;
-  image-rendering: pixelated;
+  /* Half size: drawn pixel for pixel it would lose every other pixel of its outline. */
 }
 /* Every line of a person's entry keeps to the column beside the chathead, rather than a long
    last note wrapping back under it. */

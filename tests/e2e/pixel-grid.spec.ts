@@ -90,3 +90,41 @@ test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', asyn
   await expect.poll(async () => (await lines()).length).toBeGreaterThan(1);
   await expect.poll(async () => Math.max(...(await lines()))).toBeLessThan(0.02);
 });
+
+/**
+ * An image drawn pixel for pixel at a fraction of its size loses whole rows and columns: the
+ * journal's chatheads, at half size, kept every other pixel of their outline, and the world on
+ * low quality alternated blocks one and two pixels wide.
+ */
+test('pixel art is drawn pixel for pixel only at whole multiples of its size', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'People' }).click();
+  await expect(page.locator('.directory-chathead').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.directory-chathead')
+        .evaluateAll((heads) => heads.every((head) => (head as HTMLImageElement).complete)),
+    )
+    .toBe(true);
+  const scaled = await page.evaluate(() =>
+    [...document.querySelectorAll('img, canvas')].flatMap((node) => {
+      if (getComputedStyle(node).imageRendering !== 'pixelated') return [];
+      const rect = node.getBoundingClientRect();
+      const [width, height] =
+        node instanceof HTMLImageElement
+          ? [node.naturalWidth, node.naturalHeight]
+          : [(node as HTMLCanvasElement).width, (node as HTMLCanvasElement).height];
+      if (!rect.width || !width || !height) return [];
+      const whole = (k: number) => k >= 1 && Math.abs(k - Math.round(k)) < 0.01;
+      // Measured in the screen's own pixels, which are what a block must fill evenly.
+      const ratio = devicePixelRatio;
+      return whole((rect.width * ratio) / width) && whole((rect.height * ratio) / height)
+        ? []
+        : [`${node.className} ${width}×${height} drawn ${rect.width}×${rect.height}`];
+    }),
+  );
+  expect(scaled).toEqual([]);
+});
