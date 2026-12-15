@@ -1258,6 +1258,14 @@ kbd {
 #ui .welcome-meta {
   text-wrap: balance;
 }
+/* A button's label or a heading that wraps breaks evenly, "Hear the words" above "spoken to
+   him", rather than leaving "him" alone beneath a full line. */
+#ui button,
+#ui h1,
+#ui h2,
+#ui h3 {
+  text-wrap: balance;
+}
 /* A scripture reference keeps to one line: "Mark 4:35–41", never "Mark 4:35–" and "41". */
 .scripture-ref {
   white-space: nowrap;

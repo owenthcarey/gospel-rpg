@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Wrapped button labels and headings break evenly · 2026-12-14
+
+Prose already avoided a lone last word, but buttons and headings did not. At 320px the roof account's primary button read "Hear the words spoken to" above "him", and its links read "Finish with a" above "summary" and "Return to the" above "house". Buttons and headings now balance their wrapped lines ("Hear the words" above "spoken to him"). Labels that fit on one line are unchanged. The full Chromium and phone suites pass with the change.
+
 ## A Gospel scene's eyebrow keeps its scene count whole · 2026-12-14
 
 At 320px the roof account's eyebrow read "THROUGH THE ROOF · SCENE 3" above "OF 8". The scene eyebrow now uses `wholeParts`, so it breaks after the dot: "THROUGH THE ROOF ·" above "SCENE 3 OF 8". `tests/e2e/whole-parts.spec.ts` checks it at 320px.
