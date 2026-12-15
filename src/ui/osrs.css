@@ -1634,6 +1634,18 @@
   }
 }
 
+/* As the veil lifts its words go first, so the place's name is not read twice: once fading over
+   the world and once on the arrival plaque already standing above it. */
+:root .veil.is-revealing .veil-composition {
+  opacity: 0;
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 150ms linear;
+}
+:root .veil.is-revealing.is-reduced .veil-composition {
+  transition: none;
+}
+
 /* Chatheads nod in two frames while a new line is spoken, then rest. */
 :root #ui .conversation-overlay .speaker-portrait {
   animation: chathead-talk 300ms steps(2, jump-none) 7;

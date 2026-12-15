@@ -30,3 +30,42 @@ test('the loading screen begins a new journey and continues a saved one', async 
   await importState(page, saved);
   expect(await eyebrows()).toEqual(['The journey begins', 'The journey continues']);
 });
+
+/**
+ * As the veil lifted, its place name faded over the world for half a second beneath the arrival
+ * plaque that already named the place.
+ */
+test('the veil’s words leave before the veil itself as it lifts', async ({ page }) => {
+  test.skip(test.info().project.name !== 'chromium', 'The timing is the same in every frame');
+  await page.goto('/');
+  // A quarter of a second into the lift, sample how much of the veil and of its words remain.
+  await page.evaluate(() => {
+    const samples: { veil: number; words: number }[] = ((
+      window as unknown as { lifts: typeof samples }
+    ).lifts = []);
+    new MutationObserver(() => {
+      const veil = document.querySelector<HTMLElement>('.veil.is-revealing:not([data-sampled])');
+      if (!veil) return;
+      veil.dataset.sampled = '';
+      setTimeout(() => {
+        const words = veil.querySelector('.veil-composition')!;
+        samples.push({
+          veil: Number(getComputedStyle(veil).opacity),
+          words: Number(getComputedStyle(words).opacity),
+        });
+      }, 250);
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.getByRole('button', { name: 'Saves & settings' }).click();
+  await page.locator('[data-setting="quality"]').selectOption('low');
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
+  await settled(page);
+  const lifted = () =>
+    page.evaluate(() => (window as unknown as { lifts: { veil: number; words: number }[] }).lifts);
+  await expect.poll(async () => (await lifted()).length).toBeGreaterThan(0);
+  for (const lift of await lifted()) {
+    expect(lift.veil).toBeGreaterThan(0.1);
+    expect(lift.words).toBe(0);
+  }
+});
