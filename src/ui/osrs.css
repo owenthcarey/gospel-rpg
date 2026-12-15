@@ -1634,6 +1634,15 @@
   }
 }
 
+/* The stone tabs stand on the foot of the screen and the compass and minimap at its head, so
+   their keyboard ring is drawn just inside each rather than outside, where an edge of it fell
+   off the screen. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui :is(.toolbar button, .minimap-compass, button.minimap):focus-visible {
+    outline-offset: -4px;
+  }
+}
+
 /* As the veil lifts its words go first, so the place's name is not read twice: once fading over
    the world and once on the arrival plaque already standing above it. */
 :root .veil.is-revealing .veil-composition {

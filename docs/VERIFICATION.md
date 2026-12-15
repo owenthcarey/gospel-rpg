@@ -378,6 +378,10 @@ The conversation camera kept the player's side and only turned until neither per
 
 Only the title and the quest tracker kept "Mark 4:35–41" on one line; the journey recap broke it after "Mark". Every window now wraps its references as it is drawn, and the chatbox and notices wrap theirs too. `tests/e2e/scripture-references.spec.ts` opens the journal and the recap at the cove and checks every reference sits on one line.
 
+## Keyboard rings whole at the frame's edges · 2026-12-14
+
+In the desktop frame the stone tabs stand on the foot of the screen and the compass and minimap at its head, and the keyboard ring drawn 3px outside each lost the edge that fell off screen: a tab's ring had no bottom and the compass's no top. In the frame these rings are now drawn 4px inside. `tests/e2e/focus-ring.spec.ts` focuses each tab, the compass and the minimap and keeps every ring on screen.
+
 ## A place named once on arrival · 2026-12-14
 
 As the loading veil lifted over half a second, its "The journey continues · Capernaum lanes" faded across the middle of the world while the arrival plaque already named the same place at the top. The veil's words now leave in 150ms as it starts to lift, and only its tint fades over the world. `tests/e2e/veil-eyebrow.spec.ts` samples the veil a quarter of a second into the lift: the tint remains and the words are gone.
