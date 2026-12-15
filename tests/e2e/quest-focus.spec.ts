@@ -55,6 +55,13 @@ test('quest story shortcuts retain the inverse control through expanded tracking
   page,
   isMobile,
 }, info) => {
+  // A slow device lets one notice leave before the next arrives. The card grew between them,
+  // and the browser drew the reader's place up to the taller card's end and never back.
+  if (isMobile) {
+    test.slow();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  }
   const journey = await expandedQuest(page, isMobile);
   const positions = [];
   for (const story of ['village', 'main', 'village']) {

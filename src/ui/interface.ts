@@ -352,6 +352,11 @@ export class Interface {
   };
   private labels: HTMLElement;
   private quest: HTMLElement;
+  /**
+   * The reader's place in an open quest card, held while a notice leaving or arriving, or the
+   * card's own new words, briefly leave it less room to scroll than the place needs.
+   */
+  private questPlace?: number;
   private pendingQuestReveal?: HTMLElement;
   private toastTimer?: ReturnType<typeof setTimeout>;
   private heldNotice?: { message: string; kind: ToastKind };
@@ -530,6 +535,14 @@ export class Interface {
     }
     document.body.append(this.interfaceHint);
     this.quest = root.querySelector('#quest-card')!;
+    // Once the reader scrolls the card, their new place is the one to keep. Enter on a story
+    // choice is not a scroll: it is what moves the notices the place is held through.
+    for (const type of ['wheel', 'touchstart', 'pointerdown'])
+      this.quest.addEventListener(type, () => (this.questPlace = undefined), { passive: true });
+    this.quest.addEventListener('keydown', (event) => {
+      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab)$/.test(event.key))
+        this.questPlace = undefined;
+    });
     this.renderChat();
     for (const button of this.hud.querySelectorAll<HTMLElement>(
       '[data-action="journal"],[data-action="inventory"],[data-action="map"],[data-action="settings"],[data-action="help"],[data-action="messages"]',
@@ -701,14 +714,14 @@ export class Interface {
       const action = restore ? active.dataset.action : undefined;
       const value = restore ? active.dataset.value : undefined;
       const shortcut = restore && active.matches('.village-shortcut');
-      const scroll = this.quest.scrollTop;
+      const scroll = this.questPlace ?? this.quest.scrollTop;
       this.quest.dataset.content = quest;
       this.quest.innerHTML =
         quest +
         '<button class="objective-toggle text-button" data-action="objective-toggle" aria-expanded="false">Show steps</button>';
       this.renderObjective();
       if (restore) {
-        this.quest.scrollTop = scroll;
+        this.holdQuestPlace(scroll);
         const surface = this.quest.firstElementChild;
         requestAnimationFrame(() => {
           if (
@@ -729,7 +742,7 @@ export class Interface {
           if (focused instanceof HTMLElement && this.quest.contains(focused))
             focused.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         });
-      }
+      } else this.questPlace = undefined;
     }
     this.pendingQuestReveal =
       trackingRefresh && this.objectiveExpanded && !this.panel
@@ -1210,8 +1223,15 @@ export class Interface {
     }
   }
   private clearQuestNoticeSpace(): void {
+    const place = this.questPlace ?? this.quest.scrollTop;
     this.root.style.removeProperty('--quest-notice-max-height');
+    this.holdQuestPlace(place);
     this.pendingQuestReveal = undefined;
+  }
+  /** Scrolls the card to the reader's place, holding it while the card has too little room. */
+  private holdQuestPlace(place: number): void {
+    this.quest.scrollTop = place;
+    this.questPlace = Math.abs(this.quest.scrollTop - place) > 1 ? place : undefined;
   }
   private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect): void {
     const chosen = this.pendingQuestReveal;
@@ -1238,8 +1258,10 @@ export class Interface {
         : '';
     const changed = this.root.style.getPropertyValue('--quest-notice-max-height') !== space;
     if (changed) {
+      const place = this.questPlace ?? this.quest.scrollTop;
       if (space) this.root.style.setProperty('--quest-notice-max-height', space);
       else this.root.style.removeProperty('--quest-notice-max-height');
+      this.holdQuestPlace(place);
     }
     if (!floating) return;
     const active = document.activeElement;
@@ -2456,6 +2478,7 @@ export class Interface {
   }
   toggleObjective(): void {
     this.objectiveExpanded = !this.objectiveExpanded;
+    this.questPlace = undefined;
     this.renderObjective();
     this.pendingQuestReveal =
       this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
