@@ -36,8 +36,8 @@ export function crossingEvidence(s: GameState): string {
 export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !['storm', 'crossing'].includes(filter)) return '';
   if (s.road.chapter.stage !== 'complete')
-    return '<p class="content-note">Across the Lake opens after your reflection at Nain.</p>';
-  return `<section class="campaign-stories" aria-label="Across the Lake stories">${(
+    return '<p class="content-note">Across the lake opens after your reflection at Nain.</p>';
+  return `<section class="campaign-stories" aria-label="Across the lake stories">${(
     ['storm', 'crossing'] as const
   )
     .filter((id) => filter === 'all' || filter === id)
