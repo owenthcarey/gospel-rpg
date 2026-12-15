@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story card and camera controls drawn on whole pixels · 2026-12-15
+
+The phone story card's "COMPLETE" count sat half a pixel off the grid, and so did the camera's "Camera" toggle at 320px. The story card, the camera controls and the control hints are now among the surfaces `crisp.ts` keeps on the grid. At 390px and 1280px the HUD scans clean, apart from overhead chat, which moves with the world.
+
 ## Paragraphs and right-set values drawn on whole pixels · 2026-12-15
 
 Many cards are inset `1.1rem` (17.6px), so every line of their paragraphs began 0.4px off the grid. Settings' music card was one, and its two columns (`1fr 1.15fr`) divide unevenly too. Right-set values such as the volume percentages couldn't be moved by an indent. `crisp.ts` now moves a block holding only text and inline elements as a whole, with a `translate`, whenever its lines share one fraction. This covers paragraphs set from the left and lines set from the right. A translation lays nothing out again. The Settings window, the journal and the side tabs scan clean at 1280px, except the Rest tab's centered two-line note, whose lines differ in parity. `tests/e2e/pixel-grid.spec.ts` checks a two-line paragraph inset by 10.4px in an open window. It failed without the shift.

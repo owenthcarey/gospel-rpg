@@ -470,7 +470,9 @@ export class Interface {
     keepPixelLinesCrisp([
       this.overlay,
       this.sceneControls,
-      ...this.hud.querySelectorAll('.emote-panel, #nearby-action'),
+      ...this.hud.querySelectorAll(
+        '.emote-panel, #nearby-action, .quest-card, .camera-controls, .control-hints',
+      ),
     ]);
     this.labels = root.querySelector('#world-labels')!;
     this.overhead = root.querySelector('.overhead-chat')!;
