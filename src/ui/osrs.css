@@ -1518,8 +1518,8 @@
   /* Short landscapes are phone screens: compact copy stays readable at high density, and
      the bundled face sets the wordmark so system serifs cannot change the fit. */
   :root #ui .welcome-copy {
-    font-size: 14px;
-    line-height: 1.43;
+    font-size: 16px;
+    line-height: 1.25;
   }
   :root #ui .welcome-brand .logo-word {
     font-family: var(--font-sans);

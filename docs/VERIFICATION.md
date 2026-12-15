@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title's copy keeps to the pixel sizes when held wide · 2026-12-15
+
+On a phone held wide, the title tightens its copy so the card fits a short screen. It used 14px, between Way Pixel's crisp sizes. It now takes 16px, at 1.25 line height. At 844×390, 740×360, 667×375 and 568×320 the card fits without scrolling (284px of 284 at 568×320), and the copy breaks into two or three even lines. The phone type-size test now turns the title on its side as well. It fails on the old size.
+
 ## An open menu stands over a notice · 2026-12-15
 
 The Choose Option menu sits at the page's root at z-index 45, below the notices' 50. On a phone, a world target held just above the import notice opened a menu that ran down under it. "Choose Option" and "Walk here" were hidden, and only "Cancel" showed below. On desktop, a menu opened under the top-centre notice was cut the same way. The menu now stands at 60, the satchel item menu's level, over notices and under the story's cinematic layers. A new test in `tests/e2e/compass-menu.spec.ts` raises a fresh notice ("Your hands are full." from a wave with the jug in hand). It opens a menu across that notice, by right-click on desktop and by a held finger on a phone, and finds every line of the menu drawn on top. The notice lets the pointer through, so the test has it catch the point for that check. The test fails on both projects without the change. The examine, label-input, wildlife, menu-notices and compass-menu specs pass.

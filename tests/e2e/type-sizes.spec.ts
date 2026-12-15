@@ -143,6 +143,10 @@ test('phone pixel text keeps to sizes its face draws at two or three screen pixe
   await page.goto('/');
   await expect(page.locator('.welcome-note')).toBeVisible();
   expect(await offGrid(page, true), 'title').toEqual([]);
+  // Held wide, the title tightens its copy, still at a size the face draws.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(() => offGrid(page, true), { message: 'title held wide' }).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
   await open(page, 'v8-supply-on-the-road');
   expect(await offGrid(page, true), 'story card').toEqual([]);
   await page.locator('.toolbar [data-action="journal"]').click();
