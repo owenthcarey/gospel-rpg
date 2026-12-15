@@ -2387,6 +2387,10 @@ export class Interface {
   }
   private measureWork(): void {
     this.fitScene();
+    // A neighbour's long speech stops between two lines above the answers pinned below it.
+    const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
+    if (speech)
+      fitReadingFold(speech, 60, speech.querySelector<HTMLElement>(':scope > .context-actions'));
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined

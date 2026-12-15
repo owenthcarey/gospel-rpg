@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 /** Visible lines of the reading that its fold cuts through, as the reading stands now. */
 const cutLines = (page: Page) =>
@@ -42,5 +42,60 @@ test('a scene’s reading stops between two lines on a phone', async ({ page }, 
     await expect.poll(() => cutLines(page), { message: `${fixture} held wide` }).toEqual([]);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => cutLines(page), { message: `${fixture} upright again` }).toEqual([]);
+  }
+});
+
+/** Visible lines of a neighbour's speech that the answers pinned below it cut through. */
+const cutSpeech = (page: Page) =>
+  page.evaluate(() => {
+    const speech = document.querySelector<HTMLElement>('.conversation-context > .panel-body')!;
+    const answers = speech.querySelector(':scope > .context-actions')!;
+    const fold = answers.getBoundingClientRect().top;
+    const walker = document.createTreeWalker(speech, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const cut: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!node.textContent!.trim() || answers.contains(parent) || !parent.checkVisibility())
+        continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects())
+        if (rect.width && rect.top < fold - 1 && rect.bottom > fold + 1)
+          cut.push(node.textContent!.trim().slice(0, 40));
+    }
+    return cut;
+  });
+
+/**
+ * In a short desktop window a neighbour's long speech ran under the answers pinned below it, the
+ * last line sliced through its letters.
+ */
+test('a neighbour’s long speech stops between two lines above the answers', async ({
+  page,
+}, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 844, height: 390 },
+          { width: 568, height: 320 },
+        ]
+      : [{ width: 1001, height: 560 }];
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  await expect(speech).toBeVisible();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    // The speech runs below the answers here, so there is a fold to fall between lines.
+    await expect
+      .poll(() => speech.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+      .toBe(true);
+    await expect
+      .poll(() => cutSpeech(page), { message: `${size.width}×${size.height}` })
+      .toEqual([]);
   }
 });

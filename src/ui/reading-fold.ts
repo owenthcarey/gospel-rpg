@@ -16,8 +16,11 @@ export function foldCut(fold: number, lines: readonly LineBox[]): number {
   return Math.max(0, fold - top);
 }
 
-/** The boxes of every line of text inside an element, as the browser has laid them out. */
-function lineBoxes(root: HTMLElement): LineBox[] {
+/**
+ * The boxes of every line of text inside an element, as the browser has laid them out, leaving
+ * out any inside `skip`.
+ */
+function lineBoxes(root: HTMLElement, skip?: Element | null): LineBox[] {
   const lines: LineBox[] = [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -29,6 +32,7 @@ function lineBoxes(root: HTMLElement): LineBox[] {
       !node.textContent?.trim() ||
       !parent ||
       parent.closest('.sr-only') ||
+      skip?.contains(parent) ||
       parent.checkVisibility?.() === false
     )
       continue;
@@ -41,15 +45,23 @@ function lineBoxes(root: HTMLElement): LineBox[] {
 
 /**
  * Shortens a scrolling reading that runs below its fold so the fold falls between two lines, as
- * the reading stands at its start; scrolled, its lines are measured as though it were not.
+ * the reading stands at its start; scrolled, its lines are measured as though it were not. A
+ * `cover` pinned to the reading's foot, as a conversation's answers are, is its fold instead.
  */
-export function fitReadingFold(reading: HTMLElement, minimum = 60): void {
+export function fitReadingFold(
+  reading: HTMLElement,
+  minimum = 60,
+  cover?: HTMLElement | null,
+): void {
   reading.style.removeProperty('max-height');
   if (reading.scrollHeight <= reading.clientHeight + 1) return;
   const box = reading.getBoundingClientRect();
-  const fold = box.top + reading.clientTop + reading.clientHeight;
+  const fold = Math.min(
+    box.top + reading.clientTop + reading.clientHeight,
+    cover ? cover.getBoundingClientRect().top : Infinity,
+  );
   const scrolled = reading.scrollTop;
-  const lines = lineBoxes(reading).map((line) => ({
+  const lines = lineBoxes(reading, cover).map((line) => ({
     top: line.top + scrolled,
     bottom: line.bottom + scrolled,
   }));

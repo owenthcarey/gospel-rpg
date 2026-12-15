@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbour's long speech stops between two lines · 2026-12-15
+
+A neighbour's speech scrolls behind its answers, which are pinned to the foot of the reading. In a short window the last visible line ran under the answers, sliced through its letters. At 1001×560 Leah's "she says." was cut in half. The scene panel already shortens its reading so the fold falls between lines (`fitReadingFold`). The function now takes an optional pinned cover, the answers here, whose top edge is the fold, and it skips the cover's own text. Conversations use it whenever their layout is measured. At 1001×560, 844×390 and 568×320 every visible line is whole, and the rest scrolls on the panel's parchment scrollbar. (Headless test browsers hide scrollbars, so screenshots don't show it.) `tests/e2e/scene-fold.spec.ts` checks the cut lines on both projects. It fails without the fix.
+
 ## A lone prompt to continue stands centred · 2026-12-15
 
 On touch layouts, a neighbour's answers form a left-aligned list, which suits several choices. A lone "Tap here to continue" took the same left alignment, while the desktop frame centers it, as this style always does. A lone answer now stands centered on every layout. Several answers keep their list. At 390×844 the words sit 81px from each side, and at 844×390, 88px. `tests/e2e/presence.spec.ts` checks the centering on both projects.
