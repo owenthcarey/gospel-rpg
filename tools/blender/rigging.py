@@ -400,9 +400,10 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 p["thigh_" + side].rotation_euler.x = -1.25 * amount
                 p["leg_" + side].rotation_euler.x = 1.2 * amount
                 p["forearm_" + side].rotation_euler.x = -.45 * amount
-        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair"):
-            # The skirt hangs from the waist as the torso bends. Carried with it like a plank,
-            # its hem swung out behind a bow and bared the legs in front.
+        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair", "Haul", "Use", "Kneel"):
+            # The skirt hangs from the waist as the torso bends or leans back. Carried with it
+            # like a plank, its hem swung out behind a bow and bared the legs in front, and
+            # rose off the sandals as a hauler leaned back on a rope.
             p["robe"].rotation_euler.x = -.8 * p["body"].rotation_euler.x
         if bench_actor:
             if clip not in ("SitDown", "BenchSit"):

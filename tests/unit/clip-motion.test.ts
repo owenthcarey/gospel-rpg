@@ -477,5 +477,7 @@ it('bows, greets and stoops toward what is in front, the skirt hanging from the 
   expect(lean('Cheer', 0.4)).toBeLessThan(-0.005);
   // Through the deepest of the bow the hem stays about where it hung.
   expect(Math.abs(lean('Bow', 0.5, 'seat_hem'))).toBeLessThan(0.08);
+  // And as a hauler leans back on a rope, it hangs over the sandals rather than lifting off them.
+  expect(Math.abs(lean('Haul', 0.25, 'seat_hem'))).toBeLessThan(0.04);
   actor.dispose();
 });
