@@ -188,3 +188,52 @@ test('no overhead remark is written across a name', async ({ page, isMobile }) =
   expect(heard).toBeGreaterThan(0);
   expect([...crossings]).toEqual([]);
 });
+
+/**
+ * As in the classic chat, a colour and a motion may lead what is said (`red:wave:`). They change
+ * only the line overhead: the chatbox keeps the words alone, and without motion the line holds
+ * still in a single colour.
+ */
+test('a colour and a motion may lead a line said aloud', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The chat line belongs to the desktop frame');
+  await ready(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  const say = async (text: string) => {
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(text);
+    await page.keyboard.press('Enter');
+  };
+  const speech = page.locator('.traveler-speech');
+  const look = () =>
+    page.evaluate(() => {
+      const speech = document.querySelector<HTMLElement>('.traveler-speech')!;
+      const first = speech.firstElementChild!;
+      return {
+        colour: getComputedStyle(speech).color,
+        letters: speech.querySelectorAll('.speech-letter').length,
+        moving: getComputedStyle(first).animationName,
+      };
+    });
+  await say('red:wave:peace be with you');
+  await expect(speech).toBeVisible();
+  await expect(speech).toHaveText('Peace be with you');
+  await expect(page.locator('.chat-log .chat-said').last()).toHaveText('Peace be with you');
+  expect(await look()).toEqual({
+    colour: 'rgb(255, 0, 0)',
+    letters: 'Peace be with you'.length,
+    moving: 'speech-wave',
+  });
+  // A word that is no colour is said as typed, in the chat's own yellow and standing still.
+  await say('note: bread at noon');
+  await expect(speech).toHaveText('Note: bread at noon');
+  expect(await look()).toEqual({ colour: 'rgb(255, 255, 0)', letters: 0, moving: 'none' });
+  await page.evaluate(() => document.documentElement.classList.add('reduce-motion'));
+  await say('flash1:shake:hold still');
+  await expect(speech).toHaveText('Hold still');
+  expect(await look()).toEqual({
+    colour: 'rgb(255, 0, 0)',
+    letters: 'Hold still'.length,
+    moving: 'none',
+  });
+});

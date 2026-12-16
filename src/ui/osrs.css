@@ -971,6 +971,226 @@
     1px 1px 0 #000,
     0 0 1px #000;
 }
+/* What the traveler says may lead with a colour and a motion, as `red:wave:` did in the classic
+   chat. Colours are the chat's own pure tones; flashes step between two, glows ease through
+   several. Each spelled-out motion is short and repeats while the line is overhead. */
+:root .traveler-speech[data-colour='red'] {
+  color: #ff0000;
+}
+:root .traveler-speech[data-colour='green'] {
+  color: #00ff00;
+}
+:root .traveler-speech[data-colour='cyan'] {
+  color: #00ffff;
+}
+:root .traveler-speech[data-colour='purple'] {
+  color: #ff00ff;
+}
+:root .traveler-speech[data-colour='white'] {
+  color: #ffffff;
+}
+:root .traveler-speech[data-colour='flash1'] {
+  animation: speech-flash1 0.4s steps(1) infinite;
+}
+:root .traveler-speech[data-colour='flash2'] {
+  animation: speech-flash2 0.4s steps(1) infinite;
+}
+:root .traveler-speech[data-colour='flash3'] {
+  animation: speech-flash3 0.4s steps(1) infinite;
+}
+:root .traveler-speech[data-colour='glow1'] {
+  animation: speech-glow1 3s linear infinite;
+}
+:root .traveler-speech[data-colour='glow2'] {
+  animation: speech-glow2 3s linear infinite;
+}
+:root .traveler-speech[data-colour='glow3'] {
+  animation: speech-glow3 3s linear infinite;
+}
+@keyframes speech-flash1 {
+  0% {
+    color: #ff0000;
+  }
+  50% {
+    color: #ffff00;
+  }
+}
+@keyframes speech-flash2 {
+  0% {
+    color: #00ffff;
+  }
+  50% {
+    color: #0000ff;
+  }
+}
+@keyframes speech-flash3 {
+  0% {
+    color: #00b000;
+  }
+  50% {
+    color: #80ff80;
+  }
+}
+@keyframes speech-glow1 {
+  0%,
+  100% {
+    color: #ff0000;
+  }
+  33% {
+    color: #ffff00;
+  }
+  67% {
+    color: #00ffff;
+  }
+}
+@keyframes speech-glow2 {
+  0%,
+  100% {
+    color: #ff0000;
+  }
+  50% {
+    color: #0000ff;
+  }
+}
+@keyframes speech-glow3 {
+  0%,
+  100% {
+    color: #ffffff;
+  }
+  33% {
+    color: #00ff00;
+  }
+  67% {
+    color: #00ffff;
+  }
+}
+:root .traveler-speech .speech-letter,
+:root .traveler-speech .speech-words {
+  display: inline-block;
+  white-space: pre;
+}
+:root .traveler-speech[data-motion='wave'] .speech-letter {
+  animation: speech-wave 1s ease-in-out infinite;
+  animation-delay: calc(var(--letter) * -0.1s);
+}
+:root .traveler-speech[data-motion='wave2'] .speech-letter {
+  animation: speech-wave2 1s ease-in-out infinite;
+  animation-delay: calc(var(--letter) * -0.1s);
+}
+:root .traveler-speech[data-motion='shake'] .speech-letter {
+  animation: speech-shake 1.5s steps(1) infinite;
+  animation-delay: calc(var(--letter) * -0.05s);
+}
+:root .traveler-speech[data-motion='scroll'] {
+  overflow: hidden;
+}
+:root .traveler-speech[data-motion='scroll'] .speech-words {
+  animation: speech-scroll 4.5s linear both;
+}
+:root .traveler-speech[data-motion='slide'] {
+  overflow: hidden;
+  padding-bottom: 2px;
+}
+:root .traveler-speech[data-motion='slide'] .speech-words {
+  animation: speech-slide 4.5s linear both;
+}
+@keyframes speech-wave {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes speech-wave2 {
+  0%,
+  100% {
+    transform: translate(-1px, -3px);
+  }
+  50% {
+    transform: translate(1px, 3px);
+  }
+}
+@keyframes speech-shake {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30%,
+  50% {
+    transform: translateY(-2px);
+  }
+  20%,
+  40% {
+    transform: translateY(2px);
+  }
+}
+/* Across a window as wide as the line, entering at the right and leaving at the left. */
+@keyframes speech-scroll {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* Down into place, held there, then up and away. */
+@keyframes speech-slide {
+  0% {
+    transform: translateY(-110%);
+  }
+  8%,
+  88% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-110%);
+  }
+}
+/* Without motion, colours hold their first tone and every line stands still and whole. */
+:root.reduce-motion .traveler-speech,
+:root.reduce-motion .traveler-speech .speech-letter,
+:root.reduce-motion .traveler-speech .speech-words {
+  animation: none;
+}
+:root.reduce-motion .traveler-speech[data-colour='flash1'],
+:root.reduce-motion .traveler-speech[data-colour='glow1'],
+:root.reduce-motion .traveler-speech[data-colour='glow2'] {
+  color: #ff0000;
+}
+:root.reduce-motion .traveler-speech[data-colour='flash2'] {
+  color: #00ffff;
+}
+:root.reduce-motion .traveler-speech[data-colour='flash3'] {
+  color: #00b000;
+}
+:root.reduce-motion .traveler-speech[data-colour='glow3'] {
+  color: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .traveler-speech,
+  :root .traveler-speech .speech-letter,
+  :root .traveler-speech .speech-words {
+    animation: none;
+  }
+  :root .traveler-speech[data-colour='flash1'],
+  :root .traveler-speech[data-colour='glow1'],
+  :root .traveler-speech[data-colour='glow2'] {
+    color: #ff0000;
+  }
+  :root .traveler-speech[data-colour='flash2'] {
+    color: #00ffff;
+  }
+  :root .traveler-speech[data-colour='flash3'] {
+    color: #00b000;
+  }
+  :root .traveler-speech[data-colour='glow3'] {
+    color: #ffffff;
+  }
+}
 :root #ui[data-graphics-paused='true'] .overhead-chat,
 :root #ui.scene-mode .overhead-chat {
   visibility: hidden;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spokenLine } from '../../src/ui/speech';
+import { spokenEffect, spokenLine } from '../../src/ui/speech';
 
 describe('spoken lines', () => {
   it('raise the first letter of each sentence, as the classic chat did', () => {
@@ -17,5 +17,38 @@ describe('spoken lines', () => {
     expect(spokenLine('  a   b\n c ')).toBe('A b c');
     expect(spokenLine('x'.repeat(100))).toHaveLength(80);
     expect(spokenLine('   ')).toBe('');
+  });
+});
+
+describe('spoken effects', () => {
+  it('take a leading colour and then a motion, and say the words alone', () => {
+    expect(spokenEffect('red:wave:hello there')).toEqual({
+      line: 'Hello there',
+      colour: 'red',
+      motion: 'wave',
+    });
+    expect(spokenEffect('GLOW2: shalom')).toEqual({ line: 'Shalom', colour: 'glow2' });
+    expect(spokenEffect('scroll:on the road')).toEqual({
+      line: 'On the road',
+      colour: 'yellow',
+      motion: 'scroll',
+    });
+  });
+  it('leave the words as typed when a prefix is not one, or out of order', () => {
+    expect(spokenEffect('note: bread at noon')).toEqual({
+      line: 'Note: bread at noon',
+      colour: 'yellow',
+    });
+    expect(spokenEffect('wave:red:hi')).toEqual({
+      line: 'Red:hi',
+      colour: 'yellow',
+      motion: 'wave',
+    });
+    expect(spokenEffect('time 3:15')).toEqual({ line: 'Time 3:15', colour: 'yellow' });
+  });
+  it('say a prefix with nothing after it as typed', () => {
+    expect(spokenEffect('red:')).toEqual({ line: 'Red:', colour: 'yellow' });
+    expect(spokenEffect('cyan:shake:  ')).toEqual({ line: 'Cyan:shake:', colour: 'yellow' });
+    expect(spokenEffect('   ')).toEqual({ line: '', colour: 'yellow' });
   });
 });

@@ -1,4 +1,4 @@
-import { spokenLine } from './speech';
+import { spokenEffect } from './speech';
 import { homeRole } from '../content/connection/home';
 import { harborContext, harborSummary } from './views/harbor';
 import { audioSettings, musicPanel, volumePercent } from './views/audio';
@@ -1542,15 +1542,41 @@ export class Interface {
     chat.focus({ preventScroll: true });
     return true;
   }
-  /** The traveler says a line aloud: it joins the chatbox and floats overhead for a while. */
+  /**
+   * The traveler says a line aloud: it joins the chatbox and floats overhead for a while. A
+   * leading colour and motion (`red:wave:`) change only how it looks overhead.
+   */
   say(text: string): void {
-    const line = spokenLine(text);
+    const { line, colour, motion } = spokenEffect(text);
     if (!line) return;
     this.messageHistory.add('Traveler: ' + line, 'story', true);
     this.renderChat();
     const speech = this.root.querySelector<HTMLElement>('.traveler-speech');
     if (!speech) return;
-    speech.textContent = line;
+    speech.dataset.colour = colour;
+    if (motion) speech.dataset.motion = motion;
+    else delete speech.dataset.motion;
+    if (motion === 'wave' || motion === 'wave2' || motion === 'shake') {
+      // Each letter moves on its own, a little behind the one before it.
+      speech.replaceChildren(
+        ...[...line].map((letter, index) => {
+          const span = document.createElement('span');
+          span.className = 'speech-letter';
+          span.style.setProperty('--letter', String(index));
+          span.textContent = letter;
+          return span;
+        }),
+      );
+    } else {
+      const words = document.createElement('span');
+      words.className = 'speech-words';
+      words.textContent = line;
+      speech.replaceChildren(words);
+    }
+    // Restart the line's motion and colour from their beginning, as a new line does.
+    speech.style.animation = 'none';
+    void speech.offsetWidth;
+    speech.style.animation = '';
     this.speechUntil = performance.now() + 4500;
   }
   private placeSpeech(head?: { x: number; y: number }): void {
@@ -2409,7 +2435,11 @@ export class Interface {
       ['Rest tab', 'Save and return to the title', 'frame'],
       ['Settings', 'Music, sound, saved journeys and rest', 'compact'],
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
-      ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
+      [
+        'Enter',
+        'Say something aloud in the chatbox (red:wave: and the like colour and move it); Escape returns to the world',
+        'desktop',
+      ],
       [
         ['Click a person or object', 'Tap a person or object'],
         sailing
