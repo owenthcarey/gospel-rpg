@@ -282,9 +282,11 @@ export class LakeRegion implements RegionView {
       const target = new Vector3(destinations[i]![0], c.cargo ? -0.2 : -0.16, destinations[i]![1]);
       const from = this.startingBoatPositions[i] ?? target;
       Vector3.LerpToRef(from, target, t, model.root.position);
+      // A hull run in to the land settles in the shallows and stops riding the swell.
+      const swell = this.checkpoint === 'return' ? 1 - t : 1;
       if (!this.reduced) {
-        model.root.position.y += Math.sin(this.time * 1.1 + i) * 0.022;
-        model.root.rotation.z = Math.sin(this.time * 0.65 + i) * 0.012;
+        model.root.position.y += Math.sin(this.time * 1.1 + i) * 0.022 * swell;
+        model.root.rotation.z = Math.sin(this.time * 0.65 + i) * 0.012 * swell;
       } else model.root.rotation.z = 0;
     });
     const canvas = this.engine.getRenderingCanvas()!;

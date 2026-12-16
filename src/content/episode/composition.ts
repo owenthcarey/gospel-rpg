@@ -135,8 +135,10 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     cargo: true,
   },
   return: {
-    boat: [-7, 0],
-    partner: [-5.5, 5],
+    // Luke 5:11: brought to land. Both hulls lie along the waterline, the near gunwale over the
+    // sand, rather than riding at anchor five metres out.
+    boat: [-10.4, 0],
+    partner: [-10.4, 5.3],
     target: [-10, 0.7, 1.5],
     extent: 6.3,
     alpha: -1.05,
