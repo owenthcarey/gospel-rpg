@@ -17,8 +17,10 @@ export interface LakeComposition {
 }
 export const lakeCompositions: Record<SceneId, LakeComposition> = {
   gathering: {
-    boat: [-7, 0],
-    partner: [-6, 6],
+    // Luke 5:2: two boats standing by the lake, the fishermen out of them washing their nets.
+    // Both are drawn up along the waterline, as at the close, not riding five metres out.
+    boat: [-10.4, 0],
+    partner: [-10.4, 5.3],
     // Between the teacher with the crowd about him on the shore and the two empty boats.
     target: [-10.6, 0.5, 0],
     extent: 6,

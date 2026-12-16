@@ -1261,6 +1261,69 @@ describe('Into the deep follows Luke’s order of places', () => {
   }, 15_000);
 
   /**
+   * Luke 5:2–3. The two boats rode five metres out while the fishermen washed their nets, and as
+   * he taught from Simon's boat the four were in their places at once, the crowd shuffled into
+   * new rows, and the nets on the sand were gone, while the camera had barely begun to move.
+   */
+  it('walks the four aboard the boats drawn up at the waterline before Simon puts out', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    const state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      expect(state.episode.checkpoint).toBe('gathering');
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      // Drawn up along the waterline, the land-side gunwale over the sloping sand.
+      for (const boat of boats) expect(boat.position.x).toBeLessThan(-10);
+      lake.update(transition(state, { type: 'advance-scene', checkpoint: 'gathering' }));
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const four = ['jesus', 'simon', 'james', 'john'].map((id) =>
+        lake.scene.getTransformNodeByName('lake-' + id)!,
+      );
+      const crowd = Array.from({ length: 8 }, (_, i) =>
+        lake.scene.getTransformNodeByName('shore-listener-' + i)!,
+      );
+      const everyone = [...four, ...crowd];
+      const where = () => {
+        for (const b of boats) b.computeWorldMatrix(true);
+        return everyone.map((n) => n.computeWorldMatrix(true) && n.getAbsolutePosition().clone());
+      };
+      let last: Vector3[] | undefined;
+      for (let entrance = 0; entrance <= 9.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const now = where();
+        // The boats wait at the waterline until all four are aboard.
+        if (entrance < 2.99)
+          for (const b of boats) expect(b.position.x, `${entrance}`).toBeLessThan(-10);
+        if (last)
+          for (const [i, p] of now.entries())
+            expect(
+              Math.hypot(p.x - last[i]!.x, p.z - last[i]!.z),
+              `${everyone[i]!.name} at ${entrance.toFixed(2)}`,
+            ).toBeLessThan(0.12);
+        // Nobody walks through anybody, on the sand or over the gunwale.
+        if (entrance < 3)
+          for (let a = 0; a < now.length; a++)
+            for (let b = a + 1; b < now.length; b++)
+              expect(
+                Math.hypot(now[a]!.x - now[b]!.x, now[a]!.z - now[b]!.z),
+                `${everyone[a]!.name} and ${everyone[b]!.name} at ${entrance.toFixed(2)}`,
+              ).toBeGreaterThan(0.55);
+        last = now;
+      }
+      for (const n of four) expect(n.parent, n.name).not.toBeNull();
+      expect(lake.scene.getTransformNodeByName('shore-washing-net')!.isEnabled()).toBe(true);
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /**
    * At the account's close the four stood on the sand all at once, four-fifths of the way through
    * the boats' run in, while both hulls were still a metre and more out on the water.
    */
