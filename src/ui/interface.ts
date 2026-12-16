@@ -7,7 +7,7 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
-import { fitReadingFold } from './reading-fold';
+import { fitReadingFold, fitRowFold } from './reading-fold';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
@@ -1941,7 +1941,7 @@ export class Interface {
       '.work-panel,[data-conversation-person]',
     );
     if (workPanel) this.workObserver?.observe(workPanel);
-    requestAnimationFrame(() => this.updatePanelMore());
+    requestAnimationFrame(() => this.measureWork());
     this.overlay.className =
       panel === 'work'
         ? 'work-overlay'
@@ -2485,6 +2485,9 @@ export class Interface {
   }
   private measureWork(): void {
     this.fitScene();
+    // The map's destinations stop between two entries rather than through one.
+    const destinations = this.overlay.querySelector<HTMLElement>('.map-destinations');
+    if (destinations) fitRowFold(destinations);
     // A neighbour's long speech stops between two lines above the answers pinned below it.
     const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
     if (speech)

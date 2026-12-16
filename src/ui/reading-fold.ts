@@ -44,6 +44,38 @@ function lineBoxes(root: HTMLElement, skip?: Element | null): LineBox[] {
 }
 
 /**
+ * Boxes measured on screen, as layout pixels down from the top of `element`'s border box, as
+ * though it were scrolled to its start. A window still scaling in is measured at its scale, so
+ * its boxes are unscaled to the heights the stylesheet sets.
+ */
+function fromTop(
+  element: HTMLElement,
+  boxes: readonly LineBox[],
+): {
+  scale: number;
+  boxes: LineBox[];
+} {
+  const box = element.getBoundingClientRect();
+  // A whole-pixel offset height against a fractional box is no scale at all.
+  const ratio = element.offsetHeight ? box.height / element.offsetHeight : 1;
+  const scale = Math.abs(ratio - 1) < 0.005 ? 1 : ratio;
+  const scrolled = element.scrollTop;
+  return {
+    scale,
+    boxes: boxes.map((line) => ({
+      top: (line.top - box.top) / scale + scrolled,
+      bottom: (line.bottom - box.top) / scale + scrolled,
+    })),
+  };
+}
+
+/** Sets an element's height so its fold rises by `cut`, if that leaves it `minimum` tall. */
+function shorten(element: HTMLElement, cut: number, minimum: number): void {
+  const height = element.offsetHeight - cut;
+  if (cut > 0 && height >= minimum) element.style.maxHeight = `${Math.floor(height * 100) / 100}px`;
+}
+
+/**
  * Shortens a scrolling reading that runs below its fold so the fold falls between two lines, as
  * the reading stands at its start; scrolled, its lines are measured as though it were not. A
  * `cover` pinned to the reading's foot, as a conversation's answers are, is its fold instead.
@@ -55,17 +87,26 @@ export function fitReadingFold(
 ): void {
   reading.style.removeProperty('max-height');
   if (reading.scrollHeight <= reading.clientHeight + 1) return;
-  const box = reading.getBoundingClientRect();
-  const fold = Math.min(
-    box.top + reading.clientTop + reading.clientHeight,
-    cover ? cover.getBoundingClientRect().top : Infinity,
-  );
-  const scrolled = reading.scrollTop;
-  const lines = lineBoxes(reading, cover).map((line) => ({
-    top: line.top + scrolled,
-    bottom: line.bottom + scrolled,
-  }));
-  const cut = foldCut(fold, lines);
-  if (cut > 0 && box.height - cut >= minimum)
-    reading.style.maxHeight = `${Math.floor((box.height - cut) * 100) / 100}px`;
+  const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
+  const covered = cover
+    ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
+    : Infinity;
+  const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
+  shorten(reading, foldCut(fold, lines), minimum);
+}
+
+/**
+ * Shortens a scrolling list that runs below its fold so the fold falls between two of its rows,
+ * never through one, as the classic interface's lists stop on a whole entry. Its rows are
+ * measured as though it were scrolled to its start.
+ */
+export function fitRowFold(list: HTMLElement, minimum = 60): void {
+  list.style.removeProperty('max-height');
+  if (list.scrollHeight <= list.clientHeight + 1) return;
+  const rows = [...list.children].flatMap((row) => {
+    const rect = row.getBoundingClientRect();
+    return rect.height ? [{ top: rect.top, bottom: rect.bottom }] : [];
+  });
+  const fold = list.clientTop + list.clientHeight;
+  shorten(list, foldCut(fold, fromTop(list, rows).boxes), minimum);
 }

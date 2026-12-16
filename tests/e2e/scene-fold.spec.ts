@@ -152,3 +152,46 @@ test('the journal says when more of it waits below the fold', async ({ page }, i
   await reading.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
   await expect(cue).toBeHidden();
 });
+
+/** In a small window the map's list of destinations ran out through the middle of an entry. */
+test('the map’s destinations stop between two entries', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 390, height: 844 },
+          { width: 844, height: 390 },
+        ]
+      : [
+          { width: 800, height: 600 },
+          { width: 1280, height: 800 },
+        ];
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('[data-action="map"]:visible').first().click();
+  const list = page.locator('.map-destinations');
+  await expect(list).toBeVisible();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => list.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+      .toBe(true);
+    await expect
+      .poll(
+        () =>
+          list.evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            const fold = box.top + node.clientTop + node.clientHeight;
+            return [...node.children]
+              .filter((row) => {
+                const rect = row.getBoundingClientRect();
+                return rect.top < fold - 1 && rect.bottom > fold + 1;
+              })
+              .map((row) => row.textContent!.trim().slice(0, 30));
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toEqual([]);
+  }
+});
