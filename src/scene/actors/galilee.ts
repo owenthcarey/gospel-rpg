@@ -32,9 +32,11 @@ export class GalileeActivity {
     private scene: Scene,
     private region: ExplorationRegion,
   ) {
+    // Lit by the sun and sky, as the lake's shallows are; a stronger glow of its own made the
+    // channel a flat, near-white cyan beside the basin it fills.
     this.material = new StandardMaterial('galilee-water', scene);
-    this.material.diffuseColor = Color3.FromHexString('#4a9fa5');
-    this.material.emissiveColor = Color3.FromHexString('#234f56');
+    this.material.diffuseColor = Color3.FromHexString('#3f7f8c');
+    this.material.emissiveColor = Color3.FromHexString('#0d1d21');
     this.material.specularColor = Color3.Black();
     if (region === 'galilean-road') {
       for (const id of CHANNEL_IDS) {
