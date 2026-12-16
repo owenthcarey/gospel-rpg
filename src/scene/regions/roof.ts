@@ -49,6 +49,14 @@ const PARTING = 1.5;
  * Mark 2:12: he arose, and immediately took up the mat. Standing by 1.4 s, he stoops for it
  * over the 1.2 s pick-up, rolled up in his hands from its lowest point, and goes out after.
  */
+/**
+ * Mark 2:3–4: four came carrying him, and could not come near for the crowd. They stand with
+ * the mat in the lane before the door, clear of the house's front wall at z = -6, having come
+ * up it over the first seconds of the scene.
+ */
+const OUTSIDE = { x: -2, z: -8.8 },
+  APPROACH = 2.5,
+  ARRIVE = 3.2;
 const STOOP = 1.4,
   STOOPED = 1.2;
 const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
@@ -71,7 +79,8 @@ const compositions: Record<RoofSceneId, RoofComposition> = {
     alpha: -0.85,
     beta: 0.95,
     radius: 16,
-    target: [-2, 1, -4.5],
+    // Between the four with the mat in the lane and the crowded door they cannot pass.
+    target: [-2, 1, -6.3],
     roof: false,
     patient: 'Recline',
   },
@@ -120,6 +129,8 @@ export class RoofRegion implements RegionView {
   private rolled!: Model;
   /** Set by a change of place, for the next composition's shot only. */
   private cut = false;
+  /** Whether the four are coming up the lane, moved on from the house rather than restored. */
+  private arriving = false;
   private roof!: Model;
   private ropes: Mesh[] = [];
   private state: GameState;
@@ -276,6 +287,7 @@ export class RoofRegion implements RegionView {
     // Up onto the roof and back down are changes of place, not of view: the shot cuts, rather
     // than easing across while the opened roof and the bearers on it appear or vanish.
     this.cut = changed && compositions[from].roof !== compositions[to].roof;
+    if (changed) this.arriving = from === 'house' && to === 'bearers';
     this.state = structuredClone(state);
     if (changed) this.time = 0;
     this.compose(0);
@@ -310,6 +322,11 @@ export class RoofRegion implements RegionView {
     const stoop = rising && !this.reduced ? (this.time - STOOP) / STOOPED : 1;
     const gathered = id === 'amazement' || (rising && stoop >= 0.5);
     const leaving = id === 'amazement' || (rising && stoop >= 1);
+    const coming =
+      id === 'bearers' && this.arriving && !this.reduced ? Math.min(this.time / ARRIVE, 1) : 1;
+    // Still coming up the lane, at no more than a walk with their load.
+    const behind = APPROACH * (1 - coming * coming * (3 - 2 * coming));
+    const walking = coming < 1;
     const height = lowering
       ? this.reduced
         ? 0.16
@@ -317,7 +334,7 @@ export class RoofRegion implements RegionView {
       : before
         ? 0.83
         : 0.16;
-    this.mat?.root.position.set(before ? -2 : 0, height, before ? -7 : 0);
+    this.mat?.root.position.set(before ? OUTSIDE.x : 0, height, before ? OUTSIDE.z - behind : 0);
     this.mat?.root.setEnabled(id !== 'house' && !gathered);
     this.rolled?.root.setEnabled(gathered);
     for (const rope of this.ropes) {
@@ -344,9 +361,9 @@ export class RoofRegion implements RegionView {
         const out =
           id === 'amazement' ? 7.5 : Math.min(Math.max(this.time - STOOP - STOOPED, 0) * 0.9, 7.5);
         actor.root.position.set(
-          before ? -2 : 0,
+          before ? OUTSIDE.x : 0,
           rising || id === 'amazement' ? 0 : height,
-          before ? -7 : leaving ? -out : 0,
+          before ? OUTSIDE.z - behind : leaving ? -out : 0,
         );
         actor.root.rotation.y = leaving ? Math.PI : 0;
         clip = leaving ? 'MatCarry' : rising && stoop >= 0 ? 'PickUp' : c.patient;
@@ -365,10 +382,22 @@ export class RoofRegion implements RegionView {
         actor.root.setEnabled(id !== 'house');
         const i = Number(name.at(-1));
         actor.root.position.set(
-          (i % 2 ? 1.25 : -1.25) + (before ? -2 : 0),
+          (i % 2 ? 1.25 : -1.25) + (before ? OUTSIDE.x : 0),
           lowering ? 3.5 : 0,
-          (i < 2 ? -1.3 : 1.3) + (before ? -7 : 0),
+          (i < 2 ? -1.3 : 1.3) + (before ? OUTSIDE.z - behind : 0),
         );
+        // Up the lane they face the way they go.
+        if (walking) {
+          actor.face({ x: actor.root.position.x, z: actor.root.position.z + 1 });
+          // The stride keeps pace with the eased approach, from a standstill to a standstill.
+          actor.setStrideSpeed(((APPROACH * 6) / ARRIVE) * coming * (1 - coming));
+        } else {
+          // Each holds a corner, turned in to the mat between them.
+          actor.face(before ? { x: OUTSIDE.x, z: OUTSIDE.z } : { x: 0, z: 0 });
+          // Come to a stop, they stand under the mat rather than treading in place.
+          actor.setStrideSpeed(before ? 0 : 3.25);
+          if (before) actor.resetStoppedCarryPhase('Carry');
+        }
         clip = lowering ? 'Haul' : before ? 'Carry' : 'Idle';
       }
       if (name.startsWith('doorway-listener-')) {

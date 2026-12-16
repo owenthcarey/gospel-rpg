@@ -1194,6 +1194,57 @@ describe('the roof account’s doorway', () => {
   });
 
   /**
+   * Mark 2:3–4. The four and the mat straddled the house's front wall beside the door, two of
+   * them standing inside the room they could not reach, and stood there from the first frame.
+   */
+  it('brings the four up the lane with the mat to the crowd outside the front wall', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      state = transition(state, { type: 'roof-next', checkpoint: 'house' });
+      roof.update(state);
+      expect(state.campaign.roof.checkpoint).toBe('bearers');
+      const staged = roof as unknown as { time: number; compose(dt: number): void };
+      const group = [0, 1, 2, 3]
+        .map((i) => roof.scene.getTransformNodeByName('bearer-' + i)!)
+        .concat(roof.scene.getTransformNodeByName('patient')!);
+      const mat = roof.scene.getTransformNodeByName('lowered-mat')!;
+      const where = () => group.concat(mat).map((n) => n.position.clone());
+      let last = where();
+      expect(last[0]!.z).toBeLessThan(-10);
+      for (let time = 0.05; time <= 4.001; time += 0.05) {
+        staged.time = time;
+        staged.compose(0.05);
+        const now = where();
+        for (const [k, p] of now.entries()) {
+          // Outside the front wall at z = -6, with its 0.3 m thickness and a body's width.
+          expect(p.z, `${k} at ${time.toFixed(2)}`).toBeLessThan(-6.5);
+          expect(Vector3.Distance(p, last[k]!), `${k} at ${time.toFixed(2)}`).toBeLessThan(0.12);
+        }
+        last = now;
+      }
+      // Come to a stop, each stands at a corner of the mat, turned in to it.
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      for (const i of [0, 1, 2, 3]) {
+        const root = actors.get('bearer-' + i)!.root;
+        const toward =
+          Math.PI + Math.atan2(mat.position.x - root.position.x, mat.position.z - root.position.z);
+        const off = Math.atan2(
+          Math.sin(root.rotation.y - toward),
+          Math.cos(root.rotation.y - toward),
+        );
+        expect(Math.abs(off), 'bearer-' + i).toBeLessThan(0.05);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+
+  /**
    * Up onto the opened roof and back down into the room the camera eased for 2.4 s, while
    * the roof and the bearers on it appeared or vanished in its first frame.
    */
