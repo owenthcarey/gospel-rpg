@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## "More below" waits for something below · 2026-12-15
+
+In a 1024×640 window, Leah's welcome at the roadside farm overran its box by 3 px, all of it the box's own 14 px bottom padding. Every line and the answer below them were in view, yet the footer said "More below ↓", and a reader who scrolled found only blank paper. The window's cue and a scene's cue now ask `moreBelow` in `reading-fold.ts`. It counts the reading as unfinished only when one of its children reaches past the fold, or when words sit loose in the box itself. A fold fitted between two lines still hides whole children, so the cue shows there as before. The new scene-fold test "a speech whose every line is in view says nothing waits below" first confirms that the box overruns and that every child is in view, then requires the cue to be hidden. It fails at the cue on the previous code and passes now. The scene-fold spec passes on desktop and mobile Chromium (11 passed, 5 desktop-only skips).
+
 ## The chat line's help fits its row · 2026-12-15
 
 The controls guide's Enter row, written with the spoken colours and motions, was the only row to wrap to a second line, leaving "the world" alone beneath it. It also spelled "colour" where the rest of the interface writes "color", and its parenthesis read awkwardly. It now reads "Say something aloud; start with red: or wave: to color or move it" and fits one line in the 1280×800 desktop guide like its neighbours. Escape keeps its own row. The toolbar-fit, reading-escape, menu-notices, type-sizes and chat-say specs pass on desktop and mobile Chromium (36 tests).

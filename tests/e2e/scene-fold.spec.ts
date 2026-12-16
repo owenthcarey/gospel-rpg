@@ -291,3 +291,33 @@ test('pausing a conversation leaves its speech where it was', async ({ page }, i
     expect(await where(), `${size.width}×${size.height}`).toEqual(before);
   }
 });
+
+/**
+ * In a 1024×640 window Leah's welcome overran its box by three pixels of the box's own bottom
+ * padding, every line of it and its answer in view, and the footer still said "More below".
+ */
+test('a speech whose every line is in view says nothing waits below', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  await expect(speech).toBeVisible();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+  // The box scrolls, but only into its padding: nothing in it reaches below the fold.
+  await expect
+    .poll(() =>
+      speech.evaluate((node) => {
+        const fold = node.getBoundingClientRect().top + node.clientTop + node.clientHeight;
+        const inView = [...node.children].every(
+          (child) => child.getBoundingClientRect().bottom <= fold + 1,
+        );
+        return { overruns: node.scrollHeight > node.clientHeight + 1, inView };
+      }),
+    )
+    .toEqual({ overruns: true, inView: true });
+  await expect(page.locator('.conversation-context > .panel-footer > .reading-more')).toBeHidden();
+});

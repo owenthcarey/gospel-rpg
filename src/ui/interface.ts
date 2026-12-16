@@ -7,7 +7,7 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
-import { fitReadingFold, fitRowFold } from './reading-fold';
+import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
 import type { ReadingRect } from '../game/presence';
@@ -2484,9 +2484,7 @@ export class Interface {
     const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
     const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
     if (!reading || !cue) return;
-    const below =
-      reading.clientHeight > 0 &&
-      reading.scrollTop + reading.clientHeight < reading.scrollHeight - 1;
+    const below = moreBelow(reading);
     const scripture = reading.querySelector('.scene-scripture');
     const unseen =
       !!scripture &&
@@ -2505,8 +2503,7 @@ export class Interface {
     const body = this.overlay.querySelector<HTMLElement>(':scope > .panel > .panel-body');
     const footer = body?.parentElement?.querySelector<HTMLElement>(':scope > .panel-footer');
     if (!body || !footer) return;
-    const below =
-      body.clientHeight > 0 && body.scrollTop + body.clientHeight < body.scrollHeight - 1;
+    const below = moreBelow(body);
     let cue = footer.querySelector<HTMLElement>(':scope > .reading-more');
     if (!cue) {
       if (!below) return;
