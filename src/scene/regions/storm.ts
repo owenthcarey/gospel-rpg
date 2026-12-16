@@ -203,7 +203,10 @@ export class StormRegion implements RegionView {
       0,
     );
     this.boat.root.rotation.z = this.reduced ? 0 : Math.sin(this.time * 1.5) * 0.045 * rough;
-    this.flood.setEnabled(rough > 0.05);
+    // Mark 4:37: the waves beat into the boat, so that it was already filled. The water in
+    // the hull rises with the squall from just over the floorboards, and drains with the calm.
+    this.flood.setEnabled(rough > 0.01);
+    this.flood.position.y = 0.12 + 0.27 * rough;
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
     const facesTeacher = ['waking', 'command', 'calm', 'question'].includes(id);
     // Mark 4:39: he awoke. He rises from the cushion as the command begins, rather than

@@ -285,15 +285,22 @@ describe('actual imported lake geometry', () => {
     expect(state.lake.chapter.checkpoint).toBe('storm');
     const timed = region as unknown as { time: number; rough: number; compose(): void };
     expect(timed.rough).toBeLessThan(0.05);
+    // Mark 4:37: the boat fills as the waves beat in, rather than holding its depth at once.
+    const flood = region.scene.getMeshByName('water-inside-hull')!;
+    expect(!flood.isEnabled() || flood.position.y < 0.15).toBe(true);
     let last = timed.rough;
     for (let time = 0.05; time <= 3.001; time += 0.05) {
       timed.time = time;
       timed.compose();
       expect(timed.rough - last, `${time.toFixed(2)}`).toBeLessThan(0.05);
       expect(timed.rough).toBeGreaterThanOrEqual(last);
+      // Halfway through, the hull is only half filled.
+      if (Math.abs(time - 1.5) < 0.01) expect(flood.position.y).toBeLessThan(0.3);
       last = timed.rough;
     }
     expect(timed.rough).toBe(1);
+    expect(flood.isEnabled()).toBe(true);
+    expect(flood.position.y).toBeCloseTo(0.39, 5);
     region.dispose();
     // A journey restored in the storm opens in it.
     const restored = new StormRegion(setup(), state);
