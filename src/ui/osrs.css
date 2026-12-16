@@ -377,6 +377,16 @@
     color: #fff;
   }
 }
+/* On a tablet or any touch screen the time of day still lies over the world, so it reads in
+   the same overlay yellow, over a black shadow, as the names around it. */
+:root #ui .time-of-day {
+  color: #ffff00;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .time-of-day .icon {
+  color: #ffff00;
+  filter: drop-shadow(1px 1px 0 #000);
+}
 /* Where the gap between chatbox and tabs is too narrow for the action tray, the nearby
    actions stand over the tabs instead, at the world's right edge. */
 @media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
