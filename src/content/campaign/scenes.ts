@@ -23,7 +23,7 @@ export const roofBeats: readonly RoofBeat[] = [
     observation:
       'The doorway is full. Notice the difference between having a place in a room and being able to reach it.',
     description:
-      'Jesus stands in a small house. Seated listeners and neighbors fill the room and gather outside its doorway. A flat roof rests on timber beams.',
+      'Jesus stands in a small house. Seated listeners and neighbors fill the room and gather outside its doorway. The view looks down into the room over its walls.',
     continueLabel: 'Notice those arriving',
   },
   {
@@ -61,7 +61,7 @@ export const roofBeats: readonly RoofBeat[] = [
     observation:
       'There is no task for you to complete here. Take time with the words of the account.',
     description:
-      'The man lies on the mat in the middle of the room. Jesus faces him. The listeners remain nearby, and the roof opening is visible overhead.',
+      'The man lies on the mat in the middle of the room. Jesus faces him. The listeners remain nearby, and the view looks down through the opened roof.',
     continueLabel: 'Hear the question in the room',
   },
   {
@@ -114,7 +114,7 @@ export const roofBeats: readonly RoofBeat[] = [
     observation:
       'The doorway is open again. A familiar room has become a place the people will remember.',
     description:
-      'The mat and the man are gone from the center of the room. An open doorway, the roof opening and the gathered listeners remain. The view returns to the traveler.',
+      'The mat and the man are gone from the center of the room. The open doorway and the gathered listeners remain. The view returns to the traveler.',
     continueLabel: 'Return to your traveler',
   },
 ];

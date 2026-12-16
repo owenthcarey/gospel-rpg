@@ -85,6 +85,11 @@ describe('Through the roof progression', () => {
       expect(beat.narration.length).toBeGreaterThan(80);
     }
   });
+  it('describes the roof as drawn only in the scene that shows it', () => {
+    // Only "A way through the roof" draws the roof; the room is otherwise seen from above.
+    for (const beat of roofBeats.filter((b) => b.id !== 'roof'))
+      expect(beat.description, beat.id).not.toMatch(/timber beams|roof rests|roof opening/i);
+  });
 });
 
 describe('independent neighborhood stories', () => {
