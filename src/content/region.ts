@@ -70,7 +70,8 @@ export const trees: Placement[] = [
   { asset: 'olive', x: -19, z: 7 },
   { asset: 'olive', x: -19, z: 17, scale: 1.3 },
   { asset: 'olive', x: -9, z: 15, scale: 0.9 },
-  { asset: 'olive', x: 1, z: -16 },
+  // South-west of the working landing, its crown clear of the landing in the north-facing view.
+  { asset: 'olive', x: -1.5, z: -17.5 },
   { asset: 'olive', x: -11, z: -17, scale: 1.1 },
   { asset: 'cypress', x: -11, z: 10 },
   { asset: 'cypress', x: -5, z: 17, scale: 1.25 },
