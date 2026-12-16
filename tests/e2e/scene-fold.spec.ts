@@ -195,3 +195,45 @@ test('the map’s destinations stop between two entries', async ({ page }, info)
       .toEqual([]);
   }
 });
+
+/**
+ * Pausing a conversation moved it. On a tablet held wide the longer "Resume motion" fell to a row
+ * of its own and pushed the speech down; and the speech, fitted around a notice in the window,
+ * kept that shorter fold after the notice went, until the pause measured it again.
+ */
+test('pausing a conversation leaves its speech where it was', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 844, height: 390 },
+          { width: 1001, height: 560 },
+        ]
+      : [{ width: 1001, height: 560 }];
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await settled(page);
+    await page.locator('#nearby-action').click();
+    const speech = page.locator('.conversation-context > .panel-body');
+    const motion = page.locator('.conversation-context .conversation-motion');
+    await expect(speech).toBeVisible();
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+    const where = () =>
+      page.evaluate(() =>
+        ['.conversation-context > .panel-body', '.conversation-context .conversation-motion'].map(
+          (selector) => {
+            const box = document.querySelector(selector)!.getBoundingClientRect();
+            return [box.top, box.height].map(Math.round);
+          },
+        ),
+      );
+    await page.waitForTimeout(300);
+    const before = await where();
+    await motion.click();
+    await expect(motion).toHaveText('Resume motion');
+    await page.waitForTimeout(300);
+    expect(await where(), `${size.width}×${size.height}`).toEqual(before);
+  }
+});

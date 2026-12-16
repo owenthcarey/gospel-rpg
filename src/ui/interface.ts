@@ -670,6 +670,9 @@ export class Interface {
     this.workObserver.observe(root);
     this.workObserver.observe(this.overlay);
     this.workObserver.observe(this.sceneControls);
+    // A notice shown inside a conversation's window takes room from the speech; when it hides,
+    // the speech's own box keeps its fitted height, so the notice itself says it has gone.
+    this.workObserver.observe(this.toastNode);
     // Scrolling the reading, or opening its description, changes what is left below.
     this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
     for (const type of ['scroll', 'toggle', 'load'])

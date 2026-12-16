@@ -286,6 +286,15 @@
     order: 2;
   }
 }
+/* Narrower than that, the motion button always stands beneath: the name fills the row beside
+   the portrait and the close button. Left to wrap only when it no longer fit, "Pause motion"
+   kept the row a few pixels short of 414 and "Resume motion" fell beneath it, so pausing a
+   conversation moved its own button and pushed the speech down. */
+@container conversation-context (max-width: 413.98px) {
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    flex-basis: calc(100% - 66px - 44px - 24px);
+  }
+}
 @media (max-width: 699px) {
   @container conversation-context (max-width: 380px) {
     :root #ui .conversation-context > .panel-header {
