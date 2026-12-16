@@ -149,8 +149,10 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
       role: 'A neighbor by the gate',
       kind: 'person',
       asset: 'hannah',
-      x: -5,
-      z: 3,
+      // Near the well she speaks of and out past the gate tower's side, which hid all but her
+      // head from the north-facing view.
+      x: -5.8,
+      z: 4.2,
     },
   ],
 };

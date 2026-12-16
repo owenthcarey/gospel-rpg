@@ -11,6 +11,7 @@ import { smoothPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import type { GameState, Point } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
+import { modelVertices } from '../helpers/glb';
 import { neighborhoodMap } from '../../src/ui/views/campaign';
 
 const nain = roadLayouts['nain-gate'];
@@ -164,6 +165,23 @@ describe('Inside its gate Nain is a town', () => {
       for (const stop of stops) expect(off(piece, stop), stop.id).toBeGreaterThan(1.5);
       for (const animal of regionWildlife('nain-gate'))
         expect(off(piece, animal) - animal.roam, animal.id).toBeGreaterThan(0.5);
+    }
+  });
+
+  /**
+   * Adina stood 2.1 m inside the gate's west tower, and from the north-facing view its 4 m of
+   * stone hid all of her but her head.
+   */
+  it('keeps everyone the traveler meets in town out from behind the gate', () => {
+    const vertices = modelVertices('town_gate');
+    const gate = nain.decor.find((d) => d.asset === 'town_gate')!;
+    const half = Math.max(...vertices.map((v) => Math.abs(v.x)));
+    const back = gate.z + Math.max(...vertices.map((v) => v.z));
+    const height = Math.max(...vertices.map((v) => v.y));
+    for (const place of roadPlaces['nain-gate']) {
+      // The view looks down about 45 degrees: stone hides the ground its own height behind it.
+      const hidden = place.z > back && place.z - back < height && Math.abs(place.x - gate.x) < half;
+      expect(hidden, place.id).toBe(false);
     }
   });
 
