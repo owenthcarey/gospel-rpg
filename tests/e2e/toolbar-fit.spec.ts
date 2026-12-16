@@ -194,6 +194,57 @@ test('a notice in a scene keeps clear of its reading panel', async ({ page, isMo
   }
 });
 
+/**
+ * In an 800 by 600 window the reading panel lay along the foot: one line of the narration
+ * showed, the Scripture waited below the fold and the boat was a speck in the strip above.
+ */
+test('a small window held wide keeps the reading panel at the side, its Scripture in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A small desktop window');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  await page.evaluate(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+      later(handler, delay === 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+  });
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v9-storm-waking.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [800, 600],
+    [900, 640],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const layout = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const [panel, reading, scripture, toast, bar] = [
+        '#scene-controls',
+        '.scene-reading',
+        '.scene-scripture',
+        '#toast',
+        '.topbar',
+      ].map(box);
+      return {
+        atTheSide: panel!.left > innerWidth * 0.35 && panel!.top < bar!.bottom + 40,
+        scriptureInView: scripture!.top + 24 < reading!.bottom,
+        noticeBeside: toast!.right <= panel!.left,
+      };
+    });
+    expect(layout, `at ${width}×${height}`).toEqual({
+      atTheSide: true,
+      scriptureInView: true,
+      noticeBeside: true,
+    });
+  }
+});
+
 /** A tablet's hints beside the chat taught W A S D to a screen with no keys. */
 test('the hints beside the chat name keys only where there are keys', async ({
   page,

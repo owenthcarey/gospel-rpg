@@ -2874,6 +2874,23 @@
     max-width: calc(50vw - 36px);
   }
 }
+/* A small window held wide keeps the reading panel at the side, as a wider one does: laid along
+   the foot, it showed one line of the reading, the Scripture below the fold, and the subject a
+   speck in the strip above it. */
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 541px) and (orientation: landscape) {
+  :root #ui .scene-controls {
+    /* Wide enough for the title and the three ways on in one line each at 800px. */
+    width: min(max(50vw, 430px), 56vw);
+    right: 12px;
+    bottom: 12px;
+    max-height: calc(100dvh - 84px);
+  }
+  :root #ui.scene-mode > .toast {
+    left: calc((100vw - min(max(50vw, 430px), 56vw) - 12px) / 2);
+    transform: translateX(-50%);
+    max-width: calc(100vw - min(max(50vw, 430px), 56vw) - 36px);
+  }
+}
 /* On the smallest phones held wide the scene panel rises to just under the top bar and widens
    so its title keeps one line; the progress bar already counts the scenes, so the small line
    above the title stands aside for the words. */
