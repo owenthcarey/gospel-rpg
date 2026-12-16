@@ -1167,6 +1167,41 @@ describe('the roof account’s doorway', () => {
       roof.dispose();
     }
   });
+
+  it('seats the neighbors who sit on a bench, not on the bare floor', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    const roof = new RoofRegion(engine, action(district(), 'roof-enter'));
+    try {
+      await roof.load(() => {});
+      roof.renderFrame();
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      const seated = [...actors.values()].filter((a) => a.playback.clip === 'Sit');
+      expect(seated.length).toBeGreaterThanOrEqual(2);
+      const bench = roof.scene.getTransformNodeByName('house-bench')!;
+      expect(bench).toBeTruthy();
+      let min = new Vector3(Infinity, Infinity, Infinity),
+        max = new Vector3(-Infinity, -Infinity, -Infinity);
+      for (const mesh of bench.getChildMeshes()) {
+        mesh.computeWorldMatrix(true);
+        const b = mesh.getBoundingInfo().boundingBox;
+        min = Vector3.Minimize(min, b.minimumWorld);
+        max = Vector3.Maximize(max, b.maximumWorld);
+      }
+      for (const a of seated) {
+        const p = a.root.position;
+        // Over the seat, with the hips lifted onto it as at the cove's bench.
+        expect(p.x).toBeGreaterThan(min.x);
+        expect(p.x).toBeLessThan(max.x);
+        expect(p.z).toBeGreaterThan(min.z);
+        expect(p.z).toBeLessThan(max.z);
+        expect(p.y).toBeCloseTo(0.08, 5);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
 });
 
 describe('Into the deep follows Luke’s order of places', () => {

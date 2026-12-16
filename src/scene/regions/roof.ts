@@ -235,6 +235,16 @@ export class RoofRegion implements RegionView {
       make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2);
     for (let i = 0; i < 8; i++)
       make('neighbor-' + i, 'villager', i < 4 ? -3.5 : 3.5, -2 + (i % 4) * 1.5);
+    // The two who sit through the account had nothing under them: their skirts stood out from
+    // their laps over bare floor. They share a bench along the wall and look into the room.
+    const bench = this.library.instantiate('bench', 'house-bench');
+    bench.root.position.set(-3.5, 0, -1.25);
+    bench.root.rotation.y = Math.PI / 2;
+    for (const i of [0, 1]) {
+      const sitter = this.actors.get('neighbor-' + i)!;
+      sitter.root.position.y = 0.08;
+      sitter.face({ x: 0, z: sitter.root.position.z });
+    }
     for (let i = 0; i < DOORWAY_CROWD.length; i++)
       make('doorway-listener-' + i, 'villager', ...DOORWAY_CROWD[i]!);
     this.cover = new GroundCover(this.library, {
