@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
+import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
+import { Ray } from '@babylonjs/core/Culling/ray';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TitleView } from '../../src/scene/regions/title';
 import { StageEnvironment } from '../../src/scene/environment/stage';
 import { WaterPresentation } from '../../src/scene/presentation/water';
@@ -96,6 +100,40 @@ describe('welcome scene', () => {
       }
     },
   );
+
+  it('lets no lake show through the far hills, wherever the view sways', () => {
+    const { view } = studio();
+    const scene = view.scene;
+    const camera = scene.getCameraByName('title-camera') as ArcRotateCamera;
+    const hills = scene.getMeshByName('horizon-rings')!;
+    expect(hills).toBeTruthy();
+    const seen: string[] = [];
+    for (const [alpha, beta] of [
+      [Math.PI, 1.4],
+      [Math.PI - 0.035, 1.412],
+      [Math.PI + 0.035, 1.388],
+    ] as const) {
+      camera.alpha = alpha;
+      camera.beta = beta;
+      camera.getViewMatrix(true);
+      const eye = camera.position.clone();
+      const forward = camera.getTarget().subtract(eye).normalize();
+      // Lake beyond the first ring (150 m about x = 30), inside the 380 m sheet laid to x = 340.
+      for (let x = 182; x <= 338; x += 4)
+        for (let z = -150; z <= 150; z += 3) {
+          const point = new Vector3(x, -0.12, z);
+          const toward = point.subtract(eye);
+          const distance = toward.length();
+          const ray = new Ray(eye, toward.normalize(), distance);
+          // Only what lies within the view's width matters: the title is shown wide.
+          if (Vector3.Dot(ray.direction, forward) < Math.cos(0.72)) continue;
+          const hit = ray.intersectsMesh(hills as Mesh);
+          if (!hit.hit || hit.distance > distance - 0.05)
+            seen.push(`${x},${z} @${alpha.toFixed(3)}`);
+        }
+    }
+    expect(seen.slice(0, 6), `${seen.length} points of lake in view`).toEqual([]);
+  });
 
   it('retains both boats in the original composition throughout a half-hour idle session', () => {
     const { view, boats, frame } = studio();

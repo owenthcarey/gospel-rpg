@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No lake shows through the title's far hills · 2026-12-15
+
+On the title screen, a thin blue line of lake ran through the grey far hills to the left of the card. The title's lake sheet runs to x = 340, past all three horizon rings (150, 207 and 264 m about x = 30). The camera sits about 9 m up, so over a ring's lower saddles the line of sight came down onto water behind that ring instead of the next ring's flank. A new `backfill` horizon option lays flat land, in each ring's own shadowed tone, from just inside each ring back past the next. The title uses it. A new title-view test casts rays from the title camera, at its centre and both ends of its sway, to points of lake from 182 to 338 m east within the view's width, and requires the hills to hide every one. It found 355 such points before the change, including a second band between the second and third rings behind the card, and none after. On a desktop and a phone the far hills now meet the sky with no line of lake. The title-view, sky-cull and world-in-light tests pass.
+
 ## The guidance that opens a window reads in the panel's small print · 2026-12-15
 
 The map and journal directories' opening notes were brought down to the 12px body size long ago: the larger reading size is for conversation. Four plain notes of guidance still used the 18px reading lead, over panels otherwise set at 12px:
