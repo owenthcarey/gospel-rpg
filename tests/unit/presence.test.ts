@@ -1364,6 +1364,100 @@ describe('Into the deep follows Luke’s order of places', () => {
     }
   }, 15_000);
 
+  /** Luke 5:4–6: the net was spread on the water, and then full, in the scene's first frame. */
+  it('lets the net down to spread on the water, and draws it up laden from under it', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.renderFrame();
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const cast = lake.scene.getTransformNodeByName('lake-net-cast')!;
+      const full = lake.scene.getTransformNodeByName('lake-net-full')!;
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('abundance') + 1)) {
+        if (id === 'gathering') continue;
+        state = transition(state, {
+          type: 'advance-scene',
+          checkpoint: SCENE_IDS[SCENE_IDS.indexOf(id) - 1]!,
+        });
+        lake.update(state);
+        if (id !== 'lowering' && id !== 'abundance') continue;
+        expect(state.episode.checkpoint).toBe(id);
+        const net = id === 'lowering' ? cast : full;
+        // Spread as wide as the cast net lies, or as high as the laden net rides.
+        const measure = () => (id === 'lowering' ? net.scaling.x : net.position.y);
+        staged.entrance = 0;
+        staged.positionScene(0);
+        if (id === 'lowering') expect(measure()).toBeLessThan(0.2);
+        else expect(measure()).toBeLessThan(-0.3);
+        let last = measure();
+        for (let entrance = 0.05; entrance <= 4.001; entrance += 0.05) {
+          staged.entrance = entrance;
+          staged.positionScene(0);
+          expect(Math.abs(measure() - last), `${id} at ${entrance.toFixed(2)}`).toBeLessThan(0.08);
+          last = measure();
+        }
+        if (id === 'lowering') expect(measure()).toBe(1);
+        else expect(measure()).toBeGreaterThan(0.5);
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /** Luke 5:7: both boats were full in the first frame, the partners' still far off. */
+  it('fills Simon’s boat from the net, and the partners’ once it comes alongside', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('partners')))
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      lake.update(state);
+      expect(state.episode.checkpoint).toBe('partners');
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const baskets = [0, 1].map((boat) =>
+        [0, 1, 2].map((j) => lake.scene.getTransformNodeByName(`boat-${boat}-catch-${j}`)!),
+      );
+      const heights = () => baskets.map((boat) => boat.map((b) => b.position.y));
+      staged.entrance = 0;
+      staged.positionScene(0);
+      // Below the hull's floor, out of sight, before any is hauled in.
+      for (const y of heights().flat()) expect(y).toBeLessThan(-0.2);
+      let last = heights().flat();
+      for (let entrance = 0.05; entrance <= 6.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const now = heights();
+        for (const [k, y] of now.flat().entries())
+          expect(Math.abs(y - last[k]!), `${k} at ${entrance.toFixed(2)}`).toBeLessThan(0.05);
+        // The partners' boat is filled only once it has come up to the first.
+        if (Math.abs(entrance - 4) < 0.01) {
+          for (const y of now[0]!) expect(y).toBeCloseTo(0.1, 5);
+          for (const y of now[1]!) expect(y).toBeLessThan(-0.3);
+        }
+        last = now.flat();
+      }
+      for (const y of last) expect(y).toBeCloseTo(0.1, 5);
+      // Scenes after it find both boats already full.
+      state = transition(state, { type: 'advance-scene', checkpoint: 'partners' });
+      lake.update(state);
+      staged.entrance = 0;
+      staged.positionScene(0);
+      for (const y of heights().flat()) expect(y).toBeCloseTo(0.1, 5);
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
   /**
    * At the account's close the four stood on the sand all at once, four-fifths of the way through
    * the boats' run in, while both hulls were still a metre and more out on the water.

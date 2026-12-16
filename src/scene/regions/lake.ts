@@ -74,6 +74,10 @@ export class LakeRegion implements RegionView {
   private extras: Actor[] = [];
   private oars: TransformNode[] = [];
   private nets = new Map<string, Model>();
+  /** Whether this scene's net is newly let down or drawn up, rather than already there. */
+  private netChanged = false;
+  /** Whether this scene fills the boats with the catch, rather than finding them full. */
+  private filling = false;
   private netCords?: LinesMesh;
   private shoreNets: Model[] = [];
   private cargo: Model[] = [];
@@ -278,6 +282,9 @@ export class LakeRegion implements RegionView {
         : undefined;
     this.checkpoint = state.episode.checkpoint;
     this.dirty = true;
+    this.netChanged = this.current?.net !== lakeCompositions[state.episode.checkpoint].net;
+    this.filling =
+      !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
     this.current = lakeCompositions[state.episode.checkpoint];
     this.entrance = this.reduced ? ENTRANCE + ASHORE : 0;
     this.startingBoatPositions = this.boats.map((boat) => boat.root.position.clone());
@@ -363,9 +370,26 @@ export class LakeRegion implements RegionView {
     );
     const net = this.nets.get(c.net);
     if (net && c.net !== 'folded') {
-      net.root.position.y = c.net === 'cast' ? 0.04 : 0.6;
-      if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08;
+      // Luke 5:4–6: the net is let down from the side and spreads on the water; laden, it is
+      // drawn up from under it. Both take the first 2.4 s rather than being there at once.
+      const p = this.netChanged ? Math.min(linear / 0.6, 1) : 1;
+      const settled = p * p * (3 - 2 * p);
+      if (c.net === 'cast') {
+        net.root.position.set(0.85 + 0.3 * settled, 0.04, 0.25);
+        net.root.scaling.set(0.12 + 0.88 * settled, 1, 0.12 + 0.88 * settled);
+      } else net.root.position.y = -0.5 + 1.1 * settled;
+      if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
     }
+    // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the
+    // net alongside, and in the partners' once they have come up to it.
+    this.cargo.forEach((cargo, k) => {
+      const fill = !this.filling
+        ? 1
+        : k < 3
+          ? Math.min(linear / 0.6, 1)
+          : Math.min(Math.max(this.entrance - lead - ENTRANCE, 0) / ASHORE, 1);
+      cargo.root.position.y = 0.1 - 0.45 * (1 - fill * fill * (3 - 2 * fill));
+    });
     this.stageNetCords();
     this.stageOars();
     this.water.tick(this.time, this.reduced);
