@@ -1134,6 +1134,14 @@ describe('the roof account’s doorway', () => {
       for (const checkpoint of ROOF_SCENES) {
         roof.update(state);
         expect(state.campaign.roof.checkpoint).toBe(checkpoint);
+        if (checkpoint === 'rise') {
+          // They are still about the door as he rises, and step aside before he sets out for
+          // it at 2.1 s, rather than standing elsewhere the moment the shot begins to change.
+          expect(where().some((p) => Math.abs(p.x) < 1)).toBe(true);
+          const staged = roof as unknown as { time: number; compose(dt: number): void };
+          staged.time = 2.1;
+          staged.compose(0);
+        }
         const people = where();
         if (checkpoint === 'rise' || checkpoint === 'amazement') {
           // He walks out along x = 0 from the room's middle through the door at z = -6.

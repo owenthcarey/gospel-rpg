@@ -42,6 +42,8 @@ const DOORWAY_CROWD: readonly (readonly [number, number])[] = [
   [0.6, -7],
   [1.6, -6.9],
 ];
+/** Seconds the doorway crowd takes to step aside as the man rises. */
+const PARTING = 1.5;
 const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
   [1.4, -5.2],
   [-1.4, -4.4],
@@ -350,11 +352,20 @@ export class RoofRegion implements RegionView {
         const i = Number(name.at(-1));
         actor.root.setEnabled(!this.low || i % 2 === 0);
         const parted = rising || id === 'amazement';
-        const [x, z] = (parted ? DOORWAY_PARTED : DOORWAY_CROWD)[i]!;
-        actor.root.position.set(x, 0, z);
+        const [x0, z0] = DOORWAY_CROWD[i]!,
+          [x1, z1] = DOORWAY_PARTED[i]!;
+        // They step aside for him as he rises, before he reaches the door, rather than all
+        // standing elsewhere at once as the shot changes.
+        const step = !parted ? 0 : rising && !this.reduced ? Math.min(this.time / PARTING, 1) : 1;
+        actor.root.position.set(x0 + (x1 - x0) * step, 0, z0 + (z1 - z0) * step);
         // Those outside look in toward the teacher; once parted, all watch the man go out.
         actor.face(parted ? { x: 0, z: -6 } : { x: 0, z: 3 });
         clip = id === 'amazement' ? 'Gesture' : 'Idle';
+        if (step > 0 && step < 1) {
+          actor.face({ x: x1, z: z1 });
+          actor.setStrideSpeed(Math.hypot(x1 - x0, z1 - z0) / PARTING);
+          clip = 'Walk';
+        }
       }
       if (name.startsWith('neighbor-')) {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
