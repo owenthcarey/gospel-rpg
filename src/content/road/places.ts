@@ -141,7 +141,10 @@ export const roadPlaces: Record<RoadRegion, readonly Interactable[]> = {
       name: 'The quiet courtyard',
       role: 'A place to return and remember',
       kind: 'place',
-      ...NERI_DESTINATION,
+      // In the courtyard's open middle, between Neri's bench and its east wall: standing on his
+      // spot before the bench, its name floated over his face.
+      x: NERI_DESTINATION.x + 1.1,
+      z: NERI_DESTINATION.z - 1.4,
     },
     {
       id: 'adina',

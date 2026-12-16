@@ -10,6 +10,7 @@ import { regionWildlife } from '../../src/content/wildlife';
 import { smoothPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import type { GameState, Point } from '../../src/game/types';
+import { NERI_DESTINATION } from '../../src/game/road/types';
 import { parseSave } from '../../src/persistence/schema';
 import { modelVertices } from '../helpers/glb';
 import { neighborhoodMap } from '../../src/ui/views/campaign';
@@ -92,7 +93,8 @@ describe('Inside its gate Nain is a town', () => {
   });
 
   it('closes its courtyard on the east with a wall and an olive', () => {
-    const courtyard = roadPlaces['nain-gate'].find((p) => p.id === 'nain-courtyard')!;
+    // The courtyard is where Neri rests, before the bench he sits on.
+    const courtyard = NERI_DESTINATION;
     const wall = town.find((o) => o.depth === 3)!;
     expect(wall.x - courtyard.x).toBeGreaterThanOrEqual(2.5);
     expect(wall.x - courtyard.x).toBeLessThanOrEqual(4);
@@ -116,6 +118,19 @@ describe('Inside its gate Nain is a town', () => {
     expect(south.z - 1.5).toBeLessThan(townWall.z + townWall.depth / 2 + 0.2);
     expect(south.z + 1.5).toBeGreaterThanOrEqual(wall.z - wall.depth / 2);
     for (let z = 1; z <= 5; z++) expect(grid.walkable({ x: wall.x, z }), `${z}`).toBe(false);
+  });
+
+  it('names the courtyard in its open middle, not over Neri on his bench', () => {
+    const place = roadPlaces['nain-gate'].find((p) => p.id === 'nain-courtyard')!;
+    const wall = town.find((o) => o.depth === 3)!;
+    const bench = nain.decor.find((d) => d.asset === 'bench' && d.z === NERI_DESTINATION.z + 1)!;
+    // Out before the bench toward the wall, where the traveler can stand.
+    expect(place.x).toBeGreaterThan(bench.x);
+    expect(place.x).toBeLessThan(wall.x - wall.width / 2 - 0.6);
+    expect(place.z).toBeLessThan(bench.z - 1.5);
+    expect(grid.walkable(place)).toBe(true);
+    // Far enough from where he sits that the name, raised over the place, clears his head.
+    expect(Math.hypot(place.x - bench.x, place.z - bench.z)).toBeGreaterThan(2.4);
   });
 
   it('stands every tree, the wall and the well on grass, off the worn ways and clear of the buildings', () => {
