@@ -235,14 +235,14 @@ export class RoofRegion implements RegionView {
       make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2);
     for (let i = 0; i < 8; i++)
       make('neighbor-' + i, 'villager', i < 4 ? -3.5 : 3.5, -2 + (i % 4) * 1.5);
-    // The two who sit through the account had nothing under them: their skirts stood out from
-    // their laps over bare floor. They share a bench along the wall and look into the room.
+    // The two who sit through the account share a bench along the wall and look into the room,
+    // seated as every neighbor on a bench is: skirt over the lap, hem hanging from the knees.
     const bench = this.library.instantiate('bench', 'house-bench');
     bench.root.position.set(-3.5, 0, -1.25);
     bench.root.rotation.y = Math.PI / 2;
     for (const i of [0, 1]) {
       const sitter = this.actors.get('neighbor-' + i)!;
-      sitter.root.position.y = 0.08;
+      sitter.root.position.y = 0.14;
       sitter.face({ x: 0, z: sitter.root.position.z });
     }
     for (let i = 0; i < DOORWAY_CROWD.length; i++)
@@ -358,7 +358,7 @@ export class RoofRegion implements RegionView {
       }
       if (name.startsWith('neighbor-')) {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
-        clip = Number(name.at(-1)) < 2 ? 'Sit' : id === 'amazement' ? 'Gesture' : 'Idle';
+        clip = Number(name.at(-1)) < 2 ? 'BenchSit' : id === 'amazement' ? 'Gesture' : 'Idle';
       }
       if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt, this.reduced);

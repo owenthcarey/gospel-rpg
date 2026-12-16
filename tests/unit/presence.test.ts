@@ -1177,7 +1177,7 @@ describe('the roof account’s doorway', () => {
       await roof.load(() => {});
       roof.renderFrame();
       const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
-      const seated = [...actors.values()].filter((a) => a.playback.clip === 'Sit');
+      const seated = [...actors.values()].filter((a) => a.playback.clip === 'BenchSit');
       expect(seated.length).toBeGreaterThanOrEqual(2);
       const bench = roof.scene.getTransformNodeByName('house-bench')!;
       expect(bench).toBeTruthy();
@@ -1191,12 +1191,13 @@ describe('the roof account’s doorway', () => {
       }
       for (const a of seated) {
         const p = a.root.position;
-        // Over the seat, with the hips lifted onto it as at the cove's bench.
+        // Over the seat, in the bench pose and at the height every bench sitter takes: the
+        // older floor 'Sit' stood the skirt out from the lap like a barrel.
         expect(p.x).toBeGreaterThan(min.x);
         expect(p.x).toBeLessThan(max.x);
         expect(p.z).toBeGreaterThan(min.z);
         expect(p.z).toBeLessThan(max.z);
-        expect(p.y).toBeCloseTo(0.08, 5);
+        expect(p.y).toBeCloseTo(0.14, 5);
       }
     } finally {
       roof.dispose();

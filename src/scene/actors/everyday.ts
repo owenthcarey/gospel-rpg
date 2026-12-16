@@ -66,7 +66,7 @@ export class EverydayActivity {
       const before = { x: s.actor.root.position.x, z: s.actor.root.position.z };
       const pose = stationPose(s.definition, this.time, this.still);
       if (s.owned)
-        s.actor.root.position.set(pose.position.x, pose.clip === 'Sit' ? 0.14 : 0, pose.position.z);
+        s.actor.root.position.set(pose.position.x, pose.clip === 'BenchSit' ? 0.14 : 0, pose.position.z);
       const clip = s.active ? pose.clip : 'Idle';
       const acknowledge = clip === 'Idle' && distance(player, s.actor.root.position) < 3;
       // Acknowledge the traveler with an unhurried turn; reduced motion settles immediately.

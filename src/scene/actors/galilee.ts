@@ -120,7 +120,7 @@ export class GalileeActivity {
           library.instantiate('villager', 'galilee-resting-traveler-' + i),
           true,
         );
-        actor.pose('Sit');
+        actor.pose('BenchSit');
         actor.root.setEnabled(false);
         this.company.push(actor);
       }
@@ -218,7 +218,8 @@ export class GalileeActivity {
         if (here)
           for (const [n, actor] of this.company.entries()) {
             const point = { x: p.x + (n ? 0.4 : -0.4), z: p.z + 0.9 };
-            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.02, point.z);
+            // Seated on the bench as every neighbor on one is: skirt over the lap, not jutting.
+            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.14, point.z);
             actor.root.rotation.y = 0;
           }
       }
@@ -240,7 +241,7 @@ export class GalileeActivity {
     this.elapsed += dt;
     for (const actor of this.company)
       if (actor.root.isEnabled())
-        actor.sample(this.region === 'galilean-road' ? 'Kneel' : 'Sit', dt, this.still);
+        actor.sample(this.region === 'galilean-road' ? 'Kneel' : 'BenchSit', dt, this.still);
     this.material.alpha = this.still ? 1 : 0.92 + Math.sin(this.elapsed * 0.7) * 0.05;
   }
 }
