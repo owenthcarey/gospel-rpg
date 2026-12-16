@@ -139,7 +139,7 @@ function wholeBodies(f: Fixture, bounds: Rect) {
   // Unit oracle ONLY, after the real tick/render. This helper force-prepares skin
   // and cannot serve as native cached-submission evidence or a pre-tick cache primer.
   for (const [actor, asset, expectedCount] of [
-    [f.speaker, 'miriam', 3236],
+    [f.speaker, 'miriam', 3176],
     [f.listener, 'traveler', 2980],
   ] as const) {
     const meshes = actor.model.root.getChildMeshes().filter((mesh) => mesh.getTotalVertices());

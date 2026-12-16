@@ -172,11 +172,16 @@ def person(spec, seed, source_roles=None):
             faceted(ico('hair_side', (x * hx, .05, 1.63), (.05, .1, .085), hair, 1))
     # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
     scarf = spec.get('cover') == 'scarf'
-    if style == 'bound' and not scarf:
+    # A bun under a mantle is hidden by it; drawn anyway it pushed out through the back.
+    if style == 'bound' and not spec.get('cover'):
         faceted(ico('hair_bun', (0, .18, 1.68), (.075, .06, .065), hair, 1))
     for x in [-.14, .14]:
         if style not in ('receding',) and not scarf:
-            faceted(ico('hair_temple', (x * hx, .035, 1.69), (.06, .12, .12 if spec['beard'] else .09), hair, 1))
+            # Under a mantle the hair only frames the face: reaching as far back as it does
+            # bare, it showed through the veil's flat sides as two brown flecks.
+            veiled = spec.get('cover') == 'mantle'
+            faceted(ico('hair_temple', (x * hx, 0 if veiled else .035, 1.69),
+                        (.06, .09 if veiled else .12, .12 if spec['beard'] else .09), hair, 1))
     beard = spec['beard']
     if beard:
         colour = 'hair_grey' if beard == 'grey' else hair
@@ -188,8 +193,9 @@ def person(spec, seed, source_roles=None):
     if cover == 'mantle':
         faceted(ico('head_cover', (0, .045, 1.765), (.19 * hx, .18 * hy, .14), mantle, 1))
         # The veil starts inside the crown cap and falls out from beneath it: a top ring wider
-        # than the cap at its height stood up past the crown as a flat rim, like a pail.
-        drape('head_cover_veil', [(1.8, .17 * hx, .16 * hy), (1.68, .222 * hx, .214 * hy),
+        # than the cap at its height stood up past the crown as a flat rim, like a pail, and one
+        # as wide as the round cap still showed two points between its flat facets.
+        drape('head_cover_veil', [(1.79, .15 * hx, .14 * hy), (1.68, .222 * hx, .214 * hy),
                                   (1.52, .205, .19), (1.4, .27 * sw, .21), (1.14, .29 * g, .22 * g)],
               (-.75, math.pi + .75), mantle, 8, .02, False)
     elif cover == 'scarf':
