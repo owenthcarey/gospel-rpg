@@ -272,6 +272,43 @@ describe('actual imported lake geometry', () => {
     expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
     region.dispose();
   });
+  /** As the wind drops, the crews nearby put their oars out again rather than having them pop out. */
+  it('swings the other crews’ oars out over the gunwales as the calm comes', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    const timed = region as unknown as { time: number; compose(): void };
+    const oars = [0, 1].flatMap((i) =>
+      (['left', 'right'] as const).map((side) =>
+        stage.getTransformNodeByName(`other-boat-${i}-oar-${side}`)!,
+      ),
+    );
+    // The blade end, 1.3 m out along the loom from the pivot.
+    const blade = () =>
+      oars.map((oar) =>
+        Vector3.TransformCoordinates(new Vector3(0, 0, 1.3), oar.computeWorldMatrix(true)),
+      );
+    timed.time = 0;
+    timed.compose();
+    let last = blade();
+    for (let time = 0.05; time <= 3.001; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      const now = blade();
+      for (const [k, p] of now.entries())
+        expect(
+          Vector3.Distance(p, last[k]!),
+          `${oars[k]!.name} at ${time.toFixed(2)}`,
+        ).toBeLessThan(0.3);
+      last = now;
+    }
+    region.dispose();
+  });
 });
 
 it('reserves enough navigable clearance for the imported hull at every heading and cell edge', async () => {

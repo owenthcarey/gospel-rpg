@@ -249,23 +249,30 @@ export class StormRegion implements RegionView {
     this.crews.forEach(({ actor, boat, oars }, i) => {
       // They pull for the far shore on calm water; in the storm they hold on, oars shipped.
       const rowing = rough < 0.5;
+      // As the wind drops they take the oars up again, swinging them out over the gunwales
+      // rather than having them appear in the rowlocks between one frame and the next.
+      const out = Math.min(Math.max((0.5 - rough) / 0.3, 0), 1);
+      const swing = out * out * (3 - 2 * out);
       actor.sampleAt(
         rowing ? 'Row' : 'Sit',
         this.reduced || !rowing ? 0 : ((this.time + i * 0.7) % 2) / 2,
       );
       oars.forEach((oar, side) => {
         const sign = side ? 1 : -1;
-        if (rowing)
-          fitOar(
-            oar,
-            handGrip(actor, side ? 'right' : 'left', boat),
-            sign *
-              (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.time + i * 0.7) * Math.PI) * 0.16)),
-            0.3,
-          );
-        else {
-          oar.rotation.set(0, sign * 0.04, sign * 0.12);
-          oar.position.set(sign * 0.36, 0.62, 0.3);
+        oar.rotation.set(0, sign * 0.04, sign * 0.12);
+        oar.position.set(sign * 0.36, 0.62, 0.3);
+        if (!rowing) return;
+        const shipped = { position: oar.position.clone(), rotation: oar.rotation.clone() };
+        fitOar(
+          oar,
+          handGrip(actor, side ? 'right' : 'left', boat),
+          sign *
+            (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.time + i * 0.7) * Math.PI) * 0.16)),
+          0.3,
+        );
+        if (swing < 1) {
+          oar.position = Vector3.Lerp(shipped.position, oar.position, swing);
+          oar.rotation = Vector3.Lerp(shipped.rotation, oar.rotation, swing);
         }
       });
     });
