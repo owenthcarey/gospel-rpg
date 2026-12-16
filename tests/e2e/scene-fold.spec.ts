@@ -148,7 +148,8 @@ test('a conversation says when more of it waits below the fold', async ({ page }
 /**
  * Fitting a speech to its fold frees its height to measure it, and the browser clamped the scroll
  * to the taller box. A reader who had come to the foot was left a few pixels above it after
- * every refit (a notice going, the window changing size), still told that more waited below.
+ * every refit (a notice going, the window changing size), still told that more waited below. A
+ * window made shorter had taken the foot from view before the refit even looked.
  */
 test('a reader at the foot of a speech stays there as it is fitted again', async ({
   page,
@@ -163,17 +164,27 @@ test('a reader at the foot of a speech stays there as it is fitted again', async
   const speech = page.locator('.conversation-context > .panel-body');
   const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
   await expect(cue).toBeVisible();
-  for (const height of [801, 806, 810, 777]) {
-    await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+  for (const height of [801, 806, 810, 777, 760]) {
+    // The reader scrolls to the foot, and the window then changes, a frame or more later.
+    await speech.evaluate(
+      (node) =>
+        new Promise((done) => {
+          node.scrollTo({ top: node.scrollHeight });
+          requestAnimationFrame(() => requestAnimationFrame(done));
+        }),
+    );
     await page.setViewportSize({ width: 1280, height });
     await expect
-      .poll(() =>
-        speech.evaluate((node) =>
-          Math.round(node.scrollHeight - node.clientHeight - node.scrollTop),
-        ),
+      .poll(
+        () =>
+          speech.evaluate((node) =>
+            Math.round(node.scrollHeight - node.clientHeight - node.scrollTop),
+          ),
+        // At once, not when some later change happens to fit the speech again.
+        { timeout: 2000 },
       )
       .toBe(0);
-    await expect(cue).toBeHidden();
+    await expect(cue).toBeHidden({ timeout: 2000 });
   }
 });
 

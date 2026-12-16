@@ -69,17 +69,51 @@ function fromTop(
   };
 }
 
+/** Whether a scrolled element shows its last line. */
+function atItsFoot(element: HTMLElement): boolean {
+  const top = element.scrollTop;
+  return top > 0 && top + element.clientHeight >= element.scrollHeight - 1;
+}
+
+/** Where each refitted element's reader last left it: its scroll, its length, and its foot. */
+const places = new WeakMap<HTMLElement, { top: number; length: number; foot: boolean }>();
+
+function notePlace(element: HTMLElement, foot = atItsFoot(element)): void {
+  places.set(element, { top: element.scrollTop, length: element.scrollHeight, foot });
+}
+
+/** Notes, as the reader scrolls an element, whether they have come to its foot. */
+function followReader(element: HTMLElement): void {
+  if (places.has(element)) return;
+  notePlace(element);
+  element.addEventListener(
+    'scroll',
+    () => {
+      // A box resized under the reader moves nothing; only a scroll says where they went.
+      if (element.scrollTop !== places.get(element)?.top) notePlace(element);
+    },
+    { passive: true },
+  );
+}
+
 /**
  * Refits a scrolling element without losing the reader's place. Freeing its height to measure
  * lets the browser clamp the scroll to the taller box, and shortening it again left a reader who
- * had come to the foot a few pixels above it, still told that more waited below.
+ * had come to the foot a few pixels above it, still told that more waited below. A window grown
+ * shorter has already taken the foot from view before the refit, so a reader is still at the foot
+ * when they last scrolled there and have not moved since, over the same speech.
  */
 function keepingPlace(element: HTMLElement, fit: () => void): void {
+  followReader(element);
   const top = element.scrollTop;
-  const atFoot = top > 0 && top + element.clientHeight >= element.scrollHeight - 1;
+  const last = places.get(element);
+  const atFoot =
+    atItsFoot(element) ||
+    (top > 0 && !!last?.foot && last.top === top && last.length === element.scrollHeight);
   fit();
   const place = atFoot ? element.scrollHeight - element.clientHeight : top;
   if (Math.abs(element.scrollTop - place) >= 1) element.scrollTop = place;
+  notePlace(element, atFoot && element.scrollTop > 0);
 }
 
 /** Sets an element's height so its fold rises by `cut`, if that leaves it `minimum` tall. */
