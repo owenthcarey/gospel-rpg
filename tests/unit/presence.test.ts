@@ -1509,6 +1509,44 @@ describe('Into the deep follows Luke’s order of places', () => {
     }
   }, 15_000);
 
+  /** Luke 5:3. Once he had boarded, the crowd on the shore stood with their backs to the lake. */
+  it('turns the crowd on the shore to him, teaching from the boat and coming ashore', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      const crowd = (lake as unknown as { extras: Actor[] }).extras;
+      const jesus = lake.scene.getTransformNodeByName('lake-jesus')!;
+      for (const id of SCENE_IDS.slice(0, -1)) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        lake.renderFrame();
+        const checkpoint = state.episode.checkpoint!;
+        jesus.computeWorldMatrix(true);
+        const at = jesus.getAbsolutePosition();
+        for (const actor of crowd) {
+          const root = actor.root;
+          root.computeWorldMatrix(true);
+          // The model's front is its local -z, as Actor.face turns it.
+          const facing = Vector3.TransformNormal(new Vector3(0, 0, -1), root.getWorldMatrix());
+          const toward = at.subtract(root.position);
+          toward.y = 0;
+          expect(
+            Vector3.Dot(facing.normalize(), toward.normalize()),
+            `${root.name} in ${checkpoint}`,
+          ).toBeGreaterThan(0.9);
+        }
+      }
+    } finally {
+      lake.dispose();
+    }
+  });
+
   /**
    * At the account's close the four stood on the sand all at once, four-fifths of the way through
    * the boats' run in, while both hulls were still a metre and more out on the water.

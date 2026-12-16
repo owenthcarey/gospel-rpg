@@ -580,7 +580,13 @@ export class LakeRegion implements RegionView {
           ? [-15.5 - (i % 2) * 1.1, -3.4 + Math.floor(i / 2) * 1.55]
           : SHORE_CROWD[i]!;
       actor.root.position.set(x, 0, z);
-      actor.root.rotation.y = Math.PI / 2;
+      // Luke 5:3: they listen to him teaching from the boat, and watch him to the end, rather
+      // than standing with their backs to the water.
+      const jesus = this.actors.get('jesus')!.root;
+      (jesus.parent as TransformNode | null)?.computeWorldMatrix(true);
+      jesus.computeWorldMatrix(true);
+      const at = jesus.getAbsolutePosition();
+      actor.face({ x: at.x, z: at.z });
     });
   }
   get atmosphere(): string {
