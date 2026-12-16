@@ -118,4 +118,62 @@ describe('Nain imported-geometry staging', () => {
       if (checkpoint !== 'wonder') state = transition(state, { type: 'nain-next', checkpoint });
     }
   });
+
+  /**
+   * The camera eases from one shot to the next, and the cast jumped to their new places as it
+   * began: the followers four metres up the road at once, the bier and its bearers three metres
+   * aside halfway through the son's restoring. They walk there instead, and pass clear.
+   */
+  it('walks the cast between tableaux, never through one another', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    region = new NainRegion(engine, state);
+    await region.load(() => {});
+    const staged = region as unknown as { time: number; compose(): void };
+    const at = (name: string) => region!.scene.getTransformNodeByName(name)!.position.clone();
+    const cast = [
+      'jesus',
+      'mother',
+      'son',
+      ...[0, 1, 2, 3].map((i) => 'bearer-' + i),
+      ...Array.from({ length: 10 }, (_, i) => 'neighbor-' + i),
+    ];
+    for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
+      const before = Object.fromEntries(cast.map((n) => [n, at(n)]));
+      state = transition(state, { type: 'nain-next', checkpoint });
+      region.update(state);
+      const next = state.road.chapter.checkpoint!;
+      let last = before;
+      for (let t = 0; t <= 6; t += 0.05) {
+        staged.time = t;
+        staged.compose();
+        const now = Object.fromEntries(cast.map((n) => [n, at(n)]));
+        if (t === 0)
+          // Nobody is anywhere new the moment the shot begins to change.
+          for (const n of cast)
+            expect(Math.hypot(now[n]!.x - before[n]!.x, now[n]!.z - before[n]!.z), n).toBeLessThan(
+              0.05,
+            );
+        // The son lies on the bier, or sits up on it, until he steps down to his mother.
+        const onBier = Math.abs(now.son!.y) > 0.05;
+        for (const a of cast)
+          for (const b of cast)
+            if (a < b && !(onBier && (a === 'son' || b === 'son')))
+              expect(
+                Math.hypot(now[a]!.x - now[b]!.x, now[a]!.z - now[b]!.z),
+                `${next} at ${t.toFixed(2)}s: ${a} and ${b}`,
+              ).toBeGreaterThan(0.55);
+        // Each twentieth of a second is a walking step, never a jump.
+        for (const n of cast)
+          expect(
+            Math.hypot(now[n]!.x - last[n]!.x, now[n]!.z - last[n]!.z),
+            `${next} at ${t.toFixed(2)}s: ${n}`,
+          ).toBeLessThan(0.12);
+        last = now;
+      }
+    }
+  });
 });
