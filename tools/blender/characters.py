@@ -173,6 +173,10 @@ def person(spec, seed, source_roles=None):
         # The fringe runs round the back from ear to ear, as a receding hairline keeps it:
         # without it the head showed bare skin below the crown from behind.
         faceted(ico('hair_nape', (0, .11 * hy, 1.6), (.155 * hx, .06, .1), hair, 1))
+    if style in ('short', 'curly'):
+        # Cropped hair still covers the back of the skull down to the nape. With the cap alone,
+        # the head from behind (as the play camera mostly sees the traveler) was a bare blank.
+        faceted(ico('hair_nape', (0, .09 * hy, 1.635), (.16 * hx, .068, .12), hair, 1))
     # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
     scarf = spec.get('cover') == 'scarf'
     # A bun under a mantle is hidden by it; drawn anyway it pushed out through the back.

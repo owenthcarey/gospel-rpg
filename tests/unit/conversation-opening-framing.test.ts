@@ -140,7 +140,7 @@ function wholeBodies(f: Fixture, bounds: Rect) {
   // and cannot serve as native cached-submission evidence or a pre-tick cache primer.
   for (const [actor, asset, expectedCount] of [
     [f.speaker, 'miriam', 3176],
-    [f.listener, 'traveler', 2980],
+    [f.listener, 'traveler', 3040],
   ] as const) {
     const meshes = actor.model.root.getChildMeshes().filter((mesh) => mesh.getTotalVertices());
     expect(meshes.length).toBeGreaterThan(0);

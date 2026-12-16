@@ -137,23 +137,38 @@ describe('A scarf tied over the crown', () => {
 });
 
 /**
- * Amos and the village elder wear their grey hair receding: it leaves the brow and keeps to the
- * crown, the ears and the back of the head. From behind, the crown sat over bare skin from the
- * ears down, a quarter of the back of the head, where the fringe runs round from ear to ear.
+ * A bareheaded man's hair covers the back of his head down to the nape, whether cropped short,
+ * curled, worn long or receding from the brow. The play camera mostly sees the traveler from
+ * behind. There a cropped cap sat on a bare skull, over half of the back of the head the colour
+ * of the face, and it read as a blank face. The receding fringes stopped at the ears in the same way.
  */
-describe('A receding fringe', () => {
-  for (const asset of ['amos', 'villager']) {
-    it(`runs round the back of ${asset}’s head`, () => {
+describe('Hair at the back of a bare head', () => {
+  const assets = ['traveler', 'simon', 'james', 'john', 'bearer', 'healed_man', 'young_man'];
+  for (const asset of [...assets, 'jesus', 'amos', 'villager']) {
+    it(`covers the back of ${asset}’s head`, () => {
       const triangles = modelTriangles(asset);
-      for (const pitch of [0, 20, 40]) {
-        const back = seen(triangles, Math.PI, (pitch * Math.PI) / 180).filter(
-          (hit) => hit.at.y > 1.55 && hit.at.y < 1.68 && hit.at.z < -0.06,
-        );
-        expect(back.length).toBeGreaterThan(1000);
-        // Skin is a warm brown, its blue under four fifths of its red; the grey hair is not.
-        const skin = back.filter((hit) => hue(hit.tint)[1]! < 0.8);
-        expect(skin.length / back.length, `${asset} from behind at ${pitch}°`).toBeLessThan(0.02);
+      // The face's own colour: the commonest tint seen from the front across the cheeks.
+      const cheeks = seen(triangles, 0, 0).filter(
+        (hit) => hit.at.y > 1.58 && hit.at.y < 1.64 && hit.at.z > 0.1,
+      );
+      const counts = new Map<string, { tint: number[]; n: number }>();
+      for (const hit of cheeks) {
+        const key = hit.tint.map((c) => c.toFixed(3)).join();
+        counts.set(key, { tint: hit.tint, n: (counts.get(key)?.n ?? 0) + 1 });
       }
-    });
+      const face = hue([...counts.values()].sort((a, b) => b.n - a.n)[0]!.tint);
+      for (const yaw of [180, 150]) {
+        for (const pitch of [0, 20, 40]) {
+          const back = seen(triangles, (yaw * Math.PI) / 180, (pitch * Math.PI) / 180).filter(
+            (hit) => hit.at.y > 1.55 && hit.at.y < 1.72 && hit.at.z < -0.06,
+          );
+          expect(back.length).toBeGreaterThan(1000);
+          const skin = back.filter((hit) =>
+            hue(hit.tint).every((c, k) => Math.abs(c - face[k]!) < 0.03),
+          );
+          expect(skin.length / back.length, `${asset} at ${yaw}°, ${pitch}° up`).toBeLessThan(0.08);
+        }
+      }
+    }, 30_000);
   }
 });
