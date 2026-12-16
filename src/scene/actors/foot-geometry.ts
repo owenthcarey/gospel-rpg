@@ -2,6 +2,8 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Model } from '../assets';
 
 export type FootSide = 'left' | 'right';
+/** The articulated villager's whole skin, as `tools/blender/villager_stance.py` pins it. */
+export const ARTICULATED_SKIN_VERTICES = 3172;
 const suffix = (name: string) => name.split(':').at(-1);
 export function footSide(name: string | undefined): FootSide | undefined {
   if (name === 'leg_left' || name === 'foot_left') return 'left';
@@ -27,7 +29,8 @@ export function requireSupportedFootPair(
   const fail = (reason: string): never => {
     throw new Error('Unsupported articulated foot rig: ' + reason);
   };
-  if (meshes.length !== 1 || meshes[0]!.getTotalVertices() !== 3112) fail('actor skin domain');
+  if (meshes.length !== 1 || meshes[0]!.getTotalVertices() !== ARTICULATED_SKIN_VERTICES)
+    fail('actor skin domain');
   const mesh = meshes[0]!;
   const skeleton = mesh.skeleton;
   if (!skeleton || skeleton.bones.length !== 16 || boneFeet.length !== 2) fail('bone domain');
@@ -56,14 +59,14 @@ export function requireSupportedFootPair(
   const weights = mesh.getVerticesData('matricesWeights');
   if (
     !positions ||
-    positions.length !== 3112 * 3 ||
+    positions.length !== ARTICULATED_SKIN_VERTICES * 3 ||
     !joints ||
-    joints.length !== 3112 * 4 ||
+    joints.length !== ARTICULATED_SKIN_VERTICES * 4 ||
     !weights ||
     weights.length !== joints.length
   )
     fail('attribute domain');
-  for (let vertex = 0; vertex < 3112; vertex++) {
+  for (let vertex = 0; vertex < ARTICULATED_SKIN_VERTICES; vertex++) {
     for (let axis = 0; axis < 3; axis++)
       if (!Number.isFinite(positions![vertex * 3 + axis])) fail('nonfinite position');
     for (let slot = 0; slot < 4; slot++) {

@@ -135,3 +135,25 @@ describe('A scarf tied over the crown', () => {
     });
   }
 });
+
+/**
+ * Amos and the village elder wear their grey hair receding: it leaves the brow and keeps to the
+ * crown, the ears and the back of the head. From behind, the crown sat over bare skin from the
+ * ears down, a quarter of the back of the head, where the fringe runs round from ear to ear.
+ */
+describe('A receding fringe', () => {
+  for (const asset of ['amos', 'villager']) {
+    it(`runs round the back of ${asset}’s head`, () => {
+      const triangles = modelTriangles(asset);
+      for (const pitch of [0, 20, 40]) {
+        const back = seen(triangles, Math.PI, (pitch * Math.PI) / 180).filter(
+          (hit) => hit.at.y > 1.55 && hit.at.y < 1.68 && hit.at.z < -0.06,
+        );
+        expect(back.length).toBeGreaterThan(1000);
+        // Skin is a warm brown, its blue under four fifths of its red; the grey hair is not.
+        const skin = back.filter((hit) => hue(hit.tint)[1]! < 0.8);
+        expect(skin.length / back.length, `${asset} from behind at ${pitch}°`).toBeLessThan(0.02);
+      }
+    });
+  }
+});

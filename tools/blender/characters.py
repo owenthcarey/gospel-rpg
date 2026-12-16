@@ -170,6 +170,9 @@ def person(spec, seed, source_roles=None):
         faceted(ico('hair', (0, .075, 1.715), (.19 * hx, .15 * hy, .135), hair, 2))
         for x in [-.155, .155]:
             faceted(ico('hair_side', (x * hx, .05, 1.63), (.05, .1, .085), hair, 1))
+        # The fringe runs round the back from ear to ear, as a receding hairline keeps it:
+        # without it the head showed bare skin below the crown from behind.
+        faceted(ico('hair_nape', (0, .11 * hy, 1.6), (.155 * hx, .06, .1), hair, 1))
     # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
     scarf = spec.get('cover') == 'scarf'
     # A bun under a mantle is hidden by it; drawn anyway it pushed out through the back.
