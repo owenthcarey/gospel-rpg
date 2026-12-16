@@ -104,3 +104,51 @@ test('a neighbour’s long speech stops between two lines above the answers', as
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   await expect.poll(() => cutSpeech(page), { message: 'notice gone' }).toEqual([]);
 });
+
+/**
+ * Back at the landing, Miriam's welcome ran past its fold with a remembered choice in a light
+ * box at the foot, and nothing said that more of it, and the way on, waited below.
+ */
+test('a conversation says when more of it waits below the fold', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
+  await expect(speech).toBeVisible();
+  await expect
+    .poll(() => speech.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+    .toBe(true);
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveText('More below ↓');
+  // It keeps to the footer, clear of the speech and of the way back to the journey.
+  const [cueBox, speechBox, back] = await Promise.all([
+    cue.boundingBox(),
+    speech.boundingBox(),
+    page.locator('.conversation-context > .panel-footer > .text-button').boundingBox(),
+  ]);
+  expect(cueBox!.y).toBeGreaterThanOrEqual(speechBox!.y + speechBox!.height);
+  expect(cueBox!.x + cueBox!.width).toBeLessThan(back!.x);
+  // Read to the foot, there is nothing more below.
+  await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+  await expect(cue).toBeHidden();
+});
+
+/** In a small window the journal stopped at a quest's buttons, with nothing to say it went on. */
+test('the journal says when more of it waits below the fold', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.keyboard.press('j');
+  const reading = page.locator('#overlay > .panel > .panel-body');
+  const cue = page.locator('#overlay > .panel > .panel-footer > .reading-more');
+  await expect(cue).toBeVisible();
+  await reading.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+  await expect(cue).toBeHidden();
+});

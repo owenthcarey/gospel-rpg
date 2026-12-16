@@ -672,6 +672,8 @@ export class Interface {
     this.workObserver.observe(this.sceneControls);
     // Scrolling the reading, or opening its description, changes what is left below.
     this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
+    for (const type of ['scroll', 'toggle', 'load'])
+      this.overlay.addEventListener(type, () => this.updatePanelMore(), true);
     this.sceneControls.addEventListener('toggle', () => this.fitScene(), true);
     // A scene's lines settle into place once it has risen in.
     this.sceneControls.addEventListener('animationend', () => this.fitScene());
@@ -1939,6 +1941,7 @@ export class Interface {
       '.work-panel,[data-conversation-person]',
     );
     if (workPanel) this.workObserver?.observe(workPanel);
+    requestAnimationFrame(() => this.updatePanelMore());
     this.overlay.className =
       panel === 'work'
         ? 'work-overlay'
@@ -2457,6 +2460,29 @@ export class Interface {
     const text = unseen ? 'Scripture below ↓' : 'More below ↓';
     if (cue.textContent !== text) cue.textContent = text;
   }
+  /**
+   * A window's reading says when more of it waits below the fold, as a scene's does. A light box
+   * at the foot of a conversation, or answers pinned there, hid the scroll shadow that marked
+   * it, and a journal cut at a quest's buttons said nothing either. The cue keeps to the
+   * window's footer, clear of the reading and of the fold, which measures only the reading.
+   */
+  private updatePanelMore(): void {
+    const body = this.overlay.querySelector<HTMLElement>(':scope > .panel > .panel-body');
+    const footer = body?.parentElement?.querySelector<HTMLElement>(':scope > .panel-footer');
+    if (!body || !footer) return;
+    const below =
+      body.clientHeight > 0 && body.scrollTop + body.clientHeight < body.scrollHeight - 1;
+    let cue = footer.querySelector<HTMLElement>(':scope > .reading-more');
+    if (!cue) {
+      if (!below) return;
+      cue = document.createElement('div');
+      cue.className = 'reading-more';
+      cue.setAttribute('aria-hidden', 'true');
+      cue.textContent = 'More below ↓';
+      footer.prepend(cue);
+    }
+    cue.hidden = !below;
+  }
   private measureWork(): void {
     this.fitScene();
     // A neighbour's long speech stops between two lines above the answers pinned below it.
@@ -2470,6 +2496,7 @@ export class Interface {
       if (speech) this.workObserver?.observe(speech);
       this.watchedSpeech = speech ?? undefined;
     }
+    this.updatePanelMore();
     // Each line of a story's dialogue sizes its box afresh; a notice above it keeps clear.
     const story = this.storyDialogue();
     if (story !== this.watchedStory) {

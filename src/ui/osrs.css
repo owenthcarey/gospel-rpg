@@ -3058,6 +3058,23 @@
   }
 }
 
+/* A window marks more below its fold as a scene does, at the left of its footer, across from
+   the way back to the journey. */
+:root #ui #overlay > .panel > .panel-footer > .reading-more {
+  display: block;
+  margin-right: auto;
+  padding: 0 6px;
+  color: #ffff00;
+  font: 12px/12px var(--font-sans);
+  text-shadow: 1px 1px 0 #000;
+  background: #30291f;
+  border: 1px solid #17120b;
+  white-space: nowrap;
+  pointer-events: none;
+}
+:root #ui #overlay > .panel > .panel-footer > .reading-more[hidden] {
+  display: none;
+}
 /* A neighbour's long speech scrolls behind the answers, which keep to the foot of the reading
    on their own parchment, so an answer is never half out of sight. */
 :root #ui .conversation-context > .panel-body > .context-actions {
