@@ -51,6 +51,8 @@ export class StormRegion implements RegionView {
   private flood: Mesh;
   private sea: StandardMaterial;
   private time = 0;
+  /** Whether the squall is rising, moved on from the evening crossing rather than restored. */
+  private squall = false;
   private readingBounds?: ScreenRect;
   private last = 0;
   private cadence = new PausedCadence();
@@ -171,8 +173,13 @@ export class StormRegion implements RegionView {
   private compose(): void {
     if (!this.boat) return;
     const id = this.state.lake.chapter.checkpoint ?? 'evening';
+    // Mark 4:37: a great windstorm arose. Moving on from the crossing, it builds over three
+    // seconds; it lifts the same way at the command.
+    const building = this.squall && !this.reduced ? Math.min(this.time / 3, 1) : 1;
     const rough = ['storm', 'waking'].includes(id)
-      ? 1
+      ? id === 'storm'
+        ? building * building * (3 - 2 * building)
+        : 1
       : id === 'command'
         ? this.reduced
           ? 0
@@ -303,7 +310,12 @@ export class StormRegion implements RegionView {
     };
   }
   update(state: GameState): void {
-    if (this.state.lake.chapter.checkpoint !== state.lake.chapter.checkpoint) this.time = 0;
+    const from = this.state.lake.chapter.checkpoint,
+      to = state.lake.chapter.checkpoint;
+    if (from !== to) {
+      this.time = 0;
+      this.squall = from === 'boats' && to === 'storm';
+    }
     this.state = structuredClone(state);
     this.compose();
   }

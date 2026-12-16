@@ -272,6 +272,36 @@ describe('actual imported lake geometry', () => {
     expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
     region.dispose();
   });
+  /** Mark 4:37: the squall arose between one frame and the next, darkness, rain and all. */
+  it('builds the squall over seconds when the crossing moves on into it, and restores it whole', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('storm'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('storm');
+    const timed = region as unknown as { time: number; rough: number; compose(): void };
+    expect(timed.rough).toBeLessThan(0.05);
+    let last = timed.rough;
+    for (let time = 0.05; time <= 3.001; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      expect(timed.rough - last, `${time.toFixed(2)}`).toBeLessThan(0.05);
+      expect(timed.rough).toBeGreaterThanOrEqual(last);
+      last = timed.rough;
+    }
+    expect(timed.rough).toBe(1);
+    region.dispose();
+    // A journey restored in the storm opens in it.
+    const restored = new StormRegion(setup(), state);
+    scene = restored.scene;
+    await restored.load(() => {});
+    expect((restored as unknown as { rough: number }).rough).toBe(1);
+    restored.dispose();
+  });
   /** Mark 4:36: other boats were also with him. They vanished as the view drew in to the waking. */
   it('keeps the other boats on the water through every scene', async () => {
     let state = stormStart();
