@@ -391,6 +391,7 @@ export class Interface {
   /** Whom the traveler is talking with, kept in view while the traveler answers. */
   private conversationPartner?: string;
   private workObserver?: ResizeObserver;
+  private noticeObserver?: MutationObserver;
   /** The neighbour's speech the work observer watches, refitted as a notice comes and goes. */
   private watchedSpeech?: HTMLElement;
   private watchedStory?: HTMLElement;
@@ -671,8 +672,13 @@ export class Interface {
     this.workObserver.observe(this.overlay);
     this.workObserver.observe(this.sceneControls);
     // A notice shown inside a conversation's window takes room from the speech; when it hides,
-    // the speech's own box keeps its fitted height, so the notice itself says it has gone.
-    this.workObserver.observe(this.toastNode);
+    // the speech's own box keeps its fitted height, so the notice itself says it has gone. Its
+    // shown state is watched rather than its size: measuring can move the notice, and a size
+    // observer would see that as a change of its own.
+    this.noticeObserver = new MutationObserver(() =>
+      requestAnimationFrame(() => this.measureWork()),
+    );
+    this.noticeObserver.observe(this.toastNode, { attributes: true, attributeFilter: ['hidden'] });
     // Scrolling the reading, or opening its description, changes what is left below.
     this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
     for (const type of ['scroll', 'toggle', 'load'])
@@ -3026,6 +3032,7 @@ export class Interface {
     this.actionScrollObserver.disconnect();
     this.minimap.dispose();
     this.workObserver?.disconnect();
+    this.noticeObserver?.disconnect();
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
     this.root.removeEventListener('click', this.onClick);
