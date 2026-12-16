@@ -1319,8 +1319,18 @@ export class Interface {
     // A notice stands above an open story's dialogue box, as it does above the lower HUD,
     // rather than over the story's title and words.
     const story = this.storyDialogue()?.getBoundingClientRect();
+    // Only what stands under the notice can crowd it: on a short window the minimap's cluster
+    // reaches below the middle at the side, and lifted a centred notice into the top bar.
+    const notice =
+      !this.toastNode.hidden && this.toastNode.offsetWidth > 0
+        ? this.toastNode.getBoundingClientRect()
+        : undefined;
     const lower = [...bounds, ...(story ? [{ lower: true, rect: story }] : [])].filter(
-      ({ lower, rect }) => lower && rect.height > 0 && rect.bottom > height / 2,
+      ({ lower, rect }) =>
+        lower &&
+        rect.height > 0 &&
+        rect.bottom > height / 2 &&
+        (!notice || (rect.left < notice.right && rect.right > notice.left)),
     );
     if (lower.length)
       this.root.style.setProperty(

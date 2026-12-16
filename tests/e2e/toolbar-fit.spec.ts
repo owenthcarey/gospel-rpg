@@ -122,6 +122,50 @@ test('a notice keeps clear of the time of day in the desktop frame', async ({ pa
   }
 });
 
+/**
+ * In an 800 by 600 window the minimap's cluster reaches below the middle at the side, and a
+ * notice centred well clear of it was lifted over the top bar and the game's subtitle.
+ */
+test('a notice in a small window stands over the walk bar, clear of the top bar', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A small desktop window');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  // The notice is the subject here, not its timing: it stays a minute on a slow runner.
+  await page.evaluate(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+      later(handler, delay === 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+  });
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [800, 600],
+    [900, 640],
+    [760, 560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const place = await page.evaluate(() => {
+      const [toast, bar, walk] = ['#toast', '.topbar', '.bottom-center'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return {
+        belowBar: toast!.top >= bar!.bottom,
+        overWalk: toast!.bottom <= walk!.top,
+        low: toast!.top > innerHeight / 2,
+      };
+    });
+    expect(place, `at ${width}×${height}`).toEqual({ belowBar: true, overWalk: true, low: true });
+  }
+});
+
 /** In a short desktop window a notice covered the title of the scene's reading panel. */
 test('a notice in a scene keeps clear of its reading panel', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop frame');
