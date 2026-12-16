@@ -33,6 +33,8 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'cove_headland',
   'villager',
 ];
+/** Seconds Jesus takes to rise from the cushion as he speaks the command. */
+const RISE = 1.2;
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
   readonly scene: Scene;
@@ -197,26 +199,41 @@ export class StormRegion implements RegionView {
     this.flood.setEnabled(rough > 0.05);
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
     const facesTeacher = ['waking', 'command', 'calm', 'question'].includes(id);
+    // Mark 4:39: he awoke. He rises from the cushion as the command begins, rather than
+    // standing at once where he lay.
+    const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
+    const up = rising * rising * (3 - 2 * rising);
     this.actors.forEach((a, i) => {
       const clip: ActorClip =
         i === 0
           ? sleeping
             ? 'Recline'
             : id === 'command'
-              ? 'Gesture'
+              ? rising < 1
+                ? 'Rise'
+                : 'Gesture'
               : 'Idle'
           : id === 'waking' && i === 2
             ? 'Kneel'
             : 'Sit';
       a.root.position.set(
         0,
-        i === 0 ? (sleeping ? 0.7 : 0.57) : 0.2,
-        i === 0 ? (sleeping ? 0.05 : 0.7) : i === 1 ? -1.05 : -0.2,
+        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : 0.2,
+        i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 1 ? -1.05 : -0.2,
       );
       // From the waking on, the scene text has the disciples turn to the stern and Jesus,
       // once risen, face them: everyone looks inward along the boat rather than out to sea.
       a.root.rotation.y = i === 0 ? 0 : facesTeacher ? Math.PI : 0;
-      a.sampleAt(clip, this.reduced || sleeping || clip === 'Sit' ? 0 : (this.time % 2) / 2);
+      a.sampleAt(
+        clip,
+        // The clip stands him fully upright two-thirds of the way through.
+        clip === 'Rise'
+          ? up * 0.67
+          : this.reduced || sleeping || clip === 'Sit'
+            ? 0
+            : // Risen, his rebuke begins from the start of its loop.
+              ((this.time - (id === 'command' && i === 0 ? RISE : 0)) % 2) / 2,
+      );
     });
     this.water.setStorm(rough);
     this.water.quality(this.low);

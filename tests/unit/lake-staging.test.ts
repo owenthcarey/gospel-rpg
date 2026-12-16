@@ -234,6 +234,44 @@ describe('actual imported lake geometry', () => {
     }
     region.dispose();
   });
+  /**
+   * Mark 4:39. At "Peace! Be still!" he stood at once a metre forward of the cushion he had
+   * lain on the frame before; he now rises from it as he speaks.
+   */
+  it('raises Jesus from the cushion as he rebukes the wind, rather than standing him at once', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('command');
+    const timed = region as unknown as { time: number; compose(): void };
+    const jesus = stage.getTransformNodeByName('storm-jesus')!;
+    const head = () => bounds(vertices(jesus, 'head'));
+    const cushion = bounds(points(stage.getTransformNodeByName('stern-cushion')!));
+    // Still at the cushion as the command begins.
+    expect(jesus.position.z).toBeLessThan(0.1);
+    expect(head().min[1]! - cushion.max[1]!).toBeLessThan(0.3);
+    let last = jesus.position.clone();
+    let lastHead = head().max[1]!;
+    for (let time = 0.05; time <= 2.001; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      const now = jesus.position.clone();
+      const top = head().max[1]!;
+      expect(Vector3.Distance(now, last), `${time.toFixed(2)}`).toBeLessThan(0.08);
+      expect(Math.abs(top - lastHead), `head at ${time.toFixed(2)}`).toBeLessThan(0.25);
+      last = now;
+      lastHead = top;
+    }
+    // Then standing at the stern, well clear of the cushion, to speak.
+    expect(jesus.position.z).toBeCloseTo(0.7, 5);
+    expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
+    region.dispose();
+  });
 });
 
 it('reserves enough navigable clearance for the imported hull at every heading and cell edge', async () => {
