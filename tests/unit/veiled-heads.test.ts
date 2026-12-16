@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modelTriangles, type ModelVertex } from '../helpers/glb';
+import { modelTriangles, modelVertices, type ModelVertex } from '../helpers/glb';
 
 type Triangle = [ModelVertex, ModelVertex, ModelVertex];
 interface Hit {
@@ -109,4 +109,29 @@ describe('A woman veiled by her mantle', () => {
       front.filter((hit) => Math.abs(hue(hit.tint)[0]! - veil[0]!) > 0.1).length,
     ).toBeGreaterThan(1000);
   });
+});
+
+/**
+ * Ruth and Leah tie a scarf over the crown, its tail at the nape. The tail was a band drawn
+ * wider than the crown, so it stood round the back of the head like a pail's rim with a gap
+ * inside it. Every part of the scarf above the brow now lies within the crown's own round.
+ */
+describe('A scarf tied over the crown', () => {
+  for (const asset of ['ruth', 'leah']) {
+    it(`${asset}'s scarf stands no wider than her crown above the brow`, () => {
+      const vertices = modelVertices(asset);
+      const top = vertices.reduce((high, v) => (v.y > high.y ? v : high));
+      const scarf = hue([...top.color]);
+      const high = vertices.filter(
+        (v) => v.y > 1.7 && hue([...v.color]).every((h, k) => Math.abs(h - scarf[k]!) <= 0.1),
+      );
+      expect(high.length).toBeGreaterThan(20);
+      // The crown cap: centred over the skull, a little behind its middle, 0.19 by 0.185 by 0.14.
+      const outside = high.filter(
+        (v) =>
+          (v.x / 0.19) ** 2 + ((v.z + 0.035) / 0.185) ** 2 + ((v.y - 1.755) / 0.14) ** 2 > 1.001,
+      );
+      expect(outside.map((v) => [v.x, v.y, v.z].map((n) => n.toFixed(3)).join())).toEqual([]);
+    });
+  }
 });

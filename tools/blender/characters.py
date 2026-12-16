@@ -203,7 +203,9 @@ def person(spec, seed, source_roles=None):
         # the face is left open from the brow, where a fringe of hair shows beneath its edge.
         faceted(ico('head_scarf', (0, .035, 1.755), (.19 * hx, .185 * hy, .14), mantle, 1))
         faceted(ico('hair_fringe', (0, -.122 * hy, 1.742), (.1 * hx, .036, .021), hair, 1))
-        drape('head_scarf_tail', [(1.72, .2 * hx, .19 * hy), (1.56, .19, .18), (1.44, .16, .15)],
+        # Its tail starts inside the crown and falls from beneath it past the cheeks to the
+        # nape. Begun wider than the crown, it stood up round the head like a pail's rim.
+        drape('head_scarf_tail', [(1.74, .15 * hx, .16 * hy), (1.6, .195, .185), (1.44, .15, .14)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
     # Mantle over the left shoulder, hugging the chest and back down to the hip.
     faceted(ico('shoulder_wrap', (-.17, .0, 1.31), (.14 * sw, .19 * g, .1), mantle, 1))
