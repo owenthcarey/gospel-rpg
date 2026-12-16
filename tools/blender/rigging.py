@@ -182,7 +182,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["root"].location.y = -.04*(1 - abs(wave))
             p["root"].rotation_euler.y = wave*.07
             p["body"].rotation_euler.y = -wave*.11
-            p["body"].rotation_euler.x = -.035
+            # A walker leans a touch into the stride.
+            p["body"].rotation_euler.x = .035
             p["head"].rotation_euler.y = wave*.05
             p["root"].rotation_euler.z = math.sin(phase*math.tau*2)*.015
             for side, sign in [("left", 1), ("right", -1)]:

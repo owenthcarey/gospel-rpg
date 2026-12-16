@@ -470,6 +470,8 @@ it('bows, greets and stoops toward what is in front, the skirt hanging from the 
     expect(lean(clip, 0.5), clip).toBeGreaterThan(0.15);
   for (const clip of ['Use', 'Kneel', 'Listen'] as const)
     expect(lean(clip, 0.5), clip).toBeGreaterThan(0.02);
+  // A walker leans a touch into the stride, never back from it.
+  for (const phase of [0, 0.25, 0.5, 0.75]) expect(lean('Walk', phase)).toBeGreaterThan(0.01);
   // A thinking head drops its chin to the hand; a cheering one lifts to look up.
   expect(lean('Think', 0.5)).toBeGreaterThan(0.005);
   expect(lean('Cheer', 0.4)).toBeLessThan(-0.005);
