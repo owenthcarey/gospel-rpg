@@ -374,14 +374,15 @@ export class Atmosphere {
       this.keepDropsSmall();
     });
   }
-  /** Drops that fall right past the camera shrink to a streak rather than draw as long shards. */
+  /**
+   * Drops that fall right past the camera shrink to a streak rather than draw as long shards,
+   * and a mote or insect drifting past the lens stays a speck rather than a pale square. None
+   * of these systems has a size gradient, which would restore the size before it is drawn.
+   */
   private keepDropsSmall(): void {
     const camera = this.scene.activeCamera;
-    if (!camera) return;
-    const weather = [this.ambient.get('rain'), this.ambient.get('spray')].filter(
-      (system): system is ParticleSystem => !!system,
-    );
-    if (!weather.length) return;
+    if (!camera || !this.ambient.size) return;
+    const weather = [...this.ambient.values()];
     const view = camera.getViewMatrix().m,
       engine = this.scene.getEngine(),
       height = engine.getRenderHeight(true),

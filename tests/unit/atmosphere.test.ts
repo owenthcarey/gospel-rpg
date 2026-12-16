@@ -474,4 +474,44 @@ describe('storm rain', () => {
       engine.dispose();
     }
   });
+
+  it('keeps a mote drifting past the lens a speck, and gives no ambient life a size gradient', async () => {
+    const { engine, scene, camera, atmosphere } = studio(1280, 720, true);
+    try {
+      scene.useConstantAnimationDeltaTime = true;
+      atmosphere.setProfile(environmentFor('gathering-house'));
+      await scene.whenReadyAsync();
+      const ambient = scene.particleSystems.filter((system): system is ParticleSystem =>
+        system.name.startsWith('ambient-'),
+      );
+      expect(ambient.map((system) => system.name)).toContain('ambient-motes');
+      // A gradient would set each size afresh after the cap, before the frame is drawn.
+      for (const system of ambient)
+        expect(system.getSizeGradients() ?? [], system.name).toEqual([]);
+      // The motes float about the focus; the camera stands among them.
+      camera.setTarget(new Vector3(0, 1, 0));
+      camera.radius = 0.6;
+      const motes = ambient.find((system) => system.name === 'ambient-motes')!;
+      let largest = 0;
+      const review = scene.onBeforeRenderObservable.add(() => {
+        const view = camera.getViewMatrix().m,
+          focal = (720 * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2;
+        for (const mote of motes.particles) {
+          const { x, y, z } = mote.position;
+          const depth = x * view[2]! + y * view[6]! + z * view[10]! + view[14]!;
+          if (depth > camera.minZ) largest = Math.max(largest, (focal * mote.size) / depth);
+        }
+      });
+      for (let frame = 0; frame < 30; frame++) {
+        atmosphere.tick(0.016, true);
+        scene.render();
+      }
+      scene.onBeforeRenderObservable.remove(review);
+      expect(largest).toBeGreaterThan(0);
+      expect(largest).toBeLessThanOrEqual(DROP_SPAN * 720 + 1e-6);
+    } finally {
+      scene.dispose();
+      engine.dispose();
+    }
+  });
 });

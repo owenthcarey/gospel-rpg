@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A mote drifting past the lens stays a speck · 2026-12-15
+
+The rain's near-lens cap only covered rain and spray. Dust motes, pollen and insects float about the focus, and a close conversation shot can put the camera among them. A mote half a metre from the lens drew as a pale square over 50 px across. The cap now covers every ambient particle system, using the same 6% `DROP_SPAN`. None of those systems has a size gradient, which would set each size afresh before the frame is drawn. A new test in `tests/unit/atmosphere.test.ts` stands the camera 0.6 m inside the gathering house's motes. It holds that no mote draws larger than the cap and that no ambient system has a size gradient. Against the rain-only version the largest mote drew 52 px, past the 43 px cap. The quality-settings and foreground-rendering specs pass on both projects.
+
 ## A name reached by the keyboard frames its marker square · 2026-12-15
 
 Tabbing to a neighbour's name in the world (Leah at the roadside farm, v8-living-galilee-complete, 1280×800) showed their marker inside a smooth, anti-aliased gold circle. The base style rounded the marker's outline to 50%. Every other keyboard ring in the classic frame, on the stone tabs, compass and minimap, is a square pixel frame. The classic layer now sets the focused marker's radius to 0, so the name's marker is framed square in the same gold. The name above it keeps its black keyboard box. A new test in `tests/e2e/focus-ring.spec.ts` tabs to Leah and holds that the ring shows and its radius is 0. It fails with 50% on the previous stylesheet and passes on both projects.
