@@ -133,6 +133,16 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
   await page.locator('[data-action="journal-category"][data-value="memories"]').click();
   await expect(page.locator('.reference-tag').first()).toBeVisible();
   expect(await offGrid(page), 'memories').toEqual([]);
+  // The road's and the lake's clues, reviewed in the journal, read at the page's 16px.
+  for (const [fixture, clues] of [
+    ['v7-road-investigation', '.evidence-cards p'],
+    ['v9-crossing-evidence', '.crossing-observations p'],
+  ] as const) {
+    await open(page, fixture);
+    await page.getByRole('button', { name: 'Review the clues', exact: true }).click();
+    await expect(page.locator(clues).first()).toBeVisible();
+    expect(await offGrid(page), fixture).toEqual([]);
+  }
 });
 
 /**

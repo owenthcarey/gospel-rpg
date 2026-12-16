@@ -84,6 +84,14 @@
   font-size: 12px;
   line-height: 1.55;
 }
+/* The road's and the lake's clues, as the journal reviews them, set no size of their own and
+   took the page's 16px, which the pixel face blurs: they read in the cards' body print too. */
+:root .road-evidence p,
+:root .crossing-evidence p,
+:root .crossing-hints summary {
+  font-size: 12px;
+  line-height: 1.55;
+}
 :root .journey-overview > section > h3 {
   margin: 17px 0 9px;
   font-size: 18px;
@@ -390,6 +398,9 @@
 :root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
 :root[data-text-size='large'] .panel-body p.guide-lead,
+:root[data-text-size='large'] .road-evidence p,
+:root[data-text-size='large'] .crossing-evidence p,
+:root[data-text-size='large'] .crossing-hints summary,
 :root[data-text-size='large'] .directory-entry-copy > p,
 :root[data-text-size='large'] .soundtrack-note p,
 :root[data-text-size='large'] .soundtrack-note small,
