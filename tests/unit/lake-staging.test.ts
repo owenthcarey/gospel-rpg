@@ -272,6 +272,20 @@ describe('actual imported lake geometry', () => {
     expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
     region.dispose();
   });
+  /** Mark 4:36: other boats were also with him. They vanished as the view drew in to the waking. */
+  it('keeps the other boats on the water through every scene', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    const boats = [0, 1].map((i) => stage.getTransformNodeByName('other-small-boat-' + i)!);
+    for (const next of STORM_SCENES) {
+      for (const boat of boats) expect(boat.isEnabled(), next).toBe(true);
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    region.dispose();
+  });
   /** As the wind drops, the crews nearby put their oars out again rather than having them pop out. */
   it('swings the other crews’ oars out over the gunwales as the calm comes', async () => {
     let state = stormStart();

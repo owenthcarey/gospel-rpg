@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## In the storm, the other boats stay in sight at the waking · 2026-12-16
+
+Mark 4:36 says "other boats were also with him", and the storm account shows two of them riding out the squall nearby. Moving on to "Asleep on the cushion", both vanished at once, while the camera was still on the wider storm shot, and came back at "Peace! Be still!". They now stay on the water throughout. Once the view has drawn in on the stern, they sit at the edges of the desktop frame and out of the phone's frame. Checked in the browser at the scene change and in the waking shot on desktop and phone. A new lake-staging test requires both boats enabled in every one of the account's scenes. It fails on the previous code.
+
 ## In the storm, the other crews swing their oars out as the calm comes · 2026-12-16
 
 At "Peace! Be still!" the wind drops over three seconds, and the rowers in the two nearby boats go back to pulling for the far shore. Halfway through, their oars jumped from lying shipped along the thwarts straight into the rowlocks, the blades moving 2.6 m in one frame. Each oar now swings out over its gunwale into the rower's hands over the next 0.9 seconds, eased in and out, before the stroke picks up. Checked in the browser at four moments through the swing and once rowing. A new lake-staging test steps the command's clock through three seconds and allows no blade more than 0.3 m of movement in a twentieth of a second. It fails on the previous code.

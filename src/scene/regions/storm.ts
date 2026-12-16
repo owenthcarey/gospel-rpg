@@ -240,7 +240,6 @@ export class StormRegion implements RegionView {
     this.water.tick(this.time, this.reduced);
     this.water.setRipples([{ x: 0, z: 0, radius: 2.2, strength: 0.4 + rough * 0.5 }]);
     this.others.forEach((b, i) => {
-      b.root.setEnabled(id !== 'waking');
       // They ride the same swell, a beat apart from the teacher's boat and each other.
       const sway = this.reduced ? 0 : Math.sin(this.time * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
       b.root.position.y = -0.12 + sway;
