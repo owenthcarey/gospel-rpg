@@ -245,6 +245,35 @@ test('a small window held wide keeps the reading panel at the side, its Scriptur
   }
 });
 
+/** Inside the gathering house, the place line above the minimap sat on the compass's rim. */
+test('a long place line keeps clear of the compass below it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Small desktop windows');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v7-beyond-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('.time-of-day')).toHaveText(/Inside the gathering house/);
+  for (const [width, height] of [
+    [800, 600],
+    [760, 560],
+    [1000, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const gaps = await page.evaluate(() => {
+      const [line, compass, bar] = ['.time-of-day', '.minimap-compass', '.topbar'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return { above: compass!.top - line!.bottom, below: line!.top - bar!.bottom };
+    });
+    expect(gaps.above, `at ${width}×${height}`).toBeGreaterThanOrEqual(1);
+    expect(gaps.below, `at ${width}×${height}`).toBeGreaterThanOrEqual(6);
+  }
+});
+
 /** A tablet's hints beside the chat taught W A S D to a screen with no keys. */
 test('the hints beside the chat name keys only where there are keys', async ({
   page,

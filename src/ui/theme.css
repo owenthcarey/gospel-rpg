@@ -290,8 +290,9 @@
   font-style: normal;
   font-size: 12px;
 }
+/* Clear of the compass below it: at 77px a long place line ran its icon onto the compass's rim. */
 :root .time-of-day {
-  top: 77px;
+  top: 74px;
   right: 20px;
   font-family: var(--font-sans);
   font-style: normal;
