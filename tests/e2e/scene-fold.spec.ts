@@ -133,9 +133,48 @@ test('a conversation says when more of it waits below the fold', async ({ page }
   ]);
   expect(cueBox!.y).toBeGreaterThanOrEqual(speechBox!.y + speechBox!.height);
   expect(cueBox!.x + cueBox!.width).toBeLessThan(back!.x);
-  // Read to the foot, there is nothing more below.
-  await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
-  await expect(cue).toBeHidden();
+  // Read to the foot, there is nothing more below. On a slow machine the import notice can
+  // still be going: when it goes the speech takes back its room and more waits below again,
+  // so read to the foot until nothing moves. A scroll that changes nothing fires no event, so a
+  // cue left stale still fails here.
+  await expect
+    .poll(async () => {
+      await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+      return cue.isHidden();
+    })
+    .toBe(true);
+});
+
+/**
+ * Fitting a speech to its fold frees its height to measure it, and the browser clamped the scroll
+ * to the taller box. A reader who had come to the foot was left a few pixels above it after
+ * every refit (a notice going, the window changing size), still told that more waited below.
+ */
+test('a reader at the foot of a speech stays there as it is fitted again', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
+  await expect(cue).toBeVisible();
+  for (const height of [801, 806, 810, 777]) {
+    await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+    await page.setViewportSize({ width: 1280, height });
+    await expect
+      .poll(() =>
+        speech.evaluate((node) =>
+          Math.round(node.scrollHeight - node.clientHeight - node.scrollTop),
+        ),
+      )
+      .toBe(0);
+    await expect(cue).toBeHidden();
+  }
 });
 
 /** In a small window the journal stopped at a quest's buttons, with nothing to say it went on. */
@@ -149,8 +188,12 @@ test('the journal says when more of it waits below the fold', async ({ page }, i
   const reading = page.locator('#overlay > .panel > .panel-body');
   const cue = page.locator('#overlay > .panel > .panel-footer > .reading-more');
   await expect(cue).toBeVisible();
-  await reading.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
-  await expect(cue).toBeHidden();
+  await expect
+    .poll(async () => {
+      await reading.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+      return cue.isHidden();
+    })
+    .toBe(true);
 });
 
 /** In a small window the map's list of destinations ran out through the middle of an entry. */

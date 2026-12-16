@@ -69,6 +69,19 @@ function fromTop(
   };
 }
 
+/**
+ * Refits a scrolling element without losing the reader's place. Freeing its height to measure
+ * lets the browser clamp the scroll to the taller box, and shortening it again left a reader who
+ * had come to the foot a few pixels above it, still told that more waited below.
+ */
+function keepingPlace(element: HTMLElement, fit: () => void): void {
+  const top = element.scrollTop;
+  const atFoot = top > 0 && top + element.clientHeight >= element.scrollHeight - 1;
+  fit();
+  const place = atFoot ? element.scrollHeight - element.clientHeight : top;
+  if (Math.abs(element.scrollTop - place) >= 1) element.scrollTop = place;
+}
+
 /** Sets an element's height so its fold rises by `cut`, if that leaves it `minimum` tall. */
 function shorten(element: HTMLElement, cut: number, minimum: number): void {
   const height = element.offsetHeight - cut;
@@ -85,14 +98,16 @@ export function fitReadingFold(
   minimum = 60,
   cover?: HTMLElement | null,
 ): void {
-  reading.style.removeProperty('max-height');
-  if (reading.scrollHeight <= reading.clientHeight + 1) return;
-  const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
-  const covered = cover
-    ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
-    : Infinity;
-  const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
-  shorten(reading, foldCut(fold, lines), minimum);
+  keepingPlace(reading, () => {
+    reading.style.removeProperty('max-height');
+    if (reading.scrollHeight <= reading.clientHeight + 1) return;
+    const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
+    const covered = cover
+      ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
+      : Infinity;
+    const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
+    shorten(reading, foldCut(fold, lines), minimum);
+  });
 }
 
 /**
@@ -101,12 +116,14 @@ export function fitReadingFold(
  * measured as though it were scrolled to its start.
  */
 export function fitRowFold(list: HTMLElement, minimum = 60): void {
-  list.style.removeProperty('max-height');
-  if (list.scrollHeight <= list.clientHeight + 1) return;
-  const rows = [...list.children].flatMap((row) => {
-    const rect = row.getBoundingClientRect();
-    return rect.height ? [{ top: rect.top, bottom: rect.bottom }] : [];
+  keepingPlace(list, () => {
+    list.style.removeProperty('max-height');
+    if (list.scrollHeight <= list.clientHeight + 1) return;
+    const rows = [...list.children].flatMap((row) => {
+      const rect = row.getBoundingClientRect();
+      return rect.height ? [{ top: rect.top, bottom: rect.bottom }] : [];
+    });
+    const fold = list.clientTop + list.clientHeight;
+    shorten(list, foldCut(fold, fromTop(list, rows).boxes), minimum);
   });
-  const fold = list.clientTop + list.clientHeight;
-  shorten(list, foldCut(fold, fromTop(list, rows).boxes), minimum);
 }
