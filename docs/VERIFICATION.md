@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The chat line's help fits its row · 2026-12-15
+
+The controls guide's Enter row, written with the spoken colours and motions, was the only row to wrap to a second line, leaving "the world" alone beneath it. It also spelled "colour" where the rest of the interface writes "color", and its parenthesis read awkwardly. It now reads "Say something aloud; start with red: or wave: to color or move it" and fits one line in the 1280×800 desktop guide like its neighbours. Escape keeps its own row. The toolbar-fit, reading-escape, menu-notices, type-sizes and chat-say specs pass on desktop and mobile Chromium (36 tests).
+
 ## Water in the spring channel looks like water · 2026-12-15
 
 Travelling from the finished roadside farm to the Galilean road through the map showed the restored channel as a flat, near-white cyan. It read as a selection highlight laid over the stones, not water, and it clashed with the muted blue basin it fills. In `src/scene/actors/galilee.ts` the channel's material added a strong glow (#234f56) to a bright colour (#4a9fa5). Under the afternoon sun the two came to about (0.43, 0.93, 0.99). The colour is now #3f7f8c with only a faint glow (#0d1d21). Lit by sun and sky, that falls close to the lake's own shallows (#5c9ca8), matches the basin, and still stands clear of the pale channel stones. The same material serves the spring's pools and the farm's basins. The unit suite passes (2690 tests), and the Galilee and spring-inspection specs pass on desktop and mobile Chromium (16 tests).

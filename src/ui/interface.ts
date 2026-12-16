@@ -2435,11 +2435,7 @@ export class Interface {
       ['Rest tab', 'Save and return to the title', 'frame'],
       ['Settings', 'Music, sound, saved journeys and rest', 'compact'],
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
-      [
-        'Enter',
-        'Say something aloud in the chatbox (red:wave: and the like colour and move it); Escape returns to the world',
-        'desktop',
-      ],
+      ['Enter', 'Say something aloud; start with red: or wave: to color or move it', 'desktop'],
       [
         ['Click a person or object', 'Tap a person or object'],
         sailing
