@@ -26,6 +26,19 @@ import { Actor } from '../actors/actor';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
+/** Seconds the boats take to reach a scene's places, and then the four to walk ashore at its close. */
+const ENTRANCE = 4,
+  ASHORE = 2;
+/**
+ * Luke 5:11: brought to land, they leave everything. Each steps out of his own boat and stands
+ * on the sand beside it, the teacher and Simon by the first and the partners by the second.
+ */
+const ASHORE_AT: Record<string, readonly [number, number]> = {
+  jesus: [-12.4, 0.9],
+  simon: [-13.3, -0.3],
+  james: [-12.4, 5.9],
+  john: [-13.3, 4.9],
+};
 /** Disposable presentation region. No spatial player input, physics or quest rewards. */
 /** Where Jesus stands on the shore before he boards, and the crowd about him there. */
 const SHORE_TEACHER = [-12.3, 0, -2.4] as const;
@@ -250,7 +263,7 @@ export class LakeRegion implements RegionView {
     this.checkpoint = state.episode.checkpoint;
     this.dirty = true;
     this.current = lakeCompositions[state.episode.checkpoint];
-    this.entrance = this.reduced ? 4 : 0;
+    this.entrance = this.reduced ? ENTRANCE + ASHORE : 0;
     this.startingBoatPositions = this.boats.map((boat) => boat.root.position.clone());
     this.startCamera = {
       target: this.camera.target.clone(),
@@ -266,14 +279,14 @@ export class LakeRegion implements RegionView {
     this.actors.get('james')!.pose(this.current.partners);
     this.actors.get('john')!.pose(this.current.partners);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
-    if (!this.last || this.reduced) this.entrance = 4;
+    if (!this.last || this.reduced) this.entrance = ENTRANCE + ASHORE;
     this.positionScene(0);
   }
   private positionScene(dt: number): void {
     if (!this.current) return;
     const c = this.current;
-    this.entrance = Math.min(4, this.entrance + dt);
-    const linear = this.reduced ? 1 : this.entrance / 4;
+    this.entrance = Math.min(ENTRANCE + ASHORE, this.entrance + dt);
+    const linear = this.reduced ? 1 : Math.min(this.entrance / ENTRANCE, 1);
     const t = linear * linear * (3 - 2 * linear);
     const destinations = [c.boat, c.partner];
     this.boats.forEach((model, i) => {
@@ -315,7 +328,7 @@ export class LakeRegion implements RegionView {
       this.camera.alpha = c.alpha + Math.sin(this.time * 0.21) * drift;
       this.camera.beta = c.beta + Math.sin(this.time * 0.17 + 1.3) * drift * 0.5;
     }
-    this.stagePeople(t);
+    this.stagePeople(this.reduced ? 1 : Math.max(0, this.entrance - ENTRANCE) / ASHORE);
     const net = this.nets.get(c.net);
     if (net && c.net !== 'folded') {
       net.root.position.y = c.net === 'cast' ? 0.04 : 0.6;
@@ -378,12 +391,13 @@ export class LakeRegion implements RegionView {
       }
     });
   }
-  private stagePeople(transition: number): void {
+  /** `ashore` runs from 0, as the boats come to land, to 1 once the four stand on the sand. */
+  private stagePeople(ashore: number): void {
     const work = ['lowering', 'abundance', 'partners'].includes(this.checkpoint);
     for (const [id, actor] of this.actors) {
       const boatIndex = id === 'jesus' || id === 'simon' ? 0 : 1;
       const front = id === 'jesus' || id === 'james';
-      const returning = this.checkpoint === 'return' && (this.reduced || transition >= 0.8);
+      const returning = this.checkpoint === 'return' && ashore > 0;
       if (this.checkpoint === 'gathering' && id === 'jesus') {
         // Luke 5:1: he stands by the lake while the crowd presses on him; he boards next.
         actor.root.parent = null;
@@ -400,12 +414,23 @@ export class LakeRegion implements RegionView {
         );
         actor.face({ x: -11, z: id === 'simon' ? 0 : 4 });
       } else if (returning) {
+        // He steps out of his place in the hull, lying at the waterline, onto the sand beside
+        // it, rather than standing there all at once while the boats are still afloat.
+        const seat = Vector3.TransformCoordinates(
+          new Vector3(0, 0, front ? 1.05 : -0.65),
+          this.boats[boatIndex]!.root.computeWorldMatrix(true),
+        );
+        const [x, z] = ASHORE_AT[id]!;
         actor.root.parent = null;
         actor.root.scaling.setAll(1);
-        const index = ['jesus', 'simon', 'james', 'john'].indexOf(id);
-        actor.root.position.set(-12.3 - (index % 2) * 1.1, 0, -0.4 + Math.floor(index / 2) * 1.9);
-        actor.face({ x: -18, z: 3 });
-        actor.pose('Listen');
+        actor.root.position.set(seat.x + (x - seat.x) * ashore, 0, seat.z + (z - seat.z) * ashore);
+        if (ashore < 1) {
+          actor.face({ x, z });
+          actor.pose('Walk');
+        } else {
+          actor.face({ x: -18, z: 3 });
+          actor.pose('Listen');
+        }
       } else {
         actor.root.parent = this.boats[boatIndex]!.root;
         actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
@@ -495,7 +520,7 @@ export class LakeRegion implements RegionView {
     }
     this.extras.forEach((actor, i) => actor.root.setEnabled(settings.quality === 'high' || i < 4));
     if (this.reduced) {
-      this.entrance = 4;
+      this.entrance = ENTRANCE + ASHORE;
       this.positionScene(0);
       for (const actor of this.actors.values()) actor.tick(0, true);
     }

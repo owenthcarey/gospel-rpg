@@ -1259,4 +1259,52 @@ describe('Into the deep follows Luke’s order of places', () => {
       lake.dispose();
     }
   }, 15_000);
+
+  /**
+   * At the account's close the four stood on the sand all at once, four-fifths of the way through
+   * the boats' run in, while both hulls were still a metre and more out on the water.
+   */
+  it('brings the four ashore from their own boats once the boats come to land', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.renderFrame();
+      for (const id of SCENE_IDS.slice(0, -1))
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      lake.update(state);
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const four = ['jesus', 'simon', 'james', 'john'].map((id) =>
+        lake.scene.getTransformNodeByName('lake-' + id)!,
+      );
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      let last: Vector3[] | undefined;
+      for (let entrance = 0; entrance <= 6.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        for (const b of boats) b.computeWorldMatrix(true);
+        const now = four.map((n) => n.computeWorldMatrix(true) && n.getAbsolutePosition().clone());
+        // Rowed in, and still aboard until the hulls lie at the waterline.
+        if (entrance < 3.99) for (const n of four) expect(n.parent, `${entrance}`).not.toBeNull();
+        if (last && entrance > 3.99)
+          for (const [i, p] of now.entries())
+            expect(
+              Math.hypot(p.x - last[i]!.x, p.z - last[i]!.z),
+              `${four[i]!.name} at ${entrance.toFixed(2)}`,
+            ).toBeLessThan(0.12);
+        last = now;
+      }
+      // On the dry sand, each beside his own boat.
+      for (const [i, n] of four.entries()) {
+        expect(n.parent).toBeNull();
+        expect(n.position.x, n.name).toBeLessThan(-12);
+        expect(Math.abs(n.position.z - boats[i < 2 ? 0 : 1]!.position.z), n.name).toBeLessThan(1.6);
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
 });
