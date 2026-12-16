@@ -24,9 +24,11 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
       { asset: 'split_rock', x: -5, z: 3, scale: 1.8, interactionId: 'lake-split-rock' },
       { asset: 'cove_headland', x: 11, z: 7, scale: 1.3 },
       { asset: 'reed_bank', x: 21, z: -5, scale: 1.2, interactionId: 'lake-reeds' },
-      { asset: 'landing_pier', x: -20, z: -13, rotation: Math.PI / 2 },
-      { asset: 'landing_pier', x: 20, z: -12, rotation: -Math.PI / 2 },
-      { asset: 'landing_pier', x: 20, z: 17, rotation: -Math.PI / 2 },
+      // Each landing stage ends just short of the stern of the boat moored at its berth: the
+      // hull runs 2.54 m behind its centre and the stage 1.08 m out from its middle.
+      { asset: 'landing_pier', x: -20.65, z: -13, rotation: Math.PI / 2 },
+      { asset: 'landing_pier', x: 20.65, z: -12, rotation: -Math.PI / 2 },
+      { asset: 'landing_pier', x: 20.65, z: 17, rotation: -Math.PI / 2 },
       // Olives on the west shore and rocks on the east, clear of the house by Capernaum's
       // landing and the shelter by the cove's.
       ...[-19, -4, 8, 18].map((z) => ({ asset: 'olive' as const, x: -26, z, scale: 1.4 })),
