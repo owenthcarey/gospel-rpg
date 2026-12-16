@@ -2322,7 +2322,7 @@ export class Interface {
         this.panelShell(
           regions[state.region].title,
           'A NARRATED GOSPEL ACCOUNT',
-          '<p class="panel-lead">Your traveler waits while the narrated scenes tell the Gospel account. If you return to exploring, your place in the account is kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
+          '<p class="panel-lead guide-lead">Your traveler waits while the narrated scenes tell the Gospel account. If you return to exploring, your place in the account is kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
         ),
       );
       return;
@@ -2466,7 +2466,7 @@ export class Interface {
       this.panelShell(
         'Find your own pace',
         'A LITTLE GUIDANCE',
-        `<p class="panel-lead">Follow the story card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ` class="${only}-only"` : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
+        `<p class="panel-lead guide-lead">Follow the story card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ` class="${only}-only"` : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
       ),
     );
   }
@@ -2966,7 +2966,7 @@ export class Interface {
       this.panelShell(
         'Begin again?',
         'A NEW JOURNEY',
-        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots stay as they are. ${fromTitle ? 'To keep this journey, continue it and save it to a slot first.' : 'Save or export your current journey first if you want to keep it.'}</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
+        `<p class="panel-lead guide-lead">Starting again replaces your autosave. Your three manual save slots stay as they are. ${fromTitle ? 'To keep this journey, continue it and save it to a slot first.' : 'Save or export your current journey first if you want to keep it.'}</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
       ),
     );
   }

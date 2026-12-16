@@ -72,12 +72,14 @@
   font-size: 12px;
   margin: 0;
 }
-/* A notice in the overview, the map and journal directories' opening note and their entries read at
-   the body size of the overview's cards; the larger reading size is for conversation. */
+/* A notice in the overview, the map and journal directories' opening note and their entries, and
+   the plain guidance that opens the controls, replay, new-journey and waiting windows, read at the
+   body size of the overview's cards; the larger reading size is for conversation. */
 :root .journey-overview .overview-notice,
 :root .journey-overview .overview-notice p,
 :root .journey-overview .opportunity-list > p,
 :root .panel-body p.directory-lead,
+:root .panel-body p.guide-lead,
 :root .directory-entry-copy > p {
   font-size: 12px;
   line-height: 1.55;
@@ -387,6 +389,7 @@
 :root[data-text-size='large'] .journey-overview .overview-notice p,
 :root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
+:root[data-text-size='large'] .panel-body p.guide-lead,
 :root[data-text-size='large'] .directory-entry-copy > p,
 :root[data-text-size='large'] .soundtrack-note p,
 :root[data-text-size='large'] .soundtrack-note small,

@@ -76,7 +76,7 @@ export function homeContext(id: string, s: GameState): { title: string; body: st
 }
 export function replayLibrary(s: GameState): string {
   const ordinaryScene = isPresenting(s) && !s.connection.replay;
-  return `<p class="panel-lead">Revisit completed Gospel accounts. Your reflections, journal and ordinary journey stay as you left them.</p>${ordinaryScene ? '<p class="held-notice">Return from the current Gospel account before starting a replay. Your unread place will be kept.</p>' : ''}<div class="replay-library">${ACCOUNTS.map(
+  return `<p class="panel-lead guide-lead">Revisit completed Gospel accounts. Your reflections, journal and ordinary journey stay as you left them.</p>${ordinaryScene ? '<p class="held-notice">Return from the current Gospel account before starting a replay. Your unread place will be kept.</p>' : ''}<div class="replay-library">${ACCOUNTS.map(
     (id) => {
       const account = accounts[id],
         complete = account.complete(s);

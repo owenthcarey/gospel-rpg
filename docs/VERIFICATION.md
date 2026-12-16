@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The guidance that opens a window reads in the panel's small print · 2026-12-15
+
+The map and journal directories' opening notes were brought down to the 12px body size long ago: the larger reading size is for conversation. Four plain notes of guidance still used the 18px reading lead, over panels otherwise set at 12px:
+
+- Controls & how to play ("Follow the story card…"), above rows of 12px keys
+- the Gospel scene library ("Revisit completed Gospel accounts…")
+- Begin again? ("Starting again replaces your autosave…")
+- the waiting note shown while a Gospel account is narrated
+
+They now carry a `guide-lead` class, read at 12px with the directory notes, and at 18px when Reading size is Large. The first type-sizes test now opens Controls & how to play too and requires the note to match the journal's body size. The type-sizes, connection, connection-render and menu-notices specs pass on desktop and mobile Chromium.
+
 ## The neighbors who sit in the crowded house sit on a bench · 2026-12-15
 
 In Through the roof, two of the house's neighbors (`neighbor-0`, `neighbor-1`, by the left wall) play the Sit clip through the whole account. Nothing was under them: their skirts stood straight out from their laps as flat slabs over bare floor, with no feet beneath, in every scene from the waiting room to "He arose". The scene's assets had listed `bench` since the chapter was added, but none was ever placed. A bench now stands along the wall at (−3.5, −1.25), turned to run along it. The two sit on it with their hips lifted 0.08, as the cove's resting company sits on its bench, looking straight into the room. Their feet now show beneath their hems. A new presence test, "seats the neighbors who sit on a bench, not on the bare floor", requires every seated person in the room to be over the bench's seat at that height. It fails on the previous scene. The roof's other presence, scenery-examine, crowd-dress and lowered-mat tests pass.

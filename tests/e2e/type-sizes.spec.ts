@@ -36,6 +36,12 @@ test('the journal and map keep their body text at one size', async ({ page }) =>
   await page.locator('.toolbar [data-action="map"]').click();
   await expect(page.locator('p.directory-lead')).toBeVisible();
   expect(await sizes(page, 'p.directory-lead')).toEqual(body);
+  // The controls' opening guidance read at 18px over rows of 12px keys.
+  await page.keyboard.press('Escape');
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('#overlay [data-action="help"]').click();
+  await expect(page.locator('.controls-list')).toBeVisible();
+  expect(await sizes(page, '.panel-body p.guide-lead')).toEqual(body);
 });
 
 /**
