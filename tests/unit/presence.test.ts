@@ -620,13 +620,30 @@ describe('scene-owned presence', () => {
           draw(100);
           draw(100);
           expect(view.time).toBeGreaterThan(1.4);
-          expect(view.time).toBeLessThan(2.1);
-          expect(patient.playback.clip).toBe('Idle');
+          expect(view.time).toBeLessThan(2);
+          // Mark 2:12: he stoops to take up the mat where it lies.
+          expect(patient.playback.clip).toBe('PickUp');
           expect(patient.root.position.z).toBe(0);
           expect(view.mat.root.isEnabled()).toBe(true);
           expect(view.rolled.root.isEnabled()).toBe(false);
-          for (let frame = 0; frame < 8; frame++) draw(100);
-          expect(view.time).toBeGreaterThan(2.1);
+          for (let frame = 0; frame < 6; frame++) draw(100);
+          expect(view.time).toBeGreaterThan(2);
+          expect(view.time).toBeLessThan(2.6);
+          // Rolled up in his hands from the lowest point, below the carrying height.
+          expect(patient.playback.clip).toBe('PickUp');
+          expect(patient.root.position.z).toBe(0);
+          expect(view.mat.root.isEnabled()).toBe(false);
+          expect(view.rolled.root.isEnabled()).toBe(true);
+          const socket = patient.model.socket('carry_socket');
+          expect(view.rolled.root.getAbsolutePosition().y).toBeLessThan(
+            socket.getAbsolutePosition().y - 0.05,
+          );
+          for (let frame = 0; frame < 6; frame++) draw(100);
+          expect(view.time).toBeGreaterThan(2.6);
+          expect(view.rolled.root.getAbsolutePosition().y).toBeCloseTo(
+            socket.getAbsolutePosition().y,
+            5,
+          );
           expect(patient.playback.clip).toBe('MatCarry');
           expect(patient.playback.frame).toBeGreaterThan(0);
           expect(patient.root.position.z).toBeLessThan(0);
@@ -1135,8 +1152,8 @@ describe('the roof account’s doorway', () => {
         roof.update(state);
         expect(state.campaign.roof.checkpoint).toBe(checkpoint);
         if (checkpoint === 'rise') {
-          // They are still about the door as he rises, and step aside before he sets out for
-          // it at 2.1 s, rather than standing elsewhere the moment the shot begins to change.
+          // They are still about the door as he rises, and step aside while he stoops for his
+          // mat, before he sets out at 2.6 s, rather than standing elsewhere at once.
           expect(where().some((p) => Math.abs(p.x) < 1)).toBe(true);
           const staged = roof as unknown as { time: number; compose(dt: number): void };
           staged.time = 2.1;
@@ -1176,6 +1193,30 @@ describe('the roof account’s doorway', () => {
     }
   });
 
+  /**
+   * Up onto the opened roof and back down into the room the camera eased for 2.4 s, while
+   * the roof and the bearers on it appeared or vanished in its first frame.
+   */
+  it('cuts, rather than eases, between the room and the roof', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      const shots = (roof as unknown as { shots: { moving: boolean } }).shots;
+      for (const checkpoint of ROOF_SCENES.slice(0, -1)) {
+        state = transition(state, { type: 'roof-next', checkpoint });
+        roof.update(state);
+        const next = state.campaign.roof.checkpoint!;
+        const place = checkpoint === 'roof' || next === 'roof';
+        expect(shots.moving, `${checkpoint} to ${next}`).toBe(!place);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
   it('seats the neighbors who sit on a bench, not on the bare floor', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;

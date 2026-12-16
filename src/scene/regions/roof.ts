@@ -6,6 +6,7 @@ import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { environmentFor } from '../../content/environment';
 import { Scene } from '@babylonjs/core/scene';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Engine } from '@babylonjs/core/Engines/engine';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3, Quaternion } from '@babylonjs/core/Maths/math.vector';
@@ -44,6 +45,12 @@ const DOORWAY_CROWD: readonly (readonly [number, number])[] = [
 ];
 /** Seconds the doorway crowd takes to step aside as the man rises. */
 const PARTING = 1.5;
+/**
+ * Mark 2:12: he arose, and immediately took up the mat. Standing by 1.4 s, he stoops for it
+ * over the 1.2 s pick-up, rolled up in his hands from its lowest point, and goes out after.
+ */
+const STOOP = 1.4,
+  STOOPED = 1.2;
 const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
   [1.4, -5.2],
   [-1.4, -4.4],
@@ -111,6 +118,8 @@ export class RoofRegion implements RegionView {
   private actors = new Map<string, Actor>();
   private mat!: Model;
   private rolled!: Model;
+  /** Set by a change of place, for the next composition's shot only. */
+  private cut = false;
   private roof!: Model;
   private ropes: Mesh[] = [];
   private state: GameState;
@@ -261,7 +270,12 @@ export class RoofRegion implements RegionView {
     await this.scene.whenReadyAsync();
   }
   update(state: GameState): void {
-    const changed = this.state.campaign.roof.checkpoint !== state.campaign.roof.checkpoint;
+    const from = this.state.campaign.roof.checkpoint ?? 'house',
+      to = state.campaign.roof.checkpoint ?? 'house';
+    const changed = from !== to;
+    // Up onto the roof and back down are changes of place, not of view: the shot cuts, rather
+    // than easing across while the opened roof and the bearers on it appear or vanish.
+    this.cut = changed && compositions[from].roof !== compositions[to].roof;
     this.state = structuredClone(state);
     if (changed) this.time = 0;
     this.compose(0);
@@ -284,15 +298,18 @@ export class RoofRegion implements RegionView {
         this.readingBounds,
       ),
       {
-        instant: !this.composed || this.reduced,
+        instant: !this.composed || this.reduced || this.cut,
       },
     );
     this.composed = true;
+    this.cut = false;
     this.roof?.root.setEnabled(c.roof);
     const lowering = id === 'roof';
     const before = id === 'house' || id === 'bearers';
     const rising = id === 'rise';
-    const gathered = id === 'amazement' || (rising && (this.reduced || this.time > 2.1));
+    const stoop = rising && !this.reduced ? (this.time - STOOP) / STOOPED : 1;
+    const gathered = id === 'amazement' || (rising && stoop >= 0.5);
+    const leaving = id === 'amazement' || (rising && stoop >= 1);
     const height = lowering
       ? this.reduced
         ? 0.16
@@ -324,19 +341,25 @@ export class RoofRegion implements RegionView {
         clip = ['forgiven', 'authority', 'rise'].includes(id) ? 'Gesture' : 'Idle';
       if (name === 'patient') {
         actor.root.setEnabled(id !== 'house');
-        const leaving = gathered;
-        const out = id === 'amazement' ? 7.5 : Math.min(Math.max(this.time - 2.1, 0) * 0.9, 7.5);
+        const out =
+          id === 'amazement' ? 7.5 : Math.min(Math.max(this.time - STOOP - STOOPED, 0) * 0.9, 7.5);
         actor.root.position.set(
           before ? -2 : 0,
           rising || id === 'amazement' ? 0 : height,
           before ? -7 : leaving ? -out : 0,
         );
         actor.root.rotation.y = leaving ? Math.PI : 0;
-        clip = gathered
-          ? 'MatCarry'
-          : rising && (this.reduced || this.time > 1.4)
-            ? 'Idle'
-            : c.patient;
+        clip = leaving ? 'MatCarry' : rising && stoop >= 0 ? 'PickUp' : c.patient;
+        // From the lowest point of his stoop the rolled mat rises in his hands, rather than
+        // waiting at chest height while he reaches for the floor.
+        const reach = clip === 'PickUp' ? Math.sin(Math.PI * stoop) ** 2 : 0;
+        this.rolled.root.position.set(0, 0, 0);
+        if (reach > 0) {
+          const socket = this.rolled.root.parent as TransformNode;
+          socket.computeWorldMatrix(true);
+          const held = socket.getAbsolutePosition().subtract(new Vector3(0, 0.5 * reach, 0));
+          this.rolled.root.setAbsolutePosition(held);
+        }
       }
       if (name.startsWith('bearer-')) {
         actor.root.setEnabled(id !== 'house');
