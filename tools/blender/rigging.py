@@ -244,7 +244,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_right"].rotation_euler.z = -2.6 * up
             for side, sign in [("left", 1), ("right", -1)]:
                 p["forearm_" + side].rotation_euler.z = sign * .25 * up * (1 - hop)
-            p["head"].rotation_euler.x = .12 * up
+            # The head lifts to look up as the arms go up.
+            p["head"].rotation_euler.x = -.12 * up
             for side in ("left", "right"):
                 p["leg_" + side].rotation_euler.x = .25 * hop
         if clip == "Clap":
@@ -268,7 +269,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_left"].rotation_euler.x = -.32 * hold
             p["arm_left"].rotation_euler.z = -.18 * hold
             p["forearm_left"].rotation_euler.x = -1.35 * hold
-            p["head"].rotation_euler.x = -.1 * hold
+            p["head"].rotation_euler.x = .1 * hold
             p["head"].rotation_euler.z = .1 * hold
         if clip == "Shrug":
             # Open palms turned outward at the hips, with a tilt of the head.
