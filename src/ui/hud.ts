@@ -107,6 +107,14 @@ export const TOAST_ICONS: Record<ToastKind, string> = {
   warning: 'warning',
   save: 'save',
 };
+/**
+ * How long a notice stays up: long enough to read at an unhurried 230 words a minute, and never
+ * less than the short notice's 4.8 s. The chatbox and message log keep every line besides.
+ */
+export function noticeTime(message: string): number {
+  const words = message.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(4800, 1000 + words * 260);
+}
 /** Infer a notice's kind from its text when the caller does not say. */
 export function toastKind(message: string): ToastKind {
   const text = message.toLowerCase();

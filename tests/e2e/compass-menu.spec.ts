@@ -153,12 +153,12 @@ test('an open menu stands over a notice', async ({ page, isMobile }) => {
   await dismiss(page);
   const notice = page.locator('#toast:not([hidden])');
   await expect(notice).toBeHidden({ timeout: 10_000 });
-  // A notice leaves after 4.8 s, and a slow runner can take longer than that to open the menu
+  // A notice leaves after 4.8 s or more, and a slow runner can take longer than that to open the menu
   // across it; this test is about which stands on top, so the notice stays a minute here.
   await page.evaluate(() => {
     const later = window.setTimeout.bind(window);
     window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
-      later(handler, delay === 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+      later(handler, (delay ?? 0) >= 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
   });
   // Hands full with the jug, a wave answers with a notice, fresh for the menu to open across.
   await page.locator('.toolbar [data-action="emotes"]').click();

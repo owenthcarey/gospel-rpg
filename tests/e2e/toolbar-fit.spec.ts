@@ -138,7 +138,7 @@ test('a notice in a small window stands over the walk bar, clear of the top bar'
   await page.evaluate(() => {
     const later = window.setTimeout.bind(window);
     window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
-      later(handler, delay === 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+      later(handler, (delay ?? 0) >= 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
   });
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
@@ -209,7 +209,7 @@ test('a small window held wide keeps the reading panel at the side, its Scriptur
   await page.evaluate(() => {
     const later = window.setTimeout.bind(window);
     window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
-      later(handler, delay === 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+      later(handler, (delay ?? 0) >= 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
   });
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const save = readFileSync('tests/fixtures/saves/v9-storm-waking.json', 'utf8');

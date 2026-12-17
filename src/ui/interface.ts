@@ -104,6 +104,7 @@ import {
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
+  noticeTime,
   sharesSpot,
   toastKind,
   TOAST_ICONS,
@@ -1165,7 +1166,7 @@ export class Interface {
         this.toastNode.hidden = true;
         this.clearQuestNoticeSpace();
       }
-    }, 4800);
+    }, noticeTime(message));
   }
   /**
    * Examine reads in the chatbox alone where the classic frame shows one, as it does in the

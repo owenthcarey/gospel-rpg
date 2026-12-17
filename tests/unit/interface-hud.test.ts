@@ -9,6 +9,7 @@ import {
   labelExpanded,
   labelPlacementPriority,
   labelPriority,
+  noticeTime,
   SHARED_SPOT,
   sharesSpot,
   toastKind,
@@ -23,6 +24,8 @@ import {
   type ColdOpenState,
 } from '../../src/ui/cinematic';
 import { openingCards } from '../../src/content/opening';
+import { examinations } from '../../src/content/examine';
+import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
 import { logoMark } from '../../src/ui/logo';
 import { worldAction } from '../../src/content/campaign/actions';
@@ -216,5 +219,26 @@ describe('A person beside a place of the same spot', () => {
     expect(readFileSync('src/ui/interface.ts', 'utf8')).toContain(
       'nearbyPeople.some((person) => sharesSpot(person, point))',
     );
+  });
+});
+
+describe('notice timing', () => {
+  /**
+   * A phone shows Examine as a notice. Every notice once left after 4.8 s, short of the second
+   * it takes to see one appear and the time to read Simon's 17 words.
+   */
+  it('holds each examine text for a glance and a read at 240 words a minute', () => {
+    const texts = [
+      ...Object.entries(examinations),
+      ...Object.entries(sceneryExaminations).map(([id, e]) => [id, e!.text] as const),
+    ];
+    for (const [id, text] of texts) {
+      const words = text.split(/\s+/).length;
+      expect(noticeTime(text), id).toBeGreaterThanOrEqual(1000 + words * 250);
+    }
+  });
+  it('keeps a short notice at its familiar 4.8 s', () => {
+    expect(noticeTime('Your hands are full.')).toBe(4800);
+    expect(noticeTime('')).toBe(4800);
   });
 });
