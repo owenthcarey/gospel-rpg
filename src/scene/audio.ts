@@ -121,7 +121,7 @@ export class GameAudio {
     this.region = state.region;
     this.presenting = isPresenting(state);
     if (this.cue.ambience !== next.ambience) {
-      this.soundscape?.select(next.ambience);
+      this.soundscape?.select(next.ambience, next.ambienceTiming);
       // Arriving somewhere new, its birds begin again after a while, and are not the last
       // place's birds over again.
       this.birdsHeard = 0;

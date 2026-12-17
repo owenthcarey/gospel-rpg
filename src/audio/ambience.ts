@@ -1,4 +1,4 @@
-import type { Soundscape } from './types';
+import type { AmbienceTiming, Soundscape } from './types';
 import { noiseBuffer } from './synth';
 interface Texture {
   low: number;
@@ -45,14 +45,24 @@ export class AmbiencePlayer {
     this.source.start();
     this.swell.start();
   }
-  select(id: Soundscape): void {
+  /** Glides to a soundscape, by default over about two seconds from now. */
+  select(id: Soundscape, timing?: AmbienceTiming): void {
     const texture = textures[id],
-      now = this.context.currentTime;
-    this.low.frequency.setTargetAtTime(texture.low, now, 0.65);
-    this.high.frequency.setTargetAtTime(texture.high, now, 0.65);
-    this.gain.gain.setTargetAtTime(texture.level, now, 0.65);
-    this.depth.gain.setTargetAtTime(texture.depth, now, 0.65);
-    this.swell.frequency.setTargetAtTime(texture.pace, now, 0.65);
+      now = this.context.currentTime,
+      start = now + Math.max(0, timing?.after ?? 0),
+      // A target is all but reached after three time constants.
+      constant = timing ? Math.max(0.05, timing.over / 3) : 0.65;
+    for (const [param, value] of [
+      [this.low.frequency, texture.low],
+      [this.high.frequency, texture.high],
+      [this.gain.gain, texture.level],
+      [this.depth.gain, texture.depth],
+      [this.swell.frequency, texture.pace],
+    ] as const) {
+      // A change still waiting from an earlier scene gives way to this one.
+      param.cancelScheduledValues(now);
+      param.setTargetAtTime(value, start, constant);
+    }
   }
   dispose(): void {
     this.source.stop();

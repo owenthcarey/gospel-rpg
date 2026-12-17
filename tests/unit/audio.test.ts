@@ -7,6 +7,8 @@ import { parseSettings } from '../../src/persistence/schema';
 import { arrange, midi, type Composition } from '../../src/content/audio/score';
 import { feedbackForEvent } from '../../src/content/audio/feedback';
 import { soundEffects } from '../../src/content/audio/effects';
+import { AmbiencePlayer } from '../../src/audio/ambience';
+import { STORM_TIMING } from '../../src/content/lake/storm-timing';
 
 describe('original soundtrack', () => {
   it('ships complete, distinct, playable arrangements with no notes beyond the loop', () => {
@@ -62,9 +64,9 @@ describe('music direction', () => {
     const state = newGame();
     state.region = 'storm-account';
     state.lake.chapter.checkpoint = 'storm';
-    expect(cueForState(state)).toEqual({ track: 'gathering-wind', ambience: 'storm' });
+    expect(cueForState(state)).toMatchObject({ track: 'gathering-wind', ambience: 'storm' });
     state.lake.chapter.checkpoint = 'command';
-    expect(cueForState(state)).toEqual({ track: 'a-great-calm', ambience: 'lake' });
+    expect(cueForState(state)).toMatchObject({ track: 'a-great-calm', ambience: 'lake' });
     state.region = 'capernaum';
     state.connection.replay = { account: 'storm', checkpoint: 'waking' };
     const before = structuredClone(state);
@@ -72,6 +74,59 @@ describe('music direction', () => {
     expect(state).toEqual(before);
     state.connection.replay = null;
     expect(cueForState(state).track).toBe('first-light');
+  });
+  /** Mark 4:37–39: the wind is heard to rise with the squall and to cease at his word, not before. */
+  it('times the storm account’s wind to its picture', () => {
+    const state = newGame();
+    state.region = 'storm-account';
+    state.lake.chapter.checkpoint = 'storm';
+    expect(cueForState(state).ambienceTiming).toEqual({ after: 0, over: STORM_TIMING.squall });
+    state.lake.chapter.checkpoint = 'command';
+    expect(cueForState(state).ambienceTiming).toEqual({
+      after: STORM_TIMING.rise,
+      over: STORM_TIMING.calm,
+    });
+    // The soundscape holds until then, and has all but settled when the picture has.
+    const calls: { value: number; start: number; constant: number }[] = [];
+    const cancelled: number[] = [];
+    const param = () => ({
+      value: 0,
+      setTargetAtTime: (value: number, start: number, constant: number) =>
+        calls.push({ value, start, constant }),
+      cancelScheduledValues: (time: number) => cancelled.push(time),
+    });
+    const node = () => ({
+      frequency: param(),
+      gain: param(),
+      connect: (next: unknown) => next,
+      start: () => undefined,
+    });
+    const context = {
+      currentTime: 10,
+      sampleRate: 8000,
+      createBuffer: (_: number, length: number) => ({
+        getChannelData: () => new Float32Array(length),
+      }),
+      createBufferSource: () => ({ ...node(), loop: false, buffer: null }),
+      createBiquadFilter: () => ({ ...node(), type: '' }),
+      createGain: node,
+      createOscillator: node,
+    } as unknown as AudioContext;
+    const player = new AmbiencePlayer(context, node() as unknown as AudioNode);
+    player.select('lake', cueForState(state).ambienceTiming);
+    expect(calls).toHaveLength(5);
+    for (const call of calls) {
+      expect(call.start).toBeCloseTo(10 + STORM_TIMING.rise);
+      expect(Math.exp(-STORM_TIMING.calm / call.constant)).toBeLessThan(0.06);
+    }
+    expect(cancelled.every((time) => time === 10)).toBe(true);
+    // Elsewhere a soundscape changes at once, over about two seconds.
+    calls.length = 0;
+    player.select('village');
+    for (const call of calls) {
+      expect(call.start).toBe(10);
+      expect(call.constant).toBeCloseTo(0.65);
+    }
   });
   it('keeps restored Nain hopeful through its final scene', () => {
     const state = newGame();

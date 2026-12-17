@@ -1,4 +1,5 @@
 import type { ScreenRect } from '../../game/presence';
+import { STORM_TIMING } from '../../content/lake/storm-timing';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector } from '../presentation/shots';
 import { WaterPresentation } from '../presentation/water';
@@ -34,7 +35,7 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'villager',
 ];
 /** Seconds Jesus takes to rise from the cushion as he speaks the command. */
-const RISE = 1.2;
+const RISE = STORM_TIMING.rise;
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
   readonly scene: Scene;
@@ -176,8 +177,9 @@ export class StormRegion implements RegionView {
     // Mark 4:37: a great windstorm arose. Moving on from the crossing, it builds over three
     // seconds. Mark 4:39: it ceases at his word, once he has risen and rebuked it, and lifts the
     // same way.
-    const building = this.squall && !this.reduced ? Math.min(this.time / 3, 1) : 1;
-    const ceasing = Math.min(Math.max((this.time - RISE) / 3, 0), 1);
+    const building =
+      this.squall && !this.reduced ? Math.min(this.time / STORM_TIMING.squall, 1) : 1;
+    const ceasing = Math.min(Math.max((this.time - RISE) / STORM_TIMING.calm, 0), 1);
     const rough = ['storm', 'waking'].includes(id)
       ? id === 'storm'
         ? building * building * (3 - 2 * building)
