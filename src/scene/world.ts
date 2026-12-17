@@ -194,6 +194,10 @@ export interface ScreenLabel {
   x: number;
   y: number;
   visible: boolean;
+  /** A standing person's feet on the page, below `y`, their head-high point. */
+  feet?: number;
+  /** Placed under the feet, its name below and its arrow pointing up at them. */
+  below?: boolean;
 }
 
 function groundStyle(region: string): GroundStyle {
@@ -2184,17 +2188,19 @@ export class World {
       const ground = groundHeight(this.state.region, p);
       // A thing lying low, a cloth or a brace on the floor, carries its name just over itself.
       const low = !anchor && p.kind !== 'person' ? this.labelTop(p) : undefined;
-      const v = Vector3.Project(
-        new Vector3(
-          anchor?.x ?? p.x,
-          low !== undefined
-            ? Math.min(ground + 1.9, low + 0.3)
-            : (anchor?.y ?? ground) + (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
-          anchor?.z ?? p.z,
-        ),
-        Matrix.Identity(),
-        this.scene.getTransformMatrix(),
-        this.camera.viewport.toGlobal(width, height),
+      const project = (y: number) =>
+        Vector3.Project(
+          new Vector3(anchor?.x ?? p.x, y, anchor?.z ?? p.z),
+          Matrix.Identity(),
+          this.scene.getTransformMatrix(),
+          this.camera.viewport.toGlobal(width, height),
+        );
+      // A person standing on the ground: where the feet are, for a name with no room above.
+      const feet = p.kind === 'person' && !anchor ? project(ground) : undefined;
+      const v = project(
+        low !== undefined
+          ? Math.min(ground + 1.9, low + 0.3)
+          : (anchor?.y ?? ground) + (seatedHead ? 0.78 : p.kind === 'person' ? 2.18 : 1.9),
       );
       return {
         id: p.id,
@@ -2202,6 +2208,7 @@ export class World {
           ? Math.max(95, Math.min(rect.width - 95, (v.x / width) * rect.width))
           : (v.x / width) * rect.width,
         y: (v.y / height) * rect.height,
+        ...(feet && feet.z > 0 && feet.z < 1 ? { feet: (feet.y / height) * rect.height } : {}),
         visible:
           v.z > 0 &&
           v.z < 1 &&

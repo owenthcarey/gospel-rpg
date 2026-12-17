@@ -1069,6 +1069,7 @@ export class Interface {
       const node = this.labelNodes.get(label.id);
       if (!node) continue;
       node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
+      node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
     this.voiceAnimals();
@@ -1479,7 +1480,14 @@ export class Interface {
     });
     host.append(menu);
     const size = menu.getBoundingClientRect();
-    const { x: left, y: top } = menuPosition(x, y, size.width, size.height, innerWidth, innerHeight);
+    const { x: left, y: top } = menuPosition(
+      x,
+      y,
+      size.width,
+      size.height,
+      innerWidth,
+      innerHeight,
+    );
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);
@@ -1589,7 +1597,7 @@ export class Interface {
   }
   /** Neighbors nearby remark now and then above their names while the traveler explores. */
   private speakOverhead(
-    placed: readonly { id: string; x: number; y: number; visible: boolean }[],
+    placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     states: ReadonlyMap<string, LabelState>,
     reserved: readonly LabelBox[] = [],
   ): void {
@@ -1617,7 +1625,7 @@ export class Interface {
   }
   /** Each remark stands just above its speaker's name, stepping aside from the panels. */
   private placeRemarks(
-    placed: readonly { id: string; x: number; y: number; visible: boolean }[],
+    placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     reserved: readonly LabelBox[],
   ): void {
     for (const line of this.remarkLines) {
@@ -1639,7 +1647,8 @@ export class Interface {
         size = { width: node.offsetWidth, height: node.offsetHeight };
         this.overheadSizes.set(node, size);
       }
-      const foot = label.y - anchor.offsetHeight - 2;
+      // A name standing under the feet carries the remark beneath it, clear of the figure.
+      const foot = label.below ? label.y + size.height + 2 : label.y - anchor.offsetHeight - 2;
       // A remark that would run under a panel steps aside to be read whole, as names do.
       const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
       node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;

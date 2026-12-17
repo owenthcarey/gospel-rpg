@@ -1894,6 +1894,13 @@
   }
 }
 
+/* A name with no room over its person's head stands under the feet, its arrow turned to point
+   up at them, rather than lying across the figure it names. */
+:root #ui .world-label.label-below .label-symbol {
+  order: -1;
+  scale: 1 -1;
+}
+
 /* Travel shows the classic loading notice in the corner of the classic frame. */
 :root .veil-loading {
   display: none;

@@ -91,7 +91,7 @@ export function arrangeLabels(
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
       const fit = (avoid: readonly LabelBox[]): boolean => {
         const blocked = [...occupied, ...avoid];
-        const place = (y: number): boolean => {
+        const place = (y: number, below = false): boolean => {
           const box = {
             left: x - label.width / 2,
             right: x + label.width / 2,
@@ -100,7 +100,7 @@ export function arrangeLabels(
           };
           if (box.top < 8 || box.bottom > height - 8 || blocked.some((r) => overlaps(r, box)))
             return false;
-          placement = { id: label.id, x, y, visible: true };
+          placement = { id: label.id, x, y, visible: true, ...(below ? { below } : {}) };
           occupied.push(box);
           return true;
         };
@@ -116,11 +116,26 @@ export function arrangeLabels(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
           if (place(y)) return true;
-        return false;
+        // With no room over the head, a person's name stands at the feet, pointing up at them.
+        return body.length > 0 && place(label.feet! + 6 + label.height, true);
       };
+      // A person's own figure, from the crown (about 1.8 m of the 2.18 m point) to the feet,
+      // which their name and arrow would hide from the very tap that finds them.
+      const tall = label.feet === undefined ? 0 : label.feet - label.y,
+        body: LabelBox[] =
+          tall > 8
+            ? [
+                {
+                  left: label.x - tall * 0.12,
+                  right: label.x + tall * 0.12,
+                  top: label.y + tall * 0.17,
+                  bottom: label.feet!,
+                },
+              ]
+            : [];
       const lines = giveWay.filter(({ owner }) => owner !== label.id),
         kept = label.focused ? [] : lines,
-        preferred = label.focused ? [...preferClear, ...lines] : preferClear;
+        preferred = [...body, ...(label.focused ? [...preferClear, ...lines] : preferClear)];
       if (!fit([...kept, ...preferred]) && preferred.length) fit(kept);
     }
     result.set(label.id, placement);
