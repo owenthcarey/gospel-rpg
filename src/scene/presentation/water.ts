@@ -36,6 +36,8 @@ precision highp float;
 uniform vec3 deepColor;
 uniform vec3 shallowColor;
 uniform vec3 foamColor;
+uniform vec3 strokeColor;
+uniform float strokeStrength;
 uniform vec3 fogColor;
 uniform float fogDensity;
 uniform vec3 cameraPosition;
@@ -89,7 +91,7 @@ void main(void) {
   vec2 cell = floor(vec2(strokes.x, phase));
   float line = step(0.91, fract(phase)) * step(0.16, fract(strokes.x)) * step(fract(strokes.x), 0.7);
   line *= step(0.68, hash(cell)) * (1.0 - smoothstep(35.0, 80.0, eye));
-  color = mix(color, shallowColor, line * 0.22 * (1.0 - storm * 0.4));
+  color = mix(color, strokeColor, line * strokeStrength * (1.0 - storm * 0.4));
   // Cream-colored foam at the bank and around active hulls: one flat band, like the water's
   // own bands, that laps in and out. Broken into squares it read as stray tiles at the shore.
   float lap = sin(t * 0.85 - d * 3.5) * 0.5 + 0.5;
@@ -144,6 +146,18 @@ export function waterLight(profile: EnvironmentProfile | undefined): Color3 {
     channel(sun.g, reference.g),
     channel(sun.b, reference.b),
   );
+}
+/**
+ * How much of a low sun's glow the painted ripple strokes catch (0–1), and its colour: none by
+ * day, a warm sheen of strokes across an evening or dawn lake. Still strokes, never a sun path.
+ */
+export function waterGlow(profile: EnvironmentProfile | undefined): {
+  amount: number;
+  color: Color3;
+} {
+  if (!profile) return { amount: 0, color: Color3.White() };
+  const amount = Math.min(1, Math.max(0, (0.5 - profile.sun.elevation) / 0.35));
+  return { amount, color: Color3.FromHexString(profile.sky.glow) };
 }
 export class WaterPresentation {
   readonly mesh: Mesh;
@@ -213,6 +227,8 @@ export class WaterPresentation {
           'deepColor',
           'shallowColor',
           'foamColor',
+          'strokeColor',
+          'strokeStrength',
           'fogColor',
           'fogDensity',
           'linearOutput',
@@ -271,7 +287,11 @@ export class WaterPresentation {
         light,
       );
     m.setColor3('deepColor', lit('#346c95', '#2e475b'));
-    m.setColor3('shallowColor', lit('#5c9ca8', '#537782'));
+    const shallow = lit('#5c9ca8', '#537782');
+    m.setColor3('shallowColor', shallow);
+    const glow = waterGlow(this.profile);
+    m.setColor3('strokeColor', Color3.Lerp(shallow, glow.color, Math.min(1, glow.amount * 1.5)));
+    m.setFloat('strokeStrength', 0.22 + 0.34 * Math.min(1, glow.amount * 1.75));
     m.setColor3('foamColor', lit('#d4e0cd', '#b9c9ca'));
   }
   /** Cosmetic rings, for example around a moving hull. Never affects navigation. */
