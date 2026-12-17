@@ -20,7 +20,7 @@ import {
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
 import { chapters, storyStatus } from '../../src/content/campaign/chapters';
-import { recap, statusStories, homeContext } from '../../src/ui/views/connection';
+import { recap, statusStories, homeContext, replayLibrary } from '../../src/ui/views/connection';
 import { completedJourney, homeAt } from '../helpers/connection';
 import { sail, dock, lakeStart } from '../helpers/lake';
 
@@ -314,4 +314,21 @@ describe('v10 validation and journey surfaces', () => {
       if (!available) expect(welcome).not.toContain('Resume it after continuing.');
     },
   );
+});
+
+describe('the Gospel scene library', () => {
+  /** Chosen from within a replay, the list holds down the scene being read, as a quest list keeps its place. */
+  it('marks only the scene being replayed, and none outside a replay', () => {
+    const journey = completedJourney();
+    const current = (html: string) =>
+      [...html.matchAll(/data-value="([^"]+)"[^>]*aria-current="step"/g)].map((m) => m[1]);
+    expect(current(replayLibrary(journey))).toEqual([]);
+    const reading = transition(journey, {
+      type: 'replay-open',
+      account: 'storm',
+      checkpoint: 'boats',
+    });
+    expect(reading.connection.replay).toEqual({ account: 'storm', checkpoint: 'boats' });
+    expect(current(replayLibrary(reading))).toEqual(['storm:boats']);
+  });
 });

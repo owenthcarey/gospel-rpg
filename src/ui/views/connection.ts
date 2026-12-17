@@ -75,12 +75,13 @@ export function homeContext(id: string, s: GameState): { title: string; body: st
   };
 }
 export function replayLibrary(s: GameState): string {
-  const ordinaryScene = isPresenting(s) && !s.connection.replay;
+  const ordinaryScene = isPresenting(s) && !s.connection.replay,
+    reading = s.connection.replay;
   return `<p class="panel-lead guide-lead">Revisit completed Gospel accounts. Your reflections, journal and ordinary journey stay as you left them.</p>${ordinaryScene ? '<p class="held-notice">Return from the current Gospel account before starting a replay. Your unread place will be kept.</p>' : ''}<div class="replay-library">${ACCOUNTS.map(
     (id) => {
       const account = accounts[id],
         complete = account.complete(s);
-      return `<section><p class="eyebrow">${esc(account.reference)}</p><h3>${esc(account.title)}</h3>${complete ? `<ol>${account.scenes.map((b) => `<li><button class="secondary-button" data-action="replay-open" data-value="${id}:${b.id}" ${ordinaryScene ? 'disabled' : ''}>${esc(b.title)}</button></li>`).join('')}</ol>` : `<p>Replay opens once this chapter is complete; the transcript can be read now.</p><button class="secondary-button" data-action="transcript" data-value="${id}">Read ${esc(account.title)} transcript</button>`}</section>`;
+      return `<section><p class="eyebrow">${esc(account.reference)}</p><h3>${esc(account.title)}</h3>${complete ? `<ol>${account.scenes.map((b) => `<li><button class="secondary-button" data-action="replay-open" data-value="${id}:${b.id}" ${ordinaryScene ? 'disabled' : ''}${reading?.account === id && reading.checkpoint === b.id ? ' aria-current="step"' : ''}>${esc(b.title)}</button></li>`).join('')}</ol>` : `<p>Replay opens once this chapter is complete; the transcript can be read now.</p><button class="secondary-button" data-action="transcript" data-value="${id}">Read ${esc(account.title)} transcript</button>`}</section>`;
     },
   ).join('')}</div>`;
 }

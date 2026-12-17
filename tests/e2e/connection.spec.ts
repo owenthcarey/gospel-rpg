@@ -133,6 +133,15 @@ test('all four replay accounts keep the journey intact through transcripts, prev
     );
     await page.screenshot({ path: info.outputPath('replay-' + account + '.png') });
     await page.locator('[data-action="replay-library"]').click();
+    // The library opens at the scene being read, held down, rather than at its top.
+    const reading = page.locator('.replay-library [aria-current="step"]');
+    await expect(reading).toHaveCount(1);
+    await expect(reading).toHaveAttribute(
+      'data-value',
+      account + ':' + accounts[account].scenes[1]!.id,
+    );
+    await expect(reading).toBeInViewport();
+    await expect(reading).toBeFocused();
     await act(page, 'replay-open', account + ':' + accounts[account].scenes.at(-1)!.id);
     await page.locator('.scene-continue').click();
     await settled(page);

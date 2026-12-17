@@ -766,6 +766,8 @@
    like one more button to press. */
 :root .secondary-button[aria-pressed='true'],
 :root .secondary-button[aria-pressed='true']:hover:not(:disabled),
+:root .replay-library .secondary-button[aria-current='step'],
+:root .replay-library .secondary-button[aria-current='step']:hover:not(:disabled),
 :root .story-register .secondary-button.is-tracked,
 :root .story-register .secondary-button.is-tracked:hover:not(:disabled),
 :root .scene-pause[aria-pressed='true'],

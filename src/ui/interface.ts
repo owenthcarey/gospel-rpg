@@ -2913,6 +2913,17 @@ export class Interface {
         true,
       ),
     );
+    // Chosen from within a replay, the library opens at the scene being read, held down, as the
+    // classic quest list keeps its place.
+    const reading = this.overlay.querySelector<HTMLElement>(
+      '.replay-library [aria-current="step"]',
+    );
+    if (reading)
+      requestAnimationFrame(() => {
+        if (!reading.isConnected) return;
+        reading.focus({ preventScroll: true });
+        reading.scrollIntoView({ block: 'center' });
+      });
   }
   diagnostics(data: Diagnostics): void {
     const rows = Object.entries(data)
