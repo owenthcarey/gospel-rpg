@@ -52,12 +52,13 @@ describe('names beside the traveler', () => {
 
 describe('a name with nowhere else to go', () => {
   it('still shows over the traveler rather than vanishing', () => {
-    // A tall traveler on a phone, and a rack's name at the feet with the head's space taken.
-    const head = { x: 200, y: 300, feet: 560 };
+    // A tall traveler at the foot of a phone, and a rack's name at the feet, too far below the
+    // head to step over it and with no room under the feet.
+    const head = { x: 200, y: 520, feet: 820 };
     const rack: SizedLabel = {
       id: 'rack',
       x: 200,
-      y: 500,
+      y: 760,
       visible: true,
       priority: 3,
       width: 110,
@@ -65,7 +66,42 @@ describe('a name with nowhere else to go', () => {
     };
     const placed = arrangeLabels([rack], [], 390, 844, travelerClearance(head))[0]!;
     expect(placed.visible).toBe(true);
-    expect(placed.y).toBe(500);
+    expect(placed.y).toBe(760);
+  });
+});
+
+/**
+ * The traveler, standing on Capernaum's familiar shore, said something aloud. The line took the
+ * space over the head, and the shore's name, kept off the traveler, settled across the chest.
+ */
+describe('a name standing where the traveler speaks', () => {
+  // The traveler 72 px tall, a wide line said over the head, and a neighbor's name above it.
+  const head = { x: 671, y: 398, feet: 470 };
+  const speech = { left: 431, right: 913, top: 367, bottom: 379 };
+  const neighbor = { left: 560, right: 780, top: 300, bottom: 367 };
+  const shore: SizedLabel = {
+    id: 'familiar-shore',
+    x: 671,
+    y: 398,
+    visible: true,
+    priority: 4,
+    width: 104,
+    height: 26,
+  };
+  it('stands under the feet, pointing up at the spot, clear of the traveler and the line', () => {
+    const [placed] = arrangeLabels([shore], [neighbor], 1280, 800, travelerClearance(head), [
+      speech,
+    ]);
+    expect(placed).toMatchObject({ visible: true, below: true });
+    const box = {
+      left: placed!.x - shore.width / 2,
+      right: placed!.x + shore.width / 2,
+      top: placed!.y - shore.height,
+      bottom: placed!.y,
+    };
+    expect(overlaps(box, travelerClearance(head)[0]!)).toBe(false);
+    expect(overlaps(box, speech)).toBe(false);
+    expect(box.top).toBeGreaterThanOrEqual(head.feet);
   });
 });
 

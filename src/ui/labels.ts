@@ -116,6 +116,16 @@ export function arrangeLabels(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
           if (place(y)) return true;
+        // A name kept off the traveler, with no room over the head, stands under the feet,
+        // pointing up at the spot where the traveler stands, rather than across the body.
+        for (const r of preferClear)
+          if (
+            avoid.includes(r) &&
+            x - label.width / 2 < r.right + 5 &&
+            x + label.width / 2 > r.left - 5 &&
+            place(r.bottom + 6 + label.height, true)
+          )
+            return true;
         // With no room over the head, a person's name stands at the feet, pointing up at them.
         return body.length > 0 && place(label.feet! + 6 + label.height, true);
       };
@@ -148,7 +158,8 @@ export function arrangeLabels(
  * where the traveler stands (an exit just arrived through, a person close behind) steps up
  * over the head instead of lying across the body. `head` is the point 2.18 m up, where the
  * traveler's own speech hangs; nothing is kept while either end is off the page. Pass it as
- * `arrangeLabels`' preferClear: a name with nowhere else to go still shows over the traveler.
+ * `arrangeLabels`' preferClear: a name with no room over the head stands under the feet, and
+ * one with nowhere else to go still shows over the traveler.
  */
 export function travelerClearance(head?: { x: number; y: number; feet?: number }): LabelBox[] {
   if (!head || head.feet === undefined) return [];
