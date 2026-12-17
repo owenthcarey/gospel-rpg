@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The opening's cards stay up long enough to read · 2026-12-16
+
+Every card of the opening stayed up for 5.8 s, so the three long cards, of 25 to 30 words, were at full strength for about 4.7 s. At an ordinary reading pace a 30-word card needs about 7.5 s, so the narration faded out before most players finished it. A card now holds for 260 ms a word once faded in, never less than the old 5.8 s, and Continue still moves on for a quicker reader. Measured in the browser while watching the opening again: the two 30-word cards now stay at full strength about 8 s, the 25-word card about 6.5 s, and the closing line keeps its time. A new interface test requires every opening card to stay at full strength long enough to read at 240 words a minute, and the short line to keep its time. The old fixed 5.8 s would give the 30-word cards 3.9 s against the 7.5 s required.
+
 ## Choose Option keeps its margin at the foot of a short screen · 2026-12-16
 
 The Choose Option menu and the satchel's item menu were clamped to the screen using offsetWidth and offsetHeight, which round to whole pixels. On an 844×390 phone, a menu opened low against the foot of the screen came to 382.19 px, a fifth of a pixel past its 8 px margin. Both now clamp with their drawn size. The phone's classic-interface test, which requires the menu within 8 px of every edge, failed this way when Simon's name was moved under his feet. It passes with the drawn size.

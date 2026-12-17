@@ -17,11 +17,23 @@ export type ColdOpenResult = 'finished' | 'skipped';
 /** Card timing in milliseconds; a card fades in, holds, then fades out. */
 export const COLD_OPEN_TIMING = {
   card: 5800,
+  /** Reading time given to each word of a longer card. */
+  perWord: 260,
   fadeIn: 1100,
   fadeOut: 800,
   manualOut: 320,
   exit: 700,
 };
+/**
+ * How long a cold-open card stays up, fades included. A card holds long enough to be read at an
+ * unhurried 230 words a minute once it has faded in, and never for less than the short card's
+ * own time; Continue still moves on for a quicker reader.
+ */
+export function coldOpenCardTime(text: string): number {
+  const t = COLD_OPEN_TIMING,
+    words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(t.card, t.fadeIn + words * t.perWord + t.fadeOut);
+}
 export const CHAPTER_CARD_TIMING = { fadeIn: 700, hold: 3000, fadeOut: 900 };
 export const VEIL_TIMING = { cover: 350, reveal: 450, reduced: 60 };
 
@@ -138,10 +150,11 @@ export class ColdOpen {
     // Watched again, the last card closes the opening rather than beginning a journey.
     next.innerHTML = `${last ? (this.replay ? 'Finish' : 'Begin') : 'Continue'} ${icon('arrow')}`;
     if (this.reduced) return;
-    const t = COLD_OPEN_TIMING;
+    const t = COLD_OPEN_TIMING,
+      shown = coldOpenCardTime(card.text);
     this.timers.push(
-      setTimeout(() => slot.classList.add('is-leaving'), t.card - t.fadeOut),
-      setTimeout(() => this.next(), t.card),
+      setTimeout(() => slot.classList.add('is-leaving'), shown - t.fadeOut),
+      setTimeout(() => this.next(), shown),
     );
   }
   private key(e: KeyboardEvent): void {

@@ -16,7 +16,13 @@ import {
   TOAST_KINDS,
   type LabelState,
 } from '../../src/ui/hud';
-import { coldOpenStep, type ColdOpenState } from '../../src/ui/cinematic';
+import {
+  COLD_OPEN_TIMING,
+  coldOpenCardTime,
+  coldOpenStep,
+  type ColdOpenState,
+} from '../../src/ui/cinematic';
+import { openingCards } from '../../src/content/opening';
 import { icon, iconNames } from '../../src/ui/icons';
 import { logoMark } from '../../src/ui/logo';
 import { worldAction } from '../../src/content/campaign/actions';
@@ -153,6 +159,18 @@ describe('cold open progression', () => {
     const s = coldOpenStep(coldOpenStep(start, 'advance'), 'skip');
     expect(s).toMatchObject({ index: 1, result: 'skipped' });
     expect(coldOpenStep(s, 'advance')).toBe(s);
+  });
+  /** Thirty words once had under four seconds at full strength before fading away unread. */
+  it('holds each card long enough to read at 240 words a minute', () => {
+    const t = COLD_OPEN_TIMING;
+    for (const card of openingCards) {
+      const words = card.text.split(/\s+/).length,
+        held = coldOpenCardTime(card.text) - t.fadeIn - t.fadeOut;
+      expect(held, card.eyebrow).toBeGreaterThanOrEqual(words * 250);
+      expect(coldOpenCardTime(card.text)).toBeGreaterThanOrEqual(t.card);
+    }
+    // The short closing line keeps its time; it is not stretched into a pause.
+    expect(coldOpenCardTime(openingCards.at(-1)!.text)).toBe(t.card);
   });
 });
 
