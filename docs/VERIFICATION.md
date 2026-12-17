@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading reaches a scene's description · 2026-12-16
+
+With large reading on, a Gospel scene's narration and Scripture now grow, but its "Describe this scene" text stayed at 12 px. It is the scene's own description, read in the same panel. Under large reading it now reads at 18 px with the narration. Measured in the browser in the roof replay at 1280×800: the description goes from 12 to 18 px, and standard reading is unchanged. The large-reading type-size test now opens the description too and requires 12 px standard and 18 px large. It fails on the previous stylesheet, at 12 px.
+
 ## Large reading reaches a Gospel scene's words · 2026-12-16
 
 Settings' "Reading size: Large" covers dialogue, Scripture and journal text, but in a Gospel scene it changed nothing. The scene's own text rules, 12 px narration and 18 px Scripture, outranked the larger sizes meant for it. With large reading on, a scene's narration now reads at 18 px, the pixel face's next crisp size, and its Scripture at 24 px in the reading face. Standard reading is unchanged. Seen in the browser in the roof replay's "Words before the waiting room" at 1280×800 and on a 390×844 phone, before and after (12/18 px → 18/24 px). A new type-size test opens the storm account, requires 12 and 18 px, switches to large reading and requires 18 and 24 px, on desktop and phone. It fails on both with the previous stylesheet.

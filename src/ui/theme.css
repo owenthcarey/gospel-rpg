@@ -1212,9 +1212,11 @@
   font-weight: inherit;
   color: inherit;
 }
-/* Large reading reaches a Gospel scene's words too, as it does a neighbour's: the narration at
-   the pixel face's next crisp size, the Scripture a step up in the reading face. */
-:root[data-text-size='large'] .scene-caption > p:last-child {
+/* Large reading reaches a Gospel scene's words too, as it does a neighbour's: the narration and
+   the scene's description at the pixel face's next crisp size, the Scripture a step up in the
+   reading face. */
+:root[data-text-size='large'] .scene-caption > p:last-child,
+:root[data-text-size='large'] .scene-observation p {
   font-size: 18px;
   line-height: 1.6;
 }
