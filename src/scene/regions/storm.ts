@@ -289,6 +289,9 @@ export class StormRegion implements RegionView {
       beta = 0.9;
     const canvas = this.engine.getRenderingCanvas()!;
     const extent = id === 'waking' ? 2.45 : id === 'command' ? 3 : id === 'question' ? 5 : 4.2;
+    // "Other small boats" draws back to take in the company that follows (Mark 4:36), and the
+    // calm shows them again; elsewhere the shot keeps to the main boat.
+    const company = id === 'boats' || id === 'calm';
     // Checkpoints ease between framed shots; a first or restored composition is immediate.
     this.shots.shot(
       id,
@@ -296,8 +299,8 @@ export class StormRegion implements RegionView {
         this.camera,
         canvas.clientWidth,
         canvas.clientHeight,
-        new Vector3(0, 0.7, 0),
-        extent,
+        company ? new Vector3(-0.5, 0.7, 5) : new Vector3(0, 0.7, 0),
+        company ? 7.5 : extent,
         alpha,
         beta,
         this.readingBounds,

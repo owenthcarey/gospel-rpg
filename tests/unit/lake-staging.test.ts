@@ -13,6 +13,8 @@ import { TravelerBoat } from '../../src/scene/actors/boat';
 import { stormStart } from '../helpers/lake';
 import { STORM_SCENES } from '../../src/game/lake/types';
 import { transition } from '../../src/game/quest';
+import { compositionArea } from '../../src/game/presence';
+import { Matrix } from '@babylonjs/core/Maths/math.vector';
 
 // Use the real importer, shipped geometry, skins, clips and scene compositions.
 // Only transport and the canvas are replaced; no GPU is needed to measure contact.
@@ -323,6 +325,59 @@ describe('actual imported lake geometry', () => {
     }
     region.dispose();
   });
+  /** Mark 4:36's company is shown where the scene names it, not left behind the reading panel. */
+  it.each([
+    [1440, 900],
+    [390, 844],
+  ] as const)(
+    'frames both other boats and their crews beside the %i×%i reading panel when they are named',
+    async (width, height) => {
+      for (const id of ['boats', 'calm'] as const) {
+        let state = stormStart();
+        for (const next of STORM_SCENES) {
+          if (next === id) break;
+          state = transition(state, { type: 'storm-next', checkpoint: next });
+        }
+        expect(state.lake.chapter.checkpoint).toBe(id);
+        const engine = setup();
+        engine.getRenderingCanvas = () =>
+          ({ clientWidth: width, clientHeight: height }) as HTMLCanvasElement;
+        const region = new StormRegion(engine, state);
+        const stage = (scene = region.scene);
+        const panel =
+          width > 700
+            ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
+            : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+        region.setReadingBounds(panel);
+        await region.load(() => {});
+        const camera = stage.activeCamera!;
+        stage.render();
+        const area = compositionArea(width, height, panel);
+        for (const name of [
+          'other-small-boat-0',
+          'other-small-boat-1',
+          'other-boat-rower-0',
+          'other-boat-rower-1',
+        ]) {
+          const node = stage.getTransformNodeByName(name)!;
+          const p = Vector3.Project(
+            node.getAbsolutePosition(),
+            Matrix.Identity(),
+            stage.getTransformMatrix(),
+            camera.viewport.toGlobal(width, height),
+          );
+          expect(p.x, `${id} ${name}`).toBeGreaterThan(area.left);
+          expect(p.x, `${id} ${name}`).toBeLessThan(area.right);
+          expect(p.y, `${id} ${name}`).toBeGreaterThan(area.top);
+          expect(p.y, `${id} ${name}`).toBeLessThan(area.bottom);
+        }
+        region.dispose();
+        scene.dispose();
+        engine.dispose();
+        scene = undefined;
+      }
+    },
+  );
   /** As the wind drops, the crews nearby put their oars out again rather than having them pop out. */
   it('swings the other crews’ oars out over the gunwales as the calm comes', async () => {
     let state = stormStart();
