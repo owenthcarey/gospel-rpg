@@ -39,6 +39,13 @@ const ASHORE_AT: Record<string, readonly [number, number]> = {
   james: [-12.4, 5.9],
   john: [-13.3, 4.9],
 };
+/**
+ * How high the laden net rides at the hull's side: drawn up to the surface and heaving there, too
+ * heavy to lift aboard (Luke 5:6), its bulk under the water. It lies clear of Simon's hull, and of
+ * the partners' when they come alongside.
+ */
+const FULL_NET = 0.3;
+const NET_SCALE = 0.85;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
 const BOARD = 3;
 /** Each boards in his turn, the teacher before Simon and James before John, so none crosses another. */
@@ -217,7 +224,12 @@ export class LakeRegion implements RegionView {
     ] as const) {
       const model = this.library.instantiate(asset, 'lake-net-' + id);
       model.root.parent = this.boats[0]!.root;
-      model.root.position.set(id === 'folded' ? 0.25 : 1.15, id === 'cast' ? 0.05 : 0.55, 0.25);
+      model.root.position.set(
+        id === 'folded' ? 0.25 : id === 'full' ? 1.25 : 1.15,
+        id === 'cast' ? 0.05 : id === 'full' ? FULL_NET : 0.55,
+        0.25,
+      );
+      if (id === 'full') model.root.scaling.setAll(NET_SCALE);
       this.nets.set(id, model);
     }
     this.netCords = CreateLineSystem(
@@ -377,7 +389,7 @@ export class LakeRegion implements RegionView {
       if (c.net === 'cast') {
         net.root.position.set(0.85 + 0.3 * settled, 0.04, 0.25);
         net.root.scaling.set(0.12 + 0.88 * settled, 1, 0.12 + 0.88 * settled);
-      } else net.root.position.y = -0.5 + 1.1 * settled;
+      } else net.root.position.y = -0.5 + (FULL_NET + 0.5) * settled;
       if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
     }
     // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the

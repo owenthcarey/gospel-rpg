@@ -1,3 +1,4 @@
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -1501,12 +1502,88 @@ describe('Into the deep follows Luke’s order of places', () => {
           last = measure();
         }
         if (id === 'lowering') expect(measure()).toBe(1);
-        else expect(measure()).toBeGreaterThan(0.5);
+        else {
+          // Drawn up to the surface, too heavy to lift aboard (Luke 5:6): its bulk stays under
+          // the water and only its heaped top rides above it, below Simon's gunwale.
+          expect(measure()).toBeGreaterThan(0.2);
+          for (const node of lake.scene.transformNodes) node.computeWorldMatrix(true);
+          let top = -Infinity,
+            bottom = Infinity;
+          for (const mesh of net.getChildMeshes()) {
+            const box = mesh.getBoundingInfo().boundingBox;
+            mesh.computeWorldMatrix(true);
+            top = Math.max(top, box.maximumWorld.y);
+            bottom = Math.min(bottom, box.minimumWorld.y);
+          }
+          const water = -0.16;
+          expect(bottom).toBeLessThan(water - 0.5);
+          expect(top - water).toBeLessThan(0.8);
+          expect(top - water).toBeGreaterThan(0.4);
+        }
       }
     } finally {
       lake.dispose();
     }
   }, 15_000);
+
+  /** Luke 5:7: the partners come alongside the laden net, not over it. */
+  /** Luke 5:6–7: the laden net rides between the hulls, never through either boat's floor. */
+  it('keeps the laden net outside both hulls as it is hauled and the partners come alongside', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        if (id === 'abundance' || id === 'partners') {
+          staged.entrance = 30;
+          staged.positionScene(0);
+          for (const node of lake.scene.transformNodes) node.computeWorldMatrix(true);
+          for (const boat of [0, 1]) {
+            // In each boat's own frame: how wide its hull is at each height.
+            const root = lake.scene.getTransformNodeByName('lake-boat-' + boat)!;
+            const local = Matrix.Invert(root.computeWorldMatrix(true));
+            const points = (meshes: AbstractMesh[]) =>
+              meshes.flatMap((mesh) => {
+                const data = mesh.getPositionData() ?? [];
+                const world = mesh.computeWorldMatrix(true).multiply(local);
+                return Array.from({ length: data.length / 3 }, (_, i) =>
+                  Vector3.TransformCoordinates(Vector3.FromArray(data, i * 3), world),
+                );
+              });
+            const hull = points(
+              root.getChildMeshes().filter((m) => m.metadata?.assetId === 'boat'),
+            );
+            const band = (y: number) => Math.floor(y * 20);
+            const width = new Map<number, number>();
+            let length = 0;
+            for (const p of hull) {
+              width.set(band(p.y), Math.max(width.get(band(p.y)) ?? 0, Math.abs(p.x)));
+              length = Math.max(length, Math.abs(p.z));
+            }
+            const keel = Math.min(...hull.map((p) => p.y));
+            const inside = points(
+              lake.scene.getTransformNodeByName('lake-net-full')!.getChildMeshes(),
+            ).filter(
+              (p) =>
+                p.y > keel &&
+                width.has(band(p.y)) &&
+                Math.abs(p.z) < length - 0.3 &&
+                Math.abs(p.x) < width.get(band(p.y))! - 0.04,
+            );
+            expect(inside.length, `${id}: the net within boat ${boat}`).toBe(0);
+          }
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+    } finally {
+      lake.dispose();
+    }
+  });
 
   /** Luke 5:7: both boats were full in the first frame, the partners' still far off. */
   it('fills Simon’s boat from the net, and the partners’ once it comes alongside', async () => {

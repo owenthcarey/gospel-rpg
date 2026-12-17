@@ -99,7 +99,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   },
   partners: {
     boat: [1, 1],
-    partner: [3.5, 2],
+    // Alongside, with the laden net between the hulls rather than through the partners' floor.
+    partner: [4.2, 2],
     target: [2.3, 0.6, 1.6],
     extent: 3.7,
     alpha: -0.8,
