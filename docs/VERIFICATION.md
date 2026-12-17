@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading reaches a transcript · 2026-12-16
+
+A transcript sets its narration at a fixed 18 px and its Scripture at 1.1 em. Under large reading the narration stayed at 18 px and the Scripture grew only from 17.6 to 19.8 px. Under large reading both now read at 22 px in the reading face; standard reading is unchanged. Seen in the browser in the roof replay's transcript at 1280×800: the narration and the quoted Mark 2:1–2 now read visibly larger than on the standard page. The large-reading type-size test now opens the scene's transcript and requires 22 px for both. It fails on the previous stylesheet at 18 and 19.8 px.
+
 ## Large reading reaches a scene's description · 2026-12-16
 
 With large reading on, a Gospel scene's narration and Scripture now grow, but its "Describe this scene" text stayed at 12 px. It is the scene's own description, read in the same panel. Under large reading it now reads at 18 px with the narration. Measured in the browser in the roof replay at 1280×800: the description goes from 12 to 18 px, and standard reading is unchanged. The large-reading type-size test now opens the description too and requires 12 px standard and 18 px large. It fails on the previous stylesheet, at 12 px.

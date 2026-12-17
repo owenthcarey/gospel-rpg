@@ -274,7 +274,9 @@ test('the bold ellipsis draws three dots, as three bold periods do', async ({ pa
  * Large reading set a neighbour's words larger, but a Gospel scene's narration, Scripture and
  * description kept their standard 12, 18 and 12px: the scene's own sizes outranked the larger.
  */
-test('large reading reaches a Gospel scene’s narration and Scripture', async ({ page }) => {
+test('large reading reaches a Gospel scene’s narration, Scripture and transcript', async ({
+  page,
+}) => {
   await open(page, 'v9-storm-waking');
   const read = () =>
     page.evaluate(() =>
@@ -290,4 +292,14 @@ test('large reading reaches a Gospel scene’s narration and Scripture', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   expect(await read()).toEqual([18, 24, 18]);
+  // So does its transcript, where the narration stayed at 18px and the Scripture grew 2px.
+  await page.locator('#scene-controls [data-action="transcript"]').click();
+  await expect(page.locator('.transcript-beat blockquote').first()).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      ['.transcript-beat p:not(.caption-source)', '.transcript-beat blockquote'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    ),
+  ).toEqual([22, 22]);
 });
