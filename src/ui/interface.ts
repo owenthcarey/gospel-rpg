@@ -2712,6 +2712,11 @@ export class Interface {
       const planned = this.overlay.querySelector<HTMLElement>('.harbor-test-result');
       if (planned)
         planned.hidden = !!feedback.trim() && planned.textContent?.trim() === feedback.trim();
+      // Words the status line under the title already shows, a spring's tested water, are
+      // said once on the page: the status line changes in place over the controls, and the
+      // result is only announced.
+      const status = this.overlay.querySelector('.work-state')?.textContent?.trim();
+      result.classList.toggle('sr-only', !!feedback.trim() && status === feedback.trim());
       if (!body || focusTaken || !readingUnchanged) return;
       // The temporary empty live region can clamp scrolling or move a browser anchor.
       // Restore the owned position after its text has regained its actual height.

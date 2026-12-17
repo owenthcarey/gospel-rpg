@@ -334,3 +334,26 @@ test('a farm supply survives Gospel reading and returns to its rack without chan
   });
   expect(returned.state.galilee.shelter.placed).toEqual([]);
 });
+
+/**
+ * Testing the water put the same sentence in the work panel twice, a line apart: the channel's
+ * status under the title, and the result under the button. The status now changes in place over
+ * a button that stays put, and the result is announced without being drawn a second time.
+ */
+test('the spring panel says a tested route once, over a button that stays put', async ({
+  page,
+}) => {
+  await ready(page, preparedSpring());
+  await visit(page, 'spring-source');
+  const release = page.locator('#overlay [data-action="galilee-action"][data-value="spring-test"]');
+  const before = (await release.boundingBox())!.y;
+  await act(page, 'spring-test');
+  const status = page.locator('.work-panel .work-state');
+  await expect(status).toContainText('entry');
+  const said = (await status.textContent())!.trim();
+  const result = page.locator('.work-panel .work-result');
+  await expect(result).toHaveText(said);
+  await expect(result).toHaveClass(/\bsr-only\b/);
+  expect((await result.boundingBox())!.height).toBeLessThanOrEqual(1);
+  expect((await release.boundingBox())!.y).toBe(before);
+});
