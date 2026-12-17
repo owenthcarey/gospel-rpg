@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading reaches the journey recap · 2026-12-16
+
+The journal's "Your journey so far" recap read at 18 px on a desktop and 12 px on a phone, whatever the reading size. Its own size, and a phone's 12 px for every window paragraph, outranked large reading. Every other window paragraph on the phone already reached 18 px. Under large reading the recap now reads at 24 px on a desktop, the pixel face's next crisp size, and 18 px on a phone, as the phone's other windows do. Standard reading is unchanged. On the phone, every window paragraph in the journal's five tabs and the recap was compared before and after under large reading: only the recap's four paragraphs changed. Seen in the browser at 1280×800 and 390×844. A new type-size test opens the recap at standard and large reading on desktop and phone and requires 18 → 24 px and 12 → 18 px. It fails on both with the previous stylesheet.
+
 ## Large reading reaches a transcript · 2026-12-16
 
 A transcript sets its narration at a fixed 18 px and its Scripture at 1.1 em. Under large reading the narration stayed at 18 px and the Scripture grew only from 17.6 to 19.8 px. Under large reading both now read at 22 px in the reading face; standard reading is unchanged. Seen in the browser in the roof replay's transcript at 1280×800: the narration and the quoted Mark 2:1–2 now read visibly larger than on the standard page. The large-reading type-size test now opens the scene's transcript and requires 22 px for both. It fails on the previous stylesheet at 18 and 19.8 px.

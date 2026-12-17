@@ -1224,6 +1224,17 @@
   font-size: 24px;
   line-height: 1.5;
 }
+/* The recap already reads at 18px, so large reading takes it to the face's next crisp size. A
+   phone sets window paragraphs at 12px, and there large reading brings the recap to the 18px
+   its other windows read at. */
+:root[data-text-size='large'] .journey-recap {
+  font-size: 24px;
+}
+@media (max-width: 640px) {
+  :root[data-text-size='large'] .journey-recap p {
+    font-size: 18px;
+  }
+}
 /* A transcript reads its narration and Scripture at 18px; large reading takes both a step up. */
 :root[data-text-size='large'] .transcript-beat p:not(.caption-source),
 :root[data-text-size='large'] .transcript-beat blockquote {

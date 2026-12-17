@@ -303,3 +303,27 @@ test('large reading reaches a Gospel scene’s narration, Scripture and transcri
     ),
   ).toEqual([22, 22]);
 });
+
+/**
+ * The journey recap read at 18px on a desktop and 12px on a phone whatever the reading size:
+ * its own size, and a phone's for every window paragraph, outranked large reading.
+ */
+test('large reading reaches the journey recap', async ({ page, isMobile }) => {
+  await open(page, 'v10-way-home-complete');
+  const recap = async () => {
+    await page.locator('.toolbar [data-action="journal"]').click();
+    await page.locator('[data-action="recap"]').click();
+    await expect(page.locator('.journey-recap p').first()).toBeVisible();
+    const sizes = await page
+      .locator('.journey-recap p')
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => getComputedStyle(n).fontSize))]);
+    await page.keyboard.press('Escape');
+    return sizes;
+  };
+  expect(await recap()).toEqual([isMobile ? '12px' : '18px']);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  expect(await recap()).toEqual([isMobile ? '18px' : '24px']);
+});
