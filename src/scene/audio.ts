@@ -120,8 +120,12 @@ export class GameAudio {
     }
     this.region = state.region;
     this.presenting = isPresenting(state);
+    // A Gospel scene times its sound to its picture; with reduced motion the picture is settled
+    // at once, and so is the sound.
+    const timing =
+      this.presenting && !this.settings.reducedMotion ? next.ambienceTiming : undefined;
     if (this.cue.ambience !== next.ambience) {
-      this.soundscape?.select(next.ambience, next.ambienceTiming);
+      this.soundscape?.select(next.ambience, timing);
       // Arriving somewhere new, its birds begin again after a while, and are not the last
       // place's birds over again.
       this.birdsHeard = 0;
@@ -130,7 +134,7 @@ export class GameAudio {
     }
     this.cue = next;
     // A Gospel scene's score changes with its picture, as its soundscape does.
-    this.selectMusic(this.presenting ? (next.ambienceTiming?.after ?? 0) : 0);
+    this.selectMusic(timing?.after ?? 0);
   }
   /** Gospel accounts keep their own scores; elsewhere a chosen score replaces area music. */
   private chosenTrack(): TrackId {
