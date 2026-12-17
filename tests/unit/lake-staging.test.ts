@@ -358,6 +358,7 @@ describe('actual imported lake geometry', () => {
   it.each([
     [1440, 900],
     [390, 844],
+    [844, 390],
   ] as const)(
     'frames both other boats and their crews beside the %i×%i reading panel when they are named',
     async (width, height) => {
@@ -373,10 +374,14 @@ describe('actual imported lake geometry', () => {
           ({ clientWidth: width, clientHeight: height }) as HTMLCanvasElement;
         const region = new StormRegion(engine, state);
         const stage = (scene = region.scene);
+        // The reading panel as the browser lays it out: beside the scene on a desktop, below it
+        // on a phone, and across the right on a phone held sideways.
         const panel =
-          width > 700
-            ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
-            : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+          height < 500
+            ? { left: 326, right: width - 12, top: 76, bottom: height - 10 }
+            : width > 700
+              ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
+              : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
         region.setReadingBounds(panel);
         await region.load(() => {});
         const camera = stage.activeCamera!;
