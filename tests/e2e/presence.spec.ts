@@ -320,6 +320,45 @@ test('a phone held wide gives the speech the dialogue’s full width', async ({ 
 });
 
 /**
+ * A touch screen keeps the last tap as a hover. Tapping through a conversation once left the
+ * answer drawn next beneath the finger lit as though it were already chosen.
+ */
+test('a phone lights no answer under a finger that has not chosen it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'Only a touch screen keeps a stale hover.');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+  await visit(page, 'simon');
+  const answer = page.locator('#ui .dialogue-choices button').nth(1);
+  await expect(answer).toBeVisible();
+  await answer.hover();
+  expect(await answer.evaluate((node) => node.matches(':hover'))).toBe(true);
+  const look = await answer.evaluate((node) => ({
+    background: getComputedStyle(node).backgroundColor,
+    text: getComputedStyle(node).color,
+    index: getComputedStyle(node.querySelector('.choice-index')!).color,
+  }));
+  expect(look).toEqual({
+    background: 'rgba(0, 0, 0, 0)',
+    text: 'rgb(0, 0, 0)',
+    index: 'rgb(128, 0, 0)',
+  });
+  // A key still lights the answer it reaches.
+  await page.keyboard.press('ArrowDown');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('#ui .dialogue-choices button')].some(
+          (node) =>
+            node.matches(':focus-visible') &&
+            getComputedStyle(node).backgroundColor === 'rgb(134, 113, 76)',
+        ),
+      ),
+    )
+    .toBe(true);
+});
+
+/**
  * A chathead is drawn pixel for pixel only at its own size. A transparent border once took four
  * pixels from it in the desktop frame, and on phones nearest-neighbor scaling broke its one-pixel
  * outline into dots.

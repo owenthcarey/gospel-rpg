@@ -476,6 +476,19 @@
 :root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
   color: #800000;
 }
+/* A touch screen keeps the last tap as a hover, so the answer drawn next beneath the finger
+   would be lit as though already chosen. Where nothing can hover, only a key lights one. */
+@media (hover: none) {
+  :root #ui .dialogue-choices button:hover:not(:focus-visible) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+    transform: none;
+  }
+  :root #ui .dialogue-choices button:hover:not(:focus-visible) .choice-index {
+    color: #800000;
+  }
+}
 /* A lone answer is the line that continues on every screen, with no key number before it;
    Space and 1 still answer it. */
 :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
