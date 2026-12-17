@@ -79,6 +79,17 @@ export class HarborPresentation {
     wet.position.set(center.x, 0.018, center.z);
     wet.material = matte(scene, 'landing-water-marks', '#678f91');
     wet.isPickable = false;
+    // The quay's edges shade the water below them, so the strip reads as water standing in a
+    // gap between the stones and not as paint laid on the ground.
+    const bands = [-1, 1].map((side) => {
+      const band = CreateGround('landing-wet-shade', { width: 0.12, height: 3.45 }, scene);
+      band.position.set(center.x + side * 0.515, 0.02, center.z);
+      return band;
+    });
+    const shade = Mesh.MergeMeshes(bands, true)!;
+    shade.name = 'landing-wet-shade';
+    shade.material = matte(scene, 'landing-water-shade', '#4c7276');
+    shade.isPickable = false;
     this.plank = library.instantiate('crossing_plank', 'working-crossing-plank', 'harbor-plank');
     this.nets = library.instantiate('net_folded', 'working-net-cargo', 'harbor-nets');
     this.nets.root.scaling.setAll(0.75);
