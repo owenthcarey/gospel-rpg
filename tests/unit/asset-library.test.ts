@@ -8,6 +8,8 @@ import { Ray } from '@babylonjs/core/Culling/ray';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { AssetLibrary, sceneAssets } from '../../src/scene/assets';
+import { examinable } from '../../src/scene/interaction';
+import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { assets } from '../../src/content/assets';
 import { StylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 
@@ -165,5 +167,34 @@ describe('things of open work', () => {
     expect(boxes.map((m) => m.metadata.interactionId)).toEqual(['target']);
     expect(scene.getActiveMeshes().data).not.toContain(boxes[0]);
     expect(sceneAssets(scene)[asset]).toMatchObject({ placed: 2, enabled: 2 });
+  });
+
+  it('lets open-work scenery answer Examine across its frame, and walking through its gaps', async () => {
+    const { scene, library } = studio();
+    await library.load(['fish_rack'], () => {});
+    const rack = library.instantiate('fish_rack', 'cove-rack');
+    library.sceneryShell(rack.root, 'fish_rack');
+    new FreeCamera('eye', new Vector3(0, 1, -6), scene).setTarget(new Vector3(0, 1, 0));
+    scene.render();
+    const drawn = rack.root
+      .getChildMeshes()
+      .filter((m) => m.getTotalVertices() && !m.metadata?.clickbox);
+    const { min, max } = rack.root.getHierarchyBoundingVectors();
+    const ray = (x: number, y: number) =>
+      new Ray(new Vector3(x, y, min.z - 5), new Vector3(0, 0, 1), 20);
+    let gap: Ray | undefined;
+    for (let x = min.x + 0.05; x <= max.x - 0.05 && !gap; x += 0.02)
+      for (let y = min.y + 0.05; y <= max.y - 0.05 && !gap; y += 0.02)
+        if (!scene.pickWithRay(ray(x, y), (m) => drawn.includes(m as never))?.hit) gap = ray(x, y);
+    expect(gap).toBeDefined();
+    // The right-click that looks for scenery finds the rack in its gap, as the rack.
+    const hit = scene.pickWithRay(gap!, (m) => Boolean(examinable(m)));
+    expect(examinable(hit!.pickedMesh!)).toBe(sceneryExaminations.fish_rack);
+    // An ordinary click passes through the gap to the ground behind it.
+    expect(scene.pickWithRay(gap!)?.hit).toBe(false);
+    const boxes = scene.meshes.filter((m) => m.metadata?.clickbox);
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const box of boxes) expect(scene.getActiveMeshes().data).not.toContain(box);
+    expect(sceneAssets(scene).fish_rack).toMatchObject({ placed: 1, enabled: 1 });
   });
 });

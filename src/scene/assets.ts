@@ -17,7 +17,11 @@ import { WARDROBES, crowdDress, dressColors, ownDress } from '../content/crowd-d
 import type { ContactShadows } from './environment/contact';
 
 /** Things of open work whose gaps still answer for them, as a classic clickbox does. */
-const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>(['nets', 'supply_rack']);
+export const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>([
+  'nets',
+  'supply_rack',
+  'fish_rack',
+]);
 
 export interface Model {
   root: TransformNode;
@@ -108,7 +112,8 @@ export class AssetLibrary {
         });
       this.shadow?.addShadowCaster(mesh);
     }
-    if (interactionId && OPEN_WORK.has(id)) this.shell(root, interactionId, name);
+    if (interactionId && OPEN_WORK.has(id))
+      this.shell(root, name, { interactionId, placement: name, clickbox: true });
     if (isActorAsset(id) && this.contact) {
       // Exploration actors share one ground-contact batch, including scene-owned company.
       // Register the placement root once, so carried props and individual skin meshes never
@@ -138,7 +143,7 @@ export class AssetLibrary {
    * over each of its meshes answers for the gaps. Babylon picks it while it is visible, and
    * draws nothing at no visibility.
    */
-  private shell(root: TransformNode, interactionId: string, placement: string): void {
+  private shell(root: TransformNode, placement: string, metadata: Record<string, unknown>): void {
     for (const mesh of root.getChildMeshes()) {
       if (!mesh.getTotalVertices()) continue;
       const { minimum, maximum } = mesh.getBoundingInfo().boundingBox;
@@ -151,9 +156,18 @@ export class AssetLibrary {
       box.parent = mesh;
       box.position.copyFrom(minimum.add(maximum).scale(0.5));
       box.visibility = 0;
-      box.isPickable = true;
-      box.metadata = { interactionId, placement, clickbox: true };
+      box.isPickable = Boolean(metadata.interactionId);
+      box.metadata = metadata;
     }
+  }
+  /**
+   * Open-work scenery set out on its own answers Examine across its frame in the same way. Its
+   * box takes no ordinary click, so the ground under it is walked to as before; only the
+   * right-click that looks for scenery finds it. A batched copy has no box: the batch would
+   * draw it.
+   */
+  sceneryShell(root: TransformNode, examine: string): void {
+    this.shell(root, root.name, { examine, placement: root.name, clickbox: true });
   }
   dispose(): void {
     this.disposed = true;

@@ -45,6 +45,7 @@ interface InteractionOptions {
 export function examinable(mesh: {
   metadata?: {
     examine?: string;
+    clickbox?: boolean;
     interactionId?: string;
     assetId?: string;
     placement?: string;
@@ -68,6 +69,8 @@ export function examinable(mesh: {
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;
   if (named && named in namedScenery) return namedScenery[named as NamedScenery];
+  // An open-work piece's undrawn box answers as the piece it covers.
+  if (named && mesh.metadata?.clickbox) return sceneryExamine(named);
   if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
     return TRAVELER_EXAMINE;
   return sceneryExamine(mesh.metadata?.assetId);

@@ -69,7 +69,7 @@ import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
-import { AssetLibrary } from './assets';
+import { AssetLibrary, OPEN_WORK } from './assets';
 import { Actor } from './actors/actor';
 import {
   benchMotion,
@@ -246,6 +246,8 @@ export class World {
   private cutaways: { node: TransformNode; kind: string }[] = [];
   /** A layout's own model for a place, which can stand off where it is reached from. */
   private landmarks = new Map<string, TransformNode>();
+  /** Open-work scenery given a box that answers Examine across its frame. */
+  private openWork: { asset: string; node: TransformNode; corners?: Vector3[] }[] = [];
   private landmarkTops = new Map<string, { x: number; z: number; top: number }>();
   readonly engine: Engine;
   readonly scene: Scene;
@@ -569,6 +571,10 @@ export class World {
         if (p.examine)
           for (const mesh of node.getChildMeshes())
             if (mesh.metadata) mesh.metadata.examine = p.examine;
+        if (!p.interactionId && OPEN_WORK.has(p.asset)) {
+          this.library.sceneryShell(node, p.examine ?? p.asset);
+          this.openWork.push({ asset: p.asset, node });
+        }
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
         if (p.interactionId && !this.landmarks.has(p.interactionId))
           this.landmarks.set(p.interactionId, node);
@@ -2172,7 +2178,12 @@ export class World {
           this.camera.globalPosition,
           at,
           // Drawn scenery only: the undrawn targets of small effects hide nothing.
-          (mesh) => mesh.isVisible && Boolean(examinable(mesh)) && !this.wildlife?.owner(mesh),
+          // An open-work piece's undrawn box hides nothing behind its gaps.
+          (mesh) =>
+            mesh.isVisible &&
+            !mesh.metadata?.clickbox &&
+            Boolean(examinable(mesh)) &&
+            !this.wildlife?.owner(mesh),
         ),
       };
       this.callSight.set(id, sight);
@@ -2340,6 +2351,34 @@ export class World {
         `${sown.field.crop} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('field', '');
+    const frame = this.openWork[0];
+    if (frame) {
+      // It stands still, so its frame is measured once.
+      if (!frame.corners) {
+        const { min, max } = frame.node.getHierarchyBoundingVectors(true);
+        frame.corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
+          (i) => new Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z),
+        );
+      }
+      const page = frame.corners.map((corner) => {
+        const at = Vector3.Project(
+          corner,
+          Matrix.Identity(),
+          this.scene.getTransformMatrix(),
+          this.camera.viewport.toGlobal(width, height),
+        );
+        return [rect.left + (at.x / width) * rect.width, rect.top + (at.y / height) * rect.height];
+      });
+      const xs = page.map(([x]) => x!),
+        ys = page.map(([, y]) => y!);
+      // The first open-work piece of scenery, and the box its frame covers on the page.
+      this.setData(
+        'openWork',
+        [frame.asset, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+          .map((v) => (typeof v === 'number' ? v.toFixed(1) : v))
+          .join(' '),
+      );
+    } else this.setData('openWork', '');
     const laid = this.floors[0];
     if (laid) {
       const at = Vector3.Project(
