@@ -244,6 +244,9 @@ export class World {
   private connection!: ConnectionActivity;
   private seatedAction?: BenchMotion;
   private cutaways: { node: TransformNode; kind: string }[] = [];
+  /** A layout's own model for a place, which can stand off where it is reached from. */
+  private landmarks = new Map<string, TransformNode>();
+  private landmarkTops = new Map<string, { x: number; z: number; top: number }>();
   readonly engine: Engine;
   readonly scene: Scene;
   readonly camera: ArcRotateCamera;
@@ -567,6 +570,8 @@ export class World {
           for (const mesh of node.getChildMeshes())
             if (mesh.metadata) mesh.metadata.examine = p.examine;
         if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
+        if (p.interactionId && !this.landmarks.has(p.interactionId))
+          this.landmarks.set(p.interactionId, node);
         if (p.asset === 'oven') {
           this.stage.atmosphere.addSmoke(new Vector3(p.x, node.position.y + 1.25, p.z), 0.7);
           (this.fires ??= []).push(
@@ -1517,6 +1522,17 @@ export class World {
     }
     return top;
   }
+  /** Where a place's own layout model stands and how high it reaches; it never moves. */
+  private landmarkTop(id: string): { x: number; z: number; top: number } | undefined {
+    const known = this.landmarkTops.get(id);
+    if (known) return known;
+    const node = this.landmarks.get(id);
+    if (!node || node.isDisposed()) return undefined;
+    const { min, max } = node.getHierarchyBoundingVectors(true);
+    const found = { x: (min.x + max.x) / 2, z: (min.z + max.z) / 2, top: max.y };
+    this.landmarkTops.set(id, found);
+    return found;
+  }
   /** The region's worn ways, those leaving it carried on out of sight under the hills. */
   private regionPaths(region: string): PathSegment[] {
     const layout = this.layout;
@@ -2184,13 +2200,19 @@ export class World {
         this.road?.conversationActor.root.isEnabled()
           ? this.road.conversationActor.model.socket('head').getAbsolutePosition()
           : undefined;
+      // A landmark reached by boat, a reed bank or a rock, has its name over itself, not over
+      // the water where the boat stops for it.
+      const landmark =
+        !seatedHead && !hull && p.kind !== 'person' && this.labelTop(p) === undefined
+          ? this.landmarkTop(p.id)
+          : undefined;
       const anchor = seatedHead ?? hull;
-      const ground = groundHeight(this.state.region, p);
+      const ground = groundHeight(this.state.region, landmark ?? p);
       // A thing lying low, a cloth or a brace on the floor, carries its name just over itself.
-      const low = !anchor && p.kind !== 'person' ? this.labelTop(p) : undefined;
+      const low = landmark?.top ?? (!anchor && p.kind !== 'person' ? this.labelTop(p) : undefined);
       const project = (y: number) =>
         Vector3.Project(
-          new Vector3(anchor?.x ?? p.x, y, anchor?.z ?? p.z),
+          new Vector3(anchor?.x ?? landmark?.x ?? p.x, y, anchor?.z ?? landmark?.z ?? p.z),
           Matrix.Identity(),
           this.scene.getTransformMatrix(),
           this.camera.viewport.toGlobal(width, height),

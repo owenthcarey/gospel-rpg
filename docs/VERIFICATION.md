@@ -410,9 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A landmark reached by boat carries its name over itself · 2026-12-16
+
+The lake's reed bank and split rock are reached by boat, so each place point is where the boat stops: 5 m short of the reeds and 4 m short of the rock. Each name stood over that patch of open water. A place whose own layout model stands away from its point now carries its name over the model, at the height a thing's name keeps. The boat still stops where it did, and every other place keeps its name where it was; only these two lake landmarks have their model elsewhere. Seen in the browser at 1280×800 on the crossing-evidence fixture: "Reed bank" moved from over the water beside the boat (814, 355) to over the reeds (919, 345). Pointing just under the name now reads "Study Reed bank" where it read "Steer here". A new labels test points 25 px under the name and requires the corner to read "Study Reed bank". It fails on the previous code, where the corner shows only "Steer here".
+
 ## A drying net answers across its whole frame · 2026-12-16
 
 The drying net by Capernaum's shore is a frame of real cords, and a pointer between them went through to the sand. Hovering the net mostly read "Walk here", and a click walked past it. A classic clickbox is the whole model, so each interactive net now carries an undrawn box over its frame. Hover, click and Choose Option all find that box. Seen in the browser at 1280×800 on the way-home fixture:
+
 - Before: seven points across the frame read "Walk here" except where a cord happened to lie.
 - After: all seven read "Inspect Fishing net", and the sand beside the frame still reads "Walk here".
 - A right-click through a gap offers "Inspect Fishing net" first.

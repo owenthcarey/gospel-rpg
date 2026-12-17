@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { newGame } from '../../src/game/types';
-import { importState, ready } from '../helpers/connection-browser';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
 
 interface NoticeFrame {
   noticeVisible: boolean;
@@ -266,4 +268,23 @@ test('temporary import notices clear world names and release their space when th
       delete node.noticeFrames;
     });
   }
+});
+
+/**
+ * A landmark the boat stops beside, the reed bank, had its name over the water where the boat
+ * stops, five metres short of the reeds. Its name now stands over the reeds: pointing just
+ * under the name finds them, where it used to find open water to steer to.
+ */
+test('a landmark reached by boat carries its name over itself', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  const save = readFileSync('tests/fixtures/saves/v9-crossing-evidence.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const name = page.locator('.world-label', { hasText: /^Reed bank$/ });
+  await expect(name).toBeVisible();
+  const box = (await name.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height + 25);
+  await expect(page.locator('.world-action-hint')).toBeVisible();
+  await expect(page.locator('.world-action-hint')).toContainText('Study Reed bank');
 });
