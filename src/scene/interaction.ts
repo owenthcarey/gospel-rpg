@@ -98,6 +98,8 @@ export class InteractionFeedback {
   private timer?: ReturnType<typeof setTimeout>;
   /** Waits for the pointer to rest on open ground before the slower look for scenery. */
   private settle?: ReturnType<typeof setTimeout>;
+  /** A pick put off until the spacing between picks allows it. */
+  private trailing?: ReturnType<typeof setTimeout>;
   private pointer = { x: 0, y: 0 };
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
@@ -148,6 +150,8 @@ export class InteractionFeedback {
     return this.input.scene.pick(x - rect.left, y - rect.top);
   }
   private down = (e: PointerEvent) => {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     if (e.pointerType === 'touch') {
       // A repeated ID belongs to a new sequence after a lost release (for example app switching).
       if (this.touches.has(e.pointerId)) {
@@ -230,6 +234,12 @@ export class InteractionFeedback {
       leftMenu(this.menu.getBoundingClientRect(), e.clientX, e.clientY)
     )
       this.close(false);
+    this.hover(e);
+  };
+  /** The corner text for what lies under a resting or moving mouse. */
+  private hover(e: PointerEvent) {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
       this.clearHover();
       return;
@@ -239,7 +249,13 @@ export class InteractionFeedback {
       this.clearHover();
       return;
     }
-    if (performance.now() - this.lastPick < 80) return;
+    // Picks are spaced out, but the mouse may stop before the next is due: look once more
+    // where it came to rest, or the corner keeps naming what lay under it a moment before.
+    const wait = 80 - (performance.now() - this.lastPick);
+    if (wait > 0) {
+      this.trailing = setTimeout(() => this.hover(e), wait);
+      return;
+    }
     this.lastPick = performance.now();
     const hit = label ? undefined : this.pick(e.clientX, e.clientY);
     const picked = hit?.pickedMesh?.metadata;
@@ -279,7 +295,7 @@ export class InteractionFeedback {
     this.hint.dataset.more = '2';
     this.hint.hidden = false;
     this.position(this.hint, e.clientX + 16, e.clientY + 18);
-  };
+  }
   private up = (e: PointerEvent) => {
     if (e.pointerType === 'touch') {
       const touch = this.touches.get(e.pointerId);
@@ -589,6 +605,8 @@ export class InteractionFeedback {
     target?.focus({ preventScroll: true });
   }
   private clear = () => {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     this.cancelHold();
     if (this.touches.size) this.rejectTouches();
     this.origin = undefined;
@@ -644,6 +662,7 @@ export class InteractionFeedback {
     if (paused) this.clear();
   }
   dispose() {
+    clearTimeout(this.trailing);
     if (this.disposed) return;
     this.clear();
     this.disposed = true;

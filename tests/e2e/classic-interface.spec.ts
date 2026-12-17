@@ -758,3 +758,20 @@ test('the heads-up frame selects no words, while a window’s text still can', a
   await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + 8);
   expect(await selected()).not.toBe('');
 });
+
+/**
+ * Picks under a moving mouse are spaced 80 ms apart, and one that fell due after the mouse
+ * stopped was dropped: a mouse that came to rest on Simon straight from open ground still read
+ * Walk here until it moved again.
+ */
+test('the corner names what a mouse comes to rest on', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  await ready(page);
+  const ground = await bareGround(page);
+  const simon = (await page.locator('.world-label[data-value="simon"]').boundingBox())!;
+  await page.mouse.move(ground.x, ground.y + 4);
+  await page.mouse.move(simon.x + simon.width / 2, simon.y + simon.height / 2);
+  await expect(page.locator('.world-action-hint')).toContainText('Talk-to Simon');
+  await expect(page.locator('.world-action-hint')).toBeVisible();
+  await expect(page.locator('.world-walk-hint')).toBeHidden();
+});
