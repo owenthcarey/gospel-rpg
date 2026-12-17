@@ -269,3 +269,24 @@ test('the bold ellipsis draws three dots, as three bold periods do', async ({ pa
   // Hosted Linux measures text a hundred-thousandth of a pixel short.
   expect(marks.ellipsis.width).toBeCloseTo(marks.periods.width, 2);
 });
+
+/**
+ * Large reading set a neighbour's words larger, but a Gospel scene's narration and Scripture
+ * kept their standard 12 and 18px: the scene's own sizes outranked the larger ones.
+ */
+test('large reading reaches a Gospel scene’s narration and Scripture', async ({ page }) => {
+  await open(page, 'v9-storm-waking');
+  const read = () =>
+    page.evaluate(() =>
+      ['.scene-narration', '.scene-scripture'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    );
+  await expect(page.locator('.scene-scripture').first()).toBeAttached();
+  expect(await read()).toEqual([12, 18]);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  expect(await read()).toEqual([18, 24]);
+});

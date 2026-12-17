@@ -1212,6 +1212,16 @@
   font-weight: inherit;
   color: inherit;
 }
+/* Large reading reaches a Gospel scene's words too, as it does a neighbour's: the narration at
+   the pixel face's next crisp size, the Scripture a step up in the reading face. */
+:root[data-text-size='large'] .scene-caption > p:last-child {
+  font-size: 18px;
+  line-height: 1.6;
+}
+:root[data-text-size='large'] .scripture-caption > p:last-child {
+  font-size: 24px;
+  line-height: 1.5;
+}
 :root .scene-footer {
   --accent: var(--text-ink);
   --fg-2: var(--text-ink);
