@@ -17,7 +17,7 @@ import { WARDROBES, crowdDress, dressColors, ownDress } from '../content/crowd-d
 import type { ContactShadows } from './environment/contact';
 
 /** Things of open work whose gaps still answer for them, as a classic clickbox does. */
-const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>(['nets']);
+const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>(['nets', 'supply_rack']);
 
 export interface Model {
   root: TransformNode;
@@ -133,9 +133,10 @@ export class AssetLibrary {
     };
   }
   /**
-   * A thing of open work, a net of cords, is picked across its whole frame as a classic
-   * clickbox is, not only on its cords: an undrawn box over each of its meshes answers for the
-   * gaps. Babylon picks it while it is visible, and draws nothing at no visibility.
+   * A thing of open work, a net of cords or a rack of slats, is picked across its whole frame
+   * as a classic clickbox is, not only where the pointer meets a cord or slat: an undrawn box
+   * over each of its meshes answers for the gaps. Babylon picks it while it is visible, and
+   * draws nothing at no visibility.
    */
   private shell(root: TransformNode, interactionId: string, placement: string): void {
     for (const mesh of root.getChildMeshes()) {

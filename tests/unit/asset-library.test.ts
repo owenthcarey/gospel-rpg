@@ -122,38 +122,48 @@ describe('matte model imports', () => {
 
 /**
  * A pointer between a drying net's cords went through it to the sand behind: the corner read
- * Walk here and a click walked past the net. A classic clickbox is the whole model.
+ * Walk here and a click walked past the net. A spring's scoop rack, open slats on legs, let half
+ * the pointer through the same way. A classic clickbox is the whole model.
  */
-describe('a net of open work', () => {
-  it('answers for the gaps between its cords, and draws nothing there', async () => {
+describe('things of open work', () => {
+  it.each([
+    // The net hangs upright and is seen from in front; the rack's slats are seen from above.
+    ['nets', 'front'],
+    ['supply_rack', 'above'],
+  ] as const)('%s answers for its gaps, and draws nothing there', async (asset, view) => {
     const { scene, library } = studio();
-    await library.load(['nets'], () => {});
-    const net = library.instantiate('nets', 'nets', 'nets');
-    const scenery = library.instantiate('nets', 'scenery-net');
+    await library.load([asset], () => {});
+    const thing = library.instantiate(asset, asset, 'target');
+    const scenery = library.instantiate(asset, 'scenery-' + asset);
     scenery.root.position.x = 6;
     const camera = new FreeCamera('eye', new Vector3(0, 1, -6), scene);
     camera.setTarget(new Vector3(0, 1, 0));
     scene.render();
-    const cords = net.root
+    const model = thing.root
       .getChildMeshes()
       .find((m) => m.getTotalVertices() && !m.metadata?.clickbox)!;
-    // A ray straight through the frame that touches no cord.
+    const { minimumWorld: min, maximumWorld: max } = model.getBoundingInfo().boundingBox;
+    const ray = (a: number, b: number) =>
+      view === 'front'
+        ? new Ray(new Vector3(a, b, min.z - 5), new Vector3(0, 0, 1), 20)
+        : new Ray(new Vector3(a, max.y + 5, b), new Vector3(0, -1, 0), 20);
+    const [aFrom, aTo] = [min.x + 0.05, max.x - 0.05];
+    const [bFrom, bTo] =
+      view === 'front' ? [min.y + 0.05, max.y - 0.05] : [min.z + 0.05, max.z - 0.05];
+    // A ray straight through the model's frame that touches none of it.
     let gap: Ray | undefined;
-    for (let x = -1; x <= 1 && !gap; x += 0.02)
-      for (let y = 0.3; y <= 1.5 && !gap; y += 0.02) {
-        const ray = new Ray(new Vector3(x, y, -6), new Vector3(0, 0, 1), 20);
-        if (!scene.pickWithRay(ray, (m) => m === cords)?.hit) gap = ray;
-      }
+    for (let a = aFrom; a <= aTo && !gap; a += 0.02)
+      for (let b = bFrom; b <= bTo && !gap; b += 0.02)
+        if (!scene.pickWithRay(ray(a, b), (m) => m === model)?.hit) gap = ray(a, b);
     expect(gap).toBeDefined();
-    expect(scene.pickWithRay(gap!)?.pickedMesh?.metadata?.interactionId).toBe('nets');
+    expect(scene.pickWithRay(gap!)?.pickedMesh?.metadata?.interactionId).toBe('target');
     // Beside the frame, the pointer still finds nothing of it.
-    const beside = new Ray(new Vector3(-2, 1, -6), new Vector3(0, 0, 1), 20);
-    expect(scene.pickWithRay(beside)?.hit).toBe(false);
-    // The box is never drawn, a net that is only scenery has none, and the count of drawn
+    expect(scene.pickWithRay(ray(min.x - 1, (bFrom + bTo) / 2))?.hit).toBe(false);
+    // The box is never drawn, a copy that is only scenery has none, and the count of drawn
     // models is unchanged.
     const boxes = scene.meshes.filter((m) => m.metadata?.clickbox);
-    expect(boxes.map((m) => m.metadata.interactionId)).toEqual(['nets']);
+    expect(boxes.map((m) => m.metadata.interactionId)).toEqual(['target']);
     expect(scene.getActiveMeshes().data).not.toContain(boxes[0]);
-    expect(sceneAssets(scene).nets).toMatchObject({ placed: 2, enabled: 2 });
+    expect(sceneAssets(scene)[asset]).toMatchObject({ placed: 2, enabled: 2 });
   });
 });
