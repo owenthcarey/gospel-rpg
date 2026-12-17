@@ -129,17 +129,18 @@ export class GameAudio {
       this.birdSeed++;
     }
     this.cue = next;
-    this.selectMusic();
+    // A Gospel scene's score changes with its picture, as its soundscape does.
+    this.selectMusic(this.presenting ? (next.ambienceTiming?.after ?? 0) : 0);
   }
   /** Gospel accounts keep their own scores; elsewhere a chosen score replaces area music. */
   private chosenTrack(): TrackId {
     return this.manual && !this.presenting ? this.manual : this.cue.track;
   }
-  private selectMusic(): void {
+  private selectMusic(after = 0): void {
     const track = this.chosenTrack();
     if (track === this.playing) return;
     this.playing = track;
-    this.player?.select(musicTracks[track]);
+    this.player?.select(musicTracks[track], after);
   }
   /** Play a heard score in place of area music, or return to area music with undefined. */
   setManualTrack(track?: TrackId): void {

@@ -55,6 +55,37 @@ describe('audio-clock scheduler', () => {
     }
     expect(calls.notes.mock.calls.map((call) => call[1])).toEqual([0.04, 1.04, 2.04, 3.04, 4.04]);
   });
+  /** Mark 4:39: the calm's score begins as the wind ceases at his word, not while he rises. */
+  it('holds the playing score until a timed change is due, then crossfades', () => {
+    const context = clock();
+    const player = new MusicPlayer(context as unknown as BaseAudioContext, {} as AudioNode);
+    player.select(score);
+    context.currentTime = 10;
+    player.tick();
+    const storm = (player as unknown as { active: { gain: GainNode } }).active.gain.gain;
+    calls.notes.mockClear();
+    player.select({ ...score, id: 'calm' }, 1.2);
+    const calmNode = (player as unknown as { active: { gain: GainNode } }).active.gain;
+    const calm = calmNode.gain;
+    // The storm's score holds its level until 11.2 s, then fades out over the crossfade.
+    expect(vi.mocked(storm.setValueAtTime).mock.calls.at(-1)).toEqual([1, 11.2]);
+    expect(vi.mocked(storm.linearRampToValueAtTime).mock.calls.at(-1)![1]).toBeCloseTo(13);
+    // The calm's is silent until then, and its first note waits for it.
+    expect(vi.mocked(calm.setValueAtTime).mock.calls).toEqual([
+      [0, 10],
+      [0, 11.2],
+    ]);
+    expect(vi.mocked(calm.linearRampToValueAtTime).mock.calls[0]![1]).toBeCloseTo(13);
+    expect(calls.notes.mock.calls.filter((call) => call[3] === calmNode)).toHaveLength(0);
+    context.currentTime = 11.1;
+    player.tick();
+    const notes = calls.notes.mock.calls.filter((call) => call[3] === calmNode);
+    expect(notes.length).toBeGreaterThan(0);
+    expect(notes[0]![1]).toBeCloseTo(11.24);
+    // Untimed, a change begins at once.
+    player.select({ ...score, id: 'village' });
+    expect(vi.mocked(calm.linearRampToValueAtTime).mock.calls.at(-1)![1]).toBeCloseTo(11.1 + 1.8);
+  });
   it('drops missed notes after a long task without a catch-up burst or drifting the beat', () => {
     const context = clock();
     const player = new MusicPlayer(context as unknown as BaseAudioContext, {} as AudioNode);
