@@ -2345,7 +2345,7 @@ export class Interface {
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : wholeParts(homeRole(p.id, state) ?? p.role)}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${esc(namesAction(p.name) ? p.name : menuName(p.name))}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : wholeParts(homeRole(p.id, state) ?? p.role)}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',

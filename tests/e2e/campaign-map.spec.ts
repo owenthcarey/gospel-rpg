@@ -151,3 +151,40 @@ test('the destination list opens on a whole row with the next stop in view', asy
   ).toBe(true);
   expect(await halfRowsAtTop(page)).toBe(0);
 });
+
+/**
+ * The map listed "The quiet lookout" and "A view over the lake" while the world, its menus and
+ * the corner name them bare, Quiet lookout and View over the lake, as the classic menus do. A
+ * row now carries the very name the traveler looks for over the place.
+ */
+test('the destination list names each place as the world does', async ({ page }) => {
+  await ready(page, await fixture('v9-cove-berthed.json'));
+  await dismiss(page);
+  const worldNames = await page
+    .locator('.world-label')
+    .evaluateAll((labels) =>
+      Object.fromEntries(
+        labels.map((l) => [
+          (l as HTMLElement).dataset.value!,
+          l.querySelector('.label-name')!.textContent!.trim(),
+        ]),
+      ),
+    );
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const rows = await page
+    .locator('.map-destinations [data-action="travel"]')
+    .evaluateAll((buttons) =>
+      buttons.map((b): [string, string] => [
+        (b as HTMLElement).dataset.value!,
+        b.querySelector('small')!.parentElement!.firstChild!.textContent!.trim(),
+      ]),
+    );
+  expect(rows.map(([id]) => id)).toEqual(
+    expect.arrayContaining(['cove-shore', 'storm-viewpoint', 'cove-lookout']),
+  );
+  for (const [id, name] of rows) expect(name, id).toBe(worldNames[id]);
+  expect(Object.fromEntries(rows)).toMatchObject({
+    'cove-shore': 'Inward landing',
+    'cove-lookout': 'Quiet lookout',
+  });
+});
