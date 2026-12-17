@@ -500,7 +500,10 @@ export class InteractionFeedback {
     this.menu.append(button);
   }
   private position(node: HTMLElement, x: number, y: number) {
-    const pos = menuPosition(x, y, node.offsetWidth, node.offsetHeight, innerWidth, innerHeight);
+    // Its drawn size, not offsetHeight's whole pixels: rows of 44 px with fractional borders
+    // once ran a fifth of a pixel past the margin at the foot of a short screen.
+    const size = node.getBoundingClientRect();
+    const pos = menuPosition(x, y, size.width, size.height, innerWidth, innerHeight);
     node.style.left = pos.x + 'px';
     node.style.top = pos.y + 'px';
   }

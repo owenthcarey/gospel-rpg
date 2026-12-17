@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Choose Option keeps its margin at the foot of a short screen · 2026-12-16
+
+The Choose Option menu and the satchel's item menu were clamped to the screen using offsetWidth and offsetHeight, which round to whole pixels. On an 844×390 phone, a menu opened low against the foot of the screen came to 382.19 px, a fifth of a pixel past its 8 px margin. Both now clamp with their drawn size. The phone's classic-interface test, which requires the menu within 8 px of every edge, failed this way when Simon's name was moved under his feet. It passes with the drawn size.
+
 ## A phone lights no answer the finger has not chosen · 2026-12-16
 
 A touch screen keeps the last tap as a hover. Tapping "Tap here to continue" in Simon's conversation on an 844×390 phone drew the next answers, and "Until we speak again" came up under the finger. It was lit in the chosen band's brown with white text and a yellow number, as though already picked. Where nothing can hover, a leftover hover now leaves an answer unlit, as the dialogue already does when a click opens it. Desktop hover is unchanged (measured lit at 1280×800), and a key still lights the answer it reaches. Seen in the browser by tapping through Simon's first lines, before and after. A new phone presence test hovers the second answer and requires it unlit, then requires an arrow key to light one. It fails on the previous stylesheet.

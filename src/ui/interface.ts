@@ -1478,14 +1478,8 @@ export class Interface {
       if (!(event.target as Element).closest('button')) event.preventDefault();
     });
     host.append(menu);
-    const { x: left, y: top } = menuPosition(
-      x,
-      y,
-      menu.offsetWidth,
-      menu.offsetHeight,
-      innerWidth,
-      innerHeight,
-    );
+    const size = menu.getBoundingClientRect();
+    const { x: left, y: top } = menuPosition(x, y, size.width, size.height, innerWidth, innerHeight);
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);
