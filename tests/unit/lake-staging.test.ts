@@ -275,6 +275,35 @@ describe('actual imported lake geometry', () => {
     region.dispose();
   });
   /** Mark 4:37: the squall arose between one frame and the next, darkness, rain and all. */
+  /** Mark 4:39: he rebuked the wind, and the wind ceased; the calm comes at his word, not before it. */
+  it('holds the storm while Jesus rises, then lets it cease smoothly at his rebuke', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('command');
+    const timed = region as unknown as { time: number; rough: number; compose(): void };
+    const rough = (time: number) => {
+      timed.time = time;
+      timed.compose();
+      return timed.rough;
+    };
+    // Still the full storm while he rises from the cushion (1.2 s).
+    for (const time of [0, 0.4, 0.8, 1.2]) expect(rough(time), `${time}`).toBe(1);
+    let last = 1;
+    for (let time = 1.25; time <= 4.5; time += 0.05) {
+      const now = rough(time);
+      expect(now, `${time.toFixed(2)}`).toBeLessThanOrEqual(last);
+      expect(last - now, `${time.toFixed(2)}`).toBeLessThan(0.03);
+      last = now;
+    }
+    expect(rough(4.3)).toBe(0);
+    region.dispose();
+  });
   it('builds the squall over seconds when the crossing moves on into it, and restores it whole', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);
@@ -402,7 +431,7 @@ describe('actual imported lake geometry', () => {
     timed.time = 0;
     timed.compose();
     let last = blade();
-    for (let time = 0.05; time <= 3.001; time += 0.05) {
+    for (let time = 0.05; time <= 4.501; time += 0.05) {
       timed.time = time;
       timed.compose();
       const now = blade();

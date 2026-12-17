@@ -174,8 +174,10 @@ export class StormRegion implements RegionView {
     if (!this.boat) return;
     const id = this.state.lake.chapter.checkpoint ?? 'evening';
     // Mark 4:37: a great windstorm arose. Moving on from the crossing, it builds over three
-    // seconds; it lifts the same way at the command.
+    // seconds. Mark 4:39: it ceases at his word, once he has risen and rebuked it, and lifts the
+    // same way.
     const building = this.squall && !this.reduced ? Math.min(this.time / 3, 1) : 1;
+    const ceasing = Math.min(Math.max((this.time - RISE) / 3, 0), 1);
     const rough = ['storm', 'waking'].includes(id)
       ? id === 'storm'
         ? building * building * (3 - 2 * building)
@@ -183,7 +185,7 @@ export class StormRegion implements RegionView {
       : id === 'command'
         ? this.reduced
           ? 0
-          : 1 - Math.min(this.time / 3, 1)
+          : 1 - ceasing * ceasing * (3 - 2 * ceasing)
         : 0;
     this.rough = rough;
     this.stage.blend(stormProfile, rough);
@@ -260,7 +262,7 @@ export class StormRegion implements RegionView {
       const rowing = rough < 0.5;
       // As the wind drops they take the oars up again, swinging them out over the gunwales
       // rather than having them appear in the rowlocks between one frame and the next.
-      const out = Math.min(Math.max((0.5 - rough) / 0.3, 0), 1);
+      const out = Math.min(Math.max((0.5 - rough) / 0.45, 0), 1);
       const swing = out * out * (3 - 2 * out);
       actor.sampleAt(
         rowing ? 'Row' : 'Sit',
