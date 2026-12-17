@@ -10,10 +10,14 @@ import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
 import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { Geometry } from '@babylonjs/core/Meshes/geometry';
 import { WARDROBES, crowdDress, dressColors, ownDress } from '../content/crowd-dress';
 import type { ContactShadows } from './environment/contact';
+
+/** Things of open work whose gaps still answer for them, as a classic clickbox does. */
+const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>(['nets']);
 
 export interface Model {
   root: TransformNode;
@@ -104,6 +108,7 @@ export class AssetLibrary {
         });
       this.shadow?.addShadowCaster(mesh);
     }
+    if (interactionId && OPEN_WORK.has(id)) this.shell(root, interactionId, name);
     if (isActorAsset(id) && this.contact) {
       // Exploration actors share one ground-contact batch, including scene-owned company.
       // Register the placement root once, so carried props and individual skin meshes never
@@ -126,6 +131,28 @@ export class AssetLibrary {
         return socket;
       },
     };
+  }
+  /**
+   * A thing of open work, a net of cords, is picked across its whole frame as a classic
+   * clickbox is, not only on its cords: an undrawn box over each of its meshes answers for the
+   * gaps. Babylon picks it while it is visible, and draws nothing at no visibility.
+   */
+  private shell(root: TransformNode, interactionId: string, placement: string): void {
+    for (const mesh of root.getChildMeshes()) {
+      if (!mesh.getTotalVertices()) continue;
+      const { minimum, maximum } = mesh.getBoundingInfo().boundingBox;
+      const size = maximum.subtract(minimum);
+      const box = CreateBox(
+        placement + ':clickbox',
+        { width: size.x, height: size.y, depth: size.z },
+        this.scene,
+      );
+      box.parent = mesh;
+      box.position.copyFrom(minimum.add(maximum).scale(0.5));
+      box.visibility = 0;
+      box.isPickable = true;
+      box.metadata = { interactionId, placement, clickbox: true };
+    }
   }
   dispose(): void {
     this.disposed = true;

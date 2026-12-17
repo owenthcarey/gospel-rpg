@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A drying net answers across its whole frame · 2026-12-16
+
+The drying net by Capernaum's shore is a frame of real cords, and a pointer between them went through to the sand. Hovering the net mostly read "Walk here", and a click walked past it. A classic clickbox is the whole model, so each interactive net now carries an undrawn box over its frame. Hover, click and Choose Option all find that box. Seen in the browser at 1280×800 on the way-home fixture:
+- Before: seven points across the frame read "Walk here" except where a cord happened to lie.
+- After: all seven read "Inspect Fishing net", and the sand beside the frame still reads "Walk here".
+- A right-click through a gap offers "Inspect Fishing net" first.
+- A left-click there walks to the net and opens "The drying rack".
+- Nothing new is drawn, and the decorative net beside it is unchanged.
+
+A unit test loads the real net and finds a ray that passes between its cords. It requires an ordinary pick along that ray to find the net, and a ray beside the frame to find nothing. It also requires the box never to be drawn, the decorative net to have no box, and the asset visibility counts to be unchanged. It fails on the previous code: the pick finds nothing.
+
 ## Large reading reaches the journey recap · 2026-12-16
 
 The journal's "Your journey so far" recap read at 18 px on a desktop and 12 px on a phone, whatever the reading size. Its own size, and a phone's 12 px for every window paragraph, outranked large reading. Every other window paragraph on the phone already reached 18 px. Under large reading the recap now reads at 24 px on a desktop, the pixel face's next crisp size, and 18 px on a phone, as the phone's other windows do. Standard reading is unchanged. On the phone, every window paragraph in the journal's five tabs and the recap was compared before and after under large reading: only the recap's four paragraphs changed. Seen in the browser at 1280×800 and 390×844. A new type-size test opens the recap at standard and large reading on desktop and phone and requires 18 → 24 px and 12 → 18 px. It fails on both with the previous stylesheet.

@@ -4,7 +4,10 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { AssetLibrary } from '../../src/scene/assets';
+import { Ray } from '@babylonjs/core/Culling/ray';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
+import { AssetLibrary, sceneAssets } from '../../src/scene/assets';
 import { assets } from '../../src/content/assets';
 import { StylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 
@@ -114,5 +117,43 @@ describe('matte model imports', () => {
     second.root.dispose();
     library.dispose();
     expect(scene.materials).toHaveLength(0);
+  });
+});
+
+/**
+ * A pointer between a drying net's cords went through it to the sand behind: the corner read
+ * Walk here and a click walked past the net. A classic clickbox is the whole model.
+ */
+describe('a net of open work', () => {
+  it('answers for the gaps between its cords, and draws nothing there', async () => {
+    const { scene, library } = studio();
+    await library.load(['nets'], () => {});
+    const net = library.instantiate('nets', 'nets', 'nets');
+    const scenery = library.instantiate('nets', 'scenery-net');
+    scenery.root.position.x = 6;
+    const camera = new FreeCamera('eye', new Vector3(0, 1, -6), scene);
+    camera.setTarget(new Vector3(0, 1, 0));
+    scene.render();
+    const cords = net.root
+      .getChildMeshes()
+      .find((m) => m.getTotalVertices() && !m.metadata?.clickbox)!;
+    // A ray straight through the frame that touches no cord.
+    let gap: Ray | undefined;
+    for (let x = -1; x <= 1 && !gap; x += 0.02)
+      for (let y = 0.3; y <= 1.5 && !gap; y += 0.02) {
+        const ray = new Ray(new Vector3(x, y, -6), new Vector3(0, 0, 1), 20);
+        if (!scene.pickWithRay(ray, (m) => m === cords)?.hit) gap = ray;
+      }
+    expect(gap).toBeDefined();
+    expect(scene.pickWithRay(gap!)?.pickedMesh?.metadata?.interactionId).toBe('nets');
+    // Beside the frame, the pointer still finds nothing of it.
+    const beside = new Ray(new Vector3(-2, 1, -6), new Vector3(0, 0, 1), 20);
+    expect(scene.pickWithRay(beside)?.hit).toBe(false);
+    // The box is never drawn, a net that is only scenery has none, and the count of drawn
+    // models is unchanged.
+    const boxes = scene.meshes.filter((m) => m.metadata?.clickbox);
+    expect(boxes.map((m) => m.metadata.interactionId)).toEqual(['nets']);
+    expect(scene.getActiveMeshes().data).not.toContain(boxes[0]);
+    expect(sceneAssets(scene).nets).toMatchObject({ placed: 2, enabled: 2 });
   });
 });
