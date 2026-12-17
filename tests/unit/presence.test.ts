@@ -79,6 +79,55 @@ function studio(width = 1440, height = 900) {
 }
 
 describe('scene-owned presence', () => {
+  /**
+   * Jesus and Simon are framed beside the reading panel in every scene, and the partners too once
+   * their boat has come alongside (Luke 5:7–10). James once stood under the desktop panel as
+   * Simon fell at Jesus' knees.
+   */
+  it.each([
+    [1440, 900],
+    [390, 844],
+  ] as const)(
+    'frames the people of each lake scene beside the %i×%i reading panel',
+    async (width, height) => {
+      const { canvas } = studio(width, height);
+      engine.getRenderingCanvas = () => canvas;
+      vi.stubGlobal('document', { hidden: false });
+      let state = onLake();
+      const lake = new LakeRegion(engine, state);
+      const panel =
+        width > 700
+          ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
+          : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+      lake.setReadingBounds(panel);
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+      const area = compositionArea(width, height, panel);
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        lake.renderFrame();
+        const alongside = ['partners', 'astonishment', 'calling'].includes(id);
+        for (const who of ['jesus', 'simon', ...(alongside ? ['james', 'john'] : [])]) {
+          const node = lake.scene.getTransformNodeByName('lake-' + who)!;
+          for (const rise of [0, 1.6]) {
+            const p = Vector3.Project(
+              node.getAbsolutePosition().add(new Vector3(0, rise, 0)),
+              Matrix.Identity(),
+              lake.scene.getTransformMatrix(),
+              lake.camera.viewport.toGlobal(width, height),
+            );
+            const label = `${id}: ${who} at ${rise} m`;
+            expect(p.x, label).toBeGreaterThan(area.left);
+            expect(p.x, label).toBeLessThan(area.right);
+            expect(p.y, label).toBeGreaterThan(area.top);
+            expect(p.y, label).toBeLessThan(area.bottom);
+          }
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+      lake.dispose();
+    },
+  );
   it('restores every real lake composition with people facing one another and oars attached to hands', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;

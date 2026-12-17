@@ -113,8 +113,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   astonishment: {
     boat: [1, 1],
     partner: [3.5, 2],
-    target: [1, 0.9, 1],
-    extent: 2.5,
+    target: [1.7, 0.9, 1.3],
+    extent: 2.9,
     alpha: -0.9,
     beta: 0.85,
     simon: 'Kneel',
