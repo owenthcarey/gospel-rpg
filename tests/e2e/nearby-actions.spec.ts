@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { chosenShelter } from '../helpers/galilee';
 import {
   ready,
@@ -94,4 +96,71 @@ test('nearby overflow keeps a fully placed resting place reachable from the quic
   });
   expect(saved.campaign.carrying).toBeNull();
   expect(errors).toEqual([]);
+});
+
+test('on a sideways phone a long list of nearby actions stops under the traveler and scrolls', async ({
+  page,
+  isMobile,
+}, info) => {
+  test.skip(!isMobile, 'The short landscape layout is a phone layout');
+  test.setTimeout(120_000);
+  // Beside the working landing, where five things can be done from where the traveler stands.
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  const canvas = page.locator('#game-canvas');
+  const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  const apart = (a: { x: number; width: number }, b: { x: number; width: number }) =>
+    a.x + a.width <= b.x || b.x + b.width <= a.x;
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+    { width: 568, height: 320 },
+    { width: 480, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(page.locator('#action-tray button')).toHaveCount(5);
+    await expect(async () => {
+      const [x, head, feet] = (await canvas.getAttribute('data-traveler'))!.split(' ').map(Number);
+      const column = await box('.bottom-center');
+      // The list stands in the traveler's own part of the screen, and wholly below their feet.
+      expect(x).toBeGreaterThan(column.x);
+      expect(x).toBeLessThan(column.x + column.width);
+      expect(head).toBeGreaterThan(64);
+      expect(column.y, JSON.stringify(size)).toBeGreaterThan(feet!);
+    }).toPass({ timeout: 10_000 });
+    // What does not fit is scrolled to, and says so.
+    await expect(page.locator('.action-scroll-cue')).toHaveText('More below ↓');
+    const actions = page.locator('#action-tray button');
+    await expect(actions.first()).toBeInViewport({ ratio: 1 });
+    expect((await actions.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await actions.last().scrollIntoViewIfNeeded();
+    await expect(actions.last()).toBeInViewport({ ratio: 1 });
+    // Only the tray's own frame may still lie below the last action.
+    await expect(page.locator('.action-scroll-cue')).toHaveText(/^More (above ↑|↑ ↓)$/);
+    await page.locator('.hud-actions').evaluate((list) => list.scrollTo(0, 0));
+    // The message and help stones stand in the top bar, clear of the title and the tabs.
+    const stones = await box('.control-hints');
+    const bar = await box('.topbar');
+    expect(stones.y).toBeGreaterThanOrEqual(bar.y);
+    expect(stones.y + stones.height).toBeLessThanOrEqual(bar.y + bar.height);
+    expect(apart(stones, await box('.toolbar'))).toBe(true);
+    expect(apart(stones, await box('.brand'))).toBe(true);
+    // Only the narrowest screen gives up the wordmark for them, and keeps the mark.
+    await expect(page.locator('.brand .logo-word')).toBeVisible({ visible: size.width >= 540 });
+    await expect(page.locator('.brand .logo-mark')).toBeVisible();
+    for (const stone of await page.locator('.control-hints button:visible').all())
+      expect((await stone.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      size.width,
+    );
+    await page.screenshot({ path: info.outputPath('sideways-actions-' + size.width + '.png') });
+  }
+  // The stones still do their work from up there.
+  await page.locator('.control-hints [data-action="messages"]').click();
+  await expect(page.getByRole('dialog', { name: 'Game messages' })).toBeVisible();
 });

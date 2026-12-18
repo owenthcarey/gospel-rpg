@@ -1791,6 +1791,25 @@
   :root #ui .welcome-card .primary-button {
     margin-top: 6px;
   }
+  /* The traveler is framed a little above the middle here, and a list of several nearby
+     actions grew up over them and the place they stood at. It stops short of them now and
+     scrolls, and its row of message and help stones moves up into the top bar's free middle
+     so the list has that much more room. */
+  :root #ui .bottom-center {
+    max-height: max(98px, calc(42dvh - 18px));
+  }
+  :root #ui .control-hints {
+    position: fixed;
+    top: 8px;
+    right: 258px;
+    margin: 0;
+  }
+}
+@media (min-width: 480px) and (max-width: 539px) and (max-height: 420px) {
+  /* The narrowest of them has no room for the wordmark beside the stones; the mark stays. */
+  :root #ui .topbar .brand .logo-word {
+    display: none;
+  }
 }
 
 /* Volume values sit tight above their sliders; pixel figures need no extra leading. */

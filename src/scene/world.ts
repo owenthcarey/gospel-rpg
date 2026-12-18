@@ -2456,6 +2456,13 @@ export class World {
         `${laid.floor.kind} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('floor', '');
+    // Where the traveler stands on the page, head and feet, for a layout that must not cover them.
+    this.setData(
+      'traveler',
+      head.z > 0 && head.z < 1 && feet.z > 0 && feet.z < 1
+        ? `${(rect.left + (feet.x / width) * rect.width).toFixed(1)} ${(rect.top + (head.y / height) * rect.height).toFixed(1)} ${(rect.top + (feet.y / height) * rect.height).toFixed(1)}`
+        : '',
+    );
     this.callbacks.frame(
       this.position,
       labels,
