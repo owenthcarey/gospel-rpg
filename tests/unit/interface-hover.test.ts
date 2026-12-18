@@ -37,7 +37,7 @@ describe('interface hover text', () => {
       { verb: 'Look North' },
     );
     expect(interfaceHover(element({ classes: ['minimap-open'], action: 'map' }))).toEqual({
-      verb: 'World Map',
+      verb: 'Local Map',
     });
     expect(interfaceHover(element({ classes: ['control-hints'], action: 'messages' }))).toEqual({
       verb: 'Messages',

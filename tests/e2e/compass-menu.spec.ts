@@ -83,10 +83,26 @@ test('the run orb and map orb answer a right-click with their own action', async
   await expect(menu.getByRole('menuitem')).toHaveText(['Toggle Run', 'Cancel']);
   await menu.getByRole('menuitem', { name: 'Toggle Run' }).click();
   await expect(run).not.toHaveAttribute('aria-pressed', pressed!);
-  await page.locator('.minimap-open').click({ button: 'right' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['World Map', 'Cancel']);
+  // The globe's click opens the map of this place, so that is what it is called; the map of
+  // the whole journey, which it was named for and never opened, is its second option.
+  const orb = page.locator('.minimap-open');
+  await orb.hover();
+  await expect(page.locator('.interface-hint')).toHaveText('Local Map');
+  await orb.click({ button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Local Map', 'World Map', 'Cancel']);
   await menu.getByRole('menuitem', { name: 'World Map' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Your journey through Galilee');
+  await expect(dialog.locator('[data-action="journey-map"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await orb.click({ button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Local Map' }).click();
+  await expect(dialog.locator('[data-action="local-map"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.locator('.map-destinations')).toBeVisible();
 });
 
 /**

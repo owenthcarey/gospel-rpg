@@ -35,7 +35,7 @@ export function interfaceHover(target: Element): { verb: string; item?: string }
     emotes: 'Emotes',
     music: 'Music',
     'logout-panel': 'Rest',
-    map: control.matches('.minimap-open') ? 'World Map' : 'Map',
+    map: control.matches('.minimap-open') ? 'Local Map' : 'Map',
     settings: 'Settings',
     'face-north': 'Look North',
     'run-toggle': 'Toggle Run',

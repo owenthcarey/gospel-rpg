@@ -534,7 +534,14 @@ export class Interface {
     }));
     for (const [selector, options] of [
       ['.run-orb', [{ verb: 'Toggle Run', action: () => this.actions.action('run-toggle') }]],
-      ['.minimap-open', [{ verb: 'World Map', action: () => this.actions.action('map') }]],
+      [
+        '.minimap-open',
+        [
+          // A click opens the map of this place; the map of the whole journey is its other way in.
+          { verb: 'Local Map', action: () => this.actions.action('map') },
+          { verb: 'World Map', action: () => this.actions.action('journey-map') },
+        ],
+      ],
       ['.minimap-compass', look],
     ] as const) {
       const control = root.querySelector<HTMLElement>(selector);
