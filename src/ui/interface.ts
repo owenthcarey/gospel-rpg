@@ -1529,11 +1529,15 @@ export class Interface {
     const described = target ? interfaceHover(target) : undefined;
     this.quietTooltip(described && e.pointerType === 'mouse' ? target : null);
     // Touch the DOM only when the description changes; most crossings are over the world.
-    const key = described ? described.verb + '\n' + (described.item ?? '') : '';
+    const key = described
+      ? described.verb + '\n' + (described.item ?? '') + '\n' + (described.more ?? '')
+      : '';
     if (key === this.interfaceHintKey) return;
     this.interfaceHintKey = key;
     hint.hidden = !described;
     if (!described) return;
+    if (described.more) hint.dataset.more = String(described.more);
+    else delete hint.dataset.more;
     hint.replaceChildren(document.createTextNode(described.verb));
     if (described.item) {
       const name = document.createElement('span');

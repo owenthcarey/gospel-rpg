@@ -88,6 +88,18 @@ test('the run orb and map orb answer a right-click with their own action', async
   const orb = page.locator('.minimap-open');
   await orb.hover();
   await expect(page.locator('.interface-hint')).toHaveText('Local Map');
+  // The corner counts what else a right-click offers, as it does for things in the world.
+  const counted = () =>
+    page
+      .locator('.interface-hint')
+      .evaluate((node) => getComputedStyle(node, '::after').content.replace(/"/g, ''));
+  expect(await counted()).toBe(' / 1 more options');
+  await page.locator('.minimap-compass').hover();
+  await expect(page.locator('.interface-hint')).toHaveText('Look North');
+  expect(await counted()).toBe(' / 3 more options');
+  await run.hover();
+  await expect(page.locator('.interface-hint')).toHaveText('Toggle Run');
+  expect(await counted()).toBe('none');
   await orb.click({ button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText(['Local Map', 'World Map', 'Cancel']);
   await menu.getByRole('menuitem', { name: 'World Map' }).click();

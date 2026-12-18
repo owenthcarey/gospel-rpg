@@ -33,11 +33,13 @@ describe('interface hover text', () => {
     expect(interfaceHover(element({ classes: ['run-orb'], action: 'run-toggle' }))).toEqual({
       verb: 'Toggle Run',
     });
+    // The compass and the globe offer more on a right-click, and the corner counts it.
     expect(interfaceHover(element({ classes: ['minimap-compass'], action: 'face-north' }))).toEqual(
-      { verb: 'Look North' },
+      { verb: 'Look North', more: 3 },
     );
     expect(interfaceHover(element({ classes: ['minimap-open'], action: 'map' }))).toEqual({
       verb: 'Local Map',
+      more: 1,
     });
     expect(interfaceHover(element({ classes: ['control-hints'], action: 'messages' }))).toEqual({
       verb: 'Messages',

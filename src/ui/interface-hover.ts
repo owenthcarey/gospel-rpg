@@ -1,5 +1,7 @@
 /** The corner text for a hovered interface control, in the classic manner. */
-export function interfaceHover(target: Element): { verb: string; item?: string } | undefined {
+export function interfaceHover(
+  target: Element,
+): { verb: string; item?: string; more?: number } | undefined {
   const slot = target.closest<HTMLElement>('.satchel-slot-button');
   if (slot)
     return {
@@ -43,5 +45,8 @@ export function interfaceHover(target: Element): { verb: string; item?: string }
     help: 'Controls',
   };
   const verb = (action && names[action]) ?? control.getAttribute('aria-label');
-  return verb ? { verb } : undefined;
+  // What a right-click offers besides: the compass's other three ways to look, and the globe's
+  // other map. The corner counts them, as it does for anything in the world.
+  const more = control.matches('.minimap-compass') ? 3 : control.matches('.minimap-open') ? 1 : 0;
+  return verb ? { verb, ...(more ? { more } : {}) } : undefined;
 }
