@@ -158,7 +158,17 @@ async function readGuidance(page: Page, touch: boolean, browserName: string) {
   await guidance.press('End');
   await expect.poll(() => lastCharacterVisible(page)).toBe(true);
   await expect(page.locator('.route-scroll-cue')).toContainText('above');
+  // A key scroll eases to its place, and reads as there a few frames before it has come to rest.
+  // Chromium drops an arrow key that arrives in between, so wait for the rest and not the place.
+  const rested = guidance.evaluate(
+    (node) =>
+      new Promise<void>((resolve) => {
+        if (!('onscrollend' in node)) return void setTimeout(resolve, 400);
+        node.addEventListener('scrollend', () => resolve(), { once: true });
+      }),
+  );
   await guidance.press('Home');
+  await rested;
   await expect.poll(() => guidance.evaluate((node) => node.scrollTop)).toBe(0);
   await page.keyboard.down('ArrowDown');
   await page.waitForTimeout(120);
