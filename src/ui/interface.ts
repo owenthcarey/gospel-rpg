@@ -1417,7 +1417,7 @@ export class Interface {
   /**
    * On a sideways phone the short list of nearby actions is taller while a notice stands in it
    * and gives that room back from its top when the notice leaves. The action the reader had
-   * scrolled to stays whole through either change, rather than being left cut off at an edge.
+   * scrolled to stays whole through that change, rather than being left cut off at an edge.
    */
   private keepActionWhole(actions: HTMLElement): void {
     const frame = actions.getBoundingClientRect();
@@ -1429,12 +1429,13 @@ export class Interface {
     };
     const resized = actions.clientHeight !== this.actionListHeight;
     this.actionListHeight = actions.clientHeight;
-    // Only a notice coming or going is answered: a turned phone lays the list out afresh.
+    // Only a notice leaving is answered. One arriving is there to be read from its first line,
+    // and a turned phone lays the list out afresh.
     const noticed = !this.toastNode.hidden && actions.contains(this.toastNode);
-    const changed = noticed !== this.actionListNoticed;
+    const left = this.actionListNoticed && !noticed;
     this.actionListNoticed = noticed;
     const kept = this.wholeAction?.isConnected ? this.wholeAction : undefined;
-    if (kept && resized && changed) {
+    if (kept && resized && left) {
       const { rect, whole } = place(kept);
       if (!whole && rect.height > 0 && rect.height <= frame.height)
         actions.scrollTop +=
