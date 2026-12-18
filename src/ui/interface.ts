@@ -141,6 +141,7 @@ import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
+import { restAtFoot } from './notice-rest';
 import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
@@ -1212,7 +1213,7 @@ export class Interface {
     this.toastTimer = setTimeout(() => {
       if (this.heldNotice) this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
       else {
-        this.toastNode.hidden = true;
+        this.hideNotice();
         this.clearQuestNoticeSpace();
       }
     }, noticeTime(message));
@@ -1235,7 +1236,7 @@ export class Interface {
     this.heldNotice = message ? { message, kind } : undefined;
     if (message) this.toast(message, kind);
     else if (this.toastNode.dataset.held === 'true') {
-      this.toastNode.hidden = true;
+      this.hideNotice();
       this.clearQuestNoticeSpace();
     }
   }
@@ -1253,6 +1254,21 @@ export class Interface {
     this.placeNotice(true);
     if (!toast.hidden) this.revealReadingFocus();
     if (toast.parentElement === this.noticeActions) this.noticeActions.scrollTop = 0;
+  }
+  /**
+   * Puts the notice away. One standing in a window took its room from the page above the
+   * footer; a page scrolled to its foot keeps that room as blank rather than sliding down
+   * under the pointer. A neighbour's speech is refitted to its window instead.
+   */
+  private hideNotice(): void {
+    const toast = this.toastNode;
+    const panel = toast.hidden ? null : toast.parentElement;
+    const body = panel?.matches('.panel:not(.conversation-context)')
+      ? panel.querySelector<HTMLElement>(':scope > .panel-body')
+      : null;
+    const top = body?.scrollTop ?? 0;
+    toast.hidden = true;
+    if (body) restAtFoot(body, top, () => this.updatePanelMore());
   }
   private revealReadingFocus(active = document.activeElement): void {
     if (
