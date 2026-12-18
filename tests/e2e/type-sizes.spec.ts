@@ -278,6 +278,14 @@ test('large reading reaches a Gospel scene’s narration, Scripture and transcri
   page,
 }) => {
   await open(page, 'v9-storm-waking');
+  // Larger text resizes the scene's reading, whose fold is then fitted between two lines. The
+  // fitting ran inside the size watcher and resized the reading it watched, which a browser
+  // reports as an error on the page.
+  await page.evaluate(() => {
+    const errors: string[] = [];
+    (window as unknown as { pageErrors: string[] }).pageErrors = errors;
+    window.addEventListener('error', (event) => errors.push(event.message));
+  });
   const read = () =>
     page.evaluate(() =>
       ['.scene-narration', '.scene-scripture', '.scene-observation p'].map((selector) =>
@@ -292,6 +300,38 @@ test('large reading reaches a Gospel scene’s narration, Scripture and transcri
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   expect(await read()).toEqual([18, 24, 18]);
+  // The refitted fold falls between two lines, as the reading stands at its start, and nothing
+  // was reported on the way.
+  await expect
+    .poll(() =>
+      page.locator('.scene-reading').evaluate((reading) => {
+        const fold = reading.getBoundingClientRect().top + reading.clientTop + reading.clientHeight;
+        const walker = document.createTreeWalker(reading, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        let cut = 0;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement;
+          if (
+            !node.textContent?.trim() ||
+            !parent ||
+            parent.closest('.sr-only') ||
+            parent.checkVisibility?.() === false
+          )
+            continue;
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) {
+            const top = rect.top + reading.scrollTop,
+              bottom = rect.bottom + reading.scrollTop;
+            if (rect.width && rect.height && top < fold - 1 && bottom > fold + 1) cut += 1;
+          }
+        }
+        return cut;
+      }),
+    )
+    .toBe(0);
+  expect(
+    await page.evaluate(() => (window as unknown as { pageErrors: string[] }).pageErrors),
+  ).toEqual([]);
   // So does its transcript, where the narration stayed at 18px and the Scripture grew 2px.
   await page.locator('#scene-controls [data-action="transcript"]').click();
   await expect(page.locator('.transcript-beat blockquote').first()).toBeVisible();

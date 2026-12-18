@@ -401,6 +401,7 @@ export class Interface {
   /** Whom the traveler is talking with, kept in view while the traveler answers. */
   private conversationPartner?: string;
   private workObserver?: ResizeObserver;
+  private workFrame?: number;
   private noticeObserver?: MutationObserver;
   /** The neighbour's speech the work observer watches, refitted as a notice comes and goes. */
   private watchedSpeech?: HTMLElement;
@@ -686,7 +687,19 @@ export class Interface {
       }
     };
     this.onPointer = () => this.completeReveal();
-    this.workObserver = new ResizeObserver(() => this.measureWork());
+    // Measuring fits a reading's fold, which resizes the window the reading stands in, and a
+    // browser reports a watcher that resizes what it watches as an error on the page
+    // ("ResizeObserver loop completed with undelivered notifications"). A resized game window
+    // is measured at once: everything the measuring may resize lies inside it, and is told of
+    // in the same frame. A reading or a window resized on its own, by larger text or a notice,
+    // is measured at the start of the next frame instead.
+    this.workObserver = new ResizeObserver((entries) => {
+      if (entries.some(({ target }) => target === root)) return this.measureWork();
+      this.workFrame ??= requestAnimationFrame(() => {
+        this.workFrame = undefined;
+        this.measureWork();
+      });
+    });
     this.workObserver.observe(root);
     this.workObserver.observe(this.overlay);
     this.workObserver.observe(this.sceneControls);
@@ -3162,6 +3175,7 @@ export class Interface {
     this.actionScrollObserver.disconnect();
     this.minimap.dispose();
     this.workObserver?.disconnect();
+    if (this.workFrame !== undefined) cancelAnimationFrame(this.workFrame);
     this.noticeObserver?.disconnect();
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
