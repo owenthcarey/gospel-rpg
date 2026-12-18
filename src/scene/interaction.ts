@@ -48,6 +48,7 @@ export function examinable(mesh: {
     examine?: string;
     clickbox?: boolean;
     interactionId?: string;
+    dormant?: boolean;
     assetId?: string;
     placement?: string;
   } | null;
@@ -69,7 +70,8 @@ export function examinable(mesh: {
   // Thin instances pick as their one base copy, not the plants on screen, unless the mesh
   // has every copy tested, as the undrawn boxes around the ground cover's plants do.
   if (mesh.hasThinInstances && !mesh.thinInstanceEnablePicking) return undefined;
-  if (mesh.metadata?.interactionId) return undefined;
+  // A story's prop answers through its story, and as plain scenery while that story sleeps.
+  if (mesh.metadata?.interactionId && !mesh.metadata.dormant) return undefined;
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;
   if (named && named in namedScenery) return namedScenery[named as NamedScenery];

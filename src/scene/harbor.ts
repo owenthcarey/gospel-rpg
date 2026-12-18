@@ -111,7 +111,7 @@ export class HarborPresentation {
     );
     this.rope.material = matte(scene, 'landing-flax', '#ccb780');
     this.rope.isPickable = true;
-    this.rope.metadata = { interactionId: 'harbor-entrance' };
+    this.rope.metadata = { interactionId: 'harbor-entrance', examine: 'loose-rope' };
     // Each storage bay is marked by a reed mat laid on the ground for the cargo to stand on,
     // woven across and bound at its edge. A bare rope hoop read as a selection ring.
     const reed = matte(scene, 'landing-bay-reed', '#a99462'),

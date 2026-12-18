@@ -80,6 +80,7 @@ function standingWorld(state: GameState) {
     layout,
     grid: grid(state),
     position: { ...state.position },
+    scene: { meshes: [] },
     player: { position: { set: vi.fn() } },
     camera: { target: { copyFrom: vi.fn() } },
     marker: { position: { set: vi.fn() }, setEnabled: vi.fn() },

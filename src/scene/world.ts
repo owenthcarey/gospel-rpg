@@ -248,6 +248,7 @@ export class World {
   private landmarks = new Map<string, TransformNode>();
   /** Open-work scenery given a box that answers Examine across its frame. */
   private openWork: { asset: string; node: TransformNode; corners?: Vector3[] }[] = [];
+  private dormant: AbstractMesh[] = [];
   private landmarkTops = new Map<string, { x: number; z: number; top: number }>();
   readonly engine: Engine;
   readonly scene: Scene;
@@ -2191,6 +2192,28 @@ export class World {
     }
     return sight.clear;
   }
+  /** The box a set of world corners covers on the page, as "left top right bottom". */
+  private pageBox(
+    corners: readonly Vector3[],
+    width: number,
+    height: number,
+    rect: DOMRect,
+  ): string {
+    const page = corners.map((corner) => {
+      const at = Vector3.Project(
+        corner,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      return [rect.left + (at.x / width) * rect.width, rect.top + (at.y / height) * rect.height];
+    });
+    const xs = page.map(([x]) => x!),
+      ys = page.map(([, y]) => y!);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+      .map((v) => v.toFixed(1))
+      .join(' ');
+  }
   /** Hand the HUD this frame's position, labels and heading; every 45 ms while rendering. */
   private publishFrame(): void {
     this.lastFrame = performance.now();
@@ -2394,25 +2417,27 @@ export class World {
           (i) => new Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z),
         );
       }
-      const page = frame.corners.map((corner) => {
-        const at = Vector3.Project(
-          corner,
-          Matrix.Identity(),
-          this.scene.getTransformMatrix(),
-          this.camera.viewport.toGlobal(width, height),
-        );
-        return [rect.left + (at.x / width) * rect.width, rect.top + (at.y / height) * rect.height];
-      });
-      const xs = page.map(([x]) => x!),
-        ys = page.map(([, y]) => y!);
       // The first open-work piece of scenery, and the box its frame covers on the page.
       this.setData(
         'openWork',
-        [frame.asset, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
-          .map((v) => (typeof v === 'number' ? v.toFixed(1) : v))
-          .join(' '),
+        `${frame.asset} ${this.pageBox(frame.corners, width, height, rect)}`,
       );
     } else this.setData('openWork', '');
+    // The resting story prop nearest the traveler, and the box it covers on the page.
+    let resting: AbstractMesh | undefined;
+    let least = Infinity;
+    for (const mesh of this.dormant) {
+      if (!mesh.isEnabled()) continue;
+      const { x, z } = mesh.getBoundingInfo().boundingBox.centerWorld;
+      const d = Math.hypot(x - this.position.x, z - this.position.z);
+      if (d < least) [resting, least] = [mesh, d];
+    }
+    this.setData(
+      'dormant',
+      resting
+        ? `${resting.metadata.interactionId} ${this.pageBox(resting.getBoundingInfo().boundingBox.vectorsWorld, width, height, rect)}`
+        : '',
+    );
     const laid = this.floors[0];
     if (laid) {
       const at = Vector3.Project(
@@ -2456,6 +2481,26 @@ export class World {
   renderFrame(): void {
     this.render();
   }
+  /**
+   * A story's prop that stands in the world before or after its story is scenery for the time
+   * being. It took every click meant for it and did nothing with one: no walk, no hover and
+   * no Choose Option. Unpickable, the ground under it is walked to like any other, and it
+   * answers Examine as the thing it is.
+   */
+  private restDormant(): void {
+    const live = new Set(this.destinations.map((p) => p.id));
+    this.dormant = [];
+    for (const mesh of this.scene.meshes) {
+      const metadata = mesh.metadata as { interactionId?: unknown; dormant?: boolean } | null;
+      if (typeof metadata?.interactionId !== 'string') continue;
+      const dormant = !live.has(metadata.interactionId);
+      // Those that are drawn, for a browser check to point at.
+      if (dormant && mesh.getTotalVertices() && mesh.visibility > 0) this.dormant.push(mesh);
+      if (dormant === !!metadata.dormant) continue;
+      metadata.dormant = dormant;
+      mesh.isPickable = !dormant;
+    }
+  }
   refreshFrame(resetClock = true): void {
     if (resetClock) this.lastRender = 0;
     this.cadence.invalidate();
@@ -2464,6 +2509,7 @@ export class World {
     this.state = structuredClone(state);
     this.destinations = activeInteractables(state);
     this.activity?.update(state);
+    this.restDormant();
     if (this.layout)
       this.grid = new WalkGrid(
         [...layoutObstacles(state), ...passageObstacles(state)],

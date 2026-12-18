@@ -147,6 +147,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   water_basin: { name: 'Basin', text: 'A stone basin of clear water, cool to the touch.' },
   channel_straight: { name: 'Channel', text: 'A little stone channel carrying water.' },
   channel_bend: { name: 'Channel', text: 'The channel turns, and the water turns with it.' },
+  // Props of the village's later stories, which stand about as scenery until their day comes.
+  bench_loose: { name: 'Bench', text: 'A low bench with a loose leg. Sit down gently.' },
+  bench_pieces: { name: 'Bench pieces', text: 'Bits of wood that ought to be part of a bench.' },
+  mooring: { name: 'Coil of rope', text: 'Good rope, coiled so that it will run out clean.' },
   shrub: { name: 'Shrub', text: 'A tough little bush that asks for nothing but sun.' },
   flowers: { name: 'Wildflowers', text: 'They came up after the rains, all on their own.' },
   supply_rack: { name: 'Rack', text: 'A rack that keeps supplies up off the damp ground.' },
@@ -176,6 +180,11 @@ export const namedScenery = {
   'boat-afloat': {
     name: 'Fishing boat',
     text: 'A wooden fishing boat, riding on the water close to shore.',
+  },
+  // Built in code at the working landing, and plain scenery until the landing's story begins.
+  'loose-rope': {
+    name: 'Rope',
+    text: 'A length of rope lying where feet go. Mind your step.',
   },
 } as const satisfies Record<string, SceneryExamine>;
 export type NamedScenery = keyof typeof namedScenery;

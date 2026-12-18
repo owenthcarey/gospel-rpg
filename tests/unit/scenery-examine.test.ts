@@ -77,6 +77,17 @@ describe('scenery examine', () => {
   it('examines only visible, enabled, non-interactive scenery, and always the fishing spot', () => {
     expect(examinable(mesh({ assetId: 'boat' }))?.name).toBe('Fishing boat');
     expect(examinable(mesh({ assetId: 'boat', interactionId: 'board-capernaum' }))).toBeUndefined();
+    // A story's prop standing by before or after its story is scenery for the time being.
+    const resting = { interactionId: 'harbor-jars', dormant: true as never };
+    expect(examinable(mesh({ assetId: 'amphora', ...resting }))?.name).toBe('Jar');
+    expect(examinable(mesh({ assetId: 'bench_loose', ...resting }))?.name).toBe('Bench');
+    expect(examinable(mesh({ assetId: 'mooring', ...resting }))?.name).toBe('Coil of rope');
+    expect(examinable(mesh({ examine: 'loose-rope', ...resting }))?.name).toBe('Rope');
+    expect(
+      examinable(mesh({ examine: 'loose-rope', interactionId: 'harbor-entrance' })),
+    ).toBeUndefined();
+    // A story person who is only standing by has no scenery line, and is simply walked past.
+    expect(examinable(mesh({ assetId: 'simon', ...resting }))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'boat' }, false))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'boat' }, true, false))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'grass_tuft' }))).toBeUndefined();

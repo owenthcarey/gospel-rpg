@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { newGame } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
 import { sceneryExamine } from '../../src/content/scenery-examine';
 import { examineText } from '../../src/content/examine';
@@ -131,5 +132,62 @@ test('a shrub and a clump of wildflowers answer Examine, and a click on one stil
   const player = page.locator('#minimap-player');
   const position = await player.getAttribute('transform');
   await page.mouse.click(sx!, sy!);
+  await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
+});
+
+/**
+ * The village shows the props of its later stories from the first morning: a rocking bench by
+ * the landing, cargo and a plank at the working landing. Until its story began, each took every
+ * click meant for it and did nothing: no walk, no hover and no Choose Option. A resting prop is
+ * now scenery: the ground under it is walked to, and it answers Examine as the thing it is.
+ */
+test('a story prop standing by before its story is walked to and examined like scenery', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Examine by right-click needs a mouse');
+  // A first morning, a few paces south of the bench that a later story mends.
+  await ready(page, { ...newGame(), position: { x: 3, z: 5.4 } });
+  await dismiss(page);
+  await settled(page);
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-dormant', /^landing-bench /);
+  const [, left, top, right, bottom] = (await canvas.getAttribute('data-dormant'))!
+    .split(' ')
+    .map(Number);
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  const line = sceneryExamine('bench_loose')!;
+  const points = [0.3, 0.5, 0.7].flatMap((fx) =>
+    [0.3, 0.5, 0.7].map((fy) => [left! + fx * (right! - left!), top! + fy * (bottom! - top!)]),
+  );
+  // Every point across the bench opens Choose Option with Walk here first. Before, those on
+  // the bench opened nothing at all.
+  const answered: number[][] = [];
+  for (const point of points) {
+    await page.mouse.click(point[0]!, point[1]!, { button: 'right' });
+    await expect(menu.getByRole('menuitem').first()).toHaveText('Walk here');
+    if (await menu.getByRole('menuitem', { name: `Examine ${line.name}`, exact: true }).count())
+      answered.push(point);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+  }
+  expect(answered.length).toBeGreaterThanOrEqual(3);
+  const [x, y] = answered[0]!;
+  // Resting there, the pointer says what a click will do, and that there is one thing more.
+  await page.mouse.move(x! + 2, y! + 2);
+  await page.mouse.move(x!, y!);
+  await expect(page.locator('.world-walk-hint')).toHaveText('Walk here');
+  await expect(page.locator('.world-walk-hint')).toHaveAttribute('data-more', '1');
+  await page.mouse.click(x!, y!, { button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Walk here',
+    `Examine ${line.name}`,
+    'Cancel',
+  ]);
+  await menu.getByRole('menuitem', { name: `Examine ${line.name}`, exact: true }).click();
+  await examined(page, line.text);
+  const player = page.locator('#minimap-player');
+  const position = await player.getAttribute('transform');
+  await page.mouse.click(x!, y!);
   await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
 });
