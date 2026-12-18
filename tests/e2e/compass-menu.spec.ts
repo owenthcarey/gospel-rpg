@@ -118,6 +118,93 @@ test('the run orb and map orb answer a right-click with their own action', async
 });
 
 /**
+ * A phone has no right button, and a finger held on the compass or an orb opened nothing: there
+ * was no way at all to Look South, East or West, or to the World Map from the globe.
+ */
+test('a finger held on the compass or an orb opens its menu', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'A long press belongs to a touch screen');
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const session = await page.context().newCDPSession(page);
+  const hold = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    await page.waitForTimeout(650);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    return at;
+  };
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  const dialog = page.getByRole('dialog');
+  const wrap = page.locator('.minimap-wrap');
+  const bearing = async () => {
+    const value = await wrap.evaluate((node) =>
+      parseFloat(getComputedStyle(node).getPropertyValue('--map-bearing')),
+    );
+    return Math.round(((value % 360) + 360) % 360);
+  };
+
+  // Held, the compass offers every direction; lifting the finger chooses none of them.
+  const faced = await bearing();
+  expect(faced).not.toBe(180);
+  await hold('.minimap-compass');
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Look North',
+    'Look East',
+    'Look South',
+    'Look West',
+    'Cancel',
+  ]);
+  await page.waitForTimeout(400);
+  await expect(menu).toBeVisible();
+  expect(await bearing()).toBe(faced);
+  // The whole menu is on the screen, and each line is tall enough for a finger.
+  const fit = await menu.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return {
+      inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+      rows: [...node.querySelectorAll('[role="menuitem"]')].map(
+        (row) => row.getBoundingClientRect().height,
+      ),
+    };
+  });
+  expect(fit.inside).toBe(true);
+  for (const row of fit.rows) expect(row).toBeGreaterThanOrEqual(40);
+  await menu.getByRole('menuitem', { name: 'Look South' }).tap();
+  await expect(menu).toHaveCount(0);
+  await expect.poll(bearing, { timeout: 10_000 }).toBe(180);
+
+  // The globe's hold does not open the local map as a tap would: it offers both maps.
+  await hold('.minimap-open');
+  await expect(menu.getByRole('menuitem')).toHaveText(['Local Map', 'World Map', 'Cancel']);
+  await page.waitForTimeout(400);
+  await expect(dialog).toHaveCount(0);
+  await menu.getByRole('menuitem', { name: 'World Map' }).tap();
+  await expect(dialog).toContainText('Your journey through Galilee');
+  await dismiss(page);
+
+  // The run orb's hold does not turn it, and its one option does.
+  const run = page.locator('.run-orb');
+  const pressed = await run.getAttribute('aria-pressed');
+  await hold('.run-orb');
+  await expect(menu.getByRole('menuitem')).toHaveText(['Toggle Run', 'Cancel']);
+  await page.waitForTimeout(400);
+  await expect(run).toHaveAttribute('aria-pressed', pressed!);
+  await menu.getByRole('menuitem', { name: 'Toggle Run' }).tap();
+  await expect(run).not.toHaveAttribute('aria-pressed', pressed!);
+  // A plain tap still does what it always did.
+  await run.tap();
+  await expect(run).toHaveAttribute('aria-pressed', pressed!);
+  await session.detach();
+});
+
+/**
  * On the lake the boat keeps its rowing pace, so the run orb turned and nothing came of it,
  * and nothing said why. A press that changes nothing to be seen is answered in a line.
  */

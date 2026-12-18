@@ -140,6 +140,7 @@ import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
 import { interfaceHover } from './interface-hover';
+import { touchHold } from './touch-hold';
 import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
@@ -287,6 +288,9 @@ export class Interface {
   private readonly hudReservations: { node: HTMLElement; lower: boolean }[];
   private readonly toastNode: HTMLElement;
   private readonly noticeActions: HTMLElement;
+  /** Releases for the long presses on the orbs, and on the satchel items now shown. */
+  private readonly holds: (() => void)[] = [];
+  private readonly itemHolds: (() => void)[] = [];
   private readonly routeGuidance: HTMLElement;
   private readonly routeScrollCue: HTMLElement;
   private routeCueFrame?: number;
@@ -555,6 +559,8 @@ export class Interface {
         event.preventDefault();
         this.optionMenu(control, 0, 0, options, root);
       });
+      // A finger has no right button: held on the orb, it opens the same menu.
+      this.holds.push(touchHold(control, (x, y) => this.optionMenu(control, x, y, options, root)));
     }
     document.body.append(this.interfaceHint);
     // The frame's stone and parchment take the pointer, and a right-click anywhere on the
@@ -2300,6 +2306,7 @@ export class Interface {
       for (const slot of buttons) slot.setAttribute('aria-pressed', String(slot === button));
       surface.innerHTML = inspection(id);
     };
+    for (const release of this.itemHolds.splice(0)) release();
     for (const [index, button] of buttons.entries()) {
       button.addEventListener('click', () => examine(button));
       // Right-click offers the item's options, as the classic inventory does.
@@ -2307,6 +2314,10 @@ export class Interface {
         event.preventDefault();
         this.itemMenu(button, event.clientX, event.clientY, () => examine(button));
       });
+      // And so does a finger held on it.
+      this.itemHolds.push(
+        touchHold(button, (x, y) => this.itemMenu(button, x, y, () => examine(button))),
+      );
       button.addEventListener('keydown', (event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
@@ -3099,6 +3110,7 @@ export class Interface {
       )}${(state ? activeInteractables(state) : allInteractables).map((p) => `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${state?.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${state && p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'map-target' : ''}" cx="${(p.x + 24) * 4}" cy="${(24 - p.z) * 4}" r="${large ? 2.6 : 2}" fill="#f2dfaa" stroke="#665d43" stroke-width="1"/>`).join('')}<g id="${id}" transform="translate(${((position?.x ?? -1) + 24) * 4},${(24 - (position?.z ?? -3)) * 4})"><circle r="5" fill="#233b36" stroke="#e8d390" stroke-width="1.5"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
   }
   dispose(): void {
+    for (const release of [...this.holds.splice(0), ...this.itemHolds.splice(0)]) release();
     this.clearQuestNoticeSpace();
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);
     window.removeEventListener('resize', this.onMenuResize);
