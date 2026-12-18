@@ -1256,8 +1256,12 @@ export class World {
         post.isPickable = false;
         posts.push(post);
       }
-    this.mergeStatic(planks, 'jetty-planks');
-    this.mergeStatic(posts, 'jetty-posts', true);
+    // Built here rather than loaded, the jetty answers Examine as the cove's modelled one does.
+    for (const part of [
+      this.mergeStatic(planks, 'jetty-planks'),
+      this.mergeStatic(posts, 'jetty-posts', true),
+    ])
+      part.metadata = { examine: 'landing_pier' };
   }
 
   private bindInput(): void {

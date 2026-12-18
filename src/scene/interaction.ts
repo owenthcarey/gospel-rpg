@@ -80,7 +80,8 @@ export function examinable(mesh: {
     return named === 'sparrow' ? SPARROW_EXAMINE : sceneryExamine(named);
   if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
     return TRAVELER_EXAMINE;
-  return sceneryExamine(mesh.metadata?.assetId);
+  // Scenery built in code has no model, and names the model whose line it shares.
+  return sceneryExamine(mesh.metadata?.assetId) ?? sceneryExamine(named);
 }
 
 /** Action previews and deliberate mouse, keyboard and touch alternatives to the default tap. */
