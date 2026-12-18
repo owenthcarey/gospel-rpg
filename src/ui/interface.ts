@@ -291,6 +291,10 @@ export class Interface {
   /** Releases for the long presses on the orbs, and on the satchel items now shown. */
   private readonly holds: (() => void)[] = [];
   private readonly itemHolds: (() => void)[] = [];
+  /** The nearby action last seen whole in the short sideways list, and the list's height then. */
+  private wholeAction?: HTMLElement;
+  private actionListHeight = 0;
+  private actionListNoticed = false;
   private readonly routeGuidance: HTMLElement;
   private readonly routeScrollCue: HTMLElement;
   private routeCueFrame?: number;
@@ -1402,11 +1406,46 @@ export class Interface {
       if (noticeSpace) actions.style.setProperty('--hud-action-notice-height', noticeSpace);
       else actions.style.removeProperty('--hud-action-notice-height');
     }
+    if (enabled) this.keepActionWhole(actions);
+    else this.wholeAction = undefined;
     const above = enabled && actions.scrollTop > 1;
     const below = enabled && actions.scrollTop + actions.clientHeight < actions.scrollHeight - 1;
     this.actionScrollCue.hidden = !above && !below;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (this.actionScrollCue.textContent !== text) this.actionScrollCue.textContent = text;
+  }
+  /**
+   * On a sideways phone the short list of nearby actions is taller while a notice stands in it
+   * and gives that room back from its top when the notice leaves. The action the reader had
+   * scrolled to stays whole through either change, rather than being left cut off at an edge.
+   */
+  private keepActionWhole(actions: HTMLElement): void {
+    const frame = actions.getBoundingClientRect();
+    const place = (button: HTMLElement) => {
+      const rect = button.getBoundingClientRect();
+      const whole =
+        rect.height > 0 && rect.top >= frame.top - 0.5 && rect.bottom <= frame.bottom + 0.5;
+      return { rect, whole };
+    };
+    const resized = actions.clientHeight !== this.actionListHeight;
+    this.actionListHeight = actions.clientHeight;
+    // Only a notice coming or going is answered: a turned phone lays the list out afresh.
+    const noticed = !this.toastNode.hidden && actions.contains(this.toastNode);
+    const changed = noticed !== this.actionListNoticed;
+    this.actionListNoticed = noticed;
+    const kept = this.wholeAction?.isConnected ? this.wholeAction : undefined;
+    if (kept && resized && changed) {
+      const { rect, whole } = place(kept);
+      if (!whole && rect.height > 0 && rect.height <= frame.height)
+        actions.scrollTop +=
+          rect.top < frame.top ? rect.top - frame.top : rect.bottom - frame.bottom;
+    }
+    this.wholeAction =
+      kept && place(kept).whole
+        ? kept
+        : [...actions.querySelectorAll<HTMLElement>('#action-tray button')].find(
+            (button) => place(button).whole,
+          );
   }
   private updateRouteScrollCue(): void {
     const guidance = this.routeGuidance;

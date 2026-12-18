@@ -584,6 +584,54 @@ async function compactReachability(page: Page, selector: string, budgetMs: numbe
     throw new Error('Compact reachability cleanup failed: ' + cleanupErrors.map(String).join('; '));
 }
 
+/**
+ * On a sideways phone the list of nearby actions is taller while a notice stands in it. When
+ * the notice left, the list gave that room back from its top and the action scrolled to was
+ * left cut off there. Hosted runners are slow enough for the notice to leave in the middle of
+ * the reachability check below, which then waited a minute for an action to come whole again.
+ */
+test('the action scrolled to stays whole when a notice leaves the sideways list', async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  const state = arrangedShelter(chosenShelter(undefined, 'breeze'), 2);
+  state.tracking = 'shelter';
+  state.connection.route = { target: 'spring-source' };
+  await ready(page, state);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.locator('[data-setting="reducedMotion"]').check();
+  await dismiss(page);
+  await expect(page.locator('.chapter-card')).toHaveCount(0);
+  await expect(page.locator('#toast')).toBeHidden();
+  const toast = page.locator('#toast');
+  const list = page.locator('.hud-actions');
+  const actions = page.locator('#action-tray button');
+  for (const size of [
+    { width: 568, height: 320 },
+    { width: 480, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    const count = await actions.count();
+    expect(count).toBeGreaterThanOrEqual(3);
+    for (let index = 0; index < count; index++) {
+      await exported(page);
+      await dismiss(page);
+      await expect(toast).toBeVisible();
+      const tall = await list.evaluate((node) => node.clientHeight);
+      await actions.nth(index).scrollIntoViewIfNeeded();
+      await expect(actions.nth(index)).toBeInViewport({ ratio: 1 });
+      await expect(toast).toBeHidden({ timeout: 15_000 });
+      // The list is shorter now, and the action is still all there.
+      await expect.poll(() => list.evaluate((node) => node.clientHeight)).toBeLessThan(tall);
+      await expect(actions.nth(index), `${size.width}: action ${index}`).toBeInViewport({
+        ratio: 1,
+        timeout: 3000,
+      });
+    }
+  }
+});
+
 test('saved routes keep touch controls and nearby work reachable in compact landscapes', async ({
   page,
 }, info) => {

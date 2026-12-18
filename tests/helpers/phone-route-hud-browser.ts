@@ -1,4 +1,4 @@
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { routePlan } from '../../src/game/connection/routes';
@@ -150,6 +150,30 @@ async function lastCharacterVisible(page: Page) {
   });
 }
 
+/**
+ * A key scroll eases to its place and reads as there a few frames before it has come to rest,
+ * and Chromium drops an arrow key that arrives in between. Wait for the rest and not the place:
+ * a quarter second with no scroll. (The `scrollend` event marks the same moment, but one that
+ * has already fired cannot be waited for, and on a hosted runner it sometimes has.)
+ */
+async function scrollRested(scroller: Locator) {
+  await scroller.evaluate(
+    (node) =>
+      new Promise<void>((resolve) => {
+        const done = () => {
+          node.removeEventListener('scroll', again);
+          resolve();
+        };
+        let timer = setTimeout(done, 250);
+        const again = () => {
+          clearTimeout(timer);
+          timer = setTimeout(done, 250);
+        };
+        node.addEventListener('scroll', again);
+      }),
+  );
+}
+
 async function readGuidance(page: Page, touch: boolean, browserName: string) {
   const guidance = page.locator('.travel-guidance');
   await expect(guidance).toHaveAttribute('tabindex', '0');
@@ -158,18 +182,10 @@ async function readGuidance(page: Page, touch: boolean, browserName: string) {
   await guidance.press('End');
   await expect.poll(() => lastCharacterVisible(page)).toBe(true);
   await expect(page.locator('.route-scroll-cue')).toContainText('above');
-  // A key scroll eases to its place, and reads as there a few frames before it has come to rest.
-  // Chromium drops an arrow key that arrives in between, so wait for the rest and not the place.
-  const rested = guidance.evaluate(
-    (node) =>
-      new Promise<void>((resolve) => {
-        if (!('onscrollend' in node)) return void setTimeout(resolve, 400);
-        node.addEventListener('scrollend', () => resolve(), { once: true });
-      }),
-  );
+  await scrollRested(guidance);
   await guidance.press('Home');
-  await rested;
   await expect.poll(() => guidance.evaluate((node) => node.scrollTop)).toBe(0);
+  await scrollRested(guidance);
   await page.keyboard.down('ArrowDown');
   await page.waitForTimeout(120);
   await page.keyboard.up('ArrowDown');
