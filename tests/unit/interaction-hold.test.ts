@@ -116,6 +116,8 @@ function studio(
     body,
     activeElement: canvas,
     createElement: () => new ElementBoundary(),
+    // The interface's own Choose Option menu, when a test puts one up.
+    querySelector: (): ElementBoundary | null => null,
     createTextNode: (text: string) => {
       const node = new ElementBoundary();
       node.textContent = text;
@@ -529,6 +531,44 @@ describe('feedback hold camera guard and lifetime', () => {
     pointer('pointerdown', 2);
     vi.advanceTimersByTime(500);
     expect(menu.hidden).toBe(false);
+  });
+
+  it('takes a touch that puts the menu away for that alone, and the next one for a tap', () => {
+    const { pointer, menu, document, cancelTap } = studio();
+    const release = () => {
+      const click = new Event('click', { cancelable: true });
+      Object.defineProperty(click, 'detail', { value: 1 });
+      document.dispatchEvent(click);
+      return click.defaultPrevented;
+    };
+    pointer('pointerdown');
+    vi.advanceTimersByTime(500);
+    pointer('pointerup');
+    release();
+    expect(menu.hidden).toBe(false);
+    // A finger on the ground elsewhere closes the menu. It is not a walk to that ground.
+    cancelTap.mockClear();
+    pointer('pointerdown', 2, 60, 300);
+    expect(menu.hidden).toBe(true);
+    pointer('pointerup', 2, 60, 300);
+    expect(cancelTap).toHaveBeenCalled();
+    expect(release()).toBe(true);
+    // Nor does it start a hold of its own.
+    vi.advanceTimersByTime(500);
+    expect(menu.hidden).toBe(true);
+    // With no menu up, the same touch is an ordinary tap again.
+    cancelTap.mockClear();
+    pointer('pointerdown', 3, 60, 300);
+    pointer('pointerup', 3, 60, 300);
+    expect(cancelTap).not.toHaveBeenCalled();
+    expect(release()).toBe(false);
+    // An orb's or a satchel item's menu is put away by a touch on the world in the same way.
+    document.querySelector = () => new ElementBoundary();
+    pointer('pointerdown', 4, 60, 300);
+    document.querySelector = () => null;
+    pointer('pointerup', 4, 60, 300);
+    expect(cancelTap).toHaveBeenCalled();
+    expect(release()).toBe(true);
   });
 
   it('rejects zoom driven entirely by the projection observable', () => {

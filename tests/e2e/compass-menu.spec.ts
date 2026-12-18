@@ -164,6 +164,23 @@ test('a finger held on the compass or an orb opens its menu', async ({
   await page.waitForTimeout(400);
   await expect(menu).toBeVisible();
   expect(await bearing()).toBe(faced);
+  // A touch on the world puts the menu away, and is not also a walk to where it fell.
+  const player = page.locator('#minimap-player');
+  const stood = await player.getAttribute('transform');
+  const ground = await page.evaluate(() => {
+    for (let y = 320; y < 620; y += 20)
+      for (const x of [40, 80, 120])
+        if (document.elementFromPoint(x, y)?.id === 'game-canvas') return { x, y };
+    return null;
+  });
+  expect(ground).not.toBeNull();
+  await page.touchscreen.tap(ground!.x, ground!.y);
+  await expect(menu).toHaveCount(0);
+  await page.waitForTimeout(900);
+  await expect(player).toHaveAttribute('transform', stood!);
+  await expect(page.locator('#travel-status')).not.toContainText('Walking');
+  await hold('.minimap-compass');
+  await expect(menu).toBeVisible();
   // The whole menu is on the screen, and each line is tall enough for a finger.
   const fit = await menu.evaluate((node) => {
     const box = node.getBoundingClientRect();

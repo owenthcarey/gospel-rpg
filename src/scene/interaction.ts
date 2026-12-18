@@ -183,9 +183,18 @@ export class InteractionFeedback {
       if (this.touches.size > 1) this.rejectTouches();
     } else if (!this.touches.size) this.suppressClick = false;
     if (this.menu.contains(e.target as Node)) return;
+    // The orbs and the satchel put up the same menu from the interface's side.
+    const open = !this.menu.hidden || !!document.querySelector('.item-option-menu');
     this.close(false);
     this.pending = undefined;
     const label = this.label(e.target);
+    // A finger that touches the world to put a menu away has done that and no more: it is not
+    // also a tap on the ground or the name under it. A mouse never meets this, since its menu
+    // goes as soon as it wanders off.
+    if (open && e.pointerType === 'touch' && (e.target === this.input.canvas || label)) {
+      this.rejectTouches();
+      return;
+    }
     if (this.input.paused() || (e.target !== this.input.canvas && !label)) return;
     this.clearHover();
     this.labelGesture.down(e.pointerId, e.clientX, e.clientY, e.button);
