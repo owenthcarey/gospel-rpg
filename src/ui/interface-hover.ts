@@ -8,13 +8,16 @@ export function interfaceHover(
       verb: 'Examine',
       item: slot.getAttribute('title') ?? slot.dataset.quietTitle ?? '',
     };
-  // Emotes and music tracks name themselves, as the classic tabs' entries do. A track's
-  // first text is its title; the hidden heard/playing state follows it.
+  // Emotes and music tracks say what a click does with them, as the classic tabs' entries do:
+  // the action in white and the name in the items' orange. A track's first text is its title
+  // (the hidden heard/playing state follows it), and one not yet heard answers with where it
+  // plays.
   const emote = target.closest<HTMLElement>('.emote-grid button');
-  if (emote?.textContent?.trim()) return { verb: emote.textContent.trim() };
+  if (emote?.textContent?.trim()) return { verb: 'Perform', item: emote.textContent.trim() };
   const track = target.closest<HTMLElement>('.music-panel :is(.music-track, .music-locked)');
   const title = track?.childNodes[0]?.textContent?.trim();
-  if (title) return { verb: title };
+  if (track && title)
+    return { verb: track.matches('.music-locked') ? 'Unlock hint' : 'Play', item: title };
   // A click on the minimap walks, or steers the boat, so it reads as the ground does.
   const minimap = target.closest<HTMLElement>('.minimap');
   if (minimap)

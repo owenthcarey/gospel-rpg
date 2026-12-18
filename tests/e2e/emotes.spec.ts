@@ -20,6 +20,14 @@ test('the Emotes tab plays a gesture without changing the journey and keeps keyb
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   }
+  // Under a mouse the corner says what a click will do, as the classic tab does: Perform, and
+  // the gesture's name in the items' orange.
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await panel.getByRole('button', { name: 'Wave' }).hover();
+    const hint = page.locator('.interface-hint');
+    await expect(hint).toHaveText('Perform Wave');
+    await expect(hint.locator('.interface-hint-item')).toHaveText('Wave');
+  }
   // The panel is nonmodal: a gesture plays while the world keeps running.
   await panel.getByRole('button', { name: 'Wave' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

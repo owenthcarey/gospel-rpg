@@ -85,21 +85,31 @@ describe('interface hover text', () => {
     expect(interfaceHover(element({ classes: ['panel'] }))).toBeUndefined();
   });
 
-  it('names emotes and music tracks by their own words', () => {
+  it('says what a click does with an emote or a music track, and names it', () => {
     const entry = (classes: string[], text: string, first = text) =>
       ({
         closest: (selector: string) =>
           classes.some((name) => selector.includes('.' + name))
             ? entry(classes, text, first)
             : null,
+        matches: (selector: string) => classes.some((name) => selector === '.' + name),
         textContent: text,
         childNodes: [{ textContent: first }],
       }) as unknown as Element;
-    expect(interfaceHover(entry(['emote-grid'], ' Wave '))).toEqual({ verb: 'Wave' });
+    expect(interfaceHover(entry(['emote-grid'], ' Wave '))).toEqual({
+      verb: 'Perform',
+      item: 'Wave',
+    });
     expect(
       interfaceHover(
         entry(['music-track'], 'Lanterns in the Lanes · heard', 'Lanterns in the Lanes'),
       ),
-    ).toEqual({ verb: 'Lanterns in the Lanes' });
+    ).toEqual({ verb: 'Play', item: 'Lanterns in the Lanes' });
+    // A score still ahead is not played by a click: it says where it will be heard.
+    expect(
+      interfaceHover(
+        entry(['music-locked'], 'Small Sails, Wide Sky · not yet heard', 'Small Sails, Wide Sky'),
+      ),
+    ).toEqual({ verb: 'Unlock hint', item: 'Small Sails, Wide Sky' });
   });
 });
