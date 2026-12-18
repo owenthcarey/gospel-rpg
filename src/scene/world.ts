@@ -184,6 +184,8 @@ export interface WorldCallbacks {
   ) => void;
   /** Where the region's animals stand, for the minimap's yellow dots. */
   creatures?: (points: Point[]) => void;
+  /** Where the people with no place of their own on the map stand, for yellow dots of theirs. */
+  people?: (points: Point[]) => void;
   /** What nearby animals are saying and where on the canvas, for yellow overhead text. */
   calls?: (
     lines: { id: string; text: string; key: string; x: number; y: number; level: number }[],
@@ -322,8 +324,9 @@ export class World {
   /** What one of them is saying back over their head, and until when. */
   private reply?: { mesh: AbstractMesh; text: string; key: string; until: number };
   private greetings = 0;
-  private bystanders: AbstractMesh[] = [];
-  private bystanderCount = -1;
+  /** One mesh for each person in the scene other than the traveler, found once per scene. */
+  private figures: AbstractMesh[] = [];
+  private figureCount = -1;
   private pendingRotation = 0;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
@@ -2585,15 +2588,34 @@ export class World {
         `${laid.floor.kind} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('floor', '');
-    // The nearest unnamed neighbor who would answer a greeting, and the middle of them on the page.
-    if (this.bystanderCount !== this.scene.meshes.length) {
-      this.bystanderCount = this.scene.meshes.length;
-      this.bystanders = this.scene.meshes.filter(
-        (mesh) => mesh.metadata?.assetId === 'villager' && greets(mesh.metadata.placement),
-      );
+    if (this.figureCount !== this.scene.meshes.length) {
+      this.figureCount = this.scene.meshes.length;
+      const seen = new Set<string>();
+      this.figures = this.scene.meshes.filter((mesh) => {
+        const { assetId, placement } = (mesh.metadata ?? {}) as Record<string, unknown>;
+        if (!isActorAsset(String(assetId)) || typeof placement !== 'string') return false;
+        if (placement === 'traveler' || seen.has(placement) || !mesh.getTotalVertices())
+          return false;
+        seen.add(placement);
+        return true;
+      });
     }
-    const neighbor = this.bystanders
-      .filter((mesh) => mesh.getTotalVertices() > 0 && this.bystander(mesh))
+    // In the classic radar every person is a yellow dot. Those with business for the traveler
+    // have a marker of their own; everyone else in sight of the village gets the dot.
+    this.callbacks.people?.(
+      this.figures
+        .filter(
+          (mesh) =>
+            mesh.isEnabled() && (!mesh.metadata.interactionId || mesh.metadata.dormant === true),
+        )
+        .map((mesh) => {
+          const { x, z } = this.standing(mesh);
+          return { x, z };
+        }),
+    );
+    // The nearest unnamed neighbor who would answer a greeting, and the middle of them on the page.
+    const neighbor = this.figures
+      .filter((mesh) => this.bystander(mesh))
       .map((mesh) => ({ mesh, at: this.standing(mesh) }))
       .sort((a, b) => distance(a.at, this.position) - distance(b.at, this.position))[0];
     if (neighbor) {

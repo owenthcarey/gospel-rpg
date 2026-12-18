@@ -27,6 +27,28 @@ test('an unnamed neighbor answers Talk-to over their head and in the chatbox', a
       number,
       number,
     ];
+  // Everyone here with no marker of their own is one of the radar's yellow dots, as the
+  // animals are: the two at the table and the neighbors out in the lanes at the least.
+  const people = page.locator('.minimap .minimap-people circle');
+  await expect(people).not.toHaveCount(0);
+  expect(await people.count()).toBeGreaterThanOrEqual(4);
+  const dot = (group: string) =>
+    page
+      .locator(`.minimap .${group} circle`)
+      .first()
+      .evaluate((node) => {
+        const style = getComputedStyle(node);
+        return [style.fill, style.stroke, style.r].join(' ');
+      });
+  expect(await dot('minimap-people')).toBe(await dot('minimap-creatures'));
+  expect(await dot('minimap-people')).toMatch(/^rgb\(255, 228, 53\) /);
+  // One of them is out walking, so its dot moves.
+  const spots = () =>
+    people.evaluateAll((dots) =>
+      dots.map((node) => node.getAttribute('cx') + ',' + node.getAttribute('cy')).join(' '),
+    );
+  const stood = await spots();
+  await expect.poll(spots, { timeout: 30_000 }).not.toBe(stood);
   const menu = page.getByRole('menu', { name: 'Choose Option' });
   const [first, second] = BYSTANDER_GREETINGS.villager;
   const overhead = page.locator('.overhead-line.animal-call');

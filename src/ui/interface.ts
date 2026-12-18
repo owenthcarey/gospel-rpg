@@ -949,6 +949,10 @@ export class Interface {
   setCreatures(points: readonly Point[]): void {
     this.minimap.setCreatures(points);
   }
+  /** The people with no marker of their own, drawn on the next frame's minimap. */
+  setPeople(points: readonly Point[]): void {
+    this.minimap.setPeople(points);
+  }
   /** What nearby animals are saying, shown over them on the next frame. */
   setCalls(lines: readonly AnimalCall[]): void {
     this.animalCalls = lines;

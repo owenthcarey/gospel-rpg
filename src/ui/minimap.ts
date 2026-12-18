@@ -41,6 +41,7 @@ export class MinimapControls {
   private paused = false;
   private symbolScale = 1;
   private creatures: readonly Point[] = [];
+  private people: readonly Point[] = [];
   private resize: ResizeObserver;
   constructor(
     private wrap: HTMLElement,
@@ -156,21 +157,29 @@ export class MinimapControls {
   setCreatures(points: readonly Point[]) {
     this.creatures = points;
   }
+  /** People with no marker of their own are yellow dots as well, as every person is there. */
+  setPeople(points: readonly Point[]) {
+    this.people = points;
+  }
   private drawCreatures(svg: Element, bounds: MapBounds) {
-    let group = svg.querySelector<SVGGElement>('.minimap-creatures');
+    this.drawDots(svg, bounds, 'minimap-creatures', this.creatures);
+    this.drawDots(svg, bounds, 'minimap-people', this.people);
+  }
+  private drawDots(svg: Element, bounds: MapBounds, name: string, points: readonly Point[]) {
+    let group = svg.querySelector<SVGGElement>('.' + name);
     if (!group) {
-      if (!this.creatures.length) return;
+      if (!points.length) return;
       group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      group.classList.add('minimap-creatures');
+      group.classList.add(name, 'minimap-dots');
       group.setAttribute('aria-hidden', 'true');
       // Beneath the traveler and the destination flag, above the ground.
       svg.insertBefore(group, svg.querySelector('#minimap-player'));
     }
-    while (group.childElementCount > this.creatures.length) group.lastElementChild!.remove();
-    while (group.childElementCount < this.creatures.length)
+    while (group.childElementCount > points.length) group.lastElementChild!.remove();
+    while (group.childElementCount < points.length)
       group.append(document.createElementNS('http://www.w3.org/2000/svg', 'circle'));
-    this.creatures.forEach((creature, i) => {
-      const p = mapPoint(creature, bounds);
+    points.forEach((point, i) => {
+      const p = mapPoint(point, bounds);
       const dot = group.children[i]!;
       dot.setAttribute('cx', p.x.toFixed(2));
       dot.setAttribute('cy', p.y.toFixed(2));
