@@ -155,6 +155,40 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   everyday.dispose();
 });
 
+it('has a greeted worker stop, turn to the traveler and go on from the same step', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const everyday = new EverydayActivity(library, new Map(), state);
+  const { stations } = everyday as unknown as {
+    stations: { actor: Actor; definition: { id: string } }[];
+  };
+  const tender = stations.find((s) => s.definition.id === 'water-tender')!.actor;
+  // Out on the walk between the water point and the lane.
+  everyday.tick(10.4, state.position);
+  expect(tender.playback.clip).toBe('Walk');
+  // The scene works out where everyone stands once a frame; no frame is drawn here.
+  tender.root.computeWorldMatrix(true);
+  const stood = tender.root.position.clone();
+  const traveler = { x: stood.x + 1.6, z: stood.z };
+  expect(everyday.attend('everyday-water-tender', 4)).toBe(true);
+  for (let i = 0; i < 40; i++) everyday.tick(0.05, traveler);
+  // Two seconds on they have not moved, stand at ease and face east to the traveler.
+  expect(distance(stood, tender.root.position)).toBe(0);
+  expect(tender.playback.clip).toBe('Idle');
+  expect(Math.sin(tender.root.rotation.y - Math.PI)).toBeCloseTo(1, 2);
+  for (let i = 0; i < 41; i++) everyday.tick(0.05, traveler);
+  // The greeting over, the round goes on from that step, not from where the clock has run to.
+  everyday.tick(0.05, traveler);
+  expect(tender.playback.clip).toBe('Walk');
+  expect(distance(stood, tender.root.position)).toBeLessThan(0.2);
+  expect(distance(stood, tender.root.position)).toBeGreaterThan(0);
+  // Company on a bench answers from it, and nobody else's greeting stops the tender.
+  expect(everyday.attend('everyday-courtyard-company', 4)).toBe(false);
+  expect(everyday.attend('street-neighbor-0', 4)).toBe(false);
+  expect(everyday.attend(undefined, 4)).toBe(false);
+  everyday.dispose();
+});
+
 it.each([
   ['outbound', 20, 1],
   ['return', 80, -1],

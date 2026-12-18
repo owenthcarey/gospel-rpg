@@ -1466,6 +1466,7 @@ export class World {
     // Whoever can turn to the traveler does, and a neighbor out walking stops to answer.
     const placement = (mesh.metadata as { placement?: string }).placement;
     this.neighborhood?.attend(placement, GREETING.lasts / 1000);
+    this.everyday?.attend(placement, GREETING.lasts / 1000);
     this.connection?.attend(placement, this.position, GREETING.lasts / 1000);
     const wayfarer = isTravelerPlacement(placement);
     const lines = BYSTANDER_GREETINGS[wayfarer ? 'traveler' : 'villager'];
