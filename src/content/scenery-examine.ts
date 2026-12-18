@@ -210,7 +210,8 @@ export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
  * who are none of Capernaum's people; their placements are named for them.
  */
 export const TRAVELER_EXAMINE: SceneryExamine = {
-  name: 'Traveler',
+  // Not "Traveler": that is the player's own name, in the chatbox and in every conversation.
+  name: 'Wayfarer',
   text: 'Another traveler on the road, dusty to the knees.',
   living: true,
 };

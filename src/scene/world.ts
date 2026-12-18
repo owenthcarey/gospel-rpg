@@ -141,7 +141,11 @@ import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
 import { BYSTANDER_GREETINGS, greets } from '../content/chatter';
-import { isTravelerPlacement } from '../content/scenery-examine';
+import {
+  TRAVELER_EXAMINE,
+  isTravelerPlacement,
+  sceneryExaminations,
+} from '../content/scenery-examine';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -1443,12 +1447,8 @@ export class World {
     }
     this.face(at);
     this.emote('Greet');
-    const lines =
-      BYSTANDER_GREETINGS[
-        isTravelerPlacement((mesh.metadata as { placement?: string }).placement)
-          ? 'traveler'
-          : 'villager'
-      ];
+    const wayfarer = isTravelerPlacement((mesh.metadata as { placement?: string }).placement);
+    const lines = BYSTANDER_GREETINGS[wayfarer ? 'traveler' : 'villager'];
     const text = lines[this.greetings++ % lines.length]!;
     this.reply = {
       mesh,
@@ -1457,7 +1457,8 @@ export class World {
       until: performance.now() + GREETING.lasts,
     };
     // Their words are read in the chatbox as speech, under the name Examine gives them.
-    (this.callbacks.examined ?? this.callbacks.notice)(`Villager: ${text}`);
+    const speaker = (wayfarer ? TRAVELER_EXAMINE : sceneryExaminations.villager!).name;
+    (this.callbacks.examined ?? this.callbacks.notice)(`${speaker}: ${text}`);
   }
   private finishPet(id: string): void {
     const at = this.wildlife?.at(id);

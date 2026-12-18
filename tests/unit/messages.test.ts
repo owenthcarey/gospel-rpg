@@ -63,6 +63,8 @@ describe('message history and chatbox', () => {
     );
     expect(history.chat(5, 'public')).not.toContain('nobody in particular');
     expect(history.chat(5, 'game')).not.toContain('Good day to you.');
+    history.add('Wayfarer: Good walking weather, this.', 'story');
+    expect(history.chat(5, 'public')).toContain('<span class="chat-name">Wayfarer:</span>');
   });
 
   it('remembers a chosen chat filter and falls back to All', () => {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { BYSTANDER_GREETINGS, CHATTER, greets } from '../../src/content/chatter';
+import { TRAVELER_EXAMINE } from '../../src/content/scenery-examine';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import { World } from '../../src/scene/world';
@@ -100,7 +101,9 @@ describe('Talk-to with an unnamed neighbor', () => {
     const { world, log, walk } = traveler({ x: 0, z: 0 });
     expect(world.talkTo(neighbor('galilee-resting-traveler-0', { x: 3, z: 3 }))).toBe(true);
     walk();
-    expect(log.at(-1)).toBe('notice Villager: ' + BYSTANDER_GREETINGS.traveler[0]);
+    // Under the name Examine gives them, which is not the player's own.
+    expect(TRAVELER_EXAMINE.name).toBe('Wayfarer');
+    expect(log.at(-1)).toBe('notice Wayfarer: ' + BYSTANDER_GREETINGS.traveler[0]);
   });
 
   it('gives no words to the crowd of a Gospel account, a named person or an animal', () => {
