@@ -158,6 +158,11 @@ test('on a sideways phone a long list of nearby actions stops under the traveler
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       size.width,
     );
+    // The story card beside the list shows all of itself, its two links included.
+    expect(
+      await page.locator('.quest-card').evaluate((card) => card.scrollHeight - card.clientHeight),
+      'story card overflow at ' + size.width,
+    ).toBeLessThanOrEqual(0);
     await page.screenshot({ path: info.outputPath('sideways-actions-' + size.width + '.png') });
   }
   // The stones still do their work from up there.

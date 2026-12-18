@@ -1810,6 +1810,11 @@
   :root #ui .topbar .brand .logo-word {
     display: none;
   }
+  /* Its story card wraps its heading and its links, and a second line of the objective pushed
+     the links half out of the card. One line fits; Show steps still opens the rest. */
+  :root #ui .quest-card:not(.objective-expanded) .current-objective {
+    -webkit-line-clamp: 1;
+  }
 }
 
 /* Volume values sit tight above their sliders; pixel figures need no extra leading. */
