@@ -28,7 +28,7 @@ export function storedChatFilter(storage?: Pick<Storage, 'getItem'>): ChatFilter
     return 'all';
   }
 }
-const SPOKEN = /^(Traveler): (.*)$/;
+const SPOKEN = /^(Traveler|Villager): (.*)$/;
 const isSpeech = (text: string): boolean => SPOKEN.test(text);
 
 /** Spoken lines show the speaker's name in black before their words, as in the classic chat. */

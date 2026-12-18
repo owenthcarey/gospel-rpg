@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { arrangeLabels, overlaps, type SizedLabel } from '../../src/ui/labels';
+import { arrangeLabels, clearOfNames, overlaps, type SizedLabel } from '../../src/ui/labels';
 const label = (id: string, x: number, y: number, priority = 0): SizedLabel => ({
   id,
   x,
@@ -50,4 +50,22 @@ it('keeps a person’s name off their figure, under the feet when the head has n
   const [place] = arrangeLabels([{ ...simon, feet: undefined }], card, 390, 844);
   expect(place).toMatchObject({ y: 326, visible: true });
   expect(place!.below).toBeUndefined();
+});
+
+it('lifts an overhead word clear of the names it would be written across', () => {
+  // "Peace to you, traveler." is 23 letters: 161 pixels wide, a line of 14 high.
+  const word = { text: 'Peace to you, traveler.', x: 400, y: 300 };
+  const table = { left: 350, right: 450, top: 288, bottom: 304 };
+  // Nothing near: it stays over the speaker's head.
+  expect(clearOfNames(word, [])).toBe(300);
+  expect(clearOfNames(word, [{ ...table, left: 500, right: 600 }])).toBe(300);
+  expect(clearOfNames(word, [{ ...table, top: 310, bottom: 326 }])).toBe(300);
+  // A name where it would stand: the word goes just above it.
+  expect(clearOfNames(word, [table])).toBe(286);
+  // Lifted there it would cross a second name, a remark say, so it clears that one too.
+  const remark = { left: 300, right: 500, top: 268, bottom: 284 };
+  expect(clearOfNames(word, [table, remark])).toBe(266);
+  expect(clearOfNames(word, [remark, table])).toBe(266);
+  // A short word beside the name is left alone where the long one was moved.
+  expect(clearOfNames({ text: 'Baa!', x: 330, y: 300 }, [table])).toBe(300);
 });

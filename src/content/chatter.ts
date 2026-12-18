@@ -57,6 +57,34 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
+/**
+ * What a neighbor with no name says back to Talk-to, taken in turn. Only people set out as
+ * village or road company answer: the crowds that stand in a Gospel account are never given
+ * words of their own.
+ */
+export const BYSTANDER_GREETINGS = {
+  villager: [
+    'Peace to you, traveler.',
+    'Good day to you.',
+    'You have the dust of the road on you.',
+    'The lake is kind today.',
+    'Mind the goats. They eat anything.',
+    'There is fresh bread at the bakehouse.',
+  ],
+  traveler: [
+    'Peace to you. Is the road dry ahead?',
+    'Good walking weather, this.',
+    'I am resting my feet a while.',
+    'Far to go yet, and glad of the shade.',
+  ],
+} as const;
+/** The placements of unnamed people who greet: street, courtyard and work company, and travelers. */
+export const greets = (placement: string | undefined): boolean =>
+  !!placement &&
+  /^(street-neighbor-|everyday-|life-(table|resting)-neighbor|home-company-|galilee-(water|resting)-traveler|cove-resting-company$)/.test(
+    placement,
+  );
+
 /** Chatter is heard within this distance of the traveler, in meters. */
 export const CHATTER_RANGE = 11;
 

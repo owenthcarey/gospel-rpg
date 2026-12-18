@@ -140,6 +140,8 @@ import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
+import { BYSTANDER_GREETINGS, greets } from '../content/chatter';
+import { isTravelerPlacement } from '../content/scenery-examine';
 
 export type CompassPoint = 'north' | 'east' | 'south' | 'west';
 /** Camera orbit angles that look toward each compass point (north is +z, east is +x). */
@@ -221,6 +223,8 @@ function inStonework(region: string, p: Point): boolean {
 }
 
 /** The square each outdoor region keeps as its own ground; the backdrop's hills rise beyond it. */
+/** How near a greeting is given, in meters, and how long its answer stays overhead. */
+const GREETING = { reach: 1.7, lasts: 4000 } as const;
 const REGION_RESERVE = { minX: -24, maxX: 24, minZ: -24, maxZ: 24 };
 /** The village's own ground; the backdrop's hills rise beyond it. */
 const VILLAGE_RESERVE = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
@@ -307,6 +311,13 @@ export class World {
   private callSight = new Map<string, { at: number; clear: boolean }>();
   /** The animal the traveler is walking over to pet. */
   private petting?: string;
+  /** The unnamed neighbor the traveler is walking over to greet. */
+  private greeting?: AbstractMesh;
+  /** What one of them is saying back over their head, and until when. */
+  private reply?: { mesh: AbstractMesh; text: string; key: string; until: number };
+  private greetings = 0;
+  private bystanders: AbstractMesh[] = [];
+  private bystanderCount = -1;
   private pendingRotation = 0;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
@@ -1286,6 +1297,14 @@ export class World {
       movementLabel: this.state.region === 'galilee-water' ? 'Steer here' : 'Walk here',
       examine: (place) => examineText(place, this.state),
       touch: (mesh) => {
+        if (this.bystander(mesh))
+          return {
+            verb: 'Talk-to',
+            act: (click) => {
+              this.callbacks.manualMove?.();
+              if (this.talkTo(mesh) && click) this.interactionFeedback?.accepted('object', click);
+            },
+          };
         const animal = this.wildlife?.owner(mesh);
         const touch = animal && CREATURE_TOUCH[animal.asset];
         if (!animal || !touch || this.travelerBoat) return undefined;
@@ -1298,6 +1317,7 @@ export class World {
         };
       },
       touchable: (mesh) => {
+        if (this.bystander(mesh)) return true;
         const animal = this.travelerBoat ? undefined : this.wildlife?.owner(mesh);
         return !!animal && !!CREATURE_TOUCH[animal.asset];
       },
@@ -1361,10 +1381,83 @@ export class World {
     this.showRoute();
     return true;
   }
-  /** Going somewhere else instead: the animal is free to wander again. */
+  /** Going somewhere else instead: the animal is free to wander again, the neighbor ungreeted. */
   private dropPet(): void {
     if (this.petting) this.wildlife?.hold(this.petting, 1);
     this.petting = undefined;
+    this.greeting = undefined;
+  }
+  /** One of the unnamed people of the village or the road, who answers a greeting. */
+  private bystander(mesh: AbstractMesh): boolean {
+    const metadata = mesh.metadata as { assetId?: string; placement?: string } | null;
+    return (
+      !this.travelerBoat &&
+      metadata?.assetId === 'villager' &&
+      greets(metadata.placement) &&
+      mesh.isEnabled()
+    );
+  }
+  /** Where such a person stands now, and how high their head is. */
+  private standing(mesh: AbstractMesh): Point & { top: number } {
+    const box = mesh.getBoundingInfo().boundingBox;
+    return { x: box.centerWorld.x, z: box.centerWorld.z, top: box.maximumWorld.y };
+  }
+  /**
+   * Walk over to an unnamed neighbor and greet them, as the classic games' Talk-to does with a
+   * passer-by. Cosmetic: they say a word back over their head, and nothing is saved.
+   */
+  talkTo(mesh: AbstractMesh): boolean {
+    if (this.paused || !this.bystander(mesh)) return false;
+    this.clearSeatedAction();
+    const at = this.standing(mesh);
+    if (distance(this.position, at) < GREETING.reach) {
+      this.stop();
+      this.finishGreeting(mesh);
+      return true;
+    }
+    const path = smoothPath(
+      this.grid,
+      this.position,
+      approachPath(this.grid, this.position, at, GREETING.reach),
+    );
+    if (!path.length) {
+      this.callbacks.notice('There is no clear path to them.');
+      return false;
+    }
+    this.dropPet();
+    this.path = path;
+    this.destination = undefined;
+    this.greeting = mesh;
+    const end = path.at(-1)!;
+    this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
+    this.marker.setEnabled(true);
+    this.showRoute();
+    return true;
+  }
+  private finishGreeting(mesh: AbstractMesh): void {
+    if (!this.bystander(mesh)) return;
+    const at = this.standing(mesh);
+    if (distance(this.position, at) > GREETING.reach + 1.4) {
+      (this.callbacks.examined ?? this.callbacks.notice)('They have walked on.');
+      return;
+    }
+    this.face(at);
+    this.emote('Greet');
+    const lines =
+      BYSTANDER_GREETINGS[
+        isTravelerPlacement((mesh.metadata as { placement?: string }).placement)
+          ? 'traveler'
+          : 'villager'
+      ];
+    const text = lines[this.greetings++ % lines.length]!;
+    this.reply = {
+      mesh,
+      text,
+      key: `greeting ${this.greetings}`,
+      until: performance.now() + GREETING.lasts,
+    };
+    // Their words are read in the chatbox as speech, under the name Examine gives them.
+    (this.callbacks.examined ?? this.callbacks.notice)(`Villager: ${text}`);
   }
   private finishPet(id: string): void {
     const at = this.wildlife?.at(id);
@@ -1934,6 +2027,7 @@ export class World {
       const runPace = this.runPace;
       let moving = false;
       let reached: string | undefined;
+      let met: AbstractMesh | undefined;
       if ((dx || dz) && !this.seatedAction) {
         if (this.path.length) this.routeDots.forEach((dot) => dot.setEnabled(false));
         this.path = [];
@@ -1987,6 +2081,8 @@ export class World {
             this.navigate(target.id);
           reached = this.petting;
           this.petting = undefined;
+          met = this.greeting;
+          this.greeting = undefined;
         }
       }
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;
@@ -2011,6 +2107,7 @@ export class World {
       // Only now, with the walk over: started any sooner, the stoop would be cancelled above
       // as work the traveler was walking away from.
       if (reached) this.finishPet(reached);
+      if (met) this.finishGreeting(met);
       const target = this.cameraTarget();
       if (this.reducedMotion) this.camera.target.copyFrom(target);
       else Vector3.LerpToRef(this.camera.target, target, 1 - Math.exp(-dt * 3), this.camera.target);
@@ -2296,9 +2393,27 @@ export class World {
       this.camera.viewport.toGlobal(width, height),
     );
     this.callbacks.creatures?.(this.wildlife?.positions() ?? []);
+    if (this.reply && (this.reply.until < performance.now() || !this.reply.mesh.isEnabled()))
+      this.reply = undefined;
+    const answer = this.reply && this.standing(this.reply.mesh);
     this.callbacks.calls?.(
       stackCalls(
-        (this.wildlife?.calls(this.position) ?? []).flatMap(({ id, text, key, at, level }) => {
+        [
+          // A greeted neighbor's answer stands over their head as an animal's word does.
+          ...(this.reply && answer
+            ? [
+                {
+                  id: 'greeting',
+                  text: this.reply.text,
+                  key: this.reply.key,
+                  at: new Vector3(answer.x, answer.top + 0.3, answer.z),
+                  level: 0,
+                  near: true,
+                },
+              ]
+            : []),
+          ...(this.wildlife?.calls(this.position) ?? []).map((call) => ({ ...call, near: false })),
+        ].flatMap(({ id, text, key, at, level, near }) => {
           const v = Vector3.Project(
             at,
             Matrix.Identity(),
@@ -2306,7 +2421,7 @@ export class World {
             this.camera.viewport.toGlobal(width, height),
           );
           const onScreen = v.z > 0 && v.z < 1 && v.x > 0 && v.x < width && v.y > 0 && v.y < height;
-          return onScreen && this.callInSight(id, at)
+          return onScreen && (near || this.callInSight(id, at))
             ? [
                 {
                   id,
@@ -2456,6 +2571,29 @@ export class World {
         `${laid.floor.kind} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('floor', '');
+    // The nearest unnamed neighbor who would answer a greeting, and the middle of them on the page.
+    if (this.bystanderCount !== this.scene.meshes.length) {
+      this.bystanderCount = this.scene.meshes.length;
+      this.bystanders = this.scene.meshes.filter(
+        (mesh) => mesh.metadata?.assetId === 'villager' && greets(mesh.metadata.placement),
+      );
+    }
+    const neighbor = this.bystanders
+      .filter((mesh) => mesh.getTotalVertices() > 0 && this.bystander(mesh))
+      .map((mesh) => ({ mesh, at: this.standing(mesh) }))
+      .sort((a, b) => distance(a.at, this.position) - distance(b.at, this.position))[0];
+    if (neighbor) {
+      const middle = Vector3.Project(
+        neighbor.mesh.getBoundingInfo().boundingBox.centerWorld,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      this.setData(
+        'bystander',
+        `${(neighbor.mesh.metadata as { placement: string }).placement} ${(rect.left + (middle.x / width) * rect.width).toFixed(1)} ${(rect.top + (middle.y / height) * rect.height).toFixed(1)}`,
+      );
+    } else this.setData('bystander', '');
     // Where the traveler stands on the page, head and feet, for a layout that must not cover them.
     this.setData(
       'traveler',

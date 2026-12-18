@@ -210,6 +210,7 @@ describe('A word is given voice once, as it goes up', () => {
       const ui = Object.assign(Object.create(Interface.prototype), {
         overhead: { append() {} },
         callNodes: new Map(),
+        remarkBoxes: new Map(),
         voiced: new Map(),
         active: true,
         panel: null,

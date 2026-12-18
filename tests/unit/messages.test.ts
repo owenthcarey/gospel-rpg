@@ -54,6 +54,17 @@ describe('message history and chatbox', () => {
     expect(history.chat(1, 'public')).toContain('Peace be with you!');
   });
 
+  it('reads a greeted neighbor’s answer as speech, name first, under Public', () => {
+    const history = new MessageHistory();
+    history.add('Villager: Good day to you.', 'story');
+    history.add('A villager: nobody in particular.', 'story');
+    expect(history.chat(5, 'public')).toContain(
+      '<span class="chat-name">Villager:</span> <span class="chat-said">Good day to you.</span>',
+    );
+    expect(history.chat(5, 'public')).not.toContain('nobody in particular');
+    expect(history.chat(5, 'game')).not.toContain('Good day to you.');
+  });
+
   it('remembers a chosen chat filter and falls back to All', () => {
     const storage = (value: string | null) => ({ getItem: () => value });
     expect(storedChatFilter(storage('public'))).toBe('public');

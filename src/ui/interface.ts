@@ -72,6 +72,7 @@ import {
   sidestep,
   travelerClearance,
   type LabelBox,
+  clearOfNames,
 } from './labels';
 import {
   journalToolbar,
@@ -1073,7 +1074,21 @@ export class Interface {
       node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
-    this.voiceAnimals();
+    this.voiceAnimals(
+      placed.flatMap((label) => {
+        const size = label.visible && sized.find(({ id }) => id === label.id);
+        return size
+          ? [
+              {
+                left: label.x - size.width / 2,
+                right: label.x + size.width / 2,
+                top: label.below ? label.y : label.y - size.height,
+                bottom: label.below ? label.y + size.height : label.y,
+              },
+            ]
+          : [];
+      }),
+    );
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,
@@ -1674,8 +1689,12 @@ export class Interface {
       !this.root.classList.contains('conversing')
     );
   }
-  /** A sheep's "Baa!" over its head in yellow, as the classic games show it. Decorative. */
-  private voiceAnimals(): void {
+  /**
+   * A sheep's "Baa!" over its head in yellow, as the classic games show it, and a greeted
+   * neighbor's answer the same. Decorative. A word that would be written across a name or a
+   * remark is lifted clear of it.
+   */
+  private voiceAnimals(names: readonly LabelBox[] = []): void {
     if (!this.overhead || !this.callNodes) return;
     const lines = this.exploring ? this.animalCalls : [];
     const begun = begunCalls(this.voiced, lines);
@@ -1699,7 +1718,8 @@ export class Interface {
         this.callNodes.set(line.id, node);
       }
       if (node.textContent !== line.text) node.textContent = line.text;
-      node.style.transform = `translate(${line.x}px,${line.y}px) translate(-50%,-100%)`;
+      const y = clearOfNames(line, [...names, ...this.remarkBoxes.values()]);
+      node.style.transform = `translate(${line.x}px,${y}px) translate(-50%,-100%)`;
     }
   }
   /** New memories and items, counted from the journey itself, rise as drops. */

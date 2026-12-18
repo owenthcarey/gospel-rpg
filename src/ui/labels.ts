@@ -203,3 +203,31 @@ export function sidestep(
     .sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
   return tries[0] ?? start;
 }
+
+/**
+ * Where the foot of an overhead word goes so that it crosses none of the names on screen: it
+ * is centred on `x`, about seven pixels a letter wide and a line high, and is lifted over
+ * each name it would otherwise be written across.
+ */
+export function clearOfNames(
+  word: { text: string; x: number; y: number },
+  names: readonly LabelBox[],
+  letter = 7,
+  line = 14,
+): number {
+  const half = (word.text.length * letter) / 2;
+  let y = word.y;
+  // Lifting it over one name may bring it against another, so look again each time.
+  for (let tries = 0; tries < names.length; tries++) {
+    const under = names.find(
+      (name) =>
+        name.left < word.x + half &&
+        name.right > word.x - half &&
+        name.top < y &&
+        name.bottom > y - line,
+    );
+    if (!under) break;
+    y = under.top - 2;
+  }
+  return y;
+}
