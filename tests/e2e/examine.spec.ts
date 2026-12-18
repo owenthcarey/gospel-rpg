@@ -92,3 +92,44 @@ test('a rack of open work answers Examine across its frame, and a click there st
   await page.mouse.click(x!, y!);
   await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
 });
+
+/**
+ * Shrubs and wildflowers are scattered over open ground as one drawn mesh each, and nothing
+ * answered for them: a right-click on a bush found only Walk here. Each plant now has an
+ * undrawn box around it that answers Examine, and a plain click on one still walks there.
+ */
+test('a shrub and a clump of wildflowers answer Examine, and a click on one still walks', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Examine by right-click needs a mouse');
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v9-cove-berthed.json', 'utf8')),
+  ).state;
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-plants', /^shrub \S+ \S+ flowers \S+ \S+$/);
+  const [, sx, sy, , fx, fy] = (await canvas.getAttribute('data-plants'))!.split(' ').map(Number);
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  for (const [id, x, y] of [
+    ['shrub', sx!, sy!],
+    ['flowers', fx!, fy!],
+  ] as const) {
+    const line = sceneryExamine(id)!;
+    await page.mouse.click(x, y, { button: 'right' });
+    await expect(menu.getByRole('menuitem')).toHaveText([
+      'Walk here',
+      `Examine ${line.name}`,
+      'Cancel',
+    ]);
+    await menu.getByRole('menuitem', { name: `Examine ${line.name}`, exact: true }).click();
+    await expect(menu).toBeHidden();
+    await examined(page, line.text);
+  }
+  const player = page.locator('#minimap-player');
+  const position = await player.getAttribute('transform');
+  await page.mouse.click(sx!, sy!);
+  await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
+});

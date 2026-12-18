@@ -10,7 +10,9 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { AssetLibrary, sceneAssets } from '../../src/scene/assets';
 import { examinable } from '../../src/scene/interaction';
 import { sceneryExaminations } from '../../src/content/scenery-examine';
-import { assets } from '../../src/content/assets';
+import { GROUND_COVER, assets } from '../../src/content/assets';
+import { GroundCover } from '../../src/scene/environment/cover';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { StylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
@@ -196,5 +198,74 @@ describe('things of open work', () => {
     expect(boxes.length).toBeGreaterThan(0);
     for (const box of boxes) expect(scene.getActiveMeshes().data).not.toContain(box);
     expect(sceneAssets(scene).fish_rack).toMatchObject({ placed: 1, enabled: 1 });
+  });
+
+  it('lets every shrub and clump of flowers answer Examine as a whole plant, and no tuft or pebble', async () => {
+    const { scene, library } = studio();
+    await library.load([...GROUND_COVER], () => {});
+    const cover = new GroundCover(library, {
+      radius: 20,
+      height: () => 0,
+      allowed: () => true,
+      density: 2,
+    });
+    cover.build('high');
+    new FreeCamera('eye', new Vector3(0, 12, -12), scene).setTarget(Vector3.Zero());
+    scene.render();
+    const boxes = () => scene.meshes.filter((m) => m.metadata?.clickbox) as Mesh[];
+    expect(
+      boxes()
+        .map((box) => box.metadata.examine)
+        .sort(),
+    ).toEqual(['flowers', 'shrub']);
+    const extent = (mesh: Mesh) => {
+      const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!;
+      const low = [Infinity, Infinity, Infinity],
+        high = [-Infinity, -Infinity, -Infinity];
+      positions.forEach((value, i) => {
+        low[i % 3] = Math.min(low[i % 3]!, value);
+        high[i % 3] = Math.max(high[i % 3]!, value);
+      });
+      return [...low, ...high];
+    };
+    for (const box of boxes()) {
+      const id = box.metadata.examine as 'shrub' | 'flowers';
+      const plant = scene.meshes.find((m) => m.metadata?.assetId === id) as Mesh;
+      // The plants themselves stay silent: a pick would find one base copy, and only its leaves.
+      expect(examinable(plant)).toBeUndefined();
+      expect(examinable(box)).toBe(sceneryExaminations[id]);
+      // One box the size of one plant around every copy, never drawn and deaf to plain clicks.
+      expect(box.thinInstanceCount).toBe(plant.thinInstanceCount);
+      expect(box.thinInstanceCount).toBeGreaterThan(3);
+      extent(box).forEach((value, i) => expect(value).toBeCloseTo(extent(plant)[i]!, 4));
+      expect([box.visibility, box.isPickable]).toEqual([0, false]);
+      expect(scene.getActiveMeshes().data).not.toContain(box);
+      // The right-click's look down through the middle of the nearest copy finds that copy.
+      const middle = cover.nearest(id, { x: 0, z: 0 })!;
+      const down = new Ray(new Vector3(middle.x, 6, middle.z), Vector3.Down(), 12);
+      const hit = scene.pickWithRay(down, (m) => m === box)!;
+      expect(hit.hit).toBe(true);
+      expect(hit.pickedPoint!.y).toBeGreaterThan(middle.y);
+      expect(hit.pickedPoint!.y).toBeLessThan(1);
+      expect(scene.pickWithRay(down)?.hit).toBe(false);
+      // Well clear of every copy there is nothing to find, so the box is no bigger than a plant.
+      const away = new Ray(new Vector3(60, 6, 60), Vector3.Down(), 12);
+      expect(scene.pickWithRay(away, (m) => m === box)?.hit).toBe(false);
+      // A plant a butterfly may fly in front of is passed over for the next one along.
+      const next = cover.nearest(id, { x: 0, z: 0 }, [{ x: middle.x, z: middle.z }])!;
+      expect(Math.hypot(next.x - middle.x, next.z - middle.z)).toBeGreaterThanOrEqual(2.5);
+    }
+    // Pebbles lie only beside a path, so this pathless field has tufts alone.
+    const tufts = scene.meshes.find((m) => m.metadata?.assetId === 'grass_tuft') as Mesh;
+    expect(tufts.thinInstanceCount).toBeGreaterThan(boxes()[0]!.thinInstanceCount);
+    expect(examinable(tufts)).toBeUndefined();
+    // Rebuilding for another quality replaces the boxes; leaving the region takes them away.
+    const first = boxes();
+    cover.build('low');
+    expect(first.every((box) => box.isDisposed())).toBe(true);
+    expect(boxes().length).toBeLessThanOrEqual(2);
+    cover.dispose();
+    expect(boxes()).toHaveLength(0);
+    expect(cover.nearest('shrub', { x: 0, z: 0 })).toBeUndefined();
   });
 });

@@ -37,7 +37,7 @@ describe('scenery examine', () => {
   it('answers for every piece of scenery set out in every region', () => {
     // As in the classic games, anything the traveler can see and not otherwise use has a
     // line. Pieces with a story of their own answer through it; a cut-away roof is the
-    // roof story's own; ground cover is never picked.
+    // roof story's own; ground cover is scattered, not set out, and answers through boxes.
     const regions = [
       'capernaum-lanes',
       'gathering-house',
@@ -83,6 +83,18 @@ describe('scenery examine', () => {
     expect(examinable(mesh(null))).toBeUndefined();
     // Ground cover picks as one base copy at the origin, never the plants on screen.
     expect(examinable({ ...mesh({ assetId: 'boat' }), hasThinInstances: true })).toBeUndefined();
+    expect(examinable({ ...mesh({ assetId: 'shrub' }), hasThinInstances: true })).toBeUndefined();
+    // The undrawn boxes around its shrubs and flowers are tested copy by copy, and answer.
+    const boxes = (examine: string, enabled = true) => ({
+      ...mesh({ examine, clickbox: true as never }, true, enabled),
+      hasThinInstances: true,
+      thinInstanceEnablePicking: true,
+    });
+    expect(examinable(boxes('shrub'))?.name).toBe('Shrub');
+    expect(examinable(boxes('flowers'))?.name).toBe('Wildflowers');
+    expect(examinable(boxes('shrub', false))).toBeUndefined();
+    // Tufts and pebbles are the ground itself and have no line to give.
+    expect(sceneryExamine('grass_tuft') ?? sceneryExamine('pebbles')).toBeUndefined();
     // The spot's pick target is never drawn; the bubbles above it are too small to aim at.
     expect(examinable(mesh({ examine: 'fishing-spot' }, false))).toBe(FISHING_SPOT_EXAMINE);
     // A butterfly's target is undrawn too, and goes with the butterflies when they are off.

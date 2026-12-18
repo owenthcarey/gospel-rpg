@@ -2182,6 +2182,7 @@ export class World {
           (mesh) =>
             mesh.isVisible &&
             !mesh.metadata?.clickbox &&
+            !mesh.hasThinInstances &&
             Boolean(examinable(mesh)) &&
             !this.wildlife?.owner(mesh),
         ),
@@ -2329,6 +2330,23 @@ export class World {
         `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('butterflies', '0');
+    // Where the nearest shrub and flowers are on the page, of those no butterfly flies over.
+    this.setData(
+      'plants',
+      (['shrub', 'flowers'] as const)
+        .flatMap((id) => {
+          const middle = this.cover?.nearest(id, this.position, this.butterflies?.homes);
+          if (!middle) return [];
+          const at = Vector3.Project(
+            middle,
+            Matrix.Identity(),
+            this.scene.getTransformMatrix(),
+            this.camera.viewport.toGlobal(width, height),
+          );
+          return `${id} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`;
+        })
+        .join(' '),
+    );
     // What birds are on the wing, and where the one nearest the middle of the view is on the page.
     let bird = '';
     let off = Infinity;

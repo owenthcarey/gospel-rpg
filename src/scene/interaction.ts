@@ -54,6 +54,7 @@ export function examinable(mesh: {
   isVisible: boolean;
   isEnabled(): boolean;
   hasThinInstances?: boolean;
+  thinInstanceEnablePicking?: boolean;
 }): SceneryExamine | undefined {
   // Undrawn targets stand in for effects too small or too scattered to pick themselves.
   if (mesh.metadata?.examine === 'fishing-spot') return FISHING_SPOT_EXAMINE;
@@ -64,8 +65,10 @@ export function examinable(mesh: {
   if (mesh.metadata?.examine === 'threshing-floor') return THRESHING_FLOOR_EXAMINE;
   if (mesh.metadata?.examine === 'butterfly')
     return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
-  // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.
-  if (!mesh.isEnabled() || !mesh.isVisible || mesh.hasThinInstances) return undefined;
+  if (!mesh.isEnabled() || !mesh.isVisible) return undefined;
+  // Thin instances pick as their one base copy, not the plants on screen, unless the mesh
+  // has every copy tested, as the undrawn boxes around the ground cover's plants do.
+  if (mesh.hasThinInstances && !mesh.thinInstanceEnablePicking) return undefined;
   if (mesh.metadata?.interactionId) return undefined;
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;

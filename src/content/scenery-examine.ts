@@ -147,6 +147,8 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   water_basin: { name: 'Basin', text: 'A stone basin of clear water, cool to the touch.' },
   channel_straight: { name: 'Channel', text: 'A little stone channel carrying water.' },
   channel_bend: { name: 'Channel', text: 'The channel turns, and the water turns with it.' },
+  shrub: { name: 'Shrub', text: 'A tough little bush that asks for nothing but sun.' },
+  flowers: { name: 'Wildflowers', text: 'They came up after the rains, all on their own.' },
   supply_rack: { name: 'Rack', text: 'A rack that keeps supplies up off the damp ground.' },
   resting_mat: { name: 'Mat', text: 'A mat for a tired traveler. It looks very inviting.' },
   reed_screen: {
