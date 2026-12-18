@@ -68,7 +68,7 @@ These are in `tests/fixtures/saves/`. The original v1–v5 fixtures remain valid
 On a desktop with a mouse, play a few minutes as you would a classic browser RPG:
 
 1. Right-click people, places, houses, trees, boats and the bubbling fishing spot. Each Examine line should read as an original observation in the chatbox and never move the traveler.
-2. Right-click the compass for _Look North / East / South / West_, and the run and world map orbs for their own actions. Click a menu's title: it should neither close nor walk.
+2. Right-click the compass for _Look North / East / South / West_, and the run and world map orbs for their own actions. Click a menu's title: it should neither close nor walk. On a phone or tablet, hold a finger on the compass, an orb or a satchel item for the same menu; a tap on the ground puts it away without walking there.
 3. Press Enter, say something, then switch the chatbox between All, Game and Public. Reload: the filter you chose should remain.
 4. Complete a story (`tests/e2e/story-scroll.spec.ts` shows a quick setup one conversation from the end of Ezra's). Expect the scroll, a short fanfare with the music dipping, fireworks over the traveler and drops rising beside the orbs. With Reduce motion, the fireworks are absent and the drops fade in place.
 5. Open the local map: the fishing spot, well and bakery carry round icons that stay upright as the minimap turns. In the residential lanes the well and Hannah's bakehouse carry them too, and on the Galilean road the spring; each map's key lists only its own.

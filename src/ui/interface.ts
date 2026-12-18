@@ -2518,7 +2518,7 @@ export class Interface {
           : 'Walk to that point; the flag clears when you arrive',
       ],
       ['Compass / world map orb', 'Look north / open local destinations'],
-      ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
+      [['Right-click the compass', 'Hold the compass'], 'Look north, east, south or west'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],
       ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'frame'],

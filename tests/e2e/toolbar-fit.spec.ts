@@ -85,6 +85,12 @@ test('the controls list names only the controls the device has', async ({ page, 
   await expect(ground.locator(isMobile ? '.touch-key' : '.pointer-key')).toBeVisible();
   await expect(ground.locator(isMobile ? '.pointer-key' : '.touch-key')).toBeHidden();
   await expect(rows.filter({ hasText: 'Emotes tab' })).toBeVisible();
+  // A held finger opens the compass's menu as a right-click does, and the list says so.
+  const compass = rows.filter({ hasText: 'Look north, east, south or west' });
+  await expect(compass.locator(isMobile ? '.touch-key' : '.pointer-key')).toHaveText(
+    isMobile ? 'Hold the compass' : 'Right-click the compass',
+  );
+  await expect(compass.locator(isMobile ? '.touch-key' : '.pointer-key')).toBeVisible();
   if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
   else for (const key of await keys.all()) await expect(key).toBeVisible();
   await expect(page.locator('.controls-list')).not.toContainText('(desktop)');

@@ -410,6 +410,10 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The controls list tells a finger to hold the compass · 2026-12-18
+
+The controls list kept "Right-click the compass: Look north, east, south or west" for the desktop alone, from when a touch screen had no way to that menu. A held finger opens it now, so the row reads "Hold the compass" under a finger and "Right-click the compass" under a mouse, as the world-target row beneath it already did. Seen in the browser at 390×844 with touch and at 1280×800 with a mouse. The controls-list browser test requires the row visible with the right words on both projects; it fails on the old code on both, where the row had one wording and was hidden from a phone.
+
 ## The corner says what a click does with an emote or a score · 2026-12-18
 
 Hovering an emote or a music track put only its name in the corner, "Wave" or "Lanterns in the Lanes", in the white of an action. Everything else under the mouse reads as an action and then a name: "Examine" and a satchel item in orange, "Walk here", "Talk-to" and a neighbor. The corner now reads "Perform" and the gesture, "Play" and the score, with the name in the items' orange, and a score not yet heard, whose click answers in the chatbox with where it plays, reads "Unlock hint" and its name. In the browser at 1440×900 the corner read "Perform Wave" with Wave at rgb(255, 144, 64), "Play First Light on the Water" and "Unlock hint Lanterns in the Lanes". The unit test for the corner's words and the Emotes and Music tab browser tests assert the new text; all three fail on the old code.
