@@ -2329,6 +2329,22 @@ export class World {
         `${this.butterflies!.count} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`,
       );
     } else this.setData('butterflies', '0');
+    // What birds are on the wing, and where the one nearest the middle of the view is on the page.
+    let bird = '';
+    let off = Infinity;
+    for (const target of this.stage.atmosphere.birdTargets) {
+      const at = Vector3.Project(
+        target.position,
+        Matrix.Identity(),
+        this.scene.getTransformMatrix(),
+        this.camera.viewport.toGlobal(width, height),
+      );
+      const from = Math.hypot(at.x - width / 2, at.y - height / 2);
+      if (at.z < 0 || at.z > 1 || from >= off) continue;
+      off = from;
+      bird = `${target.metadata.examine} ${(rect.left + (at.x / width) * rect.width).toFixed(1)} ${(rect.top + (at.y / height) * rect.height).toFixed(1)}`;
+    }
+    this.setData('bird', bird);
     // How many bees the region has, and where the first of them is in the world just now.
     const swarm = this.bees?.[0];
     this.setData(

@@ -6,6 +6,7 @@ import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
@@ -187,6 +188,8 @@ interface Bird {
 /** One merged, unpickable mesh per flock; vertices are posed on the CPU each frame. */
 class FlockView {
   readonly mesh: Mesh;
+  /** Undrawn spheres that follow each bird, so a right-click can find one on the wing. */
+  readonly targets: Mesh[] = [];
   private birds: Bird[];
   private positions: Float32Array;
   constructor(
@@ -231,6 +234,16 @@ class FlockView {
     this.mesh.isPickable = false;
     this.mesh.alwaysSelectAsActiveMesh = true;
     this.mesh.metadata = { flock: kind };
+    for (let b = 0; b < count; b++) {
+      const target = CreateSphere('flock-target-' + b, { segments: 2, diameter: 1 }, scene);
+      // Children of the flock, so they leave the sky with it under reduced motion.
+      target.parent = this.mesh;
+      target.visibility = 0;
+      target.isPickable = false;
+      target.scaling.setAll(0);
+      target.metadata = { examine: gull ? 'gull' : 'sparrow', clickbox: true };
+      this.targets.push(target);
+    }
   }
   pose(time: number, center: Vector3): void {
     const p = this.positions;
@@ -281,6 +294,10 @@ class FlockView {
       set(2, x + rx * s * 1.6 - fx * s * 0.2, y + lift, z + rz * s * 1.6 - fz * s * 0.2);
       set(3, x - rx * s * 1.6 - fx * s * 0.2, y + lift, z - rz * s * 1.6 - fz * s * 0.2);
       set(4, x, y + s * 0.12, z);
+      // A little wider than the wings, which span 3.2 sizes, so a small bird can be caught.
+      const target = this.targets[i]!;
+      target.position.set(x, y, z);
+      target.scaling.setAll(s * 5);
     });
     this.mesh.updateVerticesData('position', this.positions, false, false);
   }
@@ -321,6 +338,10 @@ export class Atmosphere {
     profile: EnvironmentProfile,
   ) {
     this.profile = profile;
+  }
+  /** The undrawn targets of the birds now in the sky, one around each. */
+  get birdTargets(): readonly Mesh[] {
+    return this.flock && !this.reduced ? this.flock.targets : [];
   }
   /** Built on the first running frame, so region loading never waits on particle effects. */
   private build(): void {

@@ -6,6 +6,7 @@ import { interactionVerb, menuName, type Interactable } from '../content/region'
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
+  SPARROW_EXAMINE,
   FISHING_SPOT_EXAMINE,
   THRESHING_FLOOR_EXAMINE,
   TRAVELER_EXAMINE,
@@ -69,8 +70,9 @@ export function examinable(mesh: {
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;
   if (named && named in namedScenery) return namedScenery[named as NamedScenery];
-  // An open-work piece's undrawn box answers as the piece it covers.
-  if (named && mesh.metadata?.clickbox) return sceneryExamine(named);
+  // An open-work piece's undrawn box answers as the piece it covers, and a bird's as the bird.
+  if (named && mesh.metadata?.clickbox)
+    return named === 'sparrow' ? SPARROW_EXAMINE : sceneryExamine(named);
   if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
     return TRAVELER_EXAMINE;
   return sceneryExamine(mesh.metadata?.assetId);

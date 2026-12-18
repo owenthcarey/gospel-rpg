@@ -8,6 +8,9 @@ import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 import { Constants } from '@babylonjs/core/Engines/constants';
 import { Atmosphere, DROP_SPAN, dropScale } from '../../src/scene/environment/atmosphere';
 import { environmentFor, stormProfile } from '../../src/content/environment';
+import { Ray } from '@babylonjs/core/Culling/ray';
+import { examinable } from '../../src/scene/interaction';
+import { SPARROW_EXAMINE, sceneryExaminations } from '../../src/content/scenery-examine';
 
 function studio(width = 1280, height = 720, completeRawSprite = false) {
   const engine = new NullEngine({
@@ -226,6 +229,52 @@ describe('ambient bird silhouettes', () => {
       }
       expect(visible).toBeGreaterThan(100);
       expect(largest).toBeLessThanOrEqual(0.035);
+    } finally {
+      atmosphere.dispose();
+      engine.dispose();
+    }
+  });
+
+  it('lets a bird on the wing answer Examine through an undrawn target around it', () => {
+    const { engine, scene, camera, atmosphere, flock } = studio();
+    try {
+      const targets = () => scene.meshes.filter((mesh) => mesh.name.startsWith('flock-target-'));
+      const gulls = targets();
+      expect(gulls).toHaveLength(7);
+      const positions = flock.getVerticesData('position')!;
+      gulls.forEach((target, bird) => {
+        expect([target.visibility, target.isPickable]).toEqual([0, false]);
+        expect(examinable(target)).toBe(sceneryExaminations.gull);
+        // The target is centred on the bird and reaches past its nose, tail and wing tips.
+        const centre = target.getAbsolutePosition();
+        for (let k = 0; k < 4; k++) {
+          const vertex = Vector3.FromArray(positions, (bird * 5 + k) * 3);
+          expect(Vector3.Distance(vertex, centre)).toBeLessThan(target.scaling.x * 0.4);
+        }
+        // A right-click's look along the view finds it; an ordinary click passes through.
+        const from = camera.globalPosition;
+        const ray = new Ray(from, centre.subtract(from).normalize(), 400);
+        expect(scene.pickWithRay(ray, (mesh) => Boolean(examinable(mesh)))?.pickedMesh).toBe(
+          target,
+        );
+        expect(scene.pickWithRay(ray)?.pickedMesh ?? null).toBeNull();
+      });
+      // Reduce motion takes the birds out of the sky, and what would answer for them too.
+      atmosphere.applySettings(true, true);
+      expect(gulls.map((target) => examinable(target))).toEqual(gulls.map(() => undefined));
+      atmosphere.applySettings(true, false);
+      atmosphere.setProfile(environmentFor('capernaum-lanes'));
+      expect(gulls.every((target) => target.isDisposed())).toBe(true);
+      const sparrows = targets();
+      expect(sparrows).toHaveLength(9);
+      atmosphere.tick(0.5, true);
+      scene.render();
+      for (const target of sparrows) {
+        expect(examinable(target)).toBe(SPARROW_EXAMINE);
+        expect(target.scaling.x).toBeGreaterThan(0);
+      }
+      atmosphere.setProfile(environmentFor('gathering-house'));
+      expect(targets()).toHaveLength(0);
     } finally {
       atmosphere.dispose();
       engine.dispose();

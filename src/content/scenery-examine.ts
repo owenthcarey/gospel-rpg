@@ -203,6 +203,13 @@ export const BUTTERFLY_EXAMINE: SceneryExamine = {
   living: true,
 };
 
+/** Sparrows fly only as a flock drawn in code; the gulls beside them share the shore gull's line. */
+export const SPARROW_EXAMINE: SceneryExamine = {
+  name: 'Sparrow',
+  text: 'A small brown bird with a great deal to say.',
+  living: true,
+};
+
 /** The bubbling fishing spot in the lake is not an asset but answers Examine too. */
 export const FISHING_SPOT_EXAMINE: SceneryExamine = {
   name: 'Fishing spot',
