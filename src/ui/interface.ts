@@ -550,14 +550,14 @@ export class Interface {
       });
     }
     document.body.append(this.interfaceHint);
-    // The frame's stone and parchment take the pointer, and a right-click on them opens no
-    // browser menu over the game; a typed line or chosen text keeps the browser's own.
+    // The frame's stone and parchment take the pointer, and a right-click anywhere on the
+    // game's own face (the story card, a nearby action, an open window) opens no browser menu
+    // over it; a typed line, a link out or chosen text keeps the browser's own.
     root.addEventListener('contextmenu', (event) => {
       const target = event.target as Element;
       if (
         this.classicFrame.matches &&
-        target.closest('.toolbar, .traveler-card, .camera-controls, .control-hints') &&
-        !target.closest('input, textarea') &&
+        !target.closest('input, textarea, select, a[href]') &&
         !String(getSelection() ?? '').trim()
       )
         event.preventDefault();

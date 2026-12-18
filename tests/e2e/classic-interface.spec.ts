@@ -760,6 +760,59 @@ test('the heads-up frame selects no words, while a window’s text still can', a
 });
 
 /**
+ * A right-click on the story card, on one of its buttons or in an open window opened the
+ * browser's own menu (Back, Reload, Save as) over the game. The whole face is the game's now;
+ * a typed line and chosen words keep the browser's, so a line can be pasted and Scripture copied.
+ */
+test('a right-click on the game’s own face opens no browser menu', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A right-click is a desktop gesture');
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  // True where the browser's menu would open.
+  const browserMenu = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        return node.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+            clientX: box.left + box.width / 2,
+            clientY: box.top + box.height / 2,
+          }),
+        );
+      });
+  for (const selector of [
+    '.quest-card',
+    '.quest-card h1',
+    '.quest-card .current-objective',
+    '.quest-card button',
+    '.chat-log',
+    '.chat-filter',
+    '.minimap',
+  ]) {
+    await expect(page.locator(selector).first()).toBeVisible();
+    expect(await browserMenu(selector), selector).toBe(false);
+  }
+  // A line being typed is the reader's own text.
+  expect(await browserMenu('.chat-input')).toBe(true);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const reading = page.locator('#overlay .panel-body p').first();
+  await expect(reading).toBeVisible();
+  for (const selector of ['#overlay .panel-header', '#overlay .panel-body p', '#overlay button'])
+    expect(await browserMenu(selector), selector).toBe(false);
+  // Chosen words keep the browser's menu, for Copy.
+  const box = (await reading.boundingBox())!;
+  await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + 8);
+  expect(await page.evaluate(() => String(getSelection()).trim())).not.toBe('');
+  expect(await browserMenu('#overlay .panel-body p')).toBe(true);
+});
+
+/**
  * Picks under a moving mouse are spaced 80 ms apart, and one that fell due after the mouse
  * stopped was dropped: a mouse that came to rest on Simon straight from open ground still read
  * Walk here until it moved again.

@@ -7,6 +7,7 @@ type Fake = {
   label?: string;
   title?: string;
   quietTitle?: string;
+  filter?: string;
   parent?: Fake;
 };
 const element = (fake: Fake): Element => {
@@ -17,7 +18,7 @@ const element = (fake: Fake): Element => {
       return !!last && fake.classes.includes(last);
     });
   const self: Record<string, unknown> = {
-    dataset: { action: fake.action, quietTitle: fake.quietTitle },
+    dataset: { action: fake.action, quietTitle: fake.quietTitle, chatFilter: fake.filter },
     matches,
     getAttribute: (name: string) =>
       name === 'aria-label' ? (fake.label ?? null) : name === 'title' ? (fake.title ?? null) : null,
@@ -55,6 +56,17 @@ describe('interface hover text', () => {
       parent: { classes: ['button'], action: 'inventory' },
     });
     expect(interfaceHover(icon)).toBeUndefined();
+  });
+
+  it('says which lines each of the chatbox stones keeps', () => {
+    const stone = (filter: string) =>
+      interfaceHover(
+        element({ classes: ['chat-filter'], filter, parent: { classes: ['control-hints'] } }),
+      );
+    expect(stone('all')).toEqual({ verb: 'All messages' });
+    expect(stone('game')).toEqual({ verb: 'Game messages' });
+    expect(stone('public')).toEqual({ verb: 'Public chat' });
+    expect(stone('other')).toBeUndefined();
   });
 
   it('offers to examine satchel items by name and falls back to labels', () => {

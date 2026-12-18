@@ -19,6 +19,11 @@ export function interfaceHover(target: Element): { verb: string; item?: string }
     return {
       verb: minimap.getAttribute('aria-label')?.startsWith('Steer') ? 'Steer here' : 'Walk here',
     };
+  // The chatbox's three stones say which lines each one keeps.
+  const lines = { all: 'All messages', game: 'Game messages', public: 'Public chat' }[
+    target.closest<HTMLElement>('.chat-filter')?.dataset.chatFilter ?? ''
+  ];
+  if (lines) return { verb: lines };
   const control = target.closest<HTMLElement>(
     '.toolbar button,.minimap-compass,.run-orb,.minimap-open,.camera-command-buttons button,.control-hints [data-action]',
   );
