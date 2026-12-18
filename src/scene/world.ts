@@ -291,6 +291,8 @@ export class World {
     fade: StylePlugin[];
     amount: number;
   }[] = [];
+  /** The meshes of whatever is drawn thin just now, which a look or a greeting passes through. */
+  private fadedMeshes = new Set<AbstractMesh>();
   private actors = new Map<string, Actor>();
   private activity!: VillageActivity;
   private harbor?: HarborPresentation;
@@ -1325,6 +1327,7 @@ export class World {
         const animal = this.travelerBoat ? undefined : this.wildlife?.owner(mesh);
         return !!animal && !!CREATURE_TOUCH[animal.asset];
       },
+      faded: () => this.fadedMeshes,
       notice: this.callbacks.notice,
       examined: this.callbacks.examined,
       cancelTap: () => this.explorationInput?.cancelTap(),
@@ -1447,7 +1450,11 @@ export class World {
     }
     this.face(at);
     this.emote('Greet');
-    const wayfarer = isTravelerPlacement((mesh.metadata as { placement?: string }).placement);
+    // Whoever can turn to the traveler does, and a neighbor out walking stops to answer.
+    const placement = (mesh.metadata as { placement?: string }).placement;
+    this.neighborhood?.attend(placement, GREETING.lasts / 1000);
+    this.connection?.attend(placement, this.position, GREETING.lasts / 1000);
+    const wayfarer = isTravelerPlacement(placement);
     const lines = BYSTANDER_GREETINGS[wayfarer ? 'traveler' : 'villager'];
     const text = lines[this.greetings++ % lines.length]!;
     this.reply = {
@@ -2143,6 +2150,12 @@ export class World {
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));
       for (const plugin of o.fade) plugin.fade = o.amount;
+      // More gone than there: a wall settles at 0.18 and leaves at 0.3.
+      const thin = o.amount < 0.6;
+      if (thin !== this.fadedMeshes.has(o.meshes[0]!))
+        for (const mesh of o.meshes)
+          if (thin) this.fadedMeshes.add(mesh);
+          else this.fadedMeshes.delete(mesh);
     }
   }
   private render(): void {

@@ -114,6 +114,7 @@ describe('shipped exterior house fading', () => {
       boats: [],
       cutaways: [],
       occluders: [],
+      fadedMeshes: new Set(),
       scenerySightline: new ScenerySightline(),
       player: new TransformNode('traveler', scene),
       actorPlayer: { playback: { clip: 'Idle', frame: 0, action: '' } },
@@ -166,6 +167,7 @@ describe('shipped exterior house fading', () => {
         actors: new Map(),
         boats: [],
         occluders: [],
+        fadedMeshes: new Set(),
         scenerySightline: new ScenerySightline(),
         player: new TransformNode('traveler', scene),
         camera: { position: new Vector3(-23.095, 23.46, -18.898) },
@@ -243,6 +245,7 @@ describe('the gate of Nain', () => {
       actors: new Map(),
       boats: [],
       occluders: [],
+      fadedMeshes: new Set(),
       scenerySightline: new ScenerySightline(),
       player: new TransformNode('traveler', scene),
       camera: { position: new Vector3(-3.4, 10, -12) },
@@ -274,6 +277,7 @@ describe('Capernaum’s boats', () => {
       actors: new Map(),
       boats: [],
       occluders: [],
+      fadedMeshes: new Set(),
     });
     const text = (p: Placement) =>
       examinable(

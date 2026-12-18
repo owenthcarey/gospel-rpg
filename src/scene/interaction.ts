@@ -36,6 +36,11 @@ interface InteractionOptions {
   touch?: (mesh: AbstractMesh) => { verb: string; act: (click?: ScreenClick) => void } | undefined;
   /** A cheap test for the few meshes `touch` answers, so a hover need not pick all scenery. */
   touchable?: (mesh: AbstractMesh) => boolean;
+  /**
+   * Scenery drawn thin just now because it stands between the view and the traveler: a tree's
+   * crown, a house wall. What can be seen through it is looked at and greeted through it.
+   */
+  faded?: () => ReadonlySet<AbstractMesh>;
   notice: (message: string) => void;
   /** What Examine reads, which the classic chatbox shows without a notice. */
   examined?: (message: string) => void;
@@ -413,13 +418,21 @@ export class InteractionFeedback {
     ground?: number,
   ): { examine: SceneryExamine; mesh: AbstractMesh } | undefined {
     const rect = this.input.canvas.getBoundingClientRect();
-    const hit = this.input.scene.pick(x - rect.left, y - rect.top, (mesh) =>
-      Boolean(examinable(mesh)),
-    );
-    if (!hit?.hit || !hit.pickedMesh || (ground !== undefined && hit.distance > ground + 0.05))
-      return undefined;
-    const examine = examinable(hit.pickedMesh);
-    return examine && { examine, mesh: hit.pickedMesh };
+    const look = (through?: ReadonlySet<AbstractMesh>) => {
+      const hit = this.input.scene.pick(
+        x - rect.left,
+        y - rect.top,
+        (mesh) => !through?.has(mesh) && Boolean(examinable(mesh)),
+      );
+      return hit?.hit && hit.pickedMesh && !(ground !== undefined && hit.distance > ground + 0.05)
+        ? hit.pickedMesh
+        : undefined;
+    };
+    // A faded crown answers for itself only where nothing else is seen through it.
+    const faded = this.input.faded?.();
+    const mesh = (faded?.size ? look(faded) : undefined) ?? look();
+    const examine = mesh && examinable(mesh);
+    return examine && mesh && { examine, mesh };
   }
   /**
    * The living thing under a screen point that offers a touch, if nothing stands in front

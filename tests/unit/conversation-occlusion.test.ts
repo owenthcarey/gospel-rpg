@@ -90,6 +90,7 @@ function fixture(reduced: boolean) {
     actors: new Map([['miriam', speaker]]),
     boats: [],
     occluders: [],
+    fadedMeshes: new Set(),
     scenerySightline: new ScenerySightline(),
     conversationView: view,
     reducedMotion: reduced,

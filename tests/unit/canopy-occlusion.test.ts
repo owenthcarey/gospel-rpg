@@ -56,6 +56,7 @@ function setup(region: ExplorationRegion, point: Point, still: boolean) {
     actors: new Map(),
     boats: [],
     occluders: [],
+    fadedMeshes: new Set(),
     scenerySightline: new ScenerySightline(),
     player: new TransformNode('traveler', scene),
     reducedMotion: still,

@@ -16,7 +16,16 @@ export class NeighborhoodActivity {
   private handle?: Model;
   private path: Point[] = [];
   private shelves = new Map<string, Model>();
-  private crowd: { actor: Actor; a: Point; b: Point; period: number }[] = [];
+  private crowd: {
+    actor: Actor;
+    a: Point;
+    b: Point;
+    period: number;
+    /** Seconds left of standing turned to the traveler who greeted them. */
+    attending: number;
+    /** Seconds spent so, which their walk picks up from rather than skipping over. */
+    waited: number;
+  }[] = [];
   private time = 0;
   private still = false;
   private requested = false;
@@ -59,7 +68,14 @@ export class NeighborhoodActivity {
           ground ? { locomotionClearance: { ground } } : {},
         );
         actor.root.position.set(x, 0, z);
-        this.crowd.push({ actor, a: { x, z }, b: { x, z: z + 2 }, period: 12 + i * 4 });
+        this.crowd.push({
+          actor,
+          a: { x, z },
+          b: { x, z: z + 2 },
+          period: 12 + i * 4,
+          attending: 0,
+          waited: 0,
+        });
       }
     }
     this.bread = library.instantiate('bread_basket', 'table-bread');
@@ -142,11 +158,29 @@ export class NeighborhoodActivity {
   playerClip(moving: boolean): ActorClip {
     return this.state.campaign.carrying ? 'Carry' : moving ? 'Walk' : 'Idle';
   }
+  /**
+   * A street neighbor who has been greeted stops where they are and turns to the traveler for
+   * a few seconds, as a passer-by spoken to does, then walks on from the same step.
+   */
+  attend(placement: string | undefined, seconds: number): boolean {
+    const c = this.crowd.find(({ actor }) => actor.root.name === placement);
+    if (!c) return false;
+    c.attending = seconds;
+    return true;
+  }
   tick(dt: number, player: Point): void {
     if (!this.still) this.time += dt;
     for (const c of this.crowd) {
+      if (c.attending > 0) {
+        c.attending -= dt;
+        if (!this.still) c.waited += dt;
+        c.actor.turnTo(player, this.still ? 10 : dt, 7);
+        c.actor.setStrideSpeed(0);
+        c.actor.sample('Idle', dt, this.still);
+        continue;
+      }
       const before = { x: c.actor.root.position.x, z: c.actor.root.position.z };
-      const phase = (this.time % c.period) / c.period;
+      const phase = ((this.time - c.waited) % c.period) / c.period;
       const moving = !this.still && phase < 0.5;
       if (moving) {
         const t = phase < 0.25 ? phase * 4 : 2 - phase * 4;

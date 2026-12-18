@@ -300,3 +300,54 @@ it('preserves companion travel with reduced motion while holding a stable animat
   expect(distance(neriStart.position, neri.root.position)).toBeGreaterThan(0.1);
   expect(neri.playback.frame).toBe(neriStart.frame);
 });
+
+it('stops a greeted lane neighbor in their walk to face the traveler, then lets them walk on', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const neighborhood = new NeighborhoodActivity(
+    library,
+    new Map(),
+    () => new WalkGrid(),
+    () => {},
+    state.region,
+  );
+  const crowd = (neighborhood as unknown as { crowd: { actor: Actor }[] }).crowd;
+  try {
+    neighborhood.update(state);
+    neighborhood.settings(DEFAULT_SETTINGS);
+    const [first, second] = crowd.map(({ actor }) => actor);
+    const dt = 0.05;
+    // A second into the outbound leg, both are walking north.
+    const traveler = { x: first!.root.position.x + 1.4, z: first!.root.position.z };
+    for (let i = 0; i < 20; i++) neighborhood.tick(dt, traveler);
+    expect(first!.playback.clip).toBe('Walk');
+    const stopped = first!.root.position.clone();
+    const walkingHeading = first!.root.rotation.y;
+    // Nobody by that name, and the crowd of a Gospel account, are not theirs to stop.
+    expect(neighborhood.attend('shore-listener-0', 4)).toBe(false);
+    expect(neighborhood.attend(undefined, 4)).toBe(false);
+    expect(neighborhood.attend('street-neighbor-0', 4)).toBe(true);
+    // A drawn frame has passed, as one does between any two ticks in the game, so each
+    // figure's place in the world is its place now.
+    scene.incrementRenderId();
+    const other = second!.root.position.clone();
+    for (let i = 0; i < 79; i++) neighborhood.tick(dt, traveler);
+    // Four seconds standing where they were greeted, turned a quarter round to the traveler.
+    expect(first!.root.position.equals(stopped)).toBe(true);
+    expect(first!.playback.clip).toBe('Idle');
+    const toTraveler = Math.PI + Math.atan2(traveler.x - stopped.x, traveler.z - stopped.z);
+    expect(Math.cos(first!.root.rotation.y - toTraveler)).toBeGreaterThan(0.99);
+    expect(Math.cos(first!.root.rotation.y - walkingHeading)).toBeLessThan(0.2);
+    // The neighbor beside them walked on all the while.
+    expect(distance(other, second!.root.position)).toBeGreaterThan(0.3);
+    // Then on from the same step, not from wherever the clock has got to.
+    for (let i = 0; i < 4; i++) neighborhood.tick(dt, traveler);
+    expect(first!.playback.clip).toBe('Walk');
+    const resumed = distance(stopped, first!.root.position);
+    expect(resumed).toBeGreaterThan(0);
+    expect(resumed).toBeLessThan(0.15);
+  } finally {
+    crowd.forEach(({ actor }) => actor.dispose());
+    neighborhood.dispose();
+  }
+});
