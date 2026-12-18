@@ -78,6 +78,28 @@ export const BYSTANDER_GREETINGS = {
     'Far to go yet, and glad of the shade.',
   ],
 } as const;
+/**
+ * What some of them say of the place or the work they are at, the first time each is greeted:
+ * the bench the traveler mended, the water they cleared, the shade they arranged. After that,
+ * and for the neighbors out walking, the common greetings above come in turn.
+ */
+const OWN_GREETINGS: readonly (readonly [RegExp, string])[] = [
+  [/^everyday-water-tender$/, 'Mind the wet stones.'],
+  [/^everyday-bread-worker$/, 'The oven wants watching.'],
+  [/^everyday-house-company$/, 'Come in out of the sun.'],
+  [/^everyday-courtyard-company$/, 'Sit a while, if you like.'],
+  [/^life-table-neighbor-0$/, 'There is room on the bench.'],
+  [/^life-table-neighbor-\d+$/, 'Good bread, this.'],
+  [/^life-resting-neighbor$/, 'A good bench, this. It holds.'],
+  [/^home-company-0$/, 'Welcome back, traveler.'],
+  [/^home-company-\d+$/, 'You have been far, I hear.'],
+  [/^galilee-water-traveler$/, 'Good water, and cold.'],
+  [/^galilee-resting-traveler-0$/, 'A kind place to rest, this.'],
+  [/^galilee-resting-traveler-\d+$/, 'The shade is welcome.'],
+  [/^cove-resting-company$/, 'Quiet water in here.'],
+];
+export const ownGreeting = (placement: string | undefined): string | undefined =>
+  placement ? OWN_GREETINGS.find(([pattern]) => pattern.test(placement))?.[1] : undefined;
 /** The placements of unnamed people who greet: street, courtyard and work company, and travelers. */
 export const greets = (placement: string | undefined): boolean =>
   !!placement &&

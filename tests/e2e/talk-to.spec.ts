@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { BYSTANDER_GREETINGS } from '../../src/content/chatter';
+import { BYSTANDER_GREETINGS, ownGreeting } from '../../src/content/chatter';
 import { ready, settled, exported, dismiss, examined } from '../helpers/connection-browser';
 
 test('an unnamed neighbor answers Talk-to over their head and in the chatbox', async ({
@@ -50,11 +50,22 @@ test('an unnamed neighbor answers Talk-to over their head and in the chatbox', a
   const stood = await spots();
   await expect.poll(spots, { timeout: 30_000 }).not.toBe(stood);
   const menu = page.getByRole('menu', { name: 'Choose Option' });
-  const [first, second] = BYSTANDER_GREETINGS.villager;
+  // Whoever is greeted says their own word first, once, and then the common greetings in turn.
+  const met = new Set<string>();
+  let turn = 0;
+  const expected = async () => {
+    const who = (await canvas.getAttribute('data-bystander'))!.split(' ')[0]!;
+    const own = met.has(who) ? undefined : ownGreeting(who);
+    met.add(who);
+    return own ?? BYSTANDER_GREETINGS.villager[turn++]!;
+  };
   const overhead = page.locator('.overhead-line.animal-call');
 
   // Choose Option leads with the greeting, as it does with a named person's own action.
   const [x, y] = await at();
+  const first = await expected();
+  // At the courtyard table that is a word about the table.
+  expect(['There is room on the bench.', 'Good bread, this.']).toContain(first);
   await page.mouse.click(x, y, { button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText([
     'Talk-to Villager',
@@ -100,6 +111,8 @@ test('an unnamed neighbor answers Talk-to over their head and in the chatbox', a
 
   // Hovering names the plain click, and the plain click does it: they answer with something new.
   const [hx, hy] = await at();
+  const second = await expected();
+  expect(second).not.toBe(first);
   await page.mouse.move(hx + 3, hy + 3);
   await page.mouse.move(hx, hy);
   await expect(page.locator('.world-action-hint')).toHaveText('Talk-to Villager');

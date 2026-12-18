@@ -148,7 +148,7 @@ import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
-import { BYSTANDER_GREETINGS, greets } from '../content/chatter';
+import { BYSTANDER_GREETINGS, greets, ownGreeting } from '../content/chatter';
 import {
   TRAVELER_EXAMINE,
   isTravelerPlacement,
@@ -332,6 +332,8 @@ export class World {
   /** What one of them is saying back over their head, and until when. */
   private reply?: { mesh: AbstractMesh; text: string; key: string; until: number };
   private greetings = 0;
+  /** Whoever has said their own word already this visit. */
+  private greeted = new Set<string>();
   /** One mesh for each person in the scene other than the traveler, found once per scene. */
   private figures: AbstractMesh[] = [];
   private figureCount = -1;
@@ -1467,11 +1469,14 @@ export class World {
     this.connection?.attend(placement, this.position, GREETING.lasts / 1000);
     const wayfarer = isTravelerPlacement(placement);
     const lines = BYSTANDER_GREETINGS[wayfarer ? 'traveler' : 'villager'];
-    const text = lines[this.greetings++ % lines.length]!;
+    // Their own word first, once; then the common greetings, taken in turn among them all.
+    const own = placement && !this.greeted.has(placement) ? ownGreeting(placement) : undefined;
+    if (placement) this.greeted.add(placement);
+    const text = own ?? lines[this.greetings++ % lines.length]!;
     this.reply = {
       mesh,
       text,
-      key: `greeting ${this.greetings}`,
+      key: `greeting ${this.greeted.size} ${this.greetings}`,
       until: performance.now() + GREETING.lasts,
     };
     // Their words are read in the chatbox as speech, under the name Examine gives them.

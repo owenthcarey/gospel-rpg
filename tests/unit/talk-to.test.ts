@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
-import { BYSTANDER_GREETINGS, CHATTER, greets } from '../../src/content/chatter';
+import { BYSTANDER_GREETINGS, CHATTER, greets, ownGreeting } from '../../src/content/chatter';
 import { TRAVELER_EXAMINE } from '../../src/content/scenery-examine';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
@@ -63,6 +63,7 @@ function traveler(position: Point, walls: ConstructorParameters<typeof WalkGrid>
     walkRamp: 0,
     destinations: [],
     greetings: 0,
+    greeted: new Set<string>(),
   });
   const walk = (frames = 2000) => {
     const steps = world as unknown as { path: Point[]; simulate: (dt: number) => void };
@@ -99,11 +100,40 @@ describe('Talk-to with an unnamed neighbor', () => {
 
   it('gives a traveler resting by the road a traveler’s word', () => {
     const { world, log, walk } = traveler({ x: 0, z: 0 });
-    expect(world.talkTo(neighbor('galilee-resting-traveler-0', { x: 3, z: 3 }))).toBe(true);
+    const them = neighbor('galilee-resting-traveler-0', { x: 3, z: 3 });
+    expect(world.talkTo(them)).toBe(true);
     walk();
-    // Under the name Examine gives them, which is not the player's own.
+    // Under the name Examine gives them, which is not the player's own. Their first word is
+    // of the resting place they sit in; after it, a traveler's greetings in turn.
     expect(TRAVELER_EXAMINE.name).toBe('Wayfarer');
+    expect(log.at(-1)).toBe('notice Wayfarer: A kind place to rest, this.');
+    expect(world.talkTo(them)).toBe(true);
     expect(log.at(-1)).toBe('notice Wayfarer: ' + BYSTANDER_GREETINGS.traveler[0]);
+  });
+
+  it('has each neighbor at a place or a task say a word of it first, once', () => {
+    const { world, log, walk } = traveler({ x: 0, z: 0 });
+    const bench = neighbor('life-resting-neighbor', { x: 3, z: 0 });
+    const table = neighbor('life-table-neighbor-1', { x: 0, z: 3 });
+    const said = () => log.filter((line) => line.startsWith('notice ')).map((l) => l.slice(7));
+    const greet = (mesh: AbstractMesh) => {
+      expect(world.talkTo(mesh)).toBe(true);
+      walk();
+    };
+    greet(bench);
+    greet(table);
+    greet(bench);
+    greet(table);
+    const [first, second] = BYSTANDER_GREETINGS.villager;
+    expect(said()).toEqual([
+      'Villager: A good bench, this. It holds.',
+      'Villager: Good bread, this.',
+      // Their own word is said; from here they share the common greetings, taken in turn.
+      'Villager: ' + first,
+      'Villager: ' + second,
+    ]);
+    // Each answer is a new one to show, though the same neighbor gives it.
+    expect(new Set([bench, table]).size).toBe(2);
   });
 
   it('gives no words to the crowd of a Gospel account, a named person or an animal', () => {
@@ -139,7 +169,34 @@ describe('Talk-to with an unnamed neighbor', () => {
 
   it('keeps every greeting short, whole and unlike the named neighbors’ remarks', () => {
     const named = new Set(Object.values(CHATTER).flat());
-    for (const text of [...BYSTANDER_GREETINGS.villager, ...BYSTANDER_GREETINGS.traveler]) {
+    const placed = [
+      'everyday-water-tender',
+      'everyday-bread-worker',
+      'everyday-house-company',
+      'everyday-courtyard-company',
+      'life-table-neighbor-0',
+      'life-table-neighbor-1',
+      'life-resting-neighbor',
+      'home-company-0',
+      'home-company-1',
+      'galilee-water-traveler',
+      'galilee-resting-traveler-0',
+      'galilee-resting-traveler-1',
+      'cove-resting-company',
+    ];
+    const own = placed.map((placement) => ownGreeting(placement));
+    // Everyone who keeps a place has a word of it, no two the same, and they all greet.
+    expect(own.every((text) => typeof text === 'string')).toBe(true);
+    expect(new Set(own).size).toBe(placed.length);
+    for (const placement of placed) expect(greets(placement), placement).toBe(true);
+    // The neighbors out walking keep to the common greetings, and no crowd is given a word.
+    for (const placement of ['street-neighbor-0', 'neighbor-2', 'shore-listener-1', undefined])
+      expect(ownGreeting(placement), String(placement)).toBeUndefined();
+    for (const text of [
+      ...BYSTANDER_GREETINGS.villager,
+      ...BYSTANDER_GREETINGS.traveler,
+      ...(own as string[]),
+    ]) {
       expect(text.length, text).toBeLessThanOrEqual(40);
       expect(text, text).toMatch(/^[A-Z].*[.?]$/);
       expect(named.has(text), text).toBe(false);
