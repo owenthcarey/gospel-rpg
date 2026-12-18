@@ -1797,6 +1797,14 @@
      so the list has that much more room. */
   :root #ui .bottom-center {
     max-height: max(98px, calc(42dvh - 18px));
+    /* With a saved route's ribbon under the list in large text, the least each piece can be
+       is more than that. What will not fit grows up from the bottom edge, not off the screen. */
+    justify-content: flex-end;
+  }
+  /* A notice shares the list's window. The window's least height is one notice, so while one
+     showed there the list behind it could not be seen or dragged; it keeps a strip of its own. */
+  :root #ui .hud-actions:has(> .toast:not([hidden])):has(> .action-tray:not([hidden])) {
+    min-height: 96px;
   }
   :root #ui .control-hints {
     position: fixed;
