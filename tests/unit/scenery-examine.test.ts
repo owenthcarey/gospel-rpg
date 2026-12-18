@@ -34,6 +34,20 @@ describe('scenery examine', () => {
     expect(BUTTERFLY_EXAMINE.living).toBe(true);
   });
 
+  it('leaves no prop or animal model without a line, so none is silent when it is only scenery', () => {
+    // A story's prop answers through its story while that is under way, and as scenery
+    // before and after. Tufts and pebbles are the ground; the roof pieces and the bier's
+    // frame are seen only inside a Gospel account, where nothing is examined.
+    const silent = assets
+      .filter((asset) => asset.kind !== 'actor' && !sceneryExamine(asset.id))
+      .map((asset) => asset.id);
+    expect(silent.sort()).toEqual(
+      ['grass_tuft', 'pebbles', 'procession_frame', 'roof_opening', 'roof_panel'].sort(),
+    );
+    expect(sceneryExamine('bench_loose')?.name).toBe(sceneryExamine('bench_braced')?.name);
+    expect(sceneryExamine('sewing_pouch')?.name).toBe('Pouch');
+  });
+
   it('answers for every piece of scenery set out in every region', () => {
     // As in the classic games, anything the traveler can see and not otherwise use has a
     // line. Pieces with a story of their own answer through it; a cut-away roof is the
