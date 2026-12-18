@@ -281,13 +281,20 @@ for (const compact of [false, true]) {
         expect(frame.point.y).toBeCloseTo(originalTarget.y, 2);
         expect(frame.button.width).toBeGreaterThanOrEqual(44);
         expect(frame.button.height).toBeGreaterThanOrEqual(isMobile || compact ? 44 : 32);
-        // The ribbon stays clear of the hints: above them when they share columns, as in the
-        // touch layouts, or beside them where the classic frame docks hints under the chatbox.
+        // The ribbon stays clear of the hints, by five pixels at the least: above them where
+        // they share a column, as on an upright phone; beside them where the classic frame
+        // docks them under the chatbox; and far below them on a sideways phone, whose hints
+        // stand in the top bar.
         const sharedColumns =
           frame.route.x < frame.hints.x + frame.hints.width &&
           frame.route.x + frame.route.width > frame.hints.x;
         if (sharedColumns)
-          expect(frame.route.y + frame.route.height).toBeLessThanOrEqual(frame.hints.y - 5);
+          expect(
+            Math.max(
+              frame.hints.y - (frame.route.y + frame.route.height),
+              frame.route.y - (frame.hints.y + frame.hints.height),
+            ),
+          ).toBeGreaterThanOrEqual(5);
         else expect(frame.route.x).toBeGreaterThanOrEqual(frame.hints.x + frame.hints.width + 5);
       }
     } finally {

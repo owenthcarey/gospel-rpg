@@ -135,7 +135,15 @@ import { distance, findPath, WalkGrid } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
 import { PausedCadence } from './presentation/cadence';
 import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
-import { FRESH_RUN, RUN_SPEED, tickRun, toggleRun, type RunState } from '../game/run';
+import {
+  FRESH_RUN,
+  RUN_SPEED,
+  runNotice,
+  tickRun,
+  toggleRun,
+  type RunHeld,
+  type RunState,
+} from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, waters } from '../content/wildlife';
@@ -1811,10 +1819,22 @@ export class World {
       });
     }
   }
-  /** Toggle running; an empty store keeps the traveler walking until it refills. */
-  toggleRun(): RunState {
-    this.setRun(toggleRun(this.run ?? FRESH_RUN));
-    return this.run;
+  /**
+   * Toggle running; an empty store keeps the traveler walking until it refills. The notice is
+   * for a press that changes nothing to be seen: too tired, afloat, or walking in company.
+   */
+  toggleRun(): { run: RunState; notice?: string } {
+    const before = this.run ?? FRESH_RUN;
+    this.setRun(toggleRun(before));
+    const notice = runNotice(before, this.run, this.runHeld);
+    return { run: this.run, ...(notice ? { notice } : {}) };
+  }
+  /** Companion walks keep their shared pace and the lake keeps its rowing pace. */
+  private get runHeld(): RunHeld | undefined {
+    if (this.state.region === 'galilee-water') return 'boat';
+    return this.destination === 'amos-waypoint' || this.destination === 'neri-meeting'
+      ? 'company'
+      : undefined;
   }
   private setRun(next: RunState): void {
     // Test doubles may build a world without its constructor; treat that as a fresh store.
@@ -1823,14 +1843,8 @@ export class World {
     if (next.on !== previous.on || Math.floor(next.energy) !== Math.floor(previous.energy))
       this.callbacks?.run?.(next);
   }
-  /** Companion walks keep their shared pace and the lake keeps its rowing pace. */
   private get runPace(): number {
-    return this.run?.on &&
-      this.state.region !== 'galilee-water' &&
-      this.destination !== 'amos-waypoint' &&
-      this.destination !== 'neri-meeting'
-      ? RUN_SPEED
-      : 1;
+    return this.run?.on && !this.runHeld ? RUN_SPEED : 1;
   }
   setPaused(value: boolean): void {
     this.paused = value;

@@ -954,10 +954,11 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     }
     case 'run-toggle': {
       audio.play('click');
-      const run = world.toggleRun();
-      if (run) {
-        lastRun = run;
-        ui.setRun(run.on, run.energy);
+      const toggled = world.toggleRun();
+      if (toggled) {
+        lastRun = toggled.run;
+        ui.setRun(toggled.run.on, toggled.run.energy);
+        if (toggled.notice) ui.toast(toggled.notice);
       }
       break;
     }

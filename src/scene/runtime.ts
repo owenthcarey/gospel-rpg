@@ -284,7 +284,7 @@ export class GameRuntime {
   fireworks(): void {
     if (this.view instanceof World) this.view.fireworks();
   }
-  toggleRun(): RunState | undefined {
+  toggleRun(): { run: RunState; notice?: string } | undefined {
     return this.view instanceof World ? this.view.toggleRun() : undefined;
   }
   flushFrame(): void {

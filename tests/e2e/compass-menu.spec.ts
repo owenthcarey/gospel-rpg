@@ -106,6 +106,34 @@ test('the run orb and map orb answer a right-click with their own action', async
 });
 
 /**
+ * On the lake the boat keeps its rowing pace, so the run orb turned and nothing came of it,
+ * and nothing said why. A press that changes nothing to be seen is answered in a line.
+ */
+test('the run orb says so when the boat keeps its own pace', async ({ page }) => {
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v9-afloat.json', 'utf8')),
+  ).state;
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const run = page.locator('.run-orb');
+  await expect(run).toHaveAttribute('aria-pressed', 'false');
+  await run.click();
+  await expect(run).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#toast')).toContainText(
+    'The boat keeps its own pace. You will run again ashore.',
+  );
+  // Turning it off again needs no telling: the line was said once.
+  await run.click();
+  await expect(run).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
+  await expect(page.locator('.message-list').getByText('The boat keeps its own pace')).toHaveCount(
+    1,
+  );
+});
+
+/**
  * The compass drew its N in a 9px pixel face over the needle's red tip: turned with the camera,
  * the letter and the tip ran together into one pale mark.
  */
