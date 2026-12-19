@@ -137,8 +137,9 @@ export function noticeFor(
         : undefined;
     case 'track-story': {
       // Name what the chapter card now follows: the main story goes on to its next chapter.
+      // A side story's title stands after the mark too, where one led a sentence of its own.
       const title = trackedChapter(state).title;
-      return event.story === 'main' ? `Main story tracked · ${title}.` : `${title} is now tracked.`;
+      return `${event.story === 'main' ? 'Main story' : 'Story'} tracked · ${title}.`;
     }
     case 'collect':
       return previous.inventory.includes(event.item)

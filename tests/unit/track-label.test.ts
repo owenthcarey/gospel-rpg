@@ -45,3 +45,19 @@ describe('the story a list marks as tracked', () => {
     expect(html).not.toContain('data-value="nain">Track');
   });
 });
+
+describe('the notice that names the story now tracked', () => {
+  it('names a side story after its mark, as it names the main story', async () => {
+    const { noticeFor } = await import('../../src/content/notices');
+    const { transition } = await import('../../src/game/quest');
+    const s = load('v6-living-capernaum.json');
+    const say = (story: (typeof STORY_TRACKS)[number]) => {
+      const event = { type: 'track-story', story } as const;
+      return noticeFor(event, s, transition(s, event));
+    };
+    const side = STORY_TRACKS.find((id) => id !== 'main' && chapters[id].available(s))!;
+    // A title that led a sentence of its own ("A way together is now tracked.") read as a phrase.
+    expect(say(side)).toBe(`Story tracked · ${chapters[side].title}.`);
+    expect(say('main')).toMatch(/^Main story tracked · .+\.$/);
+  });
+});

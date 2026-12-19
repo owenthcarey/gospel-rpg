@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A side story's tracking notice names it after the mark · 2026-12-19
+
+- **Before:** tracking a side story raised "A way together is now tracked." The story's
+  title led a sentence of its own, where every other notice that names a story puts the
+  title after a mark: "Chapter begun · A place by the water", "Main story tracked · Through
+  the roof."
+- **After:** "Story tracked · A way together.", in step with the main story's notice.
+- **Seen:** on the dev server, random play on an upright 768×1024 tablet (living Capernaum,
+  pouch carried) raised the old notice over the journey map's footer. The new wording has
+  been checked only by the unit test.
+- **Test:** `tests/unit/track-label.test.ts` "names a side story after its mark, as it
+  names the main story" tracks a side story and the main story in the living Capernaum
+  save and reads each notice. On the old wording it received "An ordinary morning is now
+  tracked.".
+
 ## Examine names the thing a way or a door is · 2026-12-19
 
 - **Before:** a way out of a region or a door is named as its own action, so its first
