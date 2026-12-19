@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A phone does not dim over a reading · 2026-12-18
+
+- **Before:** the game never asked the screen to stay on. A phone dims and then locks after
+  about half a minute without a touch, which is how long a passage takes to read, so a
+  reading was interrupted by the lock screen.
+- **After:** `ui/awake.ts`. While a journey is under way the screen's wake lock is held for
+  five minutes after the last touch, key or scroll, then given up, so a phone left on a
+  table still sleeps. The title screen holds nothing. The browser takes the lock back when
+  the page is hidden, and it is asked for again on return if the last touch was recent. A
+  browser with no lock to give is left alone, and a refusal (a battery saver's, say) is not
+  asked again until the page next returns. A tab that lost its journey to another tab lets
+  go.
+- **Seen in the browser:** only the refused path. Headless Chromium and the desktop app's
+  browser pane both deny the lock ("Wake Lock permission request denied"); the game asked
+  once on beginning a journey, was refused, logged nothing and did not ask again. **A real
+  grant was not observed**, on a phone or anywhere else.
+- **Test:** `tests/unit/awake.test.ts` (six cases against a pretend phone with its own
+  clock: the five minutes, the return from the background, a late grant handed back, a
+  refusal, no lock at all, disposal) and `tests/e2e/stay-awake.spec.ts` (desktop and phone,
+  with a stand-in for the browser's lock), which fails on the old code.
+
 ## Back closes the open window before it leaves the game · 2026-12-18
 
 - **Before:** the Back of a phone, of a browser or of the installed app left the game with

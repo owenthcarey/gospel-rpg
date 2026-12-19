@@ -56,6 +56,7 @@ import { newGame, type GameEvent, type GameState, type Settings } from './game/t
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
 import { JourneyClaim } from './persistence/claim';
+import { StayAwake } from './ui/awake';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
@@ -159,7 +160,10 @@ const ui = new Interface(document.querySelector('#ui')!, {
 // One autosave is kept on a device. The tab a journey was last begun or continued in keeps
 // it; a tab that held it before stops saving, so its closing cannot write an older journey
 // over the newer one, and says where the journey went.
+/** A phone's screen is kept from dimming over a reading; see `ui/awake.ts`. */
+const awake = new StayAwake();
 const journey = new JourneyClaim(() => {
+  awake.play(false);
   menuRequest++;
   conversation = null;
   contextId = null;
@@ -503,6 +507,7 @@ async function begin(saved?: GameState): Promise<void> {
   scenePaused = false;
   ui.setScenePaused(false);
   started = true;
+  awake.play(true);
   conversation = null;
   menuRequest++;
   ui.start();
@@ -1457,6 +1462,7 @@ if (import.meta.hot)
     audio.dispose();
     saves.close();
     journey.dispose();
+    awake.dispose();
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', keydown);
