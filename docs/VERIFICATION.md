@@ -417,14 +417,14 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   imported on the Galilean road still read "Welcome to Capernaum. Speak with Simon by the
   boats to begin." in its chatbox, a finished journey's congratulations stood over a new
   one's first line, and the unread count carried across.
-- **After:** when a journey replaces one already under way (a new journey, a loaded slot, an
-  imported file, or Continue after resting at the title), the chatbox, Messages and the unread
-  count begin again, as a new login's do. The first journey of a session keeps anything said
-  before it began.
+- **After:** when a journey replaces one already under way (a new journey, a loaded slot or
+  an imported file), the chatbox, Messages and the unread count begin again, as a new login's
+  do. The first journey of a session keeps anything said before it began. Resting already
+  reloads the page, so it was never affected.
 - **Seen:** on the dev server, three fixture saves (the road, the cove, the way home) imported
   one after another over a new journey: each chatbox read "Welcome to The Way." and its own
-  "Your imported journey is ready" line only. Loading a slot and resting at the title were not
-  tried by hand; they take the same path through the code.
+  "Your imported journey is ready" line only. Loading a slot was not tried by hand; it takes
+  the same path through the code, and the new journey is covered by the browser test.
 - **Test:** `tests/unit/messages.test.ts`, and `tests/e2e/messages.spec.ts` "a journey that
   replaces another starts its chat and Messages afresh". The browser test fails on the old
   code, which kept three lines of the replaced journey.
