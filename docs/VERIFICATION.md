@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An animal's call is lifted over a name set under the traveler's feet · 2026-12-18
+
+- **Before:** an animal's "Woof!" is lifted clear of every name on screen, but a name that had
+  been set under the feet (the Familiar shore's, when the traveler stands on its point) was
+  measured as hanging below its foot rather than standing above it, as every placed name
+  does. The call was checked against empty ground and written across the name. Hosted CI saw
+  it once in fifty samples ("Woof! × Familiar shore", run 50412018528, browser 8).
+- **After:** `nameBoxes` in `src/ui/labels.ts` boxes every placed name from its foot, and the
+  calls are measured against those boxes.
+- **Seen in the browser:** sampling every frame for 100 seconds on the way-home save at 4×
+  CPU throttling, the old code drew "Woof!" at 677–709 × 518–530 across the name at
+  703–807 × 506–532; the new code drew 165 frames of calls with none across a name.
+- **Test:** `tests/unit/labels.test.ts`, "boxes a name from its foot whether it stands over a
+  head or under the feet", with those same numbers; `tests/e2e/chat-say.spec.ts` "no overhead
+  remark is written across a name" is the sampled check that caught it.
+
 ## A window scrolled to its foot stays put when its notice leaves · 2026-12-18
 
 A notice in a window stands above its footer and takes its room from the page. When it left a page scrolled to its foot, the page had nothing more to show there and slid down by the notice's height, so a click or tap meant for the last button fell on whatever stood above it. Hosted CI had been meeting this by turns as a save export that never downloaded: run 50389664350's trace of the phone moored-boat check shows Export measured steady at y 550, the click sent there 40 ms later, and the failure screenshot with Export at y 647 and the click's place on the Journey 3 row, the notice having left in between. The page now keeps the notice's room as blank at its foot and stays where the reader had it; the blank closes as they scroll up, with the page moving by the scroll alone. A neighbour's speech, which is refitted to its window, is left as it was. In the browser at 390×844, Settings scrolled to its foot with "Your journey has been saved to Journey 1." showing kept every button in place when the notice left, with 76px of blank parchment where it had stood. A new browser test saves a slot, scrolls Settings to its foot, waits for the notice to leave, requires Export within a pixel of where it was and a click there to download the save, then scrolls up and requires the blank to close by the same amount and be gone at the top; on the old code Export slid 66px on the desktop project and 62px on the phone. Unit tests cover the blank's arithmetic: a page that did not slide, one a little above its foot, and a second notice.

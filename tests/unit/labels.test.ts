@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
-import { arrangeLabels, clearOfNames, overlaps, type SizedLabel } from '../../src/ui/labels';
+import {
+  arrangeLabels,
+  clearOfNames,
+  nameBoxes,
+  overlaps,
+  type SizedLabel,
+} from '../../src/ui/labels';
 const label = (id: string, x: number, y: number, priority = 0): SizedLabel => ({
   id,
   x,
@@ -50,6 +56,29 @@ it('keeps a person’s name off their figure, under the feet when the head has n
   const [place] = arrangeLabels([{ ...simon, feet: undefined }], card, 390, 844);
   expect(place).toMatchObject({ y: 326, visible: true });
   expect(place!.below).toBeUndefined();
+});
+
+it('boxes a name from its foot whether it stands over a head or under the feet', () => {
+  // The Familiar shore's name, pushed under the traveler's feet: its foot is at 532, and the
+  // whole of it stands above that, as a name over a head does. Only its arrow is turned.
+  const placed = [
+    { id: 'shore', x: 755, y: 532, visible: true, below: true },
+    { id: 'simon', x: 300, y: 200, visible: true },
+    { id: 'well', x: 100, y: 100, visible: false },
+  ];
+  const sized = [
+    { id: 'shore', width: 104, height: 26 },
+    { id: 'simon', width: 60, height: 20 },
+    { id: 'well', width: 40, height: 20 },
+  ];
+  const names = nameBoxes(placed, sized);
+  expect(names).toEqual([
+    { left: 703, right: 807, top: 506, bottom: 532 },
+    { left: 270, right: 330, top: 180, bottom: 200 },
+  ]);
+  // A dog barks beside it, "Woof!" with its foot at 530: the word is lifted over the name. It
+  // used to be measured against a box hanging below the name's foot, and written across it.
+  expect(clearOfNames({ text: 'Woof!', x: 693, y: 530 }, names)).toBe(504);
 });
 
 it('lifts an overhead word clear of the names it would be written across', () => {

@@ -73,6 +73,7 @@ import {
   travelerClearance,
   type LabelBox,
   clearOfNames,
+  nameBoxes,
 } from './labels';
 import {
   journalToolbar,
@@ -1109,21 +1110,7 @@ export class Interface {
       node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
-    this.voiceAnimals(
-      placed.flatMap((label) => {
-        const size = label.visible && sized.find(({ id }) => id === label.id);
-        return size
-          ? [
-              {
-                left: label.x - size.width / 2,
-                right: label.x + size.width / 2,
-                top: label.below ? label.y : label.y - size.height,
-                bottom: label.below ? label.y + size.height : label.y,
-              },
-            ]
-          : [];
-      }),
-    );
+    this.voiceAnimals(nameBoxes(placed, sized));
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,

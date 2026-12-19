@@ -205,6 +205,30 @@ export function sidestep(
 }
 
 /**
+ * The box each shown name stands in. A name's point is the foot of its box wherever it has been
+ * placed: one set under a person's feet is placed by its foot as well, the whole of it below
+ * them, and only its arrow is turned.
+ */
+export function nameBoxes(
+  placed: readonly ScreenLabel[],
+  sized: readonly { id: string; width: number; height: number }[],
+): LabelBox[] {
+  return placed.flatMap((label) => {
+    const size = label.visible ? sized.find(({ id }) => id === label.id) : undefined;
+    return size
+      ? [
+          {
+            left: label.x - size.width / 2,
+            right: label.x + size.width / 2,
+            top: label.y - size.height,
+            bottom: label.y,
+          },
+        ]
+      : [];
+  });
+}
+
+/**
  * Where the foot of an overhead word goes so that it crosses none of the names on screen: it
  * is centred on `x`, about seven pixels a letter wide and a line high, and is lifted over
  * each name it would otherwise be written across.
