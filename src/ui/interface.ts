@@ -10,6 +10,7 @@ import { layoutDialogueReading } from './dialogue-reading';
 import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
+import { BackCloses } from './back';
 import { gameKey, keyCap, learnKeyCaps, type KeyboardLayout, type PlacedKey } from '../game/keys';
 import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
@@ -2097,6 +2098,8 @@ export class Interface {
       this.focusBefore =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     this.panel = panel;
+    // The title is where the game begins, not a window to step back out of.
+    this.back.set(panel !== 'welcome');
     if (panel !== 'work' && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
     this.menuSelection(panel);
     this.root.classList.remove('conversing');
@@ -2160,6 +2163,7 @@ export class Interface {
     this.conversationPaused = false;
     this.root.classList.remove('working');
     this.panel = null;
+    this.back.set(false);
     this.menuSelection(null);
     const workPanel = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
@@ -2899,6 +2903,8 @@ export class Interface {
           '">Work in the world</button>',
       );
   }
+  /** A phone's or browser's Back closes the open window, as Escape does, before it leaves. */
+  private readonly back = new BackCloses(() => this.actions.action('close'));
   private regionBusy = false;
   private actionPending = false;
   private worldPaused = true;
@@ -3217,6 +3223,7 @@ export class Interface {
       )}${(state ? activeInteractables(state) : allInteractables).map((p) => `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${state?.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${state && p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'map-target' : ''}" cx="${(p.x + 24) * 4}" cy="${(24 - p.z) * 4}" r="${large ? 2.6 : 2}" fill="#f2dfaa" stroke="#665d43" stroke-width="1"/>`).join('')}<g id="${id}" transform="translate(${((position?.x ?? -1) + 24) * 4},${(24 - (position?.z ?? -3)) * 4})"><circle r="5" fill="#233b36" stroke="#e8d390" stroke-width="1.5"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
   }
   dispose(): void {
+    this.back.dispose();
     for (const release of [...this.holds.splice(0), ...this.itemHolds.splice(0)]) release();
     this.clearQuestNoticeSpace();
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);

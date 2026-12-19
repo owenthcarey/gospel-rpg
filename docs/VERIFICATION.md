@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Back closes the open window before it leaves the game · 2026-12-18
+
+- **Before:** the Back of a phone, of a browser or of the installed app left the game with
+  whatever window was open. On a phone, where Back closes a sheet everywhere else, reading
+  the journal and going back closed the game instead.
+- **After:** `ui/back.ts`. An open window is one entry on the browser's history: Back closes
+  the window, as Escape does, and stays in the game; a Back with nothing open leaves as
+  before. A window swapped for another in the same turn is still one entry, a window closed
+  by Escape, its button or a tab takes its entry away, and a page loaded again with a
+  window's entry on top starts clean. Settings opened from the title screen go back to the
+  title; the title itself is not a window to step out of.
+- **Seen in the browser:** the journal opened and closed by Back at 1280×800 and on a phone,
+  three open-and-Escape rounds leaving no entries behind, a recap opened from the journal
+  closed by one Back, and the next Back leaving the page.
+- **Test:** `tests/unit/back.test.ts` (six cases against a pretend history whose Back lands
+  later, as a browser's does) and `tests/e2e/back-closes.spec.ts` (desktop and phone). Both
+  end-to-end tests fail on the old code. Back was sent as `history.back()`; a real phone's
+  gesture and the installed app were not tried, and a browser may skip an entry for a window
+  that opened with no touch or key before it.
+
 ## A trackpad pinch over the world moves the camera, not the page · 2026-12-18
 
 - **Before:** a pinch on a laptop's trackpad reaches the page as a wheel turned with Ctrl
