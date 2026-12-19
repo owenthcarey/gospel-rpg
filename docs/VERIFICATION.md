@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A trackpad pinch over the world moves the camera, not the page · 2026-12-18
+
+- **Before:** a pinch on a laptop's trackpad reaches the page as a wheel turned with Ctrl
+  held (Chromium, Firefox) or as a gesture (Safari), and the world declined neither. The
+  browser magnified the whole page, sliding the frame off the window, while the camera took
+  the pinch's small turns for hundredths of a wheel notch: six of them moved it 3.6%.
+- **After:** `scene/pinch.ts`, bound once to the canvas. The page's own answer is declined,
+  and the camera moves by how far the fingers spread: doubling the spread draws it in four
+  steps, as far as four presses of the zoom button, and halving draws it back. A real wheel
+  notch with Ctrl held is one bounded step. A plain wheel is the camera's as before. Behind
+  an open window the camera keeps still, and over a window or the chat the browser keeps its
+  own zoom, for reading.
+- **Seen in the browser:** events sent as each browser sends a pinch; the distance between
+  two people on screen grew by more than 15% for a pinch of half again, and shrank for a
+  closing gesture, with the page's scale at 1.
+- **Test:** `tests/unit/pinch.test.ts` and `tests/e2e/trackpad-pinch.spec.ts` (desktop). The
+  end-to-end test fails on the old code at the first pinch, which the page was left to
+  answer. No physical trackpad was used, and Safari's gesture events were sent by hand, not
+  by Safari.
+
 ## The walking keys are the same four keys on every keyboard · 2026-12-18
 
 - **Before:** every key was read by the letter printed on it. On a French keyboard the four

@@ -16,6 +16,7 @@ import { sceneAssets, type AssetVisibility } from './assets';
 import { isSoftwareEngine } from './environment/renderer';
 import { renderScale } from './render-scale';
 import { keyCap } from '../game/keys';
+import { bindPinch } from './pinch';
 
 /** The walking keys as this keyboard prints them: W, A, S, D on an English one. */
 const walkingKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join(', ');
@@ -48,6 +49,7 @@ export class GameRuntime {
   private switching = false;
   private diagnosticTimer = 0;
   private resize: () => void;
+  private unbindPinch?: () => void;
   private foreground = () => {
     if (!document.hidden) this.refreshFrame();
   };
@@ -68,6 +70,9 @@ export class GameRuntime {
       );
     }
     this.engine.renderEvenInBackground = false;
+    this.unbindPinch = bindPinch(canvas, (steps) => {
+      if (!this.paused) this.zoom(steps);
+    });
     this.engine.onContextLostObservable.add(() => {
       this.graphicsReady = false;
     });
@@ -335,6 +340,7 @@ export class GameRuntime {
   }
   dispose(): void {
     this.disposed = true;
+    this.unbindPinch?.();
     window.removeEventListener('resize', this.resize);
     window.removeEventListener('focus', this.foreground);
     document.removeEventListener('visibilitychange', this.foreground);
