@@ -47,6 +47,12 @@
     border: 1px solid CanvasText;
   }
 
+  /* A phone's story card joins its button to the words above with no top edge, which a fill
+     made good. As an outline alone it needs all four sides. */
+  :root:root #ui .quest-card .secondary-button {
+    border-top: 1px solid ButtonBorder;
+  }
+
   /* A tune not yet heard was red beside the green ones: here it takes the palette's own colour
      for what cannot be used yet. */
   :root:root #ui .music-list .music-locked {

@@ -427,7 +427,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   the title, world, journal, map, satchel, music list, Settings, a Gospel scene and a
   conversation. "Your journey" and "Local destinations" stand filled beside their fellows,
   "All" beside "Game" and "Public", the journal tab ringed, four tunes dimmed beside five,
-  the grooves drawn, the story card clean.
+  the grooves drawn, the story card clean. A sweep for controls outlined on only some sides
+  found one, the phone story card's button with no top edge, which now has all four.
 - **Test:** `tests/e2e/high-contrast.spec.ts`, two tests on both projects. Both fail with
   the stylesheet left out (the button keeps its picture; the chosen heading looks like its
   fellow) and pass with it. The grooves cannot be read from computed style and were checked
