@@ -57,6 +57,7 @@ import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
 import { JourneyClaim } from './persistence/claim';
 import { StayAwake } from './ui/awake';
+import { savesKeeper } from './persistence/keep';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
@@ -160,6 +161,8 @@ const ui = new Interface(document.querySelector('#ui')!, {
 // One autosave is kept on a device. The tab a journey was last begun or continued in keeps
 // it; a tab that held it before stops saving, so its closing cannot write an older journey
 // over the newer one, and says where the journey went.
+/** A save to a slot asks the browser not to clear this site's storage; see `persistence/keep.ts`. */
+const keepSaves = savesKeeper();
 /** A phone's screen is kept from dimming over a reading; see `ui/awake.ts`. */
 const awake = new StayAwake();
 const journey = new JourneyClaim(() => {
@@ -1210,6 +1213,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     }
     case 'save-slot':
       if (value && SLOT_IDS.includes(value as SlotId)) {
+        void keepSaves();
         await enqueueSave(value as SlotId, true);
         await showSettings();
       }

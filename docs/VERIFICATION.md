@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A save to a slot asks the browser to keep saved journeys · 2026-12-18
+
+- **Before:** the browser was never asked to keep the game's storage. Storage that is not
+  marked persistent may be cleared when the device runs short of space, and the autosave
+  and the three slots go with it.
+- **After:** `persistence/keep.ts`. Saving to a slot calls `navigator.storage.persist()`,
+  once a visit and not at all when the storage is already kept. It waits for a save because
+  Firefox puts the question to the player, and a save is when that question makes sense;
+  Chrome and Safari answer quietly by their own rules. A refusal, a browser without the
+  call, or one that throws leaves saving exactly as it was.
+- **Seen in the browser:** Save on Journey 1 through the real call in headless Chromium:
+  asked, quietly refused (`persisted()` false before and after), and the slot saved and was
+  loadable. **A grant was not observed**, and Firefox's question was not seen.
+- **Test:** `tests/unit/keep.test.ts` (four cases) and `tests/e2e/kept-saves.spec.ts`
+  (desktop and phone, with a stand-in for the browser's answer: nothing asked on beginning
+  or autosaving, one question across two saves), which fails on the old code.
+
 ## The browser plan fits GitHub's matrix again · 2026-12-18
 
 - **Before:** the push of the walking-keys and trackpad commits failed CI before any test
