@@ -110,3 +110,29 @@ test('the quest card’s way back to another story is 44px on a tablet', async (
     if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
   }
 });
+
+test('a place’s narration has a 44px cross, as a neighbour’s talk has', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Touch screens');
+  const state = importSave(await readFile('tests/fixtures/saves/v1-arrival.json', 'utf8')).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').tap();
+  await page.locator('.map-destinations [data-value="well"]').tap();
+  const cross = page.getByRole('button', { name: 'Leave conversation' });
+  await expect(cross).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#dialogue-speaker')).toHaveText('At the village well');
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    await expect(cross).toBeVisible();
+    // Only a neighbour's talk had been given the larger cross; a place's stood at 34px.
+    expect(await tooSmall(page), `${width}x${height}`).toEqual([]);
+  }
+});
