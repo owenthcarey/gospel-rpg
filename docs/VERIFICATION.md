@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The game can be added to a home screen · 2026-12-18
+
+- **Before:** the page had an icon and a description but no manifest, so "Add to Home
+  screen" on a phone made a plain bookmark that opened in a browser tab under its address
+  bar, and a shared link carried no title or description of its own for a preview.
+- **After:** `public/manifest.webmanifest` names the game ("The Way"), opens it as its own
+  window on the loading screen's black, and points at the pixel icon as a picture that scales
+  to any size beside the existing 180-pixel one. Every path in it is relative, as the build's
+  are, so it works from a domain root or a project folder. `index.html` links it and adds the
+  home-screen title and plain Open Graph title and description. No new binary files.
+- **Seen in the browser:** the production build serves `./manifest.webmanifest` and both
+  icons with their types, and the built page links them relatively.
+- **Test:** `tests/unit/manifest.test.ts` (names agree with the page, nothing is rooted at
+  the site, every icon exists) and `tests/e2e/install.spec.ts` (the manifest and each icon
+  are fetched from where the page is served). Not checked on a real phone's install prompt.
+
 ## A press on the world beside a neighbor's speech leaves the keyboard with the speech · 2026-12-18
 
 - **Before:** a neighbor's speech leaves the world in sight and the camera in reach, so a

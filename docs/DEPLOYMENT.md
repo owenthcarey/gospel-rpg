@@ -29,7 +29,7 @@ The workflow uses GitHub's built-in token; no deployment secret is required. Env
 
 Play on current Chrome/Edge, Safari, and Firefox on real hardware, including a touch device. Export a save, refresh and continue, import into a clean profile, and load an older fixture. Automated coverage currently targets desktop Chromium and a mobile Chromium viewport, not every device/GPU.
 
-Check the deployed subpath for missing assets. Saves are origin-specific: localhost, previews, and GitHub Pages do not share progress. Export before changing origins or clearing browser data.
+Check the deployed subpath for missing assets. The page links `manifest.webmanifest` so a phone can add the game to its home screen as its own window; its paths are relative like the build's, and a home-screen copy keeps its own saves on some phones, so export before switching. Saves are origin-specific: localhost, previews, and GitHub Pages do not share progress. Export before changing origins or clearing browser data.
 
 The separately cached Babylon bundle transfers roughly 0.7 MB compressed; the complete 79-model GLB kit is roughly 5.23 MB (4.99 MiB). Source maps enlarge the disk artifact but are not normally downloaded during play. No CDN is required at runtime. Offline caching is not implemented; reloads require the host. Low quality reduces shadows and resolution. Profile representative GPUs before expanding regions.
 
