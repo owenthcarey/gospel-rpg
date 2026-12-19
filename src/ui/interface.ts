@@ -2438,6 +2438,8 @@ export class Interface {
     filter = this.journalFilter,
     status = this.journalStatus,
     trackingRefresh = false,
+    /** The reader chose one of the page's own filters: the page keeps its place. */
+    refilter = false,
   ): void {
     this.flashTab('journal', false);
     const active =
@@ -2455,7 +2457,15 @@ export class Interface {
       category === this.journalCategory &&
       filter === this.journalFilter &&
       status === this.journalStatus;
-    const scroll = sameReading ? (this.overlay.querySelector('.panel-body')?.scrollTop ?? 0) : 0;
+    // A filter chosen on the page in hand changes the list under the filters, not the page: the
+    // filters stay under the pointer that pressed them, and the new list begins beneath them.
+    // (The page once went back to its top, and the pressed filter with it, as far as 232 px.)
+    // Only the filters themselves say so: Open story, further down, chooses a story too, and
+    // starts that story's reading at its head. (Said by the caller, not read from what holds
+    // the keyboard: a finger's tap in Safari leaves a button unfocused.)
+    const refiltered = refilter && this.panel === 'journal' && category === this.journalCategory;
+    const scroll =
+      sameReading || refiltered ? (this.overlay.querySelector('.panel-body')?.scrollTop ?? 0) : 0;
     const matchingActions = () =>
       [...this.overlay.querySelectorAll<HTMLElement>('[data-action]')].filter(
         (node) => node.dataset.action === action && node.dataset.value === value,
@@ -2494,7 +2504,7 @@ export class Interface {
       ),
       !restore && !sameReading,
     );
-    if (sameReading) {
+    if (sameReading || refiltered) {
       const body = this.overlay.querySelector('.panel-body');
       if (body) body.scrollTop = scroll;
     }

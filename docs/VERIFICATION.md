@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story filter pressed part-way down the journal stays under the pointer · 2026-12-19
+
+- **Before:** the Stories page of the journal has its filters (All, Active, Available,
+  Completed) 156 px down the page, 204 to 252 px on an upright phone. A reader who had scrolled
+  them up to the head of the window and pressed one was sent back to the top of the page: the
+  filter just pressed jumped 136 to 232 px down from under the pointer, and at 667×330 ended
+  31 px of its 44 below the window's foot. Pressing the filter already chosen did the same.
+- **After:** a filter chosen on the page in hand changes the list under the filters and leaves
+  the page where it is. Another part of the journal still opens at its head.
+- **Seen:** on the dev server with the road-investigation save at 1440×900, 1000×600, 667×330,
+  390×844 and 844×390, each of the four filters pressed with the row scrolled to 20 px under
+  the window's head: before, the page at 0 after every press; after, the page and the row
+  where they were, except at 1440×900 where the Active and Completed lists are shorter than
+  the window and there is nothing to scroll. Found by random play with a check that a pressed
+  control stays in sight. The story drop-down beside the filters shares the change; it and
+  a press that leaves the button unfocused (a finger's tap in Safari) were tried by the test
+  only, in Chromium.
+- **Test:** `tests/e2e/journal-refresh.spec.ts` "a story filter pressed part-way down the
+  journal stays under the pointer" (both projects; fails on the previous code at its first
+  press).
+
 ## Opening the steps on a phone held wide keeps Hide steps in sight · 2026-12-19
 
 - **Before:** on a phone held wide the quest card has to scroll once its steps are open. The

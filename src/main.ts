@@ -800,7 +800,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       break;
     case 'journal-status':
       if (ui.panel === 'journal' && STORY_STATUSES.some((id) => id === value)) {
-        ui.journal(snapshot(), 'stories', undefined, value as StoryStatusFilter);
+        ui.journal(snapshot(), 'stories', undefined, value as StoryStatusFilter, false, true);
       }
       break;
     case 'begin':
@@ -1179,7 +1179,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       break;
     case 'journal-filter':
       if (ui.panel === 'journal' && (value === 'all' || STORY_TRACKS.some((id) => id === value)))
-        ui.journal(snapshot(), undefined, value as JournalFilter);
+        ui.journal(snapshot(), undefined, value as JournalFilter, undefined, false, true);
       break;
     case 'track-story':
       if (STORY_TRACKS.some((id) => id === value)) {

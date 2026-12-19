@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
-import { exported, settled } from '../helpers/connection-browser';
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 import {
   painted,
   readingPosition,
@@ -216,4 +217,65 @@ test('a delayed tracking save preserves the reader’s newer old-surface control
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('village');
+});
+
+test('a story filter pressed part-way down the journal stays under the pointer', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  // A phone held wide, where the page once went back to its top and left the pressed filter
+  // mostly under the window's foot.
+  await page.setViewportSize({ width: 667, height: 330 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const journal = page.getByRole('dialog', { name: 'A traveler’s journal' });
+  await journal.locator('[data-action="journal-category"][data-value="stories"]').first().click();
+  const body = journal.locator('.panel-body');
+  const filter = (value: string) =>
+    journal.locator(`[data-action="journal-status"][data-value="${value}"]`);
+  await expect(filter('available')).toBeVisible();
+  /** Where a filter stands in the journal's page, and how far the page has scrolled. */
+  const place = (value: string) =>
+    body.evaluate((node, value) => {
+      const button = node.querySelector(`[data-action="journal-status"][data-value="${value}"]`)!;
+      const top = node.getBoundingClientRect().top + node.clientTop;
+      const box = button.getBoundingClientRect();
+      return {
+        top: Math.round(box.top - top),
+        whole: box.top >= top - 0.5 && box.bottom <= top + node.clientHeight + 0.5,
+        scrolled: Math.round(node.scrollTop),
+      };
+    }, value);
+  // The reader scrolls the filters up to the head of the page, then presses each in turn.
+  await body.evaluate((node) => {
+    const button = node.querySelector('[data-action="journal-status"]')!;
+    node.scrollTop += button.getBoundingClientRect().top - node.getBoundingClientRect().top - 20;
+  });
+  const before = await place('available');
+  expect(before.scrolled).toBeGreaterThan(100);
+  for (const value of ['available', 'completed', 'all', 'all']) {
+    await filter(value).click();
+    await expect(filter(value)).toHaveAttribute('aria-pressed', 'true');
+    await expect(filter(value)).toBeFocused();
+    expect(await place(value), value).toMatchObject({ whole: true, scrolled: before.scrolled });
+    expect((await place('available')).top, value).toBe(before.top);
+  }
+  // A finger's tap in Safari leaves the button unfocused; the page keeps its place all the same.
+  await filter('available').evaluate((button) => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    (button as HTMLElement).click();
+  });
+  await expect(filter('available')).toHaveAttribute('aria-pressed', 'true');
+  expect(await place('available')).toMatchObject({ whole: true, scrolled: before.scrolled });
+  // The story drop-down beside them is a filter of the same page, and holds it the same way.
+  await journal.locator('[data-journal-filter]').selectOption({ index: 1 });
+  await expect(journal.locator('[data-journal-filter]')).not.toHaveValue('all');
+  const room = await body.evaluate((node) => node.scrollHeight - node.clientHeight);
+  expect(await body.evaluate((node) => Math.round(node.scrollTop))).toBe(
+    Math.min(before.scrolled, room),
+  );
+  // Another part of the journal is another page, and begins at its head.
+  await journal.locator('[data-action="journal-category"][data-value="people"]').first().click();
+  await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBe(0);
 });
