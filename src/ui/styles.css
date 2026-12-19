@@ -255,6 +255,24 @@ a {
   -webkit-user-select: text;
   user-select: text;
 }
+/* Words chosen in a window to copy are marked in the frame's own ink, dark on the parchment
+   and gold on the dark headings, rather than in browser blue; a shadowed title is marked
+   without its shadow. The controls among them are not words to copy, so a drag across a
+   reading takes the reading and leaves the buttons out of it. */
+#ui ::selection {
+  background: #2f2413;
+  color: #ffe9b0;
+  text-shadow: none;
+}
+#ui :is(.panel-header, .work-header, .scene-heading) ::selection,
+#ui :is(.panel-header, .work-header, .scene-heading)::selection {
+  background: #f2c84b;
+  color: #1b140a;
+}
+#ui :is(button, summary, select, label, [role='tab']) {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .world-vignette {
   position: absolute;
   inset: 0;

@@ -757,6 +757,31 @@ test('the heads-up frame selects no words, while a window’s text still can', a
   const box = (await reading.boundingBox())!;
   await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + 8);
   expect(await selected()).not.toBe('');
+  // A drag across the whole reading takes its words and leaves the controls among them out:
+  // the headings' buttons above it, and the story cards' own.
+  const body = (await page.locator('#overlay .panel-body').boundingBox())!;
+  await page.mouse.move(body.x + 4, body.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(body.x + body.width - 24, body.y + body.height - 4, { steps: 6 });
+  await page.mouse.up();
+  const taken = await selected();
+  expect(taken).toContain('Your journey now');
+  const lines = taken.split('\n').map((line) => line.trim());
+  for (const label of await page.locator('#overlay .panel-body button').allInnerTexts())
+    if (label.trim()) expect(lines, label).not.toContain(label.trim());
+  // What is chosen is marked in the frame's own ink, not browser blue.
+  expect(
+    await reading.evaluate((node) => {
+      const style = getComputedStyle(node, '::selection');
+      return [style.backgroundColor, style.color];
+    }),
+  ).toEqual(['rgb(47, 36, 19)', 'rgb(255, 233, 176)']);
+  // On the dark title bar the mark is gold, so it shows against the bar.
+  expect(
+    await page
+      .locator('#panel-title')
+      .evaluate((node) => getComputedStyle(node, '::selection').backgroundColor),
+  ).toBe('rgb(242, 200, 75)');
 });
 
 /**

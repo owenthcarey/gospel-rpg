@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Words chosen to copy are marked in the frame's ink, and buttons stay out of them · 2026-12-18
+
+- **Before:** a drag across a window's reading to copy it was painted in the browser's
+  pale blue over the parchment, and it swept up every button on the way: the journal's
+  headings ("Your journey", "Stories", "People"…), "Journey recap", "Follow the path" and
+  "Open story" all landed in the copied text between the lines of the reading.
+- **After:** chosen words are marked dark with pale gold letters on the parchment, and gold
+  with dark letters on a window's or scene's dark title bar; a shadowed title is marked
+  without its shadow. Buttons, headings that are tabs, disclosure lines and form labels are
+  not selectable, so a drag takes the reading alone. Scripture, its caption and the
+  narration in a scene still copy whole. A forced palette keeps its own marking.
+- **Seen in the browser:** the journal at 1280×800 dragged corner to corner, the journal's
+  title bar, and a storm scene's card and heading with everything chosen.
+- **Test:** `tests/e2e/classic-interface.spec.ts`, "the heads-up frame selects no words,
+  while a window's text still can", now drags across the journal and expects no line of the
+  copy to be a button's label, and reads the marking's colors. It fails on the old styles
+  (the copy held "Your journey", "Stories", "Journey recap"…).
+
 ## The game can be added to a home screen · 2026-12-18
 
 - **Before:** the page had an icon and a description but no manifest, so "Add to Home
