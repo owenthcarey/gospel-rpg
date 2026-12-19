@@ -37,6 +37,7 @@ import './ui/road.css';
 import './ui/exploration.css';
 import './ui/presence.css';
 import './ui/osrs.css';
+import './ui/high-contrast.css';
 import { MusicUnlocks } from './audio/unlocks';
 import { emote } from './content/emotes';
 import { heldReturn } from './game/life/objectives';

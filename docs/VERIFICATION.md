@@ -410,6 +410,29 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A forced palette still shows what is chosen, open, locked and set · 2026-12-18
+
+- **Before:** with the system forcing its own colours (Windows High Contrast, emulated here
+  with `forced-colors: active`) the frame kept its layout but lost every state it tells by a
+  fill or a glow. The journal's and map's chosen heading looked like the others, as did the
+  chat's chosen filter and the open side tab; tunes not yet heard were the same ink as heard
+  ones; a volume's groove vanished and left a knob on nothing; and grain and scroll shades,
+  being pictures, stayed as smudges on the story card and under the title's button.
+- **After:** `src/ui/high-contrast.css`, read only under a forced palette, tells each of
+  these again in the system's own colours: the chosen one takes the selection pair (and is
+  exempt from the plate the palette lays behind words, which hid its letters), the open tab
+  is ringed, an unheard tune takes the palette's "not yet" ink, the groove is drawn as a
+  line, and the smudging pictures are dropped.
+- **Seen in the browser:** at 1280×800 and on the phone project under the emulated palette,
+  the title, world, journal, map, satchel, music list, Settings, a Gospel scene and a
+  conversation. "Your journey" and "Local destinations" stand filled beside their fellows,
+  "All" beside "Game" and "Public", the journal tab ringed, four tunes dimmed beside five,
+  the grooves drawn, the story card clean.
+- **Test:** `tests/e2e/high-contrast.spec.ts`, two tests on both projects. Both fail with
+  the stylesheet left out (the button keeps its picture; the chosen heading looks like its
+  fellow) and pass with it. The grooves cannot be read from computed style and were checked
+  by eye.
+
 ## A scroll made as a notice leaves the sideways list is not pulled back · 2026-12-18
 
 - **Before:** on a sideways phone the list of nearby actions kept the action scrolled to whole
