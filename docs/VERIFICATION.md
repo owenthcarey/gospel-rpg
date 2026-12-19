@@ -430,6 +430,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   sideways list is not pulled back", scrolls to the next action from a mutation observer the
   moment the notice is hidden. It fails on the old code on both projects ("844: action 1"
   not in the viewport) and passes on the new; the earlier keep-whole test still passes.
+- **Also in this pass, a check only:** the narrow work-reading check
+  (`tests/helpers/work-reading-browser.ts`) read the notice's place after steps that a slow
+  host can spend longer on than the notice lasts (run 50412018528, browser 169, notice gone
+  on the first try and there on the retry). It now takes the reading again under a fresh
+  notice. Nothing in the game changed for it.
 
 ## An animal's call is lifted over a name set under the traveler's feet · 2026-12-18
 

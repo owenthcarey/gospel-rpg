@@ -88,24 +88,30 @@ export async function narrowWorkReading(page: Page, info: TestInfo) {
   const positions: Awaited<ReturnType<typeof workPosition>>[] = [];
   for (const height of [568, 548]) {
     await page.setViewportSize({ width: 320, height });
-    // Each height gets a fresh real export notice within its ordinary lifetime.
-    await exported(page);
-    await visit(page, 'rest-breeze');
-    await page.locator('.work-supplies').scrollIntoViewIfNeeded();
-    await expect(page.locator('.work-supplies .rest-socket')).toHaveText([
-      'mat Placed at: The olive shade',
-      'water At the rack',
-      'screen At the rack',
-    ]);
-    await expect(page.locator('.work-actions [data-action="galilee-action"]')).toHaveCount(0);
-    await expect(page.locator('#game-canvas')).toHaveAttribute('data-work-target', 'rest-breeze');
-    await expect(page.locator('#toast')).toContainText('Journey exported.');
-    await page
-      .locator('#toast')
-      .evaluate((toast) =>
-        Promise.all(toast.getAnimations().map((animation) => animation.finished)),
-      );
-    const position = await workPosition(page);
+    // Each height gets a fresh real export notice within its ordinary lifetime. A slow host
+    // can take longer than that lifetime over the steps between, so the reading is taken
+    // again under a new notice rather than after the first has gone.
+    let position!: Awaited<ReturnType<typeof workPosition>>;
+    await expect(async () => {
+      await exported(page);
+      await visit(page, 'rest-breeze');
+      await page.locator('.work-supplies').scrollIntoViewIfNeeded();
+      await expect(page.locator('.work-supplies .rest-socket')).toHaveText([
+        'mat Placed at: The olive shade',
+        'water At the rack',
+        'screen At the rack',
+      ]);
+      await expect(page.locator('.work-actions [data-action="galilee-action"]')).toHaveCount(0);
+      await expect(page.locator('#game-canvas')).toHaveAttribute('data-work-target', 'rest-breeze');
+      await expect(page.locator('#toast')).toContainText('Journey exported.');
+      await page
+        .locator('#toast')
+        .evaluate((toast) =>
+          Promise.all(toast.getAnimations().map((animation) => animation.finished)),
+        );
+      position = await workPosition(page);
+      expect(position.toastVisible).toBe(true);
+    }).toPass({ timeout: 60_000 });
     positions.push(position);
     await page.screenshot({ path: info.outputPath(`work-reading-${height}.png`), scale: 'css' });
     await writeFile(
