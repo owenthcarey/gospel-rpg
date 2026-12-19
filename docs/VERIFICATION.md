@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Each thing's Examine line is its own · 2026-12-19
+
+- **Before:** a plain oven read "A clay oven. The fire is kept low and steady, for bread.",
+  a word or two from Hannah's oven, "A clay oven, its fire kept low and steady for the
+  day's bread." The net workbench and the cart handle both ended "worn smooth by hands."
+- **After:** the plain oven is "A clay oven, still warm from the morning's baking." and the
+  handle "A handcart's handle, its grip polished dark by use." Hannah's oven and the
+  workbench keep their lines.
+- **Seen:** compared every scenery line with every other Examine line by the share of words
+  they hold in common. The ovens shared 79%. The closest pair left is two cracked rocks at
+  50%, then the parallels kept on purpose (two fishing boats, two neighbours by the gate
+  and the cove).
+- **Test:** `tests/unit/scenery-examine.test.ts` "gives each thing its own line, not a near
+  copy of another thing's" holds every scenery line under 60% shared words with any other
+  Examine line. On the old lines it received 0.79 for the ovens.
+
 ## A cut destination list says more waits below it · 2026-12-19
 
 - **Before:** the map's local destinations scroll inside their own box and stop on a whole

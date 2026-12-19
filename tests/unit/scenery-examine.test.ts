@@ -34,6 +34,22 @@ describe('scenery examine', () => {
     expect(BUTTERFLY_EXAMINE.living).toBe(true);
   });
 
+  it('gives each thing its own line, not a near copy of another thing’s', () => {
+    // Hannah's oven and a plain oven elsewhere both said their fire was kept low and steady for
+    // bread, one word apart.
+    const words = (line: string) => new Set(line.toLowerCase().match(/[a-z’']+/g));
+    const near = (a: string, b: string) => {
+      const [x, y] = [words(a), words(b)];
+      const shared = [...x].filter((word) => y.has(word)).length;
+      return shared / (x.size + y.size - shared);
+    };
+    const scenery = Object.values(sceneryExaminations).map((line) => line!.text);
+    const others = [...scenery, ...Object.values(examinations)];
+    for (const [i, line] of scenery.entries())
+      for (const other of others.slice(i + 1))
+        expect(near(line, other), `${line} | ${other}`).toBeLessThan(0.6);
+  });
+
   it('leaves no prop or animal model without a line, so none is silent when it is only scenery', () => {
     // A story's prop answers through its story while that is under way, and as scenery
     // before and after. Tufts and pebbles are the ground; the roof pieces and the bier's
