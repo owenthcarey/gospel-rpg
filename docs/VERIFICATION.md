@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A shared link shows the game · 2026-12-18
+
+- **Before:** the page named a title and a description for link previews and no picture,
+  so a link to the game posted in a chat showed text alone.
+- **After:** `public/share-card.jpg` (1200×630, 106 KB): Capernaum from above as a new
+  journey opens on it, under the game's own crest, taken from the running game by
+  `tools/site/capture-share-card.ts`. `tools/site/share.ts` adds `og:image` with its size
+  and a description, `og:url`, a canonical link and the large-card hint at build, from
+  `SITE_URL`; the CI build sets that to the repository's Pages address or the `SITE_URL`
+  repository variable. A build without it names no picture rather than a wrong one. The
+  offline worker does not keep the picture.
+- **Seen:** the picture itself, and the head of a page built with and without `SITE_URL`.
+  Not seen: a preview drawn by a chat or social service, which needs the deployed site.
+- **Test:** `tests/unit/share.test.ts` (five cases: the file's stated size and weight, the
+  tags, the address handling, no picture without an address, absent from the worker's
+  lists).
+
 ## Failures are told in the player's words · 2026-12-18
 
 - **Before:** whatever was thrown was shown as thrown. A place that failed to load said

@@ -23,6 +23,10 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - name: Check evidence, types, lint, tests and build
+        # Where the game is published, so that a shared link names its picture by a whole
+        # address (tools/site/share.ts). For a custom domain, set the SITE_URL repository variable.
+        env:
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: npm run check
       - name: Plan browser groups from recorded runtimes
         id: browser-plan

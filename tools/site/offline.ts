@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
+import { SHARE_CARD } from './share.ts';
 
 /**
  * The game added to a home screen opens in its own window, and with no connection that window
@@ -160,6 +161,21 @@ function filesUnder(folder: string, prefix = ''): string[] {
 
 /** A file from `public/` the game needs before it can open: its icons and manifest. */
 const opens = (path: string) => !path.includes('/');
+/** A file from `public/` the game itself never asks for: the picture a shared link shows. */
+const elsewhere = (path: string) => path === SHARE_CARD.file;
+
+/** Sorts what the build wrote and what `public/` holds into what the worker keeps, and how. */
+export function offlineParts(
+  built: readonly string[],
+  publicFiles: readonly string[],
+): Required<Pick<OfflineParts, 'immutable' | 'shell' | 'rest'>> {
+  const kept = publicFiles.filter((path) => !elsewhere(path));
+  return {
+    immutable: built.filter((name) => !name.endsWith('.map') && !name.endsWith('.html')),
+    shell: kept.filter(opens),
+    rest: kept.filter((path) => !opens(path)),
+  };
+}
 
 /** Emits `sw.js` beside the page in a production build. The dev server has no worker. */
 export function offlinePlugin(): Plugin {
@@ -175,10 +191,10 @@ export function offlinePlugin(): Plugin {
       // After the build has named its stylesheet and fonts.
       order: 'post',
       handler(_options, bundle) {
-        const immutable = Object.keys(bundle).filter(
-          (name) => !name.endsWith('.map') && !name.endsWith('.html'),
+        const parts = offlineParts(
+          Object.keys(bundle),
+          config.publicDir ? filesUnder(config.publicDir) : [],
         );
-        const kept = config.publicDir ? filesUnder(config.publicDir) : [];
         const index = bundle['index.html'];
         const html = index?.type === 'asset' ? index.source : '';
         this.emitFile({
@@ -186,9 +202,7 @@ export function offlinePlugin(): Plugin {
           fileName: 'sw.js',
           source: offlineWorker({
             page: createHash('sha256').update(html).digest('hex').slice(0, 12),
-            immutable,
-            shell: kept.filter(opens),
-            rest: kept.filter((path) => !opens(path)),
+            ...parts,
           }),
         });
       },

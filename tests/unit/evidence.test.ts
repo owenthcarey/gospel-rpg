@@ -53,6 +53,7 @@ describe('permanent review evidence', () => {
     const f = fixture();
     for (const path of [
       'public/apple-touch-icon.png',
+      'public/share-card.jpg',
       'public/assets/models/prop.glb',
       'public/assets/items/bread.webp',
       'src/ui/fonts/way-pixel-regular.woff2',
