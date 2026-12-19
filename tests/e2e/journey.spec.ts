@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { answered, ready, exported, readableContrast } from '../helpers/connection-browser';
+import {
+  answered,
+  ready,
+  exported,
+  pressTwice,
+  readableContrast,
+} from '../helpers/connection-browser';
 
 async function start(page: Page) {
   await page.goto('/');
@@ -171,7 +177,8 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await page.getByRole('button', { name: 'Begin a new journey', exact: true }).click();
   await expect(page.locator('#quest-card')).toContainText('0 / 5');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
-  await page.locator('[data-action="load-slot"][data-value="slot-1"]').click();
+  // Loading leaves the journey just begun, so the slot asks before it does.
+  await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-1"]'));
   await expect(page.locator('#quest-card')).toContainText('COMPLETE');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page

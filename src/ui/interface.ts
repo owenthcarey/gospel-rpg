@@ -643,6 +643,7 @@ export class Interface {
         return;
       }
       if (button && !button.hasAttribute('disabled')) {
+        if (button.dataset.confirm && !this.confirmed(button)) return;
         if (button.dataset.action !== 'help') this.noteInteraction();
         this.actions.action(button.dataset.action!, button.dataset.value);
       }
@@ -2171,6 +2172,7 @@ export class Interface {
     this.conversationPaused = false;
     this.root.classList.remove('working');
     this.panel = null;
+    this.disarm();
     this.syncBack();
     this.menuSelection(null);
     const workPanel = this.overlay.querySelector<HTMLElement>(
@@ -2539,12 +2541,15 @@ export class Interface {
     const setting = active?.dataset.setting;
     const id = active?.id;
     const scroll = this.overlay.querySelector('.panel-body')?.scrollTop ?? 0;
+    // A slot other than the autosave replaces the autosave's journey once it is loaded.
+    const autosaved = slots.some((slot) => slot.id === 'auto' && slot.save);
+    this.disarm();
     this.show(
       'settings',
       this.panelShell(
         'A moment of rest',
         'SETTINGS & SAVED JOURNEYS',
-        `<div class="settings-grid"><div>${audioSettings(settings, this.currentState, this.heardTracks, this.chosenTrack)}<h3>Your experience</h3><label class="setting-row"><span>Visual quality<small>Lower quality saves battery</small></span><select data-setting="quality"><option value="high" ${settings.quality === 'high' ? 'selected' : ''}>High</option><option value="low" ${settings.quality === 'low' ? 'selected' : ''}>Low</option></select></label><label class="setting-row"><span>Reduce motion<small>Still water and immediate camera follow</small></span><input type="checkbox" data-setting="reducedMotion" ${settings.reducedMotion ? 'checked' : ''}></label><label class="setting-row"><span>Exploration guidance<small>Full labels and routes, or nearby labels with quieter paths. The maps work either way.</small></span><select data-setting="guidance"><option value="full" ${settings.guidance !== 'explore' ? 'selected' : ''}>Full guidance</option><option value="explore" ${settings.guidance === 'explore' ? 'selected' : ''}>Explore with fewer markers</option></select></label><label class="setting-row"><span>Reading size<small>Dialogue, Scripture and journal text</small></span><select data-setting="textSize"><option value="standard" ${settings.textSize === 'standard' ? 'selected' : ''}>Standard</option><option value="large" ${settings.textSize === 'large' ? 'selected' : ''}>Large</option></select></label><button class="secondary-button full-width" data-action="help">${icon('help')} Controls &amp; how to play</button><button class="secondary-button full-width" data-action="replay-opening">${icon('dawn')} Watch the opening again</button></div><div><h3>Saved journeys</h3><p class="settings-note">${persistent ? 'Progress autosaves as you explore. Manual slots keep a moment you can return to.' : 'Browser storage is unavailable. These slots last only this session. Export a file to keep your journey.'}</p><div class="save-slots">${slots.map((slot) => `<div class="save-slot"><span class="slot-icon">${icon('save')}</span><div><strong>${slot.id === 'auto' ? 'Autosave' : `Journey ${slot.id.at(-1)}`}</strong><small>${slot.error ? 'Unreadable save' : slot.save ? `${wholeParts([regions[slot.save.state.region].title, esc(slotProgress(slot.save.state)), `<span class="slot-time">${esc(new Date(slot.save.savedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>`].filter(Boolean).join(' · '))}` : 'Empty slot'}</small></div>${slot.id !== 'auto' ? `<button class="small-button" data-action="save-slot" data-value="${slot.id}" ${started ? '' : 'disabled'}>Save</button>` : ''}<button class="small-button" data-action="load-slot" data-value="${slot.id}" ${slot.save ? '' : 'disabled'}>Load</button></div>`).join('')}</div><div class="save-actions"><button class="secondary-button" data-action="export" ${started ? '' : 'disabled'}>${icon('download')} Export</button><label class="secondary-button import-button">${icon('upload')} Import<input type="file" id="import-save" accept=".json,application/json" aria-label="Import a journey save"></label></div></div></div>${started ? '<button class="secondary-button settings-rest" data-action="logout">Rest for now</button><button class="text-button new-journey" data-action="new-journey">Start a new journey…</button>' : ''}`,
+        `<div class="settings-grid"><div>${audioSettings(settings, this.currentState, this.heardTracks, this.chosenTrack)}<h3>Your experience</h3><label class="setting-row"><span>Visual quality<small>Lower quality saves battery</small></span><select data-setting="quality"><option value="high" ${settings.quality === 'high' ? 'selected' : ''}>High</option><option value="low" ${settings.quality === 'low' ? 'selected' : ''}>Low</option></select></label><label class="setting-row"><span>Reduce motion<small>Still water and immediate camera follow</small></span><input type="checkbox" data-setting="reducedMotion" ${settings.reducedMotion ? 'checked' : ''}></label><label class="setting-row"><span>Exploration guidance<small>Full labels and routes, or nearby labels with quieter paths. The maps work either way.</small></span><select data-setting="guidance"><option value="full" ${settings.guidance !== 'explore' ? 'selected' : ''}>Full guidance</option><option value="explore" ${settings.guidance === 'explore' ? 'selected' : ''}>Explore with fewer markers</option></select></label><label class="setting-row"><span>Reading size<small>Dialogue, Scripture and journal text</small></span><select data-setting="textSize"><option value="standard" ${settings.textSize === 'standard' ? 'selected' : ''}>Standard</option><option value="large" ${settings.textSize === 'large' ? 'selected' : ''}>Large</option></select></label><button class="secondary-button full-width" data-action="help">${icon('help')} Controls &amp; how to play</button><button class="secondary-button full-width" data-action="replay-opening">${icon('dawn')} Watch the opening again</button></div><div><h3>Saved journeys</h3><p class="settings-note">${persistent ? 'Progress autosaves as you explore. Manual slots keep a moment you can return to.' : 'Browser storage is unavailable. These slots last only this session. Export a file to keep your journey.'}</p><div class="save-slots">${slots.map((slot) => `<div class="save-slot"><span class="slot-icon">${icon('save')}</span><div><strong>${slot.id === 'auto' ? 'Autosave' : `Journey ${slot.id.at(-1)}`}</strong><small>${slot.error ? 'Unreadable save' : slot.save ? `${wholeParts([regions[slot.save.state.region].title, esc(slotProgress(slot.save.state)), `<span class="slot-time">${esc(new Date(slot.save.savedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span>`].filter(Boolean).join(' · '))}` : 'Empty slot'}</small><small class="slot-confirm" role="status"></small></div>${slot.id !== 'auto' ? `<button class="small-button" data-action="save-slot" data-value="${slot.id}" ${started ? '' : 'disabled'}${slot.save ? ` data-confirm="Replace?" data-confirm-note="Saving here replaces this journey. Press again to replace it."` : ''}>Save</button>` : ''}<button class="small-button" data-action="load-slot" data-value="${slot.id}" ${slot.save ? '' : 'disabled'}${slot.id !== 'auto' && slot.save && (started || autosaved) ? ` data-confirm="Load?" data-confirm-note="${started ? 'Loading leaves the journey you are on, and the autosave follows this one.' : 'Loading replaces your autosave with this journey.'} Press again to load it."` : ''}>Load</button></div>`).join('')}</div><div class="save-actions"><button class="secondary-button" data-action="export" ${started ? '' : 'disabled'}>${icon('download')} Export</button><label class="secondary-button import-button">${icon('upload')} Import<input type="file" id="import-save" accept=".json,application/json" aria-label="Import a journey save"></label></div></div></div>${started ? '<button class="secondary-button settings-rest" data-action="logout">Rest for now</button><button class="text-button new-journey" data-action="new-journey">Start a new journey…</button>' : ''}`,
         true,
       ),
       !wasSettings,
@@ -2911,6 +2916,18 @@ export class Interface {
           '">Work in the world</button>',
       );
   }
+  /** A press that asked "are you sure?" and waits for its second; see `confirmed`. */
+  private armed?: {
+    button: HTMLElement;
+    label: string;
+    note?: HTMLElement | null;
+    at: number;
+    timer: ReturnType<typeof setTimeout>;
+    release: () => void;
+    held: (e: KeyboardEvent) => void;
+  };
+  private static readonly CONFIRM_PAUSE = 400;
+  private static readonly CONFIRM_STAYS = 4000;
   /** A phone's or browser's Back closes the open window, as Escape does, before it leaves. */
   private readonly back = new BackCloses(() => {
     if (this.panel) this.actions.action('close');
@@ -3150,6 +3167,56 @@ export class Interface {
       '<div class="panel-backdrop"></div><section class="panel elsewhere-panel" role="alertdialog" aria-modal="true" aria-labelledby="panel-title" aria-describedby="elsewhere-lead"><header class="panel-header"><div><p class="eyebrow">One journey at a time</p><h2 id="panel-title">Continued in another tab</h2></div></header><div class="panel-body"><p id="elsewhere-lead" class="panel-lead guide-lead">This journey was begun or continued in another tab or window, so nothing more is saved from this one. Carry on there, or load the journey here to go on from where it now stands.</p><div class="confirm-actions"><button class="primary-button" data-action="reload">Load it here</button></div></div></section>',
     );
   }
+  /**
+   * A press that would lose a saved journey asks first, where it is: the button names what a
+   * second press will do and the row says what is lost. Looking away, or four seconds, takes
+   * the question back. Says whether this press is the second one.
+   */
+  private confirmed(button: HTMLElement): boolean {
+    const armed = this.armed;
+    if (armed?.button === button) {
+      // Two presses run together are one slip of the hand, not an answer.
+      if (performance.now() - armed.at < Interface.CONFIRM_PAUSE) return false;
+      this.disarm();
+      return true;
+    }
+    this.disarm();
+    const note = button.closest('.save-slot')?.querySelector<HTMLElement>('.slot-confirm');
+    const label = button.textContent ?? '';
+    button.textContent = button.dataset.confirm!;
+    button.classList.add('is-armed');
+    if (note) note.textContent = button.dataset.confirmNote ?? '';
+    const release = () => {
+      if (this.armed?.button === button) this.disarm();
+    };
+    // A key held down presses a button over and over: that is one press, not an answer.
+    const held = (e: KeyboardEvent) => {
+      if (e.repeat) e.preventDefault();
+    };
+    button.addEventListener('blur', release, { once: true });
+    button.addEventListener('keydown', held);
+    this.armed = {
+      button,
+      label,
+      note,
+      at: performance.now(),
+      timer: setTimeout(release, Interface.CONFIRM_STAYS),
+      release,
+      held,
+    };
+    return false;
+  }
+  private disarm(): void {
+    const armed = this.armed;
+    if (!armed) return;
+    this.armed = undefined;
+    clearTimeout(armed.timer);
+    armed.button.removeEventListener('blur', armed.release);
+    armed.button.removeEventListener('keydown', armed.held);
+    armed.button.textContent = armed.label;
+    armed.button.classList.remove('is-armed');
+    if (armed.note) armed.note.textContent = '';
+  }
   confirmNew(fromTitle = false): void {
     this.show(
       'settings',
@@ -3235,6 +3302,7 @@ export class Interface {
   }
   dispose(): void {
     this.back.dispose();
+    this.disarm();
     for (const release of [...this.holds.splice(0), ...this.itemHolds.splice(0)]) release();
     this.clearQuestNoticeSpace();
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);

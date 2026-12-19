@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { SCENE_IDS } from '../../src/game/episode/types';
+import { pressTwice } from '../helpers/connection-browser';
 
 async function importPrelude(page: Page): Promise<void> {
   await page.goto('/');
@@ -237,7 +238,8 @@ test('v4 import and manual restoration replace regions without accumulating scen
   ).toHaveText('1');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and saves' }).click();
-  await page.locator('[data-action="load-slot"][data-value="slot-2"]').click();
+  // Loading leaves the journey under way, so the slot asks before it does.
+  await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-2"]'));
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'lake-gennesaret');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-checkpoint', 'lowering');
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');

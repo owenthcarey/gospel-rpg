@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Save and Load ask before they lose a journey · 2026-12-18
+
+- **Before:** Save and Load stand side by side in every slot, and each lost a journey at
+  one press. Save wrote over whatever the slot held. Load dropped the journey under way,
+  whose autosave then followed the loaded one. Starting again already asked first.
+- **After:** a press that would lose a journey asks where it is (`Interface.confirmed`).
+  Save on a slot that holds a journey turns to a red "Replace?", and Load on a slot other
+  than the autosave, while a journey is under way or an autosave exists, turns to "Load?";
+  the row says beneath what a second press loses. Focus and the reading position do not
+  move, so the keyboard flow is the same key twice. Looking away or four seconds takes the
+  question back, and neither two presses run together (under 0.4 s) nor a key held down
+  counts as the answer. An empty slot still saves at one press, and the autosave still
+  loads at one.
+- **Seen in the browser:** the armed Save at 1280×800 and on a phone (77px wide, the note
+  on two and three lines, nothing pushed off the row), and the armed Load.
+- **Test:** `tests/e2e/slot-confirm.spec.ts` (two cases, desktop and phone: storage read
+  directly to show nothing is written by the first press, a double press, a held key, a
+  look away, the title screen's wording). Both fail on the old code. Three existing tests
+  that load or re-save a slot now press twice (`pressTwice` in the browser helpers).
+
 ## Space continues the opening instead of ending it · 2026-12-18
 
 - **Before:** the first journey's opening put focus on Skip. Space and Enter press whatever

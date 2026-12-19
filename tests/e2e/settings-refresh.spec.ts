@@ -79,6 +79,13 @@ test('keyboard manual saves preserve the selected slot and reading position with
   const positions = [reading];
   for (let repeat = 0; repeat < 2; repeat++) {
     await page.locator(slot).press('Enter');
+    if (repeat) {
+      // The slot now holds a journey, so the same key asks first and stays where it is.
+      await expect(page.locator(slot)).toHaveText('Replace?');
+      await expect(page.locator(slot)).toBeFocused();
+      await page.waitForTimeout(450);
+      await page.locator(slot).press('Enter');
+    }
     await settled(page);
     await expect(page.locator('#toast')).toContainText('Your journey has been saved to Journey 3.');
     await expect(page.locator('.panel')).toHaveCSS('opacity', '1');

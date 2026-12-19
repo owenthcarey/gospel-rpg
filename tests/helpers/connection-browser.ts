@@ -198,3 +198,14 @@ export async function readableContrast(page: Page, selector: string): Promise<nu
     .toBeGreaterThanOrEqual(4.5);
   return ratio;
 }
+
+/**
+ * A slot's Save or Load that would lose a journey asks first, in place: press it, let the
+ * question stand a moment (two presses run together are taken for a slip), and press again.
+ */
+export async function pressTwice(button: Locator) {
+  await button.click();
+  await expect(button).toHaveClass(/is-armed/);
+  await button.page().waitForTimeout(450);
+  await button.click();
+}

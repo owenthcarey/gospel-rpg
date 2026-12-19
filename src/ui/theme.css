@@ -762,6 +762,24 @@
     inset -1px -1px #5a3d22;
   transform: none;
 }
+/* A slot's button that has asked "are you sure?" turns the red of a warning until it is
+   pressed again or let go, and the row says beneath what the second press loses. */
+:root .small-button.is-armed,
+:root .small-button.is-armed:hover:not(:disabled) {
+  background: var(--stone-grain), #7c2a1c;
+  border-color: #33100a;
+  box-shadow:
+    inset 1px 1px #b8563f,
+    inset -1px -1px #4a160d;
+  color: #fff1d6;
+}
+:root .save-slot .slot-confirm {
+  color: #6e1f12;
+  font-weight: 700;
+}
+:root .save-slot .slot-confirm:empty {
+  display: none;
+}
 /* A pressed button reads as held down; so does the story being tracked, rather than looking
    like one more button to press. */
 :root .secondary-button[aria-pressed='true'],
