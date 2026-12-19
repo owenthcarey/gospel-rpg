@@ -53,6 +53,7 @@ import { dialogueFor, travelerSays, type Dialogue, type Choice } from './content
 import { transition } from './game/quest';
 import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
+import { exportName } from './persistence/export-name';
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
 import { JourneyClaim } from './persistence/claim';
@@ -1247,7 +1248,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `the-way-journey-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = exportName();
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       ui.toast('Journey exported. Keep the file somewhere safe.');

@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An exported journey is named for the player's own day · 2026-12-18
+
+- **Before:** the exported file took its date from the universal clock. A journey exported at
+  half past nine on the evening of the 18th in Chicago was named
+  `the-way-journey-2026-12-19.json`, beside a slot that read "Dec 18, 9:30 PM".
+- **After:** the name is dated by the device's own calendar (`persistence/export-name.ts`).
+- **Seen:** on the dev server with the browser's zone set to Chicago and to Sydney and the
+  clock held, the download was named for the 18th and the 19th, each matching its slot.
+- **Test:** `tests/unit/export-name.test.ts` (both zones; the old expression gives the 19th
+  for Chicago) and a new case in `tests/e2e/saved-when.spec.ts`.
+
 ## An early save keeps its clock's leading nought · 2026-12-18
 
 - **Before:** a journey saved before ten in the morning on a twenty-four hour clock read

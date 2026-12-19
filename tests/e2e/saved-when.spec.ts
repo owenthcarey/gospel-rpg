@@ -27,3 +27,25 @@ for (const [locale, shape] of [
       expect(await page.evaluate(() => document.documentElement.translate)).toBe(false);
     });
   });
+
+/**
+ * The exported file was dated from the universal clock: on the evening of the 18th in Chicago
+ * it was named for the 19th.
+ */
+test.describe('in Chicago, on the evening of the 18th', () => {
+  test.use({ timezoneId: 'America/Chicago' });
+  test('an exported journey is named for the player’s own day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-19T03:30:00Z'));
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
+    await expect(page.locator('#save-indicator')).toHaveText(/saved/i);
+    await page.locator('.toolbar [data-action="settings"]').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Export/ }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('the-way-journey-2026-12-18.json');
+    // The slot beside it tells the same evening.
+    await expect(page.locator('.save-slot .slot-time').first()).toHaveText('Dec 18, 9:30 PM');
+  });
+});
