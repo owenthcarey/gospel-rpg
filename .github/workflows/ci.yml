@@ -150,7 +150,15 @@ jobs:
         with:
           name: game-build
           path: dist/
-      - run: npx playwright install firefox webkit
+      # A stalled browser download once held this job until it was cancelled, before any test
+      # ran. Each try gets four minutes (macOS has no `timeout`; perl's alarm ends the try).
+      - name: Install Firefox and WebKit
+        run: |
+          for attempt in 1 2 3; do
+            perl -e 'alarm shift; exec @ARGV' 240 npx playwright install firefox webkit && exit 0
+            echo "Install attempt $attempt failed or stalled; trying again"
+          done
+          exit 1
       - run: npm run test:compat
       - name: Keep compatibility report
         if: ${{ !cancelled() }}
