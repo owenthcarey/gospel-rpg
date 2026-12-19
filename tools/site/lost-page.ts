@@ -24,11 +24,12 @@ const face = (weight: number, data: string) =>
 
 export function lostPage({ regular, bold, crest }: LostPageParts): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
+    <meta name="google" content="notranslate" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#211d17" />
     <title>Page not found · The Way</title>

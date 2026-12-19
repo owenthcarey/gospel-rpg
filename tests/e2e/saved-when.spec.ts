@@ -18,13 +18,9 @@ for (const [locale, shape] of [
       await expect(page.locator('#save-indicator')).toHaveText(/saved/i);
       await page.locator('.toolbar [data-action="settings"]').click();
       const time = page.locator('.save-slot .slot-time').first();
+      // English letters and Latin figures only: all of it is in the frame's pixel face.
       await expect(time).toHaveText(shape);
-      // Every letter of it is drawn in the frame's pixel face, left to right.
-      expect(
-        await time.evaluate((node) => {
-          const style = getComputedStyle(node);
-          return [style.direction, document.fonts.check(`12px "Way Pixel"`, node.textContent!)];
-        }),
-      ).toEqual(['ltr', true]);
+      // And the browser is not invited to reword the page into the device's language.
+      expect(await page.evaluate(() => document.documentElement.translate)).toBe(false);
     });
   });

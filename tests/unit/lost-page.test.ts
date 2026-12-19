@@ -21,7 +21,7 @@ it('the page for a missing address carries everything it draws', () => {
 });
 
 it('says what happened, in the game’s name, and stays out of search results', () => {
-  expect(page).toContain('<html lang="en">');
+  expect(page).toContain('<html lang="en" translate="no">');
   expect(page).toContain('<title>Page not found · The Way</title>');
   expect(page).toContain('<meta name="robots" content="noindex" />');
   expect(page).toContain(

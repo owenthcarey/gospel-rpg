@@ -422,9 +422,15 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   space newer browsers put before PM is a plain one.
 - **Seen in the browser:** the Autosave row with the browser set to Arabic, French and
   Japanese, before and after: "Dec 18, 10:31 PM", "18 Dec, 22:31", "18 Dec, 22:31".
-- **Test:** `tests/unit/when.test.ts` (five cases, eight scripts) and
-  `tests/e2e/saved-when.spec.ts` (Arabic and French devices, both projects), whose pattern
-  the old text does not match.
+- **Then:** such a browser also offers to translate the page in place. The pixel face has
+  no accented letters (measured in the browser: é, ü, ñ and thirty more fall back to
+  another face), so a translated frame would be a patchwork, and the quoted Scripture
+  would be reworded under a caption naming the World English Bible. Both pages now carry
+  `translate="no"` and the `notranslate` hint. Not seen: a browser's translate prompt
+  itself, which automation does not raise.
+- **Test:** `tests/unit/when.test.ts` (five cases, eight scripts),
+  `tests/unit/page-language.test.ts`, and `tests/e2e/saved-when.spec.ts` (Arabic and French
+  devices, both projects), whose pattern the old text does not match.
 
 ## A launcher has icons of its own · 2026-12-18
 
