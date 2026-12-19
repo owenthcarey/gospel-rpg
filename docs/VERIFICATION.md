@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A dialogue's way into its work is 44 px · 2026-12-19
+
+- **Before:** a dialogue that leads to work in the world ends with "Work in the world" after
+  its answers. That button is drawn in the dialogue rather than a window, so the touch
+  layout's 44 px rule for a window's buttons missed it: 35 px tall on every touch screen.
+- **After:** a dialogue's secondary buttons are 44 px wherever a finger works them, as a
+  window's are.
+- **Seen:** found by random play with the tap-size check at 740×360 in the spring channel
+  save (135×35). Also seen in that run and left as it is: pressing "Release a little water"
+  in the wide phone's action column brings the answer in above it, which scrolls the
+  column to the top and cuts the pressed button with a "More below" cue; the 115 px column
+  cannot hold both, and the answer is read first by design.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "a dialogue's way into its work is 44px" (phone
+  project, at the supply basket, at 390×844, 740×360 and 768×1024; fails on the previous
+  styles at 35 px).
+
 ## In a scene, a gesture's answer stands at the Emotes panel's foot · 2026-12-19
 
 - **Before:** outside a scene, a notice an open side panel would cover stands at the panel's

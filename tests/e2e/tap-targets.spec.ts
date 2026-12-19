@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { importSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
+import { transition } from '../../src/game/quest';
 
 /** Controls in the open window, or the frame when none is open, that a finger would find too
  *  small: shown, enabled, on screen, and under 44px either way. */
@@ -134,5 +135,27 @@ test('a place’s narration has a 44px cross, as a neighbour’s talk has', asyn
     await expect(cross).toBeVisible();
     // Only a neighbour's talk had been given the larger cross; a place's stood at 34px.
     expect(await tooSmall(page), `${width}x${height}`).toEqual([]);
+  }
+});
+
+test('a dialogue’s way into its work is 44px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch screens');
+  const { completedPrelude } = await import('../helpers/journey');
+  await ready(page, transition(completedPrelude(), { type: 'start-episode' }));
+  await visit(page, 'supply-basket');
+  const work = page.getByRole('button', { name: 'Work in the world' });
+  for (const [width, height] of [
+    [390, 844],
+    [740, 360],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    await work.scrollIntoViewIfNeeded();
+    await expect(work).toBeInViewport();
+    // It is drawn after the answers, in the dialogue rather than a window, and kept the
+    // desktop's 35px.
+    const box = (await work.boundingBox())!;
+    expect(box.height, `${width}x${height}`).toBeGreaterThanOrEqual(44);
   }
 });

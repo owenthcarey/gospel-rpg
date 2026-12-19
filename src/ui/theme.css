@@ -1959,6 +1959,7 @@
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
   :root .panel button,
+  :root .dialogue-box .secondary-button,
   :root .welcome-card button,
   :root .scene-controls button,
   :root .panel select,
