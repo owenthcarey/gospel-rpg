@@ -13,6 +13,13 @@ describe('spoken lines', () => {
     expect(spokenLine('élan')).toBe('Élan');
     expect(spokenLine('3 loaves. two fish')).toBe('3 loaves. Two fish');
   });
+  it('never ends a long line on half a character', () => {
+    const line = spokenLine('a'.repeat(79) + '😀 and more');
+    expect(line).toBe('A' + 'a'.repeat(78));
+    expect(spokenLine('a'.repeat(78) + '😀 and more')).toBe('A' + 'a'.repeat(77) + '😀');
+    // Every unit left is half of nothing.
+    expect(/[\ud800-\udbff](?![\udc00-\udfff])/.test(line)).toBe(false);
+  });
   it('collapse spaces and keep to the length of a line', () => {
     expect(spokenLine('  a   b\n c ')).toBe('A b c');
     expect(spokenLine('x'.repeat(100))).toHaveLength(80);

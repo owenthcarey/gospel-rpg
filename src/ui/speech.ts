@@ -3,14 +3,18 @@
  * letter of each sentence is raised to a capital. Nothing else about the wording changes.
  */
 export function spokenLine(text: string, limit = 80): string {
-  return text
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, limit)
-    .replace(
-      /(^|[.!?]\s+)(\p{Ll})/gu,
-      (_, lead: string, letter: string) => lead + letter.toUpperCase(),
-    );
+  return (
+    text
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, limit)
+      // A picture character is two units long; the limit must not leave half of one.
+      .replace(/[\ud800-\udbff]$/, '')
+      .replace(
+        /(^|[.!?]\s+)(\p{Ll})/gu,
+        (_, lead: string, letter: string) => lead + letter.toUpperCase(),
+      )
+  );
 }
 
 /** Colours a spoken line may take: plain, or flashing and glowing through a few. */

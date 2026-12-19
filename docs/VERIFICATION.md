@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A long chat line ends on a whole character · 2026-12-18
+
+- **Before:** a line said aloud is cut at eighty units, and a picture character (an emoji)
+  is two units long: one that straddled the limit was cut in half, leaving a blank box at
+  the end of the line in the chatbox and overhead.
+- **After:** `spokenLine` drops a half left at the end.
+- **Seen:** in the unit test only; not typed into the browser.
+- **Test:** a new case in `tests/unit/spoken-line.test.ts`, which fails on the old code.
+  With it, `tests/unit/pixel-face.test.ts` (three cases) guards the frame's typeface: every
+  printing character of plain English and every other character the game's own text uses
+  has a drawing in `tools/fonts/build_pixel_font.py` (all fifteen do today; checked in the
+  browser by measuring each against four fallback faces, in both weights).
+
 ## A saved journey's time is in the game's language · 2026-12-18
 
 - **Before:** the time under each saved journey was written in the device's language. On a
