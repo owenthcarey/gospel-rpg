@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite';
 import { lostPagePlugin } from './tools/site/lost-page.ts';
 import { hoverWhereItCanHover } from './tools/site/hover-capable.ts';
+import { offlinePlugin } from './tools/site/offline.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [lostPagePlugin()],
+  plugins: [lostPagePlugin(), offlinePlugin()],
   css: {
     // A tap is not a hover: see tools/site/hover-capable.ts.
     postcss: { plugins: [hoverWhereItCanHover()] },

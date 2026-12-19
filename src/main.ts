@@ -58,6 +58,7 @@ import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
 import { JourneyClaim } from './persistence/claim';
 import { StayAwake } from './ui/awake';
 import { savesKeeper } from './persistence/keep';
+import { KeptOffline } from './persistence/offline';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
@@ -165,6 +166,11 @@ const ui = new Interface(document.querySelector('#ui')!, {
 const keepSaves = savesKeeper();
 /** A phone's screen is kept from dimming over a reading; see `ui/awake.ts`. */
 const awake = new StayAwake();
+/** The game itself is kept on the device and opens without a connection; see `persistence/offline.ts`. */
+const offline = new KeptOffline();
+/** A while into a journey, the places not yet visited are fetched quietly. */
+const FILL_AFTER = 20_000;
+let fillTimer: ReturnType<typeof setTimeout> | undefined;
 const journey = new JourneyClaim(() => {
   awake.play(false);
   menuRequest++;
@@ -474,7 +480,8 @@ async function showSettings(): Promise<void> {
   pause();
   const request = ++menuRequest;
   const slots = await saves.list();
-  if (request === menuRequest && !disposed) ui.settings(settings, slots, saves.persistent, started);
+  if (request === menuRequest && !disposed)
+    ui.settings(settings, slots, saves.persistent, started, offline.kept);
 }
 async function close(restoreOpener = false): Promise<void> {
   const returnTo = inspectionWork;
@@ -511,6 +518,7 @@ async function begin(saved?: GameState): Promise<void> {
   ui.setScenePaused(false);
   started = true;
   awake.play(true);
+  fillTimer ??= setTimeout(() => void offline.fill(), FILL_AFTER);
   conversation = null;
   menuRequest++;
   ui.start();
@@ -1354,6 +1362,8 @@ const pagehide = () => {
 window.addEventListener('pagehide', pagehide);
 
 async function boot(): Promise<void> {
+  // The built site carries a worker that keeps the game on the device; the dev server has none.
+  if (import.meta.env.PROD) void offline.keep();
   await saves.init();
   settings = saves.getSettings();
   audio.set(settings);
@@ -1467,6 +1477,8 @@ if (import.meta.hot)
     saves.close();
     journey.dispose();
     awake.dispose();
+    offline.dispose();
+    clearTimeout(fillTimer);
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', keydown);

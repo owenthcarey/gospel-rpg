@@ -20,6 +20,10 @@ export default defineConfig({
   use: {
     channel: 'chromium',
     baseURL: 'http://127.0.0.1:4173',
+    // The built site keeps itself for offline play (sw.js). These journeys test the game as the
+    // network serves it, and stand in for the network with page.route, which a worker would
+    // answer before; tests/e2e/offline.spec.ts lets the worker in.
+    serviceWorkers: 'block',
     trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true, sources: true },
     screenshot: 'only-on-failure',
     actionTimeout: ci ? 60_000 : 20_000,

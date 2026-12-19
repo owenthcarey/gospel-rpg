@@ -410,6 +410,36 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The game opens without a connection · 2026-12-18
+
+- **Before:** nothing of the game was kept on the device. Added to a home screen it opens
+  in its own window, and with no connection that window showed the browser's "no internet"
+  page. The architecture notes listed offline caching as deferred.
+- **After:** the build writes `sw.js` (`tools/site/offline.ts`), a service worker that
+  keeps the page, scripts, styles, fonts and icons when it installs, keeps each model and
+  picture as the game asks for it, and on request fetches the rest (156 files) two at a
+  time. `persistence/offline.ts` registers it in production builds and asks for the rest
+  twenty seconds into a journey, unless the browser is sparing data. It cannot show an
+  older game than the network would: the page and every file with a stable name are asked
+  of the network first, and the kept copy answers only when the network fails, answers
+  badly or says nothing for four seconds; only files the build names by content answer
+  from the kept copy at once. The kept page is replaced only when a new worker installs,
+  together with the scripts it names, and a page handed back under a file's name (a
+  network's sign-in page) is never kept or served over a kept copy. Settings says when the
+  game is kept. The dev server has no worker, and the existing e2e suites block workers so
+  `page.route` still stands in for the network.
+- **Seen in the browser:** on the production build, through the test below: after one
+  visit and the fill, with the network cut, a reload showed the title with the journey to
+  continue, the journey resumed in Capernaum, all 122 models answered, and a stand-in left
+  under a picture's name came back as left while a request the worker does not handle
+  failed (so the network really was cut). Not seen: an installed home-screen window on a
+  real phone, or a deployment replacing an older one in the field.
+- **Test:** `tests/unit/offline-worker.test.ts` (thirteen cases, the written worker run in a
+  stand-in scope: install, takeover, network first, fallback on failure, bad answer and
+  silence, a sign-in page under a model's name, fill), `tests/unit/offline.test.ts` (six, the page's side) and
+  `tests/e2e/offline.spec.ts` (two, desktop and phone, with the worker let in). The offline
+  case cannot pass without the worker.
+
 ## A tap is not a hover · 2026-12-18
 
 - **Before:** a touch screen keeps the last tap as a hover until something else is tapped,
