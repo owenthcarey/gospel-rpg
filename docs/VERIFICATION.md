@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A scroll made as a notice leaves the sideways list is not pulled back · 2026-12-18
+
+- **Before:** on a sideways phone the list of nearby actions kept the action scrolled to whole
+  when a notice left it, but it did so a frame late, from whichever action it had last seen
+  whole. A finger that moved the list in between was pulled back to the old action and the
+  one just scrolled to was left cut off. Hosted CI, whose frames are slow, hit exactly this:
+  the compact-landscape check scrolled to "More actions" 120 ms after the notice left, the
+  list scrolled back to the action before it, and the check waited a minute for a button that
+  never came whole (run 50412018528, browser 29, 844×390).
+- **After:** the action is found and kept in the same step that puts the notice away
+  (`hideNotice` in `src/ui/interface.ts`), measured fresh with the notice still standing.
+  Anything that moves the list afterwards, even in the same frame, stays where it was put.
+- **Seen in the browser:** at 480×320, 520×300, 568×320 and 844×390 every nearby action,
+  scrolled to while the notice stood, was still whole after it left; and an action scrolled
+  to in the instant the notice went was whole two frames later, where before the list had
+  jumped back.
+- **Test:** `tests/e2e/graphics-resize.spec.ts`, "a scroll made as a notice leaves the
+  sideways list is not pulled back", scrolls to the next action from a mutation observer the
+  moment the notice is hidden. It fails on the old code on both projects ("844: action 1"
+  not in the viewport) and passes on the new; the earlier keep-whole test still passes.
+
 ## An animal's call is lifted over a name set under the traveler's feet · 2026-12-18
 
 - **Before:** an animal's "Woof!" is lifted clear of every name on screen, but a name that had

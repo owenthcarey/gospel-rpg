@@ -632,6 +632,71 @@ test('the action scrolled to stays whole when a notice leaves the sideways list'
   }
 });
 
+/**
+ * The list used to answer a notice leaving a frame late, from whichever action it had last
+ * seen whole. A finger that moved the list in between was pulled back to the old action, and
+ * the one just scrolled to was left cut off.
+ */
+test('a scroll made as a notice leaves the sideways list is not pulled back', async ({ page }) => {
+  test.setTimeout(120_000);
+  const state = arrangedShelter(chosenShelter(undefined, 'breeze'), 2);
+  state.tracking = 'shelter';
+  state.connection.route = { target: 'spring-source' };
+  await ready(page, state);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.locator('[data-setting="reducedMotion"]').check();
+  await dismiss(page);
+  await expect(page.locator('.chapter-card')).toHaveCount(0);
+  const toast = page.locator('#toast');
+  await expect(toast).toBeHidden();
+  const actions = page.locator('#action-tray button');
+  for (const size of [
+    { width: 844, height: 390 },
+    { width: 480, height: 320 },
+  ]) {
+    await page.setViewportSize(size);
+    const count = await actions.count();
+    expect(count).toBeGreaterThanOrEqual(3);
+    for (let index = 1; index < count; index++) {
+      await exported(page);
+      await dismiss(page);
+      await expect(toast).toBeVisible();
+      // The reader is at one action, and the list has seen it there.
+      await actions.nth(index - 1).scrollIntoViewIfNeeded();
+      await expect(actions.nth(index - 1)).toBeInViewport({ ratio: 1 });
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+      // The moment the notice is put away, before another frame, they move on to the next.
+      await page.evaluate(
+        (index) =>
+          new Promise<void>((done) => {
+            const toast = document.getElementById('toast')!;
+            const observer = new MutationObserver(() => {
+              if (!toast.hidden) return;
+              observer.disconnect();
+              const next = document.querySelectorAll('#action-tray button').item(index)!;
+              next.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+              done();
+            });
+            observer.observe(toast, { attributes: true, attributeFilter: ['hidden'] });
+          }),
+        index,
+      );
+      await expect(toast).toBeHidden();
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done(null))),
+          ),
+      );
+      await expect(actions.nth(index), `${size.width}: action ${index}`).toBeInViewport({
+        ratio: 1,
+        timeout: 2000,
+      });
+    }
+  }
+});
+
 test('saved routes keep touch controls and nearby work reachable in compact landscapes', async ({
   page,
 }, info) => {
