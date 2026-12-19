@@ -1363,8 +1363,6 @@ const pagehide = () => {
 window.addEventListener('pagehide', pagehide);
 
 async function boot(): Promise<void> {
-  // The built site carries a worker that keeps the game on the device; the dev server has none.
-  if (import.meta.env.PROD) void offline.keep();
   await saves.init();
   settings = saves.getSettings();
   audio.set(settings);
@@ -1442,6 +1440,9 @@ async function boot(): Promise<void> {
   ui.soundOn = settings.sound;
   ui.welcome(Boolean(autosave), saves.persistent, autosave?.state);
   loading.hidden = true;
+  // The built site carries a worker that keeps the game on the device; the dev server has none.
+  // It starts once the title is up, so that its fetching does not compete with the first load.
+  if (import.meta.env.PROD) void offline.keep();
   let ticks = 0;
   timer = setInterval(() => {
     if (
