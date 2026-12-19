@@ -33,6 +33,8 @@ const sparing = (): boolean =>
 export class KeptOffline {
   private state: Kept = 'none';
   private asked = false;
+  /** A fill was asked for before the worker was ready to hear it. */
+  private wanted = false;
   private readonly heard = (event: { data: unknown }) => {
     const data = event.data as { type?: string; whole?: boolean } | null;
     if (data?.type !== 'filled') return;
@@ -66,6 +68,8 @@ export class KeptOffline {
       if (!registration.active) return false;
       workers.addEventListener('message', this.heard);
       this.set('opening');
+      // On a slow line the first install can outlast the wait before the rest is asked for.
+      if (this.wanted) void this.fill();
       return true;
     } catch {
       // A private window, a refused script: the game plays on as it always has.
@@ -74,10 +78,12 @@ export class KeptOffline {
   }
 
   /**
-   * Asks for the rest of the game to be fetched, once a visit. A reader sparing their data is
-   * left with what they have visited.
+   * Asks for the rest of the game to be fetched, once a visit; asked before the worker is
+   * ready, it is sent when it is. A reader sparing their data is left with what they have
+   * visited.
    */
   async fill(): Promise<void> {
+    if (this.state === 'none') this.wanted = true;
     if (this.asked || this.state !== 'opening' || !this.workers || this.spare()) return;
     this.asked = true;
     try {

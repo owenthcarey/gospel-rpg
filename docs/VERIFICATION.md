@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A slow first install still fetches the rest of the game · 2026-12-18
+
+- **Before:** twenty seconds into a journey the page asks the offline worker to fetch the
+  places not yet visited. If the worker was still installing then, as it can be on a slow
+  line now that it starts only once the title is up, the request was dropped and not made
+  again that visit: the game stayed kept only "as far as the places you have visited" until
+  the next one.
+- **After:** a request made before the worker is ready is remembered and sent when it is.
+- **Seen:** not in a browser; a slow install is not something the local server reproduces.
+  This rests on the unit test.
+- **Test:** a new case in `tests/unit/offline.test.ts`, which finds nothing sent on the old
+  code.
+
 ## A small phone held wide keeps the quest card's links on one line · 2026-12-18
 
 - **Before:** in a wide window under 700px and no taller than 420px, the closed quest card

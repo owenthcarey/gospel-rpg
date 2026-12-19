@@ -108,6 +108,32 @@ describe('the game kept on the device', () => {
       ).keep(),
     ).toBe(false);
   });
+  it('remembers a fill asked for while the worker was still installing', async () => {
+    // On a slow line the first install can outlast the wait before the rest is asked for.
+    const browser = workers();
+    const offline = new KeptOffline(
+      () => {},
+      browser.container,
+      () => false,
+    );
+    await offline.fill();
+    expect(browser.sent).toEqual([]);
+    await offline.keep();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(browser.sent).toEqual([{ type: 'fill' }]);
+    // A worker that never came is asked nothing, however long ago the fill was wanted.
+    const refused = workers({ registers: false });
+    const without = new KeptOffline(
+      () => {},
+      refused.container,
+      () => false,
+    );
+    await without.fill();
+    await without.keep();
+    await Promise.resolve();
+    expect(refused.sent).toEqual([]);
+  });
   it('stops listening when the game is put away', async () => {
     const browser = workers();
     const offline = new KeptOffline(
