@@ -2,7 +2,7 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import { interactionVerb, menuName, type Interactable } from '../content/region';
+import { interactionVerb, menuName, thingName, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
@@ -500,7 +500,8 @@ export class InteractionFeedback {
       );
     if (place)
       this.option(
-        place,
+        // Examine names the thing: the way to the road, not "Continue to the road".
+        { ...place, name: thingName(place.name) },
         () =>
           (this.input.examined ?? this.input.notice)(
             this.input.examine?.(place) ?? examineText(place),

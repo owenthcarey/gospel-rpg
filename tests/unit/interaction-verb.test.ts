@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { interactionVerb } from '../../src/scene/interaction';
-import { allInteractables, menuName, namesAction } from '../../src/content/region';
+import { allInteractables, menuName, namesAction, thingName } from '../../src/content/region';
 import { campaignLayout } from '../../src/content/campaign/layouts';
 
 describe('the first option a place offers', () => {
@@ -71,5 +71,25 @@ describe('a landmark drawn as scenery', () => {
     expect(decor.interactionId).toBe(id);
     const place = allInteractables.find((p) => p.id === id)!;
     expect(Math.hypot(place.x - decor.x, place.z - decor.z)).toBeLessThan(6);
+  });
+});
+
+describe('the thing Examine names', () => {
+  it('is what a gateway leads to or opens, not the action its name says', () => {
+    expect(thingName('Continue to the road')).toBe('Way to the road');
+    expect(thingName('Return to the lanes')).toBe('Way to the lanes');
+    expect(thingName('Continue to Nain')).toBe('Way to Nain');
+    expect(thingName('Enter the gathering house')).toBe('Gathering house');
+    expect(thingName('Enter Hannah’s bakehouse')).toBe('Hannah’s bakehouse');
+    expect(thingName('Simon')).toBe('Simon');
+    expect(thingName('Fishing net')).toBe('Fishing net');
+  });
+
+  it('never reads as an action for any place', () => {
+    for (const place of allInteractables) {
+      const name = menuName(thingName(place.name));
+      expect(namesAction(name), place.name).toBe(false);
+      expect(name[0], place.name).toBe(name[0]!.toUpperCase());
+    }
   });
 });

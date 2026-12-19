@@ -1,5 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { ready, settled, exported, dismiss, visit } from '../helpers/connection-browser';
+import { readFile } from 'node:fs/promises';
+import { importSave } from '../../src/persistence/schema';
 
 /** Observe the actual rendered flash during the action; CPU WebGL can outlast its 400 ms lifetime. */
 async function markerDuring(page: Page, action: () => Promise<unknown>, kind: 'ground' | 'object') {
@@ -122,6 +124,30 @@ async function bareGround(page: Page, margin = 0) {
   }
   throw new Error('A visible bare-ground pick is required');
 }
+
+test('Examine names the thing a way or a door is, not the action its name says', async ({
+  page,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  const way = page.locator('.world-label[aria-label="Continue to the road"]');
+  await way.focus();
+  await way.press('Shift+F10');
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  await expect(menu).toBeVisible();
+  // The way's first option is its own action; Examine read "Examine Continue to the road".
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Continue to the road',
+    'Walk here',
+    'Examine Way to the road',
+    'Cancel',
+  ]);
+  await menu.getByRole('menuitem', { name: 'Examine Way to the road' }).click();
+  await expect(menu).toBeHidden();
+});
 
 test('Choose Option approaches an existing person and cancels without changing the story', async ({
   page,

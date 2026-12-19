@@ -410,6 +410,25 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Examine names the thing a way or a door is · 2026-12-19
+
+- **Before:** a way out of a region or a door is named as its own action, so its first
+  option reads "Continue to the road". Examine took the same name, and Choose Option offered
+  "Examine Continue to the road", "Examine Enter the gathering house" and "Examine Enter
+  Hannah's bakehouse": an action where a classic menu names the thing looked at.
+- **After:** Examine names the way or the building: "Examine Way to the road", "Way to
+  Nain", "Way to the lanes", "Gathering house", "Hannah's bakehouse". The first option still
+  reads as the action.
+- **Seen:** on the dev server at 1440×900, right-clicking every visible label in five saves
+  (arrival, Galilee complete, the cove, the road investigation, living Capernaum) and
+  listing the entries: before, the four gateways above read as actions after Examine;
+  after, as things. Three labels that answered only "Walk here" in that sweep had moved
+  between being measured and being clicked (Neri walks); right-clicking a label uses its own
+  place.
+- **Test:** `tests/unit/interaction-verb.test.ts` "the thing Examine names" (every gateway
+  in the content) and `tests/e2e/classic-interface.spec.ts` "Examine names the thing a way
+  or a door is, not the action its name says" (fails on the previous code).
+
 ## The journal's own buttons share one height with a mouse · 2026-12-19
 
 - **Before:** on the desktop, "Browse all stories" at the foot of Your journey stood 44 px

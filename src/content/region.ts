@@ -44,6 +44,17 @@ export const approachName = (name: string) => {
   const into = /^(?:Enter|Board|Walk with) (.+)$/.exec(name);
   return inSentence(into ? into[1]! : name);
 };
+/**
+ * The thing a gateway named as its own action is, for Examine: Continue to Nain is the way to
+ * Nain, Enter Hannah's bakehouse is the bakehouse. "Examine Continue to the road" named an
+ * action, where a classic menu names the thing looked at.
+ */
+export const thingName = (name: string) => {
+  const onward = /^(?:Return|Continue) to (.+)$/.exec(name);
+  if (onward) return 'Way to ' + inSentence(onward[1]!);
+  const into = /^(?:Enter|Board|Walk with) (?:(?:the|an?) )?(.+)$/.exec(name);
+  return into ? into[1]![0]!.toUpperCase() + into[1]!.slice(1) : name;
+};
 /** The classic menus name a thing bare, Water point rather than The water point. */
 export const menuName = (name: string) =>
   name.replace(/^(?:The|An?) (\S)/, (_, first: string) => first.toUpperCase());
