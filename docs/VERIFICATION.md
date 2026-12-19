@@ -438,13 +438,14 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   kept for a screen reader far down the journal's page were placed against the window rather
   than the page inside it, so they lay at y=571 on a 390 px screen and gave the document 181 px
   to scroll; bringing the clues into view then moved the document as well as the page.
-- **After:** those words are held at the corner of whatever positions them, and the game is
-  cut at the screen's edge, so the document has nowhere to scroll. Either change alone is
-  enough; the first is the one a browser without `overflow: clip` relies on.
+- **After:** those words are held at the corner of whatever positions them, so nothing lies
+  below the screen and the document has nowhere to scroll. (A first version also cut the game
+  off at the screen's edge with `overflow: clip`; CI showed that this stopped Chrome fetching
+  the lazily loaded faces further down the journal's People list before they were reached,
+  and it was taken out again.)
 - **Seen:** on the dev server at 844×390 with the road-investigation save: before, scrollY 114
   and the document 571 px tall (screenshot); after, scrollY 0, the document 390 px tall, the
-  clues' heading at the top of the journal's own page. With each change undone in turn in the
-  page the frame still held; with both undone it scrolled again. Found by random play with a
+  clues' heading at the top of the journal's own page. Found by random play with a
   page-scroll check. Not tried in Safari.
 - **Test:** `tests/e2e/frame-still.spec.ts` (both projects; fails on the previous styles with
   the frame scrolled 114 px).

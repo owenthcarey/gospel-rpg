@@ -43,9 +43,6 @@ test('a reading brought into view moves its window’s page, never the frame', a
     .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().bottom)));
   expect(hidden.length).toBeGreaterThan(0);
   expect(Math.max(...hidden)).toBeLessThanOrEqual(390);
-  // That holds without the clip at the screen's edge, for a browser that has no such clip.
-  await page.addStyleTag({ content: '#app { overflow: visible !important; }' });
-  expect(await page.evaluate(frame)).toEqual({ scrolled: [0, 0], room: 0, top: 0 });
 
   // Scrolled to its end and back by hand, the page is still the only thing that moves.
   await body.evaluate((node) => node.scrollTo(0, node.scrollHeight));
