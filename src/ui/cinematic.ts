@@ -56,8 +56,11 @@ const appHost = (): HTMLElement => document.querySelector<HTMLElement>('#app') ?
 
 /**
  * A skippable, letterboxed sequence of original-narration cards over the live title view.
- * Focus starts on Skip. Escape skips; click, ArrowRight/PageDown, and Enter or Space (outside
- * a focused button) advance. Under reduced motion, cards are static and advance manually.
+ * Focus starts on Continue, so the key that continues a conversation continues the opening;
+ * Skip is one Tab away and Escape skips from anywhere. Click, ArrowRight/PageDown, and Enter
+ * or Space outside a focused button advance too. A key still held from the title screen does
+ * nothing here, so a long press on Begin cannot run through every card. Under reduced motion,
+ * cards are static and advance manually.
  */
 export class ColdOpen {
   private element?: HTMLElement;
@@ -103,7 +106,7 @@ export class ColdOpen {
     this.host.append(el);
     this.host.classList.add('has-cold-open');
     window.addEventListener('keydown', this.onKey, true);
-    el.querySelector<HTMLElement>('.cold-open-skip')!.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>('.cold-open-continue')!.focus({ preventScroll: true });
     // Insert the text after mounting so the live region announces the first card.
     requestAnimationFrame(() => this.render());
     return new Promise((resolve) => (this.resolve = resolve));
@@ -167,7 +170,10 @@ export class ColdOpen {
       return;
     }
     e.stopPropagation();
-    if (e.key === 'Escape') {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+      // A held key is not a second press: it must not press the focused button again.
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
       e.preventDefault();
       this.skip();
     } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {

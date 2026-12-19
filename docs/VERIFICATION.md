@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Space continues the opening instead of ending it · 2026-12-18
+
+- **Before:** the first journey's opening put focus on Skip. Space and Enter press whatever
+  button has focus, so the key that continues every conversation in the game ended the
+  whole opening on its first card, and a new player who pressed it never saw the rest.
+- **After:** focus starts on Continue (`ui/cinematic.ts`). Space or Enter moves to the next
+  card and, on the last, begins the journey. Skip is one Tab away and Escape still skips
+  from anywhere. A key held down is one press: repeats are swallowed, so a long press on
+  the title screen's Begin cannot run through every card.
+- **Seen in the browser:** the opening played through as a new player at 1280×800 (four
+  cards over about 34 seconds, the focus ring on Continue), then by keyboard: Space to the
+  second card, Enter held through five repeats moving one card only.
+- **Test:** `tests/e2e/opening.spec.ts`, "a first journey opens with a skippable cold
+  open…" (desktop and phone), which fails on the old code at the first focus check.
+
 ## The chat line's Enter key says what it does · 2026-12-18
 
 - **Before:** on a tablet's on-screen keyboard the chat line's Enter key showed the plain
