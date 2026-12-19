@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal stops growing on a tall monitor · 2026-12-19
+
+- **Before:** on desktop the journal is nine tenths of the screen's height, so that it keeps
+  one size from tab to tab. On a 2560×1440 or 3440×1440 monitor that made a column 900 by
+  1,296px, taller than any classic window, with the first page ending about 300px above the
+  foot.
+- **After:** the window stops at 1,000px tall and stands in the middle of the screen. Up to a
+  1080p screen nothing changes (810px at 1440×900, 972px at 1920×1080).
+- **Seen:** the journal's first page at 2560×1440 and 3440×1440 on the dev server: the page
+  fills the window to its "About these stories" note, and longer tabs scroll inside as before.
+  No monitor of that size was at hand; these are browser windows of that size at one device
+  pixel per CSS pixel.
+- **Test:** `tests/e2e/window-clearance.spec.ts` "the journal keeps one size from tab to tab
+  and stops growing on a tall monitor" walks the five tabs at four screen sizes. It fails on
+  the old stylesheet (1,296px at 1440p).
+
 ## The side panels are stone, and a phone's Emotes cover the quest card whole · 2026-12-19
 
 - **Before:** the Emotes, Music and Rest panels let the pointer through wherever they had no

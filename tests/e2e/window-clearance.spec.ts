@@ -35,3 +35,42 @@ test('windows keep clear of the minimap and its orbs in the desktop frame', asyn
     await expect(page.locator('#overlay .panel')).toHaveCount(0);
   }
 });
+
+/**
+ * The journal keeps one size from tab to tab, nine tenths of the screen's height. On a 1440p
+ * monitor that was a column 1,296px tall, its first page ending 300px above the foot.
+ */
+test('the journal keeps one size from tab to tab and stops growing on a tall monitor', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  await ready(page);
+  await dismiss(page);
+  for (const [width, height, tall] of [
+    [1440, 900, 810],
+    [1920, 1080, 972],
+    [2560, 1440, 1000],
+    [3440, 1440, 1000],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.locator('.toolbar [data-action="journal"]').click();
+    const tabs = page.locator('#overlay .journal-categories button');
+    await expect(tabs).toHaveCount(5);
+    const sizes = [];
+    for (let index = 0; index < 5; index++) {
+      await tabs.nth(index).click();
+      await expect(tabs.nth(index)).toHaveAttribute('aria-pressed', 'true');
+      const panel = await box(page, '#overlay .panel');
+      sizes.push([panel.width, panel.height].map(Math.round));
+      // It stands in the middle of the screen's height, a little above for the tab row.
+      expect(
+        Math.abs(panel.y + panel.height / 2 - height / 2),
+        `${width}×${height}`,
+      ).toBeLessThanOrEqual(24);
+    }
+    expect(sizes, `${width}×${height}`).toEqual(Array(5).fill([900, tall]));
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
