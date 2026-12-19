@@ -273,7 +273,7 @@ test('unavailable browser storage stays explicit and still allows portable expor
   await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
   const exported = await exportCurrent(page);
   expect(JSON.parse(exported.toString()).version).toBe(11);
-  await expect(page.locator('.settings-note')).toContainText('last only this session');
+  await expect(page.locator('.settings-note').first()).toContainText('last only this session');
 });
 
 test('the shoreline preparation tray works with keyboard and touch without a reading panel', async ({
