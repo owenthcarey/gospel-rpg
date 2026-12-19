@@ -92,11 +92,15 @@ test('on a narrow screen the open Emotes panel covers the quest card whole', asy
       reach: [],
       inside: true,
     });
-    for (const button of await panel.getByRole('button').all()) {
-      const box = (await button.boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-    }
+    // Every gesture is a full finger's target (measured in one pass: a slow runner pays for
+    // each question asked of the page).
+    const small = await panel.evaluate(
+      (node) =>
+        [...node.querySelectorAll('button')]
+          .map((button) => button.getBoundingClientRect())
+          .filter((box) => box.width < 44 || box.height < 44).length,
+    );
+    expect(small, `${viewport.width}×${viewport.height}`).toBe(0);
   }
   // Held wide, a phone's card is a narrow column the panel does not reach.
   await page.setViewportSize({ width: 667, height: 375 });
@@ -162,11 +166,14 @@ test('what an open Emotes panel lies over steps away whole, and a wide phone sho
         await panel.evaluate((node) => node.scrollHeight - node.clientHeight),
         `${width}×${height}`,
       ).toBeLessThanOrEqual(1);
-      for (const button of await panel.getByRole('button').all()) {
-        const box = (await button.boundingBox())!;
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.y + box.height).toBeLessThanOrEqual(height);
-      }
+      const amiss = await panel.evaluate(
+        (node, tall) =>
+          [...node.querySelectorAll('button')]
+            .map((button) => button.getBoundingClientRect())
+            .filter((box) => box.width < 44 || box.bottom > tall).length,
+        height,
+      );
+      expect(amiss, `${width}×${height}`).toBe(0);
     }
     await tab.click();
     await expect(panel).toBeHidden();
