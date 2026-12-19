@@ -39,6 +39,10 @@ async function stop(server: ChildProcess): Promise<void> {
 }
 
 test('once visited, the game opens and plays with its server gone', async ({ page }) => {
+  // The first place loads while the worker is still installing beside it. A slow hosted
+  // Firefox took more than the usual half minute over that (run 50473295332), so this start
+  // is given longer than a start with nothing else going on.
+  test.setTimeout(240_000);
   const server = await serve();
   try {
     await page.goto(ADDRESS);
@@ -46,7 +50,7 @@ test('once visited, the game opens and plays with its server gone', async ({ pag
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
     const canvas = page.locator('#game-canvas');
-    await expect(canvas).toHaveAttribute('data-region', 'capernaum');
+    await expect(canvas).toHaveAttribute('data-region', 'capernaum', { timeout: 90_000 });
     // A while into a journey the game asks for the rest of itself; here, at once.
     const whole = await page.evaluate(
       () =>
@@ -67,7 +71,7 @@ test('once visited, the game opens and plays with its server gone', async ({ pag
     await page.reload();
     await expect(page.getByRole('button', { name: 'Continue your journey' })).toBeVisible();
     await page.getByRole('button', { name: 'Continue your journey' }).click();
-    await expect(canvas).toHaveAttribute('data-region', 'capernaum');
+    await expect(canvas).toHaveAttribute('data-region', 'capernaum', { timeout: 60_000 });
     await expect(page.locator('#quest-card')).toContainText('A place by the water');
     // Places not yet visited are there too.
     const kept = await page.evaluate(async () => {
