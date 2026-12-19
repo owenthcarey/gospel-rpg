@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Home, End and Tab work in every Choose Option menu · 2026-12-19
+
+- **Before:** the game has two Choose Option menus. The world's (right-click on the ground, a
+  person, a place) took Home and End to its first and last line and closed on Tab. The other
+  (the compass, the run and map orbs, things in the satchel) ignored Home and End, and Tab
+  walked out of it: opened with the menu key on the run orb, two presses of Tab left focus on
+  the game's title with the menu still standing open behind it.
+- **After:** both answer the same keys. Home and End go to the first and last line; Tab and
+  Shift+Tab put the menu away and go on from the control that raised it.
+- **Seen:** on the dev server at 1440×900 with the menu key on the run orb and the compass:
+  before, End and Home left focus where it was and Tab ×2 left the menu open with focus
+  outside it; after, End went to Cancel and Home to the first line, Tab closed the menu and
+  went on to the camera's buttons, Shift+Tab closed it and stepped back to the map button.
+  Not tried on a thing in the satchel by hand (the satchel's own spec passes).
+- **Test:** `tests/e2e/compass-menu.spec.ts` "Home, End and Tab work in the compass menu as
+  they do in the world's" (desktop project; fails on the previous code at End).
+
 ## Tab goes from a side panel's tab straight into the panel · 2026-12-19
 
 - **Before:** the Emotes, Music and Rest panels hang under their tabs but are written elsewhere

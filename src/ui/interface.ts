@@ -1701,12 +1701,21 @@ export class Interface {
         event.preventDefault();
         event.stopPropagation();
         close(true);
-      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      } else if (event.key === 'Tab') {
+        // As the world's menu does: Tab puts the menu away and goes on from the control that
+        // raised it, rather than walking the frame with the menu left standing open.
+        close(true);
+      } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
         event.preventDefault();
         event.stopPropagation();
         menu.classList.remove('pointer-opened');
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        entries[(at + step + entries.length) % entries.length]?.focus();
+        const to =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? entries.length - 1
+              : (at + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
+        entries[to]?.focus();
       }
     });
     // The keyboard's menu key can raise the browser's own menu on keyup over ours.

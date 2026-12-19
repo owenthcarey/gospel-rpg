@@ -68,6 +68,56 @@ test('right-clicking the compass offers Look North, East, South and West', async
   expect({ ...after, position: before.position, playTime: before.playTime }).toEqual(before);
 });
 
+test('Home, End and Tab work in the compass menu as they do in the world’s', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The compass menu belongs to the desktop pointer');
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  const compass = page.locator('.minimap-compass');
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  const entry = (name: string) => menu.getByRole('menuitem', { name, exact: true });
+  await compass.focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(entry('Look North')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(entry('Cancel')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(entry('Look North')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(entry('Look South')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(entry('Look North')).toBeFocused();
+  // Tab puts the menu away and goes on from the compass, not round the frame under an open menu.
+  const next = await compass.evaluate((node) => {
+    const stops = [
+      ...document.querySelectorAll<HTMLElement>('button, canvas[tabindex="0"]'),
+    ].filter(
+      (stop) =>
+        stop.tabIndex >= 0 && stop.getClientRects().length > 0 && !stop.closest('[role="menu"]'),
+    );
+    const after = stops[stops.indexOf(node as HTMLElement) + 1];
+    return after?.className ?? null;
+  });
+  await page.keyboard.press('Tab');
+  await expect(menu).toHaveCount(0);
+  await expect(compass).not.toBeFocused();
+  expect(
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.className ?? null),
+  ).toBe(next);
+  // And back the other way: Shift+Tab closes it and steps back from the compass.
+  await compass.focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(menu).toHaveCount(0);
+  await expect(compass).not.toBeFocused();
+  await expect(page.locator('#game-canvas')).not.toBeFocused();
+});
+
 test('the run orb and map orb answer a right-click with their own action', async ({
   page,
   isMobile,
