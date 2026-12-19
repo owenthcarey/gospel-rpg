@@ -410,6 +410,30 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The walking keys are the same four keys on every keyboard · 2026-12-18
+
+- **Before:** every key was read by the letter printed on it. On a French keyboard the four
+  keys under the left hand (printed Z Q S D) walked back and right only: forward was W on
+  the bottom row, left was the key that should turn the camera. A Russian, Greek or Hebrew
+  keyboard, which prints no W, A, S, D, E, J, I or M, could not walk by letter keys, interact
+  with E or open the journal, satchel or map by key at all. On a French digit row, which
+  types & é " unshifted, a neighbor's numbered replies could not be chosen by number.
+- **After:** `game/keys.ts` reads each press. W A S D and Q, E, R answer by where the key
+  sits; a cluster letter printed elsewhere is no walking key. J, I and M answer to the
+  printed letter, or to the place where no Latin letter is printed. An unshifted digit-row
+  key answers by its number. English keyboards behave exactly as before, and a press that
+  does not say where its key sits is taken at its letter. Where the browser reports the
+  layout (Chromium), the hints, the controls list, the boat's steering note and the world's
+  accessible label name the keys as printed: Z Q S D, with A to rotate.
+- **Seen in the browser:** presses sent as a French and a Russian keyboard send them walked,
+  stopped on release, opened the journal and map, and answered Simon by `&`; with a French
+  layout map the hint card read Z Q S D.
+- **Test:** `tests/unit/keys.test.ts` (seven cases: English, French, digit row, Russian and
+  Greek, Dvorak, a press with no place, key caps) and `tests/e2e/keyboard-layouts.spec.ts`
+  (four tests, desktop). The walking and digit tests fail on the old code. No physical
+  non-English keyboard was used; Firefox and Safari do not report the layout, so their hints
+  stay W A S D while the keys still answer by place.
+
 ## A journey open in two tabs is saved from one · 2026-12-18
 
 - **Before:** a device keeps one autosave, and every open tab wrote to it. With the game

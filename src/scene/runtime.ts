@@ -15,6 +15,10 @@ import { isExplorationView, type RegionView } from './regions/types';
 import { sceneAssets, type AssetVisibility } from './assets';
 import { isSoftwareEngine } from './environment/renderer';
 import { renderScale } from './render-scale';
+import { keyCap } from '../game/keys';
+
+/** The walking keys as this keyboard prints them: W, A, S, D on an English one. */
+const walkingKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join(', ');
 
 export interface Diagnostics {
   region: RegionId | null;
@@ -161,8 +165,8 @@ export class GameRuntime {
         definition.mode === 'exploration'
           ? definition.title +
               (state.region === 'galilee-water'
-                ? ' game world. Click to steer; use WASD or arrow keys to steer the boat.'
-                : ' game world. Click to walk; use WASD or arrow keys to move.')
+                ? ` game world. Click to steer; use ${walkingKeys()} or arrow keys to steer the boat.`
+                : ` game world. Click to walk; use ${walkingKeys()} or arrow keys to move.`)
           : 'A narrated Gospel scene. Use the scene controls to read and continue.',
       );
     } catch (error) {

@@ -18,6 +18,7 @@ import {
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
 import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
+import { gameKey } from '../game/keys';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
@@ -589,7 +590,7 @@ export class InteractionFeedback {
             ? buttons.length - 1
             : (current + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
       buttons[index]?.focus();
-    } else if (['j', 'i', 'm', '?', 'f3'].includes(e.key.toLowerCase())) {
+    } else if (['j', 'i', 'm', '?', 'f3'].includes(gameKey(e))) {
       // The regular panel records its return target after this event bubbles.
       // Restore a visible world control before that panel captures the focus bookmark.
       this.close(true);

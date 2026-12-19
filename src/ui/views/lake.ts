@@ -1,3 +1,4 @@
+import { keyCap } from '../../game/keys';
 import { lakePracticalActions } from '../../content/lake/actions';
 import type { GameState } from '../../game/types';
 import type { Berth } from '../../game/lake/types';
@@ -25,6 +26,9 @@ import { gospelControls } from './gospel';
 import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
 import { escapeHtml as esc, icon } from '../icons';
+
+/** The steering keys as this keyboard prints them: WASD on an English one. */
+const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
 
@@ -56,7 +60,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     const boarding = gate.to === 'galilee-water';
     return {
       title: boarding ? 'An ordinary crossing' : gate.name,
-      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? '<span class="pointer-key">Steer with WASD or arrow keys, or click clear water.</span><span class="touch-key">Tap clear water to steer.</span> Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `Menus pause the crossing. Cancel course also stops the boat. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'There is no timer or damage.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
+      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? '<span class="pointer-key">Steer with ' + steeringKeys() + ' or arrow keys, or click clear water.</span><span class="touch-key">Tap clear water to steer.</span> Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `Menus pause the crossing. Cancel course also stops the boat. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'There is no timer or damage.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
     };
   }
   const p = localLakePlaces(s).find((p) => p.id === id);

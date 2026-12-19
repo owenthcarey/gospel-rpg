@@ -10,6 +10,7 @@ import { workCommand } from './ui/views/exploration';
 import './ui/connection.css';
 import { displayRegion, isPresenting } from './game/connection/accounts';
 import { gatewayAsks, routePlan } from './game/connection/routes';
+import { gameKey } from './game/keys';
 import {
   ACCOUNTS,
   HOME_VISITS,
@@ -1249,7 +1250,7 @@ const keydown = (event: KeyboardEvent) => {
     return;
   // Nothing here answers a key once the journey has gone on elsewhere but its one button.
   if (journey.lost) return;
-  const key = event.key.toLowerCase();
+  const key = gameKey(event);
   if (key === 'escape') {
     // Cancel an open native picker while retaining its reading menu and selected control.
     if (

@@ -3,6 +3,7 @@ import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../game/types';
 import { requiresWorldView } from '../game/commands';
+import { gameKey } from '../game/keys';
 export interface ScreenClick {
   x: number;
   y: number;
@@ -43,7 +44,8 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
   const { keys, canvas, scene } = input;
   const gesture = new TapGesture();
   const down = (event: KeyboardEvent) => {
-    const key = event.key.toLowerCase();
+    // Walking answers to where a key sits, so it is the same on every keyboard.
+    const key = gameKey(event);
     if (
       input.paused() ||
       event.defaultPrevented ||
@@ -88,7 +90,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     }
     if (key === 'r' && !event.repeat) input.resetCamera();
   };
-  const up = (event: KeyboardEvent) => keys.delete(event.key.toLowerCase());
+  const up = (event: KeyboardEvent) => keys.delete(gameKey(event));
   const clear = () => {
     keys.clear();
     gesture.clear();
