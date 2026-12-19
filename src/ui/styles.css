@@ -2407,6 +2407,9 @@ kbd {
 }
 .loading-error h1 {
   font-size: 36px !important;
+  /* Two lines on a phone: a line's worth of room, and space before what it says. */
+  line-height: 1.1 !important;
+  margin: 14px 0 18px !important;
 }
 .loading-error p {
   font:

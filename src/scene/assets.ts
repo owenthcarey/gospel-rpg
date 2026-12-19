@@ -8,6 +8,7 @@ import '@babylonjs/loaders/glTF/2.0/glTFLoader';
 import '@babylonjs/loaders/glTF/glTFFileLoader';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
+import { ToldError, unloaded } from '../game/told';
 import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
@@ -74,10 +75,7 @@ export class AssetLibrary {
     );
     const rejected = results.find((result) => result.status === 'rejected');
     if (rejected?.status === 'rejected') {
-      throw new Error(
-        'The region could not load its models. Check your connection, then try again.',
-        { cause: rejected.reason },
-      );
+      throw new ToldError(unloaded(), { cause: rejected.reason });
     }
     if (this.disposed) throw new Error('Region loading was cancelled.');
     this.scene.metadata = { ...this.scene.metadata, assetInventory: [...this.containers.keys()] };

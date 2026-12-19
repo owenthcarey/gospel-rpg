@@ -1,3 +1,4 @@
+import { ToldError } from '../game/told';
 import { presentationState } from '../game/connection/accounts';
 import type { RunState } from '../game/run';
 import { StormRegion } from './regions/storm';
@@ -65,8 +66,8 @@ export class GameRuntime {
     );
     if (this.engine.webGLVersion < 2) {
       this.engine.dispose();
-      throw new Error(
-        'The Way needs WebGL 2. Please use a current browser with hardware acceleration enabled.',
+      throw new ToldError(
+        'The Way needs WebGL 2 to draw its world. Use a current browser with hardware acceleration turned on.',
       );
     }
     this.engine.renderEvenInBackground = false;

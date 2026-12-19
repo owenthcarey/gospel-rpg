@@ -58,6 +58,7 @@ import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
 import { JourneyClaim } from './persistence/claim';
 import { StayAwake } from './ui/awake';
 import { savesKeeper } from './persistence/keep';
+import { ToldError, told } from './game/told';
 import { KeptOffline } from './persistence/offline';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
@@ -272,7 +273,7 @@ async function playOpening(replay = false, veiled = false): Promise<void> {
 }
 function reportError(error: unknown): void {
   console.error(error);
-  ui.toast(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+  ui.toast(told(error));
 }
 function clearWorking(): void {
   working = undefined;
@@ -377,7 +378,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
       storageWarned = true;
     }
     console.error('Save failed', error);
-    if (notify) throw new Error('The save could not be written. Try exporting a file instead.');
+    if (notify) throw new ToldError('The save could not be written. Try exporting a file instead.');
   });
 }
 function performInteraction(motion?: ActionMotion, target?: string): void {
@@ -565,7 +566,7 @@ async function updateSetting(key: keyof Settings, value: string | boolean): Prom
 }
 async function loadFile(file: File): Promise<void> {
   if (file.size > MAX_SAVE_BYTES)
-    throw new Error('This file is too large. Choose a journey save smaller than 128 KB.');
+    throw new ToldError('This file is too large. Choose a journey save smaller than 128 KB.');
   const save = importSave(await file.text());
   await begin(save.state);
   ui.toast(
@@ -1463,8 +1464,13 @@ void boot().catch((error) => {
   console.error('Could not start The Way', error);
   world?.dispose();
   world = undefined;
-  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(error instanceof Error ? error.message : 'The village could not be loaded.')}</p><p>Check your connection and use a current browser with WebGL 2 enabled, then try again. Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
-  loading.querySelector('#retry')?.addEventListener('click', () => window.location.reload());
+  // An error written for the player says what to do; any other gets the plain advice.
+  const known = error instanceof ToldError;
+  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(known ? error.message : 'The village could not be loaded.')}</p><p>${known ? '' : 'Check your connection and use a current browser, then try again. '}Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
+  const retry = loading.querySelector<HTMLButtonElement>('#retry');
+  retry?.addEventListener('click', () => window.location.reload());
+  // The only thing to do here: Enter tries again.
+  retry?.focus();
 });
 
 if (import.meta.hot)

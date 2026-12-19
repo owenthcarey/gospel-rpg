@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Failures are told in the player's words · 2026-12-18
+
+- **Before:** whatever was thrown was shown as thrown. A place that failed to load said
+  "The region could not load its models", and any other error (a browser's own, or a
+  broken assumption in the code) put its developer's message in the notice box. The page
+  shown when the browser cannot draw the world said what was needed twice, and told a
+  player whose connection was fine to check it.
+- **After:** `game/told.ts` marks the errors written for the player (`ToldError`; a save
+  file's faults are one kind). Only those are shown as they are; anything else is logged
+  and the notice says "Something went wrong. Please try again." A place that fails to load
+  says "This part of Galilee could not load. Check your connection, then try again.", or,
+  when the browser says there is no connection, that there is none and to connect. The
+  pause page says the one thing once, keeps "Existing saves stay on this device.", gives
+  its two-line heading room on a phone, and puts focus on Try again.
+- **Seen in the browser:** the pause page with WebGL 2 withheld, desktop and phone, before
+  and after; the no-connection notice on the title on both. Not seen: a real device
+  without WebGL 2, or an unexpected error arising in play (that path is unit-tested).
+- **Test:** `tests/unit/told.test.ts` (four cases), `tests/e2e/pause-page.spec.ts` (both
+  projects) and a no-connection step in the failed-lake case of
+  `tests/e2e/episode.spec.ts`. All three assert wording the old code did not have.
+
 ## The game opens without a connection · 2026-12-18
 
 - **Before:** nothing of the game was kept on the device. Added to a home screen it opens

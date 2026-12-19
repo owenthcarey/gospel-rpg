@@ -173,6 +173,14 @@ test('a failed lake asset load leaves the shoreline playable and permits retry',
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await expect(page.locator('.dialogue-box')).toBeVisible();
   await page.unroute('**/net_cast.glb');
+  // With no connection at all, the notice says so rather than asking the player to check.
+  await page.context().setOffline(true);
+  await choose(page, 'Witness the account');
+  await expect(page.locator('#toast')).toContainText(
+    'There is no connection, and this part of Galilee could not load without one.',
+  );
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
+  await page.context().setOffline(false);
   await enterLake(page);
 });
 

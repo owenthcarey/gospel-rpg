@@ -1,4 +1,5 @@
 import { newHarbor } from '../game/harbor/types';
+import { ToldError } from '../game/told';
 import { parseHarbor } from './harbor';
 import { harborJournalIds } from '../game/harbor/progress';
 import { parseConnection } from './connection';
@@ -34,7 +35,7 @@ export interface SaveFile {
   savedAt: string;
   state: GameState;
 }
-export class SaveError extends Error {
+export class SaveError extends ToldError {
   override name = 'SaveError';
 }
 const record = (value: unknown): value is Record<string, unknown> =>
