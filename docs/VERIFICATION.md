@@ -472,6 +472,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   under a picture's name came back as left while a request the worker does not handle
   failed (so the network really was cut). Not seen: an installed home-screen window on a
   real phone, or a deployment replacing an older one in the field.
+- **In Firefox and WebKit:** the Chromium cases cut the network with the browser's own
+  switch, which Playwright's WebKit cannot reload under. `tests/compat/offline.spec.ts`
+  instead serves the build from a second server and stops it: in both browsers the reload
+  showed the title, the journey resumed, and all 122 models answered from the device. The
+  same check passed in Chromium when run by hand.
 - **Test:** `tests/unit/offline-worker.test.ts` (thirteen cases, the written worker run in a
   stand-in scope: install, takeover, network first, fallback on failure, bad answer and
   silence, a sign-in page under a model's name, fill), `tests/unit/offline.test.ts` (six, the page's side) and
