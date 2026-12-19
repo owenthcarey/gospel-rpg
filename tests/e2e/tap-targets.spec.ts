@@ -1,0 +1,79 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { importSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
+
+/** Controls in the open window, or the frame when none is open, that a finger would find too
+ *  small: shown, enabled, on screen, and under 44px either way. */
+const tooSmall = (page: Page) =>
+  page.evaluate(() => {
+    const small: string[] = [];
+    for (const control of document.querySelectorAll<HTMLElement>(
+      '#ui button, #ui a[href], #ui select, #ui summary',
+    )) {
+      if (
+        !control.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ||
+        control.closest('[inert]') ||
+        (control as HTMLButtonElement).disabled
+      )
+        continue;
+      const box = control.getBoundingClientRect();
+      if (box.width === 0 || box.bottom <= 0 || box.top >= innerHeight) continue;
+      if (box.width < 43.5 || box.height < 43.5)
+        small.push(
+          `${(control.getAttribute('aria-label') ?? control.textContent ?? '').trim().slice(0, 30)} ${Math.round(box.width)}x${Math.round(box.height)}`,
+        );
+    }
+    return small;
+  });
+
+test('what a finger presses is 44px, upright and held wide', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch screens');
+  test.slow();
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+  ] as const) {
+    const at = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    // The frame, with someone within reach: the nearby action stood at 42px.
+    const nearby = page.locator('#nearby-action');
+    await expect(nearby, at).toBeVisible();
+    expect(await tooSmall(page), `${at} frame`).toEqual([]);
+
+    // The journal's tabs and the story filters stood at 40px on a phone held wide.
+    await page.locator('.toolbar [data-action="journal"]').click();
+    const stories = page.locator(
+      '#overlay .journal-categories > [data-action="journal-category"][data-value="stories"]',
+    );
+    await stories.click();
+    await expect(stories).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#overlay [data-action="journal-status"]').first()).toBeVisible();
+    expect(await tooSmall(page), `${at} journal`).toEqual([]);
+    await dismiss(page);
+
+    // The map's tabs likewise, and the way to a place on the journey map stood at 40px.
+    await page.locator('.toolbar [data-action="map"]').click();
+    await expect(page.locator('#overlay [data-action="local-map"]')).toBeVisible();
+    expect(await tooSmall(page), `${at} map`).toEqual([]);
+    await page.locator('#overlay [data-action="journey-map"]').click();
+    await expect(page.locator('#overlay .journey-destination > button').first()).toBeVisible();
+    expect(await tooSmall(page), `${at} journey map`).toEqual([]);
+    await dismiss(page);
+
+    // A neighbour's greeting ends in one answer, the prompt that continues: it stood at 42px.
+    await nearby.click();
+    const answer = page.locator('#overlay .context-actions button').first();
+    await expect(answer, at).toBeVisible();
+    expect(await tooSmall(page), `${at} conversation`).toEqual([]);
+    await dismiss(page);
+    await expect(page.locator('#overlay > *')).toHaveCount(0);
+  }
+});

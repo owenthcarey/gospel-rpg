@@ -410,6 +410,25 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What a finger presses is 44 px, upright and held wide · 2026-12-19
+
+- **Before:** four kinds of control stood under the 44 px the touch layout keeps everywhere
+  else. The nearby action ("Talk to Leah") was 42 px on every phone: its 44 px rule is read
+  before the sheet that sets 42 px. The journal's tabs, the story filters and the map's tabs
+  were 40 px on a phone held wide (844×390), where the 44 px rule stopped at 699 px of width.
+  The way to a place on the journey map was 40 px, and a neighbour's answers, with the lone
+  "Tap here to continue", were 42 px.
+- **After:** each is 44 px on a narrow screen, a short one, or any screen a finger works. The
+  desktop frame with a mouse keeps its sizes.
+- **Seen:** on the dev server with a touch phone emulated at 390×844 and 844×390, a sweep
+  listing every shown, enabled control under 44 px in the frame, the steps, Emotes, each
+  journal tab, an opened story, the satchel, both maps, settings, messages, help and a
+  conversation: before, the controls above; after, none, on three saves (Galilee complete,
+  the road investigation, carrying bread). The settings checkboxes are 24 px boxes inside
+  56 px labels and were left as they are. Not tried on a real phone.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "what a finger presses is 44px, upright and held
+  wide" (phone project; fails on the previous styles at the nearby action).
+
 ## What is within reach rises above an open side panel clear of the camera's buttons · 2026-12-19
 
 - **Before:** on the classic frame under 1320 px wide, what is within reach rises above an

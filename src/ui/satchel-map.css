@@ -501,6 +501,12 @@
   min-height: 40px;
   margin: 3px 0 0;
 }
+/* The way to a place on the journey map is 44px wherever a finger asks for it. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .journey-destination > button {
+    min-height: 44px;
+  }
+}
 :root .journey-companion {
   margin-top: 17px;
 }

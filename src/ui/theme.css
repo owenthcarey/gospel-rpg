@@ -507,6 +507,13 @@
   font-weight: 700;
   text-shadow: 1px 1px #21170b;
 }
+/* A finger needs 44px. The phone's own rule (episode.css) is read before this sheet, so the
+   42px above undid it; the size is given again here, for every screen a finger works. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .nearby-action {
+    min-height: 44px;
+  }
+}
 :root .nearby-action:hover {
   /* Lighter than at rest, while its yellow still reads at 5:1. */
   background: #725a38;

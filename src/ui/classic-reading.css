@@ -33,6 +33,13 @@
     flex-basis: 0;
   }
 }
+/* A window's tabs are 44px wherever a finger works them: a phone held wide is wider than the
+   699px the narrow layout below stops at, and its tabs stood at the desktop's 40px. */
+@media (max-height: 540px), (pointer: coarse) {
+  :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
+    min-height: 44px;
+  }
+}
 :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button:hover {
   color: #fff0ba;
   background-color: #5d472c;
@@ -376,6 +383,12 @@
 :root .conversation-context .context-actions:not(:has(> :nth-child(2))) button {
   justify-content: center;
   text-align: center;
+}
+/* An answer is 44px wherever a finger gives it; the 42px above undid the windows' own rule. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .conversation-context .context-actions button {
+    min-height: 44px;
+  }
 }
 :root .conversation-context .context-actions button:hover,
 :root .conversation-context .context-actions button:focus-visible {
