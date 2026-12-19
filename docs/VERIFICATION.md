@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tab goes from a side panel's tab straight into the panel · 2026-12-19
+
+- **Before:** the Emotes, Music and Rest panels hang under their tabs but are written elsewhere
+  in the page. A keyboard player who opened one with Enter and pressed Tab went on to the
+  other tabs, the quest card and every name in the world first: 14 presses to the first
+  gesture at 1440×900, 13 to the first tune, 12 to Rest for now, 6 to 10 on smaller screens.
+- **After:** while a side panel is open, Tab reads it as standing straight after its tab. One
+  press enters it, Shift+Tab comes back to the tab, Tab from its last control goes on to the
+  next tab, and the panel is passed over where the page wrote it. Closed, the page's order
+  is untouched.
+- **Seen:** on the dev server at 1440×900, 900×600, 390×844 and 844×390: one press from each
+  tab the size shows into its panel, all 14 gestures, 9 tunes and the Rest button visited in
+  order with a focus ring, none clipped or covered, then on to the next tab; Escape closing
+  the panel with focus back on its tab. Not tried with a screen reader.
+- **Test:** `tests/unit/under-side.test.ts` (the order, both ways, both ends) and
+  `tests/e2e/emotes.spec.ts` "Tab goes from a side panel's tab straight into the panel, and
+  on to what follows the tab"; the browser test fails on the previous code at its first Tab.
+
 ## A scene's reading steps away from a side panel opened in its place · 2026-12-19
 
 - **Before:** a Gospel scene leaves the frame's tabs in use. On the desktop frame and on a

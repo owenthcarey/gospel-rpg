@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liesOver } from '../../src/ui/under-side';
+import { liesOver, sideTabStop } from '../../src/ui/under-side';
 
 const box = (left: number, top: number, width: number, height: number) => ({
   left,
@@ -26,5 +26,45 @@ describe('what an open side panel lies over', () => {
     expect(liesOver(undefined, box(484, 246, 144, 216))).toBe(false);
     expect(liesOver(box(0, 0, 0, 0), box(484, 246, 144, 216))).toBe(false);
     expect(liesOver(panel, box(0, 0, 0, 0))).toBe(false);
+  });
+});
+
+describe('where Tab goes while a side panel is open', () => {
+  // The page's own order: three tabs, the quest, two names in the world, the panel, the map.
+  const order = ['emotes', 'music', 'settings', 'quest', 'neri', 'leah', 'wave', 'bow', 'map'];
+  const inPanel = (stop: string) => stop === 'wave' || stop === 'bow';
+  const next = (active: string, back = false) =>
+    sideTabStop(order, 'emotes', inPanel, active, back);
+  it('enters the panel from its tab and comes back to the tab', () => {
+    expect(next('emotes')).toBe('wave');
+    expect(next('wave', true)).toBe('emotes');
+  });
+  it('leaves the panel for what follows the tab, and returns from there to its last control', () => {
+    expect(next('bow')).toBe('music');
+    expect(next('music', true)).toBe('bow');
+  });
+  it('passes over the panel where the page wrote it', () => {
+    expect(next('leah')).toBe('map');
+    expect(next('map', true)).toBe('leah');
+  });
+  it('leaves the browser to move wherever the page’s order already agrees', () => {
+    expect(next('wave')).toBeUndefined();
+    expect(next('bow', true)).toBeUndefined();
+    expect(next('music')).toBeUndefined();
+    expect(next('quest', true)).toBeUndefined();
+    expect(next('map')).toBeUndefined();
+    expect(next('emotes', true)).toBeUndefined();
+  });
+  it('goes round rather than into the panel twice when the page ends on it', () => {
+    const ending = ['canvas', 'emotes', 'quest', 'wave', 'bow'];
+    expect(sideTabStop(ending, 'emotes', inPanel, 'quest', false)).toBe('canvas');
+    expect(sideTabStop(['wave', 'bow', 'emotes', 'quest'], 'emotes', inPanel, 'emotes', true)).toBe(
+      'quest',
+    );
+  });
+  it('does nothing for an empty panel, a missing tab, or focus outside the order', () => {
+    expect(sideTabStop(order, 'emotes', () => false, 'emotes', false)).toBeUndefined();
+    expect(sideTabStop(order, 'rest', inPanel, 'emotes', false)).toBeUndefined();
+    expect(next('heading')).toBeUndefined();
   });
 });

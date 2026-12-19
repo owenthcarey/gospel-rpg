@@ -400,6 +400,71 @@ test('a notice the Emotes panel would cover stands at the panel’s foot, and ke
  * when the plaque went up. A side panel opened in that time was not counted: on a phone the
  * plaque lay over the lower gestures until it faded.
  */
+test('Tab goes from a side panel’s tab straight into the panel, and on to what follows the tab', async ({
+  page,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  const gestures = panel.getByRole('button');
+  // What follows the Emotes tab in the page: the next tab along, whichever this screen shows.
+  const following = await tab.evaluate((node) => {
+    const stops = [...document.querySelectorAll<HTMLElement>('.toolbar button')].filter(
+      (stop) => stop.getClientRects().length > 0,
+    );
+    return stops[stops.indexOf(node as HTMLElement) + 1]?.dataset.action ?? null;
+  });
+  expect(following).not.toBeNull();
+  const after = page.locator(`.toolbar [data-action="${following}"]`);
+
+  await tab.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await expect(tab).toBeFocused();
+  // One press reaches the panel that just opened, not the other tabs, the quest and every name
+  // in the world before it.
+  await page.keyboard.press('Tab');
+  await expect(gestures.first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(tab).toBeFocused();
+
+  // From the panel's last gesture Tab carries on along the tabs, and comes back the same way.
+  await gestures.last().focus();
+  await page.keyboard.press('Tab');
+  await expect(after).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(gestures.last()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(gestures.nth(12)).toBeFocused();
+
+  // Going on from the tabs right round the page to the tab again, the panel is not walked a
+  // second time where the page wrote it.
+  await after.focus();
+  let walkedAgain = false;
+  let round = false;
+  for (let press = 0; press < 80 && !round; press++) {
+    await page.keyboard.press('Tab');
+    const at = await page.evaluate(() => {
+      const active = document.activeElement as HTMLElement | null;
+      return { inPanel: !!active?.closest('#emote-panel'), action: active?.dataset.action };
+    });
+    round = at.action === 'emotes';
+    walkedAgain ||= at.inPanel;
+  }
+  expect(round).toBe(true);
+  expect(walkedAgain).toBe(false);
+
+  // Closed, the page's own order stands: Tab from the tab goes to the tab after it.
+  await tab.focus();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(tab).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(after).toBeFocused();
+});
+
 test('a side panel opened under the arrival plaque moves the plaque clear', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // The plaque lasts 4.6 seconds; held longer here, a slow runner still finds it standing.

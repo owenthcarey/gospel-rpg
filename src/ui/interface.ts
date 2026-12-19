@@ -5,7 +5,7 @@ import { audioSettings, musicPanel, volumePercent } from './views/audio';
 import { journeyOverview, workSurface } from './views/exploration';
 import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
-import { trapFocus, restoreFocus, focusLost } from './focus';
+import { trapFocus, restoreFocus, focusLost, focusableElements } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
 import type { WorkRect } from '../scene/work';
@@ -144,7 +144,7 @@ import { suggestStory } from '../content/exploration/suggestions';
 import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
-import { liesOver } from './under-side';
+import { liesOver, sideTabStop } from './under-side';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
 import { restAtFoot } from './notice-rest';
@@ -728,7 +728,15 @@ export class Interface {
       if (this.panel && this.panel !== 'work') {
         trapFocus(e, this.overlay);
         if (e.key === 'Tab') this.revealReadingFocus();
-      }
+      } else if (
+        side &&
+        e.key === 'Tab' &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        !this.root.inert
+      )
+        this.tabThroughSide(e, side);
     };
     this.onPointer = () => this.completeReveal();
     // A neighbor's speech leaves the world in sight and the camera in reach, so a press beside
@@ -1980,6 +1988,24 @@ export class Interface {
     music: { panel: '#music-panel', tab: 'music' },
     rest: { panel: '#logout-panel', tab: 'logout-panel' },
   } as const;
+  /** Tab reads an open side panel as standing straight after its tab (see sideTabStop). */
+  private tabThroughSide(e: KeyboardEvent, name: keyof typeof Interface.SIDE_PANELS): void {
+    const { panel: selector, tab: action } = Interface.SIDE_PANELS[name];
+    const panel = this.root.querySelector<HTMLElement>(selector);
+    const tab = this.root.querySelector<HTMLElement>(`.toolbar [data-action="${action}"]`);
+    const active = document.activeElement;
+    if (!panel || !tab || !(active instanceof HTMLElement)) return;
+    const next = sideTabStop(
+      focusableElements(document.body).filter((stop) => stop.tabIndex >= 0),
+      tab,
+      (stop) => panel.contains(stop),
+      active,
+      e.shiftKey,
+    );
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  }
   private sideOpen(name: keyof typeof Interface.SIDE_PANELS): boolean {
     return !this.root.querySelector<HTMLElement>(Interface.SIDE_PANELS[name].panel)?.hidden;
   }
