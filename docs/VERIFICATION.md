@@ -421,8 +421,10 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   imported file, or Continue after resting at the title), the chatbox, Messages and the unread
   count begin again, as a new login's do. The first journey of a session keeps anything said
   before it began.
-- **Seen:** on the dev server, six fixture saves imported one after another each opened on
-  "Welcome to The Way." and its own "Your imported journey is ready" line only.
+- **Seen:** on the dev server, three fixture saves (the road, the cove, the way home) imported
+  one after another over a new journey: each chatbox read "Welcome to The Way." and its own
+  "Your imported journey is ready" line only. Loading a slot and resting at the title were not
+  tried by hand; they take the same path through the code.
 - **Test:** `tests/unit/messages.test.ts`, and `tests/e2e/messages.spec.ts` "a journey that
   replaces another starts its chat and Messages afresh". The browser test fails on the old
   code, which kept three lines of the replaced journey.
