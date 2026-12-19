@@ -418,7 +418,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   were 40 px on a phone held wide (844×390), where the 44 px rule stopped at 699 px of width.
   The way to a place on the journey map was 40 px, and a neighbour's answers, with the lone
   "Tap here to continue", were 42 px. On a tablet (768×1024) a story's buttons in the journal
-  (Open story, Track this story, Follow the path) were 42 px.
+  (Open story, Track this story, Follow the path) were 42 px, and so was the quest card's way
+  back to another story.
 - **After:** each is 44 px on a narrow screen, a short one, or any screen a finger works. The
   desktop frame with a mouse keeps its sizes.
 - **Seen:** on the dev server with a touch phone emulated at 390×844 and 844×390, a sweep
@@ -430,7 +431,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   left as they are. Not tried on a real phone or tablet.
 - **Test:** `tests/e2e/tap-targets.spec.ts` "what a finger presses is 44px on a phone, upright
   and held wide, and on a tablet" (phone project; fails on the previous styles at the nearby
-  action, and at the story's buttons before the second fix).
+  action, and at the story's buttons before the second fix) and "the quest card's way back to
+  another story is 44px on a tablet" (fails on the previous styles at 242×42; that one was
+  found by random play with the same check).
 
 ## What is within reach rises above an open side panel clear of the camera's buttons · 2026-12-19
 

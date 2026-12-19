@@ -83,3 +83,30 @@ test('what a finger presses is 44px on a phone, upright and held wide, and on a 
     await expect(page.locator('#overlay > *')).toHaveCount(0);
   }
 });
+
+test('the quest card’s way back to another story is 44px on a tablet', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Touch screens');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v3-complete-village.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  for (const [width, height] of [
+    [768, 1024],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    const shortcut = page.locator('.quest-card .village-shortcut');
+    const toggle = page.locator('.objective-toggle');
+    if (!(await shortcut.isVisible())) await toggle.click();
+    await expect(shortcut).toBeVisible();
+    // One line of text and its rule stood 42px tall, wider than the phone's own layout.
+    expect(await tooSmall(page), `${width}x${height}`).toEqual([]);
+    if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
+  }
+});

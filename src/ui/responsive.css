@@ -181,6 +181,13 @@
     right: 23px;
   }
 }
+/* The quest card's way back to the main story is 44px wherever a finger presses it; on a
+   tablet its one line stood at 42px. */
+@media (max-width: 699px), (pointer: coarse) {
+  :root .village-shortcut {
+    min-height: 44px;
+  }
+}
 @media (max-width: 640px) {
   :root .village-shortcut {
     font-size: 13px;
