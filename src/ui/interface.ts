@@ -171,6 +171,7 @@ export type Panel =
   | 'diagnostics'
   | 'recap'
   | 'replay-library'
+  | 'elsewhere'
   | null;
 export interface UIActions {
   action: (name: string, value?: string) => void;
@@ -3113,6 +3114,16 @@ export class Interface {
       );
   }
   /** Asked from the title, the footer leads back to it; asked from the saves, a button returns there. */
+  /**
+   * The journey was begun or continued in another tab, and is no longer saved from this one.
+   * The window has no close and no Escape: the one way on from here is to load it again.
+   */
+  elsewhere(): void {
+    this.show(
+      'elsewhere',
+      '<div class="panel-backdrop"></div><section class="panel elsewhere-panel" role="alertdialog" aria-modal="true" aria-labelledby="panel-title" aria-describedby="elsewhere-lead"><header class="panel-header"><div><p class="eyebrow">One journey at a time</p><h2 id="panel-title">Continued in another tab</h2></div></header><div class="panel-body"><p id="elsewhere-lead" class="panel-lead guide-lead">This journey was begun or continued in another tab or window, so nothing more is saved from this one. Carry on there, or load the journey here to go on from where it now stands.</p><div class="confirm-actions"><button class="primary-button" data-action="reload">Load it here</button></div></div></section>',
+    );
+  }
   confirmNew(fromTitle = false): void {
     this.show(
       'settings',

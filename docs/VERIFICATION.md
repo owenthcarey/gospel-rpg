@@ -410,6 +410,29 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A journey open in two tabs is saved from one · 2026-12-18
+
+- **Before:** a device keeps one autosave, and every open tab wrote to it. With the game
+  open twice, the older tab saved what it knew each time it was left, paused or closed, over
+  everything done in the newer tab since. Seen directly: a new journey in one tab, a later
+  journey taken up in a second, the first tab's page-hide, and the second tab's next
+  "Continue your journey" opened on the shore of the first tab's journey instead of its own
+  lanes.
+- **After:** the tab a journey is begun, continued, loaded or imported in claims it over a
+  `BroadcastChannel` (`persistence/claim.ts`). A tab that held it before stops saving at
+  once, pauses its world and sound, changes its save line to "Not saved here · open in
+  another tab", and shows a window, "Continued in another tab", with no close and no Escape
+  and one button, "Load it here", which loads the page afresh; continuing there takes the
+  journey from where it now stands and tells the other tab in turn. A tab waiting on its
+  title screen holds nothing and is not disturbed. A browser without the channel plays as
+  before.
+- **Seen in the browser:** two tabs at 1280×800 and on a 412×915 phone; the window sits in
+  the frame's own style over the paused world.
+- **Test:** `tests/unit/claim.test.ts` (five cases with tabs of a pretend browser) and
+  `tests/e2e/two-tabs.spec.ts`, on desktop and phone. On the old code the second tab's
+  journey came back as `capernaum` instead of `capernaum-lanes`. The page-hide in the test is
+  a dispatched event; real tab switching and two separate windows were not driven by hand.
+
 ## A reading sent to a printer comes out as a reading · 2026-12-18
 
 - **Before:** there were no print styles. A transcript printed inside the window's frame

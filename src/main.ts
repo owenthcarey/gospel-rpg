@@ -54,6 +54,7 @@ import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
+import { JourneyClaim } from './persistence/claim';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
@@ -106,6 +107,11 @@ const regionsSeen = new Set<string>();
 
 const ui = new Interface(document.querySelector('#ui')!, {
   action: (name, value) => {
+    // A journey that has gone on in another tab has one way forward here: loading it again.
+    if (journey.lost) {
+      if (name === 'reload') location.reload();
+      return;
+    }
     if (started || ['begin', 'continue', 'confirm-new', 'load-slot'].includes(name)) audio.unlock();
     if (started && ['journal', 'inventory', 'map', 'settings', 'messages'].includes(name))
       audio.play('page');
@@ -113,6 +119,7 @@ const ui = new Interface(document.querySelector('#ui')!, {
     runAction(() => handleAction(name, value, choice));
   },
   setting: (key, value, preview = false) => {
+    if (journey.lost) return;
     if (preview) {
       if (adjustVolume(key, value)) {
         audio.set(settings);
@@ -143,9 +150,25 @@ const ui = new Interface(document.querySelector('#ui')!, {
   presentationLayout: (id, rect, paused) => world?.setConversation(id, rect, paused),
   voice: (text, level, across) => audio.voice(text, level, across),
   importFile: (file) => {
+    if (journey.lost) return;
     audio.unlock();
     runAction(() => loadFile(file));
   },
+});
+// One autosave is kept on a device. The tab a journey was last begun or continued in keeps
+// it; a tab that held it before stops saving, so its closing cannot write an older journey
+// over the newer one, and says where the journey went.
+const journey = new JourneyClaim(() => {
+  menuRequest++;
+  conversation = null;
+  contextId = null;
+  clearWorking();
+  inspectionWork = undefined;
+  audio.pause();
+  ui.setWorldPaused(true);
+  world?.setPaused(true);
+  ui.saveStatus('Not saved here · open in another tab');
+  ui.elsewhere();
 });
 // Interface constructs the root before the connected title announcer is mounted.
 const chapterCard = new ChapterCard(document.querySelector<HTMLElement>('#ui')!);
@@ -313,7 +336,7 @@ function snapshot(): GameState {
   return current;
 }
 function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
-  if (!started) return Promise.resolve();
+  if (!started || journey.lost) return Promise.resolve();
   const current = snapshot();
   const task = saveQueue
     .catch(() => {})
@@ -465,6 +488,7 @@ async function close(restoreOpener = false): Promise<void> {
   else if (!restoreOpener || focusLost()) canvas.focus();
 }
 async function begin(saved?: GameState): Promise<void> {
+  journey.claim();
   await saveQueue.catch(() => {});
   // The first new journey opens with the cold open; automation and returning players skip it.
   const firstJourney = !saved && !settings.openingSeen && !navigator.webdriver;
@@ -1223,6 +1247,8 @@ const keydown = (event: KeyboardEvent) => {
     event.altKey
   )
     return;
+  // Nothing here answers a key once the journey has gone on elsewhere but its one button.
+  if (journey.lost) return;
   const key = event.key.toLowerCase();
   if (key === 'escape') {
     // Cancel an open native picker while retaining its reading menu and selected control.
@@ -1298,6 +1324,7 @@ const keydown = (event: KeyboardEvent) => {
   }
 };
 const visibility = () => {
+  if (journey.lost) return;
   syncPause();
   if (document.hidden) {
     audio.pause();
@@ -1398,6 +1425,7 @@ async function boot(): Promise<void> {
   timer = setInterval(() => {
     if (
       !started ||
+      journey.lost ||
       document.hidden ||
       (ui.panel && ui.panel !== 'work') ||
       regionLoading ||
@@ -1427,6 +1455,7 @@ if (import.meta.hot)
     world?.dispose();
     audio.dispose();
     saves.close();
+    journey.dispose();
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', keydown);
