@@ -803,6 +803,20 @@
   animation: none;
   width: calc(60% - 4px);
 }
+/* With scripts off nothing is being prepared, and a bar that fills for ever says otherwise. Only
+   then are a noscript's contents elements at all: the bar gives way to a plain word on why. */
+:root #loading:has(.loading-noscript) :is(#loading-message, .loading-line) {
+  display: none;
+}
+:root #loading .loading-noscript {
+  order: 2;
+  max-width: 304px;
+  margin: 0;
+  font: 12px/1.5 var(--font-sans);
+  color: #fff;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
 
 /* Story complete: a parchment scroll that unrolls over the world and leaves on its own. */
 :root .story-scroll {

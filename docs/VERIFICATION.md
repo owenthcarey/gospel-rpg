@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A browser with scripts off is told so · 2026-12-18
+
+- **Before:** the loading screen is in the page itself, so it showed with JavaScript off too:
+  the red bar filled again and again over "Preparing the shores of Galilee…", and the one
+  line that said the game needs JavaScript lay behind that screen, never seen.
+- **After:** the line is inside the loading card (`index.html`), and only when it is real
+  (a `noscript`'s contents are elements only with scripts off) the bar and its message give
+  way to it (`#loading:has(.loading-noscript)` in `src/ui/osrs.css`). No inline style or
+  script is used, so a strict content policy leaves it working.
+- **Seen in the browser:** the production build opened with JavaScript disabled at 1280×800.
+  Before: the bar, filling for ever. After: the mark, "The Way", its subtitle, and "The Way
+  needs JavaScript, and a browser with WebGL 2. Turn JavaScript on for this page and load it
+  again." With JavaScript on the loading screen is as it was.
+- **Test:** `tests/e2e/noscript.spec.ts`, on both projects with `javaScriptEnabled: false`.
+  The old page has no such line in the card and fails at the first expectation.
+
 ## A forced palette still shows what is chosen, open, locked and set · 2026-12-18
 
 - **Before:** with the system forcing its own colours (Windows High Contrast, emulated here
