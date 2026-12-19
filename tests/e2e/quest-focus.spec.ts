@@ -211,6 +211,50 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
   expect(await place()).toMatchObject({ inside: true, apart: true });
 });
 
+/**
+ * Held wide, a small phone's closed card gave each of its two links half the card. "Show steps"
+ * stood on two lines in any window under 600px wide, and "Choose a story" beside it at 568px:
+ * a foot three lines deep under a single-line heading. Each now takes the width of its words.
+ */
+test('a small phone held wide keeps each of the quest card’s links on one line', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  for (const viewport of [
+    { width: 568, height: 320 },
+    { width: 576, height: 360 },
+    { width: 640, height: 360 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const card = document.querySelector('.quest-card')!;
+            const lines = (selector: string) => {
+              const range = document.createRange();
+              range.selectNodeContents(card.querySelector(selector)!);
+              const tops = [...range.getClientRects()]
+                .filter((rect) => rect.width > 2)
+                .map((rect) => Math.round(rect.top / 6));
+              return new Set(tops).size;
+            };
+            const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+            return {
+              story: lines('.quest-story-selector'),
+              steps: lines('.objective-toggle'),
+              // Side by side, the toggle still at the far edge under the story count.
+              apart: box('.quest-story-selector').right <= box('.objective-toggle').left,
+              edge: Math.abs(box('.objective-toggle').right - box('.quest-count').right) <= 3,
+            };
+          }),
+        { message: `${viewport.width}×${viewport.height}` },
+      )
+      .toEqual({ story: 1, steps: 1, apart: true, edge: true });
+  }
+});
+
 /** In the smallest desktop frame the open card ran behind the chatbox, its last line unseen. */
 test('an open quest card stops above the chatbox in a short desktop frame', async ({
   page,

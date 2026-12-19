@@ -2130,9 +2130,19 @@
   :root .quest-card .quest-eyebrow {
     flex-wrap: wrap;
   }
+  /* Each of the two links takes the width of its own words, not half the card: halved, "Show
+     steps" stood on two lines in a window under 600px wide, and "Choose a story" beside it in
+     one of 568px, the narrowest that holds the pair. Narrower still, they share the row and
+     wrap as before. */
   :root #ui:not(.scene-mode):not(.working) .quest-card:not(.objective-expanded) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
     column-gap: 8px;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded)
+    > .objective-toggle {
+    padding-inline: 2px;
   }
   :root .quest-card:not(.objective-expanded) > .secondary-button {
     padding-inline: 6px;

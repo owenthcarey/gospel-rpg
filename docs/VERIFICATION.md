@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A small phone held wide keeps the quest card's links on one line · 2026-12-18
+
+- **Before:** in a wide window under 700px and no taller than 420px, the closed quest card
+  gave "Choose a story" and "Show steps" half the card each. Under 600px wide "Show steps"
+  stood on two lines, and at 568 by 320 "Choose a story" did too. A desktop browser zoomed to
+  250% lands in the same layout.
+- **After:** each link takes the width of its own words and the toggle's side padding is 2px
+  there, so the pair share one line down to 568px. Narrower than that they wrap as before.
+- **Seen:** the card at 568 by 320, 576 by 360, 640 by 360 and 699 by 400 on the dev server:
+  one line each, the toggle still at the far edge under the story count.
+- **Test:** a new case in `tests/e2e/quest-focus.spec.ts`, which reads two lines for each
+  link on the old stylesheet.
+
 ## An exported journey is named for the player's own day · 2026-12-18
 
 - **Before:** the exported file took its date from the universal clock. A journey exported at
