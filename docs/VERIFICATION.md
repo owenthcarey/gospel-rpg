@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title card on a phone held sideways · 2026-12-18
+
+- **Before:** at 844×390 the title's closing line ("A quiet adventure · Explore at your
+  own pace") was centred in what Saves & settings left of its row, 70px left of the title,
+  the lead and Begin above it. A returning traveler's card set the recap flush left above
+  Continue with half the card empty beside it, and so ran 460px into a 358px card: Start a
+  new journey, the closing line and Saves & settings were below the fold. Opened, the
+  recap ended "0 unfinished stories."
+- **After:** the closing line sits under the card's centre (an empty column as wide as the
+  button balances it; on the narrowest sideways phones the button keeps its one line and
+  the centring gives way). With a recap, the card is two columns: the recap at the left,
+  Continue and Start a new journey beside it, the closing line and Saves & settings
+  beneath. Nothing scrolls at 844×390, 932×420 or 667×375; at 568×320 and 480×320 the card
+  still scrolls but Continue is on the first screen. The recap counts unfinished stories
+  only when there are some.
+- **Seen in the browser:** the fresh and returning cards at 844×390, the returning card at
+  480×320 and with its recap opened. Portrait and desktop cards measured unchanged.
+- **Test:** `tests/e2e/title-meta.spec.ts` (two sideways cases, phone project) and the
+  recap assertion in `tests/unit/connection.test.ts`. The two e2e cases fail on the old
+  styles.
+
 ## A tap puts away a notice that sits in a window · 2026-12-18
 
 - **Before:** a notice raised while a window is open takes a row of that window, between

@@ -289,6 +289,10 @@ describe('v10 validation and journey surfaces', () => {
     s.connection.route = { target: 'home-farm' };
     expect(recap(s)).toContain('Room on the road');
     expect(recap(s, true)).not.toContain('data-action=');
+    // The title's recap counts unfinished stories only when there are some to count.
+    const fresh = recap(newGame(), true);
+    expect(fresh).not.toMatch(/\b0 unfinished/);
+    expect(fresh).toContain('<p>Find your full Journey recap in the journal after continuing.</p>');
   });
   it.each([
     ['simon', false],

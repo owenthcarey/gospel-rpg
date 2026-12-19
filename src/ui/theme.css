@@ -1873,7 +1873,9 @@
     max-width: none;
     padding: 10px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* The closing line sits under the card's centre with everything above it, and Saves &
+       settings at the right edge: an empty column as wide as that button balances it. */
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     column-gap: 14px;
   }
   :root .welcome-card > * {
@@ -1906,14 +1908,46 @@
     max-width: none;
   }
   :root .welcome-meta {
-    grid-column: 1;
+    grid-column: 2;
     align-self: center;
     margin-top: 0;
   }
   :root .welcome-card > .welcome-saves {
-    grid-column: 2;
+    grid-column: 3;
     align-self: center;
-    margin-top: 0 !important;
+    margin: 0 0 0 auto !important;
+    /* On the narrowest sideways phones the button keeps its one line and the closing line
+       gives up its centring instead. */
+    min-width: max-content;
+    white-space: nowrap;
+  }
+  /* A returning traveler's card: the recap stands at the left with Continue and Start a new
+     journey beside it, rather than flush left above them with half the card empty beside it
+     and the card's last two rows pushed below the fold. */
+  :root .welcome-card:has(.welcome-recap) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root .welcome-card > .welcome-recap {
+    grid-column: 1;
+    grid-row: span 2;
+    align-self: center;
+    max-width: none;
+    margin: 8px 0 0;
+  }
+  :root .welcome-card:has(.welcome-recap) > .primary-button {
+    grid-column: 2;
+    align-self: end;
+  }
+  :root .welcome-card:has(.welcome-recap) > .text-button:not(.welcome-saves) {
+    grid-column: 2;
+    align-self: start;
+    justify-self: center;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-meta {
+    grid-column: 1;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-saves {
+    grid-column: 2;
   }
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
