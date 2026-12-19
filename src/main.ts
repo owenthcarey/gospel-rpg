@@ -507,6 +507,8 @@ async function close(restoreOpener = false): Promise<void> {
 async function begin(saved?: GameState): Promise<void> {
   journey.claim();
   await saveQueue.catch(() => {});
+  // The journey this one replaces takes its chat lines with it.
+  if (started) ui.clearMessages();
   // The first new journey opens with the cold open; automation and returning players skip it.
   const firstJourney = !saved && !settings.openingSeen && !navigator.webdriver;
   if (firstJourney) await playOpening();

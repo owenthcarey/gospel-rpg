@@ -42,6 +42,10 @@ function speech(text: string): string {
 /** Session feedback stays available after its toast fades, without changing a saved journey. */
 export class MessageHistory {
   private entries: GameMessage[] = [];
+  /** A journey that replaces another begins with an empty log, as a new login does. */
+  clear(): void {
+    this.entries = [];
+  }
   /**
    * A celebration is drawn in red; it stays out of Messages only when something else already
    * said the same, as the completion scroll does for a story.

@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A journey that replaces another starts its chat afresh · 2026-12-19
+
+- **Before:** the chatbox and Messages are kept for the play session, and a journey begun,
+  loaded or imported over one under way kept the other's lines above its own. A journey
+  imported on the Galilean road still read "Welcome to Capernaum. Speak with Simon by the
+  boats to begin." in its chatbox, a finished journey's congratulations stood over a new
+  one's first line, and the unread count carried across.
+- **After:** when a journey replaces one already under way (a new journey, a loaded slot, an
+  imported file, or Continue after resting at the title), the chatbox, Messages and the unread
+  count begin again, as a new login's do. The first journey of a session keeps anything said
+  before it began.
+- **Seen:** on the dev server, six fixture saves imported one after another each opened on
+  "Welcome to The Way." and its own "Your imported journey is ready" line only.
+- **Test:** `tests/unit/messages.test.ts`, and `tests/e2e/messages.spec.ts` "a journey that
+  replaces another starts its chat and Messages afresh". The browser test fails on the old
+  code, which kept three lines of the replaced journey.
+
 ## What an open side panel lies over steps away whole · 2026-12-19
 
 - **Before:** hung from the tabs of a small window (640×480), the Emotes panel covered the top

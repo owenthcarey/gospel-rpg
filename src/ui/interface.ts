@@ -794,6 +794,17 @@ export class Interface {
     this.hud.hidden = false;
     this.close();
   }
+  /**
+   * A journey begun, loaded or imported over one already under way starts its chatbox and its
+   * Messages afresh, as a new login does. The lines of the journey it replaced stayed above
+   * its own, and a second new journey read "Welcome to Capernaum. (×2)".
+   */
+  clearMessages(): void {
+    this.messageHistory.clear();
+    this.unreadMessages = 0;
+    this.updateMessageCount();
+    this.renderChat();
+  }
   update(state: GameState, trackingRefresh = false): void {
     this.currentState = structuredClone(state);
     // A place may be renamed by what just happened; name the nearby prompt afresh.

@@ -10,6 +10,18 @@ describe('message history and chatbox', () => {
     expect(chat.indexOf('Line 2')).toBeLessThan(chat.indexOf('Line 4'));
   });
 
+  it('begins again empty for a journey that replaces another', () => {
+    const history = new MessageHistory();
+    history.add('Welcome to Capernaum. Speak with Simon by the boats to begin.', 'story');
+    history.add('Traveler: Peace be with you', 'story', true);
+    history.clear();
+    expect(history.chat(40)).toBe('');
+    expect(history.view()).toContain('Game messages will appear here');
+    // The same line said to the new journey is its first, not a repeat of the old one's.
+    history.add('Welcome to Capernaum. Speak with Simon by the boats to begin.', 'story');
+    expect(history.chat(40)).not.toContain('×2');
+  });
+
   it('counts repeats on one chat line', () => {
     const history = new MessageHistory();
     history.add('Move closer', 'warning');
