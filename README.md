@@ -125,7 +125,7 @@ After your Chapter IV reflection, open **Journal → The way home**. Visit **Roo
 
 Use **Journal → Replay Gospel scenes** to revisit a completed account. Replay has its own saved reading place; it leaves the ordinary journey unchanged. **Journey recap** gathers your last memory, unfinished stories, carried object, waiting companions and saved route. Continue shows a compact recap before loading. A restored route waits for **Resume route**; it never moves the traveler on its own.
 
-This delivers four bounded Gospel chapters, eleven optional stories and an optional closing interlude. More of Galilee/Judea, unrestricted sailing, offline caching and full device/accessibility review remain ahead. See the [roadmap](docs/ROADMAP.md), [current milestone RFC](docs/rfcs/011-a-world-in-light.md), and [verification record](docs/VERIFICATION.md).
+This delivers four bounded Gospel chapters, eleven optional stories and an optional closing interlude. More of Galilee/Judea, unrestricted sailing and full device/accessibility review remain ahead. See the [roadmap](docs/ROADMAP.md), [current milestone RFC](docs/rfcs/011-a-world-in-light.md), and [verification record](docs/VERIFICATION.md).
 
 For a guided review and portable example saves, see the [playtest guide](docs/PLAYTEST.md).
 
