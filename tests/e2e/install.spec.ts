@@ -11,7 +11,7 @@ test('the game can be added to a home screen from where it is served', async ({ 
   const manifest = (await answer.json()) as {
     short_name: string;
     start_url: string;
-    icons: { src: string; type: string }[];
+    icons: { src: string; type: string; sizes: string; purpose: string }[];
   };
   expect(manifest.short_name).toBe('The Way');
   // Where it starts is the page itself.
@@ -21,6 +21,32 @@ test('the game can be added to a home screen from where it is served', async ({ 
     expect(picture.ok(), icon.src).toBe(true);
     expect(picture.headers()['content-type'], icon.src).toContain(icon.type);
   }
+  // A launcher asks for a picture of each size it draws, and one it may cut to its own shape;
+  // the browser draws each at the size the manifest gives it.
+  const drawn = await page.evaluate(
+    (sources) =>
+      Promise.all(
+        sources.map(
+          (src) =>
+            new Promise<string>((resolve) => {
+              const image = new Image();
+              image.onload = () => resolve(`${image.naturalWidth}x${image.naturalHeight}`);
+              image.onerror = () => resolve('not a picture');
+              image.src = src;
+            }),
+        ),
+      ),
+    manifest.icons.map((icon) => new URL(icon.src, address).href),
+  );
+  const sized = manifest.icons.filter((icon) => icon.sizes !== 'any');
+  expect(drawn.filter((_, index) => manifest.icons[index]!.sizes !== 'any')).toEqual(
+    sized.map((icon) => icon.sizes),
+  );
+  expect(drawn).not.toContain('not a picture');
+  const offered = (purpose: string) =>
+    sized.filter((icon) => icon.purpose === purpose).map((icon) => icon.sizes);
+  expect(offered('any')).toEqual(expect.arrayContaining(['192x192', '512x512']));
+  expect(offered('maskable')).toEqual(['512x512']);
 });
 
 /**

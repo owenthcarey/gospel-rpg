@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { ICONS, STONE, crestGrid, iconColours, png as writePng } from '../../tools/site/icons';
 
 const svg = readFileSync(new URL('../../public/favicon.svg', import.meta.url), 'utf8');
 
@@ -95,5 +96,72 @@ describe('the home-screen icon', () => {
         if (image.at(x, y) !== want) wrong.push(`${x},${y} ${image.at(x, y)} for ${want}`);
       }
     expect(wrong.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe('the launcher icons', () => {
+  const grid = crestGrid(svg);
+  const manifest = JSON.parse(
+    readFileSync(new URL('../../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  ) as { icons: { src: string; type: string; sizes: string; purpose: string }[] };
+
+  it('reads the tab icon whole: sixteen rows of sixteen, clear only at the corners', () => {
+    expect(grid).toHaveLength(16);
+    const clear = grid.flatMap((row, y) => row.flatMap((c, x) => (c ? [] : [`${x},${y}`])));
+    expect(clear).toEqual(['0,0', '15,0', '0,15', '15,15']);
+  });
+  it.each(ICONS)('$file is the tab icon in whole squares, as the manifest says', (spec) => {
+    const image = pixels(readFileSync(new URL('../../public/' + spec.file, import.meta.url)));
+    expect([image.width, image.height]).toEqual([spec.size, spec.size]);
+    const want = iconColours(grid, spec);
+    const wrong: string[] = [];
+    for (let y = 0; y < spec.size; y++)
+      for (let x = 0; x < spec.size; x++)
+        if (image.at(x, y) !== want[y]![x]) wrong.push(`${x},${y} ${image.at(x, y)}`);
+    expect(wrong.slice(0, 5)).toEqual([]);
+    expect(manifest.icons).toContainEqual({
+      src: spec.file,
+      type: 'image/png',
+      sizes: `${spec.size}x${spec.size}`,
+      purpose: spec.purpose,
+    });
+  });
+  it('offers a launcher both sizes it asks for, and one it may cut to its own shape', () => {
+    const sizes = (purpose: string) =>
+      manifest.icons.filter((icon) => icon.purpose === purpose).map((icon) => icon.sizes);
+    expect(sizes('any')).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(sizes('maskable')).toEqual(['512x512']);
+  });
+  it('loses nothing of the dawn when a launcher cuts the maskable icon to a circle', () => {
+    const spec = ICONS.find((icon) => icon.purpose === 'maskable')!;
+    const rows = iconColours(grid, spec);
+    // Whatever shape is cut, the circle four-fifths of the icon across is kept.
+    const centre = spec.size / 2;
+    const kept = spec.size * 0.4;
+    const lost: string[] = [];
+    rows.forEach((row, y) =>
+      row.forEach((colour, x) => {
+        const far = Math.max(
+          ...[x, x + 1].flatMap((px) =>
+            [y, y + 1].map((py) => Math.hypot(px - centre, py - centre)),
+          ),
+        );
+        if (far > kept && colour !== STONE) lost.push(`${x},${y} ${colour}`);
+      }),
+    );
+    expect(lost.slice(0, 5)).toEqual([]);
+    // The stone runs to every edge, with no frame for the cut to slice through.
+    expect(new Set([rows[0]![0], rows[0]![spec.size - 1], rows[spec.size - 1]![0]])).toEqual(
+      new Set([STONE]),
+    );
+  });
+  it('writes a picture that reads back as it was drawn', () => {
+    const rows = [
+      ['#000000', '#ffffff', '#ffd45c'],
+      ['#2b2318', '#120e09', '#f0a830'],
+    ];
+    const image = pixels(writePng(rows));
+    expect([image.width, image.height]).toEqual([3, 2]);
+    expect(rows.map((row, y) => row.map((_, x) => image.at(x, y)))).toEqual(rows);
   });
 });

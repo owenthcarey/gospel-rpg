@@ -215,6 +215,15 @@ describe('the worker that keeps the game for offline play', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(await sw.kept.get(at('assets/models/boat.glb'))!.clone().text()).toBe('late boat');
   });
+  it('lets the browser follow a page that has moved, rather than showing the kept one', async () => {
+    const sw = worker();
+    sw.kept.set(SCOPE, body('kept page'));
+    const moved = new Response(null, { status: 200 });
+    Object.defineProperty(moved, 'type', { value: 'opaqueredirect' });
+    Object.defineProperty(moved, 'ok', { value: false });
+    sw.network.set(SCOPE, () => Promise.resolve(moved));
+    expect(await sw.ask(asking(SCOPE, { mode: 'navigate' }))).toBe(moved);
+  });
   it('with nothing kept, the network’s answer or failure stands', async () => {
     const sw = worker();
     await expect(sw.ask(asking(at('assets/models/boat.glb')))).rejects.toThrow('Failed to fetch');

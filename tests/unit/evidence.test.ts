@@ -54,6 +54,7 @@ describe('permanent review evidence', () => {
     for (const path of [
       'public/apple-touch-icon.png',
       'public/share-card.jpg',
+      'public/icon-maskable-512.png',
       'public/assets/models/prop.glb',
       'public/assets/items/bread.webp',
       'src/ui/fonts/way-pixel-regular.woff2',

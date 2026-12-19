@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A launcher has icons of its own · 2026-12-18
+
+- **Before:** the manifest offered a launcher the 16-pixel drawing and Apple's 180-pixel
+  square. Android asks for 192 and 512 pixels and for an icon it may cut to its own shape;
+  without them it sets a small icon inside a white disc, and a splash screen has nothing
+  large to show.
+- **After:** `icon-192.png` and `icon-512.png` (the tab icon, every pixel a whole square of
+  12 or 32) and `icon-maskable-512.png` (the dawn alone on stone that runs to every edge,
+  inside the circle a launcher always keeps), written from `favicon.svg` by
+  `tools/site/make-icons.ts` and listed in the manifest. The worker keeps them with the
+  other icons; together they weigh 6 KB.
+- **Seen:** the three pictures themselves, and each loading at its stated size from the
+  built site in the browser. Not seen: a launcher drawing them, which needs a phone. The
+  offline worker's answer to a redirected page (now passed to the browser to follow) is
+  unit-tested only.
+- **Test:** `tests/unit/favicon.test.ts` (seven new cases: each file is the crest in whole
+  squares, the manifest lists it, nothing of the dawn falls outside the kept circle, the
+  writer reads back) and the install case of `tests/e2e/install.spec.ts`, which fails on
+  the old manifest.
+
 ## A shared link shows the game · 2026-12-18
 
 - **Before:** the page named a title and a description for link previews and no picture,

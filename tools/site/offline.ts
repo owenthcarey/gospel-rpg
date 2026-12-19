@@ -114,6 +114,8 @@ self.addEventListener('fetch', (event) => {
       if (!kept) return fresh;
       const silent = new Promise((resolve) => setTimeout(resolve, WAIT, null));
       const answer = await Promise.race([fresh.catch(() => null), silent]);
+      // A page that has moved is the browser's to follow, not ours to paper over.
+      if (answer && answer.type === 'opaqueredirect') return answer;
       return answer && sound(answer, key) ? answer : kept;
     })(),
   );
