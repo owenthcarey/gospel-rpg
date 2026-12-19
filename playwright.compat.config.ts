@@ -1,12 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const ci = Boolean(process.env.CI);
+
 /** Small real-WebGL compatibility gate, separate from Chromium's complete journey matrix. */
 export default defineConfig({
   testDir: './tests/compat',
   timeout: 120_000,
-  expect: { timeout: 30_000 },
+  // Hosted runners get the allowances the main suite gives them (playwright.config.ts). This
+  // gate had half of them on the slowest machines it runs on: a cold hosted Firefox took just
+  // over thirty seconds to answer its first click (run 50494227032) and to load its first
+  // place (run 50473295332).
+  expect: { timeout: ci ? 60_000 : 30_000 },
   workers: 1,
-  forbidOnly: Boolean(process.env.CI),
+  forbidOnly: ci,
   retries: 0,
   reporter: 'list',
   outputDir: 'test-results-compat',
@@ -16,7 +22,7 @@ export default defineConfig({
     // network serves it, and stand in for the network with page.route, which a worker would
     // answer before; tests/e2e/offline.spec.ts lets the worker in.
     serviceWorkers: 'block',
-    actionTimeout: 30_000,
+    actionTimeout: ci ? 60_000 : 30_000,
     screenshot: 'only-on-failure',
     trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true },
   },
@@ -24,7 +30,7 @@ export default defineConfig({
     {
       name: 'firefox',
       // Hosted Firefox completed the action but exhausted two minutes during reload.
-      timeout: process.env.CI ? 240_000 : 120_000,
+      timeout: ci ? 240_000 : 120_000,
       use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } },
     },
     {
@@ -33,11 +39,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: process.env.CI
+    command: ci
       ? 'npm run preview -- --port 4175 --strictPort'
       : 'npm run build -- --outDir .compat-dist && npm run preview -- --port 4175 --strictPort --outDir .compat-dist',
     url: 'http://127.0.0.1:4175',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !ci,
     timeout: 60_000,
   },
 });
