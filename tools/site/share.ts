@@ -55,7 +55,8 @@ export function shareTags(site: string): HtmlTagDescriptor[] {
   ];
 }
 
-export function sharePlugin(raw: string | undefined = process.env.SITE_URL): Plugin {
+/** `raw` is where the game is published, as the build was told (`SITE_URL`), or nothing. */
+export function sharePlugin(raw: string | undefined): Plugin {
   const site = siteAddress(raw);
   return {
     name: 'the-way:share',

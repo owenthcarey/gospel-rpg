@@ -6,7 +6,7 @@ import { sharePlugin } from './tools/site/share.ts';
 
 export default defineConfig({
   base: './',
-  plugins: [lostPagePlugin(), sharePlugin(), offlinePlugin()],
+  plugins: [lostPagePlugin(), sharePlugin(process.env.SITE_URL), offlinePlugin()],
   css: {
     // A tap is not a hover: see tools/site/hover-capable.ts.
     postcss: { plugins: [hoverWhereItCanHover()] },
