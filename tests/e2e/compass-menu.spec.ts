@@ -68,7 +68,7 @@ test('right-clicking the compass offers Look North, East, South and West', async
   expect({ ...after, position: before.position, playTime: before.playTime }).toEqual(before);
 });
 
-test('Home, End and Tab work in the compass menu as they do in the world’s', async ({
+test('Home, End, Tab and the windows’ keys work in the compass menu as they do in the world’s', async ({
   page,
   isMobile,
 }) => {
@@ -116,6 +116,17 @@ test('Home, End and Tab work in the compass menu as they do in the world’s', a
   await expect(menu).toHaveCount(0);
   await expect(compass).not.toBeFocused();
   await expect(page.locator('#game-canvas')).not.toBeFocused();
+  // A window's key puts the menu away before the window opens, and closing the window gives
+  // the keyboard back to the compass.
+  await compass.focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('j');
+  await expect(page.getByRole('dialog', { name: 'A traveler’s journal' })).toBeVisible();
+  await expect(menu).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(compass).toBeFocused();
 });
 
 test('the run orb and map orb answer a right-click with their own action', async ({

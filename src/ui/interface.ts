@@ -1716,6 +1716,10 @@ export class Interface {
               ? entries.length - 1
               : (at + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
         entries[to]?.focus();
+      } else if (['j', 'i', 'm', '?', 'f3'].includes(gameKey(event))) {
+        // A window's key opens the window: the menu goes first, as the world's does, and the
+        // control that raised it holds the keyboard for the window to hand back.
+        close(true);
       }
     });
     // The keyboard's menu key can raise the browser's own menu on keyup over ours.
