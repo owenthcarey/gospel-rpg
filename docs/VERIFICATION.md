@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A cut destination list says more waits below it · 2026-12-19
+
+- **Before:** the map's local destinations scroll inside their own box and stop on a whole
+  entry. At 1024×640 by the cove the box showed Miriam, Ezra, the fishing net and the well,
+  4 of 18 destinations, with Joel among those out of sight. A desktop in the classic frame
+  draws a stone scrollbar beside the list. A touch screen does not, nor does a Mac that
+  hides scrollbars until they are used, and there the cut read as the list's end.
+- **After:** a "More below ↓" plate hangs under the list's right edge, in the space above
+  the map's key, in the same yellow on dark stone as the window's own. It turns to "More ↑
+  ↓" partway down and "More above ↑" at the end, as the route and action cues do.
+- **Seen:** on the dev server with the lake-complete save: at 1024×640 and 1440×900 on the
+  desktop, and at 390×844 and 768×1024 on touch, the list scrolled inside its box every
+  time (208 of 934 px shown at 1024×640). The plate stood 3 px under the list and clear of
+  the key, and read "More above ↑" once the list was scrolled to its end. The browser pane
+  draws no scrollbar even for the chat log, so whether the stone scrollbar shows in a real
+  Mac browser was not observed.
+- **Test:** `tests/e2e/campaign-map.spec.ts` "a destination list cut short says more waits
+  below it", at 1024×640 and on an upright 768×1024 tablet: it reads the plate's words at
+  the top, a little way down and at the end, and its place between the list and the key. On
+  the old code no plate was found.
+
 ## The first chapter's notice ends with a full stop · 2026-12-19
 
 - **Before:** accepting Simon's request raised "Chapter begun · A place by the water", the

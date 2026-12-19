@@ -1618,6 +1618,22 @@ export class Interface {
       ? kept
       : [...actions.querySelectorAll<HTMLElement>('#action-tray button')].find(whole);
   }
+  private readonly onListScroll = () => this.updateListMore();
+  /**
+   * The map's destinations stop on a whole entry, and with no scrollbar in sight (a touch screen,
+   * or a Mac that hides one until it is used) the cut read as the list's end: of eighteen places
+   * by the cove, four showed, and nothing said the rest were there. The list says so at its foot.
+   */
+  private updateListMore(): void {
+    const list = this.overlay.querySelector<HTMLElement>('.map-destinations');
+    const cue = list?.parentElement?.querySelector<HTMLElement>(':scope > .list-more');
+    if (!list || !cue) return;
+    const above = list.scrollTop > 1;
+    const below = moreBelow(list);
+    cue.hidden = !above && !below;
+    const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
+    if (cue.textContent !== text) cue.textContent = text;
+  }
   private updateRouteScrollCue(): void {
     const guidance = this.routeGuidance;
     const overflow = guidance.clientHeight > 0 && guidance.scrollHeight > guidance.clientHeight + 1;
@@ -2722,7 +2738,7 @@ export class Interface {
       this.panelShell(
         regions[state.region].title,
         'LOCAL PEOPLE AND PLACES',
-        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. ${state.region === 'galilee-water' ? 'Your boat' : 'Your traveler'} will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label"><span>Sea of</span> <span>Galilee</span></span>' : ''}</div><div class="map-destinations">${activeInteractables(
+        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. ${state.region === 'galilee-water' ? 'Your boat' : 'Your traveler'} will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label"><span>Sea of</span> <span>Galilee</span></span>' : ''}</div><div class="map-destination-column"><div class="map-destinations">${activeInteractables(
           state,
         )
           .map(
@@ -2731,7 +2747,7 @@ export class Interface {
           )
           .join(
             '',
-          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${nextHere ? '<span><i class="legend-target" aria-hidden="true"></i> Next stop</span>' : ''}${mapIconNames
+          )}</div><div class="list-more" aria-hidden="true" hidden></div></div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${nextHere ? '<span><i class="legend-target" aria-hidden="true"></i> Next stop</span>' : ''}${mapIconNames
           .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
           .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
           .join(
@@ -2741,6 +2757,9 @@ export class Interface {
       ),
     );
     this.markMaps(state);
+    this.overlay
+      .querySelector('.map-destinations')
+      ?.addEventListener('scroll', this.onListScroll, { passive: true });
     // The tracked story's next stop is brought into the list's own view, wherever it falls in
     // it; the window itself stays where it opened. The list then starts on a whole row rather
     // than half of one.
@@ -2915,6 +2934,7 @@ export class Interface {
     // The map's destinations stop between two entries rather than through one.
     const destinations = this.overlay.querySelector<HTMLElement>('.map-destinations');
     if (destinations) fitRowFold(destinations);
+    this.updateListMore();
     // A neighbour's long speech stops between two lines above the answers pinned below it.
     const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
     if (speech)

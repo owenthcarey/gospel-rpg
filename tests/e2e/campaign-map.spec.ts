@@ -188,3 +188,33 @@ test('the destination list names each place as the world does', async ({ page })
     'cove-lookout': 'Quiet lookout',
   });
 });
+
+/**
+ * The list stops on a whole entry, and where no scrollbar shows (a touch screen, or a Mac that
+ * hides one until it is used) the cut read as the end: four of the cove's eighteen places showed.
+ */
+test('a destination list cut short says more waits below it', async ({ page, isMobile }) => {
+  await page.setViewportSize(
+    isMobile ? { width: 768, height: 1024 } : { width: 1024, height: 640 },
+  );
+  await ready(page, await fixture('v9-across-the-lake-complete.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  const cue = page.locator('.map-destination-column > .list-more');
+  await expect(cue).toHaveText('More below ↓');
+  await expect(cue).toBeVisible();
+  // It hangs under the list's foot, clear of the map's key, and is no row of the list.
+  const [cueBox, listBox, keyBox] = await Promise.all(
+    [cue, list, page.locator('.map-legend')].map((n) => n.boundingBox()),
+  );
+  expect(cueBox!.y).toBeGreaterThanOrEqual(listBox!.y + listBox!.height);
+  expect(cueBox!.y + cueBox!.height).toBeLessThanOrEqual(keyBox!.y);
+  expect(cueBox!.x + cueBox!.width).toBeLessThanOrEqual(listBox!.x + listBox!.width + 0.5);
+  await list.evaluate((l) => (l.scrollTop = 40));
+  await expect(cue).toHaveText('More ↑ ↓');
+  await list.evaluate((l) => (l.scrollTop = l.scrollHeight));
+  await expect(cue).toHaveText('More above ↑');
+  await list.evaluate((l) => (l.scrollTop = 0));
+  await expect(cue).toHaveText('More below ↓');
+});

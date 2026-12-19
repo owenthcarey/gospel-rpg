@@ -3441,6 +3441,29 @@
 :root #ui #overlay > .panel > .panel-footer > .reading-more[hidden] {
   display: none;
 }
+/* The map's destinations, which stop on a whole entry, say what waits past their fold in the
+   same plate, hung just under the list's foot in the space above the map's key. */
+:root #ui .map-destination-column {
+  position: relative;
+  align-self: start;
+  min-width: 0;
+}
+:root #ui .map-destination-column > .list-more {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  padding: 0 6px;
+  color: #ffff00;
+  font: 12px/12px var(--font-sans);
+  text-shadow: 1px 1px 0 #000;
+  background: #30291f;
+  border: 1px solid #17120b;
+  white-space: nowrap;
+  pointer-events: none;
+}
+:root #ui .map-destination-column > .list-more[hidden] {
+  display: none;
+}
 /* A neighbour's long speech scrolls behind the answers, which keep to the foot of the reading
    on their own parchment, so an answer is never half out of sight. */
 :root #ui .conversation-context > .panel-body > .context-actions {
