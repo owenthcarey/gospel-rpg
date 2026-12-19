@@ -103,7 +103,7 @@ describe('journal ribbons', () => {
     expect(toastKind('A new memory has been added to your journal.')).toBe('memory');
     expect(toastKind('Supplies delivered · Jesus is waiting by the water.')).toBe('item');
     expect(toastKind('You have arrived together. Speak with Amos.')).toBe('place');
-    expect(toastKind('Chapter begun · A place by the water')).toBe('story');
+    expect(toastKind('Chapter begun · A place by the water.')).toBe('story');
   });
   it('uses item feedback for authored jug, handle and table operations', () => {
     for (const id of [

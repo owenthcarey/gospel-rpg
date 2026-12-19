@@ -146,7 +146,7 @@ export function noticeFor(
         ? undefined
         : `${event.item === 'net' ? 'Mended fishing net' : 'Barley loaves'} added to your satchel.`;
     case 'accept-quest':
-      return previous.quest === 'not-started' ? 'Chapter begun · A place by the water' : undefined;
+      return previous.quest === 'not-started' ? 'Chapter begun · A place by the water.' : undefined;
     case 'deliver':
       return state.quest === 'delivered'
         ? 'Supplies delivered · Jesus is waiting by the water.'

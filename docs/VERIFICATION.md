@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The first chapter's notice ends with a full stop · 2026-12-19
+
+- **Before:** accepting Simon's request raised "Chapter begun · A place by the water", the
+  one notice in `src/content/notices.ts` without a full stop. Its neighbours in the game
+  messages, "Supplies delivered · Jesus is waiting by the water." and "Village story begun
+  · An ordinary morning. …", end as sentences do.
+- **After:** "Chapter begun · A place by the water."
+- **Seen:** listed every string in the source that carries a "·" mark. Labels, captions and
+  save statuses go without a stop, and every notice ends with one, except this one. The
+  new wording has been checked only by the unit test.
+- **Test:** `tests/unit/notice-stops.test.ts` plays the first morning (accept, collect
+  both, deliver, listen) and expects each notice to end with ".", "?" or "!". On the old
+  wording it did not find "Chapter begun · A place by the water.".
+
 ## A side story's tracking notice names it after the mark · 2026-12-19
 
 - **Before:** tracking a side story raised "A way together is now tracked." The story's
