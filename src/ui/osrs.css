@@ -2172,6 +2172,12 @@
     width: 236px;
   }
 }
+/* Whatever an open side panel lies over steps away whole rather than showing half of itself
+   beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
+   under a panel hung from the tabs of a small window or a phone held wide. */
+:root #ui #hud [data-under-side] {
+  visibility: hidden;
+}
 /* On a narrow screen the panel hung from the tabs over the right of the quest card, cutting
    its title and its button mid-word and leaving the other half in reach beside it. There it
    is a sheet of the card's own width, so the card is covered whole while it is open. */
@@ -2183,6 +2189,25 @@
   }
   :root #ui .emote-grid {
     grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+}
+/* A phone held wide is too short for five rows of three: the last gestures lay under the
+   panel's foot, a scroll away. There the gestures stand four to a row, and five on the
+   shortest screens, so all fourteen are in sight at once. */
+@media (max-height: 420px) {
+  :root #ui #emote-panel {
+    width: 300px;
+  }
+  :root #ui #emote-panel .emote-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-height: 365px) {
+  :root #ui #emote-panel {
+    width: 372px;
+  }
+  :root #ui #emote-panel .emote-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 :root #ui .music-list :is(.music-track, .music-locked) {

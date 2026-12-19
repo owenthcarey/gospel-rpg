@@ -144,6 +144,7 @@ import { suggestStory } from '../content/exploration/suggestions';
 import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
+import { liesOver } from './under-side';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
 import { restAtFoot } from './notice-rest';
@@ -311,6 +312,8 @@ export class Interface {
   private routeCueFrame?: number;
   private readonly actionScrollCue: HTMLElement;
   private readonly actionScrollObserver: ResizeObserver;
+  private sideCovered: HTMLElement[] = [];
+  private readonly sideObserver = new ResizeObserver(() => this.syncUnderSide());
   private readonly onActionScroll = () => {
     this.updateActionScrollCue();
     this.updateRouteScrollCue();
@@ -359,6 +362,7 @@ export class Interface {
   };
   private readonly onMenuResize = () => {
     this.renderCameraDisclosure();
+    this.syncUnderSide();
     // Publish the new panel bounds before the next render, including paused conversations.
     this.measureWork();
     const active = document.activeElement;
@@ -497,6 +501,9 @@ export class Interface {
     this.cameraToggle = this.hud.querySelector('.camera-disclosure')!;
     this.shortLandscape.addEventListener('change', this.onNoticeLayout);
     window.addEventListener('resize', this.onMenuResize);
+    this.sideCovered = [...this.hud.querySelectorAll<HTMLElement>('.quest-card, .minimap-wrap')];
+    for (const node of [...this.sideCovered, ...this.hud.querySelectorAll('.emote-panel')])
+      this.sideObserver.observe(node);
     this.actionScrollCue = this.hud.querySelector('.action-scroll-cue')!;
     this.actionScrollObserver = new ResizeObserver(this.onActionScroll);
     for (const node of [
@@ -1940,7 +1947,22 @@ export class Interface {
     panel.hidden = !open;
     tab.setAttribute('aria-expanded', String(open));
     this.syncBack();
+    this.syncUnderSide();
     if (!open && restoreFocus) tab.focus({ preventScroll: true });
+  }
+  /**
+   * Where the side panels hang from the tabs (a phone, a small window) one can lie over part
+   * of the quest card or of the minimap and the camera's frame, leaving half a card or a row
+   * of buttons cut through beside it. Whatever an open panel touches steps away whole, and
+   * returns when it closes or the window gives them room.
+   */
+  private syncUnderSide(): void {
+    const open = [...this.hud.querySelectorAll<HTMLElement>('.emote-panel')].find(
+      (panel) => !panel.hidden,
+    );
+    const box = open?.getBoundingClientRect();
+    for (const node of this.sideCovered)
+      node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
   }
   /** Back has something to close: a window, or a side panel. The title is where the game
    *  begins, not a window to step back out of. */
@@ -3355,6 +3377,7 @@ export class Interface {
     this.toastNode.removeEventListener('click', this.onNoticeClick);
     this.toastNode.removeEventListener('mousedown', this.onNoticePress);
     this.actionScrollObserver.disconnect();
+    this.sideObserver.disconnect();
     this.minimap.dispose();
     this.workObserver?.disconnect();
     if (this.workFrame !== undefined) cancelAnimationFrame(this.workFrame);

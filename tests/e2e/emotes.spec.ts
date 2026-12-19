@@ -109,6 +109,82 @@ test('on a narrow screen the open Emotes panel covers the quest card whole', asy
 });
 
 /**
+ * Hung from the tabs of a small window or of a phone held wide, the panel lay over most of the
+ * minimap and cut the camera's lower buttons through, and a 600px window's sheet left the foot
+ * of the quest card showing under it. A phone held wide also kept its last gestures a scroll
+ * away under the panel's foot.
+ */
+test('what an open Emotes panel lies over steps away whole, and a wide phone shows every gesture', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  const under = () =>
+    page.evaluate(() => {
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.quest-card, .minimap-wrap')].map(
+        (node) => {
+          const box = node.getBoundingClientRect();
+          const touched =
+            Math.min(sheet.right, box.right) - Math.max(sheet.left, box.left) > 1 &&
+            Math.min(sheet.bottom, box.bottom) - Math.max(sheet.top, box.top) > 1;
+          return {
+            piece: node.classList[0],
+            touched,
+            shown: getComputedStyle(node).visibility !== 'hidden',
+          };
+        },
+      );
+    });
+  for (const [width, height, hidden] of [
+    [640, 480, ['minimap-wrap']],
+    [600, 430, ['quest-card', 'minimap-wrap']],
+    [844, 390, ['minimap-wrap']],
+    [740, 360, ['minimap-wrap']],
+    [667, 330, ['minimap-wrap']],
+    [568, 320, ['quest-card', 'minimap-wrap']],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await tab.click();
+    await expect(panel).toBeVisible();
+    const pieces = await under();
+    // Nothing is left half under the panel: what it touches is not drawn, the rest is.
+    for (const piece of pieces) expect(piece.shown, `${width}×${height}`).toBe(!piece.touched);
+    expect(
+      pieces.filter((piece) => !piece.shown).map((piece) => piece.piece),
+      `${width}×${height}`,
+    ).toEqual(hidden);
+    if (height <= 420) {
+      // Every gesture is in sight without scrolling the panel.
+      expect(
+        await panel.evaluate((node) => node.scrollHeight - node.clientHeight),
+        `${width}×${height}`,
+      ).toBeLessThanOrEqual(1);
+      for (const button of await panel.getByRole('button').all()) {
+        const box = (await button.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+      }
+    }
+    await tab.click();
+    await expect(panel).toBeHidden();
+    // And everything returns when the panel closes.
+    expect((await under()).every((piece) => piece.shown)).toBe(true);
+  }
+  // Turned upright with the panel still open, a phone gets its minimap back and gives up the
+  // quest card the sheet now lies over.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await tab.click();
+  await expect(page.locator('.minimap-wrap')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('.quest-card')).toHaveCSS('visibility', 'visible');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.minimap-wrap')).toHaveCSS('visibility', 'visible');
+  await expect(page.locator('.quest-card')).toHaveCSS('visibility', 'hidden');
+});
+
+/**
  * A place's plaque stands for a few seconds after arriving, clear of the frame as it stood
  * when the plaque went up. A side panel opened in that time was not counted: on a phone the
  * plaque lay over the lower gestures until it faded.

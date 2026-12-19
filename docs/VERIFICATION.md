@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What an open side panel lies over steps away whole · 2026-12-19
+
+- **Before:** hung from the tabs of a small window (640×480), the Emotes panel covered the top
+  175px of the minimap's 216 and cut the camera's lower row of buttons through the middle. On
+  a phone held wide it covered all but a 10px sliver of the minimap, and its last gestures,
+  "Yes" and "No", lay a scroll away under the panel's foot. A 600×430 window's sheet left the
+  last 24px of the quest card showing beneath it.
+- **After:** whatever an open side panel touches (the quest card; the minimap with its orbs
+  and the camera's frame) is not drawn while the panel is open, and returns when it closes or
+  the window gives it room. On a screen up to 420px tall the gestures stand four to a row, and
+  five up to 365px, so all fourteen are in sight at once.
+- **Seen:** on the dev server at 21 sizes from 320×568 to 1100×560, no piece of the frame was
+  left partly under a panel and every piece returned on closing; screenshots at 640×480,
+  600×430, 844×390 and 568×320. At 568×280 the panel still scrolls by one row. On tablets
+  (700 to 1000px wide) the minimap was already wholly under the panel; nothing changes there
+  to the eye. Not tried on a real phone.
+- **Test:** `tests/unit/under-side.test.ts`, and in `tests/e2e/emotes.spec.ts` "what an open
+  Emotes panel lies over steps away whole, and a wide phone shows every gesture" (six sizes,
+  both projects). The browser test fails on the old code.
+
 ## The journal stops growing on a tall monitor · 2026-12-19
 
 - **Before:** on desktop the journal is nine tenths of the screen's height, so that it keeps
