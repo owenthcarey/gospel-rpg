@@ -253,12 +253,26 @@ test('a first journey opens with a skippable cold open, then a veiled arrival an
   const opening = page.getByRole('dialog', { name: 'Opening' });
   await expect(opening).toBeVisible();
   await expect(opening.locator('.cold-open-provenance')).toContainText('Original narration');
+  // Focus used to start on Skip, so the key that continues a conversation ended the opening.
+  await expect(page.locator('.cold-open-continue')).toBeFocused();
+  const narration = opening.locator('.cold-open-text');
+  const first = (await narration.textContent())!;
+  expect(first.length).toBeGreaterThan(20);
+  await page.keyboard.press('Space');
+  await expect(narration).not.toHaveText(first);
+  const second = (await narration.textContent())!;
+  // A key held down is one press, not a run through every card.
+  await page.keyboard.down('Enter');
+  await expect(narration).not.toHaveText(second);
+  const third = (await narration.textContent())!;
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(narration).toHaveText(third);
+  await expect(opening).toBeVisible();
+  await page.keyboard.press('Tab');
   await expect(page.locator('.cold-open-skip')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('.cold-open-continue')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.cold-open-skip')).toBeFocused();
-  await page.locator('.cold-open-continue').click();
   await page.locator('.cold-open-skip').click();
   await expect(opening).toHaveCount(0);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
@@ -367,7 +381,8 @@ test('the title is the same black login box, yellow headline and stone button at
   ]) {
     await page.setViewportSize(layout);
     const card = page.locator('.welcome-card');
-    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.88)');
+    // Solid: boats sailing behind a see-through card showed through its words as ghosts.
+    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgb(5, 8, 10)');
     await expect(card.locator('h1')).toHaveCSS('color', 'rgb(255, 255, 0)');
     await expect(card.locator('> .eyebrow')).toHaveCSS('color', 'rgb(255, 152, 31)');
     await expect(card.locator('.primary-button')).toHaveCSS('color', 'rgb(255, 255, 255)');

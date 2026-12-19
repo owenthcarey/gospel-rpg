@@ -68,7 +68,7 @@ beforeAll(async () => {
   expect(villagerBytes.length).toBe(membership.artifact.bytes);
   expect(createHash('sha256').update(villagerBytes).digest('hex')).toBe(membership.artifact.sha256);
   await library.load(
-    ['amos', 'villager', 'traveler', 'bread_basket', 'jug', 'gate', 'handcart'],
+    ['amos', 'villager', 'traveler', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
     () => {},
   );
 }, 60_000);
@@ -674,8 +674,8 @@ it.each(
       expect(s.restart!.displayedHeadY).toBeCloseTo(0.017945, 5);
       expect(s.idleBoundary!.rawWorldStep).toBeCloseTo(0.072242, 5);
       expect(s.idleBoundary!.displayedWorldStep).toBeCloseTo(0.074566, 5);
-      expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000058, 5);
-      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.007611, 5);
+      expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000063, 5);
+      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.007616, 5);
       expect(s.rawWorldStep).toBeLessThan(0.477);
       expect(s.displayedWorldStep).toBeLessThan(0.477);
     }

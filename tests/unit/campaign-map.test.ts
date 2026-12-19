@@ -101,7 +101,7 @@ describe('Journey map respects the tracked story completion boundary', () => {
         'house-viewpoint',
         'hannah',
       ]);
-      expect(html).toContain('Explore here');
+      expect(html).toContain('Walk to the Sea of Galilee');
       expect(state).toEqual(before);
     },
   );
@@ -115,7 +115,7 @@ describe('Journey map respects the tracked story completion boundary', () => {
     expect(html).toContain('Your tracked story is complete. Choose any destination to explore.');
     expect(html).not.toContain('Your tracked destination is within this region.');
     expect(destinationCommands(html)).toContain('water-point');
-    expect(html).toContain('Explore here');
+    expect(html).toContain('Walk to the water point');
     expect(state).toEqual(before);
   });
 
@@ -128,7 +128,10 @@ describe('Journey map respects the tracked story completion boundary', () => {
     const before = structuredClone(state),
       html = journeyMap(state);
     expect(passageCommand(html, 'to-lanes')).toBe(true);
-    expect(html).toContain('Next passage for your tracked story: The road into Capernaum.');
+    expect(html).toContain('Next passage for your tracked story: Continue to the lanes.');
+    // Each place's card names the way out from where the traveler stands, not a next task.
+    expect(html).toContain('<p class="journey-next-passage">From here: Continue to the lanes</p>');
+    expect(html).not.toContain('Next: ');
     expect(html).toContain('class="journey-map-route tracked"');
     expect(html).not.toContain('Your tracked story is complete.');
     expect(state).toEqual(before);

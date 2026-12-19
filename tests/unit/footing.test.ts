@@ -23,9 +23,9 @@ describe('footsteps sound like what they land on', () => {
   });
 
   it('turns a jetty with its placement', () => {
-    // On the open water a jetty at (-20, -13) is turned a quarter: long across x there.
-    expect(footingAt('galilee-water', { x: -19, z: -13 })).toBe('wood');
-    expect(footingAt('galilee-water', { x: -20, z: -12 })).not.toBe('wood');
+    // On the open water a jetty at (-20.65, -13) is turned a quarter: long across x there.
+    expect(footingAt('galilee-water', { x: -19.65, z: -13 })).toBe('wood');
+    expect(footingAt('galilee-water', { x: -20.65, z: -12 })).not.toBe('wood');
   });
 
   it('are each a short, quiet sound, the stone crisp and the sand and grass soft', () => {

@@ -1,0 +1,323 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
+
+/** Visible lines of the reading that its fold cuts through, as the reading stands now. */
+const cutLines = (page: Page) =>
+  page.evaluate(() => {
+    const reading = document.querySelector<HTMLElement>('#scene-controls .scene-reading')!;
+    const fold = reading.getBoundingClientRect().top + reading.clientTop + reading.clientHeight;
+    const walker = document.createTreeWalker(reading, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const cut: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!node.textContent!.trim() || parent.closest('.sr-only') || !parent.checkVisibility())
+        continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects())
+        if (rect.width && rect.top < fold - 1 && rect.bottom > fold + 1)
+          cut.push(node.textContent!.trim().slice(0, 40));
+    }
+    return cut;
+  });
+
+/**
+ * On a phone a scene's reading ran out through the middle of the Scripture's first line, its
+ * letters sliced above the cue that says the Scripture is below.
+ */
+test('a scene’s reading stops between two lines on a phone', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'A phone’s short reading.');
+  for (const fixture of ['v7-nain-checkpoint', 'v9-storm-waking']) {
+    const save = await readFile(`tests/fixtures/saves/${fixture}.json`, 'utf8');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ready(page, parseSave(JSON.parse(save)).state);
+    const reading = page.locator('#scene-controls .scene-reading');
+    await expect(reading).toBeVisible();
+    await expect(page.locator('#scene-controls .scene-more')).toBeVisible();
+    await expect.poll(() => cutLines(page), { message: fixture }).toEqual([]);
+    // Turned on its side and back, the reading still ends on a whole line.
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => cutLines(page), { message: `${fixture} held wide` }).toEqual([]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => cutLines(page), { message: `${fixture} upright again` }).toEqual([]);
+  }
+});
+
+/** Visible lines of a neighbour's speech that the answers pinned below it cut through. */
+const cutSpeech = (page: Page) =>
+  page.evaluate(() => {
+    const speech = document.querySelector<HTMLElement>('.conversation-context > .panel-body')!;
+    const answers = speech.querySelector(':scope > .context-actions')!;
+    const fold = answers.getBoundingClientRect().top;
+    const walker = document.createTreeWalker(speech, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const cut: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement!;
+      if (!node.textContent!.trim() || answers.contains(parent) || !parent.checkVisibility())
+        continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects())
+        if (rect.width && rect.top < fold - 1 && rect.bottom > fold + 1)
+          cut.push(node.textContent!.trim().slice(0, 40));
+    }
+    return cut;
+  });
+
+/**
+ * In a short desktop window a neighbour's long speech ran under the answers pinned below it, the
+ * last line sliced through its letters. A notice fading from the window gave the speech more
+ * room without refitting it.
+ */
+test('a neighbour’s long speech stops between two lines above the answers', async ({
+  page,
+}, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 844, height: 390 },
+          { width: 568, height: 320 },
+        ]
+      : [{ width: 1001, height: 560 }];
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  await expect(speech).toBeVisible();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    // The speech runs below the answers here, so there is a fold to fall between lines.
+    await expect
+      .poll(() => speech.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+      .toBe(true);
+    await expect
+      .poll(() => cutSpeech(page), { message: `${size.width}×${size.height}` })
+      .toEqual([]);
+  }
+  // A notice shown in the window takes room from the speech; once it fades, the speech has
+  // that room back and still stops between two lines.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+  await expect.poll(() => cutSpeech(page), { message: 'notice gone' }).toEqual([]);
+});
+
+/**
+ * Back at the landing, Miriam's welcome ran past its fold with a remembered choice in a light
+ * box at the foot, and nothing said that more of it, and the way on, waited below.
+ */
+test('a conversation says when more of it waits below the fold', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
+  await expect(speech).toBeVisible();
+  await expect
+    .poll(() => speech.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+    .toBe(true);
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveText('More below ↓');
+  // It keeps to the footer, clear of the speech and of the way back to the journey.
+  const [cueBox, speechBox, back] = await Promise.all([
+    cue.boundingBox(),
+    speech.boundingBox(),
+    page.locator('.conversation-context > .panel-footer > .text-button').boundingBox(),
+  ]);
+  expect(cueBox!.y).toBeGreaterThanOrEqual(speechBox!.y + speechBox!.height);
+  expect(cueBox!.x + cueBox!.width).toBeLessThan(back!.x);
+  // Read to the foot, there is nothing more below. On a slow machine the import notice can
+  // still be going: when it goes the speech takes back its room and more waits below again,
+  // so read to the foot until nothing moves. A scroll that changes nothing fires no event, so a
+  // cue left stale still fails here.
+  await expect
+    .poll(async () => {
+      await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+      return cue.isHidden();
+    })
+    .toBe(true);
+});
+
+/**
+ * Fitting a speech to its fold frees its height to measure it, and the browser clamped the scroll
+ * to the taller box. A reader who had come to the foot was left a few pixels above it after
+ * every refit (a notice going, the window changing size), still told that more waited below. A
+ * window made shorter had taken the foot from view before the refit even looked.
+ */
+test('a reader at the foot of a speech stays there as it is fitted again', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
+  await expect(cue).toBeVisible();
+  for (const height of [801, 806, 810, 777, 760]) {
+    // The reader scrolls to the foot, and the window then changes, a frame or more later.
+    await speech.evaluate(
+      (node) =>
+        new Promise((done) => {
+          node.scrollTo({ top: node.scrollHeight });
+          requestAnimationFrame(() => requestAnimationFrame(done));
+        }),
+    );
+    await page.setViewportSize({ width: 1280, height });
+    await expect
+      .poll(
+        () =>
+          speech.evaluate((node) =>
+            Math.round(node.scrollHeight - node.clientHeight - node.scrollTop),
+          ),
+        // At once, not when some later change happens to fit the speech again.
+        { timeout: 2000 },
+      )
+      .toBe(0);
+    await expect(cue).toBeHidden({ timeout: 2000 });
+  }
+});
+
+/** In a small window the journal stopped at a quest's buttons, with nothing to say it went on. */
+test('the journal says when more of it waits below the fold', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.keyboard.press('j');
+  const reading = page.locator('#overlay > .panel > .panel-body');
+  const cue = page.locator('#overlay > .panel > .panel-footer > .reading-more');
+  await expect(cue).toBeVisible();
+  await expect
+    .poll(async () => {
+      await reading.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+      return cue.isHidden();
+    })
+    .toBe(true);
+});
+
+/** In a small window the map's list of destinations ran out through the middle of an entry. */
+test('the map’s destinations stop between two entries', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 390, height: 844 },
+          { width: 844, height: 390 },
+        ]
+      : [
+          { width: 800, height: 600 },
+          { width: 1280, height: 800 },
+        ];
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('[data-action="map"]:visible').first().click();
+  const list = page.locator('.map-destinations');
+  await expect(list).toBeVisible();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => list.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+      .toBe(true);
+    await expect
+      .poll(
+        () =>
+          list.evaluate((node) => {
+            const box = node.getBoundingClientRect();
+            const fold = box.top + node.clientTop + node.clientHeight;
+            return [...node.children]
+              .filter((row) => {
+                const rect = row.getBoundingClientRect();
+                return rect.top < fold - 1 && rect.bottom > fold + 1;
+              })
+              .map((row) => row.textContent!.trim().slice(0, 30));
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toEqual([]);
+  }
+});
+
+/**
+ * Pausing a conversation moved it. On a tablet held wide the longer "Resume motion" fell to a row
+ * of its own and pushed the speech down; and the speech, fitted around a notice in the window,
+ * kept that shorter fold after the notice went, until the pause measured it again.
+ */
+test('pausing a conversation leaves its speech where it was', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? [
+          { width: 844, height: 390 },
+          { width: 1001, height: 560 },
+        ]
+      : [{ width: 1001, height: 560 }];
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await settled(page);
+    await page.locator('#nearby-action').click();
+    const speech = page.locator('.conversation-context > .panel-body');
+    const motion = page.locator('.conversation-context .conversation-motion');
+    await expect(speech).toBeVisible();
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+    const where = () =>
+      page.evaluate(() =>
+        ['.conversation-context > .panel-body', '.conversation-context .conversation-motion'].map(
+          (selector) => {
+            const box = document.querySelector(selector)!.getBoundingClientRect();
+            return [box.top, box.height].map(Math.round);
+          },
+        ),
+      );
+    await page.waitForTimeout(300);
+    const before = await where();
+    await motion.click();
+    await expect(motion).toHaveText('Resume motion');
+    await page.waitForTimeout(300);
+    expect(await where(), `${size.width}×${size.height}`).toEqual(before);
+  }
+});
+
+/**
+ * In a 1024×640 window Leah's welcome overran its box by three pixels of the box's own bottom
+ * padding, every line of it and its answer in view, and the footer still said "More below".
+ */
+test('a speech whose every line is in view says nothing waits below', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  await expect(speech).toBeVisible();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+  // The box scrolls, but only into its padding: nothing in it reaches below the fold.
+  await expect
+    .poll(() =>
+      speech.evaluate((node) => {
+        const fold = node.getBoundingClientRect().top + node.clientTop + node.clientHeight;
+        const inView = [...node.children].every(
+          (child) => child.getBoundingClientRect().bottom <= fold + 1,
+        );
+        return { overruns: node.scrollHeight > node.clientHeight + 1, inView };
+      }),
+    )
+    .toEqual({ overruns: true, inView: true });
+  await expect(page.locator('.conversation-context > .panel-footer > .reading-more')).toBeHidden();
+});

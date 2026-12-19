@@ -36,6 +36,12 @@ test('the journal and map keep their body text at one size', async ({ page }) =>
   await page.locator('.toolbar [data-action="map"]').click();
   await expect(page.locator('p.directory-lead')).toBeVisible();
   expect(await sizes(page, 'p.directory-lead')).toEqual(body);
+  // The controls' opening guidance read at 18px over rows of 12px keys.
+  await page.keyboard.press('Escape');
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('#overlay [data-action="help"]').click();
+  await expect(page.locator('.controls-list')).toBeVisible();
+  expect(await sizes(page, '.panel-body p.guide-lead')).toEqual(body);
 });
 
 /**
@@ -80,21 +86,29 @@ test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
  * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
  * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
  */
-const offGrid = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('#ui *')]
-      .filter(
-        (node) =>
-          node.getClientRects().length &&
-          !node.closest('.sr-only, svg') &&
-          getComputedStyle(node).visibility !== 'hidden' &&
-          getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
-          [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
-      )
-      .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
-      // A 0px label is text hidden behind an icon.
-      .filter(([, size]) => size > 0 && ![12, 18, 24, 30, 36].includes(size))
-      .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+const offGrid = (page: Page, phone = false) =>
+  page.evaluate(
+    (phone) =>
+      [...document.querySelectorAll<HTMLElement>('#ui *')]
+        .filter(
+          (node) =>
+            node.getClientRects().length &&
+            !node.closest('.sr-only, svg') &&
+            getComputedStyle(node).visibility !== 'hidden' &&
+            getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
+            [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
+        )
+        .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+        // A 0px label is text hidden behind an icon.
+        .filter(
+          ([, size]) =>
+            size > 0 &&
+            // A phone draws each CSS pixel as two or three of its own, so its sizes need only
+            // be whole pixels of the face at one of those: a multiple of 6 or of 4.
+            (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 30, 36].includes(size)),
+        )
+        .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+    phone,
   );
 const open = async (page: Page, fixture: string) => {
   const save = readFileSync(`tests/fixtures/saves/${fixture}.json`, 'utf8');
@@ -119,6 +133,58 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
   await page.locator('[data-action="journal-category"][data-value="memories"]').click();
   await expect(page.locator('.reference-tag').first()).toBeVisible();
   expect(await offGrid(page), 'memories').toEqual([]);
+  // The road's and the lake's clues, reviewed in the journal, read at the page's 16px.
+  for (const [fixture, clues] of [
+    ['v7-road-investigation', '.evidence-cards p'],
+    ['v9-crossing-evidence', '.crossing-observations p'],
+  ] as const) {
+    await open(page, fixture);
+    await page.getByRole('button', { name: 'Review the clues', exact: true }).click();
+    await expect(page.locator(clues).first()).toBeVisible();
+    expect(await offGrid(page), fixture).toEqual([]);
+  }
+});
+
+/**
+ * Way Pixel has a 12-pixel em, so on a 2× phone it draws crisply at multiples of 6px and on a
+ * 3× phone at multiples of 4. The title's footnote, the story card's eyebrow and count and the
+ * control hints sat at 10px, the objective and journal tabs at 14, window paragraphs at 15, and
+ * a scene's pause and continue at 11 and 13: crisp at neither. They take 12, crisp at both, and
+ * the objective 16, as it reads at no less than 14.
+ */
+test('phone pixel text keeps to sizes its face draws at two or three screen pixels a point', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'Phone sizes');
+  await page.goto('/');
+  await expect(page.locator('.welcome-note')).toBeVisible();
+  expect(await offGrid(page, true), 'title').toEqual([]);
+  // Held wide, the title tightens its copy, still at a size the face draws.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(() => offGrid(page, true), { message: 'title held wide' }).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'v8-supply-on-the-road');
+  expect(await offGrid(page, true), 'story card').toEqual([]);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.locator('.journal-categories')).toBeVisible();
+  expect(await offGrid(page, true), 'journal').toEqual([]);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await expect(page.locator('.soundtrack-note')).toBeVisible();
+  expect(await offGrid(page, true), 'settings').toEqual([]);
+  await page.locator('#overlay [data-action="help"]').click();
+  await expect(page.locator('.controls-list')).toBeVisible();
+  expect(await offGrid(page, true), 'controls').toEqual([]);
+  await open(page, 'v5-interrupted-roof');
+  await expect(page.locator('.scene-pause')).toBeVisible();
+  expect(await offGrid(page, true), 'scene').toEqual([]);
+  await open(page, 'v6-interrupted-repair');
+  await expect(page.locator('.nearby-choices button').first()).toBeVisible();
+  expect(await offGrid(page, true), 'tray').toEqual([]);
+  await open(page, 'v2-complete-prelude');
+  await page.locator('#nearby-action').click();
+  await expect(page.locator('.dialogue-choices button').first()).toBeVisible();
+  expect(await offGrid(page, true), 'story dialogue').toEqual([]);
 });
 
 /** A person's long last note once wrapped back under their chathead, out of line with the rest. */
@@ -171,4 +237,133 @@ test('a quest card keeps its step count on one line', async ({ page }) => {
     return 0;
   });
   expect(lines).toBe(1);
+});
+
+/**
+ * Way Pixel's bold face is drawn by inking each pixel's right neighbour, which closed the gaps
+ * of its ellipsis: a neighbour's trailing "…" overhead read as an underscore.
+ */
+test('the bold ellipsis draws three dots, as three bold periods do', async ({ page }) => {
+  await page.goto('/');
+  const marks = await page.evaluate(async () => {
+    await document.fonts.load('700 12px "Way Pixel"');
+    const canvas = document.createElement('canvas');
+    canvas.width = 40;
+    canvas.height = 16;
+    const context = canvas.getContext('2d', { willReadFrequently: true })!;
+    const runs = (text: string) => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.font = '700 12px "Way Pixel"';
+      context.fillStyle = '#000';
+      context.fillText(text, 2, 12);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      const inked = (x: number) =>
+        [...Array(canvas.height).keys()].some((y) => data[(y * canvas.width + x) * 4 + 3]! > 127);
+      let count = 0;
+      for (let x = 0; x < canvas.width; x++) if (inked(x) && !inked(x - 1)) count++;
+      return { count, width: context.measureText(text).width };
+    };
+    return { ellipsis: runs('…'), periods: runs('...') };
+  });
+  expect(marks.ellipsis.count).toBe(3);
+  // Hosted Linux measures text a hundred-thousandth of a pixel short.
+  expect(marks.ellipsis.width).toBeCloseTo(marks.periods.width, 2);
+});
+
+/**
+ * Large reading set a neighbour's words larger, but a Gospel scene's narration, Scripture and
+ * description kept their standard 12, 18 and 12px: the scene's own sizes outranked the larger.
+ */
+test('large reading reaches a Gospel scene’s narration, Scripture and transcript', async ({
+  page,
+}) => {
+  await open(page, 'v9-storm-waking');
+  // Larger text resizes the scene's reading, whose fold is then fitted between two lines. The
+  // fitting ran inside the size watcher and resized the reading it watched, which a browser
+  // reports as an error on the page.
+  await page.evaluate(() => {
+    const errors: string[] = [];
+    (window as unknown as { pageErrors: string[] }).pageErrors = errors;
+    window.addEventListener('error', (event) => errors.push(event.message));
+  });
+  const read = () =>
+    page.evaluate(() =>
+      ['.scene-narration', '.scene-scripture', '.scene-observation p'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    );
+  await expect(page.locator('.scene-scripture').first()).toBeAttached();
+  await page.locator('.scene-observation summary').click();
+  expect(await read()).toEqual([12, 18, 12]);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  expect(await read()).toEqual([18, 24, 18]);
+  // The refitted fold falls between two lines, as the reading stands at its start, and nothing
+  // was reported on the way.
+  await expect
+    .poll(() =>
+      page.locator('.scene-reading').evaluate((reading) => {
+        const fold = reading.getBoundingClientRect().top + reading.clientTop + reading.clientHeight;
+        const walker = document.createTreeWalker(reading, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        let cut = 0;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement;
+          if (
+            !node.textContent?.trim() ||
+            !parent ||
+            parent.closest('.sr-only') ||
+            parent.checkVisibility?.() === false
+          )
+            continue;
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) {
+            const top = rect.top + reading.scrollTop,
+              bottom = rect.bottom + reading.scrollTop;
+            if (rect.width && rect.height && top < fold - 1 && bottom > fold + 1) cut += 1;
+          }
+        }
+        return cut;
+      }),
+    )
+    .toBe(0);
+  expect(
+    await page.evaluate(() => (window as unknown as { pageErrors: string[] }).pageErrors),
+  ).toEqual([]);
+  // So does its transcript, where the narration stayed at 18px and the Scripture grew 2px.
+  await page.locator('#scene-controls [data-action="transcript"]').click();
+  await expect(page.locator('.transcript-beat blockquote').first()).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      ['.transcript-beat p:not(.caption-source)', '.transcript-beat blockquote'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    ),
+  ).toEqual([22, 22]);
+});
+
+/**
+ * The journey recap read at 18px on a desktop and 12px on a phone whatever the reading size:
+ * its own size, and a phone's for every window paragraph, outranked large reading.
+ */
+test('large reading reaches the journey recap', async ({ page, isMobile }) => {
+  await open(page, 'v10-way-home-complete');
+  const recap = async () => {
+    await page.locator('.toolbar [data-action="journal"]').click();
+    await page.locator('[data-action="recap"]').click();
+    await expect(page.locator('.journey-recap p').first()).toBeVisible();
+    const sizes = await page
+      .locator('.journey-recap p')
+      .evaluateAll((nodes) => [...new Set(nodes.map((n) => getComputedStyle(n).fontSize))]);
+    await page.keyboard.press('Escape');
+    return sizes;
+  };
+  expect(await recap()).toEqual([isMobile ? '12px' : '18px']);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  expect(await recap()).toEqual([isMobile ? '18px' : '24px']);
 });

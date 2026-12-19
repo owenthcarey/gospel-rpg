@@ -46,6 +46,9 @@ class ElementBoundary extends BrowserEventBoundary {
   hasAttribute(name: string) {
     return this.attributes.has(name);
   }
+  removeAttribute(name: string) {
+    this.attributes.delete(name);
+  }
   closest(selector: string): ElementBoundary | null {
     if (
       (selector === '.world-label' && this.className.split(' ').includes('world-label')) ||
@@ -113,6 +116,8 @@ function studio(
     body,
     activeElement: canvas,
     createElement: () => new ElementBoundary(),
+    // The interface's own Choose Option menu, when a test puts one up.
+    querySelector: (): ElementBoundary | null => null,
     createTextNode: (text: string) => {
       const node = new ElementBoundary();
       node.textContent = text;
@@ -271,6 +276,14 @@ describe('Choose Option resize focus', () => {
     expect(state.navigate).not.toHaveBeenCalled();
     expect(state.walk).not.toHaveBeenCalled();
     expect(state.notice).not.toHaveBeenCalled();
+  });
+
+  it('marks the label as the focus owner only while its menu is open', () => {
+    const state = openMenu();
+    // Focus is in the menu, but the label keeps its place for focus to return to.
+    expect(state.label.hasAttribute('data-menu-open')).toBe(true);
+    state.window.dispatchEvent(new Event('resize'));
+    expect(state.label.hasAttribute('data-menu-open')).toBe(false);
   });
 
   it('returns a canvas-opened menu to its canvas', () => {
@@ -482,7 +495,7 @@ it.each(['Inspect', 'Walk here'])('keeps %s separate from observational feedback
     expect(navigate).toHaveBeenCalledExactlyOnceWith(place.id, undefined);
     expect(walk).not.toHaveBeenCalled();
   } else {
-    expect(walk).toHaveBeenCalledExactlyOnceWith(place, undefined);
+    expect(walk).toHaveBeenCalledExactlyOnceWith(place, undefined, false);
     expect(navigate).not.toHaveBeenCalled();
   }
 });
@@ -518,6 +531,44 @@ describe('feedback hold camera guard and lifetime', () => {
     pointer('pointerdown', 2);
     vi.advanceTimersByTime(500);
     expect(menu.hidden).toBe(false);
+  });
+
+  it('takes a touch that puts the menu away for that alone, and the next one for a tap', () => {
+    const { pointer, menu, document, cancelTap } = studio();
+    const release = () => {
+      const click = new Event('click', { cancelable: true });
+      Object.defineProperty(click, 'detail', { value: 1 });
+      document.dispatchEvent(click);
+      return click.defaultPrevented;
+    };
+    pointer('pointerdown');
+    vi.advanceTimersByTime(500);
+    pointer('pointerup');
+    release();
+    expect(menu.hidden).toBe(false);
+    // A finger on the ground elsewhere closes the menu. It is not a walk to that ground.
+    cancelTap.mockClear();
+    pointer('pointerdown', 2, 60, 300);
+    expect(menu.hidden).toBe(true);
+    pointer('pointerup', 2, 60, 300);
+    expect(cancelTap).toHaveBeenCalled();
+    expect(release()).toBe(true);
+    // Nor does it start a hold of its own.
+    vi.advanceTimersByTime(500);
+    expect(menu.hidden).toBe(true);
+    // With no menu up, the same touch is an ordinary tap again.
+    cancelTap.mockClear();
+    pointer('pointerdown', 3, 60, 300);
+    pointer('pointerup', 3, 60, 300);
+    expect(cancelTap).not.toHaveBeenCalled();
+    expect(release()).toBe(false);
+    // An orb's or a satchel item's menu is put away by a touch on the world in the same way.
+    document.querySelector = () => new ElementBoundary();
+    pointer('pointerdown', 4, 60, 300);
+    document.querySelector = () => null;
+    pointer('pointerup', 4, 60, 300);
+    expect(cancelTap).toHaveBeenCalled();
+    expect(release()).toBe(true);
   });
 
   it('rejects zoom driven entirely by the projection observable', () => {
@@ -626,9 +677,8 @@ describe('feedback hover camera guard and lifetime', () => {
     hover();
     engineMousemove(scene, canvas);
     expect(hint.hidden).toBe(false);
-    expect(hint.children.map((child) => child.textContent).join('')).toBe(
-      'Visit Board the lake boat',
-    );
+    // A name that is already an action reads alone, without Visit before it.
+    expect(hint.children.map((child) => child.textContent).join('')).toBe('Board the lake boat');
     expect(canvas.style.cursor).toBe('pointer');
     const notified = vi.fn();
     camera.onViewMatrixChangedObservable.add(notified);
@@ -784,5 +834,49 @@ describe('feedback hover camera guard and lifetime', () => {
     expect(pick).toHaveBeenCalledTimes(1);
     expect(hint.hidden).toBe(true);
     expect(canvas.style.cursor).toBe('');
+  });
+});
+
+describe('open ground in the classic corner', () => {
+  function ground(scenery: boolean) {
+    const state = studio('mouse');
+    const palm = {
+      metadata: { assetId: 'palm' },
+      isVisible: true,
+      isEnabled: () => true,
+    };
+    state.pick.mockImplementation(((_x: number, _y: number, predicate?: unknown) =>
+      predicate
+        ? scenery
+          ? { hit: true, distance: 5, pickedMesh: palm }
+          : { hit: false, pickedMesh: null }
+        : {
+            hit: true,
+            distance: 10,
+            pickedMesh: { metadata: { ground: true } },
+            pickedPoint: new Vector3(1, 0, 1),
+          }) as unknown as typeof state.scene.pick);
+    state.hover();
+    const walkHint = state.document.body.children[3]!;
+    return { ...state, walkHint };
+  }
+
+  it('counts the Examine that Choose Option offers once the pointer rests on scenery', () => {
+    const { walkHint, pick } = ground(true);
+    expect(walkHint.hidden).toBe(false);
+    expect(walkHint.textContent).toBe('Walk here');
+    // The look through all scenery is too slow for every move, so it waits for a rest.
+    const looks = pick.mock.calls.filter((call) => call[2]).length;
+    expect(looks).toBe(0);
+    expect(walkHint.dataset.more).toBeUndefined();
+    vi.advanceTimersByTime(150);
+    expect(walkHint.dataset.more).toBe('1');
+  });
+
+  it('leaves bare ground as Walk here alone', () => {
+    const { walkHint } = ground(false);
+    vi.advanceTimersByTime(150);
+    expect(walkHint.hidden).toBe(false);
+    expect(walkHint.dataset.more).toBeUndefined();
   });
 });

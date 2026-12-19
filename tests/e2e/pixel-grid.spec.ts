@@ -1,0 +1,244 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready } from '../helpers/connection-browser';
+
+/** How far a label's first glyph sits from a whole pixel; the face is drawn crisply within 0.1. */
+const offGrid = (label: Locator) =>
+  label.evaluate((node) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let text: Node | null;
+    while ((text = walker.nextNode()) && !text.textContent?.trim());
+    const range = document.createRange();
+    range.selectNodeContents(text!);
+    const start = range.getBoundingClientRect().left;
+    return Math.abs(start - Math.round(start));
+  });
+
+/**
+ * At 1× the pixel face smeared wherever a centered label started half a pixel in: "Your satchel"
+ * over the docked satchel, and "Cheer", "Agree", "Think" and "Shrug" under their emotes.
+ */
+test('the side tabs’ centered labels are drawn on whole pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const labels = await page.locator('.emote-grid button > span').all();
+  expect(labels.length).toBeGreaterThan(10);
+  for (const label of labels) await expect.poll(() => offGrid(label)).toBeLessThan(0.1);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const title = page.locator('#overlay .panel-header h2');
+  await expect(title).toHaveText('Your satchel');
+  await expect.poll(() => offGrid(title)).toBeLessThan(0.1);
+});
+
+/** The journal's tabs took their widths from their labels, so no label could be set alone. */
+test('the journal’s tabs share their row evenly with their labels on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The tabs share a row from 768px');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const tabs = await page.locator('.journal-categories > button').all();
+  expect(tabs).toHaveLength(5);
+  const widths = await Promise.all(
+    tabs.map((tab) => tab.evaluate((node) => node.getBoundingClientRect().width)),
+  );
+  expect(new Set(widths.map(Math.round)).size).toBe(1);
+  for (const tab of tabs) await expect.poll(() => offGrid(tab)).toBeLessThan(0.1);
+});
+
+/**
+ * Many cards are inset 1.1rem, 17.6px, so every line of their paragraphs began 0.4px off the
+ * grid. A paragraph of the face inset by such a fraction in an open window is moved onto it.
+ */
+test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('#overlay .panel-body').evaluate((body) => {
+    const note = document.createElement('p');
+    note.className = 'inset-probe';
+    note.style.cssText = `font: 12px/1.5 'Way Pixel'; width: 140px; padding-left: 10.4px; margin: 0`;
+    note.textContent = 'Nine original compositions follow your journey.';
+    body.prepend(note);
+  });
+  const lines = () =>
+    page.locator('.inset-probe').evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const starts = new Map<number, number>();
+      for (const rect of range.getClientRects()) {
+        const top = Math.round(rect.top);
+        if (rect.width > 0) starts.set(top, Math.min(starts.get(top) ?? Infinity, rect.left));
+      }
+      return [...starts.values()].map((start) => Math.abs(start - Math.round(start)));
+    });
+  await expect.poll(async () => (await lines()).length).toBeGreaterThan(1);
+  await expect.poll(async () => Math.max(...(await lines()))).toBeLessThan(0.02);
+});
+
+/**
+ * An image drawn pixel for pixel at a fraction of its size loses whole rows and columns: the
+ * journal's chatheads, at half size, kept every other pixel of their outline, and the world on
+ * low quality alternated blocks one and two pixels wide.
+ */
+/** Images drawn pixel for pixel at other than a whole multiple of their size. */
+const unevenPixelArt = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('img, canvas')].flatMap((node) => {
+      if (getComputedStyle(node).imageRendering !== 'pixelated') return [];
+      const rect = node.getBoundingClientRect();
+      const [width, height] =
+        node instanceof HTMLImageElement
+          ? [node.naturalWidth, node.naturalHeight]
+          : [(node as HTMLCanvasElement).width, (node as HTMLCanvasElement).height];
+      if (!rect.width || !width || !height) return [];
+      const whole = (k: number) => k >= 1 && Math.abs(k - Math.round(k)) < 0.01;
+      // Measured in the screen's own pixels, which are what a block must fill evenly.
+      const ratio = devicePixelRatio;
+      return whole((rect.width * ratio) / width) && whole((rect.height * ratio) / height)
+        ? []
+        : [`${node.className} ${width}×${height} drawn ${rect.width}×${rect.height}`];
+    }),
+  );
+
+/**
+ * An image drawn pixel for pixel at a fraction of its size loses whole rows and columns: the
+ * journal's chatheads, at half size, kept every other pixel of their outline, the world on low
+ * quality alternated blocks one and two pixels wide, and on phones a satchel item's outline
+ * thickened and thinned at 48 of its 64 pixels.
+ */
+test('pixel art is drawn pixel for pixel only at whole multiples of its size', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'People' }).click();
+  await expect(page.locator('.directory-chathead').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.directory-chathead')
+        .evaluateAll((heads) => heads.every((head) => (head as HTMLImageElement).complete)),
+    )
+    .toBe(true);
+  expect(await unevenPixelArt(page)).toEqual([]);
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const sprite = page.locator('.satchel-slot-button .satchel-sprite');
+  await expect
+    .poll(() => sprite.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBe(64);
+  expect(await unevenPixelArt(page)).toEqual([]);
+});
+
+/** "Sea of" and "Galilee" were one centered block whose lines differed in parity. */
+test('both lines of the map’s water name are drawn on whole pixels', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const lines = page.locator('.lake-label > span');
+  await expect(lines).toHaveText(['Sea of', 'Galilee']);
+  for (const line of await lines.all()) await expect.poll(() => offGrid(line)).toBeLessThan(0.1);
+});
+
+/**
+ * With a next stop and three map icons, the legend squeezed "Story to begin" and "You are here"
+ * onto two lines each, and the entries after the first landed on whatever fraction of a pixel the
+ * labels before them left: an indent on one moved the rest, so none could be set.
+ */
+test('the map legend keeps each entry whole and on whole pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const entries = page.locator('.map-legend > span');
+  await expect(entries.filter({ hasText: 'Story to begin' })).toBeVisible();
+  const lines = await entries.evaluateAll((spans) =>
+    spans.map((span) => {
+      const tops = [...span.childNodes].flatMap((node) => {
+        if (!(node instanceof Text) || !node.data.trim()) return [];
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].map((rect) => Math.round(rect.top));
+      });
+      return new Set(tops).size;
+    }),
+  );
+  expect(lines.length).toBeGreaterThan(7);
+  expect(lines.every((count) => count === 1)).toBe(true);
+  for (const entry of await entries.all())
+    await expect.poll(() => offGrid(entry)).toBeLessThan(0.1);
+});
+
+/**
+ * In the large reading size the Stories window's buttons share columns sized to their widest
+ * label, so an indent on one moved the others, and "Track this story" ended half a pixel off.
+ */
+test('the large reading size keeps the story buttons on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'Stories' }).click();
+  const buttons = page.locator('.story-actions > button');
+  await expect(buttons.filter({ hasText: 'Track this story' }).first()).toBeVisible();
+  for (const button of (await buttons.all()).slice(0, 8))
+    await expect.poll(() => offGrid(button)).toBeLessThan(0.1);
+});
+
+/**
+ * The first notice of a journey, "Welcome to Capernaum…", was centered half a pixel off, and on a
+ * phone it left "begin." alone on its second line.
+ */
+test('notices are drawn on whole pixels and wrap evenly', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  const notice = page.locator('#toast .toast-text');
+  await expect(notice).toContainText('Welcome to Capernaum');
+  // The notice slides in, passing over the grid on its way; it is measured where it rests.
+  await page
+    .locator('#toast')
+    .evaluate((toast) =>
+      Promise.all(toast.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+    );
+  if (isMobile) {
+    const lines = await notice.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter((rect) => rect.width > 0).map((r) => r.width);
+    });
+    expect(lines).toHaveLength(2);
+    expect(lines[1]!).toBeGreaterThan(lines[0]! / 2);
+    return;
+  }
+  // A notice fades after a few seconds, and a hidden one sits at no place at all.
+  await expect
+    .poll(async () => ((await notice.isVisible()) ? offGrid(notice) : 1))
+    .toBeLessThan(0.1);
+});

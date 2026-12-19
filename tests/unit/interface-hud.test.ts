@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { galileePlaces } from '../../src/content/galilee/places';
 import { homePlaces } from '../../src/content/connection/home';
+import { allInteractables } from '../../src/content/region';
 import {
   HintFade,
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
   labelPriority,
+  noticeTime,
   SHARED_SPOT,
   sharesSpot,
   toastKind,
@@ -15,7 +17,15 @@ import {
   TOAST_KINDS,
   type LabelState,
 } from '../../src/ui/hud';
-import { coldOpenStep, type ColdOpenState } from '../../src/ui/cinematic';
+import {
+  COLD_OPEN_TIMING,
+  coldOpenCardTime,
+  coldOpenStep,
+  type ColdOpenState,
+} from '../../src/ui/cinematic';
+import { openingCards } from '../../src/content/opening';
+import { examinations } from '../../src/content/examine';
+import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
 import { logoMark } from '../../src/ui/logo';
 import { worldAction } from '../../src/content/campaign/actions';
@@ -153,6 +163,18 @@ describe('cold open progression', () => {
     expect(s).toMatchObject({ index: 1, result: 'skipped' });
     expect(coldOpenStep(s, 'advance')).toBe(s);
   });
+  /** Thirty words once had under four seconds at full strength before fading away unread. */
+  it('holds each card long enough to read at 240 words a minute', () => {
+    const t = COLD_OPEN_TIMING;
+    for (const card of openingCards) {
+      const words = card.text.split(/\s+/).length,
+        held = coldOpenCardTime(card.text) - t.fadeIn - t.fadeOut;
+      expect(held, card.eyebrow).toBeGreaterThanOrEqual(words * 250);
+      expect(coldOpenCardTime(card.text)).toBeGreaterThanOrEqual(t.card);
+    }
+    // The short closing line keeps its time; it is not stretched into a pause.
+    expect(coldOpenCardTime(openingCards.at(-1)!.text)).toBe(t.card);
+  });
 });
 
 describe('icons and mark', () => {
@@ -179,12 +201,44 @@ describe('A person beside a place of the same spot', () => {
     const leah = galileePlaces['roadside-farm'].find((p) => p.id === 'leah')!,
       room = homePlaces.find((p) => p.id === 'home-farm')!;
     expect(sharesSpot(leah, room)).toBe(true);
+    // The familiar shore stands a pace and a half from Miriam, whom it returns to.
+    const miriam = allInteractables.find((p) => p.id === 'miriam')!,
+      landing = homePlaces.find((p) => p.id === 'home-shore')!;
+    expect(sharesSpot(miriam, landing)).toBe(true);
     const nearest = label({ kind: 'place', nearest: true, distance: 1 });
     expect(labelPlacementPriority(nearest, true)).toBeLessThan(
       labelPriority(label({ distance: 2 })),
     );
+    // Not only the nearest: a place in view beside its host gives way to the host's name too.
+    const beside = label({ kind: 'place', distance: 3 });
+    expect(labelPlacementPriority(beside, true)).toBeLessThan(
+      labelPriority(label({ distance: 2 })),
+    );
+    // And a place that has receded keeps its low place in the order.
+    expect(labelPlacementPriority(label({ kind: 'place', distance: 20 }), true)).toBe(0);
     expect(readFileSync('src/ui/interface.ts', 'utf8')).toContain(
       'nearbyPeople.some((person) => sharesSpot(person, point))',
     );
+  });
+});
+
+describe('notice timing', () => {
+  /**
+   * A phone shows Examine as a notice. Every notice once left after 4.8 s, short of the second
+   * it takes to see one appear and the time to read Simon's 17 words.
+   */
+  it('holds each examine text for a glance and a read at 240 words a minute', () => {
+    const texts = [
+      ...Object.entries(examinations),
+      ...Object.entries(sceneryExaminations).map(([id, e]) => [id, e!.text] as const),
+    ];
+    for (const [id, text] of texts) {
+      const words = text.split(/\s+/).length;
+      expect(noticeTime(text), id).toBeGreaterThanOrEqual(1000 + words * 250);
+    }
+  });
+  it('keeps a short notice at its familiar 4.8 s', () => {
+    expect(noticeTime('Your hands are full.')).toBe(4800);
+    expect(noticeTime('')).toBe(4800);
   });
 });

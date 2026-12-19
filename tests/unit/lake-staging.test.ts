@@ -11,6 +11,10 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { TravelerBoat } from '../../src/scene/actors/boat';
 import { stormStart } from '../helpers/lake';
+import { STORM_SCENES } from '../../src/game/lake/types';
+import { transition } from '../../src/game/quest';
+import { compositionArea } from '../../src/game/presence';
+import { Matrix } from '@babylonjs/core/Maths/math.vector';
 
 // Use the real importer, shipped geometry, skins, clips and scene compositions.
 // Only transport and the canvas are replaced; no GPU is needed to measure contact.
@@ -191,6 +195,258 @@ describe('actual imported lake geometry', () => {
     }
     review.stern = baked(scene);
     review.sleepingContact = { head, cushion, body, platform };
+    region.dispose();
+  });
+  it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    const forward = (name: string) => {
+      const node = stage.getTransformNodeByName(name)!;
+      node.computeWorldMatrix(true);
+      return Vector3.TransformNormal(new Vector3(0, 0, 1), node.getWorldMatrix()).z;
+    };
+    const facing = () => ({
+      jesus: Math.sign(forward('storm-jesus')),
+      simon: Math.sign(forward('storm-simon')),
+      john: Math.sign(forward('storm-john')),
+    });
+    const evening = facing();
+    // While he sleeps, the disciples sit facing the bow, away from him.
+    expect(evening.simon).toBe(evening.john);
+    const boat = bounds(points(stage.getTransformNodeByName('gospel-storm-boat')!));
+    for (const side of [-1, 1]) {
+      const oar = bounds(points(stage.getTransformNodeByName('storm-oar-' + side)!));
+      expect(oar.min[0]!).toBeGreaterThan(boat.min[0]!);
+      expect(oar.max[0]!).toBeLessThan(boat.max[0]!);
+    }
+    for (const next of STORM_SCENES) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+      const checkpoint = state.lake.chapter.checkpoint ?? 'evening';
+      const now = facing();
+      if (['waking', 'command', 'calm', 'question'].includes(checkpoint)) {
+        expect(now.simon, checkpoint).toBe(-evening.simon);
+        expect(now.john, checkpoint).toBe(-evening.john);
+      }
+      // Risen, Jesus faces the disciples who face him.
+      if (['command', 'calm', 'question'].includes(checkpoint))
+        expect(now.jesus, checkpoint).toBe(-now.simon);
+    }
+    region.dispose();
+  });
+  /**
+   * Mark 4:39. At "Peace! Be still!" he stood at once a metre forward of the cushion he had
+   * lain on the frame before; he now rises from it as he speaks.
+   */
+  it('raises Jesus from the cushion as he rebukes the wind, rather than standing him at once', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('command');
+    const timed = region as unknown as { time: number; compose(): void };
+    const jesus = stage.getTransformNodeByName('storm-jesus')!;
+    const head = () => bounds(vertices(jesus, 'head'));
+    const cushion = bounds(points(stage.getTransformNodeByName('stern-cushion')!));
+    // Still at the cushion as the command begins.
+    expect(jesus.position.z).toBeLessThan(0.1);
+    expect(head().min[1]! - cushion.max[1]!).toBeLessThan(0.3);
+    let last = jesus.position.clone();
+    let lastHead = head().max[1]!;
+    for (let time = 0.05; time <= 2.001; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      const now = jesus.position.clone();
+      const top = head().max[1]!;
+      expect(Vector3.Distance(now, last), `${time.toFixed(2)}`).toBeLessThan(0.08);
+      expect(Math.abs(top - lastHead), `head at ${time.toFixed(2)}`).toBeLessThan(0.25);
+      last = now;
+      lastHead = top;
+    }
+    // Then standing at the stern, well clear of the cushion, to speak.
+    expect(jesus.position.z).toBeCloseTo(0.7, 5);
+    expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
+    region.dispose();
+  });
+  /** Mark 4:37: the squall arose between one frame and the next, darkness, rain and all. */
+  /** Mark 4:39: he rebuked the wind, and the wind ceased; the calm comes at his word, not before it. */
+  it('holds the storm while Jesus rises, then lets it cease smoothly at his rebuke', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('command');
+    const timed = region as unknown as { time: number; rough: number; compose(): void };
+    const rough = (time: number) => {
+      timed.time = time;
+      timed.compose();
+      return timed.rough;
+    };
+    // Still the full storm while he rises from the cushion (1.2 s).
+    for (const time of [0, 0.4, 0.8, 1.2]) expect(rough(time), `${time}`).toBe(1);
+    let last = 1;
+    for (let time = 1.25; time <= 4.5; time += 0.05) {
+      const now = rough(time);
+      expect(now, `${time.toFixed(2)}`).toBeLessThanOrEqual(last);
+      expect(last - now, `${time.toFixed(2)}`).toBeLessThan(0.03);
+      last = now;
+    }
+    expect(rough(4.3)).toBe(0);
+    region.dispose();
+  });
+  it('builds the squall over seconds when the crossing moves on into it, and restores it whole', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('storm'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    expect(state.lake.chapter.checkpoint).toBe('storm');
+    const timed = region as unknown as { time: number; rough: number; compose(): void };
+    expect(timed.rough).toBeLessThan(0.05);
+    // Mark 4:37: the boat fills as the waves beat in, rather than holding its depth at once.
+    const flood = region.scene.getMeshByName('water-inside-hull')!;
+    expect(!flood.isEnabled() || flood.position.y < 0.15).toBe(true);
+    let last = timed.rough;
+    for (let time = 0.05; time <= 3.001; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      expect(timed.rough - last, `${time.toFixed(2)}`).toBeLessThan(0.05);
+      expect(timed.rough).toBeGreaterThanOrEqual(last);
+      // Halfway through, the hull is only half filled.
+      if (Math.abs(time - 1.5) < 0.01) expect(flood.position.y).toBeLessThan(0.3);
+      last = timed.rough;
+    }
+    expect(timed.rough).toBe(1);
+    expect(flood.isEnabled()).toBe(true);
+    expect(flood.position.y).toBeCloseTo(0.39, 5);
+    region.dispose();
+    // A journey restored in the storm opens in it.
+    const restored = new StormRegion(setup(), state);
+    scene = restored.scene;
+    await restored.load(() => {});
+    expect((restored as unknown as { rough: number }).rough).toBe(1);
+    restored.dispose();
+  });
+  /** Mark 4:36: other boats were also with him. They vanished as the view drew in to the waking. */
+  it('keeps the other boats on the water through every scene', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    const boats = [0, 1].map((i) => stage.getTransformNodeByName('other-small-boat-' + i)!);
+    for (const next of STORM_SCENES) {
+      for (const boat of boats) expect(boat.isEnabled(), next).toBe(true);
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    region.dispose();
+  });
+  /** Mark 4:36's company is shown where the scene names it, not left behind the reading panel. */
+  it.each([
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+  ] as const)(
+    'frames both other boats and their crews beside the %i×%i reading panel when they are named',
+    async (width, height) => {
+      for (const id of ['boats', 'calm'] as const) {
+        let state = stormStart();
+        for (const next of STORM_SCENES) {
+          if (next === id) break;
+          state = transition(state, { type: 'storm-next', checkpoint: next });
+        }
+        expect(state.lake.chapter.checkpoint).toBe(id);
+        const engine = setup();
+        engine.getRenderingCanvas = () =>
+          ({ clientWidth: width, clientHeight: height }) as HTMLCanvasElement;
+        const region = new StormRegion(engine, state);
+        const stage = (scene = region.scene);
+        // The reading panel as the browser lays it out: beside the scene on a desktop, below it
+        // on a phone, and across the right on a phone held sideways.
+        const panel =
+          height < 500
+            ? { left: 326, right: width - 12, top: 76, bottom: height - 10 }
+            : width > 700
+              ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
+              : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+        region.setReadingBounds(panel);
+        await region.load(() => {});
+        const camera = stage.activeCamera!;
+        stage.render();
+        const area = compositionArea(width, height, panel);
+        for (const name of [
+          'other-small-boat-0',
+          'other-small-boat-1',
+          'other-boat-rower-0',
+          'other-boat-rower-1',
+        ]) {
+          const node = stage.getTransformNodeByName(name)!;
+          const p = Vector3.Project(
+            node.getAbsolutePosition(),
+            Matrix.Identity(),
+            stage.getTransformMatrix(),
+            camera.viewport.toGlobal(width, height),
+          );
+          expect(p.x, `${id} ${name}`).toBeGreaterThan(area.left);
+          expect(p.x, `${id} ${name}`).toBeLessThan(area.right);
+          expect(p.y, `${id} ${name}`).toBeGreaterThan(area.top);
+          expect(p.y, `${id} ${name}`).toBeLessThan(area.bottom);
+        }
+        region.dispose();
+        scene.dispose();
+        engine.dispose();
+        scene = undefined;
+      }
+    },
+  );
+  /** As the wind drops, the crews nearby put their oars out again rather than having them pop out. */
+  it('swings the other crews’ oars out over the gunwales as the calm comes', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
+    const timed = region as unknown as { time: number; compose(): void };
+    const oars = [0, 1].flatMap((i) =>
+      (['left', 'right'] as const).map((side) =>
+        stage.getTransformNodeByName(`other-boat-${i}-oar-${side}`)!,
+      ),
+    );
+    // The blade end, 1.3 m out along the loom from the pivot.
+    const blade = () =>
+      oars.map((oar) =>
+        Vector3.TransformCoordinates(new Vector3(0, 0, 1.3), oar.computeWorldMatrix(true)),
+      );
+    timed.time = 0;
+    timed.compose();
+    let last = blade();
+    for (let time = 0.05; time <= 4.501; time += 0.05) {
+      timed.time = time;
+      timed.compose();
+      const now = blade();
+      for (const [k, p] of now.entries())
+        expect(
+          Vector3.Distance(p, last[k]!),
+          `${oars[k]!.name} at ${time.toFixed(2)}`,
+        ).toBeLessThan(0.3);
+      last = now;
+    }
     region.dispose();
   });
 });

@@ -4,6 +4,10 @@
   gap: 12px;
   margin: 20px 0;
 }
+/* A journal filtered to one story shows its card across the row, not in a third of it. */
+.campaign-stories article:only-child {
+  grid-column: 1 / -1;
+}
 .campaign-stories article {
   border: 1px solid var(--line-strong);
   padding: 18px;

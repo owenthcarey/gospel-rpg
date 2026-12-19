@@ -46,7 +46,12 @@ describe('save safety', () => {
       { ...save.state, discoveries: ['shore', 'shore'] },
     ])
       expect(() => parseSave({ ...save, state })).toThrow();
-    expect(() => parseSave({ ...save, region: 'unknown' })).toThrow();
+    expect(() => parseSave({ ...save, region: 'unknown' })).toThrow(/damaged or unsupported/);
+    // Some other JSON file is named as not a journey save, not as a damaged one.
+    for (const other of ['{"hello": 1}', '[]', 'null', '{"version": 11}'])
+      expect(() => importSave(other), other).toThrow('This file is not a valid journey save.');
+    // A newer game's save is named as one, whatever shape it takes.
+    expect(() => importSave('{"version":999}')).toThrow(/newer version/);
   });
   it('normalizes invalid settings', () => {
     expect(parseSettings({ volume: 100, quality: 'ultra', sound: 'yes' })).toEqual({

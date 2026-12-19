@@ -1,0 +1,182 @@
+/** A line of text as it lies on the screen. */
+export interface LineBox {
+  top: number;
+  bottom: number;
+}
+
+/**
+ * How far a reading's fold must rise to fall between lines rather than through one: the classic
+ * interface's scrolling lists stop on a whole line, so the first line below shows none of itself
+ * rather than the tops of its letters. Zero when the fold already falls clear of every line.
+ */
+export function foldCut(fold: number, lines: readonly LineBox[]): number {
+  let top = fold;
+  for (const line of lines)
+    if (line.top < fold - 1 && line.bottom > fold + 1) top = Math.min(top, line.top);
+  return Math.max(0, fold - top);
+}
+
+/**
+ * The boxes of every line of text inside an element, as the browser has laid them out, leaving
+ * out any inside `skip`.
+ */
+function lineBoxes(root: HTMLElement, skip?: Element | null): LineBox[] {
+  const lines: LineBox[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    // Text kept for screen readers, or folded in a closed disclosure, has boxes of its own but
+    // is never seen.
+    const parent = node.parentElement;
+    if (
+      !node.textContent?.trim() ||
+      !parent ||
+      parent.closest('.sr-only') ||
+      skip?.contains(parent) ||
+      parent.checkVisibility?.() === false
+    )
+      continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects())
+      if (rect.width && rect.height) lines.push({ top: rect.top, bottom: rect.bottom });
+  }
+  return lines;
+}
+
+/**
+ * Boxes measured on screen, as layout pixels down from the top of `element`'s border box, as
+ * though it were scrolled to its start. A window still scaling in is measured at its scale, so
+ * its boxes are unscaled to the heights the stylesheet sets.
+ */
+function fromTop(
+  element: HTMLElement,
+  boxes: readonly LineBox[],
+): {
+  scale: number;
+  boxes: LineBox[];
+} {
+  const box = element.getBoundingClientRect();
+  // A whole-pixel offset height against a fractional box is no scale at all.
+  const ratio = element.offsetHeight ? box.height / element.offsetHeight : 1;
+  const scale = Math.abs(ratio - 1) < 0.005 ? 1 : ratio;
+  const scrolled = element.scrollTop;
+  return {
+    scale,
+    boxes: boxes.map((line) => ({
+      top: (line.top - box.top) / scale + scrolled,
+      bottom: (line.bottom - box.top) / scale + scrolled,
+    })),
+  };
+}
+
+/** Whether a scrolled element shows its last line. */
+function atItsFoot(element: HTMLElement): boolean {
+  const top = element.scrollTop;
+  return top > 0 && top + element.clientHeight >= element.scrollHeight - 1;
+}
+
+/** Where each refitted element's reader last left it: its scroll, its length, and its foot. */
+const places = new WeakMap<HTMLElement, { top: number; length: number; foot: boolean }>();
+
+function notePlace(element: HTMLElement, foot = atItsFoot(element)): void {
+  places.set(element, { top: element.scrollTop, length: element.scrollHeight, foot });
+}
+
+/** Notes, as the reader scrolls an element, whether they have come to its foot. */
+function followReader(element: HTMLElement): void {
+  if (places.has(element)) return;
+  notePlace(element);
+  element.addEventListener(
+    'scroll',
+    () => {
+      // A box resized under the reader moves nothing; only a scroll says where they went.
+      if (element.scrollTop !== places.get(element)?.top) notePlace(element);
+    },
+    { passive: true },
+  );
+}
+
+/**
+ * Refits a scrolling element without losing the reader's place. Freeing its height to measure
+ * lets the browser clamp the scroll to the taller box, and shortening it again left a reader who
+ * had come to the foot a few pixels above it, still told that more waited below. A window grown
+ * shorter has already taken the foot from view before the refit, so a reader is still at the foot
+ * when they last scrolled there and have not moved since, over the same speech.
+ */
+function keepingPlace(element: HTMLElement, fit: () => void): void {
+  followReader(element);
+  const top = element.scrollTop;
+  const last = places.get(element);
+  const atFoot =
+    atItsFoot(element) ||
+    (top > 0 && !!last?.foot && last.top === top && last.length === element.scrollHeight);
+  fit();
+  const place = atFoot ? element.scrollHeight - element.clientHeight : top;
+  if (Math.abs(element.scrollTop - place) >= 1) element.scrollTop = place;
+  notePlace(element, atFoot && element.scrollTop > 0);
+}
+
+/** Sets an element's height so its fold rises by `cut`, if that leaves it `minimum` tall. */
+function shorten(element: HTMLElement, cut: number, minimum: number): void {
+  const height = element.offsetHeight - cut;
+  if (cut > 0 && height >= minimum) element.style.maxHeight = `${Math.floor(height * 100) / 100}px`;
+}
+
+/**
+ * Shortens a scrolling reading that runs below its fold so the fold falls between two lines, as
+ * the reading stands at its start; scrolled, its lines are measured as though it were not. A
+ * `cover` pinned to the reading's foot, as a conversation's answers are, is its fold instead.
+ */
+export function fitReadingFold(
+  reading: HTMLElement,
+  minimum = 60,
+  cover?: HTMLElement | null,
+): void {
+  keepingPlace(reading, () => {
+    reading.style.removeProperty('max-height');
+    if (reading.scrollHeight <= reading.clientHeight + 1) return;
+    const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
+    const covered = cover
+      ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
+      : Infinity;
+    const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
+    shorten(reading, foldCut(fold, lines), minimum);
+  });
+}
+
+/**
+ * Shortens a scrolling list that runs below its fold so the fold falls between two of its rows,
+ * never through one, as the classic interface's lists stop on a whole entry. Its rows are
+ * measured as though it were scrolled to its start.
+ */
+export function fitRowFold(list: HTMLElement, minimum = 60): void {
+  keepingPlace(list, () => {
+    list.style.removeProperty('max-height');
+    if (list.scrollHeight <= list.clientHeight + 1) return;
+    const rows = [...list.children].flatMap((row) => {
+      const rect = row.getBoundingClientRect();
+      return rect.height ? [{ top: rect.top, bottom: rect.bottom }] : [];
+    });
+    const fold = list.clientTop + list.clientHeight;
+    shorten(list, foldCut(fold, fromTop(list, rows).boxes), minimum);
+  });
+}
+
+/**
+ * Whether anything of a scrolling reading waits below its fold. A reading may overrun its box by
+ * no more than its own bottom padding, every line of it in view: that leaves nothing to read
+ * below, and saying "More below" over it sends a reader scrolling a few blank pixels.
+ */
+export function moreBelow(element: HTMLElement): boolean {
+  if (element.clientHeight <= 0) return false;
+  if (element.scrollTop + element.clientHeight >= element.scrollHeight - 1) return false;
+  // Words set straight in the box, outside any element, are measured as the box overruns.
+  for (const node of element.childNodes)
+    if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) return true;
+  const fold = element.getBoundingClientRect().top + element.clientTop + element.clientHeight;
+  for (const child of element.children) {
+    const box = child.getBoundingClientRect();
+    if (box.height > 0 && box.bottom > fold + 1) return true;
+  }
+  return false;
+}

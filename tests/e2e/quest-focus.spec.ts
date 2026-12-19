@@ -55,6 +55,13 @@ test('quest story shortcuts retain the inverse control through expanded tracking
   page,
   isMobile,
 }, info) => {
+  // A slow device lets one notice leave before the next arrives. The card grew between them,
+  // and the browser drew the reader's place up to the taller card's end and never back.
+  if (isMobile) {
+    test.slow();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  }
   const journey = await expandedQuest(page, isMobile);
   const positions = [];
   for (const story of ['village', 'main', 'village']) {
@@ -85,13 +92,17 @@ test('quest story shortcuts retain the inverse control through expanded tracking
   await expect(page.locator('.quest-card h1')).toHaveText('An ordinary morning');
   await page.screenshot({ path: info.outputPath('quest-shortcut-retained.png'), scale: 'css' });
   await writeFile(info.outputPath('quest-shortcut-position.json'), JSON.stringify(positions));
-  const memories = page.locator('.quest-card [data-action="journal"][data-value="memories"]');
+  const memories = page.locator(
+    '.quest-card [data-action="journal"][data-value="memories:village"]',
+  );
   await memories.focus();
   await memories.press('Enter');
   await settled(page);
   await expect(
     page.locator('[data-action="journal-category"][data-value="memories"]'),
   ).toHaveAttribute('aria-pressed', 'true');
+  // The finished story's own memories, not every story's together.
+  await expect(page.locator('[data-journal-filter]')).toHaveValue('village');
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('village');
@@ -123,4 +134,145 @@ test('quest shortcut replacement respects a later toolbar focus choice before it
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('village');
+});
+
+/**
+ * “Choose a story” and “Show steps” once sat ten pixels apart at the card's foot and read as one
+ * phrase. The toggle keeps to the card's far edge, under the story count, open or closed, and a
+ * phone's open card keeps the choice to the left of its foot, as the closed card does.
+ */
+test('the steps toggle keeps to the quest card’s far edge, apart from the story choice', async ({
+  page,
+  isMobile,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const toggle = page.locator('.quest-card .objective-toggle');
+  const place = () =>
+    page.evaluate(() => {
+      const box = (selector: string) =>
+        document.querySelector(`.quest-card ${selector}`)!.getBoundingClientRect();
+      const words = (selector: string) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(`.quest-card ${selector}`)!);
+        return range.getClientRects()[0]!.top;
+      };
+      return {
+        toggle: Math.round(box('.objective-toggle').right),
+        count: Math.round(box('.quest-count').right),
+        // The words, not the buttons: a touch toggle once stood taller than the choice beside it.
+        top: Math.round(words('.objective-toggle') - words('.quest-story-selector')),
+        inside: box('.objective-toggle').bottom <= box('').bottom,
+        apart:
+          box('.quest-story-selector').right <= box('.objective-toggle').left ||
+          box('.quest-story-selector').bottom <= box('.objective-toggle').top,
+        // Nothing else the card shows lies under the story choice.
+        clear: [
+          ...document.querySelectorAll(
+            '.quest-card :is(.quest-steps li, .quest-reference, .current-objective, .secondary-button)',
+          ),
+        ]
+          .filter((node) => node.checkVisibility())
+          .every((node) => {
+            const a = node.getBoundingClientRect();
+            const b = box('.quest-story-selector');
+            return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+          }),
+      };
+    });
+  await expect(toggle).toHaveText(/Show steps/);
+  expect(await place()).toMatchObject({ top: 0, inside: true, apart: true });
+  expect((await place()).toggle).toBe((await place()).count);
+  await toggle.click();
+  await expect(toggle).toHaveText(/Hide steps/);
+  // A phone's open card once laid the story choice over the toggle at its foot; a desktop's
+  // put the Scripture's reference between them, so they stood on separate lines.
+  expect(await place()).toMatchObject({ top: 0, inside: true, apart: true, clear: true });
+  expect((await place()).toggle).toBe((await place()).count);
+  if (!isMobile) return;
+  // A short phone held wide scrolls the open card, and its story choice once stayed pinned to
+  // the card's edge over the steps.
+  await page.setViewportSize({ width: 568, height: 320 });
+  for (const scroll of [0, 10_000]) {
+    await page.locator('.quest-card').evaluate((card, top) => (card.scrollTop = top), scroll);
+    await expect
+      .poll(async () => (await place()).clear, { message: `scrolled ${scroll}` })
+      .toBe(true);
+  }
+  expect(await place()).toMatchObject({ top: 0, apart: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Held wide, a phone's card keeps a desktop's column with touch-sized controls.
+  await toggle.click();
+  await expect(toggle).toHaveText(/Show steps/);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await place()).top).toBe(0);
+  expect(await place()).toMatchObject({ inside: true, apart: true });
+});
+
+/**
+ * Held wide, a small phone's closed card gave each of its two links half the card. "Show steps"
+ * stood on two lines in any window under 600px wide, and "Choose a story" beside it at 568px:
+ * a foot three lines deep under a single-line heading. Each now takes the width of its words.
+ */
+test('a small phone held wide keeps each of the quest card’s links on one line', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  for (const viewport of [
+    { width: 568, height: 320 },
+    { width: 576, height: 360 },
+    { width: 640, height: 360 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const card = document.querySelector('.quest-card')!;
+            const lines = (selector: string) => {
+              const range = document.createRange();
+              range.selectNodeContents(card.querySelector(selector)!);
+              const tops = [...range.getClientRects()]
+                .filter((rect) => rect.width > 2)
+                .map((rect) => Math.round(rect.top / 6));
+              return new Set(tops).size;
+            };
+            const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
+            return {
+              story: lines('.quest-story-selector'),
+              steps: lines('.objective-toggle'),
+              // Side by side, the toggle still at the far edge under the story count.
+              apart: box('.quest-story-selector').right <= box('.objective-toggle').left,
+              edge: Math.abs(box('.objective-toggle').right - box('.quest-count').right) <= 3,
+            };
+          }),
+        { message: `${viewport.width}×${viewport.height}` },
+      )
+      .toEqual({ story: 1, steps: 1, apart: true, edge: true });
+  }
+});
+
+/** In the smallest desktop frame the open card ran behind the chatbox, its last line unseen. */
+test('an open quest card stops above the chatbox in a short desktop frame', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'The desktop frame’s chatbox');
+  await page.setViewportSize({ width: 1001, height: 560 });
+  const save = await readFile('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.quest-card .objective-toggle').click();
+  await expect(page.locator('.quest-card .objective-toggle')).toHaveText(/Hide steps/);
+  const card = await page.locator('.quest-card').boundingBox();
+  const chat = await page.locator('.traveler-card').boundingBox();
+  expect(card!.y + card!.height).toBeLessThanOrEqual(chat!.y);
+  // Its foot is still within reach, by scrolling the card.
+  await page.locator('.quest-card').evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(page.locator('.quest-card .objective-toggle')).toBeInViewport({ ratio: 1 });
+  const toggle = await page.locator('.quest-card .objective-toggle').boundingBox();
+  expect(toggle!.y + toggle!.height).toBeLessThanOrEqual(chat!.y);
 });

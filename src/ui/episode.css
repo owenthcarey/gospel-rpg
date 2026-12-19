@@ -137,6 +137,9 @@
   right: 28px;
   bottom: 28px;
   width: min(560px, 43vw);
+  /* A whole number of pixels wide, so the leaf's left edge, and the pixel face set from it,
+     lands on the pixel grid rather than 0.4px off it at 1280px. */
+  width: min(560px, round(down, 43vw, 1px));
   max-height: calc(100dvh - 125px);
   display: flex;
   flex-direction: column;
@@ -404,11 +407,8 @@
   margin-top: 14px;
   font-size: 12px;
 }
-.transcript-notice {
-  border-left: 2px solid var(--sage);
-  padding-left: 16px;
-  color: var(--fg-2);
-  font-style: italic;
+.transcript-beat + p:has(> a[target='_blank']:only-child) {
+  margin-top: 12px;
 }
 .source-link {
   display: inline-flex;
@@ -489,6 +489,7 @@
 @media (min-width: 1100px) {
   .scene-controls {
     width: min(560px, 43vw);
+    width: min(560px, round(down, 43vw, 1px));
   }
 }
 @media (max-width: 900px) {
@@ -530,17 +531,17 @@
     margin-top: 6px;
   }
   :root .quest-card .quest-eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.05em;
   }
   :root .quest-card .quest-count {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .quest-details {
     display: none;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     margin-top: 7px;
     line-height: 1.4;
   }
@@ -558,6 +559,15 @@
     padding: 9px 0;
     font-size: 12px;
     min-height: 40px;
+  }
+  /* Open, the card's foot keeps the order it has closed: the story choice at the text's left
+     edge and the steps toggle at its right, on one line. It follows the steps in the card's own
+     flow, so a card scrolled on a short screen never draws it over them. The toggle's own
+     padding keeps the two apart, so the narrowest card still holds both. */
+  :root .quest-card.objective-expanded > .compact-journal {
+    display: inline-flex;
+    position: static;
+    margin-right: 0;
   }
   :root .quest-track {
     width: 52%;
@@ -637,7 +647,7 @@
     font-size: 27px;
   }
   :root .panel-body p {
-    font-size: 15px;
+    font-size: 12px;
   }
   .episode-summary {
     padding: 18px;
@@ -684,14 +694,15 @@
     line-height: 1.2;
   }
   .scene-heading .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
     letter-spacing: 0.03em;
   }
+  /* On one line at the face's own 12px, leaving the scene's title its room beside it. */
   .scene-pause {
-    font-size: 11px;
-    padding: 6px 9px;
-    max-width: 86px;
+    font-size: 12px;
+    padding: 6px 8px;
+    white-space: nowrap;
     flex-shrink: 0;
   }
   .scene-progress {
@@ -711,7 +722,7 @@
     padding: 10px 16px;
   }
   .scene-continue {
-    font-size: 13px;
+    font-size: 12px;
     padding: 10px 12px;
     min-height: 46px;
   }

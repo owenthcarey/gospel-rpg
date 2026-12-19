@@ -12,6 +12,10 @@ export default defineConfig({
   outputDir: 'test-results-compat',
   use: {
     baseURL: 'http://127.0.0.1:4175',
+    // The built site keeps itself for offline play (sw.js). These journeys test the game as the
+    // network serves it, and stand in for the network with page.route, which a worker would
+    // answer before; tests/e2e/offline.spec.ts lets the worker in.
+    serviceWorkers: 'block',
     actionTimeout: 30_000,
     screenshot: 'only-on-failure',
     trace: { mode: 'retain-on-failure', screenshots: false, snapshots: true },

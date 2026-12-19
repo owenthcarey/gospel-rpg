@@ -4,6 +4,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Ray } from '@babylonjs/core/Culling/ray';
+import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { AssetLibrary } from '../../src/scene/assets';
 import { HarborPresentation, dressVillage } from '../../src/scene/harbor';
 import { EverydayActivity } from '../../src/scene/actors/everyday';
@@ -267,4 +268,30 @@ it('projects doorway shade outside the southern facade instead of into the house
   )!.rotation!;
   const points = posedVertices(awning.root);
   expect(-Math.min(...points.map((p) => p.z))).toBeGreaterThan(Math.max(...points.map((p) => p.z)));
+});
+
+it('shades the water strip along both quay edges, so it reads as lying lower than the stones', async () => {
+  const { scene, library } = await setup('capernaum');
+  new HarborPresentation(scene, library);
+  const strip = scene.getMeshByName('landing-wet-strip')!,
+    shade = scene.getMeshByName('landing-wet-shade')!;
+  // One mesh for both edges, so the shade costs a single draw.
+  expect(scene.meshes.filter((m) => m.name === 'landing-wet-shade')).toHaveLength(1);
+  expect(shade.isPickable).toBe(false);
+  for (const mesh of [strip, shade]) mesh.computeWorldMatrix(true);
+  const water = strip.getBoundingInfo().boundingBox,
+    edge = shade.getBoundingInfo().boundingBox;
+  expect(edge.minimumWorld.y).toBeGreaterThan(water.maximumWorld.y);
+  // Its two bands lie inside the water, on its long east and west edges, its whole length.
+  expect(edge.minimumWorld.x).toBeCloseTo(water.minimumWorld.x, 3);
+  expect(edge.maximumWorld.x).toBeCloseTo(water.maximumWorld.x, 3);
+  expect(edge.minimumWorld.z).toBeCloseTo(water.minimumWorld.z, 3);
+  expect(edge.maximumWorld.z).toBeCloseTo(water.maximumWorld.z, 3);
+  const data = shade.getPositionData()!,
+    center = strip.position.x,
+    offsets = Array.from({ length: data.length / 3 }, (_, i) => Math.abs(data[i * 3]! - center));
+  expect(Math.min(...offsets)).toBeGreaterThan(0.4);
+  const darker = (shade.material as StandardMaterial).diffuseColor,
+    base = (strip.material as StandardMaterial).diffuseColor;
+  expect(darker.r + darker.g + darker.b).toBeLessThan(base.r + base.g + base.b);
 });

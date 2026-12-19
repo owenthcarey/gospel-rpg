@@ -1,6 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { BUTTERFLY_EXAMINE, sceneryExamine } from '../../src/content/scenery-examine';
+import {
+  BUTTERFLY_EXAMINE,
+  SPARROW_EXAMINE,
+  sceneryExamine,
+} from '../../src/content/scenery-examine';
 import { CREATURE_CALLS, CREATURE_TOUCH, regionWildlife } from '../../src/content/wildlife';
 import { newGame } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
@@ -61,20 +65,21 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
       { timeout: 30_000 },
     );
     await menu.getByRole('menuitem', { name: 'Pet Donkey', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text, {
-      timeout: 30_000,
-    });
     await reached;
+    // The pat reads in the chatbox, as an examine does, not as a notice.
+    await examined(page, CREATURE_TOUCH.donkey!.text);
     await expect(player).not.toHaveAttribute('transform', position!);
 
     // As with a person, hovering names the plain click and the plain click does it.
-    await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    // A second pat folds into the first line's count, as repeated game messages do.
+    const pat = page.locator('.chat-log li').last();
     const [, hx, hy] = (await canvas.getAttribute('data-nearest-animal'))!.split(' ').map(Number);
     await page.mouse.move(hx! + 3, hy! + 3);
     await page.mouse.move(hx!, hy!);
     await expect(page.locator('.world-action-hint')).toHaveText('Pet Donkey');
     await page.mouse.click(hx!, hy!);
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.donkey!.text);
+    await expect(pat.locator('.chat-repeat')).toHaveText('(×2)', { timeout: 30_000 });
+    await expect(pat).toContainText(CREATURE_TOUCH.donkey!.text);
   }
 
   // Reduce motion holds every animal where it stands, and takes the gulls out of the sky
@@ -141,15 +146,53 @@ test('a cat keeps its place by the bakehouse oven and lets itself be stroked', a
     await examined(page, sceneryExamine('cat')!.text);
     await page.mouse.click(x!, y!, { button: 'right' });
     await menu.getByRole('menuitem', { name: 'Pet Cat', exact: true }).click();
-    await expect(page.locator('#toast')).toContainText(CREATURE_TOUCH.cat!.text, {
+    await expect(page.locator('.chat-log li').last()).toContainText(CREATURE_TOUCH.cat!.text, {
       timeout: 30_000,
     });
+    await examined(page, CREATURE_TOUCH.cat!.text);
     // And it answers.
     await expect(call).toHaveText(CREATURE_CALLS.cat!.answer!);
   }
   // It sits and washes, and never gets up: its dot stays where it was.
   await page.waitForTimeout(6_000);
   expect(await dots(page)).toEqual(first);
+
+  const after = await exported(page);
+  expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
+  expect(errors).toEqual([]);
+});
+
+test('a sparrow on the wing answers Examine, as the butterflies under it do', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Choose Option opens on a right-click, which a phone does not have.');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const { state } = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8')),
+  );
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  const before = await exported(page);
+  await dismiss(page);
+
+  const canvas = page.locator('#game-canvas');
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  const offer = menu.getByRole('menuitem', { name: 'Examine Sparrow', exact: true });
+  // The flock never lands, so point at whichever bird is nearest the middle until one is caught.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    const [kind, x, y] = ((await canvas.getAttribute('data-bird')) ?? '').split(' ');
+    expect(kind).toBe('sparrow');
+    await page.mouse.click(Number(x), Number(y), { button: 'right' });
+    await expect(offer).toBeVisible({ timeout: 400 });
+  }).toPass({ timeout: 45_000 });
+  // A bird is a living thing: its name reads in yellow, and looking at it is all there is to do.
+  await expect(menu.getByRole('menuitem')).toHaveText(['Walk here', 'Examine Sparrow', 'Cancel']);
+  await offer.click();
+  await examined(page, SPARROW_EXAMINE.text);
 
   const after = await exported(page);
   expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });

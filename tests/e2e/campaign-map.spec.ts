@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
@@ -90,6 +90,17 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await expect(page.locator('.map-destinations [data-value="to-lanes"] small')).toHaveText(
     'Next stop',
   );
+  // The next stop is the list's one highlighted row, scrolled into the list's view on opening.
+  const nextStop = page.locator('.map-destinations .next-stop');
+  await expect(nextStop).toHaveAttribute('data-value', 'to-lanes');
+  expect(
+    await nextStop.evaluate((row) => {
+      const list = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+    }),
+  ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
   expect(
     await page
       .locator('.map-destinations [data-action="travel"]')
@@ -104,4 +115,76 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await page.screenshot({ path: info.outputPath('tracked-capernaum-gateway.png'), scale: 'css' });
   const after = await exported(page);
   expect({ ...after, playTime: before.playTime }).toEqual(before);
+});
+
+/** Rows the destination list cuts across its top edge. */
+function halfRowsAtTop(page: Page): Promise<number> {
+  return page.locator('.map-destinations').evaluate((list) => {
+    const edge = list.getBoundingClientRect().top;
+    return [...list.children].filter((row) => {
+      const box = row.getBoundingClientRect();
+      return box.top < edge - 0.5 && box.bottom > edge + 0.5;
+    }).length;
+  });
+}
+
+/** Brought down to the road's next stop, the list opened on half of its first row. */
+test('the destination list opens on a whole row with the next stop in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window holds a list that scrolls within it');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, await fixture('v8-channel-prepared.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  expect(await list.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  const nextStop = list.locator('.next-stop');
+  await expect(nextStop).toBeVisible();
+  expect(
+    await nextStop.evaluate((row) => {
+      const edges = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= edges.top - 1 && box.bottom <= edges.bottom + 1;
+    }),
+  ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
+});
+
+/**
+ * The map listed "The quiet lookout" and "A view over the lake" while the world, its menus and
+ * the corner name them bare, Quiet lookout and View over the lake, as the classic menus do. A
+ * row now carries the very name the traveler looks for over the place.
+ */
+test('the destination list names each place as the world does', async ({ page }) => {
+  await ready(page, await fixture('v9-cove-berthed.json'));
+  await dismiss(page);
+  const worldNames = await page
+    .locator('.world-label')
+    .evaluateAll((labels) =>
+      Object.fromEntries(
+        labels.map((l) => [
+          (l as HTMLElement).dataset.value!,
+          l.querySelector('.label-name')!.textContent!.trim(),
+        ]),
+      ),
+    );
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const rows = await page
+    .locator('.map-destinations [data-action="travel"]')
+    .evaluateAll((buttons) =>
+      buttons.map((b): [string, string] => [
+        (b as HTMLElement).dataset.value!,
+        b.querySelector('small')!.parentElement!.firstChild!.textContent!.trim(),
+      ]),
+    );
+  expect(rows.map(([id]) => id)).toEqual(
+    expect.arrayContaining(['cove-shore', 'storm-viewpoint', 'cove-lookout']),
+  );
+  for (const [id, name] of rows) expect(name, id).toBe(worldNames[id]);
+  expect(Object.fromEntries(rows)).toMatchObject({
+    'cove-shore': 'Inward landing',
+    'cove-lookout': 'Quiet lookout',
+  });
 });

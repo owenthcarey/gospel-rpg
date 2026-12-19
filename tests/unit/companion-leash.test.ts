@@ -40,7 +40,10 @@ beforeAll(async () => {
   engine.getCaps().maxVertexUniformVectors = 1024;
   scene = new Scene(engine);
   library = new AssetLibrary(scene);
-  await library.load(['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart'], () => {});
+  await library.load(
+    ['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
+    () => {},
+  );
 });
 afterAll(() => {
   library.dispose();

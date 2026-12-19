@@ -63,6 +63,11 @@ describe('the complete chapter', () => {
         for (const choice of node.choices) {
           expect(Boolean(choice.next || choice.close)).toBe(true);
           if (choice.next) queue.push(choice.next);
+          // A spoken answer is said to a person, and the conversation goes on after it.
+          if (choice.say) {
+            expect(choice.next).toBeTruthy();
+            expect(node.provenance).toBe('Original dialogue');
+          }
         }
       }
       for (const id of state.journal) expect(journalEntries[id]).toBeDefined();

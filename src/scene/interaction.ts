@@ -2,10 +2,11 @@ import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { TargetCamera } from '@babylonjs/core/Cameras/targetCamera';
 import type { Point } from '../game/types';
-import type { Interactable } from '../content/region';
+import { interactionVerb, menuName, type Interactable } from '../content/region';
 import { examineText } from '../content/examine';
 import {
   BUTTERFLY_EXAMINE,
+  SPARROW_EXAMINE,
   FISHING_SPOT_EXAMINE,
   THRESHING_FLOOR_EXAMINE,
   TRAVELER_EXAMINE,
@@ -16,20 +17,12 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture } from '../game/gestures';
+import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
+import { gameKey } from '../game/keys';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
 
-export const interactionVerb = (kind: Interactable['kind']) =>
-  kind === 'person' ? 'Talk-to' : kind === 'object' ? 'Inspect' : 'Visit';
-
-/** Keep menus and hover hints inside the viewport, including short landscape screens. */
-export function menuPosition(x: number, y: number, w: number, h: number, vw: number, vh: number) {
-  return {
-    x: Math.max(8, Math.min(x, vw - w - 8)),
-    y: Math.max(8, Math.min(y, vh - h - 8)),
-  };
-}
+export { interactionVerb };
 
 interface InteractionOptions {
   scene: Scene;
@@ -37,13 +30,18 @@ interface InteractionOptions {
   paused: () => boolean;
   place: (id: string) => Interactable | undefined;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   movementLabel?: 'Walk here' | 'Steer here';
   examine?: (place: Interactable) => string;
   /** A second thing to do with living scenery, such as petting an animal. */
   touch?: (mesh: AbstractMesh) => { verb: string; act: (click?: ScreenClick) => void } | undefined;
   /** A cheap test for the few meshes `touch` answers, so a hover need not pick all scenery. */
   touchable?: (mesh: AbstractMesh) => boolean;
+  /**
+   * Scenery drawn thin just now because it stands between the view and the traveler: a tree's
+   * crown, a house wall. What can be seen through it is looked at and greeted through it.
+   */
+  faded?: () => ReadonlySet<AbstractMesh>;
   notice: (message: string) => void;
   /** What Examine reads, which the classic chatbox shows without a notice. */
   examined?: (message: string) => void;
@@ -54,13 +52,16 @@ interface InteractionOptions {
 export function examinable(mesh: {
   metadata?: {
     examine?: string;
+    clickbox?: boolean;
     interactionId?: string;
+    dormant?: boolean;
     assetId?: string;
     placement?: string;
   } | null;
   isVisible: boolean;
   isEnabled(): boolean;
   hasThinInstances?: boolean;
+  thinInstanceEnablePicking?: boolean;
 }): SceneryExamine | undefined {
   // Undrawn targets stand in for effects too small or too scattered to pick themselves.
   if (mesh.metadata?.examine === 'fishing-spot') return FISHING_SPOT_EXAMINE;
@@ -71,15 +72,22 @@ export function examinable(mesh: {
   if (mesh.metadata?.examine === 'threshing-floor') return THRESHING_FLOOR_EXAMINE;
   if (mesh.metadata?.examine === 'butterfly')
     return mesh.isEnabled() ? BUTTERFLY_EXAMINE : undefined;
-  // Thin-instanced ground cover would pick as its one base copy, not the plants on screen.
-  if (!mesh.isEnabled() || !mesh.isVisible || mesh.hasThinInstances) return undefined;
-  if (mesh.metadata?.interactionId) return undefined;
+  if (!mesh.isEnabled() || !mesh.isVisible) return undefined;
+  // Thin instances pick as their one base copy, not the plants on screen, unless the mesh
+  // has every copy tested, as the undrawn boxes around the ground cover's plants do.
+  if (mesh.hasThinInstances && !mesh.thinInstanceEnablePicking) return undefined;
+  // A story's prop answers through its story, and as plain scenery while that story sleeps.
+  if (mesh.metadata?.interactionId && !mesh.metadata.dormant) return undefined;
   // A piece a layout has named answers for what it is part of, not for its model.
   const named = mesh.metadata?.examine;
   if (named && named in namedScenery) return namedScenery[named as NamedScenery];
+  // An open-work piece's undrawn box answers as the piece it covers, and a bird's as the bird.
+  if (named && mesh.metadata?.clickbox)
+    return named === 'sparrow' ? SPARROW_EXAMINE : sceneryExamine(named);
   if (mesh.metadata?.assetId === 'villager' && isTravelerPlacement(mesh.metadata.placement))
     return TRAVELER_EXAMINE;
-  return sceneryExamine(mesh.metadata?.assetId);
+  // Scenery built in code has no model, and names the model whose line it shares.
+  return sceneryExamine(mesh.metadata?.assetId) ?? sceneryExamine(named);
 }
 
 /** Action previews and deliberate mouse, keyboard and touch alternatives to the default tap. */
@@ -102,7 +110,14 @@ export class InteractionFeedback {
   private disposed = false;
   private lastPick = 0;
   private returnFocus?: HTMLElement;
+  /** The open menu came up under the pointer, not from the keyboard. */
+  private pointerOpened = false;
   private timer?: ReturnType<typeof setTimeout>;
+  /** Waits for the pointer to rest on open ground before the slower look for scenery. */
+  private settle?: ReturnType<typeof setTimeout>;
+  /** A pick put off until the spacing between picks allows it. */
+  private trailing?: ReturnType<typeof setTimeout>;
+  private pointer = { x: 0, y: 0 };
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -152,6 +167,8 @@ export class InteractionFeedback {
     return this.input.scene.pick(x - rect.left, y - rect.top);
   }
   private down = (e: PointerEvent) => {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     if (e.pointerType === 'touch') {
       // A repeated ID belongs to a new sequence after a lost release (for example app switching).
       if (this.touches.has(e.pointerId)) {
@@ -167,9 +184,18 @@ export class InteractionFeedback {
       if (this.touches.size > 1) this.rejectTouches();
     } else if (!this.touches.size) this.suppressClick = false;
     if (this.menu.contains(e.target as Node)) return;
+    // The orbs and the satchel put up the same menu from the interface's side.
+    const open = !this.menu.hidden || !!document.querySelector('.item-option-menu');
     this.close(false);
     this.pending = undefined;
     const label = this.label(e.target);
+    // A finger that touches the world to put a menu away has done that and no more: it is not
+    // also a tap on the ground or the name under it. A mouse never meets this, since its menu
+    // goes as soon as it wanders off.
+    if (open && e.pointerType === 'touch' && (e.target === this.input.canvas || label)) {
+      this.rejectTouches();
+      return;
+    }
     if (this.input.paused() || (e.target !== this.input.canvas && !label)) return;
     this.clearHover();
     this.labelGesture.down(e.pointerId, e.clientX, e.clientY, e.button);
@@ -220,11 +246,26 @@ export class InteractionFeedback {
     if (accepted) this.accepted('object', pending.click);
   }
   private move = (e: PointerEvent) => {
+    this.pointer = { x: e.clientX, y: e.clientY };
     const touch = this.touches.get(e.pointerId);
     if (touch && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 8) this.rejectTouches();
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
     if (this.origin && Math.hypot(e.clientX - this.origin.x, e.clientY - this.origin.y) > 8)
       this.origin.moved = true;
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    if (
+      !this.menu.hidden &&
+      e.pointerType === 'mouse' &&
+      this.pointerOpened &&
+      leftMenu(this.menu.getBoundingClientRect(), e.clientX, e.clientY)
+    )
+      this.close(false);
+    this.hover(e);
+  };
+  /** The corner text for what lies under a resting or moving mouse. */
+  private hover(e: PointerEvent) {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
       this.clearHover();
       return;
@@ -234,7 +275,13 @@ export class InteractionFeedback {
       this.clearHover();
       return;
     }
-    if (performance.now() - this.lastPick < 80) return;
+    // Picks are spaced out, but the mouse may stop before the next is due: look once more
+    // where it came to rest, or the corner keeps naming what lay under it a moment before.
+    const wait = 80 - (performance.now() - this.lastPick);
+    if (wait > 0) {
+      this.trailing = setTimeout(() => this.hover(e), wait);
+      return;
+    }
     this.lastPick = performance.now();
     const hit = label ? undefined : this.pick(e.clientX, e.clientY);
     const picked = hit?.pickedMesh?.metadata;
@@ -260,9 +307,12 @@ export class InteractionFeedback {
         this.hoverView = this.captureView();
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
         this.walkHint.hidden = false;
+        this.examineAtRest();
       }
       return;
     }
+    // The ground's Walk here gives way to the thing's own action in the same corner.
+    this.hideWalkHint();
     // A new native pointer pick owns the baseline; camera notifications never refresh it.
     this.hoverView = this.captureView();
     this.input.canvas.style.cursor = 'pointer';
@@ -271,7 +321,7 @@ export class InteractionFeedback {
     this.hint.dataset.more = '2';
     this.hint.hidden = false;
     this.position(this.hint, e.clientX + 16, e.clientY + 18);
-  };
+  }
   private up = (e: PointerEvent) => {
     if (e.pointerType === 'touch') {
       const touch = this.touches.get(e.pointerId);
@@ -378,13 +428,21 @@ export class InteractionFeedback {
     ground?: number,
   ): { examine: SceneryExamine; mesh: AbstractMesh } | undefined {
     const rect = this.input.canvas.getBoundingClientRect();
-    const hit = this.input.scene.pick(x - rect.left, y - rect.top, (mesh) =>
-      Boolean(examinable(mesh)),
-    );
-    if (!hit?.hit || !hit.pickedMesh || (ground !== undefined && hit.distance > ground + 0.05))
-      return undefined;
-    const examine = examinable(hit.pickedMesh);
-    return examine && { examine, mesh: hit.pickedMesh };
+    const look = (through?: ReadonlySet<AbstractMesh>) => {
+      const hit = this.input.scene.pick(
+        x - rect.left,
+        y - rect.top,
+        (mesh) => !through?.has(mesh) && Boolean(examinable(mesh)),
+      );
+      return hit?.hit && hit.pickedMesh && !(ground !== undefined && hit.distance > ground + 0.05)
+        ? hit.pickedMesh
+        : undefined;
+    };
+    // A faded crown answers for itself only where nothing else is seen through it.
+    const faded = this.input.faded?.();
+    const mesh = (faded?.size ? look(faded) : undefined) ?? look();
+    const examine = mesh && examinable(mesh);
+    return examine && mesh && { examine, mesh };
   }
   /**
    * The living thing under a screen point that offers a touch, if nothing stands in front
@@ -425,13 +483,20 @@ export class InteractionFeedback {
     heading.className = 'world-option-title';
     heading.textContent = 'Choose Option';
     this.menu.append(heading);
+    this.returnFocus?.removeAttribute('data-menu-open');
     this.returnFocus = label ?? this.input.canvas;
+    // While its menu holds focus, the label still owns it: it keeps its place so focus can return.
+    label?.setAttribute('data-menu-open', '');
     if (place) this.option(place, () => this.input.navigate(place.id, click));
     if (touch && scenery)
       this.option({ name: scenery.name, kind: 'person' }, () => touch.act(click), touch.verb);
     if (ground || place)
       this.option(this.input.movementLabel ?? 'Walk here', () =>
-        this.input.walk(ground ?? place!, click),
+        this.input.walk(
+          ground ?? place!,
+          click,
+          !!ground && pick?.pickedMesh?.metadata?.shore === true,
+        ),
       );
     if (place)
       this.option(
@@ -452,20 +517,24 @@ export class InteractionFeedback {
     this.menu.hidden = false;
     this.clearHover();
     this.position(this.menu, x, y);
+    // Opened under the pointer, no entry lights until the pointer or a key goes to one.
+    this.pointerOpened = !!click;
+    this.menu.className = 'world-option-menu' + (click ? ' pointer-opened' : '');
     this.menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   private describe(
     node: HTMLElement,
-    place: Pick<Interactable, 'name' | 'kind'>,
-    verb = interactionVerb(place.kind),
+    place: Pick<Interactable, 'name' | 'kind' | 'verb'>,
+    verb = interactionVerb(place.kind, place.name, place.verb),
   ) {
     const name = document.createElement('span');
     name.className = 'world-option-name ' + (place.kind === 'person' ? 'is-person' : 'is-object');
-    name.textContent = place.name;
-    node.replaceChildren(document.createTextNode(verb + ' '), name);
+    name.textContent = menuName(place.name);
+    if (verb) node.replaceChildren(document.createTextNode(verb + ' '), name);
+    else node.replaceChildren(name);
   }
   private option(
-    label: string | Pick<Interactable, 'name' | 'kind'>,
+    label: string | Pick<Interactable, 'name' | 'kind' | 'verb'>,
     action: () => void,
     verb?: string,
   ) {
@@ -481,7 +550,10 @@ export class InteractionFeedback {
     this.menu.append(button);
   }
   private position(node: HTMLElement, x: number, y: number) {
-    const pos = menuPosition(x, y, node.offsetWidth, node.offsetHeight, innerWidth, innerHeight);
+    // Its drawn size, not offsetHeight's whole pixels: rows of 44 px with fractional borders
+    // once ran a fifth of a pixel past the margin at the foot of a short screen.
+    const size = node.getBoundingClientRect();
+    const pos = menuPosition(x, y, size.width, size.height, innerWidth, innerHeight);
     node.style.left = pos.x + 'px';
     node.style.top = pos.y + 'px';
   }
@@ -507,6 +579,8 @@ export class InteractionFeedback {
     } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      this.pointerOpened = false;
+      this.menu.className = 'world-option-menu';
       const buttons = [...this.menu.querySelectorAll<HTMLButtonElement>('button')];
       const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
       const index =
@@ -516,7 +590,7 @@ export class InteractionFeedback {
             ? buttons.length - 1
             : (current + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
       buttons[index]?.focus();
-    } else if (['j', 'i', 'm', '?', 'f3'].includes(e.key.toLowerCase())) {
+    } else if (['j', 'i', 'm', '?', 'f3'].includes(gameKey(e))) {
       // The regular panel records its return target after this event bubbles.
       // Restore a visible world control before that panel captures the focus bookmark.
       this.close(true);
@@ -548,6 +622,7 @@ export class InteractionFeedback {
     const returnToWorld = !this.menu.hidden && restore;
     // Remove the menu before checking whether its former label is exposed.
     this.menu.hidden = true;
+    this.returnFocus?.removeAttribute('data-menu-open');
     if (returnToWorld) this.restoreWorldFocus();
   }
   private restoreWorldFocus() {
@@ -564,6 +639,8 @@ export class InteractionFeedback {
     target?.focus({ preventScroll: true });
   }
   private clear = () => {
+    clearTimeout(this.trailing);
+    this.trailing = undefined;
     this.cancelHold();
     if (this.touches.size) this.rejectTouches();
     this.origin = undefined;
@@ -586,10 +663,32 @@ export class InteractionFeedback {
     // A resized label can disappear. Keep keyboard control on the visible world.
     this.restoreWorldFocus();
   };
+  /**
+   * As the classic corner does, open ground with scenery on it counts the Examine that Choose
+   * Option will offer. The look through all scenery waits until the pointer rests.
+   */
+  private examineAtRest() {
+    if (this.settle) clearTimeout(this.settle);
+    delete this.walkHint.dataset.more;
+    this.settle = setTimeout(() => {
+      this.settle = undefined;
+      if (this.walkHint.hidden || this.disposed || this.input.paused()) return;
+      const { x, y } = this.pointer;
+      const hit = this.pick(x, y);
+      if (!hit?.pickedMesh?.metadata?.ground) return;
+      if (this.scenery(x, y, hit.distance)) this.walkHint.dataset.more = '1';
+    }, 120);
+  }
+  private hideWalkHint() {
+    this.walkHint.hidden = true;
+    if (this.settle) clearTimeout(this.settle);
+    this.settle = undefined;
+    delete this.walkHint.dataset.more;
+  }
   private clearHover = () => {
     this.hoverView = undefined;
     this.hint.hidden = true;
-    this.walkHint.hidden = true;
+    this.hideWalkHint();
     this.input.canvas.style.cursor = '';
   };
   /** Menus and hints must disappear as soon as the world pauses or changes region. */
@@ -597,11 +696,13 @@ export class InteractionFeedback {
     if (paused) this.clear();
   }
   dispose() {
+    clearTimeout(this.trailing);
     if (this.disposed) return;
     this.clear();
     this.disposed = true;
     this.touches.clear();
     if (this.timer) clearTimeout(this.timer);
+    if (this.settle) clearTimeout(this.settle);
     this.releaseView?.();
     document.removeEventListener('pointerdown', this.down, true);
     document.removeEventListener('pointermove', this.move, true);

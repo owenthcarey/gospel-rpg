@@ -367,21 +367,21 @@ for (const data of [
           hullObservationBudget(),
         );
         // Both desktop right-click and phone hold retain every named Choose Option predicate.
-        expect(options.valid, 'one Choose Option menu with named Visit and Examine controls').toBe(
+        expect(options.valid, 'one Choose Option menu with named Board and Examine controls').toBe(
           true,
         );
         expect(options.menuVisible).toBe(true);
         expect(options.dialogHidden).toBe(true);
         expect(options.destinationHidden).toBe(true);
         expect(options.playerTransform).toBe(contact.playerTransform);
-        expect(options.visitVisible, 'Visit ' + boatName).toBe(true);
+        expect(options.visitVisible, 'Board ' + boatName).toBe(true);
         expect(options.examineVisible, 'Examine ' + boatName).toBe(true);
         expect(options.menuOwnsFocus, 'Choose Option owns focus').toBe(true);
         expect(options.optionsExposed).toBe(true);
       };
       if (!isMobile) {
         await page.mouse.move(calibration.point.x, calibration.point.y);
-        await expect(page.locator('.world-action-hint')).toContainText('Visit ' + boatName);
+        await expect(page.locator('.world-action-hint')).toContainText('Board ' + boatName);
       }
       await openHullOptions('examine-options', calibration.point);
       await page.screenshot({
@@ -480,7 +480,7 @@ for (const data of [
       await openHullOptions('visit-options', visitContact.point);
       await buttons.press({
         selector: '[role="menu"][aria-label="Choose Option"] button[role="menuitem"]',
-        text: 'Visit ' + boatName,
+        text: 'Board ' + boatName,
       });
       await expect(
         page.getByRole('heading', { name: 'An ordinary crossing', exact: true }),

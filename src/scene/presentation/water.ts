@@ -36,6 +36,8 @@ precision highp float;
 uniform vec3 deepColor;
 uniform vec3 shallowColor;
 uniform vec3 foamColor;
+uniform vec3 strokeColor;
+uniform float strokeStrength;
 uniform vec3 fogColor;
 uniform float fogDensity;
 uniform vec3 cameraPosition;
@@ -89,12 +91,11 @@ void main(void) {
   vec2 cell = floor(vec2(strokes.x, phase));
   float line = step(0.91, fract(phase)) * step(0.16, fract(strokes.x)) * step(fract(strokes.x), 0.7);
   line *= step(0.68, hash(cell)) * (1.0 - smoothstep(35.0, 80.0, eye));
-  color = mix(color, shallowColor, line * 0.22 * (1.0 - storm * 0.4));
-  // Broken cream-colored foam at the bank and around active hulls.
+  color = mix(color, strokeColor, line * strokeStrength * (1.0 - storm * 0.4));
+  // Cream-colored foam at the bank and around active hulls: one flat band, like the water's
+  // own bands, that laps in and out. Broken into squares it read as stray tiles at the shore.
   float lap = sin(t * 0.85 - d * 3.5) * 0.5 + 0.5;
-  float edge = 1.0 - smoothstep(0.0, 0.2 + lap * 0.2, d);
-  float grain = hash(floor(p * 2.2 + vec2(t * 0.06, 0.0)));
-  float foam = edge * step(0.32, grain + edge * 0.2) * 0.6;
+  float foam = step(d, 0.16 + lap * 0.2) * 0.55;
 #ifndef LOW
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     if (float(i) >= rippleCount || lowDetail > 0.5) break;
@@ -126,6 +127,38 @@ export interface Ripple {
 }
 
 /** One draw call for a coherent surface. Navigation and boat positions stay on their own plane. */
+/** The morning sun the water's own colours were chosen under. */
+const MORNING_SUN = { color: '#fff7e4', elevation: 0.72 };
+/**
+ * The unlit water takes part of the sun's colour and lowness, measured against the morning
+ * it was painted for: a morning lake keeps its colours, and an evening one warms and dims.
+ */
+export function waterLight(profile: EnvironmentProfile | undefined): Color3 {
+  if (!profile) return Color3.White();
+  const sun = Color3.FromHexString(profile.sun.color),
+    reference = Color3.FromHexString(MORNING_SUN.color);
+  const low = Math.min(1, Math.max(0, profile.sun.elevation) / 0.5);
+  const dim = profile.sun.elevation >= 0.5 ? 1 : 0.8 + 0.2 * low;
+  const channel = (value: number, base: number) =>
+    (1 + (Math.min(1.1, Math.max(0.6, value / base)) - 1) * 0.6) * dim;
+  return new Color3(
+    channel(sun.r, reference.r),
+    channel(sun.g, reference.g),
+    channel(sun.b, reference.b),
+  );
+}
+/**
+ * How much of a low sun's glow the painted ripple strokes catch (0–1), and its colour: none by
+ * day, a warm sheen of strokes across an evening or dawn lake. Still strokes, never a sun path.
+ */
+export function waterGlow(profile: EnvironmentProfile | undefined): {
+  amount: number;
+  color: Color3;
+} {
+  if (!profile) return { amount: 0, color: Color3.White() };
+  const amount = Math.min(1, Math.max(0, (0.5 - profile.sun.elevation) / 0.35));
+  return { amount, color: Color3.FromHexString(profile.sky.glow) };
+}
 export class WaterPresentation {
   readonly mesh: Mesh;
   readonly material: ShaderMaterial;
@@ -153,6 +186,8 @@ export class WaterPresentation {
       /** Meters over which meeting boxes of land round into one another (see smoothUnion). */
       blend?: number;
       interactive?: boolean;
+      /** Water beside land takes a walk click, as the classic client does, to the nearest bank. */
+      bank?: boolean;
       storm?: boolean;
     },
   ) {
@@ -167,8 +202,13 @@ export class WaterPresentation {
       scene,
     );
     this.mesh.position.set(options.x ?? 0, options.y ?? -0.18, options.z ?? 0);
-    this.mesh.isPickable = options.interactive ?? false;
-    this.mesh.metadata = { ground: options.interactive ?? false, waterPresentation: true };
+    const ground = !!(options.interactive || options.bank);
+    this.mesh.isPickable = ground;
+    this.mesh.metadata = {
+      ground,
+      waterPresentation: true,
+      shore: !options.interactive && !!options.bank,
+    };
     this.material = new ShaderMaterial(
       options.name + '-surface',
       scene,
@@ -187,6 +227,8 @@ export class WaterPresentation {
           'deepColor',
           'shallowColor',
           'foamColor',
+          'strokeColor',
+          'strokeStrength',
           'fogColor',
           'fogDensity',
           'linearOutput',
@@ -239,18 +281,18 @@ export class WaterPresentation {
     this.storm = Math.max(0, Math.min(1, value));
     const m = this.material;
     m.setFloat('storm', this.stormy ? this.storm : 0);
-    m.setColor3(
-      'deepColor',
-      Color3.Lerp(Color3.FromHexString('#346c95'), Color3.FromHexString('#2e475b'), this.storm),
-    );
-    m.setColor3(
-      'shallowColor',
-      Color3.Lerp(Color3.FromHexString('#5c9ca8'), Color3.FromHexString('#537782'), this.storm),
-    );
-    m.setColor3(
-      'foamColor',
-      Color3.Lerp(Color3.FromHexString('#d4e0cd'), Color3.FromHexString('#b9c9ca'), this.storm),
-    );
+    const light = waterLight(this.profile);
+    const lit = (calm: string, rough: string) =>
+      Color3.Lerp(Color3.FromHexString(calm), Color3.FromHexString(rough), this.storm).multiply(
+        light,
+      );
+    m.setColor3('deepColor', lit('#346c95', '#2e475b'));
+    const shallow = lit('#5c9ca8', '#537782');
+    m.setColor3('shallowColor', shallow);
+    const glow = waterGlow(this.profile);
+    m.setColor3('strokeColor', Color3.Lerp(shallow, glow.color, Math.min(1, glow.amount * 1.5)));
+    m.setFloat('strokeStrength', 0.22 + 0.34 * Math.min(1, glow.amount * 1.75));
+    m.setColor3('foamColor', lit('#d4e0cd', '#b9c9ca'));
   }
   /** Cosmetic rings, for example around a moving hull. Never affects navigation. */
   setRipples(ripples: readonly Ripple[]): void {

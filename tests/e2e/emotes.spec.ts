@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { importSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 test('the Emotes tab plays a gesture without changing the journey and keeps keyboard movement', async ({
@@ -19,6 +21,14 @@ test('the Emotes tab plays a gesture without changing the journey and keeps keyb
     const box = (await button.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  // Under a mouse the corner says what a click will do, as the classic tab does: Perform, and
+  // the gesture's name in the items' orange.
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await panel.getByRole('button', { name: 'Wave' }).hover();
+    const hint = page.locator('.interface-hint');
+    await expect(hint).toHaveText('Perform Wave');
+    await expect(hint.locator('.interface-hint-item')).toHaveText('Wave');
   }
   // The panel is nonmodal: a gesture plays while the world keeps running.
   await panel.getByRole('button', { name: 'Wave' }).click();
@@ -41,4 +51,229 @@ test('the Emotes tab plays a gesture without changing the journey and keeps keyb
   await dismiss(page);
   const after = await exported(page);
   expect({ ...after, position: before.position, playTime: before.playTime }).toEqual(before);
+});
+
+/**
+ * On a phone the panel hung from the tabs over the right of the quest card: the card's title
+ * and its button were cut mid-word, "Show steps" lay under the gestures and "Choose a story"
+ * stayed in reach beside them. There the panel is a sheet of the card's own width.
+ */
+test('on a narrow screen the open Emotes panel covers the quest card whole', async ({ page }) => {
+  await ready(page);
+  await settled(page);
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+    { width: 600, height: 960 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const panel = page.getByRole('region', { name: 'Emotes' });
+    if (await panel.isHidden()) await page.locator('.toolbar [data-action="emotes"]').click();
+    await expect(panel).toBeVisible();
+    const place = await page.evaluate(() => {
+      const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      const reach = [...document.querySelectorAll<HTMLElement>('.quest-card button')]
+        .filter((button) => button.checkVisibility())
+        .filter((button) => {
+          // In reach: the card's own control is what a tap at its middle would land on.
+          const box = button.getBoundingClientRect();
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return !!hit && button.contains(hit);
+        })
+        .map((button) => button.textContent!.trim());
+      return {
+        // The card is either covered from edge to edge or not touched at all.
+        across: sheet.left <= card.left + 1 && sheet.right >= card.right - 1,
+        reach,
+        inside: sheet.right <= innerWidth && sheet.left >= 0 && sheet.bottom <= innerHeight,
+      };
+    });
+    expect(place, `${viewport.width}×${viewport.height}`).toEqual({
+      across: true,
+      reach: [],
+      inside: true,
+    });
+    // Every gesture is a full finger's target (measured in one pass: a slow runner pays for
+    // each question asked of the page).
+    const small = await panel.evaluate(
+      (node) =>
+        [...node.querySelectorAll('button')]
+          .map((button) => button.getBoundingClientRect())
+          .filter((box) => box.width < 44 || box.height < 44).length,
+    );
+    expect(small, `${viewport.width}×${viewport.height}`).toBe(0);
+  }
+  // Held wide, a phone's card is a narrow column the panel does not reach.
+  await page.setViewportSize({ width: 667, height: 375 });
+  const apart = await page.evaluate(() => {
+    const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+    const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+    return sheet.left >= card.right;
+  });
+  expect(apart).toBe(true);
+});
+
+/**
+ * Hung from the tabs of a small window or of a phone held wide, the panel lay over most of the
+ * minimap and cut the camera's lower buttons through, and a 600px window's sheet left the foot
+ * of the quest card showing under it. A phone held wide also kept its last gestures a scroll
+ * away under the panel's foot.
+ */
+test('what an open Emotes panel lies over steps away whole, and a wide phone shows every gesture', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  const under = () =>
+    page.evaluate(() => {
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.quest-card, .minimap-wrap')].map(
+        (node) => {
+          const box = node.getBoundingClientRect();
+          const touched =
+            Math.min(sheet.right, box.right) - Math.max(sheet.left, box.left) > 1 &&
+            Math.min(sheet.bottom, box.bottom) - Math.max(sheet.top, box.top) > 1;
+          return {
+            piece: node.classList[0],
+            touched,
+            shown: getComputedStyle(node).visibility !== 'hidden',
+          };
+        },
+      );
+    });
+  for (const [width, height, hidden] of [
+    [640, 480, ['minimap-wrap']],
+    [600, 430, ['quest-card', 'minimap-wrap']],
+    [844, 390, ['minimap-wrap']],
+    [740, 360, ['minimap-wrap']],
+    [667, 330, ['minimap-wrap']],
+    [568, 320, ['quest-card', 'minimap-wrap']],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await tab.click();
+    await expect(panel).toBeVisible();
+    const pieces = await under();
+    // Nothing is left half under the panel: what it touches is not drawn, the rest is.
+    for (const piece of pieces) expect(piece.shown, `${width}×${height}`).toBe(!piece.touched);
+    expect(
+      pieces.filter((piece) => !piece.shown).map((piece) => piece.piece),
+      `${width}×${height}`,
+    ).toEqual(hidden);
+    if (height <= 420) {
+      // Every gesture is in sight without scrolling the panel.
+      expect(
+        await panel.evaluate((node) => node.scrollHeight - node.clientHeight),
+        `${width}×${height}`,
+      ).toBeLessThanOrEqual(1);
+      const amiss = await panel.evaluate(
+        (node, tall) =>
+          [...node.querySelectorAll('button')]
+            .map((button) => button.getBoundingClientRect())
+            .filter((box) => box.width < 44 || box.bottom > tall).length,
+        height,
+      );
+      expect(amiss, `${width}×${height}`).toBe(0);
+    }
+    await tab.click();
+    await expect(panel).toBeHidden();
+    // And everything returns when the panel closes.
+    expect((await under()).every((piece) => piece.shown)).toBe(true);
+  }
+  // Turned upright with the panel still open, a phone gets its minimap back and gives up the
+  // quest card the sheet now lies over.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await tab.click();
+  await expect(page.locator('.minimap-wrap')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('.quest-card')).toHaveCSS('visibility', 'visible');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.minimap-wrap')).toHaveCSS('visibility', 'visible');
+  await expect(page.locator('.quest-card')).toHaveCSS('visibility', 'hidden');
+});
+
+/**
+ * On a phone held wide the panel reaches the middle of the screen, where the nearby action
+ * stands: "Talk to Leah" showed its first few letters beside the panel's edge.
+ */
+test('the nearby action steps away from an Emotes panel that reaches it', async ({ page }) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, state);
+  await dismiss(page);
+  const nearby = page.locator('#nearby-action');
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  await expect(nearby).toBeVisible();
+  for (const [width, height, away] of [
+    [844, 390, true],
+    [667, 330, true],
+    [390, 844, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(nearby).toHaveCSS('visibility', 'visible');
+    await tab.click();
+    await expect(panel).toBeVisible();
+    const touched = await page.evaluate(() => {
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      const box = document.querySelector('#nearby-action')!.getBoundingClientRect();
+      return (
+        Math.min(sheet.right, box.right) - Math.max(sheet.left, box.left) > 1 &&
+        Math.min(sheet.bottom, box.bottom) - Math.max(sheet.top, box.top) > 1
+      );
+    });
+    expect(touched, `${width}×${height}`).toBe(away);
+    await expect(nearby).toHaveCSS('visibility', away ? 'hidden' : 'visible');
+    await tab.click();
+    await expect(panel).toBeHidden();
+    await expect(nearby).toHaveCSS('visibility', 'visible');
+  }
+});
+
+/**
+ * A place's plaque stands for a few seconds after arriving, clear of the frame as it stood
+ * when the plaque went up. A side panel opened in that time was not counted: on a phone the
+ * plaque lay over the lower gestures until it faded.
+ */
+test('a side panel opened under the arrival plaque moves the plaque clear', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The plaque lasts 4.6 seconds; held longer here, a slow runner still finds it standing.
+  await page.addInitScript(() => {
+    const real = window.setTimeout;
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+      real(
+        handler,
+        delay === 3700 || delay === 4600 ? delay * 6 : delay,
+        ...rest,
+      )) as typeof setTimeout;
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
+  const plaque = page.locator('.chapter-card');
+  await expect(plaque).toHaveCSS('opacity', '1');
+  const lies = () =>
+    page.evaluate(() => {
+      const card = document.querySelector('.chapter-card');
+      const inner = card?.querySelector('.chapter-card-inner')?.getBoundingClientRect();
+      const panel = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      if (!card || !inner) return 'gone';
+      // With nowhere clear to stand, the plaque yields and is not drawn.
+      if (getComputedStyle(card).visibility === 'hidden') return 'yielded';
+      return panel.width > 0 &&
+        inner.left < panel.right &&
+        inner.right > panel.left &&
+        inner.top < panel.bottom &&
+        inner.bottom > panel.top
+        ? 'over the panel'
+        : 'clear';
+    });
+  expect(await lies()).toBe('clear');
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect(page.getByRole('region', { name: 'Emotes' })).toBeVisible();
+  await expect.poll(lies).toMatch(/^(clear|yielded)$/);
+  // And it is still the plaque that was moved, not one that had already gone.
+  await expect(plaque).toHaveCount(1);
 });

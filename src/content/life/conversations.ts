@@ -9,15 +9,23 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ? '“You noticed the small things,” Ruth says. Her blue-edged pouch rests beside her. “When I take that walk again, I will remember the way you told it.” She makes room for your company.'
           : 'Ruth’s pouch rests beside her. She looks up and makes room without hurrying you into conversation. The quiet welcome you shared is still here.';
       if (thread.stage === 'returned')
-        return 'Ruth opens the pouch and finds her folded cloth safe inside. “There it is. Thank you for bringing it back.” You may tell her where the clues led, or stay for a quiet welcome. Neither asks anything more of you.';
+        return 'Ruth opens the pouch and finds her folded cloth safe inside. “There it is. Thank you for bringing it back. Tell me where the clues led, if you like, or only sit with me a while.”';
       if (thread.stage === 'identified')
         return s.campaign.carrying === 'sewing-pouch'
           ? 'Ruth recognizes the blue edging in your hands. “You found it. Those two little stitches are mine.”'
           : 'Ruth listens as you describe the matching thread and paired stitches. “That does sound like mine. I will be here when you bring it.”';
       if (thread.stage === 'searching')
-        return '“I paused at the water point, left some mending with Hannah, and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” Both clues can be remembered in your journal.';
+        return `“I paused at the water point, left some mending with Hannah and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” ${
+          thread.clues.length === 2
+            ? 'You have seen both: the blue thread by the water point and the paired stitches on her cloth. The shore is the place left to look.'
+            : thread.clues.length
+              ? `You have already seen ${thread.clues.includes('water') ? 'the blue thread by the water point' : 'the paired stitches on her cloth'}. ${thread.clues.includes('water') ? 'Her mending in the bakehouse' : 'The water point'} may tell you the rest.`
+              : 'Both clues can be remembered in your journal.'
+        }`;
       return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or perhaps when I left my mending in Hannah’s bakehouse. I walked down to the shore afterward.” She would welcome help, whenever you have time.';
     case 'thread-clue':
+      if (thread.stage === 'not-started')
+        return 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes; on its own, it tells you little.';
       return thread.clues.includes('water')
         ? 'The deep blue thread remains caught on the low stone. You have remembered its color. The journal keeps it beside the other evidence.'
         : 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes. Ruth’s description gives this small trace a meaning; it is a clue to compare, not a conclusion by itself.';
@@ -27,9 +35,11 @@ export function lifeText(id: string, s: GameState): string | undefined {
       if (['returned', 'complete'].includes(thread.stage))
         return 'The little resting place is empty. Ruth’s pouch is safe beside her in the courtyard.';
       if (s.campaign.carrying === 'sewing-pouch')
-        return 'This is the dry resting place where you found the pouch. You may set it back safely and recover it later; the clues and its identity will remain in your journal.';
+        return 'This is the dry resting place where you found the pouch. You can set it back here to free your hands; your clues stay in your journal.';
       if (thread.stage === 'identified')
         return 'The pouch’s deep blue edging matches the water-point thread. The seam carries the same paired stitches as Ruth’s cloth. You have compared both details and can carry it back to her.';
+      if (thread.stage === 'not-started')
+        return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. Someone in the village may be missing it.';
       return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. It may be the pouch Ruth misplaced. Before taking it, remember the thread by the water point and the cloth in the bakehouse, then compare both details here.';
     case 'landing-bench':
       if (bench.stage === 'complete')
@@ -58,17 +68,17 @@ export function lifeText(id: string, s: GameState): string | undefined {
             ? bench.cleared
               ? ' You can fit the repair now.'
               : ' You can clear the loose pieces while holding the chosen material.'
-            : ' Clearing and fetching can happen in either order; you can leave and return to either step.')
+            : ' Clear the loose pieces or fetch the repair first, as you like.')
         );
-      return 'The landing bench rocks against a loose support. Miriam has placed the fallen pieces underneath so nobody trips over them. A rope lashing around the support would steady it; a fitted wooden brace could do the same. The bench is an ordinary village seat, separate from the boats and landing.';
+      return 'The landing bench rocks against a loose support. Miriam has placed the fallen pieces underneath so nobody trips over them. A rope lashing around the support would steady it; a fitted wooden brace could do the same.';
     case 'cord-basket':
       if (bench.method === 'lashing') {
         if (['fitted', 'complete'].includes(bench.stage))
           return 'The basket is empty. Its spare cord now forms the crossed lashing around the landing bench support.';
         if (s.campaign.carrying === 'lashing-cord')
-          return 'The basket is empty while you carry its spare cord. Bring it to the landing bench, or return it here safely whenever you need free hands.';
+          return 'The basket is empty while you carry its spare cord. Bring it to the landing bench, or set it back here to free your hands.';
       }
-      return 'A small basket holds spare cord beside the landing. There is enough here for a crossing lashing on the bench support. Borrow it if you chose that method; you can put it back whenever you need free hands.';
+      return 'A small basket holds spare cord beside the landing. There is enough here for a crossing lashing on the bench support. Borrow it if you chose that method; you can set it back here to free your hands.';
     case 'brace-shelf':
       if (bench.method === 'brace') {
         if (['fitted', 'complete'].includes(bench.stage))

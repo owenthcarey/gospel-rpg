@@ -57,7 +57,7 @@ describe('nearby return guidance for an actually held object', () => {
     expect(s.campaign.carrying).toBe('rest-mat');
     const view = nearbyActions(s);
     expect(commands(view)).toContainEqual({ id: 'galilee:spring-borrow', disabled: true });
-    expect(view).toContain('Your hands are occupied');
+    expect(view).toContain('You are carrying the mat.');
     expect(view).not.toContain('galilee:spring-return');
   });
 
@@ -98,7 +98,7 @@ describe('nearby return guidance for an actually held object', () => {
       { id: 'galilee:shelter-recover-shade-water', disabled: true },
       { id: 'galilee:shelter-recover-shade-screen', disabled: true },
     ]);
-    expect(view).toContain('More actions at The olive shade');
+    expect(view).toContain('More actions at the olive shade');
     expect(view).toContain('data-value="rest-shade" data-target="rest-shade"');
     expect(galileeContext('rest-shade', s)!.body).toContain(
       'data-value="shelter-check-shade" disabled',

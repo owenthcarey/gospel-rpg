@@ -1,7 +1,7 @@
 import type { ActorClip } from '../assets';
 import type { SceneId } from '../../game/episode/types';
 
-/** Complete, independent tableaux for all ten durable Into the Deep scenes. */
+/** Complete, independent tableaux for all ten durable Into the deep scenes. */
 export interface LakeComposition {
   boat: [number, number];
   partner: [number, number];
@@ -17,14 +17,17 @@ export interface LakeComposition {
 }
 export const lakeCompositions: Record<SceneId, LakeComposition> = {
   gathering: {
-    boat: [-7, 0],
-    partner: [-6, 6],
-    target: [-8, 0.5, 1],
-    extent: 5.6,
+    // Luke 5:2: two boats standing by the lake, the fishermen out of them washing their nets.
+    // Both are drawn up along the waterline, as at the close, not riding five metres out.
+    boat: [-10.4, 0],
+    partner: [-10.4, 5.3],
+    // Between the teacher with the crowd about him on the shore and the two empty boats.
+    target: [-10.6, 0.5, 0],
+    extent: 6,
     alpha: -1.1,
     beta: 0.85,
     simon: 'Haul',
-    jesus: 'Sit',
+    jesus: 'Gesture',
     partners: 'Haul',
     net: 'folded',
     cargo: false,
@@ -96,7 +99,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   },
   partners: {
     boat: [1, 1],
-    partner: [3.5, 2],
+    // Alongside, with the laden net between the hulls rather than through the partners' floor.
+    partner: [4.2, 2],
     target: [2.3, 0.6, 1.6],
     extent: 3.7,
     alpha: -0.8,
@@ -110,8 +114,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   astonishment: {
     boat: [1, 1],
     partner: [3.5, 2],
-    target: [1, 0.9, 1],
-    extent: 2.5,
+    target: [1.7, 0.9, 1.3],
+    extent: 2.9,
     alpha: -0.9,
     beta: 0.85,
     simon: 'Kneel',
@@ -123,8 +127,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   calling: {
     boat: [1, 1],
     partner: [3.5, 2],
-    target: [1.7, 0.9, 1],
-    extent: 2.65,
+    target: [1.8, 0.9, 1.3],
+    extent: 2.9,
     alpha: -0.95,
     beta: 0.9,
     simon: 'Kneel',
@@ -134,8 +138,10 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     cargo: true,
   },
   return: {
-    boat: [-7, 0],
-    partner: [-5.5, 5],
+    // Luke 5:11: brought to land. Both hulls lie along the waterline, the near gunwale over the
+    // sand, rather than riding at anchor five metres out.
+    boat: [-10.4, 0],
+    partner: [-10.4, 5.3],
     target: [-10, 0.7, 1.5],
     extent: 6.3,
     alpha: -1.05,

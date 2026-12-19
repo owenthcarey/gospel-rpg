@@ -51,7 +51,7 @@ export class TitleView {
     this.stage = new StageEnvironment(this.scene, this.camera, environmentFor('title'), {
       quality: isSoftwareRenderer(this.scene) ? 'low' : quality,
       sky: 360,
-      horizon: { center: { x: 30, z: 0 }, radius: 150, seed: 29 },
+      horizon: { center: { x: 30, z: 0 }, radius: 150, seed: 29, backfill: true },
       ground: () => 0,
       shadowCenter: new Vector3(0, 0, 0),
     });

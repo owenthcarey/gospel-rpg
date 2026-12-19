@@ -1,21 +1,31 @@
 import type { Point } from './types';
 import { distance, findPath, type WalkGrid } from './pathfinding';
 
-/** Order approach cells by actual route length, including alternatives around obstacles. */
-export function approachPath(grid: WalkGrid, from: Point, target: Point, radius = 2.25): Point[] {
-  const paths: Point[][] = [];
+/**
+ * Order approach cells by actual route length, including alternatives around obstacles.
+ * A cell `avoid` names, such as the inside of a low stone channel, is stood in only when no
+ * other cell within reach has a route; the way there may still cross it.
+ */
+export function approachPath(
+  grid: WalkGrid,
+  from: Point,
+  target: Point,
+  radius = 2.25,
+  avoid?: (p: Point) => boolean,
+): Point[] {
+  const paths: { path: Point[]; avoided: boolean }[] = [];
   for (let x = -2; x <= 2; x++) {
     for (let z = -2; z <= 2; z++) {
       const candidate = { x: Math.round(target.x) + x, z: Math.round(target.z) + z };
       if (!grid.walkable(candidate) || distance(candidate, target) >= radius) continue;
       const path = findPath(grid, from, candidate);
-      if (path.length) paths.push(path);
+      if (path.length) paths.push({ path, avoided: !!avoid?.(candidate) });
     }
   }
   const length = (path: Point[]) =>
     path.reduce((sum, p, i) => sum + distance(i ? path[i - 1]! : from, p), 0);
-  paths.sort((a, b) => length(a) - length(b));
-  return paths[0] ?? [];
+  paths.sort((a, b) => Number(a.avoided) - Number(b.avoided) || length(a.path) - length(b.path));
+  return paths[0]?.path ?? [];
 }
 export interface NavigationStep {
   position: Point;

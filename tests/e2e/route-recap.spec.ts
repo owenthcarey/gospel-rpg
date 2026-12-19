@@ -88,7 +88,8 @@ test('an available saved route still resumes to its encounter and preserves earn
   await expect(resume).toBeEnabled();
   await resume.focus();
   await resume.press('Enter');
-  await expect(page.getByRole('heading', { name: 'A shared table', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hannah', exact: true })).toBeVisible();
+  await expect(page.locator('.home-encounter')).toContainText('A shared table');
   await settled(page);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'bakehouse');
   const after = await exported(page);

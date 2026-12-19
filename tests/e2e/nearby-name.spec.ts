@@ -14,9 +14,9 @@ test('the nearby button names a place in the menus’ cyan', async ({ page }) =>
   await settled(page);
   const button = page.locator('#nearby-action');
   await expect(button).toBeVisible();
-  await expect(button).toHaveAccessibleName(/^(E )?Explore The terrace marker$/);
+  await expect(button).toHaveAccessibleName(/^(E )?Inspect Terrace marker$/);
   const name = button.locator('.nearby-name');
-  await expect(name).toHaveText('The terrace marker');
+  await expect(name).toHaveText('Terrace marker');
   await expect(name).toHaveClass(/is-object/);
   await expect(name).toHaveCSS('color', 'rgb(0, 255, 255)');
 });

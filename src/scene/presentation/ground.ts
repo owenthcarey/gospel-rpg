@@ -125,6 +125,67 @@ export function shorelineBank(
   mesh.isPickable = false;
   return mesh;
 }
+/**
+ * Ways that leave a region run on out of sight instead of stopping in the grass: each end that
+ * stands at an exit, toward the edge of the walkable ground, heading out across it, is carried
+ * straight on until the hills beyond the playable floor have risen over it. Other ends keep
+ * their place.
+ */
+export function runOutExits(
+  segments: readonly PathSegment[],
+  exits: readonly Point[],
+  options: { edge?: number; reach?: number; within?: number } = {},
+): PathSegment[] {
+  const edge = options.edge ?? 11,
+    // Just inside the edge of the 100 m ground, so no bare grass shows past a road's end at the
+    // farthest zoom; the hills at 88 m stand beyond.
+    reach = options.reach ?? 48,
+    within = options.within ?? 4.5;
+  return segments.map(([a, b, width]) => {
+    const run = (end: Point, from: Point): Point => {
+      if (Math.max(Math.abs(end.x), Math.abs(end.z)) < edge) return end;
+      const dx = end.x - from.x,
+        dz = end.z - from.z,
+        length = Math.hypot(dx, dz);
+      if (!length) return end;
+      const ux = dx / length,
+        uz = dz / length;
+      // Only the way that leads out runs on: one heading mostly straight out across the edge it
+      // stands by, in line with the exit there. A side way that meets it near the exit, or one
+      // running alongside the edge, keeps its end rather than striking off across the hills.
+      const across = Math.abs(end.x) >= Math.abs(end.z);
+      const outward = across ? ux * Math.sign(end.x) : uz * Math.sign(end.z);
+      if (outward < 0.75) return end;
+      const exit = exits.find(
+        (e) =>
+          Math.hypot(e.x - end.x, e.z - end.z) <= within &&
+          Math.abs(across ? e.z - end.z : e.x - end.x) <= 2.5,
+      );
+      if (!exit) return end;
+      // A narrower way that ends on a wider one has joined it there; the wider one leads out.
+      const joins = segments.some(([p, q, other]) => {
+        if (other <= width) return false;
+        const vx = q.x - p.x,
+          vz = q.z - p.z,
+          t = Math.max(
+            0,
+            Math.min(1, ((end.x - p.x) * vx + (end.z - p.z) * vz) / (vx * vx + vz * vz || 1)),
+          );
+        return Math.hypot(end.x - p.x - vx * t, end.z - p.z - vz * t) <= other / 2;
+      });
+      if (joins) return end;
+      // How far along this heading the farther of |x| and |z| reaches the run-out distance.
+      const steps = [
+        ux ? (Math.sign(ux) * reach - end.x) / ux : Infinity,
+        uz ? (Math.sign(uz) * reach - end.z) / uz : Infinity,
+      ].filter((t) => t > 0);
+      const t = Math.min(...steps);
+      return Number.isFinite(t) ? { x: end.x + ux * t, z: end.z + uz * t } : end;
+    };
+    return [run(a, b), run(b, a), width];
+  });
+}
+
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
   scene: Scene,
@@ -656,6 +717,20 @@ export function groundColor(p: Point, style: GroundStyle, rise = 0): Color3 {
   return color;
 }
 
+/**
+ * A tile corner's lightness offset, in [-0.11, 0.11]: two hashes averaged so neighbouring
+ * corners rarely jump from one extreme to the other.
+ */
+export function tileShade(x: number, z: number): number {
+  const ix = Math.round(x),
+    iz = Math.round(z);
+  return (
+    ((noise(ix * 0.37 + 5.1, iz * 0.41 - 2.3) + noise(ix * 1.13 - 7.7, iz * 0.97 + 4.4)) / 2 -
+      0.5) *
+    0.22
+  );
+}
+
 /** Repaint a playable floor with the shared ground palette; positions are unchanged. */
 export function paintGround(
   mesh: Mesh,
@@ -686,6 +761,10 @@ export function paintGround(
     let c = options.mosaic && borderMix === 0 ? base : groundColor(p, style);
     // Return to the shared palette where backdrop hills rise above the playable floor.
     if (options.mosaic && borderMix > 0 && borderMix < 1) c = Color3.Lerp(base, c, borderMix);
+    // Each tile corner takes its own small shade, blended across the tile as the classic
+    // engines lit their ground: a soft mottle up close that settles to the broad paint far off.
+    // It fades out over the backdrop transition, so the floor still meets the hills seamlessly.
+    c = c.scale(1 + tileShade(x, z) * (1 - borderMix));
     // A pale strand at the water's edge, darkening where the bank slopes under.
     if (land && !land({ x, z })) c = Color3.Lerp(sand, wet, Math.min(1, -positions[i + 1]! * 2.2));
     else if (land && [1, -1].some((d) => !land({ x: x + d, z }) || !land({ x, z: z + d })))
@@ -768,6 +847,50 @@ export function cellBand(
 }
 
 const BACKDROP_SAND = Color3.FromHexString('#b8a882');
+/** How far past the reserve a point lies, and the hills rising there over the region's ground. */
+function backdropRise(
+  p: Point,
+  options: { reserve: GroundReserve; rise?: (p: Point) => number },
+): { outside: number; hills: number } {
+  const { reserve } = options;
+  const d = Math.max(
+    reserve.minX - p.x,
+    p.x - reserve.maxX,
+    reserve.minZ - p.z,
+    p.z - reserve.maxZ,
+    0,
+  );
+  const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26);
+  return {
+    outside: d,
+    hills: lift * lift * (3 - 2 * lift) * (4.5 + fbm(p.x * 0.035, p.z * 0.035) * 9),
+  };
+}
+/**
+ * The backdrop's ground under a point: a way that runs on past the reserve climbs these hills
+ * with the land, rather than sinking under them where they begin to rise.
+ */
+export function backdropHeight(
+  p: Point,
+  options: { reserve: GroundReserve; base?: (p: Point) => number; rise?: (p: Point) => number },
+): number {
+  const { outside, hills } = backdropRise(p, options);
+  return (options.base?.(p) ?? 0) + hills - (outside > 0 ? 0.02 : 0.12);
+}
+/**
+ * The height a way is drawn at: the region's own ground inside the reserve, and past it the
+ * backdrop's hills it climbs, lifted a little clear of their coarse facets as it goes, from
+ * nothing at the reserve's edge so the way stays one unbroken surface there.
+ */
+export function wayHeight(
+  p: Point,
+  options: { reserve: GroundReserve; base?: (p: Point) => number; rise?: (p: Point) => number },
+): number {
+  const base = options.base?.(p) ?? 0;
+  const { outside, hills } = backdropRise(p, options);
+  if (!outside) return base;
+  return Math.max(base, base + hills - 0.02 + 0.18 * Math.min(1, outside / 3));
+}
 export function backdropTerrain(
   scene: Scene,
   options: {
@@ -788,17 +911,13 @@ export function backdropTerrain(
     indices: number[] = [],
     colors: number[] = [];
   const half = (n * step) / 2;
-  const outside = (x: number, z: number) =>
-    Math.max(reserve.minX - x, x - reserve.maxX, reserve.minZ - z, z - reserve.maxZ, 0);
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
       const x = -half + i * step,
         z = -half + j * step;
       const p = { x, z };
-      const d = outside(x, z);
-      const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26);
-      const hills = lift * lift * (3 - 2 * lift) * (4.5 + fbm(x * 0.035, z * 0.035) * 9);
-      let y = (options.base?.(p) ?? 0) + hills - (d > 0 ? 0.02 : 0.12);
+      const { hills } = backdropRise(p, options);
+      let y = backdropHeight(p, options);
       if (options.water?.(p)) y = Math.min(y, -0.9);
       positions.push(x, y, z);
       const c = options.sand?.(p) ? BACKDROP_SAND : groundColor(p, options.style, hills);

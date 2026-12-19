@@ -80,11 +80,25 @@ test('the controls list names only the controls the device has', async ({ page, 
   const keys = page.locator('.controls-list > .desktop-only');
   await expect(keys.filter({ hasText: 'W A S D' })).toHaveCount(1);
   await expect(keys.filter({ hasText: 'Escape' })).not.toHaveCount(0);
-  await expect(rows.filter({ hasText: 'Click / tap the ground' })).toBeVisible();
+  const ground = rows.filter({ hasText: 'the ground' });
+  await expect(ground).toBeVisible();
+  await expect(ground.locator(isMobile ? '.touch-key' : '.pointer-key')).toBeVisible();
+  await expect(ground.locator(isMobile ? '.pointer-key' : '.touch-key')).toBeHidden();
   await expect(rows.filter({ hasText: 'Emotes tab' })).toBeVisible();
+  // A held finger opens the compass's menu as a right-click does, and the list says so.
+  const compass = rows.filter({ hasText: 'Look north, east, south or west' });
+  await expect(compass.locator(isMobile ? '.touch-key' : '.pointer-key')).toHaveText(
+    isMobile ? 'Hold the compass' : 'Right-click the compass',
+  );
+  await expect(compass.locator(isMobile ? '.touch-key' : '.pointer-key')).toBeVisible();
   if (isMobile) for (const key of await keys.all()) await expect(key).toBeHidden();
   else for (const key of await keys.all()) await expect(key).toBeVisible();
   await expect(page.locator('.controls-list')).not.toContainText('(desktop)');
+  // The Music and Rest tabs stand only in the desktop frame; elsewhere Settings holds them.
+  const frame = rows.filter({ hasText: 'Music tab' }),
+    settings = rows.filter({ hasText: 'Music, sound, saved journeys and rest' });
+  await expect(isMobile ? frame : settings).toBeHidden();
+  await expect(isMobile ? settings : frame).toBeVisible();
 });
 
 /** In a 1024px desktop window the top notice ran over the time of day beside the minimap. */
@@ -114,6 +128,50 @@ test('a notice keeps clear of the time of day in the desktop frame', async ({ pa
   }
 });
 
+/**
+ * In an 800 by 600 window the minimap's cluster reaches below the middle at the side, and a
+ * notice centred well clear of it was lifted over the top bar and the game's subtitle.
+ */
+test('a notice in a small window stands over the walk bar, clear of the top bar', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A small desktop window');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  // The notice is the subject here, not its timing: it stays a minute on a slow runner.
+  await page.evaluate(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+      later(handler, (delay ?? 0) >= 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+  });
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [800, 600],
+    [900, 640],
+    [760, 560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const place = await page.evaluate(() => {
+      const [toast, bar, walk] = ['#toast', '.topbar', '.bottom-center'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return {
+        belowBar: toast!.top >= bar!.bottom,
+        overWalk: toast!.bottom <= walk!.top,
+        low: toast!.top > innerHeight / 2,
+      };
+    });
+    expect(place, `at ${width}×${height}`).toEqual({ belowBar: true, overWalk: true, low: true });
+  }
+});
+
 /** In a short desktop window a notice covered the title of the scene's reading panel. */
 test('a notice in a scene keeps clear of its reading panel', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop frame');
@@ -140,4 +198,98 @@ test('a notice in a scene keeps clear of its reading panel', async ({ page, isMo
     });
     expect(clear, `at ${width}×${height}`).toBe(true);
   }
+});
+
+/**
+ * In an 800 by 600 window the reading panel lay along the foot: one line of the narration
+ * showed, the Scripture waited below the fold and the boat was a speck in the strip above.
+ */
+test('a small window held wide keeps the reading panel at the side, its Scripture in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A small desktop window');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  await page.evaluate(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+      later(handler, (delay ?? 0) >= 4800 ? 60_000 : delay, ...rest)) as typeof window.setTimeout;
+  });
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v9-storm-waking.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height] of [
+    [800, 600],
+    [900, 640],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const layout = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const [panel, reading, scripture, toast, bar] = [
+        '#scene-controls',
+        '.scene-reading',
+        '.scene-scripture',
+        '#toast',
+        '.topbar',
+      ].map(box);
+      return {
+        atTheSide: panel!.left > innerWidth * 0.35 && panel!.top < bar!.bottom + 40,
+        scriptureInView: scripture!.top + 24 < reading!.bottom,
+        noticeBeside: toast!.right <= panel!.left,
+      };
+    });
+    expect(layout, `at ${width}×${height}`).toEqual({
+      atTheSide: true,
+      scriptureInView: true,
+      noticeBeside: true,
+    });
+  }
+});
+
+/** Inside the gathering house, the place line above the minimap sat on the compass's rim. */
+test('a long place line keeps clear of the compass below it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Small desktop windows');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(page);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  const save = readFileSync('tests/fixtures/saves/v7-beyond-capernaum.json', 'utf8');
+  await importState(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('.time-of-day')).toHaveText(/Inside the gathering house/);
+  for (const [width, height] of [
+    [800, 600],
+    [760, 560],
+    [1000, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(100);
+    const gaps = await page.evaluate(() => {
+      const [line, compass, bar] = ['.time-of-day', '.minimap-compass', '.topbar'].map((s) =>
+        document.querySelector(s)!.getBoundingClientRect(),
+      );
+      return { above: compass!.top - line!.bottom, below: line!.top - bar!.bottom };
+    });
+    expect(gaps.above, `at ${width}×${height}`).toBeGreaterThanOrEqual(1);
+    expect(gaps.below, `at ${width}×${height}`).toBeGreaterThanOrEqual(6);
+  }
+});
+
+/** A tablet's hints beside the chat taught W A S D to a screen with no keys. */
+test('the hints beside the chat name keys only where there are keys', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 1024, height: 768 } : { width: 960, height: 700 });
+  await ready(page);
+  await dismiss(page);
+  const keys = page.locator('.control-hints > span:nth-child(2)');
+  await expect(page.locator('.control-hints > span').first()).toBeVisible();
+  if (isMobile) await expect(keys).toBeHidden();
+  else await expect(keys).toBeVisible();
 });

@@ -27,10 +27,24 @@ test('the Music tab replays heard scores beside the world without opening Settin
   await expect(panel).toBeVisible();
   await expect(tab).toHaveAttribute('aria-expanded', 'true');
   await expect(panel.locator('.music-now')).toHaveText('Playing: First Light on the Water');
-  // Heard scores are buttons; scores still ahead are plain red names.
+  // Heard scores play; scores still ahead stay red and say in the chatbox where they are heard.
   const tracks = panel.locator('.music-track');
   await expect(tracks).toHaveCount(2);
   await expect(panel.locator('.music-list li.unheard')).toHaveCount(7);
+  // The corner says what a click will do with each, as it does for the classic list: the
+  // action, and the score's name in the items' orange.
+  const hint = page.locator('.interface-hint');
+  await tracks.nth(1).hover();
+  await expect(hint).toHaveText('Play Lanterns in the Lanes');
+  await expect(hint.locator('.interface-hint-item')).toHaveText('Lanterns in the Lanes');
+  await expect(hint.locator('.interface-hint-item')).toHaveCSS('color', 'rgb(255, 144, 64)');
+  await panel.locator('.music-locked[data-value="olive-path"]').hover();
+  await expect(hint).toHaveText('Unlock hint Where the Olives Grow');
+  await panel.locator('.music-locked[data-value="olive-path"]').click();
+  await expect(page.locator('.chat-log')).toContainText(
+    'You have not heard this music yet. It plays along the Galilean road.',
+  );
+  await expect(panel.locator('.music-now')).toHaveText('Playing: First Light on the Water');
   await tracks.nth(1).click();
   await expect(panel.locator('.music-now')).toHaveText('Playing: Lanterns in the Lanes');
   await expect(tracks.nth(1)).toHaveAttribute('aria-pressed', 'true');

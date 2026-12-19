@@ -1,3 +1,4 @@
+import { ToldError } from '../game/told';
 import { presentationState } from '../game/connection/accounts';
 import type { RunState } from '../game/run';
 import { StormRegion } from './regions/storm';
@@ -14,6 +15,12 @@ import { TitleView } from './regions/title';
 import { isExplorationView, type RegionView } from './regions/types';
 import { sceneAssets, type AssetVisibility } from './assets';
 import { isSoftwareEngine } from './environment/renderer';
+import { renderScale } from './render-scale';
+import { keyCap } from '../game/keys';
+import { bindPinch } from './pinch';
+
+/** The walking keys as this keyboard prints them: W, A, S, D on an English one. */
+const walkingKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join(', ');
 
 export interface Diagnostics {
   region: RegionId | null;
@@ -43,6 +50,7 @@ export class GameRuntime {
   private switching = false;
   private diagnosticTimer = 0;
   private resize: () => void;
+  private unbindPinch?: () => void;
   private foreground = () => {
     if (!document.hidden) this.refreshFrame();
   };
@@ -58,11 +66,14 @@ export class GameRuntime {
     );
     if (this.engine.webGLVersion < 2) {
       this.engine.dispose();
-      throw new Error(
-        'The Way needs WebGL 2. Please use a current browser with hardware acceleration enabled.',
+      throw new ToldError(
+        'The Way needs WebGL 2 to draw its world. Use a current browser with hardware acceleration turned on.',
       );
     }
     this.engine.renderEvenInBackground = false;
+    this.unbindPinch = bindPinch(canvas, (steps) => {
+      if (!this.paused) this.zoom(steps);
+    });
     this.engine.onContextLostObservable.add(() => {
       this.graphicsReady = false;
     });
@@ -72,14 +83,13 @@ export class GameRuntime {
     });
     this.resize = () => {
       // Orientation, window size and moving between displays can change the pixel budget.
-      const scale =
-        this.settings?.quality === 'low'
-          ? window.innerWidth < 700 || window.matchMedia('(pointer: coarse)').matches
-            ? 1
-            : 1.5
-          : isSoftwareEngine(this.engine)
-            ? 1
-            : 1 / Math.max(1, Math.min(window.devicePixelRatio, 1.5));
+      const scale = renderScale({
+        quality: this.settings?.quality === 'low' ? 'low' : 'high',
+        width: window.innerWidth,
+        coarse: window.matchMedia('(pointer: coarse)').matches,
+        devicePixelRatio: window.devicePixelRatio,
+        software: isSoftwareEngine(this.engine),
+      });
       if (this.engine.getHardwareScalingLevel() !== scale)
         this.engine.setHardwareScalingLevel(scale);
       else this.engine.resize();
@@ -161,8 +171,8 @@ export class GameRuntime {
         definition.mode === 'exploration'
           ? definition.title +
               (state.region === 'galilee-water'
-                ? ' game world. Click to steer; use WASD or arrow keys to steer the boat.'
-                : ' game world. Click to walk; use WASD or arrow keys to move.')
+                ? ` game world. Click to steer; use ${walkingKeys()} or arrow keys to steer the boat.`
+                : ` game world. Click to walk; use ${walkingKeys()} or arrow keys to move.`)
           : 'A narrated Gospel scene. Use the scene controls to read and continue.',
       );
     } catch (error) {
@@ -284,7 +294,7 @@ export class GameRuntime {
   fireworks(): void {
     if (this.view instanceof World) this.view.fireworks();
   }
-  toggleRun(): RunState | undefined {
+  toggleRun(): { run: RunState; notice?: string } | undefined {
     return this.view instanceof World ? this.view.toggleRun() : undefined;
   }
   flushFrame(): void {
@@ -331,6 +341,7 @@ export class GameRuntime {
   }
   dispose(): void {
     this.disposed = true;
+    this.unbindPinch?.();
     window.removeEventListener('resize', this.resize);
     window.removeEventListener('focus', this.foreground);
     document.removeEventListener('visibilitychange', this.foreground);

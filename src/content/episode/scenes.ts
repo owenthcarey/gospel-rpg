@@ -110,7 +110,6 @@ export const sceneBeats: readonly SceneBeat[] = [
       narration(
         'The fishermen lower the net. Cord slips over the side, and the water closes around it.',
       ),
-      scripture('5:6'),
     ],
     observation:
       'The broad net settles beneath the surface, its cords drawing away from the side of the boat.',
@@ -127,7 +126,7 @@ export const sceneBeats: readonly SceneBeat[] = [
     subtitle: 'Luke 5:6–7',
     staging: 'catch',
     captions: [
-      scripture('5:6', '5:7'),
+      scripture('5:6'),
       narration(
         'The weight draws everyone’s attention. Across the water, the partners see the signal for help.',
       ),
@@ -189,7 +188,7 @@ export const sceneBeats: readonly SceneBeat[] = [
       narration('Jesus’ words open a future beyond the morning’s catch.'),
     ],
     observation:
-      'The boats, nets, and fish remain present, but the calling gives the scene a different horizon.',
+      'The boats, nets and fish remain present, but the calling gives the scene a different horizon.',
     continueLabel: 'Return with the boats',
     journal: {
       title: 'A calling beyond the catch',
@@ -209,7 +208,7 @@ export const sceneBeats: readonly SceneBeat[] = [
       ),
     ],
     observation:
-      'The boats return, but the fishermen’s journey is beginning. The quiet village will remain available for your own reflection.',
+      'The boats return, but the fishermen’s journey is beginning. The village is quiet again behind them.',
     continueLabel: 'Return to your traveler',
     journal: {
       title: 'They followed him',

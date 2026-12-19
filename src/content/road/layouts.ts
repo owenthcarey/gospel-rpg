@@ -105,8 +105,9 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       // The south side stands beyond where the traveler can go.
       { asset: 'low_wall', examine: 'sheepfold', x: -11.5, z: -14 },
       { asset: 'low_wall', examine: 'sheepfold', x: -8.5, z: -14 },
-      // A fig where the spring keeps the ground damp, shading the water and the road's edge.
-      { asset: 'fig_tree', x: -3, z: 4, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
+      // A fig where the spring keeps the ground damp, by the road's edge and back from the
+      // spring's carved marker, which its crown would otherwise hide from above.
+      { asset: 'fig_tree', x: -3, z: 6, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
     ],
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 14 }, 2.5],
@@ -153,9 +154,10 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
     ],
     decor: [
       { asset: 'house_large', x: -7, z: 8, rotation: Math.PI },
-      { asset: 'farm_shelter', x: 5, z: 6.5 },
-      { asset: 'split_olive', x: 8.5, z: 6 },
-      { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6 },
+      // Tamar's landmark is the three together: the shelter, the split olive and the stones.
+      { asset: 'farm_shelter', x: 5, z: 6.5, interactionId: 'farm-landmark' },
+      { asset: 'split_olive', x: 8.5, z: 6, interactionId: 'farm-landmark' },
+      { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6, interactionId: 'farm-landmark' },
       { asset: 'worktable', x: 6, z: 0 },
       // The farm's table is in use: a jug of water and the day's bread set out on it.
       { asset: 'jug', x: 5.4, z: -0.15, y: 0.91, scale: 0.65, rotation: 0.4 },
@@ -226,7 +228,23 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'bench', x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1 },
       { asset: 'olive', x: -10, z: -5, scale: 1.2 },
       { asset: 'amphora', x: -6, z: 7 },
-      ...[-12, -9, -6, 6, 9, 12].map((x) => ({ asset: 'low_wall' as const, x, z: -0.3 })),
+      // The town wall runs on out of sight either side of the gate, past the edge of the walkable
+      // land, so it never ends loose in the grass.
+      ...[-27, -24, -21, -18, -15, -12, -9, -6, 6, 9, 12, 15, 18, 21, 24, 27].map((x) => ({
+        asset: 'low_wall' as const,
+        x,
+        z: -0.3,
+      })),
+      // At its far ends it turns the corner and runs back along the town's flanks, so a camera
+      // pulled all the way out sees a walled town rather than a wall cut off in the field.
+      ...[-28.5, 28.5].flatMap((x) =>
+        [1.2, 4.2, 7.2, 10.2, 13.2, 16.2, 19.2].map((z) => ({
+          asset: 'low_wall' as const,
+          x,
+          z,
+          rotation: Math.PI / 2,
+        })),
+      ),
       // The far houses were built one at a time: two are larger, and none stands quite square
       // to the lane.
       ...(

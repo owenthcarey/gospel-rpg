@@ -54,6 +54,16 @@ describe('Road unlock and durable investigation', () => {
     expect(makeSave(after).version).toBe(11);
     expect(gateway(after, 'road-to-lanes').region).toBe('capernaum-lanes');
   });
+  it('sets the traveler down just past the gateway taken, not where they last stood', () => {
+    // On the road by the Capernaum end, then into the farm and back out of its track.
+    const road = gateway(completedRoof(), 'to-road');
+    expect(road.position).toEqual(roadGateways.find((g) => g.id === 'to-road')!.arrival);
+    const farm = gateway(road, 'to-farm'),
+      back = gateway(farm, 'farm-exit');
+    expect(back.region).toBe('galilean-road');
+    expect(back.position).toEqual(roadGateways.find((g) => g.id === 'farm-exit')!.arrival);
+    expect(back.road.visited['galilean-road']).toEqual(back.position);
+  });
   for (const order of [
     ['spring', 'terrace'],
     ['terrace', 'spring'],

@@ -1,3 +1,5 @@
+import { spokenEffect } from './speech';
+import { homeRole } from '../content/connection/home';
 import { harborContext, harborSummary } from './views/harbor';
 import { audioSettings, musicPanel, volumePercent } from './views/audio';
 import { journeyOverview, workSurface } from './views/exploration';
@@ -5,7 +7,11 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
+import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
 import type { WorkRect } from '../scene/work';
+import { leftMenu, menuPosition } from '../game/gestures';
+import { BackCloses } from './back';
+import { gameKey, keyCap, learnKeyCaps, type KeyboardLayout, type PlacedKey } from '../game/keys';
 import type { ReadingRect } from '../game/presence';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
@@ -20,12 +26,13 @@ import {
 } from './views/connection';
 import { stormControls, stormTranscript, stormSummary, lakeSummary } from './views/lake';
 import { galileeSummary } from './views/galilee';
-import { trackedChapter } from '../content/campaign/chapters';
+import { titleChapter, trackedChapter } from '../content/campaign/chapters';
 import { nainControls, nainTranscript, nainSummary, roadSummary } from './views/road';
 import { journeyMap } from './views/journey';
 import { accountFor } from '../game/presentation';
 import { begunCalls } from '../game/wildlife';
 import { preludeObjective } from '../game/episode/objectives';
+import { heldReturn } from '../game/life/objectives';
 import {
   campaignSummary,
   contextView,
@@ -34,6 +41,7 @@ import {
   roofSummary,
   neighborhoodMap,
   carriedView,
+  satchelReturn,
 } from './views/campaign';
 import { campaignLayout } from '../content/campaign/layouts';
 import {
@@ -44,12 +52,31 @@ import {
   sceneSummaryView,
 } from './views/episode';
 import { regions } from '../content/regions';
+import { atmosphereIcon } from '../content/environment';
 import type { Diagnostics } from '../scene/runtime';
-import { allInteractables, activeInteractables, shoreline } from '../content/region';
+import {
+  allInteractables,
+  activeInteractables,
+  menuName,
+  namesAction,
+  approachName,
+  interactionVerb,
+  shoreline,
+  type Interactable,
+} from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { arrangeLabels, measureLabels } from './labels';
+import {
+  arrangeLabels,
+  measureLabels,
+  remarksCross,
+  sidestep,
+  travelerClearance,
+  type LabelBox,
+  clearOfNames,
+  nameBoxes,
+} from './labels';
 import {
   journalToolbar,
   memoryEntries,
@@ -68,17 +95,22 @@ import {
 } from '../game/quest';
 import type { GameState, Point, Settings } from '../game/types';
 import type { SlotSummary } from '../persistence/saves';
+import type { Kept } from '../persistence/offline';
+import { savedWhen } from './when';
 import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
-import { keepReferences } from './references';
-import { openingGuidance, personIdentity, portraitUrl } from '../content/presence';
+import { wholeParts } from './parts';
+import { keepPixelLinesCrisp } from './crisp';
+import { keepReferences, keepReferencesIn } from './references';
+import { openingGuidance, personIdentity, personTitle, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
-import { itemArtwork } from './item-art';
+import { itemArtwork, placeArt } from './item-art';
 import {
   HintFade,
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
+  noticeTime,
   sharesSpot,
   toastKind,
   TOAST_ICONS,
@@ -112,8 +144,11 @@ import { suggestStory } from '../content/exploration/suggestions';
 import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
+import { liesOver } from './under-side';
 import { interfaceHover } from './interface-hover';
-import { CHATTER, CHATTER_RANGE } from '../content/chatter';
+import { touchHold } from './touch-hold';
+import { restAtFoot } from './notice-rest';
+import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
 /** Browser storage, when the page may use it at all. */
@@ -141,6 +176,7 @@ export type Panel =
   | 'diagnostics'
   | 'recap'
   | 'replay-library'
+  | 'elsewhere'
   | null;
 export interface UIActions {
   action: (name: string, value?: string) => void;
@@ -165,6 +201,25 @@ interface AnimalCall {
   level?: number;
 }
 
+/**
+ * Whether the last thing the player did was with a pointer rather than a key. A conversation
+ * opened by a click still focuses its first answer for the keyboard, but marks it only once a
+ * key is pressed: until then an answer lights only under the pointer, as in the classic games.
+ */
+let pointerLast = false;
+globalThis.addEventListener?.('pointerdown', () => (pointerLast = true), true);
+globalThis.addEventListener?.(
+  'keydown',
+  () => {
+    pointerLast = false;
+    for (const choices of document.querySelectorAll(
+      '.dialogue-choices.pointer-opened,.context-actions.pointer-opened',
+    ))
+      choices.classList.remove('pointer-opened');
+  },
+  true,
+);
+
 /** A destination wears its own map marker, so the list reads as the local map's key. */
 export function destinationMarker(
   p: { id: string; kind: string },
@@ -175,16 +230,71 @@ export function destinationMarker(
   const mark = target ? ' target' : starts.has(p.id) ? ' quest' : '';
   return `<i class="destination-marker ${p.kind === 'person' ? 'person' : 'place'}${mark}" aria-hidden="true"></i>`;
 }
-/** Stories waiting to begin in this region, by the person or place where each starts. */
+/**
+ * Stories waiting to begin in this region, by the person or place where each starts. While the
+ * hands are full, a waiting story first sends the traveler to put the carried thing back; that
+ * resting place is a detour, not where any story begins, so it is never marked as one.
+ */
 export function storyStarts(state: GameState): Set<string> {
+  const detour = heldReturn(state)?.target;
   return new Set(
     STORY_TRACKS.flatMap((track) => {
       const story = suggestStory(state, track);
-      return story?.status === 'available' && story.local ? [story.target] : [];
+      return story?.status === 'available' && story.local && story.target !== detour
+        ? [story.target]
+        : [];
     }),
   );
 }
 
+/**
+ * A save slot names the furthest chapter it completed, or the Gospel scene it was paused in.
+ * Chapter I is named as the later chapters are, so a save made just after the calling no
+ * longer reads as one from the first morning.
+ */
+/** What Settings says of the game itself being kept on the device; see `persistence/offline.ts`. */
+const KEPT_NOTE: Record<Kept, string> = {
+  none: '',
+  opening: ' The game opens without a connection, as far as the places you have visited.',
+  whole: ' The game itself is kept on this device, and opens without a connection.',
+};
+export function slotProgress(state: GameState): string {
+  const chapters = [
+    ['Chapter IV', state.lake.chapter.stage === 'complete', state.lake.chapter.checkpoint, 'storm'],
+    ['Chapter III', state.road.chapter.stage === 'complete', state.road.chapter.checkpoint, 'nain'],
+    [
+      'Chapter II',
+      state.campaign.roof.stage === 'complete',
+      state.campaign.roof.checkpoint,
+      'roof',
+    ],
+    ['Chapter I', state.episode.stage === 'complete', state.episode.checkpoint, 'lake'],
+  ] as const;
+  for (const [chapter, complete, checkpoint, account] of chapters) {
+    if (complete) return `${chapter} complete`;
+    const scene = checkpoint && accounts[account].scenes.find((beat) => beat.id === checkpoint);
+    if (scene) return scene.title;
+  }
+  return '';
+}
+
+/** A world label's visible name and the words the E prompt and Choose Option menu use for it. */
+function nameLabel(button: HTMLElement, p: Interactable): void {
+  button.dataset.name = p.name;
+  button.setAttribute(
+    'aria-label',
+    namesAction(p.name)
+      ? p.name
+      : // The words the E prompt and the Choose Option menu use, Inspect Fishing net, except
+        // that a person is named as one is spoken with: Speak with Simon.
+        `${p.kind === 'person' && !p.verb ? 'Speak with' : interactionVerb(p.kind, p.name, p.verb).replace('-', ' ')} ${menuName(p.name)}`,
+  );
+  // Named bare over the world as in the menus and the prompt, Terrace marker rather than The
+  // terrace marker; a name that is its own action is written whole.
+  button.querySelector('.label-name')!.textContent = namesAction(p.name)
+    ? p.name
+    : menuName(p.name);
+}
 export class Interface {
   panel: Panel = null;
   private overlay: HTMLElement;
@@ -192,11 +302,18 @@ export class Interface {
   private readonly hudReservations: { node: HTMLElement; lower: boolean }[];
   private readonly toastNode: HTMLElement;
   private readonly noticeActions: HTMLElement;
+  /** Releases for the long presses on the orbs, and on the satchel items now shown. */
+  private readonly holds: (() => void)[] = [];
+  private readonly itemHolds: (() => void)[] = [];
+  /** The nearby action last seen whole in the short sideways list, and the list's height then. */
+  private wholeAction?: HTMLElement;
   private readonly routeGuidance: HTMLElement;
   private readonly routeScrollCue: HTMLElement;
   private routeCueFrame?: number;
   private readonly actionScrollCue: HTMLElement;
   private readonly actionScrollObserver: ResizeObserver;
+  private sideCovered: HTMLElement[] = [];
+  private readonly sideObserver = new ResizeObserver(() => this.syncUnderSide());
   private readonly onActionScroll = () => {
     this.updateActionScrollCue();
     this.updateRouteScrollCue();
@@ -224,7 +341,7 @@ export class Interface {
         'home',
         'end',
         ' ',
-      ].includes(event.key.toLowerCase())
+      ].includes(gameKey(event))
     )
       // Let the native reading area scroll without passing movement to the world.
       event.stopPropagation();
@@ -245,6 +362,7 @@ export class Interface {
   };
   private readonly onMenuResize = () => {
     this.renderCameraDisclosure();
+    this.syncUnderSide();
     // Publish the new panel bounds before the next render, including paused conversations.
     this.measureWork();
     const active = document.activeElement;
@@ -266,6 +384,11 @@ export class Interface {
   };
   private labels: HTMLElement;
   private quest: HTMLElement;
+  /**
+   * The reader's place in an open quest card, held while a notice leaving or arriving, or the
+   * card's own new words, briefly leave it less room to scroll than the place needs.
+   */
+  private questPlace?: number;
   private pendingQuestReveal?: HTMLElement;
   private toastTimer?: ReturnType<typeof setTimeout>;
   private heldNotice?: { message: string; kind: ToastKind };
@@ -290,19 +413,31 @@ export class Interface {
   private journalStatus: StoryStatusFilter = 'all';
   private objectiveExpanded = false;
   private conversationPaused = false;
+  /** Whom the traveler is talking with, kept in view while the traveler answers. */
+  private conversationPartner?: string;
   private workObserver?: ResizeObserver;
+  private workFrame?: number;
+  private noticeObserver?: MutationObserver;
+  /** The neighbour's speech the work observer watches, refitted as a notice comes and goes. */
+  private watchedSpeech?: HTMLElement;
+  private watchedStory?: HTMLElement;
   private onClick: (e: MouseEvent) => void;
   private onChange: (e: Event) => void;
   private onInput: (e: Event) => void;
   private onKey: (e: KeyboardEvent) => void;
   private onPointer: () => void;
+  private onWorldPress: (e: PointerEvent) => void;
+  private onWorldFocus: (e: FocusEvent) => void;
+  private heldThroughPress?: HTMLElement;
   private minimap: MinimapControls;
   private messageHistory = new MessageHistory();
   private unreadMessages = 0;
   private storyScrollTimer?: ReturnType<typeof setTimeout>;
-  private chatter = new ChatterSchedule(CHATTER);
+  private chatter = new ChatterSchedule((id) => chatterLines(id, this.currentState));
   private heardTracks = new Set<string>();
   private interfaceHintKey = '';
+  /** The control whose browser tooltip waits while the corner names it. */
+  private quietTitle?: HTMLElement;
   private speechUntil = 0;
   /** Lives on the body, like the world-action hint, so it reads above open panels. */
   private interfaceHint = Object.assign(document.createElement('div'), {
@@ -310,6 +445,10 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
+  private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
+  /** Where each neighbor's remark stood last frame, which other names give way to. */
+  private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
+  private remarkLines: readonly { id: string; text: string }[] = [];
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
   private callNodes = new Map<string, HTMLElement>();
@@ -324,12 +463,12 @@ export class Interface {
       <div id="hud" hidden>
         <header class="topbar"><div class="brand">${logoLockup('hud')}</div>
         <div class="region-title"><span class="location-diamond">${icon('pin')}</span><span>CAPERNAUM<small>Northern shore · Galilee</small></span></div>
-        <nav class="toolbar" aria-label="Game menus"><button data-action="journal" title="Travel journal (J)">${icon('journal')}${pixelIcon('journal')}<span>Journal</span><kbd>J</kbd></button><button data-action="inventory" title="Satchel (I)">${icon('bag')}${pixelIcon('satchel')}<span>Satchel</span><kbd>I</kbd></button><button data-action="map" title="Local and journey maps (M)">${icon('map')}${pixelIcon('map')}<span>Map</span><kbd>M</kbd></button><button data-action="emotes" title="Emotes" aria-expanded="false" aria-controls="emote-panel">${icon('person')}${pixelIcon('emotes')}<span>Emotes</span></button><button class="music-tab" data-action="music" title="Music" aria-expanded="false" aria-controls="music-panel">${pixelIcon('music')}<span>Music</span></button><button class="logout-tab" data-action="logout-panel" title="Rest" aria-expanded="false" aria-controls="logout-panel">${pixelIcon('door')}<span>Rest</span></button><span class="toolbar-divider"></span><button class="icon-button" data-action="settings" aria-label="Settings and saves">${icon('settings')}${pixelIcon('settings')}</button></nav></header>
-        <aside id="quest-card" class="quest-card" aria-label="Current quest"></aside>
+        <nav class="toolbar" aria-label="Game menus"><button data-action="journal" title="Travel journal (J)">${icon('journal')}${pixelIcon('journal')}<span>Journal</span><kbd>J</kbd></button><button data-action="inventory" title="Satchel (I)">${icon('bag')}${pixelIcon('satchel')}<span>Satchel</span><kbd>I</kbd></button><button data-action="map" title="Local and journey maps (M)">${icon('map')}${pixelIcon('map')}<span>Map</span><kbd>M</kbd></button><button data-action="emotes" title="Emotes" aria-expanded="false" aria-controls="emote-panel">${icon('person')}${pixelIcon('emotes')}<span>Emotes</span></button><button class="music-tab" data-action="music" title="Music" aria-expanded="false" aria-controls="music-panel">${pixelIcon('music')}<span>Music</span></button><button class="logout-tab" data-action="logout-panel" title="Rest" aria-expanded="false" aria-controls="logout-panel">${pixelIcon('door')}<span>Rest</span></button><span class="toolbar-divider"></span><button class="icon-button" data-action="settings" aria-label="Settings and saves" title="Settings and saves">${icon('settings')}${pixelIcon('settings')}</button></nav></header>
+        <aside id="quest-card" class="quest-card" aria-label="Current story"></aside>
         <div class="time-of-day">${icon('sun')}<span>A quiet morning</span></div>
-        <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
-        <div class="traveler-card"><ol class="chat-log" aria-hidden="true"></ol><p class="chat-announcer sr-only" role="status" aria-live="polite"></p><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
-        <div class="bottom-center"><div class="hud-actions"><section id="action-tray" class="action-tray" aria-label="Nearby practical actions" hidden></section><button id="nearby-action" class="nearby-action" data-action="nearest" hidden></button></div><div class="action-scroll-cue" aria-hidden="true" hidden></div><div id="travel-status" class="travel-status" role="status" hidden><span class="travel-guidance" role="region" aria-label="Route guidance" tabindex="-1"></span><small class="route-scroll-cue" aria-hidden="true" hidden></small><button data-action="route-resume" hidden>Resume route</button><button data-action="cancel-navigation">Cancel walk</button></div><div class="control-hints"><span>${icon('mouse')} Click to walk</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Right-drag to look</span><span class="chat-filters" role="group" aria-label="Chat lines">${CHAT_FILTERS.map((f) => `<button type="button" class="chat-filter" data-chat-filter="${f.id}" aria-pressed="${f.id === this.chatFilter}">${f.label}</button>`).join('')}</span><button class="messages-button" data-action="messages" aria-label="Recent game messages" aria-describedby="unread-message-description" title="Recent game messages">${icon('scroll')}<span class="message-button-text">Messages</span><span class="message-count" aria-hidden="true" hidden></span><span id="unread-message-description" class="sr-only">No unread game messages</span></button><button data-action="help" aria-label="Show all controls" title="Controls">${icon('help')}</button></div></div>
+        <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button><p class="logout-place"></p></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
+        <div class="traveler-card"><ol class="chat-log" aria-hidden="true"></ol><p class="chat-announcer sr-only" role="status" aria-live="polite"></p><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
+        <div class="bottom-center"><div class="hud-actions"><section id="action-tray" class="action-tray" aria-label="Nearby practical actions" hidden></section><button id="nearby-action" class="nearby-action" data-action="nearest" hidden></button></div><div class="action-scroll-cue" aria-hidden="true" hidden></div><div id="travel-status" class="travel-status" role="status" hidden><span class="travel-guidance" role="region" aria-label="Route guidance" tabindex="-1"></span><small class="route-scroll-cue" aria-hidden="true" hidden></small><button data-action="route-resume" hidden>Resume route</button><button data-action="cancel-navigation">Cancel walk</button></div><div class="control-hints"><span>${icon('mouse')} Click to walk</span><span>${(['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map((code) => `<kbd data-key="${code}">${esc(keyCap(code))}</kbd>`).join('')} Move</span><span>Right-drag to look</span><span class="chat-filters" role="group" aria-label="Chat lines">${CHAT_FILTERS.map((f) => `<button type="button" class="chat-filter" data-chat-filter="${f.id}" aria-pressed="${f.id === this.chatFilter}">${f.label}</button>`).join('')}</span><button class="messages-button" data-action="messages" aria-label="Recent game messages" aria-describedby="unread-message-description" title="Recent game messages">${icon('scroll')}<span class="message-button-text">Messages</span><span class="message-count" aria-hidden="true" hidden></span><span id="unread-message-description" class="sr-only">No unread game messages</span></button><button data-action="help" aria-label="Show all controls" title="Controls">${icon('help')}</button></div></div>
         <div class="minimap-wrap"><button class="minimap" aria-label="Walk using minimap; press Enter to open local map" title="Click to walk. Enter opens the local map.">${this.mapSvg(false)}</button><button class="minimap-compass" data-action="face-north" aria-label="Face north" title="Face north"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12L20.5 21L16 18.5L11.5 21Z" fill="#c75337" stroke="#efc578" stroke-width="1"/><path d="M16 28L11.5 21L16 18.5L20.5 21Z" fill="#d3bd83"/><text class="compass-north" x="16" y="10.5" text-anchor="middle" fill="#fff3cd" stroke="#1d1209" stroke-width="1.6" paint-order="stroke" font-size="9" font-weight="700" font-family="Arial, Helvetica, sans-serif">N</text></svg></button><button class="minimap-open" data-action="map" aria-label="Open local map" title="Local map (M)">LOCAL MAP</button><button class="run-orb" data-action="run-toggle" aria-pressed="false" aria-label="Run, energy 100%" title="Run"><span class="run-orb-icon" aria-hidden="true"></span><span class="run-orb-energy" aria-hidden="true">100</span></button><div class="camera-controls" role="group" aria-label="Camera"><button class="camera-disclosure" data-action="camera-toggle" data-world-action aria-label="Show camera controls" aria-expanded="false" aria-controls="camera-command-buttons" hidden>Camera</button><div id="camera-command-buttons" class="camera-command-buttons"><button data-action="rotate-left" aria-label="Rotate camera left" title="Rotate left (Q)">${icon('rotate-left')}</button><button data-action="reset-camera" aria-label="Reset camera" title="Reset camera (R)">${icon('compass')}</button><button data-action="rotate-right" aria-label="Rotate camera right" title="Rotate right">${icon('rotate-right')}</button><span></span><button data-action="zoom-in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button><button data-action="zoom-out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button></div></div></div>
       </div>
       <section id="scene-controls" class="scene-controls" aria-labelledby="scene-title" hidden></section><div id="overlay"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -341,6 +480,14 @@ export class Interface {
     this.noticeActions = this.hud.querySelector('.hud-actions')!;
     this.routeGuidance = this.hud.querySelector('.travel-guidance')!;
     this.routeScrollCue = this.hud.querySelector('.route-scroll-cue')!;
+    // The hints name the walking keys as this keyboard prints them, once the browser says.
+    void learnKeyCaps((navigator as Navigator & { keyboard?: KeyboardLayout }).keyboard).then(
+      (changed) => {
+        if (!changed || !root.isConnected) return;
+        for (const cap of root.querySelectorAll<HTMLElement>('kbd[data-key]'))
+          cap.textContent = keyCap(cap.dataset.key as PlacedKey);
+      },
+    );
     this.shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
     this.touch = window.matchMedia('(pointer: coarse)');
     this.classicFrame = window.matchMedia(
@@ -354,6 +501,13 @@ export class Interface {
     this.cameraToggle = this.hud.querySelector('.camera-disclosure')!;
     this.shortLandscape.addEventListener('change', this.onNoticeLayout);
     window.addEventListener('resize', this.onMenuResize);
+    this.sideCovered = [
+      ...this.hud.querySelectorAll<HTMLElement>(
+        '.quest-card, .minimap-wrap, #nearby-action, #action-tray, #travel-status',
+      ),
+    ];
+    for (const node of [...this.sideCovered, ...this.hud.querySelectorAll('.emote-panel')])
+      this.sideObserver.observe(node);
     this.actionScrollCue = this.hud.querySelector('.action-scroll-cue')!;
     this.actionScrollObserver = new ResizeObserver(this.onActionScroll);
     for (const node of [
@@ -368,6 +522,8 @@ export class Interface {
     root.addEventListener('keydown', this.onRouteKey);
     this.noticeActions.addEventListener('scroll', this.onActionScroll, { passive: true });
     this.toastNode.addEventListener('animationend', this.onPausedNoticeLayout);
+    this.toastNode.addEventListener('click', this.onNoticeClick);
+    this.toastNode.addEventListener('mousedown', this.onNoticePress);
     this.hudReservations = [
       ...this.hud.querySelectorAll<HTMLElement>(
         '.topbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.traveler-card',
@@ -376,6 +532,14 @@ export class Interface {
       node,
       lower: node.matches('.bottom-center,.minimap-wrap,.minimap-compass,.run-orb,.emote-panel'),
     }));
+    keepPixelLinesCrisp([
+      this.overlay,
+      this.sceneControls,
+      this.toastNode,
+      ...this.hud.querySelectorAll(
+        '.emote-panel, #nearby-action, .quest-card, .camera-controls, .control-hints',
+      ),
+    ]);
     this.labels = root.querySelector('#world-labels')!;
     this.overhead = root.querySelector('.overhead-chat')!;
     this.interfaceHint.setAttribute('aria-hidden', 'true');
@@ -414,7 +578,14 @@ export class Interface {
     }));
     for (const [selector, options] of [
       ['.run-orb', [{ verb: 'Toggle Run', action: () => this.actions.action('run-toggle') }]],
-      ['.minimap-open', [{ verb: 'World Map', action: () => this.actions.action('map') }]],
+      [
+        '.minimap-open',
+        [
+          // A click opens the map of this place; the map of the whole journey is its other way in.
+          { verb: 'Local Map', action: () => this.actions.action('map') },
+          { verb: 'World Map', action: () => this.actions.action('journey-map') },
+        ],
+      ],
       ['.minimap-compass', look],
     ] as const) {
       const control = root.querySelector<HTMLElement>(selector);
@@ -428,9 +599,31 @@ export class Interface {
         event.preventDefault();
         this.optionMenu(control, 0, 0, options, root);
       });
+      // A finger has no right button: held on the orb, it opens the same menu.
+      this.holds.push(touchHold(control, (x, y) => this.optionMenu(control, x, y, options, root)));
     }
     document.body.append(this.interfaceHint);
+    // The frame's stone and parchment take the pointer, and a right-click anywhere on the
+    // game's own face (the story card, a nearby action, an open window) opens no browser menu
+    // over it; a typed line, a link out or chosen text keeps the browser's own.
+    root.addEventListener('contextmenu', (event) => {
+      const target = event.target as Element;
+      if (
+        this.classicFrame.matches &&
+        !target.closest('input, textarea, select, a[href]') &&
+        !String(getSelection() ?? '').trim()
+      )
+        event.preventDefault();
+    });
     this.quest = root.querySelector('#quest-card')!;
+    // Once the reader scrolls the card, their new place is the one to keep. Enter on a story
+    // choice is not a scroll: it is what moves the notices the place is held through.
+    for (const type of ['wheel', 'touchstart', 'pointerdown'])
+      this.quest.addEventListener(type, () => (this.questPlace = undefined), { passive: true });
+    this.quest.addEventListener('keydown', (event) => {
+      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab)$/.test(event.key))
+        this.questPlace = undefined;
+    });
     this.renderChat();
     for (const button of this.hud.querySelectorAll<HTMLElement>(
       '[data-action="journal"],[data-action="inventory"],[data-action="map"],[data-action="settings"],[data-action="help"],[data-action="messages"]',
@@ -448,11 +641,8 @@ export class Interface {
       button.className = `world-label ${p.kind}`;
       button.dataset.action = 'navigate';
       button.dataset.value = p.id;
-      button.setAttribute(
-        'aria-label',
-        `${p.kind === 'person' ? 'Speak with' : 'Visit'} ${p.name}`,
-      );
-      button.innerHTML = `<span class="label-symbol">${icon(p.kind === 'person' ? 'marker' : 'pin')}</span><span class="label-name">${esc(p.name)}</span>`;
+      button.innerHTML = `<span class="label-symbol">${icon(p.kind === 'person' ? 'marker' : 'pin')}</span><span class="label-name"></span>`;
+      nameLabel(button, p);
       this.labels.append(button);
       this.labelNodes.set(p.id, button);
     }
@@ -474,6 +664,7 @@ export class Interface {
         return;
       }
       if (button && !button.hasAttribute('disabled')) {
+        if (button.dataset.confirm && !this.confirmed(button)) return;
         if (button.dataset.action !== 'help') this.noteInteraction();
         this.actions.action(button.dataset.action!, button.dataset.value);
       }
@@ -532,14 +723,72 @@ export class Interface {
       }
     };
     this.onPointer = () => this.completeReveal();
-    this.workObserver = new ResizeObserver(() => this.measureWork());
+    // A neighbor's speech leaves the world in sight and the camera in reach, so a press beside
+    // it lands on the world, and the scene takes the keyboard to the world on every press, as
+    // it must while walking about. The speech is still the window in use: what held the
+    // keyboard there is given it straight back, or Tab would start again from the world and a
+    // screen reader be left standing outside the one thing it has been told it may read.
+    this.onWorldPress = (e) => {
+      const held = document.activeElement;
+      this.heldThroughPress =
+        this.panel &&
+        this.panel !== 'work' &&
+        e.target instanceof Element &&
+        e.target.id === 'game-canvas' &&
+        held instanceof HTMLElement &&
+        this.overlay.contains(held)
+          ? held
+          : undefined;
+    };
+    this.onWorldFocus = (e) => {
+      const held = this.heldThroughPress;
+      this.heldThroughPress = undefined;
+      if (
+        held?.isConnected &&
+        this.panel &&
+        this.panel !== 'work' &&
+        e.target instanceof Element &&
+        e.target.id === 'game-canvas'
+      )
+        held.focus({ preventScroll: true });
+    };
+    // Measuring fits a reading's fold, which resizes the window the reading stands in, and a
+    // browser reports a watcher that resizes what it watches as an error on the page
+    // ("ResizeObserver loop completed with undelivered notifications"). A resized game window
+    // is measured at once: everything the measuring may resize lies inside it, and is told of
+    // in the same frame. A reading or a window resized on its own, by larger text or a notice,
+    // is measured at the start of the next frame instead.
+    this.workObserver = new ResizeObserver((entries) => {
+      if (entries.some(({ target }) => target === root)) return this.measureWork();
+      this.workFrame ??= requestAnimationFrame(() => {
+        this.workFrame = undefined;
+        this.measureWork();
+      });
+    });
     this.workObserver.observe(root);
     this.workObserver.observe(this.overlay);
     this.workObserver.observe(this.sceneControls);
+    // A notice shown inside a conversation's window takes room from the speech; when it hides,
+    // the speech's own box keeps its fitted height, so the notice itself says it has gone. Its
+    // shown state is watched rather than its size: measuring can move the notice, and a size
+    // observer would see that as a change of its own.
+    this.noticeObserver = new MutationObserver(() =>
+      requestAnimationFrame(() => this.measureWork()),
+    );
+    this.noticeObserver.observe(this.toastNode, { attributes: true, attributeFilter: ['hidden'] });
+    // Scrolling the reading, or opening its description, changes what is left below.
+    this.sceneControls.addEventListener('scroll', () => this.updateSceneMore(), true);
+    for (const type of ['scroll', 'toggle', 'load'])
+      this.overlay.addEventListener(type, () => this.updatePanelMore(), true);
+    this.sceneControls.addEventListener('toggle', () => this.fitScene(), true);
+    // A scene's lines settle into place once it has risen in.
+    this.sceneControls.addEventListener('animationend', () => this.fitScene());
     root.addEventListener('click', this.onClick);
     root.addEventListener('change', this.onChange);
     root.addEventListener('input', this.onInput);
     root.addEventListener('pointerdown', this.onPointer);
+    document.addEventListener('pointerdown', this.onWorldPress, true);
+    document.addEventListener('focusin', this.onWorldFocus);
     root.addEventListener('pointerover', this.onInterfaceHover);
     root.addEventListener('pointerleave', this.onInterfaceHover);
     window.addEventListener('keydown', this.onKey);
@@ -549,8 +798,21 @@ export class Interface {
     this.hud.hidden = false;
     this.close();
   }
+  /**
+   * A journey begun, loaded or imported over one already under way starts its chatbox and its
+   * Messages afresh, as a new login does. The lines of the journey it replaced stayed above
+   * its own, and a second new journey read "Welcome to Capernaum. (×2)".
+   */
+  clearMessages(): void {
+    this.messageHistory.clear();
+    this.unreadMessages = 0;
+    this.updateMessageCount();
+    this.renderChat();
+  }
   update(state: GameState, trackingRefresh = false): void {
     this.currentState = structuredClone(state);
+    // A place may be renamed by what just happened; name the nearby prompt afresh.
+    this.lastNearest = null;
     this.travelPlan = routePlan(state);
     if (this.graphicsPaused) this.renderTravelStatus();
     const inScene = isPresenting(state);
@@ -558,6 +820,7 @@ export class Interface {
     this.root.classList.toggle('scene-mode', inScene);
     if (inScene) this.closeSidePanels();
     else if (this.musicOpen) this.renderMusic();
+    else if (this.logoutOpen) this.renderRest();
     this.renderCameraDisclosure();
     this.placeNotice();
     this.sceneControls.hidden = !inScene || !this.active;
@@ -575,13 +838,17 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
+    this.fitScene();
     const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
       icon(this.touch.matches ? 'hand' : 'mouse') +
       ' ' +
       esc(
-        openingGuidance(state) ??
-          (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
+        openingGuidance(
+          state,
+          this.touch.matches,
+          document.documentElement.dataset.guidance !== 'explore',
+        ) ?? (state.region === 'galilee-water' ? `${press} to steer` : `${press} to walk`),
       );
     this.root.querySelector('.control-hints > span:nth-child(2)')!.lastChild!.textContent =
       state.region === 'galilee-water' ? ' Steer' : ' Move';
@@ -593,14 +860,14 @@ export class Interface {
       const action = restore ? active.dataset.action : undefined;
       const value = restore ? active.dataset.value : undefined;
       const shortcut = restore && active.matches('.village-shortcut');
-      const scroll = this.quest.scrollTop;
+      const scroll = this.questPlace ?? this.quest.scrollTop;
       this.quest.dataset.content = quest;
       this.quest.innerHTML =
         quest +
         '<button class="objective-toggle text-button" data-action="objective-toggle" aria-expanded="false">Show steps</button>';
       this.renderObjective();
       if (restore) {
-        this.quest.scrollTop = scroll;
+        this.holdQuestPlace(scroll);
         const surface = this.quest.firstElementChild;
         requestAnimationFrame(() => {
           if (
@@ -621,7 +888,7 @@ export class Interface {
           if (focused instanceof HTMLElement && this.quest.contains(focused))
             focused.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         });
-      }
+      } else this.questPlace = undefined;
     }
     this.pendingQuestReveal =
       trackingRefresh && this.objectiveExpanded && !this.panel
@@ -634,7 +901,7 @@ export class Interface {
         : ['galilean-road', 'roadside-farm', 'nain-gate', 'nain-account'].includes(state.region)
           ? 'Later in the journey'
           : 'Some days later');
-    const minimap = this.root.querySelector('.minimap')!;
+    const minimap = this.root.querySelector<HTMLElement>('.minimap')!;
     minimap.innerHTML = this.mapSvg(false, state.position, state);
     const sailing = state.region === 'galilee-water';
     minimap.setAttribute(
@@ -643,12 +910,12 @@ export class Interface {
         ? 'Steer using minimap; press Enter to open local map'
         : 'Walk using minimap; press Enter to open local map',
     );
-    minimap.setAttribute(
-      'title',
-      sailing
-        ? 'Click to steer. Enter opens the local map.'
-        : 'Click to walk. Enter opens the local map.',
-    );
+    const minimapTitle = sailing
+      ? 'Click to steer. Enter opens the local map.'
+      : 'Click to walk. Enter opens the local map.';
+    // Under the mouse its tooltip waits for the pointer to leave; the new words wait with it.
+    if (minimap.dataset.quietTitle !== undefined) minimap.dataset.quietTitle = minimapTitle;
+    else minimap.setAttribute('title', minimapTitle);
     const region = regions[view.region];
     const regionTitle = this.root.querySelector('.region-title')!;
     regionTitle.innerHTML =
@@ -663,7 +930,10 @@ export class Interface {
     const available = activeInteractables(state);
     this.activePoints = new Map(available.map((p) => [p.id, { x: p.x, z: p.z }]));
     this.labelNodes.forEach((node, id) => {
-      if (!available.some((p) => p.id === id)) node.hidden = true;
+      const place = available.find((p) => p.id === id);
+      if (!place) node.hidden = true;
+      // A place renamed by what has happened there, such as the pouch's empty resting place.
+      else if (node.dataset.name !== place.name) nameLabel(node, place);
       node.classList.toggle('quest-target', id === objectiveTarget(state) && !finished);
       node.classList.toggle(
         'remembered',
@@ -738,16 +1008,24 @@ export class Interface {
   }
   private renderTravelStatus(destination?: string): void {
     const travel = this.root.querySelector<HTMLElement>('#travel-status')!;
-    const selected = allInteractables.find((p) => p.id === destination);
+    const selected =
+      (this.currentState &&
+        activeInteractables(this.currentState).find((p) => p.id === destination)) ||
+      allInteractables.find((p) => p.id === destination);
     const plan = this.travelPlan;
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
     const cancel = travel.querySelector<HTMLButtonElement>('[data-action="cancel-navigation"]')!;
+    // The control also clears a saved route; on land, with only that route left to cancel, say so.
     const cancelText =
-      this.currentState?.region === 'galilee-water' ? 'Cancel course' : 'Cancel walk';
+      this.currentState?.region === 'galilee-water'
+        ? 'Cancel course'
+        : plan && !walking && !selected
+          ? 'Cancel route'
+          : 'Cancel walk';
     if (cancel.textContent !== cancelText) cancel.textContent = cancelText;
     travel.hidden = !selected && !plan && !walking;
     const currentTravel = selected
-      ? 'Approaching ' + selected.name
+      ? 'Approaching ' + approachName(selected.name)
       : walking
         ? this.currentState?.region === 'galilee-water'
           ? 'Steering to chosen point'
@@ -779,6 +1057,10 @@ export class Interface {
   setCreatures(points: readonly Point[]): void {
     this.minimap.setCreatures(points);
   }
+  /** The people with no marker of their own, drawn on the next frame's minimap. */
+  setPeople(points: readonly Point[]): void {
+    this.minimap.setPeople(points);
+  }
   /** What nearby animals are saying, shown over them on the next frame. */
   setCalls(lines: readonly AnimalCall[]): void {
     this.animalCalls = lines;
@@ -790,7 +1072,7 @@ export class Interface {
     nearest: string | null,
     destination?: string,
     walkTarget?: Point,
-    head?: { x: number; y: number },
+    head?: { x: number; y: number; feet?: number },
   ): void {
     this.placeSpeech(head);
     this.activeWalkTarget = this.worldPaused || this.graphicsPaused ? undefined : walkTarget;
@@ -814,7 +1096,8 @@ export class Interface {
         target: node.classList.contains('quest-target'),
         selected: id === destination,
         hovered: node.matches(':hover'),
-        focused: node === focused,
+        // A label whose Choose Option menu is open keeps its focus allowance until focus returns.
+        focused: node === focused || node.hasAttribute('data-menu-open'),
       };
       states.set(id, s);
       node.classList.toggle('expanded', labelExpanded(s));
@@ -860,35 +1143,50 @@ export class Interface {
         ? [point]
         : [];
     });
-    const placed = arrangeLabels(
-      measureLabels(
-        labels.map((label) => {
-          const s = states.get(label.id),
-            point = this.activePoints.get(label.id);
-          const personSharesPoint =
-            this.labelNodes.get(label.id)?.classList.contains('place') &&
-            !!point &&
-            nearbyPeople.some((person) => sharesSpot(person, point));
-          return {
-            ...label,
-            priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
-            focused: s?.focused ?? false,
-          };
-        }),
-        this.labelNodes,
-      ),
-      reserved,
-      this.root.clientWidth,
-      height,
+    const fine = !!globalThis.matchMedia?.('(pointer: fine)').matches;
+    const sized = measureLabels(
+      labels.map((label) => {
+        const s = states.get(label.id),
+          point = this.activePoints.get(label.id);
+        const personSharesPoint =
+          this.labelNodes.get(label.id)?.classList.contains('place') &&
+          !!point &&
+          nearbyPeople.some((person) => sharesSpot(person, point));
+        return {
+          ...label,
+          priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
+          focused: s?.focused ?? false,
+        };
+      }),
+      this.labelNodes,
     );
+    const arrange = () =>
+      arrangeLabels(
+        sized,
+        reserved,
+        this.root.clientWidth,
+        height,
+        // Phones keep their names where they stand: touch markers there must not shuffle.
+        fine ? travelerClearance(head) : [],
+        fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
+      );
+    let placed = arrange();
+    this.speakOverhead(placed, states, reserved);
+    // A remark is placed above its own name once the names have settled. One said for the
+    // first time this frame has had no say in where the others stand, so they settle again
+    // now rather than standing under it for a frame, which a slow device holds long enough to read.
+    if (fine && remarksCross(placed, sized, this.remarkBoxes.values())) {
+      placed = arrange();
+      this.placeRemarks(placed, reserved);
+    }
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
       if (!node) continue;
       node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
+      node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
-    this.speakOverhead(placed, states);
-    this.voiceAnimals();
+    this.voiceAnimals(nameBoxes(placed, sized));
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,
@@ -915,8 +1213,13 @@ export class Interface {
       document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
-      if (person)
-        button.innerHTML = `<kbd>E</kbd> ${person.kind === 'person' ? 'Speak with' : 'Explore'} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(person.name)}</span> ${icon('arrow')}`;
+      // Named as the world labels it now: a shelf whose handle has gone is the handle shelf.
+      const name =
+        (this.currentState &&
+          activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??
+        person?.name;
+      if (person && name)
+        button.innerHTML = `<kbd data-key="KeyE">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
     }
   }
   private updateTray(s: GameState): void {
@@ -970,13 +1273,37 @@ export class Interface {
     clearTimeout(this.toastTimer);
     this.renderNotice(message, kind);
     if (this.toastNode.dataset.held === 'true') return;
-    this.toastTimer = setTimeout(() => {
-      if (this.heldNotice) this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
-      else {
-        this.toastNode.hidden = true;
-        this.clearQuestNoticeSpace();
-      }
-    }, 4800);
+    this.toastTimer = setTimeout(this.noticeRead, noticeTime(message));
+  }
+  /** A notice has had its time: it leaves, or gives way to the one held up behind it. */
+  private readonly noticeRead = () => {
+    if (this.heldNotice) this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
+    else {
+      this.hideNotice();
+      this.clearQuestNoticeSpace();
+    }
+  };
+  /**
+   * In a window a notice takes a row of the reading for as long as it stays, a third of the
+   * page on a phone held sideways. A tap or click there puts it away at once; its words are
+   * still in the chat's messages. One held up for a condition still unresolved stays.
+   */
+  private readonly onNoticeClick = () => {
+    if (!this.noticeLeavesAtATap()) return;
+    clearTimeout(this.toastTimer);
+    this.noticeRead();
+  };
+  /** The press that puts a notice away leaves the keyboard's place in the window alone. */
+  private readonly onNoticePress = (e: MouseEvent) => {
+    if (this.noticeLeavesAtATap()) e.preventDefault();
+  };
+  private noticeLeavesAtATap(): boolean {
+    const toast = this.toastNode;
+    return (
+      !toast.hidden &&
+      toast.dataset.held !== 'true' &&
+      !!toast.parentElement?.matches('.panel:not(.conversation-context)')
+    );
   }
   /**
    * Examine reads in the chatbox alone where the classic frame shows one, as it does in the
@@ -996,7 +1323,7 @@ export class Interface {
     this.heldNotice = message ? { message, kind } : undefined;
     if (message) this.toast(message, kind);
     else if (this.toastNode.dataset.held === 'true') {
-      this.toastNode.hidden = true;
+      this.hideNotice();
       this.clearQuestNoticeSpace();
     }
   }
@@ -1005,7 +1332,7 @@ export class Interface {
     const held = this.heldNotice?.message === message && this.heldNotice.kind === kind;
     toast.dataset.held = String(held);
     toast.dataset.kind = kind;
-    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${esc(message)}</span>`;
+    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${keepReferences(esc(message))}</span>`;
     // Restart the ribbon animation when one notice replaces another.
     toast.hidden = true;
     void toast.offsetWidth;
@@ -1014,6 +1341,40 @@ export class Interface {
     this.placeNotice(true);
     if (!toast.hidden) this.revealReadingFocus();
     if (toast.parentElement === this.noticeActions) this.noticeActions.scrollTop = 0;
+  }
+  /**
+   * Puts the notice away. One standing in a window took its room from the page above the
+   * footer; a page scrolled to its foot keeps that room as blank rather than sliding down
+   * under the pointer. A neighbour's speech is refitted to its window instead.
+   *
+   * On a sideways phone the short list of nearby actions is taller while a notice stands in it
+   * and gives that room back from its top when the notice leaves. The action the reader had
+   * scrolled to stays whole through that change, rather than being left cut off at an edge.
+   * It is found and kept here, in the one step: a finger that moves the list in the same
+   * frame is moving it afterwards, and is not pulled back to where it was.
+   */
+  private hideNotice(): void {
+    const toast = this.toastNode;
+    const panel = toast.hidden ? null : toast.parentElement;
+    const body = panel?.matches('.panel:not(.conversation-context)')
+      ? panel.querySelector<HTMLElement>(':scope > .panel-body')
+      : null;
+    const top = body?.scrollTop ?? 0;
+    const actions =
+      panel === this.noticeActions && this.shortLandscape.matches ? this.noticeActions : null;
+    const kept = actions ? this.wholeActionIn(actions) : undefined;
+    toast.hidden = true;
+    if (body) restAtFoot(body, top, () => this.updatePanelMore());
+    if (!actions) return;
+    if (kept) {
+      const frame = actions.getBoundingClientRect(),
+        rect = kept.getBoundingClientRect();
+      if (rect.height > 0 && rect.height <= frame.height) {
+        if (rect.top < frame.top - 0.5) actions.scrollTop += rect.top - frame.top;
+        else if (rect.bottom > frame.bottom + 0.5) actions.scrollTop += rect.bottom - frame.bottom;
+      }
+    }
+    this.updateActionScrollCue();
   }
   private revealReadingFocus(active = document.activeElement): void {
     if (
@@ -1081,8 +1442,15 @@ export class Interface {
     }
   }
   private clearQuestNoticeSpace(): void {
+    const place = this.questPlace ?? this.quest.scrollTop;
     this.root.style.removeProperty('--quest-notice-max-height');
+    this.holdQuestPlace(place);
     this.pendingQuestReveal = undefined;
+  }
+  /** Scrolls the card to the reader's place, holding it while the card has too little room. */
+  private holdQuestPlace(place: number): void {
+    this.quest.scrollTop = place;
+    this.questPlace = Math.abs(this.quest.scrollTop - place) > 1 ? place : undefined;
   }
   private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect): void {
     const chosen = this.pendingQuestReveal;
@@ -1109,8 +1477,10 @@ export class Interface {
         : '';
     const changed = this.root.style.getPropertyValue('--quest-notice-max-height') !== space;
     if (changed) {
+      const place = this.questPlace ?? this.quest.scrollTop;
       if (space) this.root.style.setProperty('--quest-notice-max-height', space);
       else this.root.style.removeProperty('--quest-notice-max-height');
+      this.holdQuestPlace(place);
     }
     if (!floating) return;
     const active = document.activeElement;
@@ -1122,9 +1492,29 @@ export class Interface {
           : undefined;
     reveal?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
+  /** A story's own dialogue box, held low over the world wherever the classic frame is not. */
+  private storyDialogue(): HTMLElement | null {
+    return !this.classicFrame.matches &&
+      this.overlay.matches('.dialogue-overlay:not(.conversation-overlay)')
+      ? this.overlay.querySelector<HTMLElement>('.dialogue-box')
+      : null;
+  }
   private setNoticeClearance(height: number, bounds: { lower: boolean; rect: DOMRect }[]): void {
-    const lower = bounds.filter(
-      ({ lower, rect }) => lower && rect.height > 0 && rect.bottom > height / 2,
+    // A notice stands above an open story's dialogue box, as it does above the lower HUD,
+    // rather than over the story's title and words.
+    const story = this.storyDialogue()?.getBoundingClientRect();
+    // Only what stands under the notice can crowd it: on a short window the minimap's cluster
+    // reaches below the middle at the side, and lifted a centred notice into the top bar.
+    const notice =
+      !this.toastNode.hidden && this.toastNode.offsetWidth > 0
+        ? this.toastNode.getBoundingClientRect()
+        : undefined;
+    const lower = [...bounds, ...(story ? [{ lower: true, rect: story }] : [])].filter(
+      ({ lower, rect }) =>
+        lower &&
+        rect.height > 0 &&
+        rect.bottom > height / 2 &&
+        (!notice || (rect.left < notice.right && rect.right > notice.left)),
     );
     if (lower.length)
       this.root.style.setProperty(
@@ -1151,11 +1541,27 @@ export class Interface {
       if (noticeSpace) actions.style.setProperty('--hud-action-notice-height', noticeSpace);
       else actions.style.removeProperty('--hud-action-notice-height');
     }
+    this.wholeAction = enabled ? this.wholeActionIn(actions) : undefined;
     const above = enabled && actions.scrollTop > 1;
     const below = enabled && actions.scrollTop + actions.clientHeight < actions.scrollHeight - 1;
     this.actionScrollCue.hidden = !above && !below;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (this.actionScrollCue.textContent !== text) this.actionScrollCue.textContent = text;
+  }
+  /**
+   * The nearby action the reader has scrolled to on a sideways phone: the one last seen whole
+   * in the short list while it still is, or else the first that is whole now.
+   */
+  private wholeActionIn(actions: HTMLElement): HTMLElement | undefined {
+    const frame = actions.getBoundingClientRect();
+    const whole = (button: HTMLElement) => {
+      const rect = button.getBoundingClientRect();
+      return rect.height > 0 && rect.top >= frame.top - 0.5 && rect.bottom <= frame.bottom + 0.5;
+    };
+    const kept = this.wholeAction?.isConnected ? this.wholeAction : undefined;
+    return kept && whole(kept)
+      ? kept
+      : [...actions.querySelectorAll<HTMLElement>('#action-tray button')].find(whole);
   }
   private updateRouteScrollCue(): void {
     const guidance = this.routeGuidance;
@@ -1170,7 +1576,12 @@ export class Interface {
   /** A small Choose Option menu for a satchel item; it closes on choice, Escape or elsewhere. */
   private itemMenu(button: HTMLElement, x: number, y: number, onExamine: () => void): void {
     this.optionMenu(button, x, y, [
-      { verb: 'Examine', item: button.getAttribute('title') ?? '', action: onExamine },
+      {
+        verb: 'Examine',
+        // Under the mouse the item's name waits in its dataset while its tooltip is held.
+        item: button.getAttribute('title') ?? button.dataset.quietTitle ?? '',
+        action: onExamine,
+      },
     ]);
   }
   /** The classic Choose Option menu for interface controls, ending with Cancel. */
@@ -1182,14 +1593,15 @@ export class Interface {
     host: HTMLElement = this.overlay,
   ): void {
     // A menu opened from the keyboard has no pointer position; open it at the control instead.
-    if (x === 0 && y === 0) {
+    const pointer = x !== 0 || y !== 0;
+    if (!pointer) {
       const rect = button.getBoundingClientRect();
       x = rect.left + rect.width / 2;
       y = rect.top + rect.height / 2;
     }
     document.querySelector('.item-option-menu')?.remove();
     const menu = document.createElement('div');
-    menu.className = 'world-option-menu item-option-menu';
+    menu.className = 'world-option-menu item-option-menu' + (pointer ? ' pointer-opened' : '');
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Choose Option');
     const title = document.createElement('div');
@@ -1199,10 +1611,20 @@ export class Interface {
     const close = (restore: boolean) => {
       menu.remove();
       document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('pointermove', wander, true);
       if (restore && button.isConnected) button.focus({ preventScroll: true });
     };
     const outside = (event: PointerEvent) => {
       if (!menu.contains(event.target as Node)) close(false);
+    };
+    // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
+    const wander = (event: PointerEvent) => {
+      if (
+        event.pointerType === 'mouse' &&
+        menu.classList.contains('pointer-opened') &&
+        leftMenu(menu.getBoundingClientRect(), event.clientX, event.clientY)
+      )
+        close(false);
     };
     const option = (verb: string, item: string, action: () => void) => {
       const entry = document.createElement('button');
@@ -1233,6 +1655,7 @@ export class Interface {
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         event.stopPropagation();
+        menu.classList.remove('pointer-opened');
         const step = event.key === 'ArrowDown' ? 1 : -1;
         entries[(at + step + entries.length) % entries.length]?.focus();
       }
@@ -1244,11 +1667,19 @@ export class Interface {
       if (!(event.target as Element).closest('button')) event.preventDefault();
     });
     host.append(menu);
-    const left = Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8));
-    const top = Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8));
+    const size = menu.getBoundingClientRect();
+    const { x: left, y: top } = menuPosition(
+      x,
+      y,
+      size.width,
+      size.height,
+      innerWidth,
+      innerHeight,
+    );
     menu.style.left = left + 'px';
     menu.style.top = top + 'px';
     document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('pointermove', wander, true);
     menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   /** Classic interface controls describe themselves in the corner, as world actions do. */
@@ -1257,12 +1688,17 @@ export class Interface {
     if (!hint) return;
     const target = e.type === 'pointerover' && e.target instanceof Element ? e.target : null;
     const described = target ? interfaceHover(target) : undefined;
+    this.quietTooltip(described && e.pointerType === 'mouse' ? target : null);
     // Touch the DOM only when the description changes; most crossings are over the world.
-    const key = described ? described.verb + '\n' + (described.item ?? '') : '';
+    const key = described
+      ? described.verb + '\n' + (described.item ?? '') + '\n' + (described.more ?? '')
+      : '';
     if (key === this.interfaceHintKey) return;
     this.interfaceHintKey = key;
     hint.hidden = !described;
     if (!described) return;
+    if (described.more) hint.dataset.more = String(described.more);
+    else delete hint.dataset.more;
     hint.replaceChildren(document.createTextNode(described.verb));
     if (described.item) {
       const name = document.createElement('span');
@@ -1271,6 +1707,28 @@ export class Interface {
       hint.append(name);
     }
   };
+  /**
+   * The corner already names a control under the mouse, as the classic client's does; its
+   * browser tooltip would say it again in a box of the system's own, so it waits until the
+   * pointer leaves. Focus, touch and assistive technology still read the title.
+   */
+  private quietTooltip(target: Element | null): void {
+    const titled =
+      target && this.classicFrame.matches
+        ? (target.closest<HTMLElement>('[title],[data-quiet-title]') ?? undefined)
+        : undefined;
+    if (titled === this.quietTitle) return;
+    const previous = this.quietTitle;
+    if (previous?.dataset.quietTitle !== undefined) {
+      previous.title = previous.dataset.quietTitle;
+      delete previous.dataset.quietTitle;
+    }
+    this.quietTitle = titled;
+    if (titled?.title) {
+      titled.dataset.quietTitle = titled.title;
+      titled.removeAttribute('title');
+    }
+  }
   /** Enter from the world moves typing into the chatbox where it is shown. */
   focusChat(): boolean {
     const chat = this.root.querySelector<HTMLInputElement>('.chat-input');
@@ -1278,15 +1736,41 @@ export class Interface {
     chat.focus({ preventScroll: true });
     return true;
   }
-  /** The traveler says a line aloud: it joins the chatbox and floats overhead for a while. */
+  /**
+   * The traveler says a line aloud: it joins the chatbox and floats overhead for a while. A
+   * leading colour and motion (`red:wave:`) change only how it looks overhead.
+   */
   say(text: string): void {
-    const line = text.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const { line, colour, motion } = spokenEffect(text);
     if (!line) return;
     this.messageHistory.add('Traveler: ' + line, 'story', true);
     this.renderChat();
     const speech = this.root.querySelector<HTMLElement>('.traveler-speech');
     if (!speech) return;
-    speech.textContent = line;
+    speech.dataset.colour = colour;
+    if (motion) speech.dataset.motion = motion;
+    else delete speech.dataset.motion;
+    if (motion === 'wave' || motion === 'wave2' || motion === 'shake') {
+      // Each letter moves on its own, a little behind the one before it.
+      speech.replaceChildren(
+        ...[...line].map((letter, index) => {
+          const span = document.createElement('span');
+          span.className = 'speech-letter';
+          span.style.setProperty('--letter', String(index));
+          span.textContent = letter;
+          return span;
+        }),
+      );
+    } else {
+      const words = document.createElement('span');
+      words.className = 'speech-words';
+      words.textContent = line;
+      speech.replaceChildren(words);
+    }
+    // Restart the line's motion and colour from their beginning, as a new line does.
+    speech.style.animation = 'none';
+    void speech.offsetWidth;
+    speech.style.animation = '';
     this.speechUntil = performance.now() + 4500;
   }
   private placeSpeech(head?: { x: number; y: number }): void {
@@ -1296,10 +1780,18 @@ export class Interface {
     speech.hidden = !show;
     if (show) speech.style.transform = `translate(${head!.x}px,${head!.y}px) translate(-50%,-100%)`;
   }
+  /** What the traveler is saying overhead, which names step clear of as they do the traveler. */
+  private spokenBounds(): LabelBox[] {
+    const speech = this.root.querySelector<HTMLElement>('.traveler-speech');
+    return speech && !speech.hidden && speech.offsetWidth > 0
+      ? [speech.getBoundingClientRect()]
+      : [];
+  }
   /** Neighbors nearby remark now and then above their names while the traveler explores. */
   private speakOverhead(
-    placed: readonly { id: string; x: number; y: number; visible: boolean }[],
+    placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     states: ReadonlyMap<string, LabelState>,
+    reserved: readonly LabelBox[] = [],
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
@@ -1313,16 +1805,25 @@ export class Interface {
           })
           .map(({ id }) => id)
       : [];
-    const lines = this.chatter.tick(performance.now(), eligible);
-    const speaking = new Set(lines.map((line) => line.id));
+    this.remarkLines = this.chatter.tick(performance.now(), eligible);
+    const speaking = new Set(this.remarkLines.map((line) => line.id));
     for (const [id, node] of this.overheadNodes)
       if (!speaking.has(id)) {
         node.remove();
         this.overheadNodes.delete(id);
+        this.remarkBoxes.delete(id);
       }
-    for (const line of lines) {
+    this.placeRemarks(placed, reserved);
+  }
+  /** Each remark stands just above its speaker's name, stepping aside from the panels. */
+  private placeRemarks(
+    placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
+    reserved: readonly LabelBox[],
+  ): void {
+    for (const line of this.remarkLines) {
       const label = placed.find(({ id }) => id === line.id);
       const anchor = this.labelNodes.get(line.id);
+      this.remarkBoxes.delete(line.id);
       if (!label || !anchor) continue;
       let node = this.overheadNodes.get(line.id);
       if (!node) {
@@ -1331,8 +1832,26 @@ export class Interface {
         this.overhead.append(node);
         this.overheadNodes.set(line.id, node);
       }
-      if (node.textContent !== line.text) node.textContent = line.text;
-      node.style.transform = `translate(${label.x}px,${label.y - anchor.offsetHeight - 2}px) translate(-50%,-100%)`;
+      let size = this.overheadSizes.get(node);
+      if (node.textContent !== line.text || !size) {
+        node.textContent = line.text;
+        // Measured once as the words change, not on every frame.
+        size = { width: node.offsetWidth, height: node.offsetHeight };
+        this.overheadSizes.set(node, size);
+      }
+      // A name standing under the feet carries the remark beneath it, clear of the figure.
+      const foot = label.below ? label.y + size.height + 2 : label.y - anchor.offsetHeight - 2;
+      // A remark that would run under a panel steps aside to be read whole, as names do.
+      const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
+      node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;
+      if (label.visible)
+        this.remarkBoxes.set(line.id, {
+          left: x - size.width / 2,
+          right: x + size.width / 2,
+          top: foot - size.height,
+          bottom: foot,
+          owner: line.id,
+        });
     }
   }
   /** Walking about with nothing open: the only time overhead words are shown. */
@@ -1346,8 +1865,12 @@ export class Interface {
       !this.root.classList.contains('conversing')
     );
   }
-  /** A sheep's "Baa!" over its head in yellow, as the classic games show it. Decorative. */
-  private voiceAnimals(): void {
+  /**
+   * A sheep's "Baa!" over its head in yellow, as the classic games show it, and a greeted
+   * neighbor's answer the same. Decorative. A word that would be written across a name or a
+   * remark is lifted clear of it.
+   */
+  private voiceAnimals(names: readonly LabelBox[] = []): void {
     if (!this.overhead || !this.callNodes) return;
     const lines = this.exploring ? this.animalCalls : [];
     const begun = begunCalls(this.voiced, lines);
@@ -1371,7 +1894,8 @@ export class Interface {
         this.callNodes.set(line.id, node);
       }
       if (node.textContent !== line.text) node.textContent = line.text;
-      node.style.transform = `translate(${line.x}px,${line.y}px) translate(-50%,-100%)`;
+      const y = clearOfNames(line, [...names, ...this.remarkBoxes.values()]);
+      node.style.transform = `translate(${line.x}px,${y}px) translate(-50%,-100%)`;
     }
   }
   /** New memories and items, counted from the journey itself, rise as drops. */
@@ -1396,7 +1920,7 @@ export class Interface {
     // Without animation (reduced motion or none supported) the drop still leaves.
     setTimeout(remove, 2400);
   }
-  /** A score heard for the first time on this device is announced in the chatbox. */
+  /** A tab lights while something new waits in it, as a classic tab flashes. */
   private flashTab(action: 'journal' | 'inventory', on: boolean): void {
     this.root
       .querySelector<HTMLElement>(`.toolbar [data-action="${action}"]`)
@@ -1433,10 +1957,36 @@ export class Interface {
       ) as (keyof typeof Interface.SIDE_PANELS)[])
         if (other !== name) this.toggleSide(other, false);
       if (name === 'music') this.renderMusic();
+      if (name === 'rest') this.renderRest();
     }
     panel.hidden = !open;
     tab.setAttribute('aria-expanded', String(open));
+    this.syncBack();
+    this.syncUnderSide();
     if (!open && restoreFocus) tab.focus({ preventScroll: true });
+  }
+  /**
+   * Where the side panels hang from the tabs (a phone, a small window) one can lie over part
+   * of the quest card, of the minimap and the camera's frame, or of the nearby action and the
+   * route bar on a phone held wide, leaving half a card or a button cut through beside it.
+   * Whatever an open panel touches steps away whole, and returns when it closes, the window
+   * gives it room, or the traveler walks on and the prompt changes.
+   */
+  private syncUnderSide(): void {
+    const open = [...this.hud.querySelectorAll<HTMLElement>('.emote-panel')].find(
+      (panel) => !panel.hidden,
+    );
+    const box = open?.getBoundingClientRect();
+    for (const node of this.sideCovered)
+      node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
+  }
+  /** Back has something to close: a window, or a side panel. The title is where the game
+   *  begins, not a window to step back out of. */
+  private syncBack(): void {
+    const side = (
+      Object.keys(Interface.SIDE_PANELS) as (keyof typeof Interface.SIDE_PANELS)[]
+    ).some((name) => this.sideOpen(name));
+    this.back.set((!!this.panel && this.panel !== 'welcome') || side);
   }
   /** Menus, scenes and readings close every side panel. */
   private closeSidePanels(): void {
@@ -1460,6 +2010,19 @@ export class Interface {
   }
   toggleLogout(open = !this.logoutOpen, restoreFocus = false): void {
     this.toggleSide('rest', open, restoreFocus);
+  }
+  /** The Rest panel names the place the traveler will continue from. */
+  private renderRest(): void {
+    const place = this.root?.querySelector<HTMLElement>('.logout-place');
+    if (!place || !this.currentState) return;
+    const region = regions[presentationState(this.currentState).region];
+    const markup =
+      'You will continue from<strong>' +
+      esc(region.title) +
+      '</strong><small>' +
+      esc(region.subtitle) +
+      '</small>';
+    if (place.innerHTML !== markup) place.innerHTML = markup;
   }
   private musicMarkup = '';
   /** Redraw the Music panel, keeping focus on the track that was chosen. */
@@ -1499,21 +2062,33 @@ export class Interface {
     this.heardTracks = new Set(ids);
     if (this.musicOpen) this.renderMusic();
   }
+  /**
+   * A score heard for the first time on this device is celebrated in the chatbox, kept in
+   * Messages and read out, since no other notice names it.
+   */
   musicUnlocked(title: string): void {
-    this.messageHistory.add(`You have unlocked a new music track: ${title}.`, 'memory', true);
+    const line = `You have unlocked a new music track: ${title}.`;
+    this.messageHistory.add(line, 'memory', true, false);
     this.drop('music', '+1 Track');
     this.renderChat();
+    this.unreadMessages = Math.min(40, this.unreadMessages + 1);
+    this.updateMessageCount();
+    const announcer = this.root.querySelector<HTMLElement>('.chat-announcer');
+    if (announcer) {
+      announcer.textContent = '';
+      requestAnimationFrame(() => (announcer.textContent = line));
+    }
   }
   /** The classic completion scroll: a passing celebration that never takes focus or input. */
   storyComplete(title: string, points: number): void {
-    this.messageHistory.add(`Congratulations, you've completed a story: ${title}!`, 'memory', true);
-    this.drop('journal', '+1 Story point');
+    this.messageHistory.add(`Congratulations, you’ve completed a story: ${title}!`, 'memory', true);
+    this.drop('scroll', '+1 Story point');
     this.renderChat();
     this.root.querySelector('.story-scroll')?.remove();
     const scroll = document.createElement('section');
     scroll.className = 'story-scroll';
     scroll.setAttribute('aria-hidden', 'true');
-    scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${icon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
+    scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${pixelIcon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
     this.root.append(scroll);
     clearTimeout(this.storyScrollTimer);
     this.storyScrollTimer = setTimeout(() => {
@@ -1556,7 +2131,14 @@ export class Interface {
   /** The HUD's time-of-day line, for example from the region's environment profile. */
   setAtmosphere(label: string): void {
     this.atmosphere = label;
-    this.root.querySelector('.time-of-day span')!.textContent = label;
+    const line = this.root.querySelector('.time-of-day')!;
+    line.querySelector('span')!.textContent = label;
+    const glyph = atmosphereIcon(label);
+    if (line.getAttribute('data-icon') !== glyph) {
+      line.setAttribute('data-icon', glyph);
+      line.querySelector('svg')?.remove();
+      line.insertAdjacentHTML('afterbegin', icon(glyph));
+    }
   }
   /** The traveler card's line, for example the current chapter's journey line. */
   setTraveler(line: string): void {
@@ -1598,6 +2180,7 @@ export class Interface {
       this.focusBefore =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     this.panel = panel;
+    this.syncBack();
     if (panel !== 'work' && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
     this.menuSelection(panel);
     this.root.classList.remove('conversing');
@@ -1613,11 +2196,13 @@ export class Interface {
     );
     if (previousWork) this.workObserver?.unobserve(previousWork);
     this.overlay.innerHTML = content;
+    keepReferencesIn(this.overlay);
     this.placeNotice();
     const workPanel = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
     );
     if (workPanel) this.workObserver?.observe(workPanel);
+    requestAnimationFrame(() => this.measureWork());
     this.overlay.className =
       panel === 'work'
         ? 'work-overlay'
@@ -1638,11 +2223,18 @@ export class Interface {
           const answer =
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
-              : undefined;
+              : panel === 'context'
+                ? this.overlay.querySelector<HTMLElement>(
+                    '.conversation-context .context-actions button:not([disabled])',
+                  )
+                : undefined;
+          if (answer && pointerLast)
+            answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
+          // A neighbour's speech stays in view above a focused answer it may run past.
           (
             answer ??
             this.overlay.querySelector<HTMLElement>('button:not([disabled]),[tabindex="0"]')
-          )?.focus();
+          )?.focus({ preventScroll: panel === 'context' });
         }
       });
   }
@@ -1652,6 +2244,8 @@ export class Interface {
     this.conversationPaused = false;
     this.root.classList.remove('working');
     this.panel = null;
+    this.disarm();
+    this.syncBack();
     this.menuSelection(null);
     const workPanel = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
@@ -1707,8 +2301,15 @@ export class Interface {
   welcome(hasSave: boolean, storage: boolean, saved?: GameState): void {
     this.show(
       'welcome',
-      `<div class="welcome-shade"></div><div class="welcome-crest" aria-hidden="true"><span class="crest-torch"></span>${logoLockup('title')}<span class="crest-torch"></span></div><section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-brand">${logoLockup('title')}</div><p class="eyebrow">Chapter I · Galilee</p><h1 id="welcome-title">Every journey begins with a small kindness.</h1><p class="welcome-copy">Morning comes to Capernaum. Help on the shore and witness the catch and calling, then follow the lanes, the road to Nain and the lake to a sheltered cove.</p>${saved ? recap(saved, true) : ''}<p class="welcome-copy secondary">Walk the shore. Meet its people. Find your place along the way.</p><button class="primary-button" data-action="${hasSave ? 'continue' : 'begin'}">${hasSave ? 'Continue your journey' : 'Begin your journey'} ${icon('arrow')}</button>${hasSave ? '<button class="text-button" data-action="new-journey">Start a new journey</button>' : ''}<div class="welcome-meta">${icon('leaf')} A quiet adventure · Explore at your own pace</div>${!storage ? '<p class="storage-warning">Browser storage is unavailable. You can export your journey from Settings during this session.</p>' : ''}<p class="welcome-note">${keepReferences('Four Gospel chapters: Luke 5:1–11, Mark 2:1–12, Luke 7:11–17 and Mark 4:35–41. Original conversations and scripture are clearly identified.')}</p><button class="welcome-saves text-button" data-action="settings">${icon('save')} Saves &amp; settings</button></section><div class="welcome-location">${icon('pin')}<span>CAPERNAUM<small>The shores of Galilee</small></span></div><button class="welcome-sound" data-action="toggle-sound" aria-pressed="${this.soundOn}" aria-label="Game audio" title="Game audio">${pixelIcon('music')}</button>`,
+      `<div class="welcome-shade"></div><div class="welcome-crest" aria-hidden="true"><span class="crest-torch"></span>${logoLockup('title')}<span class="crest-torch"></span></div><section class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcome-title"><div class="welcome-brand">${logoLockup('title')}</div><p class="eyebrow">${esc(titleChapter(saved))} · Galilee</p><h1 id="welcome-title">Every journey begins with a small kindness.</h1><p class="welcome-copy">Morning comes to Capernaum. Help on the shore and witness the catch and calling, then follow the lanes, the road to Nain and the lake to a sheltered cove.</p>${saved ? recap(saved, true) : ''}<p class="welcome-copy secondary">Walk the shore. Meet its people. Find your place along the way.</p><button class="primary-button" data-action="${hasSave ? 'continue' : 'begin'}">${hasSave ? 'Continue your journey' : 'Begin your journey'} ${icon('arrow')}</button>${hasSave ? '<button class="text-button" data-action="new-journey">Start a new journey</button>' : ''}<div class="welcome-meta">${icon('leaf')} <span class="phrase">A quiet adventure ·</span> <span class="phrase">Explore at your own pace</span></div>${!storage ? '<p class="storage-warning">Browser storage is unavailable. You can export your journey from Settings during this session.</p>' : ''}<p class="welcome-note">${keepReferences('Four Gospel chapters: Luke 5:1–11, Mark 2:1–12, Luke 7:11–17 and Mark 4:35–41. Original conversations and Scripture are clearly identified.')}</p><button class="welcome-saves text-button" data-action="settings">${icon('save')} Saves &amp; settings</button></section><div class="welcome-location">${icon('pin')}<span>CAPERNAUM<small>The shores of Galilee</small></span></div><button class="welcome-sound" data-action="toggle-sound" aria-pressed="${this.soundOn}" aria-label="Game audio" title="Game audio">${pixelIcon('music')}</button>`,
     );
+  }
+  /** Where closing a menu leads: the title before the journey starts, the account over a scene. */
+  private footerLabel(): string {
+    if (!this.active) return 'Back to the title';
+    return this.root.classList.contains('scene-mode')
+      ? 'Back to the account'
+      : 'Return to your journey';
   }
   private panelShell(
     title: string,
@@ -1717,7 +2318,7 @@ export class Interface {
     wide = false,
     bodyClass = '',
   ): string {
-    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><span>Your journey waits for you.</span><button class="text-button" data-action="close">Return to your journey <kbd>Esc</kbd></button></footer></section>`;
+    return `<div class="panel-backdrop"></div><section class="panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="panel-title"><header class="panel-header"><div><p class="eyebrow">${eyebrow}</p><h2 id="panel-title">${title}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="panel-body${bodyClass ? ` ${bodyClass}` : ''}">${body}</div><footer class="panel-footer"><button class="text-button" data-action="close">${this.footerLabel()} <kbd>Esc</kbd></button></footer></section>`;
   }
   private villageSummary(state: GameState): string {
     const complete = state.villageStory === 'complete';
@@ -1780,7 +2381,7 @@ export class Interface {
       this.panelShell(
         'A traveler’s journal',
         'PEOPLE, PLACES & SMALL DISCOVERIES',
-        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p>Into the Deep follows Luke 5:1–11; Through the Roof follows Mark 2:1–12; At the gate follows Luke 7:11–17; Peace, be still follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs, and connective conversations are original. Each memory preserves its own reference. All four full transcripts remain in Stories.</p></aside>`,
+        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p>Into the deep follows Luke 5:1–11; Through the roof follows Mark 2:1–12; At the gate follows Luke 7:11–17; Peace, be still follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
         true,
         'journal-reading',
       ),
@@ -1799,7 +2400,7 @@ export class Interface {
         if (!restore) {
           // Native touch can leave BODY focused; expose its tracked row without taking focus.
           const tracked = this.overlay.querySelector<HTMLElement>(
-            `[data-action="track-story"][data-value="${state.tracking}"]`,
+            `[data-action="track-story"][data-value="${trackedChapter(state).id}"]`,
           );
           this.revealReadingFocus(tracked);
         } else if (focusFilter) {
@@ -1823,6 +2424,21 @@ export class Interface {
     heading.focus({ preventScroll: true });
     heading.closest<HTMLElement>('.road-hint')?.scrollIntoView({
       block: 'start',
+      inline: 'nearest',
+      behavior: 'instant',
+    });
+  }
+  /** Brings Tamar's clues, or her reply to a chosen route, into view as the lake's are. */
+  focusTrail(mode: 'review' | 'feedback'): void {
+    if (this.panel !== 'journal' && this.panel !== 'context') return;
+    const target = this.overlay.querySelector<HTMLElement>(
+      mode === 'review' ? '.road-evidence h3' : '.route-interpretation .interpretation-feedback',
+    );
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      block: mode === 'review' ? 'start' : 'nearest',
       inline: 'nearest',
       behavior: 'instant',
     });
@@ -1861,7 +2477,7 @@ export class Interface {
       this.panelShell(
         'Your satchel',
         'A FEW THINGS FOR THE ROAD',
-        `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small quest items'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>The people of Capernaum may have something for you to carry.</p></div>`}</section>`}${state.inventory.length ? '<div class="satchel-return"><p>Bring these supplies to Simon by the boats.</p><button class="secondary-button" data-action="travel" data-value="simon">Find Simon ' + icon('arrow') + '</button></div>' : ''}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
+        `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small things you carry'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection${inspected ? '' : ' satchel-inspection-empty'}" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>${state.quest === 'not-started' || state.quest === 'gathering' ? 'The people of Capernaum may have something for you to carry.' : state.region === 'capernaum' && state.episode.stage === 'not-started' ? 'The supplies reached Simon’s boats. Nothing else needs carrying for now.' : 'Nothing needs carrying for now.'}</p></div>`}</section>`}${satchelReturn(state)}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
       ),
     );
     // Inspecting supplies changes this reading surface only; it never dispatches a game event.
@@ -1873,6 +2489,7 @@ export class Interface {
       for (const slot of buttons) slot.setAttribute('aria-pressed', String(slot === button));
       surface.innerHTML = inspection(id);
     };
+    for (const release of this.itemHolds.splice(0)) release();
     for (const [index, button] of buttons.entries()) {
       button.addEventListener('click', () => examine(button));
       // Right-click offers the item's options, as the classic inventory does.
@@ -1880,6 +2497,10 @@ export class Interface {
         event.preventDefault();
         this.itemMenu(button, event.clientX, event.clientY, () => examine(button));
       });
+      // And so does a finger held on it.
+      this.itemHolds.push(
+        touchHold(button, (x, y) => this.itemMenu(button, x, y, () => examine(button))),
+      );
       button.addEventListener('keydown', (event) => {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
         event.preventDefault();
@@ -1934,37 +2555,62 @@ export class Interface {
         this.panelShell(
           regions[state.region].title,
           'A NARRATED GOSPEL ACCOUNT',
-          '<p class="panel-lead">Your traveler waits while the narrated scenes present the Gospel account. Return to exploration whenever you wish; your scene checkpoint will be kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
+          '<p class="panel-lead guide-lead">Your traveler waits while the narrated scenes tell the Gospel account. If you return to exploring, your place in the account is kept.</p><button class="primary-button" data-action="scene-leave">Return to your traveler</button>',
         ),
       );
       return;
     }
     const starts = storyStarts(state);
+    const nextStop = (id: string) =>
+      id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+    // The pale ring is keyed only while this place holds the tracked story's next stop.
+    const nextHere = activeInteractables(state).some((p) => nextStop(p.id));
     showMap(
       this.panelShell(
         regions[state.region].title,
         'LOCAL PEOPLE AND PLACES',
-        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. Your traveler or boat will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label">Sea of<br>Galilee</span>' : ''}</div><div class="map-destinations">${activeInteractables(
+        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. ${state.region === 'galilee-water' ? 'Your boat' : 'Your traveler'} will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label"><span>Sea of</span> <span>Galilee</span></span>' : ''}</div><div class="map-destinations">${activeInteractables(
           state,
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}">${destinationMarker(p, state, starts)}<span>${p.name}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : p.role}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${esc(namesAction(p.name) ? p.name : menuName(p.name))}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : wholeParts(homeRole(p.id, state) ?? p.role)}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',
-          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${mapIconNames
+          )}</div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${nextHere ? '<span><i class="legend-target" aria-hidden="true"></i> Next stop</span>' : ''}${mapIconNames
           .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
           .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
           .join(
             '',
-          )}<span>${state.region === 'capernaum' ? state.discoveries.length + ' / 3 places remembered' : 'Paths remain open for your return'}</span></div>`,
+          )}<span>${state.region === 'capernaum' && state.villageStory === 'exploring' ? state.discoveries.length + ' / 3 places remembered' : ''}</span></div>`,
         true,
       ),
     );
     this.markMaps(state);
+    // The tracked story's next stop is brought into the list's own view, wherever it falls in
+    // it; the window itself stays where it opened. The list then starts on a whole row rather
+    // than half of one.
+    const list = this.overlay.querySelector<HTMLElement>('.map-destinations');
+    const next = list?.querySelector<HTMLElement>('.next-stop');
+    if (list && next && list.scrollHeight > list.clientHeight) {
+      const top = next.offsetTop - list.offsetTop;
+      const least = top + next.offsetHeight - list.clientHeight;
+      if (least > list.scrollTop) {
+        const rows = [...list.children].map(
+          (row) => (row as HTMLElement).offsetTop - list.offsetTop,
+        );
+        list.scrollTop = Math.min(top, ...rows.filter((row) => row >= least - 1));
+      }
+    }
   }
-  settings(settings: Settings, slots: SlotSummary[], persistent: boolean, started: boolean): void {
+  settings(
+    settings: Settings,
+    slots: SlotSummary[],
+    persistent: boolean,
+    started: boolean,
+    kept: Kept = 'none',
+  ): void {
     const wasSettings = this.panel === 'settings';
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const restore = wasSettings && !!active && this.overlay.contains(active);
@@ -1973,12 +2619,15 @@ export class Interface {
     const setting = active?.dataset.setting;
     const id = active?.id;
     const scroll = this.overlay.querySelector('.panel-body')?.scrollTop ?? 0;
+    // A slot other than the autosave replaces the autosave's journey once it is loaded.
+    const autosaved = slots.some((slot) => slot.id === 'auto' && slot.save);
+    this.disarm();
     this.show(
       'settings',
       this.panelShell(
         'A moment of rest',
         'SETTINGS & SAVED JOURNEYS',
-        `<div class="settings-grid"><div>${audioSettings(settings, this.currentState, this.heardTracks, this.chosenTrack)}<h3>Your experience</h3><label class="setting-row"><span>Visual quality<small>Lower quality saves battery</small></span><select data-setting="quality"><option value="high" ${settings.quality === 'high' ? 'selected' : ''}>High</option><option value="low" ${settings.quality === 'low' ? 'selected' : ''}>Low</option></select></label><label class="setting-row"><span>Reduce motion<small>Still water and immediate camera follow</small></span><input type="checkbox" data-setting="reducedMotion" ${settings.reducedMotion ? 'checked' : ''}></label><label class="setting-row"><span>Exploration guidance<small>Full labels and routes, or nearby labels with quieter paths. Maps remain available.</small></span><select data-setting="guidance"><option value="full" ${settings.guidance !== 'explore' ? 'selected' : ''}>Full guidance</option><option value="explore" ${settings.guidance === 'explore' ? 'selected' : ''}>Explore with fewer markers</option></select></label><label class="setting-row"><span>Reading size<small>Dialogue, scripture and journal text</small></span><select data-setting="textSize"><option value="standard" ${settings.textSize === 'standard' ? 'selected' : ''}>Standard</option><option value="large" ${settings.textSize === 'large' ? 'selected' : ''}>Large</option></select></label><button class="secondary-button full-width" data-action="help">${icon('help')} Controls &amp; how to play</button><button class="secondary-button full-width" data-action="replay-opening">${icon('dawn')} Watch the opening again</button></div><div><h3>Saved journeys</h3><p class="settings-note">${persistent ? 'Progress autosaves as you explore. Manual slots keep a moment you can return to.' : 'Browser storage is unavailable. These slots last only this session. Export a file to keep your journey.'}</p><div class="save-slots">${slots.map((slot) => `<div class="save-slot"><span class="slot-icon">${icon('save')}</span><div><strong>${slot.id === 'auto' ? 'Autosave' : `Journey ${slot.id.at(-1)}`}</strong><small>${slot.error ? 'Unreadable save' : slot.save ? `${regions[slot.save.state.region].title + (slot.save.state.lake.chapter.stage === 'complete' ? ' · Chapter IV complete' : slot.save.state.lake.chapter.checkpoint ? ' · ' + esc(accounts.storm.scenes.find((scene) => scene.id === slot.save?.state.lake.chapter.checkpoint)!.title) : slot.save.state.road.chapter.stage === 'complete' ? ' · Chapter III complete' : slot.save.state.road.chapter.checkpoint ? ' · ' + esc(accounts.nain.scenes.find((scene) => scene.id === slot.save?.state.road.chapter.checkpoint)!.title) : slot.save.state.campaign.roof.stage === 'complete' ? ' · Chapter II complete' : slot.save.state.campaign.roof.checkpoint ? ' · ' + esc(accounts.roof.scenes.find((scene) => scene.id === slot.save?.state.campaign.roof.checkpoint)!.title) : '')} · ${esc(new Date(slot.save.savedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}` : 'Empty slot'}</small></div>${slot.id !== 'auto' ? `<button class="small-button" data-action="save-slot" data-value="${slot.id}" ${started ? '' : 'disabled'}>Save</button>` : ''}<button class="small-button" data-action="load-slot" data-value="${slot.id}" ${slot.save ? '' : 'disabled'}>Load</button></div>`).join('')}</div><div class="save-actions"><button class="secondary-button" data-action="export" ${started ? '' : 'disabled'}>${icon('download')} Export</button><label class="secondary-button import-button">${icon('upload')} Import<input type="file" id="import-save" accept=".json,application/json" aria-label="Import a journey save"></label></div></div></div>${started ? '<button class="text-button new-journey" data-action="new-journey">Start a new journey…</button>' : ''}`,
+        `<div class="settings-grid"><div>${audioSettings(settings, this.currentState, this.heardTracks, this.chosenTrack)}<h3>Your experience</h3><label class="setting-row"><span>Visual quality<small>Lower quality saves battery</small></span><select data-setting="quality"><option value="high" ${settings.quality === 'high' ? 'selected' : ''}>High</option><option value="low" ${settings.quality === 'low' ? 'selected' : ''}>Low</option></select></label><label class="setting-row"><span>Reduce motion<small>Still water and immediate camera follow</small></span><input type="checkbox" data-setting="reducedMotion" ${settings.reducedMotion ? 'checked' : ''}></label><label class="setting-row"><span>Exploration guidance<small>Full labels and routes, or nearby labels with quieter paths. The maps work either way.</small></span><select data-setting="guidance"><option value="full" ${settings.guidance !== 'explore' ? 'selected' : ''}>Full guidance</option><option value="explore" ${settings.guidance === 'explore' ? 'selected' : ''}>Explore with fewer markers</option></select></label><label class="setting-row"><span>Reading size<small>Dialogue, Scripture and journal text</small></span><select data-setting="textSize"><option value="standard" ${settings.textSize === 'standard' ? 'selected' : ''}>Standard</option><option value="large" ${settings.textSize === 'large' ? 'selected' : ''}>Large</option></select></label><button class="secondary-button full-width" data-action="help">${icon('help')} Controls &amp; how to play</button><button class="secondary-button full-width" data-action="replay-opening">${icon('dawn')} Watch the opening again</button></div><div><h3>Saved journeys</h3><p class="settings-note">${persistent ? 'Progress autosaves as you explore. Manual slots keep a moment you can return to.' : 'Browser storage is unavailable. These slots last only this session. Export a file to keep your journey.'}${KEPT_NOTE[kept]}</p><div class="save-slots">${slots.map((slot) => `<div class="save-slot"><span class="slot-icon">${icon('save')}</span><div><strong>${slot.id === 'auto' ? 'Autosave' : `Journey ${slot.id.at(-1)}`}</strong><small>${slot.error ? 'Unreadable save' : slot.save ? `${wholeParts([regions[slot.save.state.region].title, esc(slotProgress(slot.save.state)), `<span class="slot-time">${esc(savedWhen(slot.save.savedAt))}</span>`].filter(Boolean).join(' · '))}` : 'Empty slot'}</small><small class="slot-confirm" role="status"></small></div>${slot.id !== 'auto' ? `<button class="small-button" data-action="save-slot" data-value="${slot.id}" ${started ? '' : 'disabled'}${slot.save ? ` data-confirm="Replace?" data-confirm-note="Saving here replaces this journey. Press again to replace it."` : ''}>Save</button>` : ''}<button class="small-button" data-action="load-slot" data-value="${slot.id}" ${slot.save ? '' : 'disabled'}${slot.id !== 'auto' && slot.save && (started || autosaved) ? ` data-confirm="Load?" data-confirm-note="${started ? 'Loading leaves the journey you are on, and the autosave follows this one.' : 'Loading replaces your autosave with this journey.'} Press again to load it."` : ''}>Load</button></div>`).join('')}</div><div class="save-actions"><button class="secondary-button" data-action="export" ${started ? '' : 'disabled'}>${icon('download')} Export</button><label class="secondary-button import-button">${icon('upload')} Import<input type="file" id="import-save" accept=".json,application/json" aria-label="Import a journey save" aria-describedby="import-note"></label></div><p class="settings-note import-note" id="import-note">${started ? 'An imported journey replaces the one you are on. Save it to a slot first to keep it.' : 'An imported journey becomes your autosave.'}</p></div></div>${started ? '<button class="secondary-button settings-rest" data-action="logout">Rest for now</button><button class="text-button new-journey" data-action="new-journey">Start a new journey…</button>' : ''}`,
         true,
       ),
       !wasSettings,
@@ -2005,48 +2654,52 @@ export class Interface {
     this.hints.reset();
     this.setHintsFaded(false);
     const sailing = this.currentState?.region === 'galilee-water';
-    // Rows marked desktop name keys, tabs or a right click that a touch screen does not have.
-    const rows: [string, string, 'desktop'?][] = [
+    // Rows marked desktop name keys, tabs or a right click that a touch screen does not have. A
+    // control named as a pair reads one way under a mouse and the other under a finger.
+    // 'desktop' rows need keys or a mouse; 'frame' rows name the classic frame's own tabs, and
+    // 'compact' rows say where the other layouts keep what those tabs hold.
+    const rows: [string | [string, string], string, ('desktop' | 'frame' | 'compact')?][] = [
       [
-        sailing ? 'Click / tap open water' : 'Click / tap the ground',
+        sailing ? ['Click open water', 'Tap open water'] : ['Click the ground', 'Tap the ground'],
         sailing ? 'Steer to a point' : 'Walk to a place',
       ],
       [
-        'Click / tap the minimap',
+        ['Click the minimap', 'Tap the minimap'],
         sailing
           ? 'Steer to that point; the flag clears when you arrive'
           : 'Walk to that point; the flag clears when you arrive',
       ],
       ['Compass / world map orb', 'Look north / open local destinations'],
-      ['Right-click the compass', 'Look north, east, south or west', 'desktop'],
+      [['Right-click the compass', 'Hold the compass'], 'Look north, east, south or west'],
       ['Run orb beside the map', 'Run or walk; energy refills as you walk'],
       ['Emotes tab', 'Wave, bow, cheer, clap and other gestures'],
-      ['Music tab', 'Replay any score you have heard', 'desktop'],
-      ['Rest tab', 'Save and return to the title', 'desktop'],
+      ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'frame'],
+      ['Rest tab', 'Save and return to the title', 'frame'],
+      ['Settings', 'Music, sound, saved journeys and rest', 'compact'],
       ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
-      ['Enter', 'Say something aloud in the chatbox; Escape returns to the world', 'desktop'],
+      ['Enter', 'Say something aloud; start with red: or wave: to color or move it', 'desktop'],
       [
-        'Click / tap a person or object',
+        ['Click a person or object', 'Tap a person or object'],
         sailing
           ? 'Steer over and interact; names and map destinations work too'
           : 'Walk over and interact; names and map destinations work too',
       ],
-      ['Right-click / hold a world target', 'Choose an action or Examine it'],
+      [['Right-click a world target', 'Hold a world target'], 'Choose an action or Examine it'],
       [
         'World name: Shift+F10 / Menu key',
         'Open Choose Option; ↑ / ↓ selects, Enter confirms, Escape cancels',
         'desktop',
       ],
       [
-        'W A S D / arrow keys',
+        `${(['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join(' ')} / arrow keys`,
         sailing ? 'Steer relative to the camera' : 'Move relative to the camera',
         'desktop',
       ],
-      ['E', 'Interact with a nearby person or place', 'desktop'],
-      ['Middle or right mouse drag / two fingers', 'Rotate the camera'],
-      ['Mouse wheel / pinch / zoom buttons', 'Zoom in or out'],
-      ['Q / rotate buttons', 'Rotate the view'],
-      ['R', 'Reset the camera', 'desktop'],
+      [keyCap('KeyE'), 'Interact with a nearby person or place', 'desktop'],
+      [['Middle or right mouse drag', 'Drag with two fingers'], 'Rotate the camera'],
+      [['Mouse wheel / zoom buttons', 'Pinch / zoom buttons'], 'Zoom in or out'],
+      [[`${keyCap('KeyQ')} / rotate buttons`, 'Rotate buttons'], 'Rotate the view'],
+      [keyCap('KeyR'), 'Reset the camera', 'desktop'],
       ['J / I / M', 'Journal / satchel / map', 'desktop'],
       ['Escape', 'Pause or close a menu', 'desktop'],
     ];
@@ -2055,11 +2708,86 @@ export class Interface {
       this.panelShell(
         'Find your own pace',
         'A LITTLE GUIDANCE',
-        `<p class="panel-lead">Follow the chapter card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn't match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ' class="desktop-only"' : ''}><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
+        `<p class="panel-lead guide-lead">Follow the story card to continue your current story, or wander and explore at your own pace. There is no combat or timer. If a route doesn’t match the clues, your observations stay in the journal and you can try again.</p><dl class="controls-list">${rows.map(([key, value, only]) => `<div${only ? ` class="${only}-only"` : ''}><dt>${typeof key === 'string' ? key : `<span class="pointer-key">${key[0]}</span><span class="touch-key">${key[1]}</span>`}</dt><dd>${value}</dd></div>`).join('')}</dl><p class="content-note">Progress is stored in this browser. Export a save from Settings before clearing browser data or changing devices.</p>`,
       ),
     );
   }
+  /** A scene's reading stops between two lines, and says what is left below it. */
+  private fitScene(): void {
+    const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
+    if (reading) fitReadingFold(reading);
+    this.updateSceneMore();
+  }
+  /**
+   * A short screen can hold a scene's narration and leave its Scripture below the fold of the
+   * reading: say so, as the classic interface marks a list with more below, until it is read.
+   */
+  private updateSceneMore(): void {
+    const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
+    const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
+    if (!reading || !cue) return;
+    const below = moreBelow(reading);
+    const scripture = reading.querySelector('.scene-scripture');
+    const unseen =
+      !!scripture &&
+      scripture.getBoundingClientRect().top > reading.getBoundingClientRect().bottom - 24;
+    cue.hidden = !below;
+    const text = unseen ? 'Scripture below ↓' : 'More below ↓';
+    if (cue.textContent !== text) cue.textContent = text;
+  }
+  /**
+   * A window's reading says when more of it waits below the fold, as a scene's does. A light box
+   * at the foot of a conversation, or answers pinned there, hid the scroll shadow that marked
+   * it, and a journal cut at a quest's buttons said nothing either. The cue keeps to the
+   * window's footer, clear of the reading and of the fold, which measures only the reading.
+   */
+  private updatePanelMore(): void {
+    const body = this.overlay.querySelector<HTMLElement>(':scope > .panel > .panel-body');
+    const footer = body?.parentElement?.querySelector<HTMLElement>(':scope > .panel-footer');
+    if (!body || !footer) return;
+    const below = moreBelow(body);
+    let cue = footer.querySelector<HTMLElement>(':scope > .reading-more');
+    if (!cue) {
+      if (!below) return;
+      cue = document.createElement('div');
+      cue.className = 'reading-more';
+      cue.setAttribute('aria-hidden', 'true');
+      cue.textContent = 'More below ↓';
+      footer.prepend(cue);
+    }
+    cue.hidden = !below;
+  }
   private measureWork(): void {
+    this.fitScene();
+    // The map's destinations stop between two entries rather than through one.
+    const destinations = this.overlay.querySelector<HTMLElement>('.map-destinations');
+    if (destinations) fitRowFold(destinations);
+    // A neighbour's long speech stops between two lines above the answers pinned below it.
+    const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
+    if (speech)
+      fitReadingFold(speech, 60, speech.querySelector<HTMLElement>(':scope > .context-actions'));
+    // A notice shown in the window above its footer takes room from the speech, and gives it
+    // back as it fades, with the window itself no larger or smaller.
+    if (speech !== this.watchedSpeech) {
+      if (this.watchedSpeech) this.workObserver?.unobserve(this.watchedSpeech);
+      if (speech) this.workObserver?.observe(speech);
+      this.watchedSpeech = speech ?? undefined;
+    }
+    this.updatePanelMore();
+    // Each line of a story's dialogue sizes its box afresh; a notice above it keeps clear.
+    const story = this.storyDialogue();
+    if (story !== this.watchedStory) {
+      if (this.watchedStory) this.workObserver?.unobserve(this.watchedStory);
+      if (story) this.workObserver?.observe(story);
+      this.watchedStory = story ?? undefined;
+    }
+    if (story)
+      this.setNoticeClearance(
+        this.root.clientHeight,
+        this.hudReservations
+          .filter(({ node, lower }) => lower && node.offsetHeight > 0)
+          .map(({ node, lower }) => ({ lower, rect: node.getBoundingClientRect() })),
+      );
     layoutDialogueReading(this.overlay);
     const reading = this.sceneControls.hidden
       ? undefined
@@ -2096,17 +2824,47 @@ export class Interface {
       );
     } else this.actions.presentationLayout?.();
   }
-  private decorateConversation(idOrName: string): void {
+  /**
+   * A neighbor's words say where they come from on the line under them, as Simon's do in the
+   * story's own dialogue, rather than in a heading of each region's own style above the speech.
+   */
+  private footProvenance(): void {
+    const surface = this.overlay.querySelector<HTMLElement>('.conversation-context');
+    const source = [
+      ...(surface?.querySelectorAll<HTMLElement>(
+        '.panel-body .eyebrow, .panel-body .caption-source',
+      ) ?? []),
+    ].find((el) => /^original\b/i.test(el.textContent?.trim() ?? ''));
+    if (!surface || !source) return;
+    const text = source
+      .textContent!.split('·')
+      .map((part) => part.trim())
+      // Shouted headings read in sentence case; a line already written so keeps its names.
+      .map((part) => (part === part.toUpperCase() ? part[0] + part.slice(1).toLowerCase() : part))
+      .join(' · ')
+      .replace(/^Original conversation\b/, 'Original dialogue');
+    const foot = document.createElement('div');
+    foot.className =
+      'dialogue-source conversation-source' +
+      (source.classList.contains('caption-source') ? ' caption-source' : '');
+    foot.innerHTML = `${icon('quote')}<span>${esc(text)}</span>`;
+    const home = source.closest('.home-encounter');
+    source.remove();
+    (home ?? surface.querySelector('.panel-body'))?.append(foot);
+  }
+  /** Gives a conversation its chathead; while the traveler answers, the traveler's own. */
+  private decorateConversation(idOrName: string, answering = false): void {
     const person = personIdentity(idOrName);
     const surface = this.overlay.querySelector<HTMLElement>('[role="dialog"]');
     if (!person || !surface) return;
+    this.conversationPartner = person.id;
     surface.dataset.conversationPerson = person.id;
     this.workObserver?.observe(surface);
     this.root.classList.add('conversing');
     this.overlay.classList.add('conversation-overlay');
     if (this.panel === 'context') surface.classList.add('conversation-context');
     const portrait = this.overlay.querySelector('.dialogue-portrait');
-    const art = `<img src="${esc(portraitUrl(person.asset))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
+    const art = `<img src="${esc(answering ? portraitUrl('traveler') : portraitUrl(person.asset, person.id))}" width="192" height="224" alt="" decoding="async" class="speaker-portrait"/>`;
     if (portrait) portrait.innerHTML = art;
     else
       surface
@@ -2121,6 +2879,7 @@ export class Interface {
   }
   toggleObjective(): void {
     this.objectiveExpanded = !this.objectiveExpanded;
+    this.questPlace = undefined;
     this.renderObjective();
     this.pendingQuestReveal =
       this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
@@ -2191,6 +2950,11 @@ export class Interface {
       const planned = this.overlay.querySelector<HTMLElement>('.harbor-test-result');
       if (planned)
         planned.hidden = !!feedback.trim() && planned.textContent?.trim() === feedback.trim();
+      // Words the status line under the title already shows, a spring's tested water, are
+      // said once on the page: the status line changes in place over the controls, and the
+      // result is only announced.
+      const status = this.overlay.querySelector('.work-state')?.textContent?.trim();
+      result.classList.toggle('sr-only', !!feedback.trim() && status === feedback.trim());
       if (!body || focusTaken || !readingUnchanged) return;
       // The temporary empty live region can clamp scrolling or move a browser anchor.
       // Restore the owned position after its text has regained its actual height.
@@ -2230,6 +2994,23 @@ export class Interface {
           '">Work in the world</button>',
       );
   }
+  /** A press that asked "are you sure?" and waits for its second; see `confirmed`. */
+  private armed?: {
+    button: HTMLElement;
+    label: string;
+    note?: HTMLElement | null;
+    at: number;
+    timer: ReturnType<typeof setTimeout>;
+    release: () => void;
+    held: (e: KeyboardEvent) => void;
+  };
+  private static readonly CONFIRM_PAUSE = 400;
+  private static readonly CONFIRM_STAYS = 4000;
+  /** A phone's or browser's Back closes the open window, as Escape does, before it leaves. */
+  private readonly back = new BackCloses(() => {
+    if (this.panel) this.actions.action('close');
+    else this.closeSidePanels();
+  });
   private regionBusy = false;
   private actionPending = false;
   private worldPaused = true;
@@ -2350,8 +3131,8 @@ export class Interface {
           : account === 'nain'
             ? 'At the gate · Transcript'
             : account === 'roof'
-              ? 'Through the Roof · Transcript'
-              : 'Words beside the water',
+              ? 'Through the roof · Transcript'
+              : 'Into the deep · Transcript',
         'THE COMPLETE SCENE TRANSCRIPT',
         account === 'storm'
           ? stormTranscript()
@@ -2396,6 +3177,17 @@ export class Interface {
         true,
       ),
     );
+    // Chosen from within a replay, the library opens at the scene being read, held down, as the
+    // classic quest list keeps its place.
+    const reading = this.overlay.querySelector<HTMLElement>(
+      '.replay-library [aria-current="step"]',
+    );
+    if (reading)
+      requestAnimationFrame(() => {
+        if (!reading.isConnected) return;
+        reading.focus({ preventScroll: true });
+        reading.scrollIntoView({ block: 'center' });
+      });
   }
   diagnostics(data: Diagnostics): void {
     const rows = Object.entries(data)
@@ -2412,7 +3204,7 @@ export class Interface {
         'DIAGNOSTICS · NO TELEMETRY',
         '<p>This snapshot describes this browser and graphics setting. FPS is sampled immediately before opening this panel; it is not a hardware compatibility certification.</p><table class="diagnostics-table">' +
           rows +
-          '</table><h3>Authored assets</h3><p>Placed geometry, enabled geometry, and geometry submitted in the most recent frame. Offscreen objects may be enabled without being drawn.</p><table class="asset-diagnostics"><thead><tr><th>Asset</th><th>Placed</th><th>Enabled</th><th>Drawn</th></tr></thead><tbody>' +
+          '</table><h3>Authored assets</h3><p>Placed geometry, enabled geometry and geometry submitted in the most recent frame. Offscreen objects may be enabled without being drawn.</p><table class="asset-diagnostics"><thead><tr><th>Asset</th><th>Placed</th><th>Enabled</th><th>Drawn</th></tr></thead><tbody>' +
           Object.entries(data.assets)
             .map(
               ([id, a]) =>
@@ -2430,31 +3222,114 @@ export class Interface {
   dialogue(dialogue: Dialogue): void {
     this.show(
       'dialogue',
-      `<section class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker"><div class="dialogue-portrait">${icon(dialogue.provenance === 'Original narration' ? 'leaf' : 'person')}<span>${icon('marker')}</span></div><div class="dialogue-main"><header><div><h2 id="dialogue-speaker">${dialogue.speaker}</h2><p>${dialogue.subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Leave conversation">${icon('close')}</button></header><p class="dialogue-text reveal ${dialogue.provenance === 'Scripture · WEB' ? 'scripture' : ''}">${dialogue.text}</p><div class="dialogue-choices">${dialogue.choices.map((choice, index) => `<button data-action="choice" data-value="${index}" ${requiresWorldEvent(choice.event) ? 'data-world-action' : ''}><span class="choice-index"><span>${index + 1}</span></span>${choice.label}${icon('arrow')}</button>`).join('')}</div><div class="dialogue-source">${icon(dialogue.provenance === 'Scripture · WEB' ? 'scroll' : dialogue.provenance === 'Original narration' ? 'memory' : 'quote')}<span>${dialogue.provenance}${dialogue.reference ? ` <span>·</span> ${dialogue.reference}` : ''}</span></div></div></section>`,
+      `<section class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-speaker">${dialogue.art ? `<div class="dialogue-portrait item-portrait">${itemArtwork(dialogue.art, 'leaf')}</div>` : `<div class="dialogue-portrait">${icon(dialogue.provenance === 'Original narration' ? 'leaf' : 'person')}<span>${icon('marker')}</span></div>`}<div class="dialogue-main"><header><div><h2 id="dialogue-speaker">${dialogue.speaker}</h2><p>${dialogue.subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Leave conversation">${icon('close')}</button></header><p class="dialogue-text reveal ${dialogue.provenance === 'Scripture · WEB' ? 'scripture' : ''}">${dialogue.text}</p><div class="dialogue-choices">${dialogue.choices.map((choice, index) => `<button data-action="choice" data-value="${index}" ${requiresWorldEvent(choice.event) ? 'data-world-action' : ''}><span class="choice-index"><span>${index + 1}</span></span>${this.touch.matches && choice.label === 'Click here to continue' ? 'Tap here to continue' : choice.label}${icon('arrow')}</button>`).join('')}</div><div class="dialogue-source">${icon(dialogue.provenance === 'Scripture · WEB' ? 'scroll' : dialogue.provenance === 'Original narration' ? 'memory' : 'quote')}<span>${dialogue.provenance}${dialogue.reference ? ` <span>·</span> ${dialogue.reference}` : ''}</span></div></div></section>`,
     );
     this.startReveal();
     this.noteInteraction();
-    if (dialogue.provenance !== 'Original narration') this.decorateConversation(dialogue.speaker);
+    const answering = dialogue.speaker === 'Traveler';
+    this.overlay.querySelector('.dialogue-box')?.classList.toggle('traveler-speaks', answering);
+    if (dialogue.provenance !== 'Original narration')
+      this.decorateConversation(
+        answering ? (this.conversationPartner ?? '') : dialogue.speaker,
+        answering,
+      );
   }
-  confirmNew(): void {
+  /** Asked from the title, the footer leads back to it; asked from the saves, a button returns there. */
+  /**
+   * The journey was begun or continued in another tab, and is no longer saved from this one.
+   * The window has no close and no Escape: the one way on from here is to load it again.
+   */
+  elsewhere(): void {
+    this.show(
+      'elsewhere',
+      '<div class="panel-backdrop"></div><section class="panel elsewhere-panel" role="alertdialog" aria-modal="true" aria-labelledby="panel-title" aria-describedby="elsewhere-lead"><header class="panel-header"><div><p class="eyebrow">One journey at a time</p><h2 id="panel-title">Continued in another tab</h2></div></header><div class="panel-body"><p id="elsewhere-lead" class="panel-lead guide-lead">This journey was begun or continued in another tab or window, so nothing more is saved from this one. Carry on there, or load the journey here to go on from where it now stands.</p><div class="confirm-actions"><button class="primary-button" data-action="reload">Load it here</button></div></div></section>',
+    );
+  }
+  /**
+   * A press that would lose a saved journey asks first, where it is: the button names what a
+   * second press will do and the row says what is lost. Looking away, or four seconds, takes
+   * the question back. Says whether this press is the second one.
+   */
+  private confirmed(button: HTMLElement): boolean {
+    const armed = this.armed;
+    if (armed?.button === button) {
+      // Two presses run together are one slip of the hand, not an answer.
+      if (performance.now() - armed.at < Interface.CONFIRM_PAUSE) return false;
+      this.disarm();
+      return true;
+    }
+    this.disarm();
+    const note = button.closest('.save-slot')?.querySelector<HTMLElement>('.slot-confirm');
+    const label = button.textContent ?? '';
+    button.textContent = button.dataset.confirm!;
+    button.classList.add('is-armed');
+    if (note) note.textContent = button.dataset.confirmNote ?? '';
+    const release = () => {
+      if (this.armed?.button === button) this.disarm();
+    };
+    // A key held down presses a button over and over: that is one press, not an answer.
+    const held = (e: KeyboardEvent) => {
+      if (e.repeat) e.preventDefault();
+    };
+    button.addEventListener('blur', release, { once: true });
+    button.addEventListener('keydown', held);
+    this.armed = {
+      button,
+      label,
+      note,
+      at: performance.now(),
+      timer: setTimeout(release, Interface.CONFIRM_STAYS),
+      release,
+      held,
+    };
+    return false;
+  }
+  private disarm(): void {
+    const armed = this.armed;
+    if (!armed) return;
+    this.armed = undefined;
+    clearTimeout(armed.timer);
+    armed.button.removeEventListener('blur', armed.release);
+    armed.button.removeEventListener('keydown', armed.held);
+    armed.button.textContent = armed.label;
+    armed.button.classList.remove('is-armed');
+    if (armed.note) armed.note.textContent = '';
+  }
+  confirmNew(fromTitle = false): void {
     this.show(
       'settings',
       this.panelShell(
         'Begin again?',
         'A NEW JOURNEY',
-        `<p class="panel-lead">Starting again replaces your autosave. Your three manual save slots will stay available. Save or export your current journey first if you want to keep it.</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button><button class="secondary-button" data-action="settings">Back to saves</button></div>`,
+        `<p class="panel-lead guide-lead">Starting again replaces your autosave. Your three manual save slots stay as they are. ${fromTitle ? 'To keep this journey, continue it and save it to a slot first.' : 'Save or export your current journey first if you want to keep it.'}</p><div class="confirm-actions"><button class="primary-button" data-action="confirm-new">Begin a new journey ${icon('arrow')}</button>${fromTitle ? '' : '<button class="secondary-button" data-action="settings">Back to saves</button>'}</div>`,
       ),
     );
+  }
+  /**
+   * Keys 1 to 9, or Space for a lone answer, answer a person met outside the story as they
+   * answer its own dialogue. Says whether an answer was given.
+   */
+  answerConversation(index: number, lone: boolean): boolean {
+    const surface = this.overlay.querySelector('.conversation-context');
+    if (this.panel !== 'context' || !surface) return false;
+    const answers = [...surface.querySelectorAll<HTMLButtonElement>('.context-actions button')];
+    const answer = answers[index];
+    if ((lone && answers.length !== 1) || !answer || answer.disabled) return false;
+    answer.click();
+    return true;
   }
   context(id: string, state: GameState): boolean {
     const view = harborContext(id, state) ?? homeContext(id, state) ?? contextView(id, state);
     if (!view) return false;
     this.noteInteraction();
+    // A person is introduced by who they are, as the story's own dialogue introduces Simon;
+    // a thing or a place by where it stands.
+    const person = personIdentity(id);
     this.show(
       'context',
       this.panelShell(
         esc(view.title),
-        'PEOPLE & PLACES',
+        esc((person && personTitle(person.id)) ?? regions[state.region].title.toUpperCase()),
         (workTarget(state, id)
           ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
             esc(id) +
@@ -2463,6 +3338,23 @@ export class Interface {
       ),
     );
     this.decorateConversation(id);
+    // A person's words with nothing to answer end on the blue line that closes them, as every
+    // reply in the classic chatbox does.
+    const words = this.overlay.querySelector('.conversation-context .panel-body');
+    if (words && !words.querySelector('button'))
+      words.insertAdjacentHTML(
+        'beforeend',
+        `<div class="context-actions"><button data-action="close">${this.touch.matches ? 'Tap' : 'Click'} here to continue</button></div>`,
+      );
+    this.footProvenance();
+    const art = placeArt[id];
+    if (art && !this.overlay.querySelector('.context-portrait'))
+      this.overlay
+        .querySelector('.panel-header')
+        ?.insertAdjacentHTML(
+          'afterbegin',
+          `<div class="context-item-art">${itemArtwork(art)}</div>`,
+        );
     return true;
   }
   private mapSvg(large: boolean, position?: Point, state?: GameState): string {
@@ -2487,6 +3379,9 @@ export class Interface {
       )}${(state ? activeInteractables(state) : allInteractables).map((p) => `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${state?.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${state && p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'map-target' : ''}" cx="${(p.x + 24) * 4}" cy="${(24 - p.z) * 4}" r="${large ? 2.6 : 2}" fill="#f2dfaa" stroke="#665d43" stroke-width="1"/>`).join('')}<g id="${id}" transform="translate(${((position?.x ?? -1) + 24) * 4},${(24 - (position?.z ?? -3)) * 4})"><circle r="5" fill="#233b36" stroke="#e8d390" stroke-width="1.5"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
   }
   dispose(): void {
+    this.back.dispose();
+    this.disarm();
+    for (const release of [...this.holds.splice(0), ...this.itemHolds.splice(0)]) release();
     this.clearQuestNoticeSpace();
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);
     window.removeEventListener('resize', this.onMenuResize);
@@ -2495,15 +3390,22 @@ export class Interface {
     this.root.removeEventListener('keydown', this.onRouteKey);
     if (this.routeCueFrame !== undefined) cancelAnimationFrame(this.routeCueFrame);
     this.toastNode.removeEventListener('animationend', this.onPausedNoticeLayout);
+    this.toastNode.removeEventListener('click', this.onNoticeClick);
+    this.toastNode.removeEventListener('mousedown', this.onNoticePress);
     this.actionScrollObserver.disconnect();
+    this.sideObserver.disconnect();
     this.minimap.dispose();
     this.workObserver?.disconnect();
+    if (this.workFrame !== undefined) cancelAnimationFrame(this.workFrame);
+    this.noticeObserver?.disconnect();
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
     this.root.removeEventListener('click', this.onClick);
     this.root.removeEventListener('change', this.onChange);
     this.root.removeEventListener('input', this.onInput);
     this.root.removeEventListener('pointerdown', this.onPointer);
+    document.removeEventListener('pointerdown', this.onWorldPress, true);
+    document.removeEventListener('focusin', this.onWorldFocus);
     this.interfaceHint.remove();
     this.root.removeEventListener('pointerover', this.onInterfaceHover);
     this.root.removeEventListener('pointerleave', this.onInterfaceHover);

@@ -1,10 +1,12 @@
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem';
 import '@babylonjs/core/Particles/particleSystemComponent';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import { Constants } from '@babylonjs/core/Engines/constants';
 import { Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
@@ -28,10 +30,35 @@ function spriteTexture(scene: Scene): RawTexture {
       data[i] = data[i + 1] = data[i + 2] = 255;
       data[i + 3] = Math.round(255 * a);
     }
-  const texture = RawTexture.CreateRGBATexture(data, size, size, scene, false);
+  // Sampled nearest, so a magnified puff keeps its two hard bands rather than smearing into a
+  // soft blur.
+  const texture = RawTexture.CreateRGBATexture(
+    data,
+    size,
+    size,
+    scene,
+    false,
+    false,
+    Constants.TEXTURE_NEAREST_SAMPLINGMODE,
+  );
   texture.hasAlpha = true;
   texture.name = 'atmosphere-sprite';
   return texture;
+}
+
+/** Puffs a hearth sends up each second: a few solid ones, not a haze of many faint ones. */
+const smokeRate = (low: boolean) => (low ? 1.3 : 1.6);
+
+/** The longest a falling drop may draw, as a share of the shorter side of the view. */
+export const DROP_SPAN = 0.06;
+/**
+ * The scale that keeps a drop of this world length, this far in front of the camera, within the
+ * cap: rain that falls right past a close camera otherwise swells into a long pale shard across
+ * the view instead of a streak. 1 leaves the drop as it is.
+ */
+export function dropScale(length: number, depth: number, focal: number, shorter: number): number {
+  if (!(depth > 0) || !(length > 0) || !(focal > 0)) return 1;
+  return Math.min(1, (DROP_SPAN * shorter * depth) / (focal * length));
 }
 
 const AMBIENT: Record<AmbientParticles, AmbientDefinition> = {
@@ -161,6 +188,8 @@ interface Bird {
 /** One merged, unpickable mesh per flock; vertices are posed on the CPU each frame. */
 class FlockView {
   readonly mesh: Mesh;
+  /** Undrawn spheres that follow each bird, so a right-click can find one on the wing. */
+  readonly targets: Mesh[] = [];
   private birds: Bird[];
   private positions: Float32Array;
   constructor(
@@ -205,6 +234,16 @@ class FlockView {
     this.mesh.isPickable = false;
     this.mesh.alwaysSelectAsActiveMesh = true;
     this.mesh.metadata = { flock: kind };
+    for (let b = 0; b < count; b++) {
+      const target = CreateSphere('flock-target-' + b, { segments: 2, diameter: 1 }, scene);
+      // Children of the flock, so they leave the sky with it under reduced motion.
+      target.parent = this.mesh;
+      target.visibility = 0;
+      target.isPickable = false;
+      target.scaling.setAll(0);
+      target.metadata = { examine: gull ? 'gull' : 'sparrow', clickbox: true };
+      this.targets.push(target);
+    }
   }
   pose(time: number, center: Vector3): void {
     const p = this.positions;
@@ -255,6 +294,10 @@ class FlockView {
       set(2, x + rx * s * 1.6 - fx * s * 0.2, y + lift, z + rz * s * 1.6 - fz * s * 0.2);
       set(3, x - rx * s * 1.6 - fx * s * 0.2, y + lift, z - rz * s * 1.6 - fz * s * 0.2);
       set(4, x, y + s * 0.12, z);
+      // A little wider than the wings, which span 3.2 sizes, so a small bird can be caught.
+      const target = this.targets[i]!;
+      target.position.set(x, y, z);
+      target.scaling.setAll(s * 5);
     });
     this.mesh.updateVerticesData('position', this.positions, false, false);
   }
@@ -295,6 +338,10 @@ export class Atmosphere {
     profile: EnvironmentProfile,
   ) {
     this.profile = profile;
+  }
+  /** The undrawn targets of the birds now in the sky, one around each. */
+  get birdTargets(): readonly Mesh[] {
+    return this.flock && !this.reduced ? this.flock.targets : [];
   }
   /** Built on the first running frame, so region loading never waits on particle effects. */
   private build(): void {
@@ -345,7 +392,31 @@ export class Atmosphere {
     // Scene consumes queued camera input before this callback; pose once for the view it draws.
     this.renderObserver = scene.onBeforeRenderObservable.add(() => {
       if (this.flock && !this.reduced) this.flock.pose(this.time, this.flockCenter);
+      this.keepDropsSmall();
     });
+  }
+  /**
+   * Drops that fall right past the camera shrink to a streak rather than draw as long shards,
+   * and a mote or insect drifting past the lens stays a speck rather than a pale square. None
+   * of these systems has a size gradient, which would restore the size before it is drawn.
+   */
+  private keepDropsSmall(): void {
+    const camera = this.scene.activeCamera;
+    if (!camera || !this.ambient.size) return;
+    const weather = [...this.ambient.values()];
+    const view = camera.getViewMatrix().m,
+      engine = this.scene.getEngine(),
+      height = engine.getRenderHeight(true),
+      shorter = Math.min(engine.getRenderWidth(true), height),
+      focal = (height * Math.abs(camera.getProjectionMatrix().m[5]!)) / 2,
+      sign = this.scene.useRightHandedSystem ? -1 : 1;
+    for (const system of weather)
+      for (const drop of system.particles) {
+        const { x, y, z } = drop.position;
+        const depth = (x * view[2]! + y * view[6]! + z * view[10]! + view[14]!) * sign;
+        // Shrinking only ever narrows a drop as it falls nearer; it is born afresh at full size.
+        drop.size *= dropScale(drop.size * Math.max(1, drop.scale.y), depth, focal, shorter);
+      }
   }
   setProfile(profile: EnvironmentProfile): void {
     this.profile = profile;
@@ -396,20 +467,24 @@ export class Atmosphere {
     s.emitter = at.clone();
     s.minEmitBox = new Vector3(-0.08, 0, -0.08);
     s.maxEmitBox = new Vector3(0.08, 0.1, 0.08);
-    s.color1 = new Color4(0.7, 0.67, 0.59, 0.18);
-    s.color2 = new Color4(0.62, 0.59, 0.52, 0.12);
-    s.colorDead = new Color4(0.8, 0.8, 0.78, 0);
-    s.minSize = 0.12 * scale;
-    s.maxSize = 0.28 * scale;
-    s.minLifeTime = 3;
-    s.maxLifeTime = 5;
-    s.direction1 = new Vector3(0.05, 0.5, 0.02);
-    s.direction2 = new Vector3(0.25, 0.8, 0.12);
-    s.minEmitPower = 0.35;
-    s.maxEmitPower = 0.55;
-    s.emitRate = this.low ? 2 : 4;
-    s.addSizeGradient(0, 0.4);
-    s.addSizeGradient(1, 1.8);
+    // Each puff holds its tone most of the way up and then thins out quickly, and rises fast
+    // enough to clear the one before it: a few separate puffs, not a soft column.
+    const light = new Color4(0.7, 0.67, 0.59, 0.5),
+      dark = new Color4(0.62, 0.59, 0.52, 0.4);
+    s.addColorGradient(0, light, dark);
+    s.addColorGradient(0.62, light, dark);
+    s.addColorGradient(1, new Color4(0.8, 0.8, 0.78, 0));
+    s.minSize = 0.2 * scale;
+    s.maxSize = 0.3 * scale;
+    s.minLifeTime = 2.4;
+    s.maxLifeTime = 3.4;
+    s.direction1 = new Vector3(0.05, 0.8, 0.02);
+    s.direction2 = new Vector3(0.22, 1, 0.12);
+    s.minEmitPower = 0.6;
+    s.maxEmitPower = 0.8;
+    s.emitRate = smokeRate(this.low);
+    s.addSizeGradient(0, 0.5);
+    s.addSizeGradient(1, 1.2);
     s.blendMode = ParticleSystem.BLENDMODE_STANDARD;
     s.preWarmCycles = 80;
     if (!this.reduced) s.start();
@@ -470,7 +545,7 @@ export class Atmosphere {
       } else if (resuming || !system.isStarted()) system.start();
     }
     for (const s of this.smoke) {
-      s.emitRate = low ? 2 : 4;
+      s.emitRate = smokeRate(low);
       if (reduced) {
         s.stop();
         s.reset();

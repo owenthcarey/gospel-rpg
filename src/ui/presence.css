@@ -220,6 +220,11 @@
   .conversation-context .panel-body {
     padding: 14px 16px;
   }
+  /* As in the story's own dialogue box, the close button and the line that continues end the
+     conversation; a third way out at the foot only pushes the source line out of sight. */
+  :root #ui .conversation-context > .panel-footer {
+    display: none;
+  }
 }
 @media (max-height: 540px) and (min-width: 700px) {
   :root #ui.conversing:not(.scene-mode) > .toast {
@@ -268,6 +273,27 @@
 :root #ui .conversation-context {
   container-type: inline-size;
   container-name: conversation-context;
+}
+/* Where the portrait, the name and both controls share one row, the close button keeps the
+   window's top-right corner, as every window's does, with Pause motion just inside it. The
+   row is measured with the wider "Resume motion". A narrower header wraps the motion button
+   beneath, the close button already in the corner. */
+@container conversation-context (min-width: 414px) {
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    order: 1;
+  }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    order: 2;
+  }
+}
+/* Narrower than that, the motion button always stands beneath: the name fills the row beside
+   the portrait and the close button. Left to wrap only when it no longer fit, "Pause motion"
+   kept the row a few pixels short of 414 and "Resume motion" fell beneath it, so pausing a
+   conversation moved its own button and pushed the speech down. */
+@container conversation-context (max-width: 413.98px) {
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    flex-basis: calc(100% - 66px - 44px - 24px);
+  }
 }
 @media (max-width: 699px) {
   @container conversation-context (max-width: 380px) {
@@ -383,8 +409,8 @@
   :root #ui .conversation-context > .panel-header {
     grid-row: 1;
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px max-content;
-    grid-template-areas: 'portrait title close motion';
+    grid-template-columns: 44px minmax(0, 1fr) max-content 44px;
+    grid-template-areas: 'portrait title motion close';
     gap: 6px;
     align-items: center;
     padding-block: 4px;

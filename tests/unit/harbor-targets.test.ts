@@ -134,14 +134,18 @@ describe('physical working-landing targets from original journeys', () => {
       for (const id of ['harbor-plank', 'harbor-nets', 'harbor-jars']) {
         const active = activeInteractables(state).find((p) => p.id === id)!;
         const authored = harborPlaces.find((p) => p.id === id)!;
-        expect({ ...active, x: authored.x, z: authored.z }).toEqual(authored);
+        // Identity is authored; a finished landing only says how it was left.
+        expect({ ...active, x: authored.x, z: authored.z, role: authored.role }).toEqual(authored);
+        expect(active.role).not.toBe(authored.role);
         const work = workTarget(state, id)!;
         expect(work.point).toEqual({ x: active.x, z: active.z });
         expect(work.focus).toEqual({ center: { x: 3.8, z: -13.1 }, radius: 5.4 });
         expect(work.actions).toEqual([]);
       }
       for (const id of ['eliab', 'harbor-entrance', 'harbor-water'])
-        expect(harborPlace(id, state.harbor)).toEqual(harborPlace(id));
+        expect({ ...harborPlace(id, state.harbor), role: harborPlace(id)!.role }).toEqual(
+          harborPlace(id),
+        );
       expect(state).toEqual(before);
     }
     expect(harborPlaces).toEqual(identities);

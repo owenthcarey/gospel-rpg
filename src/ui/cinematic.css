@@ -21,6 +21,10 @@
     radial-gradient(70% 55% at 50% 50%, rgba(8, 13, 10, 0.62), rgba(8, 13, 10, 0.4) 70%),
     linear-gradient(rgba(8, 13, 10, 0.4), transparent 30%, transparent 70%, rgba(8, 13, 10, 0.5));
 }
+/* Replayed somewhere other than the lake it describes, the opening plays over darkness. */
+.cold-open.is-veiled .cold-open-scrim {
+  background: #080d0a;
+}
 /* The HUD and title copy recede while the opening plays (the dialog is modal). */
 .has-cold-open > #ui {
   opacity: 0;

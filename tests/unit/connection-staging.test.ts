@@ -145,6 +145,38 @@ describe('connected-journey exported geometry', () => {
     activity.update(s);
     expect(people.every((p) => !p.isEnabled())).toBe(true);
   });
+  it('turns one of the return company to a traveler who greets them, then back to the others', async () => {
+    const { scene, library } = await setup();
+    const s = homeAt(completedJourney(), 'shore');
+    s.connection.home.reflection = 'remain';
+    const activity = new ConnectionActivity(library, s);
+    activity.settings({ ...DEFAULT_SETTINGS, quality: 'high' });
+    const [greeted, other] = [0, 1].map((i) => scene.getTransformNodeByName('home-company-' + i)!);
+    const home = [greeted!.rotation.y, other!.rotation.y];
+    const turned = (to: number) => Math.cos(greeted!.rotation.y - to);
+    // Left to themselves they stand as they were set.
+    for (let i = 0; i < 20; i++) activity.tick(0.05);
+    expect(greeted!.rotation.y).toBeCloseTo(home[0]!, 5);
+    // Greeted from behind, the one spoken to comes round to the traveler and the other does not.
+    const back = Math.PI + home[0]! + Math.PI;
+    const traveler = {
+      x: greeted!.position.x + Math.sin(back) * 1.5,
+      z: greeted!.position.z + Math.cos(back) * 1.5,
+    };
+    expect(activity.attend('doorway-listener-0', traveler, 4)).toBe(false);
+    expect(activity.attend('home-company-0', traveler, 4)).toBe(true);
+    for (let i = 0; i < 40; i++) activity.tick(0.05);
+    const toTraveler =
+      Math.PI + Math.atan2(traveler.x - greeted!.position.x, traveler.z - greeted!.position.z);
+    expect(turned(toTraveler)).toBeGreaterThan(0.99);
+    expect(turned(home[0]!)).toBeLessThan(-0.9);
+    expect(other!.rotation.y).toBeCloseTo(home[1]!, 5);
+    // The greeting over, they turn back to their company.
+    for (let i = 0; i < 120; i++) activity.tick(0.05);
+    expect(turned(home[0]!)).toBeGreaterThan(0.99);
+    library.dispose();
+    scene.dispose();
+  });
   it('fits marker geometry inside its collision footprint and leaves every return encounter reachable', async () => {
     const { scene, library } = await setup();
     const s = homeAt(completedJourney(), 'shore');

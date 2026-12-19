@@ -80,6 +80,7 @@ function standingWorld(state: GameState) {
     layout,
     grid: grid(state),
     position: { ...state.position },
+    scene: { meshes: [] },
     player: { position: { set: vi.fn() } },
     camera: { target: { copyFrom: vi.fn() } },
     marker: { position: { set: vi.fn() }, setEnabled: vi.fn() },
@@ -228,7 +229,7 @@ describe('the moved handcart after the passage opens', () => {
     expect(closed.campaign.walk.gateOpen).toBe(false);
     expect(grid(closed).walkable({ x: 0, z: 0 })).toBe(false);
     expect(grid(closed).walkable({ x: movedCart.x, z: movedCart.z })).toBe(true);
-    expect(layoutObstacles(closed)).toContainEqual({ x: 0, z: 0, width: 3.4, depth: 1 });
+    expect(layoutObstacles(closed)).toContainEqual({ x: 0, z: 0, width: 3.4, depth: 1.7 });
     expect(grid(earned).walkable({ x: 0, z: 0 })).toBe(true);
     expect(clearLine(grid(earned), { x: 0, z: -2 }, { x: 0, z: 2 })).toBe(true);
     for (const [state, route] of [

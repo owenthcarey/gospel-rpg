@@ -9,7 +9,6 @@ import {
   settled,
   visit,
   dismiss,
-  act,
   exported,
   readableContrast,
 } from '../helpers/connection-browser';
@@ -49,9 +48,12 @@ test('named-person framing survives resize, a failed region load and a return vi
   await capture(page, info.outputPath('conversation-hannah.png'));
   await dismiss(page);
   await expect(canvas).not.toHaveAttribute('data-conversation');
-  await visit(page, 'bakehouse-exit');
   await page.route('**/house.glb', (route) => route.abort());
-  await act(page, 'journey', 'bakehouse-exit');
+  // The door is walked through on arrival; the lanes cannot load, so the traveler stays inside.
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="bakehouse-exit"]').click();
+  await expect(page.locator('#toast')).toBeVisible({ timeout: 60_000 });
+  await settled(page);
   await expect(canvas).toHaveAttribute('data-region', 'bakehouse');
   await expect(canvas).not.toHaveAttribute('data-conversation');
   await page.unroute('**/house.glb');
@@ -128,7 +130,7 @@ test('nearby conversations keep identities, motion pause and camera recovery thr
   expect(errors).toEqual([]);
 });
 
-test('all ten Into the Deep compositions remain complete and readable at desktop, portrait and short landscape sizes', async ({
+test('all ten Into the deep compositions remain complete and readable at desktop, portrait and short landscape sizes', async ({
   page,
 }, info) => {
   test.setTimeout(240_000);
@@ -189,7 +191,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
     const r = box.getBoundingClientRect();
     const name = box.querySelector('h2')!;
     const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
-    const eyebrow = box.querySelector('.panel-header .eyebrow')!.getBoundingClientRect();
+    const eyebrowNode = box.querySelector('.panel-header .eyebrow')!;
+    const eyebrow = eyebrowNode.getBoundingClientRect();
     return {
       bottom: innerHeight - r.bottom,
       left: r.left,
@@ -197,6 +200,8 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
       colour: getComputedStyle(name).color,
       headLeft: head.right <= name.getBoundingClientRect().left,
       nameFirst: name.getBoundingClientRect().top < eyebrow.top,
+      // Under her name, who she is, as the story's own dialogue introduces its speakers.
+      title: getComputedStyle(eyebrowNode).display === 'none' ? '' : eyebrowNode.textContent,
       header: getComputedStyle(box.querySelector('.panel-header')!).backgroundImage,
     };
   });
@@ -204,13 +209,56 @@ test('people met again speak in the same chat dialogue as the story', async ({ p
   // chatbox's place at the lower left, clear of the side tabs.
   expect(layout.header).toBe('none');
   expect(layout.colour).toBe('rgb(128, 0, 0)');
+  expect(layout.title).toBe('Neighbor in the courtyard');
   expect(layout.nameFirst).toBe(true);
   if (!desktop) return;
   expect(Math.abs(layout.bottom)).toBeLessThanOrEqual(1);
   expect(Math.abs(layout.left)).toBeLessThanOrEqual(1);
   expect(layout.tabsClear).toBe(true);
   expect(layout.headLeft).toBe(true);
+  // With nothing to answer, her words end on the dialogue's lone blue line that continues.
+  const onward = panel.locator('.context-actions button');
+  await expect(onward).toHaveCount(1);
+  await expect(onward).toHaveText('Click here to continue');
   await capture(page, info.outputPath('conversation-ruth.png'));
+  await page.keyboard.press('Space');
+  await expect(panel).toBeHidden();
+  // A neighbour's answer is the dialogue's plain blue line on its band, not a brown button.
+  await visit(page, 'amos');
+  await expect(canvas).toHaveAttribute('data-conversation', 'amos');
+  await page.mouse.move(2, 2);
+  const answer = await panel.locator('.context-actions').evaluate((list) => {
+    const s = getComputedStyle(list.querySelector('button')!);
+    return {
+      band: getComputedStyle(list).backgroundColor,
+      count: list.querySelectorAll('button').length,
+      line: [s.backgroundColor, s.boxShadow, s.fontWeight, s.color].join('|'),
+    };
+  });
+  expect(answer).toEqual({
+    band: 'rgb(187, 165, 122)',
+    count: 1,
+    line: 'rgba(0, 0, 0, 0)|none|400|rgb(0, 0, 192)',
+  });
+  // Space and the number keys answer as in the story's dialogue, and the notice an answer
+  // raises has its own row rather than squeezing the speech out of the chatbox.
+  await page.keyboard.press('Space');
+  await expect(panel.locator('.context-actions button')).toHaveCount(2);
+  await expect(page.locator('#toast')).toBeVisible();
+  const fit = await panel.evaluate((box) => {
+    const lead = box.querySelector('.panel-lead')!.getBoundingClientRect();
+    const body = box.querySelector('.panel-body')!.getBoundingClientRect();
+    const toast = box.querySelector('#toast')!.getBoundingClientRect();
+    const head = box.querySelector('.context-portrait')!.getBoundingClientRect();
+    return {
+      speechShown: lead.top >= body.top - 1 && lead.height > 20,
+      besideHead: toast.left >= head.right,
+      underAnswers: toast.top >= body.bottom - 1,
+    };
+  });
+  expect(fit).toEqual({ speechShown: true, besideHead: true, underAnswers: true });
+  await page.keyboard.press('2');
+  await expect(panel.locator('.panel-lead')).toContainText('The outer lane is a little longer');
 });
 
 test('the story dialogue takes the chatbox place, clear of the side tabs', async ({
@@ -269,4 +317,271 @@ test('a phone held wide gives the speech the dialogue’s full width', async ({ 
   expect(layout.choicesLeft).toBe(true);
   expect(layout.text).toBeGreaterThan(layout.frame * 0.85);
   expect(layout.choicesShown).toBeGreaterThanOrEqual(2);
+});
+
+/**
+ * A touch screen keeps the last tap as a hover. Tapping through a conversation once left the
+ * answer drawn next beneath the finger lit as though it were already chosen.
+ */
+test('a phone lights no answer under a finger that has not chosen it', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'Only a touch screen keeps a stale hover.');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+  await visit(page, 'simon');
+  const answer = page.locator('#ui .dialogue-choices button').nth(1);
+  await expect(answer).toBeVisible();
+  await answer.hover();
+  expect(await answer.evaluate((node) => node.matches(':hover'))).toBe(true);
+  const look = await answer.evaluate((node) => ({
+    background: getComputedStyle(node).backgroundColor,
+    text: getComputedStyle(node).color,
+    index: getComputedStyle(node.querySelector('.choice-index')!).color,
+  }));
+  expect(look).toEqual({
+    background: 'rgba(0, 0, 0, 0)',
+    text: 'rgb(0, 0, 0)',
+    index: 'rgb(128, 0, 0)',
+  });
+  // A key still lights the answer it reaches.
+  await page.keyboard.press('ArrowDown');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('#ui .dialogue-choices button')].some(
+          (node) =>
+            node.matches(':focus-visible') &&
+            getComputedStyle(node).backgroundColor === 'rgb(134, 113, 76)',
+        ),
+      ),
+    )
+    .toBe(true);
+});
+
+/**
+ * A chathead is drawn pixel for pixel only at its own size. A transparent border once took four
+ * pixels from it in the desktop frame, and on phones nearest-neighbor scaling broke its one-pixel
+ * outline into dots.
+ */
+test('chatheads are drawn at their own size in the desktop frame and smoothly elsewhere', async ({
+  page,
+  isMobile,
+}) => {
+  const drawn = async () => {
+    const portrait = page.locator('.speaker-portrait');
+    await expect
+      .poll(() => portrait.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(96);
+    return portrait.evaluate((img) => {
+      const rect = img.getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        rendering: getComputedStyle(img).imageRendering,
+      };
+    });
+  };
+  const check = async () => {
+    const head = await drawn();
+    if (isMobile) expect(head.rendering).not.toBe('pixelated');
+    else expect(head).toEqual({ width: 96, height: 112, rendering: 'pixelated' });
+  };
+  await ready(page, newGame());
+  await visit(page, 'simon');
+  await check();
+  // Someone met again speaks in the conversation window, whose head once had a border.
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'ruth');
+  await expect(page.locator('.conversation-context .speaker-portrait')).toBeVisible();
+  await check();
+});
+
+/** A conversation's close button sat left of its Pause motion button, not in the window's corner. */
+test('a conversation keeps its close button in the window’s top-right corner', async ({
+  page,
+  isMobile,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  if (isMobile) await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Close menu', exact: true })).toBeVisible();
+  const corner = await dialog.evaluate((panel) => {
+    const right = (node: Element) => node.getBoundingClientRect().right;
+    const header = [...panel.querySelectorAll('header button')];
+    return {
+      close: Math.round(right(panel.querySelector('[data-action="close"]')!)),
+      rightmost: Math.round(Math.max(...header.map(right))),
+      motion: Math.round(right(panel.querySelector('.conversation-motion')!)),
+    };
+  });
+  expect(corner.close).toBe(corner.rightmost);
+  expect(corner.motion).toBeLessThan(corner.close);
+});
+
+/** On a phone, a neighbour's lone “Tap here to continue” sat at the left of its band. */
+test('a lone prompt to continue stands centred in its band', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const prompt = page.getByRole('button', { name: /here to continue/ });
+  await expect(prompt).toBeVisible();
+  const sides = await prompt.evaluate((button) => {
+    const words = document.createRange();
+    words.selectNodeContents(button);
+    const text = words.getBoundingClientRect(),
+      box = button.getBoundingClientRect();
+    return Math.abs(text.left - box.left - (box.right - text.right));
+  });
+  expect(sides).toBeLessThanOrEqual(2);
+});
+
+/**
+ * The story's narration spoke from the left of the same box in which every person's words stand
+ * centred, kept to 18px when large reading raised a person's to 24, and on a phone its answers
+ * were smaller than a person's.
+ */
+test('a story’s narration reads as every line of the dialogue does', async ({ page }, info) => {
+  const save = await readFile('tests/fixtures/saves/v4-complete-episode.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const text = page.locator('.dialogue-overlay .dialogue-text');
+  await expect(text).toBeVisible();
+  await expect(page.locator('.dialogue-overlay')).not.toHaveClass(/conversation-overlay/);
+  const read = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('.dialogue-main')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('#dialogue-speaker')!);
+      const title = range.getBoundingClientRect();
+      const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+      return {
+        align: style('.dialogue-text').textAlign,
+        // The title's middle against the speech's: off by no more than a pixel.
+        off: Math.abs((title.left + title.right) / 2 - (box.left + box.right) / 2),
+        speech: style('.dialogue-text').fontSize,
+        answer: style('.dialogue-choices button').fontSize,
+      };
+    });
+  if (info.project.name === 'mobile-chromium') {
+    const phone = await read();
+    expect(phone.answer).toBe(phone.speech);
+    return;
+  }
+  expect(await read()).toMatchObject({ align: 'center', speech: '18px' });
+  expect((await read()).off).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  await expect(text).toBeVisible();
+  expect(await read()).toMatchObject({ align: 'center', speech: '24px' });
+});
+
+/**
+ * Away from the classic frame, a notice kept its place over the world while a story's dialogue
+ * box rose beneath it: on a phone it covered the story's title, and on a tablet held upright its
+ * words and answer. The hints' foot also showed beneath the box there.
+ */
+test('a notice stands above a story’s dialogue box, and the hints step away', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The classic frame keeps its notices at the top of the world');
+  const save = await readFile('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const box = page.locator('.dialogue-overlay .dialogue-box');
+  await expect(box).toBeVisible();
+  await expect(page.locator('.dialogue-overlay')).not.toHaveClass(/conversation-overlay/);
+  // The notice is held up as it stands, rather than raced against its own few seconds.
+  await page.evaluate(() => {
+    const toast = document.querySelector<HTMLElement>('#toast')!;
+    toast.querySelector('.toast-text')!.textContent =
+      'Your imported journey is ready. Open Journey recap in the journal to see where you left off.';
+    toast.hidden = false;
+    new MutationObserver(() => {
+      if (toast.hidden) toast.hidden = false;
+    }).observe(toast, { attributes: true, attributeFilter: ['hidden'] });
+  });
+  const gap = () =>
+    page.evaluate(() => {
+      const notice = document.querySelector('#toast')!.getBoundingClientRect();
+      const dialogue = document.querySelector('.dialogue-box')!.getBoundingClientRect();
+      return notice.height > 0 ? dialogue.top - notice.bottom : -Infinity;
+    });
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect.poll(gap).toBeGreaterThanOrEqual(8);
+    await expect(page.locator('.bottom-center')).toBeHidden();
+  }
+  // A longer line makes the box taller; the notice rises with it.
+  await page.evaluate(() => {
+    document.querySelector('.dialogue-text')!.textContent +=
+      ' The boats rest on the sand while the nets dry, and the crowd presses closer to listen.';
+  });
+  await expect.poll(gap).toBeGreaterThanOrEqual(8);
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(page.locator('.bottom-center')).toBeVisible();
+});
+
+/**
+ * On a tablet held wide, a neighbor's window set Pause motion beyond its close button, so the
+ * close button stood second from the corner every other window keeps it in.
+ */
+test('a conversation’s close button keeps the window’s top-right corner', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The touch layouts lay the conversation header out on one row');
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.locator('#nearby-action').click();
+  const header = page.locator('.conversation-context > .panel-header');
+  await expect(header).toBeVisible();
+  const corner = () =>
+    header.evaluate((node) => {
+      const close = node.querySelector('.icon-button')!.getBoundingClientRect();
+      const motion = node.querySelector('.conversation-motion')!.getBoundingClientRect();
+      return {
+        // The close button is the rightmost control, on the header's first row.
+        closeLast: close.left >= motion.right,
+        firstRow:
+          close.top < node.querySelector('.context-portrait')!.getBoundingClientRect().bottom,
+      };
+    });
+  await expect.poll(corner).toEqual({ closeLast: true, firstRow: true });
+  // The wider Resume motion keeps the corner too.
+  await header.locator('.conversation-motion').click();
+  await expect(header.locator('.conversation-motion')).toHaveText('Resume motion');
+  await expect.poll(corner).toEqual({ closeLast: true, firstRow: true });
+  // Held upright, the motion button wraps beneath while the close button keeps the corner.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect
+    .poll(() =>
+      header.evaluate((node) => {
+        const close = node.querySelector('.icon-button')!.getBoundingClientRect();
+        const motion = node.querySelector('.conversation-motion')!.getBoundingClientRect();
+        return motion.top > close.bottom - 4 && close.right > motion.right;
+      }),
+    )
+    .toBe(true);
 });

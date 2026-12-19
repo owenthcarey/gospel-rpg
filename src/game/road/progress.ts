@@ -46,9 +46,6 @@ export function roadJournalIds(r: RoadState): string[] {
 export function recordRoadJournal(next: GameState): void {
   for (const id of roadJournalIds(next.road)) if (!next.journal.includes(id)) next.journal.push(id);
 }
-export function visitPosition(s: GameState, region: Gateway['from']) {
-  return isRoadRegion(region) ? s.road.visited[region] : s.campaign.visited[region];
-}
 export function rememberPosition(
   s: GameState,
   region: Gateway['from'],
@@ -79,7 +76,7 @@ export function roadJourney(next: GameState, gate: Gateway, previous: GameState)
     w.step++;
     w.region = gate.to;
     w.position = { ...gate.arrival };
-    // Arrive together even when the player has an older remembered position in this region.
+    // Arrive together at the gateway's landing spot.
     next.position = { ...gate.arrival };
   }
   recordRoadJournal(next);

@@ -9,7 +9,8 @@ import {
 import { workCommand } from './ui/views/exploration';
 import './ui/connection.css';
 import { displayRegion, isPresenting } from './game/connection/accounts';
-import { routePlan } from './game/connection/routes';
+import { gatewayAsks, routePlan } from './game/connection/routes';
+import { gameKey } from './game/keys';
 import {
   ACCOUNTS,
   HOME_VISITS,
@@ -28,7 +29,7 @@ import { traceWater } from './game/galilee/channel';
 import { checkArrangement } from './game/galilee/arrangement';
 import './ui/galilee.css';
 import { STORY_TRACKS } from './game/campaign/types';
-import { worldAction, actionMotion } from './content/campaign/actions';
+import { worldAction, actionMotion, conversationContinues } from './content/campaign/actions';
 import './ui/styles.css';
 import './ui/episode.css';
 import './ui/campaign.css';
@@ -37,20 +38,29 @@ import './ui/road.css';
 import './ui/exploration.css';
 import './ui/presence.css';
 import './ui/osrs.css';
+import './ui/high-contrast.css';
+import './ui/print.css';
 import { MusicUnlocks } from './audio/unlocks';
 import { emote } from './content/emotes';
 import { heldReturn } from './game/life/objectives';
 import { FRESH_RUN, type RunState } from './game/run';
-import { cueForState, journeyTracks } from './content/audio/cues';
+import { cueForState, journeyTracks, trackPlaces } from './content/audio/cues';
 import { musicTracks, type TrackId } from './content/audio/music';
 import { leavePresentationEvent } from './game/presentation';
 import { parseStoryCommand, requiresWorldView, requiresWorldEvent } from './game/commands';
 import { motionFor, noticeFor } from './content/notices';
-import { dialogueFor, type Dialogue, type Choice } from './content/story';
+import { dialogueFor, travelerSays, type Dialogue, type Choice } from './content/story';
 import { transition } from './game/quest';
+import { gateways } from './content/campaign/places';
 import { newGame, type GameEvent, type GameState, type Settings } from './game/types';
+import { exportName } from './persistence/export-name';
 import { importSave, makeSave, MAX_SAVE_BYTES } from './persistence/schema';
 import { SaveRepository, SLOT_IDS, type SlotId } from './persistence/saves';
+import { JourneyClaim } from './persistence/claim';
+import { StayAwake } from './ui/awake';
+import { savesKeeper } from './persistence/keep';
+import { ToldError, told } from './game/told';
+import { KeptOffline } from './persistence/offline';
 import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
@@ -103,6 +113,11 @@ const regionsSeen = new Set<string>();
 
 const ui = new Interface(document.querySelector('#ui')!, {
   action: (name, value) => {
+    // A journey that has gone on in another tab has one way forward here: loading it again.
+    if (journey.lost) {
+      if (name === 'reload') location.reload();
+      return;
+    }
     if (started || ['begin', 'continue', 'confirm-new', 'load-slot'].includes(name)) audio.unlock();
     if (started && ['journal', 'inventory', 'map', 'settings', 'messages'].includes(name))
       audio.play('page');
@@ -110,6 +125,7 @@ const ui = new Interface(document.querySelector('#ui')!, {
     runAction(() => handleAction(name, value, choice));
   },
   setting: (key, value, preview = false) => {
+    if (journey.lost) return;
     if (preview) {
       if (adjustVolume(key, value)) {
         audio.set(settings);
@@ -140,9 +156,35 @@ const ui = new Interface(document.querySelector('#ui')!, {
   presentationLayout: (id, rect, paused) => world?.setConversation(id, rect, paused),
   voice: (text, level, across) => audio.voice(text, level, across),
   importFile: (file) => {
+    if (journey.lost) return;
     audio.unlock();
     runAction(() => loadFile(file));
   },
+});
+// One autosave is kept on a device. The tab a journey was last begun or continued in keeps
+// it; a tab that held it before stops saving, so its closing cannot write an older journey
+// over the newer one, and says where the journey went.
+/** A save to a slot asks the browser not to clear this site's storage; see `persistence/keep.ts`. */
+const keepSaves = savesKeeper();
+/** A phone's screen is kept from dimming over a reading; see `ui/awake.ts`. */
+const awake = new StayAwake();
+/** The game itself is kept on the device and opens without a connection; see `persistence/offline.ts`. */
+const offline = new KeptOffline();
+/** A while into a journey, the places not yet visited are fetched quietly. */
+const FILL_AFTER = 20_000;
+let fillTimer: ReturnType<typeof setTimeout> | undefined;
+const journey = new JourneyClaim(() => {
+  awake.play(false);
+  menuRequest++;
+  conversation = null;
+  contextId = null;
+  clearWorking();
+  inspectionWork = undefined;
+  audio.pause();
+  ui.setWorldPaused(true);
+  world?.setPaused(true);
+  ui.saveStatus('Not saved here · open in another tab');
+  ui.elsewhere();
 });
 // Interface constructs the root before the connected title announcer is mounted.
 const chapterCard = new ChapterCard(document.querySelector<HTMLElement>('#ui')!);
@@ -156,7 +198,7 @@ function runAction(action: () => Promise<void>): void {
     })
     .catch(reportError);
 }
-async function changeRegion(next: GameState): Promise<void> {
+async function changeRegion(next: GameState, opening = false): Promise<void> {
   if (!world) return;
   const workBefore = working;
   clearWorking();
@@ -167,6 +209,7 @@ async function changeRegion(next: GameState): Promise<void> {
   ui.setBusy(true);
   await veil.cover({
     reduced: settings.reducedMotion,
+    eyebrow: opening ? 'The journey begins' : 'The journey continues',
     title: regions[destination].title,
     line: placeLines[destination],
   });
@@ -207,11 +250,19 @@ function presentArrival(): void {
     { reduced: settings.reducedMotion },
   );
 }
-async function playOpening(): Promise<void> {
+/**
+ * The opening before a first journey, or watched again from Settings (`replay`); `veiled` plays
+ * it over darkness, where the world behind is not the lake it describes.
+ */
+async function playOpening(replay = false, veiled = false): Promise<void> {
   cinematic = true;
   syncPause();
   try {
-    await coldOpen.play(openingCards, OPENING_PROVENANCE, { reduced: settings.reducedMotion });
+    await coldOpen.play(openingCards, OPENING_PROVENANCE, {
+      reduced: settings.reducedMotion,
+      veiled,
+      replay,
+    });
   } finally {
     cinematic = false;
     syncPause();
@@ -223,7 +274,7 @@ async function playOpening(): Promise<void> {
 }
 function reportError(error: unknown): void {
   console.error(error);
-  ui.toast(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+  ui.toast(told(error));
 }
 function clearWorking(): void {
   working = undefined;
@@ -301,7 +352,7 @@ function snapshot(): GameState {
   return current;
 }
 function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
-  if (!started) return Promise.resolve();
+  if (!started || journey.lost) return Promise.resolve();
   const current = snapshot();
   const task = saveQueue
     .catch(() => {})
@@ -316,7 +367,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
       if (notify)
         ui.toast(
           saves.persistent
-            ? 'Your journey has been saved.'
+            ? `Your journey has been saved${slot === 'auto' ? '' : ` to Journey ${slot.at(-1)}`}.`
             : 'Saved for this session. Export a file to keep it.',
         );
     });
@@ -328,7 +379,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
       storageWarned = true;
     }
     console.error('Save failed', error);
-    if (notify) throw new Error('The save could not be written. Try exporting a file instead.');
+    if (notify) throw new ToldError('The save could not be written. Try exporting a file instead.');
   });
 }
 function performInteraction(motion?: ActionMotion, target?: string): void {
@@ -394,6 +445,13 @@ async function apply(event: GameEvent): Promise<void> {
   }
   await enqueueSave();
 }
+/** An ordinary door or road is walked through; see gatewayAsks for the ones that still ask. */
+function walksThrough(id: string): boolean {
+  const current = snapshot();
+  if (!gateways.some((g) => g.id === id && g.from === current.region)) return false;
+  if (gatewayAsks(current, id)) return false;
+  return transition(current, { type: 'journey', gateway: id }) !== current;
+}
 function openDialogue(id: string): void {
   // Physical Galilee tasks open beside the world; conversations retain their reading surface.
   const target = workTarget(snapshot(), id);
@@ -424,7 +482,8 @@ async function showSettings(): Promise<void> {
   pause();
   const request = ++menuRequest;
   const slots = await saves.list();
-  if (request === menuRequest && !disposed) ui.settings(settings, slots, saves.persistent, started);
+  if (request === menuRequest && !disposed)
+    ui.settings(settings, slots, saves.persistent, started, offline.kept);
 }
 async function close(restoreOpener = false): Promise<void> {
   const returnTo = inspectionWork;
@@ -446,12 +505,15 @@ async function close(restoreOpener = false): Promise<void> {
   else if (!restoreOpener || focusLost()) canvas.focus();
 }
 async function begin(saved?: GameState): Promise<void> {
+  journey.claim();
   await saveQueue.catch(() => {});
+  // The journey this one replaces takes its chat lines with it.
+  if (started) ui.clearMessages();
   // The first new journey opens with the cold open; automation and returning players skip it.
   const firstJourney = !saved && !settings.openingSeen && !navigator.webdriver;
   if (firstJourney) await playOpening();
   const next = saved ? structuredClone(saved) : newGame();
-  await changeRegion(next);
+  await changeRegion(next, !saved);
   state = next;
   state.position = state.connection.replay
     ? state.position
@@ -459,6 +521,8 @@ async function begin(saved?: GameState): Promise<void> {
   scenePaused = false;
   ui.setScenePaused(false);
   started = true;
+  awake.play(true);
+  fillTimer ??= setTimeout(() => void offline.fill(), FILL_AFTER);
   conversation = null;
   menuRequest++;
   ui.start();
@@ -466,6 +530,8 @@ async function begin(saved?: GameState): Promise<void> {
   ui.update(state);
   syncPause();
   audio.update(state);
+  // A saved journey has played its own music already; only a new one hears its first track.
+  if (saved) musicUnlocks.know(journeyTracks(state));
   noteMusic();
   audio.set(settings);
   if (isPresenting(state)) ui.focusScene();
@@ -496,11 +562,14 @@ async function updateSetting(key: keyof Settings, value: string | boolean): Prom
   document.documentElement.classList.toggle('reduce-motion', settings.reducedMotion);
   document.documentElement.dataset.textSize = settings.textSize;
   document.documentElement.dataset.quality = settings.quality;
+  document.documentElement.dataset.guidance = settings.guidance ?? 'full';
+  // The status line's opening hint names what can be clicked, so it follows the labels.
+  if (key === 'guidance') ui.update(snapshot());
   await saves.saveSettings(settings);
 }
 async function loadFile(file: File): Promise<void> {
   if (file.size > MAX_SAVE_BYTES)
-    throw new Error('This file is too large. Choose a journey save smaller than 128 KB.');
+    throw new ToldError('This file is too large. Choose a journey save smaller than 128 KB.');
   const save = importSave(await file.text());
   await begin(save.state);
   ui.toast(
@@ -555,6 +624,16 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
                   : event.type === 'galilee-screen'
                     ? 'Screen moved. Check the approach when you are ready.'
                     : (action.notice ?? 'Your work is saved.');
+      }
+      // Taking a supply in hand ends the work here: the next step is wherever it is carried.
+      const done = action.event;
+      const pickedUp =
+        state !== oldState &&
+        done.type === 'galilee-action' &&
+        galileeActions.find((a) => a.id === done.id)?.motion === 'PickUp';
+      if (pickedUp) {
+        await close();
+        return;
       }
       refreshWork();
       if (action.event.type === 'journey') {
@@ -703,9 +782,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (HOME_REFLECTIONS.some((id) => id === value)) {
         await apply({ type: name, choice: value as (typeof HOME_REFLECTIONS)[number] });
         await close();
-        ui.toast(
-          'This part of your journey is remembered. All paths and unfinished stories remain open.',
-        );
+        ui.toast('The way home complete · Your memories are in the journal.');
       }
       break;
     case 'route-resume':
@@ -738,7 +815,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     case 'new-journey':
       pause();
       menuRequest++;
-      ui.confirmNew();
+      ui.confirmNew(!started);
       break;
     case 'confirm-new':
       await begin();
@@ -763,6 +840,9 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (name === 'journal') {
         if (value === 'memories' || value === 'stories')
           ui.journal(snapshot(), value, 'all', 'all');
+        // A finished story's card opens the memories it left, not every story's together.
+        else if (value?.startsWith('memories:'))
+          ui.journal(snapshot(), 'memories', value.slice(9) as JournalFilter, 'all');
         else ui.journal(snapshot());
       }
       if (name === 'transcript') ui.transcript(state, value);
@@ -780,7 +860,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       break;
     case 'replay-opening':
       await close();
-      await playOpening();
+      // Watched again away from Capernaum's shore, the opening's lake is not the place behind it.
+      await playOpening(true, started && state.region !== 'capernaum');
       if (!started) await close();
       break;
     case 'journey-map':
@@ -805,6 +886,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         'all',
       );
       if (name === 'lake-guide') ui.focusCrossing('review');
+      if (name === 'road-guide') ui.focusTrail('review');
       break;
     case 'cancel-navigation':
       if (state.connection.replay) await apply(leavePresentationEvent(state));
@@ -870,6 +952,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       else await showSettings();
       break;
     }
+    case 'music-locked':
+      // A score still ahead answers in the chatbox with where it is first heard.
+      if (value && value in trackPlaces) {
+        audio.play('click');
+        ui.examine(`You have not heard this music yet. It plays ${trackPlaces[value as TrackId]}.`);
+      }
+      break;
     case 'music':
       audio.play('click');
       ui.toggleMusic();
@@ -907,15 +996,16 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const chosenEmote = emote(value);
       if (!chosenEmote) break;
       if (heldReturn(state) || state.episode.carrying) ui.toast('Your hands are full.', 'warning');
-      else if (!world.emote(chosenEmote.clip)) ui.toast("You can't do that right now.", 'warning');
+      else if (!world.emote(chosenEmote.clip)) ui.toast('You can’t do that right now.', 'warning');
       break;
     }
     case 'run-toggle': {
       audio.play('click');
-      const run = world.toggleRun();
-      if (run) {
-        lastRun = run;
-        ui.setRun(run.on, run.energy);
+      const toggled = world.toggleRun();
+      if (toggled) {
+        lastRun = toggled.run;
+        ui.setRun(toggled.run.on, toggled.run.energy);
+        if (toggled.notice) ui.toast(toggled.notice);
       }
       break;
     }
@@ -923,7 +1013,10 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (!chosen) break;
       // The clicked choice is captured before asynchronous work, never looked up in a later dialogue.
       if (chosen.event) await apply(chosen.event);
-      if (chosen.next) openDialogue(chosen.next);
+      if (chosen.next && chosen.say && conversation) {
+        conversation = travelerSays(chosen.label, chosen.next);
+        ui.dialogue(conversation);
+      } else if (chosen.next) openDialogue(chosen.next);
       else if (chosen.close) await close();
       break;
     }
@@ -1007,7 +1100,8 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         if (
           isPresenting(state) ||
           worldAction(value)?.verb === 'Accompany' ||
-          !!(worldAction(value) && actionMotion(worldAction(value)!))
+          (!!(worldAction(value) && actionMotion(worldAction(value)!)) &&
+            !conversationContinues(value, snapshot()))
         )
           await close();
         else if (contextId) ui.context(contextId, snapshot());
@@ -1036,6 +1130,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       )
         await close();
       else if (contextId) ui.context(contextId, snapshot());
+      if (name === 'road-interpret') ui.focusTrail('feedback');
       break;
     }
     case 'road-hint':
@@ -1130,6 +1225,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
     }
     case 'save-slot':
       if (value && SLOT_IDS.includes(value as SlotId)) {
+        void keepSaves();
         await enqueueSave(value as SlotId, true);
         await showSettings();
       }
@@ -1140,7 +1236,11 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         const save = await saves.load(value as SlotId);
         if (save) {
           await begin(save.state);
-          ui.toast('Your saved journey has been restored.');
+          ui.toast(
+            value === 'auto'
+              ? 'Your autosave has been restored.'
+              : `Journey ${value.at(-1)} has been restored.`,
+          );
         }
       }
       break;
@@ -1150,7 +1250,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `the-way-journey-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = exportName();
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       ui.toast('Journey exported. Keep the file somewhere safe.');
@@ -1169,7 +1269,9 @@ const keydown = (event: KeyboardEvent) => {
     event.altKey
   )
     return;
-  const key = event.key.toLowerCase();
+  // Nothing here answers a key once the journey has gone on elsewhere but its one button.
+  if (journey.lost) return;
+  const key = gameKey(event);
   if (key === 'escape') {
     // Cancel an open native picker while retaining its reading menu and selected control.
     if (
@@ -1212,6 +1314,14 @@ const keydown = (event: KeyboardEvent) => {
     runAction(() => handleAction('choice', '0', choice));
     return;
   }
+  // People met outside the story answer to the same keys.
+  if (
+    (/^[1-9]$/.test(key) && ui.answerConversation(Number(key) - 1, false)) ||
+    (key === ' ' && !(event.target instanceof HTMLButtonElement) && ui.answerConversation(0, true))
+  ) {
+    event.preventDefault();
+    return;
+  }
   if (!started || ui.panel === 'welcome' || ui.panel === 'dialogue') return;
   if (
     key === 'enter' &&
@@ -1236,6 +1346,7 @@ const keydown = (event: KeyboardEvent) => {
   }
 };
 const visibility = () => {
+  if (journey.lost) return;
   syncPause();
   if (document.hidden) {
     audio.pause();
@@ -1273,7 +1384,11 @@ async function boot(): Promise<void> {
     interact: (id) =>
       runAction(async () => {
         await apply({ type: 'route-arrive', target: id });
-        openDialogue(id);
+        // The world met them where they actually stand, which a walking companion's saved
+        // place may not be: a route to them is over either way.
+        if (snapshot().connection.route?.target === id) await apply({ type: 'route-cancel' });
+        if (walksThrough(id)) await handleAction('journey', id);
+        else openDialogue(id);
       }),
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),
@@ -1285,6 +1400,7 @@ async function boot(): Promise<void> {
     },
     runState: () => lastRun,
     creatures: (points) => ui.setCreatures(points),
+    people: (points) => ui.setPeople(points),
     calls: (lines) => ui.setCalls(lines),
     frame: (position, labels, heading, nearest, destination, walkTarget, head) => {
       audio.movement(
@@ -1318,6 +1434,7 @@ async function boot(): Promise<void> {
   document.documentElement.classList.toggle('reduce-motion', settings.reducedMotion);
   document.documentElement.dataset.textSize = settings.textSize;
   document.documentElement.dataset.quality = settings.quality;
+  document.documentElement.dataset.guidance = settings.guidance ?? 'full';
   const autosave = await saves.load('auto').catch(() => {
     ui.toast('The autosave could not be read. You can import a backup in Settings.');
     return null;
@@ -1326,10 +1443,14 @@ async function boot(): Promise<void> {
   ui.soundOn = settings.sound;
   ui.welcome(Boolean(autosave), saves.persistent, autosave?.state);
   loading.hidden = true;
+  // The built site carries a worker that keeps the game on the device; the dev server has none.
+  // It starts once the title is up, so that its fetching does not compete with the first load.
+  if (import.meta.env.PROD) void offline.keep();
   let ticks = 0;
   timer = setInterval(() => {
     if (
       !started ||
+      journey.lost ||
       document.hidden ||
       (ui.panel && ui.panel !== 'work') ||
       regionLoading ||
@@ -1347,8 +1468,13 @@ void boot().catch((error) => {
   console.error('Could not start The Way', error);
   world?.dispose();
   world = undefined;
-  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(error instanceof Error ? error.message : 'The village could not be loaded.')}</p><p>Check your connection and use a current browser with WebGL 2 enabled, then try again. Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
-  loading.querySelector('#retry')?.addEventListener('click', () => window.location.reload());
+  // An error written for the player says what to do; any other gets the plain advice.
+  const known = error instanceof ToldError;
+  loading.innerHTML = `<div class="loading-error">${logoMark('loading-mark')}<h1>A pause on the journey</h1><p>${escapeHtml(known ? error.message : 'The village could not be loaded.')}</p><p>${known ? '' : 'Check your connection and use a current browser, then try again. '}Existing saves stay on this device.</p><button class="primary-button" id="retry">Try again</button></div>`;
+  const retry = loading.querySelector<HTMLButtonElement>('#retry');
+  retry?.addEventListener('click', () => window.location.reload());
+  // The only thing to do here: Enter tries again.
+  retry?.focus();
 });
 
 if (import.meta.hot)
@@ -1359,6 +1485,10 @@ if (import.meta.hot)
     world?.dispose();
     audio.dispose();
     saves.close();
+    journey.dispose();
+    awake.dispose();
+    offline.dispose();
+    clearTimeout(fillTimer);
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', keydown);

@@ -11,6 +11,7 @@ import {
   preludeRows,
 } from '../../game/episode/objectives';
 import { SCENE_IDS } from '../../game/episode/types';
+import { trackLabel } from '../../content/campaign/chapters';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
@@ -67,22 +68,26 @@ export function questView(state: GameState): string {
         '"><span class="step-mark">' +
         (row.done ? icon('check') : '') +
         '</span>' +
+        (row.done
+          ? '<span class="sr-only">Done: </span>'
+          : row.id === current
+            ? '<span class="sr-only">Next: </span>'
+            : '') +
         esc(row.label) +
         '</li>',
     ),
     '</ol></div>',
-    '<button class="quest-track" data-action="' +
+    // The same brown button and story selector as every later chapter's card, so the card keeps
+    // its look when Chapter I gives way to the next.
+    '<button class="secondary-button" data-action="' +
       (done ? 'journal' : 'navigate') +
       '" data-value="' +
-      esc(done ? 'memories' : target) +
+      esc(done ? 'memories:' + (village ? 'village' : 'main') : target) +
       '">' +
-      icon(done ? 'journal' : 'compass') +
-      '<span>' +
       (done ? 'Read your memories' : 'Follow the path') +
-      '</span>' +
+      ' ' +
       icon('arrow') +
       '</button>',
-    '<button class="compact-journal text-button" data-action="journal" data-value="stories">Open full journal</button>',
     '<div class="quest-details"><div class="quest-reference">' +
       (village
         ? 'An optional story · Your own pace'
@@ -97,19 +102,21 @@ export function questView(state: GameState): string {
       '<span>' +
       (village ? 'Track the main story' : 'An ordinary morning') +
       '<small>' +
-      (village ? 'Into the Deep' : 'Track Ezra’s optional village story') +
-      '</small>' +
+      (village ? 'Into the deep' : 'Track Ezra’s optional village story') +
+      '</small></span>' +
       icon('arrow') +
       '</button></div>',
+    // The story choice closes the card, beside the steps toggle, open or closed.
+    '<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>',
   ].join('');
 }
 export function episodeSummary(state: GameState): string {
   const e = state.episode;
   return (
-    '<section class="episode-summary" aria-label="Into the Deep">' +
+    '<section class="episode-summary" aria-label="Into the deep">' +
     '<div class="episode-summary-heading"><span class="chapter-icon">' +
     icon('compass') +
-    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the Deep</h3></div><span class="status-pill">' +
+    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the deep</h3></div><span class="status-pill">' +
     (e.stage === 'complete'
       ? 'Complete'
       : e.stage === 'witnessing'
@@ -148,7 +155,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<div class="story-actions"><button class="secondary-button" data-action="track-story" data-value="main">' +
     icon('compass') +
-    (state.tracking === 'main' ? 'Main story tracked' : 'Track main story') +
+    trackLabel(state, 'main') +
     '</button>' +
     (state.region === 'capernaum' && e.stage !== 'complete'
       ? '<button class="secondary-button" data-action="travel" data-value="' +
@@ -159,7 +166,7 @@ export function episodeSummary(state: GameState): string {
       : '') +
     '<button class="secondary-button" data-action="transcript" data-value="lake">' +
     icon('journal') +
-    'Read the Gospel scenes</button></div></section>'
+    'Read Into the deep transcript</button></div></section>'
   );
 }
 export function sceneControls(state: GameState, paused: boolean): string {
@@ -168,7 +175,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
   return gospelControls(
     {
       ...b,
-      chapter: 'Into the Deep',
+      chapter: 'Into the deep',
       index: SCENE_IDS.indexOf(b.id),
       total: SCENE_IDS.length,
       captions: b.captions.map((c) => ({
@@ -179,7 +186,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
       description: b.journal.text,
       noticeLabel: 'Pause and notice',
       nextAction: 'scene-next',
-      returnLabel: 'Return to village',
+      returnLabel: 'Return to the shore',
     },
     paused,
     state.connection.replay?.account,
@@ -187,7 +194,7 @@ export function sceneControls(state: GameState, paused: boolean): string {
 }
 export function transcriptView(state: GameState): string {
   return (
-    '<p class="panel-lead">The account of the catch and calling, with the same scripture and original narration used in the lake scenes. Your traveler remains a shore-side witness. Reading this transcript does not advance the episode.</p>' +
+    '<p class="panel-lead">The account of the catch and calling, with the same Scripture and original narration as the scenes by the lake. Your traveler watches from the shore. Reading the transcript leaves your place in the account as it is.</p>' +
     '<a class="source-link" href="' +
     SCRIPTURE_SOURCE.url +
     '" target="_blank" rel="noopener noreferrer">Luke 5:1–11 · World English Bible ' +
@@ -214,12 +221,13 @@ export function transcriptView(state: GameState): string {
                 ' · ' +
                 esc(caption.provenance) +
                 (caption.reference ? ' · ' + esc(caption.reference) : '') +
-                '</p><p>' +
-                esc(caption.text) +
-                '</p>',
+                // Scripture is quoted apart from the narration, as in the other transcripts.
+                (caption.provenance === 'Scripture · WEB'
+                  ? '</p><blockquote>' + esc(caption.text) + '</blockquote>'
+                  : '</p><p>' + esc(caption.text) + '</p>'),
             )
             .join('') +
-          '<p class="transcript-notice">' +
+          '<p>' +
           esc(beat.observation) +
           '</p></article>',
       )
@@ -229,17 +237,13 @@ export function transcriptView(state: GameState): string {
 }
 export function sceneSummaryView(state: GameState): string {
   return (
-    '<p class="panel-lead">Finish the lake presentation at your own pace. This action records the remaining scenes and returns your traveler to the village aftermath.</p>' +
-    '<div class="summary-account"><p class="caption-source">Original narration · Summary of Luke 5:1–11</p>' +
-    '<p>Jesus taught from Simon’s boat, then asked him to put out into the deep and lower the nets. After a night without a catch, Simon answered that he would do so at Jesus’ word.</p>' +
-    '<p>The catch was so great that the net began to break. Their partners came to help, and both boats filled. Simon responded in astonishment. Jesus told him not to be afraid and spoke of his calling.</p>' +
-    '<p>When they brought their boats to land, they left everything and followed him. Your imagined traveler now returns to the shore, where there is time to help, speak with neighbors, and reflect.</p></div>' +
-    '<p>The complete words and scene narration remain available in <strong>Read all scenes</strong>.</p>' +
-    '<div class="story-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
+    '<p class="caption-source">Original summary of Luke 5:1–11</p>' +
+    '<p class="panel-lead">Jesus teaches from Simon’s boat, then asks him to put out into the deep and let down the nets. After a night without a catch, Simon answers that he will do so at Jesus’ word. The catch is so great that the net begins to break; their partners come to help, and both boats fill. Simon responds in astonishment, and Jesus tells him not to be afraid and speaks of his calling. When they bring their boats to land, they leave everything and follow him.</p>' +
+    '<p>All ten scenes and the complete transcript can be read in the journal. Return to the shore, where there is time to help, speak with neighbors and reflect.</p>' +
+    '<div class="gate-actions"><button class="primary-button" data-action="scene-skip" data-value="' +
     esc(state.episode.checkpoint ?? '') +
     '">Return to the aftermath ' +
     icon('arrow') +
-    '</button>' +
-    '<button class="secondary-button" data-action="close">Keep reading this scene</button></div>'
+    '</button></div>'
   );
 }

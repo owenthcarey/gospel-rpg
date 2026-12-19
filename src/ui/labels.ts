@@ -44,12 +44,42 @@ export function measureLabels(
   }
 }
 
+/** Whether any shown name stands under a remark other than its own. */
+export function remarksCross(
+  placed: readonly ScreenLabel[],
+  sized: readonly SizedLabel[],
+  remarks: Iterable<LabelBox & { owner?: string }>,
+): boolean {
+  const boxes = [...remarks];
+  if (!boxes.length) return false;
+  return placed.some((label, index) => {
+    const size = sized[index];
+    if (!label.visible || !size) return false;
+    const box = {
+      left: label.x - size.width / 2,
+      right: label.x + size.width / 2,
+      top: label.y - size.height,
+      bottom: label.y,
+    };
+    return boxes.some((remark) => remark.owner !== label.id && overlaps(box, remark));
+  });
+}
+
 /** Keep names near their projection; blocked names remain available on the map. */
 export function arrangeLabels(
   labels: readonly SizedLabel[],
   reserved: readonly LabelBox[],
   width: number,
   height: number,
+  /** Space kept clear where a name can go elsewhere, but given up before the name is lost. */
+  preferClear: readonly LabelBox[] = [],
+  /**
+   * Space a name never crosses, such as a line said aloud: a name with nowhere else to go waits
+   * hidden until the line fades rather than writing over it. A focused name only prefers it
+   * clear, as it does preferClear, so keyboard focus is never lost to a passing line. A line's
+   * owner, the name it is said above, keeps its place beneath it.
+   */
+  giveWay: readonly (LabelBox & { owner?: string })[] = [],
 ): ScreenLabel[] {
   const occupied = [...reserved],
     result = new Map<string, ScreenLabel>();
@@ -59,22 +89,24 @@ export function arrangeLabels(
     let placement: ScreenLabel = { ...label, visible: false };
     if (label.visible) {
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
-      const place = (y: number): boolean => {
-        const box = {
-          left: x - label.width / 2,
-          right: x + label.width / 2,
-          top: y - label.height,
-          bottom: y,
+      const fit = (avoid: readonly LabelBox[]): boolean => {
+        const blocked = [...occupied, ...avoid];
+        const place = (y: number, below = false): boolean => {
+          const box = {
+            left: x - label.width / 2,
+            right: x + label.width / 2,
+            top: y - label.height,
+            bottom: y,
+          };
+          if (box.top < 8 || box.bottom > height - 8 || blocked.some((r) => overlaps(r, box)))
+            return false;
+          placement = { id: label.id, x, y, visible: true, ...(below ? { below } : {}) };
+          occupied.push(box);
+          return true;
         };
-        if (box.top < 8 || box.bottom > height - 8 || occupied.some((r) => overlaps(r, box)))
-          return false;
-        placement = { id: label.id, x, y, visible: true };
-        occupied.push(box);
-        return true;
-      };
-      // Preserve the usual placements before fitting a measured gap between occupied edges.
-      if (![0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) {
-        const edges = occupied
+        // Preserve the usual placements before fitting a measured gap between occupied edges.
+        if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
+        const edges = blocked
           .filter((r) => x - label.width / 2 < r.right + 5 && x + label.width / 2 > r.left - 5)
           .flatMap((r) => [r.bottom + label.height + 5, r.top - 5])
           // A new notice can cover the label just restored by Examine. Give only
@@ -83,10 +115,143 @@ export function arrangeLabels(
         for (const y of [...new Set(edges)].sort(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
-          if (place(y)) break;
-      }
+          if (place(y)) return true;
+        // A name kept off the traveler, with no room over the head, stands under the feet,
+        // pointing up at the spot where the traveler stands, rather than across the body.
+        for (const r of preferClear)
+          if (
+            avoid.includes(r) &&
+            x - label.width / 2 < r.right + 5 &&
+            x + label.width / 2 > r.left - 5 &&
+            place(r.bottom + 6 + label.height, true)
+          )
+            return true;
+        // With no room over the head, a person's name stands at the feet, pointing up at them.
+        return body.length > 0 && place(label.feet! + 6 + label.height, true);
+      };
+      // A person's own figure, from the crown (about 1.8 m of the 2.18 m point) to the feet,
+      // which their name and arrow would hide from the very tap that finds them.
+      const tall = label.feet === undefined ? 0 : label.feet - label.y,
+        body: LabelBox[] =
+          tall > 8
+            ? [
+                {
+                  left: label.x - tall * 0.12,
+                  right: label.x + tall * 0.12,
+                  top: label.y + tall * 0.17,
+                  bottom: label.feet!,
+                },
+              ]
+            : [];
+      const lines = giveWay.filter(({ owner }) => owner !== label.id),
+        kept = label.focused ? [] : lines,
+        preferred = [...body, ...(label.focused ? [...preferClear, ...lines] : preferClear)];
+      if (!fit([...kept, ...preferred]) && preferred.length) fit(kept);
     }
     result.set(label.id, placement);
   }
   return labels.map((label) => result.get(label.id)!);
+}
+
+/**
+ * The traveler's head and shoulders on the page, kept clear of names, so a name that stands
+ * where the traveler stands (an exit just arrived through, a person close behind) steps up
+ * over the head instead of lying across the body. `head` is the point 2.18 m up, where the
+ * traveler's own speech hangs; nothing is kept while either end is off the page. Pass it as
+ * `arrangeLabels`' preferClear: a name with no room over the head stands under the feet, and
+ * one with nowhere else to go still shows over the traveler.
+ */
+export function travelerClearance(head?: { x: number; y: number; feet?: number }): LabelBox[] {
+  if (!head || head.feet === undefined) return [];
+  const tall = head.feet - head.y;
+  if (!(tall > 8)) return [];
+  const half = tall * 0.12;
+  // From the crown, about 1.8 m up, down to the feet: a name moved off the face goes over the
+  // head, not across the waist.
+  return [
+    { left: head.x - half, right: head.x + half, top: head.y + tall * 0.17, bottom: head.feet },
+  ];
+}
+
+/**
+ * Where to centre an overhead line, of the given width with its foot at `bottom`, so that it
+ * stays clear of the interface: a line that would run under a panel steps sideways to the near
+ * side of it, and stays on screen. A line with nowhere clear to go keeps its place.
+ */
+export function sidestep(
+  x: number,
+  bottom: number,
+  size: { width: number; height: number },
+  reserved: readonly LabelBox[],
+  width: number,
+  gap = 6,
+): number {
+  const half = size.width / 2;
+  const box = (at: number): LabelBox => ({
+    left: at - half,
+    right: at + half,
+    top: bottom - size.height,
+    bottom,
+  });
+  const onScreen = (at: number) => Math.min(Math.max(at, half + gap), width - half - gap);
+  const start = onScreen(x);
+  if (!reserved.some((r) => overlaps(box(start), r))) return start;
+  const tries = reserved
+    .flatMap((r) => [r.right + gap + half, r.left - gap - half])
+    .map(onScreen)
+    .filter((at) => !reserved.some((r) => overlaps(box(at), r)))
+    .sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
+  return tries[0] ?? start;
+}
+
+/**
+ * The box each shown name stands in. A name's point is the foot of its box wherever it has been
+ * placed: one set under a person's feet is placed by its foot as well, the whole of it below
+ * them, and only its arrow is turned.
+ */
+export function nameBoxes(
+  placed: readonly ScreenLabel[],
+  sized: readonly { id: string; width: number; height: number }[],
+): LabelBox[] {
+  return placed.flatMap((label) => {
+    const size = label.visible ? sized.find(({ id }) => id === label.id) : undefined;
+    return size
+      ? [
+          {
+            left: label.x - size.width / 2,
+            right: label.x + size.width / 2,
+            top: label.y - size.height,
+            bottom: label.y,
+          },
+        ]
+      : [];
+  });
+}
+
+/**
+ * Where the foot of an overhead word goes so that it crosses none of the names on screen: it
+ * is centred on `x`, about seven pixels a letter wide and a line high, and is lifted over
+ * each name it would otherwise be written across.
+ */
+export function clearOfNames(
+  word: { text: string; x: number; y: number },
+  names: readonly LabelBox[],
+  letter = 7,
+  line = 14,
+): number {
+  const half = (word.text.length * letter) / 2;
+  let y = word.y;
+  // Lifting it over one name may bring it against another, so look again each time.
+  for (let tries = 0; tries < names.length; tries++) {
+    const under = names.find(
+      (name) =>
+        name.left < word.x + half &&
+        name.right > word.x - half &&
+        name.top < y &&
+        name.bottom > y - line,
+    );
+    if (!under) break;
+    y = under.top - 2;
+  }
+  return y;
 }

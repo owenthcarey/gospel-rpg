@@ -95,9 +95,13 @@ export function coastLayer(region: string, frame: MapFrame): string {
 const PIER = { width: 2.1, depth: 2.15 };
 
 /** Landing stages, trees and rocks, in their places and to their sizes. */
-export function sceneryLayer(decor: readonly Decor[], frame: MapFrame): string {
+export function sceneryLayer(all: readonly Decor[], frame: MapFrame): string {
   const x = (v: number) => r((v - frame.min) * frame.scale),
     y = (v: number) => r((frame.max - v) * frame.scale);
+  // Scenery standing well beyond the walkable ground, there to frame the view, stays off the
+  // map; what stands at its edge still shows, as the edge of a canopy would.
+  const near = (v: number) => v >= frame.min - SCENERY_MARGIN && v <= frame.max + SCENERY_MARGIN;
+  const decor = all.filter((d) => near(d.x) && near(d.z));
   // Planks laid across the stage, as a pier's are on Capernaum's shore.
   const piers = decor
     .filter((d) => d.asset === 'landing_pier')
@@ -155,3 +159,5 @@ export function builtObstacles(
 }
 
 const r = (v: number) => Math.round(v * 100) / 100;
+/** Metres beyond the map's frame within which scenery is still drawn. */
+const SCENERY_MARGIN = 2;

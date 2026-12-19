@@ -240,7 +240,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue', 'wood_brace', 'cart_handle', 'mat_flat',
+           'thread_clue', 'wood_brace', 'cart_handle', 'handcart', 'mat_flat',
            'resting_mat')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
@@ -2022,6 +2022,83 @@ def cart_handle():
     pole('handle_stretcher', (-.36, .3, -.006), (.36, .3, -.006), .024, 'cart_ash_shade', 6, 1)
 
 
+# The handcart stands across the lanes' passage and is set aside beside the wall once its handle
+# is fitted: its bed runs along y, front (where the handle fits) toward -y, within CART_REACH of
+# its middle along y and CART_WIDTH across x, so the place laid for it still holds it.
+CART_REACH = .95
+CART_WIDTH = .8
+CART_WHEEL = .4
+
+
+def cart_wheel(x, rng):
+    """A cart wheel: a rim of twelve felloes, six spokes and a hub, its axle along x."""
+    rim, inner, half = CART_WHEEL, CART_WHEEL - .065, .035
+    n = 12
+    verts, faces = [], []
+    for k in range(n):
+        a = k * math.tau / n + rng.uniform(-.01, .01)
+        for r in (rim, inner):
+            for dx in (-half, half):
+                verts.append((x + dx, math.cos(a) * r, CART_WHEEL + math.sin(a) * r))
+    for k in range(n):
+        o, q = 4 * k, 4 * ((k + 1) % n)
+        faces += [(o, o + 1, q + 1, q), (o + 2, q + 2, q + 3, o + 3), (o, q, q + 2, o + 2),
+                  (o + 1, o + 3, q + 3, q + 1)]
+    mesh('cart_wheel_rim', verts, faces, 'cart_ash_shade')
+    for k in range(6):
+        a = k * math.tau / 6 + .26
+        beam('cart_wheel_spoke', (x, math.cos(a) * .07, CART_WHEEL + math.sin(a) * .07),
+             (x, math.cos(a) * (inner + .01), CART_WHEEL + math.sin(a) * (inner + .01)), .022, 'cart_ash', 5, .8)
+    hub = kit_common.cone('cart_wheel_hub', (x, 0, CART_WHEEL), .085, .07, .2, 'brace_wood_shade', 8)
+    hub.rotation_euler = (0, math.pi / 2, 0)
+    cap = kit_common.cone('cart_wheel_pin', (x + math.copysign(.11, x), 0, CART_WHEEL), .035, .03, .04,
+                          'cart_iron', 6)
+    cap.rotation_euler = (0, math.pi / 2, 0)
+
+
+def handcart():
+    """A two-wheeled handcart with its handle taken off: a bed of planks on two long bearers, low
+    plank sides held by stakes, an axle under the middle on spoked wheels, and the bearers' front
+    ends bound with iron and pierced, the sockets the borrowed handle's shafts fit. Without its
+    handle it rests level on a pair of short legs at the front."""
+    rng = random.Random(6203)
+    bed_top, half_x, back = .64, .46, .8
+    front = -.8
+    # Two bearers under the bed, running on forward past it as the handle's sockets.
+    for x in (-.34, .34):
+        box('cart_bearer', (x, (back + front - .12) / 2, bed_top - .09), (.08, back - front + .12, .1), 'brace_wood_shade',
+            .01)
+        box('cart_socket', (x, front - .06, bed_top - .09), (.1, .1, .12), 'cart_iron', .008)
+        hole = [(x + math.cos(k * math.tau / 6) * .016, front - .06 + math.sin(k * math.tau / 6) * .016,
+                 bed_top - .028) for k in range(6)]
+        mesh('cart_socket_hole', hole, [tuple(range(6))], 'crate_dark')
+        # The legs it rests on while the handle is away, splayed a little forward.
+        beam('cart_leg', (x, front + .1, bed_top - .14), (x * 1.08, front + .04, 0), .03, 'brace_wood_shade', 5, .85)
+    # The bed: five planks laid lengthwise, each its own shade and a little uneven at the ends.
+    planks = 5
+    for k in range(planks):
+        x0 = -half_x + 2 * half_x * k / planks
+        x1 = x0 + 2 * half_x / planks - .012
+        box('cart_plank', ((x0 + x1) / 2, (back + front) / 2 + rng.uniform(-.015, .015), bed_top - .025),
+            (x1 - x0, back - front + rng.uniform(-.02, .01), .05), 'cart_ash' if k % 2 else 'brace_wood', .004)
+    # Low sides of two boards each, and a lower board at either end.
+    for side in (-1, 1):
+        x = side * (half_x + .02)
+        for z, mat in ((bed_top + .07, 'cart_ash_shade'), (bed_top + .2, 'cart_ash')):
+            box('cart_side_board', (x, (back + front) / 2, z), (.035, back - front, .11), mat, .006)
+        for y in (front + .06, 0, back - .06):
+            box('cart_stake', (x + side * .03, y, bed_top + .1), (.045, .055, .36), 'brace_wood_shade', .006)
+    for y, height in ((front + .015, .11), (back - .015, .11)):
+        box('cart_end_board', (0, y, bed_top + .07), (2 * half_x, .03, height), 'cart_ash_shade', .006)
+    # The axle and its wheels.
+    beam('cart_axle', (-CART_WIDTH + .1, 0, CART_WHEEL), (CART_WIDTH - .1, 0, CART_WHEEL), .035, 'brace_end', 6, 1)
+    for x in (-CART_WIDTH + .14, CART_WIDTH - .14):
+        cart_wheel(x, rng)
+        # Blocks between bed and axle.
+        box('cart_axle_block', (x * .55, 0, (CART_WHEEL + bed_top - .14) / 2), (.08, .14, bed_top - .14 - CART_WHEEL + .04),
+            'brace_wood_shade')
+
+
 # The mat the paralysed man is let down on: its poles where the first one's were, and its corners
 # where the scene ties the ropes, (+-.5, +-1).
 PALLET_POLE = .5
@@ -2969,6 +3046,8 @@ def build():
         kit_common.export_static('wood_brace', str(OUT), report=shaded, strength=.34)
         cart_handle()
         kit_common.export_static('cart_handle', str(OUT), report=shaded, strength=.34)
+        handcart()
+        kit_common.export_static('handcart', str(OUT), report=shaded, strength=.34)
         mat_flat()
         kit_common.export_static('mat_flat', str(OUT), report=shaded, strength=.3)
         resting_mat()

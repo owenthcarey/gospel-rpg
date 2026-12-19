@@ -385,3 +385,21 @@ describe('The reed landing stands among its reeds', () => {
     expect(explorationAssets('reed-landing')).toContain('reed_bank');
   });
 });
+
+// The islet's split rock and the reed bank only examined as a bare Rock and reeds, while the
+// landmarks Joel remembers stood as invisible points beside them.
+describe('the landmarks on open water', () => {
+  it('answer for themselves when the rock or reeds are chosen', () => {
+    const decor = lakeLayouts['galilee-water'].decor;
+    for (const [asset, id] of [
+      ['split_rock', 'lake-split-rock'],
+      ['reed_bank', 'lake-reeds'],
+    ] as const) {
+      const linked = decor.filter((p) => p.asset === asset && p.interactionId === id);
+      expect(linked, id).toHaveLength(1);
+      const place = lakePlaces['galilee-water'].find((p) => p.id === id)!;
+      expect(place.verb).toBe('Study');
+      expect(Math.hypot(place.x - linked[0]!.x, place.z - linked[0]!.z)).toBeLessThan(6);
+    }
+  });
+});

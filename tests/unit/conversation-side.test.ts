@@ -6,8 +6,11 @@ import { Scene } from '@babylonjs/core/scene';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { FOREGROUND_SHARE, ScenerySightline } from '../../src/scene/environment/occlusion';
 import {
+  BYSTANDER_TURN,
+  CONVERSATION_FRONT_ANGLE,
   CONVERSATION_SIDE_ANGLE,
   conversationAlpha,
+  pastBystanders,
 } from '../../src/scene/presentation/conversation';
 
 /** The angle between the camera's look and the line between the two, from 0 to a right angle. */
@@ -29,9 +32,9 @@ describe('The conversation camera', () => {
   });
 
   it('turns the least it can when one would stand in front of the other', () => {
-    // From every side, standing in line with the camera or nearly so.
+    // From every side, the traveler standing in line with the camera beyond Leah, or nearly so.
     for (let alpha = -Math.PI; alpha < Math.PI; alpha += 0.37)
-      for (const skew of [0, 0.15, -0.3, Math.PI, Math.PI - 0.2]) {
+      for (const skew of [0, 0.15, -0.3]) {
         const traveler = leah.add(
           new Vector3(Math.cos(alpha + skew), 0, Math.sin(alpha + skew)).scale(1.1),
         );
@@ -44,13 +47,32 @@ describe('The conversation camera', () => {
       }
   });
 
+  /** Leah, nearer the camera than the traveler she spoke to, was framed from behind. */
+  it('never frames the speaker from behind, turning the least it can to see her face', () => {
+    for (let alpha = -Math.PI; alpha < Math.PI; alpha += 0.37)
+      for (const skew of [Math.PI, Math.PI - 0.2, Math.PI + 0.5, 2]) {
+        const traveler = leah.add(
+          new Vector3(Math.cos(alpha + skew), 0, Math.sin(alpha + skew)).scale(1.1),
+        );
+        const turned = conversationAlpha(alpha, leah, traveler);
+        const facing = Math.atan2(traveler.z - leah.z, traveler.x - leah.x);
+        const round = Math.abs(wrap(turned - facing));
+        expect(round).toBeCloseTo(CONVERSATION_FRONT_ANGLE, 6);
+        // From the side the camera was already on, and no further than to the speaker's profile.
+        expect(Math.abs(wrap(turned - alpha))).toBeCloseTo(
+          Math.abs(wrap(alpha - facing)) - CONVERSATION_FRONT_ANGLE,
+          6,
+        );
+      }
+  });
+
   it('leaves the view alone for people standing in the same place', () => {
     expect(conversationAlpha(0.7, leah, leah.add(new Vector3(0.1, 0, 0.1)))).toBe(0.7);
   });
 
   it('is the orbit every conversation is framed from', () => {
     const source = readFileSync('src/scene/presentation/conversation.ts', 'utf8');
-    expect(source).toContain('conversationAlpha(this.bookmark.alpha, a, b),');
+    expect(source).toContain('const from = conversationAlpha(this.bookmark.alpha, a, b);');
   });
 });
 
@@ -95,5 +117,59 @@ describe('Leaves in the near corners of a conversation shot', () => {
     expect(source).toMatch(
       /participants\s*\?[^:]*\|\|\s*\(o\.kind === 'foliage' &&\s*this\.scenerySightline\.foreground\(/,
     );
+  });
+});
+
+describe('A neighbour sitting across a conversation shot', () => {
+  const speaker = new Vector3(0, 0, 0),
+    traveler = new Vector3(1.4, 0, 0);
+  // The camera orbits the pair at a fixed height and distance.
+  const eyeAt = (alpha: number) => new Vector3(0.7 + Math.cos(alpha) * 7, 5, Math.sin(alpha) * 7);
+  const between = (alpha: number, t: number) =>
+    speaker.add(eyeAt(alpha).subtract(speaker).scale(t)).multiply(new Vector3(1, 0, 1));
+
+  it('leaves the shot alone when nobody stands across it', () => {
+    expect(pastBystanders(-1.4, eyeAt, [speaker, traveler], [])).toBe(-1.4);
+    const aside = [new Vector3(-6, 0, 4)];
+    expect(pastBystanders(-1.4, eyeAt, [speaker, traveler], aside)).toBe(-1.4);
+  });
+
+  it('turns the least it can until the speaker is in sight again', () => {
+    const neighbour = between(-1.4, 0.15);
+    const turned = pastBystanders(-1.4, eyeAt, [speaker, traveler], [neighbour]);
+    expect(turned).not.toBe(-1.4);
+    expect(Math.abs(turned + 1.4)).toBeLessThanOrEqual(BYSTANDER_TURN + 1e-9);
+    // One step less would still look through the neighbour.
+    const less = -1.4 + Math.sign(turned + 1.4) * (Math.abs(turned + 1.4) - 0.1);
+    expect(pastBystanders(less, eyeAt, [speaker, traveler], [neighbour])).not.toBe(less);
+    // And from the turned orbit there is nothing left to see past.
+    expect(pastBystanders(turned, eyeAt, [speaker, traveler], [neighbour])).toBe(turned);
+  });
+
+  /** A neighbour at Miriam's stall stood a shoulder's width off the line and hid her chest. */
+  it('sees past a shoulder as well as a body standing square in the way', () => {
+    const square = between(-1.4, 0.15),
+      aside = new Vector3(-Math.sin(-1.4), 0, Math.cos(-1.4)).scale(0.4);
+    const turned = pastBystanders(-1.4, eyeAt, [speaker, traveler], [square.add(aside)]);
+    expect(turned).not.toBe(-1.4);
+    expect(pastBystanders(turned, eyeAt, [speaker, traveler], [square.add(aside)])).toBe(turned);
+  });
+
+  it('keeps to the orbits the shot may take', () => {
+    const neighbour = between(-1.4, 0.15);
+    const turned = pastBystanders(
+      -1.4,
+      eyeAt,
+      [speaker, traveler],
+      [neighbour],
+      (alpha) => alpha < -1.4,
+    );
+    expect(turned).toBeLessThan(-1.4);
+  });
+
+  it('is how the conversation shot chooses its orbit', () => {
+    const source = readFileSync('src/scene/presentation/conversation.ts', 'utf8');
+    expect(source).toContain('alpha: this.pastBystanders(from, a, b, frame)');
+    expect(source).toContain('actorsIn(this.camera.getScene())');
   });
 });

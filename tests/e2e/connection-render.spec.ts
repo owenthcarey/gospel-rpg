@@ -4,7 +4,7 @@ import { parseSave } from '../../src/persistence/schema';
 import { accounts } from '../../src/game/connection/accounts';
 import { ACCOUNTS } from '../../src/game/connection/types';
 import { completedJourney } from '../helpers/connection';
-import { ready, dismiss, visit, library, act, settled } from '../helpers/connection-browser';
+import { ready, dismiss, library, act, settled, passage } from '../helpers/connection-browser';
 import { renderingCadence } from '../helpers/rendering';
 
 test('the completed shore and passage markers render within the original High and Low budgets', async ({
@@ -40,8 +40,8 @@ test('the completed shore and passage markers render within the original High an
     await dismiss(page);
     await page.screenshot({ path: info.outputPath('home-company-' + quality + '.png') });
   }
-  await visit(page, 'to-lanes');
-  await dismiss(page);
+  // The road is walked through; the lanes are entered beside their own way back to the shore.
+  await passage(page, 'to-lanes', 'capernaum-lanes');
   await page.screenshot({ path: info.outputPath('passage-marker.png') });
   await page.locator('#game-canvas').press('F3');
   const marker = page.locator('.asset-diagnostics [data-asset="passage_marker"] td');

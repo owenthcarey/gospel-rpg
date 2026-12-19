@@ -8,12 +8,21 @@ import '@babylonjs/loaders/glTF/2.0/glTFLoader';
 import '@babylonjs/loaders/glTF/glTFFileLoader';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import { convertContainer } from './environment/matte';
+import { ToldError, unloaded } from '../game/told';
 import { isActorAsset, isCreatureAsset, type AssetId } from '../content/assets';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { Geometry } from '@babylonjs/core/Meshes/geometry';
-import { WARDROBES, crowdDress, dressColors } from '../content/crowd-dress';
+import { WARDROBES, crowdDress, dressColors, ownDress } from '../content/crowd-dress';
 import type { ContactShadows } from './environment/contact';
+
+/** Things of open work whose gaps still answer for them, as a classic clickbox does. */
+export const OPEN_WORK: ReadonlySet<AssetId> = new Set<AssetId>([
+  'nets',
+  'supply_rack',
+  'fish_rack',
+]);
 
 export interface Model {
   root: TransformNode;
@@ -66,10 +75,7 @@ export class AssetLibrary {
     );
     const rejected = results.find((result) => result.status === 'rejected');
     if (rejected?.status === 'rejected') {
-      throw new Error(
-        'The region could not load its models. Check your connection, then try again.',
-        { cause: rejected.reason },
-      );
+      throw new ToldError(unloaded(), { cause: rejected.reason });
     }
     if (this.disposed) throw new Error('Region loading was cancelled.');
     this.scene.metadata = { ...this.scene.metadata, assetInventory: [...this.containers.keys()] };
@@ -91,8 +97,9 @@ export class AssetLibrary {
     if (isActorAsset(id) || isCreatureAsset(id)) visual.rotation.y = Math.PI;
     for (const node of instance.rootNodes) node.parent = visual;
     for (const group of instance.animationGroups) group.stop();
-    // Someone in a crowd wears one of their model's dresses; a named person stays as drawn.
-    if (!interactionId) this.dress(id, root, crowdDress(id, name));
+    // Someone in a crowd wears one of their model's dresses; a named person stays as drawn,
+    // unless they are drawn on someone else's model and wear their own clothes.
+    this.dress(id, root, interactionId ?? crowdDress(id, name));
     for (const mesh of root.getChildMeshes()) {
       mesh.isPickable = Boolean(interactionId);
       const metadata = { interactionId, assetId: id, placement: name, renderedFrame: -1 };
@@ -103,6 +110,8 @@ export class AssetLibrary {
         });
       this.shadow?.addShadowCaster(mesh);
     }
+    if (interactionId && OPEN_WORK.has(id))
+      this.shell(root, name, { interactionId, placement: name, clickbox: true });
     if (isActorAsset(id) && this.contact) {
       // Exploration actors share one ground-contact batch, including scene-owned company.
       // Register the placement root once, so carried props and individual skin meshes never
@@ -126,6 +135,38 @@ export class AssetLibrary {
       },
     };
   }
+  /**
+   * A thing of open work, a net of cords or a rack of slats, is picked across its whole frame
+   * as a classic clickbox is, not only where the pointer meets a cord or slat: an undrawn box
+   * over each of its meshes answers for the gaps. Babylon picks it while it is visible, and
+   * draws nothing at no visibility.
+   */
+  private shell(root: TransformNode, placement: string, metadata: Record<string, unknown>): void {
+    for (const mesh of root.getChildMeshes()) {
+      if (!mesh.getTotalVertices()) continue;
+      const { minimum, maximum } = mesh.getBoundingInfo().boundingBox;
+      const size = maximum.subtract(minimum);
+      const box = CreateBox(
+        placement + ':clickbox',
+        { width: size.x, height: size.y, depth: size.z },
+        this.scene,
+      );
+      box.parent = mesh;
+      box.position.copyFrom(minimum.add(maximum).scale(0.5));
+      box.visibility = 0;
+      box.isPickable = Boolean(metadata.interactionId);
+      box.metadata = metadata;
+    }
+  }
+  /**
+   * Open-work scenery set out on its own answers Examine across its frame in the same way. Its
+   * box takes no ordinary click, so the ground under it is walked to as before; only the
+   * right-click that looks for scenery finds it. A batched copy has no box: the batch would
+   * draw it.
+   */
+  sceneryShell(root: TransformNode, examine: string): void {
+    this.shell(root, root.name, { examine, placement: root.name, clickbox: true });
+  }
   dispose(): void {
     this.disposed = true;
     for (const container of this.containers.values()) container.dispose();
@@ -133,10 +174,19 @@ export class AssetLibrary {
     for (const geometry of this.dresses.values()) geometry.dispose();
     this.dresses.clear();
   }
-  /** Give a crowd member's clone a recoloured copy of its geometry, one shared per dress. */
-  private dress(id: AssetId, root: TransformNode, choice: number | undefined): void {
+  /**
+   * Give a clone a recoloured copy of its geometry, one shared per dress: a crowd member's by
+   * the dress's number, a named person's own clothes by their id.
+   */
+  private dress(id: AssetId, root: TransformNode, choice: number | string | undefined): void {
     const wardrobe = WARDROBES[id];
-    if (!choice || !wardrobe) return;
+    const dress =
+      typeof choice === 'string'
+        ? ownDress(id, choice)
+        : choice
+          ? wardrobe?.dresses[choice]
+          : undefined;
+    if (!dress || !wardrobe) return;
     for (const [index, mesh] of root.getChildMeshes().entries()) {
       if (!(mesh instanceof Mesh) || !mesh.geometry) continue;
       const colors = mesh.geometry.getVerticesData(VertexBuffer.ColorKind);
@@ -150,7 +200,7 @@ export class AssetLibrary {
         const stride = colors.length / mesh.geometry.getTotalVertices();
         geometry.setVerticesData(
           VertexBuffer.ColorKind,
-          dressColors(Float32Array.from(colors), stride, wardrobe, wardrobe.dresses[choice]!),
+          dressColors(Float32Array.from(colors), stride, wardrobe, dress),
           false,
           stride,
         );

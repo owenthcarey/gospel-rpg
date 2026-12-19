@@ -1,7 +1,7 @@
 import type { GameState } from '../types';
 import { distance } from '../pathfinding';
 import { isRoadRegion } from '../road/types';
-import { rememberPosition, visitPosition, roadJourney } from '../road/progress';
+import { rememberPosition, roadJourney } from '../road/progress';
 import { applyLifeAction } from '../life/progress';
 import { actionAllowed, noteTargets } from '../../content/campaign/actions';
 import { gateways, localNeighborhoodPlaces, WALK_ROUTES } from '../../content/campaign/places';
@@ -60,7 +60,9 @@ export function transitionCampaign(state: GameState, event: CampaignEvent): Game
         return state;
       rememberPosition(next, gate.from);
       next.region = gate.to;
-      next.position = { ...(visitPosition(next, gate.to) ?? gate.arrival) };
+      // A gateway sets the traveler down just past it, as the lake's landings do, rather than
+      // where they last stood: leaving the farm used to put them at the road's Capernaum end.
+      next.position = { ...gate.arrival };
       roadJourney(next, gate, state);
       rememberPosition(next, gate.to);
       if (c.roof.stage === 'not-started') {

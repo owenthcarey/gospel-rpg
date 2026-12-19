@@ -25,7 +25,8 @@ export const journeyPlaces: Record<
   },
   capernaum: {
     destination: 'shore',
-    description: 'The village shore, lake memories and a place beside Miriam’s stall.',
+    // True from the first morning: nothing here that a later story has yet to leave behind.
+    description: 'The village shore: the landing, the well and Miriam’s stall.',
     x: 65,
     y: 220,
   },

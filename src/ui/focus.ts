@@ -1,3 +1,13 @@
+/**
+ * Whether a control lies folded inside a closed disclosure. Chrome now lays such content out
+ * while refusing it focus, so its boxes alone cannot say.
+ */
+function folded(el: HTMLElement): boolean {
+  const closed = el.closest('details:not([open])');
+  if (!closed) return false;
+  if (el.tagName !== 'SUMMARY' || el.parentElement !== closed) return true;
+  return !!closed.parentElement?.closest('details:not([open])');
+}
 /** Native visibility includes closed disclosures and CSS-hidden ancestors. */
 export function focusableElements(root: HTMLElement): HTMLElement[] {
   return [
@@ -7,8 +17,10 @@ export function focusableElements(root: HTMLElement): HTMLElement[] {
   ].filter(
     (el) =>
       !el.closest('[inert]') &&
+      !folded(el) &&
       el.getClientRects().length > 0 &&
-      getComputedStyle(el).visibility !== 'hidden',
+      getComputedStyle(el).visibility !== 'hidden' &&
+      (el.checkVisibility?.() ?? true),
   );
 }
 export function trapFocus(event: KeyboardEvent, root: HTMLElement): void {

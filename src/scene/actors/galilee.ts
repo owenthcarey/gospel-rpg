@@ -32,9 +32,11 @@ export class GalileeActivity {
     private scene: Scene,
     private region: ExplorationRegion,
   ) {
+    // Lit by the sun and sky, as the lake's shallows are; a stronger glow of its own made the
+    // channel a flat, near-white cyan beside the basin it fills.
     this.material = new StandardMaterial('galilee-water', scene);
-    this.material.diffuseColor = Color3.FromHexString('#4a9fa5');
-    this.material.emissiveColor = Color3.FromHexString('#234f56');
+    this.material.diffuseColor = Color3.FromHexString('#3f7f8c');
+    this.material.emissiveColor = Color3.FromHexString('#0d1d21');
     this.material.specularColor = Color3.Black();
     if (region === 'galilean-road') {
       for (const id of CHANNEL_IDS) {
@@ -118,7 +120,7 @@ export class GalileeActivity {
           library.instantiate('villager', 'galilee-resting-traveler-' + i),
           true,
         );
-        actor.pose('Sit');
+        actor.pose('BenchSit');
         actor.root.setEnabled(false);
         this.company.push(actor);
       }
@@ -216,7 +218,8 @@ export class GalileeActivity {
         if (here)
           for (const [n, actor] of this.company.entries()) {
             const point = { x: p.x + (n ? 0.4 : -0.4), z: p.z + 0.9 };
-            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.02, point.z);
+            // Seated on the bench as every neighbor on one is: skirt over the lap, not jutting.
+            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.14, point.z);
             actor.root.rotation.y = 0;
           }
       }
@@ -238,7 +241,7 @@ export class GalileeActivity {
     this.elapsed += dt;
     for (const actor of this.company)
       if (actor.root.isEnabled())
-        actor.sample(this.region === 'galilean-road' ? 'Kneel' : 'Sit', dt, this.still);
+        actor.sample(this.region === 'galilean-road' ? 'Kneel' : 'BenchSit', dt, this.still);
     this.material.alpha = this.still ? 1 : 0.92 + Math.sin(this.elapsed * 0.7) * 0.05;
   }
 }

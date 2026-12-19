@@ -3,7 +3,8 @@
  * models. Each in the same clothes made a table of three or a crowd at the gate read as one
  * person copied, so each wears one of a few dyes: the robe, the mantle over it and (for the
  * villager) the hair are recoloured from the model's own vertex colours, keeping their baked
- * shading. Named people keep their model as drawn, so they still match their portraits.
+ * shading. Named people keep their model as drawn, so they still match their portraits; those
+ * drawn on someone else's model wear their own clothes, in their own portraits too.
  */
 import type { AssetId } from './assets';
 
@@ -21,6 +22,8 @@ const SLATE: Rgb = [0.23, 0.28, 0.29];
 const FAWN: Rgb = [0.55, 0.46, 0.33];
 const TAN: Rgb = [0.52, 0.36, 0.19];
 const GREY_HAIR: Rgb = [0.44, 0.42, 0.38];
+const TEAL: Rgb = [0.17, 0.36, 0.34];
+const BROWN_HAIR: Rgb = [0.12, 0.09, 0.06];
 
 /**
  * A part found by its hue. Shading scales a colour, so its green and blue to red stay within a
@@ -40,12 +43,13 @@ const match = (from: Rgb, green: Match['green'], blue: Match['blue']): Match => 
 const FLAX_CLOTH = match(FLAX, [0.78, 0.86], [0.45, 0.535]);
 const LINEN_CLOTH = match(LINEN, [0.87, 0.94], [0.62, 0.7]);
 const OCHRE_CLOTH = match(OCHRE, [0.37, 0.44], [0.18, 0.25]);
+const TEAL_CLOTH = match(TEAL, [2, 2.25], [1.88, 2.12]);
 
 export interface Wardrobe {
   parts: Partial<Record<Part, Match>>;
   /** The first is the model as built; the rest are everyday undyed and plant-dyed wools. */
   dresses: readonly Dress[];
-  /** The model as built is too like someone else in the scene, so no one wears it. */
+  /** The model as built is someone else in the scene, or too like them, so no one wears it. */
   rebuilt?: boolean;
   /**
    * The model is a named person's, standing in for others in a crowd. Only the crowd's
@@ -55,7 +59,10 @@ export interface Wardrobe {
 }
 
 export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
+  // Ezra is the villager as built, so none of the neighbors who share his model wears his
+  // clothes: a crowd on his shore never holds his double.
   villager: {
+    rebuilt: true,
     parts: {
       robe: match(UMBER, [0.585, 0.618], [0.34, 0.42]),
       mantle: FLAX_CLOTH,
@@ -69,6 +76,10 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: SLATE, mantle: FLAX, hair: [0.12, 0.09, 0.06] },
       // Fawn, undyed wool, under an umber mantle, grey-haired.
       { robe: FAWN, mantle: UMBER, hair: GREY_HAIR },
+      // Tan under linen, black-haired.
+      { robe: TAN, mantle: LINEN, hair: [0.045, 0.038, 0.032] },
+      // Ochre under flax, his hair and beard brown.
+      { robe: OCHRE, mantle: FLAX, hair: BROWN_HAIR },
     ],
   },
   // The four who carry the mat to the roof and the bier out of Nain: Mark's four are told
@@ -86,14 +97,15 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: SLATE, mantle: FLAX },
     ],
   },
-  // Hannah's model fills out the women at Nain's gate. None takes the widow's slate and indigo.
+  // Hannah's model fills out the women at Nain's gate. None takes the widow's slate and indigo,
+  // nor a linen robe under a dark mantle: with her long hair, from above, that read as Jesus.
   hannah: {
     named: true,
     parts: { robe: LINEN_CLOTH, mantle: OCHRE_CLOTH },
     dresses: [
       { robe: LINEN, mantle: OCHRE },
       { robe: FLAX, mantle: OLIVE },
-      { robe: LINEN, mantle: UMBER },
+      { robe: TAN, mantle: FLAX },
       { robe: OLIVE, mantle: FLAX },
       { robe: FAWN, mantle: LINEN },
     ],
@@ -110,7 +122,38 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
       { robe: OLIVE, mantle: FLAX },
     ],
   },
+  // Ruth's and Amos's are worn only by the travelers below, never by a crowd.
+  ruth: {
+    named: true,
+    parts: { robe: OCHRE_CLOTH, mantle: TEAL_CLOTH },
+    dresses: [{ robe: OCHRE, mantle: TEAL }],
+  },
+  amos: {
+    named: true,
+    parts: { robe: TEAL_CLOTH, mantle: FLAX_CLOTH },
+    dresses: [{ robe: TEAL, mantle: FLAX }],
+  },
 };
+
+/**
+ * The people met on the road, the harbor and the lake who are drawn on a neighbor's model.
+ * Each wears clothes of their own, and their portrait (`portraits/<id>.webp`) shows them, so
+ * Tamar is not Ruth again, nor Dalia at the cove Miriam.
+ */
+export const OWN_DRESSES: Readonly<Record<string, { asset: AssetId; dress: Dress }>> = {
+  tamar: { asset: 'ruth', dress: { robe: OLIVE, mantle: LINEN } },
+  neri: { asset: 'amos', dress: { robe: OCHRE, mantle: LINEN } },
+  adina: { asset: 'hannah', dress: { robe: UMBER, mantle: FLAX } },
+  dalia: { asset: 'miriam', dress: { robe: TAN, mantle: LINEN } },
+  eliab: { asset: 'villager', dress: { robe: OLIVE, mantle: UMBER, hair: GREY_HAIR } },
+  joel: { asset: 'villager', dress: { robe: FLAX, mantle: SLATE, hair: BROWN_HAIR } },
+};
+
+/** A named person's own clothes when they are drawn on another's model, else undefined. */
+export function ownDress(asset: AssetId, person: string): Dress | undefined {
+  const own = OWN_DRESSES[person];
+  return own?.asset === asset ? own.dress : undefined;
+}
 
 /** Names given to the people who make up a crowd for a model that is also a named person. */
 const CROWD = /(^|-)(neighbor|listener)(-|$)/;
@@ -124,10 +167,11 @@ const CROWD = /(^|-)(neighbor|listener)(-|$)/;
 export function crowdDress(asset: AssetId, name: string): number | undefined {
   const wardrobe = WARDROBES[asset];
   if (!wardrobe || (wardrobe.named && !CROWD.test(name))) return undefined;
+  const skip = wardrobe.named || wardrobe.rebuilt ? 1 : 0;
+  if (wardrobe.dresses.length <= skip) return undefined;
   const [, group = name, index = '0'] = /^(.*?)(\d+)$/.exec(name) ?? [];
   let hash = 2166136261;
   for (let i = 0; i < group.length; i++) hash = Math.imul(hash ^ group.charCodeAt(i), 16777619);
-  const skip = wardrobe.named || wardrobe.rebuilt ? 1 : 0;
   return skip + (((hash >>> 0) + Number(index)) % (wardrobe.dresses.length - skip));
 }
 

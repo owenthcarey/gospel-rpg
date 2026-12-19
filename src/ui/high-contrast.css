@@ -1,0 +1,61 @@
+/* A forced palette (Windows High Contrast, and the like) repaints every fill and letter in the
+   reader's own few colours and drops every shadow. Whatever the frame tells by a darker fill,
+   a glow or a tint alone is lost there, so each such thing is told again in the system's own
+   colours, which the palette leaves as they are. */
+@media (forced-colors: active) {
+  /* Grain, bevel shading and the soft shades at a scrolling edge are pictures, which a forced
+     palette keeps: over its plain canvas they are only smudges behind the words. */
+  :root:root .primary-button,
+  :root:root #ui .quest-card,
+  :root:root #ui .traveler-card,
+  :root:root #ui .panel-header::after {
+    background-image: none !important;
+  }
+
+  /* The one chosen among its fellows: a journal or map heading, a chat filter, a satchel slot,
+     motion held still. */
+  :root:root #ui .secondary-button[aria-pressed='true'],
+  :root:root #ui .chat-filter[aria-pressed='true'],
+  :root:root #ui .satchel-slot-button[aria-pressed='true'],
+  :root:root #ui .scene-pause[aria-pressed='true'],
+  :root:root #ui .conversation-motion[aria-pressed='true'],
+  :root:root #ui [role='tab'][aria-selected='true'] {
+    /* The palette lays a plain plate behind every word it colours, which would hide these: the
+       chosen one is taken out of its hands and given its two selection colours outright. */
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    box-shadow: none;
+    color: HighlightText;
+    text-shadow: none;
+  }
+  :root:root #ui .secondary-button[aria-pressed='true'] .icon {
+    color: HighlightText;
+  }
+
+  /* The side tab whose window is open keeps its picture and is ringed instead. */
+  :root:root #ui .toolbar button[aria-expanded='true'] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  /* A volume's groove was a dark fill with a bevel; drawn as a line it shows the knob's run. */
+  :root:root .setting-row input[type='range']::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+  }
+  :root:root .setting-row input[type='range']::-moz-range-track {
+    border: 1px solid CanvasText;
+  }
+
+  /* A phone's story card joins its button to the words above with no top edge, which a fill
+     made good. As an outline alone it needs all four sides. */
+  :root:root #ui .quest-card .secondary-button {
+    border-top: 1px solid ButtonBorder;
+  }
+
+  /* A tune not yet heard was red beside the green ones: here it takes the palette's own colour
+     for what cannot be used yet. */
+  :root:root #ui .music-list .music-locked {
+    color: GrayText;
+  }
+}

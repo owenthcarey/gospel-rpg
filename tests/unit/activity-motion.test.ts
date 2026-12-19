@@ -35,7 +35,10 @@ beforeAll(async () => {
   engine.getCaps().maxVertexUniformVectors = 1024;
   scene = new Scene(engine);
   library = new AssetLibrary(scene);
-  await library.load(['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart'], () => {});
+  await library.load(
+    ['amos', 'villager', 'bread_basket', 'jug', 'gate', 'handcart', 'cart_handle'],
+    () => {},
+  );
 });
 afterAll(() => {
   library.dispose();
@@ -149,6 +152,40 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
     distance(start.position, tender.root.position) * rate,
     5,
   );
+  everyday.dispose();
+});
+
+it('has a greeted worker stop, turn to the traveler and go on from the same step', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const everyday = new EverydayActivity(library, new Map(), state);
+  const { stations } = everyday as unknown as {
+    stations: { actor: Actor; definition: { id: string } }[];
+  };
+  const tender = stations.find((s) => s.definition.id === 'water-tender')!.actor;
+  // Out on the walk between the water point and the lane.
+  everyday.tick(10.4, state.position);
+  expect(tender.playback.clip).toBe('Walk');
+  // The scene works out where everyone stands once a frame; no frame is drawn here.
+  tender.root.computeWorldMatrix(true);
+  const stood = tender.root.position.clone();
+  const traveler = { x: stood.x + 1.6, z: stood.z };
+  expect(everyday.attend('everyday-water-tender', 4)).toBe(true);
+  for (let i = 0; i < 40; i++) everyday.tick(0.05, traveler);
+  // Two seconds on they have not moved, stand at ease and face east to the traveler.
+  expect(distance(stood, tender.root.position)).toBe(0);
+  expect(tender.playback.clip).toBe('Idle');
+  expect(Math.sin(tender.root.rotation.y - Math.PI)).toBeCloseTo(1, 2);
+  for (let i = 0; i < 41; i++) everyday.tick(0.05, traveler);
+  // The greeting over, the round goes on from that step, not from where the clock has run to.
+  everyday.tick(0.05, traveler);
+  expect(tender.playback.clip).toBe('Walk');
+  expect(distance(stood, tender.root.position)).toBeLessThan(0.2);
+  expect(distance(stood, tender.root.position)).toBeGreaterThan(0);
+  // Company on a bench answers from it, and nobody else's greeting stops the tender.
+  expect(everyday.attend('everyday-courtyard-company', 4)).toBe(false);
+  expect(everyday.attend('street-neighbor-0', 4)).toBe(false);
+  expect(everyday.attend(undefined, 4)).toBe(false);
   everyday.dispose();
 });
 
@@ -296,4 +333,55 @@ it('preserves companion travel with reduced motion while holding a stable animat
   road.tick(0.1, neriStart.position);
   expect(distance(neriStart.position, neri.root.position)).toBeGreaterThan(0.1);
   expect(neri.playback.frame).toBe(neriStart.frame);
+});
+
+it('stops a greeted lane neighbor in their walk to face the traveler, then lets them walk on', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const neighborhood = new NeighborhoodActivity(
+    library,
+    new Map(),
+    () => new WalkGrid(),
+    () => {},
+    state.region,
+  );
+  const crowd = (neighborhood as unknown as { crowd: { actor: Actor }[] }).crowd;
+  try {
+    neighborhood.update(state);
+    neighborhood.settings(DEFAULT_SETTINGS);
+    const [first, second] = crowd.map(({ actor }) => actor);
+    const dt = 0.05;
+    // A second into the outbound leg, both are walking north.
+    const traveler = { x: first!.root.position.x + 1.4, z: first!.root.position.z };
+    for (let i = 0; i < 20; i++) neighborhood.tick(dt, traveler);
+    expect(first!.playback.clip).toBe('Walk');
+    const stopped = first!.root.position.clone();
+    const walkingHeading = first!.root.rotation.y;
+    // Nobody by that name, and the crowd of a Gospel account, are not theirs to stop.
+    expect(neighborhood.attend('shore-listener-0', 4)).toBe(false);
+    expect(neighborhood.attend(undefined, 4)).toBe(false);
+    expect(neighborhood.attend('street-neighbor-0', 4)).toBe(true);
+    // A drawn frame has passed, as one does between any two ticks in the game, so each
+    // figure's place in the world is its place now.
+    scene.incrementRenderId();
+    const other = second!.root.position.clone();
+    for (let i = 0; i < 79; i++) neighborhood.tick(dt, traveler);
+    // Four seconds standing where they were greeted, turned a quarter round to the traveler.
+    expect(first!.root.position.equals(stopped)).toBe(true);
+    expect(first!.playback.clip).toBe('Idle');
+    const toTraveler = Math.PI + Math.atan2(traveler.x - stopped.x, traveler.z - stopped.z);
+    expect(Math.cos(first!.root.rotation.y - toTraveler)).toBeGreaterThan(0.99);
+    expect(Math.cos(first!.root.rotation.y - walkingHeading)).toBeLessThan(0.2);
+    // The neighbor beside them walked on all the while.
+    expect(distance(other, second!.root.position)).toBeGreaterThan(0.3);
+    // Then on from the same step, not from wherever the clock has got to.
+    for (let i = 0; i < 4; i++) neighborhood.tick(dt, traveler);
+    expect(first!.playback.clip).toBe('Walk');
+    const resumed = distance(stopped, first!.root.position);
+    expect(resumed).toBeGreaterThan(0);
+    expect(resumed).toBeLessThan(0.15);
+  } finally {
+    crowd.forEach(({ actor }) => actor.dispose());
+    neighborhood.dispose();
+  }
 });

@@ -13,6 +13,11 @@ export interface HorizonOptions {
   skirt?: { from: number; color: string; y?: number };
   /** Angular range (radians) left open, for example the lake side of a shore. */
   open?: { from: number; to: number; depth: number };
+  /**
+   * Lay flat land behind each ring back to the next, where water runs on past the rings and
+   * would show as a sliver of lake over their lower saddles.
+   */
+  backfill?: boolean;
   seed?: number;
 }
 
@@ -80,6 +85,25 @@ export function horizonRings(scene: Scene, options: HorizonOptions): Mesh {
       quad([x0, -3, z0], [x1, -3, z1], [x0, p.h, z0], [x1, q.h, z1], low, high);
     }
   });
+  if (options.backfill)
+    for (let ring = 0; ring < options.colors.length - 1; ring++) {
+      const c = Color3.FromHexString(options.colors[ring]!).scale(0.82);
+      // From just inside this ring's foot to past the next ring's.
+      const inner = options.radius * (1 + ring * 0.38) * 0.96,
+        outer = options.radius * (1 + (ring + 1) * 0.38) * 1.04;
+      for (let i = 0; i < segments; i++) {
+        const a0 = (i / segments) * Math.PI * 2,
+          a1 = ((i + 1) / segments) * Math.PI * 2;
+        quad(
+          [cx + Math.cos(a0) * inner, 0.2, cz + Math.sin(a0) * inner],
+          [cx + Math.cos(a1) * inner, 0.2, cz + Math.sin(a1) * inner],
+          [cx + Math.cos(a0) * outer, 0.2, cz + Math.sin(a0) * outer],
+          [cx + Math.cos(a1) * outer, 0.2, cz + Math.sin(a1) * outer],
+          c,
+          c,
+        );
+      }
+    }
   if (options.skirt) {
     const c = Color3.FromHexString(options.skirt.color);
     const y = options.skirt.y ?? -0.08;

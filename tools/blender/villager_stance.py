@@ -18,6 +18,8 @@ import time
 TOLERANCE = 3e-6
 MOVING_CLIPS = {"Walk", "Carry", "MatCarry"}
 FOOT_PARTS = {"sandals", "sandals_foot", "sandals_strap"}
+# The articulated villager's whole vertex domain: a fingerprint of the source mesh.
+VILLAGER_VERTICES = 3172
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 FORMATS = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 MOVING = MOVING_CLIPS
@@ -487,7 +489,7 @@ def propose_channels(gltf, binary, ledger, deadline):
     assert len({animation["name"] for animation in gltf["animations"]}) == 20
     rest = posed_nodes(gltf, binary)
     geometry = rigid_geometry(gltf, binary)
-    assert len(geometry["positions"]) == 3112
+    assert len(geometry["positions"]) == VILLAGER_VERTICES
     joint_names = [gltf["nodes"][node]["name"] for node in geometry["nodes"]]
     lower = [i for i, joint in enumerate(geometry["joints"])
              if joint_names[joint] in {"leg_left", "leg_right", "foot_left", "foot_right"}]
@@ -584,7 +586,7 @@ def validate_components(gltf, binary, ledger, assignments, deadline):
     weights = accessor(gltf, binary, primitive["attributes"]["WEIGHTS_0"])
     assert all(row == [1., 0., 0., 0.] for row in weights)
     geometry = rigid_geometry(gltf, binary)
-    assert len(geometry["positions"]) == 3112 and len(geometry["nodes"]) == 16
+    assert len(geometry["positions"]) == VILLAGER_VERTICES and len(geometry["nodes"]) == 16
     names = [gltf["nodes"][node]["name"] for node in geometry["nodes"]]
     assert len(set(names)) == 16
     assert membership(gltf, binary, ledger) == assignments

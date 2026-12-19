@@ -119,13 +119,26 @@
 * {
   box-sizing: border-box;
 }
+html {
+  /* A phone's browser may enlarge text by itself, as Safari does when the phone is turned
+     sideways. Every size in the frame is set to the pixel, and each window is measured to
+     hold its words at that size; Reading size in Settings is the way to larger text. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body {
   background: var(--ink-900);
+  /* The page itself never scrolls. A finger drawn down a window's heading or the chatbox must
+     not pull the whole page down to reload it, as Chrome on Android does, nor bounce it. */
+  overscroll-behavior: none;
 }
 body {
   margin: 0;
   overflow: hidden;
+  /* Two quick taps on the frame are two taps, not a phone browser's zoom into whatever was
+     tapped. Scrolling inside a window and a deliberate pinch are left as they are. */
+  touch-action: manipulation;
 }
 button,
 input,
@@ -236,6 +249,44 @@ a {
 #ui select,
 #ui label {
   pointer-events: auto;
+}
+/* The interface's solid bars and panels are stone, not glass: a click or tap between two tabs,
+   on the chatbox, the hints card or the camera's frame stays with the interface rather than
+   walking to the ground behind it, and the wheel over the chat scrolls its lines rather than
+   the camera. The Emotes, Music and Rest panels are the same stone: a click on a title, on a
+   line of words or in the seam between two gestures once walked the traveler under the panel,
+   and on a phone a tap between two gestures pressed whatever of the quest card lay beneath. */
+#ui :is(.topbar, .toolbar, .traveler-card, .camera-controls, .control-hints, .emote-panel) {
+  pointer-events: auto;
+}
+/* The heads-up frame is the game's own face: a double-click or a drag across it, the chat or
+   the quest card selects no words in browser blue. Windows and scenes keep their text
+   selectable, so Scripture can still be copied, and so does the chat's typed line. */
+#hud {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#hud input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* Words chosen in a window to copy are marked in the frame's own ink, dark on the parchment
+   and gold on the dark headings, rather than in browser blue; a shadowed title is marked
+   without its shadow. The controls among them are not words to copy, so a drag across a
+   reading takes the reading and leaves the buttons out of it. */
+#ui ::selection {
+  background: #2f2413;
+  color: #ffe9b0;
+  text-shadow: none;
+}
+#ui :is(.panel-header, .work-header, .scene-heading) ::selection,
+#ui :is(.panel-header, .work-header, .scene-heading)::selection {
+  background: #f2c84b;
+  color: #1b140a;
+}
+#ui :is(button, summary, select, label, [role='tab']) {
+  -webkit-user-select: none;
+  user-select: none;
 }
 .world-vignette {
   position: absolute;
@@ -915,12 +966,22 @@ kbd {
 .nearby-action .icon {
   width: 16px;
 }
-/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list. */
+/* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list,
+   nor W A S D for the hints beside the chat; a control named both ways reads as a tap or a
+   hold under a finger, a click under a mouse. */
+.touch-key {
+  display: none;
+}
 @media (pointer: coarse) {
   .controls-list > .desktop-only,
+  .control-hints > span:nth-child(2),
+  .pointer-key,
   .nearby-action kbd,
   .panel-footer kbd {
     display: none;
+  }
+  .touch-key {
+    display: inline;
   }
 }
 
@@ -1250,8 +1311,30 @@ kbd {
 #ui .welcome-meta {
   text-wrap: balance;
 }
+/* A button's label or a heading that wraps breaks evenly, "Hear the words" above "spoken to
+   him", rather than leaving "him" alone beneath a full line. */
+#ui button,
+#ui h1,
+#ui h2,
+#ui h3 {
+  text-wrap: balance;
+}
+/* So does a notice or hint that wraps on a phone: "Speak with Simon by the boats to begin."
+   rather than "begin." alone, and "Tap a name" over "to speak." */
+#ui .toast-text,
+#ui .control-hints > span {
+  text-wrap: balance;
+}
+/* A line nudged onto the pixel grid (crisp.ts) passes none of its nudge to the blocks inside. */
+[data-pixel-indent] > * {
+  text-indent: 0;
+}
 /* A scripture reference keeps to one line: "Mark 4:35–41", never "Mark 4:35–" and "41". */
 .scripture-ref {
+  white-space: nowrap;
+}
+/* A story's name after its place wraps as a whole, never half on each line. */
+.story-name {
   white-space: nowrap;
 }
 .welcome-note {
@@ -1431,6 +1514,10 @@ kbd {
 .panel-footer kbd {
   margin-left: 6px;
 }
+/* With nothing beside it, the way back sits at the right, where a reader's eye ends. */
+.panel-footer > .text-button:only-child {
+  margin-left: auto;
+}
 .panel-lead {
   font:
     400 18px/1.6 var(--font-serif),
@@ -1586,7 +1673,9 @@ kbd {
   gap: 26px;
 }
 .large-map {
-  position: relative;
+  /* Sticky still anchors its frame overlay, and keeps the map in view beside a long list. */
+  position: sticky;
+  top: 0;
   border: 1px solid rgba(109, 82, 34, 0.5);
   border-radius: var(--radius);
   align-self: start;
@@ -1608,16 +1697,20 @@ kbd {
   position: absolute;
   top: 12px;
   left: 14px;
-  font:
-    700 12px var(--font-display),
-    serif;
-  /* Pale with a black edge, so it reads on grass, water and a room's dark surround alike. */
+  /* In the interface's own pixel face, like the map's other marks. */
+  font: 700 12px var(--font-sans);
+  /* Pale with a black edge on a small dark plate, so it reads on grass, water, a pale road
+     running along the map's top edge, and a room's dark surround alike. */
   color: #fff1c4;
   text-shadow: 1px 1px 0 #000;
   letter-spacing: 0.14em;
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 4px 2px 6px;
+  background: rgba(29, 18, 9, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
 }
 .large-map-north .icon {
   width: 14px;
@@ -1638,6 +1731,10 @@ kbd {
   text-align: center;
   transform: rotate(-8deg);
   letter-spacing: 0.04em;
+}
+/* Each line is its own block, so each can be set on whole pixels (see crisp.ts). */
+.lake-label > span {
+  display: block;
 }
 .map-destinations {
   display: flex;
@@ -1681,10 +1778,13 @@ kbd {
   font-size: 12px;
   margin-top: 3px;
 }
+/* Where the entries outgrow the row, whole entries move to the next row: "Story to begin" never
+   breaks within itself. */
 .map-legend {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 8px 20px;
   font-size: 12px;
   color: var(--fg-2);
   margin-top: 22px;
@@ -1695,6 +1795,7 @@ kbd {
   display: flex;
   gap: 7px;
   align-items: center;
+  white-space: nowrap;
 }
 .map-legend span:last-child {
   margin-left: auto;
@@ -1726,6 +1827,13 @@ kbd {
 }
 .settings-grid > div {
   min-width: 0;
+}
+/* The saves stay in view beside the longer list of settings, rather than scrolling away and
+   leaving an empty column. */
+.settings-grid > div:last-child {
+  position: sticky;
+  top: 0;
+  align-self: start;
 }
 .setting-row {
   display: flex;
@@ -1932,6 +2040,16 @@ kbd {
   margin-top: 2px;
   line-height: 1.45;
 }
+/* A slot's date and time wrap together, never "Dec 11," above "5:42 PM". */
+.save-slot .slot-time {
+  white-space: nowrap;
+}
+/* A line of parts joined by "·" wraps part by part (see parts.ts): "A way through the roof" or
+   "Company for the road" moves to the next line whole; one longer than the line still wraps. */
+.whole-part {
+  display: inline-block;
+  max-width: 100%;
+}
 .small-button {
   font-size: 12px;
   font-weight: 600;
@@ -1953,6 +2071,10 @@ kbd {
 .save-actions > * {
   flex: 1;
 }
+/* What choosing a file will do, said under the button before the file is chosen. */
+.import-note {
+  margin: 10px 0 0;
+}
 .import-button {
   position: relative;
   cursor: pointer;
@@ -1969,9 +2091,20 @@ kbd {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+/* Without the desktop frame's Rest tab, Settings is where a journey is set down. */
+.settings-rest {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 18px;
+}
 .new-journey {
   margin-top: 22px;
   font-size: 12px;
+}
+.settings-rest + .new-journey {
+  display: block;
+  margin: 14px auto 0;
 }
 .controls-list {
   margin: 0;
@@ -2283,6 +2416,9 @@ kbd {
 }
 .loading-error h1 {
   font-size: 36px !important;
+  /* Two lines on a phone: a line's worth of room, and space before what it says. */
+  line-height: 1.1 !important;
+  margin: 14px 0 18px !important;
 }
 .loading-error p {
   font:

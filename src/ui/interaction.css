@@ -18,7 +18,10 @@
   pointer-events: none;
   max-width: calc(100vw - 16px);
 }
+/* An open menu stands over everything in the interface, notices included, as the satchel's
+   item menu does: a notice arriving under the pointer once hid all but Cancel. */
 .world-option-menu {
+  z-index: 60;
   color: #fff;
   min-width: 170px;
   max-width: calc(100vw - 16px);
@@ -54,6 +57,13 @@
   background: #514735;
   outline: 1px solid #b5a17b;
   outline-offset: -1px;
+}
+/* Opened under the pointer, the menu holds focus for the keyboard without lighting an entry:
+   only the one under the pointer turns yellow, until an arrow key moves the focus. */
+:root .world-option-menu.pointer-opened button:focus-visible:not(:hover) {
+  color: inherit;
+  background: transparent;
+  outline: 0;
 }
 .world-label {
   -webkit-touch-callout: none;

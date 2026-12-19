@@ -73,7 +73,7 @@ test('sail to both shores, compare landmarks in either order, retry, save hints 
   await dismiss(page);
   await page.getByRole('button', { name: 'Review the clues' }).click();
   await expect(page.getByRole('heading', { name: 'Joel’s recollection' })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Read Through the Roof transcript' })).toHaveCount(
+  await expect(page.getByRole('button', { name: 'Read Through the roof transcript' })).toHaveCount(
     0,
   );
   const contrast = await page.locator('.crossing-evidence').evaluate((el) => {
@@ -227,7 +227,7 @@ test('Peace, be still supports all seven scenes, descriptions, pause, leave, rel
   await visit(page, 'storm-viewpoint');
   await act(page, 'enter');
   await page.locator('#scene-controls [data-action="transcript"]').click();
-  await expect(page.locator('.transcript-scene')).toHaveCount(7);
+  await expect(page.locator('.transcript-beat')).toHaveCount(7);
   await expect(page.getByRole('dialog')).toContainText('even the wind and the sea obey him');
   await expect(page.locator('a[href="https://ebible.org/engwebp/MRK04.htm"]')).toBeVisible();
   await dismiss(page);

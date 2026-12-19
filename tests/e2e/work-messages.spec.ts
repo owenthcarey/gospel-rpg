@@ -29,8 +29,8 @@ test('accepted channel turns stay readable in Messages after leaving compact wor
   const id = isMobile ? 'north' : 'entry';
   const state = preparedSpring();
   const text = isMobile
-    ? 'North channel turned. Open ends: east / south.'
-    : 'Entry channel turned. Open ends: east / west.';
+    ? 'The north channel turned. Open ends: east / south.'
+    : 'The entry channel turned. Open ends: east / west.';
   await ready(page, state);
   await visit(page, 'channel-' + id);
   const baseline = await exported(page);

@@ -445,3 +445,39 @@ it.each(ACTOR_ASSETS)('%s walks with a bob and breathes at rest', (id) => {
   expect(range(idle.map((s) => s.floor)), 'planted feet').toBeLessThan(0.01);
   actor.root.dispose();
 });
+
+/**
+ * The body and head bones point up and the limbs down, so one sign turns them opposite ways.
+ * Written as though they matched, the bow arched backward with the face to the sky, the greeting
+ * leaned away, and stooping to pick something up leaned back as the hands reached forward. Bent
+ * at the waist, a skirt carried with the torso also swung its hem out behind and bared the legs.
+ */
+it('bows, greets and stoops toward what is in front, the skirt hanging from the waist', () => {
+  const actor = new Actor(library.instantiate('traveler', 'lean'));
+  const at = (clip: ActorClip, phase: number, joint: string) => {
+    actor.sampleAt(clip, phase);
+    return centre(posedVertices(actor.root, joint));
+  };
+  // The traveler's front, as the hands reach toward something to pick up.
+  const hand = at('PickUp', 0.5, 'forearm_right').subtract(at('PickUp', 0, 'forearm_right'));
+  const front = new Vector3(hand.x, 0, hand.z).normalize();
+  // Measured from standing upright, as the bow begins; some clips hold their lean throughout.
+  const lean = (clip: ActorClip, phase: number, joint = 'head') =>
+    Vector3.Dot(at(clip, phase, joint).subtract(at('Bow', 0, joint)), front);
+  expect(lean('Bow', 0.5)).toBeGreaterThan(0.3);
+  expect(lean('Greet', 0.35)).toBeGreaterThan(0.05);
+  for (const clip of ['PickUp', 'PutDown', 'Repair'] as const)
+    expect(lean(clip, 0.5), clip).toBeGreaterThan(0.15);
+  for (const clip of ['Use', 'Kneel', 'Listen'] as const)
+    expect(lean(clip, 0.5), clip).toBeGreaterThan(0.02);
+  // A walker leans a touch into the stride, never back from it.
+  for (const phase of [0, 0.25, 0.5, 0.75]) expect(lean('Walk', phase)).toBeGreaterThan(0.01);
+  // A thinking head drops its chin to the hand; a cheering one lifts to look up.
+  expect(lean('Think', 0.5)).toBeGreaterThan(0.005);
+  expect(lean('Cheer', 0.4)).toBeLessThan(-0.005);
+  // Through the deepest of the bow the hem stays about where it hung.
+  expect(Math.abs(lean('Bow', 0.5, 'seat_hem'))).toBeLessThan(0.08);
+  // And as a hauler leans back on a rope, it hangs over the sandals rather than lifting off them.
+  expect(Math.abs(lean('Haul', 0.25, 'seat_hem'))).toBeLessThan(0.04);
+  actor.dispose();
+});

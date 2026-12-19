@@ -1,6 +1,7 @@
 /**
  * The Way mark: a road rising to a dawn horizon over still water, inside a ring.
- * Keep this geometry in sync with the copies in index.html and public/favicon.svg.
+ * Keep this geometry in sync with the copy in index.html. public/favicon.svg draws the same
+ * road, dawn and water in whole pixels on dark stone, crisp at a tab's 16 pixels.
  */
 export const MARK_PATHS =
   '<circle cx="24" cy="24" r="21.2"/>' +

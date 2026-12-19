@@ -23,7 +23,7 @@ import {
   returnedShore,
 } from '../helpers/journey';
 
-describe('Into the Deep progression', () => {
+describe('Into the deep progression', () => {
   it('unlocks only after the prelude and never changes it', () => {
     expect(transition(newGame(), { type: 'start-episode' })).toEqual(newGame());
     const initial = completedPrelude();
@@ -127,7 +127,9 @@ describe('Into the Deep progression', () => {
     expect(complete.journal).toContain('episode-complete');
     expect(transition(complete, { type: 'reflect', id })).toBe(complete);
     expect(makeSave(complete).state).toEqual(complete);
-    expect(mainObjective(complete)).toContain('complete');
+    expect(mainObjective(complete)).toBe(
+      'The boats are drawn up, and the village goes on with its morning.',
+    );
     expect(dialogueFor('miriam', complete).text).not.toEqual(dialogueFor('miriam', returned).text);
   });
   it('records optional observations once and independently from preparation', () => {

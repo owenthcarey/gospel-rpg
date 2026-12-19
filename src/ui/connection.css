@@ -13,6 +13,11 @@
   gap: 0.85rem;
   margin: 1rem 0;
 }
+/* Nothing on the way or in hand: a paragraph's space before the story list, not a section's. */
+.recap-details:empty {
+  display: block;
+  margin: 0.9rem 0 0;
+}
 .connection-stories article,
 .recap-details article,
 .replay-library section {
@@ -33,6 +38,15 @@
 .connection-stories h4,
 .recap-details h4 {
   margin: 0 0 0.55rem;
+}
+/* Two answers side by side in a recap card, such as Resume route and Cancel route, keep a
+   stone's gap between them as the other button rows do. */
+.recap-details article .secondary-button + .secondary-button {
+  margin-left: 8px;
+}
+/* A carried thing's onward step reads above its way back, each with its own button. */
+.recap-details article .secondary-button + p {
+  margin-top: 0.85rem;
 }
 /* Each unfinished story is a button of its own; a list bullet beside a stone button reads as stray. */
 .journey-recap .recap-stories {
@@ -80,7 +94,11 @@
   display: grid;
   gap: 0.6rem;
 }
+/* The traveler's closing words read as the remembered choice above them does, with room before
+   the button that follows. */
 .closing-memory {
+  margin: 0 0 1rem;
+  font-size: 1.05em;
   padding: 1rem 1.1rem;
   background: var(--parch-0);
   color: #2c3a2c;
@@ -99,13 +117,19 @@
   margin: 0.35rem 0;
   padding-left: 0.2rem;
 }
+/* The scene numbers keep to a size the pixel face draws crisply, the size of the scene names. */
+.replay-library li::marker {
+  font-size: 12px;
+}
 .replay-library button {
   width: 100%;
   text-align: left;
 }
 .journey-recap {
   color: var(--fg);
-  line-height: 1.6;
+  /* A size the pixel face draws crisply, as the panel leads are set; 16 px blurs it. */
+  font-size: 18px;
+  line-height: 1.3334;
 }
 .journey-recap ul {
   padding-left: 1.2rem;

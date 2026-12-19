@@ -2,6 +2,7 @@ import { harborText } from '../../content/harbor/conversations';
 import type { GameState } from '../../game/types';
 import { harborActions } from '../../content/harbor/actions';
 import { harborPlace, harborPlaces } from '../../content/harbor/places';
+import { inSentence } from '../../content/region';
 import {
   HARBOR_CELLS,
   HARBOR_HINTS,
@@ -10,6 +11,7 @@ import {
 } from '../../game/harbor/arrangement';
 import { harborGoal } from '../../game/harbor/objectives';
 import { escapeHtml as esc } from '../icons';
+import { storySteps } from './steps';
 import type { JournalFilter } from './journal';
 const button = (label: string, action: string, value = '', disabled = false) =>
   `<button class="secondary-button" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -52,18 +54,43 @@ export function harborContext(
   const p = harborPlace(id);
   if (!p) return;
   const actions = harborActions(s).filter((a) => a.target === id);
+  // Once the landing is clear, Eliab is simply company: the plan and the list of places to
+  // approach belong to the work, and his window keeps to what he says.
+  const settled = id === 'eliab' && s.harbor.stage === 'complete';
+  const targets = harborPlaces
+    .filter((p) => p.id !== id)
+    // Inside the sentence a thing takes a lowercase article: Approach the crossing plank, the marks
+    // on the landing; Eliab keeps his name as it is.
+    .map((p) =>
+      button(
+        'Approach ' +
+          (p.kind === 'person'
+            ? p.name
+            : /^(The|A|An) /.test(p.name)
+              ? inSentence(p.name)
+              : 'the ' + p.name.charAt(0).toLowerCase() + p.name.slice(1)),
+        'travel',
+        p.id,
+      ),
+    )
+    .join('');
+  const actionList = actions
+    .map(
+      (a) =>
+        `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`,
+    )
+    .join('');
   return {
     title: p.name,
-    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p>${harborPlan(s)}<div class="context-actions">${actions.map((a) => `<div>${button(a.label, 'harbor-action', a.id + '|' + a.event.expected, !!a.blocker)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`).join('')}</div>${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${harborPlaces
-      .filter((p) => p.id !== id)
-      .map((p) => button('Approach ' + p.name, 'travel', p.id))
-      .join(
-        '',
-      )}</div></details><p class="content-note">An original traveler story. Your arrangements are saved; either crossing is equally useful. This work does not change the Gospel account.</p></section>`,
+    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p><div class="context-actions">${actionList}</div>${
+      settled
+        ? ''
+        : `${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${targets}</div></details>`
+    }${['not-started', 'complete'].includes(s.harbor.stage) ? '' : '<p class="content-note">Either crossing serves the landing equally well.</p>'}</section>`,
   };
 }
 export function harborSummary(s: GameState, filter: JournalFilter): string {
   if (filter !== 'all' && filter !== 'harbor') return '';
   const goal = harborGoal({ ...s, tracking: 'harbor' })!;
-  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">OPTIONAL · ORIGINAL SHORE ADVENTURE</p><h3>${goal.title}</h3><span class="status-pill">${s.harbor.stage === 'not-started' ? 'Available' : s.harbor.stage === 'complete' ? 'Complete' : 'In progress'}</span><p>${esc(goal.text)}</p>${button(s.tracking === 'harbor' ? 'Tracked' : 'Track this story', 'track-story', 'harbor')}${button(goal.done ? 'Visit Eliab again' : 'Find the next stop', 'travel', goal.target)}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
+  return `<section class="campaign-stories harbor-summary" aria-label="Working landing story"><article><p class="eyebrow">OPTIONAL · ORIGINAL SHORE ADVENTURE</p><h3>${goal.title}</h3><span class="status-pill">${s.harbor.stage === 'not-started' ? 'Available' : s.harbor.stage === 'complete' ? 'Complete' : 'In progress'}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${button(s.tracking === 'harbor' ? 'Tracked' : 'Track this story', 'track-story', 'harbor')}${button(goal.done ? 'Visit Eliab again' : 'Find the next stop', 'travel', goal.target)}${s.harbor.stage !== 'not-started' ? harborPlan(s) : ''}</article></section>`;
 }

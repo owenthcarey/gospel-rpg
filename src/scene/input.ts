@@ -3,6 +3,7 @@ import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../game/types';
 import { requiresWorldView } from '../game/commands';
+import { gameKey } from '../game/keys';
 export interface ScreenClick {
   x: number;
   y: number;
@@ -18,7 +19,8 @@ export interface ExplorationInput {
   keys: Set<string>;
   paused: () => boolean;
   navigate: (id: string, click?: ScreenClick) => void;
-  walk: (point: Point, click?: ScreenClick) => void;
+  /** `shore` is a click on the water beside land, which walks to the bank or quietly not at all. */
+  walk: (point: Point, click?: ScreenClick, shore?: boolean) => void;
   /** Reach for whatever living thing is under a tap; true when the tap has been answered. */
   touch?: (click: ScreenClick, within?: number) => boolean;
   nearest: () => string | undefined;
@@ -42,7 +44,8 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
   const { keys, canvas, scene } = input;
   const gesture = new TapGesture();
   const down = (event: KeyboardEvent) => {
-    const key = event.key.toLowerCase();
+    // Walking answers to where a key sits, so it is the same on every keyboard.
+    const key = gameKey(event);
     if (
       input.paused() ||
       event.defaultPrevented ||
@@ -87,7 +90,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     }
     if (key === 'r' && !event.repeat) input.resetCamera();
   };
-  const up = (event: KeyboardEvent) => keys.delete(event.key.toLowerCase());
+  const up = (event: KeyboardEvent) => keys.delete(gameKey(event));
   const clear = () => {
     keys.clear();
     gesture.clear();
@@ -125,7 +128,11 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     if (pick?.hit && id) input.navigate(id, click);
     else if (input.touch?.(click, pick?.hit ? pick.distance : undefined)) return;
     else if (pick?.hit && pick.pickedPoint && pick.pickedMesh?.metadata?.ground)
-      input.walk({ x: pick.pickedPoint.x, z: pick.pickedPoint.z }, click);
+      input.walk(
+        { x: pick.pickedPoint.x, z: pick.pickedPoint.z },
+        click,
+        pick.pickedMesh.metadata.shore === true,
+      );
   });
   const dispose = () => {
     window.removeEventListener('keydown', down);

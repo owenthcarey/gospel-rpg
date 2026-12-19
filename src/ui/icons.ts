@@ -6,7 +6,8 @@ const paths = {
   // Menus and tools
   journal:
     '<path d="M12 6.5C10.2 5 7.7 4.4 4 4.6v13.6c3.7-.2 6.2.4 8 1.9 1.8-1.5 4.3-2.1 8-1.9V4.6c-3.7-.2-6.2.4-8 1.9Z"/><path d="M12 6.5v13.6M6.6 8.4c1.4 0 2.6.3 3.6.8M6.6 11.6c1.4 0 2.6.3 3.6.8M17.4 8.4c-1.4 0-2.6.3-3.6.8"/>',
-  bag: '<path d="M5.2 9h13.6l1 10.4a1.6 1.6 0 0 1-1.6 1.8H5.8a1.6 1.6 0 0 1-1.6-1.8Z"/><path d="M8.6 9V7a3.4 3.4 0 0 1 6.8 0v2M9 13.2h6"/>',
+  // A satchel, with its flap, buckle and shoulder strap, so it is never read as a padlock.
+  bag: '<path d="M4 10h16v8.4a2.4 2.4 0 0 1-2.4 2.4H6.4A2.4 2.4 0 0 1 4 18.4Z"/><path d="M4 10c.6 2.8 3.8 4.2 8 4.2s7.4-1.4 8-4.2M12 14.2v2.4M5.6 10C5.6 5.6 8.4 3.4 12 3.4s6.4 2.2 6.4 6.6"/>',
   map: '<path d="m3.6 6.2 5.2-2 6.4 2 5.2-2v13.6l-5.2 2-6.4-2-5.2 2Z"/><path d="M8.8 4.2v13.6M15.2 6.2v13.6"/>',
   settings:
     '<path d="M4 7h8.4M16.4 7H20M4 17h2.6M10.6 17H20M4 12h11M19 12h1"/><circle cx="14.4" cy="7" r="2"/><circle cx="8.6" cy="17" r="2"/><circle cx="17" cy="12" r="2"/>',

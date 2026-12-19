@@ -1,3 +1,4 @@
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -15,6 +16,7 @@ import {
   floorHeight,
   groundMosaic,
   paintGround,
+  tileShade,
   wornPaths,
 } from '../../src/scene/presentation/ground';
 import {
@@ -25,6 +27,7 @@ import {
   waterHeight,
 } from '../../src/game/presence';
 import { ACTOR_ASSETS } from '../../src/content/assets';
+import { OWN_DRESSES } from '../../src/content/crowd-dress';
 import { personIdentity } from '../../src/content/presence';
 import { lakeCompositions } from '../../src/content/episode/composition';
 import { sceneBeats } from '../../src/content/episode/scenes';
@@ -77,6 +80,60 @@ function studio(width = 1440, height = 900) {
 }
 
 describe('scene-owned presence', () => {
+  /**
+   * Jesus and Simon are framed beside the reading panel in every scene, and the partners too once
+   * their boat has come alongside (Luke 5:7–10). James once stood under the desktop panel as
+   * Simon fell at Jesus' knees.
+   */
+  it.each([
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+  ] as const)(
+    'frames the people of each lake scene beside the %i×%i reading panel',
+    async (width, height) => {
+      const { canvas } = studio(width, height);
+      engine.getRenderingCanvas = () => canvas;
+      vi.stubGlobal('document', { hidden: false });
+      let state = onLake();
+      const lake = new LakeRegion(engine, state);
+      // The reading panel as the browser lays it out: beside the scene on a desktop, below it on
+      // a phone, and across the right on a phone held sideways.
+      const panel =
+        height < 500
+          ? { left: 326, right: width - 12, top: 76, bottom: height - 10 }
+          : width > 700
+            ? { left: width * 0.54, right: width - 12, top: 80, bottom: height - 12 }
+            : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+      lake.setReadingBounds(panel);
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+      const area = compositionArea(width, height, panel);
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        lake.renderFrame();
+        const alongside = ['partners', 'astonishment', 'calling'].includes(id);
+        for (const who of ['jesus', 'simon', ...(alongside ? ['james', 'john'] : [])]) {
+          const node = lake.scene.getTransformNodeByName('lake-' + who)!;
+          for (const rise of [0, 1.6]) {
+            const p = Vector3.Project(
+              node.getAbsolutePosition().add(new Vector3(0, rise, 0)),
+              Matrix.Identity(),
+              lake.scene.getTransformMatrix(),
+              lake.camera.viewport.toGlobal(width, height),
+            );
+            const label = `${id}: ${who} at ${rise} m`;
+            expect(p.x, label).toBeGreaterThan(area.left);
+            expect(p.x, label).toBeLessThan(area.right);
+            expect(p.y, label).toBeGreaterThan(area.top);
+            expect(p.y, label).toBeLessThan(area.bottom);
+          }
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+      lake.dispose();
+    },
+  );
   it('restores every real lake composition with people facing one another and oars attached to hands', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;
@@ -618,13 +675,30 @@ describe('scene-owned presence', () => {
           draw(100);
           draw(100);
           expect(view.time).toBeGreaterThan(1.4);
-          expect(view.time).toBeLessThan(2.1);
-          expect(patient.playback.clip).toBe('Idle');
+          expect(view.time).toBeLessThan(2);
+          // Mark 2:12: he stoops to take up the mat where it lies.
+          expect(patient.playback.clip).toBe('PickUp');
           expect(patient.root.position.z).toBe(0);
           expect(view.mat.root.isEnabled()).toBe(true);
           expect(view.rolled.root.isEnabled()).toBe(false);
-          for (let frame = 0; frame < 8; frame++) draw(100);
-          expect(view.time).toBeGreaterThan(2.1);
+          for (let frame = 0; frame < 6; frame++) draw(100);
+          expect(view.time).toBeGreaterThan(2);
+          expect(view.time).toBeLessThan(2.6);
+          // Rolled up in his hands from the lowest point, below the carrying height.
+          expect(patient.playback.clip).toBe('PickUp');
+          expect(patient.root.position.z).toBe(0);
+          expect(view.mat.root.isEnabled()).toBe(false);
+          expect(view.rolled.root.isEnabled()).toBe(true);
+          const socket = patient.model.socket('carry_socket');
+          expect(view.rolled.root.getAbsolutePosition().y).toBeLessThan(
+            socket.getAbsolutePosition().y - 0.05,
+          );
+          for (let frame = 0; frame < 6; frame++) draw(100);
+          expect(view.time).toBeGreaterThan(2.6);
+          expect(view.rolled.root.getAbsolutePosition().y).toBeCloseTo(
+            socket.getAbsolutePosition().y,
+            5,
+          );
           expect(patient.playback.clip).toBe('MatCarry');
           expect(patient.playback.frame).toBeGreaterThan(0);
           expect(patient.root.position.z).toBeLessThan(0);
@@ -962,9 +1036,20 @@ describe('scene-owned presence', () => {
       const index = source.findIndex((p, i) => i % 3 === 0 && p === x && source[i + 2] === z);
       return values.slice((index / 3) * 4, (index / 3) * 4 + 4);
     };
-    const flat = swatch(0, 0);
-    expect(swatch(18, 0)).toEqual(flat);
-    expect(swatch(-18, 18)).toEqual(flat);
+    // Each tile corner carries its own small shade, faded out over the six metres before the
+    // reserve's edge; divide it out to compare the paint beneath.
+    const mix = (x: number, z: number) =>
+      Math.max(0, Math.min(1, 1 - Math.min(24 - Math.abs(x), 24 - Math.abs(z)) / 6));
+    const unshaded = (x: number, z: number, values = colors, faded = true) => {
+      const scale = 1 + tileShade(x, z) * (faded ? 1 - mix(x, z) : 1);
+      return [...swatch(x, z, values)].map((v, i) => (i < 3 ? v / scale : v));
+    };
+    const close = (a: ArrayLike<number>, b: ArrayLike<number>) =>
+      Array.from(a).forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
+    const flat = unshaded(0, 0);
+    expect(swatch(18, 0)).not.toEqual(swatch(0, 0));
+    close(unshaded(18, 0), flat);
+    close(unshaded(-18, 18), flat);
     for (const [x, z] of [
       [24, 0],
       [-24, 0],
@@ -972,9 +1057,9 @@ describe('scene-owned presence', () => {
       [0, -24],
       [30, 30],
     ])
-      expect(swatch(x!, z!)).toEqual(swatch(x!, z!, natural));
-    const mid = swatch(21, 0),
-      outer = swatch(21, 0, natural);
+      close(swatch(x!, z!), unshaded(x!, z!, natural, false));
+    const mid = unshaded(21, 0),
+      outer = unshaded(21, 0, natural, false);
     for (let channel = 0; channel < 4; channel++)
       expect(mid[channel]).toBeCloseTo((flat[channel]! + outer[channel]!) / 2, 6);
     const paint = scene.getMeshByName('reserved-floor-paint')!;
@@ -1050,9 +1135,9 @@ describe('scene-owned presence', () => {
       readdirSync(directory)
         .map((n) => n.replace('.webp', ''))
         .sort(),
-    ).toEqual([...ACTOR_ASSETS].sort());
+    ).toEqual([...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)].sort());
     let portraitBytes = 0;
-    for (const id of ACTOR_ASSETS) {
+    for (const id of [...ACTOR_ASSETS, ...Object.keys(OWN_DRESSES)]) {
       const bytes = readFileSync(directory + id + '.webp');
       portraitBytes += bytes.length;
       expect(bytes.toString('ascii', 0, 4)).toBe('RIFF');
@@ -1103,4 +1188,541 @@ describe('scene-owned presence', () => {
       );
     }
   });
+});
+
+describe('the roof account’s doorway', () => {
+  it('is crowded until the man rises, then parts to leave his way out clear', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      const crowd = [...actors].filter(([name]) => name.startsWith('doorway-listener-'));
+      expect(crowd.length).toBeGreaterThanOrEqual(4);
+      const where = () => crowd.map(([, a]) => ({ x: a.root.position.x, z: a.root.position.z }));
+      for (const checkpoint of ROOF_SCENES) {
+        roof.update(state);
+        expect(state.campaign.roof.checkpoint).toBe(checkpoint);
+        if (checkpoint === 'rise') {
+          // They are still about the door as he rises, and step aside while he stoops for his
+          // mat, before he sets out at 2.6 s, rather than standing elsewhere at once.
+          expect(where().some((p) => Math.abs(p.x) < 1)).toBe(true);
+          const staged = roof as unknown as { time: number; compose(dt: number): void };
+          staged.time = 2.1;
+          staged.compose(0);
+        }
+        const people = where();
+        if (checkpoint === 'rise' || checkpoint === 'amazement') {
+          // He walks out along x = 0 from the room's middle through the door at z = -6.
+          for (const p of people) expect(Math.abs(p.x), checkpoint).toBeGreaterThan(1.1);
+        } else {
+          // "Not even around the door": someone stands in it, inside and out.
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z > -6 && p.z < -4),
+            checkpoint,
+          ).toBe(true);
+          expect(
+            people.some((p) => Math.abs(p.x) < 1 && p.z < -6.4),
+            checkpoint,
+          ).toBe(true);
+        }
+        // Nobody stands inside another, or inside one of the seated and standing neighbors.
+        const everyone = [...actors]
+          .filter(([name]) => /^(doorway-listener|neighbor)-/.test(name))
+          .map(([, a]) => a.root.position);
+        for (let i = 0; i < everyone.length; i++)
+          for (let j = i + 1; j < everyone.length; j++)
+            expect(
+              Math.hypot(everyone[i]!.x - everyone[j]!.x, everyone[i]!.z - everyone[j]!.z),
+              checkpoint,
+            ).toBeGreaterThan(0.7);
+        // The scene's own Continue names the scene being left.
+        if (checkpoint !== 'amazement')
+          state = transition(state, { type: 'roof-next', checkpoint });
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+
+  /**
+   * Mark 2:3–4. The four and the mat straddled the house's front wall beside the door, two of
+   * them standing inside the room they could not reach, and stood there from the first frame.
+   */
+  it('brings the four up the lane with the mat to the crowd outside the front wall', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      state = transition(state, { type: 'roof-next', checkpoint: 'house' });
+      roof.update(state);
+      expect(state.campaign.roof.checkpoint).toBe('bearers');
+      const staged = roof as unknown as { time: number; compose(dt: number): void };
+      const group = [0, 1, 2, 3]
+        .map((i) => roof.scene.getTransformNodeByName('bearer-' + i)!)
+        .concat(roof.scene.getTransformNodeByName('patient')!);
+      const mat = roof.scene.getTransformNodeByName('lowered-mat')!;
+      const where = () => group.concat(mat).map((n) => n.position.clone());
+      let last = where();
+      expect(last[0]!.z).toBeLessThan(-10);
+      for (let time = 0.05; time <= 4.001; time += 0.05) {
+        staged.time = time;
+        staged.compose(0.05);
+        const now = where();
+        for (const [k, p] of now.entries()) {
+          // Outside the front wall at z = -6, with its 0.3 m thickness and a body's width.
+          expect(p.z, `${k} at ${time.toFixed(2)}`).toBeLessThan(-6.5);
+          expect(Vector3.Distance(p, last[k]!), `${k} at ${time.toFixed(2)}`).toBeLessThan(0.12);
+        }
+        last = now;
+      }
+      // Come to a stop, each stands at a corner of the mat, turned in to it.
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      for (const i of [0, 1, 2, 3]) {
+        const root = actors.get('bearer-' + i)!.root;
+        const toward =
+          Math.PI + Math.atan2(mat.position.x - root.position.x, mat.position.z - root.position.z);
+        const off = Math.atan2(
+          Math.sin(root.rotation.y - toward),
+          Math.cos(root.rotation.y - toward),
+        );
+        expect(Math.abs(off), 'bearer-' + i).toBeLessThan(0.05);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+
+  /**
+   * Up onto the opened roof and back down into the room the camera eased for 2.4 s, while
+   * the roof and the bearers on it appeared or vanished in its first frame.
+   */
+  it('cuts, rather than eases, between the room and the roof', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = action(district(), 'roof-enter');
+    const roof = new RoofRegion(engine, state);
+    try {
+      await roof.load(() => {});
+      const shots = (roof as unknown as { shots: { moving: boolean } }).shots;
+      for (const checkpoint of ROOF_SCENES.slice(0, -1)) {
+        state = transition(state, { type: 'roof-next', checkpoint });
+        roof.update(state);
+        const next = state.campaign.roof.checkpoint!;
+        const place = checkpoint === 'roof' || next === 'roof';
+        expect(shots.moving, `${checkpoint} to ${next}`).toBe(!place);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+  it('seats the neighbors who sit on a bench, not on the bare floor', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    const roof = new RoofRegion(engine, action(district(), 'roof-enter'));
+    try {
+      await roof.load(() => {});
+      roof.renderFrame();
+      const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
+      const seated = [...actors.values()].filter((a) => a.playback.clip === 'BenchSit');
+      expect(seated.length).toBeGreaterThanOrEqual(2);
+      const bench = roof.scene.getTransformNodeByName('house-bench')!;
+      expect(bench).toBeTruthy();
+      let min = new Vector3(Infinity, Infinity, Infinity),
+        max = new Vector3(-Infinity, -Infinity, -Infinity);
+      for (const mesh of bench.getChildMeshes()) {
+        mesh.computeWorldMatrix(true);
+        const b = mesh.getBoundingInfo().boundingBox;
+        min = Vector3.Minimize(min, b.minimumWorld);
+        max = Vector3.Maximize(max, b.maximumWorld);
+      }
+      for (const a of seated) {
+        const p = a.root.position;
+        // Over the seat, in the bench pose and at the height every bench sitter takes: the
+        // older floor 'Sit' stood the skirt out from the lap like a barrel.
+        expect(p.x).toBeGreaterThan(min.x);
+        expect(p.x).toBeLessThan(max.x);
+        expect(p.z).toBeGreaterThan(min.z);
+        expect(p.z).toBeLessThan(max.z);
+        expect(p.y).toBeCloseTo(0.14, 5);
+      }
+    } finally {
+      roof.dispose();
+    }
+  });
+});
+
+describe('Into the deep follows Luke’s order of places', () => {
+  it('stands Jesus on the shore before he boards, and brings Simon to his knees, clear of the net', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+      const box = (name: string) => {
+        const node = lake.scene.getTransformNodeByName(name)!;
+        let min = new Vector3(Infinity, Infinity, Infinity),
+          max = new Vector3(-Infinity, -Infinity, -Infinity);
+        for (const mesh of node.getChildMeshes()) {
+          mesh.computeWorldMatrix(true);
+          const b = mesh.getBoundingInfo().boundingBox;
+          min = Vector3.Minimize(min, b.minimumWorld);
+          max = Vector3.Maximize(max, b.maximumWorld);
+        }
+        return { min, max };
+      };
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        lake.renderFrame();
+        const jesus = lake.scene.getTransformNodeByName('lake-jesus')!;
+        if (id === 'gathering') {
+          // Luke 5:1–2: by the lake, both boats empty, the fishermen ashore at their nets.
+          expect(jesus.parent).toBeNull();
+          expect(jesus.position.x).toBeLessThan(-12);
+        } else if (id !== 'return') expect(jesus.parent, id).not.toBeNull();
+        if (id === 'astonishment' || id === 'calling') {
+          const simon = box('lake-simon'),
+            teacher = box('lake-jesus'),
+            net = box('lake-net-folded');
+          // Along the boat, his reach ends at the teacher's knees.
+          expect(teacher.min.z - simon.max.z, id).toBeLessThan(0.45);
+          expect(teacher.min.z - simon.max.z, id).toBeGreaterThan(-0.05);
+          expect(simon.min.z - net.max.z, `${id}: the net lies behind him`).toBeGreaterThan(0);
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /**
+   * Luke 5:2–3. The two boats rode five metres out while the fishermen washed their nets, and as
+   * he taught from Simon's boat the four were in their places at once, the crowd shuffled into
+   * new rows, and the nets on the sand were gone, while the camera had barely begun to move.
+   */
+  it('walks the four aboard the boats drawn up at the waterline before Simon puts out', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    const state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      expect(state.episode.checkpoint).toBe('gathering');
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      // Drawn up along the waterline, the land-side gunwale over the sloping sand.
+      for (const boat of boats) expect(boat.position.x).toBeLessThan(-10);
+      lake.update(transition(state, { type: 'advance-scene', checkpoint: 'gathering' }));
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const four = ['jesus', 'simon', 'james', 'john'].map((id) =>
+        lake.scene.getTransformNodeByName('lake-' + id)!,
+      );
+      const crowd = Array.from({ length: 8 }, (_, i) =>
+        lake.scene.getTransformNodeByName('shore-listener-' + i)!,
+      );
+      const everyone = [...four, ...crowd];
+      const where = () => {
+        for (const b of boats) b.computeWorldMatrix(true);
+        return everyone.map((n) => n.computeWorldMatrix(true) && n.getAbsolutePosition().clone());
+      };
+      let last: Vector3[] | undefined;
+      for (let entrance = 0; entrance <= 9.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const now = where();
+        // The boats wait at the waterline until all four are aboard.
+        if (entrance < 2.99)
+          for (const b of boats) expect(b.position.x, `${entrance}`).toBeLessThan(-10);
+        if (last)
+          for (const [i, p] of now.entries())
+            expect(
+              Math.hypot(p.x - last[i]!.x, p.z - last[i]!.z),
+              `${everyone[i]!.name} at ${entrance.toFixed(2)}`,
+            ).toBeLessThan(0.12);
+        // Nobody walks through anybody, on the sand or over the gunwale.
+        if (entrance < 3)
+          for (let a = 0; a < now.length; a++)
+            for (let b = a + 1; b < now.length; b++)
+              expect(
+                Math.hypot(now[a]!.x - now[b]!.x, now[a]!.z - now[b]!.z),
+                `${everyone[a]!.name} and ${everyone[b]!.name} at ${entrance.toFixed(2)}`,
+              ).toBeGreaterThan(0.55);
+        last = now;
+      }
+      for (const n of four) expect(n.parent, n.name).not.toBeNull();
+      expect(lake.scene.getTransformNodeByName('shore-washing-net')!.isEnabled()).toBe(true);
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /** Luke 5:4–6: the net was spread on the water, and then full, in the scene's first frame. */
+  it('lets the net down to spread on the water, and draws it up laden from under it', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.renderFrame();
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const cast = lake.scene.getTransformNodeByName('lake-net-cast')!;
+      const full = lake.scene.getTransformNodeByName('lake-net-full')!;
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('abundance') + 1)) {
+        if (id === 'gathering') continue;
+        state = transition(state, {
+          type: 'advance-scene',
+          checkpoint: SCENE_IDS[SCENE_IDS.indexOf(id) - 1]!,
+        });
+        lake.update(state);
+        if (id !== 'lowering' && id !== 'abundance') continue;
+        expect(state.episode.checkpoint).toBe(id);
+        const net = id === 'lowering' ? cast : full;
+        // Spread as wide as the cast net lies, or as high as the laden net rides.
+        const measure = () => (id === 'lowering' ? net.scaling.x : net.position.y);
+        staged.entrance = 0;
+        staged.positionScene(0);
+        if (id === 'lowering') expect(measure()).toBeLessThan(0.2);
+        else expect(measure()).toBeLessThan(-0.3);
+        let last = measure();
+        for (let entrance = 0.05; entrance <= 4.001; entrance += 0.05) {
+          staged.entrance = entrance;
+          staged.positionScene(0);
+          expect(Math.abs(measure() - last), `${id} at ${entrance.toFixed(2)}`).toBeLessThan(0.08);
+          last = measure();
+        }
+        if (id === 'lowering') expect(measure()).toBe(1);
+        else {
+          // Drawn up to the surface, too heavy to lift aboard (Luke 5:6): its bulk stays under
+          // the water and only its heaped top rides above it, below Simon's gunwale.
+          expect(measure()).toBeGreaterThan(0.2);
+          for (const node of lake.scene.transformNodes) node.computeWorldMatrix(true);
+          let top = -Infinity,
+            bottom = Infinity;
+          for (const mesh of net.getChildMeshes()) {
+            const box = mesh.getBoundingInfo().boundingBox;
+            mesh.computeWorldMatrix(true);
+            top = Math.max(top, box.maximumWorld.y);
+            bottom = Math.min(bottom, box.minimumWorld.y);
+          }
+          const water = -0.16;
+          expect(bottom).toBeLessThan(water - 0.5);
+          expect(top - water).toBeLessThan(0.8);
+          expect(top - water).toBeGreaterThan(0.4);
+        }
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /** Luke 5:7: the partners come alongside the laden net, not over it. */
+  /** Luke 5:6–7: the laden net rides between the hulls, never through either boat's floor. */
+  it('keeps the laden net outside both hulls as it is hauled and the partners come alongside', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        if (id === 'abundance' || id === 'partners') {
+          staged.entrance = 30;
+          staged.positionScene(0);
+          for (const node of lake.scene.transformNodes) node.computeWorldMatrix(true);
+          for (const boat of [0, 1]) {
+            // In each boat's own frame: how wide its hull is at each height.
+            const root = lake.scene.getTransformNodeByName('lake-boat-' + boat)!;
+            const local = Matrix.Invert(root.computeWorldMatrix(true));
+            const points = (meshes: AbstractMesh[]) =>
+              meshes.flatMap((mesh) => {
+                const data = mesh.getPositionData() ?? [];
+                const world = mesh.computeWorldMatrix(true).multiply(local);
+                return Array.from({ length: data.length / 3 }, (_, i) =>
+                  Vector3.TransformCoordinates(Vector3.FromArray(data, i * 3), world),
+                );
+              });
+            const hull = points(
+              root.getChildMeshes().filter((m) => m.metadata?.assetId === 'boat'),
+            );
+            const band = (y: number) => Math.floor(y * 20);
+            const width = new Map<number, number>();
+            let length = 0;
+            for (const p of hull) {
+              width.set(band(p.y), Math.max(width.get(band(p.y)) ?? 0, Math.abs(p.x)));
+              length = Math.max(length, Math.abs(p.z));
+            }
+            const keel = Math.min(...hull.map((p) => p.y));
+            const inside = points(
+              lake.scene.getTransformNodeByName('lake-net-full')!.getChildMeshes(),
+            ).filter(
+              (p) =>
+                p.y > keel &&
+                width.has(band(p.y)) &&
+                Math.abs(p.z) < length - 0.3 &&
+                Math.abs(p.x) < width.get(band(p.y))! - 0.04,
+            );
+            expect(inside.length, `${id}: the net within boat ${boat}`).toBe(0);
+          }
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+    } finally {
+      lake.dispose();
+    }
+  });
+
+  /** Luke 5:7: both boats were full in the first frame, the partners' still far off. */
+  it('fills Simon’s boat from the net, and the partners’ once it comes alongside', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('partners')))
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      lake.update(state);
+      expect(state.episode.checkpoint).toBe('partners');
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const baskets = [0, 1].map((boat) =>
+        [0, 1, 2].map((j) => lake.scene.getTransformNodeByName(`boat-${boat}-catch-${j}`)!),
+      );
+      const heights = () => baskets.map((boat) => boat.map((b) => b.position.y));
+      staged.entrance = 0;
+      staged.positionScene(0);
+      // Below the hull's floor, out of sight, before any is hauled in.
+      for (const y of heights().flat()) expect(y).toBeLessThan(-0.2);
+      let last = heights().flat();
+      for (let entrance = 0.05; entrance <= 6.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const now = heights();
+        for (const [k, y] of now.flat().entries())
+          expect(Math.abs(y - last[k]!), `${k} at ${entrance.toFixed(2)}`).toBeLessThan(0.05);
+        // The partners' boat is filled only once it has come up to the first.
+        if (Math.abs(entrance - 4) < 0.01) {
+          for (const y of now[0]!) expect(y).toBeCloseTo(0.1, 5);
+          for (const y of now[1]!) expect(y).toBeLessThan(-0.3);
+        }
+        last = now.flat();
+      }
+      for (const y of last) expect(y).toBeCloseTo(0.1, 5);
+      // Scenes after it find both boats already full.
+      state = transition(state, { type: 'advance-scene', checkpoint: 'partners' });
+      lake.update(state);
+      staged.entrance = 0;
+      staged.positionScene(0);
+      for (const y of heights().flat()) expect(y).toBeCloseTo(0.1, 5);
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /** Luke 5:3. Once he had boarded, the crowd on the shore stood with their backs to the lake. */
+  it('turns the crowd on the shore to him, teaching from the boat and coming ashore', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      const crowd = (lake as unknown as { extras: Actor[] }).extras;
+      const jesus = lake.scene.getTransformNodeByName('lake-jesus')!;
+      for (const id of SCENE_IDS.slice(0, -1)) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        lake.renderFrame();
+        const checkpoint = state.episode.checkpoint!;
+        jesus.computeWorldMatrix(true);
+        const at = jesus.getAbsolutePosition();
+        for (const actor of crowd) {
+          const root = actor.root;
+          root.computeWorldMatrix(true);
+          // The model's front is its local -z, as Actor.face turns it.
+          const facing = Vector3.TransformNormal(new Vector3(0, 0, -1), root.getWorldMatrix());
+          const toward = at.subtract(root.position);
+          toward.y = 0;
+          expect(
+            Vector3.Dot(facing.normalize(), toward.normalize()),
+            `${root.name} in ${checkpoint}`,
+          ).toBeGreaterThan(0.9);
+        }
+      }
+    } finally {
+      lake.dispose();
+    }
+  });
+
+  /**
+   * At the account's close the four stood on the sand all at once, four-fifths of the way through
+   * the boats' run in, while both hulls were still a metre and more out on the water.
+   */
+  it('brings the four ashore from their own boats once the boats come to land', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.renderFrame();
+      for (const id of SCENE_IDS.slice(0, -1))
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      lake.update(state);
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const four = ['jesus', 'simon', 'james', 'john'].map((id) =>
+        lake.scene.getTransformNodeByName('lake-' + id)!,
+      );
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      let last: Vector3[] | undefined;
+      for (let entrance = 0; entrance <= 6.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        for (const b of boats) b.computeWorldMatrix(true);
+        const now = four.map((n) => n.computeWorldMatrix(true) && n.getAbsolutePosition().clone());
+        // Rowed in, and still aboard until the hulls lie at the waterline.
+        if (entrance < 3.99) for (const n of four) expect(n.parent, `${entrance}`).not.toBeNull();
+        if (last && entrance > 3.99)
+          for (const [i, p] of now.entries())
+            expect(
+              Math.hypot(p.x - last[i]!.x, p.z - last[i]!.z),
+              `${four[i]!.name} at ${entrance.toFixed(2)}`,
+            ).toBeLessThan(0.12);
+        last = now;
+      }
+      // On the dry sand, each beside his own boat.
+      for (const [i, n] of four.entries()) {
+        expect(n.parent).toBeNull();
+        expect(n.position.x, n.name).toBeLessThan(-12);
+        expect(Math.abs(n.position.z - boats[i < 2 ? 0 : 1]!.position.z), n.name).toBeLessThan(1.6);
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
 });

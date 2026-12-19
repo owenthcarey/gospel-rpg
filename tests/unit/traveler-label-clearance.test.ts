@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import {
+  arrangeLabels,
+  overlaps,
+  remarksCross,
+  travelerClearance,
+  type SizedLabel,
+} from '../../src/ui/labels';
+
+describe('names beside the traveler', () => {
+  // The traveler 120 px tall on the page: the speech point 2.18 m up at y 400, the feet at 520.
+  const head = { x: 640, y: 400, feet: 520 };
+  const exit: SizedLabel = {
+    id: 'to-shore',
+    x: 650,
+    // An exit just arrived through projects across the traveler's chest.
+    y: 470,
+    visible: true,
+    priority: 4,
+    width: 150,
+    height: 16,
+  };
+  it('keeps the head and body clear and steps a name up over the head', () => {
+    const [box] = travelerClearance(head);
+    expect(box).toBeDefined();
+    const placed = arrangeLabels([exit], [], 1280, 800, travelerClearance(head))[0]!;
+    expect(placed.visible).toBe(true);
+    expect(placed.y).toBeLessThan(exit.y);
+    const label = {
+      left: placed.x - exit.width / 2,
+      right: placed.x + exit.width / 2,
+      top: placed.y - exit.height,
+      bottom: placed.y,
+    };
+    expect(overlaps(label, box!)).toBe(false);
+    expect(placed.y).toBeLessThanOrEqual(box!.top);
+  });
+  it('leaves a name above the head where it is', () => {
+    const above = { ...exit, y: 410 };
+    expect(arrangeLabels([above], [], 1280, 800, travelerClearance(head))[0]).toMatchObject({
+      x: 650,
+      y: 410,
+      visible: true,
+    });
+  });
+  it('keeps nothing while the traveler is off the page', () => {
+    expect(travelerClearance()).toEqual([]);
+    expect(travelerClearance({ x: 10, y: 10 })).toEqual([]);
+    expect(travelerClearance({ x: 10, y: 10, feet: 12 })).toEqual([]);
+  });
+});
+
+describe('a name with nowhere else to go', () => {
+  it('still shows over the traveler rather than vanishing', () => {
+    // A tall traveler at the foot of a phone, and a rack's name at the feet, too far below the
+    // head to step over it and with no room under the feet.
+    const head = { x: 200, y: 520, feet: 820 };
+    const rack: SizedLabel = {
+      id: 'rack',
+      x: 200,
+      y: 760,
+      visible: true,
+      priority: 3,
+      width: 110,
+      height: 16,
+    };
+    const placed = arrangeLabels([rack], [], 390, 844, travelerClearance(head))[0]!;
+    expect(placed.visible).toBe(true);
+    expect(placed.y).toBe(760);
+  });
+});
+
+/**
+ * The traveler, standing on Capernaum's familiar shore, said something aloud. The line took the
+ * space over the head, and the shore's name, kept off the traveler, settled across the chest.
+ */
+describe('a name standing where the traveler speaks', () => {
+  // The traveler 72 px tall, a wide line said over the head, and a neighbor's name above it.
+  const head = { x: 671, y: 398, feet: 470 };
+  const speech = { left: 431, right: 913, top: 367, bottom: 379 };
+  const neighbor = { left: 560, right: 780, top: 300, bottom: 367 };
+  const shore: SizedLabel = {
+    id: 'familiar-shore',
+    x: 671,
+    y: 398,
+    visible: true,
+    priority: 4,
+    width: 104,
+    height: 26,
+  };
+  it('stands under the feet, pointing up at the spot, clear of the traveler and the line', () => {
+    const [placed] = arrangeLabels([shore], [neighbor], 1280, 800, travelerClearance(head), [
+      speech,
+    ]);
+    expect(placed).toMatchObject({ visible: true, below: true });
+    const box = {
+      left: placed!.x - shore.width / 2,
+      right: placed!.x + shore.width / 2,
+      top: placed!.y - shore.height,
+      bottom: placed!.y,
+    };
+    expect(overlaps(box, travelerClearance(head)[0]!)).toBe(false);
+    expect(overlaps(box, speech)).toBe(false);
+    expect(box.top).toBeGreaterThanOrEqual(head.feet);
+  });
+});
+
+describe('a name beneath a line said aloud', () => {
+  // The traveler's line across the head, and a wide place name standing right where it is said.
+  const speech = { left: 431, right: 913, top: 367, bottom: 379 };
+  const place: SizedLabel = {
+    id: 'familiar-shore',
+    x: 671,
+    y: 398,
+    visible: true,
+    priority: 4,
+    width: 104,
+    height: 26,
+  };
+  // Neighbors' names just above and below leave the place name only its own spot.
+  const neighbors = [
+    { left: 560, right: 780, top: 300, bottom: 367 },
+    { left: 560, right: 780, top: 403, bottom: 470 },
+  ];
+  it('waits hidden rather than writing over the line', () => {
+    const [placed] = arrangeLabels([place], neighbors, 1280, 800, [], [speech]);
+    expect(placed!.visible).toBe(false);
+  });
+  it('steps clear of the line where it can', () => {
+    const [placed] = arrangeLabels([place], [], 1280, 800, [], [speech]);
+    expect(placed!.visible).toBe(true);
+    const box = {
+      left: placed!.x - place.width / 2,
+      right: placed!.x + place.width / 2,
+      top: placed!.y - place.height,
+      bottom: placed!.y,
+    };
+    expect(overlaps(box, speech)).toBe(false);
+  });
+  it('keeps a focused name, so the keyboard does not lose it to a passing line', () => {
+    const [placed] = arrangeLabels(
+      [{ ...place, focused: true }],
+      neighbors,
+      1280,
+      800,
+      [],
+      [speech],
+    );
+    expect(placed!.visible).toBe(true);
+  });
+});
+
+describe('a name beneath its own remark', () => {
+  it('keeps its place under what its neighbor says, while other names give way', () => {
+    const remark = { left: 520, right: 760, top: 300, bottom: 316, owner: 'miriam' };
+    const speaker: SizedLabel = {
+      id: 'miriam',
+      x: 640,
+      // Close enough beneath that any other name would have to step away.
+      y: 330,
+      visible: true,
+      priority: 3,
+      width: 60,
+      height: 16,
+    };
+    const crossing = { ...speaker, id: 'well', x: 600, y: 316 };
+    const placed = arrangeLabels([speaker, crossing], [], 1280, 800, [], [remark]);
+    expect(placed[0]).toMatchObject({ x: 640, y: 330, visible: true });
+    const well = placed[1]!;
+    expect(well.visible).toBe(true);
+    expect(
+      overlaps({ left: well.x - 30, right: well.x + 30, top: well.y - 16, bottom: well.y }, remark),
+    ).toBe(false);
+  });
+});
+
+describe('a remark said for the first time', () => {
+  const remark = { left: 520, right: 760, top: 300, bottom: 316, owner: 'miriam' };
+  const sized: SizedLabel[] = [
+    { id: 'miriam', x: 640, y: 330, visible: true, priority: 3, width: 60, height: 16 },
+    { id: 'well', x: 600, y: 316, visible: true, priority: 2, width: 60, height: 16 },
+  ];
+  it('finds a name standing under it, but never its own speaker', () => {
+    const placed = sized.map(({ id, x, y }) => ({ id, x, y, visible: true }));
+    expect(remarksCross(placed, sized, [remark])).toBe(true);
+    expect(remarksCross(placed.slice(0, 1), sized.slice(0, 1), [remark])).toBe(false);
+    expect(remarksCross([{ ...placed[1]!, visible: false }], sized.slice(1), [remark])).toBe(false);
+    expect(remarksCross(placed, sized, [])).toBe(false);
+  });
+});

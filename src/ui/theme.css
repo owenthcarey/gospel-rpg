@@ -228,6 +228,42 @@
   background: #e4be55;
   box-shadow: none;
 }
+/* A step behind the traveler is struck through, as a quest journal crosses off what is done,
+   so the eye falls on the first line still standing. */
+:root .quest-steps li.done {
+  color: #9c8a68;
+  text-decoration: line-through;
+  text-decoration-color: #9c8a68b0;
+}
+:root .quest-steps li.current {
+  color: #f2cf67;
+}
+/* On a journal page the same list is written in ink: dark for what lies ahead, the next step in the
+   blue of a page's highlighted line, and what is done struck through in a faded brown. */
+:root .campaign-stories .quest-steps {
+  border-color: #93734d;
+}
+:root .campaign-stories .quest-steps li {
+  color: #2d2416;
+}
+:root .campaign-stories .quest-steps li.current {
+  color: #000080;
+}
+:root .campaign-stories .quest-steps li.done {
+  color: #54442c;
+  text-decoration-color: #54442cb0;
+}
+:root .campaign-stories .step-mark {
+  border-color: #6b5a42;
+  background: transparent;
+}
+:root .campaign-stories .current .step-mark {
+  border-color: #000080;
+  background: #000080;
+}
+:root .campaign-stories .done .step-mark {
+  color: #2d2416;
+}
 :root .quest-card .objective-toggle,
 :root .quest-card .compact-journal,
 :root .quest-track {
@@ -254,8 +290,9 @@
   font-style: normal;
   font-size: 12px;
 }
+/* Clear of the compass below it: at 77px a long place line ran its icon onto the compass's rim. */
 :root .time-of-day {
-  top: 77px;
+  top: 74px;
   right: 20px;
   font-family: var(--font-sans);
   font-style: normal;
@@ -471,7 +508,8 @@
   text-shadow: 1px 1px #21170b;
 }
 :root .nearby-action:hover {
-  background: #7a613d;
+  /* Lighter than at rest, while its yellow still reads at 5:1. */
+  background: #725a38;
 }
 /* The name takes its colour from the classic menus: yellow for people, cyan for places. */
 :root .nearby-action .nearby-name.is-person {
@@ -724,8 +762,32 @@
     inset -1px -1px #5a3d22;
   transform: none;
 }
+/* A slot's button that has asked "are you sure?" turns the red of a warning until it is
+   pressed again or let go, and the row says beneath what the second press loses. */
+:root .small-button.is-armed,
+:root .small-button.is-armed:hover:not(:disabled) {
+  background: var(--stone-grain), #7c2a1c;
+  border-color: #33100a;
+  box-shadow:
+    inset 1px 1px #b8563f,
+    inset -1px -1px #4a160d;
+  color: #fff1d6;
+}
+:root .save-slot .slot-confirm {
+  color: #6e1f12;
+  font-weight: 700;
+}
+:root .save-slot .slot-confirm:empty {
+  display: none;
+}
+/* A pressed button reads as held down; so does the story being tracked, rather than looking
+   like one more button to press. */
 :root .secondary-button[aria-pressed='true'],
 :root .secondary-button[aria-pressed='true']:hover:not(:disabled),
+:root .replay-library .secondary-button[aria-current='step'],
+:root .replay-library .secondary-button[aria-current='step']:hover:not(:disabled),
+:root .story-register .secondary-button.is-tracked,
+:root .story-register .secondary-button.is-tracked:hover:not(:disabled),
 :root .scene-pause[aria-pressed='true'],
 :root .conversation-motion[aria-pressed='true'],
 :root .conversation-context .conversation-motion[aria-pressed='true'] {
@@ -738,6 +800,11 @@
 }
 :root .secondary-button[aria-pressed='true'] .icon {
   color: #ffe08a;
+}
+/* The chapter card's tan stone button sits on the dark HUD, whose gold accent all but
+   vanishes on tan; its arrow takes the label's ink. */
+:root .quest-card > .secondary-button .icon {
+  color: inherit;
 }
 :root .text-button {
   font-size: 12px;
@@ -853,8 +920,12 @@
   gap: 13px;
   padding: 14px 0;
 }
-:root .journal-entry p {
+:root .journal-entry p,
+:root .journal-empty {
   font-size: 12px;
+}
+:root .journal-empty {
+  margin: 6px 0 14px;
 }
 :root .entry-number {
   font-family: var(--font-sans);
@@ -1110,6 +1181,18 @@
   border-radius: 0;
   background: #241e15;
 }
+/* A result the status line already says is announced, not shown a second time. */
+:root .work-panel .work-result.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 :root .work-footer {
   padding: 10px 16px;
   background: #2c2419;
@@ -1159,6 +1242,34 @@
   font-weight: inherit;
   color: inherit;
 }
+/* Large reading reaches a Gospel scene's words too, as it does a neighbour's: the narration and
+   the scene's description at the pixel face's next crisp size, the Scripture a step up in the
+   reading face. */
+:root[data-text-size='large'] .scene-caption > p:last-child,
+:root[data-text-size='large'] .scene-observation p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+:root[data-text-size='large'] .scripture-caption > p:last-child {
+  font-size: 24px;
+  line-height: 1.5;
+}
+/* The recap already reads at 18px, so large reading takes it to the face's next crisp size. A
+   phone sets window paragraphs at 12px, and there large reading brings the recap to the 18px
+   its other windows read at. */
+:root[data-text-size='large'] .journey-recap {
+  font-size: 24px;
+}
+@media (max-width: 640px) {
+  :root[data-text-size='large'] .journey-recap p {
+    font-size: 18px;
+  }
+}
+/* A transcript reads its narration and Scripture at 18px; large reading takes both a step up. */
+:root[data-text-size='large'] .transcript-beat p:not(.caption-source),
+:root[data-text-size='large'] .transcript-beat blockquote {
+  font-size: 22px;
+}
 :root .scene-footer {
   --accent: var(--text-ink);
   --fg-2: var(--text-ink);
@@ -1194,6 +1305,13 @@
   min-width: 0;
   max-width: none;
   margin: 0 16px 12px;
+}
+/* That row is the window's for as long as the notice stays, so a tap or click there puts the
+   notice away sooner. One held up for a condition still unresolved stays, and a
+   conversation's news is written on its page rather than laid over it. */
+:root #ui .panel:not(.conversation-context) > .toast:not([data-held='true']) {
+  pointer-events: auto;
+  cursor: pointer;
 }
 :root .action-tray {
   max-width: 100%;
@@ -1293,6 +1411,20 @@
   font-size: 12px;
   margin-top: 13px;
 }
+/* The line runs as text, so when it wraps the leaf leads its first line and each phrase
+   keeps whole, rather than the leaf standing apart beside a two-line block. */
+:root #ui .welcome-meta {
+  display: block;
+  text-align: center;
+}
+:root .welcome-meta .icon {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+:root .welcome-meta .phrase {
+  white-space: nowrap;
+}
 :root .welcome-note {
   font-size: 12px;
   line-height: 1.55;
@@ -1353,6 +1485,10 @@
 :root[data-text-size='large'] .current-objective {
   font-size: 18px;
 }
+/* A story's steps grow with the objective above them, on its card and its journal page. */
+:root[data-text-size='large'] .quest-steps li {
+  font-size: 18px;
+}
 :root[data-text-size='large'] .conversation-overlay .dialogue-text {
   font-size: 18px;
 }
@@ -1365,6 +1501,7 @@
   line-height: 1.65;
 }
 :root[data-text-size='large'] .journal-reading .journal-entry p:not(.eyebrow),
+:root[data-text-size='large'] .journal-reading .journal-empty,
 :root[data-text-size='large'] .journal-reading .opportunity p:not(.eyebrow, .opportunity-place) {
   font-size: 18px;
   line-height: 1.75;
@@ -1501,7 +1638,7 @@
     white-space: normal;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
   }
   :root .quest-card.objective-expanded {
@@ -1533,7 +1670,7 @@
   :root .control-hints {
     padding: 4px 5px 4px 8px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     max-width: 100%;
     white-space: normal;
   }
@@ -1597,7 +1734,7 @@
     padding: 14px 16px;
   }
   :root .panel-body p.eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .setting-row:has([data-setting='guidance']) {
     flex-direction: column;
@@ -1675,7 +1812,7 @@
     margin-bottom: 18px;
   }
   :root .welcome-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .welcome-location {
     display: none;
@@ -1736,7 +1873,9 @@
     max-width: none;
     padding: 10px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* The closing line sits under the card's centre with everything above it, and Saves &
+       settings at the right edge: an empty column as wide as that button balances it. */
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     column-gap: 14px;
   }
   :root .welcome-card > * {
@@ -1769,14 +1908,46 @@
     max-width: none;
   }
   :root .welcome-meta {
-    grid-column: 1;
+    grid-column: 2;
     align-self: center;
     margin-top: 0;
   }
   :root .welcome-card > .welcome-saves {
-    grid-column: 2;
+    grid-column: 3;
     align-self: center;
-    margin-top: 0 !important;
+    margin: 0 0 0 auto !important;
+    /* On the narrowest sideways phones the button keeps its one line and the closing line
+       gives up its centring instead. */
+    min-width: max-content;
+    white-space: nowrap;
+  }
+  /* A returning traveler's card: the recap stands at the left with Continue and Start a new
+     journey beside it, rather than flush left above them with half the card empty beside it
+     and the card's last two rows pushed below the fold. */
+  :root .welcome-card:has(.welcome-recap) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root .welcome-card > .welcome-recap {
+    grid-column: 1;
+    grid-row: span 2;
+    align-self: center;
+    max-width: none;
+    margin: 8px 0 0;
+  }
+  :root .welcome-card:has(.welcome-recap) > .primary-button {
+    grid-column: 2;
+    align-self: end;
+  }
+  :root .welcome-card:has(.welcome-recap) > .text-button:not(.welcome-saves) {
+    grid-column: 2;
+    align-self: start;
+    justify-self: center;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-meta {
+    grid-column: 1;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-saves {
+    grid-column: 2;
   }
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
@@ -1788,6 +1959,7 @@
   :root .quest-card > .secondary-button,
   :root .quest-card .quest-track,
   :root .quest-card .objective-toggle,
+  :root .quest-card > .quest-story-selector,
   :root #travel-status button,
   :root .import-button,
   :root .conversation-motion {
@@ -1840,17 +2012,24 @@
     margin-left: auto;
     float: none;
   }
+  /* Three turning buttons over two zoom buttons, the lower pair sharing the row evenly. */
   :root .camera-controls {
     display: grid;
-    grid-template-columns: repeat(3, 44px);
+    grid-template-columns: repeat(6, 1fr);
     width: 144px;
     gap: 2px;
     margin-top: 10px;
   }
   :root .camera-controls button {
-    width: 44px;
+    grid-column: span 2;
+    width: auto;
+    min-width: 44px;
     height: 44px;
     min-height: 44px;
+  }
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: span 3;
   }
 }
 :root .camera-command-buttons {
@@ -1881,10 +2060,16 @@
     #ui:not(.scene-mode):not(.working)
     .camera-controls.camera-compact.camera-expanded
     .camera-disclosure {
-    grid-column: 3;
+    grid-column: 5 / span 2;
     grid-row: 2;
-    width: 44px;
+    width: auto;
     padding: 0;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .camera-controls.camera-compact.camera-expanded
+    :is([data-action='zoom-in'], [data-action='zoom-out']) {
+    grid-column: span 2;
   }
 }
 @media (max-width: 699px) and (min-height: 641px) and (orientation: portrait) {
@@ -1945,9 +2130,19 @@
   :root .quest-card .quest-eyebrow {
     flex-wrap: wrap;
   }
+  /* Each of the two links takes the width of its own words, not half the card: halved, "Show
+     steps" stood on two lines in a window under 600px wide, and "Choose a story" beside it in
+     one of 568px, the narrowest that holds the pair. Narrower still, they share the row and
+     wrap as before. */
   :root #ui:not(.scene-mode):not(.working) .quest-card:not(.objective-expanded) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
     column-gap: 8px;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded)
+    > .objective-toggle {
+    padding-inline: 2px;
   }
   :root .quest-card:not(.objective-expanded) > .secondary-button {
     padding-inline: 6px;
@@ -2117,6 +2312,11 @@
   }
   :root .camera-controls {
     grid-template-columns: repeat(5, 44px);
+  }
+  :root .camera-controls button,
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: auto;
   }
   :root .bottom-center {
     left: 308px;

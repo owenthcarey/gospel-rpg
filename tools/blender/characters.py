@@ -170,11 +170,25 @@ def person(spec, seed, source_roles=None):
         faceted(ico('hair', (0, .075, 1.715), (.19 * hx, .15 * hy, .135), hair, 2))
         for x in [-.155, .155]:
             faceted(ico('hair_side', (x * hx, .05, 1.63), (.05, .1, .085), hair, 1))
-    if style == 'bound':
+        # The fringe runs round the back from ear to ear, as a receding hairline keeps it:
+        # without it the head showed bare skin below the crown from behind.
+        faceted(ico('hair_nape', (0, .11 * hy, 1.6), (.155 * hx, .06, .1), hair, 1))
+    if style in ('short', 'curly'):
+        # Cropped hair still covers the back of the skull down to the nape. With the cap alone,
+        # the head from behind (as the play camera mostly sees the traveler) was a bare blank.
+        faceted(ico('hair_nape', (0, .09 * hy, 1.635), (.16 * hx, .068, .12), hair, 1))
+    # A scarf is tied over the crown, bun and temples, so only its fringe of hair shows.
+    scarf = spec.get('cover') == 'scarf'
+    # A bun under a mantle is hidden by it; drawn anyway it pushed out through the back.
+    if style == 'bound' and not spec.get('cover'):
         faceted(ico('hair_bun', (0, .18, 1.68), (.075, .06, .065), hair, 1))
     for x in [-.14, .14]:
-        if style not in ('receding',):
-            faceted(ico('hair_temple', (x * hx, .035, 1.69), (.06, .12, .12 if spec['beard'] else .09), hair, 1))
+        if style not in ('receding',) and not scarf:
+            # Under a mantle the hair only frames the face: reaching as far back as it does
+            # bare, it showed through the veil's flat sides as two brown flecks.
+            veiled = spec.get('cover') == 'mantle'
+            faceted(ico('hair_temple', (x * hx, 0 if veiled else .035, 1.69),
+                        (.06, .09 if veiled else .12, .12 if spec['beard'] else .09), hair, 1))
     beard = spec['beard']
     if beard:
         colour = 'hair_grey' if beard == 'grey' else hair
@@ -185,12 +199,20 @@ def person(spec, seed, source_roles=None):
     cover = spec.get('cover')
     if cover == 'mantle':
         faceted(ico('head_cover', (0, .045, 1.765), (.19 * hx, .18 * hy, .14), mantle, 1))
-        drape('head_cover_veil', [(1.84, .205 * hx, .195 * hy), (1.68, .222 * hx, .214 * hy),
+        # The veil starts inside the crown cap and falls out from beneath it: a top ring wider
+        # than the cap at its height stood up past the crown as a flat rim, like a pail, and one
+        # as wide as the round cap still showed two points between its flat facets.
+        drape('head_cover_veil', [(1.79, .15 * hx, .14 * hy), (1.68, .222 * hx, .214 * hy),
                                   (1.52, .205, .19), (1.4, .27 * sw, .21), (1.14, .29 * g, .22 * g)],
               (-.75, math.pi + .75), mantle, 8, .02, False)
     elif cover == 'scarf':
-        faceted(ico('head_scarf', (0, .055, 1.755), (.185 * hx, .175 * hy, .13), mantle, 1))
-        drape('head_scarf_tail', [(1.72, .2 * hx, .19 * hy), (1.56, .19, .18), (1.44, .16, .15)],
+        # Wrapped close over the whole crown and down behind the ears, the hair cap inside it;
+        # the face is left open from the brow, where a fringe of hair shows beneath its edge.
+        faceted(ico('head_scarf', (0, .035, 1.755), (.19 * hx, .185 * hy, .14), mantle, 1))
+        faceted(ico('hair_fringe', (0, -.122 * hy, 1.742), (.1 * hx, .036, .021), hair, 1))
+        # Its tail starts inside the crown and falls from beneath it past the cheeks to the
+        # nape. Begun wider than the crown, it stood up round the head like a pail's rim.
+        drape('head_scarf_tail', [(1.74, .15 * hx, .16 * hy), (1.6, .195, .185), (1.44, .15, .14)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
     # Mantle over the left shoulder, hugging the chest and back down to the hip.
     faceted(ico('shoulder_wrap', (-.17, .0, 1.31), (.14 * sw, .19 * g, .1), mantle, 1))
@@ -249,6 +271,21 @@ def build(names=None, report=None):
 PORTRAIT_SIZE = (96, 112)
 
 
+def own_dress(mesh, parts):
+    """Recolour a mesh's cloth by hue, keeping each vertex's share of light, as the game does."""
+    for attribute in mesh.color_attributes:
+        for element in attribute.data:
+            r, g, b, a = element.color
+            if max(r, g, b) < .1:
+                continue
+            green, blue = g / r, b / r
+            for part in parts.values():
+                if part['green'][0] <= green < part['green'][1] and part['blue'][0] < blue < part['blue'][1]:
+                    light = (r + g + b) / sum(part['from'])
+                    element.color = (*(min(1, c * light) for c in part['to']), a)
+                    break
+
+
 def portraits(names=None):
     """Render head-and-shoulders chatheads from the exported GLBs, not source meshes."""
     from item_icons import classic_edge
@@ -285,13 +322,22 @@ def portraits(names=None):
             review.collection.objects.link(obj)
             obj.location = pos
             obj.rotation_euler = (Vector((0, 0, 1.5)) - obj.location).to_track_quat('-Z', 'Y').to_euler()
+        # People drawn on another's model are rendered in their own clothes, as the game
+        # recolours them (`src/content/crowd-dress.ts`, whose test keeps this file in step).
+        own = json.loads((ROOT / 'tools/blender/own_dresses.json').read_text())
         rendered = []
-        for name, _ in SPECS:
-            if names and name not in names:
+        sitters = [(name, name, None) for name, _ in SPECS]
+        sitters += [(person, o['asset'], o['parts']) for person, o in own.items()]
+        for name, model, parts in sitters:
+            if names and name not in names and model not in names:
                 continue
             before = set(review.objects)
-            bpy.ops.import_scene.gltf(filepath=str(OUT / (name + '.glb')))
+            bpy.ops.import_scene.gltf(filepath=str(OUT / (model + '.glb')))
             imported = set(review.objects) - before
+            if parts:
+                for obj in imported:
+                    if obj.type == 'MESH':
+                        own_dress(obj.data, parts)
             rig = next(o for o in imported if o.type == 'ARMATURE')
             if rig.animation_data:
                 rig.animation_data.action = None

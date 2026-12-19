@@ -6,17 +6,17 @@ Each piece has a four-bar introduction, an eight-bar theme, a changed-instrument
 
 ## Soundtrack
 
-| ID                 | Title                      | Primary setting                         | Tempo / meter | Loop |
-| ------------------ | -------------------------- | --------------------------------------- | ------------- | ---- |
-| `first-light`      | First Light on the Water   | Capernaum shore                         | 98 / 4/4      | 1:38 |
-| `lantern-lanes`    | Lanterns in the Lanes      | Village lanes                           | 112 / 4/4     | 1:26 |
-| `bread-and-embers` | Bread and Embers           | Bakehouse                               | 88 / 3/4      | 1:22 |
-| `olive-path`       | Where the Olives Grow      | Road and farm                           | 102 / 4/4     | 1:34 |
-| `small-sails`      | Small Sails, Wide Sky      | Crossing, reeds, evening boats          | 78 / 3/4      | 1:32 |
-| `open-door`        | Through an Open Door       | Gathering house and early Gospel scenes | 72 / 4/4      | 2:13 |
-| `at-the-gate`      | A Stillness at the Gate    | Nain and the procession                 | 66 / 4/4      | 2:25 |
-| `gathering-wind`   | When the Wind Gathers      | Storm and waking                        | 108 / 4/4     | 1:29 |
-| `a-great-calm`     | And There Was a Great Calm | Cove, restored life, abundance, calm    | 70 / 4/4      | 2:17 |
+| ID                 | Title                    | Primary setting                         | Tempo / meter | Loop |
+| ------------------ | ------------------------ | --------------------------------------- | ------------- | ---- |
+| `first-light`      | First Light on the Water | Capernaum shore                         | 98 / 4/4      | 1:38 |
+| `lantern-lanes`    | Lanterns in the Lanes    | Village lanes                           | 112 / 4/4     | 1:26 |
+| `bread-and-embers` | Bread and Embers         | Bakehouse                               | 88 / 3/4      | 1:22 |
+| `olive-path`       | Where the Olives Grow    | Road and farm                           | 102 / 4/4     | 1:34 |
+| `small-sails`      | Small Sails, Wide Sky    | Crossing, reeds, evening boats          | 78 / 3/4      | 1:32 |
+| `open-door`        | Through an Open Door     | Gathering house and early Gospel scenes | 72 / 4/4      | 2:13 |
+| `at-the-gate`      | A Stillness at the Gate  | Nain and the procession                 | 66 / 4/4      | 2:25 |
+| `gathering-wind`   | When the Wind Gathers    | Storm and waking                        | 108 / 4/4     | 1:29 |
+| `a-great-calm`     | And All Were Amazed      | Cove, restored life, abundance, calm    | 70 / 4/4      | 2:17 |
 
 Story cues follow the displayed checkpoint, including replay. The storm resolves at the command; Nain resolves at restoration and remains hopeful afterward. Entering another region with the same track leaves its musical position intact. Different tracks crossfade over 1.8 seconds.
 

@@ -1,0 +1,95 @@
+import { test, expect } from '@playwright/test';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
+
+/**
+ * A notice in a window stands above its footer and takes its room from the page. When it left a
+ * page scrolled to its foot, the page slid down by the notice's height: a tap meant for Export
+ * fell on the save slot above it. Hosted runs met it as a save export that never downloaded.
+ */
+test('a window scrolled to its foot stays put when its notice leaves', async ({ page }) => {
+  // Short enough that Settings scrolls in the desktop frame as it does on a phone.
+  const size = page.viewportSize()!;
+  if (size.width > size.height) await page.setViewportSize({ width: 1024, height: 600 });
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const body = page.locator('#overlay .panel > .panel-body');
+  const toast = page.locator('#toast');
+  const exportButton = page.locator('#overlay button[data-action="export"]');
+  await page.locator('#overlay [data-action="save-slot"]').first().click();
+  await expect(toast).toBeVisible();
+  // The notice stands in the window, between the page and its footer.
+  expect(await toast.evaluate((node) => node.parentElement?.matches('.panel'))).toBe(true);
+  const noticeHeight = (await toast.boundingBox())!.height;
+  await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  const foot = await body.evaluate((node) => node.scrollTop);
+  expect(foot, 'Settings scrolls').toBeGreaterThan(noticeHeight);
+  const before = (await exportButton.boundingBox())!;
+  await expect(toast).toBeHidden({ timeout: 15_000 });
+  // The page has its room back and has not moved under the pointer.
+  const after = (await exportButton.boundingBox())!;
+  expect(Math.abs(after.y - before.y), 'Export stays where it was').toBeLessThanOrEqual(1);
+  expect(await body.evaluate((node) => node.scrollTop)).toBeCloseTo(foot, 0);
+  // So a press where Export was still exports.
+  const download = page.waitForEvent('download');
+  await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2);
+  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+  // The blank the notice left closes as the reader scrolls up, the page moving by the scroll
+  // alone, and is gone once they have scrolled past it.
+  const blank = await body.evaluate((node) => parseFloat(node.style.paddingBottom));
+  expect(blank).toBeGreaterThan(noticeHeight / 2);
+  await body.evaluate((node) => (node.scrollTop -= 30));
+  await expect
+    .poll(async () => Math.round((await exportButton.boundingBox())!.y - after.y))
+    .toBe(30);
+  await expect
+    .poll(() => body.evaluate((node) => parseFloat(node.style.paddingBottom)))
+    .toBeCloseTo(blank - 30, 0);
+  await body.evaluate((node) => (node.scrollTop = 0));
+  await expect.poll(() => body.evaluate((node) => node.style.paddingBottom)).toBe('');
+  await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect
+    .poll(() => body.evaluate((node) => node.scrollTop))
+    .toBeLessThan(foot - noticeHeight / 2);
+});
+
+/**
+ * A notice in a window takes a row of the reading for at least 4.8 seconds, a third of the
+ * page on a phone held sideways, and nothing put it away sooner. A tap or click on it does.
+ */
+test('a tap on a window’s notice puts it away, and the window stays as it was', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const body = page.locator('#overlay .panel > .panel-body');
+  const toast = page.locator('#toast');
+  const save = page.locator('#overlay [data-action="save-slot"]').first();
+  await save.click();
+  await expect(toast).toContainText('Your journey has been saved to Journey 1.');
+  await expect(toast).toHaveCSS('cursor', 'pointer');
+  await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  const foot = await body.evaluate((node) => node.scrollTop);
+  const exportButton = page.locator('#overlay button[data-action="export"]');
+  const before = (await exportButton.boundingBox())!;
+  await save.focus();
+  const shown = Date.now();
+  await toast.click();
+  await expect(toast).toBeHidden({ timeout: 1000 });
+  expect(Date.now() - shown, 'well inside the notice’s own time').toBeLessThan(3000);
+  // The press took nothing from the keyboard, and the page did not slide under the pointer.
+  await expect(save).toBeFocused();
+  expect(Math.abs((await exportButton.boundingBox())!.y - before.y)).toBeLessThanOrEqual(1);
+  expect(await body.evaluate((node) => node.scrollTop)).toBeCloseTo(foot, 0);
+  // Its words are still among the chat's messages.
+  expect(await page.locator('.chat-log').textContent()).toContain(
+    'Your journey has been saved to Journey 1.',
+  );
+  // Out in the world a notice is laid over the ground and is never in the way of a click.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  expect(await toast.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe('none');
+});

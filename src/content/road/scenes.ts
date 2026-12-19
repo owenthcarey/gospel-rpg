@@ -21,7 +21,7 @@ export const nainBeats: readonly NainBeat[] = [
     observation:
       'Notice the company approaching the gate. The account begins with people traveling together.',
     description:
-      'Jesus and several followers stand on the road below a pale stone gate. The town rises behind it. Another company can be seen inside the gateway.',
+      'Jesus and several followers stand on the road below a pale stone gate. The town rises behind it. Another company is coming out of the gateway.',
     continueLabel: 'Notice the company at the gate',
   },
   {

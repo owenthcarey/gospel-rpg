@@ -43,7 +43,7 @@ export const interpretationText: Record<TrailInterpretation, { label: string; re
 export const nainReflections: Record<NainReflection, JournalEntry> = {
   compassion: {
     title: 'Compassion at the gate',
-    text: 'I remember the Lord seeing the mother and having compassion on her. In the ordinary places of my imagined journey, I want to make room to notice the people around me.',
+    text: 'I remember the Lord seeing the mother and having compassion on her. In the ordinary places of my own journey, I want to make room to notice the people around me.',
   },
   restoration: {
     title: 'Given to his mother',
@@ -57,24 +57,24 @@ export const nainReflections: Record<NainReflection, JournalEntry> = {
 export const roadJournal: Record<string, JournalEntry> = {
   'nain-invitation': {
     title: 'Beyond Capernaum',
-    text: 'At a later time in the traveler’s imagined journey, a compact road leads through Galilee to Nain. The route, farm and buildings are artistic interpretations. Luke 7:11–17 awaits at the gate; no optional task is required.',
+    text: 'Some days later, a road leads out of Capernaum through Galilee to Nain. Luke 7:11–17 awaits at the gate; the farm and its travelers can wait.',
     reference: 'Luke 7:11–17',
   },
   'nain-after-gate': {
     title: 'An open gate',
-    text: 'I returned to the gate after the account. This imagined place holds a memory of the meeting described by Luke, without claiming to reconstruct the gate itself.',
+    text: 'I returned to the gate after the account and stayed a while, remembering the meeting Luke describes.',
   },
   'nain-after-courtyard': {
     title: 'Room to be still',
-    text: 'I spent a quiet moment in the courtyard. There was no task to perform and no explanation to provide. The full account remains in my journal.',
+    text: 'I spent a quiet moment in the courtyard. There was no task to perform and no explanation to provide. I can read the whole account again whenever I wish.',
   },
   'nain-after-neighbor': {
     title: 'Company after the account',
-    text: 'Adina, a fictional neighbor, offered company beside the gate. Our conversation belongs to the original traveler story; she does not speak for the people in Luke’s account.',
+    text: 'Adina, who lives by the gate, offered me company there. She asked nothing about what I had seen, and spoke for no one in Luke’s account; she simply made room.',
   },
   'nain-complete': {
     title: 'At the gate',
-    text: 'I have read Luke’s account, returned to the gate and courtyard, listened to Adina and chosen a reflection. The road, farm and Capernaum remain open.',
+    text: 'I have read Luke’s account, returned to the gate and courtyard, listened to Adina and chosen a reflection. The road leads back past the farm to Capernaum.',
     reference: 'Luke 7:11–17',
   },
   'trail-invitation': {
@@ -82,7 +82,7 @@ export const roadJournal: Record<string, JournalEntry> = {
     text:
       'Tamar shared her recollection: “' +
       tamarRecollection +
-      '” I can inspect the spring and terrace markers in either order. This is an original traveler story.',
+      '” I can inspect the spring and terrace markers in either order.',
   },
   'trail-interpreted': {
     title: 'Two details agree',
@@ -102,7 +102,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'trail-complete': {
     title: 'A way found again',
-    text: 'Tamar’s resting place is found and our chosen memory is recorded. I can revisit both markers and the shelter whenever I like.',
+    text: 'We found Tamar’s resting place again, just where she remembered it. Both markers and the shelter stand beside the road, and I can visit them whenever I like.',
   },
   'company-invitation': {
     title: 'Company on the road',
@@ -122,7 +122,7 @@ export const roadJournal: Record<string, JournalEntry> = {
   },
   'company-complete': {
     title: 'A road shared',
-    text: 'Our chosen route is remembered. Neri remains seated in the courtyard at Nain, glad to see a familiar traveler again.',
+    text: 'Neri and I sat a while in the courtyard at Nain before I went on. He rests there now, glad to see a familiar traveler.',
   },
   ...Object.fromEntries(
     Object.entries(trailEvidence).map(([id, e]) => [
