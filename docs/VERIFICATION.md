@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A reading sent to a printer comes out as a reading · 2026-12-18
+
+- **Before:** there were no print styles. A transcript printed inside the window's frame
+  with its close button, a "More below ↓" cue and "Back to the account · Esc" on the last
+  sheet, the gold title smeared by its shadow, and closed "Describe this scene" lines nobody
+  can open on paper. A Gospel account's card printed under a blank rectangle where the
+  world was, with a clipped row of toolbar buttons; the journal kept its tabs and buttons.
+- **After:** `ui/print.css` (print only). The world, the frame and every control are left
+  off; the open window prints as black text on white over as many sheets as it needs, its
+  title over a rule. Transcript beats, memories and people's cards are not split across
+  sheets, a row that held only buttons leaves no empty box, a link is followed by its
+  address, and an opened description prints while a closed one does not. With no window
+  open a Gospel account's card prints (heading, narration, Scripture); otherwise the game's
+  name over the story card. The title screen prints as its card. The screen is untouched.
+- **Seen on paper (PDF from the browser):** the storm transcript on four A4 sheets, the
+  account's card, the journal's journey, stories, people and 43 memories (six sheets), the
+  bare world and the title.
+- **Test:** `tests/e2e/print.spec.ts`, on desktop and phone, under print media and back to
+  the screen again. Both tests fail without the stylesheet. Not printed on a real printer,
+  and only Chromium's paging was seen.
+
 ## Words chosen to copy are marked in the frame's ink, and buttons stay out of them · 2026-12-18
 
 - **Before:** a drag across a window's reading to copy it was painted in the browser's

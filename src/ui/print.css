@@ -1,0 +1,127 @@
+/* Paper. A transcript, a memory or a journal page sent to a printer is set as a plain reading:
+   black on white, across as many sheets as it needs, without the world behind it (a blank
+   rectangle on paper), the frame around it, or the buttons, tabs and scroll cues nobody can
+   press there. With a window open the window is what prints; in a Gospel account its card
+   does; otherwise the story card says where the traveler stands. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  :root:root,
+  :root:root body,
+  :root:root #app,
+  :root:root #ui,
+  :root:root #hud,
+  :root:root #overlay:not([hidden]) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  :root:root #ui *,
+  :root:root #ui *::before,
+  :root:root #ui *::after {
+    border-color: #8a8a8a !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  /* The world, and everything that only works on a screen. */
+  :root:root #game-canvas,
+  :root:root #loading,
+  :root:root .interface-hint,
+  :root:root #ui .world-vignette,
+  :root:root #ui .panel-backdrop,
+  :root:root #ui #toast,
+  :root:root #ui button,
+  :root:root #ui input,
+  :root:root #ui select,
+  :root:root #ui label,
+  :root:root #ui kbd,
+  :root:root #ui [role='tablist'],
+  :root:root #ui .panel-footer,
+  :root:root #ui .scene-footer,
+  :root:root #ui .scene-progress,
+  :root:root #ui .scene-more,
+  :root:root #ui details:not([open]),
+  :root:root #hud > :not(.topbar, .quest-card),
+  :root:root #hud .topbar > :not(.brand) {
+    display: none !important;
+  }
+  /* A row that held nothing but buttons leaves no empty frame behind. */
+  :root:root #ui :is(nav, div, span, p, footer):has(> button):not(:has(> :not(button, kbd))) {
+    display: none !important;
+  }
+  /* One thing prints: the open window, else the account's card, else where the traveler is. */
+  :root:root #ui:has(#overlay .panel) :is(#hud, #scene-controls),
+  :root:root #ui.scene-mode #hud {
+    display: none !important;
+  }
+  :root:root #ui [hidden] {
+    display: none !important;
+  }
+  :root:root #ui :is(.panel, .scene-controls, .quest-card, .topbar, .brand):not([hidden]) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  :root:root #ui :is(.panel-body, .scene-reading, .transcript, .map-destinations) {
+    max-height: none !important;
+    padding-inline: 0 !important;
+    overflow: visible !important;
+  }
+  :root:root #ui :is(.panel-header, .scene-heading) {
+    display: block !important;
+    margin: 0 0 5mm !important;
+    padding: 0 0 3mm !important;
+    border: 0 !important;
+    border-bottom: 1px solid #000 !important;
+  }
+  /* A beat of a transcript stays on one sheet, and no heading is left at the foot of one. */
+  :root:root #ui :is(.transcript-beat, .transcript > *, blockquote, li, article),
+  :root:root #overlay :is([class*='-card'], [class*='-entry'], [class*='-row']) {
+    break-inside: avoid;
+  }
+  /* The title is a card set at the head of the sheet, without the place name that floated in
+     the corner of the screen. */
+  :root:root #ui .welcome-card {
+    position: static !important;
+    width: auto !important;
+    max-width: 120mm !important;
+    margin: 0 auto !important;
+    transform: none !important;
+  }
+  :root:root #ui :is(.welcome-shade, .welcome-crest, .welcome-location) {
+    display: none !important;
+  }
+  /* With nothing open, the game's name stands over the story card as a letterhead. */
+  :root:root #hud .topbar {
+    margin: 0 0 5mm !important;
+    padding: 0 0 3mm !important;
+    border-bottom: 1px solid #000 !important;
+  }
+  :root:root #ui :is(h1, h2, h3, .eyebrow, .caption-source) {
+    break-after: avoid;
+  }
+  /* A link cannot be followed on paper, so its address is written after it. */
+  :root:root #ui a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+}
