@@ -514,6 +514,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   by Escape, its button or a tab takes its entry away, and a page loaded again with a
   window's entry on top starts clean. Settings opened from the title screen go back to the
   title; the title itself is not a window to step out of.
+- **Then:** the side panels (emotes, music, rest) open without a window and were left out;
+  Escape closes them, so Back now does too, by the same single entry. The end-to-end test
+  opens the emote panel, closes it by Back, then by its own tab, and finds no entry left.
 - **Seen in the browser:** the journal opened and closed by Back at 1280×800 and on a phone,
   three open-and-Escape rounds leaving no entries behind, a recap opened from the journal
   closed by one Back, and the next Back leaving the page.

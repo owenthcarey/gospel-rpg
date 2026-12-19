@@ -1904,7 +1904,16 @@ export class Interface {
     }
     panel.hidden = !open;
     tab.setAttribute('aria-expanded', String(open));
+    this.syncBack();
     if (!open && restoreFocus) tab.focus({ preventScroll: true });
+  }
+  /** Back has something to close: a window, or a side panel. The title is where the game
+   *  begins, not a window to step back out of. */
+  private syncBack(): void {
+    const side = (
+      Object.keys(Interface.SIDE_PANELS) as (keyof typeof Interface.SIDE_PANELS)[]
+    ).some((name) => this.sideOpen(name));
+    this.back.set((!!this.panel && this.panel !== 'welcome') || side);
   }
   /** Menus, scenes and readings close every side panel. */
   private closeSidePanels(): void {
@@ -2098,8 +2107,7 @@ export class Interface {
       this.focusBefore =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     this.panel = panel;
-    // The title is where the game begins, not a window to step back out of.
-    this.back.set(panel !== 'welcome');
+    this.syncBack();
     if (panel !== 'work' && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
     this.menuSelection(panel);
     this.root.classList.remove('conversing');
@@ -2163,7 +2171,7 @@ export class Interface {
     this.conversationPaused = false;
     this.root.classList.remove('working');
     this.panel = null;
-    this.back.set(false);
+    this.syncBack();
     this.menuSelection(null);
     const workPanel = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
@@ -2904,7 +2912,10 @@ export class Interface {
       );
   }
   /** A phone's or browser's Back closes the open window, as Escape does, before it leaves. */
-  private readonly back = new BackCloses(() => this.actions.action('close'));
+  private readonly back = new BackCloses(() => {
+    if (this.panel) this.actions.action('close');
+    else this.closeSidePanels();
+  });
   private regionBusy = false;
   private actionPending = false;
   private worldPaused = true;

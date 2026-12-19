@@ -50,6 +50,22 @@ test('Back closes the open window, and leaves only when nothing is open', async 
   expect(page.url()).toBe(game);
   await expect.poll(() => windowEntry(page)).toBeNull();
 
+  // The side panels are closed by Back as they are by Escape.
+  const emotes = page.locator('.toolbar [data-action="emotes"]');
+  await emotes.click();
+  await expect(emotes).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => windowEntry(page)).toBe('the-way:window');
+  await back(page);
+  await expect(emotes).toHaveAttribute('aria-expanded', 'false');
+  expect(page.url()).toBe(game);
+  // And a panel closed by its own tab takes its entry away.
+  await emotes.click();
+  await expect(emotes).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => windowEntry(page)).toBe('the-way:window');
+  await emotes.click();
+  await expect(emotes).toHaveAttribute('aria-expanded', 'false');
+  await expect.poll(() => windowEntry(page)).toBeNull();
+
   // With nothing open, Back is the browser's own and leaves the page.
   // Leaving takes the page's scripts with it, so the call itself may not come back.
   await back(page).catch(() => {});
