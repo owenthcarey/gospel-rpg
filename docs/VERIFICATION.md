@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The chat line's Enter key says what it does · 2026-12-18
+
+- **Before:** on a tablet's on-screen keyboard the chat line's Enter key showed the plain
+  return arrow, though Enter there says the line aloud.
+- **After:** the chat line carries `enterkeyhint="send"`, so the key reads Send (or its
+  local word). Nothing else about typing changes.
+- **Seen in the browser:** the attribute only; no on-screen keyboard was seen.
+- **Test:** one line in `tests/e2e/chat-say.spec.ts`, "typing in the chatbox speaks
+  overhead…", which fails on the old markup.
+
 ## Two quick taps on the frame are not a zoom · 2026-12-18
 
 - **Before:** only buttons set `touch-action`. A phone browser may take two quick taps

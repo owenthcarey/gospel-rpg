@@ -18,6 +18,8 @@ test('typing in the chatbox speaks overhead without moving or interacting', asyn
   await page.keyboard.press('Enter');
   const chat = page.getByRole('textbox', { name: 'Say something aloud' });
   await expect(chat).toBeFocused();
+  // A tablet's on-screen keyboard labels its Enter key for what it does here.
+  await expect(chat).toHaveAttribute('enterkeyhint', 'send');
   // Letter keys type; they neither walk nor interact while the chat line has focus.
   await page.keyboard.type('wasd e Peace to you');
   await page.waitForTimeout(400);
