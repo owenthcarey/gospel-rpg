@@ -3072,12 +3072,14 @@
    rises above the frame instead, and on short screens the frame gives up height so both fit
    under the minimap. */
 @media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  /* --side-give: the height the panel gives up for a taller list of what is within reach
+     (Interface.syncUnderSide). */
   :root #ui .emote-panel,
   :root #ui #overlay:has(.satchel-surface) > .panel {
-    height: min(346px, calc(100dvh - 320px));
+    height: calc(min(346px, calc(100dvh - 320px)) - var(--side-give, 0px));
   }
   :root #ui:has(.emote-panel:not([hidden]), #overlay .satchel-surface) .bottom-center {
-    bottom: calc(54px + min(346px, calc(100dvh - 320px)));
+    bottom: calc(54px + min(346px, calc(100dvh - 320px)) - var(--side-give, 0px));
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { liesOver, sideTabStop } from '../../src/ui/under-side';
+import { liesOver, sideGive, sideTabStop } from '../../src/ui/under-side';
 
 const box = (left: number, top: number, width: number, height: number) => ({
   left,
@@ -66,5 +66,26 @@ describe('where Tab goes while a side panel is open', () => {
     expect(sideTabStop(order, 'emotes', () => false, 'emotes', false)).toBeUndefined();
     expect(sideTabStop(order, 'rest', inPanel, 'emotes', false)).toBeUndefined();
     expect(next('heading')).toBeUndefined();
+  });
+});
+
+describe('the height an open side panel gives up for what rises above it', () => {
+  // A 1100×680 window: the minimap's cluster ends at 207 and the panel stands 346 tall.
+  it('gives nothing for the one-line nearby action the frame allows for', () => {
+    expect(sideGive(680, 207, 44)).toBe(0);
+    expect(sideGive(680, 207, 65)).toBe(0);
+  });
+  it('gives what a taller list of what is within reach overruns by', () => {
+    // One thing within reach, under its heading: 94px, 29 more than there is room for.
+    expect(sideGive(680, 207, 94)).toBe(29);
+    expect(sideGive(680, 207, 144)).toBe(79);
+  });
+  it('keeps the panel a least height however much is asked', () => {
+    expect(sideGive(680, 207, 400)).toBe(346 - 170);
+    // A 560px window's panel is 240 tall to begin with.
+    expect(sideGive(560, 207, 300)).toBe(240 - 170);
+  });
+  it('gives nothing on a tall window, where there is room already', () => {
+    expect(sideGive(900, 207, 194)).toBe(0);
   });
 });

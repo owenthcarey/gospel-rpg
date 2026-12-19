@@ -465,6 +465,73 @@ test('Tab goes from a side panel’s tab straight into the panel, and on to what
   await expect(after).toBeFocused();
 });
 
+test('what is within reach rises above an open side panel clear of the camera’s buttons', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The classic desktop frame');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v9-cove-berthed.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1100, height: 680 });
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  const tray = page.locator('#action-tray');
+  await expect(tray).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  /** How far the tray lies over each piece beside it, and how tall the open panel stands. */
+  const standing = () =>
+    page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const tray = box('#action-tray');
+      const over = (selector: string) => {
+        const other = box(selector);
+        return (
+          Math.min(tray.right, other.right) - Math.max(tray.left, other.left) > 1 &&
+          Math.min(tray.bottom, other.bottom) - Math.max(tray.top, other.top) > 1
+        );
+      };
+      const side = document.querySelector<HTMLElement>('.emote-panel:not([hidden])');
+      return {
+        overMinimap: over('.minimap-wrap'),
+        overCamera: over('.camera-controls'),
+        overPanel: side ? over('.emote-panel:not([hidden])') : false,
+        shown: getComputedStyle(document.querySelector('#action-tray')!).visibility,
+        panel: side ? Math.round(side.getBoundingClientRect().height) : 0,
+        gap: Math.round(tray.top - box('.camera-controls').bottom),
+      };
+    });
+  for (const name of ['emotes', 'music', 'logout-panel']) {
+    const tab = page.locator(`.toolbar [data-action="${name}"]`);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-expanded', 'true');
+    // The list of what is within reach is taller than the one-line action the frame allows
+    // for: the panel gives up the difference, and the list keeps under the camera's buttons.
+    await expect
+      .poll(standing, name)
+      .toMatchObject({ overMinimap: false, overCamera: false, overPanel: false, shown: 'visible' });
+    const open = await standing();
+    expect(open.panel, name).toBeLessThan(346);
+    expect(open.panel, name).toBeGreaterThanOrEqual(170);
+    expect(open.gap, name).toBeGreaterThanOrEqual(8);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  }
+  // Every gesture can still be reached in the shorter panel.
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const last = panel.getByRole('button', { name: 'No', exact: true });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  // On a taller window there is room already, and the panel keeps its whole height.
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect
+    .poll(standing)
+    .toMatchObject({ overMinimap: false, overCamera: false, overPanel: false, panel: 346 });
+});
+
 test('a side panel opened under the arrival plaque moves the plaque clear', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // The plaque lasts 4.6 seconds; held longer here, a slow runner still finds it standing.

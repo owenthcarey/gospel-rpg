@@ -410,6 +410,28 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is within reach rises above an open side panel clear of the camera's buttons · 2026-12-19
+
+- **Before:** on the classic frame under 1320 px wide, what is within reach rises above an
+  open side panel, and the panel is sized so both fit under the minimap. The sizing allowed
+  for the one-line nearby action. At the sheltered cove's berth, at 1100×680, the list of what
+  is within reach (its heading and "Board the boat", 94 px) rose 21 px into the camera's
+  buttons, which stood across its top corner, with Emotes, Music or Rest open.
+- **After:** the open panel gives up the height the list overruns by (29 px here, never
+  leaving itself less than 170 px), so the list stands 8 px under the camera's buttons. If
+  there were still no room the list would step away, as what a side panel covers does. The
+  height comes back when the panel closes or the list shortens.
+- **Seen:** on the dev server at 1100×680 with the berthed save: before, the list at 186 to
+  280 over a cluster ending at 207 (screenshot); after, the list at 215 to 309, the panel 317
+  tall and scrolling its last row, for each of the three tabs; closed again, the list back at
+  the frame's foot and the panel's height restored; with the satchel docked the list is not
+  shown and nothing is given up. Found by random play with an overlap check. The step-away
+  for a list too tall to fit at all was not seen: no save here raises one.
+- **Test:** `tests/unit/under-side.test.ts` (the height given up) and
+  `tests/e2e/emotes.spec.ts` "what is within reach rises above an open side panel clear of the
+  camera's buttons" (desktop project; fails on the previous code with the list over the
+  camera's buttons).
+
 ## A story filter pressed part-way down the journal stays under the pointer · 2026-12-19
 
 - **Before:** the Stories page of the journal has its filters (All, Active, Available,

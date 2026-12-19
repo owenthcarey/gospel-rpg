@@ -144,7 +144,7 @@ import { suggestStory } from '../content/exploration/suggestions';
 import { STORY_TRACKS } from '../game/campaign/types';
 import { pixelIcon, type PixelIconName } from './pixel-icons';
 import { EMOTES } from '../content/emotes';
-import { liesOver, sideTabStop } from './under-side';
+import { liesOver, sideGive, sideTabStop } from './under-side';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
 import { restAtFoot } from './notice-rest';
@@ -351,6 +351,8 @@ export class Interface {
   private readonly touch: MediaQueryList;
   /** The desktop frame, whose chatbox is always in view. */
   private readonly classicFrame: MediaQueryList;
+  /** The classic frame where what is within reach rises above an open side panel. */
+  private readonly narrowFrame: MediaQueryList;
   private readonly shortPortrait: MediaQueryList;
   private cameraControls: HTMLElement;
   private cameraCommands: HTMLElement;
@@ -492,6 +494,9 @@ export class Interface {
     this.touch = window.matchMedia('(pointer: coarse)');
     this.classicFrame = window.matchMedia(
       '(min-width: 1001px) and (min-height: 560px) and (pointer: fine)',
+    );
+    this.narrowFrame = window.matchMedia(
+      '(min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine)',
     );
     this.shortPortrait = window.matchMedia(
       '(max-width: 479px) and (max-height: 640px) and (orientation: portrait)',
@@ -2067,12 +2072,35 @@ export class Interface {
     const open = [...this.hud.querySelectorAll<HTMLElement>('.emote-panel')].find(
       (panel) => !panel.hidden,
     );
+    // Under 1320px what is within reach rises above the open panel, or the docked satchel, and
+    // the panel gives up the height that keeps it clear of the minimap's cluster.
+    const raises =
+      this.narrowFrame.matches && (!!open || !!this.overlay.querySelector('.satchel-surface'));
+    const cluster = raises
+      ? ['.minimap-wrap', '.camera-controls'].flatMap((selector) => {
+          const node = this.hud.querySelector<HTMLElement>(selector);
+          return node && node.offsetHeight > 0 ? [node.getBoundingClientRect()] : [];
+        })
+      : [];
+    const raised = this.hud.querySelector<HTMLElement>('.bottom-center')?.offsetHeight ?? 0;
+    const give =
+      cluster.length && raised > 0
+        ? sideGive(innerHeight, Math.max(...cluster.map((rect) => rect.bottom)), raised)
+        : 0;
+    if (give) this.root.style.setProperty('--side-give', `${give}px`);
+    else this.root.style.removeProperty('--side-give');
     const box = open?.getBoundingClientRect();
     // A task's panel and a scene's reading leave the frame in use, so a side panel can open
     // with them, and from the tabs of a desktop frame it opens in the very place they stand.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel');
-    for (const node of [...this.sideCovered, this.sceneControls, ...(work ? [work] : [])])
-      node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
+    for (const node of [...this.sideCovered, this.sceneControls, ...(work ? [work] : [])]) {
+      const rect = node.getBoundingClientRect();
+      // What has risen and still has no room under the cluster steps away as well, rather than
+      // standing across the camera's buttons.
+      const crowded =
+        !!node.closest('.bottom-center') && cluster.some((part) => liesOver(part, rect));
+      node.toggleAttribute('data-under-side', liesOver(box, rect) || crowded);
+    }
   }
   private get openSidePanel(): HTMLElement | undefined {
     const name = this.openSide;
@@ -2318,7 +2346,12 @@ export class Interface {
             ? 'welcome-overlay'
             : 'panel-overlay';
     this.overlay.classList.toggle('overlay-redrawn', redraw);
-    if (panel === 'work') this.syncUnderSide();
+    if (
+      panel === 'work' ||
+      panel === 'inventory' ||
+      this.root.style.getPropertyValue('--side-give')
+    )
+      this.syncUnderSide();
     this.pauseWorldControls();
     const surface = this.overlay.firstElementChild;
     if (initialFocus)
@@ -2362,6 +2395,8 @@ export class Interface {
     this.overlay.className = '';
     this.hud.inert = false;
     this.sceneControls.inert = false;
+    // The docked satchel has gone, and with it any height it gave up.
+    this.syncUnderSide();
     if (this.heldNotice && this.toastNode.hidden)
       this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
     this.placeNotice(true);
