@@ -690,7 +690,53 @@ test('the interface’s stone and parchment keep the pointer from the world', as
     ),
   );
   expect(reached).toEqual([]);
+  // The side panels are the same stone, title, words and the seams between gestures alike:
+  // nothing of an open one reaches the ground or anything else that lies under it.
+  for (const [action, panel] of [
+    ['emotes', '#emote-panel'],
+    ['music', '#music-panel'],
+    ['logout-panel', '#logout-panel'],
+  ] as const) {
+    const tab = page.locator(`.toolbar [data-action="${action}"]`);
+    // A phone keeps its music and its rest in Settings; only the tabs it shows are opened.
+    if (!(await tab.isVisible())) continue;
+    await tab.click();
+    await expect(page.locator(panel)).toBeVisible();
+    const through = await page.locator(panel).evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const found = new Set<string>();
+      for (let x = box.left + 1; x < box.right - 1; x += 2)
+        for (let y = box.top + 1; y < box.bottom - 1; y += 3) {
+          const hit = document.elementFromPoint(x, y);
+          if (hit && !node.contains(hit))
+            found.add(hit.id || hit.className.toString() || hit.tagName);
+        }
+      return [...found];
+    });
+    expect(through, action).toEqual([]);
+    await tab.click();
+    await expect(page.locator(panel)).toBeHidden();
+  }
   if (isMobile) return;
+  // A click on a side panel's name leaves the traveler where they stand.
+  const canvas = page.locator('#game-canvas');
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const stood = await canvas.getAttribute('data-traveler');
+  const name = (await page.locator('#emote-panel .emote-title').boundingBox())!;
+  await page.mouse.click(name.x + 6, name.y + name.height / 2);
+  await page.mouse.click(name.x + name.width - 6, name.y + name.height / 2, { button: 'right' });
+  await expect(page.getByRole('menu', { name: 'Choose Option' })).toBeHidden();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await page.waitForTimeout(600);
+  expect(await canvas.getAttribute('data-traveler')).toBe(stood);
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  // Enter opens the chat from the world, not from a tab that would answer it itself.
+  await canvas.focus();
   // Enough said aloud that the chat's lines run past its box.
   for (let line = 1; line <= 10; line++) {
     await page.keyboard.press('Enter');

@@ -286,9 +286,11 @@ export class ChapterCard {
     resolve?.();
   }
   private reservations(): Element[] {
+    // The side panels are among them: one opened while the plaque stands moves it clear, where
+    // the plaque once lay over a phone's lower gestures until it faded.
     return [
       ...this.host.querySelectorAll(
-        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.traveler-card,#toast,#scene-controls',
+        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.traveler-card,.emote-panel,#toast,#scene-controls',
       ),
     ];
   }

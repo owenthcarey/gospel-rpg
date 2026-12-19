@@ -253,8 +253,10 @@ a {
 /* The interface's solid bars and panels are stone, not glass: a click or tap between two tabs,
    on the chatbox, the hints card or the camera's frame stays with the interface rather than
    walking to the ground behind it, and the wheel over the chat scrolls its lines rather than
-   the camera. */
-#ui :is(.topbar, .toolbar, .traveler-card, .camera-controls, .control-hints) {
+   the camera. The Emotes, Music and Rest panels are the same stone: a click on a title, on a
+   line of words or in the seam between two gestures once walked the traveler under the panel,
+   and on a phone a tap between two gestures pressed whatever of the quest card lay beneath. */
+#ui :is(.topbar, .toolbar, .traveler-card, .camera-controls, .control-hints, .emote-panel) {
   pointer-events: auto;
 }
 /* The heads-up frame is the game's own face: a double-click or a drag across it, the chat or

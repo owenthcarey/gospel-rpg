@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The side panels are stone, and a phone's Emotes cover the quest card whole · 2026-12-19
+
+- **Before:** the Emotes, Music and Rest panels let the pointer through wherever they had no
+  button: 24%, 84% and 90% of their area on the desktop frame. A click on the word "Emotes",
+  on a line of the Rest panel or in the seam between two gestures walked the traveler to the
+  ground under the panel, and the wheel over the Music list turned the camera. On a phone the
+  Emotes panel hung from the tabs over the right of the quest card, cutting "A place by the
+  w…" and "Fol…" mid-word; a tap between two gestures pressed "Choose a story" or "Show steps"
+  beneath. A place's plaque, still standing after arrival, lay over the lower gestures.
+- **After:** the three panels take the pointer, as the bars, tabs and chatbox have since the
+  15th. On a screen under 640px wide (and taller than 420px) the Emotes panel is a sheet of
+  the quest card's own width, five gestures to a row at 390px and four at 320 to 360px, so
+  the card is covered whole and the panel is 222px tall where it was 347. A side panel opened
+  while the plaque stands moves the plaque clear.
+- **Seen:** on the dev server, a sweep of every third pixel of each open panel reached nothing
+  beneath it (it reached the canvas on 3,012, 10,440 and 11,166 of 12,426 points before); a
+  click on the Emotes title left the traveler standing; the sheet at 320, 360, 390, 430 and
+  600px wide. The Music list's wheel was not tried by hand: nine tracks do not overflow it.
+- **Test:** `tests/e2e/classic-interface.spec.ts` (the solid-surfaces case now opens each side
+  panel) and two new cases in `tests/e2e/emotes.spec.ts`. Each fails on the old code.
+
 ## A slow first install still fetches the rest of the game · 2026-12-18
 
 - **Before:** twenty seconds into a journey the page asks the offline worker to fetch the

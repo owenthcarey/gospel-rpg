@@ -2172,6 +2172,19 @@
     width: 236px;
   }
 }
+/* On a narrow screen the panel hung from the tabs over the right of the quest card, cutting
+   its title and its button mid-word and leaving the other half in reach beside it. There it
+   is a sheet of the card's own width, so the card is covered whole while it is open. */
+@media (max-width: 639px) and (min-height: 421px) {
+  :root #ui .emote-panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  :root #ui .emote-grid {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+}
 :root #ui .music-list :is(.music-track, .music-locked) {
   display: inline;
   min-height: 0;
