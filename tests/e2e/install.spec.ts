@@ -77,6 +77,28 @@ test('a finger drawn down the frame cannot pull the page down to reload it', asy
 });
 
 /**
+ * A phone's browser may enlarge text by itself; Safari does when the phone is turned sideways.
+ * The frame's sizes are set to the pixel and its windows measured to hold their words, so the
+ * page asks for its text as written. (Emulation never enlarges, so this reads the request.)
+ */
+test('the frame asks a phone not to enlarge its text by itself', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Saves & settings' })).toBeVisible();
+  const asked = () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return (
+        style.getPropertyValue('text-size-adjust') ||
+        style.getPropertyValue('-webkit-text-size-adjust')
+      );
+    });
+  expect(await asked()).toBe('100%');
+  // The page for a wrong address is drawn in the same face, and asks the same.
+  await page.goto('/404.html');
+  expect(await asked()).toBe('100%');
+});
+
+/**
  * A phone browser takes two quick taps on a page as "zoom into this", and Safari does so even
  * on a page made for the phone's width. Two taps on a tab or a story card are just two taps.
  */

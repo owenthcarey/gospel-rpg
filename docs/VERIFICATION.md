@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A phone does not enlarge the frame's text by itself · 2026-12-18
+
+- **Before:** nothing in the page said how a phone's browser should treat its text sizes.
+  Left to itself, Safari enlarges text when an iPhone is turned sideways. Every size in the
+  frame is set to the pixel and every sideways layout here was measured in emulation, which
+  never enlarges, so on a real phone those windows could hold larger words than they were
+  measured for.
+- **After:** the game and the wrong-address page set `text-size-adjust: 100%` (and the
+  `-webkit-` form Safari reads). Reading size in Settings remains the way to larger text.
+- **Seen:** only that the request is made, in Chromium on both projects. Not seen: an
+  iPhone, before or after. The iOS Simulator needs a full Xcode install, which this machine
+  does not have; this entry rests on Safari's documented behaviour, not on observation.
+- **Test:** a new case in `tests/e2e/install.spec.ts`, which reads `auto` on the old code.
+
 ## A long chat line ends on a whole character · 2026-12-18
 
 - **Before:** a line said aloud is cut at eighty units, and a picture character (an emoji)

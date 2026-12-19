@@ -36,7 +36,10 @@ export function lostPage({ regular, bold, crest }: LostPageParts): string {
     <style>
       ${face(400, regular)}
       ${face(700, bold)}
-      html { height: 100%; background: #17140f; }
+      html {
+        height: 100%; background: #17140f;
+        -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+      }
       body {
         box-sizing: border-box; min-height: 100%; margin: 0; padding: 24px;
         display: grid; place-items: center;

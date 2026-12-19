@@ -119,6 +119,13 @@
 * {
   box-sizing: border-box;
 }
+html {
+  /* A phone's browser may enlarge text by itself, as Safari does when the phone is turned
+     sideways. Every size in the frame is set to the pixel, and each window is measured to
+     hold its words at that size; Reading size in Settings is the way to larger text. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body {
   background: var(--ink-900);
