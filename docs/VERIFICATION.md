@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Two quick taps on the frame are not a zoom · 2026-12-18
+
+- **Before:** only buttons set `touch-action`. A phone browser may take two quick taps
+  anywhere else on a page (a story card, the chatbox, a window's text) as "zoom into this",
+  leaving the frame enlarged and off-centre until it is pinched back.
+- **After:** `body { touch-action: manipulation }`. What a touch may do is the least that an
+  element and everything around it allow, so the whole frame now scrolls and pinches as
+  before and does not zoom at a double tap, while the world's canvas still takes every
+  touch for itself.
+- **Seen in the browser:** the allowed gestures only, worked out up the tree on desktop and
+  the emulated phone. **The zoom was not reproduced**: two quick touches on the story card,
+  chatbox and minimap left Playwright's Chromium at scale 1 on the old stylesheet too, so
+  this rests on how phone browsers are documented to behave, not on something seen here.
+- **Test:** `tests/e2e/install.spec.ts`, "two quick taps on the frame are not a zoom into
+  it" (desktop and phone), which fails on the old stylesheet.
+
 ## A finger drawn down the frame does not reload the game · 2026-12-18
 
 - **Before:** the page set no `overscroll-behavior`. Chrome on Android reloads a page when

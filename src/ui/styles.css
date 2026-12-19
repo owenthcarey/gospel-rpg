@@ -129,6 +129,9 @@ body {
 body {
   margin: 0;
   overflow: hidden;
+  /* Two quick taps on the frame are two taps, not a phone browser's zoom into whatever was
+     tapped. Scrolling inside a window and a deliberate pinch are left as they are. */
+  touch-action: manipulation;
 }
 button,
 input,

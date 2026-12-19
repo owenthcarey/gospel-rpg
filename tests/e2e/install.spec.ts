@@ -49,3 +49,33 @@ test('a finger drawn down the frame cannot pull the page down to reload it', asy
   expect((await held())[0]).toEqual(['none', 'none']);
   expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe('hidden');
 });
+
+/**
+ * A phone browser takes two quick taps on a page as "zoom into this", and Safari does so even
+ * on a page made for the phone's width. Two taps on a tab or a story card are just two taps.
+ */
+test('two quick taps on the frame are not a zoom into it', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Saves & settings' })).toBeVisible();
+  const touch = (selector: string) =>
+    page.evaluate((selector) => {
+      // What a touch may do is the least that the element and everything around it allow.
+      const allowed = new Set(['pan-x', 'pan-y', 'pinch-zoom', 'double-tap-zoom']);
+      const names: Record<string, string[]> = {
+        auto: ['pan-x', 'pan-y', 'pinch-zoom', 'double-tap-zoom'],
+        manipulation: ['pan-x', 'pan-y', 'pinch-zoom'],
+        none: [],
+      };
+      for (let at = document.querySelector(selector); at; at = at.parentElement) {
+        const value = getComputedStyle(at).touchAction;
+        const keeps = names[value] ?? value.split(' ');
+        for (const gesture of [...allowed]) if (!keeps.includes(gesture)) allowed.delete(gesture);
+      }
+      return [...allowed].sort();
+    }, selector);
+  // The frame scrolls and pinches as before, and no longer zooms at a double tap.
+  expect(await touch('#ui .welcome-card')).toEqual(['pan-x', 'pan-y', 'pinch-zoom']);
+  expect(await touch('#ui button')).toEqual(['pan-x', 'pan-y', 'pinch-zoom']);
+  // The world still takes every touch for itself.
+  expect(await touch('#game-canvas')).toEqual([]);
+});
