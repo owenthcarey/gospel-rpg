@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A saved journey's time is in the game's language · 2026-12-18
+
+- **Before:** the time under each saved journey was written in the device's language. On a
+  device set to Arabic the slot read right to left in Arabic letters and figures
+  ("١٨ ديسمبر، ١٠:٣٠ م"), on a French one "18 déc., 22:30", on a Japanese one
+  "12月18日 22:30", each in whatever face the device fell back to, inside the English frame.
+- **After:** `ui/when.ts` writes it in English. A reader of English keeps their own region's
+  order ("Dec 18, 9:54 PM" or "18 Dec, 21:54"); anyone else gets English with their own
+  clock, twelve hours or twenty-four. Figures are always Latin, and the narrow no-break
+  space newer browsers put before PM is a plain one.
+- **Seen in the browser:** the Autosave row with the browser set to Arabic, French and
+  Japanese, before and after: "Dec 18, 10:31 PM", "18 Dec, 22:31", "18 Dec, 22:31".
+- **Test:** `tests/unit/when.test.ts` (five cases, eight scripts) and
+  `tests/e2e/saved-when.spec.ts` (Arabic and French devices, both projects), whose pattern
+  the old text does not match.
+
 ## A launcher has icons of its own · 2026-12-18
 
 - **Before:** the manifest offered a launcher the 16-pixel drawing and Apple's 180-pixel
