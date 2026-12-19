@@ -92,8 +92,11 @@
   flex: 0 0 16px;
   margin-top: 2px;
 }
-.journey-overview .secondary-button {
-  min-height: 44px;
+/* A finger's 44px; with a mouse, "Browse all stories" stands as Journey recap does above it. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  .journey-overview .secondary-button {
+    min-height: 44px;
+  }
 }
 .overview-notice {
   background: rgba(255, 252, 243, 0.6);

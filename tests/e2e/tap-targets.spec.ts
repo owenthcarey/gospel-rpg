@@ -159,3 +159,26 @@ test('a dialogue’s way into its work is 44px', async ({ page, isMobile }) => {
     expect(box.height, `${width}x${height}`).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('the journal’s own buttons share one height with a mouse, and are 44px for a finger', async ({
+  page,
+  isMobile,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const recap = page.locator('#overlay .journey-tools > button').first();
+  const browse = page.getByRole('button', { name: 'Browse all stories' });
+  await browse.scrollIntoViewIfNeeded();
+  const [above, below] = [(await recap.boundingBox())!, (await browse.boundingBox())!];
+  if (isMobile) {
+    expect(above.height).toBeGreaterThanOrEqual(44);
+    expect(below.height).toBeGreaterThanOrEqual(44);
+  } else {
+    // "Browse all stories" kept a finger's 44px with a mouse, taller than Journey recap.
+    expect(Math.abs(below.height - above.height)).toBeLessThanOrEqual(1);
+  }
+});

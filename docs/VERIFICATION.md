@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal's own buttons share one height with a mouse · 2026-12-19
+
+- **Before:** on the desktop, "Browse all stories" at the foot of Your journey stood 44 px
+  tall, 9 px taller than Journey recap and Replay Gospel scenes above it, since the
+  overview gave its buttons a finger's 44 px on every screen.
+- **After:** the overview's buttons are 44 px where a finger works them, and with a mouse
+  they stand as the journal's other buttons do.
+- **Seen:** on the dev server at 1440×900 with the completed Galilee save, by eye in a
+  screenshot of the journal, before and after.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "the journal's own buttons share one height with
+  a mouse, and are 44px for a finger" (desktop fails on the previous styles by 9 px; the
+  phone keeps 44 px).
+
 ## A dialogue's way into its work is 44 px · 2026-12-19
 
 - **Before:** a dialogue that leads to work in the world ends with "Work in the world" after
