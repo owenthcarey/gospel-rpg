@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A press on the world beside a neighbor's speech leaves the keyboard with the speech · 2026-12-18
+
+- **Before:** a neighbor's speech leaves the world in sight and the camera in reach, so a
+  press beside it lands on the world, and the scene takes the keyboard to the world on every
+  press. The speech stayed open, still marked as the one window in use, with the focus
+  standing outside it on the canvas: Tab began again from the world, and a screen reader was
+  left outside the only thing it had been told it may read. A random-input run with a
+  "focus stays inside an open window" check found it.
+- **After:** what held the keyboard in the speech is given it straight back when a press on
+  the world takes it (`onWorldPress` and `onWorldFocus` in `src/ui/interface.ts`). The camera
+  still turns under the drag, and once the speech is closed the world takes the keyboard on a
+  press as before.
+- **Seen in the browser:** at 1280×800 with Ruth speaking, "Click here to continue" held the
+  focus; a click on the world at 400, 200 moved it to the canvas before and leaves it on the
+  button now, and Space still continues the speech either way.
+- **Test:** `tests/e2e/conversation-focus.spec.ts` clicks and middle-drags the world beside
+  Adina's speech and expects the focus inside it, then closes it and expects a press to give
+  the world the keyboard. On the old code it fails on both projects at the first press
+  (`inSpeech: false`).
+
 ## A browser with scripts off is told so · 2026-12-18
 
 - **Before:** the loading screen is in the page itself, so it showed with JavaScript off too:

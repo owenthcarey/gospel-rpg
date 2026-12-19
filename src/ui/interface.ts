@@ -411,6 +411,9 @@ export class Interface {
   private onInput: (e: Event) => void;
   private onKey: (e: KeyboardEvent) => void;
   private onPointer: () => void;
+  private onWorldPress: (e: PointerEvent) => void;
+  private onWorldFocus: (e: FocusEvent) => void;
+  private heldThroughPress?: HTMLElement;
   private minimap: MinimapControls;
   private messageHistory = new MessageHistory();
   private unreadMessages = 0;
@@ -687,6 +690,35 @@ export class Interface {
       }
     };
     this.onPointer = () => this.completeReveal();
+    // A neighbor's speech leaves the world in sight and the camera in reach, so a press beside
+    // it lands on the world, and the scene takes the keyboard to the world on every press, as
+    // it must while walking about. The speech is still the window in use: what held the
+    // keyboard there is given it straight back, or Tab would start again from the world and a
+    // screen reader be left standing outside the one thing it has been told it may read.
+    this.onWorldPress = (e) => {
+      const held = document.activeElement;
+      this.heldThroughPress =
+        this.panel &&
+        this.panel !== 'work' &&
+        e.target instanceof Element &&
+        e.target.id === 'game-canvas' &&
+        held instanceof HTMLElement &&
+        this.overlay.contains(held)
+          ? held
+          : undefined;
+    };
+    this.onWorldFocus = (e) => {
+      const held = this.heldThroughPress;
+      this.heldThroughPress = undefined;
+      if (
+        held?.isConnected &&
+        this.panel &&
+        this.panel !== 'work' &&
+        e.target instanceof Element &&
+        e.target.id === 'game-canvas'
+      )
+        held.focus({ preventScroll: true });
+    };
     // Measuring fits a reading's fold, which resizes the window the reading stands in, and a
     // browser reports a watcher that resizes what it watches as an error on the page
     // ("ResizeObserver loop completed with undelivered notifications"). A resized game window
@@ -722,6 +754,8 @@ export class Interface {
     root.addEventListener('change', this.onChange);
     root.addEventListener('input', this.onInput);
     root.addEventListener('pointerdown', this.onPointer);
+    document.addEventListener('pointerdown', this.onWorldPress, true);
+    document.addEventListener('focusin', this.onWorldFocus);
     root.addEventListener('pointerover', this.onInterfaceHover);
     root.addEventListener('pointerleave', this.onInterfaceHover);
     window.addEventListener('keydown', this.onKey);
@@ -3183,6 +3217,8 @@ export class Interface {
     this.root.removeEventListener('change', this.onChange);
     this.root.removeEventListener('input', this.onInput);
     this.root.removeEventListener('pointerdown', this.onPointer);
+    document.removeEventListener('pointerdown', this.onWorldPress, true);
+    document.removeEventListener('focusin', this.onWorldFocus);
     this.interfaceHint.remove();
     this.root.removeEventListener('pointerover', this.onInterfaceHover);
     this.root.removeEventListener('pointerleave', this.onInterfaceHover);
