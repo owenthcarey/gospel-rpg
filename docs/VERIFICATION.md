@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A task's panel steps away from a side panel opened in its place · 2026-12-19
+
+- **Before:** a task's panel (the resting place, the scoop rack) leaves the frame in use, so
+  the Emotes, Music and Rest tabs still open their panels. On the desktop frame the panel
+  opened underneath the task's panel: at 1100×680 the task covered 314×342 of the 330×346
+  panel, the tab lit and a 16px strip showed past the task's edge. Escape then closed the
+  task and left the covered panel open.
+- **After:** the task's panel joins the pieces that step away whole while a side panel
+  touches them. Escape and Back close the side panel first; the task's panel returns.
+- **Seen:** on the dev server at the unfinished resting place, three desktop sizes and three
+  phone sizes: tab, a gesture, Escape, the tab twice, Music then Back (desktop), and Escape
+  twice more. The task stepped away at every size but 390×844, where the two do not touch
+  and both stayed in use. Screenshot at 1100×680. Found by random play with layout checks.
+- **Test:** `tests/e2e/emotes.spec.ts` "a task's panel steps away from a side panel opened in
+  its place, and Escape closes the side panel first". It fails on the code before this change.
+
 ## The nearby action steps away from an Emotes panel that reaches it · 2026-12-19
 
 - **Before:** on a phone held wide the open Emotes panel reaches the middle of the screen,

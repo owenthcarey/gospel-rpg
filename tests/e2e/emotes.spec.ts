@@ -234,6 +234,56 @@ test('the nearby action steps away from an Emotes panel that reaches it', async 
 });
 
 /**
+ * A task's panel leaves the frame in use, so the side tabs still open their panels, and where
+ * the panel hangs from the tabs it opened underneath the task's panel: the tab lit and nothing
+ * came, or a strip of the panel showed past the task's edge.
+ */
+test('a task’s panel steps away from a side panel opened in its place, and Escape closes the side panel first', async ({
+  page,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-resting-place-unfinished.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  const work = page.locator('.work-panel');
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  await expect(work).toBeVisible();
+  for (const [width, height, away] of [
+    [844, 390, true],
+    [390, 844, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(work).toHaveCSS('visibility', 'visible');
+    await tab.click();
+    await expect(panel).toBeVisible();
+    const touched = await page.evaluate(() => {
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      const box = document.querySelector('.work-panel')!.getBoundingClientRect();
+      return (
+        Math.min(sheet.right, box.right) - Math.max(sheet.left, box.left) > 1 &&
+        Math.min(sheet.bottom, box.bottom) - Math.max(sheet.top, box.top) > 1
+      );
+    });
+    expect(touched, `${width}×${height}`).toBe(away);
+    await expect(work).toHaveCSS('visibility', away ? 'hidden' : 'visible');
+    // The gesture is in reach: nothing of the task's panel lies over it.
+    await panel.getByRole('button', { name: 'Wave', exact: true }).click();
+    // Escape puts away the panel in front and leaves the task open behind it.
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(work).toBeVisible();
+    await expect(work).toHaveCSS('visibility', 'visible');
+  }
+  await page.keyboard.press('Escape');
+  await expect(work).toHaveCount(0);
+});
+
+/**
  * A place's plaque stands for a few seconds after arriving, clear of the frame as it stood
  * when the plaque went up. A side panel opened in that time was not counted: on a phone the
  * plaque lay over the lower gestures until it faded.

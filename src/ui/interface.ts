@@ -709,10 +709,14 @@ export class Interface {
         this.toggleCameraDisclosure();
         return;
       }
-      const side = (
-        Object.keys(Interface.SIDE_PANELS) as (keyof typeof Interface.SIDE_PANELS)[]
-      ).find((name) => this.sideOpen(name));
-      if (e.key === 'Escape' && side && !this.panel && !this.root.inert) {
+      // A side panel opened over a task's panel is the one in front, and closes first.
+      const side = this.openSide;
+      if (
+        e.key === 'Escape' &&
+        side &&
+        (!this.panel || this.panel === 'work') &&
+        !this.root.inert
+      ) {
         e.preventDefault();
         this.toggleSide(side, false, true);
         return;
@@ -1977,8 +1981,17 @@ export class Interface {
       (panel) => !panel.hidden,
     );
     const box = open?.getBoundingClientRect();
-    for (const node of this.sideCovered)
+    // A task's panel leaves the frame in use, so a side panel can open with it, and from the
+    // tabs of a desktop frame it opens in the very place the task's panel stands.
+    const work = this.overlay.querySelector<HTMLElement>('.work-panel');
+    for (const node of work ? [...this.sideCovered, work] : this.sideCovered)
       node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
+  }
+  /** The side panel now open, if any. */
+  private get openSide(): keyof typeof Interface.SIDE_PANELS | undefined {
+    return (Object.keys(Interface.SIDE_PANELS) as (keyof typeof Interface.SIDE_PANELS)[]).find(
+      (name) => this.sideOpen(name),
+    );
   }
   /** Back has something to close: a window, or a side panel. The title is where the game
    *  begins, not a window to step back out of. */
@@ -2212,6 +2225,7 @@ export class Interface {
             ? 'welcome-overlay'
             : 'panel-overlay';
     this.overlay.classList.toggle('overlay-redrawn', redraw);
+    if (panel === 'work') this.syncUnderSide();
     this.pauseWorldControls();
     const surface = this.overlay.firstElementChild;
     if (initialFocus)
@@ -3008,7 +3022,7 @@ export class Interface {
   private static readonly CONFIRM_STAYS = 4000;
   /** A phone's or browser's Back closes the open window, as Escape does, before it leaves. */
   private readonly back = new BackCloses(() => {
-    if (this.panel) this.actions.action('close');
+    if (this.panel && !(this.panel === 'work' && this.openSide)) this.actions.action('close');
     else this.closeSidePanels();
   });
   private regionBusy = false;

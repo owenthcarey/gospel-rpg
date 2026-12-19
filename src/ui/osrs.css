@@ -2174,8 +2174,10 @@
 }
 /* Whatever an open side panel lies over steps away whole rather than showing half of itself
    beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
-   under a panel hung from the tabs of a small window or a phone held wide. */
-:root #ui #hud [data-under-side] {
+   under a panel hung from the tabs of a small window or a phone held wide, and a task's panel
+   under the side panel a desktop frame opens in its place. */
+:root #ui #hud [data-under-side],
+:root #ui #overlay > [data-under-side] {
   visibility: hidden;
 }
 /* On a narrow screen the panel hung from the tabs over the right of the quest card, cutting
