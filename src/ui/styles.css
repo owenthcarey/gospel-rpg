@@ -122,6 +122,9 @@
 html,
 body {
   background: var(--ink-900);
+  /* The page itself never scrolls. A finger drawn down a window's heading or the chatbox must
+     not pull the whole page down to reload it, as Chrome on Android does, nor bounce it. */
+  overscroll-behavior: none;
 }
 body {
   margin: 0;

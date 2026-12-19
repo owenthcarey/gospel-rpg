@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A finger drawn down the frame does not reload the game · 2026-12-18
+
+- **Before:** the page set no `overscroll-behavior`. Chrome on Android reloads a page when
+  a finger is drawn down from its top, even one that cannot scroll. The world's canvas
+  takes its own touches (`touch-action: none`), but a drag that began on a window's
+  heading, the chatbox or the story card could pull the game down and start it again.
+- **After:** `html, body { overscroll-behavior: none }` in `ui/styles.css`. Windows keep
+  their own `contain`, so scrolling inside them is as it was.
+- **Seen in the browser:** the computed style only, on desktop and the emulated phone, with
+  a window open and closed. **The reload itself was not reproduced**: Playwright's Chromium
+  has no pull-to-refresh, so neither the fault nor the fix was seen on a real phone.
+- **Test:** `tests/e2e/install.spec.ts`, "a finger drawn down the frame cannot pull the page
+  down to reload it" (desktop and phone), which fails on the old stylesheet.
+
 ## A wrong address shows the game's own page · 2026-12-18
 
 - **Before:** the build had no `404.html`, so a mistyped or outdated link to the published
