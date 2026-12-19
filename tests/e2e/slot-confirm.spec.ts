@@ -43,6 +43,12 @@ test('saving over a kept journey and loading over the one under way ask first', 
   await settled(page);
   await page.locator('.toolbar [data-action="settings"]').click();
 
+  // Choosing a file is its own second step, so Import says beforehand what it will do.
+  await expect(page.locator('#import-save')).toHaveAccessibleDescription(
+    'An imported journey replaces the one you are on. Save it to a slot first to keep it.',
+  );
+  await expect(page.locator('.import-note')).toBeVisible();
+
   // An empty slot has nothing to lose: one press saves.
   await save(page, 1).click();
   await expect(load(page, 1)).toBeEnabled();
@@ -107,6 +113,9 @@ test('from the title screen, a slot that would replace the autosave asks first',
   await expect(load(page, 2)).toBeEnabled();
   await page.reload();
   await page.getByRole('button', { name: 'Saves & settings' }).click();
+  await expect(page.locator('.import-note')).toHaveText(
+    'An imported journey becomes your autosave.',
+  );
   // Nothing is under way to save from here.
   await expect(save(page, 2)).toBeDisabled();
   await load(page, 2).click();

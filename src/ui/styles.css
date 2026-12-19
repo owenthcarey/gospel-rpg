@@ -2062,6 +2062,10 @@ kbd {
 .save-actions > * {
   flex: 1;
 }
+/* What choosing a file will do, said under the button before the file is chosen. */
+.import-note {
+  margin: 10px 0 0;
+}
 .import-button {
   position: relative;
   cursor: pointer;

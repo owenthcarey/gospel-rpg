@@ -430,6 +430,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   look away, the title screen's wording). Both fail on the old code. Three existing tests
   that load or re-save a slot now press twice (`pressTwice` in the browser helpers).
 
+- **Then:** Import replaces the journey under way too. Choosing a file is already a second
+  step, so it does not ask again; a line beneath the button says beforehand what it will do
+  ("An imported journey replaces the one you are on. Save it to a slot first to keep it.",
+  or from the title screen "An imported journey becomes your autosave."), and is the file
+  input's description for a screen reader. Seen at 1280×800 (one line) and at 320×568
+  (two). The same spec reads both wordings.
+
 ## Space continues the opening instead of ending it · 2026-12-18
 
 - **Before:** the first journey's opening put focus on Skip. Space and Enter press whatever
