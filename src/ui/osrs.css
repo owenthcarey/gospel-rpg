@@ -2176,6 +2176,21 @@
    beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
    under a panel hung from the tabs of a small window or a phone held wide, and a task's panel
    under the side panel a desktop frame opens in its place. */
+/* A notice the open side panel would cover stands at the panel's foot instead, inside its
+   frame: the answer to a gesture stays in sight on a phone held wide. A tap puts it away. */
+:root #ui #hud .emote-panel > #toast {
+  position: absolute;
+  inset: auto 6px 6px;
+  z-index: 2;
+  width: auto;
+  max-width: none;
+  max-height: calc(100% - 12px);
+  margin: 0;
+  transform: none;
+  animation: toast-in 200ms var(--ease-out) both;
+  pointer-events: auto;
+  cursor: pointer;
+}
 :root #ui #hud [data-under-side],
 :root #ui #overlay > [data-under-side] {
   visibility: hidden;

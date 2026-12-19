@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A notice the Emotes panel would cover stands at the panel's foot · 2026-12-19
+
+- **Before:** a gesture refused with full hands answers "Your hands are full." in a notice. On
+  a phone held wide the open panel covers the column notices stand in: at 667×330 and 568×320
+  the notice was wholly underneath the gestures, at 740×360 mostly. On an upright phone short
+  enough for the sheet to pass the middle of the screen (320×568, 360×640, 600×430) the sheet
+  counted as part of the foot and lifted the notice onto the toolbar's tabs.
+- **After:** a notice an open side panel lies over stands at the panel's foot, inside its
+  frame, as a window keeps its notices; a tap puts it away, and closing the panel sends it
+  back to its own place. A sheet hung from the tabs no longer lifts a notice.
+- **Seen:** on the dev server carrying water in Capernaum, Wave with the panel open at five
+  desktop and nine phone sizes: the notice stood at the panel's foot at 320×568 and the four
+  wide sizes, below the sheet at 360×640, 390×844 and 600×430, and where it always did at the
+  others. Screenshots at 667×330 and 320×568. Not tried: the Music and Rest panels, which a
+  phone does not show.
+- **Test:** `tests/e2e/emotes.spec.ts` "a notice the Emotes panel would cover stands at the
+  panel's foot, and keeps off the tabs". It fails on the code before this change.
+
 ## A task's panel steps away from a side panel opened in its place · 2026-12-19
 
 - **Before:** a task's panel (the resting place, the scoop rack) leaves the frame in use, so

@@ -1306,7 +1306,7 @@ export class Interface {
     return (
       !toast.hidden &&
       toast.dataset.held !== 'true' &&
-      !!toast.parentElement?.matches('.panel:not(.conversation-context)')
+      !!toast.parentElement?.matches('.panel:not(.conversation-context), .emote-panel')
     );
   }
   /**
@@ -1391,6 +1391,25 @@ export class Interface {
     }
   }
   private placeNotice(refresh = false): void {
+    const side = this.panel ? undefined : this.openSidePanel;
+    // A notice a side panel has taken in stays at its foot while both stand.
+    if (side && this.toastNode.parentElement === side && !this.toastNode.hidden) return;
+    this.placeNoticeAtHome(refresh);
+    // A side panel keeps a notice it lies over at its own foot, as a window does: on a phone
+    // held wide the panel covers the column a notice stands in, and the answer to a gesture
+    // ("Your hands are full.") came up underneath the gestures.
+    if (
+      side &&
+      !this.toastNode.hidden &&
+      !this.root.classList.contains('scene-mode') &&
+      liesOver(side.getBoundingClientRect(), this.toastNode.getBoundingClientRect())
+    ) {
+      side.append(this.toastNode);
+      this.updateActionScrollCue();
+      this.clearQuestNoticeSpace();
+    }
+  }
+  private placeNoticeAtHome(refresh: boolean): void {
     // A window keeps its notices above its footer. The satchel docked as a desktop side tab is
     // no window over the world, and in its fixed frame a notice hid the item's Examine pane.
     const docked = this.classicFrame.matches && !!this.overlay.querySelector('.satchel-surface');
@@ -1424,7 +1443,7 @@ export class Interface {
         this.root.clientHeight,
         this.hudReservations
           .filter(({ node, lower }) => lower && node.offsetHeight > 0)
-          .map(({ node, lower }) => ({ lower, rect: node.getBoundingClientRect() })),
+          .map(({ node, lower }) => ({ node, lower, rect: node.getBoundingClientRect() })),
       );
     }
     if (
@@ -1503,7 +1522,10 @@ export class Interface {
       ? this.overlay.querySelector<HTMLElement>('.dialogue-box')
       : null;
   }
-  private setNoticeClearance(height: number, bounds: { lower: boolean; rect: DOMRect }[]): void {
+  private setNoticeClearance(
+    height: number,
+    bounds: { lower: boolean; rect: DOMRect; node?: HTMLElement }[],
+  ): void {
     // A notice stands above an open story's dialogue box, as it does above the lower HUD,
     // rather than over the story's title and words.
     const story = this.storyDialogue()?.getBoundingClientRect();
@@ -1513,11 +1535,19 @@ export class Interface {
       !this.toastNode.hidden && this.toastNode.offsetWidth > 0
         ? this.toastNode.getBoundingClientRect()
         : undefined;
-    const lower = [...bounds, ...(story ? [{ lower: true, rect: story }] : [])].filter(
-      ({ lower, rect }) =>
+    // A side panel hung from the tabs at the head of a phone's screen can reach past the
+    // middle; it is no part of the foot, and lifted a notice onto the tabs themselves.
+    const hung = (node: HTMLElement | undefined, rect: DOMRect) =>
+      !!node?.matches('.emote-panel') && height - rect.bottom >= rect.top;
+    const lower = [
+      ...bounds,
+      ...(story ? [{ lower: true, rect: story, node: undefined }] : []),
+    ].filter(
+      ({ lower, rect, node }) =>
         lower &&
         rect.height > 0 &&
         rect.bottom > height / 2 &&
+        !hung(node, rect) &&
         (!notice || (rect.left < notice.right && rect.right > notice.left)),
     );
     if (lower.length)
@@ -1963,10 +1993,14 @@ export class Interface {
       if (name === 'music') this.renderMusic();
       if (name === 'rest') this.renderRest();
     }
+    const changed = panel.hidden === open;
     panel.hidden = !open;
     tab.setAttribute('aria-expanded', String(open));
     this.syncBack();
     this.syncUnderSide();
+    // A notice standing at the closed panel's foot goes back to its own place, and one the
+    // opened panel now covers comes to its foot.
+    if (changed) this.placeNotice(true);
     if (!open && restoreFocus) tab.focus({ preventScroll: true });
   }
   /**
@@ -1986,6 +2020,12 @@ export class Interface {
     const work = this.overlay.querySelector<HTMLElement>('.work-panel');
     for (const node of work ? [...this.sideCovered, work] : this.sideCovered)
       node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
+  }
+  private get openSidePanel(): HTMLElement | undefined {
+    const name = this.openSide;
+    return name
+      ? (this.root.querySelector<HTMLElement>(Interface.SIDE_PANELS[name].panel) ?? undefined)
+      : undefined;
   }
   /** The side panel now open, if any. */
   private get openSide(): keyof typeof Interface.SIDE_PANELS | undefined {

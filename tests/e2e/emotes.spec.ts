@@ -284,6 +284,80 @@ test('a task’s panel steps away from a side panel opened in its place, and Esc
 });
 
 /**
+ * A gesture refused with full hands answers in a notice. On a phone held wide the panel covers
+ * the column notices stand in, so the answer came up underneath the gestures; under a phone's
+ * sheet that reaches past the middle of the screen it was lifted onto the tabs instead.
+ */
+test('a notice the Emotes panel would cover stands at the panel’s foot, and keeps off the tabs', async ({
+  page,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 667, height: 330 });
+  await ready(page, state);
+  await dismiss(page);
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  const wave = panel.getByRole('button', { name: 'Wave', exact: true });
+  const notice = page.locator('#toast');
+  /** Whether the notice is whole on screen with nothing over its middle, and what it touches. */
+  const standing = () =>
+    page.evaluate(() => {
+      const toast = document.querySelector('#toast')!;
+      const box = toast.getBoundingClientRect();
+      const touches = (selector: string) => {
+        const other = document.querySelector(selector)?.getBoundingClientRect();
+        return (
+          !!other &&
+          Math.min(other.right, box.right) - Math.max(other.left, box.left) > 1 &&
+          Math.min(other.bottom, box.bottom) - Math.max(other.top, box.top) > 1
+        );
+      };
+      return {
+        inFront: toast.contains(
+          document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
+        ),
+        onScreen:
+          box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+        inPanel: toast.parentElement?.id === 'emote-panel',
+        overTabs: touches('.toolbar') || touches('.topbar'),
+        overPanel: touches('#emote-panel'),
+      };
+    });
+
+  await tab.click();
+  await wave.click();
+  await expect(notice).toHaveText('Your hands are full.');
+  expect(await standing()).toEqual({
+    inFront: true,
+    onScreen: true,
+    inPanel: true,
+    overTabs: false,
+    overPanel: true,
+  });
+  // It covers a row of gestures, so a tap puts it away.
+  await notice.click();
+  await expect(notice).toBeHidden();
+  // Closing the panel sends a standing notice back to its own place, still in sight.
+  await wave.click();
+  await expect(notice).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(notice).toBeVisible();
+  expect(await standing()).toMatchObject({ inFront: true, onScreen: true, inPanel: false });
+  await expect(notice).toBeHidden({ timeout: 10_000 });
+
+  // A phone held upright, short enough for the sheet to pass the middle of the screen.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await tab.click();
+  await wave.click();
+  await expect(notice).toBeVisible();
+  // Below the sheet it stands free, where a press passes through it to the world.
+  expect(await standing()).toMatchObject({ onScreen: true, overTabs: false, overPanel: false });
+});
+
+/**
  * A place's plaque stands for a few seconds after arriving, clear of the frame as it stood
  * when the plaque went up. A side panel opened in that time was not counted: on a phone the
  * plaque lay over the lower gestures until it faded.
