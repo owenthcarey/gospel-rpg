@@ -276,3 +276,50 @@ test('an open quest card stops above the chatbox in a short desktop frame', asyn
   const toggle = await page.locator('.quest-card .objective-toggle').boundingBox();
   expect(toggle!.y + toggle!.height).toBeLessThanOrEqual(chat!.y);
 });
+
+test('opening the steps on a phone held wide keeps Hide steps in sight', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v9-afloat.json', 'utf8');
+  await page.setViewportSize({ width: 667, height: 330 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const card = page.locator('.quest-card');
+  const toggle = card.locator('.objective-toggle');
+  const sight = () =>
+    card.evaluate((node) => {
+      const frame = node.getBoundingClientRect();
+      const top = frame.top + node.clientTop;
+      const control = node.querySelector('.objective-toggle')!.getBoundingClientRect();
+      return {
+        inSight: control.top >= top - 0.5 && control.bottom <= top + node.clientHeight + 0.5,
+        scrolls: node.scrollHeight > node.clientHeight,
+        scrolled: node.scrollTop > 0,
+        frame: [window.scrollX, window.scrollY],
+      };
+    });
+  for (const size of [
+    { width: 667, height: 330 },
+    { width: 568, height: 320 },
+    { width: 932, height: 430 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(toggle).toHaveText(/Show steps/);
+    expect(await sight()).toMatchObject({ inSight: true, scrolled: false });
+    await toggle.click();
+    await expect(toggle).toHaveText(/Hide steps/);
+    // The steps open above the toggle and the card has to scroll: its page moves to keep the
+    // control just pressed in sight, and the frame does not move at all.
+    expect(await sight(), `${size.width}×${size.height}`).toEqual({
+      inSight: true,
+      scrolls: true,
+      scrolled: true,
+      frame: [0, 0],
+    });
+    await expect(toggle).toBeFocused();
+    // It stays there while the journey goes on redrawing the card.
+    await page.waitForTimeout(1500);
+    expect(await sight()).toMatchObject({ inSight: true });
+    await toggle.click();
+    await expect(toggle).toHaveText(/Show steps/);
+  }
+});

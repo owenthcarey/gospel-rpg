@@ -2988,9 +2988,29 @@ export class Interface {
     this.objectiveExpanded = !this.objectiveExpanded;
     this.questPlace = undefined;
     this.renderObjective();
-    this.pendingQuestReveal =
-      this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
+    const toggle = this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
+    this.pendingQuestReveal = toggle;
     this.placeNotice(true);
+    this.revealInQuest(toggle);
+  }
+  /**
+   * Keeps a control just used in sight where the card has to scroll. The steps open above the
+   * toggle that opened them, and on a phone held wide they pushed it under the card's foot:
+   * Hide steps was out of sight, in a card with nothing to say that it scrolls. Only the
+   * card's own page moves.
+   */
+  private revealInQuest(control?: HTMLElement): void {
+    const card = this.quest;
+    if (!control?.isConnected || !card.contains(control) || card.scrollHeight <= card.clientHeight)
+      return;
+    const top = card.getBoundingClientRect().top + card.clientTop;
+    const bottom = top + card.clientHeight;
+    const box = control.getBoundingClientRect();
+    const foot = parseFloat(getComputedStyle(card).paddingBottom) || 0;
+    if (box.bottom > bottom) card.scrollTop += box.bottom - bottom + foot;
+    else if (box.top < top) card.scrollTop -= top - box.top;
+    else return;
+    this.questPlace = undefined;
   }
   private renderObjective(): void {
     this.quest.classList.toggle('objective-expanded', this.objectiveExpanded);

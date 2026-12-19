@@ -410,6 +410,25 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Opening the steps on a phone held wide keeps Hide steps in sight · 2026-12-19
+
+- **Before:** on a phone held wide the quest card has to scroll once its steps are open. The
+  steps open above the toggle that opened them and pushed it under the card's foot: at 667×330
+  Hide steps lay 96 px below the card's last visible line (138 px at 568×320, and all but 8 px
+  of it at 932×430), holding the keyboard out of sight, in a card with nothing to say that it
+  scrolls. The card already kept a pressed control in sight, but only while a notice was
+  showing, and never on a wide phone.
+- **After:** the card's own page moves to bring the toggle just pressed to its foot: the
+  steps, Follow the path, Choose a story and Hide steps are all in sight, and the card's
+  heading is what scrolls off. The frame does not move.
+- **Seen:** on the dev server with the sailing save at 667×330, 844×390, 740×360, 932×430 and
+  568×320: before, the toggle outside the card's visible page at every size; after, inside it
+  at every size, still there 2.5 s later, and Hide steps closing the card again. Screenshot at
+  667×330. Found by random play with a focus check. Not tried with a notice showing at the
+  same moment, nor on the two other chapters' longer step lists.
+- **Test:** `tests/e2e/quest-focus.spec.ts` "opening the steps on a phone held wide keeps Hide
+  steps in sight" (three sizes, both projects; fails on the previous code at 667×330).
+
 ## The frame never scrolls under a reading brought into view · 2026-12-19
 
 - **Before:** on a phone held wide (844×390), during Tamar's investigation, "Review the clues"
