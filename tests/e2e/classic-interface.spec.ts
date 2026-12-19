@@ -925,3 +925,33 @@ test('the corner names what a mouse comes to rest on', async ({ page, isMobile }
   await expect(page.locator('.world-action-hint')).toBeVisible();
   await expect(page.locator('.world-walk-hint')).toBeHidden();
 });
+
+/** Once a window's "More below" was made and then hidden, the lone way back left the right. */
+test('the way back keeps to the footer’s right at the end of a long reading', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone holds the way back at the right with its own rule');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v9-across-the-lake-complete.json', 'utf8'),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const footer = page.locator('#overlay .panel > .panel-footer');
+  const back = footer.locator(':scope > .text-button');
+  const cue = footer.locator(':scope > .reading-more');
+  const gap = async () => {
+    const [f, b] = await Promise.all([footer.boundingBox(), back.boundingBox()]);
+    return Math.round(f!.x + f!.width - (b!.x + b!.width));
+  };
+  await expect(cue).toBeVisible();
+  const right = await gap();
+  expect(right).toBeLessThan(40);
+  await page
+    .locator('#overlay .panel > .panel-body')
+    .evaluate((b) => (b.scrollTop = b.scrollHeight));
+  await expect(cue).toBeHidden();
+  expect(await gap()).toBe(right);
+});

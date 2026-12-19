@@ -1521,8 +1521,11 @@ kbd {
 .panel-footer kbd {
   margin-left: 6px;
 }
-/* With nothing beside it, the way back sits at the right, where a reader's eye ends. */
-.panel-footer > .text-button:only-child {
+/* With nothing beside it, the way back sits at the right, where a reader's eye ends. A window's
+   "More below" stays in its footer once made, hidden at the reading's end, and the way back
+   jumped to the left as the reader scrolled down to it. */
+.panel-footer > .text-button:only-child,
+.panel-footer > .reading-more[hidden]:first-child + .text-button:last-child {
   margin-left: auto;
 }
 .panel-lead {

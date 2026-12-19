@@ -431,6 +431,23 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   the top, a little way down and at the end, and its place between the list and the key. On
   the old code no plate was found.
 
+## The way back keeps to the footer's right at a reading's end · 2026-12-19
+
+- **Before:** a window puts a lone "Return to your journey" at its footer's right. A long
+  window's "More below ↓" stands beside it and is hidden, not removed, once the reading's
+  end is in view. The way back was then no longer the footer's only child, and in the
+  desktop journal it jumped from the right edge to the left as the reader scrolled down to
+  it (561 px from the right).
+- **After:** with the cue hidden, the way back stays 20 px from the footer's right edge, as
+  it stood beside the cue.
+- **Seen:** on the dev server at 1024×640, journal with the lake-complete save: the button
+  stood 20 px from the right at the top and 561 px from it at the end. After the fix it
+  stood 20 px from the right at both. On phones at 390×844 and 844×390 it already stayed
+  right, under the phone layout's own rule.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "the way back keeps to the footer’s right
+  at the end of a long reading" scrolls the journal to its end and compares the button's
+  distance from the footer's right edge. On the old code it received 561 for 20.
+
 ## The first chapter's notice ends with a full stop · 2026-12-19
 
 - **Before:** accepting Simon's request raised "Chapter begun · A place by the water", the
