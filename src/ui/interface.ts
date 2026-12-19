@@ -501,7 +501,11 @@ export class Interface {
     this.cameraToggle = this.hud.querySelector('.camera-disclosure')!;
     this.shortLandscape.addEventListener('change', this.onNoticeLayout);
     window.addEventListener('resize', this.onMenuResize);
-    this.sideCovered = [...this.hud.querySelectorAll<HTMLElement>('.quest-card, .minimap-wrap')];
+    this.sideCovered = [
+      ...this.hud.querySelectorAll<HTMLElement>(
+        '.quest-card, .minimap-wrap, #nearby-action, #action-tray, #travel-status',
+      ),
+    ];
     for (const node of [...this.sideCovered, ...this.hud.querySelectorAll('.emote-panel')])
       this.sideObserver.observe(node);
     this.actionScrollCue = this.hud.querySelector('.action-scroll-cue')!;
@@ -1963,9 +1967,10 @@ export class Interface {
   }
   /**
    * Where the side panels hang from the tabs (a phone, a small window) one can lie over part
-   * of the quest card or of the minimap and the camera's frame, leaving half a card or a row
-   * of buttons cut through beside it. Whatever an open panel touches steps away whole, and
-   * returns when it closes or the window gives them room.
+   * of the quest card, of the minimap and the camera's frame, or of the nearby action and the
+   * route bar on a phone held wide, leaving half a card or a button cut through beside it.
+   * Whatever an open panel touches steps away whole, and returns when it closes, the window
+   * gives it room, or the traveler walks on and the prompt changes.
    */
   private syncUnderSide(): void {
     const open = [...this.hud.querySelectorAll<HTMLElement>('.emote-panel')].find(

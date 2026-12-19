@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { importSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 test('the Emotes tab plays a gesture without changing the journey and keeps keyboard movement', async ({
@@ -189,6 +191,46 @@ test('what an open Emotes panel lies over steps away whole, and a wide phone sho
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.minimap-wrap')).toHaveCSS('visibility', 'visible');
   await expect(page.locator('.quest-card')).toHaveCSS('visibility', 'hidden');
+});
+
+/**
+ * On a phone held wide the panel reaches the middle of the screen, where the nearby action
+ * stands: "Talk to Leah" showed its first few letters beside the panel's edge.
+ */
+test('the nearby action steps away from an Emotes panel that reaches it', async ({ page }) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, state);
+  await dismiss(page);
+  const nearby = page.locator('#nearby-action');
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  await expect(nearby).toBeVisible();
+  for (const [width, height, away] of [
+    [844, 390, true],
+    [667, 330, true],
+    [390, 844, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(nearby).toHaveCSS('visibility', 'visible');
+    await tab.click();
+    await expect(panel).toBeVisible();
+    const touched = await page.evaluate(() => {
+      const sheet = document.querySelector('#emote-panel')!.getBoundingClientRect();
+      const box = document.querySelector('#nearby-action')!.getBoundingClientRect();
+      return (
+        Math.min(sheet.right, box.right) - Math.max(sheet.left, box.left) > 1 &&
+        Math.min(sheet.bottom, box.bottom) - Math.max(sheet.top, box.top) > 1
+      );
+    });
+    expect(touched, `${width}×${height}`).toBe(away);
+    await expect(nearby).toHaveCSS('visibility', away ? 'hidden' : 'visible');
+    await tab.click();
+    await expect(panel).toBeHidden();
+    await expect(nearby).toHaveCSS('visibility', 'visible');
+  }
 });
 
 /**

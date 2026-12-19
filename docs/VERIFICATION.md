@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The nearby action steps away from an Emotes panel that reaches it · 2026-12-19
+
+- **Before:** on a phone held wide the open Emotes panel reaches the middle of the screen,
+  where the nearby action stands. At 740×360 it covered 116 of the prompt's 166px, and since
+  the panel grew to four gestures a row it clipped 44px of it at 844×390 as well.
+- **After:** the nearby action, the action tray and the route bar join the pieces that step
+  away whole while a side panel touches them, and return when it closes.
+- **Seen:** on the dev server beside Leah at the roadside farm, 13 sizes on both projects: the
+  prompt was hidden at 844×390, 740×360, 667×330 and 568×320 and shown everywhere else, and
+  nothing stayed hidden after closing. Screenshot at 844×390.
+- **Test:** `tests/e2e/emotes.spec.ts` "the nearby action steps away from an Emotes panel that
+  reaches it". It fails on the code before this change.
+
 ## A damaged save is told as the file's fault, not as something to try again · 2026-12-19
 
 - **Before:** the importer's lake, landing, spring and way-home checks each word their own
