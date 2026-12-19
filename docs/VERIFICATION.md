@@ -417,17 +417,20 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   before the sheet that sets 42 px. The journal's tabs, the story filters and the map's tabs
   were 40 px on a phone held wide (844×390), where the 44 px rule stopped at 699 px of width.
   The way to a place on the journey map was 40 px, and a neighbour's answers, with the lone
-  "Tap here to continue", were 42 px.
+  "Tap here to continue", were 42 px. On a tablet (768×1024) a story's buttons in the journal
+  (Open story, Track this story, Follow the path) were 42 px.
 - **After:** each is 44 px on a narrow screen, a short one, or any screen a finger works. The
   desktop frame with a mouse keeps its sizes.
 - **Seen:** on the dev server with a touch phone emulated at 390×844 and 844×390, a sweep
   listing every shown, enabled control under 44 px in the frame, the steps, Emotes, each
   journal tab, an opened story, the satchel, both maps, settings, messages, help and a
   conversation: before, the controls above; after, none, on three saves (Galilee complete,
-  the road investigation, carrying bread). The settings checkboxes are 24 px boxes inside
-  56 px labels and were left as they are. Not tried on a real phone.
-- **Test:** `tests/e2e/tap-targets.spec.ts` "what a finger presses is 44px, upright and held
-  wide" (phone project; fails on the previous styles at the nearby action).
+  the road investigation, carrying bread), and the same sweep at 768×1024, 1024×768, 1180×820,
+  360×640 and 932×430. The settings checkboxes are 24 px boxes inside 56 px labels and were
+  left as they are. Not tried on a real phone or tablet.
+- **Test:** `tests/e2e/tap-targets.spec.ts` "what a finger presses is 44px on a phone, upright
+  and held wide, and on a tablet" (phone project; fails on the previous styles at the nearby
+  action, and at the story's buttons before the second fix).
 
 ## What is within reach rises above an open side panel clear of the camera's buttons · 2026-12-19
 

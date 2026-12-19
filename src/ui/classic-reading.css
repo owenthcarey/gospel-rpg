@@ -384,9 +384,15 @@
   justify-content: center;
   text-align: center;
 }
-/* An answer is 44px wherever a finger gives it; the 42px above undid the windows' own rule. */
+/* An answer, and a story's buttons in the journal, are 44px wherever a finger works them. The
+   42px above undid the windows' own rule, and each narrow-screen rule that put it back stopped
+   at 699px of width, short of a tablet or a phone held wide. */
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
-  :root .conversation-context .context-actions button {
+  :root .conversation-context .context-actions button,
+  :root .dialogue-choices button,
+  :root .conversation-overlay .dialogue-choices button,
+  :root .opportunity .story-actions .secondary-button,
+  :root .story-register .story-actions .secondary-button {
     min-height: 44px;
   }
 }

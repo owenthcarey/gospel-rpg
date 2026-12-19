@@ -27,7 +27,10 @@ const tooSmall = (page: Page) =>
     return small;
   });
 
-test('what a finger presses is 44px, upright and held wide', async ({ page, isMobile }) => {
+test('what a finger presses is 44px on a phone, upright and held wide, and on a tablet', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(!isMobile, 'Touch screens');
   test.slow();
   const state = importSave(
@@ -39,6 +42,8 @@ test('what a finger presses is 44px, upright and held wide', async ({ page, isMo
   for (const [width, height] of [
     [390, 844],
     [844, 390],
+    // A tablet: wider than the narrow layout, and still worked by a finger.
+    [768, 1024],
   ] as const) {
     const at = `${width}x${height}`;
     await page.setViewportSize({ width, height });
@@ -48,7 +53,8 @@ test('what a finger presses is 44px, upright and held wide', async ({ page, isMo
     await expect(nearby, at).toBeVisible();
     expect(await tooSmall(page), `${at} frame`).toEqual([]);
 
-    // The journal's tabs and the story filters stood at 40px on a phone held wide.
+    // The journal's tabs and the story filters stood at 40px on a phone held wide, and a
+    // story's own buttons at 42px on a tablet.
     await page.locator('.toolbar [data-action="journal"]').click();
     const stories = page.locator(
       '#overlay .journal-categories > [data-action="journal-category"][data-value="stories"]',
