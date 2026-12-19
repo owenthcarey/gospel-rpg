@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A damaged save is told as the file's fault, not as something to try again · 2026-12-19
+
+- **Before:** the importer's lake, landing, spring and way-home checks each word their own
+  complaint ("This save contains inconsistent lake travel or Gospel progress.") but threw it
+  as a bare error, and only errors written for the player are shown. A save damaged in any of
+  those parts, or one afloat with a damaged position, was answered with "Something went
+  wrong. Please try again." Trying the same file again never helps.
+- **After:** those four complaints reach the player as written, and a damaged position is
+  named as one before the road and the lake are asked about it.
+- **Seen:** on the dev server, a copy of the afloat fixture with its position set to words was
+  refused with "This save contains invalid progress or a damaged player position." Eight
+  other broken files (not JSON, empty, an array, a newer version, too large, cut short, a
+  picture, an unknown region) already had clear messages and still do.
+- **Test:** `tests/unit/told.test.ts` "tells every damaged save as a save's fault" names the
+  five messages, then removes or replaces each part of all 47 fixture saves, and each piece of
+  each part in four of them, and requires that none is answered with the generic line. It
+  fails on the old importer.
+
 ## A journey that replaces another starts its chat afresh · 2026-12-19
 
 - **Before:** the chatbox and Messages are kept for the play session, and a journey begun,
