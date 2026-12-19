@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import { lostPagePlugin } from './tools/site/lost-page.ts';
 
 export default defineConfig({
   base: './',
+  plugins: [lostPagePlugin()],
   server: {
     watch: {
       // Browser evidence and the isolated compatibility build must not reset a live journey.

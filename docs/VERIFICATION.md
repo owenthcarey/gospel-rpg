@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A wrong address shows the game's own page · 2026-12-18
+
+- **Before:** the build had no `404.html`, so a mistyped or outdated link to the published
+  game showed the host's own error page: nothing of the game, and no way to it.
+- **After:** `tools/site/lost-page.ts`, a small Vite plugin, writes `404.html` into the
+  build (and serves it at that address while developing). It is the title card's black
+  panel with the crest and wordmark: "Page not found", "This road goes no further.", and a
+  "Return to the shore" link. The file carries everything it draws (styles, both weights of
+  the pixel face and the crest, 15 kB), because a host shows it for a missing address at
+  any depth, where a relative file would not be found. For the same reason its link is
+  found by script: it walks up from where it was shown to the nearest
+  `manifest.webmanifest`, and falls back to the folder it is in.
+- **Seen in the browser:** the page at 1280×800, on a phone and at 320×480: pixel face
+  loaded, no sideways scroll, the link 50px tall (74px where it wraps), and the link
+  arriving at the title screen. **Not seen on GitHub Pages itself**: the deep-address case
+  was shown by answering `/an/old/link` with the file, as a static host does.
+- **Test:** `tests/unit/lost-page.test.ts` (self-contained, named, kept out of search
+  results) and `tests/e2e/lost-page.spec.ts` (desktop and phone), which fail without the
+  plugin.
+
 ## A save to a slot asks the browser to keep saved journeys · 2026-12-18
 
 - **Before:** the browser was never asked to keep the game's storage. Storage that is not
