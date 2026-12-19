@@ -460,7 +460,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   The plan is now 740 cases in 94 groups, longest estimate 600 seconds. The 16 cases newer
   than that run keep the 180-second estimate until a run has measured them.
 - **Checked:** `npm run test:e2e:plan` locally (it also verifies each group's list selects
-  exactly its cases) and `tests/unit/browser-shards.test.ts`. **Not yet seen green on CI.**
+  exactly its cases) and `tests/unit/browser-shards.test.ts`. Run 50436872223 then passed
+  on that plan, 98 jobs in about 19 minutes where 256 had taken an hour.
+- **Then:** that run's own times were recorded too (16 cases added, 146 raised, none
+  lowered), which leaves 746 cases in 91 groups and only the six newest cases estimated.
+  With every long journey measured, two of the five journeys that once shared a group can
+  share one again, so the unit test for them now says what matters: they are spread over
+  at least three groups, and any that share one fit its 300-second target together.
 
 ## A phone does not dim over a reading · 2026-12-18
 
