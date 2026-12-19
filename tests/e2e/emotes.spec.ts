@@ -395,6 +395,48 @@ test('a notice the Emotes panel would cover stands at the panel’s foot, and ke
   expect(await standing()).toMatchObject({ onScreen: true, overTabs: false, overPanel: false });
 });
 
+test('in a scene, a gesture’s answer stands at the Emotes panel’s foot, clear of its heading', async ({
+  page,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, state);
+  await expect(page.locator('#ui')).toHaveClass(/scene-mode/);
+  await dismiss(page);
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  const notice = page.locator('#toast');
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await panel.getByRole('button', { name: 'Wave', exact: true }).click();
+  await expect(notice).toHaveText('You can’t do that right now.');
+  // A scene's notices stand under the top bar, where an upright phone hangs the panel: the
+  // answer lay across the panel's heading and its first row of gestures.
+  const place = await page.evaluate(() => {
+    const toast = document.querySelector('#toast')!;
+    const box = toast.getBoundingClientRect();
+    const heading = document.querySelector('#emote-panel .emote-title')!;
+    const title = heading.getBoundingClientRect();
+    const first = document
+      .querySelector('#emote-panel [data-action="emote"]')!
+      .getBoundingClientRect();
+    return {
+      inPanel: toast.parentElement?.id === 'emote-panel',
+      clearOfHeading: box.top >= title.bottom,
+      clearOfFirstRow: box.top >= first.bottom,
+      inFront: toast.contains(
+        document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
+      ),
+    };
+  });
+  expect(place).toEqual({
+    inPanel: true,
+    clearOfHeading: true,
+    clearOfFirstRow: true,
+    inFront: true,
+  });
+});
+
 /**
  * A place's plaque stands for a few seconds after arriving, clear of the frame as it stood
  * when the plaque went up. A side panel opened in that time was not counted: on a phone the

@@ -410,6 +410,33 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## In a scene, a gesture's answer stands at the Emotes panel's foot · 2026-12-19
+
+- **Before:** outside a scene, a notice an open side panel would cover stands at the panel's
+  foot. A scene was left out, and its notices stand under the top bar, where an upright
+  phone hangs the Emotes panel: at 390×844 in the lake scene, "You can't do that right
+  now." lay across the panel's heading and its first row of gestures.
+- **After:** a scene's notice is taken in by the panel too, at its foot, as anywhere else;
+  a tap puts it away. On a phone held wide the panel stands right and the notice left, as
+  before.
+- **Seen:** on the dev server in the lake scene, Wave with Emotes open: before, the notice
+  over the heading at 390×844 (random-play screenshot, and in two more scene saves); after,
+  at the panel's foot at 390×844 and 320×568, and where it was at 844×390, 667×330 and
+  768×1024, where the panel did not cover it.
+- **Test:** `tests/e2e/emotes.spec.ts` "in a scene, a gesture's answer stands at the Emotes
+  panel's foot, clear of its heading" (fails on the previous code).
+
+## A place's narration has a 44 px cross, as a neighbour's talk has · 2026-12-19
+
+- **Before:** on a touch screen a neighbour's conversation had a 44 px cross, but a place's
+  narration ("At the village well") kept the 34 px one.
+- **After:** every dialogue's cross is 44 px wherever a finger works it.
+- **Seen:** found by random play with the tap-size check at 1024×768, 390×844 and 844×390; on
+  the dev server the well's narration now has a 44×44 cross at 390×844, 844×390 and
+  768×1024, sitting in the header beside the title (screenshot).
+- **Test:** `tests/e2e/tap-targets.spec.ts` "a place's narration has a 44px cross, as a
+  neighbour's talk has" (fails on the previous styles at 34×34).
+
 ## What a finger presses is 44 px, upright and held wide · 2026-12-19
 
 - **Before:** four kinds of control stood under the 44 px the touch layout keeps everywhere

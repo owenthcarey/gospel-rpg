@@ -1418,10 +1418,11 @@ export class Interface {
     // A side panel keeps a notice it lies over at its own foot, as a window does: on a phone
     // held wide the panel covers the column a notice stands in, and the answer to a gesture
     // ("Your hands are full.") came up underneath the gestures.
+    // In a scene too: its notices stand under the top bar, where an upright phone hangs the
+    // panel, and the answer to a gesture lay across the gestures' heading.
     if (
       side &&
       !this.toastNode.hidden &&
-      !this.root.classList.contains('scene-mode') &&
       liesOver(side.getBoundingClientRect(), this.toastNode.getBoundingClientRect())
     ) {
       side.append(this.toastNode);
