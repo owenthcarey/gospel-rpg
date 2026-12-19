@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The frame never scrolls under a reading brought into view · 2026-12-19
+
+- **Before:** on a phone held wide (844×390), during Tamar's investigation, "Review the clues"
+  on the quest card opened the journal and scrolled the whole document up 114 px: the frame's
+  top went off the screen, the journal's heading with it, and the bottom third of the screen
+  showed the bare page behind the game. Nothing but a reload brought it back. The cause: words
+  kept for a screen reader far down the journal's page were placed against the window rather
+  than the page inside it, so they lay at y=571 on a 390 px screen and gave the document 181 px
+  to scroll; bringing the clues into view then moved the document as well as the page.
+- **After:** those words are held at the corner of whatever positions them, and the game is
+  cut at the screen's edge, so the document has nowhere to scroll. Either change alone is
+  enough; the first is the one a browser without `overflow: clip` relies on.
+- **Seen:** on the dev server at 844×390 with the road-investigation save: before, scrollY 114
+  and the document 571 px tall (screenshot); after, scrollY 0, the document 390 px tall, the
+  clues' heading at the top of the journal's own page. With each change undone in turn in the
+  page the frame still held; with both undone it scrolled again. Found by random play with a
+  page-scroll check. Not tried in Safari.
+- **Test:** `tests/e2e/frame-still.spec.ts` (both projects; fails on the previous styles with
+  the frame scrolled 114 px).
+
 ## Home, End, Tab and the windows' keys work in every Choose Option menu · 2026-12-19
 
 - **Before:** the game has two Choose Option menus. The world's (right-click on the ground, a

@@ -235,6 +235,12 @@ a {
   width: 100%;
   height: 100%;
 }
+/* Nothing in the game lies outside the screen for the document to scroll to: whatever reaches
+   past the edge is cut there, and a reading brought into view moves its own window's page,
+   never the frame. (Not `hidden`, which would only make this the box that scrolls.) */
+#app {
+  overflow: clip;
+}
 #game-canvas {
   display: block;
   outline: none;
@@ -321,6 +327,11 @@ kbd {
 }
 .sr-only {
   position: absolute;
+  /* Held at the corner of whatever positions it. Left where its line falls, a label far down a
+     window's scrolling page is placed against the window, not the page inside it: it lies
+     below the window and below the screen, and gives the document somewhere to scroll to. */
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   padding: 0;
