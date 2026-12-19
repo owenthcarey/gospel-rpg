@@ -410,6 +410,34 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A tap is not a hover · 2026-12-18
+
+- **Before:** a touch screen keeps the last tap as a hover until something else is tapped,
+  and sixty-six rules lit a control under the pointer. On a phone the Emotes tab tapped
+  shut stayed at `rgb(92, 76, 51)`, nearly its open fill, where a tab at rest is
+  `rgb(59, 50, 37)`; a toolbar tab, a stone button or a link under the last tap stayed lit
+  the same way. Only the dialogue's answers were guarded.
+- **After:** the build keeps hover styles to screens where something can hover, and where
+  nothing can, gives the same look while a finger is down. `tools/site/hover-capable.ts` is
+  a PostCSS plugin, named in `vite.config.ts`, that moves a rule's plain `:hover` selectors
+  under `@media (any-hover: hover)` in place and writes them again as `:active` under
+  `@media (any-hover: none)`, so the stylesheets stay as written and the cascade keeps its
+  order. Without the second half a slot's Save, an emote, a map row and a link would have
+  lost the only sign of a tap they had. A selector that shares its rule with the keyboard's
+  ring is split, and the ring stays for everyone. `:hover` inside `:not()` or `:is()`,
+  keyframes, and rules already under a hover media query are left alone.
+- **Seen in the browser:** on the phone profile, the Emotes tab at rest, open, and tapped
+  shut, before and after; the title's button and link, a toolbar tab, a slot's Save, Export
+  and a window's close button at rest, hovered, pressed and let go (no change hovered, lit
+  pressed, at rest again let go), and the same controls hovered on desktop (all still
+  change). What sent me looking was "Return to the shore" underlined beside two plain
+  links in a Gospel scene at 844×390. Not seen on a real phone: the profile is Chromium's
+  touch emulation, which reports `any-hover: none`.
+- **Test:** `tests/unit/hover-capable.test.ts` (seven cases on the plugin) and
+  `tests/e2e/tap-hover.spec.ts` (phone: the tab tapped shut and a hovered Save are as at
+  rest, a pressed Save is lit and at rest again let go; desktop: hover still lights them
+  and the keyboard's ring is still drawn). The phone case fails without the plugin.
+
 ## The title card on a phone held sideways · 2026-12-18
 
 - **Before:** at 844×390 the title's closing line ("A quiet adventure · Explore at your

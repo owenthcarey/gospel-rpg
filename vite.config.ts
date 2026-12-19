@@ -1,9 +1,14 @@
 import { defineConfig } from 'vite';
 import { lostPagePlugin } from './tools/site/lost-page.ts';
+import { hoverWhereItCanHover } from './tools/site/hover-capable.ts';
 
 export default defineConfig({
   base: './',
   plugins: [lostPagePlugin()],
+  css: {
+    // A tap is not a hover: see tools/site/hover-capable.ts.
+    postcss: { plugins: [hoverWhereItCanHover()] },
+  },
   server: {
     watch: {
       // Browser evidence and the isolated compatibility build must not reset a live journey.
