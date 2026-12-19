@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A scene's reading steps away from a side panel opened in its place · 2026-12-19
+
+- **Before:** a Gospel scene leaves the frame's tabs in use. On the desktop frame and on a
+  phone held wide the Emotes, Music and Rest panels opened underneath the scene's reading:
+  at 1100×680 the reading covered 302×342 of the 330×346 panel, the tab lit and a strip
+  showed at the screen's edge, so the door out of the game was out of reach mid-scene. Any
+  later change of state also closed a panel the reader had opened.
+- **After:** the reading joins the pieces that step away whole while a side panel touches
+  them. Only a scene's beginning puts the side panels away. Escape closes the panel and gives
+  the keyboard back to the scene's Continue.
+- **Seen:** on the dev server at Nain's gate, two desktop sizes and two phone sizes: each tab
+  the size shows, a gesture (refused in a notice), a tune chosen from Music, 2.5 s of waiting
+  with the panel still open, Escape, then Enter going on to the next scene. At 390×844 the
+  two do not touch and both stayed in sight. Screenshots at 1100×680 and 844×390. Found by
+  random play with an overlap check.
+- **Test:** `tests/e2e/emotes.spec.ts` "a scene's reading steps away from a side panel opened
+  in its place, and Escape goes back to the reading". It fails on the code before this change.
+
 ## A notice the Emotes panel would cover stands at the panel's foot · 2026-12-19
 
 - **Before:** a gesture refused with full hands answers "Your hands are full." in a notice. On

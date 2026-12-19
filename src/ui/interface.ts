@@ -506,7 +506,11 @@ export class Interface {
         '.quest-card, .minimap-wrap, #nearby-action, #action-tray, #travel-status',
       ),
     ];
-    for (const node of [...this.sideCovered, ...this.hud.querySelectorAll('.emote-panel')])
+    for (const node of [
+      ...this.sideCovered,
+      this.sceneControls,
+      ...this.hud.querySelectorAll('.emote-panel'),
+    ])
       this.sideObserver.observe(node);
     this.actionScrollCue = this.hud.querySelector('.action-scroll-cue')!;
     this.actionScrollObserver = new ResizeObserver(this.onActionScroll);
@@ -821,8 +825,11 @@ export class Interface {
     if (this.graphicsPaused) this.renderTravelStatus();
     const inScene = isPresenting(state);
     const view = presentationState(state);
+    // A scene opens with the frame's side panels put away. One the reader opens during it
+    // (the door, a tune) is theirs to close, and no later change of state takes it from them.
+    const sceneBegins = inScene && !this.root.classList.contains('scene-mode');
     this.root.classList.toggle('scene-mode', inScene);
-    if (inScene) this.closeSidePanels();
+    if (sceneBegins) this.closeSidePanels();
     else if (this.musicOpen) this.renderMusic();
     else if (this.logoutOpen) this.renderRest();
     this.renderCameraDisclosure();
@@ -2001,7 +2008,14 @@ export class Interface {
     // A notice standing at the closed panel's foot goes back to its own place, and one the
     // opened panel now covers comes to its foot.
     if (changed) this.placeNotice(true);
-    if (!open && restoreFocus) tab.focus({ preventScroll: true });
+    if (!open && restoreFocus) {
+      // Escape over a scene's reading gives the keyboard back to the reading, where Space and
+      // Enter go on with the scene rather than opening the panel again.
+      const reading = this.root.classList.contains('scene-mode')
+        ? this.sceneControls.querySelector<HTMLElement>('.scene-continue')
+        : null;
+      (reading ?? tab).focus({ preventScroll: true });
+    }
   }
   /**
    * Where the side panels hang from the tabs (a phone, a small window) one can lie over part
@@ -2015,10 +2029,10 @@ export class Interface {
       (panel) => !panel.hidden,
     );
     const box = open?.getBoundingClientRect();
-    // A task's panel leaves the frame in use, so a side panel can open with it, and from the
-    // tabs of a desktop frame it opens in the very place the task's panel stands.
+    // A task's panel and a scene's reading leave the frame in use, so a side panel can open
+    // with them, and from the tabs of a desktop frame it opens in the very place they stand.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel');
-    for (const node of work ? [...this.sideCovered, work] : this.sideCovered)
+    for (const node of [...this.sideCovered, this.sceneControls, ...(work ? [work] : [])])
       node.toggleAttribute('data-under-side', liesOver(box, node.getBoundingClientRect()));
   }
   private get openSidePanel(): HTMLElement | undefined {

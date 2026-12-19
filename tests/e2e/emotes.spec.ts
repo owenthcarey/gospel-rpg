@@ -284,6 +284,44 @@ test('a task’s panel steps away from a side panel opened in its place, and Esc
 });
 
 /**
+ * A Gospel scene leaves the frame's tabs in use. Where the side panel hangs from the tabs it
+ * opened underneath the scene's reading: the tab lit, and the door out of the game, the tunes
+ * and the gestures were out of reach until the scene was over.
+ */
+test('a scene’s reading steps away from a side panel opened in its place, and Escape goes back to the reading', async ({
+  page,
+}) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v7-nain-checkpoint.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, state);
+  const reading = page.locator('#scene-controls');
+  const tab = page.locator('.toolbar [data-action="emotes"]');
+  const panel = page.getByRole('region', { name: 'Emotes' });
+  await expect(reading).toBeVisible();
+  const heading = reading.locator('.scene-heading').getByRole('heading');
+  const title = await heading.textContent();
+
+  await tab.click();
+  await expect(panel).toBeVisible();
+  await expect(reading).toHaveCSS('visibility', 'hidden');
+  // The panel is in reach; a gesture during a scene is refused in words rather than in silence.
+  await panel.getByRole('button', { name: 'Wave', exact: true }).click();
+  await expect(page.locator('#toast')).toHaveText('You can’t do that right now.');
+  await expect(panel).toBeVisible();
+
+  // Escape puts the panel away, and the keyboard is back where Enter goes on with the scene.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(reading).toHaveCSS('visibility', 'visible');
+  await expect(reading.locator('.scene-continue')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(heading).not.toHaveText(title!);
+  await expect(panel).toBeHidden();
+});
+
+/**
  * A gesture refused with full hands answers in a notice. On a phone held wide the panel covers
  * the column notices stand in, so the answer came up underneath the gestures; under a phone's
  * sheet that reaches past the middle of the screen it was lifted onto the tabs instead.

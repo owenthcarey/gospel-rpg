@@ -2175,7 +2175,7 @@
 /* Whatever an open side panel lies over steps away whole rather than showing half of itself
    beside the panel: the quest card under a phone's sheet, the minimap and the camera's frame
    under a panel hung from the tabs of a small window or a phone held wide, and a task's panel
-   under the side panel a desktop frame opens in its place. */
+   or a scene's reading under the side panel a desktop frame opens in its place. */
 /* A notice the open side panel would cover stands at the panel's foot instead, inside its
    frame: the answer to a gesture stays in sight on a phone held wide. A tap puts it away. */
 :root #ui #hud .emote-panel > #toast {
@@ -2192,7 +2192,8 @@
   cursor: pointer;
 }
 :root #ui #hud [data-under-side],
-:root #ui #overlay > [data-under-side] {
+:root #ui #overlay > [data-under-side],
+:root #ui > #scene-controls[data-under-side] {
   visibility: hidden;
 }
 /* On a narrow screen the panel hung from the tabs over the right of the quest card, cutting
