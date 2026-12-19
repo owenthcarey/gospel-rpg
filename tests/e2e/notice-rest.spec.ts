@@ -53,3 +53,43 @@ test('a window scrolled to its foot stays put when its notice leaves', async ({ 
     .poll(() => body.evaluate((node) => node.scrollTop))
     .toBeLessThan(foot - noticeHeight / 2);
 });
+
+/**
+ * A notice in a window takes a row of the reading for at least 4.8 seconds, a third of the
+ * page on a phone held sideways, and nothing put it away sooner. A tap or click on it does.
+ */
+test('a tap on a window’s notice puts it away, and the window stays as it was', async ({
+  page,
+}) => {
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const body = page.locator('#overlay .panel > .panel-body');
+  const toast = page.locator('#toast');
+  const save = page.locator('#overlay [data-action="save-slot"]').first();
+  await save.click();
+  await expect(toast).toContainText('Your journey has been saved to Journey 1.');
+  await expect(toast).toHaveCSS('cursor', 'pointer');
+  await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  const foot = await body.evaluate((node) => node.scrollTop);
+  const exportButton = page.locator('#overlay button[data-action="export"]');
+  const before = (await exportButton.boundingBox())!;
+  await save.focus();
+  const shown = Date.now();
+  await toast.click();
+  await expect(toast).toBeHidden({ timeout: 1000 });
+  expect(Date.now() - shown, 'well inside the notice’s own time').toBeLessThan(3000);
+  // The press took nothing from the keyboard, and the page did not slide under the pointer.
+  await expect(save).toBeFocused();
+  expect(Math.abs((await exportButton.boundingBox())!.y - before.y)).toBeLessThanOrEqual(1);
+  expect(await body.evaluate((node) => node.scrollTop)).toBeCloseTo(foot, 0);
+  // Its words are still among the chat's messages.
+  expect(await page.locator('.chat-log').textContent()).toContain(
+    'Your journey has been saved to Journey 1.',
+  );
+  // Out in the world a notice is laid over the ground and is never in the way of a click.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  expect(await toast.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe('none');
+});

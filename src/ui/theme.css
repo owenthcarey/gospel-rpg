@@ -1306,6 +1306,13 @@
   max-width: none;
   margin: 0 16px 12px;
 }
+/* That row is the window's for as long as the notice stays, so a tap or click there puts the
+   notice away sooner. One held up for a condition still unresolved stays, and a
+   conversation's news is written on its page rather than laid over it. */
+:root #ui .panel:not(.conversation-context) > .toast:not([data-held='true']) {
+  pointer-events: auto;
+  cursor: pointer;
+}
 :root .action-tray {
   max-width: 100%;
   margin-bottom: 0;

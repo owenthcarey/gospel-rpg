@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A tap puts away a notice that sits in a window · 2026-12-18
+
+- **Before:** a notice raised while a window is open takes a row of that window, between
+  the page and its footer, for at least 4.8 seconds. On a phone held sideways (844×390)
+  that row was about a third of the reading, and nothing put it away sooner: the notice
+  let every press through and did nothing with it.
+- **After:** in a window, a tap or click on the notice puts it away at once
+  (`Interface.onNoticeClick`), through the same path as its timer, so a page scrolled to
+  its foot stays put. The press does not take keyboard focus from the control it was on.
+  A notice held up for a condition still unresolved stays, a conversation's news stays
+  written on its page, and out in the world a notice still lets every click through to
+  the ground. The words remain in the chat's messages.
+- **Seen in the browser:** the saved notice over Settings, the journal and the map at
+  844×390, which is what prompted this; then a touch tap on it there, after which the
+  notice was gone and the reading had grown from 152px to 218px.
+- **Test:** `tests/e2e/notice-rest.spec.ts`, "a tap on a window’s notice puts it away, and
+  the window stays as it was" (desktop and phone). Fails on the old code.
+
 ## Save and Load ask before they lose a journey · 2026-12-18
 
 - **Before:** Save and Load stand side by side in every slot, and each lost a journey at

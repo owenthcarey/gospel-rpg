@@ -503,6 +503,8 @@ export class Interface {
     root.addEventListener('keydown', this.onRouteKey);
     this.noticeActions.addEventListener('scroll', this.onActionScroll, { passive: true });
     this.toastNode.addEventListener('animationend', this.onPausedNoticeLayout);
+    this.toastNode.addEventListener('click', this.onNoticeClick);
+    this.toastNode.addEventListener('mousedown', this.onNoticePress);
     this.hudReservations = [
       ...this.hud.querySelectorAll<HTMLElement>(
         '.topbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.traveler-card',
@@ -1241,13 +1243,37 @@ export class Interface {
     clearTimeout(this.toastTimer);
     this.renderNotice(message, kind);
     if (this.toastNode.dataset.held === 'true') return;
-    this.toastTimer = setTimeout(() => {
-      if (this.heldNotice) this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
-      else {
-        this.hideNotice();
-        this.clearQuestNoticeSpace();
-      }
-    }, noticeTime(message));
+    this.toastTimer = setTimeout(this.noticeRead, noticeTime(message));
+  }
+  /** A notice has had its time: it leaves, or gives way to the one held up behind it. */
+  private readonly noticeRead = () => {
+    if (this.heldNotice) this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
+    else {
+      this.hideNotice();
+      this.clearQuestNoticeSpace();
+    }
+  };
+  /**
+   * In a window a notice takes a row of the reading for as long as it stays, a third of the
+   * page on a phone held sideways. A tap or click there puts it away at once; its words are
+   * still in the chat's messages. One held up for a condition still unresolved stays.
+   */
+  private readonly onNoticeClick = () => {
+    if (!this.noticeLeavesAtATap()) return;
+    clearTimeout(this.toastTimer);
+    this.noticeRead();
+  };
+  /** The press that puts a notice away leaves the keyboard's place in the window alone. */
+  private readonly onNoticePress = (e: MouseEvent) => {
+    if (this.noticeLeavesAtATap()) e.preventDefault();
+  };
+  private noticeLeavesAtATap(): boolean {
+    const toast = this.toastNode;
+    return (
+      !toast.hidden &&
+      toast.dataset.held !== 'true' &&
+      !!toast.parentElement?.matches('.panel:not(.conversation-context)')
+    );
   }
   /**
    * Examine reads in the chatbox alone where the classic frame shows one, as it does in the
@@ -3312,6 +3338,8 @@ export class Interface {
     this.root.removeEventListener('keydown', this.onRouteKey);
     if (this.routeCueFrame !== undefined) cancelAnimationFrame(this.routeCueFrame);
     this.toastNode.removeEventListener('animationend', this.onPausedNoticeLayout);
+    this.toastNode.removeEventListener('click', this.onNoticeClick);
+    this.toastNode.removeEventListener('mousedown', this.onNoticePress);
     this.actionScrollObserver.disconnect();
     this.minimap.dispose();
     this.workObserver?.disconnect();
