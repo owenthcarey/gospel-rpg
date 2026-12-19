@@ -24,19 +24,20 @@ export function savedWhen(
     }
     locale = twelve ? 'en-US' : 'en-GB';
   }
-  const options: Intl.DateTimeFormatOptions = {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    numberingSystem: 'latn',
-    timeZone,
+  // The day and the time are written apart and joined, so that the time is the region's own
+  // short time: a twenty-four hour clock reads 06:58, where asking for the two together in one
+  // pattern gave 6:58.
+  const written = (language: string): string => {
+    const at = new Date(iso);
+    const shared = { numberingSystem: 'latn', timeZone } as const;
+    const day = at.toLocaleDateString(language, { ...shared, month: 'short', day: 'numeric' });
+    return `${day}, ${at.toLocaleTimeString(language, { ...shared, timeStyle: 'short' })}`;
   };
   let text: string;
   try {
-    text = new Date(iso).toLocaleString(locale, options);
+    text = written(locale);
   } catch {
-    text = new Date(iso).toLocaleString('en-US', options);
+    text = written('en-US');
   }
   // Newer browsers set a narrow no-break space before AM and PM, which the pixel face lacks.
   return text.replace(/[\u202f\u00a0]/g, ' ');

@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An early save keeps its clock's leading nought · 2026-12-18
+
+- **Before:** a journey saved before ten in the morning on a twenty-four hour clock read
+  "19 Dec, 6:58". That clock writes 06:58; asking for the day and the time in one pattern
+  drops the nought. Found by CI, where the browser test for a French device ran at 06:58 UTC
+  and failed; it had passed here only because it was evening.
+- **After:** the day and the region's own short time are written apart and joined: "5 Mar,
+  06:58" on a twenty-four hour clock, "Mar 5, 6:58 AM" on a twelve hour one.
+- **Seen:** the slot in Settings on a production build with the device set to fr-FR and to
+  ar-EG and the page's clock held at 06:58, on both projects.
+- **Test:** a new case in `tests/unit/when.test.ts`, which fails on the old code ("5 Mar,
+  9:07"); `tests/e2e/saved-when.spec.ts` now holds the clock at an early hour and expects the
+  exact words, so it no longer depends on when it runs.
+
 ## A phone does not enlarge the frame's text by itself · 2026-12-18
 
 - **Before:** nothing in the page said how a phone's browser should treat its text sizes.

@@ -11,6 +11,14 @@ describe('when a journey was saved', () => {
     expect(when(evening, 'en-GB')).toBe('18 Dec, 21:54');
     expect(when(morning, 'en-US')).toBe('Mar 5, 9:07 AM');
   });
+  it('writes an early hour as that clock writes it', () => {
+    // Twenty-four hours keep their leading nought; twelve do not take one.
+    expect(when(morning, 'en-GB')).toBe('5 Mar, 09:07');
+    expect(when(morning, 'fr-FR')).toBe('5 Mar, 09:07');
+    expect(when(morning, 'en-US')).toBe('Mar 5, 9:07 AM');
+    expect(when(morning, 'en-AU')).toBe('5 Mar, 9:07 am');
+    expect(when(morning, 'ar-EG')).toBe('Mar 5, 9:07 AM');
+  });
   it('is in English for a device set to another language, with that reader’s clock', () => {
     // Twenty-four hours in France, Germany and Japan; twelve in Egypt and India.
     expect(when(evening, 'fr-FR')).toBe('18 Dec, 21:54');
