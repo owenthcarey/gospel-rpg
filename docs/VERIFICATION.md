@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The browser plan fits GitHub's matrix again · 2026-12-18
+
+- **Before:** the push of the walking-keys and trackpad commits failed CI before any test
+  ran: "Browser plan exceeds 256 jobs". The planner gives a case with no recorded runtime
+  180 seconds, which is a group of its own, and 258 of the 740 cases written on this and
+  the last branch had none. The push before it had squeezed in at exactly 256 checks.
+- **After:** `tools/ci/browser-durations.json` records the 242 of those cases that the last
+  green run measured (run 50431259973, read from each browser group's log by the file's own
+  rule: printed seconds plus the rounding interval, skipped cases 1), raises 118 older
+  cases that run measured slower, lowers none, and drops two cases that no longer exist.
+  The plan is now 740 cases in 94 groups, longest estimate 600 seconds. The 16 cases newer
+  than that run keep the 180-second estimate until a run has measured them.
+- **Checked:** `npm run test:e2e:plan` locally (it also verifies each group's list selects
+  exactly its cases) and `tests/unit/browser-shards.test.ts`. **Not yet seen green on CI.**
+
 ## A phone does not dim over a reading · 2026-12-18
 
 - **Before:** the game never asked the screen to stay on. A phone dims and then locks after
