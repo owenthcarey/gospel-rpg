@@ -111,7 +111,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   vine: { name: 'Vines', text: 'In full leaf. The grapes are set, but small and green yet.' },
   sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
   wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },
-  oven: { name: 'Oven', text: 'A clay oven, still warm from the morning’s baking.' },
+  oven: { name: 'Oven', text: 'A clay oven, a small fire glowing in its mouth.' },
   worktable: { name: 'Table', text: 'A well-used wooden table, scrubbed clean.' },
   bench: { name: 'Bench', text: 'A plain wooden bench, with room for one more.' },
   stool: { name: 'Stool', text: 'A three-legged stool. It never wobbles.' },

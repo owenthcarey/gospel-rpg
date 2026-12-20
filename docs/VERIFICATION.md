@@ -415,8 +415,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 - **Before:** a plain oven read "A clay oven. The fire is kept low and steady, for bread.",
   a word or two from Hannah's oven, "A clay oven, its fire kept low and steady for the
   day's bread." The net workbench and the cart handle both ended "worn smooth by hands."
-- **After:** the plain oven is "A clay oven, still warm from the morning's baking." and the
-  handle "A handcart's handle, its grip polished dark by use." Hannah's oven and the
+- **After:** the plain oven is "A clay oven, a small fire glowing in its mouth.", the fire
+  drawn there, and the handle "A handcart's handle, its grip polished dark by use." Hannah's oven and the
   workbench keep their lines.
 - **Seen:** compared every scenery line with every other Examine line by the share of words
   they hold in common. The ovens shared 79%. The closest pair left is two cracked rocks at
