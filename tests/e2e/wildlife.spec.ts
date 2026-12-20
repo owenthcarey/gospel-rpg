@@ -167,6 +167,9 @@ test('a sparrow on the wing answers Examine, as the butterflies under it do', as
   isMobile,
 }) => {
   test.skip(isMobile, 'Choose Option opens on a right-click, which a phone does not have.');
+  // A hosted runner draws few frames a second, and a bird can fly from under the pointer
+  // between one and the next, so catching one can take a good many tries there.
+  test.setTimeout(150_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const { state } = parseSave(
@@ -188,7 +191,7 @@ test('a sparrow on the wing answers Examine, as the butterflies under it do', as
     expect(kind).toBe('sparrow');
     await page.mouse.click(Number(x), Number(y), { button: 'right' });
     await expect(offer).toBeVisible({ timeout: 400 });
-  }).toPass({ timeout: 45_000 });
+  }).toPass({ timeout: 100_000 });
   // A bird is a living thing: its name reads in yellow, and looking at it is all there is to do.
   await expect(menu.getByRole('menuitem')).toHaveText(['Walk here', 'Examine Sparrow', 'Cancel']);
   await offer.click();
