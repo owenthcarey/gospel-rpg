@@ -24,6 +24,7 @@ function studio(plan?: RoutePlan) {
   };
   const nearby = {
     hidden: true,
+    setAttribute: vi.fn(),
     focus: () => {
       dom.activeElement = nearby;
     },

@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A button is named without its key · 2026-12-19
+
+- **Before:** the key printed on a button was read as part of its name. The tabs were
+  "Journal J", "Satchel I" and "Map M", and the nearby action was "E Inspect Terrace marker".
+  On a screen under 900px wide, where the tabs show only their icons, they were called by
+  their tooltips instead: "Travel journal (J)", "Local and journey maps (M)".
+- **After:** the tabs are "Journal", "Satchel" and "Map" on every frame, and the nearby action
+  is "Inspect Terrace marker". Each declares its key as its shortcut (`aria-keyshortcuts` J, I,
+  M and E); the key shown follows the keyboard's own letter once the browser reports it, as
+  the printed cap does.
+- **Seen:** the phone toolbar and nearby action at 390×844 look as before, icons alone and
+  "Inspect Terrace marker" in its cyan.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut" (both projects); "the nearby button names a place in the
+  menus’ cyan" now expects the name without the key.
+
 ## What is within reach stays under the camera buttons · 2026-12-19
 
 - **Before:** in the desktop frame between 1001 and 1320px wide, what is within reach stands

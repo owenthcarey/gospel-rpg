@@ -91,8 +91,15 @@
   :root .region-title {
     display: none;
   }
+  /* The icon stands alone, and the name stays as the tab's accessible label, as on the wider
+     frames, rather than the tab being called by its tooltip, "Local and journey maps (M)". */
   :root .toolbar button > span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   :root .toolbar button {
     padding: 9px;

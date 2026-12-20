@@ -465,7 +465,7 @@ export class Interface {
       <div id="hud" hidden>
         <header class="topbar"><div class="brand">${logoLockup('hud')}</div>
         <div class="region-title"><span class="location-diamond">${icon('pin')}</span><span>CAPERNAUM<small>Northern shore · Galilee</small></span></div>
-        <nav class="toolbar" aria-label="Game menus"><button data-action="journal" title="Travel journal (J)">${icon('journal')}${pixelIcon('journal')}<span>Journal</span><kbd>J</kbd></button><button data-action="inventory" title="Satchel (I)">${icon('bag')}${pixelIcon('satchel')}<span>Satchel</span><kbd>I</kbd></button><button data-action="map" title="Local and journey maps (M)">${icon('map')}${pixelIcon('map')}<span>Map</span><kbd>M</kbd></button><button data-action="emotes" title="Emotes" aria-expanded="false" aria-controls="emote-panel">${icon('person')}${pixelIcon('emotes')}<span>Emotes</span></button><button class="music-tab" data-action="music" title="Music" aria-expanded="false" aria-controls="music-panel">${pixelIcon('music')}<span>Music</span></button><button class="logout-tab" data-action="logout-panel" title="Rest" aria-expanded="false" aria-controls="logout-panel">${pixelIcon('door')}<span>Rest</span></button><span class="toolbar-divider"></span><button class="icon-button" data-action="settings" aria-label="Settings and saves" title="Settings and saves">${icon('settings')}${pixelIcon('settings')}</button></nav></header>
+        <nav class="toolbar" aria-label="Game menus"><button data-action="journal" title="Travel journal (J)" aria-keyshortcuts="J">${icon('journal')}${pixelIcon('journal')}<span>Journal</span><kbd aria-hidden="true">J</kbd></button><button data-action="inventory" title="Satchel (I)" aria-keyshortcuts="I">${icon('bag')}${pixelIcon('satchel')}<span>Satchel</span><kbd aria-hidden="true">I</kbd></button><button data-action="map" title="Local and journey maps (M)" aria-keyshortcuts="M">${icon('map')}${pixelIcon('map')}<span>Map</span><kbd aria-hidden="true">M</kbd></button><button data-action="emotes" title="Emotes" aria-expanded="false" aria-controls="emote-panel">${icon('person')}${pixelIcon('emotes')}<span>Emotes</span></button><button class="music-tab" data-action="music" title="Music" aria-expanded="false" aria-controls="music-panel">${pixelIcon('music')}<span>Music</span></button><button class="logout-tab" data-action="logout-panel" title="Rest" aria-expanded="false" aria-controls="logout-panel">${pixelIcon('door')}<span>Rest</span></button><span class="toolbar-divider"></span><button class="icon-button" data-action="settings" aria-label="Settings and saves" title="Settings and saves">${icon('settings')}${pixelIcon('settings')}</button></nav></header>
         <aside id="quest-card" class="quest-card" aria-label="Current story"></aside>
         <div class="time-of-day">${icon('sun')}<span>A quiet morning</span></div>
         <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button><p class="logout-place"></p></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
@@ -486,8 +486,10 @@ export class Interface {
     void learnKeyCaps((navigator as Navigator & { keyboard?: KeyboardLayout }).keyboard).then(
       (changed) => {
         if (!changed || !root.isConnected) return;
-        for (const cap of root.querySelectorAll<HTMLElement>('kbd[data-key]'))
+        for (const cap of root.querySelectorAll<HTMLElement>('kbd[data-key]')) {
           cap.textContent = keyCap(cap.dataset.key as PlacedKey);
+          cap.closest('[aria-keyshortcuts]')?.setAttribute('aria-keyshortcuts', cap.textContent);
+        }
       },
     );
     this.shortLandscape = window.matchMedia('(min-width: 480px) and (max-height: 420px)');
@@ -1242,8 +1244,11 @@ export class Interface {
         (this.currentState &&
           activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??
         person?.name;
-      if (person && name)
-        button.innerHTML = `<kbd data-key="KeyE">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
+      if (person && name) {
+        // The key is named as a shortcut, not read as the first word of the action's name.
+        button.setAttribute('aria-keyshortcuts', keyCap('KeyE'));
+        button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
+      }
     }
   }
   private updateTray(s: GameState): void {
