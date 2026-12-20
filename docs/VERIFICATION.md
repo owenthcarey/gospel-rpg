@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every memory in the journal has a title of its own · 2026-12-19
+
+- **Before:** the first errand's close and the trust reflection were both titled "An
+  invitation to trust". A traveler who chose that reflection found two memories under one
+  heading in the journal, one about the errand and one about Simon's answer.
+- **After:** the errand's close is "A first errand done". The reflection keeps its title,
+  which is one of the three the traveler chooses between.
+- **Seen:** grouped every journal entry by title; this was the only pair of the 165
+  entries. All three fixture saves that finish the first chapter hold the errand's close.
+- **Test:** `tests/unit/episode.test.ts` "gives every journal entry a title of its own"
+  found `reflection-trust` and `complete` under one title on the old entries.
+  `tests/e2e/journey.spec.ts` "a traveler completes the chapter, saves, reloads, and
+  exports" reads the new heading in Memories.
+
 ## Dalia's remarks are her own · 2026-12-19
 
 - **Before:** Dalia, by the cove, said "Mind the wet rocks." overhead, a word from the water

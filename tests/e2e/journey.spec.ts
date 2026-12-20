@@ -161,7 +161,7 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await expect(page.locator('#quest-card')).toContainText('COMPLETE');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Memories', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'An invitation to trust' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A first errand done' })).toBeVisible();
   await expect(page.locator('.content-note').last()).toContainText('original');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and saves' }).click();

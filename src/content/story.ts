@@ -87,8 +87,9 @@ export const journalEntries: Record<string, { title: string; text: string; refer
     text: 'The supplies are with Simon. Jesus is by the shore, and the people are gathering to listen.',
     reference: 'Luke 5:1–3',
   },
+  // Not the trust reflection's own title, which a traveler who chooses it reads beside this.
   complete: {
-    title: 'An invitation to trust',
+    title: 'A first errand done',
     text: 'My first errand is finished. The Gospel account continues through the catch and calling. Speak with Simon to begin Into the deep, or remain in the village a little longer.',
     reference: 'Luke 5:1–11',
   },

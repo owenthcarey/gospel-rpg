@@ -264,3 +264,12 @@ it.each(REFLECTIONS)(
     ).toBe(true);
   },
 );
+
+// A traveler who chose the trust reflection read it under the same heading as the first
+// errand's close, two memories titled “An invitation to trust”.
+it('gives every journal entry a title of its own', () => {
+  const byTitle = new Map<string, string[]>();
+  for (const [id, entry] of Object.entries(journalEntries))
+    byTitle.set(entry.title, [...(byTitle.get(entry.title) ?? []), id]);
+  expect([...byTitle].filter(([, ids]) => ids.length > 1)).toEqual([]);
+});
