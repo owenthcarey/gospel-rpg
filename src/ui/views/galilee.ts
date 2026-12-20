@@ -14,7 +14,7 @@ import {
 } from '../../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../../game/galilee/arrangement';
 import {
-  galileeActions,
+  galileeOffered,
   galileeBlocker,
   canTurnChannel,
   galileeInReach,
@@ -87,9 +87,12 @@ export function galileeContext(
   const spring = id.startsWith('spring-') || id.startsWith('channel-'),
     p = s.galilee.spring,
     r = s.galilee.shelter;
-  const actions = galileeActions.filter(
-    (a) => a.target === id && (a.visible?.(s) ?? a.available(s)),
-  );
+  const actions = galileeOffered(s, id);
+  // A reason that holds back several answers alike is said once, under them all, rather
+  // than under each in turn.
+  const blockers = actions.map((a) => galileeBlocker(s, a));
+  const shared = (blocker: string | undefined) =>
+    !!blocker && blockers.filter((other) => other === blocker).length > 1;
   const held = heldReturn(s);
   const rotation =
     id.startsWith('channel-') && CHANNEL_IDS.includes(id.slice(8) as ChannelId)
@@ -97,11 +100,13 @@ export function galileeContext(
       : null;
   return {
     title: place.name,
-    body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${held ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
-      .map((a) => {
-        const blocker = galileeBlocker(s, a);
-        return `<div>${button(a.label, 'galilee-action', a.id, !!blocker)}${blocker ? `<p class="action-blocker">${esc(blocker)}</p>` : ''}</div>`;
+    body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${held && held.target !== id ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
+      .map((a, i) => {
+        const blocker = blockers[i];
+        return `<div>${button(a.label, 'galilee-action', a.id, !!blocker)}${blocker && !shared(blocker) ? `<p class="action-blocker">${esc(blocker)}</p>` : ''}</div>`;
       })
+      .join('')}${[...new Set(blockers.filter(shared))]
+      .map((blocker) => `<p class="action-blocker">${esc(blocker!)}</p>`)
       .join(
         '',
       )}${rotation && p.stage !== 'complete' ? `${button('Turn this section clockwise', 'galilee-turn', rotation + ':' + p.turns[rotation], !canTurnChannel(s, id))}<p>Turn with free hands after inspecting and clearing both ends.</p>` : ''}${(id === 'rest-shade' || id === 'rest-breeze') && r.site === id.slice(5) && r.stage === 'arranging' && r.placed.includes('screen') ? button('Move the screen clockwise', 'galilee-screen', String(r.screen), !!s.campaign.carrying || !galileeInReach(s, id)) : ''}</div>${spring && p.tested ? `<p class="work-result" role="status">${esc(traceWater(p.turns).message)}</p>` : ''}${spring && !['not-started', 'complete'].includes(p.stage) ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[p.hint])}</p>${p.hint < 3 ? button('Show a more specific hint', 'galilee-hint', '') : ''}</details>` : ''}${r.stage === 'ready' && !spring && id !== 'leah' ? button('Return to Leah to remember', 'travel', 'leah') : ''}</div>`,

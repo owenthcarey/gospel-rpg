@@ -7,7 +7,7 @@ import { isPresenting } from '../../game/connection/accounts';
 import { activeInteractables } from '../region';
 import { practicalActions, type PracticalAction } from '../practical';
 import { worldActions, actionBlocker, actionMotion } from '../campaign/actions';
-import { galileeActions, galileeBlocker, canTurnChannel, galileeInReach } from '../galilee/actions';
+import { galileeOffered, galileeBlocker, canTurnChannel, galileeInReach } from '../galilee/actions';
 import { allGalileePlaces } from '../galilee/places';
 import { galileeText } from '../galilee/conversations';
 import {
@@ -98,17 +98,15 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       : undefined;
   const site = id === 'rest-shade' ? 'shade' : id === 'rest-breeze' ? 'breeze' : undefined;
   const actions: WorkAction[] = galilee
-    ? galileeActions
-        .filter((a) => a.target === id && (a.visible?.(s) ?? a.available(s)))
-        .map((a) => ({
-          id: 'galilee:' + a.id,
-          target: id,
-          label: a.label,
-          blocker: galileeBlocker(s, a),
-          motion: a.motion,
-          notice: a.notice,
-          event: { type: 'galilee-action', id: a.id },
-        }))
+    ? galileeOffered(s, id).map((a) => ({
+        id: 'galilee:' + a.id,
+        target: id,
+        label: a.label,
+        blocker: galileeBlocker(s, a),
+        motion: a.motion,
+        notice: a.notice,
+        event: { type: 'galilee-action', id: a.id },
+      }))
     : [
         ...practicalActions(s).filter((a) => a.target === id && a.event.type !== 'campaign-action'),
         ...worldActions

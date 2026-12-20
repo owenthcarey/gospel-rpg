@@ -4,7 +4,7 @@ import type { GameEvent, GameState } from '../game/types';
 import type { ActionMotion } from './campaign/actions';
 import { actionBlocker, actionMotion, worldActions } from './campaign/actions';
 import { actionAvailable, episodeActions, episodeActionInReach } from './episode/interactions';
-import { galileeActions, galileeBlocker } from './galilee/actions';
+import { galileeOffered, galileeBlocker } from './galilee/actions';
 export interface PracticalAction {
   id: string;
   target: string;
@@ -38,8 +38,8 @@ export function practicalActions(s: GameState): PracticalAction[] {
         blocker: episodeActionInReach(s, a.id) ? undefined : 'Approach this object to act.',
         event: { type: 'episode-action' as const, id: a.id },
       })),
-    ...galileeActions
-      .filter((a) => a.motion && (a.visible?.(s) ?? a.available(s)))
+    ...galileeOffered(s)
+      .filter((a) => a.motion)
       .map((a) => ({
         id: 'galilee:' + a.id,
         target: a.target,

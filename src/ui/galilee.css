@@ -61,6 +61,10 @@
   font-size: 0.85rem;
   line-height: 1.5;
 }
+/* A reason shared by several answers stands once under them all, across the whole row. */
+.galilee-work .context-actions > .action-blocker {
+  grid-column: 1 / -1;
+}
 .work-result {
   padding: 1rem;
   border: 1px solid var(--line);

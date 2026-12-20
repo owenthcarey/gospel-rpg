@@ -320,3 +320,25 @@ describe('Room under the olives card', () => {
     );
   });
 });
+
+// At the rack with the screen in hand, “Carry the screen” was still offered, the same reason
+// stood under each of three answers, and a button offered to find the rack the traveler stood at.
+it('at the supply rack, offers the screen only back, and says its reason once', async () => {
+  const { parseSave } = await import('../../src/persistence/schema');
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  const s = at(parseSave(JSON.parse(save)).state, 'rest-supplies');
+  expect(s.campaign.carrying).toBe('rest-screen');
+  const body = galileeContext('rest-supplies', s)!.body;
+  expect(body).not.toContain('data-value="shelter-take-screen"');
+  expect(body).toContain('data-value="shelter-return-screen"');
+  expect(body).toContain('data-value="shelter-take-mat"');
+  expect(body.match(/You are carrying the screen\./g)).toHaveLength(1);
+  expect(body).not.toContain('Find the return point');
+  // The work panel opened on arrival says the same, and the action tray offers no second take.
+  const { workSurface } = await import('../../src/ui/views/exploration');
+  const panel = workSurface(s, 'rest-supplies');
+  expect(panel).not.toContain('shelter-take-screen');
+  expect(panel).toContain('shelter-return-screen');
+  expect(panel.match(/You are carrying the screen\./g)).toHaveLength(1);
+  expect(practicalActions(s).map((a) => a.id)).not.toContain('galilee:shelter-take-screen');
+});

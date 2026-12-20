@@ -74,12 +74,20 @@ export function workSurface(
   if (!target) return '';
   const spring = s.galilee.spring,
     shelter = s.galilee.shelter;
-  const actionButtons = target.actions
-    .map((a) => {
-      const command = workCommand(a);
-      return `<div class="work-action">${button(a.label, command.name, command.value, !!a.blocker, `data-work-id="${esc(a.id)}"`)}${a.blocker ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`;
-    })
-    .join('');
+  // A reason that holds back several actions alike is said once, under them all, rather than
+  // under each in turn.
+  const shared = (blocker: string | undefined) =>
+    !!blocker && target.actions.filter((other) => other.blocker === blocker).length > 1;
+  const actionButtons =
+    target.actions
+      .map((a) => {
+        const command = workCommand(a);
+        return `<div class="work-action">${button(a.label, command.name, command.value, !!a.blocker, `data-work-id="${esc(a.id)}"`)}${a.blocker && !shared(a.blocker) ? `<p class="action-blocker">${esc(a.blocker)}</p>` : ''}</div>`;
+      })
+      .join('') +
+    [...new Set(target.actions.map((a) => a.blocker).filter(shared))]
+      .map((blocker) => `<p class="action-blocker">${esc(blocker!)}</p>`)
+      .join('');
   const hint =
     target.family === 'spring' && spring.stage !== 'not-started' && spring.stage !== 'complete'
       ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[spring.hint])}</p>${spring.hint < 3 ? button('Show a more specific hint', 'galilee-hint') : ''}</details>`

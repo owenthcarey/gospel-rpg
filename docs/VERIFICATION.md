@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## At the supply rack, a supply in hand is offered only back · 2026-12-19
+
+- **Before:** arriving at Leah's supply rack with the folding screen in hand, the work
+  panel offered "Carry the mat", "Carry the water" and "Carry the screen", each disabled,
+  and under each the same two sentences: "You are carrying the screen. Set it at your
+  resting place or return it to the rack first." The screen's own way back stood last. The
+  rack's window did the same, and added "Find the return point", a button that walked the
+  traveler to the rack they stood at.
+- **After:** the screen in hand is not offered again; its "Return the screen to the rack"
+  stands beside the mat and the water. A reason shared by several actions is said once,
+  under them all, in the work panel and in the window alike. At the rack the window no
+  longer sends the traveler to find it. The action tray follows the same rule.
+- **Seen:** rendered the rack's window from the supply-on-the-road save with the traveler
+  at the rack. Then, on the dev server at 1280×800 and on a phone at 412×915, walked from
+  the road to the farm and to the rack with the screen in hand: the panel shows the mat, the
+  water and the return, then the reason once. Searched every window of every fixture save
+  for a sentence said twice in one window; this was the only one.
+- **Test:** `tests/unit/galilee.test.ts` "at the supply rack, offers the screen only back,
+  and says its reason once" checks the window, the work panel and the tray. On the old code
+  it found "Carry the screen" offered.
+
 ## The tables say where they stand, and none is "chosen" too soon · 2026-12-19
 
 - **Before:** until a table was chosen with Hannah, the courtyard's and the bakehouse's

@@ -262,6 +262,19 @@ export const galileeActions: readonly GalileeAction[] = [
     },
   })),
 ];
+/**
+ * The actions a place offers now. A supply already in hand is not offered again: its way back
+ * to the rack stands instead.
+ */
+export function galileeOffered(s: GameState, target?: string): GalileeAction[] {
+  const carried = s.campaign.carrying?.startsWith('rest-') && s.campaign.carrying.slice(5);
+  return galileeActions.filter(
+    (a) =>
+      (target === undefined || a.target === target) &&
+      (a.visible?.(s) ?? a.available(s)) &&
+      a.id !== 'shelter-take-' + carried,
+  );
+}
 export function galileeInReach(s: GameState, target: string): boolean {
   return localGalileePlaces(s).some((p) => p.id === target && distance(s.position, p) < 2.6);
 }
