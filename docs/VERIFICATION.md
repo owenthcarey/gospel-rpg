@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The way into the roof's account reads as a plain line · 2026-12-19
+
+- **Before:** the button that opens Chapter II read "Witness Through the roof", its title
+  capitalised in the middle of the line. The other ways in name the account by where it
+  happens or who wrote it: "Witness the account on the lake", "Witness Mark's account",
+  "Witness Luke's account".
+- **After:** "Witness the account in the house", as the first chapter's is "on the lake".
+  "Mark's account" was not used, as it already opens the storm.
+- **Seen:** counted every answer and action label in the content; this was the only one to
+  quote a chapter's title. The house viewpoint's window, rendered from the neighbourhood
+  state, holds a button reading "Witness the account in the house".
+- **Test:** `tests/unit/campaign.test.ts` "names each way into a Gospel account in a plain
+  line, not by its chapter’s title" holds that no Witness label on the neighbourhood, road
+  or lake contains a chapter title. On the old label it found "Through the roof".
+
 ## Every memory in the journal has a title of its own · 2026-12-19
 
 - **Before:** the first errand's close and the trust reflection were both titled "An

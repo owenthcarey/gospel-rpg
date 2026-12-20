@@ -265,3 +265,20 @@ describe('the roof account quotes Mark 2:12 once across its last two scenes', ()
     expect(rise.slice(0, -1) + ', ' + amazement.slice(1)).toBe(roofVerses['2:12']);
   });
 });
+
+// The roof's way in read “Witness Through the roof”, its chapter's title capitalised mid-line,
+// where the others name the account by its writer or by the lake.
+it('names each way into a Gospel account in a plain line, not by its chapter’s title', async () => {
+  const { accountCards } = await import('../../src/content/opening');
+  const { roadActions } = await import('../../src/content/road/actions');
+  const { lakeActions } = await import('../../src/content/lake/actions');
+  const titles = Object.values(accountCards).map((card) => card!.title);
+  const ways = [...worldActions, ...roadActions, ...lakeActions]
+    .map((a) => a.label)
+    .filter((label) => label.startsWith('Witness '));
+  expect(ways.length).toBeGreaterThanOrEqual(3);
+  for (const label of ways) for (const title of titles) expect(label).not.toContain(title);
+  expect(worldActions.find((a) => a.id === 'roof-enter')?.label).toBe(
+    'Witness the account in the house',
+  );
+});
