@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story's lone answer keeps no blank number column · 2026-12-20
+
+- **Before:** a story's lone answer, such as "Return to the path", has no key number before it,
+  but it kept the number's empty column, so its words stood 31px in from the answer's edge,
+  past a blank square with nothing to line up with.
+- **After:** the lone answer gives up the column and its words start at the answer's own
+  padding. Space and 1 still answer it; the desktop frame, where it reads as the centred blue
+  line that continues, is unchanged.
+- **Seen:** at 390×844 the net's "Leave the rack" and the boat's "Return to the path" start at
+  the padding.
+- **Test:** `tests/e2e/presence.spec.ts` "a story’s lone answer keeps no blank number column"
+  (both projects). On the old code the words stood 31px in.
+
 ## A notice above a story's dialogue leaves the menus clear · 2026-12-20
 
 - **Before:** on a window held wide a story's dialogue stands close under the top bar, and the

@@ -585,3 +585,35 @@ test('a conversation’s close button keeps the window’s top-right corner', as
     )
     .toBe(true);
 });
+
+/**
+ * A story's lone answer has no key number before it, but kept the number's empty column, so
+ * its words stood indented past a blank square with nothing to line up with.
+ */
+test('a story’s lone answer keeps no blank number column', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  // Beside the fishing net at the landing, whose rack is looked at with one answer.
+  await ready(page, { ...parseSave(JSON.parse(save)).state, position: { x: 4, z: -5.4 } });
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#nearby-action')).toContainText('Fishing net');
+  await page.locator('#nearby-action').click();
+  const answer = page.locator('#overlay .dialogue-box .dialogue-choices button');
+  await expect(answer).toHaveCount(1);
+  await expect(answer).toBeVisible();
+  const inset = await answer.evaluate((button) => {
+    // The answer's own words, past where the hidden number stood.
+    const text = [...button.childNodes].find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+    )!;
+    const words = document.createRange();
+    words.selectNodeContents(text);
+    return (
+      words.getBoundingClientRect().left -
+      button.getBoundingClientRect().left -
+      parseFloat(getComputedStyle(button).paddingLeft)
+    );
+  });
+  expect(inset).toBeLessThanOrEqual(2);
+});
