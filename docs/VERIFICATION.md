@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A short phone's scene leaf holds its ways on and some reading · 2026-12-20
+
+- **Before:** on a 320×568 phone, a replay's scene leaf was held to 55% of the height, 312px.
+  Its title, progress and ways on alone needed more, so the reading had 23px (a sliver of the
+  source line), the last way on, "Return to your journey", ran to 573.6px, past the screen's
+  foot, and the page itself grew 16px. Opening "Choose a scene" then scrolled the page up,
+  sliding the toolbar and the library off the top. At large text the leaf scrolled within
+  itself but kept the same sliver of reading.
+- **After:** a phone's leaf takes 55% of the height or 405px, whichever is more, but always
+  leaves 150px for the world above. At 320×568 it fits inside the screen with 64px of reading.
+  At 844px tall it is unchanged.
+- **Seen:** found by random play (seed 432) at 320×568, as the page scrolling after "Choose a
+  scene". After the change, at 320×568, 375×667 and 390×844 the page is exactly the screen's
+  height and every way on stands inside the leaf.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a short phone’s scene leaf holds its ways
+  on and some reading" at standard and large text. On the old rules the last way on stood at
+  573.6px on a 568px screen with 23px of reading.
+
 ## A story's opened steps give way to what is within reach on a phone · 2026-12-20
 
 - **Before:** on a 390×844 phone, with "A place to rest" showing its steps, the bench's two

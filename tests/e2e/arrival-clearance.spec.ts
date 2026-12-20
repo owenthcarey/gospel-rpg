@@ -134,3 +134,38 @@ test('a replay’s title plaque stays clear of the scene’s leaf once it has ri
   expect(seen).toBe(true);
   expect(overlap).toBeLessThanOrEqual(0);
 });
+
+for (const text of ['standard', 'large'] as const)
+  test(`a short phone’s scene leaf holds its ways on and some reading at ${text} text`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Saves & settings' }).click();
+    await page.locator('[data-setting="textSize"]').selectOption(text);
+    await ready(page, completedJourney());
+    await expect(page.locator('html')).toHaveAttribute('data-text-size', text);
+    await dismiss(page);
+    await library(page);
+    await act(page, 'replay-open', 'lake:teaching');
+    await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
+    const leaf = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const ways = [...document.querySelectorAll('#scene-controls .scene-footer button')].map(
+        (b) => b.getBoundingClientRect().bottom,
+      );
+      return {
+        leaf: box('#scene-controls'),
+        reading: box('#scene-controls .scene-reading').height,
+        ways: Math.max(...ways),
+        page: document.documentElement.scrollHeight,
+      };
+    });
+    // Every way on stands inside the leaf and the screen, and the page itself never grows.
+    expect(leaf.ways).toBeLessThanOrEqual(leaf.leaf.bottom);
+    expect(leaf.leaf.bottom).toBeLessThanOrEqual(568);
+    expect(leaf.page).toBeLessThanOrEqual(568);
+    // Some lines of the reading show under the title, not a sliver.
+    expect(leaf.reading).toBeGreaterThanOrEqual(56);
+  });

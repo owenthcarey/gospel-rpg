@@ -683,7 +683,9 @@
     right: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
     width: calc(100vw - 20px);
-    max-height: 55dvh;
+    /* A short phone's leaf still keeps some lines of the reading under its title and ways on:
+       at 55% of a 568px screen those alone filled it, and its last way on ran off the foot. */
+    max-height: min(max(55dvh, 405px), calc(100dvh - 150px));
   }
   .scene-heading {
     padding: 14px 16px 10px;
