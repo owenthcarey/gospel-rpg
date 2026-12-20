@@ -418,15 +418,18 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   card's lower edge. The card gave way only to a notice below it. Separately, the nearby
   action was shown or hidden after the interface had measured itself, so the card and the
   world's names worked from the frame before for one frame.
-- **After:** the card gives way to the column at its foot as it does to a notice, keeping
-  12px between them and scrolling its steps. The nearby action is settled before the
-  interface measures itself.
+- **After:** an opened card gives way to the column at its foot as it does to a notice,
+  keeping 12px between them and scrolling its steps, wherever its whole height would run into
+  the column; otherwise it is left unlimited, as before. The nearby action is settled before
+  the interface measures itself.
 - **Seen:** found by random play (seed 402) at 390×844. On the reproduction, with the change
   to the card alone, the column still stood 7.6px over the card for the frame the nearby
   action appeared; with both, the card kept 12.5px clear throughout the walk.
 - **Test:** `tests/e2e/nearby-actions.spec.ts` "a story’s opened steps give way to what is
   within reach on a phone" (phone) watches every frame of the walk. On the old code the
-  column stood 20.6px over the card.
+  column stood 20.6px over the card. A first version limited the card whenever the column
+  stood below it, which `tests/e2e/phone-route-hud.spec.ts` caught on CI: a card's limit is
+  set only while something needs it.
 
 ## A replay's title plaque stays clear of the scene's leaf · 2026-12-20
 

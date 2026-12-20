@@ -1522,7 +1522,16 @@ export class Interface {
     // above. Beside a floating notice, the column at the foot counts: on a phone, a story's
     // opened steps above what is within reach, a nearby action and a walk's status met it, and
     // its corner was covered. The card gives way and scrolls, as it does for a notice.
-    const below = [floating ? notice : undefined, open ? foot : undefined].filter(
+    // The foot column is counted only where an opened card's whole height would run into it:
+    // measured from its content, so a card it has capped does not let go and grow back. A
+    // closed card is short by design, and clips its own lines where it must.
+    const whole = this.quest.scrollHeight + this.quest.offsetHeight - this.quest.clientHeight;
+    const reaches =
+      !!quest &&
+      !!foot &&
+      this.quest.classList.contains('objective-expanded') &&
+      quest.top + whole > foot.top;
+    const below = [floating ? notice : undefined, open && reaches ? foot : undefined].filter(
       (rect): rect is DOMRect =>
         !!rect &&
         !!quest &&
