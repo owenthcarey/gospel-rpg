@@ -346,3 +346,66 @@ test('the recap sets unfinished stories as buttons level with their heading', as
   expect(layout.marker).toBe('none');
   expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
 });
+
+/**
+ * A homecoming holds its answers in a section of its own, where the pin that keeps a neighbour's
+ * answers at the foot of the speech did not reach, nor the fold that stops the speech above
+ * them: Miriam's window opened focused on an answer below the fold.
+ */
+test('a homecoming’s answers stand in view under the speech, focused', async ({
+  page,
+  isMobile,
+}) => {
+  const sizes = isMobile
+    ? [{ width: 844, height: 390 }]
+    : [
+        { width: 1024, height: 640 },
+        { width: 1001, height: 560 },
+        { width: 1440, height: 900 },
+      ];
+  const save = await readFile('tests/fixtures/saves/v9-across-the-lake-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const shore = page.locator('.map-destinations [data-value="home-shore"]');
+  await shore.scrollIntoViewIfNeeded();
+  await shore.click();
+  const answers = page.locator('.conversation-context .home-encounter > .context-actions');
+  await expect(answers.locator('button').first()).toBeFocused();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    const where = `${size.width}×${size.height}`;
+    // Both answers stand inside the speech's visible box, and the speech stops between two
+    // lines above them rather than running on underneath.
+    await expect
+      .poll(
+        () =>
+          answers.evaluate((block) => {
+            const speech = block.closest<HTMLElement>('.panel-body')!;
+            const box = speech.getBoundingClientRect();
+            const top = box.top + speech.clientTop;
+            const bottom = top + speech.clientHeight;
+            const buttons = [...block.querySelectorAll('button')].map((b) =>
+              b.getBoundingClientRect(),
+            );
+            const fold = block.getBoundingClientRect().top;
+            const walker = document.createTreeWalker(speech, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            const problems: string[] = [];
+            if (buttons.some((b) => b.top < top - 0.5 || b.bottom > bottom + 0.5))
+              problems.push('an answer out of view');
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              if (!node.textContent!.trim() || block.contains(node.parentElement)) continue;
+              range.selectNodeContents(node);
+              for (const rect of range.getClientRects())
+                if (rect.width && rect.top < fold - 1 && rect.bottom > fold + 1)
+                  problems.push('cut: ' + node.textContent!.trim().slice(0, 40));
+            }
+            return problems;
+          }),
+        { message: where },
+      )
+      .toEqual([]);
+  }
+});

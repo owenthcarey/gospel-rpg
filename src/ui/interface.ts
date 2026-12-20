@@ -2935,10 +2935,20 @@ export class Interface {
     const destinations = this.overlay.querySelector<HTMLElement>('.map-destinations');
     if (destinations) fitRowFold(destinations);
     this.updateListMore();
-    // A neighbour's long speech stops between two lines above the answers pinned below it.
+    // A neighbour's long speech stops between two lines above the answers pinned below it. A
+    // homecoming or a piece of work holds them one step in; a piece of work can also hold an
+    // empty set of its own ahead of the answers shown, so the answers are the ones in sight.
     const speech = this.overlay.querySelector<HTMLElement>('.conversation-context > .panel-body');
     if (speech)
-      fitReadingFold(speech, 60, speech.querySelector<HTMLElement>(':scope > .context-actions'));
+      fitReadingFold(
+        speech,
+        60,
+        [
+          ...speech.querySelectorAll<HTMLElement>(
+            ':scope > .context-actions, :scope > * > .context-actions',
+          ),
+        ].find((answers) => answers.offsetHeight > 0),
+      );
     // A notice shown in the window above its footer takes room from the speech, and gives it
     // back as it fades, with the window itself no larger or smaller.
     if (speech !== this.watchedSpeech) {

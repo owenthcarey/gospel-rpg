@@ -410,6 +410,38 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A homecoming's answers stand in view under the speech · 2026-12-19
+
+- **Before:** a neighbour's answers are pinned to the foot of the speech, and the speech
+  stops between two lines above them. Both reached only answers standing straight in the
+  window's reading. A homecoming ("The way home"), Eliab's landing and a piece of work at
+  the spring or the resting place hold theirs in a section of their own, and there they
+  were left where the words ended. At 1024×640 Miriam's window at the familiar shore opened
+  with "Remember looking closely" focused 94 px below the fold, and nothing but scrolling
+  the speech found it.
+- **After:** answers one step in are pinned as well, and the speech is fitted to the
+  answers in sight. A piece of work can hold an empty set of answers of its own ahead of
+  the ones shown, so the fold now measures from the first set that is shown. The window's
+  "More below ↓" marks the rest of what Miriam says. Eliab's lone answer, which already
+  stood in view with the landing's plan below it, stays where it was.
+- **Seen:** random play at 1024×640 with the lake-complete save reported the focused answer
+  cut 131 of 38 px by the window's reading. On the dev server at 1024×640: the answers'
+  position was `static` and the focused answer stood at 677–714 px under a reading that
+  ended at 583 px. After the fix it was `sticky`, at 491–528 px, with both answers under
+  "Select an Option" in view. With the pin alone, a line of the speech ran under the answers
+  at 1001×560, 1024×640 and 1440×900; with the fold as well, none did at those sizes or at
+  1100×620 and 1280×720. Eliab's window measured the same before and after, apart from the
+  answers' position. Leah's window, whose work section holds the empty set, still stops
+  between two lines.
+- **Test:** `tests/e2e/connection.spec.ts` "a homecoming’s answers stand in view under the
+  speech, focused" opens the familiar shore from the lake-complete save, with the first
+  answer focused. On a desktop it checks 1024×640, 1001×560 and 1440×900, and on a phone
+  held at 844×390. It expects both answers inside the reading's visible box and no line of
+  the speech cut by them. On the old code an answer was out of view at 1024×640 and on the
+  phone. With the pin but not the fold, a line was cut at 1001×560.
+  `tests/e2e/scene-fold.spec.ts` "a neighbour’s long speech stops between two lines above
+  the answers" keeps Leah's window covered.
+
 ## Each thing's Examine line is its own · 2026-12-19
 
 - **Before:** a plain oven read "A clay oven. The fire is kept low and steady, for bread.",
