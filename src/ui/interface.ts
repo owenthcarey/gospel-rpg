@@ -1480,7 +1480,7 @@ export class Interface {
     if (
       parent !== this.root ||
       !this.active ||
-      this.panel ||
+      (this.panel && !this.storyDialogue()) ||
       this.shortLandscape.matches ||
       this.root.classList.contains('scene-mode')
     )
@@ -1511,15 +1511,20 @@ export class Interface {
   private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect, foot?: DOMRect): void {
     const chosen = this.pendingQuestReveal;
     this.pendingQuestReveal = undefined;
-    const open =
+    const shown =
       this.active &&
-      !this.panel &&
       !this.hud.hidden &&
-      !this.hud.inert &&
-      !this.root.inert &&
       !this.shortLandscape.matches &&
       !this.root.classList.contains('scene-mode');
-    const floating = open && this.toastNode.parentElement === this.root && !this.toastNode.hidden;
+    const open = shown && !this.panel && !this.hud.inert && !this.root.inert;
+    // A story's own dialogue box leaves the card in sight above it, with the notice standing
+    // between them: on a phone the notice lay over the card's foot, "Choose a story" and "Show
+    // steps" under it. The card gives way to both, as it does to the foot column.
+    const dialogue = shown && !open ? this.storyDialogue() : null;
+    const story =
+      dialogue && dialogue.offsetHeight > 0 ? dialogue.getBoundingClientRect() : undefined;
+    const floating =
+      (open || !!story) && this.toastNode.parentElement === this.root && !this.toastNode.hidden;
     // Only what stands below the card's top can crowd it; the classic frame's notices sit
     // above. Beside a floating notice, the column at the foot counts: on a phone, a story's
     // opened steps above what is within reach, a nearby action and a walk's status met it, and
@@ -1533,7 +1538,7 @@ export class Interface {
       !!foot &&
       this.quest.classList.contains('objective-expanded') &&
       quest.top + whole > foot.top;
-    const below = [floating ? notice : undefined, open && reaches ? foot : undefined].filter(
+    const below = [floating ? notice : undefined, open && reaches ? foot : undefined, story].filter(
       (rect): rect is DOMRect =>
         !!rect &&
         !!quest &&

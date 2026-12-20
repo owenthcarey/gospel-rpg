@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An opened story card gives way to a notice above a story's dialogue · 2026-12-20
+
+- **Before:** on a phone a story's own dialogue box leaves the story card in sight above it,
+  with a notice standing between them. The card gave way to a notice only with no window open,
+  so with its steps opened at large text, "Main story tracked · Peace, be still." lay over the
+  card's foot, "Choose a story" and "Show steps" under it: 47px deep at 390×760.
+- **After:** while a story's dialogue is open, the card gives way to the notice above it, and
+  to the dialogue itself, as it does to the column at the foot; its steps scroll. The desktop
+  frame, where the dialogue stands in the chatbox, is unchanged.
+- **Seen:** found by random play at 390×844 and large text (seed 482). After the change, at
+  390×844, 390×760 and 390×700 the card stops 12px above the notice.
+- **Test:** `tests/e2e/quest-notice.spec.ts` "an opened story card gives way to a notice above
+  a story’s dialogue on a phone" (both projects). On the old code the card ran into the
+  notice.
+
 ## A phone conversation says when more of it waits below the fold · 2026-12-20
 
 - **Before:** a window marks more below its fold with "More below ↓" in its footer, but a
