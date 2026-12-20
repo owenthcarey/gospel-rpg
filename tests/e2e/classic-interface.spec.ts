@@ -959,7 +959,7 @@ test('the way back keeps to the footer’s right at the end of a long reading', 
 /**
  * The chat log mirrors the messages, which Messages keeps readable and announced, so it is hidden
  * from assistive technology. Once it overflowed, the browser made it a keyboard stop of its own,
- * and Tab came to rest in a box a screen reader is told is not there.
+ * and Tab, or a press on it, left the keys in a box a screen reader is told is not there.
  */
 test('a full chat log is no keyboard stop', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile-chromium', 'The chatbox stands in the desktop frame');
@@ -982,4 +982,8 @@ test('a full chat log is no keyboard stop', async ({ page }, info) => {
     await page.keyboard.press(key);
     expect(await log.evaluate((node) => node.contains(document.activeElement))).toBe(false);
   }
+  // A press on the log hands the keys back to the world, as a press on the world does.
+  const box = (await log.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('#game-canvas')).toBeFocused();
 });

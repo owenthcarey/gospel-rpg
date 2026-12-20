@@ -567,6 +567,14 @@ export class Interface {
         document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
       }
     });
+    // The log mirrors the messages and is hidden from assistive technology, so it never holds
+    // the keyboard: out of the tab order, and a press on it hands the keys back to the world, as
+    // a press on the world does. Its wheel still scrolls it.
+    root
+      .querySelector<HTMLElement>('.chat-log')
+      ?.addEventListener('focus', () =>
+        document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true }),
+      );
     for (const button of root.querySelectorAll<HTMLButtonElement>('.chat-filter'))
       button.addEventListener('click', () => {
         this.chatFilter = button.dataset.chatFilter as ChatFilter;

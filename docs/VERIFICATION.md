@@ -410,6 +410,18 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A press on the chat log hands the keys back to the world · 2026-12-20
+
+- **Before:** with the chat log out of the tab order, a press on it still gave it the keyboard,
+  since a box with its own tab index takes focus when clicked, so the keys again rested in a
+  box hidden from assistive technology.
+- **After:** a press on the log hands the keys to the world, as a press on the world does. The
+  wheel still scrolls it, and its words still cannot be selected, as before.
+- **Seen:** found by random play at 1280×800 and 1680×1050 (seeds 512, 513), the press landing
+  on the log. After the change the world holds the keys.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a full chat log is no keyboard stop" now
+  also presses on the log. With only the tab order changed, the log kept the keyboard.
+
 ## A full chat log is no keyboard stop · 2026-12-20
 
 - **Before:** the chatbox's log mirrors the messages that Messages keeps readable and
