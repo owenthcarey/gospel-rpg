@@ -49,6 +49,11 @@ test('the tabs and the nearby action are named without their key, given as a sho
   await expect(back).toHaveAccessibleName('Return to your journey');
   await expect(back).toHaveAttribute('aria-keyshortcuts', 'Escape');
   await back.click();
+  // The local map's north mark, drawn as "N" and an arrow, was read as a lone "N".
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.locator('.large-map-north')).toBeVisible();
+  expect(await page.getByRole('dialog').ariaSnapshot()).not.toMatch(/text: "?N"?$/m);
+  await page.keyboard.press('Escape');
   // The playing track's note is drawn for the eye; the track's name already says "playing".
   if (!isMobile) {
     await page.getByRole('button', { name: 'Music', exact: true }).click();

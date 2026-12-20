@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The local map's north mark is not read as a lone "N" · 2026-12-19
+
+- **Before:** the local map's north mark, an "N" beside an arrow, was read between the map's
+  picture and its destinations as a lone "N".
+- **After:** the mark is drawn as before and not read; the destinations follow the map's
+  picture directly.
+- **Seen:** the local map on the Galilean road looks as before.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut" (both projects). On the old markup the map's accessibility
+  tree held `text: "N"`.
+
 ## A window's way back, and the playing track, read as they are named · 2026-12-19
 
 - **Before:** the button at the foot of every window was read as "Return to your journey
