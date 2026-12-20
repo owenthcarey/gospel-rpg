@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A replay's title plaque stays clear of the scene's leaf · 2026-12-20
+
+- **Before:** opening a replay of "Into the deep" on a 1180×820 touch screen, the title plaque
+  was placed 12px above the scene's leaf as the leaf began its entrance. The leaf rises 14px
+  as it fades in, so its top corner settled 2px over the plaque's lower edge.
+- **After:** the plaque is placed against where each piece stands once its entrance has
+  played, and stays clear of the leaf throughout.
+- **Seen:** on the dev server at 1180×820, sampled each frame, the leaf still fades from 0 to 1
+  and rises from 264.5px to 250.5px over about 200ms, as before.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a replay’s title plaque stays clear of the
+  scene’s leaf once it has risen" (both projects) measures every frame. On the old code the
+  touch layout's plaque was 2.05px under the leaf.
+
 ## The local map's north mark is not read as a lone "N" · 2026-12-19
 
 - **Before:** the local map's north mark, an "N" beside an arrow, was read between the map's

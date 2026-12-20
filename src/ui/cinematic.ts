@@ -300,7 +300,7 @@ export class ChapterCard {
     const bounds = this.host.getBoundingClientRect();
     const plaque = el.querySelector('.chapter-card-inner')!.getBoundingClientRect();
     const reserved = this.reservations().flatMap((node) => {
-      const rect = node.getBoundingClientRect();
+      const rect = settledRect(node);
       return rect.width && rect.height && getComputedStyle(node).visibility !== 'hidden'
         ? [
             {
@@ -316,6 +316,27 @@ export class ChapterCard {
     el.classList.toggle('is-crowded', top === undefined);
     if (top !== undefined) el.style.top = `${top - parseFloat(getComputedStyle(el).paddingTop)}px`;
   }
+}
+
+/**
+ * Where a piece stands once its own entrance has played: the scene's leaf rises about 14px
+ * as it appears, and a plaque placed clear of where it began was overlapped where it ended.
+ * Each animation is held at its end for the measurement, then set back where it was, within
+ * one frame, so nothing is drawn meanwhile.
+ */
+function settledRect(node: Element): DOMRect {
+  const playing = (node.getAnimations?.() ?? []).filter(
+    (animation) => animation.playState === 'running' || animation.playState === 'paused',
+  );
+  if (!playing.length) return node.getBoundingClientRect();
+  const times = playing.map((animation) => animation.currentTime);
+  for (const animation of playing) {
+    const end = animation.effect?.getComputedTiming().endTime;
+    if (typeof end === 'number' && Number.isFinite(end)) animation.currentTime = end;
+  }
+  const rect = node.getBoundingClientRect();
+  playing.forEach((animation, i) => (animation.currentTime = times[i]!));
+  return rect;
 }
 
 export interface VeilCover {

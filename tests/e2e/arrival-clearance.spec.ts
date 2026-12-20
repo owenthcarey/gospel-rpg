@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { ready } from '../helpers/connection-browser';
+import { act, dismiss, library, ready } from '../helpers/connection-browser';
+import { completedJourney } from '../helpers/connection';
 
 for (const size of [
   { width: 1440, height: 900 },
@@ -95,3 +96,41 @@ for (const size of [
     await expect(page.locator('.objective-toggle')).toBeVisible();
   });
 }
+
+// A replay's title plaque was placed while the scene's leaf was still rising into place: the
+// leaf ends its entrance about 14px higher than it begins, so on a 1180×820 screen its corner
+// settled 2px over the plaque's.
+test('a replay’s title plaque stays clear of the scene’s leaf once it has risen', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await ready(page, completedJourney());
+  await dismiss(page);
+  await library(page);
+  await page.evaluate(() => {
+    const worst = { overlap: -Infinity, seen: false };
+    (window as unknown as { plaqueOverlap: typeof worst }).plaqueOverlap = worst;
+    const tick = () => {
+      const plaque = document.querySelector('.chapter-card.is-in .chapter-card-inner');
+      const leaf = document.querySelector('#scene-controls:not([hidden])');
+      if (plaque && leaf) {
+        const a = plaque.getBoundingClientRect();
+        const b = leaf.getBoundingClientRect();
+        worst.seen = true;
+        if (a.right > b.left && a.left < b.right)
+          worst.overlap = Math.max(worst.overlap, a.bottom - b.top);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await act(page, 'replay-open', 'lake:calling');
+  await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
+  const { overlap, seen } = await page.evaluate(
+    () =>
+      (window as unknown as { plaqueOverlap: { overlap: number; seen: boolean } }).plaqueOverlap,
+  );
+  expect(seen).toBe(true);
+  expect(overlap).toBeLessThanOrEqual(0);
+});
