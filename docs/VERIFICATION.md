@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A window gives an action's reason once · 2026-12-19
+
+- **Before:** with the lashing chosen and the handcart handle in hand, the cord basket's
+  window listed "Borrow the spare lashing cord" with its reason, "To free your hands, return
+  the handcart handle to its shelf in the bakehouse.", and then a second line under it:
+  "Choose this repair method at the landing bench, then free your hands." The landing bench
+  did the same with "Choose a repair method. Keep only its material in your hands." Both
+  asked for a method already chosen.
+- **After:** the closing line that names what to do next is left out when that action is
+  already listed with its own reason, so each window says it once.
+- **Seen:** a scan of every place's window in every saved journey and along the bench and
+  handle steps found these two windows, and only these, showing both; after the change it
+  finds none.
+- **Test:** `tests/unit/bench-inspection.test.ts` "gives the free-hands guidance once when
+  other work occupies your hands" expects the free-hands reason at the basket and the bench
+  and neither choosing line. On the old code both lines were there.
+
 ## The repair material not chosen says it is not needed · 2026-12-19
 
 - **Before:** the cord basket by the landing said "Borrow it if you chose that method" before
