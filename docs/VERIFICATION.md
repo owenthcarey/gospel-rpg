@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A window's way back, and the playing track, read as they are named · 2026-12-19
+
+- **Before:** the button at the foot of every window was read as "Return to your journey
+  Esc", its key cap counted as part of its name. In the music list, a stray "♪" was read
+  before the playing track, whose name already ends "playing". The chat line's "Traveler:"
+  prompt was read after the save notice, as "Journey saved · on this device Traveler:".
+- **After:** the button is "Return to your journey" (or "Back to the account", "Back to the
+  title"), with Escape given as its shortcut. The note still stands in yellow before the
+  playing track and is not read, and the prompt stands before the chat box unread; the box is
+  named "Say something aloud". A rule that drew a second "Traveler:" before the save notice,
+  always overridden in the same frame, is gone.
+- **Seen:** the journal's footer and the music list on the dev server look as before.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "the tabs and the nearby action are named without
+  their key, given as a shortcut". On the old markup it read "Return to your journey Esc";
+  on the old style the music list's accessibility tree held the "♪", and on the old markup
+  the chatbox's held "Traveler:".
+
 ## A button is named without its key · 2026-12-19
 
 - **Before:** the key printed on a button was read as part of its name. The tabs were

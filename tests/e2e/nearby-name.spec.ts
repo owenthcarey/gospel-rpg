@@ -25,6 +25,7 @@ test('the nearby button names a place in the menus’ cyan', async ({ page }) =>
 // marker". The key is named as the button's shortcut instead.
 test('the tabs and the nearby action are named without their key, given as a shortcut', async ({
   page,
+  isMobile,
 }) => {
   const save = readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
@@ -42,4 +43,23 @@ test('the tabs and the nearby action are named without their key, given as a sho
   const nearby = page.locator('#nearby-action');
   await expect(nearby).toHaveAccessibleName('Inspect Terrace marker');
   await expect(nearby).toHaveAttribute('aria-keyshortcuts', 'E');
+  // A window's way back was "Return to your journey Esc".
+  await page.getByRole('button', { name: 'Journal', exact: true }).click();
+  const back = page.locator('.panel-footer [data-action="close"]');
+  await expect(back).toHaveAccessibleName('Return to your journey');
+  await expect(back).toHaveAttribute('aria-keyshortcuts', 'Escape');
+  await back.click();
+  // The playing track's note is drawn for the eye; the track's name already says "playing".
+  if (!isMobile) {
+    await page.getByRole('button', { name: 'Music', exact: true }).click();
+    const list = page.getByRole('list', { name: 'Music unlocked on your journey' });
+    const note = await list
+      .locator('.current')
+      .evaluate((item) => getComputedStyle(item, '::before').content);
+    expect(note).toContain('♪');
+    expect(await list.ariaSnapshot()).not.toContain('♪');
+    // So is the chat line's "Traveler:" prompt, which was read after the save notice.
+    await expect(page.locator('.chat-say-name')).toHaveText('Traveler:');
+    expect(await page.locator('.traveler-card').ariaSnapshot()).not.toContain('Traveler:');
+  }
 });

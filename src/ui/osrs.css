@@ -332,10 +332,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  :root #ui .traveler-card #save-indicator::before {
-    content: 'Traveler: ';
-    color: #000;
-  }
 
   /* Hints, Messages and Controls become the chatbox's tab row. */
   :root #ui .bottom-center {
@@ -1718,6 +1714,8 @@
 }
 :root .music-list .current::before {
   content: '♪ ';
+  /* The note marks the playing track to the eye; its name already says "playing". */
+  content: '♪ ' / '';
   color: #ffff00;
 }
 
@@ -2424,9 +2422,6 @@
     flex: 0 1 auto;
     /* 4.9:1 on the parchment, as 12px text needs. */
     color: #4f4128;
-  }
-  :root #ui .traveler-card #save-indicator::before {
-    content: none;
   }
   :root #ui .chat-say {
     order: 1;
