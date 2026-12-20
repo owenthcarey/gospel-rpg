@@ -2745,6 +2745,7 @@
     padding: 2px 0;
     background: #bba57a;
     border: 1px solid #9b8158;
+    --answers-edge: 1px;
   }
   :root #ui .conversation-context .context-actions:empty {
     display: none;
@@ -3513,10 +3514,12 @@
 :root #ui .conversation-context > .panel-body > * > .context-actions::after {
   content: '';
   position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: 16px;
+  /* From the outer edge of the answers' border, which it covered from the inside, leaving the
+     box without its foot and a dark corner pixel beneath it. */
+  top: calc(100% + var(--answers-edge, 2px));
+  right: calc(-1 * var(--answers-edge, 2px));
+  left: calc(-1 * var(--answers-edge, 2px));
+  height: calc(16px - var(--answers-edge, 2px));
   background: var(--paper-grain), var(--paper);
   pointer-events: none;
 }
@@ -3717,4 +3720,24 @@
 /* The nearby action's verb and name wrap together as one phrase. */
 :root .nearby-action .nearby-text {
   min-width: 0;
+}
+
+/* A window without its footer, as a conversation is on a phone, hangs its "More below" on the
+   same plate over the top of the answers pinned at its fold. */
+:root #ui #overlay > .panel > .reading-more {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  color: #ffff00;
+  font: 12px/12px var(--font-sans);
+  text-shadow: 1px 1px 0 #000;
+  background: #30291f;
+  border: 1px solid #17120b;
+  white-space: nowrap;
+  pointer-events: none;
+}
+:root #ui #overlay > .panel > .reading-more[hidden] {
+  display: none;
 }

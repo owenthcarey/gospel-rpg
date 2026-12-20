@@ -2943,19 +2943,44 @@ export class Interface {
    */
   private updatePanelMore(): void {
     const body = this.overlay.querySelector<HTMLElement>(':scope > .panel > .panel-body');
-    const footer = body?.parentElement?.querySelector<HTMLElement>(':scope > .panel-footer');
-    if (!body || !footer) return;
+    const panel = body?.parentElement;
+    const footer = panel?.querySelector<HTMLElement>(':scope > .panel-footer');
+    if (!body || !panel || !footer) return;
     const below = moreBelow(body);
-    let cue = footer.querySelector<HTMLElement>(':scope > .reading-more');
+    // A window shown without its footer, as a conversation is on a phone, hangs the cue at the
+    // foot of the answers pinned below its reading, where a footer would have shown it: above
+    // them it lay over the last line in sight, and within their top over "Select an Option".
+    const footless = getComputedStyle(footer).display === 'none';
+    const home = footless ? panel : footer;
+    let cue = panel.querySelector<HTMLElement>(
+      ':scope > .reading-more, :scope > .panel-footer > .reading-more',
+    );
     if (!cue) {
       if (!below) return;
       cue = document.createElement('div');
       cue.className = 'reading-more';
       cue.setAttribute('aria-hidden', 'true');
       cue.textContent = 'More below ↓';
-      footer.prepend(cue);
+    }
+    if (cue.parentElement !== home) {
+      if (footless) panel.append(cue);
+      else footer.prepend(cue);
     }
     cue.hidden = !below;
+    if (!footless) {
+      cue.style.removeProperty('top');
+      return;
+    }
+    if (!below) return;
+    const answers = [
+      ...body.querySelectorAll<HTMLElement>(
+        ':scope > .context-actions, :scope > * > .context-actions',
+      ),
+    ].find((node) => node.offsetHeight > 0);
+    const foot = (answers ?? body).getBoundingClientRect().bottom;
+    const top = foot - panel.getBoundingClientRect().top - panel.clientTop;
+    // Straddling their foot, over the parchment that covers the reading's padding beneath them.
+    cue.style.top = `${Math.round(top - 4)}px`;
   }
   private measureWork(): void {
     this.fitScene();

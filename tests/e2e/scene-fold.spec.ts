@@ -321,3 +321,88 @@ test('a speech whose every line is in view says nothing waits below', async ({ p
     .toEqual({ overruns: true, inView: true });
   await expect(page.locator('.conversation-context > .panel-footer > .reading-more')).toBeHidden();
 });
+
+/**
+ * A conversation on a phone shows no footer, and its "More below" went with it: at 320×568 and
+ * large text Leah's words ran on under the pinned answer with nothing to say so. The cover under
+ * the answers had also hidden their own foot border, leaving a dark corner pixel beneath them.
+ */
+test('a phone conversation says when more of it waits below the fold', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('#nearby-action').click();
+  const speech = page.locator('.conversation-context > .panel-body');
+  const answers = speech.locator('.context-actions').filter({ visible: true });
+  const cue = page.locator('.conversation-context > .reading-more');
+  await expect(page.locator('.conversation-context > .panel-footer')).toBeHidden();
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveText('More below ↓');
+  const geometry = await page.evaluate(() => {
+    const body = document.querySelector<HTMLElement>('.conversation-context > .panel-body')!;
+    const answers = [...body.querySelectorAll<HTMLElement>('.context-actions')].find(
+      (node) => node.offsetHeight > 0,
+    )!;
+    const cue = document
+      .querySelector('.conversation-context > .reading-more')!
+      .getBoundingClientRect();
+    const frame = body.getBoundingClientRect();
+    const covered = answers.getBoundingClientRect();
+    // Every line in sight: the speech above the answers, and the answers' own words.
+    const range = document.createRange();
+    const crossed: string[] = [];
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent!.trim()) continue;
+      const own = answers.contains(node);
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        const inSight =
+          rect.width > 0 &&
+          rect.top >= frame.top &&
+          rect.bottom <= frame.bottom &&
+          (own || rect.bottom <= covered.top + 1);
+        if (
+          inSight &&
+          rect.left < cue.right &&
+          rect.right > cue.left &&
+          rect.top < cue.bottom &&
+          rect.bottom > cue.top
+        )
+          crossed.push(node.textContent!.trim().slice(0, 30));
+      }
+    }
+    const after = getComputedStyle(answers, '::after');
+    return {
+      crossed,
+      inWindow: cue.top >= frame.top && cue.bottom <= innerHeight,
+      coverTop: parseFloat(after.top),
+      paddingBox:
+        covered.height -
+        parseFloat(getComputedStyle(answers).borderTopWidth) -
+        parseFloat(getComputedStyle(answers).borderBottomWidth),
+      borderBottom: parseFloat(getComputedStyle(answers).borderBottomWidth),
+    };
+  });
+  // The cue crosses no line in sight, and stands on the screen.
+  expect(geometry.crossed).toEqual([]);
+  expect(geometry.inWindow).toBe(true);
+  // The cover below the answers starts outside their border, not over it.
+  expect(geometry.coverTop).toBeGreaterThanOrEqual(
+    geometry.paddingBox + geometry.borderBottom - 0.01,
+  );
+  await expect(answers).toBeVisible();
+  // Read to the foot, the cue goes.
+  await expect
+    .poll(async () => {
+      await speech.evaluate((node) => node.scrollTo({ top: node.scrollHeight }));
+      return cue.isHidden();
+    })
+    .toBe(true);
+});

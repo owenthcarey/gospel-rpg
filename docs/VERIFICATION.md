@@ -410,6 +410,25 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A phone conversation says when more of it waits below the fold · 2026-12-20
+
+- **Before:** a window marks more below its fold with "More below ↓" in its footer, but a
+  conversation on a phone shows no footer, so the cue went with it. At 320×568 and large text,
+  Leah's words ran on under "Tap here to continue" with nothing to say so. The parchment that
+  covers the reading beneath the pinned answers also began inside their border, hiding the
+  box's foot and leaving a dark corner pixel below it.
+- **After:** a window without its footer hangs the same plate at the foot of its pinned
+  answers, or on its frame below the words where none are pinned, and it goes once the
+  reader reaches the end. The cover starts outside the answers' border, so the box keeps its
+  foot.
+- **Seen:** at 320×568 and large text with Leah (v8 save) and Miriam (v10 save), the plate
+  stands clear of every line and of "Tap here to continue". Hung above the answers, it had
+  lain over the last line in sight; inside their top, it would have met "Select an Option".
+- **Test:** `tests/e2e/scene-fold.spec.ts` "a phone conversation says when more of it waits
+  below the fold" (both projects) checks the plate shows, crosses no line in sight and goes at
+  the foot, and that the cover starts outside the border. On the old code the plate was not
+  there; with the old cover, it started 2px inside.
+
 ## A narrow nearby button wraps its verb and name as one phrase · 2026-12-20
 
 - **Before:** at 320×568, by the lake's overlook, the nearby button read "Approach" on one
