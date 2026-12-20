@@ -256,3 +256,18 @@ it('sends the traveller to Amos before the handle, and lets the handle be once t
   s.region = 'bakehouse';
   expect(contextView('tool-shelf', s)?.body).not.toContain('Choose the passage with Amos');
 });
+
+// The boat read the same at all three landings, and the bakehouse's door a word from the house's.
+it('tells one thing in several places by where it is, and two doors apart', () => {
+  const boat = ['board-capernaum', 'board-reed-landing', 'board-sheltered-cove'].map(
+    (id) => examinations[id],
+  );
+  expect(new Set(boat).size).toBe(3);
+  expect(examinations['board-reed-landing']).toContain('reeds');
+  expect(examinations['board-sheltered-cove']).toContain('cove');
+  const words = (text: string) => new Set(text.toLowerCase().match(/[a-z’']+/g));
+  const house = words(examinations['house-exit']!),
+    bakehouse = words(examinations['bakehouse-exit']!);
+  const shared = [...house].filter((word) => bakehouse.has(word)).length;
+  expect(shared / (house.size + bakehouse.size - shared)).toBeLessThan(0.6);
+});

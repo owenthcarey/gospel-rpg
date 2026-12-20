@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The boat is told by where it waits · 2026-12-19
+
+- **Before:** the boat read "A wooden boat with broad seats, waiting beside the landing."
+  at Capernaum, among the reeds and in the cove alike. The house's door read "The doorway
+  back out to the lanes." and the bakehouse's "The door back out to the lanes."
+- **After:** Capernaum's boat keeps its line. Among the reeds it is "tied up among the
+  reeds", and in the cove "rocking gently in the cove". The bakehouse door adds "The smell
+  of bread follows you." The four channel stones, which are one piece turned four ways, and
+  James and John, each named beside his brother, keep their parallel lines.
+- **Seen:** compared every character and place Examine line with every other by the share
+  of words they hold in common: the three boats and the four channel stones matched word
+  for word, the doors shared 71%. In game from the cove-berthed save, Examine on the boat
+  wrote "A wooden boat with broad seats, rocking gently in the cove." in the chatbox.
+- **Test:** `tests/unit/examine.test.ts` "tells one thing in several places by where it is,
+  and two doors apart" expects three boat lines, the reeds and the cove named, and the doors
+  under 60% shared words. On the old lines it found one boat line.
+
 ## A homecoming's answers stand in view under the speech · 2026-12-19
 
 - **Before:** a neighbour's answers are pinned to the foot of the speech, and the speech
