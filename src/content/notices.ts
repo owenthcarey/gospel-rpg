@@ -97,6 +97,8 @@ export function noticeFor(
     case 'lake-ending':
       return 'A sheltered way complete · Your memory is in the journal.';
     case 'road-action':
+      // The account's own title card names it as it opens, as the lake's two accounts do.
+      if (event.id === 'nain-enter') return undefined;
       return roadActions.find((a) => a.id === event.id)?.notice ?? 'Remembered.';
     case 'road-evidence':
       return state.road.trail.evidence.length >= 2
@@ -111,6 +113,7 @@ export function noticeFor(
     case 'road-ending':
       return 'A way remembered complete · Your shared memory is in the journal.';
     case 'campaign-action':
+      if (event.id === 'roof-enter') return undefined;
       return worldAction(event.id)?.notice ?? 'Remembered.';
     case 'roof-reflect':
       return 'Through the roof complete · Your reflection is in the journal.';

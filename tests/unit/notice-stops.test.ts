@@ -25,3 +25,16 @@ describe('the first morning’s notices', () => {
     for (const notice of said) expect(notice).toMatch(/[.?!]$/);
   });
 });
+
+// Opening Through the roof or At the gate raised a notice of its title and reference beside
+// the title card that already shows them; the lake's two accounts open with the card alone.
+it('lets each Gospel account open with its title card alone', () => {
+  const s = newGame();
+  const opening: GameEvent[] = [
+    { type: 'enter-scene' },
+    { type: 'campaign-action', id: 'roof-enter' },
+    { type: 'road-action', id: 'nain-enter' },
+    { type: 'lake-action', id: 'enter' },
+  ];
+  for (const event of opening) expect(noticeFor(event, s, s), event.type).toBeUndefined();
+});

@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Each Gospel account opens with its title card alone · 2026-12-19
+
+- **Before:** opening Through the roof raised a notice, "Through the roof · Mark 2:1–12",
+  in the corner beside the title card that read "Chapter II", "Through the roof" and "Mark
+  2:1–12", and wrote the same line into the chatbox. At the gate did the same with "Luke
+  7:11–17". Into the deep and Peace, be still open with their card alone.
+- **After:** all four open with the card alone; the notice and the chat line are gone from
+  the second and third.
+- **Seen:** on the dev server at 1280×800 from the living Capernaum save, walked into the
+  gathering house and chose "Witness the account in the house": before, the notice stood at
+  the top left over the scene from about a second in, beside the card; after, no notice
+  showed in the first 4 seconds and the chatbox kept its last line.
+- **Test:** `tests/unit/notice-stops.test.ts` "lets each Gospel account open with its title
+  card alone" expects no notice for any of the four ways in. On the old code the roof's
+  gave "Through the roof · Mark 2:1–12".
+
 ## At the supply rack, a supply in hand is offered only back · 2026-12-19
 
 - **Before:** arriving at Leah's supply rack with the folding screen in hand, the work
