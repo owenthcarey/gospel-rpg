@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A narrow nearby button wraps its verb and name as one phrase · 2026-12-20
+
+- **Before:** at 320×568, by the lake's overlook, the nearby button read "Approach" on one
+  line with "View / over / the lake" stacked in a column of its own beside it: the button lays
+  its parts out in a row, and the verb and the coloured name were separate parts, each wrapping
+  on its own.
+- **After:** the verb and the name are one run of text inside the button and wrap as a
+  phrase, "Approach View / over the lake", the name keeping its cyan. Wider buttons are
+  unchanged.
+- **Seen:** found in a screenshot while walking the replay scenes at 320×568. After the
+  change the button is two lines, 140×46px.
+- **Test:** `tests/e2e/nearby-name.spec.ts` "a narrow nearby button wraps its verb and name as
+  one phrase" (both projects). On the old markup the name was a block of its own. The lane
+  well's helper now reads the verb and name from their shared run of text.
+
 ## An upright phone gives a scene's title the leaf's width · 2026-12-20
 
 - **Before:** on an upright phone the scene leaf's small line and title shared one column

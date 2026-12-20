@@ -1156,8 +1156,10 @@ export class Interface {
         person?.name;
       if (person && name) {
         // The key is named as a shortcut, not read as the first word of the action's name.
+        // The verb and the name are one run of text, so a narrow button wraps them as a phrase
+        // rather than stacking the name in a column of its own beside the verb.
         button.setAttribute('aria-keyshortcuts', keyCap('KeyE'));
-        button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
+        button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> <span class="nearby-text">${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span></span> ${icon('arrow')}`;
       }
     }
     const height = this.root.clientHeight;

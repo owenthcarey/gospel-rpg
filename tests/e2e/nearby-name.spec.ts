@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { completedJourney } from '../helpers/connection';
 
 /**
  * The nearby button read "Explore The terrace marker" in one gold, the place's name and its
@@ -67,4 +68,28 @@ test('the tabs and the nearby action are named without their key, given as a sho
     await expect(page.locator('.chat-say-name')).toHaveText('Traveler:');
     expect(await page.locator('.traveler-card').ariaSnapshot()).not.toContain('Traveler:');
   }
+});
+
+/**
+ * At 320px the verb and the name were separate pieces of the button's row, each wrapping on its
+ * own: "Approach" stood beside a column of "View / over / the lake".
+ */
+test('a narrow nearby button wraps its verb and name as one phrase', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ready(page, completedJourney());
+  await dismiss(page);
+  const button = page.locator('#nearby-action');
+  await expect(button).toContainText('Approach View over the lake');
+  const lines = await button.evaluate((node) => {
+    const name = node.querySelector('.nearby-name')!;
+    const tops = new Set(
+      [...node.querySelectorAll('.nearby-name, .nearby-text')].flatMap((part) =>
+        [...part.getClientRects()].map((rect) => Math.round(rect.top)),
+      ),
+    );
+    return { lines: tops.size, nameLines: name.getClientRects().length };
+  });
+  // Two lines in all, the name beginning on the verb's line and running on to the next.
+  expect(lines.lines).toBe(2);
+  expect(lines.nameLines).toBe(2);
 });
