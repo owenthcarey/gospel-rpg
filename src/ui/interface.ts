@@ -1375,7 +1375,9 @@ export class Interface {
     toast.dataset.held = String(held);
     toast.dataset.kind = kind;
     toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${keepReferences(esc(message))}</span>`;
-    // Restart the ribbon animation when one notice replaces another.
+    // Restart the ribbon animation when one notice replaces another, weighed afresh for where
+    // it stands.
+    this.root.classList.remove('notice-in-bar');
     toast.hidden = true;
     void toast.offsetWidth;
     // Reading menus retain their full space; returning to the world reveals the condition.
@@ -1616,7 +1618,21 @@ export class Interface {
       this.root.style.setProperty(
         '--notice-bottom',
         height - Math.min(...lower.map(({ rect }) => rect.top)) + 12 + 'px',
-      );
+      ); // On a window held wide a story's dialogue can stand so near the top bar that the notice
+    // above it lay across the menus. It stands in the bar instead, over the game's name and
+    // beside the menus, and stays there while it lasts rather than hopping as pages change.
+    const bar = story && notice ? this.root.querySelector<HTMLElement>('.topbar') : null;
+    const menus = bar?.querySelector<HTMLElement>('.toolbar');
+    let inBar = false;
+    if (story && notice && bar && menus && bar.offsetHeight > 0 && menus.offsetWidth > 0) {
+      const room = Math.floor(menus.getBoundingClientRect().left - 16);
+      inBar =
+        room >= 200 &&
+        (this.root.classList.contains('notice-in-bar') ||
+          story.top - 12 - notice.height < bar.getBoundingClientRect().bottom + 4);
+      if (inBar) this.root.style.setProperty('--bar-notice-width', room + 'px');
+    }
+    this.root.classList.toggle('notice-in-bar', inBar);
   }
   private updateActionScrollCue(): void {
     const actions = this.noticeActions;

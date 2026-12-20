@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A notice above a story's dialogue leaves the menus clear · 2026-12-20
+
+- **Before:** on a window held wide a story's dialogue stands close under the top bar, and the
+  notice kept 12px above it lay across the menus: "Your place on the lake is kept. Resume at
+  the shoreline viewpoint." over the journal, satchel and map at 568×320, and over the journal
+  at every size up to 915×412.
+- **After:** where the dialogue leaves the notice no room under the bar, it stands in the bar
+  instead, over the game's name and beside the menus, wrapping to fit, and stays there while it
+  lasts. Where it fits above the dialogue it stands there as before; a window too narrow for
+  it beside the menus (390×320) keeps the old place.
+- **Seen:** found by random play at 568×320 (seed 526). After the change, at 480×320,
+  568×320, 640×360, 740×360, 844×390 and 915×412 the notice lies over neither the menus nor
+  the dialogue.
+- **Test:** `tests/e2e/dialogue-short-window.spec.ts` "a notice above a story’s dialogue
+  leaves the menus clear" at 568×320 and 844×390 (both projects). On the old code it lay over
+  the menus.
+
 ## A press on the chat log hands the keys back to the world · 2026-12-20
 
 - **Before:** with the chat log out of the tab order, a press on it still gave it the keyboard,

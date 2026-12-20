@@ -1302,6 +1302,16 @@
     inset 1px 1px #96784b,
     inset -1px -1px #20160c;
 }
+/* Where a story's dialogue leaves no room above it, a notice stands in the top bar, over the
+   game's name and beside the menus, rather than across them. */
+:root #ui.notice-in-bar > .toast {
+  top: 4px !important;
+  bottom: auto !important;
+  left: 8px !important;
+  right: auto !important;
+  transform: none !important;
+  max-width: var(--bar-notice-width, 300px) !important;
+}
 /* Reading feedback takes its own row so content and return controls remain clear. */
 :root #ui .panel > .toast {
   position: static;

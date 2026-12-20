@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { settled } from '../helpers/connection-browser';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 import { visitSimon } from '../helpers/dialogue-reading-browser';
 
 /**
@@ -31,3 +33,53 @@ test('a short desktop window shows a whole conversation page with its source', a
   expect(fit.sourceBottom).toBeLessThanOrEqual(fit.boxBottom);
   expect(fit.boxBottom).toBeLessThanOrEqual(640);
 });
+
+/**
+ * On a phone held wide a story's dialogue stands so near the top bar that the notice above it,
+ * kept 12px clear of the dialogue, lay across the menus. It stands in the bar instead, over the
+ * game's name and beside the menus.
+ */
+for (const view of [
+  { width: 568, height: 320 },
+  { width: 844, height: 390 },
+])
+  test(`a notice above a story’s dialogue leaves the menus clear at ${view.width}×${view.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(view);
+    const save = JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8'));
+    // Out on the lake, a step from the mooring rope once back on the shore.
+    await ready(page, { ...parseSave(save).state, position: { x: 6, z: 3.6 } });
+    await dismiss(page);
+    await settled(page);
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+    await page.locator('[data-action="scene-leave"]').click();
+    await expect(page.locator('#toast')).toContainText('Your place on the lake is kept');
+    await expect(page.locator('#nearby-action')).toContainText('Mooring rope');
+    await page.locator('#nearby-action').click();
+    await expect(page.locator('#overlay.dialogue-overlay .dialogue-box')).toBeVisible();
+    await expect(page.locator('#toast')).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const rect = (selector: string) =>
+            document.querySelector(selector)!.getBoundingClientRect();
+          const overlap = (a: DOMRect, b: DOMRect) =>
+            Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+            Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          const notice = rect('#toast');
+          return {
+            menus: overlap(notice, rect('.toolbar')),
+            dialogue: overlap(notice, rect('.dialogue-box')),
+            inView: notice.top >= 0 && notice.left >= 0 && notice.right <= innerWidth,
+            // Measured while it still stands: one gone overlaps nothing.
+            shown: !document.querySelector<HTMLElement>('#toast')!.hidden && notice.height > 0,
+          };
+        }),
+      )
+      .toEqual({ menus: 0, dialogue: 0, inView: true, shown: true });
+    // Every word of it is in sight, not cut at the bar's edge.
+    const toast = page.locator('#toast');
+    await expect(toast).toBeVisible();
+    expect(await toast.evaluate((node) => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+  });
