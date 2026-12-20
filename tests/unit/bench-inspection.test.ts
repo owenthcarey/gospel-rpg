@@ -29,8 +29,10 @@ for (const [method, source, item, otherSource] of [
     ] as const) {
       it(`preserves the available material observation while ${stage}`, () => {
         const local = at(earned, source);
-        const baseline = at(initial, source);
+        // Once the method is chosen its material is offered plainly; until then it is only described.
+        const baseline = at(stage === 'initial' || stage === 'planning' ? initial : chosen, source);
         expect(lifeText(source, local)).toBe(lifeText(source, baseline));
+        expect(lifeText(source, local)).not.toContain('if you chose');
         const place = activeInteractables(local).find((p) => p.id === source)!;
         expect(examineText(place, local)).toBe(examineText(place));
         expect(local.campaign.carrying).toBeNull();
@@ -76,10 +78,13 @@ for (const [method, source, item, otherSource] of [
           );
           expect(body).not.toContain(preparation);
           expect(body).not.toContain('data-action="campaign-action"');
-          expect(contextView(otherSource, at(saved, otherSource))!.body).toContain(preparation);
+          // The other method's material is left unused, and its window asks nothing of you.
+          const unused = contextView(otherSource, at(saved, otherSource))!.body;
+          expect(unused).toContain('unused');
+          expect(unused).not.toContain(preparation);
         }
         expect(saved).toEqual(before);
-        expect(lifeText(otherSource, saved)).toBe(lifeText(otherSource, initial));
+        expect(lifeText(otherSource, saved)).toContain(stage === 'held' ? 'not needed' : 'unused');
         // The bench itself is described as repaired once fitted; nothing else changes.
         for (const other of allInteractables.filter(
           (p) => p.id !== source && p.id !== 'landing-bench',

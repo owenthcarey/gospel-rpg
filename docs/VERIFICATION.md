@@ -410,6 +410,27 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The repair material not chosen says it is not needed · 2026-12-19
+
+- **Before:** the cord basket by the landing said "Borrow it if you chose that method" before
+  any method was chosen, and went on saying it once the wooden brace was chosen, with no way
+  to borrow the cord; under it the window asked "Choose this repair method at the landing
+  bench, then free your hands." After the bench was mended with the brace, the basket still
+  asked the same. Hannah's brace shelf did the same for the lashing.
+- **After:** the chosen material says "Borrow it for the repair"; before a choice the text
+  only describes the material and the line under it says to choose; the material not chosen
+  says "You chose a wooden brace for the bench, so the cord is not needed", or that it lies
+  unused once the bench is mended, and asks nothing.
+- **Seen:** on the dev server at 1280×800 from the interrupted repair save (brace chosen and
+  in hand), walked from the bakehouse to the shore and opened Spare lashing cord: the window
+  read "Spare cord lies in its basket beside the landing. You chose a wooden brace for the
+  bench, so the cord is not needed.", then "In your hands: Wooden brace", and no line asking
+  for a method.
+- **Test:** `tests/unit/life.test.ts` "ask for a method to be chosen before either is
+  borrowed" and "offer the chosen material, and say the other is not needed";
+  `tests/unit/bench-inspection.test.ts` now expects the unused material's window to say
+  "unused" without the choosing line. All fail on the old code.
+
 ## Each Gospel account opens with its title card alone · 2026-12-19
 
 - **Before:** opening Through the roof raised a notice, "Through the roof · Mark 2:1–12",

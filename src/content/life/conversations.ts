@@ -78,7 +78,13 @@ export function lifeText(id: string, s: GameState): string | undefined {
         if (s.campaign.carrying === 'lashing-cord')
           return 'The basket is empty while you carry its spare cord. Bring it to the landing bench, or set it back here to free your hands.';
       }
-      return 'A small basket holds spare cord beside the landing. There is enough here for a crossing lashing on the bench support. Borrow it if you chose that method; you can set it back here to free your hands.';
+      if (bench.method === 'brace')
+        return ['fitted', 'complete'].includes(bench.stage)
+          ? 'Spare cord lies unused in its basket. The landing bench is mended with Hannah’s wooden brace.'
+          : 'Spare cord lies in its basket beside the landing. You chose a wooden brace for the bench, so the cord is not needed.';
+      if (bench.method === 'lashing')
+        return 'A small basket holds spare cord beside the landing, enough for a crossing lashing on the bench support. Borrow it for the repair; you can set it back here to free your hands.';
+      return 'A small basket holds spare cord beside the landing, enough for a crossing lashing on the bench support.';
     case 'brace-shelf':
       if (bench.method === 'brace') {
         if (['fitted', 'complete'].includes(bench.stage))
@@ -86,6 +92,12 @@ export function lifeText(id: string, s: GameState): string | undefined {
         if (s.campaign.carrying === 'wood-brace')
           return 'The place on the shelf is empty while you carry Hannah’s spare wooden brace. Bring it to the landing bench, or return it here safely if your work needs to wait.';
       }
-      return 'Hannah has kept a sound offcut with a broad end that will fit beneath the bench. It is available for the wooden-brace repair. Return it to this shelf if your work needs to wait.';
+      if (bench.method === 'lashing')
+        return ['fitted', 'complete'].includes(bench.stage)
+          ? 'Hannah’s spare wooden brace stays on its shelf, unused. The landing bench is mended with a rope lashing.'
+          : 'Hannah’s spare wooden brace stays on its shelf. You chose a rope lashing for the landing bench, so the brace is not needed.';
+      if (bench.method === 'brace')
+        return 'Hannah has kept a sound offcut with a broad end that will fit beneath the bench. Borrow it for the repair; return it to this shelf if your work needs to wait.';
+      return 'Hannah has kept a sound offcut with a broad end that will fit beneath the bench.';
   }
 }

@@ -386,3 +386,30 @@ describe('world and journal continuity', () => {
     expect(s.campaign.walk.position).toEqual(oldPosition);
   });
 });
+
+// The cord basket said "Borrow it if you chose that method" with no method chosen yet, and
+// went on saying it, and asking for the method to be chosen, once the brace was chosen.
+describe('the repair materials at the landing', () => {
+  const places = { lashing: 'cord-basket', brace: 'brace-shelf' } as const;
+  const said = (id: string, s: GameState) => contextView(id, at(s, id))?.body ?? '';
+  it('ask for a method to be chosen before either is borrowed', () => {
+    const planning = step(district(), 'life-bench-inspect');
+    for (const id of Object.values(places)) {
+      expect(said(id, planning), id).toContain('Choose');
+      expect(said(id, planning), id).not.toMatch(/Borrow it|if you chose/);
+    }
+  });
+  it('offer the chosen material, and say the other is not needed', () => {
+    for (const method of ['lashing', 'brace'] as const) {
+      const other = method === 'lashing' ? 'brace' : 'lashing';
+      let s = plan(method);
+      expect(said(places[method], s), method).toContain('Borrow it');
+      expect(said(places[other], s), method).toContain('not needed');
+      expect(said(places[other], s), method).not.toMatch(/Borrow|Choose/);
+      for (const id of ['life-clear-bench', 'life-take-' + method, 'life-fit-' + method])
+        s = step(s, id);
+      expect(said(places[other], s), method).toContain('unused');
+      expect(said(places[other], s), method).not.toMatch(/Borrow|Choose/);
+    }
+  });
+});
