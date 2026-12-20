@@ -163,3 +163,49 @@ test('accepted screen outcomes retain their site while passive previews stay sil
   expect(after.inventory).toEqual(state.inventory);
   expect({ ...after, playTime: baseline.playTime }).toEqual(expected);
 });
+
+// In the classic desktop frame a notice was centred on the window, and at 1001×560 it ran
+// 96px across the work panel's title; the arrival card ran a few pixels under its edge.
+test('a notice raised at work, and the arrival card, stand in the world beside the work panel', async ({
+  page,
+  isMobile,
+}, info) => {
+  test.skip(isMobile, 'the classic frame and its side-docked work panel are desktop only');
+  await ready(page, preparedSpring());
+  await page.setViewportSize({ width: 1001, height: 560 });
+  await visit(page, 'channel-entry');
+  // The road's arrival card, still up as the work opens, stands clear of the panel too.
+  const card = page.locator('.chapter-card.is-in .chapter-card-inner');
+  await expect(card).toBeVisible();
+  const [inner, panel] = await Promise.all([
+    card.boundingBox(),
+    page.locator('.work-panel').boundingBox(),
+  ]);
+  expect(inner!.x + inner!.width).toBeLessThanOrEqual(panel!.x);
+  const turn = page.locator('.work-actions [data-action="galilee-turn"]');
+  for (const [width, height] of [
+    [1001, 560],
+    [1280, 800],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await turn.focus();
+    await turn.press('Enter');
+    await settled(page);
+    const notice = page.locator('#toast');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('The entry channel turned.');
+    const apart = async () => {
+      const [a, b] = await Promise.all([
+        notice.boundingBox(),
+        page.locator('.work-panel').boundingBox(),
+      ]);
+      if (!a || !b) return `missing ${a ? 'work panel' : 'notice'}`;
+      return a.x >= 0 && a.x + a.width <= b.x
+        ? 'apart'
+        : `notice ${Math.round(a.x)}–${Math.round(a.x + a.width)}, panel from ${Math.round(b.x)}`;
+    };
+    await expect.poll(apart, { message: `${width}×${height}` }).toBe('apart');
+    await page.screenshot({ path: info.outputPath(`work-notice-${width}x${height}.png`) });
+  }
+});

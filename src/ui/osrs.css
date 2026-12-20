@@ -1649,6 +1649,16 @@
     left: calc((100vw - min(560px, 43vw) - 28px) / 2);
     max-width: min(600px, calc(100vw - min(560px, 43vw) - 60px));
   }
+  /* Beside a work panel likewise: centred on the window, a notice ran across the panel's
+     title in a small window. */
+  :root #ui.working:not(.scene-mode) > .toast {
+    left: calc((100vw - min(380px, 43vw) - 16px) / 2);
+    max-width: min(600px, calc(100vw - min(380px, 43vw) - 60px));
+  }
+  /* So does a place's arrival card, which ran under the panel's edge there. */
+  :root #ui.working:not(.scene-mode) > .chapter-card {
+    right: calc(min(380px, 43vw) + 16px);
+  }
 }
 
 /* Interface windows title in the classic orange. */

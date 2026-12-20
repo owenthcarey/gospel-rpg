@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A notice at work stands in the world beside the panel · 2026-12-19
+
+- **Before:** in the desktop frame a notice was centred on the whole window. With a work
+  panel open at 1001×560, "The plank runs along the water. Turn it east-west so both ends
+  rest on dry stone." ran 96px across the panel's title, and the arrival card for the
+  Galilean road ran 6px under the panel's edge.
+- **After:** while a work panel is open, notices and the arrival card centre on the world to
+  its left, as notices in a scene centre beside the reading panel.
+- **Seen:** random play at 1001×560 found the notice over "Working landing"; in the new test
+  at 1001×560, 1280×800 and 1440×900 the channel's notice and the road's card stood left of
+  the panel, the notice above the card, neither touching it.
+- **Test:** `tests/e2e/work-messages.spec.ts` "a notice raised at work, and the arrival card,
+  stand in the world beside the work panel" (desktop). On the old style the card's right edge
+  reached 611px against the panel's 605px.
+
 ## The table not chosen asks nothing · 2026-12-19
 
 - **Before:** with the courtyard table chosen and the filled jug in hand, the bakehouse
