@@ -1129,6 +1129,37 @@ export class Interface {
       node.classList.toggle('expanded', labelExpanded(s));
     }
     if (this.currentState) this.updateTray({ ...this.currentState, position });
+    // The nearby action is settled before the HUD is measured: shown after, it stood over the
+    // story card and the names for a frame, measured as it was the frame before.
+    const button = this.root.querySelector<HTMLButtonElement>('#nearby-action')!;
+    const person = allInteractables.find((p) => p.id === nearest);
+    const ownedFocus = document.activeElement === button;
+    // An explicit available action already serves this object; keep the extra prompt for people.
+    button.hidden = !person || (person.kind !== 'person' && this.trayTargets.has(person.id));
+    if (
+      ownedFocus &&
+      button.hidden &&
+      !this.panel &&
+      !this.worldPaused &&
+      !this.graphicsPaused &&
+      !this.hud.inert &&
+      !this.root.inert &&
+      !document.hidden
+    )
+      document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
+    if (nearest !== this.lastNearest) {
+      this.lastNearest = nearest;
+      // Named as the world labels it now: a shelf whose handle has gone is the handle shelf.
+      const name =
+        (this.currentState &&
+          activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??
+        person?.name;
+      if (person && name) {
+        // The key is named as a shortcut, not read as the first word of the action's name.
+        button.setAttribute('aria-keyshortcuts', keyCap('KeyE'));
+        button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
+      }
+    }
     const height = this.root.clientHeight;
     // Notice clearance and world names share the same current HUD measurements.
     const hudBounds = this.hudReservations
@@ -1142,6 +1173,7 @@ export class Interface {
     this.reserveQuestNoticeSpace(
       hudBounds.find(({ node }) => node === this.quest)?.rect,
       noticeBounds,
+      hudBounds.find(({ node }) => node.matches('.bottom-center'))?.rect,
     );
     const arrival = this.root.querySelector<HTMLElement>('.chapter-card');
     const arrivalBounds =
@@ -1221,35 +1253,6 @@ export class Interface {
     const mapped = mapPoint(position, bounds);
     minimapPlayer?.setAttribute('transform', `translate(${mapped.x},${mapped.y})`);
     this.minimap.update(heading, bounds, position, walkTarget);
-    const button = this.root.querySelector<HTMLButtonElement>('#nearby-action')!;
-    const person = allInteractables.find((p) => p.id === nearest);
-    const ownedFocus = document.activeElement === button;
-    // An explicit available action already serves this object; keep the extra prompt for people.
-    button.hidden = !person || (person.kind !== 'person' && this.trayTargets.has(person.id));
-    if (
-      ownedFocus &&
-      button.hidden &&
-      !this.panel &&
-      !this.worldPaused &&
-      !this.graphicsPaused &&
-      !this.hud.inert &&
-      !this.root.inert &&
-      !document.hidden
-    )
-      document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
-    if (nearest !== this.lastNearest) {
-      this.lastNearest = nearest;
-      // Named as the world labels it now: a shelf whose handle has gone is the handle shelf.
-      const name =
-        (this.currentState &&
-          activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??
-        person?.name;
-      if (person && name) {
-        // The key is named as a shortcut, not read as the first word of the action's name.
-        button.setAttribute('aria-keyshortcuts', keyCap('KeyE'));
-        button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> ${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span> ${icon('arrow')}`;
-      }
-    }
   }
   private updateTray(s: GameState): void {
     const body = nearbyActions(s);
@@ -1482,11 +1485,13 @@ export class Interface {
       this.clearQuestNoticeSpace();
     else if (this.graphicsPaused) {
       // Context loss stops world frames; DOM events still keep held feedback clear.
+      const foot = this.hud.querySelector<HTMLElement>('.bottom-center');
       this.reserveQuestNoticeSpace(
         this.quest.offsetHeight > 0 ? this.quest.getBoundingClientRect() : undefined,
         !this.toastNode.hidden && this.toastNode.offsetHeight > 0
           ? this.toastNode.getBoundingClientRect()
           : undefined,
+        foot && foot.offsetHeight > 0 ? foot.getBoundingClientRect() : undefined,
       );
     }
   }
@@ -1501,28 +1506,35 @@ export class Interface {
     this.quest.scrollTop = place;
     this.questPlace = Math.abs(this.quest.scrollTop - place) > 1 ? place : undefined;
   }
-  private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect): void {
+  private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect, foot?: DOMRect): void {
     const chosen = this.pendingQuestReveal;
     this.pendingQuestReveal = undefined;
-    const floating =
+    const open =
       this.active &&
       !this.panel &&
       !this.hud.hidden &&
       !this.hud.inert &&
       !this.root.inert &&
       !this.shortLandscape.matches &&
-      !this.root.classList.contains('scene-mode') &&
-      this.toastNode.parentElement === this.root &&
-      !this.toastNode.hidden;
-    // Only a notice below the card's top can crowd it; the classic frame's notices sit above.
+      !this.root.classList.contains('scene-mode');
+    const floating = open && this.toastNode.parentElement === this.root && !this.toastNode.hidden;
+    // Only what stands below the card's top can crowd it; the classic frame's notices sit
+    // above. Beside a floating notice, the column at the foot counts: on a phone, a story's
+    // opened steps above what is within reach, a nearby action and a walk's status met it, and
+    // its corner was covered. The card gives way and scrolls, as it does for a notice.
+    const below = [floating ? notice : undefined, open ? foot : undefined].filter(
+      (rect): rect is DOMRect =>
+        !!rect &&
+        !!quest &&
+        rect.height > 0 &&
+        rect.top > quest.top &&
+        quest.left < rect.right &&
+        quest.right > rect.left,
+    );
     const space =
-      floating &&
-      quest &&
-      notice &&
-      notice.top > quest.top &&
-      quest.left < notice.right &&
-      quest.right > notice.left
-        ? Math.max(0, Math.floor(notice.top - quest.top - 12)) + 'px'
+      quest && below.length
+        ? Math.max(0, Math.floor(Math.min(...below.map((rect) => rect.top)) - quest.top - 12)) +
+          'px'
         : '';
     const changed = this.root.style.getPropertyValue('--quest-notice-max-height') !== space;
     if (changed) {
@@ -1531,7 +1543,7 @@ export class Interface {
       else this.root.style.removeProperty('--quest-notice-max-height');
       this.holdQuestPlace(place);
     }
-    if (!floating) return;
+    if (!open) return;
     const active = document.activeElement;
     const reveal =
       chosen?.isConnected && this.quest.contains(chosen) && (focusLost() || active === chosen)

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { chosenShelter } from '../helpers/galilee';
+import { action, at, district } from '../helpers/campaign';
 import {
   ready,
   visit,
@@ -215,4 +216,54 @@ test('a long list within reach stays under the camera buttons in a narrow deskto
   // All three stood at once on the way, as they did when they overran.
   expect(together).toBe(true);
   expect(worst).toBeLessThanOrEqual(0);
+});
+
+// On a phone, a story's opened steps fill the top half of the screen, and the column at its
+// foot grows upward as more is within reach. With the bench's two actions and their reason,
+// the viewpoint's nearby action and a walk's status, the column reached the card's corner.
+test('a story’s opened steps give way to what is within reach on a phone', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the phone layout stacks the story card above the foot column');
+  let repair = district();
+  for (const id of ['life-bench-inspect', 'life-method-brace', 'life-take-brace'])
+    repair = action(repair, id);
+  // Beside the landing bench, nearest the shoreline viewpoint, with the brace in hand.
+  const state = {
+    ...at(repair, 'landing-bench'),
+    position: { x: 4, z: 6 },
+    tracking: 'rest' as const,
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, state);
+  await dismiss(page);
+  await expect(page.locator('#action-tray')).toBeVisible();
+  await expect(page.locator('#action-tray button')).toHaveCount(2);
+  await expect(page.locator('#nearby-action')).toContainText('Shoreline viewpoint');
+  // The import's notice is let go first: the card already gives way to a notice.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const toggle = page.locator('.objective-toggle');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const watch = page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let worst = -Infinity;
+        const end = performance.now() + 8_000;
+        const tick = () => {
+          const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+          const foot = document.querySelector('.bottom-center')!.getBoundingClientRect();
+          if (card.height > 0 && foot.height > 0) worst = Math.max(worst, card.bottom - foot.top);
+          if (performance.now() > end) done(worst);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="well"]').click();
+  const worstSeen = await watch;
+  // The card stops short of the column, its 12px margin kept, rather than under it.
+  expect(worstSeen).toBeLessThanOrEqual(-12);
 });

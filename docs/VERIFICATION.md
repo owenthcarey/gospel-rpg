@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story's opened steps give way to what is within reach on a phone · 2026-12-20
+
+- **Before:** on a 390×844 phone, with "A place to rest" showing its steps, the bench's two
+  actions and their reason within reach, "Visit Shoreline viewpoint" as the nearby action and
+  a walk to the village well under way, the column at the foot rose 20.6px over the story
+  card's lower edge. The card gave way only to a notice below it. Separately, the nearby
+  action was shown or hidden after the interface had measured itself, so the card and the
+  world's names worked from the frame before for one frame.
+- **After:** the card gives way to the column at its foot as it does to a notice, keeping
+  12px between them and scrolling its steps. The nearby action is settled before the
+  interface measures itself.
+- **Seen:** found by random play (seed 402) at 390×844. On the reproduction, with the change
+  to the card alone, the column still stood 7.6px over the card for the frame the nearby
+  action appeared; with both, the card kept 12.5px clear throughout the walk.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "a story’s opened steps give way to what is
+  within reach on a phone" (phone) watches every frame of the walk. On the old code the
+  column stood 20.6px over the card.
+
 ## A replay's title plaque stays clear of the scene's leaf · 2026-12-20
 
 - **Before:** opening a replay of "Into the deep" on a 1180×820 touch screen, the title plaque
