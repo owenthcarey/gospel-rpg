@@ -174,14 +174,26 @@ test('a notice raised at work, and the arrival card, stand in the world beside t
   await ready(page, preparedSpring());
   await page.setViewportSize({ width: 1001, height: 560 });
   await visit(page, 'channel-entry');
-  // The road's arrival card, still up as the work opens, stands clear of the panel too.
-  const card = page.locator('.chapter-card.is-in .chapter-card-inner');
-  await expect(card).toBeVisible();
-  const [inner, panel] = await Promise.all([
-    card.boundingBox(),
-    page.locator('.work-panel').boundingBox(),
-  ]);
-  expect(inner!.x + inner!.width).toBeLessThanOrEqual(panel!.x);
+  // The road's arrival card, still up as the work opens, stands clear of the panel too. On a
+  // slow machine it may have gone by then; one is then set up as the game sets it, and measured.
+  const cardRight = await page.evaluate(() => {
+    let inner = document.querySelector<HTMLElement>('.chapter-card .chapter-card-inner');
+    let made: HTMLElement | undefined;
+    if (!inner) {
+      made = document.createElement('div');
+      made.className = 'chapter-card is-in';
+      made.innerHTML =
+        '<div class="chapter-card-inner"><p class="chapter-card-eyebrow">Vines and terraces</p>' +
+        '<h2 class="chapter-card-title">The Galilean road</h2></div>';
+      document.querySelector('#ui')!.append(made);
+      inner = made.querySelector<HTMLElement>('.chapter-card-inner')!;
+    }
+    const right = inner.getBoundingClientRect().right;
+    made?.remove();
+    return right;
+  });
+  const panel = await page.locator('.work-panel').boundingBox();
+  expect(cardRight).toBeLessThanOrEqual(panel!.x);
   const turn = page.locator('.work-actions [data-action="galilee-turn"]');
   for (const [width, height] of [
     [1001, 560],

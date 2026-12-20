@@ -440,7 +440,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   the panel, the notice above the card, neither touching it.
 - **Test:** `tests/e2e/work-messages.spec.ts` "a notice raised at work, and the arrival card,
   stand in the world beside the work panel" (desktop). On the old style the card's right edge
-  reached 611px against the panel's 605px.
+  reached 611px against the panel's 605px. The card is measured while it is still up; on a
+  slower machine it has gone when the work opens (as on the first CI run), and one set up
+  with the game's own markup is measured instead, which gave the same 611px on the old style.
 
 ## The table not chosen asks nothing · 2026-12-19
 
