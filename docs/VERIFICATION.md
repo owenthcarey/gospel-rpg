@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A full chat log is no keyboard stop · 2026-12-20
+
+- **Before:** the chatbox's log mirrors the messages that Messages keeps readable and
+  announced, so it is hidden from assistive technology. Once it filled past its height, the
+  browser made the scrolling log a keyboard stop of its own, and Tab came to rest in a box a
+  screen reader is told is not there.
+- **After:** the log is taken out of the tab order; the wheel still scrolls it, and the chat's
+  own line and filters are reached as before.
+- **Seen:** found by random play at 1920×1080 and large text (seed 504). After the change no
+  scroller or keyboard stop stands inside a hidden part of the frame, in the world or any
+  side tab, across three saves.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a full chat log is no keyboard stop"
+  (desktop) fills the log with twelve lines and tabs back and on from the chat's line. On the
+  old code Shift+Tab rested in the log.
+
 ## An opened story card gives way to a notice above a story's dialogue · 2026-12-20
 
 - **Before:** on a phone a story's own dialogue box leaves the story card in sight above it,

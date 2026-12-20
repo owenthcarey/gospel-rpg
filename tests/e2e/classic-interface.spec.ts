@@ -955,3 +955,31 @@ test('the way back keeps to the footer’s right at the end of a long reading', 
   await expect(cue).toBeHidden();
   expect(await gap()).toBe(right);
 });
+
+/**
+ * The chat log mirrors the messages, which Messages keeps readable and announced, so it is hidden
+ * from assistive technology. Once it overflowed, the browser made it a keyboard stop of its own,
+ * and Tab came to rest in a box a screen reader is told is not there.
+ */
+test('a full chat log is no keyboard stop', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'The chatbox stands in the desktop frame');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page);
+  const input = page.locator('.chat-input');
+  for (let line = 1; line <= 12; line++) {
+    await input.focus();
+    await input.fill(`Line ${line}`);
+    await input.press('Enter');
+  }
+  const log = page.locator('.chat-log');
+  await expect(log).toHaveAttribute('aria-hidden', 'true');
+  await expect
+    .poll(() => log.evaluate((node) => node.scrollHeight > node.clientHeight + 1))
+    .toBe(true);
+  // Back from the chat's own line, and on again, the keyboard never rests in the log.
+  await input.focus();
+  for (const key of ['Shift+Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    expect(await log.evaluate((node) => node.contains(document.activeElement))).toBe(false);
+  }
+});
