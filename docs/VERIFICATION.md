@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An upright phone gives a scene's title the leaf's width · 2026-12-20
+
+- **Before:** on an upright phone the scene leaf's small line and title shared one column
+  beside "Pause motion". At 320×568, "We never saw anything like this" and the line above
+  it each ran to three lines, and the reading kept 34px; at 390×844 "A little way from land"
+  stopped short of the leaf's right edge for a button whose own row it was not on.
+- **After:** the small line stands beside "Pause motion", and the title takes the leaf's
+  whole width under both. The longest title takes two lines at 320px, one at 390px, and the
+  reading has 48px at 320×568. A phone held wide keeps its own layout.
+- **Seen:** walking all 31 replay stories scene by scene at 320×568, at both text sizes, and at
+  360×640: every way on inside the leaf and the screen; at 320×568 the three scenes with the
+  longest titles had kept 34px of reading, and now 48px.
+- **Test:** `tests/e2e/arrival-clearance.spec.ts` "a short phone’s scene leaf holds its ways
+  on and some reading" now also opens the roof story's last scene and holds its title to two
+  lines. Without the change the title took three.
+
 ## A short phone's scene leaf holds its ways on and some reading · 2026-12-20
 
 - **Before:** on a 320×568 phone, a replay's scene leaf was held to 55% of the height, 312px.

@@ -3688,3 +3688,28 @@
     font-size: 18px;
   }
 }
+
+/* A phone held upright gives the scene's title the leaf's whole width under its small line,
+   with "Pause motion" beside that line alone: kept in a column of their own, the line and the
+   title each ran to three lines at 320px and left the reading a single line. */
+@media (max-width: 640px) and (min-height: 541px) {
+  :root #ui .scene-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: start;
+  }
+  :root #ui .scene-heading > div {
+    display: contents;
+  }
+  :root #ui .scene-heading .eyebrow {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+  :root #ui .scene-heading .scene-pause {
+    grid-area: 1 / 2;
+  }
+  :root #ui .scene-heading h1 {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+}

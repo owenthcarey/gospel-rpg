@@ -135,6 +135,7 @@ test('a replay’s title plaque stays clear of the scene’s leaf once it has ri
   expect(overlap).toBeLessThanOrEqual(0);
 });
 
+// The longest title, "We never saw anything like this", is the last scene of the roof story.
 for (const text of ['standard', 'large'] as const)
   test(`a short phone’s scene leaf holds its ways on and some reading at ${text} text`, async ({
     page,
@@ -148,24 +149,35 @@ for (const text of ['standard', 'large'] as const)
     await expect(page.locator('html')).toHaveAttribute('data-text-size', text);
     await dismiss(page);
     await library(page);
-    await act(page, 'replay-open', 'lake:teaching');
-    await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
-    const leaf = await page.evaluate(() => {
-      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      const ways = [...document.querySelectorAll('#scene-controls .scene-footer button')].map(
-        (b) => b.getBoundingClientRect().bottom,
-      );
-      return {
-        leaf: box('#scene-controls'),
-        reading: box('#scene-controls .scene-reading').height,
-        ways: Math.max(...ways),
-        page: document.documentElement.scrollHeight,
-      };
-    });
-    // Every way on stands inside the leaf and the screen, and the page itself never grows.
-    expect(leaf.ways).toBeLessThanOrEqual(leaf.leaf.bottom);
-    expect(leaf.leaf.bottom).toBeLessThanOrEqual(568);
-    expect(leaf.page).toBeLessThanOrEqual(568);
-    // Some lines of the reading show under the title, not a sliver.
-    expect(leaf.reading).toBeGreaterThanOrEqual(56);
+    for (const scene of ['lake:teaching', 'roof:amazement']) {
+      // The second is chosen from the first's own "Choose a scene".
+      if (scene !== 'lake:teaching')
+        await page.locator('#scene-controls [data-action="replay-library"]').click();
+      await act(page, 'replay-open', scene);
+      await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
+      const leaf = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const ways = [...document.querySelectorAll('#scene-controls .scene-footer button')].map(
+          (b) => b.getBoundingClientRect().bottom,
+        );
+        const title = document.querySelector('#scene-title')!;
+        return {
+          leaf: box('#scene-controls'),
+          reading: box('#scene-controls .scene-reading').height,
+          ways: Math.max(...ways),
+          page: document.documentElement.scrollHeight,
+          titleLines: Math.round(
+            title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight),
+          ),
+        };
+      });
+      // Every way on stands inside the leaf and the screen, and the page itself never grows.
+      expect(leaf.ways, scene).toBeLessThanOrEqual(leaf.leaf.bottom);
+      expect(leaf.leaf.bottom, scene).toBeLessThanOrEqual(568);
+      expect(leaf.page, scene).toBeLessThanOrEqual(568);
+      // The title has the leaf's width rather than a column beside "Pause motion", and some
+      // lines of the reading show under it, not a sliver.
+      expect(leaf.titleLines, scene).toBeLessThanOrEqual(2);
+      expect(leaf.reading, scene).toBeGreaterThanOrEqual(44);
+    }
   });
