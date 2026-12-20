@@ -410,6 +410,30 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The tables say where they stand, and none is "chosen" too soon · 2026-12-19
+
+- **Before:** until a table was chosen with Hannah, the courtyard's and the bakehouse's
+  windows opened word for word alike: "A plain table offers a place to share bread and
+  water. Hannah can help you choose where to prepare a welcome." Beneath it each said "Bring
+  bread to the table you chose with Hannah." before any table had been chosen, or the story
+  even begun, and the jug's shelf in the bakehouse sent the jug on "to your chosen table".
+- **After:** the courtyard's is "A plain table out in the courtyard, under the open sky."
+  and the bakehouse's "A plain table indoors, a few steps from Hannah's oven.", each
+  followed by the offer to share bread and water. Until one is chosen, the note reads
+  "Choose a table with Hannah in her bakehouse first, then bring bread to it.", and the jug
+  waits "Once a table is chosen with Hannah". Once one is, the other table still says "You
+  chose the courtyard table…" and the jug goes "to your chosen table", as before.
+- **Seen:** compared the opening lines of every neighbourhood window by the share of words
+  they hold in common; the two tables were the only pair to match outright, apart from the
+  boat at its three landings. In game from the interrupted walk, before the table story is
+  begun, the courtyard table's window shows the new line and the new note. Every window of
+  every fixture save was then searched for "chosen" or "you chose" said of a table or a
+  resting site not yet chosen; only the jug's shelf remained, in three saves.
+- **Test:** `tests/unit/table-objective.test.ts` "says where each table stands while the
+  choice between them is open" and "asks for a table to be chosen before speaking of the one
+  chosen". On the old code the first found the two lines equal and the second found "you
+  chose". `tests/e2e/campaign.spec.ts` passes on both projects.
+
 ## The way into the roof's account reads as a plain line · 2026-12-19
 
 - **Before:** the button that opens Chapter II read "Witness Through the roof", its title

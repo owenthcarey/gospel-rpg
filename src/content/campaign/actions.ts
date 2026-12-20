@@ -322,6 +322,10 @@ export function actionRequirement(action: WorldAction, s: GameState): string {
   // The handle is no use until the passage is the way chosen with Amos.
   if (action.id === 'open-passage' && s.campaign.walk.route !== 'passage')
     return 'Choose this way with Amos first, then bring the handcart handle from Hannah’s bakehouse.';
+  // Nor is a table one “you chose” until it has been chosen with Hannah.
+  const placing = /^place-(bread|water)-/.exec(action.id);
+  if (placing && !s.campaign.table.location)
+    return `Choose a table with Hannah in her bakehouse first, then bring ${placing[1]} to it.`;
   return action.requirement;
 }
 export function actionBlocker(action: WorldAction, s: GameState): string | undefined {

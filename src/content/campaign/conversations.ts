@@ -108,8 +108,13 @@ export function neighborhoodText(id: string, s: GameState): string {
     return 'This is the next meeting point. Stay near Amos as he walks; the next turn appears once you have both arrived. Menus pause the walk.';
   if (id.endsWith('-table')) {
     const chosen = c.table.location && id === c.table.location + '-table';
+    // Each table says where it stands, so the choice between them is a choice of place.
     if (!c.table.location)
-      return 'A plain table offers a place to share bread and water. Hannah can help you choose where to prepare a welcome.';
+      return `${
+        id === 'bakehouse-table'
+          ? 'A plain table indoors, a few steps from Hannah’s oven.'
+          : 'A plain table out in the courtyard, under the open sky.'
+      } It offers a place to share bread and water, and Hannah can help you choose where to prepare a welcome.`;
     if (!chosen)
       return `A plain table. You chose the ${c.table.location} table for your welcome; this one stays as it is.`;
     const on = (['bread', 'water'] as const).filter((i) => c.table.delivered.includes(i));
@@ -132,7 +137,9 @@ export function neighborhoodText(id: string, s: GameState): string {
       ? `The shelf is bare. Its jug, filled with water, is on the ${c.table.location} table.`
       : c.carrying === 'empty-jug' || c.carrying === 'water-jug'
         ? `The shelf is bare while you carry its jug${c.carrying === 'water-jug' ? ', now filled' : ''}. ${c.carrying === 'water-jug' ? 'Bring it to your chosen table.' : 'Fill it at the water point in the lanes.'}`
-        : 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.';
+        : c.table.location
+          ? 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.'
+          : 'An earthenware jug stands ready for water. Once a table is chosen with Hannah, fill it at the water point in the lanes and bring it there.';
   if (id === 'tool-shelf' && c.carrying === 'cart-handle')
     return 'The shelf is bare while you carry the handcart handle. Use it on the cart in the passage, or return it here to free your hands.';
   if (id === 'tool-shelf' && c.walk.gateOpen)

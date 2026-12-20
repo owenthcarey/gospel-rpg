@@ -17,3 +17,40 @@ describe('A table for neighbors', () => {
     expect(goal.text).toBe('Carry bread from the bakehouse shelf.');
   });
 });
+
+// Before a table was chosen, the courtyard's and the bakehouse's read word for word alike.
+it('says where each table stands while the choice between them is open', async () => {
+  const { neighborhoodText } = await import('../../src/content/campaign/conversations');
+  const { district } = await import('../helpers/campaign');
+  const s = district();
+  expect(s.campaign.table.location).toBeNull();
+  const courtyard = neighborhoodText('courtyard-table', s),
+    bakehouse = neighborhoodText('bakehouse-table', s);
+  expect(courtyard).not.toBe(bakehouse);
+  expect(courtyard).toContain('courtyard');
+  expect(bakehouse).toContain('oven');
+  for (const text of [courtyard, bakehouse]) expect(text).toContain('Hannah can help you choose');
+});
+
+// Before any table was chosen, the courtyard's read “Bring bread to the table you chose with
+// Hannah.”
+it('asks for a table to be chosen before speaking of the one chosen', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const { at, district } = await import('../helpers/campaign');
+  // Nor did the jug's shelf, which sent it on “to your chosen table”.
+  expect(contextView('jug-shelf', at(district(), 'jug-shelf'))!.body).not.toContain('your chosen');
+  for (const id of ['courtyard-table', 'bakehouse-table']) {
+    const body = contextView(id, at(district(), id))!.body;
+    expect(body).not.toContain('you chose');
+    expect(body).toContain('Choose a table with Hannah in her bakehouse first, then bring bread');
+  }
+  const chosen = fixture('v5-carrying-water.json');
+  expect(chosen.campaign.table.location).toBe('courtyard');
+  expect(contextView('bakehouse-table', at(chosen, 'bakehouse-table'))!.body).toContain(
+    'You chose the courtyard table',
+  );
+  const jugReady = { ...chosen, campaign: { ...chosen.campaign, carrying: null } };
+  expect(contextView('jug-shelf', at(jugReady, 'jug-shelf'))!.body).toContain(
+    'bring it to your chosen table',
+  );
+});
