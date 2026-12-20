@@ -206,16 +206,31 @@
   }
   /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
      an arrow at each end, rather than a system bar that hides until it is scrolled. The music
-     list, the emotes on a short screen and a long list of local destinations scroll on the same
-     stone, as every classic list does, so the places below its edge are not mistaken for none. */
+     list, the emotes on a short screen, a long list of local destinations and of what is within
+     reach scroll on the same stone, as every classic list does, so the places below its edge
+     are not mistaken for none. */
   @supports selector(::-webkit-scrollbar) {
-    :root #ui :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations) {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .bottom-center .action-tray
+      ) {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
     :root
       #ui
-      :is(.chat-log, .music-panel .music-list, .emote-panel, .map-destinations)::-webkit-scrollbar {
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .bottom-center .action-tray
+      )::-webkit-scrollbar {
       width: 16px;
     }
     :root
@@ -224,7 +239,8 @@
         .chat-log,
         .music-panel .music-list,
         .emote-panel,
-        .map-destinations
+        .map-destinations,
+        .bottom-center .action-tray
       )::-webkit-scrollbar-track {
       background: #4a3f30;
       box-shadow:
@@ -237,7 +253,8 @@
         .chat-log,
         .music-panel .music-list,
         .emote-panel,
-        .map-destinations
+        .map-destinations,
+        .bottom-center .action-tray
       )::-webkit-scrollbar-thumb {
       min-height: 16px;
       background: #6b5a42;
@@ -252,7 +269,8 @@
         .chat-log,
         .music-panel .music-list,
         .emote-panel,
-        .map-destinations
+        .map-destinations,
+        .bottom-center .action-tray
       )::-webkit-scrollbar-button:single-button {
       display: block;
       width: 16px;
@@ -265,7 +283,8 @@
         .chat-log,
         .music-panel .music-list,
         .emote-panel,
-        .map-destinations
+        .map-destinations,
+        .bottom-center .action-tray
       )::-webkit-scrollbar-button:single-button:vertical:increment {
       background-image: var(--chat-scroll-down);
     }
@@ -396,6 +415,14 @@
     bottom: 54px;
     width: min(440px, calc(100vw - var(--osrs-chat-width) - 18px));
     align-items: flex-end;
+    /* Clear of the minimap's cluster, whose camera buttons end 207px down: a long list of
+       what is within reach, with the nearby action and a walk's status under it, grew up
+       across them. The list gives up its height and scrolls instead. */
+    max-height: calc(100dvh - 54px - 215px);
+  }
+  :root #ui .bottom-center .action-tray {
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 

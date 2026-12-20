@@ -169,3 +169,50 @@ test('on a sideways phone a long list of nearby actions stops under the traveler
   await page.locator('.control-hints [data-action="messages"]').click();
   await expect(page.getByRole('dialog', { name: 'Game messages' })).toBeVisible();
 });
+
+// In the desktop frame between 1001 and 1320px wide, what is within reach stands over the tabs
+// at the world's right edge. Walking from Leah to the olive shade with the screen in hand, the
+// list, Leah's nearby action and the walk's status rose 116px up across the camera's buttons.
+test('a long list within reach stays under the camera buttons in a narrow desktop frame', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the classic frame is desktop only');
+  const saved = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8')),
+  );
+  const state = { ...saved.state, region: 'roadside-farm' as const, position: { x: -4, z: -1 } };
+  expect(state.campaign.carrying).toBe('rest-screen');
+  await page.setViewportSize({ width: 1001, height: 560 });
+  await ready(page, state);
+  await expect(page.locator('#nearby-action')).toContainText('Leah');
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const watch = page.evaluate(
+    () =>
+      new Promise<{ worst: number; together: boolean }>((done) => {
+        let worst = -Infinity;
+        let together = false;
+        const end = performance.now() + 30_000;
+        const shown = (node: HTMLElement | null) => !!node && !node.hidden && node.offsetHeight > 0;
+        const tick = () => {
+          const q = (selector: string) => document.querySelector<HTMLElement>(selector);
+          if (shown(q('#action-tray'))) {
+            const camera = q('.camera-controls')!.getBoundingClientRect();
+            const column = q('.bottom-center')!.getBoundingClientRect();
+            worst = Math.max(worst, camera.bottom - column.top);
+            together ||= shown(q('#nearby-action')) && shown(q('#travel-status'));
+          }
+          if (q('#overlay .work-panel, #overlay .panel:not(.wide)') || performance.now() > end)
+            done({ worst, together });
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+  await page.locator('.map-destinations [data-value="rest-shade"]').click();
+  const { worst, together } = await watch;
+  // All three stood at once on the way, as they did when they overran.
+  expect(together).toBe(true);
+  expect(worst).toBeLessThanOrEqual(0);
+});

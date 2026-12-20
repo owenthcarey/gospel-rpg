@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is within reach stays under the camera buttons · 2026-12-19
+
+- **Before:** in the desktop frame between 1001 and 1320px wide, what is within reach stands
+  over the tabs at the world's right edge, with nothing to stop it growing. Walking from Leah
+  to the olive shade with the screen in hand at 1001×560, the list (two actions and the
+  shared reason), "Talk to Leah" and the walk's status rose until the list's top stood 116px
+  above the bottom of the camera's buttons, across them and under the minimap.
+- **After:** the column stops 8px under the camera's buttons; the list gives up its height
+  and scrolls, on the same stone scrollbar as the chat and the music list.
+- **Seen:** on the dev server at 1001×560, on that walk, the list stood from 216px down with
+  its two actions in view and its reason cut at the list's edge (284px of list in a 160px
+  box), and "Talk to Leah" and "Approaching the olive shade" under it. Headless Chromium
+  hides scrollbars, so the stone bar itself was not seen there.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "a long list within reach stays under the
+  camera buttons in a narrow desktop frame" (desktop) watches every frame of the walk. On
+  the old style the column reached 115.6px above the buttons' bottom.
+
 ## A notice at work stands in the world beside the panel · 2026-12-19
 
 - **Before:** in the desktop frame a notice was centred on the whole window. With a work
