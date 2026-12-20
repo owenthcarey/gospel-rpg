@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The table not chosen asks nothing · 2026-12-19
+
+- **Before:** with the courtyard table chosen and the filled jug in hand, the bakehouse
+  table's window said "You chose the courtyard table for your welcome; this one stays as it
+  is." and then closed on "Bring bread to the table you chose with Hannah.", a step for the
+  other table, and for bread rather than the water in hand.
+- **After:** the table not chosen says it stays as it is and closes there, as the unused
+  repair material does.
+- **Seen:** a scan of every reason that speaks of choosing, in every window of every saved
+  journey, found this one out of place; after the change it no longer appears, and the
+  chosen courtyard table still offers "Set the filled jug on the table".
+- **Test:** `tests/unit/table-objective.test.ts` "asks nothing at the table not chosen". On
+  the old code the window held "Bring bread".
+
 ## A window gives an action's reason once · 2026-12-19
 
 - **Before:** with the lashing chosen and the handcart handle in hand, the cord basket's

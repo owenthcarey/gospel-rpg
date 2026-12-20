@@ -54,3 +54,15 @@ it('asks for a table to be chosen before speaking of the one chosen', async () =
     'bring it to your chosen table',
   );
 });
+
+// With the courtyard table chosen and the jug in hand, the bakehouse table said "this one
+// stays as it is", then closed on "Bring bread to the table you chose with Hannah."
+it('asks nothing at the table not chosen', async () => {
+  const { contextView } = await import('../../src/ui/views/campaign');
+  const { at } = await import('../helpers/campaign');
+  const chosen = fixture('v5-carrying-water.json');
+  const body = contextView('bakehouse-table', at(chosen, 'bakehouse-table'))!.body;
+  expect(body).toContain('this one stays as it is');
+  expect(body).not.toContain('Bring bread');
+  expect(body).not.toContain('content-note');
+});

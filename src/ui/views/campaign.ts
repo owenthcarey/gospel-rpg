@@ -131,10 +131,14 @@ export function contextView(id: string, s: GameState): { title: string; body: st
     ((id === 'cord-basket' && s.life.bench.method === 'lashing') ||
       (id === 'brace-shelf' && s.life.bench.method === 'brace')) &&
     ['fitted', 'complete'].includes(s.life.bench.stage);
-  // The material of the method not chosen is not needed; its window says so and asks nothing.
-  const unusedMaterialSource =
+  // The material of the method not chosen is not needed, and the table not chosen stays as it
+  // is: each window says so and asks nothing.
+  const setAside =
     (id === 'cord-basket' && s.life.bench.method === 'brace') ||
-    (id === 'brace-shelf' && s.life.bench.method === 'lashing');
+    (id === 'brace-shelf' && s.life.bench.method === 'lashing') ||
+    ((id === 'courtyard-table' || id === 'bakehouse-table') &&
+      !!s.campaign.table.location &&
+      id !== s.campaign.table.location + '-table');
   const preparedTable =
     id === s.campaign.table.location + '-table' &&
     ['preparing', 'complete'].includes(s.campaign.table.stage) &&
@@ -147,7 +151,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
       ? s.life.bench.stage === 'fitted'
         ? 'The repair is in place. Return to the landing bench to sit and check the seat.'
         : 'The repair is complete. A neighbor has a steady place to rest beside the landing.'
-      : unusedMaterialSource
+      : setAside
         ? undefined
         : // An action already listed under its own reason is not explained a second time.
           ((next) => (next && !blocked.includes(next) ? actionRequirement(next, s) : undefined))(
