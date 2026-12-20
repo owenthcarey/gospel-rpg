@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ChatterSchedule } from '../../src/ui/chatter';
-import { CHATTER, chatterLines } from '../../src/content/chatter';
+import { BYSTANDER_GREETINGS, CHATTER, chatterLines, ownGreeting } from '../../src/content/chatter';
 import { tamarRecollection } from '../../src/content/road/journal';
 import { joelRecollection } from '../../src/content/lake/journal';
 import { district } from '../helpers/campaign';
@@ -126,4 +126,39 @@ describe('Ruth’s chatter while her pouch is lost', () => {
     s.life.thread.stage = 'complete';
     expect(chatterLines('ruth', s)![0]).toBe('My pouch, safe and dry again.');
   });
+});
+
+// Dalia's “Mind the wet rocks.” was a word from the water tender's “Mind the wet stones.”
+it('gives each neighbor remarks of their own, not a near copy of another’s', () => {
+  const placements = [
+    'everyday-water-tender',
+    'everyday-bread-worker',
+    'everyday-house-company',
+    'everyday-courtyard-company',
+    'life-table-neighbor-0',
+    'life-table-neighbor-1',
+    'life-resting-neighbor',
+    'home-company-0',
+    'home-company-1',
+    'galilee-water-traveler',
+    'galilee-resting-traveler-0',
+    'galilee-resting-traveler-1',
+    'cove-resting-company',
+  ];
+  const said: (readonly [string, string])[] = [
+    ...Object.entries(CHATTER).flatMap(([who, ls]) => ls.map((l) => [who, l] as const)),
+    ...Object.entries(BYSTANDER_GREETINGS).flatMap(([who, ls]) => ls.map((l) => [who, l] as const)),
+    ...placements.map((p) => [p, ownGreeting(p)!] as const),
+  ];
+  const words = (text: string) => new Set(text.toLowerCase().match(/[a-z’']+/g));
+  for (const [who, line] of said) expect(line, who).toBeTruthy();
+  for (let i = 0; i < said.length; i++)
+    for (let j = i + 1; j < said.length; j++) {
+      const a = words(said[i]![1]),
+        b = words(said[j]![1]);
+      const shared = [...a].filter((word) => b.has(word)).length;
+      expect(shared / (a.size + b.size - shared), `${said[i]![1]} / ${said[j]![1]}`).toBeLessThan(
+        0.6,
+      );
+    }
 });

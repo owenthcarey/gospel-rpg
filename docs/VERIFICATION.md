@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Dalia's remarks are her own · 2026-12-19
+
+- **Before:** Dalia, by the cove, said "Mind the wet rocks." overhead, a word from the water
+  tender's greeting in Capernaum, "Mind the wet stones."
+- **After:** she says "Driftwood burns bright, but fast.", of the fisherman's driftwood fire
+  that burns in the cove, which her line after the traveler's visit already invites them to
+  sit by.
+- **Seen:** compared every overhead remark and every greeting from a neighbor without a name
+  by the share of words they hold in common. Dalia's and the water tender's shared 60%. The
+  next closest pairs, at 50%, are different news in one shape ("The olives are heavy this
+  year." and "The figs are early this year.") and two greetings.
+- **Test:** `tests/unit/chatter.test.ts` "gives each neighbor remarks of their own, not a
+  near copy of another’s" holds every pair under 60% shared words. On the old lines it
+  received 0.6 for "Mind the wet rocks." and "Mind the wet stones."
+
 ## The boat is told by where it waits · 2026-12-19
 
 - **Before:** the boat read "A wooden boat with broad seats, waiting beside the landing."

@@ -40,7 +40,13 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'Travelers always find their way here.',
     'The bees are busy at the wall today.',
   ],
-  dalia: ['The cove is calm today.', 'Gulls mean fish nearby.', 'Mind the wet rocks.'],
+  // Her own, of the cove's driftwood fire, rather than a word from the water tender's “Mind
+  // the wet stones.”
+  dalia: [
+    'The cove is calm today.',
+    'Gulls mean fish nearby.',
+    'Driftwood burns bright, but fast.',
+  ],
   adina: [
     'The gate is busy at this hour.',
     'Nain sees many travelers.',
