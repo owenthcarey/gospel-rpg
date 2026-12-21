@@ -159,13 +159,18 @@
   min-height: 32px;
   padding-top: 0.35rem;
 }
+/* A saved route's two answers stand together: where room is short the words beside them take
+   another line, rather than Cancel route dropping to a row of its own. */
 #travel-status {
   max-width: min(540px, 85vw);
-  flex-wrap: wrap;
 }
 #travel-status > span {
   flex: 1 1 200px;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+#travel-status > button {
+  flex: none;
 }
 
 @media (max-width: 700px) {

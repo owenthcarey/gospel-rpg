@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A saved route's two answers stand together · 2026-12-21
+
+- **Before:** the box that offers a saved route put "Resume route" beside its words and let
+  "Cancel route" drop to a row of its own, in the middle of the box, wherever the three did not
+  fit in one row: at 768×1024, 820×1180 and 1100×500.
+- **After:** the two answers keep one row and the words beside them take another line, so the
+  box is 56px tall there rather than 112px. Phones, whose answers share a row beneath the words,
+  are unchanged.
+- **Seen:** found by eye in a tablet shot from random play (seed 723). Measured at sixteen window
+  sizes after the change; the answers were level at each.
+- **Test:** `tests/e2e/route-recap.spec.ts` "a saved route’s two answers stand together in its
+  box" (both projects). On the old code they stood on different rows at 768×1024.
+
 ## Words overhead keep off panels, and off a phone's names · 2026-12-21
 
 - **Before:** an animal's call kept clear of names but not of the interface, so "Woof!" ran under

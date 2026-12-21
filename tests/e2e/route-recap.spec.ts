@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { completedJourney, homeAt } from '../helpers/connection';
-import { ready, settled, exported, journal, act } from '../helpers/connection-browser';
+import { ready, settled, exported, journal, act, dismiss } from '../helpers/connection-browser';
 
 async function savedRouteRecap(page: Page) {
   const before = await exported(page);
@@ -101,4 +102,45 @@ test('an available saved route still resumes to its encounter and preserves earn
     info.outputPath('available-route-resumed.json'),
     JSON.stringify({ before, after }, null, 2),
   );
+});
+
+/**
+ * On a tablet the saved route's box had room for its words and one answer: Resume route stood at
+ * their side and Cancel route dropped to a row of its own beneath, in the middle of the box.
+ */
+test('a saved route’s two answers stand together in its box', async ({ page }) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v10-saved-route.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  const box = page.locator('#travel-status');
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 820, height: 1180 },
+    { width: 1100, height: 500 },
+    { width: 1280, height: 720 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(box.getByRole('button')).toHaveText(['Resume route', 'Cancel route']);
+    await expect
+      .poll(
+        () =>
+          box.evaluate((node) => {
+            const [resume, cancel] = [
+              ...node.querySelectorAll<HTMLElement>('button:not([hidden])'),
+            ].map((button) => button.getBoundingClientRect());
+            const words = node.querySelector<HTMLElement>('.travel-guidance')!;
+            return {
+              level: Math.abs(resume!.top - cancel!.top) < 1,
+              apart: cancel!.left - resume!.right > 0,
+              read: words.scrollWidth <= words.clientWidth + 1,
+            };
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toEqual({ level: true, apart: true, read: true });
+  }
 });
