@@ -1176,6 +1176,17 @@ export class Interface {
       .filter(({ node }) => node.offsetHeight > 0)
       .map(({ node, lower }) => ({ node, lower, rect: node.getBoundingClientRect() }));
     this.setNoticeClearance(height, hudBounds);
+    // A notice lifted clear of the foot as it grows, by a route's guidance coming up say, can
+    // rise into a side panel hung from the tabs; it is taken in at the panel's foot, as one
+    // placed over the panel is, rather than lying across its edge.
+    const side = this.panel ? undefined : this.openSidePanel;
+    if (
+      side &&
+      this.toastNode.parentElement === this.root &&
+      !this.toastNode.hidden &&
+      liesOver(side.getBoundingClientRect(), this.toastNode.getBoundingClientRect())
+    )
+      this.placeNotice();
     const noticeBounds =
       !this.toastNode.hidden && this.toastNode.offsetHeight > 0
         ? this.toastNode.getBoundingClientRect()

@@ -613,3 +613,44 @@ test('a side panel opened under the arrival plaque moves the plaque clear', asyn
   // And it is still the plaque that was moved, not one that had already gone.
   await expect(plaque).toHaveCount(1);
 });
+
+/**
+ * A notice stands clear of the foot, and rises as the foot grows. Once it stood below an open
+ * Emotes panel, a route's guidance coming up under it lifted it across the panel's last row.
+ */
+test('a notice that the growing foot lifts into the Emotes panel stands at its foot', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 620 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  const save = await readFile('tests/fixtures/saves/v9-afloat-with-supply.json', 'utf8');
+  await ready(page, importSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const panel = page.locator('#emote-panel');
+  // Holding the net and the bread, the traveler's hands are full for a clap.
+  await panel.locator('[data-value="clap"]').click();
+  await expect(page.locator('#toast')).toContainText('Your hands are full.');
+  // A press on the map sets a route, and its guidance comes up at the foot.
+  await page.locator('.minimap').click({ position: { x: 60, y: 60 } });
+  await expect(page.locator('#travel-status')).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const toast = document.querySelector<HTMLElement>('#toast')!;
+        const side = document.querySelector('#emote-panel')!.getBoundingClientRect();
+        const notice = toast.getBoundingClientRect();
+        return {
+          shown: !toast.hidden,
+          taken: toast.parentElement?.id === 'emote-panel',
+          // Lying across the panel's edge from outside it.
+          across: toast.parentElement?.id !== 'emote-panel' && notice.top < side.bottom,
+        };
+      }),
+    )
+    .toEqual({ shown: true, taken: true, across: false });
+});

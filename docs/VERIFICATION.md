@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A notice the growing foot lifts into the Emotes panel stands at its foot · 2026-12-20
+
+- **Before:** a notice stands clear of the controls at the foot of a phone's screen and rises as
+  they grow. With the Emotes panel open, "Your hands are full." stood just below it; a press on
+  the map set a route, its guidance came up at the foot, and the notice rose 38px across the
+  panel's last row of gestures at 375×620 with large text.
+- **After:** a notice that rises into an open side panel is taken in at the panel's foot, as one
+  placed over the panel already is, and stays there while both stand.
+- **Seen:** found by random play at 375×667 and large text (seed 581). After the change, at
+  375×620 the notice stands inside the panel's foot once the route's guidance comes up.
+- **Test:** `tests/e2e/emotes.spec.ts` "a notice that the growing foot lifts into the Emotes
+  panel stands at its foot" (both projects). On the old code the notice lay across the panel's
+  edge from outside it.
+
 ## The world keeps its place in the order of keyboard stops · 2026-12-20
 
 - **Before:** the page gives the world's canvas a tab index of 0, but the 3D engine reset it to
