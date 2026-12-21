@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No panel hides part of a neighbor's remark · 2026-12-21
+
+- **Before:** a remark stood above its speaker's name and stepped sideways from a panel. Under a
+  phone's top bar, or between the story card and the map with the phone held sideways, there was
+  no side to step to, and it was drawn partly behind them: at 667×375 Leah's "Two travelers
+  rested here at noon." ran behind the top bar.
+- **After:** a remark takes one line above the name where that fits, then two lines, then stands
+  beneath the name. Where even that would be behind a panel it is not drawn.
+- **Seen:** found by random play (seed 728 at 740×360). Five saves were watched for 18 seconds
+  each at 667×375, 740×360 and 844×390: remarks ran behind the top bar in two of the fifteen on
+  the old code and behind no panel after.
+- **Test:** `tests/e2e/chat-say.spec.ts` "on a phone held sideways no panel hides part of a
+  remark" (phone), and two cases in `tests/unit/labels.test.ts`.
+
 ## The camera's frame holds all its buttons · 2026-12-21
 
 - **Before:** a phone held sideways puts the five camera buttons in one row, which needs 236px,

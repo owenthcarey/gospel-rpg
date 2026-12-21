@@ -447,7 +447,10 @@ export class Interface {
     hidden: true,
   });
   private overheadNodes = new Map<string, HTMLElement>();
-  private overheadSizes = new WeakMap<HTMLElement, { width: number; height: number }>();
+  private overheadSizes = new WeakMap<
+    HTMLElement,
+    { width: number; height: number; folded: boolean }[]
+  >();
   /** Where each neighbor's remark stood last frame, which other names give way to. */
   private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
   private remarkLines: readonly { id: string; text: string }[] = [];
@@ -2010,7 +2013,7 @@ export class Interface {
       }
     this.placeRemarks(placed, reserved, still);
   }
-  /** Each remark stands just above its speaker's name, stepping aside from the panels. */
+  /** Each remark stands just above its speaker's name, or beneath where a panel is in the way. */
   private placeRemarks(
     placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     reserved: readonly LabelBox[],
@@ -2029,24 +2032,33 @@ export class Interface {
         this.overhead.append(node);
         this.overheadNodes.set(line.id, node);
       }
-      let size = this.overheadSizes.get(node);
-      if (node.textContent !== line.text || !size) {
+      let sizes = this.overheadSizes.get(node);
+      if (node.textContent !== line.text || !sizes) {
         node.textContent = line.text;
-        // Measured once as the words change, not on every frame.
-        size = { width: node.offsetWidth, height: node.offsetHeight };
-        this.overheadSizes.set(node, size);
+        // Measured once as the words change, not on every frame: on one line, and on two for
+        // where one has no room.
+        sizes = [false, true].map((folded) => {
+          node.classList.toggle('overhead-folded', folded);
+          return { width: node.offsetWidth, height: node.offsetHeight, folded };
+        });
+        this.overheadSizes.set(node, sizes);
       }
       // A name standing under the feet carries the remark beneath it, clear of the figure.
-      const foot = label.below ? label.y + size.height + 2 : label.y - anchor.offsetHeight - 2;
-      // A remark that would run under a panel steps aside to be read whole, as names do.
-      const { x, y } = remarkPlace(
-        label.x,
-        foot,
-        size,
+      const place = remarkPlace(
+        {
+          x: label.x,
+          ...(label.below ? {} : { over: label.y - anchor.offsetHeight - 2 }),
+          under: label.y + 2,
+        },
+        sizes,
         still(line.id),
         reserved,
         this.root.clientWidth,
       );
+      node.hidden = !place;
+      if (!place) continue;
+      const { x, y, size } = place;
+      node.classList.toggle('overhead-folded', size.folded);
       node.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
       if (label.visible)
         this.remarkBoxes.set(line.id, {

@@ -281,40 +281,66 @@ export function callPlace(
 }
 
 /**
- * Where a neighbor's remark goes among names that do not move for it, as a phone's do not. It
- * steps aside from them as it does from the panels while it still reaches over its speaker, and
- * failing that is lifted above them, no further than a few lines so it is still seen to be
- * theirs. With neither to be had it keeps its place, clear of the panels.
+ * Where a neighbor's remark goes, and in which of its `sizes` (one line, or failing that two), or
+ * null for nowhere. With its foot at `over`, above the speaker's name, it steps aside from the
+ * panels, and from names that do not move for it, as a phone's do not, while it still reaches
+ * over its speaker; failing that it is lifted above those names, no further than a few lines so
+ * it is still seen to be theirs. With no room above, as for someone just under the top bar, its
+ * top stands at `under`, beneath the name. It is written across a name in its way before it is
+ * lost, but a panel never hides part of it.
  */
-export function remarkPlace(
-  x: number,
-  foot: number,
-  size: { width: number; height: number },
+export function remarkPlace<Size extends { width: number; height: number }>(
+  speaker: { x: number; over?: number; under?: number },
+  sizes: readonly Size[],
   names: readonly LabelBox[],
   reserved: readonly LabelBox[],
   width: number,
-): { x: number; y: number } {
-  const usual = { x: sidestep(x, foot, size, reserved, width), y: foot };
-  const clear = (at: { x: number; y: number }, of: readonly LabelBox[], room: number) =>
+): { x: number; y: number; size: Size } | null {
+  const { x, over, under } = speaker;
+  const all = [...reserved, ...names];
+  const clear = (at: { x: number; y: number; size: Size }, of: readonly LabelBox[], room: number) =>
     !of.some(
       (r) =>
-        at.x - size.width / 2 < r.right + room &&
-        at.x + size.width / 2 > r.left - room &&
-        at.y - size.height < r.bottom + room &&
+        at.x - at.size.width / 2 < r.right + room &&
+        at.x + at.size.width / 2 > r.left - room &&
+        at.y - at.size.height < r.bottom + room &&
         at.y > r.top - room,
     );
-  if (clear(usual, names, 5)) return usual;
-  const all = [...reserved, ...names];
-  const aside = { x: sidestep(x, foot, size, all, width), y: foot };
-  if (Math.abs(aside.x - x) <= size.width / 2 && clear(aside, all, 5)) return aside;
-  // Its foot over each name in its way, nearest first: with the usual room about it, or, where
-  // that brings it against the next name up, with just enough that neither is written across.
-  for (const room of [5, 1]) {
-    const lifted = names
-      .map((name) => ({ x: usual.x, y: Math.min(foot, name.top - room) }))
-      .filter((at) => foot - at.y <= size.height * 4 && clear(at, all, room))
-      .sort((a, b) => b.y - a.y);
-    if (lifted[0]) return lifted[0];
-  }
-  return usual;
+  const beside = (y: number, size: Size) => {
+    for (const blocked of [reserved, all]) {
+      const at = { x: sidestep(x, y, size, blocked, width), y, size };
+      if (Math.abs(at.x - x) <= size.width / 2 && clear(at, all, 5)) return at;
+    }
+    return undefined;
+  };
+  if (over !== undefined)
+    for (const size of sizes) {
+      const at = beside(over, size);
+      if (at) return at;
+      // Its foot over each name in its way, nearest first: with the usual room about it, or,
+      // where that brings it against the next name up, with just enough to be read.
+      for (const room of [5, 1]) {
+        const lifted = names
+          .map((name) => ({
+            x: sidestep(x, over, size, reserved, width),
+            y: Math.min(over, name.top - room),
+            size,
+          }))
+          .filter((at) => over - at.y <= 48 && clear(at, all, room))
+          .sort((a, b) => b.y - a.y);
+        if (lifted[0]) return lifted[0];
+      }
+    }
+  if (under !== undefined)
+    for (const size of sizes) {
+      const at = beside(under + size.height, size);
+      if (at) return at;
+    }
+  for (const size of sizes)
+    for (const y of [over, under === undefined ? undefined : under + size.height]) {
+      if (y === undefined) continue;
+      const at = { x: sidestep(x, y, size, reserved, width), y, size };
+      if (clear(at, reserved, 0)) return at;
+    }
+  return null;
 }

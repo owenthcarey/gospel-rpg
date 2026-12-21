@@ -123,20 +123,37 @@ it('writes an animal’s call clear of the panels, or not at all from behind one
 
 it('keeps a remark off names that stay where they are', () => {
   // A phone's names do not move, so "My sandals have seen better days." keeps off them itself.
-  const size = { width: 212, height: 12 };
+  const line = { width: 212, height: 12 };
   const place = (names: { left: number; right: number; top: number; bottom: number }[]) =>
-    remarkPlace(262, 488, size, names, [], 390);
-  expect(place([])).toEqual({ x: 262, y: 488 });
+    remarkPlace({ x: 262, over: 488 }, [line], names, [], 390);
+  expect(place([])).toEqual({ x: 262, y: 488, size: line });
   // A marker under its first letters: it steps along, still over the one who says it.
   const tamar = { left: 128, right: 164, top: 460, bottom: 496 };
-  expect(place([tamar])).toEqual({ x: 276, y: 488 });
+  expect(place([tamar])).toEqual({ x: 276, y: 488, size: line });
   // No room to step aside before the screen's edge: it is lifted just over the name instead.
   const nearer = { left: 142, right: 178, top: 460, bottom: 496 };
-  expect(place([nearer])).toEqual({ x: 262, y: 455 });
+  expect(place([nearer])).toEqual({ x: 262, y: 455, size: line });
   // Another name close above leaves it only a narrow gap, and it takes that.
   const gap = { left: 200, right: 300, top: 400, bottom: 446 };
-  expect(place([nearer, gap])).toEqual({ x: 262, y: 459 });
+  expect(place([nearer, gap])).toEqual({ x: 262, y: 459, size: line });
   // Hemmed in above as well, it keeps its place rather than wander off from its speaker.
   const above = { left: 200, right: 300, top: 400, bottom: 458 };
-  expect(place([nearer, above])).toEqual({ x: 262, y: 488 });
+  expect(place([nearer, above])).toEqual({ x: 262, y: 488, size: line });
+});
+
+it('folds a remark, or writes it beneath the name, before a panel hides part of it', () => {
+  const line = { width: 212, height: 12 },
+    folded = { width: 120, height: 24 };
+  const bar = { left: 0, right: 740, top: 0, bottom: 64 },
+    card = { left: 0, right: 300, top: 74, bottom: 280 },
+    map = { left: 486, right: 740, top: 74, bottom: 280 };
+  const place = (over: number, panels: (typeof bar)[]) =>
+    remarkPlace({ x: 400, over, under: over + 26 }, [line, folded], [], panels, 740);
+  expect(place(120, [bar])).toEqual({ x: 400, y: 120, size: line });
+  // Between the story card and the map there is room for two lines and not for one.
+  expect(place(120, [bar, card, map])).toEqual({ x: 400, y: 120, size: folded });
+  // The name is close under the bar: words above it would run behind the bar.
+  expect(place(70, [bar])).toEqual({ x: 400, y: 108, size: line });
+  // Nowhere is clear of a panel: it is not drawn, rather than drawn in part.
+  expect(place(70, [bar, { ...bar, top: 80, bottom: 300 }])).toBeNull();
 });

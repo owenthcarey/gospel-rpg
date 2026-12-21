@@ -1033,6 +1033,14 @@
     1px 1px 0 #000,
     0 0 1px #000;
 }
+/* A longer remark takes two lines where one has no room, as between a phone's panels. */
+:root .overhead-line.overhead-folded {
+  width: max-content;
+  max-width: 170px;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
 /* What the traveler says may lead with a colour and a motion, as `red:wave:` did in the classic
    chat. Colours are the chat's own pure tones; flashes step between two, glows ease through
    several. Each spelled-out motion is short and repeats while the line is overhead. */

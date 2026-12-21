@@ -194,6 +194,55 @@ test('no overhead remark is written across a name', async ({ page, isMobile }) =
 });
 
 /**
+ * A phone held sideways shows Leah's name close under the top bar, and what she said above it was
+ * written behind the bar. It stands beneath her name there, clear of every panel.
+ */
+test('on a phone held sideways no panel hides part of a remark', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The view of a phone held sideways');
+  await page.setViewportSize({ width: 667, height: 375 });
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const hidden = new Set<string>();
+  let heard = 0;
+  for (let sample = 0; sample < 50; sample++) {
+    const found = await page.evaluate(() => {
+      const shown = (node: HTMLElement) =>
+        !node.hidden && node.offsetHeight > 0 && node.checkVisibility();
+      const lines = [...document.querySelectorAll<HTMLElement>('.overhead-line')].filter(
+        (line) => shown(line) && !line.classList.contains('animal-call'),
+      );
+      const panels = [
+        ...document.querySelectorAll<HTMLElement>(
+          '.topbar, .quest-card, .minimap-wrap, .hud-actions > *',
+        ),
+      ].filter(shown);
+      const under = lines.flatMap((line) => {
+        const said = line.getBoundingClientRect();
+        return panels
+          .filter((panel) => {
+            const box = panel.getBoundingClientRect();
+            return (
+              box.left < said.right &&
+              box.right > said.left &&
+              box.top < said.bottom &&
+              box.bottom > said.top
+            );
+          })
+          .map((panel) => `${line.textContent} × ${panel.id || panel.className}`);
+      });
+      return { under, heard: lines.length };
+    });
+    found.under.forEach((line) => hidden.add(line));
+    heard += found.heard;
+    await page.waitForTimeout(300);
+  }
+  expect(heard).toBeGreaterThan(0);
+  expect([...hidden]).toEqual([]);
+});
+
+/**
  * As in the classic chat, a colour and a motion may lead what is said (`red:wave:`). They change
  * only the line overhead: the chatbox keeps the words alone, and without motion the line holds
  * still in a single colour.
