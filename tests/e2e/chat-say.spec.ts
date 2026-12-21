@@ -146,11 +146,13 @@ test('a name steps clear of a line said aloud rather than writing over it', asyn
 
 /**
  * Neighbors' remarks were placed above their own names after every name had settled, so Miriam's
- * "Bread, warm from the oven!" ran through the Familiar shore's name beneath her stall.
+ * "Bread, warm from the oven!" ran through the Familiar shore's name beneath her stall. A phone's
+ * names stay where they stand, and there "My pouch, safe and dry again." ran through the name of
+ * the gathering house's door until the remark kept off names itself.
  */
 test('no overhead remark is written across a name', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Phones keep their names where they stand');
-  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  const name = isMobile ? 'v6-living-capernaum' : 'v10-way-home-complete';
+  const save = await readFile(`tests/fixtures/saves/${name}.json`, 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);

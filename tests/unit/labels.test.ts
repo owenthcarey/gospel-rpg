@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
 import {
   arrangeLabels,
+  callPlace,
   clearOfNames,
   nameBoxes,
   overlaps,
+  remarkPlace,
   type SizedLabel,
 } from '../../src/ui/labels';
 const label = (id: string, x: number, y: number, priority = 0): SizedLabel => ({
@@ -97,4 +99,44 @@ it('lifts an overhead word clear of the names it would be written across', () =>
   expect(clearOfNames(word, [remark, table])).toBe(266);
   // A short word beside the name is left alone where the long one was moved.
   expect(clearOfNames({ text: 'Baa!', x: 330, y: 300 }, [table])).toBe(300);
+});
+
+it('writes an animal’s call clear of the panels, or not at all from behind one', () => {
+  const chat = { left: 0, right: 520, top: 740, bottom: 900 };
+  const place = (x: number, y: number, names: (typeof chat)[] = []) =>
+    callPlace({ text: 'Woof!', x, y }, names, [chat], 1440);
+  // In the open it stands over the animal's head.
+  expect(place(700, 800)).toEqual({ x: 700, y: 800 });
+  // Partly under the chatbox's edge, it steps out to be read whole.
+  expect(place(530, 800)).toEqual({ x: 543.5, y: 800 });
+  // The dog is behind the chatbox: its bark is not written off to one side of it.
+  expect(place(300, 800)).toBeNull();
+  // Nor is a sliver left showing over the top edge.
+  expect(place(300, 745)).toBeNull();
+  // At the screen's edge the word stays whole while the animal is there to be seen.
+  expect(place(1435, 300)).toEqual({ x: 1416.5, y: 300 });
+  expect(place(1500, 300)).toBeNull();
+  // Stepping aside, it still keeps off a name.
+  const name = { left: 530, right: 600, top: 790, bottom: 806 };
+  expect(place(530, 800, [name])).toEqual({ x: 543.5, y: 788 });
+});
+
+it('keeps a remark off names that stay where they are', () => {
+  // A phone's names do not move, so "My sandals have seen better days." keeps off them itself.
+  const size = { width: 212, height: 12 };
+  const place = (names: { left: number; right: number; top: number; bottom: number }[]) =>
+    remarkPlace(262, 488, size, names, [], 390);
+  expect(place([])).toEqual({ x: 262, y: 488 });
+  // A marker under its first letters: it steps along, still over the one who says it.
+  const tamar = { left: 128, right: 164, top: 460, bottom: 496 };
+  expect(place([tamar])).toEqual({ x: 276, y: 488 });
+  // No room to step aside before the screen's edge: it is lifted just over the name instead.
+  const nearer = { left: 142, right: 178, top: 460, bottom: 496 };
+  expect(place([nearer])).toEqual({ x: 262, y: 455 });
+  // Another name close above leaves it only a narrow gap, and it takes that.
+  const gap = { left: 200, right: 300, top: 400, bottom: 446 };
+  expect(place([nearer, gap])).toEqual({ x: 262, y: 459 });
+  // Hemmed in above as well, it keeps its place rather than wander off from its speaker.
+  const above = { left: 200, right: 300, top: 400, bottom: 458 };
+  expect(place([nearer, above])).toEqual({ x: 262, y: 488 });
 });

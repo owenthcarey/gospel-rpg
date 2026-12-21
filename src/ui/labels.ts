@@ -255,3 +255,66 @@ export function clearOfNames(
   }
   return y;
 }
+
+/**
+ * Where an animal's call or a greeted neighbor's answer is written, or null for nowhere. It is
+ * lifted clear of the names and steps aside from a panel as a remark does, but only while it
+ * still stands over whoever makes it: a word from behind the chatbox is left unwritten rather
+ * than showing as a sliver at its edge, or away from an animal nobody can see.
+ */
+export function callPlace(
+  word: { text: string; x: number; y: number },
+  names: readonly LabelBox[],
+  reserved: readonly LabelBox[],
+  width: number,
+  letter = 7,
+  line = 14,
+  gap = 6,
+): { x: number; y: number } | null {
+  const size = { width: word.text.length * letter, height: line };
+  const half = size.width / 2;
+  const x = sidestep(word.x, word.y, size, reserved, width, gap);
+  if (Math.abs(x - word.x) > half + gap) return null;
+  const y = clearOfNames({ ...word, x }, names, letter, line);
+  const box = { left: x - half, right: x + half, top: y - line, bottom: y };
+  return reserved.some((r) => overlaps(box, r)) ? null : { x, y };
+}
+
+/**
+ * Where a neighbor's remark goes among names that do not move for it, as a phone's do not. It
+ * steps aside from them as it does from the panels while it still reaches over its speaker, and
+ * failing that is lifted above them, no further than a few lines so it is still seen to be
+ * theirs. With neither to be had it keeps its place, clear of the panels.
+ */
+export function remarkPlace(
+  x: number,
+  foot: number,
+  size: { width: number; height: number },
+  names: readonly LabelBox[],
+  reserved: readonly LabelBox[],
+  width: number,
+): { x: number; y: number } {
+  const usual = { x: sidestep(x, foot, size, reserved, width), y: foot };
+  const clear = (at: { x: number; y: number }, of: readonly LabelBox[], room: number) =>
+    !of.some(
+      (r) =>
+        at.x - size.width / 2 < r.right + room &&
+        at.x + size.width / 2 > r.left - room &&
+        at.y - size.height < r.bottom + room &&
+        at.y > r.top - room,
+    );
+  if (clear(usual, names, 5)) return usual;
+  const all = [...reserved, ...names];
+  const aside = { x: sidestep(x, foot, size, all, width), y: foot };
+  if (Math.abs(aside.x - x) <= size.width / 2 && clear(aside, all, 5)) return aside;
+  // Its foot over each name in its way, nearest first: with the usual room about it, or, where
+  // that brings it against the next name up, with just enough that neither is written across.
+  for (const room of [5, 1]) {
+    const lifted = names
+      .map((name) => ({ x: usual.x, y: Math.min(foot, name.top - room) }))
+      .filter((at) => foot - at.y <= size.height * 4 && clear(at, all, room))
+      .sort((a, b) => b.y - a.y);
+    if (lifted[0]) return lifted[0];
+  }
+  return usual;
+}

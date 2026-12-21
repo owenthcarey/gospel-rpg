@@ -71,10 +71,10 @@ import {
   arrangeLabels,
   measureLabels,
   remarksCross,
-  sidestep,
+  remarkPlace,
   travelerClearance,
   type LabelBox,
-  clearOfNames,
+  callPlace,
   nameBoxes,
 } from './labels';
 import {
@@ -1253,7 +1253,15 @@ export class Interface {
         fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
       );
     let placed = arrange();
-    this.speakOverhead(placed, states, reserved);
+    // Names step clear of a remark under a mouse. A phone's stay put, so there the remark does.
+    const still = (id: string) =>
+      fine
+        ? []
+        : nameBoxes(
+            placed.filter((label) => label.id !== id),
+            sized,
+          );
+    this.speakOverhead(placed, states, reserved, still);
     // A remark is placed above its own name once the names have settled. One said for the
     // first time this frame has had no say in where the others stand, so they settle again
     // now rather than standing under it for a frame, which a slow device holds long enough to read.
@@ -1268,7 +1276,12 @@ export class Interface {
       node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
-    this.voiceAnimals(nameBoxes(placed, sized));
+    this.voiceAnimals(nameBoxes(placed, sized), () => [
+      ...hudBounds.filter(({ node }) => !node.matches('.bottom-center')).map(({ rect }) => rect),
+      ...this.footPieces(),
+      ...(noticeBounds ? [noticeBounds] : []),
+      ...(arrivalBounds ? [arrivalBounds] : []),
+    ]);
     const minimapPlayer = this.root.querySelector<SVGElement>('#minimap-player');
     const bounds = campaignLayout(this.currentState?.region ?? '')?.bounds ?? {
       min: -24,
@@ -1973,6 +1986,7 @@ export class Interface {
     placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     states: ReadonlyMap<string, LabelState>,
     reserved: readonly LabelBox[] = [],
+    still: (id: string) => readonly LabelBox[] = () => [],
   ): void {
     // Test doubles may build an interface without its constructor or overhead layer.
     if (!this.chatter || !this.overhead) return;
@@ -1994,12 +2008,14 @@ export class Interface {
         this.overheadNodes.delete(id);
         this.remarkBoxes.delete(id);
       }
-    this.placeRemarks(placed, reserved);
+    this.placeRemarks(placed, reserved, still);
   }
   /** Each remark stands just above its speaker's name, stepping aside from the panels. */
   private placeRemarks(
     placed: readonly { id: string; x: number; y: number; visible: boolean; below?: boolean }[],
     reserved: readonly LabelBox[],
+    /** The names a speaker's remark must itself keep off, where they do not move for it. */
+    still: (id: string) => readonly LabelBox[] = () => [],
   ): void {
     for (const line of this.remarkLines) {
       const label = placed.find(({ id }) => id === line.id);
@@ -2023,14 +2039,21 @@ export class Interface {
       // A name standing under the feet carries the remark beneath it, clear of the figure.
       const foot = label.below ? label.y + size.height + 2 : label.y - anchor.offsetHeight - 2;
       // A remark that would run under a panel steps aside to be read whole, as names do.
-      const x = sidestep(label.x, foot, size, reserved, this.root.clientWidth);
-      node.style.transform = `translate(${x}px,${foot}px) translate(-50%,-100%)`;
+      const { x, y } = remarkPlace(
+        label.x,
+        foot,
+        size,
+        still(line.id),
+        reserved,
+        this.root.clientWidth,
+      );
+      node.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
       if (label.visible)
         this.remarkBoxes.set(line.id, {
           left: x - size.width / 2,
           right: x + size.width / 2,
-          top: foot - size.height,
-          bottom: foot,
+          top: y - size.height,
+          bottom: y,
           owner: line.id,
         });
     }
@@ -2049,9 +2072,13 @@ export class Interface {
   /**
    * A sheep's "Baa!" over its head in yellow, as the classic games show it, and a greeted
    * neighbor's answer the same. Decorative. A word that would be written across a name or a
-   * remark is lifted clear of it.
+   * remark is lifted clear of it, and one that would run under a panel steps aside, or is left
+   * unwritten when whoever makes it is behind the panel too.
    */
-  private voiceAnimals(names: readonly LabelBox[] = []): void {
+  private voiceAnimals(
+    names: readonly LabelBox[] = [],
+    panels: () => readonly LabelBox[] = () => [],
+  ): void {
     if (!this.overhead || !this.callNodes) return;
     const lines = this.exploring ? this.animalCalls : [];
     const begun = begunCalls(this.voiced, lines);
@@ -2066,6 +2093,7 @@ export class Interface {
         node.remove();
         this.callNodes.delete(id);
       }
+    const reserved = lines.length ? panels() : [];
     for (const line of lines) {
       let node = this.callNodes.get(line.id);
       if (!node) {
@@ -2075,9 +2103,29 @@ export class Interface {
         this.callNodes.set(line.id, node);
       }
       if (node.textContent !== line.text) node.textContent = line.text;
-      const y = clearOfNames(line, [...names, ...this.remarkBoxes.values()]);
-      node.style.transform = `translate(${line.x}px,${y}px) translate(-50%,-100%)`;
+      const place = callPlace(
+        line,
+        [...names, ...this.remarkBoxes.values()],
+        reserved,
+        this.root.clientWidth,
+      );
+      node.hidden = !place;
+      if (place)
+        node.style.transform = `translate(${place.x}px,${place.y}px) translate(-50%,-100%)`;
     }
+  }
+  /**
+   * What is drawn in the column at the foot. The column itself reaches from the chatbox to the
+   * tabs with little in it, and an animal in plain sight there is still heard.
+   */
+  private footPieces(): LabelBox[] {
+    return [
+      ...this.root.querySelectorAll<HTMLElement>(
+        '#action-tray, #nearby-action, #travel-status, .control-hints',
+      ),
+    ]
+      .filter((node) => node.offsetHeight > 0)
+      .map((node) => node.getBoundingClientRect());
   }
   /** New memories and items, counted from the journey itself, rise as drops. */
   gains(memories: number, items: number): void {

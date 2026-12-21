@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Words overhead keep off panels, and off a phone's names · 2026-12-21
+
+- **Before:** an animal's call kept clear of names but not of the interface, so "Woof!" ran under
+  the chatbox and "Cluck." showed as a sliver above the route's guidance. A neighbor's remark kept
+  clear of the interface, and under a mouse the names step clear of the remark; a phone's names
+  stay where they stand, so there a remark was written across them.
+- **After:** a call steps aside from a panel while it still stands over the animal, and is left
+  unwritten when the animal is behind the panel; it is still heard. On a phone a remark steps
+  aside from the names, or is lifted just above them, and keeps its place if neither is to be had.
+- **Seen:** found by random play (seed 681 at 1440×900, seeds 682 and 684 on phones). Replaying
+  seed 681 no longer reports a call under a panel. Six saves were watched on a phone for 18
+  seconds each: remarks crossed a name in two on the old code and in none after.
+- **Test:** `tests/e2e/chat-say.spec.ts` "no overhead remark is written across a name" now runs on
+  the phone as well, where on the old code "My pouch, safe and dry again." crossed "Enter the
+  gathering house". `tests/unit/labels.test.ts` and `tests/unit/animal-voices.test.ts` cover the
+  calls.
+
 ## A name in the world keeps clear of the classic tabs · 2026-12-21
 
 - **Before:** the classic frame draws its tabs in the corner below the world, from a top bar

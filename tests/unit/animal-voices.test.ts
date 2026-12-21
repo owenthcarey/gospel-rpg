@@ -243,6 +243,14 @@ describe('A word is given voice once, as it goes up', () => {
       ui.animalCalls = [{ ...call, key: '1 turn 5' }];
       ui.voiceAnimals();
       expect(sounded).toHaveLength(2);
+      // From behind the chatbox it is still heard, but not written across the box's edge.
+      const written = ui.callNodes.get(call.id);
+      expect(written.hidden).toBe(false);
+      ui.voiceAnimals([], () => [{ left: 0, right: 520, top: 200, bottom: 400 }]);
+      expect(written.hidden).toBe(true);
+      ui.voiceAnimals();
+      expect(written.hidden).toBe(false);
+      expect(sounded).toHaveLength(2);
     } finally {
       Object.assign(globalThis, { document: real });
     }
