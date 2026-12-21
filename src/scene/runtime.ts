@@ -58,10 +58,18 @@ export class GameRuntime {
     private canvas: HTMLCanvasElement,
     private callbacks: WorldCallbacks,
   ) {
+    // The world keeps its place in the page's own order of keyboard stops. Left to itself the
+    // engine gives the canvas a tab index of 1 at every move of the pointer, which ranks it
+    // ahead of everything else on the page.
     this.engine = new Engine(
       canvas,
       true,
-      { stencil: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' },
+      {
+        stencil: true,
+        preserveDrawingBuffer: false,
+        powerPreference: 'high-performance',
+        canvasTabIndex: 0,
+      },
       false,
     );
     if (this.engine.webGLVersion < 2) {

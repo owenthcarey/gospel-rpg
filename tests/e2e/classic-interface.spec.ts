@@ -987,3 +987,29 @@ test('a full chat log is no keyboard stop', async ({ page }, info) => {
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('#game-canvas')).toBeFocused();
 });
+
+/**
+ * The 3D engine gave the world's canvas a tab index of 1 at every move of the pointer, which
+ * ranks a keyboard stop ahead of the whole page's own order.
+ */
+test('the world keeps its place in the order of keyboard stops', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  const canvas = page.locator('#game-canvas');
+  const box = (await canvas.boundingBox())!;
+  for (const [x, y] of [
+    [0.5, 0.5],
+    [0.4, 0.6],
+    [0.6, 0.4],
+  ] as const)
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+  await expect(canvas).toHaveAttribute('tabindex', '0');
+  expect(
+    await page.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>('[tabindex]')].filter((n) => n.tabIndex > 0)
+          .length,
+    ),
+  ).toBe(0);
+});

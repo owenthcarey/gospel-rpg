@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The world keeps its place in the order of keyboard stops · 2026-12-20
+
+- **Before:** the page gives the world's canvas a tab index of 0, but the 3D engine reset it to
+  1 at every move of the pointer, and a positive tab index ranks a keyboard stop ahead of the
+  whole page's own order.
+- **After:** the engine is told to keep the canvas at 0, so it holds its place in the order the
+  page sets out.
+- **Seen:** found by an audit of names, references and keyboard stops in the world, every side
+  tab and window, a story's dialogue and the Choose Option menu, on three saves at 1440×900
+  and 390×844. After the change no element on the page has a positive tab index.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "the world keeps its place in the order of
+  keyboard stops" (both projects) moves the pointer over the world. On the old code the canvas
+  read 1.
+
 ## A story's lone answer keeps no blank number column · 2026-12-20
 
 - **Before:** a story's lone answer, such as "Return to the path", has no key number before it,
