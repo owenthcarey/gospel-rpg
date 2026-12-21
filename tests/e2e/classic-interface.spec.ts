@@ -1013,3 +1013,34 @@ test('the world keeps its place in the order of keyboard stops', async ({ page }
     ),
   ).toBe(0);
 });
+
+/**
+ * The classic frame draws its tabs in the corner below the world, from a bar that has no box of
+ * its own, and the names in the world were not kept clear of them: a story's target near the
+ * corner stood under the stones.
+ */
+test('a name in the world keeps clear of the classic tabs', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'The classic frame needs a fine pointer');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, { ...state, position: { x: -1, z: 0 } });
+  await dismiss(page);
+  await settled(page);
+  const target = page.locator('#world-labels .world-label.quest-target');
+  await expect(target).toContainText('Working landing');
+  await expect
+    .poll(() =>
+      target.evaluate((label) => {
+        const r = label.getBoundingClientRect();
+        const crossed = [...document.querySelectorAll('.toolbar button')].some((tab) => {
+          const t = tab.getBoundingClientRect();
+          return r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top;
+        });
+        // In sight in the corner, above the stones rather than under them.
+        return { shown: r.width > 0 && r.right > 1000 && r.bottom > 700, crossed };
+      }),
+    )
+    .toEqual({ shown: true, crossed: false });
+});

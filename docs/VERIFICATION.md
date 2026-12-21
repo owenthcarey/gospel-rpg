@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A name in the world keeps clear of the classic tabs · 2026-12-21
+
+- **Before:** the classic frame draws its tabs in the corner below the world, from a top bar
+  that has no box of its own. Names in the world are kept clear of the HUD pieces measured each
+  frame, and the bar measured as nothing, so a name could stand under the tab stones: at
+  1440×900 by the landing, the story's target "Working landing" and its arrow stood across the
+  journal and satchel tabs.
+- **After:** the tabs are measured on their own, and a name near the corner stands above them.
+- **Seen:** found by a new check in random play that names keep apart from each other and from
+  the HUD (seeds 641, 651 and 653 at 1280×720 and 1440×900). After the change the target's name
+  and arrow stand above the tabs; phones, whose tabs sit in the top bar, are unchanged.
+- **Test:** `tests/e2e/classic-interface.spec.ts` "a name in the world keeps clear of the classic
+  tabs" (desktop). On the old code the name crossed the tabs.
+
 ## What is within reach keeps below a closed story card on a phone · 2026-12-21
 
 - **Before:** an opened story card gives way to the column at the foot of a phone's screen, but

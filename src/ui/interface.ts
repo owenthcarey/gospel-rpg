@@ -535,9 +535,11 @@ export class Interface {
     this.toastNode.addEventListener('animationend', this.onPausedNoticeLayout);
     this.toastNode.addEventListener('click', this.onNoticeClick);
     this.toastNode.addEventListener('mousedown', this.onNoticePress);
+    // The tabs count on their own: the classic frame draws them in the corner below the world
+    // while the bar that holds them has no box, and names there stood under their stones.
     this.hudReservations = [
       ...this.hud.querySelectorAll<HTMLElement>(
-        '.topbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.traveler-card',
+        '.topbar,.toolbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.traveler-card',
       ),
     ].map((node) => ({
       node,
