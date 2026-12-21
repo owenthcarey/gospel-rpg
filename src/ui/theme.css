@@ -2300,6 +2300,7 @@
   :root .travel-status span {
     grid-column: 1 / -1;
     min-width: 0;
+    padding-inline: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2326,9 +2327,10 @@
   }
 }
 @media (min-width: 700px) and (max-height: 420px) {
+  /* Five 44px buttons, the 2px between them and the frame's own edge. */
   :root .minimap-wrap,
   :root .camera-controls {
-    width: 228px;
+    width: 236px;
   }
   :root .camera-controls {
     grid-template-columns: repeat(5, 44px);

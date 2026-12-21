@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The camera's frame holds all its buttons · 2026-12-21
+
+- **Before:** a phone held sideways puts the five camera buttons in one row, which needs 236px,
+  in a frame of 228px: the last button, zoom out, stood 4px past the frame's right edge. The
+  route's words in the same view began against their box's edge.
+- **After:** the frame is as wide as its row, and the words are set in a little.
+- **Seen:** found by eye in a landscape shot from random play (seed 727). Measured at 844×390,
+  915×412 and 740×360: the row stands 4px within its frame on either side.
+- **Test:** `tests/e2e/camera-disclosure.spec.ts` "the camera’s frame holds all its buttons" (both
+  projects). On the old code it failed at 844×390.
+
 ## A saved route's two answers stand together · 2026-12-21
 
 - **Before:** the box that offers a saved route put "Resume route" beside its words and let
