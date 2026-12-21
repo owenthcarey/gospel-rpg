@@ -113,6 +113,8 @@ export function galileeContext(
   };
 }
 export function galileeSummary(s: GameState, filter: JournalFilter): string {
+  // A journal filtered to another story shows no empty, named section of Galilee's.
+  if (filter !== 'all' && filter !== 'spring' && filter !== 'shelter') return '';
   return `<section class="campaign-stories" aria-label="Living Galilee stories">${(
     ['spring', 'shelter'] as const
   )

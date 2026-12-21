@@ -279,3 +279,40 @@ test('a story filter pressed part-way down the journal stays under the pointer',
   await journal.locator('[data-action="journal-category"][data-value="people"]').first().click();
   await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBe(0);
 });
+
+/**
+ * The road's and Galilee's story sections were drawn for every story the journal was filtered
+ * to, empty for any other, and their margins stood as a blank band before Recent memories.
+ */
+test('a journal filtered to one story leaves out the sections of others', async ({ page }) => {
+  await page.setViewportSize({ width: 414, height: 736 });
+  const save = JSON.parse(
+    await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8'),
+  );
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page
+    .locator('#overlay .journal-categories [data-action="journal-category"][data-value="stories"]')
+    .click();
+  const filter = page.locator('[data-journal-filter]');
+  await expect(filter).toBeVisible();
+  const values = await filter
+    .locator('option')
+    .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+  expect(values).toContain('home');
+  for (const value of values) {
+    await filter.selectOption(value);
+    await expect(filter).toHaveValue(value);
+    // No named section stands empty, and none leaves its margins as a gap.
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('#overlay .panel-body section')]
+          .filter((section) => !section.children.length)
+          .map((section) => section.getAttribute('aria-label') ?? section.className),
+      ),
+      value,
+    ).toEqual([]);
+  }
+});

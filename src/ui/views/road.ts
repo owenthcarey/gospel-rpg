@@ -50,6 +50,8 @@ export function companyOverview(s: GameState, withNeri = false): string {
   return `<section class="company-overview" aria-label="Company on the road"><h3>Neri · ${esc(regions[c.region].title)}</h3><p>${c.stage === 'complete' ? 'You reached Nain together. Neri rests beside the courtyard bench.' : 'Neri waits when you stop, leave the region, or go too far ahead. A doorway brings him with you only after you have reached its meeting point together.'}</p>${withNeri ? '' : button('Find Neri', 'travel', 'neri')}${meeting ? button('Walk to the next meeting place', 'travel', 'neri-meeting') : ''}${c.route ? `<ol class="company-route">${COMPANY_PATHS[c.route].map((p, i) => `<li class="${i < c.step ? 'done' : i === c.step ? 'current' : ''}" ${i === c.step ? 'aria-current="step"' : ''}><strong>${esc(p.name)}</strong><span>${esc(regions[p.region].title)} · ${i < c.step ? 'Reached together' : esc(p.description)}</span></li>`).join('')}</ol>` : '<p>Choose the shaded way or the open terraces with Neri at the farm.</p>'}</section>`;
 }
 export function roadSummary(s: GameState, filter: JournalFilter): string {
+  // A journal filtered to another story shows no empty, named section of the road's.
+  if (!roadChapters.some((id) => filter === 'all' || filter === id)) return '';
   return `<section class="campaign-stories road-stories" aria-label="Beyond Capernaum">${roadChapters
     .filter((id) => filter === 'all' || filter === id)
     .map((id) => {
