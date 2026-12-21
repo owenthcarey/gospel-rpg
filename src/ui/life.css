@@ -244,7 +244,7 @@
 @media (max-width: 700px) {
   .action-tray {
     width: min(360px, calc(100vw - 145px));
-    max-height: 30dvh;
+    max-height: min(30dvh, var(--tray-room, 30dvh));
     overflow-y: auto;
   }
   .action-tray > .eyebrow {
@@ -260,7 +260,7 @@
 @media (max-height: 540px) {
   .action-tray {
     width: min(280px, 33vw);
-    max-height: 31dvh;
+    max-height: min(31dvh, var(--tray-room, 31dvh));
     overflow-y: auto;
     padding: 6px;
   }

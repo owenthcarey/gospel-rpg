@@ -1170,6 +1170,7 @@ export class Interface {
         button.innerHTML = `<kbd data-key="KeyE" aria-hidden="true">${esc(keyCap('KeyE'))}</kbd> <span class="nearby-text">${interactionVerb(person.kind, name, person.verb).replace('-', ' ')} <span class="nearby-name ${person.kind === 'person' ? 'is-person' : 'is-object'}">${esc(menuName(name))}</span></span> ${icon('arrow')}`;
       }
     }
+    this.fitTray();
     const height = this.root.clientHeight;
     // Notice clearance and world names share the same current HUD measurements.
     const hudBounds = this.hudReservations
@@ -1528,6 +1529,32 @@ export class Interface {
   private holdQuestPlace(place: number): void {
     this.quest.scrollTop = place;
     this.questPlace = Math.abs(this.quest.scrollTop - place) > 1 ? place : undefined;
+  }
+  /**
+   * What is within reach keeps below a closed story card. An opened card gives way to the
+   * column at the foot, but a closed one is short by design and keeps its lines; on a phone a
+   * long objective left it tall, and a full tray rose over its last row. The tray takes the
+   * room left beneath the card and scrolls, as it already does past its own cap.
+   */
+  private fitTray(): void {
+    const tray = this.root.querySelector<HTMLElement>('#action-tray');
+    if (!tray) return;
+    let room = '';
+    if (
+      !tray.hidden &&
+      tray.offsetHeight > 0 &&
+      this.quest.offsetHeight > 0 &&
+      !this.quest.classList.contains('objective-expanded')
+    ) {
+      const card = this.quest.getBoundingClientRect(),
+        rect = tray.getBoundingClientRect();
+      if (card.left < rect.right && card.right > rect.left && card.bottom < rect.bottom)
+        room = Math.max(64, Math.floor(rect.bottom - card.bottom - 8)) + 'px';
+    }
+    if (tray.style.getPropertyValue('--tray-room') !== room) {
+      if (room) tray.style.setProperty('--tray-room', room);
+      else tray.style.removeProperty('--tray-room');
+    }
   }
   private reserveQuestNoticeSpace(quest?: DOMRect, notice?: DOMRect, foot?: DOMRect): void {
     const chosen = this.pendingQuestReveal;

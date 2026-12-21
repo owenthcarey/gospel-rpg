@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is within reach keeps below a closed story card on a phone · 2026-12-21
+
+- **Before:** an opened story card gives way to the column at the foot of a phone's screen, but
+  a closed one keeps its lines. With one of Tamar's markers found, its objective ran to three
+  lines, and at 414×736 a full tray of what is within reach, with Leah's nearby action and a
+  saved route under it, rose 23px over the card's last row, "Choose a story" and "Show steps"
+  under the tray.
+- **After:** the tray takes the room left beneath a closed card and scrolls, as it already does
+  past its own cap.
+- **Seen:** found by random play at 414×736 (seed 582). After the change the tray's top stands
+  8px below the card and its third action shows at the scroll edge; replaying the seed no
+  longer reports the overlap.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "what is within reach keeps below a closed story
+  card on a phone" (both projects). On the old code the tray's top stood above the card's foot.
+
 ## A journal filtered to one story leaves out the sections of others · 2026-12-20
 
 - **Before:** the road's and Living Galilee's story sections were drawn whatever story the

@@ -267,3 +267,56 @@ test('a story’s opened steps give way to what is within reach on a phone', asy
   // The card stops short of the column, its 12px margin kept, rather than under it.
   expect(worstSeen).toBeLessThanOrEqual(-12);
 });
+
+/**
+ * A closed story card keeps its lines, and on a phone a long objective leaves it tall. A full
+ * tray of what is within reach rose over its last row, "Choose a story" and "Show steps" under
+ * it; the tray keeps below the card and scrolls.
+ */
+test('what is within reach keeps below a closed story card on a phone', async ({ page }) => {
+  const saved = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8')),
+  );
+  // One of Tamar's markers found leaves the card's objective three lines long, and a saved
+  // route and Leah's nearby action stand under the tray.
+  const state = {
+    ...saved.state,
+    region: 'roadside-farm' as const,
+    position: { x: -4, z: -1 },
+    tracking: 'trail' as const,
+    road: {
+      ...saved.state.road,
+      trail: {
+        ...saved.state.road.trail,
+        stage: 'exploring' as const,
+        evidence: ['spring' as const],
+      },
+    },
+    journal: [...saved.state.journal, 'trail-invitation', 'trail-evidence-spring'],
+    connection: { ...saved.state.connection, route: { target: 'rest-supplies' } },
+  };
+  await page.setViewportSize({ width: 414, height: 736 });
+  await ready(page, state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+  await expect(page.locator('#action-tray')).toContainText('Carry the water');
+  await expect(page.locator('#nearby-action')).toContainText('Leah');
+  await expect(page.locator('#travel-status [data-action="route-resume"]')).toBeVisible();
+  await expect(page.locator('.quest-card')).toContainText('One marker found');
+  await expect(page.locator('.quest-card')).not.toHaveClass(/objective-expanded/);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+        const tray = document.querySelector<HTMLElement>('#action-tray')!;
+        const rect = tray.getBoundingClientRect();
+        return {
+          clear: rect.top >= card.bottom,
+          // The list still offers each of its actions, by scrolling where it must.
+          reaches: tray.scrollHeight > 0 && rect.height >= 64,
+        };
+      }),
+    )
+    .toEqual({ clear: true, reaches: true });
+});
