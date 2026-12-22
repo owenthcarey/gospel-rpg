@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A name is set at its own person's feet before it hangs over another · 2026-12-21
+
+- **Before:** on a desktop, with the traveler standing just behind someone, that person's name
+  stepped up off the traveler and came to rest over the traveler's head, as if it were theirs.
+- **After:** the name goes under its own person's feet first, and takes the air above only where
+  there is no room there. Phones are unchanged.
+- **Seen:** found by eye in the last frame of a random run (seed 749, "Tamar" at 1024×600). Five
+  saves at 1440×900 were turned through 34 views each with the rule off and on: names moved in 4
+  of the 170 views, Leah's each time, and none was lost. Beside Tamar at 1024×600 her name moved
+  from over the traveler's head to under her feet in three of four places tried; in the fourth it
+  already stood clear.
+- **Test:** `tests/e2e/labels.spec.ts` "a name is set at its own person’s feet, not over the
+  traveler behind them" (desktop), which failed on the old code, and a unit test in
+  `tests/unit/traveler-label-clearance.test.ts`.
+
 ## Large reading reaches an empty satchel and the journey map's note · 2026-12-21
 
 - **Before:** with Reading size set to Large, the desktop's satchel tab kept "Your satchel is

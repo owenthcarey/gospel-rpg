@@ -152,8 +152,13 @@ export function arrangeLabels(
         kept = label.focused ? [] : lines,
         preferred = [...body, ...(label.focused ? [...preferClear, ...lines] : preferClear)];
       const others = figures.filter(({ owner }) => owner !== label.id);
+      // Over the head of someone standing behind them, a person's name reads as that other's.
+      // The air above such a figure is kept from it too, which leaves the ground at their feet.
+      const clear = [...preferred, ...others],
+        apart = clear.map((r) => (r.top < label.y && !body.includes(r) ? { ...r, top: 0 } : r));
       // Each time giving up the least of what is asked for: the figures, then the rest.
       const asks = [
+        ...(body.length ? [[...kept, ...apart]] : []),
         ...(others.length ? [[...kept, ...preferred, ...others]] : []),
         ...(preferred.length ? [[...kept, ...preferred]] : []),
         kept,

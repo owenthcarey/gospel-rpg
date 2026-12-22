@@ -225,3 +225,30 @@ it('names a place beside the neighbor who stands there, not across them', () => 
   // Her own name is not kept off her by this: arrangeLabels already sees to that itself.
   expect(arrange([leah], [], { ...place, id: 'leah' })).toMatchObject({ x: 768, y: 470 });
 });
+
+it('sets a name at its own person’s feet before it hangs over someone behind them', () => {
+  const tamar: SizedLabel = {
+    id: 'tamar',
+    x: 546,
+    y: 335,
+    feet: 383,
+    width: 36,
+    height: 16,
+    visible: true,
+    priority: 0,
+  };
+  const behind = [{ left: 540, right: 558, top: 319, bottom: 358 }];
+  const at = (
+    preferClear: Parameters<typeof arrangeLabels>[4],
+    reserved: Parameters<typeof arrangeLabels>[1] = [],
+  ) => arrangeLabels([tamar], reserved, 1024, 600, preferClear)[0]!;
+  expect(at([])).toMatchObject({ x: 546, y: 335, visible: true });
+  // Under her feet, pointing up at her, not in the free air over the other's head.
+  expect(at(behind)).toMatchObject({ y: 383 + 6 + 16, below: true, visible: true });
+  // With a panel at her feet the air above is still better than no name.
+  const above = at(behind, [{ left: 400, right: 700, top: 384, bottom: 600 }]);
+  expect(above.visible).toBe(true);
+  expect(above.y).toBeLessThan(319);
+  // Someone in front of her, whose head is lower than her name, does not move it.
+  expect(at([{ left: 540, right: 558, top: 350, bottom: 400 }])).toMatchObject({ y: 335 });
+});

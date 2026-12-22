@@ -313,3 +313,35 @@ test('a place is named beside the neighbor who stands there', async ({ page, isM
     })
     .toBe(false);
 });
+
+/** Stepping up off the traveler, "Tamar" came to rest over the traveler's head, as if theirs. */
+test('a name is set at its own person’s feet, not over the traveler behind them', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone keeps its names where they stand');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8'));
+  const state = parseSave(saved).state;
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await ready(page, { ...state, position: { ...state.position, x: -2.2, z: -5.8 } });
+  await dismiss(page);
+  await settled(page);
+  const tamar = page.locator('.world-label', { hasText: 'Tamar' });
+  await expect(tamar).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [x, , feet] = (
+        await page.evaluate(
+          () => document.querySelector<HTMLElement>('[data-traveler]')!.dataset.traveler!,
+        )
+      )
+        .split(' ')
+        .map(Number);
+      const name = (await tamar.boundingBox())!;
+      return {
+        overlapping: name.x < x! && name.x + name.width > x!,
+        beneath: name.y > feet!,
+      };
+    })
+    .toEqual({ overlapping: true, beneath: true });
+});
