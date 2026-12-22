@@ -191,9 +191,9 @@
   line-height: 1.45;
 }
 :root .opportunity .opportunity-place .icon {
-  width: 14px;
-  height: 14px;
-  flex-basis: 14px;
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
 }
 :root .opportunity .story-actions {
   display: flex;

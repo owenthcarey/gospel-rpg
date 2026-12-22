@@ -70,9 +70,9 @@
   line-height: 1.45;
 }
 .episode-objectives .icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 .episode-objectives .done {
   color: #6c735b;
@@ -318,22 +318,9 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  list-style: none;
-}
-.scene-observation summary::-webkit-details-marker {
-  display: none;
 }
 .scene-observation summary::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
-  transform: rotate(-45deg);
-  transition: transform var(--dur) var(--ease-out);
-}
-.scene-observation[open] summary::before {
-  transform: rotate(45deg);
+  color: var(--accent);
 }
 .scene-observation p {
   padding: 0 14px 12px;
@@ -420,6 +407,7 @@
 }
 .source-link .icon {
   width: 16px;
+  height: 16px;
 }
 .summary-account {
   margin: 22px 0;

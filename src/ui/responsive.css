@@ -253,7 +253,8 @@
     padding: 9px;
   }
   :root .toolbar .icon {
-    width: 18px;
+    width: 16px;
+    height: 16px;
   }
   :root .toolbar-divider {
     margin: 0 2px;
@@ -299,7 +300,8 @@
     gap: 6px;
   }
   :root .quest-track .icon {
-    width: 14px;
+    width: 16px;
+    height: 16px;
   }
   :root .quest-reference {
     font-size: 12px;
@@ -311,7 +313,8 @@
     gap: 5px;
   }
   :root .time-of-day .icon {
-    width: 15px;
+    width: 16px;
+    height: 16px;
   }
   :root .traveler-card {
     display: none;

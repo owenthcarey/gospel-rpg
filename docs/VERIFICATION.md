@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The icons are bitmaps, as the lettering is · 2026-12-22
+
+- **Before:** every icon was a thin line drawing on a 24-unit grid, shown at ten sizes from 10 to
+  44px, so at 1x its strokes were soft gray beside the solid lettering. The fold marks and the
+  audio setting's tick were turned corners of a box, or the browser's own smooth triangle, and as
+  soft. The title's closing note and its rule stood left of the middle of their box.
+- **After:** 55 icons are drawn anew by hand as sixteen cells a side and shown at 16, 32 or 48px.
+  The pixel face has marks of its own for a closed and an open fold, a tick and a note, and the
+  narrow space a clock sets before AM and PM. The title's note stands in the middle.
+- **Seen:** the title, story card, steps, journal, satchel, map, settings, messages, help,
+  conversation and a work panel at 1440×900, and the steps, satchel and work panel at 390×844. A
+  sweep of the title, stories, works and scenes listed every icon shown: all were 16, 32 or 48px.
+  The rebuilt faces' existing letters are identical, outline and width.
+- **Test:** `tests/e2e/pixel-icons.spec.ts`, both cases, failed on the old code. The unit test
+  "draw every icon as a bitmap of whole cells on one 16 px grid" replaces the one for the lines.
+
 ## The pixel face is drawn without smoothing · 2026-12-21
 
 - **Before:** a centered line of an odd width starts on half a pixel, and on a 1x Mac screen the

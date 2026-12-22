@@ -20,10 +20,6 @@
 :root select {
   border-radius: 1px;
 }
-:root .icon {
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
 :root .world-vignette {
   background: none;
 }
@@ -226,8 +222,10 @@
 }
 :root .step-mark .icon {
   transform: none;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
+  /* The box holds 9px; the small tick sits in the middle of its larger grid. */
+  margin: -3px -4px -4px -3px;
 }
 :root .current .step-mark {
   background: #e4be55;
@@ -279,16 +277,33 @@
 :root .quest-card .objective-toggle {
   gap: 7px;
 }
+/* Every fold wears the face's own mark in place of the browser's, a smooth triangle at any size. */
+:root #ui summary {
+  list-style: none;
+}
+:root #ui summary::-webkit-details-marker {
+  display: none;
+}
+:root #ui summary::before {
+  content: '▸';
+  content: '▸' / '';
+  display: inline-block;
+  width: 1em;
+  font-family: var(--font-sans);
+}
+:root #ui details[open] > summary::before {
+  content: '▾';
+  content: '▾' / '';
+}
+/* The face's own marks: a corner of a box, turned, was soft at 1x. The second line of each keeps
+   the mark from being read out; the button already says whether it is open. */
 .quest-card .objective-toggle::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg);
+  content: '▾';
+  content: '▾' / '';
 }
 .quest-card .objective-toggle[aria-expanded='true']::after {
-  transform: rotate(-135deg);
+  content: '▴';
+  content: '▴' / '';
 }
 :root .quest-reference {
   font-family: var(--font-sans);
@@ -961,9 +976,8 @@
   margin-bottom: 11px;
 }
 :root .item-art .icon {
-  width: 40px;
-  height: 40px;
-  stroke-width: 1.6;
+  width: 48px;
+  height: 48px;
   filter: drop-shadow(1px 2px #302010);
 }
 :root .setting-row {
@@ -991,24 +1005,24 @@
   box-shadow: var(--bevel-sunken);
 }
 :root .setting-row input[type='checkbox']::before {
+  content: '✓';
+  content: '✓' / '';
   display: none;
-  top: 4px;
-  left: 7px;
-  width: 7px;
-  height: 12px;
-  border-radius: 0;
-  border: solid #ffe07a;
-  border-width: 0 3px 3px 0;
+  top: -1px;
+  left: 5px;
+  width: auto;
+  height: auto;
+  font: 24px/26px var(--font-sans);
+  color: #ffe07a;
   background: none;
   box-shadow: none;
-  transform: rotate(45deg);
 }
 :root .setting-row input[type='checkbox']:checked {
   background: #55472d;
 }
 :root .setting-row input[type='checkbox']:checked::before {
   display: block;
-  transform: rotate(45deg);
+  transform: none;
 }
 /* A volume is a sunken groove with a small stone knob. Each engine's parts get their own rule:
    a list naming the other engine's pseudo-element is dropped whole. */

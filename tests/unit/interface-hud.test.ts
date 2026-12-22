@@ -178,12 +178,23 @@ describe('cold open progression', () => {
 });
 
 describe('icons and mark', () => {
-  it('draw every icon on one 24 px, 1.6 stroke grid, hidden from assistive technology', () => {
+  it('draw every icon as a bitmap of whole cells on one 16 px grid, hidden from assistive technology', () => {
     for (const name of iconNames) {
       const svg = icon(name);
-      expect(svg).toContain('viewBox="0 0 24 24"');
-      expect(svg).toContain('stroke-width="1.6"');
+      expect(svg).toContain('viewBox="0 0 16 16"');
+      expect(svg).toContain('shape-rendering="crispEdges"');
+      expect(svg).not.toContain('stroke');
       expect(svg).toContain('aria-hidden="true"');
+      const paths = [...svg.matchAll(/ d="([^"]*)"/g)].map(([, d]) => d!);
+      expect(paths.length, name).toBeGreaterThan(0);
+      for (const d of paths) expect(d, name).toMatch(/^(M\d+ \d+h\d+v1h-\d+z)+$/);
+      const cells = paths
+        .flatMap((d) => [...d.matchAll(/M(\d+) (\d+)h(\d+)/g)])
+        .map(([, x, y, run]) => ({ right: Number(x) + Number(run), y: Number(y) }));
+      for (const { right, y } of cells) {
+        expect(right, name).toBeLessThanOrEqual(16);
+        expect(y, name).toBeLessThan(16);
+      }
     }
     expect(icon('not-an-icon')).toBe(icon('leaf'));
   });

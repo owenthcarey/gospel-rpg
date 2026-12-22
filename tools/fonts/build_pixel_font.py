@@ -153,6 +153,13 @@ glyph('←', 6, '..#.... .##.... ####### .##.... ..#....')
 glyph('→', 6, '....#.. ....##. ####### ....##. ....#..')
 glyph('↑', 8, '..#.. .###. #.#.# ..#.. ..#.. ..#.. ..#.. ..#..')
 glyph('↓', 8, '..#.. ..#.. ..#.. ..#.. ..#.. #.#.# .###. ..#..')
+# Marks: a closed and an open fold (the browser's own marks for a disclosure), a shut one, a tick
+# and the note beside the tune that is playing.
+glyph('▸', 7, '#... ##.. ###. #### ###. ##.. #...')
+glyph('▾', 5, '####### .#####. ..###.. ...#...')
+glyph('▴', 5, '...#... ..###.. .#####. #######')
+glyph('✓', 7, '......# .....## #...##. ##.##.. .###... ..#....')
+glyph('♪', CAP, '...#.. ...##. ...#.# ...#.# ...#.. .###.. ####.. ####.. .##...')
 
 # Emboldening inks each pixel's right neighbour, which closes a one-pixel gap between marks:
 # the ellipsis would become a bar and the double prime a block. These are drawn for the bold
@@ -163,6 +170,7 @@ BOLD = {
 }
 
 SPACE_ADVANCE = 4  # pixels, including spacing
+NARROW_ADVANCE = 3  # the unbreaking space a clock sets before AM and PM
 
 
 def bitmap(rows: str) -> list[str]:
@@ -206,8 +214,8 @@ def draw(lines: list[str], asc: int):
 
 
 def build(bold: bool) -> Path:
-    order = ['.notdef', 'space', 'nbspace']
-    cmap = {0x20: 'space', 0xA0: 'nbspace'}
+    order = ['.notdef', 'space', 'nbspace', 'narrowspace']
+    cmap = {0x20: 'space', 0xA0: 'nbspace', 0x202F: 'narrowspace'}
     glyphs = {}
     metrics = {}
     empty = TTGlyphPen(None).glyph()
@@ -218,6 +226,8 @@ def build(bold: bool) -> Path:
     for name in ('space', 'nbspace'):
         glyphs[name] = empty
         metrics[name] = (space, 0)
+    glyphs['narrowspace'] = empty
+    metrics['narrowspace'] = (NARROW_ADVANCE * UNITS, 0)
     for chars, asc, rows in G.values():
         lines = bitmap(rows)
         if bold:

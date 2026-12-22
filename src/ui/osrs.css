@@ -80,8 +80,8 @@
     white-space: nowrap;
   }
   :root #ui .toolbar .icon {
-    width: 24px;
-    height: 24px;
+    width: 16px;
+    height: 16px;
     color: #e4cf95;
     filter: drop-shadow(1px 1px 0 #000);
   }
@@ -641,6 +641,7 @@
   }
   :root #ui .welcome-card .primary-button {
     justify-content: center;
+    gap: 10px;
     color: #fff;
     font-size: 18px;
     background: var(--stone-grain), linear-gradient(#5d4e39, #3f3426);
@@ -3682,6 +3683,10 @@
    fills line by line. */
 :root #ui .welcome-card > * {
   animation: none;
+}
+/* Each part narrower than the box stands in its middle: the closing note kept to the left. */
+:root #ui .welcome-card > :is(h1, .welcome-copy, .welcome-note) {
+  margin-inline: auto;
 }
 /* What a person says is there the moment the dialogue opens, as in the chat dialogue it copies;
    only a Gospel scene's captions keep their gentle rise. */

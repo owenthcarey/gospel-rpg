@@ -212,8 +212,8 @@ strong {
   font-weight: 700;
 }
 .icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   vertical-align: middle;
   flex-shrink: 0;
 }
@@ -464,7 +464,8 @@ kbd {
 }
 .location-diamond .icon {
   transform: rotate(-45deg);
-  width: 17px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 .toolbar {
@@ -499,7 +500,8 @@ kbd {
   transform: translateY(1px);
 }
 .toolbar .icon {
-  width: 19px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 .toolbar kbd {
@@ -530,8 +532,8 @@ kbd {
   border-color: var(--line-strong);
 }
 .icon-button .icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 .toolbar .icon-button {
   border-color: transparent;
@@ -568,8 +570,8 @@ kbd {
   color: var(--gold-300);
 }
 .quest-eyebrow .icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 .quest-diamond {
   display: inline-grid;
@@ -634,8 +636,8 @@ kbd {
   color: #b9cfa6;
 }
 .step-mark .icon {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   transform: rotate(-45deg);
 }
 .quest-steps li.done {
@@ -666,9 +668,11 @@ kbd {
 .quest-track > .icon:last-child {
   margin-left: auto;
   width: 16px;
+  height: 16px;
 }
 .quest-track > .icon:first-child {
-  width: 18px;
+  width: 16px;
+  height: 16px;
 }
 .quest-reference {
   font:
@@ -694,7 +698,8 @@ kbd {
 }
 .time-of-day .icon {
   color: var(--gold-300);
-  width: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 /* World labels: compact markers that open to a name when it matters. */
@@ -742,9 +747,8 @@ kbd {
   color: var(--gold-200);
 }
 .label-symbol .icon {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.8;
+  width: 16px;
+  height: 16px;
 }
 .world-label.place .label-symbol {
   width: 12px;
@@ -792,9 +796,8 @@ kbd {
 }
 .world-label.quest-target .label-symbol .icon {
   display: block;
-  width: 15px;
-  height: 15px;
-  stroke-width: 2;
+  width: 16px;
+  height: 16px;
 }
 .world-label.quest-target .label-name {
   border-color: rgba(236, 204, 130, 0.7);
@@ -853,8 +856,8 @@ kbd {
   box-shadow: inset 0 0 0 3px rgba(17, 27, 22, 0.8);
 }
 .traveler-seal .icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-200);
 }
 .traveler-card .eyebrow {
@@ -921,8 +924,8 @@ kbd {
   gap: 7px;
 }
 .control-hints .icon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 .control-hints button {
@@ -975,6 +978,7 @@ kbd {
 }
 .nearby-action .icon {
   width: 16px;
+  height: 16px;
 }
 /* A finger has no E key to press, nor Esc to close a window, nor the keys the controls list,
    nor W A S D for the hints beside the chat; a control named both ways reads as a tap or a
@@ -1088,8 +1092,8 @@ kbd {
   transform: scale(0.92);
 }
 .camera-controls .icon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 }
 .camera-controls span {
   width: 1px;
@@ -1134,8 +1138,8 @@ kbd {
   box-shadow: inset 0 0 0 1px rgba(224, 194, 131, 0.35);
 }
 .toast-icon .icon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 }
 .toast[data-kind='memory'] {
   border-left-color: #b9cfa6;
@@ -1284,7 +1288,8 @@ kbd {
   transform: translateY(1px);
 }
 .primary-button .icon {
-  width: 18px;
+  width: 16px;
+  height: 16px;
   transition: transform var(--dur) var(--ease-out);
 }
 .primary-button:hover .icon {
@@ -1303,8 +1308,8 @@ kbd {
   gap: 8px;
 }
 .welcome-meta .icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 /* Prose never leaves one word alone on its last line, and the title's short centred lines
@@ -1377,8 +1382,8 @@ kbd {
   animation: fade-in 1400ms 300ms var(--ease-soft) both;
 }
 .welcome-location > .icon {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 .welcome-location small {
@@ -1630,8 +1635,8 @@ kbd {
   margin-top: 8px;
 }
 .reference-tag .icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .content-note {
   font-size: 12px;
@@ -1660,8 +1665,8 @@ kbd {
   color: var(--accent);
 }
 .content-note .icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 /* Satchel */
@@ -1674,9 +1679,8 @@ kbd {
   margin-bottom: 14px;
 }
 .item-art .icon {
-  height: 52px;
-  width: 52px;
-  stroke-width: 1.1;
+  height: 48px;
+  width: 48px;
 }
 
 /* Map */
@@ -1726,8 +1730,8 @@ kbd {
   border-radius: 2px;
 }
 .large-map-north .icon {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   transform: rotate(-90deg);
   /* Rotated with the arrow: this falls down and right on screen. */
   filter: drop-shadow(-1px 1px 0 #000);
@@ -1775,6 +1779,7 @@ kbd {
 }
 .map-destinations button > .icon:last-child {
   width: 16px;
+  height: 16px;
   margin-left: auto;
   color: var(--fg-3);
   transition: transform var(--dur) var(--ease-out);
@@ -1872,6 +1877,7 @@ kbd {
 }
 .setting-row .icon {
   width: 16px;
+  height: 16px;
   margin-right: 4px;
 }
 .setting-row select,
@@ -2002,8 +2008,8 @@ kbd {
   transform: translateY(1px);
 }
 .secondary-button .icon {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   color: var(--accent);
 }
 .full-width {
@@ -2034,7 +2040,8 @@ kbd {
   background: rgba(255, 252, 243, 0.6);
 }
 .slot-icon .icon {
-  width: 17px;
+  width: 16px;
+  height: 16px;
 }
 .save-slot > div {
   flex: 1;
@@ -2194,9 +2201,8 @@ kbd {
   border-radius: 40px 40px 6px 6px;
 }
 .dialogue-portrait > .icon {
-  width: 44px;
-  height: 44px;
-  stroke-width: 1.2;
+  width: 48px;
+  height: 48px;
 }
 .dialogue-portrait > span {
   position: absolute;
@@ -2244,6 +2250,7 @@ kbd {
 }
 .dialogue-main .icon-button .icon {
   width: 16px;
+  height: 16px;
 }
 .dialogue-text {
   font:
@@ -2287,6 +2294,7 @@ kbd {
 }
 .dialogue-choices button .icon {
   width: 16px;
+  height: 16px;
   margin-left: auto;
   color: var(--accent);
   opacity: 0.6;
@@ -2325,8 +2333,8 @@ kbd {
   border-top: 1px solid var(--line);
 }
 .dialogue-source .icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   color: var(--accent);
 }
 
@@ -2594,7 +2602,8 @@ kbd {
   font-weight: 400;
 }
 .village-shortcut .icon {
-  width: 17px;
+  width: 16px;
+  height: 16px;
   color: var(--gold-300);
 }
 .exploration-intro {
