@@ -139,6 +139,25 @@ for (const [save, place, plan] of [
     await expect(page.locator(`#overlay ${plan} text`).first()).toHaveCSS('font-size', '12px');
   });
 
+/** A button's one pixel of rounding became a soft curve of six out at its ring. */
+test('the focus ring is square about a button and round about the map', async ({ page }) => {
+  await page.goto('/');
+  const begin = page.getByRole('button', { name: 'Begin your journey', exact: true });
+  await begin.focus();
+  await expect(begin).toHaveCSS('outline-style', 'solid');
+  await expect(begin).toHaveCSS('border-radius', '0px');
+  await ready(page);
+  await dismiss(page);
+  const ring = (selector: string) =>
+    page.locator(selector).evaluate((node: HTMLElement) => {
+      node.focus({ focusVisible: true } as FocusOptions);
+      return [node.matches(':focus-visible'), getComputedStyle(node).borderTopLeftRadius];
+    });
+  expect(await ring('.toolbar [data-action="journal"]')).toEqual([true, '0px']);
+  expect(await ring('.run-orb')).toEqual([true, '0px']);
+  expect(await ring('button.minimap')).toEqual([true, '50%']);
+});
+
 /** Each mark was a turned corner of a box or the browser's own triangle, soft on a 1× screen. */
 test('fold marks and the setting’s tick are marks of the pixel face', async ({ page }) => {
   await ready(page, await saved('v8-resting-place-unfinished'));

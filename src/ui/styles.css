@@ -189,6 +189,17 @@ canvas:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+/* The ring takes its corners from the button's: a rounding of one pixel became six of them out
+   at the ring. It is square about everything square; the map, its compass and its globe keep a round one. */
+:root
+  :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible:not(
+    .minimap,
+    .minimap-compass,
+    .minimap-open,
+    .world-label
+  ) {
+  border-radius: 0 !important;
+}
 #game-canvas:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--focus);

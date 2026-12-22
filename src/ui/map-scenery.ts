@@ -1,11 +1,11 @@
-import { buildings, obstacles, trees, type Placement } from '../content/region';
+import { buildings, trees, type Placement } from '../content/region';
 import { villageWays, type PathSegment } from '../content/ways';
 import { mapPoint } from './minimap';
 
 const bounds = { min: -24, max: 24 };
 const scale = 192 / (bounds.max - bounds.min);
 
-/** Static Capernaum geometry shares the positions and collision bounds used by the world. */
+/** Static Capernaum geometry stands where the world's does. */
 export function capernaumMapScenery(): string {
   return (
     wayLayer(villageWays(), { ...bounds, scale }) +
@@ -36,15 +36,12 @@ export function wayLayer(
 
 function houseGlyph(house: Placement): string {
   const point = mapPoint(house, bounds);
-  const collision = obstacles.find((o) => o.x === house.x && o.z === house.z)!;
-  const width = collision.width * scale;
-  const depth = collision.depth * scale;
-  // Wall dimensions come from the shipped Blender house recipe. Collision keeps
-  // its wider axis-aligned margin; only the visible house rotates with placement.
+  // Wall dimensions come from the shipped Blender house recipe. The square, wider ground it
+  // closes to walkers is not drawn: its corners stood out dark behind a house set askew.
   const wallWidth = (house.asset === 'house_large' ? 4.7 : 3.7) * scale;
   const wallDepth = (house.asset === 'house_large' ? 4 : 3.2) * scale;
   const rotation = ((house.rotation ?? 0) * 180) / Math.PI;
-  return `<g class="map-house" transform="translate(${point.x},${point.y})"><rect class="map-house-footprint" x="${-width / 2}" y="${-depth / 2}" width="${width}" height="${depth}" fill="#4c4234"/><g transform="rotate(${rotation})"><rect x="${-wallWidth / 2}" y="${-wallDepth / 2}" width="${wallWidth}" height="${wallDepth}" fill="#6f6250" stroke="#f5f2ea" stroke-width="0.9"/><path d="M${-wallWidth / 2 + 1.8},${-wallDepth / 2 + 1.8}H${wallWidth / 2 - 1.8}V${wallDepth / 2 - 1.8}H${-wallWidth / 2 + 1.8}Z" fill="#5f5444"/></g></g>`;
+  return `<g class="map-house" transform="translate(${point.x},${point.y})"><g transform="rotate(${rotation})"><rect x="${-wallWidth / 2}" y="${-wallDepth / 2}" width="${wallWidth}" height="${wallDepth}" fill="#6f6250" stroke="#f5f2ea" stroke-width="0.9"/><path d="M${-wallWidth / 2 + 1.8},${-wallDepth / 2 + 1.8}H${wallWidth / 2 - 1.8}V${wallDepth / 2 - 1.8}H${-wallWidth / 2 + 1.8}Z" fill="#5f5444"/></g></g>`;
 }
 
 function treeGlyph(tree: Placement): string {

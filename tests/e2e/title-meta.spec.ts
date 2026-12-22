@@ -18,11 +18,20 @@ test('the title’s quiet-adventure line wraps with its leaf on the first line',
       lines: new Set([first!.top, second!.top].map(Math.round)).size,
       leafBeside: leaf.bottom > first!.top && leaf.top < first!.bottom,
       leafBefore: leaf.right <= first!.left,
+      // A dot between them belongs to one line alone.
+      dots: [...node.querySelectorAll('.phrase, .phrase-dot')]
+        .filter((part) => part.getClientRects().length)
+        .some((part) => part.textContent!.includes('·')),
     };
   });
   expect(layout.lines).toBe(2);
   expect(layout.leafBeside).toBe(true);
   expect(layout.leafBefore).toBe(true);
+  expect(layout.dots).toBe(false);
+  // Wide enough for one line, the dot parts them again.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(line).toHaveText('A quiet adventure · Explore at your own pace');
+  await expect(line.locator('.phrase-dot')).toBeVisible();
 });
 
 /** Where the title card's parts stand, by class. */

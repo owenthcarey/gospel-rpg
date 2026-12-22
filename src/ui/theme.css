@@ -1461,6 +1461,15 @@
 :root .welcome-meta .phrase {
   white-space: nowrap;
 }
+/* Where the two stand on lines of their own, no dot hangs between them. */
+@media (max-width: 345px) {
+  :root .welcome-meta .phrase-dot {
+    display: none;
+  }
+  :root .welcome-meta .phrase-dot + .phrase {
+    display: block;
+  }
+}
 :root .welcome-note {
   font-size: 12px;
   line-height: 1.55;

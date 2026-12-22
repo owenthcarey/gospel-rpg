@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A square focus ring, whole houses on the map, and no dot left hanging · 2026-12-22
+
+**Before:** the keyboard's focus ring took its corners from the button's one pixel of rounding and drew them as soft curves of six. On Capernaum's maps the houses that stand askew each showed the dark corners of the square they close to walkers. At 320px the title's "A quiet adventure ·" kept its dot at the end of its line.
+
+**After:** the ring is square about everything square, and round about the map, its compass and its globe. A house on the map is the house alone. Where the title's two phrases take a line each, no dot is drawn.
+
+**Seen:** the ring on the title and in Settings at 1440 × 900. A sweep of the title from 320 to 700px wide at five heights found a dot only where both phrases share a line.
+
+**Test:** `pixel-icons.spec.ts` for the ring, `layout-map.test.ts` for the houses and `title-meta.spec.ts` for the dot; each fails on the old code.
+
 ## The channel's and the landing's plans are drawn in pixels · 2026-12-22
 
 **Before:** both plans were stretched to their windows. The channel's names came out at 13px on a desktop and at 7 to 9 on a phone, the landing's at 16px in its full inspection, and each bend of the channel lacked its outer corner.

@@ -12,6 +12,7 @@ import {
   reachRect,
   MAP_REACH,
 } from '../../src/ui/layout-map';
+import { buildings } from '../../src/content/region';
 import { capernaumMapScenery } from '../../src/ui/map-scenery';
 import { CROSSING_LAND, coastDistance } from '../../src/content/lake/coast';
 
@@ -178,6 +179,20 @@ describe('The ways on the local maps', () => {
     expect(beyond(neighborhoodMap(fixture('v7-companion-waiting'), true)!)).toEqual({
       north: true,
       south: true,
+    });
+  });
+});
+
+/** A house set askew stood on the square it closes to walkers, whose corners showed dark behind it. */
+describe('The village’s houses on its maps', () => {
+  it('are drawn turned as they stand, with nothing square behind them', () => {
+    const scenery = capernaumMapScenery();
+    const houses = [...scenery.matchAll(/<g class="map-house"[^>]*>(.*?)<\/g><\/g>/g)];
+    expect(houses).toHaveLength(buildings.length);
+    houses.forEach(([, drawn], i) => {
+      const turn = ((buildings[i]!.rotation ?? 0) * 180) / Math.PI;
+      expect(drawn!.startsWith(`<g transform="rotate(${turn})">`), drawn).toBe(true);
+      expect(drawn!.match(/<rect/g)).toHaveLength(1);
     });
   });
 });
