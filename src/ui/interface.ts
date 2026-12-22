@@ -1079,6 +1079,10 @@ export class Interface {
       : (currentTravel ?? '');
     const resume = travel.querySelector<HTMLButtonElement>('[data-action="route-resume"]')!;
     resume.hidden = !plan || !!destination;
+    // The two answers stand side by side, and afloat both speak of a course.
+    const resumeText =
+      this.currentState?.region === 'galilee-water' ? 'Resume course' : 'Resume route';
+    if (resume.textContent !== resumeText) resume.textContent = resumeText;
     if (resume.dataset.pauseDisabled !== undefined) {
       resume.dataset.pauseDisabled = String(!plan?.available);
       resume.disabled = true;

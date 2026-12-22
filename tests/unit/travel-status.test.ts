@@ -8,7 +8,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** Exercise the actual frame and pause handoffs with only the unrelated layout surfaces stubbed. */
 function studio(plan?: RoutePlan) {
-  const resume = { hidden: true, disabled: false, dataset: {} as Record<string, string> };
+  const resume = {
+    hidden: true,
+    disabled: false,
+    textContent: 'Resume route',
+    dataset: {} as Record<string, string>,
+  };
   const cancel = { hidden: false, disabled: false, textContent: 'Cancel walk' };
   const travel = {
     hidden: true,
@@ -156,6 +161,7 @@ describe('active walk status', () => {
     expect(fixture.travelPlan).toBe(plan);
     expect(travel.hidden).toBe(false);
     expect(resume.hidden).toBe(false);
+    expect(resume.textContent).toBe('Resume course');
     expect(minimap.clearDestination).toHaveBeenCalledOnce();
     ui.setWorldPaused(false);
     frame({ x: 17, z: 12 });

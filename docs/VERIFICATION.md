@@ -410,6 +410,17 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A saved route's two answers use one word afloat · 2026-12-21
+
+- **Before:** on the lake the box that offers a saved route read "Resume route" and, beside it,
+  "Cancel course".
+- **After:** afloat both say course. Ashore they are unchanged, as is the journal's recap, whose
+  two answers already matched.
+- **Seen:** found by eye in the last frame of a random run (seed 760, 1200×640).
+- **Test:** `tests/e2e/route-recap.spec.ts` "afloat a saved route’s two answers both speak of a
+  course" (both projects), which failed on the old code, and a check in
+  `tests/unit/travel-status.test.ts`.
+
 ## The score just played stays in sight as the panel gives up height · 2026-12-21
 
 - **Before:** on a small desktop window the open Music tab gives up height as more comes within

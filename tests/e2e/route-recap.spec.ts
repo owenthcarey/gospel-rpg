@@ -144,3 +144,20 @@ test('a saved route’s two answers stand together in its box', async ({ page })
       .toEqual({ level: true, apart: true, read: true });
   }
 });
+
+/** On the lake the box offered "Resume route" and, beside it, "Cancel course". */
+test('afloat a saved route’s two answers both speak of a course', async ({ page }) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v9-afloat.json', 'utf8')),
+  ).state;
+  await ready(page, {
+    ...state,
+    connection: { ...state.connection, route: { target: 'olive' } },
+  });
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#travel-status').getByRole('button')).toHaveText([
+    'Resume course',
+    'Cancel course',
+  ]);
+});
