@@ -2272,8 +2272,15 @@ export class Interface {
       cluster.length && raised > 0
         ? sideGive(innerHeight, Math.max(...cluster.map((rect) => rect.bottom)), raised)
         : 0;
+    const active = document.activeElement,
+      row = open && active instanceof HTMLElement && open.contains(active) ? active : undefined,
+      inSight = !!row && this.wholeWithin(row, open!);
     if (give) this.root.style.setProperty('--side-give', `${give}px`);
     else this.root.style.removeProperty('--side-give');
+    // The height given up comes off the panel's list: the row in use stays in sight, though one
+    // the reader has scrolled away from is left where it is.
+    if (inSight && !this.wholeWithin(row!, open!))
+      row!.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     const box = open?.getBoundingClientRect();
     // A task's panel and a scene's reading leave the frame in use, so a side panel can open
     // with them, and from the tabs of a desktop frame it opens in the very place they stand.
@@ -2286,6 +2293,15 @@ export class Interface {
         !!node.closest('.bottom-center') && cluster.some((part) => liesOver(part, rect));
       node.toggleAttribute('data-under-side', liesOver(box, rect) || crowded);
     }
+  }
+  /** Whether none of a control's height is scrolled out of the lists between it and `panel`. */
+  private wholeWithin(control: HTMLElement, panel: HTMLElement): boolean {
+    const { top, bottom } = control.getBoundingClientRect();
+    for (let at = control.parentElement; at; at = at === panel ? null : at.parentElement) {
+      const rect = at.getBoundingClientRect();
+      if (top < rect.top - 1 || bottom > rect.bottom + 1) return false;
+    }
+    return true;
   }
   private get openSidePanel(): HTMLElement | undefined {
     const name = this.openSide;

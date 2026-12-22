@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
 test('the Music tab replays heard scores beside the world without opening Settings', async ({
@@ -131,4 +133,46 @@ test('the score just played stays in sight on a short screen', async ({ page, is
     };
   });
   expect(place).toEqual({ scrolls: true, above: 0, below: 0 });
+});
+
+/** The panel gives up height as more comes within reach, and it came off the list's foot. */
+test('the score just played stays in sight as more comes within reach', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone keeps its music list inside Settings');
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'the-way:music-unlocked',
+      JSON.stringify(['first-light', 'lantern-lanes', 'a-great-calm']),
+    ),
+  );
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v10-saved-route.json', 'utf8'));
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="music"]').click();
+  const last = page.locator('.music-panel .music-track').last();
+  await last.click();
+  await expect(last).toBeFocused();
+  const height = () => page.locator('.music-panel').evaluate((panel) => panel.clientHeight);
+  const before = await height();
+  // The saved route's bar stands already; the shore's own actions join it a few steps on.
+  await expect(async () => {
+    await page.keyboard.press('d', { delay: 200 });
+    await expect(page.locator('#action-tray')).toBeVisible({ timeout: 250 });
+  }).toPass({ timeout: 15_000 });
+  await expect.poll(height).toBeLessThan(before - 20);
+  await expect(last).toBeFocused();
+  await expect
+    .poll(() =>
+      last.evaluate((track) => {
+        const [row, frame] = [track, track.closest('.music-list')!].map((node) =>
+          node.getBoundingClientRect(),
+        );
+        return Math.max(0, frame!.top - row!.top, row!.bottom - frame!.bottom);
+      }),
+    )
+    .toBe(0);
 });

@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The score just played stays in sight as the panel gives up height · 2026-12-21
+
+- **Before:** on a small desktop window the open Music tab gives up height as more comes within
+  reach above it. The height came off the foot of its list, and the score just pressed could go
+  with it.
+- **After:** a control in use that was whole in view stays so when its panel shrinks. One the
+  reader has scrolled away from is left where it is.
+- **Seen:** seed 753 at 1024×600 still showed the last score cut by 25px in a list with 54px to
+  scroll after the entry below; two later runs of the seed, on the old code and the new, did not
+  meet it. A saved route's bar with one action near gives the same 54px. Walking on until the
+  cove's actions joined it cut the score by 51px before, and it is whole now.
+- **Test:** `tests/e2e/music-tab.spec.ts` "the score just played stays in sight as more comes
+  within reach" (desktop), which failed on the old code.
+
 ## The score just played stays in sight · 2026-12-21
 
 - **Before:** in the desktop's Music tab, playing a score redrew the list from its top, so on a
