@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The channel's and the landing's plans are drawn in pixels · 2026-12-22
+
+**Before:** both plans were stretched to their windows. The channel's names came out at 13px on a desktop and at 7 to 9 on a phone, the landing's at 16px in its full inspection, and each bend of the channel lacked its outer corner.
+
+**After:** both are laid out in pixels, no wider than the smallest phone's page, and shown at one, one and a half or two a unit, where the face has its sizes. The channel is a trough cut in each slab, its bends whole, its basins as tall as the slabs beside them. The landing's plank is wood.
+
+**Seen:** both inspections at 1440 × 900 before a test, and after one the channel's at 1440 and 320 and the landing's work window at both.
+
+**Test:** `pixel-icons.spec.ts` measures both plans at six window sizes, and `spring-inspection.test.ts` still holds each name clear of the slabs. The new cases fail on the old plans.
+
 ## The journey map is drawn in pixels, each place its own mark · 2026-12-22
 
 **Before:** the map was a drawing shrunk or stretched to its chart. Its names came out at anything from 7 to 31px, 12.9px on a common desktop, soft beside the lettering around them. Seven of the ten places were the same thin house, "10" overran its badge, and the boat's way to the cove ran along its way to the reeds, so the cove seemed to lie beyond them and a solid line hid a dashed one.

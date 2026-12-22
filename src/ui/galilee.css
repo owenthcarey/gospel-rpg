@@ -12,17 +12,55 @@
   border: 1px solid var(--line-strong);
   color: #32443c;
 }
-.channel-plan svg {
+/* The channel's and the landing's plans are drawn in pixels, as the lettering in them is: at one,
+   one and a half or two of them a unit, whichever the page has room for, and reduced only where
+   it has not room for one. */
+:is(.channel-plan, .harbor-plan) svg {
+  --plan-size: calc(var(--plan-wide) * 1px);
   display: block;
-  max-height: 340px;
-  width: 100%;
+  width: min(100%, var(--plan-size));
+  width: min(
+    100%,
+    var(--plan-size) * 1.5,
+    max(var(--plan-size), round(down, 100%, var(--plan-size) / 2))
+  );
+  height: auto;
+  margin: 0 auto;
+  shape-rendering: crispEdges;
 }
-.channel-plan text {
-  fill: #32443c;
-  font-size: 12px;
-  font-family: inherit;
+:is(.channel-plan, .harbor-plan) text {
+  fill: #2d2416;
+  font: 12px var(--font-sans);
+}
+.channel-plan :is(rect, path) {
+  fill: none;
+  stroke-width: 2;
+}
+.channel-plan .slab {
+  fill: #ddd0a3;
+  stroke: #6c6348;
+}
+.channel-plan .trough {
+  stroke: #4c4430;
+  stroke-width: 16;
+}
+.channel-plan .bed {
+  stroke: #938660;
+  stroke-width: 12;
+}
+.channel-plan .water {
+  stroke: #3f86ab;
+  stroke-width: 12;
+}
+.channel-plan .basin {
+  fill: #938660;
+  stroke: #4c4430;
+}
+.channel-plan .basin.filled {
+  fill: #3f86ab;
 }
 .channel-plan figcaption {
+  margin-top: 0.6rem;
   font-size: 0.8rem;
   text-align: center;
 }
@@ -160,9 +198,6 @@
   .channel-plan {
     padding: 0.5rem;
   }
-  .channel-plan svg {
-    max-height: 230px;
-  }
   .galilee-work .context-actions {
     grid-template-columns: 1fr;
   }
@@ -171,11 +206,6 @@
   }
   .travel-status {
     font-size: 0.75rem;
-  }
-}
-@media (max-height: 500px) {
-  .channel-plan svg {
-    max-height: 190px;
   }
 }
 

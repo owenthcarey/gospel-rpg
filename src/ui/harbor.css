@@ -2,24 +2,15 @@
   margin: 1rem 0;
 }
 /* The landing plan is drawn on the stone of the channel plan, its wet stones a muted grey-blue. */
-.harbor-plan svg {
-  width: 100%;
+.harbor-plan .plan-ground {
   max-width: 28rem;
-  display: block;
   margin: auto;
   background: var(--stone-grain), #cbb78f;
   border: 1px solid #6f5534;
-  border-radius: 1px;
-}
-.harbor-plan text {
-  font:
-    12px var(--font-sans),
-    sans-serif;
-  fill: #32443c;
 }
 .harbor-plan rect {
   stroke: #6c6348;
-  stroke-width: 1.5;
+  stroke-width: 2;
 }
 .harbor-plan .dry {
   fill: #ddd0a3;
@@ -31,11 +22,14 @@
 }
 .harbor-plan .traced {
   fill: #b8b38a;
-  stroke: #536039;
-  stroke-width: 3;
+  stroke: #3f5a24;
 }
-.harbor-plan circle {
-  fill: #536039;
+.harbor-plan .plank {
+  fill: #c39355;
+  stroke: #6b431f;
+}
+.harbor-plan .step {
+  fill: #2f3f1e;
 }
 .harbor-plan figcaption {
   line-height: 1.6;
@@ -57,14 +51,6 @@
 .work-panel .harbor-plan {
   margin: 0.6rem 0;
 }
-.work-panel .harbor-plan svg {
-  max-width: 21rem;
-}
 .work-panel .harbor-plan figcaption {
   color: #e8e3cb;
-}
-@media (max-height: 500px) {
-  .work-panel .harbor-plan svg {
-    max-width: 16rem;
-  }
 }

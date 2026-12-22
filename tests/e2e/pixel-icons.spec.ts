@@ -97,6 +97,48 @@ test('the journey map is drawn at one or two whole pixels a unit', async ({ page
   }
 });
 
+/**
+ * The spring channel's and the landing's plans were stretched to their windows: their names came
+ * out at 13 and 16px on a desktop, and at 7 to 9 on a phone.
+ */
+for (const [save, place, plan] of [
+  ['v8-channel-prepared', 'spring-source', '.channel-plan svg'],
+  ['v11-landing-observed', 'harbor-entrance', '.harbor-plan svg'],
+] as const)
+  test(`the plan of ${place} is drawn at sizes its letters have`, async ({ page }, info) => {
+    const phone = info.project.name === 'mobile-chromium';
+    await ready(page, await saved(save));
+    await dismiss(page);
+    await page
+      .locator(`[data-action="navigate"][data-value="${place}"]`)
+      .first()
+      .evaluate((button: HTMLElement) => button.click());
+    await page.locator('[data-action="work-inspect"]').first().click();
+    for (const [width, height] of phone
+      ? [
+          [390, 844],
+          [320, 568],
+          [844, 390],
+        ]
+      : [
+          [1440, 900],
+          [900, 560],
+          [768, 1024],
+        ]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect
+        .poll(
+          () =>
+            page
+              .locator(`#overlay ${plan}`)
+              .evaluate((svg: SVGSVGElement) => [1, 1.5, 2].includes(svg.getScreenCTM()!.a)),
+          { message: `${place} at ${width}` },
+        )
+        .toBe(true);
+    }
+    await expect(page.locator(`#overlay ${plan} text`).first()).toHaveCSS('font-size', '12px');
+  });
+
 /** Each mark was a turned corner of a box or the browser's own triangle, soft on a 1× screen. */
 test('fold marks and the setting’s tick are marks of the pixel face', async ({ page }) => {
   await ready(page, await saved('v8-resting-place-unfinished'));

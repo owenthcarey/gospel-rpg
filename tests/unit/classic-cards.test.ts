@@ -54,7 +54,7 @@ describe('Journal cards', () => {
 
   it('draw the landing plan on the channel plan’s stone, without its pastels', () => {
     const harbor = css('harbor.css');
-    expect(harbor).toMatch(/\.harbor-plan svg \{[^}]*background: var\(--stone-grain\), #cbb78f/);
+    expect(harbor).toMatch(/\.plan-ground \{[^}]*background: var\(--stone-grain\), #cbb78f/);
     expect(harbor).toMatch(/\.harbor-plan \.dry \{\s*fill: #ddd0a3;/);
     expect(harbor).not.toMatch(/#f2ecd4|#afc3bf|#b8d7a7|#d9cc9c/);
   });
@@ -74,9 +74,8 @@ describe('Journal cards', () => {
   it('draw every plan in the views with square tiles', () => {
     const views = readdirSync('src/ui/views').map((f) => readFileSync(`src/ui/views/${f}`, 'utf8'));
     const corners = views.flatMap((v) =>
-      [...v.matchAll(/<rect[^>]*\brx="(\d+)"/g)].map((m) => +m[1]!),
+      [...v.matchAll(/<rect[^>]*\brx="(\d+)"/g)].map((m) => m[1]!),
     );
-    expect(corners.length).toBeGreaterThan(2);
-    for (const rx of corners) expect(rx).toBeLessThanOrEqual(1);
+    expect(corners).toEqual([]);
   });
 });

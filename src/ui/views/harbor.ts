@@ -38,9 +38,12 @@ export function harborPlan(s: GameState): string {
           : c.x === 2 && c.z === 1
             ? 'Landing'
             : 'Dry stone');
-    return `<g data-harbor-cell="${c.x},${c.z}"><rect x="${15 + c.x * 104}" y="${38 + (2 - c.z) * 67}" width="96" height="59" rx="1" class="${onPath ? 'traced' : blocked ? 'blocked' : 'dry'}"/><text x="${63 + c.x * 104}" y="${73 + (2 - c.z) * 67}" text-anchor="middle">${label}</text>${onPath ? `<circle cx="${99 + c.x * 104}" cy="${48 + (2 - c.z) * 67}" r="4"/>` : ''}</g>`;
+    const x = 8 + c.x * 80,
+      y = 24 + (2 - c.z) * 52,
+      ground = onPath ? 'traced' : blocked ? 'blocked' : c.x === 1 ? 'plank' : 'dry';
+    return `<g data-harbor-cell="${c.x},${c.z}"><rect x="${x + 1}" y="${y + 1}" width="74" height="46" class="${ground}"/><text x="${x + 38}" y="${y + 28}" text-anchor="middle">${label}</text>${onPath ? `<path class="step" d="M${x + 66} ${y + 6}h4v4h-4z"/>` : ''}</g>`;
   }).join('');
-  return `<figure class="harbor-plan"><svg viewBox="0 0 334 257" role="img" aria-label="Landing plan: enter from the west, cross the wet middle strip on the north or south side, and reach the landing to the east."><text x="167" y="23" text-anchor="middle">North ↑ · West entrance → East landing</text>${cells}<text x="167" y="252" text-anchor="middle">${h.cleared ? 'Entrance rope coiled' : 'Loose rope across the entrance'}</text></svg><figcaption>Plank: ${h.plank === 'rack' ? 'on the rack' : h.plank + ' crossing'} · ${h.turn === 0 ? 'east–west' : 'north–south'}. Net cargo: ${h.cargo.nets ? 'stored' : 'north approach'}. Jar cargo: ${h.cargo.jars ? 'stored' : 'south approach'}.</figcaption></figure>${h.tested ? `<p class="harbor-test-result" role="status">${esc(result.message)}</p>` : ''}`;
+  return `<figure class="harbor-plan"><div class="plan-ground"><svg viewBox="0 0 252 202" style="--plan-wide:252" role="img" aria-label="Landing plan: enter from the west, cross the wet middle strip on the north or south side, and reach the landing to the east."><text x="126" y="16" text-anchor="middle">North ↑ · West entrance → East landing</text>${cells}<text x="126" y="194" text-anchor="middle">${h.cleared ? 'Entrance rope coiled' : 'Loose rope across the entrance'}</text></svg></div><figcaption>Plank: ${h.plank === 'rack' ? 'on the rack' : h.plank + ' crossing'} · ${h.turn === 0 ? 'east–west' : 'north–south'}. Net cargo: ${h.cargo.nets ? 'stored' : 'north approach'}. Jar cargo: ${h.cargo.jars ? 'stored' : 'south approach'}.</figcaption></figure>${h.tested ? `<p class="harbor-test-result" role="status">${esc(result.message)}</p>` : ''}`;
 }
 export function harborHints(s: GameState): string {
   const h = s.harbor;

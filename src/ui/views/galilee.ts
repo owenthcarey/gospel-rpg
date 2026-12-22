@@ -42,27 +42,32 @@ export function channelPlan(s: GameState): string {
     const name = channelName(id).replace(/^The | channel$/g, '');
     return name[0]!.toUpperCase() + name.slice(1);
   };
+  // Laid out in even numbers, so its lines lie on whole pixels at one, one and a half and two.
+  const tile = 52,
+    trough = (d: string, water: boolean) =>
+      `<path class="trough" d="${d}"/><path class="${water ? 'water' : 'bed'}" d="${d}"/>`;
   const cell = (id: ChannelId) => {
     const c = CHANNEL_CELLS[id],
-      x = 90 + c.x * 95,
+      x = 66 + c.x * 60,
       // Rows stand a tile and a label apart, so each name sits clear of the tile below it.
-      y = 150 - c.z * 100;
-    const delta = [
-      [0, -31],
-      [31, 0],
-      [0, 31],
-      [-31, 0],
-    ];
-    return `<g data-channel="${id}"><rect x="${x - 36}" y="${y - 36}" width="72" height="72" rx="1" fill="#ddd0a3" stroke="#6c6348"/><path d="${ports(
-      id,
-      p.turns[id],
-    )
-      .map((d) => `M${x},${y}l${delta[d]![0]},${delta[d]![1]}`)
-      .join(
-        ' ',
-      )}" fill="none" stroke="${wet.has(id) ? '#247784' : '#786e51'}" stroke-width="12"/><text x="${x}" y="${y + 48}" text-anchor="middle">${label(id)}</text></g>`;
+      y = 104 - c.z * 74;
+    // From one open end through the middle to the other, so a bend keeps its outer corner.
+    const [from, to] = ports(id, p.turns[id]).map((d) =>
+      [
+        [x, y - tile / 2],
+        [x + tile / 2, y],
+        [x, y + tile / 2],
+        [x - tile / 2, y],
+      ][d]!.join(' '),
+    );
+    return `<g data-channel="${id}"><rect class="slab" x="${x - 25}" y="${y - 25}" width="50" height="50"/>${trough(`M${from}L${x} ${y}L${to}`, wet.has(id))}<text x="${x}" y="${y + 39}" text-anchor="middle">${label(id)}</text></g>`;
   };
-  return `<figure class="channel-plan"><svg viewBox="0 0 360 310" role="img" aria-label="Channel plan. Source west of entry; the bending section east of entry; north and south branches each lead east to a basin."><text x="9" y="140">Source</text><path d="M7 150H54" stroke="#247784" stroke-width="9"/>${CHANNEL_IDS.map(cell).join('')}${(['north', 'south'] as const).map((id) => `<g><rect x="246" y="${id === 'north' ? 26 : 226}" width="67" height="48" rx="1" fill="${p.tested && flow.outlet === id ? '#247784' : '#a8916a'}" stroke="#6c6348"/><text x="279" y="${id === 'north' ? 94 : 294}" text-anchor="middle">${id === 'north' ? 'North' : 'South'} basin</text></g>`).join('')}<text x="338" y="18">N ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
+  const basin = (id: 'north' | 'south') => {
+    const y = id === 'north' ? 30 : 178,
+      filled = p.tested && flow.outlet === id;
+    return `<g><rect class="slab" x="161" y="${y - 25}" width="54" height="50"/><rect class="basin${filled ? ' filled' : ''}" x="167" y="${y - 19}" width="42" height="38"/><text x="188" y="${y + 39}" text-anchor="middle">${id === 'north' ? 'North' : 'South'} basin</text></g>`;
+  };
+  return `<figure class="channel-plan"><svg viewBox="0 0 228 224" style="--plan-wide:228" role="img" aria-label="Channel plan. Source west of entry; the bending section east of entry; north and south branches each lead east to a basin."><text x="2" y="90">Source</text>${trough('M2 104H40', true)}${CHANNEL_IDS.map(cell).join('')}${basin('north')}${basin('south')}<text x="2" y="14">North ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
     (id) =>
       `<li><span><strong>${label(id)}</strong>: ${ports(id, p.turns[id])
         .map((d) => DIRECTIONS[d])
