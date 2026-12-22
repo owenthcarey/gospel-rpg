@@ -102,3 +102,33 @@ test("a phone's music list keeps one even row for every score", async ({ page, i
     ]);
   expect(track[0]).toBe(track[1]);
 });
+
+/** Playing a score drew the list afresh from its top, and the score just pressed was gone. */
+test('the score just played stays in sight on a short screen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone keeps its music list inside Settings');
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'the-way:music-unlocked',
+      JSON.stringify(['first-light', 'lantern-lanes', 'a-great-calm']),
+    ),
+  );
+  await page.setViewportSize({ width: 1024, height: 560 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="music"]').click();
+  const last = page.locator('.music-panel .music-track').last();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  await expect(last).toBeFocused();
+  const place = await last.evaluate((track) => {
+    const list = track.closest('.music-list')!;
+    const [row, frame] = [track.getBoundingClientRect(), list.getBoundingClientRect()];
+    return {
+      scrolls: list.scrollHeight > list.clientHeight,
+      above: Math.max(0, frame.top - row.top),
+      below: Math.max(0, row.bottom - frame.bottom),
+    };
+  });
+  expect(place).toEqual({ scrolls: true, above: 0, below: 0 });
+});

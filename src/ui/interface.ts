@@ -2355,12 +2355,19 @@ export class Interface {
     const focused = body.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset.value
       : undefined;
+    const place = body.querySelector('.music-list')?.scrollTop ?? 0;
     body.innerHTML = markup;
+    const list = body.querySelector<HTMLElement>('.music-list');
+    // The list is a new one, and would start again from its top.
+    if (list) list.scrollTop = place;
     if (focused === undefined) return;
     const again =
       body.querySelector<HTMLElement>(`[data-value="${focused}"]`) ??
       body.querySelector<HTMLElement>('[aria-pressed="true"]');
     again?.focus({ preventScroll: true });
+    // "Return to area music" takes its row from the list, over the last track in sight.
+    if (again && list?.contains(again))
+      again.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
   /** The run orb shows whether the traveler runs and how much energy remains. */
   setRun(on: boolean, energy: number): void {

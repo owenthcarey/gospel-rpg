@@ -410,6 +410,18 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The score just played stays in sight · 2026-12-21
+
+- **Before:** in the desktop's Music tab, playing a score redrew the list from its top, so on a
+  short screen the score just pressed, still holding the keyboard's focus, could be out of sight.
+- **After:** the list keeps its place, and the pressed score is brought whole into it when "Return
+  to area music" takes a row away.
+- **Seen:** found by random play (seed 753, 1024×600), where the last score lay wholly below the
+  list. Measured there with the farm's save: the last score was cut by 4px before and is whole
+  now. At 1440×900 the list does not scroll and nothing changed.
+- **Test:** `tests/e2e/music-tab.spec.ts` "the score just played stays in sight on a short screen"
+  (desktop, 1024×560), which failed on the old code.
+
 ## A name is set at its own person's feet before it hangs over another · 2026-12-21
 
 - **Before:** on a desktop, with the traveler standing just behind someone, that person's name
