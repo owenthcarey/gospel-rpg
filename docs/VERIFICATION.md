@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The world runs on behind a work panel · 2026-12-21
+
+- **Before:** with a work panel open the world was drawn only in the part of the window beside or
+  above it. A bare strip showed round the panel, pale on a desktop and a phone and a teal and tan
+  gradient on a tablet. Outside the classic frame a place's arrival plaque also lay over the panel's
+  title and first action.
+- **After:** the world is drawn to every edge and the camera is set aside, so the work stands
+  centred in the open part as before. The plaque centres there too.
+- **Seen:** noticed in a random-play frame of a tablet (seed 785). Looked at the spring channel at
+  1440×900, 900×560, 768×1024, 390×844 and 844×390, and at the working landing and the open resting
+  place at 1440×900 and 390×844.
+- **Test:** `tests/unit/work-staging.test.ts` checks at four sizes that the canvas is whole and the
+  work centred in the open part, and `tests/e2e/exploration.spec.ts` "an arrival plaque stands in
+  the world beside a work panel". Both failed on the old code.
+
 ## What is within reach keeps below the story card in a middling window · 2026-12-21
 
 - **Before:** in windows from 701 to 1000px wide the list of what is within reach stood at its whole

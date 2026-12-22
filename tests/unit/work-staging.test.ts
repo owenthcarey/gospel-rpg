@@ -57,9 +57,22 @@ describe('temporary world focus geometry', () => {
       work.select(workTarget(state, 'channel-entry'), state);
       work.tick(true, 1 / 60);
       scene.render();
+      // The world is drawn to every edge, on under the panel, with the work in the open share.
+      expect([
+        camera.viewport.x,
+        camera.viewport.y,
+        camera.viewport.width,
+        camera.viewport.height,
+      ]).toEqual([0, 0, 1, 1]);
       const viewport = camera.viewport.toGlobal(width, height);
-      // WebGL viewport Y starts at the bottom; DOM/projected pixels start at the top.
-      viewport.y = height - viewport.y - viewport.height;
+      const middle = Vector3.Project(
+        work.focusPoint!,
+        Matrix.Identity(),
+        scene.getTransformMatrix(),
+        viewport,
+      );
+      expect(middle.x).toBeCloseTo((width >= 700 ? panel.left : width) / 2, 0);
+      expect(middle.y).toBeCloseTo((width >= 700 ? height : panel.top) / 2, 0);
       for (const id of CHANNEL_IDS) {
         const p = channelPosition(id);
         for (const dx of [-1, 1])
@@ -93,6 +106,7 @@ describe('temporary world focus geometry', () => {
         camera.viewport.width,
         camera.viewport.height,
       ]).toEqual([0, 0, 1, 1]);
+      expect(camera.targetScreenOffset.asArray()).toEqual([0, 0]);
       expect(camera.lowerRadiusLimit).toBe(8);
       expect(camera.upperRadiusLimit).toBe(24);
       work.dispose();

@@ -1,6 +1,5 @@
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { Viewport } from '@babylonjs/core/Maths/math.viewport';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
@@ -48,7 +47,7 @@ export class WorkPresentation {
   private gold: StandardMaterial;
   private proposal: StandardMaterial;
   private approachMaterial: StandardMaterial;
-  private viewportKey = '';
+  private openKey = '';
   private needsFrame = false;
   constructor(
     private scene: Scene,
@@ -117,7 +116,7 @@ export class WorkPresentation {
     this.target = target;
     if (changed) {
       this.needsFrame = true;
-      this.viewportKey = '';
+      this.openKey = '';
     }
     const height = groundHeight(state.region, target.point);
     this.ring.position.set(target.point.x, height + 0.055, target.point.z);
@@ -183,26 +182,22 @@ export class WorkPresentation {
     const w = Math.max(1, this.canvas.clientWidth),
       h = Math.max(1, this.canvas.clientHeight);
     const rect = this.bounds;
-    // Reserve the actual panel rectangle, including large text and landscape reflow.
+    // The share of the canvas the actual panel leaves open, with large text and landscape
+    // reflow: what stands to the left of a side panel, or above one along the foot.
     const side = w >= 700;
-    const view = side
-      ? new Viewport(0, 0, Math.max(0.2, (rect?.left ?? w - 360) / w), 1)
-      : new Viewport(
-          0,
-          Math.min(0.65, (h - (rect?.top ?? h * 0.56)) / h),
-          1,
-          Math.max(0.35, (rect?.top ?? h * 0.56) / h),
-        );
-    const key = [w, h, view.x, view.y, view.width, view.height].join(':');
-    if (key !== this.viewportKey) {
-      this.camera.viewport = view;
-      this.viewportKey = key;
+    const open = side
+      ? { width: Math.max(0.2, (rect?.left ?? w - 360) / w), height: 1 }
+      : { width: 1, height: Math.max(0.35, (rect?.top ?? h * 0.56) / h) };
+    const key = [w, h, open.width, open.height].join(':');
+    if (key !== this.openKey) {
+      this.openKey = key;
       this.needsFrame = true;
     }
+    const slope = Math.tan(this.camera.fov / 2);
     if (this.needsFrame) {
-      const aspect = (w * view.width) / (h * view.height);
-      const radius =
-        (this.target.focus.radius / Math.tan(this.camera.fov / 2) / Math.min(1, aspect)) * 1.25;
+      // The field of view spans the whole canvas; the work must fit the open share of it.
+      const fit = Math.min(open.height, (w * open.width) / h);
+      const radius = (this.target.focus.radius / slope / fit) * 1.25;
       this.camera.lowerRadiusLimit = 6;
       this.camera.upperRadiusLimit = Math.max(45, radius * 1.5);
       this.camera.radius = radius;
@@ -210,6 +205,12 @@ export class WorkPresentation {
       this.camera.beta = 0.68;
       this.needsFrame = false;
     }
+    // The world runs on under the panel and out to the window's edges, as it does under the
+    // rest of the interface; the camera is moved aside so the work stands in the open share.
+    this.camera.targetScreenOffset.set(
+      (open.width - 1) * this.camera.radius * slope * (w / h),
+      (1 - open.height) * this.camera.radius * slope,
+    );
     if (reduced) this.camera.target.copyFrom(this.cameraGoal);
     else
       Vector3.LerpToRef(
@@ -233,7 +234,7 @@ export class WorkPresentation {
         this.camera.inertialRadiusOffset =
           0;
     }
-    this.camera.viewport = new Viewport(0, 0, 1, 1);
+    this.camera.targetScreenOffset.set(0, 0);
     this.bookmark = undefined;
     this.target = undefined;
     this.cameraGoal = undefined;

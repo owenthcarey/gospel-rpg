@@ -465,3 +465,48 @@ test('focused landing controls still require deliberate boarding and docking', a
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   expect((await exported(page)).lake.boat.mode).toBe('ashore');
 });
+
+/**
+ * A place's arrival plaque centred on the window ran over the work panel's title and its first
+ * action, everywhere but the classic frame. The plaque lasts under five seconds, which a slow
+ * renderer can miss, so one with the same markup is stood up while the panel is open.
+ */
+test('an arrival plaque stands in the world beside a work panel', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? ([
+          [768, 1024],
+          [844, 390],
+        ] as const)
+      : ([
+          [1440, 900],
+          [900, 560],
+          [720, 700],
+        ] as const);
+  await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
+  await ready(page, preparedSpring());
+  await visit(page, 'spring-source');
+  const panel = page.locator('.work-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
+  await page.locator('#ui').evaluate((ui) => {
+    ui.insertAdjacentHTML(
+      'beforeend',
+      '<div class="chapter-card is-in" data-stand-in><div class="chapter-card-inner"><span class="chapter-card-eyebrow">Vines and terraces</span><span class="chapter-card-title">The Galilean road</span></div></div>',
+    );
+  });
+  const plaque = page.locator('[data-stand-in] .chapter-card-inner');
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => {
+        const card = (await plaque.boundingBox())!;
+        const side = (await panel.boundingBox())!;
+        return Math.round(side.x - (card.x + card.width));
+      }, `the plaque beside the panel at ${width}×${height}`)
+      .toBeGreaterThanOrEqual(8);
+    const card = (await plaque.boundingBox())!;
+    const side = (await panel.boundingBox())!;
+    expect(Math.abs(card.x + card.width / 2 - side.x / 2), 'centred beside it').toBeLessThan(12);
+  }
+});

@@ -1923,17 +1923,17 @@ export class World {
    * On a short, wide phone the nearby-action prompt stands just under the middle of the screen,
    * and a traveler set down beside a gate at a region's edge, where the camera stops following,
    * stood half behind it. There the view is framed a little higher, as the classic fixed
-   * screen centres its traveler above the chatbox. Work and conversation views frame their own.
+   * screen centres its traveler above the chatbox. Work and conversation views frame their own,
+   * and work holds this same offset for as long as it is open.
    */
   private frameAboveHud(): void {
     const offset = this.camera.targetScreenOffset;
-    if (!offset) return;
+    if (!offset || this.workView?.active) return;
     this.shortLandscape ??= globalThis.matchMedia?.('(min-width: 480px) and (max-height: 420px)');
     const lift =
       this.shortLandscape?.matches &&
       this.layout &&
       !this.layout.inside &&
-      !this.workView?.active &&
       !this.conversationView?.active
         ? 0.09
         : 0;
