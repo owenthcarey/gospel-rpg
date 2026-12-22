@@ -193,13 +193,29 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
   expect((await place()).toggle).toBe((await place()).count);
   if (!isMobile) return;
   // A short phone held wide scrolls the open card, and its story choice once stayed pinned to
-  // the card's edge over the steps.
+  // the card's edge with the steps showing through it. Its foot is pinned on the card's own
+  // stone now: from a little below their top edge, across the whole row, nothing but the two links is there to see or press.
   await page.setViewportSize({ width: 568, height: 320 });
-  for (const scroll of [0, 10_000]) {
+  for (const scroll of [0, 60, 10_000]) {
     await page.locator('.quest-card').evaluate((card, top) => (card.scrollTop = top), scroll);
     await expect
-      .poll(async () => (await place()).clear, { message: `scrolled ${scroll}` })
-      .toBe(true);
+      .poll(
+        () =>
+          page.locator('.quest-card').evaluate((card) => {
+            const row = card.querySelector('.objective-toggle')!.getBoundingClientRect();
+            const frame = card.getBoundingClientRect();
+            const strangers = new Set<string>();
+            for (let x = frame.left + 6; x < frame.right - 6; x += 8)
+              for (const y of [row.top + 8, row.top + row.height / 2, row.bottom - 2]) {
+                const hit = document.elementFromPoint(x, y);
+                if (!hit?.closest('.objective-toggle, .quest-story-selector'))
+                  strangers.add(hit?.className || String(hit?.tagName));
+              }
+            return [...strangers];
+          }),
+        { message: `scrolled ${scroll}` },
+      )
+      .toEqual([]);
   }
   expect(await place()).toMatchObject({ top: 0, apart: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -283,6 +299,8 @@ test('opening the steps on a phone held wide keeps Hide steps in sight', async (
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);
+  // A notice still showing takes room from the card, and gives it back when it goes.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
   const card = page.locator('.quest-card');
   const toggle = card.locator('.objective-toggle');
   const sight = () =>
@@ -294,6 +312,7 @@ test('opening the steps on a phone held wide keeps Hide steps in sight', async (
         inSight: control.top >= top - 0.5 && control.bottom <= top + node.clientHeight + 0.5,
         scrolls: node.scrollHeight > node.clientHeight,
         scrolled: node.scrollTop > 0,
+        titled: node.querySelector('h1')!.getBoundingClientRect().top >= top,
         frame: [window.scrollX, window.scrollY],
       };
     });
@@ -307,19 +326,48 @@ test('opening the steps on a phone held wide keeps Hide steps in sight', async (
     expect(await sight()).toMatchObject({ inSight: true, scrolled: false });
     await toggle.click();
     await expect(toggle).toHaveText(/Hide steps/);
-    // The steps open above the toggle and the card has to scroll: its page moves to keep the
-    // control just pressed in sight, and the frame does not move at all.
+    // The steps open above the toggle and the card has to scroll. Its foot is pinned, so the
+    // control just pressed stays in sight and the card still reads from its title, which it
+    // used to scroll out of sight; its frame says there is more.
     expect(await sight(), `${size.width}×${size.height}`).toEqual({
       inSight: true,
       scrolls: true,
-      scrolled: true,
+      scrolled: false,
+      titled: true,
       frame: [0, 0],
     });
+    await expect(page.locator('.quest-more')).toHaveText('More below ↓');
+    await card.evaluate((node) => (node.scrollTop = node.scrollHeight));
+    await expect(page.locator('.quest-more')).toHaveText('More above ↑');
+    expect(await sight()).toMatchObject({ inSight: true, scrolled: true });
+    await card.evaluate((node) => (node.scrollTop = 0));
+    // A key brings the button beneath the foot clear of it, its ring included.
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(card.locator('> .secondary-button')).toBeFocused();
+    expect(
+      await card.evaluate((node) => {
+        const button = node.querySelector(':scope > .secondary-button')!;
+        const foot = node.querySelector('.objective-toggle')!;
+        const ring = getComputedStyle(button);
+        return (
+          foot.getBoundingClientRect().top +
+          parseFloat(getComputedStyle(foot, '::before').top) -
+          button.getBoundingClientRect().bottom -
+          parseFloat(ring.outlineWidth) -
+          parseFloat(ring.outlineOffset)
+        );
+      }),
+      'room under the ring',
+    ).toBeGreaterThanOrEqual(0);
+    await toggle.focus();
+    await card.evaluate((node) => (node.scrollTop = 0));
     await expect(toggle).toBeFocused();
     // It stays there while the journey goes on redrawing the card.
     await page.waitForTimeout(1500);
     expect(await sight()).toMatchObject({ inSight: true });
     await toggle.click();
     await expect(toggle).toHaveText(/Show steps/);
+    await expect(page.locator('.quest-more')).toBeHidden();
   }
 });

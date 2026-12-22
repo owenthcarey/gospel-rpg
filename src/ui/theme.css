@@ -2149,10 +2149,6 @@
       var(--quest-notice-max-height, 50dvh)
     );
   }
-  :root #ui:not(.scene-mode):not(.working) .quest-card.objective-expanded > .quest-story-selector {
-    position: static;
-    margin-inline-start: 8px;
-  }
   :root
     #ui:not(.scene-mode):not(.working)
     .quest-card.objective-expanded
@@ -2297,15 +2293,22 @@
     scroll-margin: 2px;
   }
   :root .action-scroll-cue {
+    /* The tag every other list and card wears on its foot, by the right corner. */
     display: block;
     flex-shrink: 0;
+    align-self: flex-end;
+    position: relative;
+    z-index: 1;
+    margin: -11px 8px 0 0;
     background: #30291f;
     border: 1px solid #17120b;
-    color: #d9c694;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
     font-size: 12px;
     line-height: 12px;
-    text-align: right;
-    padding: 0 4px;
+    white-space: nowrap;
+    padding: 0 6px;
+    pointer-events: none;
   }
   :root .action-tray {
     flex: 0 0 auto;

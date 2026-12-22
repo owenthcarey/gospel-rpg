@@ -247,6 +247,9 @@ export function storyStarts(state: GameState): Set<string> {
   );
 }
 
+/** The opened story card's share of the height that it and a full list within reach both want. */
+const OPENED_SHARE = 0.55;
+
 /**
  * A save slot names the furthest chapter it completed, or the Gospel scene it was paused in.
  * Chapter I is named as the later chapters are, so a save made just after the calling no
@@ -315,6 +318,7 @@ export class Interface {
   private sideCovered: HTMLElement[] = [];
   private readonly sideObserver = new ResizeObserver(() => this.syncUnderSide());
   private readonly onTrayScroll = () => this.updateTrayMore();
+  private readonly onQuestScroll = () => this.updateQuestMore();
   private readonly onActionScroll = () => {
     this.updateActionScrollCue();
     this.updateRouteScrollCue();
@@ -454,6 +458,8 @@ export class Interface {
   >();
   /** Where each neighbor's remark stood last frame, which other names give way to. */
   private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
+  /** How tall each name stands this frame, measured even while its node is still hidden. */
+  private nameHeights = new Map<string, number>();
   private remarkLines: readonly { id: string; text: string }[] = [];
   private animalCalls: readonly AnimalCall[] = [];
   private voiced = new Map<string, string[]>();
@@ -470,7 +476,7 @@ export class Interface {
         <header class="topbar"><div class="brand">${logoLockup('hud')}</div>
         <div class="region-title"><span class="location-diamond">${icon('pin')}</span><span>CAPERNAUM<small>Northern shore · Galilee</small></span></div>
         <nav class="toolbar" aria-label="Game menus"><button data-action="journal" title="Travel journal (J)" aria-keyshortcuts="J">${icon('journal')}${pixelIcon('journal')}<span>Journal</span><kbd aria-hidden="true">J</kbd></button><button data-action="inventory" title="Satchel (I)" aria-keyshortcuts="I">${icon('bag')}${pixelIcon('satchel')}<span>Satchel</span><kbd aria-hidden="true">I</kbd></button><button data-action="map" title="Local and journey maps (M)" aria-keyshortcuts="M">${icon('map')}${pixelIcon('map')}<span>Map</span><kbd aria-hidden="true">M</kbd></button><button data-action="emotes" title="Emotes" aria-expanded="false" aria-controls="emote-panel">${icon('person')}${pixelIcon('emotes')}<span>Emotes</span></button><button class="music-tab" data-action="music" title="Music" aria-expanded="false" aria-controls="music-panel">${pixelIcon('music')}<span>Music</span></button><button class="logout-tab" data-action="logout-panel" title="Rest" aria-expanded="false" aria-controls="logout-panel">${pixelIcon('door')}<span>Rest</span></button><span class="toolbar-divider"></span><button class="icon-button" data-action="settings" aria-label="Settings and saves" title="Settings and saves">${icon('settings')}${pixelIcon('settings')}</button></nav></header>
-        <aside id="quest-card" class="quest-card" aria-label="Current story"></aside>
+        <aside id="quest-card" class="quest-card" aria-label="Current story"></aside><div class="tray-more quest-more" aria-hidden="true" hidden></div>
         <div class="time-of-day">${icon('sun')}<span>A quiet morning</span></div>
         <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button><p class="logout-place"></p></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
         <div class="traveler-card"><ol class="chat-log" aria-hidden="true" tabindex="-1"></ol><p class="chat-announcer sr-only" role="status" aria-live="polite"></p><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name" aria-hidden="true">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
@@ -646,6 +652,8 @@ export class Interface {
         event.preventDefault();
     });
     this.quest = root.querySelector('#quest-card')!;
+    this.quest.addEventListener('scroll', this.onQuestScroll, { passive: true });
+    this.actionScrollObserver.observe(this.quest);
     // Once the reader scrolls the card, their new place is the one to keep. Enter on a story
     // choice is not a scroll: it is what moves the notices the place is held through.
     for (const type of ['wheel', 'touchstart', 'pointerdown'])
@@ -930,7 +938,11 @@ export class Interface {
             : null;
           restoreFocus(this.quest, action, inverse?.dataset.value ?? value);
           const focused = document.activeElement;
-          if (focused instanceof HTMLElement && this.quest.contains(focused))
+          if (
+            focused instanceof HTMLElement &&
+            this.quest.contains(focused) &&
+            !this.pinnedInQuest(focused)
+          )
             focused.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
         });
       } else this.questPlace = undefined;
@@ -1255,6 +1267,7 @@ export class Interface {
       }),
       this.labelNodes,
     );
+    this.nameHeights = new Map(sized.map(({ id, height: tall }) => [id, tall]));
     // A place where a neighbor stands is named beside them rather than across their body.
     const figures = labels.flatMap((label) =>
       label.visible
@@ -1570,31 +1583,31 @@ export class Interface {
     this.questPlace = Math.abs(this.quest.scrollTop - place) > 1 ? place : undefined;
   }
   /**
-   * What is within reach keeps below a closed story card. An opened card gives way to the
-   * column at the foot, but a closed one is short by design and keeps its lines; on a phone a
-   * long objective left it tall, and a full tray rose over its last row. The tray takes the
-   * room left beneath the card and scrolls, as it already does past its own cap. A card that a
-   * notice has squeezed is measured at the height it goes back to, or the tray would take the
-   * room it gave up, hold the notice high and leave the card a sliver.
+   * What is within reach keeps below the story card. A closed card is short by design and
+   * keeps its lines; on a phone a long objective left it tall, and a full tray rose over its
+   * last row. The tray takes the room left beneath the card and scrolls, as it already does
+   * past its own cap. A card that a notice has squeezed is measured at the height it goes back
+   * to, or the tray would take the room it gave up, hold the notice high and leave the card a
+   * sliver. An opened card and the tray share the room they both want: with the tray at its
+   * whole height, Show steps on a window of middling size left the title and nothing under it.
    */
   private fitTray(): void {
     const tray = this.root.querySelector<HTMLElement>('#action-tray');
     if (!tray) return;
     let room = '';
-    if (
-      !tray.hidden &&
-      tray.offsetHeight > 0 &&
-      this.quest.offsetHeight > 0 &&
-      !this.quest.classList.contains('objective-expanded')
-    ) {
+    if (!tray.hidden && tray.offsetHeight > 0 && this.quest.offsetHeight > 0) {
       const card = this.quest.getBoundingClientRect(),
         rect = tray.getBoundingClientRect();
       const squeezed = this.root.style.getPropertyValue('--quest-notice-max-height') !== '';
       const whole = this.quest.scrollHeight + this.quest.offsetHeight - this.quest.clientHeight;
-      const bottom = squeezed
-        ? Math.max(card.bottom, card.top + Math.min(whole, this.root.clientHeight / 2))
-        : card.bottom;
-      if (card.left < rect.right && card.right > rect.left && card.bottom < rect.bottom)
+      // The card stops 12px above the column, and the tray's own room ends 8px below its card.
+      const opened = this.quest.classList.contains('objective-expanded');
+      const bottom = opened
+        ? card.top + Math.min(whole, (rect.bottom - card.top) * OPENED_SHARE) + 4
+        : squeezed
+          ? Math.max(card.bottom, card.top + Math.min(whole, this.root.clientHeight / 2))
+          : card.bottom;
+      if (card.left < rect.right && card.right > rect.left && bottom < rect.bottom)
         room = Math.max(64, Math.floor(rect.bottom - bottom - 8)) + 'px';
     }
     if (tray.style.getPropertyValue('--tray-room') !== room) {
@@ -1661,7 +1674,8 @@ export class Interface {
         : changed && active instanceof HTMLElement && this.quest.contains(active)
           ? active
           : undefined;
-    reveal?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    if (reveal && !this.pinnedInQuest(reveal))
+      reveal.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   }
   /** A story's own dialogue box, held low over the world wherever the classic frame is not. */
   private storyDialogue(): HTMLElement | null {
@@ -1725,19 +1739,36 @@ export class Interface {
    */
   private updateTrayMore(): void {
     const tray = this.hud.querySelector<HTMLElement>('#action-tray')!;
-    const cue = this.hud.querySelector<HTMLElement>('.tray-more')!;
+    const cue = this.hud.querySelector<HTMLElement>('.bottom-center > .tray-more')!;
     const scrolls = !this.shortLandscape.matches && tray.offsetHeight > 0;
     const above = scrolls && tray.scrollTop > 1;
     const below = scrolls && moreBelow(tray);
+    this.wearCue(cue, tray, above, below);
+  }
+  /**
+   * The opened story card where it is taller than its room. Its foot stays pinned, so the title
+   * and the steps read from the top with Hide steps in sight, and the frame says there is more.
+   */
+  private updateQuestMore(): void {
+    const cue = this.hud.querySelector<HTMLElement>('.quest-more')!;
+    const card = this.quest;
+    const open = this.objectiveExpanded && card.offsetHeight > 0;
+    const above = open && card.scrollTop > 1;
+    const below = open && card.scrollTop + card.clientHeight < card.scrollHeight - 2;
+    this.wearCue(cue, card, above, below);
+  }
+  /** Sets a cue on the foot of the frame it speaks for, by the right corner, or puts it away. */
+  private wearCue(cue: HTMLElement, frame: HTMLElement, above: boolean, below: boolean): void {
     cue.hidden = !above && !below;
     if (cue.hidden) return;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (cue.textContent !== text) cue.textContent = text;
-    cue.style.left = tray.offsetLeft + tray.offsetWidth + 'px';
-    cue.style.top = tray.offsetTop + tray.offsetHeight + 'px';
+    cue.style.left = frame.offsetLeft + frame.offsetWidth + 'px';
+    cue.style.top = frame.offsetTop + frame.offsetHeight + 'px';
   }
   private updateActionScrollCue(): void {
     this.updateTrayMore();
+    this.updateQuestMore();
     const actions = this.noticeActions;
     const enabled =
       this.shortLandscape.matches &&
@@ -1760,6 +1791,8 @@ export class Interface {
     const above = enabled && actions.scrollTop > 1;
     const below = enabled && actions.scrollTop + actions.clientHeight < actions.scrollHeight - 1;
     this.actionScrollCue.hidden = !above && !below;
+    const more = [above && 'above', below && 'below'].filter(Boolean).join(' ');
+    if ((actions.dataset.more ?? '') !== more) actions.dataset.more = more;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (this.actionScrollCue.textContent !== text) this.actionScrollCue.textContent = text;
   }
@@ -2092,11 +2125,14 @@ export class Interface {
         });
         this.overheadSizes.set(node, sizes);
       }
+      // A name coming back into view is not shown until the end of the frame. Read from its
+      // hidden node its height was nothing, and a remark due then was written across the name.
+      const tall = this.nameHeights.get(line.id) || anchor.offsetHeight;
       // A name standing under the feet carries the remark beneath it, clear of the figure.
       const place = remarkPlace(
         {
           x: label.x,
-          ...(label.below ? {} : { over: label.y - anchor.offsetHeight - 2 }),
+          ...(label.below ? {} : { over: label.y - tall - 2 }),
           under: label.y + 2,
         },
         sizes,
@@ -3318,10 +3354,16 @@ export class Interface {
     this.objectiveExpanded = !this.objectiveExpanded;
     this.questPlace = undefined;
     this.renderObjective();
+    // Its foot is pinned, so an opened card reads from its title.
+    if (this.objectiveExpanded) this.quest.scrollTop = 0;
     const toggle = this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
     this.pendingQuestReveal = toggle;
     this.placeNotice(true);
     this.revealInQuest(toggle);
+  }
+  /** The opened card's two links, which stand at its foot however it is scrolled. */
+  private pinnedInQuest(control: Element): boolean {
+    return this.objectiveExpanded && control.matches('.objective-toggle, .quest-story-selector');
   }
   /**
    * Keeps a control just used in sight where the card has to scroll. The steps open above the
@@ -3330,6 +3372,7 @@ export class Interface {
    * card's own page moves.
    */
   private revealInQuest(control?: HTMLElement): void {
+    if (control && this.pinnedInQuest(control)) return;
     const card = this.quest;
     if (!control?.isConnected || !card.contains(control) || card.scrollHeight <= card.clientHeight)
       return;
@@ -3352,6 +3395,7 @@ export class Interface {
       toggle.textContent = this.objectiveExpanded ? 'Hide steps' : 'Show steps';
       toggle.setAttribute('aria-expanded', String(this.objectiveExpanded));
     }
+    this.updateQuestMore();
   }
   work(state: GameState, target: string, feedback = '', preview?: ScreenPreview): boolean {
     if (!workTarget(state, target)) return false;

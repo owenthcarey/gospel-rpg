@@ -564,9 +564,6 @@ kbd {
   padding: 18px 20px 12px;
   backdrop-filter: blur(14px);
   pointer-events: auto;
-  transition:
-    width var(--dur) var(--ease-out),
-    box-shadow var(--dur) var(--ease-out);
 }
 .quest-eyebrow {
   display: flex;

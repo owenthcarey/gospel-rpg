@@ -31,7 +31,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   },
   dog: { name: 'Dog', text: 'Nobody’s dog, and everybody’s.', living: true },
   house: { name: 'House', text: 'A small stone house. The flat roof is half the living space.' },
-  house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },
+  house_large: { name: 'House', text: 'A family house. The room on the roof is kept for guests.' },
   market: { name: 'Market stall', text: 'A striped awning keeps the sun off the goods.' },
   olive: { name: 'Olive tree', text: 'Old, gnarled and still bearing fruit.' },
   split_olive: { name: 'Olive tree', text: 'Split by age, and still growing anyway.' },

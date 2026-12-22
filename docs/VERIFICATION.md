@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An opened story reads from its title · 2026-12-22
+
+**Before:** On a phone, "Show steps" opened the story card at its foot. Its title was cut through at 360×640 and gone at 568×320, so that "Hide steps" could stay in sight, and nothing said the card went on. A neighbor's remark could also run through that neighbor's own name on the frame the name came back, because its height was read while it was still hidden. On a window between a phone and the classic frame, a full list within reach left the opened card its title and links alone. Examining a large house told of a courtyard it does not have.
+
+**After:** The card opens at its title. "Choose a story" and "Hide steps" are pinned at its foot on the card's own stone, and a tag on the frame says "More below ↓" or "More above ↑". The opened card no longer has the closed card's extra space above its button, so "The way home" fits at 844×390 without scrolling. The card no longer eases its width when a phone turns, which rewrapped its words for a moment. A remark uses the height the name was last drawn at. The list within reach on a phone held sideways wears the same tag by its right corner, where it had a bar of its own, and its frame has an edge where it is cut. On a middling window the opened card and the list share the height and each scrolls; the classic frame's capped list wears the tag too. The house is told by the room on its roof.
+
+**Seen:** The opened card on three saves at 390×844, 360×640, 844×390 and 568×320, and one save at 1280×600 and 800×1100 and in a forced palette, on the development build in Chromium. The sideways list was seen at 568×320 at its top, middle and end, and the card and list together at 1001×560, 820×600, 744×700 and 720×560.
+
+**Test:** `quest-focus.spec.ts` opens the steps at three phone sizes and asks for the title, the pinned links and the tag, and presses across the pinned row at three scroll places; `remark-height.test.ts` returns a hidden name to view with a remark over it. `nearby-actions.spec.ts` checks the sideways list's tag and edge, and the card and list together at 820×600 and 720×560. All fail on the code before. The house's line has no test of its own.
+
 ## The story card's spacing, the list's cue and the journal's names · 2026-12-22
 
 **Before:** "Follow the path" stood directly against the line above it at every size. On the narrowest card "Choose a story" folded into the middle of its column. On an upright phone the list of nearby actions was cut at its foot and nothing said it went on. In the journal each memory's number hung 5px below the line beside it, and "About these stories" ran story names into its sentence unmarked.

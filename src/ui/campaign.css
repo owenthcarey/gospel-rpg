@@ -120,8 +120,9 @@
   font-size: 24px;
   line-height: 1.6;
 }
-/* The story's own button keeps a space from the line above it, as the card's lines do. */
-:root .quest-card > .secondary-button {
+/* The story's own button keeps a space from the line above it, as the card's lines do. Open, the
+   steps above it bring their own. */
+:root .quest-card:not(.objective-expanded) > .secondary-button {
   margin-top: 6px;
 }
 @media (max-width: 640px) {

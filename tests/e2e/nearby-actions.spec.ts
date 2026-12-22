@@ -136,6 +136,25 @@ test('on a sideways phone a long list of nearby actions stops under the traveler
     }).toPass({ timeout: 10_000 });
     // What does not fit is scrolled to, and says so.
     await expect(page.locator('.action-scroll-cue')).toHaveText('More below ↓');
+    // It says so on the tag every other list wears, by its right corner, and the cut has an edge.
+    const cut = () =>
+      page.locator('.hud-actions').evaluate((list) => {
+        const cue = document.querySelector('.action-scroll-cue')!;
+        const tag = cue.getBoundingClientRect();
+        const frame = list.getBoundingClientRect();
+        return {
+          color: getComputedStyle(cue).color,
+          corner: Math.round(frame.right - tag.right),
+          astride: tag.top < frame.bottom && tag.bottom > frame.bottom,
+          edges: ['::before', '::after'].map((edge) => getComputedStyle(list, edge).content),
+        };
+      });
+    expect(await cut()).toEqual({
+      color: 'rgb(255, 255, 0)',
+      corner: 8,
+      astride: true,
+      edges: ['none', '""'],
+    });
     const actions = page.locator('#action-tray button');
     await expect(actions.first()).toBeInViewport({ ratio: 1 });
     expect((await actions.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -442,7 +461,7 @@ test('on an upright phone a list longer than its frame says there is more', asyn
   await dismiss(page);
   await settled(page);
   const tray = page.locator('#action-tray');
-  const cue = page.locator('.tray-more');
+  const cue = page.locator('.bottom-center > .tray-more');
   await expect(tray.locator('button')).toHaveCount(5);
   await expect(cue).toBeVisible();
   await expect(cue).toHaveText('More below ↓');
@@ -459,4 +478,56 @@ test('on an upright phone a list longer than its frame says there is more', asyn
   // Behind an open window it goes with the list.
   await page.locator('.toolbar [data-action="journal"]').click();
   await expect(cue).toBeHidden();
+});
+
+/**
+ * On a window between a phone and the classic frame, the opened story card gave way to a full
+ * list within reach until "Show steps" left its title and nothing under it. The two share the
+ * height, each scrolls, and each says so; so does the classic frame's list where it is capped.
+ */
+test('an opened story and a full list within reach share a middling window', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Windows wider than a phone');
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 820, height: 600 });
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.objective-toggle').click();
+  const listCue = page.locator('.bottom-center > .tray-more');
+  for (const size of [
+    { width: 820, height: 600 },
+    { width: 720, height: 560 },
+  ]) {
+    await page.setViewportSize(size);
+    // The first step stands whole above the card's pinned links, and the list keeps below.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const at = (selector: string) =>
+              document.querySelector(selector)!.getBoundingClientRect();
+            return {
+              step: at('.quest-steps li').bottom <= at('.objective-toggle').top + 6,
+              apart: at('#action-tray').top >= at('.quest-card').bottom,
+              action: at('#action-tray button').bottom <= at('#action-tray').bottom,
+            };
+          }),
+        { message: `${size.width}×${size.height}` },
+      )
+      .toEqual({ step: true, apart: true, action: true });
+    await expect(page.locator('.quest-more')).toHaveText('More below ↓');
+    await expect(page.locator('.quest-more')).toBeVisible();
+    await expect(listCue).toHaveText('More below ↓');
+    await expect(listCue).toBeVisible();
+  }
+  await page.setViewportSize({ width: 1001, height: 560 });
+  await expect(page.locator('.quest-more')).toBeHidden();
+  await expect(listCue).toHaveText('More below ↓');
+  await expect(listCue).toBeVisible();
 });
