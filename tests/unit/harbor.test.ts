@@ -208,7 +208,7 @@ describe('ordinary village activity and budgets', () => {
           {
             'sheltered-cove': ['campfire', 'fish_rack', 'stone_seat', 'cypress'],
             'reed-landing': ['reed_bundle', 'mat_rolled', 'stone_seat', 'fig_tree', 'cypress'],
-            'roadside-farm': ['sheaf', 'wheat', 'beehive'],
+            'roadside-farm': ['sheaf', 'wheat', 'beehive', 'vine'],
             'galilean-road': ['vine', 'low_wall', 'fig_tree'],
             'nain-gate': [
               'door_awning',

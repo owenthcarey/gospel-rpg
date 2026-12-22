@@ -89,6 +89,8 @@ describe('scenery added since saves existed', () => {
               Math.abs(x - piece.x) < piece.width / 2 + 0.42 &&
               Math.abs(z - piece.z) < piece.depth / 2 + 0.42;
             if (!shut) continue;
+            // Past the edge of the ground nobody ever stood, so no save is there.
+            if (!layout.terrain(position)) continue;
             expect(grid.walkable(position), `${region} ${x},${z}`).toBe(false);
             expect(parseSave(makeSaveAt(state, position)).state.position).toEqual(position);
             covered++;
@@ -147,8 +149,16 @@ describe('scenery added since saves existed', () => {
       'galilean-road -10.7,-9 1.5x0.5',
       'galilean-road -7.75,-9 1.5x0.5',
       'galilean-road -13,-11.5 0.5x3.2',
-      'galilean-road -7,-12 0.5x3',
+      'galilean-road -7,-12.125 0.5x3.25',
+      'galilean-road -11.5,-14 3x0.5',
+      'galilean-road -8.5,-14 3x0.5',
       'galilean-road -3,6 0.8x0.8',
+      'roadside-farm -12.675,12 2.35x0.5',
+      'roadside-farm -14.1,13.25 0.5x3',
+      'roadside-farm -14.1,15.9 0.5x2.3',
+      'roadside-farm -8.6,15.55 0.5x3',
+      'roadside-farm -12.85,17.3 3x0.5',
+      'roadside-farm -9.85,17.3 3x0.5',
       'roadside-farm -11.6,-9.9 0.9x0.9',
       'roadside-farm -10.7,-12.2 0.9x0.9',
       'roadside-farm 9.8,-7.9 1.4x0.4',

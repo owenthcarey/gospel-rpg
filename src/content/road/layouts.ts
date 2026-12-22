@@ -22,6 +22,35 @@ const bounds = { min: -16, max: 16 };
 const terrain = (p: Point) => Math.abs(p.x) < 14 && Math.abs(p.z) < 14;
 const camera = { radius: 31, min: 22, max: 43, beta: 0.78, targetOffset: 1.5 };
 const wall = (x: number, z: number, width: number, depth: number) => ({ x, z, width, depth });
+/**
+ * A plot of vines behind the farmhouse, walled against the hens and the sheep, built out from
+ * the length of wall that stood there alone. That one closes its ground as it always has, in
+ * the layout's own obstacles. The vines stand just past where the traveler can go, along an
+ * alley left open at its east end.
+ */
+const vinePlot: Decor[] = [
+  { asset: 'low_wall', examine: 'vineyard-wall', x: -10, z: 12 },
+  ...(
+    [
+      // x, z, length, and whether it runs south to north. The north side covers the others' ends.
+      [-12.675, 12, 2.35, false],
+      [-14.1, 13.25, 3, true],
+      [-14.1, 15.9, 2.3, true],
+      [-8.6, 15.55, 3, true],
+      [-12.85, 17.3, 3, false],
+      [-9.85, 17.3, 3, false],
+    ] as const
+  ).map(([x, z, length, north]) => ({
+    asset: 'low_wall' as const,
+    examine: 'vineyard-wall' as const,
+    x,
+    z,
+    rotation: north ? Math.PI / 2 : 0,
+    // The kit's wall is 3 m long.
+    scaleX: length / 3,
+    blocks: north ? { width: 0.5, depth: length } : { width: length, depth: 0.5 },
+  })),
+];
 const trees: Decor[] = [-11, -8].flatMap((x) =>
   [5, 10].map((z) => ({ asset: 'olive', x, z, scale: 1.15 })),
 );
@@ -112,13 +141,20 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
         asset: 'low_wall',
         examine: 'sheepfold',
         x: -7,
-        z: -12,
+        z: -12.125,
         rotation: Math.PI / 2,
-        blocks: { width: 0.5, depth: 3 },
+        // From the olive down to the south side, which it meets.
+        scaleX: 3.25 / 3,
+        blocks: { width: 0.5, depth: 3.25 },
       },
-      // The south side stands beyond where the traveler can go.
-      { asset: 'low_wall', examine: 'sheepfold', x: -11.5, z: -14 },
-      { asset: 'low_wall', examine: 'sheepfold', x: -8.5, z: -14 },
+      // The south side stands beyond where the traveler can go; the maps draw it all the same.
+      ...[-11.5, -8.5].map((x) => ({
+        asset: 'low_wall' as const,
+        examine: 'sheepfold' as const,
+        x,
+        z: -14,
+        blocks: { width: 3, depth: 0.5 },
+      })),
       // A fig where the spring keeps the ground damp, by the road's edge and back from the
       // spring's carved marker, which its crown would otherwise hide from above.
       { asset: 'fig_tree', x: -3, z: 6, scale: 1.1, blocks: { width: 0.8, depth: 0.8 } },
@@ -182,7 +218,7 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'amphora', x: -5, z: 5 },
       { asset: 'flour_sack', x: -8, z: 5 },
       { asset: 'low_wall', x: 9, z: -7 },
-      { asset: 'low_wall', x: -10, z: 12 },
+      ...vinePlot,
       // The reaped end of the field, with what was cut bound and stood up to dry.
       { asset: 'sheaf', x: -11.6, z: -9.9, scale: 1.3, blocks: { width: 0.9, depth: 0.9 } },
       {
@@ -208,7 +244,10 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
     ],
     // Wheat beside the road in, as the road to any farm runs through its fields. Clear of
     // the shade where travelers rest, the goats' ground across the road and every path.
-    fields: [{ crop: 'wheat', x: -7.6, z: -11.1, width: 10, depth: 4.6, reaped: 3.2 }],
+    fields: [
+      { crop: 'wheat', x: -7.6, z: -11.1, width: 10, depth: 4.6, reaped: 3.2 },
+      { crop: 'vine', x: -11.35, z: 15.3, width: 4.6, depth: 2.8 },
+    ],
     paths: [
       [{ x: 0, z: -14 }, { x: 0, z: 3 }, 2.4],
       [{ x: -5, z: -6 }, { x: 0, z: -6 }, 1.4],

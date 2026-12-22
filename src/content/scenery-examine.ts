@@ -187,6 +187,10 @@ export const namedScenery = {
     name: 'Sheepfold',
     text: 'Dry-stone walls to keep the flock together through the night.',
   },
+  'vineyard-wall': {
+    name: 'Vineyard wall',
+    text: 'Dry stone, to keep the hens and the sheep off the vines.',
+  },
   'boat-afloat': {
     name: 'Fishing boat',
     text: 'A wooden fishing boat, riding on the water close to shore.',

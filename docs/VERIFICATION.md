@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The farm's stray wall keeps a plot of vines · 2026-12-22
+
+**Before:** three metres of dry-stone wall stood alone in the grass behind the roadside farmhouse, with nothing on either side. On the road, the sheepfold's east wall stopped 0.25 m short of its south one, and the maps left the fold's south side out.
+
+**After:** the stray wall is the south side of a walled plot with two rows of vines and an alley to walk along, and Examine answers for it. The sheepfold's walls meet, and the maps draw both enclosures whole. Old saves still load: the stray wall closes the ground it always did, and the rest closes ground as scenery.
+
+**Seen:** the plot at 1440 × 900 on the dev server from two sides, with the traveler in its alley, and the sheepfold with its outline on the minimap.
+
+**Test:** `vineyard.test.ts` and `sheepfold.test.ts`, with `save-terrain.test.ts` listing the new pieces.
+
 ## An open door in a room's cut wall · 2026-12-22
 
 **Before:** inside the gathering house and the bakehouse, the wall toward the camera is cut down so the room can be seen. The doorway was squashed with it, lintel and all, and the way out read as unbroken wall.

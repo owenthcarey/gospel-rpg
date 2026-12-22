@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { campaignLayout, layoutObstacles, type Field } from '../../src/content/campaign/layouts';
+import { layoutObstacles, type Field } from '../../src/content/campaign/layouts';
 import {
   HEADLAND,
   SOWING,
@@ -15,7 +15,7 @@ import { explorationAssets } from '../../src/content/inventories';
 import { roadLayouts } from '../../src/content/road/layouts';
 import { roadPlaces, roadGateways } from '../../src/content/road/places';
 import { COMPANY_PATHS } from '../../src/content/road/routes';
-import { sceneryExamine } from '../../src/content/scenery-examine';
+import { namedScenery, sceneryExamine } from '../../src/content/scenery-examine';
 import { regionWildlife } from '../../src/content/wildlife';
 import { smoothPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
@@ -88,7 +88,9 @@ describe('Vines stand in rows with an alley between', () => {
     }
     for (const closedRow of closed) expect(layoutObstacles(state)).toContainEqual(closedRow);
     // Wheat is waded through: a field of it closes nothing.
-    expect(fieldFootprints(roadLayouts['roadside-farm'].fields)).toEqual([]);
+    const [wheat] = roadLayouts['roadside-farm'].fields!;
+    expect(wheat!.crop).toBe('wheat');
+    expect(fieldFootprints([wheat!])).toEqual([]);
     expect(fieldFootprints()).toEqual([]);
     // Without the vineyard every cell of it was open ground.
     const before = new WalkGrid(road.obstacles, road.terrain, road.bounds.min, road.bounds.max);
@@ -174,9 +176,9 @@ describe('Vines stand in rows with an alley between', () => {
     expect(soilBeds(roadLayouts['roadside-farm'].fields![0]!)).toHaveLength(1);
   });
 
-  it('loads with the road, is named, and is drawn on the map as rows', () => {
+  it('loads with the road and the farm, is named, and is drawn on the map as rows', () => {
     expect(explorationAssets('galilean-road')).toContain('vine');
-    expect(explorationAssets('roadside-farm')).not.toContain('vine');
+    expect(explorationAssets('roadside-farm')).toContain('vine');
     expect(explorationAssets('nain-gate')).not.toContain('vine');
     expect(sceneryExamine('vine')?.name).toBe('Vines');
     for (const large of [false, true]) {
@@ -194,10 +196,7 @@ describe('Vines stand in rows with an alley between', () => {
     }
   });
 
-  it('is the only vineyard, and a field of any other shape still keeps whole rows', () => {
-    for (const layout of Object.values(roadLayouts))
-      for (const field of layout.fields ?? [])
-        expect(campaignLayout('galilean-road') === layout || field.crop !== 'vine').toBe(true);
+  it('keeps whole rows in a field of any other shape', () => {
     const narrow: Field = { crop: 'vine', x: 0, z: 0, width: 1, depth: 1 };
     // Too short for a vine: nothing stands, nothing is closed, nothing is drawn.
     expect(fieldStands(narrow)).toEqual([]);
@@ -272,5 +271,72 @@ describe('Vines stand in rows with an alley between', () => {
     }
     // Where it stands today nothing has moved.
     expect(fieldFootprints([vineyard]).map((wall) => wall.z)).toEqual(rowLines(vineyard));
+  });
+});
+
+/**
+ * Three metres of wall stood alone in the grass behind the farmhouse, with nothing on either
+ * side of it. It is the south side of a walled plot of vines now.
+ */
+describe('The farm’s own vines', () => {
+  const farm = roadLayouts['roadside-farm'];
+  const plot = farm.fields!.find((field) => field.crop === 'vine')!;
+  const walls = farm.decor.filter((d) => d.examine === 'vineyard-wall');
+  const footprint = (d: (typeof walls)[number]) => {
+    const length = 3 * (d.scaleX ?? 1);
+    const [w, h] = d.rotation ? [0.5, length] : [length, 0.5];
+    return { west: d.x - w / 2, east: d.x + w / 2, south: d.z - h / 2, north: d.z + h / 2 };
+  };
+  const walled = (x: number, z: number) =>
+    walls.map(footprint).some((f) => x > f.west && x < f.east && z > f.south && z < f.north);
+  const journey = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v10-return-visits.json', 'utf8')),
+  ).state;
+  const ground = new WalkGrid(
+    layoutObstacles(journey),
+    farm.terrain,
+    farm.bounds.min,
+    farm.bounds.max,
+  );
+
+  it('are walled on every side but for the way in at the east end of the alley', () => {
+    const [west, east, south, north] = [-14.1, -8.6, 12, 17.3];
+    const open: string[] = [];
+    for (let x = west; x <= east; x += 0.1)
+      for (const z of [south, north]) if (!walled(x, z)) open.push(`${x.toFixed(1)},${z}`);
+    for (let z = south; z <= north; z += 0.1) {
+      if (!walled(west, z)) open.push(`${west},${z.toFixed(1)}`);
+      if (z > 14.1 && !walled(east, z)) open.push(`${east},${z.toFixed(1)}`);
+    }
+    expect(open).toEqual([]);
+    expect(walled(east, 13)).toBe(false);
+    for (const vine of fieldStands(plot)) {
+      expect(vine.x - 0.6).toBeGreaterThan(west + 0.25);
+      expect(vine.x + 0.6).toBeLessThan(east - 0.25);
+      expect(vine.z).toBeGreaterThan(south + 1.5);
+      expect(vine.z).toBeLessThan(north - 0.5);
+    }
+  });
+
+  it('can be walked up to along their alley', () => {
+    expect(journey.region).toBe('roadside-farm');
+    const end = { x: -13, z: 13 };
+    const path = findPath(ground, ground.nearest(journey.position)!, end);
+    expect(path.at(-1)).toEqual(end);
+  });
+
+  it('stand on the maps in their walls, and the walls answer for what they keep', () => {
+    const svg = neighborhoodMap(journey, true)!;
+    expect(svg.match(/<rect class="map-row"[^>]+>/g)).toHaveLength(2);
+    expect(namedScenery['vineyard-wall'].name).toBe('Vineyard wall');
+    for (const wall of walls) {
+      const f = footprint(wall);
+      expect(layoutObstacles(journey), JSON.stringify(f)).toContainEqual({
+        x: wall.x,
+        z: wall.z,
+        width: expect.closeTo(f.east - f.west, 5),
+        depth: expect.closeTo(f.north - f.south, 5),
+      });
+    }
   });
 });
