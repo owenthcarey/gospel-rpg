@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A work's inspection is crisp in every window, with room about it · 2026-12-21
+
+- **Before:** the inspections of the spring channel, the resting places and the working landing took
+  crisp sizes only in the classic desktop frame. In a lower or narrower window their notes, help and
+  supply names fell to a blurred 16px. Why a piece of work must wait was 13.6px everywhere but on an
+  upright phone, and a neighbor's closing note was 16px even at 1440×900. The resting place's
+  sentence touched its heading and its supplies; the waiting reason touched its button.
+- **After:** they keep the panel's crisp small print on any screen of up to two pixels a point, and
+  the sentence, supplies, waiting reason and return button each have 6 to 12px above them. A phone of
+  three pixels a point keeps 16, which it draws whole.
+- **Seen:** found by random play and by listing every type size set only inside the classic frame.
+  Six saves' work windows, inspections and dialogues were swept at four desktop and two phone sizes,
+  at both reading sizes: nothing is left between sizes. Looked at the olive shade at 1440×900,
+  900×560 and on a phone, and at the spring channel at 900×560.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the inspection of … is set at the face’s sizes with room
+  about it". On the old styles both failed on a desktop and the resting place failed on a phone; the
+  spring channel was already right there.
+
 ## A story's own page is set like the rest of the journal · 2026-12-21
 
 - **Before:** the page for "Company on the road" was set at 16 and 13.6px in every window, blurred

@@ -95,6 +95,17 @@
   background: rgba(255, 252, 243, 0.55);
   border-radius: var(--radius);
 }
+/* The plan's sentence stands clear of its heading and of the supplies, and what is in hand and the
+   reason a piece of work must wait stand clear of their buttons. */
+.panel .galilee-work .held-notice > p + button {
+  margin-top: 8px;
+}
+.panel .rest-plan > h3 + p {
+  margin: 6px 0 12px;
+}
+.panel .galilee-work .action-blocker {
+  margin-top: 6px;
+}
 .rest-sockets {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

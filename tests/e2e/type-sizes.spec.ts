@@ -541,3 +541,48 @@ test('a story’s own page is set at the face’s sizes, its numbers on whole pi
       .poll(() => offPixel('.replay-library'), { message: 'replay numbers', timeout: 3000 })
       .toBeLessThan(0.05);
 });
+
+/**
+ * A work's inspection was set at the face's sizes only in the classic frame, and fell to 16px in
+ * a lower or narrower window. Why a piece of work must wait was 13.6px in all but an upright
+ * phone's, against the button it speaks of, and a plan's sentence touched its heading and supplies.
+ */
+for (const [save, place, plan] of [
+  ['v8-supply-on-the-road', 'rest-shade', '.rest-plan'],
+  ['v8-channel-prepared', 'spring-source', '.channel-plan'],
+] as const)
+  test(`the inspection of ${place} is set at the face’s sizes with room about it`, async ({
+    page,
+  }, info) => {
+    const phone = info.project.name === 'mobile-chromium';
+    if (!phone) await page.setViewportSize({ width: 900, height: 560 });
+    await open(page, save);
+    await page
+      .locator(`[data-action="navigate"][data-value="${place}"]`)
+      .first()
+      .evaluate((button: HTMLElement) => button.click());
+    await page.locator('[data-action="work-inspect"]').first().click();
+    await expect(page.locator(plan)).toBeVisible();
+    await page
+      .locator('.panel-body details')
+      .evaluateAll((folds) => folds.forEach((fold) => ((fold as HTMLDetailsElement).open = true)));
+    expect(await offGrid(page, phone), place).toEqual([]);
+    if (place !== 'rest-shade') return;
+    const room = await page.locator('.galilee-work').evaluate((work) => {
+      const above = (selector: string) => {
+        const node = work.querySelector(selector)!;
+        const gap =
+          node.getBoundingClientRect().top -
+          node.previousElementSibling!.getBoundingClientRect().bottom;
+        return Math.round(gap);
+      };
+      return {
+        sentence: above('.rest-plan > h3 + p'),
+        supplies: above('.rest-sockets'),
+        waiting: above('.action-blocker'),
+        inHand: above('.held-notice > p + button'),
+      };
+    });
+    for (const [part, gap] of Object.entries(room))
+      expect(gap, `room above ${part}`).toBeGreaterThanOrEqual(5);
+  });

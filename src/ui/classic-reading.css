@@ -93,9 +93,10 @@
 }
 /* The road's and the lake's clues, as the journal reviews them, set no size of their own and
    took the page's 16px, which the pixel face blurs: they read in the cards' body print too, as
-   does the step of the story they belong to. So do a companion's road and what the replays and an
-   empty list of stories say of themselves. */
+   does the step of the story they belong to. So do a companion's road, what the replays and an
+   empty list of stories say of themselves, and why a piece of work cannot be done yet. */
 :root .campaign-stories > article > p,
+:root .galilee-work .action-blocker,
 :root .company-overview > p,
 :root .company-route li,
 :root .company-route li span,
@@ -449,6 +450,7 @@
 :root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
 :root[data-text-size='large'] .panel-body p.guide-lead,
+:root[data-text-size='large'] .galilee-work .action-blocker,
 :root[data-text-size='large'] .company-overview > p,
 :root[data-text-size='large'] .company-route li,
 :root[data-text-size='large'] .company-route li span,
