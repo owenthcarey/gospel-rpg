@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An open door in a room's cut wall · 2026-12-22
+
+**Before:** inside the gathering house and the bakehouse, the wall toward the camera is cut down so the room can be seen. The doorway was squashed with it, lintel and all, and the way out read as unbroken wall.
+
+**After:** the lintel goes as the wall comes down, and returns when the camera turns. Two short jambs dressed in basalt are left, level with the walls beside them, with the threshold's stones between.
+
+**Seen:** both rooms at 1440 × 900 on the dev server, and again with the camera turned until the wall stood whole, its lintel back.
+
+**Test:** `cutaways.test.ts` and `doorway.test.ts`; four cases fail on the old step and model.
+
 ## A square focus ring, whole houses on the map, and no dot left hanging · 2026-12-22
 
 **Before:** the keyboard's focus ring took its corners from the button's one pixel of rounding and drew them as soft curves of six. On Capernaum's maps the houses that stand askew each showed the dark corners of the square they close to walkers. At 320px the title's "A quiet adventure ·" kept its dot at the end of its line.

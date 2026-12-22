@@ -1545,7 +1545,9 @@ def build():
         oven()
         kit_common.export_static('oven', str(OUT), report=shaded)
         doorway()
-        kit_common.export_static('doorway', str(OUT), report=shaded)
+        # A room's near wall is cut down to look in over it: the lintel is put away then, as it
+        # would otherwise lie across the way out.
+        kit_common.export_static('doorway', str(OUT), report=shaded, above=(DOOR_HEAD - .05, 'doorway_head'))
         terrace_wall()
         kit_common.export_static('terrace_wall', str(OUT), report=shaded)
         gate()

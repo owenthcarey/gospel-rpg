@@ -59,6 +59,7 @@ import { Bees } from './environment/bees';
 import { Fire, lampWick, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { cutaway, standCutaway, type Cutaway } from './presentation/cutaways';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { GroundMesh } from '@babylonjs/core/Meshes/groundMesh';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
@@ -260,7 +261,7 @@ export class World {
   private life!: LifeActivity;
   private connection!: ConnectionActivity;
   private seatedAction?: BenchMotion;
-  private cutaways: { node: TransformNode; kind: string }[] = [];
+  private cutaways: Cutaway[] = [];
   /** A layout's own model for a place, which can stand off where it is reached from. */
   private landmarks = new Map<string, TransformNode>();
   /** Open-work scenery given a box that answers Examine across its frame. */
@@ -605,7 +606,7 @@ export class World {
           this.library.sceneryShell(node, p.examine ?? p.asset);
           this.openWork.push({ asset: p.asset, node });
         }
-        if (p.cutaway) this.cutaways.push({ node, kind: p.cutaway });
+        if (p.cutaway) this.cutaways.push(cutaway(node, p.cutaway));
         if (p.interactionId && !this.landmarks.has(p.interactionId))
           this.landmarks.set(p.interactionId, node);
         if (p.asset === 'oven') {
@@ -2237,21 +2238,8 @@ export class World {
       this.active && !this.paused,
       this.reducedMotion,
     );
-    for (const { node, kind } of this.cutaways) {
-      // Hide roofs completely and lower camera-facing walls, retaining a readable outline.
-      if (kind === 'roof') node.setEnabled(false);
-      else {
-        const towardCamera =
-          node.position.x * Math.cos(this.camera.alpha) +
-            node.position.z * Math.sin(this.camera.alpha) >
-          1;
-        const target = towardCamera ? 0.22 : 1;
-        node.scaling.y = this.reducedMotion
-          ? target
-          : node.scaling.y +
-            (target - node.scaling.y) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 9));
-      }
-    }
+    for (const cut of this.cutaways)
+      standCutaway(cut, this.camera.alpha, elapsed, this.reducedMotion);
     // Orbit, camera returns and following may have changed the camera this frame.
     // Resolve its position before probing, including instant reduced-motion turns.
     this.camera.getViewMatrix();

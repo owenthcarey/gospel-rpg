@@ -22,7 +22,13 @@ interface Gltf {
   meshes: {
     primitives: { attributes: { POSITION: number; COLOR_0?: number }; indices?: number }[];
   }[];
-  nodes: { mesh?: number; translation?: number[]; rotation?: number[]; scale?: number[] }[];
+  nodes: {
+    name?: string;
+    mesh?: number;
+    translation?: number[];
+    rotation?: number[];
+    scale?: number[];
+  }[];
 }
 
 const WIDTH = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 } as const;
@@ -41,6 +47,14 @@ export function modelVertices(asset: string): ModelVertex[] {
   return readModel(asset).flatMap(({ vertices }) => vertices);
 }
 
+/** The vertices of a model by the name of the part they belong to. */
+export function modelParts(asset: string): Map<string, ModelVertex[]> {
+  const parts = new Map<string, ModelVertex[]>();
+  for (const { part, vertices } of readModel(asset))
+    parts.set(part, [...(parts.get(part) ?? []), ...vertices]);
+  return parts;
+}
+
 /** Every triangle of a model, its corners as `modelVertices` gives them. */
 export function modelTriangles(asset: string): [ModelVertex, ModelVertex, ModelVertex][] {
   return readModel(asset).flatMap(({ vertices, indices }) =>
@@ -51,7 +65,7 @@ export function modelTriangles(asset: string): [ModelVertex, ModelVertex, ModelV
   );
 }
 
-function readModel(asset: string): { vertices: ModelVertex[]; indices: number[] }[] {
+function readModel(asset: string): { part: string; vertices: ModelVertex[]; indices: number[] }[] {
   const file = readFileSync(`public/assets/models/${asset}.glb`);
   const length = file.readUInt32LE(12);
   const json = JSON.parse(file.subarray(20, 20 + length).toString('utf8')) as Gltf;
@@ -88,7 +102,7 @@ function readModel(asset: string): { vertices: ModelVertex[]; indices: number[] 
           : bin.readUInt8(at);
     });
   };
-  const primitives: { vertices: ModelVertex[]; indices: number[] }[] = [];
+  const primitives: { part: string; vertices: ModelVertex[]; indices: number[] }[] = [];
   for (const node of json.nodes) {
     if (node.mesh === undefined) continue;
     if (node.translation || node.rotation || node.scale)
@@ -102,6 +116,7 @@ function readModel(asset: string): { vertices: ModelVertex[]; indices: number[] 
         return { x: -x! + 0, y: y!, z: z!, color: [r, g, b] };
       });
       primitives.push({
+        part: node.name ?? '',
         vertices,
         indices:
           primitive.indices === undefined ? vertices.map((_, i) => i) : indices(primitive.indices),
