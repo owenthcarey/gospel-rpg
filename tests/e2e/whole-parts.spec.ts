@@ -54,6 +54,31 @@ test('a map destination’s line keeps each part whole', async ({ page }) => {
   expect(parts).toEqual([1, 1]);
 });
 
+/** On a phone "Inspect ·" stood alone above "Water and a" and "carved branch". */
+test('a long phrase in the destination list runs on from the part before it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v7-companion-waiting.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const line = page.locator('.map-destinations small', { hasText: 'Water and a carved branch' });
+  await expect(line).toBeVisible();
+  const middles = await line.evaluate((node) => {
+    const phrase = [...node.childNodes].find((child) => child.textContent!.includes('Water'))!;
+    const text = phrase.firstChild ?? phrase;
+    const range = document.createRange();
+    const start = text.textContent!.indexOf('Water');
+    range.setStart(text, start);
+    range.setEnd(text, start + 'Water'.length);
+    return [node.querySelector('.whole-part')!, range].map((part) => {
+      const box = part.getBoundingClientRect();
+      return (box.top + box.bottom) / 2;
+    });
+  });
+  expect(Math.abs(middles[0]! - middles[1]!)).toBeLessThan(4);
+});
+
 /** A Gospel scene's eyebrow broke "SCENE 3" above "OF 8" at 320px. */
 test('a Gospel scene’s eyebrow keeps its scene count whole', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });

@@ -150,8 +150,9 @@ export function sceneryLayer(all: readonly Decor[], frame: MapFrame): string {
 
 /**
  * Blocked ground the map draws as walls and furniture: everything but the footprint of a
- * tree, a rock or a house, which its glyph shows instead, and the lengths of wall that stand
- * past the walkable ground, where nothing needs closing.
+ * tree, a rock or a house, which its glyph shows instead. A dry-stone wall is drawn from its
+ * own lengths rather than from the ground it closes, which stops short of its corners in places
+ * and closes nothing past the walkable ground.
  */
 export function builtObstacles(
   obstacles: readonly Obstacle[],
@@ -162,10 +163,11 @@ export function builtObstacles(
   const built = obstacles.filter((o) => {
     const within = decor.filter((d) => on(d, o));
     if (within.some((d) => HOUSES.has(d.asset))) return false;
+    if (within.some((d) => d.asset === 'low_wall') && Math.min(o.width, o.depth) < 1) return false;
     return !within.length || !within.every((d) => naturalScenery(d.asset));
   });
   const walls = decor
-    .filter((d) => d.asset === 'low_wall' && !obstacles.some((o) => on(d, o)))
+    .filter((d) => d.asset === 'low_wall')
     .map((d) => {
       const length = WALL.length * (d.scaleX ?? 1);
       const north = Math.abs(Math.sin(d.rotation ?? 0)) > 0.5;
@@ -182,7 +184,7 @@ export function builtObstacles(
 /** Lengths of wall set end to end are one wall on the map, with no seam where they meet. */
 function joinLengths(drawn: Obstacle[], next: Obstacle): Obstacle[] {
   const touch = (a: number, along: number, b: number, other: number) =>
-    Math.abs(a - b) <= (along + other) / 2 + 0.05;
+    Math.abs(a - b) <= (along + other) / 2 + 0.1;
   // Sums of halves drift from the figures they were written as, so nothing is compared exactly.
   const same = (...of: number[]) => of.every((v) => Math.abs(v - of[0]!) < 0.001);
   const at = drawn.findIndex(
@@ -211,6 +213,16 @@ function joinLengths(drawn: Obstacle[], next: Obstacle): Obstacle[] {
     drawn.filter((_, i) => i !== at),
     joined,
   );
+}
+
+/**
+ * The built blocks, each outlined, and then each filled, so that walls which meet at a corner
+ * share one outline instead of each drawing its own across the other.
+ */
+export function builtLayer(blocks: readonly Obstacle[], frame: MapFrame): string {
+  const rect = (o: Obstacle) =>
+    `x="${r((o.x - o.width / 2 - frame.min) * frame.scale)}" y="${r((frame.max - o.z - o.depth / 2) * frame.scale)}" width="${r(o.width * frame.scale)}" height="${r(o.depth * frame.scale)}"`;
+  return `<g class="map-built-edge" stroke="#f5f2ea" stroke-width="1.6">${blocks.map((o) => `<rect ${rect(o)}/>`).join('')}</g><g class="map-built" fill="#5e5244">${blocks.map((o) => `<rect ${rect(o)}/>`).join('')}</g>`;
 }
 
 const r = (v: number) => Math.round(v * 100) / 100;

@@ -7,3 +7,13 @@ test('a line joined by “·” is kept part by part, each separator ending the 
   );
   expect(wholeParts('The lanes, house and shore')).toBe('The lanes, house and shore');
 });
+
+test('lets a long phrase run on from the part before it, rather than leave that part alone', () => {
+  expect(wholeParts('Inspect · Water and a carved branch')).toBe(
+    '<span class="whole-part">Inspect ·</span> Water and a carved branch',
+  );
+  // Its length is that of its words, not of the markup round them.
+  expect(wholeParts('The lanes · <span class="slot-time">Dec 22, 6:54 AM</span>')).toBe(
+    '<span class="whole-part">The lanes ·</span> <span class="whole-part"><span class="slot-time">Dec 22, 6:54 AM</span></span>',
+  );
+});

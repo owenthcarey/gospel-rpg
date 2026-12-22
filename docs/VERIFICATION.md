@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Walls meet at their corners on the maps · 2026-12-22
+
+**Before:** a dry-stone wall was drawn from the ground it closes, so the road's sheepfold had gaps at three corners and a seam in its north side, and where walls did meet each drew its outline across the other. In a phone's list of places, "Inspect ·" stood alone above "Water and a carved branch".
+
+**After:** walls are drawn from their own lengths, and all outlines lie beneath all fills. A long phrase in such a line runs on from the part before it, while short parts still move to the next line whole.
+
+**Seen:** the local maps of the road, the farm, Nain and the lanes at 1440 × 900, and the road's at 390 × 844, on the dev server.
+
+**Test:** `layout-map.test.ts`, `whole-parts.test.ts` and `whole-parts.spec.ts`, whose new cases fail on the old code.
+
 ## A remark waits rather than cross a name · 2026-12-22
 
 **Before:** on a phone, whose names stay where they stand, a neighbor's remark with no clear place was written straight through a name, and neither could be read. Random play with the phone sideways turned up five of these on the road and at the farm.

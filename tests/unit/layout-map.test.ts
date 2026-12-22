@@ -1,3 +1,4 @@
+import type { Obstacle } from '../../src/game/pathfinding';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
@@ -202,6 +203,33 @@ describe('The village’s houses on its maps', () => {
  * edge: roads ran out to nothing, and Nain's wall stopped in the open.
  */
 describe('Houses and walls past the walkable ground', () => {
+  /**
+   * The road's fold was drawn from the ground its walls close, with gaps at its corners and a
+   * seam in its north side, though the stones meet.
+   */
+  it('join the sheepfold’s walls at their corners, as the stones do', () => {
+    const road = campaignLayout('galilean-road')!;
+    const fold = builtObstacles(
+      [...road.obstacles, ...decorFootprints(road.decor)],
+      road.decor,
+    ).filter((o) => o.x < -6 && o.z < -8 && Math.min(o.width, o.depth) < 0.6);
+    const [west, east] = [-13, -7].map((x) => fold.find((o) => Math.abs(o.x - x) < 0.01)!);
+    const south = fold.find((o) => Math.abs(o.z + 14) < 0.01)!;
+    const north = fold.filter((o) => Math.abs(o.z + 9) < 0.01).sort((a, b) => a.x - b.x);
+    // The north side is one wall up to its gap, and a length past it.
+    expect(north).toHaveLength(2);
+    const meet = (a: Obstacle, b: Obstacle) =>
+      Math.abs(a.x - b.x) <= (a.width + b.width) / 2 + 0.01 &&
+      Math.abs(a.z - b.z) <= (a.depth + b.depth) / 2 + 0.01;
+    expect(meet(north[0]!, west!)).toBe(true);
+    expect(meet(west!, south)).toBe(true);
+    expect(meet(south, east!)).toBe(true);
+    // Each outline is laid beneath every fill, so none crosses a wall it meets.
+    const map = neighborhoodMap(fixture('v7-companion-waiting'), false)!;
+    expect(map.indexOf('class="map-built-edge"')).toBeGreaterThan(0);
+    expect(map.indexOf('class="map-built"')).toBeGreaterThan(map.indexOf('class="map-built-edge"'));
+  });
+
   it('are on the maps: the lanes’ outer row, each house drawn once and turned as it stands', () => {
     const lanes = campaignLayout('capernaum-lanes')!;
     const houses = lanes.decor.filter((d) => /^house/.test(d.asset));

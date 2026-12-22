@@ -43,7 +43,7 @@ import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
-import { builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
+import { builtLayer, builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
 import { wayLayer } from '../map-scenery';
 import { regionWays } from '../../content/ways';
 import { heldItemStatus } from './item-status';
@@ -218,15 +218,10 @@ export function neighborhoodMap(
             .join('')
         : `<rect class="map-field" x="${x(f.x - f.width / 2)}" y="${z(f.z + f.depth / 2)}" width="${f.width * scale}" height="${f.depth * scale}" fill="#b9a04c"/>`,
     )
-    .join('')}${wayLayer(regionWays(s.region), frame)}${builtObstacles(
-    [...layout.obstacles, ...decorFootprints(layout.decor)],
-    layout.decor,
-  )
-    .map(
-      (o) =>
-        `<rect x="${x(o.x - o.width / 2)}" y="${z(o.z + o.depth / 2)}" width="${o.width * scale}" height="${o.depth * scale}" fill="#5e5244" stroke="#f5f2ea" stroke-width="0.8"/>`,
-    )
-    .join('')}${sceneryLayer(layout.decor, frame)}${regionMapIcons(s.region)
+    .join('')}${wayLayer(regionWays(s.region), frame)}${builtLayer(
+    builtObstacles([...layout.obstacles, ...decorFootprints(layout.decor)], layout.decor),
+    frame,
+  )}${sceneryLayer(layout.decor, frame)}${regionMapIcons(s.region)
     .map(
       (i) =>
         `<g class="map-icon" data-map-icon="${i.name}" transform="translate(${x(i.at.x)},${z(i.at.z)})"><g class="map-icon-glyph"${large ? ' transform="scale(0.65)"' : ''}>${mapIconGlyph(i.name)}</g></g>`,
