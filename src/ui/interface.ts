@@ -314,6 +314,7 @@ export class Interface {
   private readonly actionScrollObserver: ResizeObserver;
   private sideCovered: HTMLElement[] = [];
   private readonly sideObserver = new ResizeObserver(() => this.syncUnderSide());
+  private readonly onTrayScroll = () => this.updateTrayMore();
   private readonly onActionScroll = () => {
     this.updateActionScrollCue();
     this.updateRouteScrollCue();
@@ -473,7 +474,7 @@ export class Interface {
         <div class="time-of-day">${icon('sun')}<span>A quiet morning</span></div>
         <div id="world-labels" class="world-labels" aria-label="People and places"></div><div class="gain-drops" aria-hidden="true"></div><div class="overhead-chat" aria-hidden="true"><span class="overhead-line traveler-speech" hidden></span></div><section id="logout-panel" class="emote-panel logout-panel" aria-label="Rest" hidden><h2 class="emote-title">Rest</h2><p class="logout-note">When you have finished for now, rest here. Your journey is saved and you return to the title, ready to continue.</p><button class="logout-button" data-action="logout">Rest for now</button><p class="logout-place"></p></section><section id="music-panel" class="emote-panel music-panel" aria-label="Music" hidden><h2 class="emote-title">Music</h2><div class="music-panel-body"></div></section><section id="emote-panel" class="emote-panel" aria-label="Emotes" hidden><h2 class="emote-title">Emotes</h2><div class="emote-grid">${EMOTES.map((e) => `<button data-action="emote" data-value="${e.id}">${pixelIcon(e.id as PixelIconName)}<span>${esc(e.label)}</span></button>`).join('')}</div></section>
         <div class="traveler-card"><ol class="chat-log" aria-hidden="true" tabindex="-1"></ol><p class="chat-announcer sr-only" role="status" aria-live="polite"></p><div class="traveler-seal">${icon('person')}</div><div class="traveler-details"><span class="eyebrow">THE TRAVELER</span><p class="traveler-line">A willing pair of hands</p><small id="save-indicator">Your journey is saved locally</small><label class="chat-say"><span class="chat-say-name" aria-hidden="true">Traveler:</span><input class="chat-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-label="Say something aloud" placeholder="Press Enter to chat"></label></div></div>
-        <div class="bottom-center"><div class="hud-actions"><section id="action-tray" class="action-tray" aria-label="Nearby practical actions" hidden></section><button id="nearby-action" class="nearby-action" data-action="nearest" hidden></button></div><div class="action-scroll-cue" aria-hidden="true" hidden></div><div id="travel-status" class="travel-status" role="status" hidden><span class="travel-guidance" role="region" aria-label="Route guidance" tabindex="-1"></span><small class="route-scroll-cue" aria-hidden="true" hidden></small><button data-action="route-resume" hidden>Resume route</button><button data-action="cancel-navigation">Cancel walk</button></div><div class="control-hints"><span>${icon('mouse')} Click to walk</span><span>${(['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map((code) => `<kbd data-key="${code}">${esc(keyCap(code))}</kbd>`).join('')} Move</span><span>Right-drag to look</span><span class="chat-filters" role="group" aria-label="Chat lines">${CHAT_FILTERS.map((f) => `<button type="button" class="chat-filter" data-chat-filter="${f.id}" aria-pressed="${f.id === this.chatFilter}">${f.label}</button>`).join('')}</span><button class="messages-button" data-action="messages" aria-label="Recent game messages" aria-describedby="unread-message-description" title="Recent game messages">${icon('scroll')}<span class="message-button-text">Messages</span><span class="message-count" aria-hidden="true" hidden></span><span id="unread-message-description" class="sr-only">No unread game messages</span></button><button data-action="help" aria-label="Show all controls" title="Controls">${icon('help')}</button></div></div>
+        <div class="bottom-center"><div class="hud-actions"><section id="action-tray" class="action-tray" aria-label="Nearby practical actions" hidden></section><button id="nearby-action" class="nearby-action" data-action="nearest" hidden></button></div><div class="action-scroll-cue" aria-hidden="true" hidden></div><div class="tray-more" aria-hidden="true" hidden></div><div id="travel-status" class="travel-status" role="status" hidden><span class="travel-guidance" role="region" aria-label="Route guidance" tabindex="-1"></span><small class="route-scroll-cue" aria-hidden="true" hidden></small><button data-action="route-resume" hidden>Resume route</button><button data-action="cancel-navigation">Cancel walk</button></div><div class="control-hints"><span>${icon('mouse')} Click to walk</span><span>${(['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map((code) => `<kbd data-key="${code}">${esc(keyCap(code))}</kbd>`).join('')} Move</span><span>Right-drag to look</span><span class="chat-filters" role="group" aria-label="Chat lines">${CHAT_FILTERS.map((f) => `<button type="button" class="chat-filter" data-chat-filter="${f.id}" aria-pressed="${f.id === this.chatFilter}">${f.label}</button>`).join('')}</span><button class="messages-button" data-action="messages" aria-label="Recent game messages" aria-describedby="unread-message-description" title="Recent game messages">${icon('scroll')}<span class="message-button-text">Messages</span><span class="message-count" aria-hidden="true" hidden></span><span id="unread-message-description" class="sr-only">No unread game messages</span></button><button data-action="help" aria-label="Show all controls" title="Controls">${icon('help')}</button></div></div>
         <div class="minimap-wrap"><button class="minimap" aria-label="Walk using minimap; press Enter to open local map" title="Click to walk. Enter opens the local map.">${this.mapSvg(false)}</button><button class="minimap-compass" data-action="face-north" aria-label="Face north" title="Face north"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 12L20.5 21L16 18.5L11.5 21Z" fill="#c75337" stroke="#efc578" stroke-width="1"/><path d="M16 28L11.5 21L16 18.5L20.5 21Z" fill="#d3bd83"/><text class="compass-north" x="16" y="10.5" text-anchor="middle" fill="#fff3cd" stroke="#1d1209" stroke-width="1.6" paint-order="stroke" font-size="9" font-weight="700" font-family="Arial, Helvetica, sans-serif">N</text></svg></button><button class="minimap-open" data-action="map" aria-label="Open local map" title="Local map (M)">LOCAL MAP</button><button class="run-orb" data-action="run-toggle" aria-pressed="false" aria-label="Run, energy 100%" title="Run"><span class="run-orb-icon" aria-hidden="true"></span><span class="run-orb-energy" aria-hidden="true">100</span></button><div class="camera-controls" role="group" aria-label="Camera"><button class="camera-disclosure" data-action="camera-toggle" data-world-action aria-label="Show camera controls" aria-expanded="false" aria-controls="camera-command-buttons" hidden>Camera</button><div id="camera-command-buttons" class="camera-command-buttons"><button data-action="rotate-left" aria-label="Rotate camera left" title="Rotate left (Q)">${icon('rotate-left')}</button><button data-action="reset-camera" aria-label="Reset camera" title="Reset camera (R)">${icon('compass')}</button><button data-action="rotate-right" aria-label="Rotate camera right" title="Rotate right">${icon('rotate-right')}</button><span></span><button data-action="zoom-in" aria-label="Zoom in" title="Zoom in">${icon('plus')}</button><button data-action="zoom-out" aria-label="Zoom out" title="Zoom out">${icon('minus')}</button></div></div></div>
       </div>
       <section id="scene-controls" class="scene-controls" aria-labelledby="scene-title" hidden></section><div id="overlay"></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -535,6 +536,9 @@ export class Interface {
     this.routeGuidance.addEventListener('scroll', this.onRouteScroll, { passive: true });
     root.addEventListener('keydown', this.onRouteKey);
     this.noticeActions.addEventListener('scroll', this.onActionScroll, { passive: true });
+    this.hud
+      .querySelector('#action-tray')!
+      .addEventListener('scroll', this.onTrayScroll, { passive: true });
     this.toastNode.addEventListener('animationend', this.onPausedNoticeLayout);
     this.toastNode.addEventListener('click', this.onNoticeClick);
     this.toastNode.addEventListener('mousedown', this.onNoticePress);
@@ -1334,6 +1338,8 @@ export class Interface {
         (nearby.hidden ? document.querySelector<HTMLElement>('#game-canvas') : nearby)
       )?.focus();
     }
+    // A longer list in a frame already at its height changes no box the observer watches.
+    this.updateTrayMore();
   }
   saveStatus(text: string): void {
     this.root.querySelector('#save-indicator')!.textContent = text;
@@ -1712,7 +1718,26 @@ export class Interface {
     }
     this.root.classList.toggle('notice-in-bar', inBar);
   }
+  /**
+   * On a phone held upright the list of what is within reach scrolls inside its own frame, with
+   * no scrollbar in sight, so a row cut at its foot looked like a fault. The frame says there is
+   * more; held sideways the whole column scrolls, and its own cue below says so.
+   */
+  private updateTrayMore(): void {
+    const tray = this.hud.querySelector<HTMLElement>('#action-tray')!;
+    const cue = this.hud.querySelector<HTMLElement>('.tray-more')!;
+    const scrolls = !this.shortLandscape.matches && tray.offsetHeight > 0;
+    const above = scrolls && tray.scrollTop > 1;
+    const below = scrolls && moreBelow(tray);
+    cue.hidden = !above && !below;
+    if (cue.hidden) return;
+    const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
+    if (cue.textContent !== text) cue.textContent = text;
+    cue.style.left = tray.offsetLeft + tray.offsetWidth + 'px';
+    cue.style.top = tray.offsetTop + tray.offsetHeight + 'px';
+  }
   private updateActionScrollCue(): void {
+    this.updateTrayMore();
     const actions = this.noticeActions;
     const enabled =
       this.shortLandscape.matches &&
@@ -2754,7 +2779,7 @@ export class Interface {
       this.panelShell(
         'A traveler’s journal',
         'PEOPLE, PLACES & SMALL DISCOVERIES',
-        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p>Into the deep follows Luke 5:1–11; Through the roof follows Mark 2:1–12; At the gate follows Luke 7:11–17; Peace, be still follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
+        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p><cite>Into the deep</cite> follows Luke 5:1–11; <cite>Through the roof</cite> follows Mark 2:1–12; <cite>At the gate</cite> follows Luke 7:11–17; <cite>Peace, be still</cite> follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
         true,
         'journal-reading',
       ),
@@ -3818,6 +3843,7 @@ export class Interface {
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);
     window.removeEventListener('resize', this.onMenuResize);
     this.noticeActions.removeEventListener('scroll', this.onActionScroll);
+    this.hud.querySelector('#action-tray')?.removeEventListener('scroll', this.onTrayScroll);
     this.routeGuidance.removeEventListener('scroll', this.onRouteScroll);
     this.root.removeEventListener('keydown', this.onRouteKey);
     if (this.routeCueFrame !== undefined) cancelAnimationFrame(this.routeCueFrame);

@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { ready } from '../helpers/connection-browser';
+
+/**
+ * The story card's button stood directly against the line above it, where the card's other lines
+ * keep a space. The room it takes never costs a short phone the card's foot.
+ */
+test('the story card’s button keeps a space from the line above it', async ({ page, isMobile }) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v7-companion-waiting.json', 'utf8')),
+  ).state;
+  const sizes = isMobile
+    ? [
+        { width: 390, height: 844 },
+        { width: 844, height: 390 },
+        { width: 568, height: 320 },
+        { width: 480, height: 320 },
+      ]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 640 },
+      ];
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, state);
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    const at = `${size.width} × ${size.height}`;
+    const measure = () =>
+      page.locator('.quest-card').evaluate((card) => {
+        const line = card.querySelector('.current-objective')!.getBoundingClientRect();
+        const button = card.querySelector(':scope > .secondary-button')!.getBoundingClientRect();
+        return {
+          gap: Math.round(button.top - line.bottom),
+          hidden: card.scrollHeight - card.clientHeight,
+        };
+      });
+    await expect.poll(async () => (await measure()).gap, { message: at }).toBeGreaterThanOrEqual(6);
+    expect((await measure()).hidden, at).toBeLessThanOrEqual(1);
+  }
+});
+
+/** On the narrowest card "Choose a story" folds, and its two lines floated in mid-column. */
+test('a folded “Choose a story” starts at the card’s left edge', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only a phone’s card is narrow enough to fold it');
+  await page.setViewportSize({ width: 568, height: 320 });
+  const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  const lefts = await page.locator('.quest-card').evaluate((card) => {
+    const lines = (node: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.left);
+    };
+    return {
+      title: Math.min(...lines(card.querySelector('h1')!)),
+      choice: lines(card.querySelector('.quest-story-selector')!),
+    };
+  });
+  expect(lefts.choice.length).toBeGreaterThan(1);
+  for (const left of lefts.choice) expect(Math.abs(left - lefts.title)).toBeLessThanOrEqual(2);
+});
+
+/** A memory's number hung 5px below the line it stands beside, on a line meant for larger type. */
+test('a memory’s number stands level with the line beside it', async ({ page }) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-lane-amphora-crossing-high.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Memories', exact: true }).click();
+  const entry = page.locator('.journal-entry').first();
+  await expect(entry).toBeVisible();
+  const drop = await entry.evaluate((node) => {
+    const top = (selector: string) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.querySelector(selector)!);
+      return range.getBoundingClientRect().top;
+    };
+    return top('.entry-number') - top('.eyebrow');
+  });
+  expect(Math.abs(drop)).toBeLessThanOrEqual(1);
+  // The note beneath names the four stories in its sentence, each picked out from the words.
+  const note = page.locator('.content-note', { hasText: 'About these stories' });
+  await expect(note.locator('cite')).toHaveText([
+    'Into the deep',
+    'Through the roof',
+    'At the gate',
+    'Peace, be still',
+  ]);
+  const color = (selector: string) =>
+    note
+      .locator(selector)
+      .first()
+      .evaluate((node) => getComputedStyle(node).color);
+  expect(await color('cite')).not.toBe(await color('p'));
+});

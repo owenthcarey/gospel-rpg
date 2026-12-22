@@ -957,6 +957,8 @@
 :root .entry-number {
   font-family: var(--font-sans);
   font-size: 12px;
+  /* Level with the story's name beside it. */
+  line-height: 1.55;
 }
 :root .content-note,
 :root .saved-reflection {
@@ -1653,7 +1655,7 @@
     grid-column: 1;
     width: 100%;
     min-height: 44px;
-    margin: 0;
+    margin: 6px 0 0;
     padding-block: 5px;
     border-top: 0;
     font-size: 12px;
@@ -1677,6 +1679,9 @@
     margin: 0;
     padding-block: 5px;
     white-space: normal;
+    /* Folded, it still starts at the text's left edge. */
+    justify-content: flex-start;
+    text-align: start;
   }
   :root .current-objective {
     font-size: 16px;

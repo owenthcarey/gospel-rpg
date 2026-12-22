@@ -1665,6 +1665,11 @@ kbd {
 .content-note p {
   margin-top: 6px;
 }
+/* A story named in a sentence is picked out in the journal's dark red, as its key words are. */
+.content-note cite {
+  color: #7a0000;
+  font-style: normal;
+}
 .content-note a {
   display: inline-flex;
   gap: 8px;

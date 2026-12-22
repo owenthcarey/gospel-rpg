@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story card's spacing, the list's cue and the journal's names · 2026-12-22
+
+**Before:** "Follow the path" stood directly against the line above it at every size. On the narrowest card "Choose a story" folded into the middle of its column. On an upright phone the list of nearby actions was cut at its foot and nothing said it went on. In the journal each memory's number hung 5px below the line beside it, and "About these stories" ran story names into its sentence unmarked.
+
+**After:** the button keeps 6px from that line; on a screen 340px tall or less the room comes from about the title. The folded choice starts at the text's left edge. The upright list wears "More below ↓" on its frame. The numbers stand level, and the four story names are in the journal's dark red.
+
+**Seen:** the card and list at 568 × 320, 390 × 844 and 360 × 640, and the journal's tabs at 390 × 844 and 1440 × 900, on the dev server.
+
+**Test:** `quest-card.spec.ts` and a new case in `nearby-actions.spec.ts`; the first production run caught the taller card overflowing at 568 × 320, which the title's margins now make up.
+
 ## Walls meet at their corners on the maps · 2026-12-22
 
 **Before:** a dry-stone wall was drawn from the ground it closes, so the road's sheepfold had gaps at three corners and a seam in its north side, and where walls did meet each drew its outline across the other. In a phone's list of places, "Inspect ·" stood alone above "Water and a carved branch".

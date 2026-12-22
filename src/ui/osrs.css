@@ -1934,6 +1934,13 @@
     -webkit-line-clamp: 1;
   }
 }
+@media (max-height: 340px) {
+  /* The space over the story card's button comes from about its title here, where a card whose
+     links wrap already fills the height it is given. */
+  :root #ui .quest-card h1 {
+    margin-block: 5px 3px;
+  }
+}
 
 /* Volume values sit tight above their sliders; pixel figures need no extra leading. */
 :root #ui .audio-control output {
@@ -3529,7 +3536,8 @@
   align-self: start;
   min-width: 0;
 }
-:root #ui .map-destination-column > .list-more {
+:root #ui .map-destination-column > .list-more,
+:root #ui .bottom-center > .tray-more {
   position: absolute;
   top: calc(100% + 3px);
   right: 0;
@@ -3542,8 +3550,21 @@
   white-space: nowrap;
   pointer-events: none;
 }
-:root #ui .map-destination-column > .list-more[hidden] {
+:root #ui .map-destination-column > .list-more[hidden],
+:root #ui .bottom-center > .tray-more[hidden],
+#hud[inert] .tray-more {
   display: none;
+}
+/* The list within reach wears its cue on its frame's foot, by the right corner. */
+:root #ui .bottom-center > .tray-more {
+  right: auto;
+  transform: translate(calc(-100% - 8px), -7px);
+}
+@media (min-width: 701px) {
+  /* Wider, the list has a scrollbar that shows. */
+  :root #ui .bottom-center > .tray-more {
+    display: none;
+  }
 }
 /* A neighbour's long speech scrolls behind the answers, which keep to the foot of the reading
    on their own parchment, so an answer is never half out of sight. A homecoming, the landing's

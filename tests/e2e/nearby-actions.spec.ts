@@ -427,3 +427,36 @@ test('in a middling window what is within reach stays below the story card', asy
     .toBeGreaterThan(80);
   await expect(page.locator('#toast')).toBeVisible();
 });
+
+/** Upright, the list scrolls in its own frame: its last row was cut and nothing said it went on. */
+test('on an upright phone a list longer than its frame says there is more', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A phone’s list has no scrollbar in sight');
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  const tray = page.locator('#action-tray');
+  const cue = page.locator('.tray-more');
+  await expect(tray.locator('button')).toHaveCount(5);
+  await expect(cue).toBeVisible();
+  await expect(cue).toHaveText('More below ↓');
+  // It is worn on the frame's foot, clear of the button beneath.
+  const frame = (await tray.boundingBox())!;
+  const tag = (await cue.boundingBox())!;
+  expect(tag.y).toBeLessThan(frame.y + frame.height);
+  expect(tag.y + tag.height).toBeGreaterThan(frame.y + frame.height);
+  expect(tag.x + tag.width).toBeLessThanOrEqual(frame.x + frame.width);
+  const nearby = (await page.locator('#nearby-action').boundingBox())!;
+  expect(tag.y + tag.height).toBeLessThanOrEqual(nearby.y);
+  await tray.evaluate((list) => list.scrollTo(0, list.scrollHeight));
+  await expect(cue).toHaveText('More above ↑');
+  // Behind an open window it goes with the list.
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(cue).toBeHidden();
+});
