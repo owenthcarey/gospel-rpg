@@ -75,18 +75,24 @@
   flex: 0 0 16px;
 }
 .episode-objectives .done {
-  color: #6c735b;
+  color: #54442c;
 }
 .story-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin-top: 22px;
 }
 .story-actions button {
   min-height: 44px;
   font-size: 12px;
+}
+@media (pointer: fine) {
+  /* A mouse needs no taller a button here than in the cards beside it. */
+  .story-actions button {
+    min-height: 0;
+  }
 }
 .saved-reflection {
   margin: 22px 0;
@@ -95,9 +101,7 @@
   background: #bca86a15;
 }
 .saved-reflection strong {
-  font:
-    24px var(--font-serif),
-    serif;
+  font-size: 18px;
 }
 .saved-reflection p {
   font-size: 18px;
@@ -680,7 +684,9 @@
     flex-direction: column;
     align-items: stretch;
   }
-  /* Two short answers stand side by side, as they do on the other stories' cards. */
+  /* A story page's few buttons keep the width of their words, side by side where they fit. */
+  .journal-reading > .story-actions,
+  .episode-summary > .story-actions,
   .village-summary > .story-actions {
     flex-direction: row;
   }

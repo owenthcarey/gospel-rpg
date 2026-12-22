@@ -2183,10 +2183,18 @@
     grid-template-columns: minmax(0, auto) minmax(0, auto);
     column-gap: 8px;
   }
+  /* The story's own button spans both and shared its width between them, which left the choice
+     3px too little at 568px: the toggle takes its words and the choice the rest. */
+  :root[data-text-size='standard']
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
   :root
     #ui:not(.scene-mode):not(.working)
     .quest-card:not(.objective-expanded)
     > .objective-toggle {
+    justify-content: flex-end;
     padding-inline: 2px;
   }
   :root .quest-card:not(.objective-expanded) > .secondary-button {
@@ -2359,7 +2367,7 @@
 @media (min-width: 480px) and (max-width: 699px) and (max-height: 420px) {
   :root .hud-actions > .toast,
   :root #ui:not(.scene-mode):not(.working):not(.conversing) .hud-actions > .toast {
-    padding-inline: 4px;
+    padding-inline: 8px 4px;
   }
 }
 @media (min-width: 700px) and (max-height: 420px) {

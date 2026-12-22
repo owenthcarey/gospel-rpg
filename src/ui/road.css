@@ -130,10 +130,9 @@
 .company-route .done {
   color: var(--muted);
 }
+/* The stop to walk to next, in the ink of a story's next step. */
 .company-route .current {
-  color: var(--accent);
-  border-left: 3px solid var(--gold-500);
-  padding-left: 10px;
+  color: #000080;
 }
 .map-tabs {
   display: flex;

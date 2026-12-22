@@ -142,6 +142,9 @@
   line-height: 1.65;
   box-shadow: inset 0 0 0 3px rgba(242, 232, 208, 0.7);
 }
+.content-note + .thread-evidence {
+  margin-top: 20px;
+}
 .thread-evidence article {
   margin: 16px 0;
   padding-left: 16px;
@@ -290,5 +293,9 @@
   .action-tray > .eyebrow,
   .nearby-choices small {
     display: none;
+  }
+  /* With no heading over them the choices keep the list's own margin, as wide above as beside. */
+  .nearby-choices {
+    margin-top: 0;
   }
 }

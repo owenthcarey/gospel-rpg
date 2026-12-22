@@ -36,7 +36,7 @@ import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
-import { trackButton } from './track-button';
+import { trackButton, transcriptButton } from './track-button';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtLayer, builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
@@ -69,11 +69,11 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
     .map((id) => {
       const chapter = chapters[id];
       const status = storyStatus(s, id);
-      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Complete · Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
+      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
     })
     .join(
       '',
-    )}</section>${filter === 'all' || filter === 'roof' ? `<div class="context-actions">${filter === 'all' ? button('Read Into the deep transcript', 'transcript', 'lake') : ''}${button('Read Through the roof transcript', 'transcript', 'roof')}</div>` : ''}<p class="content-note">Some days later, the journey continues in Capernaum. Amos, Hannah and Ruth are fictional neighbors. Their stories can be completed before or after witnessing the account.</p>`;
+    )}</section>${filter === 'all' || filter === 'roof' ? `<div class="story-actions">${filter === 'all' ? transcriptButton('Into the deep', 'lake') : ''}${transcriptButton('Through the roof', 'roof')}</div>` : ''}<p class="content-note">Some days later, the journey continues in Capernaum. Amos, Hannah and Ruth are fictional neighbors. Their stories can be completed before or after witnessing the account.</p>`;
 }
 /** An item named on its own, as the satchel names it: Filled jug, not filled jug. */
 const itemLabel = (name: string) => name[0]!.toUpperCase() + name.slice(1);

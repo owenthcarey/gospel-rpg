@@ -137,6 +137,50 @@ test('quest shortcut replacement respects a later toolbar focus choice before it
 });
 
 /**
+ * On a phone held wide "Show steps" stood at the near side of a stretched button, 34px short of
+ * the card's far edge, a notice's words touched its gold bar, and the first action in the list
+ * kept the room of a heading the short window does not show.
+ */
+test('a phone held wide lines up the card’s links, the notice and the list', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone’s layout');
+  await page.setViewportSize({ width: 667, height: 375 });
+  const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('#toast .toast-text')).toBeVisible();
+  const words = (selector: string) =>
+    page.locator(selector).evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const ink = range.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const frame = node.parentElement!.getBoundingClientRect();
+      return { right: box.right - ink.right, left: ink.left - frame.left };
+    });
+  // The fold's mark follows the words, 12px of it with its gap.
+  expect((await words('.quest-card .objective-toggle')).right).toBeLessThanOrEqual(16);
+  // The bar is 4px of it.
+  expect((await words('#toast .toast-text')).left).toBeGreaterThanOrEqual(10);
+  for (const [width, height] of [
+    [667, 375],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        page.locator('.action-tray').evaluate((tray) => {
+          const first = tray.querySelector('button')!.getBoundingClientRect();
+          return Math.round(first.top - tray.getBoundingClientRect().top);
+        }),
+      )
+      .toBeLessThanOrEqual(12);
+  }
+});
+
+/**
  * “Choose a story” and “Show steps” once sat ten pixels apart at the card's foot and read as one
  * phrase. The toggle keeps to the card's far edge, under the story count, open or closed, and a
  * phone's open card keeps the choice to the left of its foot, as the closed card does.
@@ -232,44 +276,54 @@ test('the steps toggle keeps to the quest card’s far edge, apart from the stor
  * stood on two lines in any window under 600px wide, and "Choose a story" beside it at 568px:
  * a foot three lines deep under a single-line heading. Each now takes the width of its words.
  */
-test('a small phone held wide keeps each of the quest card’s links on one line', async ({
-  page,
-}) => {
-  await ready(page);
-  await settled(page);
-  for (const viewport of [
-    { width: 568, height: 320 },
-    { width: 576, height: 360 },
-    { width: 640, height: 360 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() => {
-            const card = document.querySelector('.quest-card')!;
-            const lines = (selector: string) => {
-              const range = document.createRange();
-              range.selectNodeContents(card.querySelector(selector)!);
-              const tops = [...range.getClientRects()]
-                .filter((rect) => rect.width > 2)
-                .map((rect) => Math.round(rect.top / 6));
-              return new Set(tops).size;
-            };
-            const box = (selector: string) => card.querySelector(selector)!.getBoundingClientRect();
-            return {
-              story: lines('.quest-story-selector'),
-              steps: lines('.objective-toggle'),
-              // Side by side, the toggle still at the far edge under the story count.
-              apart: box('.quest-story-selector').right <= box('.objective-toggle').left,
-              edge: Math.abs(box('.objective-toggle').right - box('.quest-count').right) <= 3,
-            };
-          }),
-        { message: `${viewport.width}×${viewport.height}` },
-      )
-      .toEqual({ story: 1, steps: 1, apart: true, edge: true });
-  }
-});
+for (const [name, save] of [
+  ['a new journey', undefined],
+  // Its longer button once took the choice's last 3px at 568px.
+  ['a side story', 'v11-landing-observed'],
+] as const)
+  test(`a small phone held wide keeps each of the quest card’s links on one line in ${name}`, async ({
+    page,
+  }) => {
+    if (save) {
+      const file = await readFile(`tests/fixtures/saves/${save}.json`, 'utf8');
+      await ready(page, parseSave(JSON.parse(file)).state);
+      await dismiss(page);
+    } else await ready(page);
+    await settled(page);
+    for (const viewport of [
+      { width: 568, height: 320 },
+      { width: 576, height: 360 },
+      { width: 640, height: 360 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const card = document.querySelector('.quest-card')!;
+              const lines = (selector: string) => {
+                const range = document.createRange();
+                range.selectNodeContents(card.querySelector(selector)!);
+                const tops = [...range.getClientRects()]
+                  .filter((rect) => rect.width > 2)
+                  .map((rect) => Math.round(rect.top / 6));
+                return new Set(tops).size;
+              };
+              const box = (selector: string) =>
+                card.querySelector(selector)!.getBoundingClientRect();
+              return {
+                story: lines('.quest-story-selector'),
+                steps: lines('.objective-toggle'),
+                // Side by side, the toggle still at the far edge under the story count.
+                apart: box('.quest-story-selector').right <= box('.objective-toggle').left,
+                edge: Math.abs(box('.objective-toggle').right - box('.quest-count').right) <= 3,
+              };
+            }),
+          { message: `${viewport.width}×${viewport.height}` },
+        )
+        .toEqual({ story: 1, steps: 1, apart: true, edge: true });
+    }
+  });
 
 /** In the smallest desktop frame the open card ran behind the chatbox, its last line unseen. */
 test('an open quest card stops above the chatbox in a short desktop frame', async ({

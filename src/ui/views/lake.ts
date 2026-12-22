@@ -26,7 +26,7 @@ import { gospelControls } from './gospel';
 import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
 import { escapeHtml as esc, icon } from '../icons';
-import { trackButton } from './track-button';
+import { trackButton, transcriptButton } from './track-button';
 
 /** The steering keys as this keyboard prints them: WASD on an English one. */
 const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
@@ -52,7 +52,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     )
     .join(
       '',
-    )}</section>${filter === 'all' || filter === 'storm' ? button('Read Peace, be still transcript', 'transcript', 'storm') : ''}${filter === 'all' || filter === 'crossing' ? crossingEvidence(s) : ''}<p class="content-note">Ordinary boating and the navigation story are original fiction. The Gospel viewpoint follows Mark 4:35–41 separately. ${esc(boatWhereabouts(s))}</p>`;
+    )}</section>${filter === 'all' || filter === 'storm' ? `<div class="story-actions">${transcriptButton('Peace, be still', 'storm')}</div>` : ''}${filter === 'all' || filter === 'crossing' ? crossingEvidence(s) : ''}<p class="content-note">Ordinary boating and the navigation story are original fiction. The Gospel viewpoint follows Mark 4:35–41 separately. ${esc(boatWhereabouts(s))}</p>`;
 }
 export function lakeContext(id: string, s: GameState): { title: string; body: string } | undefined {
   if (s.road.chapter.stage !== 'complete') return;

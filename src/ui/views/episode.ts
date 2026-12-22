@@ -14,7 +14,7 @@ import { SCENE_IDS } from '../../game/episode/types';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
-import { trackButton } from './track-button';
+import { trackButton, transcriptButton } from './track-button';
 import { keepReferences } from '../references';
 
 export function questView(state: GameState): string {
@@ -162,9 +162,8 @@ export function episodeSummary(state: GameState): string {
         icon('arrow') +
         '</button>'
       : '') +
-    '<button class="secondary-button" data-action="transcript" data-value="lake">' +
-    icon('journal') +
-    'Read Into the deep transcript</button></div></section>'
+    transcriptButton('Into the deep', 'lake') +
+    '</div></section>'
   );
 }
 export function sceneControls(state: GameState, paused: boolean): string {

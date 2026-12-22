@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story's page keeps its parts apart and in line · 2026-12-22
+
+**Before:** Ruth's evidence touched the note above it, and “Read all memories” touched the rule under the last memory. On Neri's route the stop to walk to next was the faintest of the seven and stood 7px out of line. A chapter's transcript was an ordinary button for Chapter I, a bar across the page for Chapters II and III and a button with nothing around it for Chapter IV. “Optional reading” was a bare line between two cards. Chapter I's finished steps were a pale green and its saved reflection's title thin 24px type. A finished story said “Complete” twice.
+
+**After:** Each part has room above it. The next stop is in the blue of a story's next step, in line with the rest. Every transcript, and the optional reading, is the same button with a book on it, no wider than its words, and the buttons in a row share one height. Finished steps are brown everywhere, the reflection's title is bold at 18px, and a finished story's words say only that its choices are remembered.
+
+**Seen:** Thirteen stories' pages part-way through or finished at 1100×1500, two of them there and five at 390×844 in large text, and Chapters I, III and IV and the village on a 390px phone.
+
+**Test:** `journal-refresh.spec.ts` checks the two gaps, the route's line and ink, and the transcript's width; each fails with the earlier file put back. The colors of finished steps, the reflection's title and the shorter words have no test of their own.
+
+## A phone held wide lines up its card, notice and list · 2026-12-22
+
+**Before:** On a phone held wide and under 700px across, “Show steps” stood 34px short of the card's far edge at 667px and a notice's words began 4px from its gold bar. At 568px a side story's “Choose a story” broke onto two lines for want of 3px. In any window up to 540px high the first action in the list kept the room of a heading that is hidden there, 20px above it against 12px beside it.
+
+**After:** “Show steps” keeps to the far edge and takes only the width of its words, so “Choose a story” has the rest and stays on one line. The notice's words stand 8px from its bar. The first action has the same 12px above it as beside it.
+
+**Seen:** The working landing at 844×390 and 568×320 and the lanes at 667×375; both links measured at 568, 576, 600 and 640px for a new journey and a side story.
+
+**Test:** `quest-focus.spec.ts` checks the links, the notice and the list at 667×375 and 844×390, and the one-line links for a side story as well as a new journey. Each fails on the earlier styles.
+
 ## Every story's own page in the journal reads alike · 2026-12-22
 
 **Before:** “The way home” and the evidence for Ruth's pouch set most of their words at the page's 16px, which the pixel face blurs, in every window wider than an upright phone. The way home ran its title, words and button together and gave no status. The village story's track control was a plain link above its title, some chapters' had an arrow though they lead nowhere, and only the list of stories showed the followed one as pressed. On a phone no story's page gave its status, and Chapter I's steps and chapter line were 15 and 10px. Two journal entries told the reader what to do instead of speaking as the traveler.

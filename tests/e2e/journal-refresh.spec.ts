@@ -316,3 +316,59 @@ test('a journal filtered to one story leaves out the sections of others', async 
     ).toEqual([]);
   }
 });
+
+/**
+ * The parts of a story's own page: Ruth's evidence touched the note above it, the stop to walk to
+ * next was the faintest of Neri's route and stood out of line, a chapter's transcript was one bar
+ * across the page, and the button under the memories touched the last one's rule.
+ */
+test('a story’s page keeps its parts apart and in line', async ({ page }) => {
+  const read = async (file: string, story: string) => {
+    const save = await readFile(`tests/fixtures/saves/${file}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await page.locator('#hud [data-action="journal"]').first().click();
+    await page.locator('[data-action="journal-category"][data-value="stories"]').first().click();
+    await page.locator('[data-journal-filter]').selectOption(story);
+  };
+  await read('v11-lane-amphora-crossing-high', 'belonging');
+  const evidence = page.locator('.thread-evidence');
+  await expect(evidence).toBeVisible();
+  expect(
+    await evidence.evaluate(
+      (card) =>
+        card.getBoundingClientRect().top -
+        card.previousElementSibling!.getBoundingClientRect().bottom,
+    ),
+  ).toBeGreaterThanOrEqual(12);
+  const memories = page.locator('.panel-body [data-value="memories"]').last();
+  expect(
+    await memories.evaluate((button) => {
+      const entries = document.querySelectorAll('.panel-body .journal-entry');
+      return (
+        button.getBoundingClientRect().top -
+        entries[entries.length - 1]!.getBoundingClientRect().bottom
+      );
+    }),
+  ).toBeGreaterThanOrEqual(8);
+
+  await read('v7-companion-waiting', 'company');
+  const route = await page.locator('.company-route li').evaluateAll((stops) =>
+    stops.map((stop) => ({
+      left: Math.round(stop.querySelector('strong')!.getBoundingClientRect().left),
+      ink: getComputedStyle(stop.querySelector('strong')!).color,
+      now: stop.getAttribute('aria-current') === 'step',
+    })),
+  );
+  expect(new Set(route.map((stop) => stop.left)).size).toBe(1);
+  expect(route.filter((stop) => stop.now).map((stop) => stop.ink)).toEqual(['rgb(0, 0, 128)']);
+
+  await read('v10-way-home-complete', 'roof');
+  const transcript = page.locator('.panel-body [data-action="transcript"]');
+  await expect(transcript).toHaveText('Read Through the roof transcript');
+  const { width, across } = await transcript.evaluate((button) => ({
+    width: button.getBoundingClientRect().width,
+    across: button.closest('.panel-body')!.clientWidth,
+  }));
+  expect(width).toBeLessThan(across * 0.8);
+});
