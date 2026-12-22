@@ -167,6 +167,9 @@ glyph('♪', CAP, '...#.. ...##. ...#.# ...#.# ...#.. .###.. ####.. ####.. .##..
 BOLD = {
     '…': '##.##.##',
     '″': '##.## ##.## ##.##',
+    # The fold marks are solid already and keep their width beside a bold label.
+    '▾': '####### .#####. ..###.. ...#...',
+    '▴': '...#... ..###.. .#####. #######',
 }
 
 SPACE_ADVANCE = 4  # pixels, including spacing

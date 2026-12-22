@@ -275,7 +275,7 @@
   min-height: 36px;
 }
 :root .quest-card .objective-toggle {
-  gap: 7px;
+  gap: 4px;
 }
 /* Every fold wears the face's own mark in place of the browser's, a smooth triangle at any size. */
 :root #ui summary {
