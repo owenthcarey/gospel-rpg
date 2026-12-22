@@ -103,7 +103,10 @@ def standing_stone(name, x, y, width, depth, height, rng, stone, worn, lichen=No
             data.polygons[s].material_index = 1
     if lichen:
         for s in rng.sample(list(range(n, 2 * n)) + top_faces, 3):
-            data.polygons[s].material_index = 2
+            # Never the broad front or back, where it stood as a square patch behind the mark:
+            # there it takes the face beside.
+            beside = s + 1 if s in (n + 1, n + 5) else s
+            data.polygons[beside].material_index = 2
     for poly in data.polygons:
         poly.use_smooth = False
     return o
@@ -200,7 +203,9 @@ def spring_marker():
         bpy.ops.object.select_all(action='DESELECT')
         o.select_set(True)
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
-    # The dark stone stands behind the spring (+Y, the side away from the game's camera).
+    # The dark stone stands behind the spring (+Y). The game's loader turns x about, so the
+    # road's layout turns both props half round: the branch then points west and the water
+    # lies on the camera's side.
     standing_stone('single_dark_stone', 0, .32, .55, .28, 1.03, rng, 'mark_basalt', 'mark_basalt_worn',
                    'mark_lichen', lean=.02)
     # Scratched pale into the dark stone on both its faces, where the first marks were.

@@ -33,7 +33,7 @@ scripts = {
     '--inspect-lake': 'inspect_crossing.py', '--inspect-connection': 'inspect_connection.py',
     '--capernaum': 'capernaum.py', '--inspect-capernaum': 'inspect_capernaum.py',
     '--presence': 'presence.py', '--inspect-presence': 'inspect_presence.py',
-    '--items': 'item_icons.py', '--animals': 'animals.py', '--fire': 'fire.py', '--crops': 'crops.py', '--shore': 'shore.py',
+    '--items': 'item_icons.py', '--studies': 'studies.py', '--animals': 'animals.py', '--fire': 'fire.py', '--crops': 'crops.py', '--shore': 'shore.py',
     '--markers': 'markers.py', '--walls': 'walls.py',
 }
 if len(sys.argv) > 2 or (len(sys.argv) == 2 and sys.argv[1] not in scripts and sys.argv[1] != '--rfc011'):
@@ -87,5 +87,6 @@ if not sys.argv[1:] or sys.argv[1] == '--rfc011':
         membership = json.loads(membership_path.read_text())
         finalize(root / 'public/assets/models', membership)
         # Sprites render the final exported models, never temporary workshop parts.
-        subprocess.run([blender, '--background', '--python', str(root / 'tools/blender/item_icons.py')],
-                       env=env, check=True)
+        for pictures in ['item_icons.py', 'studies.py']:
+            subprocess.run([blender, '--background', '--python', str(root / 'tools/blender' / pictures)],
+                           env=env, check=True)

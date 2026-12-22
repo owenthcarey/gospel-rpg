@@ -57,6 +57,7 @@ describe('permanent review evidence', () => {
       'public/icon-maskable-512.png',
       'public/assets/models/prop.glb',
       'public/assets/items/bread.webp',
+      'public/assets/studies/spring-marker.webp',
       'src/ui/fonts/way-pixel-regular.woff2',
       'assets/source/kit.blend',
       'tests/e2e/screenshots/spec/reference.png',

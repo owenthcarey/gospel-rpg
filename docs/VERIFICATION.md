@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The branch on the road's stones points west · 2026-12-22
+
+**Before:** the clues of A way remembered say a carved branch points west, to the farm. The game's loader turns a model's x about, so in the world both branches pointed east, and the dark stone stood between the traveler and its own spring. The close inspection was a flat vector drawing of another shape than either stone, captioned "Readable description below".
+
+**After:** the road's layout turns both props half round. The branch points west and the water lies on the near side. The inspection shows a picture of the marker itself, rendered from the shipped model by `tools/blender/studies.py` with the item sprites' hard edge and outline, 440 × 208 and never enlarged on a desktop. The lichen that lay as a square patch behind each carving has moved to the face beside it.
+
+**Seen:** both stones in the world at 1440 × 900 at the nearest zoom, and both inspections at 1440 × 900; the terrace's also at 320 × 568, where the picture is reduced to fit.
+
+**Test:** `markers.test.ts` reads the direction of each carving from the model and its placement, and that no lichen lies on the faces they are cut in; those three cases fail on the old files. `marker-studies.test.ts` holds the pictures' size and budget, and `road.spec.ts` loads both in the browser.
+
 ## The ways on the maps join, and lead out · 2026-12-22
 
 - **Before:** on Capernaum's map each lane's dark edge ran across the lane it joined, with a sliver

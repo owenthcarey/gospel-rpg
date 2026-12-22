@@ -69,7 +69,15 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   const order = mobile ? ['terrace', 'spring'] : ['spring', 'terrace'];
   for (const id of order) {
     await visit(page, 'road-' + id);
-    await expect(page.locator('.marker-study svg')).toHaveAttribute('aria-label', /stone/);
+    const study = page.locator('.marker-study img');
+    await expect(study).toHaveAttribute('alt', /stone/);
+    // The picture is the marker's own, drawn no larger than it was made.
+    await expect
+      .poll(() => study.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBe(440);
+    expect(await study.evaluate((img) => img.getBoundingClientRect().width)).toBeLessThanOrEqual(
+      440,
+    );
     await page.screenshot({ path: info.outputPath('inspection-' + id + '.png') });
     await act(page, id, 'road-evidence');
     await close(page);

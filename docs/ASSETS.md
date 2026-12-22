@@ -89,6 +89,10 @@ Keep geometry near the origin and update collision footprints with changed envir
 
 `tests/fixtures/villager-foot-membership.json` pins the approved packed villager's exact bytes, SHA-256 and ordered lower-leg, foot and sole vertex identities. `tests/unit/npc-locomotion-clearance.test.ts` rejects a different artifact before its geometry checks, including a rebuild with only metadata changes. Keep that strict pin. Before promoting a fresh villager, independently review its final packed geometry and validate or rederive the ordered membership from its fresh source components and bottom polygons. Update the fixture's artifact identity, membership and provenance together with the reviewed GLB; retain proven unchanged vertex identities.
 
+## Road marker studies
+
+`tools/blender/studies.py` renders the two road markers for their close inspection from the shipped `spring_marker.glb` and `terrace_marker.glb`, seen from the south so each carved branch points left to the west. The two transparent WebP files in `public/assets/studies/` are **440 × 208** and take the item sprites' hard edge and outline. Rebuild them with `npm run assets:build -- --studies` after changing either marker; `GOSPEL_STUDY_OUTPUT` can redirect them. `tests/unit/marker-studies.test.ts` holds their size, transparency and budget.
+
 ## Inventory item sprites
 
 `tools/blender/item_icons.py` imports the shipped quest and carry props into an isolated Blender workshop and renders **64 × 64** transparent WebP sprites. Oblique orthographic views, the existing vertex palette and a small dark silhouette edge keep the objects readable in compact satchel slots. `classic_edge` then gives each render the classic inventory finish: hard alpha, a one-pixel black outline and a dark shadow pixel down and to the right, saved as lossless WebP. All geometry is original; the renders use the existing props without modifying models, animations, item identifiers or saved ownership. `assets/source/items-kit.blend` preserves the imported meshes, lighting and camera setup.

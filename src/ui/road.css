@@ -58,15 +58,27 @@
 .marker-study {
   margin: 0.8rem 0 1rem;
 }
-.marker-study svg {
-  display: block;
-  /* As wide as the drawing at its height, so the frame holds the picture and nothing beside it. */
-  width: min(100%, 470px);
-  height: auto;
-  aspect-ratio: 2;
+.marker-picture {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
+  padding: 12px 14px;
+  background: #b7a47c;
+  box-shadow: var(--bevel-sunken);
   border: 1px solid #6f5534;
-  border-radius: 1px;
+}
+.marker-picture img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.marker-west {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font: 12px/1 var(--font-sans);
+  color: #2d2416;
 }
 .marker-study figcaption {
   margin-top: 0.6rem;
