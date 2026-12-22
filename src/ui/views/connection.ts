@@ -2,8 +2,8 @@ import type { GameState } from '../../game/types';
 import { ACCOUNTS, HOME_CHOICES, type HomeVisit } from '../../game/connection/types';
 import { accounts, isPresenting } from '../../game/connection/accounts';
 import { routePlan } from '../../game/connection/routes';
-import { chapters, storyStatus, trackLabel, trackedChapter } from '../../content/campaign/chapters';
-import { STORY_TRACKS, type StoryTrack } from '../../game/campaign/types';
+import { chapters, storyStatus, trackedChapter } from '../../content/campaign/chapters';
+import { STORY_TRACKS } from '../../game/campaign/types';
 import {
   homeAvailable,
   homePlaces,
@@ -16,6 +16,7 @@ import { journalEntries } from '../../content/story';
 import { heldReturn } from '../../game/life/objectives';
 import { distance } from '../../game/pathfinding';
 import { escapeHtml as esc } from '../icons';
+import { trackButton } from './track-button';
 import { heldItemStatus } from './item-status';
 import { heldOnward } from './campaign';
 import { travelerRegion } from '../../content/journey';
@@ -28,15 +29,6 @@ export function statusToolbar(status: StoryStatusFilter): string {
 }
 /** The register reads in journey order: the way home closes it, after Chapter IV. */
 export const REGISTER_ORDER = [...STORY_TRACKS.filter((id) => id !== 'home'), 'home' as const];
-/** A story's track button, raised as pressed on the story the card follows. */
-function trackButton(s: GameState, id: StoryTrack): string {
-  const label = trackLabel(s, id);
-  if (!label) return '';
-  const html = button(label, 'track-story', id);
-  return label === 'Track this story' || label === 'Track main story'
-    ? html
-    : html.replace('class="secondary-button"', 'class="secondary-button is-tracked"');
-}
 export function statusStories(s: GameState, status: StoryStatusFilter, filter: string): string {
   const ids = REGISTER_ORDER.filter(
     (id) =>
@@ -52,8 +44,8 @@ export function statusStories(s: GameState, status: StoryStatusFilter, filter: s
 }
 export function homeSummary(s: GameState): string {
   if (!homeAvailable(s))
-    return '<section class="home-summary"><p class="eyebrow">OPTIONAL · ORIGINAL CLOSING INTERLUDE</p><h3>The way home</h3><p>Return visits with Leah, Hannah and Miriam become available after your Chapter IV reflection.</p></section>';
-  return `<section class="home-summary"><p class="eyebrow">OPTIONAL · ORIGINAL CLOSING INTERLUDE</p><h3>The way home</h3><p>${s.connection.home.reflection ? esc(homeChoices[s.connection.home.reflection]!.text) : 'Return to Leah, Hannah and Miriam in any order. These visits are complete even if you left earlier work unfinished.'}</p>${button(s.tracking === 'home' ? 'Tracked' : 'Track The way home', 'track-story', 'home')}<div class="connection-stories">${homePlaces.map((p) => `<article><h4>${esc(p.name)}</h4><p>${s.connection.home.visits[p.visit] ? esc(homeChoices[s.connection.home.visits[p.visit]!]!.text) : 'A conversation waiting for your return.'}</p>${button(s.connection.home.visits[p.visit] ? 'Visit again' : 'Follow the path', 'travel', p.id)}</article>`).join('')}</div>${homeReady(s) && !s.connection.home.reflection ? `<p>All three visits are remembered. The familiar shore offers a closing reflection.</p>${button('Return to the familiar shore', 'travel', 'home-shore')}` : ''}</section>`;
+    return '<section class="home-summary"><p class="eyebrow">OPTIONAL · ORIGINAL CLOSING INTERLUDE</p><h3>The way home</h3><span class="status-pill">unavailable</span><p>Return visits with Leah, Hannah and Miriam become available after your Chapter IV reflection.</p></section>';
+  return `<section class="home-summary"><p class="eyebrow">OPTIONAL · ORIGINAL CLOSING INTERLUDE</p><h3>The way home</h3><span class="status-pill">${storyStatus(s, 'home').replaceAll('-', ' ')}</span><p>${s.connection.home.reflection ? esc(homeChoices[s.connection.home.reflection]!.text) : 'Return to Leah, Hannah and Miriam in any order. These visits are complete even if you left earlier work unfinished.'}</p>${trackButton(s, 'home')}<div class="connection-stories">${homePlaces.map((p) => `<article><h4>${esc(p.name)}</h4><p>${s.connection.home.visits[p.visit] ? esc(homeChoices[s.connection.home.visits[p.visit]!]!.text) : 'A conversation waiting for your return.'}</p>${button(s.connection.home.visits[p.visit] ? 'Visit again' : 'Follow the path', 'travel', p.id)}</article>`).join('')}</div>${homeReady(s) && !s.connection.home.reflection ? `<p>All three visits are remembered. The familiar shore offers a closing reflection.</p>${button('Return to the familiar shore', 'travel', 'home-shore')}` : ''}</section>`;
 }
 export function homeContext(id: string, s: GameState): { title: string; body: string } | undefined {
   const place = homePlaces.find((p) => p.id === id && p.region === s.region);

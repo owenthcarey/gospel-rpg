@@ -2,7 +2,7 @@ import { keyCap } from '../../game/keys';
 import { lakePracticalActions } from '../../content/lake/actions';
 import type { GameState } from '../../game/types';
 import type { Berth } from '../../game/lake/types';
-import { chapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
+import { chapters, storyStatus } from '../../content/campaign/chapters';
 import { lakeGateways, localLakePlaces } from '../../content/lake/places';
 import { lakeGateAllowed } from '../../game/lake/progress';
 import {
@@ -26,6 +26,7 @@ import { gospelControls } from './gospel';
 import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
 import { escapeHtml as esc, icon } from '../icons';
+import { trackButton } from './track-button';
 
 /** The steering keys as this keyboard prints them: WASD on an English one. */
 const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
@@ -47,7 +48,7 @@ export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string
     .filter((id) => filter === 'all' || filter === id)
     .map(
       (id) =>
-        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : ''}</article>`,
+        `<article><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(lakeGoal({ ...s, tracking: id })!.text)}</p>${storySteps(lakeGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`,
     )
     .join(
       '',

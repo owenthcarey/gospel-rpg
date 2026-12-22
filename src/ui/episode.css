@@ -88,10 +88,6 @@
   min-height: 44px;
   font-size: 12px;
 }
-.story-track-button {
-  margin-bottom: 16px;
-  min-height: 44px;
-}
 .saved-reflection {
   margin: 22px 0;
   border-left: 3px solid #a98c51;
@@ -674,15 +670,19 @@
     grid-template-columns: 1fr;
   }
   .episode-objectives li {
-    font-size: 15px;
+    font-size: 12px;
   }
   .episode-summary .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
   }
   .story-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+  /* Two short answers stand side by side, as they do on the other stories' cards. */
+  .village-summary > .story-actions {
+    flex-direction: row;
   }
   .carried-object {
     flex-direction: column;

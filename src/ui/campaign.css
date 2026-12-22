@@ -21,6 +21,11 @@
 .campaign-stories p {
   line-height: 1.6;
 }
+/* A box of its own, so the words under it keep their distance from its edge. */
+.campaign-stories .status-pill,
+.home-summary .status-pill {
+  display: inline-block;
+}
 .campaign-stories .status-pill + p {
   margin-top: 8px;
 }

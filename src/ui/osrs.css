@@ -3673,7 +3673,9 @@
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   /* A story's next step is written at the size the chapter's own summary uses, which the pixel
      face draws crisply, rather than a blurred 16 px. */
-  :root:not([data-text-size='large']) #ui .campaign-stories article > p:not([class]) {
+  :root:not([data-text-size='large']) #ui .campaign-stories article > p:not([class]),
+  :root:not([data-text-size='large']) #ui .home-summary > .status-pill + p,
+  :root:not([data-text-size='large']) #ui .thread-evidence > h3 + p {
     font-size: 18px;
   }
 }

@@ -696,3 +696,36 @@ test('a centered paragraph is drawn in its own color on every line', async ({ pa
     expect(gray).toBeLessThan(white / 10);
   }
 });
+
+/**
+ * "The way home" and Ruth's pouch set most of their words at no size of their own and took the
+ * page's 16px in every window wider than an upright phone. The way home also ran its title, words
+ * and button together, and gave no status, where every other story's card does.
+ * On a phone Chapter I's steps and its chapter line were 15 and 10px beside everyone else's 12.
+ */
+for (const [save, story, page_] of [
+  ['v10-return-visits', 'home', '.home-summary'],
+  ['v11-lane-amphora-crossing-high', 'belonging', '.thread-evidence'],
+  ['v10-return-visits', 'main', '.episode-summary'],
+] as const)
+  test(`the journal’s page for ${story} is set at the face’s sizes`, async ({ page }, info) => {
+    const phone = info.project.name === 'mobile-chromium';
+    await open(page, save);
+    await page.locator('#hud [data-action="journal"]').first().click();
+    await page.locator('[data-action="journal-category"][data-value="stories"]').first().click();
+    await page.locator(`#overlay [data-action="open-story"][data-value="${story}"]`).click();
+    const card = page.locator(page_);
+    await expect(card).toBeVisible();
+    expect(await offGrid(page, phone)).toEqual([]);
+    if (!phone) {
+      await page.setViewportSize({ width: 820, height: 600 });
+      expect(await offGrid(page)).toEqual([]);
+    }
+    if (story !== 'home') return;
+    await expect(card.locator('.status-pill')).toHaveText('in progress');
+    const gaps = await card.evaluate((summary) => {
+      const rows = [...summary.children].slice(0, 5).map((row) => row.getBoundingClientRect());
+      return rows.slice(1).map((row, i) => row.top - rows[i]!.bottom);
+    });
+    expect(Math.min(...gaps), `room between the rows: ${gaps}`).toBeGreaterThanOrEqual(3);
+  });

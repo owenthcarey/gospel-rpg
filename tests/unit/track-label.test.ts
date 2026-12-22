@@ -1,9 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSave } from '../../src/persistence/schema';
-import { STORY_TRACKS } from '../../src/game/campaign/types';
+import { STORY_TRACKS, type StoryTrack } from '../../src/game/campaign/types';
 import { chapters, trackedChapter, trackLabel } from '../../src/content/campaign/chapters';
-import { statusStories } from '../../src/ui/views/connection';
+import type { GameState } from '../../src/game/types';
+import { campaignSummary } from '../../src/ui/views/campaign';
+import { homeSummary, statusStories } from '../../src/ui/views/connection';
+import { galileeSummary } from '../../src/ui/views/galilee';
+import { harborSummary } from '../../src/ui/views/harbor';
+import { lakeSummary } from '../../src/ui/views/lake';
+import { roadSummary } from '../../src/ui/views/road';
+import { trackButton } from '../../src/ui/views/track-button';
 
 const load = (file: string) =>
   parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${file}`, 'utf8'))).state;
@@ -43,6 +50,24 @@ describe('the story a list marks as tracked', () => {
     expect(html.match(/is-tracked/g)).toHaveLength(2);
     expect(html).toContain('>Main story tracked<');
     expect(html).not.toContain('data-value="nain">Track');
+  });
+  it('is offered the same way on each story’s own page, and pressed on the one followed', () => {
+    const base = load('v10-return-visits.json');
+    const pages: Partial<Record<StoryTrack, (s: GameState) => string>> = {
+      trail: (s) => roadSummary(s, 'trail'),
+      roof: (s) => campaignSummary(s, 'roof'),
+      spring: (s) => galileeSummary(s, 'spring'),
+      crossing: (s) => lakeSummary(s, 'crossing'),
+      harbor: (s) => harborSummary(s, 'harbor'),
+      home: homeSummary,
+    };
+    for (const [id, page] of Object.entries(pages) as [StoryTrack, (s: GameState) => string][])
+      for (const tracking of ['main', id] as const) {
+        const s = { ...base, tracking };
+        const own = trackButton(s, id);
+        expect(page(s), `${id} while ${tracking} is tracked`).toContain(own);
+        expect(own.includes('is-tracked'), id).toBe(own.includes('>Tracked<'));
+      }
   });
 });
 

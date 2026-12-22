@@ -506,7 +506,8 @@
     width: 36px;
     height: 36px;
   }
-  :root .status-pill {
+  /* The first errand's own words say it is complete, and need the row's width. */
+  :root .journal-summary .status-pill {
     display: none;
   }
   :root .journal-entry {

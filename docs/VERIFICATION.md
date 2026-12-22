@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every story's own page in the journal reads alike · 2026-12-22
+
+**Before:** “The way home” and the evidence for Ruth's pouch set most of their words at the page's 16px, which the pixel face blurs, in every window wider than an upright phone. The way home ran its title, words and button together and gave no status. The village story's track control was a plain link above its title, some chapters' had an arrow though they lead nowhere, and only the list of stories showed the followed one as pressed. On a phone no story's page gave its status, and Chapter I's steps and chapter line were 15 and 10px. Two journal entries told the reader what to do instead of speaking as the traveler.
+
+**After:** Those words read at 12 or 18px, as the other stories' do, with room between the rows. One track button serves every page, pressed on the story the card follows. Each story's page gives its status on a phone too, except the first errand, whose words already say it is complete. The two entries are in the traveler's own voice.
+
+**Seen:** The pages of the way home, the village, the working landing and Ruth's pouch at 1100×760; the way home, the village, Chapter I and Ruth's pouch at 390 and 320px wide on a phone, and the road's two stories and the lake crossing at 390px. All sixteen stories' pages measured at 390×844, 844×390, 820×600 and 1280×800, with no off-size words left and nothing past a card's edge.
+
+**Test:** `type-sizes.spec.ts` opens the way home, Ruth's pouch and Chapter I: the first two failed on the earlier styles on a desktop, the last on a phone. `track-label.test.ts` checks the shared button on six stories' pages. The two journal lines have no test of their own.
+
 ## An opened story reads from its title · 2026-12-22
 
 **Before:** On a phone, "Show steps" opened the story card at its foot. Its title was cut through at 360×640 and gone at 568×320, so that "Hide steps" could stay in sight, and nothing said the card went on. A neighbor's remark could also run through that neighbor's own name on the frame the name came back, because its height was read while it was still hidden. On a window between a phone and the classic frame, a full list within reach left the opened card its title and links alone. Examining a large house told of a courtyard it does not have.

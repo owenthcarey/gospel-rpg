@@ -91,6 +91,19 @@
   font-size: 12px;
   line-height: 1.55;
 }
+/* A window's own plain paragraphs, and those of the way home and Ruth's pouch, read at the body
+   size unless a rule of their own says otherwise: without one they fell to the page's 16px,
+   between two of the pixel face's whole sizes. Others take their container's size. */
+:where(.panel-body) > p:where(:not([class])),
+:where(.panel-body :is(.home-summary, .home-encounter, .thread-evidence)) p:where(:not([class])) {
+  font-size: 12px;
+}
+:where(:root[data-text-size='large'] .panel-body) > p:where(:not([class])),
+:where(:root[data-text-size='large'] .panel-body)
+  :where(.home-summary, .home-encounter, .thread-evidence)
+  p:where(:not([class])) {
+  font-size: 18px;
+}
 /* The road's and the lake's clues, as the journal reviews them, set no size of their own and
    took the page's 16px, which the pixel face blurs: they read in the cards' body print too, as
    does the step of the story they belong to. So do a companion's road, what the replays and an

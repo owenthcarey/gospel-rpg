@@ -813,8 +813,8 @@
 :root .secondary-button[aria-pressed='true']:hover:not(:disabled),
 :root .replay-library .secondary-button[aria-current='step'],
 :root .replay-library .secondary-button[aria-current='step']:hover:not(:disabled),
-:root .story-register .secondary-button.is-tracked,
-:root .story-register .secondary-button.is-tracked:hover:not(:disabled),
+:root .secondary-button.is-tracked,
+:root .secondary-button.is-tracked:hover:not(:disabled),
 :root .scene-pause[aria-pressed='true'],
 :root .conversation-motion[aria-pressed='true'],
 :root .conversation-context .conversation-motion[aria-pressed='true'] {

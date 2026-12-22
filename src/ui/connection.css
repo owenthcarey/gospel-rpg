@@ -74,6 +74,16 @@
   border-radius: var(--radius);
   background: rgba(255, 252, 243, 0.5);
 }
+/* Spaced as the other stories' cards are, rather than its title, words and button run together. */
+.home-summary h3 {
+  margin: 10px 0;
+}
+.home-summary .status-pill + p {
+  margin: 8px 0 12px;
+}
+.connection-stories article h4 + p {
+  margin: 6px 0 12px;
+}
 .home-encounter {
   color: var(--fg);
   line-height: 1.65;

@@ -11,10 +11,10 @@ import {
   preludeRows,
 } from '../../game/episode/objectives';
 import { SCENE_IDS } from '../../game/episode/types';
-import { trackLabel } from '../../content/campaign/chapters';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
+import { trackButton } from './track-button';
 import { keepReferences } from '../references';
 
 export function questView(state: GameState): string {
@@ -153,10 +153,8 @@ export function episodeSummary(state: GameState): string {
         esc(reflectionEntries[e.reflection].text) +
         '</p></blockquote>'
       : '') +
-    '<div class="story-actions"><button class="secondary-button" data-action="track-story" data-value="main">' +
-    icon('compass') +
-    trackLabel(state, 'main') +
-    '</button>' +
+    '<div class="story-actions">' +
+    trackButton(state, 'main') +
     (state.region === 'capernaum' && e.stage !== 'complete'
       ? '<button class="secondary-button" data-action="travel" data-value="' +
         mainTarget(state) +

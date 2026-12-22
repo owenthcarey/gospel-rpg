@@ -20,7 +20,7 @@ import {
 } from '../../content/road/journal';
 import { nainBeat, nainBeats, nainScripture } from '../../content/road/scenes';
 import { NAIN_SOURCE } from '../../content/road/scripture';
-import { chapters, roadChapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
+import { chapters, roadChapters, storyStatus } from '../../content/campaign/chapters';
 import { roadGoal, trailHint, trailTarget } from '../../game/road/objectives';
 import { nainReadyReflection } from '../../game/road/progress';
 import { regions } from '../../content/regions';
@@ -28,6 +28,7 @@ import type { JournalFilter } from './journal';
 import { gospelControls } from './gospel';
 import { storySteps } from './steps';
 import { escapeHtml as esc, icon } from '../icons';
+import { trackButton } from './track-button';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 
@@ -60,7 +61,7 @@ export function roadSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const ch = chapters[id],
         available = ch.available(s);
-      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? (trackLabel(s, id) ? button(trackLabel(s, id)!, 'track-story', id) : '') : ''}</article>`;
+      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? trackButton(s, id) : ''}</article>`;
     })
     .join(
       '',

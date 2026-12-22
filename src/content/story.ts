@@ -31,9 +31,8 @@ export interface Dialogue {
   art?: string;
   choices: Choice[];
 }
-/** The traveler's own line, spoken before the conversation goes on to `next`. */
 /**
- * The traveler speaks the chosen answer aloud. An option reads as a heading, "Tell me about the
+ * The traveler speaks the chosen answer aloud before the conversation goes on to `next`. An option reads as a heading, "Tell me about the
  * teacher", but said aloud it is a sentence and ends as one.
  */
 export function travelerSays(text: string, next: string): Dialogue {
@@ -90,7 +89,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   // Not the trust reflection's own title, which a traveler who chooses it reads beside this.
   complete: {
     title: 'A first errand done',
-    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Speak with Simon to begin Into the deep, or remain in the village a little longer.',
+    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Simon can begin Into the deep with me, or I can remain in the village a little longer.',
     reference: 'Luke 5:1–11',
   },
   shore: {
@@ -104,7 +103,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   },
   olive: {
     title: 'Under the olive trees',
-    text: 'Silver-green leaves stir above the path. Take a moment to rest. There is no need to hurry through this place.',
+    text: 'Silver-green leaves stir above the path. I rested here a moment. There is no need to hurry through this place.',
   },
   'ezra-invitation': {
     title: 'An ordinary morning',
