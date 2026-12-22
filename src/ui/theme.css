@@ -1718,7 +1718,7 @@
   }
   :root .route-scroll-cue {
     grid-column: 1 / -1;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     color: #ffe07a;
   }
@@ -2273,7 +2273,7 @@
     background: #30291f;
     border: 1px solid #17120b;
     color: #d9c694;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 12px;
     text-align: right;
     padding: 0 4px;

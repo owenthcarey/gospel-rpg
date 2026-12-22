@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Narrow and low windows draw the pixel face whole · 2026-12-21
+
+- **Before:** under 700px a desktop window took a phone's 16 and 20px headings and objective, which
+  the pixel face draws whole at three screen pixels a point and blurs at one. In a low window a
+  clue's story step read at 16px and a marker study's caption at 12.8. On a phone that caption, the
+  way back to the main story (13px) and, held sideways, the cue to scroll (10px) were off as well.
+- **After:** narrow windows at one or two screen pixels a point take 18px, and the small print is
+  12px. Phones at three keep their 16 and 20.
+- **Seen:** random play now checks every type size it meets, which found the first two. Then six
+  saves were swept through the world, journal, satchel, maps, settings and clues at four desktop
+  and four phone sizes, at both reading sizes: nothing is left between sizes. Looked at 600×800 and
+  844×390. A phone at two pixels a point was not looked at.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a narrow or low window draws the pixel face at its own
+  sizes" (desktop) and "a phone’s small print keeps to sizes its face draws" (phone). Both failed
+  on the old styles.
+
 ## The rendering snapshot is set as the other windows are · 2026-12-21
 
 - **Before:** the snapshot F3 opens read its paragraphs at 16px on a desktop, where the pixel face

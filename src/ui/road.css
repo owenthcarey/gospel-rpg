@@ -71,7 +71,7 @@
 .marker-study figcaption {
   margin-top: 0.6rem;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
 }

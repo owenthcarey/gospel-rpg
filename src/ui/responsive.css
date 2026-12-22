@@ -197,7 +197,7 @@
 }
 @media (max-width: 640px) {
   :root .village-shortcut {
-    font-size: 13px;
+    font-size: 12px;
     gap: 7px;
     margin-top: 10px;
     padding-top: 10px;

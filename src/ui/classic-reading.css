@@ -92,7 +92,9 @@
   line-height: 1.55;
 }
 /* The road's and the lake's clues, as the journal reviews them, set no size of their own and
-   took the page's 16px, which the pixel face blurs: they read in the cards' body print too. */
+   took the page's 16px, which the pixel face blurs: they read in the cards' body print too, as
+   does the step of the story they belong to. */
+:root .campaign-stories > article > p,
 :root .road-evidence p,
 :root .crossing-evidence p,
 :root .crossing-hints summary {
@@ -633,4 +635,25 @@
 }
 :root .journey-overview .elsewhere-stories:not([open]) {
   margin-bottom: 18px;
+}
+/* A phone's 16 and 20px are whole at three screen pixels a point. A narrow window on a desktop, or
+   a phone of two, draws the face whole at 18 instead. The larger reading size keeps its own. */
+@media (max-width: 699px) and (max-resolution: 2dppx) {
+  :root .quest-card h1,
+  :root .quest-card:not(.objective-expanded) h1,
+  :root .current-objective,
+  :root .panel-header h2,
+  :root .conversation-context .panel-header h2,
+  :root .scene-heading h1,
+  :root .opportunity .quest-row-heading h3,
+  :root .story-register h3,
+  :root .journey-destination h3 {
+    font-size: 18px;
+  }
+}
+@media (min-width: 700px) {
+  :root .remembered-detail,
+  :root .held-notice {
+    font-size: 18px;
+  }
 }

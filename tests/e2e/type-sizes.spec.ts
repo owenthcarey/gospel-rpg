@@ -445,3 +445,52 @@ test('the rendering snapshot is set at the face’s sizes, its headings clear of
   expect(await gap('.diagnostics-table', 'h3')).toBeGreaterThanOrEqual(16);
   expect(await gap('.asset-diagnostics', 'details')).toBeGreaterThanOrEqual(12);
 });
+
+/**
+ * Under 700px a desktop window took a phone's 16 and 20px, whole at three screen pixels a point
+ * and blurred at one. The clues' step and a marker study's words were 16 and 12.8px below the
+ * classic frame.
+ */
+test('a narrow or low window draws the pixel face at its own sizes', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'One screen pixel a point');
+  await page.setViewportSize({ width: 600, height: 800 });
+  await open(page, 'v7-road-investigation');
+  expect(await offGrid(page), 'world').toEqual([]);
+  for (const [tab, shown] of [
+    ['journal', '.journey-overview'],
+    ['map', '.map-destinations'],
+  ] as const) {
+    await page.locator(`.toolbar [data-action="${tab}"]`).click();
+    await expect(page.locator(shown)).toBeVisible();
+    expect(await offGrid(page), tab).toEqual([]);
+    if (tab === 'journal') {
+      await page.locator('.journal-categories [data-value="stories"]').click();
+      await expect(page.locator('.story-register').first()).toBeVisible();
+      expect(await offGrid(page), 'stories').toEqual([]);
+    } else {
+      await page.locator('#overlay [data-action="journey-map"]').click();
+      await expect(page.locator('.journey-destination h3').first()).toBeVisible();
+      expect(await offGrid(page), 'journey map').toEqual([]);
+    }
+    await page.keyboard.press('Escape');
+  }
+  await page.setViewportSize({ width: 900, height: 560 });
+  await page.getByRole('button', { name: 'Review the clues', exact: true }).click();
+  await expect(page.locator('.road-evidence p').first()).toBeVisible();
+  expect(await offGrid(page), 'clues').toEqual([]);
+});
+
+/** The way back to the main story stood at 13px, and a sideways phone's cue to scroll at 10. */
+test('a phone’s small print keeps to sizes its face draws', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'Phone sizes');
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.objective-toggle').click();
+  await expect(page.locator('.village-shortcut')).toBeVisible();
+  expect(await offGrid(page, true), 'story card').toEqual([]);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await open(page, 'v10-saved-route');
+  await expect(page.locator('.action-scroll-cue')).toBeVisible();
+  expect(await offGrid(page, true), 'held wide').toEqual([]);
+});
