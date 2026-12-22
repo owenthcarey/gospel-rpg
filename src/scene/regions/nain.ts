@@ -114,8 +114,16 @@ export class NainRegion implements RegionView {
       progress(`Preparing At the gate · ${n} of ${total}`),
     );
     this.library.instantiate('town_gate', 'nain-gate').root.position.set(0, 0, 6);
-    for (const x of [-12, -9, -6, 6, 9, 12])
+    // The town wall runs from the gate to its corners and back along both flanks, so no view of
+    // the gate shows it stopping in the open grass.
+    for (const x of [-18, -15, -12, -9, -6, 6, 9, 12, 15, 18])
       this.library.instantiate('low_wall', 'town-wall').root.position.set(x, 0, 6);
+    for (const x of [-19.5, 19.5])
+      for (const z of [7.5, 10.5, 13.5, 16.5, 19.5]) {
+        const flank = this.library.instantiate('low_wall', 'town-wall').root;
+        flank.position.set(x, 0, z);
+        flank.rotation.y = Math.PI / 2;
+      }
     for (const [x, z] of [
       [-7, 11],
       [7, 12],

@@ -176,4 +176,33 @@ describe('Nain imported-geometry staging', () => {
       }
     }
   });
+
+  it('runs the town wall from the gate to its corners and back, with no loose end in view', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    region = new NainRegion(engine, roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter'));
+    await region.load(() => {});
+    const walls = region.scene.transformNodes
+      .filter((node) => node.name === 'town-wall')
+      .map(({ position }) => position);
+    for (const side of [-1, 1]) {
+      const front = walls
+        .filter((p) => Math.abs(p.z - 6) < 0.01 && Math.sign(p.x) === side)
+        .map((p) => Math.abs(p.x))
+        .sort((a, b) => a - b);
+      // Lengths of three metres, end to end from the gate's tower to the corner.
+      expect(front.map((x, i) => x - i * 3)).toEqual(front.map(() => 6));
+      const corner = front.at(-1)! + 1.5;
+      const flank = walls
+        .filter((p) => Math.abs(p.x - side * corner) < 0.01)
+        .map((p) => p.z)
+        .sort((a, b) => a - b);
+      expect(flank.length).toBeGreaterThan(3);
+      expect(flank.map((z, i) => z - i * 3)).toEqual(flank.map(() => 7.5));
+      // Past the farthest house behind the gate.
+      expect(flank.at(-1)! + 1.5).toBeGreaterThanOrEqual(20);
+    }
+  });
 });

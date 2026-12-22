@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Nain's wall runs round in its scene too · 2026-12-22
+
+**Before:** in the narrated scene at the gate, the town wall stopped four lengths out from the gate, its end loose in the open grass at the left of the picture.
+
+**After:** it runs on to a corner on each side and back along the town's flanks, past the houses.
+
+**Seen:** scenes 4 and 6 at 1440 × 900 on the dev server.
+
+**Test:** `nain-staging.test.ts` measures the lengths from the gate to the corners and back, and fails on the old wall.
+
 ## Capernaum's ground blended like every other place's · 2026-12-22
 
 **Before:** Capernaum's grass was laid in flat two-metre squares, each edge a hard line, and the road and the farm had one flat green under hard-edged discs up to five metres across. Nain's town wall stopped in the open grass behind the houses. Two neighbors who spoke at once could have their remarks written through each other.
