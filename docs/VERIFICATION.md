@@ -410,6 +410,18 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading reaches the guide to the controls · 2026-12-21
+
+- **Before:** with Reading size set to Large, the guide's opening lines grew to 18px while the
+  controls beneath them and the note at their foot stayed at 12px.
+- **After:** the whole guide reads at 18px. On an upright phone each control stands over what it
+  does, where two columns broke every few words. The standard size is unchanged.
+- **Seen:** found by eye after random play at large text (seed 739), then by measuring each
+  window's text with the setting off and on. Looked at 1440×900, 390×844 and 320×568; measured at
+  1024×600 and 844×390 as well, with nothing wider than its row.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "large reading reaches the guide to the controls" (both
+  projects). On the old code the controls measured 12px at the large size.
+
 ## Names keep clear of a sideways phone's list · 2026-12-21
 
 - **Before:** with the phone held sideways and a route's box on screen, the list of what is within

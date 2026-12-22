@@ -409,6 +409,28 @@
 :root .dialogue-choices button:focus-visible .icon {
   transform: none;
 }
+/* The guide to the controls is read as well as its opening lines are. */
+:root[data-text-size='large'] .controls-list > div,
+:root[data-text-size='large'] .controls-list ~ .content-note {
+  font-size: 18px;
+}
+:root[data-text-size='large'] .controls-list dt {
+  flex: none;
+  max-width: 45%;
+}
+@media (max-width: 519px) {
+  /* Two columns of it on a phone break every few words: each control stands over what it does. */
+  :root[data-text-size='large'] .controls-list > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+  :root[data-text-size='large'] .controls-list dt {
+    max-width: none;
+  }
+  :root[data-text-size='large'] .controls-list dd {
+    text-align: left;
+  }
+}
 :root[data-text-size='large'] .opportunity .quest-row-heading h3,
 :root[data-text-size='large'] .opportunity .quest-row-description p,
 :root[data-text-size='large'] .journey-overview .overview-intro p:not(.eyebrow),

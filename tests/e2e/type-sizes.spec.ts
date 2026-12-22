@@ -367,3 +367,41 @@ test('large reading reaches the journey recap', async ({ page, isMobile }) => {
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   expect(await recap()).toEqual([isMobile ? '18px' : '24px']);
 });
+
+/** The guide's opening lines grew with the setting and the controls beneath them stayed at 12px. */
+test('large reading reaches the guide to the controls', async ({ page, isMobile }) => {
+  await open(page, 'v10-way-home-complete');
+  const rows = page.locator('.controls-list > div:visible');
+  const guide = async () => {
+    await page.locator('.toolbar [data-action="settings"]').click();
+    await page.locator('#overlay [data-action="help"]').click();
+    await expect(rows.first()).toBeVisible();
+    const read = {
+      rows: await rows.count(),
+      sizes: await sizes(
+        page,
+        '.controls-list :is(dt, dd):visible, .controls-list ~ .content-note',
+      ),
+      // Whether a control stands over what it does or beside it.
+      stacked: await rows.first().evaluate((row) => {
+        const [control, does] = [...row.children].map((part) => part.getBoundingClientRect());
+        return does!.top >= control!.bottom;
+      }),
+      spill: await page.locator('.panel-body').evaluate((n) => n.scrollWidth - n.clientWidth),
+    };
+    await page.keyboard.press('Escape');
+    return read;
+  };
+  const standard = await guide();
+  expect(standard).toMatchObject({ sizes: ['12px'], stacked: false, spill: 0 });
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  expect(await guide()).toEqual({
+    rows: standard.rows,
+    sizes: ['18px'],
+    stacked: isMobile,
+    spill: 0,
+  });
+});
