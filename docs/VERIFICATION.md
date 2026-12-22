@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The pixel face is drawn without smoothing · 2026-12-21
+
+- **Before:** a centered line of an odd width starts on half a pixel, and on a 1x Mac screen the
+  pixel face was smeared across two columns there. Single lines were already nudged onto the grid,
+  but not a centered paragraph whose lines differ: what a person says in conversation, and the
+  title's paragraphs. Letterspaced headings and the 18px headings were soft as well.
+- **After:** the pixel face asks for no smoothing, so its strokes are whole and in their own color
+  wherever a line starts. The serif faces (the logo, arrival plaques, opening and Scripture) keep
+  theirs.
+- **Seen:** the same crop in Chromium, WebKit and Firefox on a Mac at 1x. Chromium and WebKit are
+  clean; Firefox ignores the setting and is as it was. Compared the conversation, journal and
+  settings before and after at 1440×900. A sweep of the title, stories, works, scenes and opening
+  found no text whose face and smoothing disagree.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the pixel face is drawn without smoothing, and the serif
+  faces with it", and, on a Mac only, "a centered paragraph is drawn in its own color on every
+  line". Both failed on the old styles. CI runs on Linux, so it runs only the first.
+
 ## An upright window's title stands in the middle · 2026-12-21
 
 - **Before:** on an upright tablet the title box stood to the left, with the near boat half out of

@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { completedJourney } from '../helpers/connection';
+import { dismiss, library, ready, settled } from '../helpers/connection-browser';
 
 /**
  * The journal set its cards in the 12px body face, but the overview's remembered-story notice,
@@ -614,4 +615,84 @@ test('a step that wraps keeps its box beside its first line', async ({ page }, i
   );
   expect(Math.max(...steps.map(({ lines }) => lines)), 'a step wraps').toBeGreaterThan(1);
   for (const { off } of steps) expect(off).toBeLessThan(3);
+});
+
+/** Visible text whose smoothing is not its face's own: none for the pixel face, some for a serif. */
+const misdrawn = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#ui *')].flatMap((node) => {
+      if (
+        !node.getClientRects().length ||
+        node.closest('svg') ||
+        ![...node.childNodes].some((child) => child instanceof Text && child.data.trim())
+      )
+        return [];
+      const style = getComputedStyle(node);
+      const pixel = /^"?Way Pixel/.test(style.fontFamily);
+      const plain = style.getPropertyValue('-webkit-font-smoothing') === 'none';
+      return pixel === plain ? [] : [`${node.tagName}.${node.className} ${style.fontFamily}`];
+    }),
+  );
+
+/**
+ * A centered line of an odd width starts on half a pixel. Smoothed, the pixel face was smeared
+ * across two columns there, as were its letterspaced headings, on a 1x Mac screen.
+ */
+test('the pixel face is drawn without smoothing, and the serif faces with it', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.welcome-card')).toBeVisible();
+  expect(await misdrawn(page), 'title').toEqual([]);
+  await ready(page, completedJourney());
+  await dismiss(page);
+  expect(await misdrawn(page), 'world').toEqual([]);
+  await library(page);
+  expect(await misdrawn(page), 'replay library').toEqual([]);
+  await page.locator('#overlay [data-action="replay-open"]').first().click();
+  await expect(page.locator('.scene-scripture')).toBeVisible({ timeout: 20_000 });
+  expect(await misdrawn(page), 'scene').toEqual([]);
+  await page.locator('#scene-controls [data-action="transcript"]').click();
+  await expect(page.locator('.transcript-beat').first()).toBeVisible();
+  expect(await misdrawn(page), 'transcript').toEqual([]);
+});
+
+test('a centered paragraph is drawn in its own color on every line', async ({ page, isMobile }) => {
+  // Other systems place the face, or smooth it, by their own rules.
+  test.skip(isMobile || process.platform !== 'darwin', 'a 1x Mac screen');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.welcome-saves')).toHaveCSS('opacity', '1');
+  await page.evaluate(() => document.fonts.ready);
+  const words = page.locator('.welcome-copy').first();
+  const image = (await words.screenshot()).toString('base64');
+  const lines = await words.evaluate(async (node, data) => {
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${data}`;
+    await picture.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(picture, 0, 0);
+    const height = parseFloat(getComputedStyle(node).lineHeight);
+    return Array.from({ length: Math.round(picture.height / height) }, (_, line) => {
+      const { data: pixels } = context.getImageData(
+        0,
+        Math.round(line * height),
+        picture.width,
+        Math.floor(height),
+      );
+      let white = 0;
+      let gray = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i]! > 250) white++;
+        else if (pixels[i]! > 60) gray++;
+      }
+      return { white, gray };
+    });
+  }, image);
+  expect(lines.length).toBeGreaterThan(1);
+  for (const { white, gray } of lines) {
+    expect(white).toBeGreaterThan(100);
+    expect(gray).toBeLessThan(white / 10);
+  }
 });

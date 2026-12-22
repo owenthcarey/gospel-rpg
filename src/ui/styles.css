@@ -86,7 +86,10 @@
   font-synthesis: none;
   font-weight: 400;
   color-scheme: dark;
-  -webkit-font-smoothing: antialiased;
+  /* Nearly everything is set in the pixel face, whose strokes are whole pixels already. Smoothed,
+     every centered line of an odd width was smeared across two columns on a 1x Mac screen. The
+     serif faces take their smoothing back where they are set. */
+  -webkit-font-smoothing: none;
   text-rendering: optimizeLegibility;
 }
 

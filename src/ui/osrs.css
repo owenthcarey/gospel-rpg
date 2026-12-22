@@ -1301,6 +1301,10 @@
 :root .veil-title,
 :root .veil-line {
   font-family: var(--font-reading);
+  -webkit-font-smoothing: antialiased;
+}
+:root :is(.logo-word, #loading h1) {
+  -webkit-font-smoothing: antialiased;
 }
 /* Bitmap faces have no slanted or synthesized weights; keep their pixels square. */
 :root {
