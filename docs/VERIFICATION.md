@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lanes' outer houses off the street, and the maps out to the radar's edge · 2026-12-22
+
+**Before:** in the lanes, a large house stood on half the street at each end of it, and all eight outer houses had their doors turned away from the village. The maps left out everything past the walkable ground, so roads ran out to nothing and Nain's wall stopped in the open. A house in these places was drawn as the ground it closes.
+
+**After:** the two houses stand back beside the street and open onto it, the others face the village, and the cross lane runs on to a track past their doors. The maps draw houses, walls and trees as far as the radar reaches, each house turned as it stands, and lengths of wall set end to end as one.
+
+**Seen:** the lanes at 1440 × 900 from four places, and the minimap and local map of five regions, on the dev server.
+
+**Test:** `village-paths.test.ts` and `layout-map.test.ts`.
+
 ## The farm's stray wall keeps a plot of vines · 2026-12-22
 
 **Before:** three metres of dry-stone wall stood alone in the grass behind the roadside farmhouse, with nothing on either side. On the road, the sheepfold's east wall stopped 0.25 m short of its south one, and the maps left the fold's south side out.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildings, isLand, obstacles, trees } from '../../src/content/region';
 import { VILLAGE_PATHS, pathDistance } from '../../src/content/terrain';
 import { footingAt } from '../../src/content/audio/footing';
+import { regionWays } from '../../src/content/ways';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { districtLayout } from '../../src/content/campaign/layouts';
 import type { Point } from '../../src/game/types';
@@ -75,5 +76,38 @@ describe('The lanes’ footpaths', () => {
       (d) => d.asset === 'olive' || d.asset === 'cypress',
     ))
       expect(pathDistance(tree, districtLayout.paths), JSON.stringify(tree)).toBeGreaterThan(0.5);
+  });
+
+  // A large house stood on half the street at either end of it, and the whole outer row had
+  // its backs to the village.
+  it('pass every house by, and come up to each outer one’s door', () => {
+    // As the ways are drawn: those that leave the lanes run on into the country.
+    const ways = regionWays('capernaum-lanes');
+    const houses = districtLayout.decor.filter((d) => /^house/.test(d.asset));
+    const outer = houses.filter((d) => Math.abs(d.x) > 18);
+    expect(outer).toHaveLength(8);
+    const half = (asset: string) => (asset === 'house_large' ? [2.35, 2] : [1.85, 1.6]);
+    for (const house of houses) {
+      const [w, d] = half(house.asset),
+        turn = house.rotation ?? 0,
+        size = house.scale ?? 1;
+      const at = (across: number, out: number): Point => ({
+        x: house.x + (across * Math.cos(turn) + out * Math.sin(turn)) * size,
+        z: house.z + (out * Math.cos(turn) - across * Math.sin(turn)) * size,
+      });
+      // Round the walls at every half metre: no way's worn earth runs under them.
+      for (let t = -1; t <= 1.001; t += 0.2)
+        for (const p of [at(w! * t, d!), at(w! * t, -d!), at(w!, d! * t), at(-w!, d! * t)])
+          expect(
+            pathDistance(p, ways),
+            `${house.x},${house.z} ${JSON.stringify(p)}`,
+          ).toBeGreaterThan(0);
+      if (!outer.includes(house)) continue;
+      expect(pathDistance(at(0, d! + 0.6), ways), `${house.x},${house.z}`).toBeLessThan(0.7);
+      // The door is on the village's side, or on the street.
+      expect(Math.abs(at(0, d!).x) < Math.abs(house.x) - 1 || house.rotation === Math.PI).toBe(
+        true,
+      );
+    }
   });
 });

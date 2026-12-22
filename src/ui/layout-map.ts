@@ -7,7 +7,7 @@ import type { Decor } from '../content/campaign/layouts';
 import { coastDistance } from '../content/lake/coast';
 import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
-import { treeMark } from './map-scenery';
+import { houseMark, treeMark } from './map-scenery';
 
 export interface MapFrame {
   min: number;
@@ -40,6 +40,9 @@ const ROCKS: Record<string, readonly [number, number]> = {
   split_rock: [1.3, 1.1],
   cove_headland: [1.8, 3.4],
 };
+const HOUSES = new Set(['house', 'house_large']);
+/** The kit's length of wall, in metres. */
+const WALL = { length: 3, thick: 0.5 };
 /** Natural scenery the map draws as itself. */
 export function naturalScenery(asset: string): boolean {
   return TREES.has(asset) || asset in ROCKS;
@@ -98,9 +101,9 @@ const PIER = { width: 2.1, depth: 2.15 };
 export function sceneryLayer(all: readonly Decor[], frame: MapFrame): string {
   const x = (v: number) => r((v - frame.min) * frame.scale),
     y = (v: number) => r((frame.max - v) * frame.scale);
-  // Scenery standing well beyond the walkable ground, there to frame the view, stays off the
-  // map; what stands at its edge still shows, as the edge of a canopy would.
-  const near = (v: number) => v >= frame.min - SCENERY_MARGIN && v <= frame.max + SCENERY_MARGIN;
+  // Everything the radar can reach from the edge of the walkable ground, as the roads are.
+  const beyond = (frame.max - frame.min) * MAP_REACH;
+  const near = (v: number) => v >= frame.min - beyond && v <= frame.max + beyond;
   const decor = all.filter((d) => near(d.x) && near(d.z));
   // Planks laid across the stage, as a pier's are on Capernaum's shore.
   const piers = decor
@@ -139,25 +142,75 @@ export function sceneryLayer(all: readonly Decor[], frame: MapFrame): string {
   const trees = decor
     .filter((d) => TREES.has(d.asset))
     .map((d) => treeMark(d.asset, x(d.x), y(d.z), ((d.scale ?? 1) * frame.scale) / 4));
-  return piers.join('') + rocks.join('') + trees.join('');
+  const houses = decor
+    .filter((d) => HOUSES.has(d.asset))
+    .map((d) => houseMark(d.asset, x(d.x), y(d.z), d.rotation ?? 0, frame.scale));
+  return piers.join('') + rocks.join('') + trees.join('') + houses.join('');
 }
 
 /**
- * Blocked ground the map draws as walls and furniture: everything but a tree's or a rock's
- * own footprint, which its glyph shows instead.
+ * Blocked ground the map draws as walls and furniture: everything but the footprint of a
+ * tree, a rock or a house, which its glyph shows instead, and the lengths of wall that stand
+ * past the walkable ground, where nothing needs closing.
  */
 export function builtObstacles(
   obstacles: readonly Obstacle[],
   decor: readonly Decor[],
 ): Obstacle[] {
-  return obstacles.filter((o) => {
-    const within = decor.filter(
-      (d) => Math.abs(d.x - o.x) <= o.width / 2 && Math.abs(d.z - o.z) <= o.depth / 2,
-    );
+  const on = (d: Decor, o: Obstacle) =>
+    Math.abs(d.x - o.x) <= o.width / 2 && Math.abs(d.z - o.z) <= o.depth / 2;
+  const built = obstacles.filter((o) => {
+    const within = decor.filter((d) => on(d, o));
+    if (within.some((d) => HOUSES.has(d.asset))) return false;
     return !within.length || !within.every((d) => naturalScenery(d.asset));
   });
+  const walls = decor
+    .filter((d) => d.asset === 'low_wall' && !obstacles.some((o) => on(d, o)))
+    .map((d) => {
+      const length = WALL.length * (d.scaleX ?? 1);
+      const north = Math.abs(Math.sin(d.rotation ?? 0)) > 0.5;
+      return {
+        x: d.x,
+        z: d.z,
+        width: north ? WALL.thick : length,
+        depth: north ? length : WALL.thick,
+      };
+    });
+  return [...built, ...walls].reduce<Obstacle[]>(joinLengths, []);
+}
+
+/** Lengths of wall set end to end are one wall on the map, with no seam where they meet. */
+function joinLengths(drawn: Obstacle[], next: Obstacle): Obstacle[] {
+  const touch = (a: number, along: number, b: number, other: number) =>
+    Math.abs(a - b) <= (along + other) / 2 + 0.05;
+  // Sums of halves drift from the figures they were written as, so nothing is compared exactly.
+  const same = (...of: number[]) => of.every((v) => Math.abs(v - of[0]!) < 0.001);
+  const at = drawn.findIndex(
+    (o) =>
+      (same(WALL.thick, o.depth, next.depth) &&
+        same(o.z, next.z) &&
+        touch(o.x, o.width, next.x, next.width)) ||
+      (same(WALL.thick, o.width, next.width) &&
+        same(o.x, next.x) &&
+        touch(o.z, o.depth, next.z, next.depth)),
+  );
+  if (at < 0) return [...drawn, next];
+  const o = drawn[at]!;
+  const west = Math.min(o.x - o.width / 2, next.x - next.width / 2),
+    east = Math.max(o.x + o.width / 2, next.x + next.width / 2),
+    south = Math.min(o.z - o.depth / 2, next.z - next.depth / 2),
+    north = Math.max(o.z + o.depth / 2, next.z + next.depth / 2);
+  const joined = {
+    x: (west + east) / 2,
+    z: (south + north) / 2,
+    width: east - west,
+    depth: north - south,
+  };
+  // The longer wall may now reach one drawn before it.
+  return joinLengths(
+    drawn.filter((_, i) => i !== at),
+    joined,
+  );
 }
 
 const r = (v: number) => Math.round(v * 100) / 100;
-/** Metres beyond the map's frame within which scenery is still drawn. */
-const SCENERY_MARGIN = 2;

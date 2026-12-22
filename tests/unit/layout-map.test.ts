@@ -68,10 +68,10 @@ describe('The local maps of the lake', () => {
     ])
       expect(built.some((o) => o.x === x && o.z === z)).toBe(false);
     const glyphs = sceneryLayer(cove.decor, frameOf('sheltered-cove'));
-    // Only the olive by the shelter: the trees on the rise beyond the walkable ground frame
-    // the view and stay off the map.
-    expect(cove.decor.filter((d) => d.z > 18).length).toBeGreaterThan(0);
-    expect(glyphs.match(/class="map-tree"/g)).toHaveLength(1);
+    // The olive by the shelter, and the trees on the rise beyond the walkable ground, which
+    // the radar can see from its edge.
+    expect(cove.decor.filter((d) => d.z > 18)).toHaveLength(5);
+    expect(glyphs.match(/class="map-tree"/g)).toHaveLength(6);
     expect(glyphs.match(/class="map-rock"/g)).toHaveLength(2);
     // And the boat's landing stage runs out into the water.
     expect(glyphs.match(/class="map-pier"/g)).toHaveLength(1);
@@ -194,5 +194,38 @@ describe('The village’s houses on its maps', () => {
       expect(drawn!.startsWith(`<g transform="rotate(${turn})">`), drawn).toBe(true);
       expect(drawn!.match(/<rect/g)).toHaveLength(1);
     });
+  });
+});
+
+/**
+ * Everything past the walkable ground was left off the maps, though the radar shows it from the
+ * edge: roads ran out to nothing, and Nain's wall stopped in the open.
+ */
+describe('Houses and walls past the walkable ground', () => {
+  it('are on the maps: the lanes’ outer row, each house drawn once and turned as it stands', () => {
+    const lanes = campaignLayout('capernaum-lanes')!;
+    const houses = lanes.decor.filter((d) => /^house/.test(d.asset));
+    expect(houses.length).toBeGreaterThan(12);
+    const map = neighborhoodMap(fixture('v11-lane-amphora-crossing-high'), false)!;
+    expect(map.match(/class="map-house"/g)).toHaveLength(houses.length);
+    // The glyph stands for the house, with no block of closed ground behind it.
+    const built = builtObstacles(lanes.obstacles, lanes.decor);
+    for (const house of houses)
+      expect(built.some((o) => Math.hypot(o.x - house.x, o.z - house.z) < 1.5)).toBe(false);
+  });
+
+  it('run Nain’s wall on to its corners, each side one wall', () => {
+    const nain = campaignLayout('nain-gate')!;
+    const walls = builtObstacles(
+      [...nain.obstacles, ...decorFootprints(nain.decor)],
+      nain.decor,
+    ).filter((o) => Math.min(o.width, o.depth) < 0.51);
+    // One length each side of the gate, and one back along each flank.
+    expect(walls.filter((o) => Math.abs(o.x) > 28)).toHaveLength(2);
+    const front = walls.filter((o) => Math.abs(o.z + 0.3) < 0.01);
+    expect(front).toHaveLength(2);
+    for (const side of front) expect(side.z).toBeCloseTo(-0.3, 5);
+    expect(Math.min(...front.map((o) => o.x - o.width / 2))).toBeCloseTo(-28.5, 5);
+    expect(Math.max(...front.map((o) => o.x + o.width / 2))).toBeCloseTo(28.5, 5);
   });
 });

@@ -36,12 +36,23 @@ export function wayLayer(
 
 function houseGlyph(house: Placement): string {
   const point = mapPoint(house, bounds);
+  return houseMark(house.asset, point.x, point.y, house.rotation ?? 0, scale);
+}
+
+/** A house seen from above at a map point, turned as it stands: its parapet and its roof. */
+export function houseMark(
+  asset: string,
+  x: number,
+  y: number,
+  rotation: number,
+  scale: number,
+): string {
   // Wall dimensions come from the shipped Blender house recipe. The square, wider ground it
   // closes to walkers is not drawn: its corners stood out dark behind a house set askew.
-  const wallWidth = (house.asset === 'house_large' ? 4.7 : 3.7) * scale;
-  const wallDepth = (house.asset === 'house_large' ? 4 : 3.2) * scale;
-  const rotation = ((house.rotation ?? 0) * 180) / Math.PI;
-  return `<g class="map-house" transform="translate(${point.x},${point.y})"><g transform="rotate(${rotation})"><rect x="${-wallWidth / 2}" y="${-wallDepth / 2}" width="${wallWidth}" height="${wallDepth}" fill="#6f6250" stroke="#f5f2ea" stroke-width="0.9"/><path d="M${-wallWidth / 2 + 1.8},${-wallDepth / 2 + 1.8}H${wallWidth / 2 - 1.8}V${wallDepth / 2 - 1.8}H${-wallWidth / 2 + 1.8}Z" fill="#5f5444"/></g></g>`;
+  const width = Number(((asset === 'house_large' ? 4.7 : 3.7) * scale).toFixed(2));
+  const depth = Number(((asset === 'house_large' ? 4 : 3.2) * scale).toFixed(2));
+  const turn = (rotation * 180) / Math.PI;
+  return `<g class="map-house" transform="translate(${x},${y})"><g transform="rotate(${turn})"><rect x="${-width / 2}" y="${-depth / 2}" width="${width}" height="${depth}" fill="#6f6250" stroke="#f5f2ea" stroke-width="0.9"/><path d="M${-width / 2 + 1.8},${-depth / 2 + 1.8}H${width / 2 - 1.8}V${depth / 2 - 1.8}H${-width / 2 + 1.8}Z" fill="#5f5444"/></g></g>`;
 }
 
 function treeGlyph(tree: Placement): string {

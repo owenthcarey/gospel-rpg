@@ -173,14 +173,17 @@ export const districtLayout: ExplorationLayout = {
       rotation: Math.PI,
       blocks: { width: 1.2, depth: 0.5 },
     },
-    ...[-20, 20].flatMap((x) =>
-      [-15, -5, 7, 19].map((z, i) => ({
-        asset: i % 2 ? ('house' as const) : ('house_large' as const),
+    // The village's outer houses, their doors toward it. The two on the street that crosses
+    // it stand back from that street's edge and open onto it.
+    ...[-20.2, 20.2].flatMap((x) => [
+      ...[-15, -5, 19].map((z) => ({
+        asset: z === -15 ? ('house_large' as const) : ('house' as const),
         x,
         z,
-        rotation: x < 0 ? -Math.PI / 2 : Math.PI / 2,
+        rotation: x < 0 ? Math.PI / 2 : -Math.PI / 2,
       })),
-    ),
+      { asset: 'house_large' as const, x, z: 9.2, rotation: Math.PI },
+    ]),
     // The far lane's last house keeps clear of the corner house beyond the east lane.
     ...[-15, -6, 7, 15.8].map((x) => ({ asset: 'house' as const, x, z: 21, rotation: Math.PI })),
     // Olives behind the far lane, between its houses, and two along the south edge.
@@ -210,14 +213,19 @@ export const districtLayout: ExplorationLayout = {
     // The street's end turns east below the loom and up to the big house's doorway.
     [{ x: 0, z: 8 }, { x: 3.6, z: 8 }, 1.3],
     [{ x: 3.6, z: 8 }, { x: 5, z: 8.9 }, 1.3],
-    [{ x: -12, z: -6 }, { x: 11, z: -6 }, 2.4],
+    // The cross lane runs out to the outer houses, and a track down past their doors.
+    [{ x: -16.4, z: -6 }, { x: 16.4, z: -6 }, 2.4],
+    [{ x: -16.4, z: -6 }, { x: -16.4, z: -15 }, 1.6],
+    [{ x: 16.4, z: -6 }, { x: 16.4, z: -15 }, 1.6],
     // The east lane meets the cross lane and stops there, rather than running a stub into the grass.
     [{ x: 11, z: -6 }, { x: 11, z: 9 }, 2.4],
     [{ x: -11, z: 5 }, { x: 11, z: 5 }, 2.4],
     // As at Nain, the street runs on north past the big house to a lane along the far houses,
     // whose doors face the village.
     [{ x: 0, z: 8 }, { x: 0, z: 17.7 }, 1.8],
-    [{ x: -16.5, z: 17.7 }, { x: 17.5, z: 17.7 }, 2],
+    [{ x: -16.5, z: 17.7 }, { x: 17.2, z: 17.7 }, 2],
+    [{ x: -16.5, z: 17.7 }, { x: -17.6, z: 18.4 }, 1.2],
+    [{ x: 17, z: 17.7 }, { x: 17.6, z: 18.4 }, 1.2],
   ],
   camera: { radius: 32, min: 20, max: 44, beta: 0.79, targetOffset: 1.5 },
 };
