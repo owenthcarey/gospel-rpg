@@ -405,3 +405,20 @@ test('large reading reaches the guide to the controls', async ({ page, isMobile 
     spill: 0,
   });
 });
+
+/** The desktop's satchel tab and the journey map's closing note held their words at 12px. */
+test('large reading reaches an empty satchel and the journey map’s note', async ({ page }) => {
+  await open(page, 'v10-way-home-complete');
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('#overlay [data-action="journey-map"]').click();
+  await expect(page.locator('.journey-atlas-surface > .content-note')).toBeVisible();
+  expect.soft(await sizes(page, '.journey-atlas-surface > .content-note')).toEqual(['18px']);
+  await page.keyboard.press('Escape');
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await expect(page.locator('.satchel-inspection-empty p')).toBeVisible();
+  expect.soft(await sizes(page, '.satchel-inspection-empty :is(strong, p)')).toEqual(['18px']);
+});

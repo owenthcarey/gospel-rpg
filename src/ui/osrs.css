@@ -1469,6 +1469,10 @@
     font: 12px/1.5 var(--font-sans);
     text-shadow: 1px 1px 0 #000;
   }
+  :root[data-text-size='large'] #ui .satchel-surface .satchel-inspection-empty strong,
+  :root[data-text-size='large'] #ui .satchel-surface .satchel-inspection-empty p {
+    font-size: 18px;
+  }
   /* What is in the traveler's hands is told on the stone as well: the tab's orange words, its
      name in yellow, its picture in a dark slot and the Rest tab's stone button. */
   :root #ui .satchel-surface .satchel-carried .carried-object,

@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading reaches an empty satchel and the journey map's note · 2026-12-21
+
+- **Before:** with Reading size set to Large, the desktop's satchel tab kept "Your satchel is
+  light. Nothing needs carrying for now." at 12px, though phones enlarged it, and the note that
+  closes the journey map stayed at 12px beneath destinations that had grown.
+- **After:** both read at 18px. The standard size is unchanged.
+- **Seen:** the satchel measured at 1440×900, 1024×600, 390×844, 320×568 and 844×390, and the note
+  at 1440×900, 390×844 and 844×390 with nothing wider than its box. Looked at the satchel at the
+  two desktop sizes and the note at 390×844.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "large reading reaches an empty satchel and the journey
+  map’s note" (both projects). On the old code both measured 12px on the desktop, and the note did
+  on the phone.
+
 ## Places are named beside the neighbor who stands there · 2026-12-21
 
 - **Before:** on a desktop a place's name could be written across the body of a neighbor standing

@@ -527,7 +527,8 @@
 :root[data-text-size='large'] .journey-guidance strong,
 :root[data-text-size='large'] .journey-guidance p,
 :root[data-text-size='large'] .journey-destination h3,
-:root[data-text-size='large'] .journey-destination p {
+:root[data-text-size='large'] .journey-destination p,
+:root[data-text-size='large'] .journey-atlas-surface > .content-note {
   font-size: 18px;
 }
 @media (max-width: 699px) {
