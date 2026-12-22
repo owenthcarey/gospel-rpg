@@ -420,8 +420,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
   12px. Phones at three keep their 16 and 20.
 - **Seen:** random play now checks every type size it meets, which found the first two. Then six
   saves were swept through the world, journal, satchel, maps, settings and clues at four desktop
-  and four phone sizes, at both reading sizes: nothing is left between sizes. Looked at 600×800 and
-  844×390. A phone at two pixels a point was not looked at.
+  and four phone sizes, at both reading sizes: nothing is left between sizes. Looked at 600×800,
+  844×390 and a 375×667 phone at two pixels a point.
 - **Test:** `tests/e2e/type-sizes.spec.ts` "a narrow or low window draws the pixel face at its own
   sizes" (desktop) and "a phone’s small print keeps to sizes its face draws" (phone). Both failed
   on the old styles.
