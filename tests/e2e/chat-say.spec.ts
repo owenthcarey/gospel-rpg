@@ -194,6 +194,51 @@ test('no overhead remark is written across a name', async ({ page, isMobile }) =
 });
 
 /**
+ * Two neighbors who speak at once wrote their remarks through each other, as Neri and Leah did at
+ * the farm seen from the east. The later line now goes over the earlier, or beside it.
+ */
+test('two remarks at once are never written across each other', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A turned and distant view, by mouse');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, { ...parseSave(JSON.parse(save)).state, position: { x: 0, z: 2 } });
+  await dismiss(page);
+  await settled(page);
+  await page.mouse.move(700, 450);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(1300, 450, { steps: 30 });
+  await page.mouse.up({ button: 'right' });
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 300);
+  const crossings = new Set<string>();
+  let together = 0;
+  for (let sample = 0; sample < 60; sample++) {
+    const found = await page.evaluate(() => {
+      const lines = [...document.querySelectorAll<HTMLElement>('.overhead-line')]
+        .filter((line) => !line.hidden && line.checkVisibility() && line.textContent!.trim())
+        .map((line) => ({ text: line.textContent!, box: line.getBoundingClientRect() }));
+      const crossing = lines.flatMap((a, i) =>
+        lines
+          .slice(i + 1)
+          .filter(
+            (b) =>
+              a.box.left < b.box.right &&
+              a.box.right > b.box.left &&
+              a.box.top < b.box.bottom &&
+              a.box.bottom > b.box.top,
+          )
+          .map((b) => `${a.text} × ${b.text}`),
+      );
+      return { crossing, heard: lines.length };
+    });
+    found.crossing.forEach((crossing) => crossings.add(crossing));
+    if (found.heard > 1) together++;
+    await page.waitForTimeout(300);
+  }
+  expect(together).toBeGreaterThan(0);
+  expect([...crossings]).toEqual([]);
+});
+
+/**
  * A phone held sideways shows Leah's name close under the top bar, and what she said above it was
  * written behind the bar. It stands beneath her name there, clear of every panel.
  */

@@ -298,6 +298,13 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
           rotation: Math.PI / 2,
         })),
       ),
+      // And behind the far houses it closes, corner to corner: turned about, the camera saw both
+      // flanks stop in the open grass.
+      ...Array.from({ length: 19 }, (_, i) => ({
+        asset: 'low_wall' as const,
+        x: -27 + i * 3,
+        z: 20.7,
+      })),
       // The far houses were built one at a time: two are larger, and none stands quite square
       // to the lane.
       ...(

@@ -2042,6 +2042,8 @@ export class Interface {
     /** The names a speaker's remark must itself keep off, where they do not move for it. */
     still: (id: string) => readonly LabelBox[] = () => [],
   ): void {
+    // Two who speak at once are both read: the later line goes over the earlier, or beside it.
+    const said: LabelBox[] = [];
     for (const line of this.remarkLines) {
       const label = placed.find(({ id }) => id === line.id);
       const anchor = this.labelNodes.get(line.id);
@@ -2073,7 +2075,7 @@ export class Interface {
           under: label.y + 2,
         },
         sizes,
-        still(line.id),
+        [...still(line.id), ...said],
         reserved,
         this.root.clientWidth,
       );
@@ -2082,14 +2084,14 @@ export class Interface {
       const { x, y, size } = place;
       node.classList.toggle('overhead-folded', size.folded);
       node.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
-      if (label.visible)
-        this.remarkBoxes.set(line.id, {
-          left: x - size.width / 2,
-          right: x + size.width / 2,
-          top: y - size.height,
-          bottom: y,
-          owner: line.id,
-        });
+      const box = {
+        left: x - size.width / 2,
+        right: x + size.width / 2,
+        top: y - size.height,
+        bottom: y,
+      };
+      said.push(box);
+      if (label.visible) this.remarkBoxes.set(line.id, { ...box, owner: line.id });
     }
   }
   /** Walking about with nothing open: the only time overhead words are shown. */

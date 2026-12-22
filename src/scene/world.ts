@@ -18,11 +18,10 @@ import {
   wornPaths,
   flagstoneFloor,
   shorelineBank,
-  cellBand,
+  shoreGround,
   paintGround,
   backdropTerrain,
   wayHeight,
-  groundColor,
   floorHeight,
   type GroundStyle,
 } from './presentation/ground';
@@ -466,10 +465,7 @@ export class World {
           groundStyle(initial.region),
           // Land is what stands above the water, sloping shore and all.
           shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
-          {
-            mosaic: ['galilean-road', 'roadside-farm'].includes(initial.region),
-            reserve: REGION_RESERVE,
-          },
+          { reserve: REGION_RESERVE },
         );
       if (this.layout.paths.length)
         wornPaths(this.scene, 'worn-regional-paths', regionWays(initial.region), (p) =>
@@ -1086,49 +1082,13 @@ export class World {
     mesh.refreshBoundingInfo();
   }
   private makeTerrain(): void {
-    const positions: number[] = [],
-      indices: number[] = [],
-      colors: number[] = [];
-    const sand = Color3.FromHexString('#b8a882');
-    // Each 2 m cell is cut at the sand's inland edge as well as at the water's, so the beach
-    // follows the shore in a smooth band rather than stepping cell by cell.
-    const band = (
-      x: number,
-      z: number,
-      from: [number, number],
-      to: [number, number],
-      color: Color3,
-    ) => {
-      const piece = cellBand(x, z, 2, from, to);
-      if (!piece) return;
-      const base = positions.length / 3;
-      for (const [px, pz] of piece) {
-        positions.push(px, 0, pz);
-        colors.push(color.r, color.g, color.b, 1);
-      }
-      // A fan over the convex piece, its corners in the cell's own order, which winds as
-      // Babylon's left-handed front faces do when viewed from above.
-      for (let k = 1; k < piece.length - 1; k++) indices.push(base, base + k, base + k + 1);
-    };
-    for (let z = -36; z < 42; z += 2) {
-      for (let x = -42; x < 12; x += 2) {
-        const edge: [number, number] = [shoreline(z), shoreline(z + 2)],
-          beach: [number, number] = [edge[0] - SAND_REACH, edge[1] - SAND_REACH];
-        band(x, z, [-Infinity, -Infinity], beach, groundColor({ x: x + 1, z: z + 1 }, 'village'));
-        band(x, z, beach, edge, sand.scale(0.96 + this.random(x * 7 + z * 13) * 0.08));
-      }
-    }
-    const mesh = new Mesh('walkable-terrain', this.scene),
-      data = new VertexData();
-    data.positions = positions;
-    data.indices = indices;
-    data.colors = colors;
-    const normals: number[] = [];
-    VertexData.ComputeNormals(positions, indices, normals);
-    data.normals = normals;
-    data.applyToMesh(mesh);
+    const mesh = shoreGround(this.scene, 'walkable-terrain', {
+      reserve: VILLAGE_RESERVE,
+      style: 'village',
+      shoreline,
+      beach: SAND_REACH,
+    });
     mesh.material = this.material('terrain', '#ffffff');
-    mesh.receiveShadows = true;
     mesh.metadata = { ground: true };
   }
   private random(seed: number): number {

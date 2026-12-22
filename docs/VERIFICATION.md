@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Capernaum's ground blended like every other place's · 2026-12-22
+
+**Before:** Capernaum's grass was laid in flat two-metre squares, each edge a hard line, and the road and the farm had one flat green under hard-edged discs up to five metres across. Nain's town wall stopped in the open grass behind the houses. Two neighbors who spoke at once could have their remarks written through each other.
+
+**After:** all of them are painted corner by corner in the shared broad tones, blended across each tile, and Capernaum's sand is shaded the same way. The disc paint is gone. Nain's wall closes behind the far houses. A second remark goes beside the first, or over it.
+
+**Seen:** Capernaum from the front, from behind and from two inland edges, and the road, the farm and Nain from behind, at 1440 × 900 on the dev server.
+
+**Test:** `capernaum-beach.test.ts`, `presence.test.ts` and `layout-map.test.ts`; `chat-say.spec.ts` fails on the old remarks. The road's and the farm's old paint was an option that no longer exists, so no test compares against it.
+
 ## The lanes' outer houses off the street, and the maps out to the radar's edge · 2026-12-22
 
 **Before:** in the lanes, a large house stood on half the street at each end of it, and all eight outer houses had their doors turned away from the village. The maps left out everything past the walkable ground, so roads ran out to nothing and Nain's wall stopped in the open. A house in these places was drawn as the ground it closes.

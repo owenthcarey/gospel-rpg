@@ -13,8 +13,8 @@ import { ConversationPresentation } from '../../src/scene/presentation/conversat
 import { applyCameraPose, frameSubject } from '../../src/scene/presentation/framing';
 import { ActionFeedback } from '../../src/scene/presentation/action';
 import {
-  floorHeight,
   groundMosaic,
+  groundColor,
   paintGround,
   tileShade,
   wornPaths,
@@ -953,125 +953,54 @@ describe('scene-owned presence', () => {
       expect(swatches[2]).toEqual(swatches[0]);
     }
   });
-  it('fits broad flat paint to the existing curved floor without changing its sampling grid', () => {
-    const { scene } = studio();
-    const floor = MeshBuilder.CreateGround(
-      'painted-floor',
-      { width: 24, height: 24, subdivisions: 24 },
-      scene,
-    );
-    const source = floor.getVerticesData('position')!;
-    for (let i = 0; i < source.length; i += 3)
-      source[i + 1] = source[i]! * 0.08 + Math.sin(source[i + 2]! * 0.5) * 0.4;
-    floor.setVerticesData('position', source);
-    const indices = [...floor.getIndices()!];
-    const samples = [
-      { x: 3, z: 7 },
-      { x: -4, z: -8 },
-    ].map((p) => floorHeight(floor, p));
-    const count = scene.meshes.length;
-    paintGround(floor, 'dry', undefined, { mosaic: true });
-    expect(scene.meshes.length).toBe(count + 1);
-    paintGround(floor, 'dry', undefined, { mosaic: true });
-    expect(scene.meshes.length).toBe(count + 1);
-    expect(floor.getVerticesData('position')).toEqual(source);
-    expect([...floor.getIndices()!]).toEqual(indices);
-    expect(
-      [
-        { x: 3, z: 7 },
-        { x: -4, z: -8 },
-      ].map((p) => floorHeight(floor, p)),
-    ).toEqual(samples);
-    const paint = scene.getMeshByName('painted-floor-paint')!;
-    expect(paint.isPickable).toBe(false);
-    const positions = paint.getVerticesData('position')!,
-      colors = paint.getVerticesData('color')!,
-      paintedFaces = paint.getIndices()!;
-    expect(paintedFaces.length).toBeGreaterThan(0);
-    expect(positions.every(Number.isFinite)).toBe(true);
-    expect(
-      paint
-        .getVerticesData('normal')!
-        .filter((_, i) => i % 3 === 1)
-        .every((y) => y > 0),
-    ).toBe(true);
-    for (let i = 0; i < positions.length; i += 3) {
-      const x = positions[i]!,
-        y = positions[i + 1]!,
-        z = positions[i + 2]!;
-      expect(Math.abs(x)).toBeLessThanOrEqual(12);
-      expect(Math.abs(z)).toBeLessThanOrEqual(12);
-      // Babylon's height query excludes the right and bottom boundary; sample just inside them.
-      const height = floor.getHeightAtCoordinates(Math.min(x, 12 - 1e-7), Math.max(z, -12 + 1e-7));
-      expect(y - height).toBeCloseTo(0.004, 5);
-    }
-    for (let i = 0; i < paintedFaces.length; i += 3) {
-      const swatches = [0, 1, 2].map((n) =>
-        colors.slice(paintedFaces[i + n]! * 4, paintedFaces[i + n]! * 4 + 4),
-      );
-      expect(swatches[1]).toEqual(swatches[0]);
-      expect(swatches[2]).toEqual(swatches[0]);
-    }
-    paintGround(floor, 'dry');
-    expect(scene.meshes.length).toBe(count);
-  });
-  it('returns flat paint to the shared backdrop palette before the reserve boundary', () => {
+  /**
+   * The road's and the farm's ground was one flat green under hard-edged discs up to five metres
+   * across, while every other place was painted in broad tones blended from tile to tile.
+   */
+  it('paints a floor in place, corner by corner, meeting the backdrop at the reserve’s edge', () => {
     const { scene } = studio();
     const floor = MeshBuilder.CreateGround(
       'reserved-floor',
       { width: 60, height: 60, subdivisions: 60 },
       scene,
     );
-    paintGround(floor, 'dry');
-    const natural = [...floor.getVerticesData('color')!];
     const source = [...floor.getVerticesData('position')!];
     const indices = [...floor.getIndices()!];
     const count = scene.meshes.length;
     paintGround(floor, 'dry', undefined, {
-      mosaic: true,
       reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
     });
+    // The paint is the floor's own: no layer is laid over it.
+    expect(scene.meshes.length).toBe(count);
+    expect(floor.getVerticesData('position')).toEqual(source);
+    expect([...floor.getIndices()!]).toEqual(indices);
     const colors = floor.getVerticesData('color')!;
-    const swatch = (x: number, z: number, values = colors) => {
+    const swatch = (x: number, z: number) => {
       const index = source.findIndex((p, i) => i % 3 === 0 && p === x && source[i + 2] === z);
-      return values.slice((index / 3) * 4, (index / 3) * 4 + 4);
+      return [...colors.slice((index / 3) * 4, (index / 3) * 4 + 3)];
     };
-    // Each tile corner carries its own small shade, faded out over the six metres before the
-    // reserve's edge; divide it out to compare the paint beneath.
-    const mix = (x: number, z: number) =>
-      Math.max(0, Math.min(1, 1 - Math.min(24 - Math.abs(x), 24 - Math.abs(z)) / 6));
-    const unshaded = (x: number, z: number, values = colors, faded = true) => {
-      const scale = 1 + tileShade(x, z) * (faded ? 1 - mix(x, z) : 1);
-      return [...swatch(x, z, values)].map((v, i) => (i < 3 ? v / scale : v));
+    const close = (x: number, z: number, shade: number) => {
+      const plain = groundColor({ x, z }, 'dry');
+      [plain.r, plain.g, plain.b].forEach((v, i) =>
+        expect(swatch(x, z)[i], `${x},${z}`).toBeCloseTo(v * (1 + tileShade(x, z) * shade), 5),
+      );
     };
-    const close = (a: ArrayLike<number>, b: ArrayLike<number>) =>
-      Array.from(a).forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
-    const flat = unshaded(0, 0);
-    expect(swatch(18, 0)).not.toEqual(swatch(0, 0));
-    close(unshaded(18, 0), flat);
-    close(unshaded(-18, 18), flat);
+    // Well inside, each corner carries its own small shade; it fades over the last six metres.
+    for (const [x, z] of [
+      [0, 0],
+      [18, 0],
+      [-18, 18],
+    ] as const)
+      close(x, z, 1);
+    close(21, 0, 0.5);
     for (const [x, z] of [
       [24, 0],
       [-24, 0],
       [0, 24],
       [0, -24],
       [30, 30],
-    ])
-      close(swatch(x!, z!), unshaded(x!, z!, natural, false));
-    const mid = unshaded(21, 0),
-      outer = unshaded(21, 0, natural, false);
-    for (let channel = 0; channel < 4; channel++)
-      expect(mid[channel]).toBeCloseTo((flat[channel]! + outer[channel]!) / 2, 6);
-    const paint = scene.getMeshByName('reserved-floor-paint')!;
-    const positions = paint.getVerticesData('position')!;
-    expect(paint.getIndices()!.length).toBeGreaterThan(0);
-    for (let i = 0; i < positions.length; i += 3) {
-      expect(Math.abs(positions[i]!)).toBeLessThanOrEqual(18);
-      expect(Math.abs(positions[i + 2]!)).toBeLessThanOrEqual(18);
-    }
-    expect(scene.meshes.length).toBe(count + 1);
-    expect(floor.getVerticesData('position')).toEqual(source);
-    expect([...floor.getIndices()!]).toEqual(indices);
+    ] as const)
+      close(x, z, 0);
   });
   it('gives ground patches and path ribbons upward normals without making accents interactive', () => {
     const { scene } = studio();

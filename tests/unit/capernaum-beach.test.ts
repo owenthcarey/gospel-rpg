@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
-import { backdropTerrain, cellBand } from '../../src/scene/presentation/ground';
+import { backdropTerrain, cellBand, shoreGround } from '../../src/scene/presentation/ground';
 import { SAND_REACH, shoreline } from '../../src/content/region';
 
 /**
@@ -56,7 +56,56 @@ describe('Capernaum’s beach', () => {
     expect(jogs).toBeGreaterThanOrEqual(39);
     expect(cellBand(-30, 0, 2, [6, 6], [9, 9])).toBeUndefined();
     expect(cellBand(20, 0, 2, [-Infinity, -Infinity], [9, 9])).toBeUndefined();
-    expect(readFileSync('src/scene/world.ts', 'utf8')).toMatch(/cellBand\(x, z, 2, from, to\)/);
+  });
+
+  /**
+   * Capernaum alone was laid in flat two-metre squares, each edge a hard line, where every
+   * other place's ground is blended from corner to corner.
+   */
+  it('lies beside ground blended from tile to tile, with no hard square in it', () => {
+    const scene = new Scene(new NullEngine());
+    const reserve = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
+    const mesh = shoreGround(scene, 'walkable-terrain', {
+      reserve,
+      style: 'village',
+      shoreline,
+      beach: SAND_REACH,
+    });
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!,
+      colors = mesh.getVerticesData(VertexBuffer.ColorKind)!,
+      normals = mesh.getVerticesData(VertexBuffer.NormalKind)!,
+      indices = mesh.getIndices()!;
+    expect(normals.every((n, i) => Math.abs(n - (i % 3 === 1 ? 1 : 0)) < 1e-6)).toBe(true);
+    // One paint at each corner, however many tiles meet there; only the beach's inland edge
+    // has two, its grass and its sand.
+    const paints = new Map<string, Set<string>>();
+    for (let i = 0; i < positions.length / 3; i++) {
+      const at = `${positions[i * 3]},${positions[i * 3 + 2]}`;
+      const paint = [...colors.slice(i * 4, i * 4 + 3)].join();
+      paints.set(at, (paints.get(at) ?? new Set()).add(paint));
+    }
+    const inland = [...paints].filter(([at]) => {
+      const [x, z] = at.split(',').map(Number);
+      return x! < shoreline(z!) - SAND_REACH - 1;
+    });
+    expect(inland.length).toBeGreaterThan(2500);
+    for (const [at, here] of inland) expect(here.size, at).toBe(1);
+    // It covers the land to the water once: the area of its triangles is that of the ground.
+    let covered = 0,
+      ground = 0;
+    for (let i = 0; i < indices.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((n) => indices[i + n]! * 3) as [number, number, number];
+      covered +=
+        ((positions[b]! - positions[a]!) * (positions[c + 2]! - positions[a + 2]!) -
+          (positions[b + 2]! - positions[a + 2]!) * (positions[c]! - positions[a]!)) /
+        2;
+    }
+    for (let z = reserve.minZ; z < reserve.maxZ; z++)
+      ground +=
+        (Math.min(reserve.maxX, shoreline(z)) + Math.min(reserve.maxX, shoreline(z + 1))) / 2 -
+        reserve.minX;
+    expect(covered).toBeCloseTo(ground, 0);
+    expect(readFileSync('src/scene/world.ts', 'utf8')).toMatch(/shoreGround\(this\.scene/);
   });
 
   it('runs on past the village in the land beyond, up to the water', () => {

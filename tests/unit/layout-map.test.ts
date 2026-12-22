@@ -227,5 +227,13 @@ describe('Houses and walls past the walkable ground', () => {
     for (const side of front) expect(side.z).toBeCloseTo(-0.3, 5);
     expect(Math.min(...front.map((o) => o.x - o.width / 2))).toBeCloseTo(-28.5, 5);
     expect(Math.max(...front.map((o) => o.x + o.width / 2))).toBeCloseTo(28.5, 5);
+    // Behind the far houses it closes, from the end of one flank to the end of the other.
+    const back = walls.filter((o) => o.z > 20 && o.width > 6);
+    expect(back).toHaveLength(1);
+    expect(back[0]!.width).toBeCloseTo(57, 5);
+    for (const flank of walls.filter((o) => Math.abs(o.x) > 28))
+      expect(flank.z + flank.depth / 2).toBeCloseTo(back[0]!.z, 5);
+    for (const house of nain.decor.filter((d) => /^house/.test(d.asset) && d.z > 15))
+      expect(back[0]!.z - house.z).toBeGreaterThan(3);
   });
 });
