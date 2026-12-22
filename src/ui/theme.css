@@ -207,7 +207,10 @@
   padding: 12px 0;
   border-color: #786345;
 }
+/* A step's box stands beside its first line; centred, it fell between the lines of a step that
+   the larger reading size wraps. */
 :root .quest-steps li {
+  align-items: flex-start;
   line-height: 1.45;
   gap: 8px;
   font-size: 12px;
@@ -216,6 +219,8 @@
   transform: none;
   width: 11px;
   height: 11px;
+  margin-top: 3px;
+  margin-top: round(down, calc((1lh - 11px) / 2), 1px);
   border-color: #a8905f;
   background: #211b12;
 }

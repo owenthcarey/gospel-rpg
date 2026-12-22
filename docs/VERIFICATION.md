@@ -410,6 +410,18 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A step that wraps keeps its box beside its first line · 2026-12-21
+
+- **Before:** a story's steps set each box at the middle of its step. At the larger reading size many
+  steps take two lines, and the box fell 13px down, between them, on the story card and in the
+  journal alike.
+- **After:** the box stands beside the first line, on a whole pixel.
+- **Seen:** noticed in a random-play frame of a phone (seed 789). Measured on the card and in the
+  journal at 1440×900 and 360×640, at both reading sizes: every box is within a pixel of its first
+  line. Looked at the card at 1440×900.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a step that wraps keeps its box beside its first line", on
+  both projects. It failed on the old styles.
+
 ## The world runs on behind a work panel · 2026-12-21
 
 - **Before:** with a work panel open the world was drawn only in the part of the window beside or

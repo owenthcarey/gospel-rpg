@@ -586,3 +586,32 @@ for (const [save, place, plan] of [
     for (const [part, gap] of Object.entries(room))
       expect(gap, `room above ${part}`).toBeGreaterThanOrEqual(5);
   });
+
+/** Centred on its step, the box of one that wraps fell between its lines. */
+test('a step that wraps keeps its box beside its first line', async ({ page }, info) => {
+  if (info.project.name === 'mobile-chromium')
+    await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, 'v8-resting-place-unfinished');
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('.objective-toggle').click();
+  await expect(page.locator('.quest-card .quest-steps li').first()).toBeVisible();
+  const steps = await page.locator('.quest-card .quest-steps li').evaluateAll((items) =>
+    items.map((item) => {
+      const box = item.querySelector('.step-mark')!.getBoundingClientRect();
+      const words = document.createRange();
+      words.selectNodeContents(item);
+      const lines = [...words.getClientRects()].filter(
+        ({ left, height }) => left > box.right && height > 5,
+      );
+      const first = lines.reduce((a, b) => (b.top < a.top ? b : a));
+      return {
+        lines: new Set(lines.map(({ top }) => Math.round(top))).size,
+        off: Math.abs(box.top + box.height / 2 - (first.top + first.height / 2)),
+      };
+    }),
+  );
+  expect(Math.max(...steps.map(({ lines }) => lines)), 'a step wraps').toBeGreaterThan(1);
+  for (const { off } of steps) expect(off).toBeLessThan(3);
+});
