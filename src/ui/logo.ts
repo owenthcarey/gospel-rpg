@@ -1,19 +1,73 @@
 /**
- * The Way mark: a road rising to a dawn horizon over still water, inside a ring.
- * Keep this geometry in sync with the copy in index.html. public/favicon.svg draws the same
- * road, dawn and water in whole pixels on dark stone, crisp at a tab's 16 pixels.
+ * The Way mark: a road rising to a dawn horizon over still water, on a gold medallion. It is a
+ * bitmap of 32 cells a side, so it is shown at 32 or 64 pixels, or at 48 on a dense screen.
+ * index.html draws the same paths before any script runs, which a test holds to these.
+ * public/favicon.svg draws the same road, dawn and water in 16 cells.
  */
-export const MARK_PATHS =
-  '<circle cx="24" cy="24" r="21.2"/>' +
-  '<circle cx="24" cy="24" r="18" stroke-width="0.8" opacity=".55"/>' +
-  '<path d="M9.6 25.4h28.8"/>' +
-  '<path d="M17.4 25.4a6.6 6.6 0 0 1 13.2 0"/>' +
-  '<path d="M24 12.6v2.8M16.2 16.2l1.9 1.9M31.8 16.2l-1.9 1.9M12.6 21.6h2.4M33 21.6h2.4"/>' +
-  '<path d="M17 41c2.8-3.6 6.6-4.6 7-7 .3-2.1-.7-4.6-.6-6.4M27.4 41c.2-2.6.9-4.8.6-7-.3-2.4-2.8-4.6-3.4-6.4"/>' +
-  '<path d="M12.2 29.6h4.2M31.4 29.6h4.6M14.2 33.4h3M31.2 33.4h2.8"/>';
+const MARK = [
+  '............kkkkkkkk............',
+  '.........kkkkGGGGGGkkkk.........',
+  '........kkGGGGGGGGGGGGkk........',
+  '......kkGGGGGkkkkkkGGGGGkk......',
+  '.....kkGGGkkksssssskkkGggkk.....',
+  '....kGGGGksssssssssssskggggk....',
+  '...kkGGkkssssssrrsssssskkggkk...',
+  '...kGGkksssssssrrssssssskkggk...',
+  '..kGGGkssrssssssssssssrsskgggk..',
+  '.kkGGkssssrssssssssssrsssskgbkk.',
+  '.kGGksssssssssssssssssssssskbbk.',
+  '.kGGksssssssssyyyyssssssssskbbk.',
+  'kkGGksrrssssyYYYYyyyssssrrskbbkk',
+  'kGGkssssrssyYYYYYyyyyssrsssskbbk',
+  'kGGksssssssyYYYYYyyyyssssssskbbk',
+  'kGGkssssssyYYYYYYyyyyysssssskbbk',
+  'kGGkssssssyYYYYYYyyyyysssssskbbk',
+  'kGGkGGGGGGGGGGGGGGGGGGGGGGGGkbbk',
+  'kGGkwwwwwwwwwwwRdwwwwwwwwwwwkbbk',
+  'kkGGkwllllwwwwwRRdwwwwllllwkbbkk',
+  '.kGGkwwwwwwwwwwRRRdwwwwwwwwkbbk.',
+  '.kGGkwwwlllwwwRRRRdwwllllwwkbbk.',
+  '.kkGGkwwwwwwwRRRRdwwwwwwwwkbbkk.',
+  '..kGggklllwwRRRRRdwwlllwwkbbbk..',
+  '...kggkkwwwRRRRRRdwwwwwwkkbbk...',
+  '...kkggkkwwRRRRRRRdwwllkkbbkk...',
+  '....kggggkwRRRRRRRRdwwkbbbbk....',
+  '.....kkgggkkkRRRRRRkkkbbbkk.....',
+  '......kkgbbbbkkkkkkbbbbbkk......',
+  '........kkbbbbbbbbbbbbkk........',
+  '.........kkkkbbbbbbkkkk.........',
+  '............kkkkkkkk............',
+];
+const MARK_COLORS: Record<string, string> = {
+  k: '#120e09', // outline
+  G: '#ffd45c', // lit gold
+  g: '#d8a23c', // gold
+  b: '#96641f', // shaded gold
+  s: '#2b2318', // dark before dawn
+  w: '#1f2f38', // still water
+  Y: '#ffe98c', // the sun’s lit side
+  y: '#ffc83c', // the sun
+  r: '#f0a830', // its rays
+  R: '#dcb878', // the road
+  d: '#a98246', // the road’s edge
+  l: '#5f8ea0', // light on the water
+};
+
+/** One path a color, each run of cells in a row a rectangle. */
+const markPaths = (): string => {
+  const runs = new Map<string, string>();
+  MARK.forEach((row, y) => {
+    for (const { 0: run, index: x } of row.matchAll(/([^.])\1*/g)) {
+      const width = run.length;
+      runs.set(run[0]!, `${runs.get(run[0]!) ?? ''}M${x} ${y}h${width}v1h-${width}z`);
+    }
+  });
+  return [...runs].map(([cell, d]) => `<path fill="${MARK_COLORS[cell]}" d="${d}"/>`).join('');
+};
+export const MARK_PATHS = markPaths();
 
 export function logoMark(className = 'logo-mark'): string {
-  return `<svg class="${className}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${MARK_PATHS}</svg>`;
+  return `<svg class="${className}" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${MARK_PATHS}</svg>`;
 }
 
 /** Mark, wordmark and tagline. The wordmark is live text so it stays crisp and readable. */

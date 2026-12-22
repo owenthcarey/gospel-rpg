@@ -410,6 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The logo's mark is a medallion of pixels · 2026-12-22
+
+- **Before:** the mark was a thin line drawing shown at seven sizes from 28 to 76px. A thin arc
+  turned around it on the loading page and while traveling. On a phone held sideways the title set
+  "The Way" in the pixel face, and a returning traveler's title ran past its box: at 667×375 by
+  43px.
+- **After:** the same road, dawn and water on a gold medallion, 32 cells a side, shown at 32 or 64px
+  everywhere, the loading page included. "Loading - please wait." stands in the corner of every
+  window while traveling, not only the desktop frame, and the arc is gone. The name keeps its serif
+  sideways, and there a returning traveler's title leaves out the opening's words. The share picture
+  was taken again.
+- **Seen:** the title and travel screens at 1440×900, 390×844, 320×568, 820×1180 and 844×390, the top
+  bar at the last four, and a returning traveler's title at 844×390 and 667×375, where it fits. At
+  568×320 it still scrolls.
+- **Test:** `tests/e2e/pixel-icons.spec.ts`, the last three cases, and a unit test that the loading
+  page's mark is the game's. All failed on the old code.
+
 ## The icons are bitmaps, as the lettering is · 2026-12-22
 
 - **Before:** every icon was a thin line drawing on a 24-unit grid, shown at ten sizes from 10 to

@@ -235,10 +235,6 @@
   :root .logo {
     gap: 8px;
   }
-  :root .logo-hud .logo-mark {
-    width: 34px;
-    height: 34px;
-  }
   :root .logo-hud .logo-word {
     font-size: 19px;
   }
@@ -395,10 +391,6 @@
     left: 7%;
     right: 7%;
     max-width: none;
-  }
-  :root .welcome-brand .logo-mark {
-    width: 52px;
-    height: 52px;
   }
   :root .welcome-brand .logo-word {
     font-size: 28px;
@@ -572,10 +564,6 @@
   }
   :root .welcome-brand {
     margin-bottom: 10px;
-  }
-  :root .welcome-brand .logo-mark {
-    width: 42px;
-    height: 42px;
   }
   :root .welcome-brand .logo-word {
     font-size: 24px;

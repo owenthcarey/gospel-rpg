@@ -201,6 +201,18 @@ describe('icons and mark', () => {
   it('keeps the logo mark decorative', () => {
     expect(logoMark()).toContain('aria-hidden="true"');
   });
+  it('draws the logo mark in whole cells, the same on the loading page before any script runs', () => {
+    const paths = (markup: string) =>
+      [...markup.matchAll(/<path\s+fill="([^"]+)"\s+d="([^"]+)"/g)].map(([, fill, d]) => [fill, d]);
+    const mark = paths(logoMark());
+    expect(mark.length).toBeGreaterThan(8);
+    for (const [, d] of mark) expect(d).toMatch(/^(M\d+ \d+h\d+v1h-\d+z)+$/);
+    const loading = readFileSync('index.html', 'utf8').match(
+      /<div class="loading-mark"[\s\S]*?<\/svg>/,
+    )![0];
+    expect(loading).toContain('viewBox="0 0 32 32"');
+    expect(paths(loading)).toEqual(mark);
+  });
 });
 
 describe('A person beside a place of the same spot', () => {

@@ -78,3 +78,87 @@ test('fold marks and the setting’s tick are marks of the pixel face', async ({
   await targets.click();
   await expect.poll(() => mark('.work-targets > summary', '::before')).toBe('▾ true none');
 });
+
+/**
+ * The logo's mark was a thin line drawing shown at seven sizes from 28 to 76 pixels. On a phone
+ * held sideways the title set the game's name in the pixel face rather than the logo's own.
+ */
+test('the logo’s mark is drawn at a whole multiple of its cells beside its serif name', async ({
+  page,
+  isMobile,
+}) => {
+  const windows = isMobile
+    ? [
+        [390, 844],
+        [320, 568],
+        [844, 390],
+        [820, 1180],
+      ]
+    : [
+        [1440, 900],
+        [900, 700],
+      ];
+  const logos = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.logo')]
+        .filter((logo) => logo.getClientRects().length)
+        .map((logo) => {
+          const mark = logo.querySelector('.logo-mark')!.getBoundingClientRect();
+          const face = getComputedStyle(logo.querySelector('.logo-word')!).fontFamily;
+          return `${mark.width % 32} ${mark.height === mark.width} ${face.includes('Way Pixel')}`;
+        }),
+    );
+  await page.setViewportSize({ width: windows[0]![0]!, height: windows[0]![1]! });
+  await page.goto('/');
+  await expect(page.locator('.welcome-card')).toBeVisible({ timeout: 60_000 });
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect.poll(logos, `the title at ${width}x${height}`).toEqual(['0 true false']);
+  }
+  await ready(page);
+  await dismiss(page);
+  if (!isMobile) return;
+  for (const [width, height] of windows) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect.poll(logos, `the top bar at ${width}x${height}`).toEqual(['0 true false']);
+  }
+});
+
+/** A turning arc stood in for the classic notice in every window but the desktop frame. */
+test('travel shows the loading notice in the corner of every window', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const shown: string[] = ((window as unknown as { shown: string[] }).shown = []);
+    new MutationObserver(() => {
+      const notice = document.querySelector('.veil.is-covered .veil-loading');
+      const box = notice?.getBoundingClientRect();
+      if (box?.width && !shown.length) shown.push(notice!.textContent!, `${box.x},${box.y}`);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
+  await page.getByRole('button', { name: 'Begin your journey', exact: true }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown))
+    .toEqual(['Loading - please wait.', '6,6']);
+});
+
+/** The opening's words, which a returning traveler has read, pushed the box past its frame. */
+test('a returning traveler’s title fits a phone held sideways', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The touch layout');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, await saved('v10-way-home-complete'));
+  await page.reload();
+  const card = page.locator('.welcome-card');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  for (const [width, height] of [
+    [844, 390],
+    [667, 375],
+  ]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect
+      .poll(() => card.evaluate((node) => node.scrollHeight - node.clientHeight))
+      .toBeLessThanOrEqual(0);
+    await expect(card.getByRole('button', { name: 'Start a new journey' })).toBeInViewport({
+      ratio: 1,
+    });
+  }
+});

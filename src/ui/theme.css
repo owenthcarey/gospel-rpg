@@ -50,8 +50,8 @@
   gap: 9px;
 }
 :root .logo-hud .logo-mark {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   filter: none;
 }
 :root .logo-hud .logo-word {
@@ -1388,8 +1388,8 @@
   border-bottom: 2px solid #76603c;
 }
 :root .welcome-brand .logo-mark {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   filter: none;
 }
 :root .welcome-brand .logo-word {
@@ -1602,10 +1602,6 @@
     height: 60px;
     padding-inline: 10px;
     gap: 8px;
-  }
-  :root .logo-hud .logo-mark {
-    width: 28px;
-    height: 28px;
   }
   :root .logo-hud .logo-word {
     font-size: 19px;

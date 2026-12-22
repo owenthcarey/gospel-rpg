@@ -291,23 +291,15 @@
 }
 .veil-mark {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 64px;
+  height: 64px;
   margin-bottom: 8px;
-  color: var(--gold-300);
 }
 .veil-mark svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.veil-ring {
-  inset: -8px !important;
-  width: calc(100% + 16px) !important;
-  height: calc(100% + 16px) !important;
-  color: var(--gold-200);
-  animation: ring-turn 2.8s linear infinite;
 }
 .veil-eyebrow {
   font:
@@ -337,9 +329,6 @@
     italic 18px/1.5 var(--font-serif),
     serif;
   color: var(--text-cream-2);
-}
-.veil.is-reduced .veil-ring {
-  animation: none;
 }
 
 @keyframes fade-out {
@@ -397,9 +386,6 @@
   .veil-composition {
     transition: none !important;
     transform: none !important;
-  }
-  .veil-ring {
-    animation: none !important;
   }
 }
 
