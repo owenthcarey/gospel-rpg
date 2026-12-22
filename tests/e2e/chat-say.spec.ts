@@ -288,6 +288,58 @@ test('on a phone held sideways no panel hides part of a remark', async ({ page, 
 });
 
 /**
+ * On a phone held sideways the farm's names stand close together, and what Neri and Leah said was
+ * written through them when no clear place was left. A remark waits for one instead.
+ */
+test('at the farm on a sideways phone no remark is written across a name', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The view of a phone held sideways');
+  await page.setViewportSize({ width: 844, height: 390 });
+  const save = await readFile('tests/fixtures/saves/v7-companion-waiting.json', 'utf8');
+  const crossings = new Set<string>();
+  let heard = 0;
+  for (const position of [
+    { x: 0, z: 0 },
+    { x: -3, z: 3 },
+  ]) {
+    await ready(page, { ...parseSave(JSON.parse(save)).state, region: 'roadside-farm', position });
+    await dismiss(page);
+    await settled(page);
+    for (let sample = 0; sample < 50; sample++) {
+      const found = await page.evaluate(() => {
+        const shown = (selector: string) =>
+          [...document.querySelectorAll<HTMLElement>(selector)]
+            .filter((node) => !node.hidden && node.checkVisibility() && node.textContent!.trim())
+            .map((node) => ({ text: node.textContent!.trim(), box: node.getBoundingClientRect() }));
+        const lines = shown('.overhead-line');
+        const names = shown('.world-label');
+        return {
+          heard: lines.length,
+          crossing: lines.flatMap(({ text, box }) =>
+            names
+              .filter(
+                (name) =>
+                  name.box.left < box.right &&
+                  name.box.right > box.left &&
+                  name.box.top < box.bottom &&
+                  name.box.bottom > box.top,
+              )
+              .map((name) => `${text} × ${name.text}`),
+          ),
+        };
+      });
+      found.crossing.forEach((crossing) => crossings.add(crossing));
+      heard += found.heard;
+      await page.waitForTimeout(300);
+    }
+  }
+  expect(heard).toBeGreaterThan(0);
+  expect([...crossings]).toEqual([]);
+});
+
+/**
  * As in the classic chat, a colour and a motion may lead what is said (`red:wave:`). They change
  * only the line overhead: the chatbox keeps the words alone, and without motion the line holds
  * still in a single colour.

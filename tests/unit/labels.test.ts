@@ -136,9 +136,9 @@ it('keeps a remark off names that stay where they are', () => {
   // Another name close above leaves it only a narrow gap, and it takes that.
   const gap = { left: 200, right: 300, top: 400, bottom: 446 };
   expect(place([nearer, gap])).toEqual({ x: 262, y: 459, size: line });
-  // Hemmed in above as well, it keeps its place rather than wander off from its speaker.
+  // Hemmed in above as well, it waits: written across a name, neither could be read.
   const above = { left: 200, right: 300, top: 400, bottom: 458 };
-  expect(place([nearer, above])).toEqual({ x: 262, y: 488, size: line });
+  expect(place([nearer, above])).toBeNull();
 });
 
 it('folds a remark, or writes it beneath the name, before a panel hides part of it', () => {

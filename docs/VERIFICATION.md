@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A remark waits rather than cross a name · 2026-12-22
+
+**Before:** on a phone, whose names stay where they stand, a neighbor's remark with no clear place was written straight through a name, and neither could be read. Random play with the phone sideways turned up five of these on the road and at the farm.
+
+**After:** the remark is left unwritten until there is room, as an animal's call already was.
+
+**Seen:** measured, not looked at: 100 samples at the farm at 844 × 390 on the dev server, with remarks heard and none across a name.
+
+**Test:** `labels.test.ts`, and `chat-say.spec.ts`, which fails on the old rule with Leah's remark across Neri's name.
+
 ## Nain's wall runs round in its scene too · 2026-12-22
 
 **Before:** in the narrated scene at the gate, the town wall stopped four lengths out from the gate, its end loose in the open grass at the left of the picture.

@@ -303,8 +303,8 @@ export function callPlace(
  * panels, and from names that do not move for it, as a phone's do not, while it still reaches
  * over its speaker; failing that it is lifted above those names, no further than a few lines so
  * it is still seen to be theirs. With no room above, as for someone just under the top bar, its
- * top stands at `under`, beneath the name. It is written across a name in its way before it is
- * lost, but a panel never hides part of it.
+ * top stands at `under`, beneath the name. A panel never hides part of it, and it is never written
+ * across a name: with no clear place it waits, since neither could be read through the other.
  */
 export function remarkPlace<Size extends { width: number; height: number }>(
   speaker: { x: number; over?: number; under?: number },
@@ -352,12 +352,6 @@ export function remarkPlace<Size extends { width: number; height: number }>(
     for (const size of sizes) {
       const at = beside(under + size.height, size);
       if (at) return at;
-    }
-  for (const size of sizes)
-    for (const y of [over, under === undefined ? undefined : under + size.height]) {
-      if (y === undefined) continue;
-      const at = { x: sidestep(x, y, size, reserved, width), y, size };
-      if (clear(at, reserved, 0)) return at;
     }
   return null;
 }
