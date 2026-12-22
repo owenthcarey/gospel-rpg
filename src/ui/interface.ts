@@ -539,10 +539,12 @@ export class Interface {
     this.toastNode.addEventListener('click', this.onNoticeClick);
     this.toastNode.addEventListener('mousedown', this.onNoticePress);
     // The tabs count on their own: the classic frame draws them in the corner below the world
-    // while the bar that holds them has no box, and names there stood under their stones.
+    // while the bar that holds them has no box, and names there stood under their stones. So
+    // does the list of what is within reach, which on a phone held sideways grows up out of the
+    // column at the foot.
     this.hudReservations = [
       ...this.hud.querySelectorAll<HTMLElement>(
-        '.topbar,.toolbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.traveler-card',
+        '.topbar,.toolbar,.quest-card,.minimap-wrap,.minimap-compass,.minimap-open,.run-orb,.emote-panel,.bottom-center,.hud-actions,.traveler-card',
       ),
     ].map((node) => ({
       node,
@@ -1280,7 +1282,9 @@ export class Interface {
       node.hidden = !label.visible;
     }
     this.voiceAnimals(nameBoxes(placed, sized), () => [
-      ...hudBounds.filter(({ node }) => !node.matches('.bottom-center')).map(({ rect }) => rect),
+      ...hudBounds
+        .filter(({ node }) => !node.matches('.bottom-center,.hud-actions'))
+        .map(({ rect }) => rect),
       ...this.footPieces(),
       ...(noticeBounds ? [noticeBounds] : []),
       ...(arrivalBounds ? [arrivalBounds] : []),

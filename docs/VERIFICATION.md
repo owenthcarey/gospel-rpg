@@ -410,6 +410,20 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Names keep clear of a sideways phone's list · 2026-12-21
+
+- **Before:** with the phone held sideways and a route's box on screen, the list of what is within
+  reach grows up out of the column at the foot. Names were kept off the column alone, so they
+  stood under the top of the list. A walk's one answer, "Cancel walk", filled half its row and
+  left the other half blank.
+- **After:** names and the arrival title keep off the list itself, and a lone answer fills the row
+  as it does on an upright phone.
+- **Seen:** found by random play (seed 728 at 740×360). Beside Joel with a route saved, turning the
+  camera at 740×360, nineteen different views had a name under the list on the old code and none
+  after.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "on a sideways phone names keep clear of the list
+  above a saved route" (both projects).
+
 ## No panel hides part of a neighbor's remark · 2026-12-21
 
 - **Before:** a remark stood above its speaker's name and stepped sideways from a panel. Under a

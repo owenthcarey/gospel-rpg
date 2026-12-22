@@ -320,3 +320,61 @@ test('what is within reach keeps below a closed story card on a phone', async ({
     )
     .toEqual({ clear: true, reaches: true });
 });
+
+/**
+ * A phone held sideways keeps the foot's column short, and with a route's box beneath it the list
+ * of what is within reach grows up out of the column. Names were kept off the column alone.
+ */
+test('on a sideways phone names keep clear of the list above a saved route', async ({ page }) => {
+  const saved = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8')),
+  ).state;
+  // Beside Joel at the landing, with the way to the well saved.
+  const state = {
+    ...saved,
+    position: { x: 3, z: -2.4 },
+    connection: { ...saved.connection, route: { target: 'well' } },
+  };
+  await page.setViewportSize({ width: 740, height: 360 });
+  await ready(page, state);
+  await dismiss(page);
+  await expect(page.locator('#action-tray')).toBeVisible();
+  await expect(page.locator('#travel-status')).toBeVisible();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('#game-canvas').focus();
+  const under = new Set<string>();
+  // All the way round, so that names pass behind the list whichever way the view began.
+  for (let turn = 0; turn < 28; turn++) {
+    await page.keyboard.press('q', { delay: 90 });
+    await page.waitForTimeout(150);
+    const names = await page.evaluate(() => {
+      const list = document.querySelector('.hud-actions')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('.world-label')]
+        .filter((name) => !name.hidden && name.checkVisibility())
+        .filter((name) => {
+          const box = name.getBoundingClientRect();
+          return (
+            box.left < list.right &&
+            box.right > list.left &&
+            box.top < list.bottom &&
+            box.bottom > list.top
+          );
+        })
+        .map((name) => name.textContent!.trim());
+    });
+    names.forEach((name) => under.add(name));
+  }
+  expect([...under]).toEqual([]);
+  // The route set out on has one answer, which takes the whole of its row.
+  await page.getByRole('button', { name: 'Resume route', exact: true }).click();
+  const spare = await page.waitForFunction(() => {
+    const box = document.querySelector<HTMLElement>('#travel-status')!;
+    const answers = [...box.querySelectorAll<HTMLElement>('button')].filter(
+      (button) => button.offsetHeight > 0,
+    );
+    return answers.length === 1 && answers[0]!.textContent === 'Cancel walk'
+      ? { width: box.clientWidth - answers[0]!.offsetWidth }
+      : null;
+  });
+  expect((await spare.jsonValue())!.width).toBeLessThanOrEqual(8);
+});

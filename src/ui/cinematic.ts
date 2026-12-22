@@ -290,7 +290,7 @@ export class ChapterCard {
     // the plaque once lay over a phone's lower gestures until it faded.
     return [
       ...this.host.querySelectorAll(
-        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.traveler-card,.emote-panel,#toast,#scene-controls',
+        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.hud-actions,.traveler-card,.emote-panel,#toast,#scene-controls',
       ),
     ];
   }

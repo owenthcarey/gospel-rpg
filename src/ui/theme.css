@@ -2311,6 +2311,10 @@
     padding: 4px 2px;
     font-size: 11px;
   }
+  /* A lone answer fills the row, as it does on an upright phone. */
+  :root #travel-status button[hidden] + button {
+    grid-column: 1 / -1;
+  }
   :root .control-hints > span {
     display: none;
   }
