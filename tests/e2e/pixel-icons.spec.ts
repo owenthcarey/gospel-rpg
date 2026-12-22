@@ -44,6 +44,17 @@ test('every icon is drawn at a whole multiple of its sixteen cells', async ({ pa
   }
 });
 
+/** The well, the bakery and the fishing spot are bitmaps too, upright as the map turns. */
+test('the maps’ symbols are drawn in whole cells', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  const cells = (map: string) => page.locator(`${map} .map-icon-glyph rect`);
+  await expect(page.locator('.minimap .map-icon')).toHaveCount(3);
+  await expect(cells('.minimap').first()).toHaveCSS('shape-rendering', /^crispedges$/i);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(cells('.large-map').first()).toHaveCSS('shape-rendering', /^crispedges$/i);
+});
+
 /** Each mark was a turned corner of a box or the browser's own triangle, soft on a 1× screen. */
 test('fold marks and the setting’s tick are marks of the pixel face', async ({ page }) => {
   await ready(page, await saved('v8-resting-place-unfinished'));

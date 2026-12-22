@@ -12,6 +12,7 @@ import {
   reachRect,
   MAP_REACH,
 } from '../../src/ui/layout-map';
+import { capernaumMapScenery } from '../../src/ui/map-scenery';
 import { CROSSING_LAND, coastDistance } from '../../src/content/lake/coast';
 
 const fixture = (name: string) =>
@@ -126,5 +127,57 @@ describe('The local maps of the lake', () => {
       expect(+floor[1]!).toBeCloseTo((8 - 6.15) * 12, 5);
       expect(+floor[3]!).toBeCloseTo(12.3 * 12, 5);
     }
+  });
+});
+
+/**
+ * On Capernaum's map each lane's dark edge crossed the lane it joined, with a sliver of grass
+ * where two met at an angle; other places' ways had square ends and no edge. A road out of a
+ * place stopped short of the map's rim, though the ground carries it on.
+ */
+describe('The ways on the local maps', () => {
+  const bands = (svg: string) => {
+    const layer = svg.match(/<g class="map-ways"[^>]*>.*?<\/g><\/g>/)![0];
+    expect(layer).toContain('stroke-linecap="round"');
+    return [...layer.matchAll(/<g stroke="([^"]+)">(.*?)<\/g>/g)].map(([, color, ways]) => ({
+      color,
+      ways: [...ways!.matchAll(/M(\S+),(\S+)L(\S+),(\S+)" stroke-width="([\d.]+)"/g)].map((m) =>
+        m.slice(1).map(Number),
+      ),
+    }));
+  };
+  it('are drawn with every edge beneath every tread, as the ground paints them', () => {
+    for (const svg of [
+      `<svg>${capernaumMapScenery()}</svg>`,
+      neighborhoodMap(fixture('v7-road-complete'), true)!,
+      neighborhoodMap(fixture('v10-return-visits'), true)!,
+    ]) {
+      const [edge, tread, ...more] = bands(svg);
+      expect(more).toEqual([]);
+      expect(edge!.color).not.toBe(tread!.color);
+      expect(edge!.ways.length).toBeGreaterThan(3);
+      expect(edge!.ways.map((way) => way.slice(0, 4))).toEqual(
+        tread!.ways.map((way) => way.slice(0, 4)),
+      );
+      edge!.ways.forEach((way, i) => expect(way[4]).toBeGreaterThan(tread!.ways[i]![4]!));
+    }
+  });
+  it('run on past the map where a road leaves the place', () => {
+    const beyond = (svg: string) => {
+      const ends = bands(svg)[1]!.ways.flatMap(([ax, ay, bx, by]) => [
+        [ax!, ay!],
+        [bx!, by!],
+      ]);
+      return {
+        north: ends.some(([, y]) => y! < -90),
+        south: ends.some(([, y]) => y! > 282),
+      };
+    };
+    expect(beyond(capernaumMapScenery())).toEqual({ north: true, south: true });
+    expect(beyond(neighborhoodMap(fixture('v7-road-complete'), true)!).south).toBe(true);
+    expect(beyond(neighborhoodMap(fixture('v7-companion-waiting'), true)!)).toEqual({
+      north: true,
+      south: true,
+    });
   });
 });

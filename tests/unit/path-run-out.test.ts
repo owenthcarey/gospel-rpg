@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  backdropHeight,
-  runOutExits,
-  wayHeight,
-  type PathSegment,
-} from '../../src/scene/presentation/ground';
+import { backdropHeight, wayHeight } from '../../src/scene/presentation/ground';
+import { runOutExits, type PathSegment } from '../../src/content/ways';
 import { roadLayouts } from '../../src/content/road/layouts';
 import { gateways } from '../../src/content/campaign/places';
 

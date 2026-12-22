@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The ways on the maps join, and lead out · 2026-12-22
+
+- **Before:** on Capernaum's map each lane's dark edge ran across the lane it joined, with a sliver
+  of grass where two met at an angle. Every other place's ways were plain bars with square ends. A
+  road out of a place stopped short of the map's rim, though the ground carries it on over the
+  hills. The fishing, water and bakery symbols were blurred.
+- **After:** the maps draw the same ways as the ground does: every edge beneath every tread, each end
+  rounded, and a road that leaves the place running on past the rim. The geometry both use is in
+  `src/content/ways.ts`. The three symbols are drawn in whole cells.
+- **Seen:** the local maps of Capernaum, the lanes, the Galilean road, the Nain gate, the reed landing
+  and the roadside farm, before and after, at 1440×900. The gathering house, which has no ways, is as
+  it was.
+- **Test:** `tests/unit/layout-map.test.ts` "The ways on the local maps", both cases, failed on the
+  old code. `tests/e2e/pixel-icons.spec.ts` checks the symbols.
+- **Also:** CI caught the new fold mark widening "Show steps" onto a second line on a 568px phone
+  held wide (`quest-focus.spec.ts`). The bold mark is now as narrow as the regular one, and the gap
+  beside it 4px.
+
 ## The logo's mark is a medallion of pixels · 2026-12-22
 
 - **Before:** the mark was a thin line drawing shown at seven sizes from 28 to 76px. A thin arc

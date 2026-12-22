@@ -39,6 +39,10 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+/* A place's symbol is a bitmap, drawn in whole cells; its round ground stays round. */
+:root .map-icon-glyph rect {
+  shape-rendering: crispEdges;
+}
 :root .minimap .map-target {
   r: calc(var(--map-symbol-unit) * 3);
   stroke: #fff3a8;

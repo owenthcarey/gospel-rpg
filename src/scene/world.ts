@@ -5,6 +5,7 @@ import { examineText } from '../content/examine';
 import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
 import { WaterPresentation } from './presentation/water';
+import { regionWays, villageWays } from '../content/ways';
 import {
   CROSSING_LAND,
   ROAD_LAKE,
@@ -23,9 +24,7 @@ import {
   wayHeight,
   groundColor,
   floorHeight,
-  runOutExits,
   type GroundStyle,
-  type PathSegment,
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
@@ -96,7 +95,7 @@ import {
   layoutObstacles,
   type ExplorationLayout,
 } from '../content/campaign/layouts';
-import { gateways, neighborhoodPlaces } from '../content/campaign/places';
+import { neighborhoodPlaces } from '../content/campaign/places';
 import { explorationAssets } from '../content/inventories';
 import { LifeActivity } from './actors/life';
 import type { ExplorationRegion } from '../game/campaign/types';
@@ -472,7 +471,7 @@ export class World {
           },
         );
       if (this.layout.paths.length)
-        wornPaths(this.scene, 'worn-regional-paths', this.regionPaths(initial.region), (p) =>
+        wornPaths(this.scene, 'worn-regional-paths', regionWays(initial.region), (p) =>
           inside
             ? groundHeight(initial.region, p)
             : // Past the reserve a way leaving the region climbs the backdrop's hills with the land.
@@ -834,7 +833,7 @@ export class World {
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
-    const paths = this.regionPaths(region);
+    const paths = regionWays(region);
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
     return {
       radius: 26,
@@ -1163,8 +1162,7 @@ export class World {
   private makePaths(): void {
     // The shore road leads out at both ends, north past the way up to the lanes and south; it
     // runs on over the land and up the backdrop's hills rather than stopping in the grass.
-    const [south, north] = [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]];
-    wornPaths(this.scene, 'village-footpaths', runOutExits(VILLAGE_PATHS, [south, north]), (p) =>
+    wornPaths(this.scene, 'village-footpaths', villageWays(), (p) =>
       wayHeight(p, { reserve: VILLAGE_RESERVE }),
     );
     // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
@@ -1663,16 +1661,6 @@ export class World {
     return found;
   }
   /** The region's worn ways, those leaving it carried on out of sight under the hills. */
-  private regionPaths(region: string): PathSegment[] {
-    const layout = this.layout;
-    if (!layout) return [];
-    if (layout.inside) return [...layout.paths];
-    return runOutExits(
-      layout.paths,
-      gateways.filter((g) => g.from === region),
-      { edge: layout.bounds.max - 5 },
-    );
-  }
   /** Route dots every 1.6 m along the remaining straight legs. */
   private showRoute(): void {
     const points: Point[] = [];

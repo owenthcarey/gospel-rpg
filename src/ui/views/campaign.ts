@@ -44,6 +44,8 @@ import { escapeHtml as esc, icon } from '../icons';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
+import { wayLayer } from '../map-scenery';
+import { regionWays } from '../../content/ways';
 import { heldItemStatus } from './item-status';
 import { storySteps } from './steps';
 const button = (label: string, action: string, value = '', primary = false) =>
@@ -216,9 +218,7 @@ export function neighborhoodMap(
             .join('')
         : `<rect class="map-field" x="${x(f.x - f.width / 2)}" y="${z(f.z + f.depth / 2)}" width="${f.width * scale}" height="${f.depth * scale}" fill="#b9a04c"/>`,
     )
-    .join(
-      '',
-    )}${layout.paths.map(([a, b, w]) => `<path d="M${x(a.x)},${z(a.z)}L${x(b.x)},${z(b.z)}" stroke="#ded1a8" stroke-width="${w * scale}"/>`).join('')}${builtObstacles(
+    .join('')}${wayLayer(regionWays(s.region), frame)}${builtObstacles(
     [...layout.obstacles, ...decorFootprints(layout.decor)],
     layout.decor,
   )

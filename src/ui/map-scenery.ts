@@ -1,5 +1,5 @@
 import { buildings, obstacles, trees, type Placement } from '../content/region';
-import { VILLAGE_PATHS } from '../content/terrain';
+import { villageWays, type PathSegment } from '../content/ways';
 import { mapPoint } from './minimap';
 
 const bounds = { min: -24, max: 24 };
@@ -7,15 +7,31 @@ const scale = 192 / (bounds.max - bounds.min);
 
 /** Static Capernaum geometry shares the positions and collision bounds used by the world. */
 export function capernaumMapScenery(): string {
-  const paths = VILLAGE_PATHS.map(([from, to, width]) => {
-    const a = mapPoint(from, bounds);
-    const b = mapPoint(to, bounds);
-    const line = `M${a.x},${a.y}L${b.x},${b.y}`;
-    // wornPaths paints a broad edge at 0.63 half-width and an inner band at
-    // 0.44 half-width. Preserve those nominal widths on the overhead map.
-    return `<g class="map-street" fill="none"><path d="${line}" stroke="#ae976c" stroke-width="${width * scale * 1.26}"/><path d="${line}" stroke="#dace9f" stroke-width="${width * scale * 0.88}"/></g>`;
-  }).join('');
-  return paths + trees.map(treeGlyph).join('') + buildings.map(houseGlyph).join('');
+  return (
+    wayLayer(villageWays(), { ...bounds, scale }) +
+    trees.map(treeGlyph).join('') +
+    buildings.map(houseGlyph).join('')
+  );
+}
+
+/**
+ * Worn ways as the ground paints them (`wornPaths`): a broad edge under a paler tread, each end
+ * rounded off. Every edge is drawn before any tread, so where two ways meet they join as one.
+ */
+export function wayLayer(
+  ways: readonly PathSegment[],
+  { min, max, scale }: { min: number; max: number; scale: number },
+): string {
+  if (!ways.length) return '';
+  const px = (value: number) => Number(value.toFixed(2));
+  const band = (share: number, color: string) =>
+    `<g stroke="${color}">${ways
+      .map(
+        ([a, b, width]) =>
+          `<path d="M${px((a.x - min) * scale)},${px((max - a.z) * scale)}L${px((b.x - min) * scale)},${px((max - b.z) * scale)}" stroke-width="${px(width * scale * share)}"/>`,
+      )
+      .join('')}</g>`;
+  return `<g class="map-ways" fill="none" stroke-linecap="round">${band(1.26, '#ae976c')}${band(0.88, '#dace9f')}</g>`;
 }
 
 function houseGlyph(house: Placement): string {
