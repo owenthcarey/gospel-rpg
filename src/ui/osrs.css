@@ -752,6 +752,26 @@
     color: #fff;
   }
 }
+/* An upright window has no room beside the box, so it stands in the middle at its own width. It was
+   set to one side on a tablet, and between a phone and a tablet it stretched while its words kept
+   to the left of it. Auto margins, where a transform could leave it between two pixels. */
+@media (orientation: portrait) and (min-height: 541px) and (max-width: 1000px),
+  (orientation: portrait) and (min-height: 541px) and (pointer: coarse) {
+  :root #ui .welcome-overlay .welcome-card {
+    inset: 0;
+    margin: auto;
+    width: min(410px, calc(100vw - 40px));
+    max-width: none;
+    height: fit-content;
+    transform: none;
+  }
+  :root #ui .welcome-card > :is(h1, .welcome-copy, .welcome-note) {
+    max-width: none;
+  }
+  :root #ui .welcome-shade {
+    background: radial-gradient(ellipse at 50% 55%, #0000 30%, #0000008c 100%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :root #ui .crest-torch {
     animation: none;

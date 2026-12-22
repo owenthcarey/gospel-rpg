@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An upright window's title stands in the middle · 2026-12-21
+
+- **Before:** on an upright tablet the title box stood to the left, with the near boat half out of
+  the picture at the right. Between a phone and a tablet the box stretched across the window while
+  its headline and words kept to the left of it.
+- **After:** in an upright window the box stands in the middle at its own width, its words centred in
+  it, with a boat on the water at either side where a tablet has the room.
+- **Seen:** the title page at 480×900, 600×960, 712×1138, 768×1024, 820×1180, 1024×1366, 390×844,
+  1180×820 and 1024×768. Windows wider than they are tall are as they were.
+- **Test:** `tests/unit/title-view.test.ts` keeps both boats beside the box at four tablet sizes
+  through five minutes, and `tests/e2e/opening.spec.ts` "in an upright window the title box and its
+  words stand in the middle". Both failed on the old code.
+
 ## A step that wraps keeps its box beside its first line · 2026-12-21
 
 - **Before:** a story's steps set each box at the middle of its step. At the larger reading size many

@@ -388,3 +388,38 @@ test('the title is the same black login box, yellow headline and stone button at
     await expect(card.locator('.primary-button')).toHaveCSS('color', 'rgb(255, 255, 255)');
   }
 });
+
+test('in an upright window the title box and its words stand in the middle', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/');
+  await expect(page.locator('.welcome-saves')).toHaveCSS('opacity', '1');
+  for (const [width, height] of [
+    [820, 1180],
+    [768, 1024],
+    [600, 960],
+    [480, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(async () => {
+      const found = await page.locator('.welcome-card').evaluate((card) => {
+        const middle = (box: DOMRect) => (box.left + box.right) / 2;
+        const words = document.createRange();
+        return {
+          box: middle(card.getBoundingClientRect()),
+          transform: getComputedStyle(card).transform,
+          words: [...card.querySelectorAll(':scope > :is(h1, .welcome-copy, .welcome-note)')].map(
+            (part) => {
+              words.selectNodeContents(part);
+              return middle(words.getBoundingClientRect());
+            },
+          ),
+        };
+      });
+      expect(Math.abs(found.box - width / 2)).toBeLessThanOrEqual(1);
+      expect(found.transform, 'no half pixels').toBe('none');
+      expect(found.words.length).toBeGreaterThanOrEqual(3);
+      for (const words of found.words) expect(Math.abs(words - width / 2)).toBeLessThanOrEqual(6);
+    }, `${width}×${height}`).toPass({ timeout: 10_000 });
+  }
+});

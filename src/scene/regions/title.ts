@@ -23,7 +23,7 @@ export class TitleView {
   private camera: ArcRotateCamera;
   private stage: StageEnvironment;
   private water: WaterPresentation;
-  private boats: { root: TransformNode; homeX: number }[] = [];
+  private boats: { root: TransformNode; homeX: number; homeZ: number }[] = [];
   private time = 0;
   private last = 0;
   private reduced = false;
@@ -76,7 +76,7 @@ export class TitleView {
       [48, -6, 1],
       [88, 26, 0.8],
     ] as const)
-      this.boats.push({ root: this.sailBoat(x, z, s), homeX: x });
+      this.boats.push({ root: this.sailBoat(x, z, s), homeX: x, homeZ: z });
     this.stage.setView(new Vector3(40, 4, 0));
   }
   /** Low shore stones and reeds framing the lower left of the view. */
@@ -299,9 +299,16 @@ export class TitleView {
     this.camera.alpha = Math.PI + Math.sin(this.time * 0.05) * 0.035;
     this.camera.beta = 1.4 + Math.sin(this.time * 0.07) * 0.012;
     const drift = Math.sin(this.time * 0.08) * 1.5;
-    this.boats.forEach(({ root: boat, homeX }, i) => {
+    // An upright tablet sees less to either side, and the near boat stood half out of its view. The
+    // boats sail in to the open water beside the box; a phone has none, and keeps them where they were.
+    const aspect = this.engine.getAspectRatio(this.camera);
+    const reach = aspect < 0.6 ? Infinity : Math.tan(this.camera.fov / 2) * aspect * 0.76;
+    const { target, radius } = this.camera;
+    this.boats.forEach(({ root: boat, homeX, homeZ }, i) => {
       // Keep the welcome composition intact even after a long idle session.
       boat.position.x = homeX + drift * (i ? -0.6 : 1);
+      const side = (radius + homeX - target.x) * reach;
+      boat.position.z = Math.min(Math.max(homeZ, target.z - side), target.z + side);
       boat.position.y = Math.sin(this.time * 0.9 + i) * 0.06;
       boat.rotation.z = Math.sin(this.time * 0.7 + i) * 0.025;
     });

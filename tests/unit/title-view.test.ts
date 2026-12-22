@@ -22,8 +22,16 @@ afterEach(() => {
   }
 });
 
-function studio() {
-  engine = new NullEngine();
+function studio(size?: { width: number; height: number }) {
+  engine = size
+    ? new NullEngine({
+        renderWidth: size.width,
+        renderHeight: size.height,
+        textureSize: 512,
+        deterministicLockstep: false,
+        lockstepMaxSteps: 4,
+      })
+    : new NullEngine();
   const document = { hidden: false, removeEventListener: vi.fn() };
   vi.stubGlobal('document', document);
   let now = 1000;
@@ -157,6 +165,30 @@ describe('welcome scene', () => {
     expect(traveled).toBeGreaterThan(100);
     expect(view.scene.isDisposed).toBe(false);
     expect(engine.scenes).toHaveLength(1);
+  });
+
+  it.each([
+    [712, 1138],
+    [768, 1024],
+    [820, 1180],
+    [1024, 1366],
+  ])('sails both boats beside the box on an upright %i×%i tablet', (width, height) => {
+    const { view, boats, frame } = studio({ width, height });
+    const camera = view.scene.activeCamera!;
+    for (let tick = 0; tick < 3000; tick++) {
+      frame();
+      if (tick % 50) continue;
+      const seen = camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true));
+      const [near, far] = boats.map(
+        (boat) => (Vector3.TransformCoordinates(boat.position, seen).x + 1) / 2,
+      );
+      // The box is 410px wide, in the middle; each hull's middle keeps to the water beside it.
+      const edge = 205 / width;
+      expect(near).toBeGreaterThan(0.5 + edge);
+      expect(near).toBeLessThan(0.92);
+      expect(far).toBeGreaterThan(0.05);
+      expect(far).toBeLessThan(0.5 - edge);
+    }
   });
 
   it('holds the live pose while paused, hidden or reduced and resumes without catching up', () => {
