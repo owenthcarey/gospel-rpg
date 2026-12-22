@@ -410,6 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Places are named beside the neighbor who stands there · 2026-12-21
+
+- **Before:** on a desktop a place's name could be written across the body of a neighbor standing
+  in it, as "Room on the road" was over Leah.
+- **After:** a name keeps off other people's figures where it can go elsewhere. It gives that up
+  before anything else it is asked for, so no name is lost to it. Phones are unchanged: names there
+  stay where they stand.
+- **Seen:** seven saves at 1440×900, turned through 26 views each and measured with the rule off
+  and on. Names lay across a neighbor 53 times without it and 8 with it, and the same number of
+  names was shown. The 8 left are all at the roadside farm. Looked at the farm, the courtyard table
+  and the northern shore.
+- **Test:** `tests/e2e/labels.spec.ts` "a place is named beside the neighbor who stands there"
+  (desktop), which failed on the old code, and a unit test in
+  `tests/unit/traveler-label-clearance.test.ts`.
+
 ## Large reading reaches the guide to the controls · 2026-12-21
 
 - **Before:** with Reading size set to Large, the guide's opening lines grew to 18px while the

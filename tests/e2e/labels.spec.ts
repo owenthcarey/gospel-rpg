@@ -288,3 +288,28 @@ test('a landmark reached by boat carries its name over itself', async ({ page, i
   await expect(page.locator('.world-action-hint')).toBeVisible();
   await expect(page.locator('.world-action-hint')).toContainText('Study Reed bank');
 });
+
+/** "Room on the road" is where Leah stands, and its name was written across her. */
+test('a place is named beside the neighbor who stands there', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone keeps its names where they stand');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v10-return-visits.json', 'utf8'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, parseSave(saved).state);
+  await dismiss(page);
+  await settled(page);
+  const place = page.locator('.world-label', { hasText: 'Room on the road' });
+  const leah = page.locator('.world-label', { hasText: 'Leah' });
+  await expect(place).toBeVisible();
+  await expect(leah).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [name, over] = [(await place.boundingBox())!, (await leah.boundingBox())!];
+      // Her name stands over her head, and her figure in the 60px beneath it.
+      const middle = over.x + over.width / 2;
+      const top = over.y + over.height + 6;
+      return (
+        name.x < middle && name.x + name.width > middle && name.y < top + 54 && name.y > top - 16
+      );
+    })
+    .toBe(false);
+});

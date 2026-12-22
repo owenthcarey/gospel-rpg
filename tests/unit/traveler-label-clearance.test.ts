@@ -188,3 +188,40 @@ describe('a remark said for the first time', () => {
     expect(remarksCross(placed, sized, [])).toBe(false);
   });
 });
+
+it('names a place beside the neighbor who stands there, not across them', () => {
+  const place: SizedLabel = {
+    id: 'home-farm',
+    x: 768,
+    y: 470,
+    width: 108,
+    height: 16,
+    visible: true,
+    priority: 0,
+  };
+  const leah = { left: 742, right: 758, top: 446, bottom: 508, owner: 'leah' };
+  const boxOf = (at: { x: number; y: number }) => ({
+    left: at.x - place.width / 2,
+    right: at.x + place.width / 2,
+    top: at.y - place.height,
+    bottom: at.y,
+  });
+  const arrange = (
+    figures: readonly (typeof leah)[],
+    reserved: Parameters<typeof arrangeLabels>[1] = [],
+    label = place,
+  ) => arrangeLabels([label], reserved, 1440, 900, [], [], figures)[0]!;
+  // Unasked, the name lies where it always has, across her.
+  expect(overlaps(boxOf(arrange([])), leah)).toBe(true);
+  const beside = arrange([leah]);
+  expect(beside.visible).toBe(true);
+  expect(overlaps(boxOf(beside), leah)).toBe(false);
+  // Hemmed in, it is still shown: her figure is given up before the name is.
+  const walls = [
+    { left: 600, right: 1000, top: 300, bottom: 445 },
+    { left: 600, right: 1000, top: 480, bottom: 700 },
+  ];
+  expect(arrange([leah], walls)).toMatchObject({ visible: true, x: 768 });
+  // Her own name is not kept off her by this: arrangeLabels already sees to that itself.
+  expect(arrange([leah], [], { ...place, id: 'leah' })).toMatchObject({ x: 768, y: 470 });
+});

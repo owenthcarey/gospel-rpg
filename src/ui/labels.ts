@@ -80,6 +80,11 @@ export function arrangeLabels(
    * owner, the name it is said above, keeps its place beneath it.
    */
   giveWay: readonly (LabelBox & { owner?: string })[] = [],
+  /**
+   * The figures of people nearby. A name other than their own keeps off them where it can go
+   * elsewhere, but gives that up before it gives up any of the rest.
+   */
+  figures: readonly (LabelBox & { owner?: string })[] = [],
 ): ScreenLabel[] {
   const occupied = [...reserved],
     result = new Map<string, ScreenLabel>();
@@ -146,7 +151,14 @@ export function arrangeLabels(
       const lines = giveWay.filter(({ owner }) => owner !== label.id),
         kept = label.focused ? [] : lines,
         preferred = [...body, ...(label.focused ? [...preferClear, ...lines] : preferClear)];
-      if (!fit([...kept, ...preferred]) && preferred.length) fit(kept);
+      const others = figures.filter(({ owner }) => owner !== label.id);
+      // Each time giving up the least of what is asked for: the figures, then the rest.
+      const asks = [
+        ...(others.length ? [[...kept, ...preferred, ...others]] : []),
+        ...(preferred.length ? [[...kept, ...preferred]] : []),
+        kept,
+      ];
+      asks.some(fit);
     }
     result.set(label.id, placement);
   }

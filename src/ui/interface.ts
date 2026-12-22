@@ -1247,6 +1247,12 @@ export class Interface {
       }),
       this.labelNodes,
     );
+    // A place where a neighbor stands is named beside them rather than across their body.
+    const figures = labels.flatMap((label) =>
+      label.visible
+        ? travelerClearance(label).map((figure) => ({ ...figure, owner: label.id }))
+        : [],
+    );
     const arrange = () =>
       arrangeLabels(
         sized,
@@ -1256,6 +1262,7 @@ export class Interface {
         // Phones keep their names where they stand: touch markers there must not shuffle.
         fine ? travelerClearance(head) : [],
         fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
+        fine ? figures : [],
       );
     let placed = arrange();
     // Names step clear of a remark under a mouse. A phone's stay put, so there the remark does.
