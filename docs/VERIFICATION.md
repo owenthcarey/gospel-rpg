@@ -410,6 +410,19 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The rendering snapshot is set as the other windows are · 2026-12-21
+
+- **Before:** the snapshot F3 opens read its paragraphs at 16px on a desktop, where the pixel face
+  blurs, between tables at 12px. "Authored assets" and the download inventory stood hard against
+  the last row of the table above each.
+- **After:** its words are 12px and its inventory line 18px, both whole sizes of the face, and each
+  heading stands clear of the table above it.
+- **Seen:** found by eye in the last frame of a random run (seed 761, 390×844). Every other heading
+  in the journal, map, settings and guide was measured, at 1440×900 and on the phone; those close
+  to what is above them stand under their own small label. Looked at both ends of the snapshot.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "the rendering snapshot is set at the face’s sizes, its
+  headings clear of the tables" (both projects), which failed on the old code.
+
 ## A saved route's two answers use one word afloat · 2026-12-21
 
 - **Before:** on the lake the box that offers a saved route read "Resume route" and, beside it,

@@ -422,3 +422,26 @@ test('large reading reaches an empty satchel and the journey map’s note', asyn
   await expect(page.locator('.satchel-inspection-empty p')).toBeVisible();
   expect.soft(await sizes(page, '.satchel-inspection-empty :is(strong, p)')).toEqual(['18px']);
 });
+
+/** The snapshot's words read at a blurred 16px between 12px tables, its headings hard on them. */
+test('the rendering snapshot is set at the face’s sizes, its headings clear of the tables', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await page.keyboard.press('F3');
+  await page.locator('.asset-diagnostics + details summary').click();
+  await expect(page.locator('.asset-diagnostics + details p')).toBeVisible();
+  expect(await offGrid(page, isMobile)).toEqual([]);
+  const gap = (table: string, next: string) =>
+    page.evaluate(
+      ([table, next]) =>
+        document.querySelector(`${table} + ${next}`)!.getBoundingClientRect().top -
+        document.querySelector(table!)!.getBoundingClientRect().bottom,
+      [table, next],
+    );
+  expect(await gap('.diagnostics-table', 'h3')).toBeGreaterThanOrEqual(16);
+  expect(await gap('.asset-diagnostics', 'details')).toBeGreaterThanOrEqual(12);
+});

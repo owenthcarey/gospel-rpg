@@ -442,6 +442,26 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+:root .diagnostics-table + h3 {
+  margin-top: 24px;
+}
+:root .diagnostics-table + h3 + p {
+  margin-top: 6px;
+}
+/* The tables' own size, which the face draws whole: at the page's 16px it blurs. */
+:root .panel-body:has(> .diagnostics-table) p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+:root .asset-diagnostics + details {
+  margin-top: 16px;
+}
+:root .asset-diagnostics + details summary {
+  font-size: 18px;
+}
+:root .asset-diagnostics + details p {
+  margin-top: 6px;
+}
 .diagnostics-table th,
 .diagnostics-table td,
 .asset-diagnostics th,
