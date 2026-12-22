@@ -1,3 +1,5 @@
+import { cellRuns } from './bitmap';
+
 /**
  * One family of small bitmaps, each a 16 × 16 grid drawn in the color of the text beside it: `#`
  * is that color whole, `+` the same half as strong, for shading. They are shown at 16 px or a
@@ -1005,22 +1007,12 @@ const glyphs = {
 export type IconName = keyof typeof glyphs;
 export const iconNames = Object.keys(glyphs) as IconName[];
 
-/** A glyph's cells of one tone, as the fewest runs along its rows. */
-const runs = (rows: readonly string[], tone: string): string =>
-  rows
-    .flatMap((row, y) =>
-      [...row.matchAll(new RegExp(`\\${tone}+`, 'g'))].map(
-        (run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`,
-      ),
-    )
-    .join('');
-
 const drawn = new Map<IconName, string>();
 function cells(name: IconName): string {
   let svg = drawn.get(name);
   if (svg === undefined) {
-    const shade = runs(glyphs[name], '+');
-    svg = `<path d="${runs(glyphs[name], '#')}"/>${shade && `<path d="${shade}" opacity=".5"/>`}`;
+    const shade = cellRuns(glyphs[name], '+');
+    svg = `<path d="${cellRuns(glyphs[name], '#')}"/>${shade && `<path d="${shade}" opacity=".5"/>`}`;
     drawn.set(name, svg);
   }
   return svg;

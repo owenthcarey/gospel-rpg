@@ -1,3 +1,5 @@
+import { bitmapPaths } from './bitmap';
+
 /**
  * The Way mark: a road rising to a dawn horizon over still water, on a gold medallion. It is a
  * bitmap of 32 cells a side, so it is shown at 32 or 64 pixels, or at 48 on a dense screen.
@@ -54,17 +56,7 @@ const MARK_COLORS: Record<string, string> = {
 };
 
 /** One path a color, each run of cells in a row a rectangle. */
-const markPaths = (): string => {
-  const runs = new Map<string, string>();
-  MARK.forEach((row, y) => {
-    for (const { 0: run, index: x } of row.matchAll(/([^.])\1*/g)) {
-      const width = run.length;
-      runs.set(run[0]!, `${runs.get(run[0]!) ?? ''}M${x} ${y}h${width}v1h-${width}z`);
-    }
-  });
-  return [...runs].map(([cell, d]) => `<path fill="${MARK_COLORS[cell]}" d="${d}"/>`).join('');
-};
-export const MARK_PATHS = markPaths();
+export const MARK_PATHS = bitmapPaths(MARK, MARK_COLORS);
 
 export function logoMark(className = 'logo-mark'): string {
   return `<svg class="${className}" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${MARK_PATHS}</svg>`;

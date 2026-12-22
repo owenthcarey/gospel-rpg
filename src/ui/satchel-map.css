@@ -310,12 +310,23 @@
   letter-spacing: 0.1em;
 }
 :root .journey-chart .journey-map {
-  width: 100%;
+  --journey-map-size: calc(var(--journey-map-units) * 1px);
+  /* The map is drawn in pixels: as wide as it says, or twice that where the chart has room,
+     and only reduced where the chart is narrower than the map. */
+  --journey-map-wide: min(
+    100% - 16px,
+    var(--journey-map-most) * var(--journey-map-size),
+    max(var(--journey-map-size), round(down, 100% - 16px, var(--journey-map-size)))
+  );
+  width: calc(100% - 16px);
+  width: var(--journey-map-wide);
   max-height: 530px;
-  margin: 0;
-  /* None at the foot, so the lake meets the legend. */
-  padding: 8px 8px 0;
+  /* None at the foot, so the lake meets the legend; whole pixels at the side. */
+  margin: 8px auto 0;
+  margin-left: round(down, (100% - var(--journey-map-wide)) / 2, 1px);
+  padding: 0;
   overflow: visible;
+  shape-rendering: crispEdges;
 }
 :root .journey-map-water {
   fill: #5d8ba3;
@@ -324,40 +335,39 @@
 :root .journey-map-shore {
   fill: none;
   stroke: #e0cf98;
-  stroke-width: 7;
+  stroke-width: 5;
 }
 :root .journey-map-waves path {
   fill: none;
   stroke: #9cc2d4;
-  stroke-width: 2;
+  stroke-width: 1;
 }
 :root .journey-map-sea {
   fill: #d9ecf4;
-  font: 700 17px var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 700 12px var(--font-sans);
   paint-order: stroke;
   stroke: #2f5468;
-  stroke-width: 3;
-  stroke-linejoin: round;
+  stroke-width: 2;
+  stroke-linejoin: miter;
 }
 :root .journey-map-route {
   fill: none;
   stroke: #6b5130;
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: square;
 }
 :root .journey-map-route.tracked {
   stroke: #774113;
-  stroke-width: 5;
+  stroke-width: 4;
 }
 :root .journey-map-marker {
   fill: #9b7d50;
   stroke: #4e351d;
-  stroke-width: 2;
+  stroke-width: 1;
 }
 :root .journey-map-place.unvisited .journey-map-marker {
   fill: #c5ae82;
-  stroke-dasharray: 5 3;
+  stroke-dasharray: 3 2;
 }
 :root .journey-map-place.here .journey-map-marker {
   fill: #dec265;
@@ -365,13 +375,11 @@
 :root .journey-map-current {
   fill: none;
   stroke: #3f3017;
-  stroke-width: 3;
-}
-:root .journey-map-glyph {
-  fill: none;
-  stroke: #382516;
   stroke-width: 2;
-  stroke-linejoin: miter;
+}
+/* A place not yet seen is only sketched in. */
+:root .journey-map-place.unvisited .journey-map-glyph {
+  opacity: 0.55;
 }
 :root .journey-map-number-back {
   fill: #44301c;
@@ -380,20 +388,20 @@
 }
 :root .journey-map-number {
   fill: #ffe599;
-  font: 700 18px var(--font-sans);
+  font: 700 12px var(--font-sans);
 }
-/* A name is drawn twice: first its halo, wide enough to part the route lines that pass
-   behind it, then its letters, so a second line's halo never cuts the first line's
+/* A name is drawn twice: first its halo, under its place's tile and wide enough to part the
+   route lines that pass behind it, then its letters, so a second line's halo never cuts the first line's
    descenders. */
 :root .journey-map-halo,
 :root .journey-map-label {
-  font: 700 18px var(--font-sans);
+  font: 700 12px var(--font-sans);
 }
 :root .journey-map-halo {
   fill: #c5ae82;
   stroke: #c5ae82;
-  stroke-width: 9;
-  stroke-linejoin: round;
+  stroke-width: 12;
+  stroke-linejoin: miter;
 }
 :root .journey-map-label {
   fill: #382516;
@@ -402,7 +410,7 @@
 :root .journey-map-place.afloat .journey-map-halo {
   fill: #2f5468;
   stroke: #2f5468;
-  stroke-width: 4;
+  stroke-width: 2;
 }
 :root .journey-map-place.afloat .journey-map-label {
   fill: #fff1c4;
@@ -595,8 +603,9 @@
     position: static;
   }
   :root .journey-chart .journey-map {
+    width: calc(100% - 8px);
     max-height: 380px;
-    padding: 4px 4px 0;
+    margin: 4px auto 0;
   }
   /* The numbers name the places here, so a name's halo goes with it: on the lake the halo is
      the name again in deep blue, and stood alone as small dark letters. */
@@ -604,14 +613,11 @@
   :root .journey-map-label {
     display: none;
   }
-  :root .journey-map-number {
-    font-size: 20px;
-  }
   :root .journey-map-badge {
     /* Leave room above 14px after the atlas viewBox scales to the phone. */
-    transform: scale(calc(var(--journey-map-units) / 420));
+    transform: scale(calc(var(--journey-map-units) / 254));
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: left bottom;
   }
   :root .journey-destination {
     padding: 12px;
@@ -625,16 +631,17 @@
 }
 @media (max-width: 379px) {
   :root .journey-map-badge {
-    transform: scale(calc(var(--journey-map-units) / 330));
+    transform: scale(calc(var(--journey-map-units) / 196));
   }
 }
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 700px) {
-  :root .journey-map-number {
-    font-size: 20px;
+  :root .journey-chart .journey-map {
+    width: calc(100% - 16px);
+    margin: 8px auto 0;
   }
   :root .journey-map-badge {
-    transform: scale(calc(var(--journey-map-units) / 460));
+    transform: scale(calc(var(--journey-map-units) / 332));
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: left bottom;
   }
 }

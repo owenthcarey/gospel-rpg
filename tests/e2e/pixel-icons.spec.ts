@@ -55,6 +55,48 @@ test('the maps’ symbols are drawn in whole cells', async ({ page }) => {
   await expect(cells('.large-map').first()).toHaveCSS('shape-rendering', /^crispedges$/i);
 });
 
+/**
+ * The journey map was a drawing shrunk or stretched to its chart: its 18px names came out at
+ * anything from 7 to 31px, and its thin houses soft beside the icons.
+ */
+test('the journey map is drawn at one or two whole pixels a unit', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A phone’s dense screen may shrink it.');
+  for (const save of ['v5-carrying-water', 'v10-way-home-complete']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ready(page, await saved(save));
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="map"]').click();
+    await page.locator('#overlay [data-action="journey-map"]').click();
+    for (const [width, height] of [
+      [1440, 900],
+      [1024, 768],
+      [900, 560],
+      [768, 1024],
+    ]) {
+      await page.setViewportSize({ width: width!, height: height! });
+      await expect
+        .poll(
+          () =>
+            page.locator('.journey-map').evaluate((map: SVGSVGElement) => {
+              const { a, e } = map.getScreenCTM()!;
+              const name = map.querySelector('.journey-map-label')!;
+              return {
+                whole: a === 1 || a === 2,
+                left: Math.round((e % 1) * 100) / 100,
+                letters: (parseFloat(getComputedStyle(name).fontSize) * a) % 6,
+              };
+            }),
+          { message: `${save} at ${width}` },
+        )
+        .toEqual({ whole: true, left: 0, letters: 0 });
+    }
+    await expect(page.locator('.journey-map-glyph').first()).toHaveCSS(
+      'shape-rendering',
+      /^crispedges$/i,
+    );
+  }
+});
+
 /** Each mark was a turned corner of a box or the browser's own triangle, soft on a 1× screen. */
 test('fold marks and the setting’s tick are marks of the pixel face', async ({ page }) => {
   await ready(page, await saved('v8-resting-place-unfinished'));

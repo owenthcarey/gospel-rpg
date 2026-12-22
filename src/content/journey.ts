@@ -1,6 +1,7 @@
 import type { ExplorationRegion } from '../game/campaign/types';
 import type { GameState } from '../game/types';
 import { regions } from './regions';
+/** Where each place lies on the journey map, in the pixels it is drawn at (`journeyMap`). */
 export const journeyPlaces: Record<
   ExplorationRegion,
   { destination: string; description: string; x: number; y: number }
@@ -8,63 +9,63 @@ export const journeyPlaces: Record<
   'galilee-water': {
     destination: 'lake-split-rock',
     description: 'Steer an ordinary boat between three landings, reeds and a rocky headland.',
-    x: 65,
-    y: 470,
+    x: 150,
+    y: 304,
   },
   'reed-landing': {
     destination: 'reed-shore',
     description: 'An open shore with reeds and a quiet resting place.',
-    x: 260,
-    y: 470,
+    x: 48,
+    y: 304,
   },
   'sheltered-cove': {
     destination: 'storm-viewpoint',
     description: 'An inward-facing landing, Dalia and Mark 4:35–41.',
-    x: 480,
-    y: 470,
+    x: 300,
+    y: 304,
   },
   capernaum: {
     destination: 'shore',
     // True from the first morning: nothing here that a later story has yet to leave behind.
     description: 'The village shore: the landing, the well and Miriam’s stall.',
-    x: 65,
-    y: 220,
+    x: 48,
+    y: 130,
   },
   'capernaum-lanes': {
     destination: 'water-point',
     description: 'The water point, courtyard and two ways to walk with Amos.',
-    x: 210,
-    y: 220,
+    x: 137,
+    y: 130,
   },
   'gathering-house': {
     destination: 'house-viewpoint',
     description: 'A place to witness and remember Mark 2:1–12.',
-    x: 210,
-    y: 70,
+    x: 137,
+    y: 40,
   },
   bakehouse: {
     destination: 'hannah',
     description: 'Hannah’s oven, mending cloth and a table for neighbors.',
-    x: 210,
-    y: 360,
+    x: 137,
+    y: 215,
   },
   'galilean-road': {
     destination: 'tamar',
     description: 'The spring, terraced paths and Tamar’s recollection.',
-    x: 375,
-    y: 220,
+    x: 227,
+    y: 130,
   },
   'roadside-farm': {
     destination: 'farm-landmark',
     description: 'A dry shelter, a split olive and company for the road.',
-    x: 375,
-    y: 70,
+    x: 227,
+    y: 40,
   },
   'nain-gate': {
     destination: 'nain-viewpoint',
     description: 'A gate, a quiet courtyard and Luke 7:11–17.',
-    x: 540,
-    y: 220,
+    x: 316,
+    y: 130,
   },
 };
 export function knownRegions(s: GameState): ExplorationRegion[] {

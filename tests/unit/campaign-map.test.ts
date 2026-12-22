@@ -4,6 +4,9 @@ import { parseSave } from '../../src/persistence/schema';
 import { neighborhoodMap } from '../../src/ui/views/campaign';
 import * as region from '../../src/content/region';
 import { journeyMap } from '../../src/ui/views/journey';
+import { journeyPlaces } from '../../src/content/journey';
+import { placeMarkColors, placeMarkRows } from '../../src/ui/place-marks';
+import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { regions } from '../../src/content/regions';
 import { objectiveTarget, transition } from '../../src/game/quest';
 import { trackedChapter } from '../../src/content/campaign/chapters';
@@ -208,5 +211,81 @@ describe('Journey map respects the tracked story completion boundary', () => {
       regions['sheltered-cove'].title,
     ]);
     expect(html.match(/ afloat"/g)).toHaveLength(3);
+  });
+
+  /**
+   * The crossing's way to the cove ran along its way to the reeds, so the cove seemed to lie
+   * beyond them, and where only one landing had been seen its solid line hid the other's dashes.
+   */
+  it('draws no way over another, or over a place it does not lead to', () => {
+    const html = journeyMap(fixture('v10-way-home-complete.json'));
+    const ways = [...html.matchAll(/class="journey-map-route [^"]*" d="([^"]+)"/g)].map(([, d]) => {
+      let x = 0,
+        y = 0;
+      const corners = [...d!.matchAll(/([MLHV])([\d.-]+)(?: ([\d.-]+))?/g)].map(([, to, a, b]) => {
+        if (to === 'V') y = +a!;
+        else {
+          x = +a!;
+          if (to !== 'H') y = +b!;
+        }
+        return { x, y };
+      });
+      // Every pixel along it, for these run only along rows and columns.
+      const points = new Set<string>();
+      corners.slice(1).forEach((end, i) => {
+        const start = corners[i]!;
+        expect(start.x === end.x || start.y === end.y, d).toBe(true);
+        const steps = Math.abs(end.x - start.x) + Math.abs(end.y - start.y);
+        for (let k = 0; k <= steps; k++)
+          points.add(
+            `${start.x + Math.sign(end.x - start.x) * k},${start.y + Math.sign(end.y - start.y) * k}`,
+          );
+      });
+      return { points, ends: [corners[0]!, corners.at(-1)!].map((p) => `${p.x},${p.y}`) };
+    });
+    const middles = Object.values(journeyPlaces).map((p) => `${p.x},${p.y}`);
+    expect(ways.length).toBeGreaterThan(8);
+    ways.forEach((way, i) => {
+      for (const middle of middles)
+        expect(way.points.has(middle), `${way.ends.join(' to ')} over ${middle}`).toBe(
+          way.ends.includes(middle),
+        );
+      for (const other of ways.slice(i + 1)) {
+        const shared = [...way.points].filter((p) => other.points.has(p) && !middles.includes(p));
+        expect(shared, `${way.ends.join(' to ')} along ${other.ends.join(' to ')}`).toEqual([]);
+      }
+    });
+  });
+
+  it('gives each place a drawing of its own, sixteen cells a side', () => {
+    const drawn = Object.keys(journeyPlaces).map((id) => {
+      const rows = placeMarkRows(id as ExplorationRegion);
+      expect(rows, id).toHaveLength(16);
+      for (const row of rows) {
+        expect(row, id).toHaveLength(16);
+        for (const cell of row) if (cell !== '.') expect(placeMarkColors, id).toHaveProperty(cell);
+      }
+      return rows.join();
+    });
+    expect(new Set(drawn).size).toBe(drawn.length);
+  });
+
+  it('fits its chart at one pixel a unit, or two while few places are known', () => {
+    for (const [save, most, wide, high] of [
+      ['v1-arrival', 2, 180, 265],
+      ['v5-carrying-water', 2, 182, 265],
+      ['v10-way-home-complete', 1, 364, 380],
+    ] as const) {
+      const html = journeyMap(fixture(`${save}.json`));
+      expect(html, save).toContain(`--journey-map-most:${most}"`);
+      const box = html
+        .match(/class="journey-map"[^>]*viewBox="([^"]+)"/)![1]!
+        .split(' ')
+        .map(Number);
+      // Whole numbers all, so every cell of its drawings lies on whole pixels.
+      for (const n of box) expect(Number.isInteger(n), save).toBe(true);
+      expect(box[2], save).toBeLessThanOrEqual(wide);
+      expect(box[3], save).toBeLessThanOrEqual(high);
+    }
   });
 });

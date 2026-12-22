@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journey map is drawn in pixels, each place its own mark · 2026-12-22
+
+**Before:** the map was a drawing shrunk or stretched to its chart. Its names came out at anything from 7 to 31px, 12.9px on a common desktop, soft beside the lettering around them. Seven of the ten places were the same thin house, "10" overran its badge, and the boat's way to the cove ran along its way to the reeds, so the cove seemed to lie beyond them and a solid line hid a dashed one.
+
+**After:** the map is laid out in pixels and shown at one or two a unit, reduced only where a chart is narrower than it. Its names are 12 or 24px. Each place has its own bitmap of 16 × 16 cells (`src/ui/place-marks.ts`), only sketched in until it is visited. The crossing lies between its two landings. On a phone the numbers grow away from the drawings instead of over them. `src/ui/bitmap.ts` holds what the icons, the logo's mark and these share.
+
+**Seen:** charts with every place open at 1440 × 900, 768 × 1024, 390 × 844 and 320 × 568, with four places at 1440 and 390, and a new journey's one place at 1440.
+
+**Test:** `campaign-map.test.ts` holds that no way runs over another or over a place it does not lead to, and that the map fits its chart in whole numbers; `pixel-icons.spec.ts` measures the scale at four window sizes. Both fail on the old map.
+
 ## The branch on the road's stones points west · 2026-12-22
 
 **Before:** the clues of A way remembered say a carved branch points west, to the farm. The game's loader turns a model's x about, so in the world both branches pointed east, and the dark stone stood between the traveler and its own spring. The close inspection was a flat vector drawing of another shape than either stone, captioned "Readable description below".
