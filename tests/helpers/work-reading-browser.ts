@@ -41,8 +41,8 @@ async function workPosition(page: Page) {
       toast: rect(toast),
       toolbar: rect(toolbar),
       toastVisible: !toast.hidden,
+      canvas: { top: c.top, bottom: c.bottom },
       world,
-      worldMidpoint: (world.top + world.bottom) / 2,
       viewport: { width: innerWidth, height: innerHeight },
       pageOverflow: document.documentElement.scrollWidth - innerWidth,
       horizontalOverflow: body.scrollWidth - body.clientWidth,
@@ -64,6 +64,32 @@ async function workPosition(page: Page) {
         })),
     };
   });
+}
+
+/** Where the target's yellow ring is drawn between two heights of the window. */
+async function targetRing(page: Page, top: number, bottom: number) {
+  const width = page.viewportSize()!.width;
+  const clip = { x: 0, y: Math.ceil(top), width, height: Math.floor(bottom - Math.ceil(top)) };
+  const image = (await page.screenshot({ clip, scale: 'css' })).toString('base64');
+  return page.evaluate(
+    async ({ data, offset }) => {
+      const picture = new Image();
+      picture.src = `data:image/png;base64,${data}`;
+      await picture.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = picture.width;
+      canvas.height = picture.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(picture, 0, 0);
+      const { data: pixels } = context.getImageData(0, 0, picture.width, picture.height);
+      const rows: number[] = [];
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i]! > 215 && pixels[i + 1]! > 195 && pixels[i + 2]! < 150)
+          rows.push(offset + Math.floor(i / 4 / picture.width));
+      return { pixels: rows.length, top: Math.min(...rows), bottom: Math.max(...rows) };
+    },
+    { data: image, offset: clip.y },
+  );
 }
 
 export async function narrowWorkReading(page: Page, info: TestInfo) {
@@ -126,10 +152,13 @@ export async function narrowWorkReading(page: Page, info: TestInfo) {
     expect(position.supplies.right).toBeLessThanOrEqual(position.reading.right);
     expect(position.toastVisible).toBe(true);
     expect(position.toast.bottom).toBeLessThanOrEqual(position.panel.top);
-    // Low-quality buffers quantize the camera viewport to whole render pixels.
-    expect(position.world.bottom).toBeLessThanOrEqual(position.panel.top + 2);
-    expect(position.worldMidpoint).toBeGreaterThan(position.toolbar.bottom);
-    expect(position.worldMidpoint).toBeLessThan(position.toast.top);
+    // The world runs on behind the panel; the work itself stands whole above the notice.
+    expect(position.world.top).toBeCloseTo(position.canvas.top, 0);
+    expect(position.world.bottom).toBeCloseTo(position.canvas.bottom, 0);
+    const ring = await targetRing(page, position.toolbar.bottom, position.toast.top);
+    expect(ring.pixels).toBeGreaterThan(20);
+    expect(ring.top).toBeGreaterThan(position.toolbar.bottom + 2);
+    expect(ring.bottom).toBeLessThan(position.toast.top - 2);
     for (const control of position.controls) {
       if (control.action === 'close') expect(control.cssHeight).toBeGreaterThanOrEqual(44);
       else expect(control.minHeight).toBeGreaterThanOrEqual(44);
