@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story's own page is set like the rest of the journal · 2026-12-21
+
+- **Before:** the page for "Company on the road" was set at 16 and 13.6px in every window, blurred
+  on a desktop, with its first sentence against the heading. The village page's small heading was
+  9px on a phone; the replays' note and an empty list of stories were 16px in low windows. The
+  numbers of the road and of the replays stood part of a pixel off, which smeared their stops away.
+- **After:** they read at the cards' 12px, or 18 at the larger reading size, with 6px under the
+  companion's heading. Both numbered lists indent by whole pixels.
+- **Seen:** three saves swept through every journal tab, twelve pages each, at three desktop and two
+  phone sizes and both reading sizes: nothing is left between sizes. Looked at the companion's page
+  at 1440×900 and on a phone, and at both lists' numbers four times enlarged on a desktop. A phone's
+  fractional screen pixels can still put a number between two of them.
+- **Test:** `tests/e2e/type-sizes.spec.ts` "a story’s own page is set at the face’s sizes, its
+  numbers on whole pixels", on both projects. It failed on the old styles, and on a desktop with
+  only the replays' old spacing put back.
+
 ## Narrow and low windows draw the pixel face whole · 2026-12-21
 
 - **Before:** under 700px a desktop window took a phone's 16 and 20px headings and objective, which

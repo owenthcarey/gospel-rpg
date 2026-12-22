@@ -93,8 +93,16 @@
 }
 /* The road's and the lake's clues, as the journal reviews them, set no size of their own and
    took the page's 16px, which the pixel face blurs: they read in the cards' body print too, as
-   does the step of the story they belong to. */
+   does the step of the story they belong to. So do a companion's road and what the replays and an
+   empty list of stories say of themselves. */
 :root .campaign-stories > article > p,
+:root .company-overview > p,
+:root .company-route li,
+:root .company-route li span,
+:root .journey-companion > p,
+:root .replay-library section > p,
+:root .story-register > .connection-empty,
+:root .panel-body > .source-link,
 :root .road-evidence p,
 :root .crossing-evidence p,
 :root .crossing-hints summary {
@@ -441,6 +449,12 @@
 :root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
 :root[data-text-size='large'] .panel-body p.guide-lead,
+:root[data-text-size='large'] .company-overview > p,
+:root[data-text-size='large'] .company-route li,
+:root[data-text-size='large'] .company-route li span,
+:root[data-text-size='large'] .journey-companion > p,
+:root[data-text-size='large'] .replay-library section > p:not(.eyebrow),
+:root[data-text-size='large'] .story-register > .connection-empty,
 :root[data-text-size='large'] .road-evidence p,
 :root[data-text-size='large'] .crossing-evidence p,
 :root[data-text-size='large'] .crossing-hints summary,

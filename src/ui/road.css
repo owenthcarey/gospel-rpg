@@ -100,18 +100,20 @@
   background: rgba(255, 252, 243, 0.6);
   line-height: 1.65;
 }
+.panel .company-overview > h3 + p {
+  margin-top: 6px;
+}
+/* Whole pixels, so each number and its stop start on the pixel face's own grid. */
 .company-route {
-  padding-left: 1.4rem;
+  padding-left: 24px;
 }
 .company-route li {
-  margin: 1rem 0;
-  padding-left: 0.4rem;
+  margin: 16px 0;
+  padding-left: 6px;
 }
 .company-route li span {
   display: block;
-  margin-top: 0.3rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  margin-top: 5px;
 }
 .company-route .done {
   color: var(--muted);
@@ -119,7 +121,7 @@
 .company-route .current {
   color: var(--accent);
   border-left: 3px solid var(--gold-500);
-  padding-left: 0.65rem;
+  padding-left: 10px;
 }
 .map-tabs {
   display: flex;

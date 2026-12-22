@@ -494,3 +494,50 @@ test('a phone’s small print keeps to sizes its face draws', async ({ page }, i
   await expect(page.locator('.action-scroll-cue')).toBeVisible();
   expect(await offGrid(page, true), 'held wide').toEqual([]);
 });
+
+/**
+ * A companion's road was set at 16 and 13.6px at every size, the village's small heading at 9 on a
+ * phone, and the replays' note and an empty list of stories at 16. The numbers of the road and of
+ * the replays stood part of a pixel off, which smeared their stops away.
+ */
+test('a story’s own page is set at the face’s sizes, its numbers on whole pixels', async ({
+  page,
+}, info) => {
+  const phone = info.project.name === 'mobile-chromium';
+  if (!phone) await page.setViewportSize({ width: 900, height: 560 });
+  await open(page, 'v7-companion-waiting');
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const stories = page.locator('.journal-categories [data-value="stories"]');
+  const offPixel = (list: string) =>
+    page.locator(`${list} li`).evaluateAll((items) =>
+      Math.max(
+        ...items.map((item) => {
+          const { left } = item.getBoundingClientRect();
+          return Math.abs(left - Math.round(left));
+        }),
+      ),
+    );
+  await stories.click();
+  await page.locator('#overlay [data-action="open-story"][data-value="company"]').first().click();
+  await expect(page.locator('.company-route li').first()).toBeVisible();
+  expect(await offGrid(page, phone), 'company').toEqual([]);
+  const gap = await page.locator('.company-overview').evaluate((overview) => {
+    const [heading, words] = [...overview.children].map((child) => child.getBoundingClientRect());
+    return words!.top - heading!.bottom;
+  });
+  expect(gap, 'room under the companion’s heading').toBeGreaterThanOrEqual(4);
+  if (!phone)
+    await expect
+      .poll(() => offPixel('.company-route'), { message: 'road numbers', timeout: 3000 })
+      .toBeLessThan(0.05);
+  await page.locator('[data-journal-filter]').selectOption('village');
+  await expect(page.locator('.village-summary-heading')).toBeVisible();
+  expect(await offGrid(page, phone), 'village').toEqual([]);
+  await page.locator('#overlay [data-action="replay-library"]').first().click();
+  await expect(page.locator('.replay-library section').first()).toBeVisible();
+  expect(await offGrid(page, phone), 'replays').toEqual([]);
+  if (!phone && (await page.locator('.replay-library li').count()))
+    await expect
+      .poll(() => offPixel('.replay-library'), { message: 'replay numbers', timeout: 3000 })
+      .toBeLessThan(0.05);
+});
