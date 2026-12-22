@@ -410,6 +410,22 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is within reach keeps below the story card in a middling window · 2026-12-21
+
+- **Before:** in windows from 701 to 1000px wide the list of what is within reach stood at its whole
+  height. At 800×600 by the working landing it lay 82px over the story card and covered "Show
+  steps". When a notice squeezed the card, the list also grew into the room the card had given up,
+  and the card was left a sliver until the notice went.
+- **After:** the list takes the room beneath the card, as it already did on phones, and scrolls on
+  the windows' own bar. A squeezed card is measured at the height it goes back to, on phones as
+  well, so the list keeps one height as notices come and go.
+- **Seen:** found by random play (seed 778), then recorded frame by frame: the overlap lasted over a
+  second at a time. Measured at seven window sizes and both reading sizes with no overlap left, and
+  looked at 800×600 and 900×560. An earlier report of the walking notice over the card at 900×560
+  (seed 773) did not come back in about 2,900 frames.
+- **Test:** `tests/e2e/nearby-actions.spec.ts` "in a middling window what is within reach stays below
+  the story card". It failed on the old code, and again with only the styles changed.
+
 ## A work's inspection is crisp in every window, with room about it · 2026-12-21
 
 - **Before:** the inspections of the spring channel, the resting places and the working landing took

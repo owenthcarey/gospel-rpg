@@ -1567,7 +1567,9 @@ export class Interface {
    * What is within reach keeps below a closed story card. An opened card gives way to the
    * column at the foot, but a closed one is short by design and keeps its lines; on a phone a
    * long objective left it tall, and a full tray rose over its last row. The tray takes the
-   * room left beneath the card and scrolls, as it already does past its own cap.
+   * room left beneath the card and scrolls, as it already does past its own cap. A card that a
+   * notice has squeezed is measured at the height it goes back to, or the tray would take the
+   * room it gave up, hold the notice high and leave the card a sliver.
    */
   private fitTray(): void {
     const tray = this.root.querySelector<HTMLElement>('#action-tray');
@@ -1581,8 +1583,13 @@ export class Interface {
     ) {
       const card = this.quest.getBoundingClientRect(),
         rect = tray.getBoundingClientRect();
+      const squeezed = this.root.style.getPropertyValue('--quest-notice-max-height') !== '';
+      const whole = this.quest.scrollHeight + this.quest.offsetHeight - this.quest.clientHeight;
+      const bottom = squeezed
+        ? Math.max(card.bottom, card.top + Math.min(whole, this.root.clientHeight / 2))
+        : card.bottom;
       if (card.left < rect.right && card.right > rect.left && card.bottom < rect.bottom)
-        room = Math.max(64, Math.floor(rect.bottom - card.bottom - 8)) + 'px';
+        room = Math.max(64, Math.floor(rect.bottom - bottom - 8)) + 'px';
     }
     if (tray.style.getPropertyValue('--tray-room') !== room) {
       if (room) tray.style.setProperty('--tray-room', room);

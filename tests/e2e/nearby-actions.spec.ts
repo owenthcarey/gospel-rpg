@@ -378,3 +378,52 @@ test('on a sideways phone names keep clear of the list above a saved route', asy
   });
   expect((await spare.jsonValue())!.width).toBeLessThanOrEqual(8);
 });
+
+/**
+ * Between a phone and the classic frame the list stood at its whole height over the story card's
+ * "Show steps". Under a notice, which squeezes the card, it also grew into the room the card had
+ * given up, and left the card a sliver.
+ */
+test('in a middling window what is within reach stays below the story card', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'Desktop window sizes');
+  await page.setViewportSize({ width: 800, height: 600 });
+  await ready(
+    page,
+    parseSave(JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  await settled(page);
+  await page
+    .locator('.world-label[data-value="harbor-entrance"]')
+    .evaluate((label: HTMLElement) => label.click());
+  await expect(page.locator('#overlay .work-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const tray = page.locator('#action-tray');
+  const card = page.locator('.quest-card');
+  await expect(tray).toBeVisible();
+  const boxes = async () => ({
+    tray: (await tray.boundingBox())!,
+    card: (await card.boundingBox())!,
+  });
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+  await expect
+    .poll(async () => {
+      const { tray, card } = await boxes();
+      return Math.round(tray.y - (card.y + card.height));
+    })
+    .toBeGreaterThanOrEqual(4);
+  const last = tray.locator('button').last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  await page.locator('[data-action="save-slot"]').first().click();
+  await page.locator('#overlay [data-action="close"]').first().click();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect
+    .poll(async () => (await boxes()).card.height, { message: 'the card under a notice' })
+    .toBeGreaterThan(80);
+  await expect(page.locator('#toast')).toBeVisible();
+});

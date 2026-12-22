@@ -241,6 +241,29 @@
   border-left: 3px solid var(--gold-500);
   line-height: 1.6;
 }
+/* Between a phone and the classic frame the list stood at its whole height, over the story card's
+   last row. It keeps to the room beneath the card there too, and scrolls on the windows' own bar,
+   so a list cut at an action's edge still shows that it goes on. */
+@media (min-width: 701px) and (min-height: 541px) and (max-width: 1000px) {
+  .action-tray {
+    max-height: var(--tray-room, none);
+    overflow-y: auto;
+  }
+  .action-tray::-webkit-scrollbar {
+    width: 12px;
+  }
+  .action-tray::-webkit-scrollbar-track {
+    background: #a99066;
+    box-shadow: inset 1px 0 #755b38;
+  }
+  .action-tray::-webkit-scrollbar-thumb {
+    background: #584027;
+    border: 2px solid #a99066;
+    box-shadow:
+      inset 1px 1px #ad8b56,
+      inset -1px -1px #3d2c1b;
+  }
+}
 @media (max-width: 700px) {
   .action-tray {
     width: min(360px, calc(100vw - 145px));
