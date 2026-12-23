@@ -716,6 +716,8 @@ kbd {
   overflow: clip;
 }
 .world-label {
+  /* Two fingers on the names are the camera's, as on the world under them. */
+  touch-action: none;
   position: absolute;
   left: 0;
   top: 0;

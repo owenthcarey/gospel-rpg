@@ -66,6 +66,7 @@ import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
 import type { ActionMotion } from './content/campaign/actions';
 import { GameRuntime } from './scene/runtime';
+import { bindThroughNames } from './scene/through-names';
 import { SCENE_IDS } from './game/episode/types';
 import { Interface } from './ui/interface';
 import { focusLost } from './ui/focus';
@@ -1416,6 +1417,7 @@ async function boot(): Promise<void> {
       ui.frame(position, labels, heading, nearest, destination, walkTarget, head);
     },
   });
+  bindThroughNames(document.querySelector<HTMLElement>('#world-labels')!, canvas);
   world.engine.onContextLostObservable.add(() => {
     graphicsLost = true;
     ui.setGraphicsPaused(true);

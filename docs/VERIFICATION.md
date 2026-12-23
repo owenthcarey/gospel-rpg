@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The camera answers through a name · 2026-12-23
+
+**Before:** The names over people and places took the camera's input for themselves. With the pointer on a name the wheel did not zoom and a drag of the middle button did not turn. On a phone two fingers did nothing if either had landed on a name.
+
+**After:** The wheel, a trackpad pinch, a middle drag and two fingers all go through a name to the world under it. One finger or a click still presses the name.
+
+**Seen:** Measured by how far apart Simon's and Miriam's names stand. Three turns of the wheel on Simon's name changed it from 392.5px to 392.5px before and to 479.7px after. A pinch with one finger on a name went from no change to the same change as on open ground. A pinch on a real trackpad or phone was not tried.
+
+**Test:** `through-names.spec.ts` turns the wheel, drags and pinches on Simon's name, and checks that no window opens. Both tests fail on the old code.
+
 ## Conversations keep room, and notices keep to their place · 2026-12-23
 
 **Before:** In conversations, Eliab's "Show a more specific hint" stood against the hint above it, Tamar's evidence against its heading, and Joel's observations against their introduction. On a phone a notice in a conversation covered the lower part of "More below". With a piece of work open on a small phone, the answer to a gesture lay across the feet of the Yes and No emotes.
