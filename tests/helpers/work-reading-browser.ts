@@ -86,13 +86,14 @@ async function targetRing(page: Page, top: number, bottom: number) {
       for (let i = 0; i < pixels.length; i += 4)
         if (pixels[i]! > 215 && pixels[i + 1]! > 195 && pixels[i + 2]! < 150)
           rows.push(offset + Math.floor(i / 4 / picture.width));
-      // The ring crosses every row from its top to its foot; a pale thing further down, such as
-      // the lid of a hive at the notice's edge, is not a part of it.
+      // The ring is some twenty rows tall, and a software renderer draws a few at its sides too
+      // dim to count; a pale thing well below it, such as the lid of a hive at the notice's edge,
+      // is not a part of it.
       const drawn = [...new Set(rows)].sort((a, b) => a - b);
       const runs: number[][] = [];
       for (const row of drawn) {
         const run = runs.at(-1);
-        if (run && row - run.at(-1)! <= 3) run.push(row);
+        if (run && row - run.at(-1)! <= 12) run.push(row);
         else runs.push([row]);
       }
       const ring = runs.sort((a, b) => b.length - a.length)[0] ?? [];
