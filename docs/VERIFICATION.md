@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The Yes emote shows a nod · 2026-12-23
+
+**Before:** The arrows beside the head in the Yes emote's picture stood one row apart. Their outlines filled that row, so they read as a small yellow ring.
+
+**After:** They are two solid arrowheads, up and down, with clear space between. The No emote's arrows are drawn to match.
+
+**Seen:** Both pictures in the emotes panel on a desktop, enlarged.
+
+**Test:** `pixel-icons.test.ts` checks that each pair of arrows is two marks at least two cells apart. It fails on the old drawing.
+
 ## Links within reach carry no stray line · 2026-12-23
 
 **Before:** On a desktop each "More actions at…" link in the list of what is within reach had a dark line beneath it. It was the shadow of an underline that is transparent until the link is pointed at. The links also began 3px in from the list's heading and its buttons.
