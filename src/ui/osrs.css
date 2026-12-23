@@ -1308,6 +1308,10 @@
 :root #ui .quest-card h1 {
   line-height: round(1.2223em, 1px);
 }
+/* Large reading's title kept a phone's 16px, over an objective of 18. */
+:root[data-text-size='large'] #ui .quest-card h1 {
+  font-size: 18px;
+}
 :root #ui .quest-eyebrow {
   line-height: 1.3334;
 }
@@ -2748,7 +2752,8 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(780px, calc(100vw - 48px));
-    max-height: min(52dvh, 460px);
+    --speech-height: min(52dvh, 460px);
+    max-height: var(--speech-height);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
@@ -2809,7 +2814,7 @@
      fold. Drawn at one to one, in a window a little taller, it is seen whole under the words.
      Large text keeps the larger letters. */
   :root #ui .conversation-overlay .conversation-context:has(.harbor-plan) {
-    max-height: min(60dvh, 480px);
+    --speech-height: min(60dvh, 480px);
   }
   :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan {
     margin-top: 6px;
@@ -2830,6 +2835,12 @@
     font-size: 24px;
     line-height: 1.25;
   }
+  /* The speaker's name is as tall as the speech beneath it, at the larger reading size too. */
+  :root[data-text-size='large'] #ui .dialogue-overlay .dialogue-box h2,
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-box h2,
+  :root[data-text-size='large'] #ui .conversation-context > .panel-header h2 {
+    font-size: 24px;
+  }
   /* A notice raised by an answer has its own row under the speech, beside the chathead,
      rather than an unplanned row under it that squeezes the speech away. */
   :root #ui .conversation-context > #toast {
@@ -2841,7 +2852,7 @@
      room once it has left. */
   :root #ui .conversation-overlay .conversation-context:has(> #toast:not([hidden])),
   :root #ui .conversation-overlay .conversation-context.notice-room {
-    max-height: min(52dvh + 28px, 488px);
+    max-height: calc(var(--speech-height) + 28px);
   }
   /* There it is written on the parchment in the dialogue's red, as the classic chatbox
      writes a quest's news, rather than a dark slate laid over the page. */
@@ -3762,11 +3773,28 @@
   pointer-events: none;
 }
 /* What follows the answers comes into sight only once they have left the foot, so it stands over
-   that cover, which shaved the tops off Joel's source line and a homecoming's note. The answers
-   themselves can follow an empty set of their own, and stay pinned. */
-:root #ui .conversation-context > .panel-body > .context-actions ~ :not(.context-actions),
-:root #ui .conversation-context > .panel-body > * > .context-actions ~ :not(.context-actions),
-:root #ui .conversation-context > .panel-body > :has(> .context-actions) ~ :not(.context-actions) {
+   that cover, which shaved the tops off Joel's source line and a homecoming's note. An empty set
+   does not count: the answers themselves can follow one, and stay pinned, and so can Ruth's note,
+   which showed beneath her answer as it scrolled behind. */
+:root
+  #ui
+  .conversation-context
+  > .panel-body
+  > .context-actions:not(:empty)
+  ~ :not(.context-actions),
+:root
+  #ui
+  .conversation-context
+  > .panel-body
+  > *
+  > .context-actions:not(:empty)
+  ~ :not(.context-actions),
+:root
+  #ui
+  .conversation-context
+  > .panel-body
+  > :has(> .context-actions:not(:empty))
+  ~ :not(.context-actions) {
   position: relative;
   z-index: 2;
 }

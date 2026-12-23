@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { completedJourney } from '../helpers/connection';
-import { dismiss, library, ready, settled } from '../helpers/connection-browser';
+import { dismiss, library, ready, settled, visit } from '../helpers/connection-browser';
 
 /**
  * The journal set its cards in the 12px body face, but the overview's remembered-story notice,
@@ -921,4 +921,69 @@ test('the title card’s recap is set with the card’s other copy', async ({ pa
   expect(await fractional(page)).toEqual([]);
   await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
   expect(await sizes(page, lines)).toEqual(['18px']);
+});
+
+/** At the larger reading size the speech grew to 24px under a name left at 18. */
+test('a speaker’s name is never smaller than the speech', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings' }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  const save = readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  for (const [person, speech] of [
+    ['ezra', '.dialogue-text'],
+    ['eliab', '.panel-lead'],
+  ] as const) {
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await visit(page, person);
+    const [name] = await sizes(page, '#overlay h2');
+    const [words] = await sizes(page, `#overlay ${speech}`);
+    expect(parseFloat(name!), person).toBeGreaterThanOrEqual(parseFloat(words!));
+  }
+});
+
+/** At the larger reading size a phone's story card set its title at 16px over an 18px objective. */
+test('a story card’s title is never smaller than its objective', async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  const save = readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  for (const size of ['standard', 'large']) {
+    await page.locator('.toolbar [data-action="settings"]').click();
+    await page.locator('[data-setting="textSize"]').selectOption(size);
+    await dismiss(page);
+    const [title] = await sizes(page, '.quest-card h1');
+    const [objective] = await sizes(page, '.quest-card .current-objective');
+    expect(parseFloat(title!), size).toBeGreaterThanOrEqual(parseFloat(objective!));
+  }
+});
+
+/** On a phone one of the recap's headings shrank with the prose; large, all of them stood under it. */
+test('the recap’s headings share one size, never smaller than the words they head', async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  for (const size of ['standard', 'large']) {
+    await page.locator('.toolbar [data-action="settings"]').click();
+    await page.locator('[data-setting="textSize"]').selectOption(size);
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="journal"]').click();
+    await page.locator('.journey-tools [data-action="recap"]').click();
+    const sizes = await page.locator('.journey-recap').evaluate((recap) => {
+      const px = (node: Element) => parseFloat(getComputedStyle(node).fontSize);
+      return {
+        headings: [...recap.querySelectorAll('.recap-memory, h4')].map(px),
+        prose: px(recap.querySelector('.recap-memory + p')!),
+      };
+    });
+    expect(sizes.headings.length).toBeGreaterThan(2);
+    expect(new Set(sizes.headings).size, `${size}: ${sizes.headings}`).toBe(1);
+    expect(sizes.headings[0], size).toBeGreaterThanOrEqual(sizes.prose);
+    await dismiss(page);
+  }
 });

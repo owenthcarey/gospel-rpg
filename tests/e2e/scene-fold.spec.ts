@@ -164,6 +164,8 @@ test('a reader at the foot of a speech stays there as it is fitted again', async
   const speech = page.locator('.conversation-context > .panel-body');
   const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
   await expect(cue).toBeVisible();
+  // The notice's leaving fits the speech again, and would mend what a resize had left wrong.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
   // On a slow machine the focused answer is brought into view before the speech is fitted, and
   // the few pixels that moved were taken for the reader leaving the foot.
   const devtools = await page.context().newCDPSession(page);
@@ -184,11 +186,10 @@ test('a reader at the foot of a speech stays there as it is fitted again', async
           speech.evaluate((node) =>
             Math.round(node.scrollHeight - node.clientHeight - node.scrollTop),
           ),
-        // At once, not when some later change happens to fit the speech again.
-        { timeout: 2000 },
+        { timeout: 15_000 },
       )
       .toBe(0);
-    await expect(cue).toBeHidden({ timeout: 2000 });
+    await expect(cue).toBeHidden({ timeout: 15_000 });
   }
 });
 

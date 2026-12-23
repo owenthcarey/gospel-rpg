@@ -146,6 +146,23 @@
 .journey-recap > p + p {
   margin-top: 10px;
 }
+/* What you last remembered heads its own words, as "Unfinished stories" does. A phone sets the
+   prose smaller, and took this heading for a line of it. */
+:root .panel .journey-recap > .recap-memory {
+  font-size: 18px;
+  line-height: 1.3334;
+}
+/* Large reading sets the recap at 24px on a wide window, and its headings stood smaller than the
+   words beneath them. A phone keeps both at 18. */
+@media (min-width: 641px) {
+  :root[data-text-size='large'] .panel .journey-recap > .recap-memory,
+  :root[data-text-size='large'] .panel .journey-recap h4 {
+    font-size: 24px;
+  }
+}
+.journey-recap > .recap-memory + p {
+  margin-top: 6px;
+}
 .journey-recap > :is(p, ul) + .secondary-button,
 .journey-recap > ul + p {
   margin-top: 12px;

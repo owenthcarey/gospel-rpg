@@ -56,6 +56,7 @@
     display: none !important;
   }
   /* A row that held nothing but buttons leaves no empty frame behind. */
+  :root:root #ui .journal-controls,
   :root:root #ui :is(nav, div, span, p, footer):has(> button):not(:has(> :not(button, kbd))) {
     display: none !important;
   }

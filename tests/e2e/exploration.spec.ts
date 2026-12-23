@@ -102,6 +102,10 @@ test('journal categories and story filters keep keyboard focus without taking la
     await expect(category).toHaveAttribute('aria-pressed', 'true');
     await expect(category).toBeFocused();
   }
+  for (const name of ['Journey recap', 'Replay Gospel scenes']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   const filter = page.getByRole('combobox', { name: 'Filter journal by story' });
   await expect(filter).toBeFocused();
@@ -110,10 +114,10 @@ test('journal categories and story filters keep keyboard focus without taking la
   await expect(filter).toBeFocused();
   await filter.selectOption('all');
   await expect(filter).toBeFocused();
-  for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+Tab');
+  for (let step = 0; step < 6; step++) await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(categories.getByRole('button', { name: 'Stories', exact: true })).toBeFocused();
-  for (let step = 0; step < 4; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 6; step++) await page.keyboard.press('Tab');
   await expect(filter).toBeFocused();
   await filter.selectOption('main');
   await expect(filter).toHaveValue('main');

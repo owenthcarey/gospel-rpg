@@ -61,6 +61,8 @@ export async function trackingAtReadingBoundary(
   browserName: string,
   info: TestInfo,
 ) {
+  // Low enough that the row waits below the fold until the page is scrolled.
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 600 });
   const journey = await storyRegister(page, isMobile);
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   await page.locator('[data-journal-filter]').focus();

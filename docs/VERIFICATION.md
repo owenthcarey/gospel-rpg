@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Headings keep pace with their words · 2026-12-23
+
+**Before:** At the larger reading size, several headings were smaller than the text beneath them. A phone's story card had a 16px title over an 18px objective. On a desktop, a speaker's name stayed at 18px over 24px speech, and so did the journey recap's headings over its prose. At the normal size on a phone, "Last remembered" shrank to 12px while "Unfinished stories" stayed at 18. Eliab's window lost its extra height whenever a notice had been in it, and cut 22px off his plan of the landing; the hosted run caught that. Ruth's note showed in the strip beneath her pinned answer. The journal's new row of controls would have printed as an empty frame.
+
+**After:** Each heading is at least as large as what it heads. A notice's row is added to whatever height a window has. Ruth's note passes behind the strip. The row of controls does not print.
+
+**Seen:** A sweep at the larger size compared each heading with the first text after it, in the journal's tabs and story pages, the recap, the scene library, the other toolbar windows and eleven conversations. It reported the faults above and, on the windows run again since, nothing else. Miriam's and Hannah's later talks did not open in that sweep and were not measured.
+
+**Test:** `type-sizes.spec.ts` covers the card, the speakers and the recap; `pixel-icons.spec.ts`, `presence.spec.ts` and `print.spec.ts` cover the rest. The new tests were seen to fail on the old styles. The test for a reader at the foot of a speech allows a slow machine more time, and still fails without its fix.
+
 ## The journal's controls share one line · 2026-12-23
 
 **Before:** In the journal, the story filter stood on a line of its own above "Journey recap" and "Replay Gospel scenes". Those two buttons moved down whenever Stories or Memories was opened, by 125px on a desktop. On a phone held wide the controls filled the window, and Memories opened with no memory in sight.

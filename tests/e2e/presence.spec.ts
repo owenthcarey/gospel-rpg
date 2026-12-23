@@ -631,6 +631,8 @@ test('what follows a neighbor’s answers stands clear of them and over their co
   await visit(page, 'ruth');
   const note = page.locator('.conversation-context .content-note');
   await expect(note).toContainText('Ruth will have more to say');
+  // It comes before her answer, so it passes behind that cover rather than over it.
+  await expect(note).toHaveCSS('z-index', 'auto');
   // Her answer is pinned over the speech until the page is read to its foot.
   const room = () =>
     note.evaluate((line) => {
