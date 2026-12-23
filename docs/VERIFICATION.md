@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A volume's value stands by its groove on a phone · 2026-12-22
+
+**Before:** The 44px a finger needs about a volume's groove was laid out as room. On a phone the value stood 31px above its groove, 22 on a desktop, and each of the four rows had more space below its words than above. The map's destinations were 67.39px a row and drifted against the pixels.
+
+**After:** The reach stays 44px and overlaps the row's own margins, so a phone's rows match the desktop's and more of the page is in view. A destination's row is 67px.
+
+**Seen:** Settings at 390×844 before and after; the map's first eight rows measured there.
+
+**Test:** `audio.spec.ts` checks on both devices that each value is near its groove, each row even, and a touch groove still 44px tall.
+
 ## Lines of words stand an even distance apart · 2026-12-22
 
 **Before:** The interface set its lines at 1.35 to 1.75 times their size, which for 12px letters is 16.8, 18.6 or 19.2px. A screen cannot draw a fifth of a pixel, so one line stood 18 below the last and the next 19, on the title's own welcome as in every window. A story's narration in an inspection stood 30.6px apart, wider than any speech, with its heading tight against it.

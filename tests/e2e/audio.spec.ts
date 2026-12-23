@@ -364,3 +364,33 @@ test('unavailable Web Audio never blocks beginning or settings', async ({ page }
   await expect(page.locator('#quest-card')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/**
+ * The 44px a finger needs about a volume's groove was set as room, so on a phone the value stood
+ * 31px over its groove and each row had twice the space beneath its words that it had above.
+ */
+test('a volume’s value stands by its groove, in a row as even on a phone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  const rows = page.locator('.setting-row:has(.audio-control)');
+  await expect(rows).toHaveCount(4);
+  const measured = await rows.evaluateAll((nodes) =>
+    nodes.map((row) => {
+      const middle = (box: DOMRect) => (box.top + box.bottom) / 2;
+      const groove = row.querySelector('input')!.getBoundingClientRect();
+      const value = row.querySelector('output')!.getBoundingClientRect();
+      const words = row.querySelector(':scope > span')!.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      return {
+        near: middle(groove) - middle(value) <= 24,
+        even: Math.abs(words.top - box.top - (box.bottom - words.bottom)) <= 2,
+        reach: Math.round(groove.height),
+      };
+    }),
+  );
+  const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+  for (const row of measured) {
+    expect(row).toMatchObject({ near: true, even: true });
+    if (coarse) expect(row.reach).toBeGreaterThanOrEqual(44);
+  }
+});

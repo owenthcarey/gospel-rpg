@@ -898,7 +898,7 @@
 }
 :root .story-scroll h2 {
   margin: 0 0 6px;
-  font: 700 24px/1.2 var(--font-sans);
+  font: 700 24px/1.1667 var(--font-sans);
   color: #800000;
 }
 :root .story-scroll-lead {
@@ -2006,6 +2006,18 @@
     color: #ff9040;
   }
 }
+/* A finger's 44px about a volume's groove is reach, not room: the value stands as near its groove
+   as it does with a mouse, and the row as even above it as below. */
+@media (max-width: 699px) and (min-height: 541px), (pointer: coarse) and (min-height: 541px) {
+  :root #ui .audio-control input[type='range'] {
+    margin-block: -10px;
+  }
+  :root #ui .audio-control output {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
 @media (max-height: 540px) {
   /* Short screens set each volume value beside its slider, one touch-height row. */
   :root #ui .audio-control {
@@ -2135,7 +2147,7 @@
     display: block;
     padding: 2px 10px 4px;
     color: #800000;
-    font: 18px/1.2 var(--font-sans);
+    font: 18px/1.1667 var(--font-sans);
     text-align: center;
   }
   /* The answers are set in the speech's own size, as the classic option list is set in its
@@ -2260,7 +2272,7 @@
   border: 1px solid #120e09;
   border-radius: 2px;
   box-shadow: inset 1px 1px #4b3f2e;
-  font: 12px/1.2 var(--font-sans);
+  font: 12px/1.1667 var(--font-sans);
   text-shadow: 1px 1px 0 #000;
 }
 :root #ui .emote-grid button:hover,
@@ -2845,7 +2857,7 @@
     display: block;
     padding: 2px 10px 4px;
     color: #800000;
-    font: 18px/1.2 var(--font-sans);
+    font: 18px/1.1667 var(--font-sans);
     text-align: center;
   }
   :root #ui .conversation-context .context-actions button {

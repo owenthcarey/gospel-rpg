@@ -174,7 +174,7 @@
 :root .quest-card h1,
 :root .quest-card:not(.objective-expanded) h1 {
   font-size: 18px;
-  line-height: 1.25;
+  line-height: 1.2223;
   margin: 9px 0 8px;
   color: #ffe07a;
   text-shadow: 1px 1px #0e0b07;
@@ -589,7 +589,7 @@
   font-size: 24px;
   color: #f2d77e;
   margin-top: 4px;
-  line-height: 1.2;
+  line-height: 1.1667;
   text-shadow: 1px 1px #17120b;
 }
 :root .panel-header .eyebrow {
@@ -1161,7 +1161,7 @@
 :root .work-header h2 {
   font-family: var(--font-sans);
   font-size: 18px;
-  line-height: 1.2;
+  line-height: 1.1667;
   color: #f2d77e;
   text-shadow: 1px 1px #17120b;
 }
@@ -1411,7 +1411,7 @@
 :root .welcome-card h1 {
   font-family: var(--font-display);
   font-size: 24px;
-  line-height: 1.2;
+  line-height: 1.1667;
   font-weight: 700;
   letter-spacing: 0;
   color: #f3dfa5;

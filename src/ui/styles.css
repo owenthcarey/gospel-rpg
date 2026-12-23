@@ -394,7 +394,7 @@ kbd {
 }
 .logo-tag {
   font:
-    500 12px/1.2 var(--font-display),
+    500 12px/1.1667 var(--font-display),
     serif;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -446,7 +446,7 @@ kbd {
   left: 50%;
   transform: translateX(-50%);
   font:
-    600 12px/1.2 var(--font-display),
+    600 12px/1.1667 var(--font-display),
     serif;
   letter-spacing: 0.24em;
   color: var(--gold-100);
@@ -456,7 +456,7 @@ kbd {
 .region-title small {
   display: block;
   font:
-    italic 400 14px/1.2 var(--font-serif),
+    italic 400 14px/1.1667 var(--font-serif),
     serif;
   letter-spacing: 0.01em;
   color: var(--text-cream-2);
@@ -698,7 +698,7 @@ kbd {
   align-items: center;
   gap: 8px;
   font:
-    italic 15px/1.2 var(--font-serif),
+    italic 15px/1.1667 var(--font-serif),
     serif;
   color: var(--gold-100);
   text-shadow: 0 1px 10px rgba(8, 14, 10, 0.85);
@@ -1381,7 +1381,7 @@ kbd {
   gap: 14px;
   align-items: center;
   font:
-    600 12px/1.2 var(--font-display),
+    600 12px/1.1667 var(--font-display),
     serif;
   letter-spacing: 0.26em;
   color: var(--gold-100);
@@ -1397,7 +1397,7 @@ kbd {
   display: block;
   letter-spacing: 0.01em;
   font:
-    italic 19px/1.2 var(--font-serif),
+    italic 19px/1.1667 var(--font-serif),
     serif;
   margin-top: 6px;
   color: var(--text-cream);
@@ -1588,7 +1588,7 @@ kbd {
 .status-pill {
   margin-left: auto;
   font:
-    700 12px/1.2 var(--font-sans),
+    700 12px/1.1667 var(--font-sans),
     sans-serif;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1755,7 +1755,7 @@ kbd {
   font:
     italic 21px var(--font-serif),
     serif;
-  line-height: 1.2;
+  line-height: 1.1667;
   color: #2f5754;
   text-align: center;
   transform: rotate(-8deg);
@@ -1798,7 +1798,7 @@ kbd {
 }
 .map-destinations span {
   font:
-    500 18px/1.2 var(--font-serif),
+    500 18px/1.1667 var(--font-serif),
     serif;
 }
 .map-destinations small {
@@ -2545,7 +2545,7 @@ kbd {
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.1667;
   margin-right: 2px;
 }
 .soundtrack-note {

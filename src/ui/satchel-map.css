@@ -542,7 +542,7 @@
 @media (max-width: 699px) {
   :root .satchel-help {
     flex-basis: 100%;
-    margin: 1px 0 0 25px;
+    margin: 1px 0 0 23px;
   }
   :root .satchel-slots {
     gap: 7px;
