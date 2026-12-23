@@ -1,6 +1,6 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
-import { ShotDirector } from '../presentation/shots';
+import { ShotDirector, turnsBack } from '../presentation/shots';
 import { backdropTerrain, paintGround } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
@@ -17,7 +17,7 @@ import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { GameState, Point, Settings } from '../../game/types';
 import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
-import { type RoofSceneId } from '../../game/campaign/types';
+import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import type { RegionView } from './types';
@@ -286,7 +286,9 @@ export class RoofRegion implements RegionView {
     const changed = from !== to;
     // Up onto the roof and back down are changes of place, not of view: the shot cuts, rather
     // than easing across while the opened roof and the bearers on it appear or vanish.
-    this.cut = changed && compositions[from].roof !== compositions[to].roof;
+    this.cut =
+      changed &&
+      (compositions[from].roof !== compositions[to].roof || turnsBack(ROOF_SCENES, from, to));
     if (changed) this.arriving = from === 'house' && to === 'bearers';
     this.state = structuredClone(state);
     if (changed) this.time = 0;

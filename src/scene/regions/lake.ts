@@ -23,6 +23,8 @@ import type { GameState, Point, Settings } from '../../game/types';
 import { LAKE_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
+import { SCENE_IDS, type SceneId } from '../../game/episode/types';
+import { turnsBack } from '../presentation/shots';
 import { berth, oarTrail, voyage, type Voyage } from './courses';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
@@ -298,6 +300,7 @@ export class LakeRegion implements RegionView {
   update(state: GameState): void {
     this.shorePosition = { ...state.position };
     if (!state.episode.checkpoint || state.episode.checkpoint === this.checkpoint) return;
+    const was = this.current && (this.checkpoint as SceneId);
     // Luke 5:3: from the shore he enters Simon's boat, and the fishermen take their places.
     this.boardFrom =
       this.checkpoint === 'gathering' && state.episode.checkpoint === 'teaching' && !this.reduced
@@ -305,6 +308,7 @@ export class LakeRegion implements RegionView {
         : undefined;
     this.checkpoint = state.episode.checkpoint;
     this.dirty = true;
+    const back = turnsBack(SCENE_IDS, was, state.episode.checkpoint);
     this.netChanged = this.current?.net !== lakeCompositions[state.episode.checkpoint].net;
     this.filling =
       !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
@@ -325,7 +329,7 @@ export class LakeRegion implements RegionView {
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
     for (const cargo of this.cargo) cargo.root.setEnabled(this.current.cargo);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
-    if (!this.last || this.reduced) {
+    if (!this.last || this.reduced || back) {
       this.boardFrom = undefined;
       this.entrance = ENTRANCE + ASHORE;
       this.voyage = undefined;

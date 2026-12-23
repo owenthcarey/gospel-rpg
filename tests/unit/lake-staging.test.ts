@@ -197,6 +197,37 @@ describe('actual imported lake geometry', () => {
     review.sleepingContact = { head, cushion, body, platform };
     region.dispose();
   });
+  /** The flash lit the hulls and everyone in them, and left the sea about them as dark as before. */
+  it('lights the water with the lightning that lights the boat', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    for (const checkpoint of STORM_SCENES.slice(0, 2))
+      state = transition(state, { type: 'storm-next', checkpoint });
+    region.update(state);
+    const staged = region as unknown as {
+      time: number;
+      compose(): void;
+      water: { material: { _colors3: Record<string, { r: number; g: number; b: number }> } };
+    };
+    const at = (time: number) => {
+      staged.time = time;
+      staged.compose();
+      const { r, g, b } = staged.water.material._colors3.deepColor!;
+      return {
+        sea: r + g + b,
+        sky: region.scene.lights.reduce((sum, light) => sum + light.intensity, 0),
+      };
+    };
+    // Well after the squall has built: once dark, then at the height of a flash.
+    const dark = at(14),
+      flash = at(19.3);
+    expect(flash.sky).toBeGreaterThan(dark.sky * 1.1);
+    expect(flash.sea).toBeGreaterThan(dark.sea * 1.25);
+    expect(at(24).sea).toBeCloseTo(dark.sea, 5);
+    region.dispose();
+  });
   it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);

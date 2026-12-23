@@ -163,6 +163,7 @@ export class WaterPresentation {
   readonly mesh: Mesh;
   readonly material: ShaderMaterial;
   private storm = 0;
+  private flash = 0;
   private low = false;
   private stormy = false;
   private profile?: EnvironmentProfile;
@@ -277,11 +278,20 @@ export class WaterPresentation {
     m.setFloat('linearOutput', linearOutput ? 1 : 0);
     this.setStorm(this.storm);
   }
+  /** Lightning on the water, 0 to 1: it brightens with the hulls and people it lights. */
+  setFlash(value: number): void {
+    const flash = Math.max(0, Math.min(1, value));
+    if (flash === this.flash) return;
+    this.flash = flash;
+    this.setStorm(this.storm);
+  }
   setStorm(value: number): void {
     this.storm = Math.max(0, Math.min(1, value));
     const m = this.material;
     m.setFloat('storm', this.stormy ? this.storm : 0);
-    const light = waterLight(this.profile);
+    const light = waterLight(this.profile).multiply(
+      new Color3(1 + this.flash * 0.45, 1 + this.flash * 0.5, 1 + this.flash * 0.55),
+    );
     const lit = (calm: string, rough: string) =>
       Color3.Lerp(Color3.FromHexString(calm), Color3.FromHexString(rough), this.storm).multiply(
         light,

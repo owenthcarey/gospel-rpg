@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Turning back shows a scene at once, and lightning lights the sea · 2026-12-23
+
+**Before:** "Previous scene" played the change backward. At Nain Jesus stepped back through a bearer, and the young man lay in the air at the gate while his bier was still being carried over to him. In the storm, lightning lit the boats and everyone in them but left the sea around them dark.
+
+**After:** Turning back sets the earlier scene at once, as when it is opened from the library, and it plays on from its own beginning. The sea brightens with each flash.
+
+**Seen:** One or two steps back in each of the four accounts at 960×640, over their first three seconds, and the storm in and out of a flash.
+
+**Test:** `turning-back.test.ts` steps back through every scene of all four accounts and finds the view and everyone's place the same as in that scene freshly opened; all four fail on the old code. `lake-staging.test.ts` finds the water a quarter brighter at the height of a flash.
+
 ## The two boats row round each other · 2026-12-23
 
 **Before:** In "The other boat draws near" the partners' boat slid sideways straight through Simon's, its bow passing through Jesus where he sat and through the net, with both men standing and nobody at the oars. Going home the two hulls crossed through each other again, and both boats came the whole way to the shore broadside. In windows about 960 pixels wide the partners' heads were cut off by the bar along the top in the two scenes before.

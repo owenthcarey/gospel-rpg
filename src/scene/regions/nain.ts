@@ -1,6 +1,6 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
-import { ShotDirector } from '../presentation/shots';
+import { ShotDirector, turnsBack } from '../presentation/shots';
 import { backdropTerrain, paintGround, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
@@ -12,7 +12,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { GameState, Point, Settings } from '../../game/types';
 import { NAIN_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
-import type { NainSceneId } from '../../game/road/types';
+import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import type { RegionView } from './types';
@@ -160,7 +160,13 @@ export class NainRegion implements RegionView {
     await this.scene.whenReadyAsync();
   }
   update(state: GameState): void {
-    if (this.state.road.chapter.checkpoint !== state.road.chapter.checkpoint) this.time = 0;
+    const from = this.state.road.chapter.checkpoint ?? 'approach',
+      to = state.road.chapter.checkpoint ?? 'approach';
+    if (from !== to) this.time = 0;
+    if (turnsBack(NAIN_SCENES, from, to)) {
+      this.phase = undefined;
+      this.composed = false;
+    }
     this.state = structuredClone(state);
     this.compose();
   }

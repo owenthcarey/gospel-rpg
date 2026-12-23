@@ -185,6 +185,7 @@ export class StageEnvironment {
       new Color3(0.86, 0.9, 1),
       a * 0.6,
     );
+    for (const water of this.waters) water.setFlash(a);
   }
   /** Water shares the stage's distance fog and output color space. */
   attachWater(water: WaterPresentation): void {

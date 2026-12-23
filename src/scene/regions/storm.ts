@@ -1,7 +1,8 @@
 import type { ScreenRect } from '../../game/presence';
 import { STORM_TIMING } from '../../content/lake/storm-timing';
 import { frameSubject } from '../presentation/framing';
-import { ShotDirector } from '../presentation/shots';
+import { ShotDirector, turnsBack } from '../presentation/shots';
+import { STORM_SCENES } from '../../game/lake/types';
 import { WaterPresentation } from '../presentation/water';
 import { StageEnvironment } from '../environment/stage';
 import { environmentFor, stormProfile } from '../../content/environment';
@@ -325,6 +326,7 @@ export class StormRegion implements RegionView {
     if (from !== to) {
       this.time = 0;
       this.squall = from === 'boats' && to === 'storm';
+      if (turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening')) this.composed = false;
     }
     this.state = structuredClone(state);
     this.compose();
