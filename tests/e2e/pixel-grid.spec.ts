@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 /** How far a label's first glyph sits from a whole pixel; the face is drawn crisply within 0.1. */
 const offGrid = (label: Locator) =>
@@ -89,6 +89,36 @@ test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', asyn
     });
   await expect.poll(async () => (await lines()).length).toBeGreaterThan(1);
   await expect.poll(async () => Math.max(...(await lines()))).toBeLessThan(0.02);
+});
+
+/**
+ * The lines of a centered paragraph start each at its own fraction, so a neighbor's words of two
+ * lines began at 145.5 and 363.75. A renderer that sets type between pixels smeared them both.
+ */
+test('a neighbor’s words of two lines are drawn on whole pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone sets its dialogue from the left');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  const words = page.locator('.conversation-context .panel-lead');
+  await expect(words.first()).toBeVisible();
+  const starts = () =>
+    words.evaluateAll((paragraphs) =>
+      paragraphs.map((paragraph) => {
+        const lines = document.createRange();
+        lines.selectNodeContents(paragraph);
+        return [...lines.getClientRects()].map(({ left }) => left);
+      }),
+    );
+  expect((await starts()).filter((lines) => lines.length === 2).length).toBeGreaterThan(1);
+  await expect
+    .poll(async () =>
+      (await starts()).flat().filter((left) => Math.abs(left - Math.round(left)) >= 0.1),
+    )
+    .toEqual([]);
 });
 
 /**

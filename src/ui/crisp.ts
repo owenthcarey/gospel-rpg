@@ -4,7 +4,8 @@
  * smears into the stone, as "Your satchel" and the emote "Cheer" did. Each single line of the
  * face within the given surfaces is moved onto the pixel grid with a text indent: the smallest
  * shift there is, which moves no box, border or background. A paragraph of several lines set
- * from the left is moved as a whole.
+ * from the left is moved as a whole, and a centered one so that its later lines reach the grid,
+ * with an indent to bring its first to them.
  */
 const INDENTED = 'data-pixel-indent';
 const SHIFTED = 'data-pixel-shift';
@@ -45,13 +46,8 @@ const movable = (block: HTMLElement) =>
     (child) => getComputedStyle(child).display === 'inline' || !child.textContent?.trim(),
   );
 
-/**
- * Where a block's lines start, when it holds nothing but text and inline elements and every
- * line is equally far from a whole pixel, whatever its alignment: such a block can be moved as
- * a whole, without disturbing anything set within or around it.
- */
-function blockStart(block: HTMLElement, texts: Text[]): number | undefined {
-  if (!movable(block)) return undefined;
+/** Where each of a block's lines starts, from the first down. */
+function lineStarts(texts: Text[]): number[] {
   const lines = new Map<number, number>();
   for (const text of texts) {
     const range = document.createRange();
@@ -62,7 +58,17 @@ function blockStart(block: HTMLElement, texts: Text[]): number | undefined {
       lines.set(top, Math.min(lines.get(top) ?? Infinity, rect.left));
     }
   }
-  const starts = [...lines.values()];
+  return [...lines].sort(([above], [below]) => above - below).map(([, start]) => start);
+}
+
+/**
+ * Where a block's lines start, when it holds nothing but text and inline elements and every
+ * line is equally far from a whole pixel, whatever its alignment: such a block can be moved as
+ * a whole, without disturbing anything set within or around it.
+ */
+function blockStart(block: HTMLElement, texts: Text[]): number | undefined {
+  if (!movable(block)) return undefined;
+  const starts = lineStarts(texts);
   const first = starts[0];
   if (first === undefined) return undefined;
   const even = starts.every((start) => Math.abs(offGrid(start) - offGrid(first)) < ON_GRID);
@@ -76,6 +82,20 @@ const offGrid = (start: number) => start - Math.round(start);
  * always within reach.
  */
 const ON_GRID = 0.1;
+
+const onGrid = (start: number) => Math.abs(offGrid(start)) < ON_GRID;
+
+/** The move that brings most of a centered paragraph's lines after its first onto the grid. */
+function paragraphShift(rest: number[]): number {
+  let best = 0;
+  let most = rest.filter(onGrid).length;
+  for (const start of rest) {
+    const shift = -offGrid(start);
+    const reached = rest.filter((other) => onGrid(other + shift)).length;
+    if (reached > most) [best, most] = [shift, reached];
+  }
+  return best;
+}
 
 interface Line {
   block: HTMLElement;
@@ -150,16 +170,53 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
     line.block.style.textIndent = '';
     line.block.removeAttribute(INDENTED);
   }
+  // The lines of a centered paragraph start each at its own fraction, and only the first can be
+  // indented. So the paragraph is moved for the rest, and its first line indented to meet them.
+  const paragraphs = lines.flatMap(({ block, texts }) => {
+    if (getComputedStyle(block).textAlign !== 'center' || !movable(block)) return [];
+    const starts = lineStarts(texts);
+    const [first, ...rest] = starts;
+    if (first === undefined || !rest.length || starts.every(onGrid)) return [];
+    const shift = paragraphShift(rest);
+    return [{ block, texts, starts, shift, indent: -2 * offGrid(first + shift) }];
+  });
+  // An indent that broke the lines elsewhere, as in a first line already full, is turned to the
+  // pixel on the other side, and given back if that misses too.
+  let unset = paragraphs;
+  for (const turn of [0, 2, undefined]) {
+    for (const { block, indent } of unset) {
+      const next = turn === undefined ? undefined : indent - turn * Math.sign(indent);
+      block.style.textIndent = next === undefined ? '' : `${next}px`;
+      block.toggleAttribute(INDENTED, next !== undefined);
+    }
+    unset = unset.filter(({ texts, starts, shift }) => {
+      const now = lineStarts(texts);
+      const kept =
+        now.length === starts.length && now.slice(1).every((at, i) => at === starts[i + 1]);
+      return !kept || !onGrid(now[0]! + shift);
+    });
+  }
+  const centered = new Set(paragraphs.map(({ block }) => block));
   // Taking those indents back can move lines that had reached the grid, as entries in a row do
   // when one before them narrows, and a block of several lines has no indent to take. So every
   // block is measured once more as it now stands, and any still off the grid is moved whole by
   // its fraction: a translation, which lays nothing out again, all measured before any is moved.
-  const shifts = lines.flatMap((line) => {
+  const shifts: { block: HTMLElement; shift: number }[] = lines.flatMap((line) => {
+    if (centered.has(line.block)) return [];
     const start = blockStart(line.block, line.texts);
     return start === undefined || Math.abs(offGrid(start)) < ON_GRID
       ? []
       : [{ block: line.block, shift: -offGrid(start) }];
   });
+  for (const { block, shift } of paragraphs) if (shift) shifts.push({ block, shift });
+  // A drop-down draws its choice itself, out of a range's reach, a whole number of pixels within
+  // its frame. So its frame is brought onto the grid, and the choice with it.
+  for (const surface of shown)
+    for (const block of surface.querySelectorAll('select')) {
+      const { left, width } = block.getBoundingClientRect();
+      if (width && Math.abs(offGrid(left)) >= ON_GRID)
+        shifts.push({ block, shift: -offGrid(left) });
+    }
   for (const { block, shift } of shifts) {
     block.style.translate = `${shift}px 0`;
     block.setAttribute(SHIFTED, '');

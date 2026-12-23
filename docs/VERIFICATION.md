@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neighbors' words and drop-downs start on whole pixels · 2026-12-22
+
+**Before:** Text is moved onto whole pixels as it is drawn, but two kinds were passed over. The lines of a centered paragraph start each at its own fraction, so Leah's first words began at 145.5 and 363.75. A drop-down's choice cannot be measured, and its frame stood at 490.59. A Mac draws such letters whole; the Linux renderer that runs the tests smeared the drop-downs' letters across two pixels each.
+
+**After:** A centered paragraph is moved so that its later lines reach whole pixels, with an indent to bring its first line to them. A drop-down is moved by its frame.
+
+**Seen:** On a Mac, across the words of the neighbors in every saved journey at 1280 by 720, 41 of 182 lines still start between pixels, where 133 had. They are in paragraphs of three lines or more, whose fractions no one move can answer. No paragraph changed its height.
+
+**Test:** `pixel-grid.spec.ts` reads where every line of Leah's words begins, and `type-sizes.spec.ts` where each drop-down stands before it measures the letter. Both fail on the old aligner.
+
 ## A song keeps its place as it is chosen, and work panels keep room about their parts · 2026-12-22
 
 **Before:** The note marking the song now playing stood before its title and pushed it out of line with the rest, so choosing a song moved its name. In a work panel "Show a more specific hint" touched the hint, and the first nearby target stood 4px under its instruction. Tamar's two clues and, on a desktop, the places around the landing touched the heading above them.

@@ -870,6 +870,15 @@ test('a drop-down shows the whole of its first letter', async ({ page }) => {
       .locator('#overlay select')
       .filter({ has: page.locator('option:checked', { hasText: new RegExp(`^${choice}$`) }) });
     await list.scrollIntoViewIfNeeded();
+    // On a whole pixel, as a renderer that sets type between pixels would otherwise smear it.
+    await expect
+      .poll(() =>
+        list.evaluate((select) => {
+          const { left } = select.getBoundingClientRect();
+          return Math.abs(left - Math.round(left)) < 0.1;
+        }),
+      )
+      .toBe(true);
     const picture = (await list.screenshot()).toString('base64');
     const upright = await page.evaluate(async (picture) => {
       const image = new Image();
