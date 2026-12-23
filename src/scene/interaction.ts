@@ -297,8 +297,9 @@ export class InteractionFeedback {
         this.hoverView = this.captureView();
         this.input.canvas.style.cursor = 'pointer';
         this.describe(this.hint, { name: living.name, kind: 'person' }, living.verb);
-        // Choose Option adds Examine, and Walk here when ground lies under the pointer.
-        this.hint.dataset.more = picked?.ground ? '2' : '1';
+        // Choose Option adds what can be examined, and Walk here when ground is under the pointer.
+        const looks = this.sceneries(e.clientX, e.clientY, hit?.hit ? hit.distance : undefined);
+        this.hint.dataset.more = String(looks.length + (picked?.ground ? 1 : 0));
         this.hint.hidden = false;
         this.position(this.hint, e.clientX + 16, e.clientY + 18);
         return;
@@ -426,14 +427,15 @@ export class InteractionFeedback {
     x: number,
     y: number,
     ground?: number,
+    past?: SceneryExamine,
   ): { examine: SceneryExamine; mesh: AbstractMesh } | undefined {
     const rect = this.input.canvas.getBoundingClientRect();
     const look = (through?: ReadonlySet<AbstractMesh>) => {
-      const hit = this.input.scene.pick(
-        x - rect.left,
-        y - rect.top,
-        (mesh) => !through?.has(mesh) && Boolean(examinable(mesh)),
-      );
+      const hit = this.input.scene.pick(x - rect.left, y - rect.top, (mesh) => {
+        if (through?.has(mesh)) return false;
+        const line = examinable(mesh);
+        return Boolean(line) && line !== past;
+      });
       return hit?.hit && hit.pickedMesh && !(ground !== undefined && hit.distance > ground + 0.05)
         ? hit.pickedMesh
         : undefined;
@@ -443,6 +445,16 @@ export class InteractionFeedback {
     const mesh = (faded?.size ? look(faded) : undefined) ?? look();
     const examine = mesh && examinable(mesh);
     return examine && mesh && { examine, mesh };
+  }
+  /**
+   * All that Examine offers at a point, nearest first. An animal wanders or flies across what it
+   * stands before, so that is offered as well, as the classic menu lists all under the pointer.
+   */
+  private sceneries(x: number, y: number, ground?: number) {
+    const front = this.scenery(x, y, ground);
+    if (!front) return [];
+    const behind = front.examine.living && this.scenery(x, y, ground, front.examine);
+    return behind ? [front, behind] : [front];
   }
   /**
    * The living thing under a screen point that offers a touch, if nothing stands in front
@@ -474,7 +486,8 @@ export class InteractionFeedback {
       !label && pick?.pickedPoint && pick.pickedMesh?.metadata?.ground
         ? { x: pick.pickedPoint.x, z: pick.pickedPoint.z }
         : undefined;
-    const found = !label && !place ? this.scenery(x, y, ground && pick?.distance) : undefined;
+    const sceneries = !label && !place ? this.sceneries(x, y, ground && pick?.distance) : [];
+    const found = sceneries[0];
     const scenery = found?.examine;
     const touch = found && scenery?.living ? this.input.touch?.(found.mesh) : undefined;
     if (!place && !ground && !scenery) return;
@@ -508,12 +521,13 @@ export class InteractionFeedback {
           ),
         'Examine',
       );
-    else if (scenery)
-      this.option(
-        { name: scenery.name, kind: scenery.living ? 'person' : 'object' },
-        () => (this.input.examined ?? this.input.notice)(scenery.text),
-        'Examine',
-      );
+    else
+      for (const { examine } of sceneries)
+        this.option(
+          { name: examine.name, kind: examine.living ? 'person' : 'object' },
+          () => (this.input.examined ?? this.input.notice)(examine.text),
+          'Examine',
+        );
     this.option('Cancel', () => {});
     this.menu.hidden = false;
     this.clearHover();
@@ -677,7 +691,8 @@ export class InteractionFeedback {
       const { x, y } = this.pointer;
       const hit = this.pick(x, y);
       if (!hit?.pickedMesh?.metadata?.ground) return;
-      if (this.scenery(x, y, hit.distance)) this.walkHint.dataset.more = '1';
+      const more = this.sceneries(x, y, hit.distance).length;
+      if (more) this.walkHint.dataset.more = String(more);
     }, 120);
   }
   private hideWalkHint() {

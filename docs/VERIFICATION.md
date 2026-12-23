@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Choose Option looks past an animal · 2026-12-23
+
+**Before:** The right-click menu offered Examine only for whatever stood nearest. A gull drifting across the cove's fish rack hid the rack for as long as it took to pass. It failed `examine.spec.ts` in CI run 51293804852: one of nine clicks on the rack found "Examine Gull" alone.
+
+**After:** When an animal is in front, the menu offers what is behind it too, nearest first, and the corner's count of further options includes it. A thing that stands still still hides what is behind it.
+
+**Seen:** In the trace of the failed run, the menus of all nine clicks: eight named Drying fish and the sixth named Gull.
+
+**Test:** `interaction-hold.test.ts` puts two gulls before the rack and a palm behind it, and expects Gull and Drying fish. It fails on the old code.
+
 ## Capernaum's beach runs on, and no line shows where a region ends · 2026-12-23
 
 **Before:** With the camera turned toward either end of Capernaum's shore, the lake bit a pale wedge out of the beach at the village's limit, and the sand past it was a blur. In every region a faint straight line showed where its own ground stopped and the hills began. The hills' 3 m grid stood 1.5 m off the regions' edges, so neither height, light nor paint met there.

@@ -880,3 +880,51 @@ describe('open ground in the classic corner', () => {
     expect(walkHint.dataset.more).toBeUndefined();
   });
 });
+
+/**
+ * A gull drifting across the cove's fish rack hid it from Choose Option for as long as it took to
+ * pass: the menu named only what stood nearest.
+ */
+it('offers what an animal passes in front of as well as the animal', () => {
+  const state = studio('mouse');
+  const piece = (assetId: string) => ({
+    metadata: { assetId },
+    isVisible: true,
+    isEnabled: () => true,
+  });
+  // Nearest first along the view: two gulls, the rack, and a palm that the rack hides.
+  const view = [piece('gull'), piece('gull'), piece('fish_rack'), piece('palm')];
+  state.pick.mockImplementation(((
+    _x: number,
+    _y: number,
+    eligible?: (mesh: unknown) => boolean,
+  ) => {
+    if (!eligible)
+      return {
+        hit: true,
+        distance: 10,
+        pickedMesh: { metadata: { ground: true } },
+        pickedPoint: new Vector3(1, 0, 1),
+      };
+    const mesh = view.find((candidate) => eligible(candidate));
+    return { hit: !!mesh, distance: 5, pickedMesh: mesh ?? null };
+  }) as unknown as typeof state.scene.pick);
+  state.hover();
+  vi.advanceTimersByTime(150);
+  expect(state.document.body.children[3]!.dataset.more).toBe('2');
+  const offered = () => {
+    const key = new Event('keydown', { cancelable: true });
+    Object.defineProperties(key, {
+      target: { value: state.canvas },
+      key: { value: 'ContextMenu' },
+    });
+    state.document.dispatchEvent(key);
+    return state.menu.children
+      .filter((node) => node.children[0]?.textContent === 'Examine ')
+      .map((node) => node.children[1]!.textContent);
+  };
+  expect(offered()).toEqual(['Gull', 'Drying fish']);
+  // Once it has flown past, the rack answers alone: a thing that stands still hides what is behind.
+  view.splice(0, 2);
+  expect(offered()).toEqual(['Drying fish']);
+});
