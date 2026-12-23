@@ -5,6 +5,8 @@ import { Scene } from '@babylonjs/core/scene';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { backdropTerrain, cellBand, shoreGround } from '../../src/scene/presentation/ground';
 import { SAND_REACH, shoreline } from '../../src/content/region';
+import { villageWays } from '../../src/content/ways';
+import { shoreDetails } from '../../src/content/shore-details';
 
 /**
  * Capernaum's beach was painted cell by cell on a 2 m grid, so its inland edge stepped in
@@ -151,5 +153,34 @@ describe('Capernaum’s beach', () => {
     );
     scene.dispose();
     engine.dispose();
+  });
+
+  it('keeps the shore road beside it, however far the road runs', () => {
+    let north = 0,
+      south = 0;
+    for (const [a, b, width] of villageWays().filter(([, , w]) => w > 2.5))
+      for (let t = 0; t <= 1; t += 0.02) {
+        const x = a.x + (b.x - a.x) * t,
+          z = a.z + (b.z - a.z) * t;
+        expect(x + width / 2, String(z)).toBeLessThan(shoreline(z) - SAND_REACH);
+        north = Math.max(north, z);
+        south = Math.min(south, z);
+      }
+    // The land there is level, so the road runs well past the farthest view of the village.
+    expect(north).toBeGreaterThan(70);
+    expect(south).toBeLessThan(-70);
+  });
+
+  it('is strewn with stones and reeds past the village as well as beside it', () => {
+    const along = shoreDetails().sort((a, b) => a.z - b.z);
+    expect(along[0]!.z).toBeLessThan(-55);
+    expect(along.at(-1)!.z).toBeGreaterThan(55);
+    // No bare stretch, and each lies at the water's edge.
+    along.slice(1).forEach((d, i) => expect(d.z - along[i]!.z).toBeLessThan(3.3));
+    for (const d of along) expect(Math.abs(d.x - shoreline(d.z))).toBeLessThan(0.6);
+    for (const asset of ['rock', 'reeds'])
+      expect(along.filter((d) => d.asset === asset && Math.abs(d.z) > 26).length).toBeGreaterThan(
+        6,
+      );
   });
 });

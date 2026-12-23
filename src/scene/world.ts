@@ -6,6 +6,7 @@ import { installClassicCameraInput } from './classic-camera-input';
 import { harborPlaces } from '../content/harbor/places';
 import { WaterPresentation } from './presentation/water';
 import { regionWays, villageWays } from '../content/ways';
+import { shoreDetails } from '../content/shore-details';
 import {
   CROSSING_LAND,
   ROAD_LAKE,
@@ -680,26 +681,29 @@ export class World {
         this.people.set(person.id, node);
       }
     }
-    const shoreRocks = [];
     // Hulls drawn up on the shore keep their outline: no reeds or rocks through a boat.
     const hulls = props.filter((p) => p.asset === 'boat');
-    for (let i = 0; i < (this.layout ? 0 : 30); i++) {
-      const z = -24 + i * 1.7;
-      const x = shoreline(z) - 0.1 + Math.sin(i * 3) * 0.45;
-      if (hulls.some((hull) => underHull(hull, { x, z }, 0.45))) continue;
-      // Nor on the jetty's planks.
-      if (
-        x > JETTY.minX - 0.3 &&
-        x < JETTY.maxX + 0.3 &&
-        Math.abs(z - JETTY.z) < JETTY.depth / 2 + 0.3
-      )
-        continue;
-      const model = this.library.instantiate(i % 3 === 0 ? 'reeds' : 'rock', 'shore-detail-' + i);
-      model.root.position.set(x, 0, z);
-      model.root.scaling.setAll(0.45 + (i % 4) * 0.16);
-      if (i % 3 !== 0) shoreRocks.push(model);
-    }
-    this.library.batch('rock', shoreRocks);
+    // Nor on the jetty's planks.
+    const clear = (at: Point) =>
+      !hulls.some((hull) => underHull(hull, at, 0.45)) &&
+      !(
+        at.x > JETTY.minX - 0.3 &&
+        at.x < JETTY.maxX + 0.3 &&
+        Math.abs(at.z - JETTY.z) < JETTY.depth / 2 + 0.3
+      );
+    const details = this.layout ? [] : shoreDetails().filter(clear);
+    for (const asset of ['rock', 'reeds'] as const)
+      this.library.batch(
+        asset,
+        details
+          .filter((detail) => detail.asset === asset)
+          .map(({ x, z, scale }, i) => {
+            const model = this.library.instantiate(asset, `shore-${asset}-${i}`);
+            model.root.position.set(x, 0, z);
+            model.root.scaling.setAll(scale);
+            return model;
+          }),
+      );
     for (const awning of dressVillage(this.scene, this.library, this.state.region))
       this.registerOccluder('door_awning', awning);
     if (this.state.region === 'capernaum')
