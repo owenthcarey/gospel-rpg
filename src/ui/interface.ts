@@ -426,6 +426,7 @@ export class Interface {
   private lastNearest: string | null = null;
   /** What is within reach came so on a walk that was chosen; when that walk ended. */
   private passing?: { ended?: number };
+  private handover = false;
   /** What was within reach last frame, whatever the journey's state has done since. */
   private within: string | null = null;
   private lastTray = '';
@@ -1096,6 +1097,7 @@ export class Interface {
     if (!plan || selected || walking || this.worldPaused || this.graphicsPaused)
       this.routeLeft = undefined;
     else {
+      if (this.handover) this.routeLeft = undefined;
       this.routeLeft ??= performance.now();
       if (performance.now() - this.routeLeft < ROUTE_LEFT) return;
     }
@@ -1145,6 +1147,13 @@ export class Interface {
   /** The region's animals, drawn on the next frame's minimap. */
   setCreatures(points: readonly Point[]): void {
     this.minimap.setCreatures(points);
+  }
+  /**
+   * A route has been chosen and its walk is about to begin, or it has led somewhere and what is
+   * there is about to open. The journey is saved first, which can take a slow device many frames.
+   */
+  setHandover(handover: boolean): void {
+    this.handover = handover;
   }
   /** The people with no marker of their own, drawn on the next frame's minimap. */
   setPeople(points: readonly Point[]): void {
@@ -1206,7 +1215,8 @@ export class Interface {
     }
     if (this.passing) {
       // Beside the window it opened, the prompt would offer the same thing again.
-      if (walking || OPENED_BY_WALK.has(this.panel)) this.passing.ended = undefined;
+      if (walking || this.handover || OPENED_BY_WALK.has(this.panel))
+        this.passing.ended = undefined;
       else if (performance.now() - (this.passing.ended ??= performance.now()) >= ROUTE_LEFT)
         this.passing = undefined;
     }

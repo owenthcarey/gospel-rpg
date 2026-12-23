@@ -561,8 +561,22 @@ test('links to more actions carry no line until pointed at, and keep the list’
 });
 
 // The prompt for whoever a walk leads to came up as the traveler reached them, a fifth of a second
-// before their own window opened, and lifted everything at the foot of the page for it.
+// before their own window opened, and lifted everything at the foot of the page for it. The walk
+// began with "Resume route" in the same way.
 test('a walk ends in what it leads to without its prompt flashing up first', async ({ page }) => {
+  // The journey is saved before the window opens, which on a slow device is not soon.
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      const end = performance.now() + 700;
+      const hold = () => {
+        if (performance.now() < end) this.count().onsuccess = hold;
+      };
+      hold();
+      return request;
+    };
+  });
   await ready(page);
   await dismiss(page);
   const offered = page.evaluate(
@@ -572,6 +586,8 @@ test('a walk ends in what it leads to without its prompt flashing up first', asy
         const tick = () => {
           const prompt = document.querySelector<HTMLElement>('#nearby-action')!;
           if (prompt.offsetHeight) seen.add(prompt.querySelector('.nearby-name')!.textContent!);
+          const resume = document.querySelector<HTMLElement>('[data-action="route-resume"]')!;
+          if (resume.offsetHeight) seen.add(resume.textContent!);
           if (document.querySelector('.dialogue-main .conversation-motion')) done([...seen]);
           else requestAnimationFrame(tick);
         };
@@ -582,6 +598,7 @@ test('a walk ends in what it leads to without its prompt flashing up first', asy
   await page.locator('.map-destinations [data-value="miriam"]').click();
   const names = await offered;
   expect(names).not.toContain('Miriam');
+  expect(names).not.toContain('Resume route');
   // Beside her afterward, she can be spoken to again from the prompt.
   await page.keyboard.press('Escape');
   await expect(page.locator('#nearby-action')).toContainText('Miriam');

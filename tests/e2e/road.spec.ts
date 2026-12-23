@@ -86,6 +86,8 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await visit(page, 'tamar');
   await expect(page.getByRole('button', { name: 'Compare with Tamar' })).toHaveCount(0);
+  // Her question reads at one of the pixel face's whole sizes, not at the page's 16px.
+  await expect(page.locator('.route-interpretation > p').first()).toHaveCSS('font-size', '12px');
   await act(page, 'ridge', 'road-interpret');
   await expect(page.locator('.route-interpretation')).toContainText(
     'exposed ridge has no resting shelter',

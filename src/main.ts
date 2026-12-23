@@ -589,10 +589,15 @@ async function navigateTo(target: string): Promise<void> {
     ui.close();
     syncPause();
   }
-  await apply({ type: 'route-select', target });
-  const plan = routePlan(snapshot(), target);
-  if (plan?.available && plan.leg) world?.navigate(plan.leg);
-  else if (plan) ui.toast(plan.message);
+  ui.setHandover(true);
+  try {
+    await apply({ type: 'route-select', target });
+    const plan = routePlan(snapshot(), target);
+    if (plan?.available && plan.leg) world?.navigate(plan.leg);
+    else if (plan) ui.toast(plan.message);
+  } finally {
+    ui.setHandover(false);
+  }
 }
 async function handleAction(name: string, value?: string, chosen?: Choice): Promise<void> {
   if (!world) return;
@@ -1384,12 +1389,17 @@ async function boot(): Promise<void> {
     },
     interact: (id) =>
       runAction(async () => {
-        await apply({ type: 'route-arrive', target: id });
-        // The world met them where they actually stand, which a walking companion's saved
-        // place may not be: a route to them is over either way.
-        if (snapshot().connection.route?.target === id) await apply({ type: 'route-cancel' });
-        if (walksThrough(id)) await handleAction('journey', id);
-        else openDialogue(id);
+        ui.setHandover(true);
+        try {
+          await apply({ type: 'route-arrive', target: id });
+          // The world met them where they actually stand, which a walking companion's saved
+          // place may not be: a route to them is over either way.
+          if (snapshot().connection.route?.target === id) await apply({ type: 'route-cancel' });
+          if (walksThrough(id)) await handleAction('journey', id);
+          else openDialogue(id);
+        } finally {
+          ui.setHandover(false);
+        }
       }),
     walkCheckpoint: () => runAction(() => apply({ type: 'walk-step' })),
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),

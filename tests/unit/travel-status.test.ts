@@ -100,7 +100,7 @@ const savedRoute = () => {
 
 describe('active walk status', () => {
   it('raises no prompt on a chosen walk, for those passed or for what it leads to', () => {
-    const { frame, fixture, nearby } = studio();
+    const { ui, frame, fixture, nearby } = studio();
     const at = { x: -7, z: -5 };
     // Someone beside the traveler as they set off goes on being offered while in reach.
     frame(undefined, undefined, 'ezra');
@@ -115,6 +115,11 @@ describe('active walk status', () => {
     frame(at, 'simon', 'simon');
     expect(nearby.hidden).toBe(true);
     stand(() => frame(undefined, undefined, 'simon'), 90);
+    expect(nearby.hidden).toBe(true);
+    // However long the journey takes to save before it does.
+    ui.setHandover(true);
+    stand(() => frame(undefined, undefined, 'simon'), 900);
+    ui.setHandover(false);
     expect(nearby.hidden).toBe(true);
     // Meeting them moves the journey on, which names everything afresh.
     fixture.lastNearest = null;
@@ -245,9 +250,13 @@ describe('active walk status', () => {
   });
 
   it('never offers to resume a route in the moments before its walk begins and after it ends', () => {
-    const { frame, travel, resume, guidance } = studio(savedRoute());
-    // Chosen on the map, the route is saved a few frames before the traveler sets off.
+    const { ui, frame, travel, resume, guidance } = studio(savedRoute());
+    // Chosen on the map, the route is saved a few frames before the traveler sets off, or many.
     stand(frame, 90);
+    expect(travel.hidden).toBe(true);
+    ui.setHandover(true);
+    stand(frame, 900);
+    ui.setHandover(false);
     expect(travel.hidden).toBe(true);
     frame({ x: -7, z: -5 }, 'olive');
     expect(guidance.textContent).toBe('Approaching Olive grove');

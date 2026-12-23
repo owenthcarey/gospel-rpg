@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A slow save shows nothing in between at either end of a walk · 2026-12-23
+
+**Before:** The journey is saved when a route is chosen and again when it arrives, and the walk or the window follows the save. The interface allowed a fifth of a second for that. Where a save took longer, "Resume route" still came up before the walk and the prompt for whoever was reached still came up before their window; the browser test for it failed on a busy machine. In Tamar's window, once both markers are found, the line under "Which way matches both details?" was drawn at 16px, between two of the pixel face's whole sizes.
+
+**After:** The interface is told when a route is being handed to the walk, and the walk to what it reached, and holds what it was showing until that is done. Tamar's line reads at the body size.
+
+**Seen:** On the dev server with every save held open for 0.7 s, neither "Resume route" nor Miriam's prompt came up on a walk to her; with the code before, both did. The windows of 37 saved journeys, at a desktop size, show no other pixel text off its whole sizes.
+
+**Test:** `nearby-actions.spec.ts` holds the saves open and walks to Miriam, `travel-status.test.ts` covers both ends, and `road.spec.ts` the size of Tamar's line. The first fails on the code before.
+
 ## A chosen walk goes by without prompts, and a line being read does not blink · 2026-12-23
 
 **Before:** On a walk chosen from the map, the prompt offered each person and thing the traveler passed. Through the road's spring it changed its words every 50 to 300 ms, too fast to read, and lifted the foot of the page each time. On a phone, where names hold their places, a neighbor's remark blinked off for 50 to 100 ms as a name passed over it.
