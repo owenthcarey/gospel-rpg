@@ -294,6 +294,31 @@ test('every piece of work keeps room about its framed parts', async ({ page }) =
   }
 });
 
+/**
+ * At the larger reading size "Read the full inspection" ran to three lines at 320px, under a
+ * title of two. Between them the work itself kept 84px.
+ */
+test('large reading leaves a short phone room for the work itself', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone held upright');
+  await page.setViewportSize({ width: 320, height: 568 });
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await page
+    .locator('[data-action="navigate"][data-value="harbor-plank"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  const work = page.locator('.work-panel .work-body');
+  await expect(work).toBeVisible();
+  await expect
+    .poll(() => work.evaluate((node) => node.clientHeight), { timeout: 15_000 })
+    .toBeGreaterThanOrEqual(130);
+  for (const tool of await page.locator('.work-footer button').all())
+    expect((await tool.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
 /** Joel's reason stood in a framed box among his plain answers, where others' were a quiet line. */
 test('a reason an answer cannot be given is a plain line at the answer’s own edge', async ({
   page,

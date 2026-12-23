@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large reading leaves a phone room for the work · 2026-12-23
+
+**Before:** At the larger reading size a phone's work panel enlarged "Read the full inspection" and "Frame the work" with the words. At 320×568 the first ran to three lines under a two-line title, and the work kept 84px.
+
+**After:** On a phone held upright those two buttons keep 12px, as a story scene's choices do. On a phone no taller than 640px the panel's title is the size of its words. The work keeps at least 151px at 320×568, and 191px at 390×844, up from 167px.
+
+**Seen:** All 54 panels that the saved journeys can draw were measured at 390×844, 360×640 and 320×568, at both reading sizes. No button's label is cut.
+
+**Test:** `panel-room.spec.ts` asks for the work's height at 320×568; it fails on the old sizes.
+
 ## A scene's words get more of a phone held upright · 2026-12-23
 
 **Before:** On a phone held upright, "Return to the house" had a row to itself under a story scene's other two quiet choices. The words kept 137px of height at 390×844 and 77px at 320×568.
