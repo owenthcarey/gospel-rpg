@@ -9,6 +9,13 @@ export interface LabelCandidate extends ScreenLabel {
   priority: number;
   /** The actual focus owner may use one additional nearby placement step. */
   focused?: boolean;
+  /** The step it has only just taken from its place, kept for a moment while it still fits. */
+  held?: NameStep;
+}
+/** How far a name stands from its own place, and whether it points up from beneath it. */
+export interface NameStep {
+  offset: number;
+  below: boolean;
 }
 export interface SizedLabel extends LabelCandidate {
   width: number;
@@ -41,6 +48,35 @@ export function measureLabels(
     });
   } finally {
     for (const node of hidden) node.hidden = true;
+  }
+}
+
+/** How long a name that has stepped aside stays there before it may step back, in ms. */
+export const STEP_HOLD = 800;
+/** A smaller change is a name being nudged along by a neighbor, not a step. */
+const STEP = 8;
+/**
+ * Where names have stepped to. In a crowd on the move, room opens and closes from frame to frame;
+ * a name that took its own place back at the first chance would leap off again a moment later.
+ */
+export class NameSteps {
+  private steps = new Map<string, NameStep & { at: number }>();
+  held(id: string, now: number): NameStep | undefined {
+    const step = this.steps.get(id);
+    return step && now - step.at < STEP_HOLD ? step : undefined;
+  }
+  settle(labels: readonly ScreenLabel[], placed: readonly ScreenLabel[], now: number): void {
+    placed.forEach((label, index) => {
+      if (!label.visible) {
+        this.steps.delete(label.id);
+        return;
+      }
+      const last = this.steps.get(label.id);
+      const offset = label.y - labels[index]!.y,
+        below = !!label.below;
+      const stepped = !!last && (last.below !== below || Math.abs(last.offset - offset) > STEP);
+      this.steps.set(label.id, { offset, below, at: stepped ? now : (last?.at ?? -Infinity) });
+    });
   }
 }
 
@@ -109,6 +145,7 @@ export function arrangeLabels(
           occupied.push(box);
           return true;
         };
+        if (label.held && place(label.y + label.held.offset, label.held.below)) return true;
         // Preserve the usual placements before fitting a measured gap between occupied edges.
         if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
         const edges = blocked

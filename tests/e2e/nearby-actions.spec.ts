@@ -559,3 +559,30 @@ test('links to more actions carry no line until pointed at, and keep the list’
   await link.hover();
   await expect(link).toHaveCSS('text-decoration-line', 'underline');
 });
+
+// The prompt for whoever a walk leads to came up as the traveler reached them, a fifth of a second
+// before their own window opened, and lifted everything at the foot of the page for it.
+test('a walk ends in what it leads to without its prompt flashing up first', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  const offered = page.evaluate(
+    () =>
+      new Promise<string[]>((done) => {
+        const seen = new Set<string>();
+        const tick = () => {
+          const prompt = document.querySelector<HTMLElement>('#nearby-action')!;
+          if (prompt.offsetHeight) seen.add(prompt.querySelector('.nearby-name')!.textContent!);
+          if (document.querySelector('.dialogue-main .conversation-motion')) done([...seen]);
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="miriam"]').click();
+  const names = await offered;
+  expect(names).not.toContain('Miriam');
+  // Beside her afterward, she can be spoken to again from the prompt.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nearby-action')).toContainText('Miriam');
+});

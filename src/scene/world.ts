@@ -1593,14 +1593,20 @@ export class World {
       : comeAbout(this.player.rotation.y, this.bow, dt);
     if (this.player.rotation.y === this.bow) this.bow = undefined;
   }
+  private withinReach?: string;
   private get headway(): number {
     if (this.bow === undefined || this.reducedMotion) return 1;
     return headway(this.player.rotation.y, this.bow);
   }
   nearest(): Interactable | undefined {
-    return [...this.destinations]
-      .filter((p) => distance(p, this.position) < 2.6)
+    // What is within reach stays so for one more small step: a path along the edge of its reach
+    // would have its prompt drop out and come straight back.
+    const reach = (p: Interactable) => (p.id === this.withinReach ? 2.9 : 2.6);
+    const near = [...this.destinations]
+      .filter((p) => distance(p, this.position) < reach(p))
       .sort((a, b) => distance(a, this.position) - distance(b, this.position))[0];
+    this.withinReach = near?.id;
+    return near;
   }
   private clearSeatedAction(): void {
     if (!this.seatedAction) return;

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Names keep their step in a crowd, and prompts do not flash · 2026-12-23
+
+**Before:** Where many names stand close together, as at the road's spring, a name stepped aside for another took its own place back in the first frame with room, and was pushed off again in the next. At the end of each walk the prompt for whoever was being walked to came up for about a fifth of a second before their own window opened, and lifted everything at the foot of the page. A path along the edge of the well's reach had its prompt drop out and come straight back.
+
+**After:** A name that has stepped aside stays there for eight tenths of a second while the space is still free, and only then goes home. What a walk leads to is not offered as a prompt until a fifth of a second after its window has closed, or after the walk was given up beside it. What is within reach stays so for 0.3 m more.
+
+**Seen:** On the dev server at a desktop size, visiting the road's places one after another took 240 steps, 82 of them straight back within 0.4 s, before the change and 174 and 30 after it; a phone went from 119 and 24 to 111 and 9. On fifteen walks along the shore and in the lanes no prompt came up for the walk's own end, and the well's stayed up as Ezra's path passed it.
+
+**Test:** `labels.test.ts` covers the step a name keeps, `within-reach.test.ts` the edge of reach, and `travel-status.test.ts` the prompt at a walk's end. `nearby-actions.spec.ts` walks to Miriam from a new game and watches which prompts come up; it fails on the code before.
+
 ## Names, a walk's status and the close button hold still · 2026-12-23
 
 **Before:** Three things in the interface moved that should not have. A name passing beneath a pointer at rest, or where a finger last tapped, counted as pointed at, so it was placed first and out from under the pointer; it then lost its place, stepped back, and began again, and the names around it changed places every other frame. Each walk chosen on the map opened with a flash of "Resume route" and "Cancel route" for about a twentieth of a second. In a villager's dialogue the close button stood second from the corner, and each press of Pause motion slid it 9 px.

@@ -71,6 +71,7 @@ import { statusPill, trackButton } from './views/story-parts';
 import {
   arrangeLabels,
   measureLabels,
+  NameSteps,
   remarksCross,
   remarkPlace,
   travelerClearance,
@@ -251,6 +252,8 @@ export function storyStarts(state: GameState): Set<string> {
 
 /** The opened story card's share of the height that it and a full list within reach both want. */
 const OPENED_SHARE = 0.55;
+/** The windows that reaching someone or something opens. */
+const OPENED_BY_WALK: ReadonlySet<Panel | null> = new Set<Panel>(['work', 'context', 'dialogue']);
 /** Milliseconds a chosen route stands with nobody walking it before the status offers it. */
 const ROUTE_LEFT = 200;
 
@@ -411,6 +414,7 @@ export class Interface {
   private focusBefore?: HTMLElement;
   private labelNodes = new Map<string, HTMLElement>();
   private pointed = new PointedName();
+  private steps = new NameSteps();
   private active = false;
   private currentState?: GameState;
   private travelPlan?: RoutePlan;
@@ -418,6 +422,10 @@ export class Interface {
   private scenePaused = false;
   private sceneControls: HTMLElement;
   private lastNearest: string | null = null;
+  /** What the traveler is walking to has just come within reach; when the walk to it ended. */
+  private reached?: { ended?: number };
+  /** What was within reach last frame, whatever the journey's state has done since. */
+  private within: string | null = null;
   private lastTray = '';
   private trayTargets = new Set<string>();
   private journalCategory: JournalCategory = 'overview';
@@ -1185,8 +1193,20 @@ export class Interface {
     const button = this.root.querySelector<HTMLButtonElement>('#nearby-action')!;
     const person = allInteractables.find((p) => p.id === nearest);
     const ownedFocus = document.activeElement === button;
+    // A walk opens what it leads to by itself: its prompt would only flash up in between.
+    if (nearest !== this.within) {
+      this.within = nearest;
+      this.reached = nearest && nearest === destination && !ownedFocus ? {} : undefined;
+    }
+    if (this.reached) {
+      // Beside the window it opened, the prompt would offer the same thing again.
+      if (nearest === destination || OPENED_BY_WALK.has(this.panel)) this.reached.ended = undefined;
+      else if (performance.now() - (this.reached.ended ??= performance.now()) >= ROUTE_LEFT)
+        this.reached = undefined;
+    }
     // An explicit available action already serves this object; keep the extra prompt for people.
-    button.hidden = !person || (person.kind !== 'person' && this.trayTargets.has(person.id));
+    button.hidden =
+      !person || !!this.reached || (person.kind !== 'person' && this.trayTargets.has(person.id));
     if (
       ownedFocus &&
       button.hidden &&
@@ -1267,6 +1287,7 @@ export class Interface {
         : [];
     });
     const fine = !!globalThis.matchMedia?.('(pointer: fine)').matches;
+    const now = performance.now();
     const sized = measureLabels(
       labels.map((label) => {
         const s = states.get(label.id),
@@ -1279,6 +1300,7 @@ export class Interface {
           ...label,
           priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
           focused: s?.focused ?? false,
+          held: this.steps.held(label.id, now),
         };
       }),
       this.labelNodes,
@@ -1318,6 +1340,7 @@ export class Interface {
       placed = arrange();
       this.placeRemarks(placed, reserved);
     }
+    this.steps.settle(sized, placed, now);
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
       if (!node) continue;

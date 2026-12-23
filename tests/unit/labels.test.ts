@@ -4,8 +4,10 @@ import {
   callPlace,
   clearOfNames,
   nameBoxes,
+  NameSteps,
   overlaps,
   remarkPlace,
+  STEP_HOLD,
   type SizedLabel,
 } from '../../src/ui/labels';
 const label = (id: string, x: number, y: number, priority = 0): SizedLabel => ({
@@ -156,4 +158,31 @@ it('folds a remark, or writes it beneath the name, before a panel hides part of 
   expect(place(70, [bar])).toEqual({ x: 400, y: 108, size: line });
   // Nowhere is clear of a panel: it is not drawn, rather than drawn in part.
   expect(place(70, [bar, { ...bar, top: 80, bottom: 300 }])).toBeNull();
+});
+
+it('leaves a name where it has stepped for a moment, not back at the first chance', () => {
+  const steps = new NameSteps();
+  const shore = label('shore', 190, 260);
+  const passing = { left: 0, right: 390, top: 236, bottom: 262 };
+  const frame = (now: number, reserved: (typeof passing)[], at = shore) => {
+    const sized = [{ ...at, held: steps.held(at.id, now) }];
+    const placed = arrangeLabels(sized, reserved, 390, 844);
+    steps.settle(sized, placed, now);
+    return placed[0]!;
+  };
+  expect(frame(0, []).y).toBe(260);
+  // Someone's name crosses it: it steps aside at once.
+  const aside = frame(50, [passing]).y - 260;
+  expect(Math.abs(aside)).toBeGreaterThan(20);
+  // Room opens at its own place, but the crossing goes on; it keeps its step beside the place.
+  expect(frame(100, []).y).toBe(260 + aside);
+  expect(frame(150, [passing]).y).toBe(260 + aside);
+  expect(frame(200, [], { ...shore, y: 265 }).y).toBe(265 + aside);
+  // Something else needs that space: it does not wait to give it up.
+  const taken = { ...passing, top: 236 + aside, bottom: 262 + aside };
+  expect(frame(250, [taken]).y).toBe(260);
+  frame(300, [passing]);
+  // The way has been clear long enough: home again, and there it stays.
+  expect(frame(300 + STEP_HOLD, []).y).toBe(260);
+  expect(frame(350 + STEP_HOLD, []).y).toBe(260);
 });

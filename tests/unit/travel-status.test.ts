@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NameSteps } from '../../src/ui/labels';
 import { Interface } from '../../src/ui/interface';
 import { approachName } from '../../src/content/region';
 import { newGame, type Point } from '../../src/game/types';
@@ -46,10 +47,12 @@ function studio(plan?: RoutePlan) {
     routeGuidance: guidance,
     travelPlan: plan,
     labelNodes: new Map(),
+    steps: new NameSteps(),
     hudReservations: [],
     toastNode: { hidden: true },
     trayTargets: new Set(),
     lastNearest: null,
+    within: null,
     labels: { inert: false },
     hud: { inert: false, querySelectorAll: () => [] },
     panel: null,
@@ -96,6 +99,31 @@ const savedRoute = () => {
 };
 
 describe('active walk status', () => {
+  it('keeps back the prompt of what a walk leads to, which opens by itself', () => {
+    const { frame, fixture, nearby } = studio();
+    const at = { x: -7, z: -5 };
+    // Someone passed on the way is offered.
+    frame(at, 'simon', 'miriam');
+    expect(nearby.hidden).toBe(false);
+    // The one walked to is not, on arriving nor in the frames before the talk opens.
+    frame(at, 'simon', 'simon');
+    expect(nearby.hidden).toBe(true);
+    stand(() => frame(undefined, undefined, 'simon'), 90);
+    expect(nearby.hidden).toBe(true);
+    // Meeting them moves the journey on, which names everything afresh.
+    fixture.lastNearest = null;
+    fixture.panel = 'dialogue';
+    stand(() => frame(undefined, undefined, 'simon'), 450);
+    expect(nearby.hidden).toBe(true);
+    // Afterward, or if the walk was given up beside them, they are within reach like anyone.
+    fixture.panel = null;
+    stand(() => frame(undefined, undefined, 'simon'), 270);
+    expect(nearby.hidden).toBe(false);
+    // Already offered when their walk begins, the prompt stays under the pointer that chose it.
+    frame(at, 'simon', 'simon');
+    expect(nearby.hidden).toBe(false);
+  });
+
   it('describes an anonymous water course and its actual cancellation as steering', () => {
     const { frame, fixture, travel, resume, cancel, guidance, minimap } = studio();
     fixture.currentState = { ...newGame(), region: 'galilee-water' };
