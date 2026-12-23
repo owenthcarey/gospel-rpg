@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import type { GameState } from '../../src/game/types';
@@ -11,11 +11,12 @@ import { lifePlaces } from '../../src/content/life/places';
 import { allGalileePlaces } from '../../src/content/galilee/places';
 import { lakePlaces } from '../../src/content/lake/places';
 import { allNeighborhoodPlaces } from '../../src/content/campaign/places';
+import { STORY_TRACKS } from '../../src/game/campaign/types';
 import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 type View = (id: string, state: GameState) => { title: string; body: string } | undefined;
 /** The panels' own views, loaded as the build loads them: they name pictures by its base path. */
-async function placeViews(): Promise<View[]> {
+async function views(...names: string[]) {
   const vite = await createServer({
     configFile: false,
     appType: 'custom',
@@ -24,30 +25,18 @@ async function placeViews(): Promise<View[]> {
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   });
   try {
-    const [campaign, harbor, home] = await Promise.all(
-      ['campaign', 'harbor', 'connection'].map((name) =>
-        vite.ssrLoadModule(`/src/ui/views/${name}.ts`),
-      ),
-    );
-    return [campaign!.contextView, harbor!.harborContext, home!.homeContext] as View[];
+    return await Promise.all(names.map((name) => vite.ssrLoadModule(`/src/ui/views/${name}.ts`)));
   } finally {
     await vite.close();
   }
 }
-
-/**
- * Neri's note at a way out stood against the button beneath it, and so did seven other pairs: a
- * remembered place's button, a hint's, a landing's note, a resting place's result. Every place is
- * drawn as each saved journey finds it, so that a new panel cannot bring the fault back. A few
- * reasons and results were also set at a blurred 16px on a desktop, and a remembered line on a
- * leading of 25.2; and "Noted in your journal" was a green that stood out from its parchment by
- * only 3.6 to 1.
- */
-test('every place’s panel keeps room about its framed parts, and its words crisp and clear', async ({
-  page,
-}) => {
+async function placeViews(): Promise<View[]> {
+  const [campaign, harbor, home] = await views('campaign', 'harbor', 'connection');
+  return [campaign!.contextView, harbor!.harborContext, home!.homeContext] as View[];
+}
+function savedJourneys(): GameState[] {
   const folder = 'tests/fixtures/saves/';
-  const saves = readdirSync(folder)
+  return readdirSync(folder)
     .filter((name) => name.endsWith('.json'))
     .flatMap((name) => {
       try {
@@ -57,41 +46,18 @@ test('every place’s panel keeps room about its framed parts, and its words cri
         return [];
       }
     });
-  const places = new Set(
-    [
-      episodePlaces,
-      homePlaces,
-      harborPlaces,
-      allGalileePlaces,
-      allNeighborhoodPlaces,
-      ...[roadPlaces, lifePlaces, lakePlaces].flatMap((regions) => Object.values(regions)),
-    ]
-      .flat()
-      .map((place) => place.id),
-  );
-  const views = await placeViews();
-  const bodies = new Set<string>();
-  for (const state of saves)
-    for (const id of places)
-      for (const view of views) {
-        const body = view(id, state)?.body;
-        if (body) bodies.add(body);
-      }
-  expect(bodies.size).toBeGreaterThan(100);
-
-  const waiting = JSON.parse(readFileSync(folder + 'v7-companion-waiting.json', 'utf8'));
-  await ready(page, parseSave(waiting).state);
-  await dismiss(page);
-  await settled(page);
-  await page.locator('#nearby-action').click();
-  await expect(page.locator('.panel-body > .held-notice + .primary-button')).toBeVisible();
-
-  const faults = await page.evaluate(
+}
+/** Draws each body in the open panel, and names what is jammed, blurred, faint or out of line. */
+function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
+  return page.evaluate(
     (bodies) => {
       const panel = document.querySelector('.panel-body')!;
       const framed = (node: Element) => {
         const style = getComputedStyle(node);
-        return parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderBottomWidth) > 0;
+        return (
+          (parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderBottomWidth) > 0) ||
+          channels(style.backgroundColor).alpha > 0
+        );
       };
       const channels = (color: string) => {
         const parts = color.match(/[\d.]+/g)!.map(Number);
@@ -146,17 +112,103 @@ test('every place’s panel keeps room about its framed parts, and its words cri
           const upper = above.getBoundingClientRect();
           const gap = lower.top - upper.bottom;
           const stacked = lower.left < upper.right && lower.right > upper.left && gap > -2;
-          if (lower.height && upper.height && stacked && gap < 4)
-            found.add(
-              `${node.tagName}.${node.className} under ${above.tagName}.${above.className}`,
-            );
+          const name = `${node.tagName}.${node.className} under ${above.tagName}.${above.className}`;
+          if (stacked && gap >= 0 && node.matches('button') && above.matches('button'))
+            if (Math.abs(lower.left - upper.left) > 1) found.add(`${name} out of line`);
+          if (lower.height && upper.height && stacked && gap < 4) found.add(name);
         }
       }
       return [...found];
     },
     [...bodies],
   );
-  expect(faults).toEqual([]);
+}
+
+/**
+ * Neri's note at a way out stood against the button beneath it, and so did seven other pairs: a
+ * remembered place's button, a hint's, a landing's note, a resting place's result. Every place is
+ * drawn as each saved journey finds it, so that a new panel cannot bring the fault back. A few
+ * reasons and results were also set at a blurred 16px on a desktop, and a remembered line on a
+ * leading of 25.2; and "Noted in your journal" was a green that stood out from its parchment by
+ * only 3.6 to 1.
+ */
+test('every place’s panel keeps room about its framed parts, and its words crisp and clear', async ({
+  page,
+}) => {
+  const saves = savedJourneys();
+  const places = new Set(
+    [
+      episodePlaces,
+      homePlaces,
+      harborPlaces,
+      allGalileePlaces,
+      allNeighborhoodPlaces,
+      ...[roadPlaces, lifePlaces, lakePlaces].flatMap((regions) => Object.values(regions)),
+    ]
+      .flat()
+      .map((place) => place.id),
+  );
+  const drawings = await placeViews();
+  const bodies = new Set<string>();
+  for (const state of saves)
+    for (const id of places)
+      for (const view of drawings) {
+        const body = view(id, state)?.body;
+        if (body) bodies.add(body);
+      }
+  expect(bodies.size).toBeGreaterThan(100);
+
+  const waiting = JSON.parse(
+    readFileSync('tests/fixtures/saves/v7-companion-waiting.json', 'utf8'),
+  );
+  await ready(page, parseSave(waiting).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  await expect(page.locator('.panel-body > .held-notice + .primary-button')).toBeVisible();
+
+  expect(await panelFaults(page, bodies)).toEqual([]);
+});
+
+/**
+ * The journal's own pages, held to the same: "Track this story" stood against a story's last step,
+ * a saved route's button against its words, and on a phone a story's second button fell to a row of
+ * its own a little to the right of the first.
+ */
+test('every page of the journal keeps room about its framed parts', async ({ page }) => {
+  const [connection, exploration, episode, journal, ...stories] = await views(
+    ...['connection', 'exploration', 'episode', 'journal'],
+    ...['campaign', 'galilee', 'harbor', 'lake', 'road'],
+  );
+  const summaries = ['campaign', 'galilee', 'harbor', 'lake', 'road'].map(
+    (name, at) => stories[at]![`${name}Summary`] as (s: GameState, story: string) => string,
+  );
+  const bodies = new Set<string>();
+  for (const state of savedJourneys()) {
+    bodies.add(exploration!.journeyOverview(state));
+    bodies.add(journal!.journalPeople(state));
+    bodies.add(journal!.journalPlaces(state));
+    bodies.add(journal!.memoryEntries(state));
+    bodies.add(connection!.statusStories(state, 'all', 'all'));
+    bodies.add(connection!.homeSummary(state));
+    bodies.add(connection!.recap(state));
+    bodies.add(connection!.replayLibrary(state));
+    bodies.add(episode!.episodeSummary(state));
+    for (const story of STORY_TRACKS)
+      for (const summary of summaries) bodies.add(summary(state, story));
+  }
+  expect(bodies.size).toBeGreaterThan(100);
+  const waiting = JSON.parse(
+    readFileSync('tests/fixtures/saves/v7-companion-waiting.json', 'utf8'),
+  );
+  await ready(page, parseSave(waiting).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#hud [data-action="journal"]').first().click();
+  await expect(page.locator('.panel-body .journey-tools')).toBeVisible();
+  expect(await panelFaults(page, bodies)).toEqual([]);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  expect(await panelFaults(page, bodies)).toEqual([]);
 });
 
 /** Joel's reason stood in a framed box among his plain answers, where others' were a quiet line. */

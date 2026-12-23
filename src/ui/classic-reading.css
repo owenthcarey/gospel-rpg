@@ -510,6 +510,7 @@
   }
   :root .opportunity .quest-row-heading h3 {
     font-size: 16px;
+    line-height: 22px;
   }
   :root .opportunity .story-actions {
     width: 100%;
@@ -526,6 +527,7 @@
   }
   :root .story-register h3 {
     font-size: 16px;
+    line-height: 22px;
   }
   :root .story-register .story-actions {
     grid-column: 1 / -1;

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal's pages keep room about their parts · 2026-12-22
+
+**Before:** "Track this story" stood against a story's last step, "Resume route" against the route's words, and the return point's button, the reply to compared evidence, Joel's reed note and the list of replays each touched what was above them. On a phone a story's second button fell to a row of its own 8px to the right of the first and against it, and the story list's headings were set on a line of 21.33px.
+
+**After:** Each stands clear, a second row of buttons begins at the card's edge, and those headings have a 22px line.
+
+**Seen:** Four of the pages on a phone and a desktop before and after. In 893 drawings of the pages across the saved journeys, on both devices and in both text sizes, no framed part stood closer than 4px.
+
+**Test:** `panel-room.spec.ts` also draws every journal page from every saved journey. On the old styles it names the touching pairs, the button out of line and the heading's line.
+
 ## Every place's panel keeps room about its parts · 2026-12-22
 
 **Before:** At a way out, "Neri will stay at the roadside farm" stood against the button beneath it. Seven other pairs did the same: the buttons under a remembered place, a hint and a return visit, a landing's note, a resting place's result under its supplies, and a landing's reason under its button. That result was a near-white plate used nowhere else. On a desktop the landing's reasons and results and the spring's result were a blurred 16px.

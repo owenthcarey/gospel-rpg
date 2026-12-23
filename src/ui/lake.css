@@ -7,7 +7,9 @@
   scroll-margin-top: 1rem;
 }
 /* Room beneath the recollection's heading for the focus ring it takes when reviewed. */
-.panel .crossing-evidence > h3 {
+.panel .crossing-evidence > h3,
+.panel .crossing-observations h4,
+.panel .recap-details + h4 {
   margin-bottom: 6px;
 }
 .crossing-observations {

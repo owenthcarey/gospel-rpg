@@ -3706,9 +3706,10 @@
 }
 
 /* Two answers on a story card stand apart, as a pair of buttons does everywhere else, rather
-   than pressed edge to edge. */
-:root #ui .campaign-stories article > .secondary-button + .secondary-button {
-  margin-left: 8px;
+   than pressed edge to edge. The room is kept after the first, so that one which falls to a
+   second row begins at the card's own edge. */
+:root #ui .campaign-stories article > .secondary-button:has(+ .secondary-button) {
+  margin-right: 8px;
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   /* A story's next step is written at the size the chapter's own summary uses, which the pixel
@@ -3780,12 +3781,29 @@
   .panel:not(.conversation-context)
   .panel-body
   :is(
-    :is(.context-note, .work-hints, .home-encounter) > p + .secondary-button,
-    .held-notice + .primary-button,
-    p + .held-notice,
+    :is(
+        .context-note,
+        .work-hints,
+        .crossing-hints,
+        .home-encounter,
+        .overview-notice,
+        .recap-details article
+      )
+      > p
+      + .secondary-button,
+    .held-notice + :is(.primary-button, .replay-library),
+    p + :is(.held-notice, .crossing-observations),
+    .evidence-cards + .interpretation-feedback,
     .rest-sockets + .work-result
   ) {
   margin-top: 12px;
+}
+/* A story's own buttons stand clear of its steps, and of each other where they fall to two rows. */
+:root #ui .campaign-stories article > .quest-steps {
+  margin-bottom: 4px;
+}
+:root #ui .campaign-stories article > :is(.quest-steps, button) ~ button {
+  margin-top: 8px;
 }
 :root #ui .panel:not(.conversation-context) .context-actions button + .action-blocker {
   margin-top: 6px;
