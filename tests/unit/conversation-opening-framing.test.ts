@@ -245,6 +245,41 @@ it('fits a changed live panel immediately and keeps ordinary easing on subsequen
   }
 });
 
+it('glides when the panel grows under a shot already being watched, and cuts for a new view size', () => {
+  const f = fixture(),
+    short = { ...panel, top: 268 },
+    noticed = { ...panel, top: 240 };
+  try {
+    f.view.select('miriam', f.speaker, f.listener, short);
+    for (let i = 0; i < 90; i++) render(f, 1 / 60);
+    const from = f.camera.target.clone();
+    // A notice takes its row in the dialogue, and the panel's top edge moves for it.
+    f.view.select('miriam', f.speaker, f.listener, noticed);
+    const steps: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      const last = f.camera.target.clone();
+      render(f, 1 / 60);
+      steps.push(Vector3.Distance(f.camera.target, last));
+    }
+    const whole = Vector3.Distance(f.camera.target, from);
+    expect(whole).toBeGreaterThan(0.01);
+    expect(Math.max(...steps)).toBeLessThan(whole * 0.2);
+    expect(steps.at(-1)).toBeLessThan(whole * 0.001);
+    wholeBodies(f, noticed);
+
+    // Turned to its side, the page is a new picture, fitted at once.
+    const size = { width: f.canvas.clientWidth, height: f.canvas.clientHeight };
+    Object.defineProperty(f.canvas, 'clientHeight', { value: size.height + 40, writable: true });
+    f.view.select('miriam', f.speaker, f.listener, short);
+    render(f, 1 / 60);
+    const fitted = f.camera.target.clone();
+    render(f, 1 / 60);
+    expect(Vector3.Distance(f.camera.target, fitted)).toBeLessThan(whole * 0.001);
+  } finally {
+    f.dispose();
+  }
+});
+
 it('freezes an unchanged paused view and fits changed paused layout without advancing either actor', () => {
   const f = fixture();
   try {

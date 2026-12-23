@@ -50,7 +50,7 @@ import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGener
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
 import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
-import { ScenerySightline } from './environment/occlusion';
+import { ScenerySightline, SEEN_WHOLE } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
 import { CropField, inField } from './environment/field';
@@ -2177,10 +2177,16 @@ export class World {
           : undefined;
     this.wildlife?.clearSight(cameraPoint, participants);
     for (const o of this.occluders) {
-      // Leaves low across the near corners of a dialogue shot fade as well.
+      // Leaves low across the near corners of a dialogue shot fade as well, and a crown that
+      // hides the two only from the waist down.
       const blocks = participants
         ? participants.some((point) =>
-            this.scenerySightline.blocks(o.meshes, cameraPoint, point),
+            this.scenerySightline.blocks(
+              o.meshes,
+              cameraPoint,
+              point,
+              o.kind === 'foliage' ? SEEN_WHOLE : undefined,
+            ),
           ) ||
           (o.kind === 'foliage' &&
             this.scenerySightline.foreground(o.meshes, cameraPoint, participants, (mesh) =>

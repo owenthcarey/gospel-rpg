@@ -150,7 +150,7 @@ import { EMOTES } from '../content/emotes';
 import { liesOver, sideGive, sideTabStop } from './under-side';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
-import { restAtFoot } from './notice-rest';
+import { keepNoticeRoom, restAtFoot, takeNoticeRoom } from './notice-rest';
 import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
@@ -1501,6 +1501,7 @@ export class Interface {
     void toast.offsetWidth;
     // Reading menus retain their full space; returning to the world reveals the condition.
     toast.hidden = held && this.panel !== null && this.panel !== 'work';
+    if (!toast.hidden) takeNoticeRoom(this.overlay.querySelector<HTMLElement>('.notice-room'));
     this.placeNotice(true);
     if (!toast.hidden) this.revealReadingFocus();
     if (toast.parentElement === this.noticeActions) this.noticeActions.scrollTop = 0;
@@ -1508,7 +1509,8 @@ export class Interface {
   /**
    * Puts the notice away. One standing in a window took its room from the page above the
    * footer; a page scrolled to its foot keeps that room as blank rather than sliding down
-   * under the pointer. A neighbour's speech is refitted to its window instead.
+   * under the pointer. A neighbour's speech is refitted to its window instead. A window that
+   * had grown for the notice keeps its height.
    *
    * On a sideways phone the short list of nearby actions is taller while a notice stands in it
    * and gives that room back from its top when the notice leaves. The action the reader had
@@ -1523,10 +1525,13 @@ export class Interface {
       ? panel.querySelector<HTMLElement>(':scope > .panel-body')
       : null;
     const top = body?.scrollTop ?? 0;
+    const window = panel?.matches('.panel') ? panel : null;
+    const height = window?.offsetHeight ?? 0;
     const actions =
       panel === this.noticeActions && this.shortLandscape.matches ? this.noticeActions : null;
     const kept = actions ? this.wholeActionIn(actions) : undefined;
     toast.hidden = true;
+    if (window) keepNoticeRoom(window, height);
     if (body) restAtFoot(body, top, () => this.updatePanelMore());
     if (!actions) return;
     if (kept) {

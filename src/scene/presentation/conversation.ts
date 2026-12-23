@@ -124,6 +124,9 @@ export function pastBystanders(
   return best;
 }
 
+/** How long, in seconds, a new shot may still be cut to its place as the page lays itself out. */
+const LAYING_OUT = 0.3;
+
 /** Moves only the camera and rig poses; participant navigation roots never change position. */
 export class ConversationPresentation {
   private bookmark?: CameraPose & {
@@ -139,6 +142,9 @@ export class ConversationPresentation {
   private clock = new PresentationClock();
   private paused = false;
   private layoutChanged = true;
+  /** Seconds since the shot was cut to, and the size of the view it was cut for. */
+  private shown = 0;
+  private view = '';
   /** The orbit chosen to see past bystanders, and the orbit it was chosen from. */
   private clearOrbit?: { from: number; alpha: number };
   constructor(
@@ -221,6 +227,7 @@ export class ConversationPresentation {
     this.camera.upperBetaLimit = 1.45;
     this.paused = false;
     this.layoutChanged = true;
+    this.shown = 0;
   }
   setPaused(value: boolean): void {
     this.paused = value;
@@ -261,8 +268,14 @@ export class ConversationPresentation {
     if (this.layoutChanged || this.clearOrbit?.from !== from)
       this.clearOrbit = { from, alpha: this.pastBystanders(from, a, b, frame) };
     const pose = frame(this.clearOrbit.alpha);
-    const amount =
-      reduced || this.paused || this.layoutChanged ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 6);
+    const view = this.canvas.clientWidth + 'x' + this.canvas.clientHeight;
+    if (view !== this.view) this.shown = 0;
+    this.view = view;
+    // A longer answer, or a notice come and gone, moves the panel's edge under a shot already
+    // being watched: the camera glides to make room, where a cut would be a jolt.
+    const cut = this.layoutChanged && this.shown < LAYING_OUT;
+    this.shown += dt;
+    const amount = reduced || this.paused || cut ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 6);
     this.camera.alpha = turnToward(this.camera.alpha, pose.alpha, reduced ? 10 : dt, 6);
     this.camera.beta += (pose.beta - this.camera.beta) * amount;
     this.camera.radius += (pose.radius - this.camera.radius) * amount;

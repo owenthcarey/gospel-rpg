@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A conversation holds still when a notice leaves, and no tree covers the pair's legs · 2026-12-23
+
+**Before:** A neighbor's window grows by a row for a notice. When the notice left, the window shrank at once: on a desktop the speech and the answers dropped 28px, and the camera, which frames the pair above the window, jumped with it in a single frame. In a 1280 by 720 window there was not room for the row, and the page's last line was shaded as though more lay below. On an upright tablet an olive stood over Leah and the traveler from the waist down, because only the face and the waist were looked at when deciding whether a tree is in the way.
+
+**After:** The window keeps the row's room until it is drawn again, so nothing moves when the notice goes, and it may grow by that row at any height. Where the window does change size under a shot already being watched, the camera glides; it still cuts when a conversation opens, when the game window is resized, while motion is paused, and with reduced motion. In a conversation a tree that hides only the legs fades as one across the face does.
+
+**Seen:** On the dev server, frames recorded as the notice left Leah's window at 1280 by 720: with the window's fix alone taken out, the shot moved no more than 4px in a frame where the code before moved it 14px at once; with both, neither the shot nor the words moved. Places were also the same before and after at 820 by 1180 and 844 by 390. On an upright phone, 390 by 844, the speech still moves, as the notice there covers a line that is then shown. Leah and the traveler stood clear from head to foot at 768 by 1024 and 820 by 1180.
+
+**Test:** `presence.spec.ts` compares places before and after a notice leaves; `conversation-opening-framing.test.ts` covers the glide. Both fail on the code before. `notice-rest.test.ts` and `house-occlusion.test.ts` cover the kept room and the legs.
+
 ## A slow save shows nothing in between at either end of a walk · 2026-12-23
 
 **Before:** The journey is saved when a route is chosen and again when it arrives, and the walk or the window follows the save. The interface allowed a fifth of a second for that. Where a save took longer, "Resume route" still came up before the walk and the prompt for whoever was reached still came up before their window; the browser test for it failed on a busy machine. In Tamar's window, once both markers are found, the line under "Which way matches both details?" was drawn at 16px, between two of the pixel face's whole sizes.

@@ -8,7 +8,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Ray } from '@babylonjs/core/Culling/ray';
 import { AssetLibrary } from '../../src/scene/assets';
-import { ScenerySightline } from '../../src/scene/environment/occlusion';
+import { ScenerySightline, SEEN_WHOLE } from '../../src/scene/environment/occlusion';
 import { stylePlugin } from '../../src/scene/environment/matte';
 import { World } from '../../src/scene/world';
 import { examinable } from '../../src/scene/interaction';
@@ -54,6 +54,19 @@ describe('house sightlines', () => {
     expect(sightline.blocks([box], new Vector3(0, 1, -10), new Vector3(0, 0, 10))).toBe(true);
     box.position.x = 3;
     expect(sightline.blocks([box], new Vector3(0, 1, -10), new Vector3(0, 0, 10))).toBe(false);
+  });
+
+  it('counts what hides only the legs when someone should be seen whole', () => {
+    const scene = studio();
+    const box = CreateBox('low crown', { width: 2, depth: 1, height: 0.12 }, scene);
+    box.position.y = 0.65;
+    const sightline = new ScenerySightline();
+    const camera = new Vector3(0, 1, -10),
+      person = new Vector3(0, 0, 10);
+    expect(sightline.blocks([box], camera, person)).toBe(false);
+    expect(sightline.blocks([box], camera, person, SEEN_WHOLE)).toBe(true);
+    box.position.y = -0.4;
+    expect(sightline.blocks([box], camera, person, SEEN_WHOLE)).toBe(false);
   });
 
   it('ignores a rotated bounding-box corner and geometry beyond the traveler', () => {

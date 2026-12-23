@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { restAtFoot } from '../../src/ui/notice-rest';
+import { keepNoticeRoom, restAtFoot, takeNoticeRoom } from '../../src/ui/notice-rest';
 
 /**
  * A scrolling page as a browser lays one out: `content` tall with its own padding beneath, shown
@@ -113,5 +113,43 @@ describe('a page in a window when its notice leaves', () => {
     restAtFoot(body as unknown as HTMLElement, top);
     expect(body.onScreen(950)).toBe(button);
     expect(body.style.paddingBottom).toBe('204px');
+  });
+});
+
+describe('a window grown for a notice', () => {
+  /** A window as tall as its words, its footer, and whatever room the footer keeps above it. */
+  const grown = (words: number, tallest = Infinity) => {
+    const footer = { style: { marginTop: '' } };
+    const names = new Set<string>();
+    const node = {
+      classList: {
+        add: (name: string) => void names.add(name),
+        remove: (name: string) => void names.delete(name),
+        contains: (name: string) => names.has(name),
+      },
+      querySelector: () => footer,
+      get offsetHeight() {
+        return Math.min(tallest, words + (parseFloat(footer.style.marginTop) || 0));
+      },
+    };
+    return { footer, node: node as unknown as HTMLElement };
+  };
+
+  it('keeps its height when the notice leaves, and gives the room to the next one', () => {
+    const { footer, node } = grown(361);
+    keepNoticeRoom(node, 389);
+    expect(node.offsetHeight).toBe(389);
+    takeNoticeRoom(node);
+    expect(footer.style.marginTop).toBe('');
+    expect(node.offsetHeight).toBe(361);
+  });
+
+  it('leaves a window of a fixed height, which gives the room to its page, alone', () => {
+    const { footer, node } = grown(900, 389);
+    keepNoticeRoom(node, 389);
+    expect(footer.style.marginTop).toBe('');
+    takeNoticeRoom(node);
+    takeNoticeRoom(null);
+    expect(footer.style.marginTop).toBe('');
   });
 });

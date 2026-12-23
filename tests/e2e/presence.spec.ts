@@ -541,6 +541,57 @@ test('a notice stands above a story’s dialogue box, and the hints step away', 
 });
 
 /**
+ * A neighbor's window grows by a notice's row. When the notice left, the window shrank again, and
+ * let the speech and the answers down by the row under the reader's eye and pointer, or on a tablet
+ * held upright drew its own foot up.
+ */
+test('a notice leaving a neighbor’s dialogue leaves the words and answers where they stand', async ({
+  page,
+  isMobile,
+}) => {
+  // The import's own notice, with time enough to open the dialogue on a busy machine.
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((run: () => void, ms = 0) =>
+      later(run, ms > 5000 && ms < 6000 ? 9000 : ms)) as typeof window.setTimeout;
+  });
+  await page.setViewportSize(
+    isMobile ? { width: 820, height: 1180 } : { width: 1280, height: 720 },
+  );
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  const notice = page.locator('.conversation-context > #toast');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText('Your imported journey is ready.');
+  // Its row is added to the window, not taken from the speech.
+  const cut = await page
+    .locator('.conversation-context > .panel-body')
+    .evaluate((body) => body.scrollHeight - body.clientHeight);
+  expect(cut).toBe(0);
+  await page.waitForTimeout(500);
+  const places = () =>
+    page.evaluate(() =>
+      ['.conversation-context', '.panel-lead', '.panel-body button', '.panel-footer button'].map(
+        (part) =>
+          document
+            .querySelector('.conversation-context')!
+            .parentElement!.querySelector(part)
+            ?.getBoundingClientRect().top,
+      ),
+    );
+  const before = await places();
+  await expect(notice).toBeHidden({ timeout: 15_000 });
+  expect(await places()).toEqual(before);
+  // Opened afresh, it is its own size again.
+  await page.keyboard.press('Escape');
+  await page.locator('#nearby-action').click();
+  await expect(page.locator('.conversation-context')).toBeVisible();
+  await expect(page.locator('.conversation-context')).not.toHaveClass(/notice-room/);
+});
+
+/**
  * On a tablet held wide, a neighbor's window set Pause motion beyond its close button, so the
  * close button stood second from the corner every other window keeps it in.
  */
