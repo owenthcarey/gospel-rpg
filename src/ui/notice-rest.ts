@@ -42,32 +42,34 @@ export function restAtFoot(body: HTMLElement, top: number, changed?: () => void)
   changed?.();
 }
 
-/** The room a window keeps above its footer for a notice that has left it. */
+/** Marks a window that keeps the room of a notice that has left it. */
 const ROOM = 'notice-room';
 
 /**
  * A window no taller than its words grows by a notice's row and would shrink again without it:
  * one along the foot of the page let its speech and its answers down by the row, under the
  * reader's eye and pointer. Call this once the notice is gone, with the window's height as it
- * was, and that room stays, blank, until the window is drawn again or another notice takes it.
+ * was, and that room stays, blank at the foot of the page, until the window is drawn again or
+ * another notice takes it.
  */
 export function keepNoticeRoom(panel: HTMLElement, height: number): void {
-  const footer = panel.querySelector<HTMLElement>(':scope > .panel-footer');
-  if (!footer) return;
+  const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
+  if (!body) return;
   panel.classList.add(ROOM);
   // A long speech stops on a whole line above the notice. It is let out before the window is
   // measured, and fitted again as it grows: while more waits below, the room is the speech's.
-  const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
-  body?.style.removeProperty('max-height');
-  if (body && body.scrollHeight > body.clientHeight + 1) return;
+  body.style.removeProperty('max-height');
+  if (body.scrollHeight > body.clientHeight + 1) return;
   const left = height - panel.offsetHeight;
-  if (left >= 1) footer.style.marginTop = `${left}px`;
+  if (left < 1) return;
+  const padding = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+  body.style.paddingBottom = `${padding + left}px`;
 }
 /** Gives the room back, to a notice about to stand there. */
 export function takeNoticeRoom(panel: HTMLElement | null | undefined): void {
   if (!panel?.classList.contains(ROOM)) return;
   panel.classList.remove(ROOM);
-  panel.querySelector<HTMLElement>(':scope > .panel-footer')!.style.marginTop = '';
+  panel.querySelector<HTMLElement>(':scope > .panel-body')!.style.paddingBottom = '';
 }
 
 function apply(

@@ -117,11 +117,13 @@ describe('a page in a window when its notice leaves', () => {
 });
 
 describe('a window grown for a notice', () => {
-  /** A window as tall as its words, its footer, and whatever room the footer keeps above it. */
+  beforeEach(() => vi.stubGlobal('getComputedStyle', () => ({ paddingBottom: '20px' })));
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A window as tall as its words, with whatever room its page keeps at its foot. */
   const grown = (words: number, tallest = Infinity) => {
-    const footer = { style: { marginTop: '' } };
     const body = {
-      style: { removeProperty: () => '' },
+      style: { paddingBottom: '', removeProperty: () => '' },
       scrollHeight: words,
       clientHeight: Math.min(words, tallest),
     };
@@ -132,29 +134,30 @@ describe('a window grown for a notice', () => {
         remove: (name: string) => void names.delete(name),
         contains: (name: string) => names.has(name),
       },
-      querySelector: (part: string) => (part.includes('footer') ? footer : body),
+      querySelector: () => body,
       get offsetHeight() {
-        return Math.min(tallest, words + (parseFloat(footer.style.marginTop) || 0));
+        const room = body.style.paddingBottom ? parseFloat(body.style.paddingBottom) - 20 : 0;
+        return Math.min(tallest, words + room);
       },
     };
-    return { footer, node: node as unknown as HTMLElement };
+    return { body, node: node as unknown as HTMLElement };
   };
 
   it('keeps its height when the notice leaves, and gives the room to the next one', () => {
-    const { footer, node } = grown(361);
+    const { body, node } = grown(361);
     keepNoticeRoom(node, 389);
     expect(node.offsetHeight).toBe(389);
     takeNoticeRoom(node);
-    expect(footer.style.marginTop).toBe('');
+    expect(body.style.paddingBottom).toBe('');
     expect(node.offsetHeight).toBe(361);
   });
 
   it('leaves the room to a speech with more waiting below', () => {
-    const { footer, node } = grown(900, 389);
+    const { body, node } = grown(900, 389);
     keepNoticeRoom(node, 389);
-    expect(footer.style.marginTop).toBe('');
+    expect(body.style.paddingBottom).toBe('');
     takeNoticeRoom(node);
     takeNoticeRoom(null);
-    expect(footer.style.marginTop).toBe('');
+    expect(body.style.paddingBottom).toBe('');
   });
 });

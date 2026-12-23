@@ -592,6 +592,42 @@ test('a notice leaving a neighbor’s dialogue leaves the words and answers wher
 });
 
 /**
+ * The answers carry a strip of parchment beneath them, to cover the speech that scrolls behind
+ * them while they are pinned. Unpinned, it covered the top half of whatever came next: the button
+ * after Miriam's shore talk, and the line under Joel's answer saying whose words these are.
+ */
+test('what follows a neighbor’s answers stands clear of them and over their cover', async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  const next = () =>
+    page.evaluate(() => {
+      const answers = document.querySelector('.conversation-context .context-actions')!;
+      const after = answers.nextElementSibling!;
+      const layer = (node: Element) => Number(getComputedStyle(node).zIndex) || 0;
+      return {
+        text: after.textContent!.trim(),
+        gap: after.getBoundingClientRect().top - answers.getBoundingClientRect().bottom,
+        above: layer(after) - layer(answers),
+      };
+    });
+  for (const [file, place, text, gap] of [
+    ['v9-across-the-lake-complete', 'home-shore', 'See the return visits', 12],
+    ['v10-way-home-complete', 'joel', 'Original dialogue · An imagined shore', 14],
+  ] as const) {
+    const save = await readFile(`tests/fixtures/saves/${file}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await visit(page, place);
+    expect(await next()).toMatchObject({ text, above: 1 });
+    await page
+      .locator('.conversation-context > .panel-body')
+      .evaluate((body) => (body.scrollTop = body.scrollHeight));
+    await expect.poll(async () => (await next()).gap).toBeGreaterThanOrEqual(gap - 0.5);
+  }
+});
+
+/**
  * On a tablet held wide, a neighbor's window set Pause motion beyond its close button, so the
  * close button stood second from the corner every other window keeps it in.
  */

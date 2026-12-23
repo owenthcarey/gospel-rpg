@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What follows a neighbor's answers is no longer half covered · 2026-12-23
+
+**Before:** The answers in a neighbor's window are pinned to its foot while the speech scrolls behind them, with a strip of parchment below to hide it. At the end of the speech, with the answers no longer pinned, the strip lay over whatever came next. After Miriam's talk at the familiar shore it hid the top half of "See the return visits", and it shaved the line under Joel's answer that says whose words these are. Neither stood clear of the answers above. The room a window keeps after a notice also showed a seam, where the page's parchment stopped and the window's began.
+
+**After:** What follows the answers is drawn over the strip and stands 12px or 14px clear of them. The notice's room is part of the page, so its parchment runs on to the foot.
+
+**Seen:** On the dev server at 1280 by 720 the button and the source line were whole and clear in both windows, where the code before showed them cut. The windows for the places and neighbors in every saved journey were drawn at five sizes: nothing directly after a set of answers was left under the strip. The kept room showed no seam at 820 by 1180, 768 by 1024 and 1280 by 720.
+
+**Test:** `presence.spec.ts` opens both windows on desktop and phone and fails on the code before. `notice-rest.test.ts` covers the room.
+
 ## Tamar's clues have room for their words, and a long speech stops clear of both columns · 2026-12-23
 
 **Before:** A clue's two cards stood side by side by the width of the page, not of the window they were in. On a tablet held upright Tamar's window is narrow, and each card was about 117px wide, a word or two to the line. Where a long speech runs on below its window, the window stops between two lines; it looked at the lines once, so stopping clear of one column could still cut a line or a tag in the other.

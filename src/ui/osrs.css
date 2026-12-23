@@ -3723,8 +3723,8 @@
   z-index: 1;
 }
 /* Below the answers, the reading's own bottom padding is covered too, so no scrolled line shows
-   under them; it is the page's own parchment, so unpinned it vanishes into the space above the
-   source line. */
+   under them; it is the page's own parchment, so unpinned it vanishes into the space beneath
+   them. */
 :root #ui .conversation-context > .panel-body > .context-actions::after,
 :root #ui .conversation-context > .panel-body > * > .context-actions::after {
   content: '';
@@ -3737,6 +3737,22 @@
   height: calc(16px - var(--answers-edge, 2px));
   background: var(--paper-grain), var(--paper);
   pointer-events: none;
+}
+/* What follows the answers comes into sight only once they have left the foot, so it stands over
+   that cover, which shaved the tops off Joel's source line and a homecoming's note. */
+:root #ui .conversation-context > .panel-body > .context-actions ~ *,
+:root #ui .conversation-context > .panel-body > * > .context-actions ~ *,
+:root #ui .conversation-context > .panel-body > :has(> .context-actions) ~ * {
+  position: relative;
+  z-index: 2;
+}
+/* A button or a note that follows the answers stands clear of them, and so does the source line,
+   whatever it was before it was moved to the foot. */
+:root #ui .conversation-context > .panel-body .context-actions + :is(button, p) {
+  margin-top: 12px;
+}
+:root #ui .conversation-context > .panel-body .conversation-source {
+  margin-top: 14px;
 }
 
 /* Two answers on a story card stand apart, as a pair of buttons does everywhere else, rather
