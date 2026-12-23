@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The net at Simon's boat floats whole, and he holds it · 2026-12-23
+
+**Before:** In "The net goes down" the net rode on the hull rather than the lake. With each rise and roll its headrope went under, and for seconds at a time the corks lay in a ring joined by nothing. The two cords from Simon's hands ended in open water inside the ring.
+
+**After:** The cast net keeps to the lake's surface however the boat rides, and each cord is tied to the headrope of the net that is out, cast or laden.
+
+**Seen:** The scene twelve times over some ten seconds with the ring whole in each, then the tied cords there and in "More than the net can hold".
+
+**Test:** `presence.test.ts` follows the headrope through a minute of swell and never finds it under water; on the old code it sinks 9 cm. The test for the cords' hands now also finds their far ends on the headrope.
+
 ## The title's boats sail clear of its box · 2026-12-23
 
 **Before:** The title's two boats kept one place on the lake whatever the window. At 1280×720 and 1024×768 the welcome box cut the near one in half and hid the far one, and in a low, wide window it hid both.

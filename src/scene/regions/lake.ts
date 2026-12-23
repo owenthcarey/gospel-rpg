@@ -45,6 +45,11 @@ const ASHORE_AT: Record<string, readonly [number, number]> = {
  * the partners' when they come alongside.
  */
 const FULL_NET = 0.3;
+/** The lake's surface, and how far the cast net's headrope floats above it. */
+const WATER_LEVEL = -0.16;
+const CAST_NET = 0.045;
+/** The radius of each net's headrope, as modeled. */
+const HEADROPE = { cast: 1.05, full: 0.56 };
 const NET_SCALE = 0.85;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
 const BOARD = 3;
@@ -144,7 +149,7 @@ export class LakeRegion implements RegionView {
       depth: 160,
       x: 25,
       z: 5,
-      y: -0.16,
+      y: WATER_LEVEL,
       shore: -12,
     });
     this.stage.attachWater(this.water);
@@ -387,10 +392,23 @@ export class LakeRegion implements RegionView {
       const p = this.netChanged ? Math.min(linear / 0.6, 1) : 1;
       const settled = p * p * (3 - 2 * p);
       if (c.net === 'cast') {
-        net.root.position.set(0.85 + 0.3 * settled, 0.04, 0.25);
+        const out = 0.85 + 0.3 * settled;
+        // It floats on the lake, not on the hull that carries it: following the hull's rise and
+        // roll, its headrope went under and left the corks strung on nothing.
+        const { position, rotation } = this.boats[0]!.root;
+        const rise =
+          WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.time * 1.2) * 0.015);
+        net.root.position.set(
+          out,
+          (rise - position.y - out * Math.sin(rotation.z)) / Math.cos(rotation.z),
+          0.25,
+        );
+        net.root.rotation.z = -rotation.z;
         net.root.scaling.set(0.12 + 0.88 * settled, 1, 0.12 + 0.88 * settled);
-      } else net.root.position.y = -0.5 + (FULL_NET + 0.5) * settled;
-      if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
+      } else {
+        net.root.position.y = -0.5 + (FULL_NET + 0.5) * settled;
+        if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
+      }
     }
     // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the
     // net alongside, and in the partners' once they have come up to it.
@@ -424,19 +442,28 @@ export class LakeRegion implements RegionView {
     const working = this.current.net === 'cast' || this.current.net === 'full',
       net = this.nets.get(this.current.net);
     this.netCords.setEnabled(working);
-    if (working && net)
+    if (working && net) {
+      // Each cord is tied to the headrope, a third of the way round it from the farthest point.
+      const { x, y, z } = net.root.position;
+      const reach = HEADROPE[this.current.net as 'cast' | 'full'] * net.root.scaling.x;
+      const over = reach * Math.sin(Math.PI / 3);
       CreateLineSystem(
         'net-working-cords',
         {
           lines: (['left', 'right'] as const).map((side, i) => [
             handGrip(this.actors.get('simon')!, side, this.boats[0]!.root),
             new Vector3(0.86, 0.66, i ? 0.65 : -0.25),
-            new Vector3(1.5, net.root.position.y + 0.08, i ? 0.8 : -0.1),
+            new Vector3(
+              x + reach / 2,
+              y + reach * 0.5 * Math.sin(net.root.rotation.z) + 0.03,
+              z + (i ? over : -over),
+            ),
           ]),
           instance: this.netCords,
         },
         this.scene,
       );
+    }
   }
   private stageOars(): void {
     this.oars.forEach((oar, i) => {

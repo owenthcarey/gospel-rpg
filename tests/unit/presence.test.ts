@@ -319,15 +319,17 @@ describe('scene-owned presence', () => {
               Vector3.TransformCoordinates(new Vector3(0.86, 0.66, side ? 0.65 : -0.25), boatWorld),
             ),
           ).toBeLessThanOrEqual(0.000002);
-          expect(
-            Vector3.Distance(
-              point(2),
-              Vector3.TransformCoordinates(
-                new Vector3(1.5, net.position.y + 0.08, side ? 0.8 : -0.1),
-                boatWorld,
-              ),
-            ),
-          ).toBeLessThanOrEqual(0.000002);
+          // Tied to the net's own headrope, out over the water on this hand's side.
+          const tied = Vector3.TransformCoordinates(
+            point(2),
+            Matrix.Invert(net.computeWorldMatrix(true)),
+          );
+          const headrope = lakeCompositions[id].net === 'cast' ? 1.05 : 0.56;
+          expect(Math.hypot(tied.x, tied.z), id).toBeCloseTo(headrope, 1);
+          expect(Math.abs(tied.y), id).toBeLessThan(0.06);
+          const out = Vector3.TransformCoordinates(point(2), Matrix.Invert(boatWorld));
+          expect(out.x, id).toBeGreaterThan(net.position.x);
+          expect(Math.sign(out.z - net.position.z), id).toBe(side ? 1 : -1);
         }
       };
       const held = () => ({
@@ -1331,6 +1333,63 @@ describe('Into the deep follows Luke’s order of places', () => {
         }
         state = transition(state, { type: 'advance-scene', checkpoint: id });
       }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /**
+   * Its headrope dipped under the lake with the boat's rise and roll, and for seconds at a time
+   * the floats lay in a ring joined by nothing.
+   */
+  it('keeps the cast net’s headrope above the water however the boat rides', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      const net = lake.scene.getTransformNodeByName('lake-net-cast')!;
+      const water = lake.scene.getMeshByName('open-water')!;
+      const staged = lake as unknown as {
+        entrance: number;
+        time: number;
+        positionScene(dt: number): void;
+      };
+      let casts = 0,
+        lowest = Infinity,
+        highest = -Infinity;
+      for (const id of SCENE_IDS) {
+        lake.update(state);
+        if (net.isEnabled()) {
+          casts++;
+          for (let k = 0; k < 600; k++) {
+            staged.entrance = staged.time = k * 0.1;
+            staged.positionScene(0);
+            net.parent!.computeWorldMatrix(true);
+            const world = net.computeWorldMatrix(true);
+            // All round the rim, a little over a metre from its middle.
+            for (let a = 0; a < 8; a++) {
+              const rim = Vector3.TransformCoordinates(
+                new Vector3(
+                  Math.cos((a * Math.PI) / 4) * 1.1,
+                  0,
+                  Math.sin((a * Math.PI) / 4) * 1.1,
+                ),
+                world,
+              );
+              const above = rim.y - water.getAbsolutePosition().y;
+              lowest = Math.min(lowest, above);
+              highest = Math.max(highest, above);
+            }
+          }
+        }
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+      }
+      expect(casts).toBeGreaterThan(0);
+      expect(lowest).toBeGreaterThan(0.02);
+      expect(highest).toBeLessThan(0.07);
     } finally {
       lake.dispose();
     }
