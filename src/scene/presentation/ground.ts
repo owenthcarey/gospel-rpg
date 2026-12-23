@@ -863,10 +863,11 @@ export function backdropTerrain(
   data.positions = positions;
   data.indices = indices;
   data.colors = colors;
+  // Lit at its corners and blended between them, as the region's own ground is: with a tone to
+  // each facet the hills began in hard dark bands across the grass, inside Nain's own wall.
   VertexData.ComputeNormals(positions, indices, normals);
   data.normals = normals;
   data.applyToMesh(mesh);
-  mesh.convertToFlatShadedMesh();
   const material = new StandardMaterial('backdrop-earth', scene);
   material.diffuseColor = Color3.White();
   material.specularColor = Color3.Black();

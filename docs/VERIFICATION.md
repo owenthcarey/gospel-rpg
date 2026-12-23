@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The hills meet the grass without a hard edge · 2026-12-23
+
+**Before:** The land beyond a region's own ground was drawn with one flat tone to each facet, while the ground beside it blends smoothly. With the camera turned, the hills began in hard dark bands: across the corner of the Galilean road, behind the roadside farm, and inside Nain's own town wall.
+
+**After:** The hills are lit at their corners and blended between them like the rest of the ground. Facets share their corners, so the mesh is also smaller.
+
+**Seen:** Nain, the road, the farm, Capernaum, the reed landing and the cove, each before and after with the camera turned and drawn back. The bands are gone in the first three and nothing else changed that I could see. The title was the same.
+
+**Test:** `backdrop-hills.test.ts` checks that facets meeting at a corner have one light there. It fails on the old mesh.
+
 ## The camera answers through a name · 2026-12-23
 
 **Before:** The names over people and places took the camera's input for themselves. With the pointer on a name the wheel did not zoom and a drag of the middle button did not turn. On a phone two fingers did nothing if either had landed on a name.

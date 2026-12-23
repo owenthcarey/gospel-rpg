@@ -125,7 +125,8 @@ describe('Capernaum’s beach', () => {
         colors = mesh.getVerticesData(VertexBuffer.ColorKind)!;
       let beach = 0,
         inland = 0;
-      for (let i = 0; i < positions.length / 3; i++) {
+      // Each facet's own corners: the facets share them.
+      for (const i of mesh.getIndices()!) {
         const x = positions[i * 3]!,
           z = positions[i * 3 + 2]!;
         if (z <= reserve.maxZ || z > 70) continue;
