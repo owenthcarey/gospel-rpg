@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal's controls share one line · 2026-12-23
+
+**Before:** In the journal, the story filter stood on a line of its own above "Journey recap" and "Replay Gospel scenes". Those two buttons moved down whenever Stories or Memories was opened, by 125px on a desktop. On a phone held wide the controls filled the window, and Memories opened with no memory in sight.
+
+**After:** The two buttons come first and keep one place on every tab. Where the window is 700px wide or more, the filter stands at the right of their line. The status tabs now sit directly above the stories they sort. With a mouse the filter is as tall as the buttons.
+
+**Seen:** Stories, People, Places and Memories were photographed at 844×390, 820×1180, 390×844 and, for Stories, 1280×720, and at the larger reading size at 844×390 and 768×1024. At 844×390 the first memory's heading shows without scrolling.
+
+**Test:** `panel-room.spec.ts` opens the four tabs on both screens and compares where the buttons and the filter stand. It fails on the old layout.
+
 ## Answers stay pinned, and a page keeps its place · 2026-12-23
 
 **Before:** Four tests failed on the hosted run of `20baa99e`, and three of them had found faults brought in that day. Where a neighbor's answers follow an empty set of their own, as Leah's and Ruth's do, the rule for what follows the answers unpinned them, and a small window showed no answer. A second notice in Settings took away the blank that keeps the page still after the first. A page that ran on only into its own blank foot was shaded as though more waited there. On a slow machine a reader at the foot of a speech was left 16px above it when the window changed size, because a focused answer had been brought into view first. At the larger reading size the opened story card cut a step through its letters.

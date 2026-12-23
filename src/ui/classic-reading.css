@@ -67,6 +67,28 @@
 :root .journey-tools > .secondary-button {
   font-size: 12px;
 }
+/* Where there is width for it, the story filter stands on the buttons' own line: on a line of its
+   own it left a window held wide no room for the first story. */
+@media (min-width: 700px) {
+  :root .journal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin: 12px 0;
+  }
+  :root .journal-controls > :is(.journey-tools, .journal-filter) {
+    margin: 0;
+  }
+}
+/* With a mouse the filter is as tall as the buttons beside it. A finger keeps its 44px. */
+@media (min-width: 700px) and (min-height: 541px) and (pointer: fine) {
+  :root .journal-controls > .journal-filter > select {
+    min-height: 35px;
+    padding-block: 6px;
+  }
+}
 
 :root .journey-overview .overview-intro {
   margin: 10px 0 15px;

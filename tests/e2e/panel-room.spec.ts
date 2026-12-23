@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import type { GameState } from '../../src/game/types';
@@ -486,4 +486,34 @@ test('an opened story’s pinned links never cut a step through its letters', as
       ),
     )
     .toBe(0);
+});
+
+/** The filter had a line of its own above the buttons, and pushed them down on two of the tabs. */
+test('the journal’s buttons keep one place from tab to tab, with the filter beside them', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 844, height: 390 } : { width: 1280, height: 720 });
+  const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const recap = page.locator('#overlay .journey-tools > [data-action="recap"]');
+  const middle = async (part: Locator) => {
+    const box = (await part.boundingBox())!;
+    return box.y + box.height / 2;
+  };
+  const places = [];
+  for (const tab of ['stories', 'people', 'places', 'memories']) {
+    await page.locator(`.journal-categories [data-value="${tab}"]`).click();
+    await expect(page.locator(`.journal-categories [data-value="${tab}"]`)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    places.push(await middle(recap));
+    const filter = page.locator('[data-journal-filter]');
+    if (await filter.count())
+      expect(Math.abs((await middle(filter)) - (await middle(recap)))).toBeLessThanOrEqual(1);
+  }
+  expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(1);
 });

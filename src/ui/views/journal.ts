@@ -16,8 +16,12 @@ import { personTitle, portraitUrl } from '../../content/presence';
 export const JOURNAL_CATEGORIES = ['overview', 'stories', 'people', 'places', 'memories'] as const;
 export type JournalCategory = (typeof JOURNAL_CATEGORIES)[number];
 export type JournalFilter = 'all' | StoryTrack;
+/**
+ * The tabs, then the journal's own two buttons and, on the tabs that list stories, their filter.
+ * The buttons come first, so they keep one place from tab to tab.
+ */
 export function journalToolbar(category: JournalCategory, filter: JournalFilter): string {
-  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${REGISTER_ORDER.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}`;
+  return `<nav class="journal-categories" aria-label="Journal categories">${JOURNAL_CATEGORIES.map((id) => `<button class="secondary-button" aria-pressed="${category === id}" data-action="journal-category" data-value="${id}">${id === 'overview' ? 'Your journey' : id[0]!.toUpperCase() + id.slice(1)}</button>`).join('')}</nav><div class="journal-controls"><div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${category === 'stories' || category === 'memories' ? `<label class="journal-filter">Story <select data-journal-filter aria-label="Filter journal by story"><option value="all" ${filter === 'all' ? 'selected' : ''}>All stories</option>${REGISTER_ORDER.map((id) => `<option value="${id}" ${filter === id ? 'selected' : ''}>${esc(chapters[id].title)}</option>`).join('')}</select></label>` : ''}</div>`;
 }
 export function journalTrack(id: string): StoryTrack {
   if (id.startsWith('harbor-')) return 'harbor';

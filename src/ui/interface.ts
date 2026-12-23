@@ -2920,7 +2920,7 @@ export class Interface {
       this.panelShell(
         'A traveler’s journal',
         'PEOPLE, PLACES & SMALL DISCOVERIES',
-        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}<div class="journey-tools"><button class="secondary-button" data-action="recap">Journey recap</button><button class="secondary-button" data-action="replay-library">Replay Gospel scenes</button></div>${content}<aside class="content-note"><strong>About these stories</strong><p><cite>Into the deep</cite> follows Luke 5:1–11; <cite>Through the roof</cite> follows Mark 2:1–12; <cite>At the gate</cite> follows Luke 7:11–17; <cite>Peace, be still</cite> follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
+        `${journalToolbar(category, filter)}${category === 'stories' ? statusToolbar(status) : ''}${content}<aside class="content-note"><strong>About these stories</strong><p><cite>Into the deep</cite> follows Luke 5:1–11; <cite>Through the roof</cite> follows Mark 2:1–12; <cite>At the gate</cite> follows Luke 7:11–17; <cite>Peace, be still</cite> follows Mark 4:35–41. Scripture is quoted from the public-domain World English Bible. The traveler, neighbors, investigations, repairs and connective conversations are original. Each memory keeps its own reference, and all four transcripts can be read in Stories.</p></aside>`,
         true,
         'journal-reading',
       ),
