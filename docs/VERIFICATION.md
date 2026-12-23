@@ -412,9 +412,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## A drop-down shows its whole first letter, and titles sit on whole pixels · 2026-12-22
 
-**Before:** On a desktop each drop-down in the settings cut the first pixel off its choice: "Low" had no upright to its L and "Full guidance" none to its F. The quest card's eyebrow, an account's title and its transcript's headings and Scripture, and a phone's window titles were on lines of 15.6, 26.4, 20.7 and 23.3px. The Scripture in a transcript was 17.6px beside narration of 18px.
+**Before:** On a desktop each drop-down in the settings cut the first pixel off its choice: "Low" had no upright to its L and "Full guidance" none to its F. The quest card's eyebrow, an account's title and its transcript's headings and Scripture, and a phone's window titles were on lines of 15.6, 26.4, 20.7 and 23.3px. The Scripture in a transcript was 17.6px beside narration of 18px. On a phone that narration was 12px.
 
-**After:** The choice stands one pixel in from the edge that cut it. Every title's line is rounded to a whole pixel at whatever size it takes, and the transcript's Scripture is 18px on a 27px line.
+**After:** The choice stands one pixel in from the edge that cut it. Every title's line is rounded to a whole pixel at whatever size it takes, and a transcript's narration and Scripture are both 18px on a 27px line, 22px in large text.
 
 **Seen:** The three drop-downs enlarged on a phone and a desktop, before and after.
 

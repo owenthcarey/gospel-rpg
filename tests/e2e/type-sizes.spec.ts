@@ -841,6 +841,17 @@ test('titles and Scripture are set on whole pixels', async ({ page }) => {
   await whole('.panel-header h2');
   await whole('.transcript-beat h3');
   await whole('.transcript-beat blockquote');
+  // On a phone the narration had been 12px, a size for small print in the pixel face, not this one.
+  for (const [size, expected] of [
+    ['standard', '18px'],
+    ['large', '22px'],
+  ]) {
+    await page.evaluate((value) => (document.documentElement.dataset.textSize = value), size);
+    const sizes = await page
+      .locator('.transcript-beat :is(p:not(.caption-source), blockquote)')
+      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fontSize));
+    expect.soft(new Set(sizes), `${size} text`).toEqual(new Set([expected]));
+  }
 });
 
 /**

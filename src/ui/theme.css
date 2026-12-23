@@ -1297,7 +1297,10 @@
   }
 }
 /* A transcript reads its narration and Scripture at 18px; large reading takes both a step up. */
-:root[data-text-size='large'] .transcript-beat p:not(.caption-source),
+:root .panel-body .transcript-beat p:not(.caption-source) {
+  font-size: 18px;
+}
+:root[data-text-size='large'] .panel-body .transcript-beat p:not(.caption-source),
 :root[data-text-size='large'] .transcript-beat blockquote {
   font-size: 22px;
 }
