@@ -65,6 +65,20 @@ export function frameHeads(frames: readonly LineBox[], lines: readonly LineBox[]
   });
 }
 
+/** The boxes with a border on every side that a reading's fold falls inside. */
+function framesAcross(reading: HTMLElement, fold: number): LineBox[] {
+  const all = [...reading.querySelectorAll('section, article, aside, div, blockquote')];
+  const { boxes } = fromTop(
+    reading,
+    all.map((box) => box.getBoundingClientRect()),
+  );
+  return boxes.filter((box, i) => {
+    if (box.top >= fold || box.bottom <= fold) return false;
+    const style = getComputedStyle(all[i]!);
+    return parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0;
+  });
+}
+
 /**
  * Boxes measured on screen, as layout pixels down from the top of `element`'s border box, as
  * though it were scrolled to its start. A window still scaling in is measured at its scale, so
@@ -158,15 +172,11 @@ export function fitReadingFold(
     reading.style.removeProperty('max-height');
     if (reading.scrollHeight <= reading.clientHeight + 1) return;
     const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
-    const frames = [...reading.querySelectorAll('.harbor-plan, article')].flatMap((frame) => {
-      const { top, bottom } = frame.getBoundingClientRect();
-      return bottom > top ? [{ top, bottom }] : [];
-    });
-    const heads = frameHeads(fromTop(reading, frames).boxes, lines);
     const covered = cover
       ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
       : Infinity;
     const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
+    const heads = frameHeads(framesAcross(reading, fold), lines);
     const cut = foldCut(fold, [...lines, ...heads]);
     // A low window with no room to leave a whole head out still stops between two lines.
     shorten(reading, reading.offsetHeight - cut >= minimum ? cut : foldCut(fold, lines), minimum);

@@ -3283,6 +3283,7 @@ export class Interface {
         '.panel > .panel-body, .work-body, .dialogue-compact-reading .dialogue-text',
       )
       .forEach(shadeEdges);
+    this.updateAnswersMore();
     // The work panel's cue hangs at the head of its footer, whose buttons fill the row.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel > .work-body');
     const more = work?.parentElement?.querySelector<HTMLElement>('.work-footer > .reading-more');
@@ -3326,6 +3327,29 @@ export class Interface {
     const top = foot - panel.getBoundingClientRect().top - panel.clientTop;
     // Straddling their foot, over the parchment that covers the reading's padding beneath them.
     cue.style.top = `${Math.round(top - 4)}px`;
+  }
+  /**
+   * The answers of a chatbox taller than its room run on past its foot, where the third of Simon's
+   * three was out of sight on a phone held wide with nothing to say so. The line that tells where
+   * the words come from may wait below without a word: it is no answer.
+   */
+  private updateAnswersMore(): void {
+    const box = this.overlay.querySelector<HTMLElement>(':scope > .dialogue-box');
+    let cue = this.overlay.querySelector<HTMLElement>(':scope > .answers-more');
+    const last = box?.querySelector<HTMLElement>('.dialogue-choices button:last-child');
+    const foot = box ? box.getBoundingClientRect().bottom - box.clientTop : 0;
+    const below = !!last && last.getBoundingClientRect().bottom > foot + 2;
+    if (!box || (!cue && !below)) {
+      cue?.remove();
+      return;
+    }
+    if (!cue) {
+      cue = document.createElement('div');
+      cue.className = 'tray-more answers-more';
+      cue.setAttribute('aria-hidden', 'true');
+      this.overlay.append(cue);
+    }
+    this.wearCue(cue, box, false, below);
   }
   private measureWork(): void {
     this.fitScene();

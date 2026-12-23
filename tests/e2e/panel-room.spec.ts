@@ -12,7 +12,7 @@ import { allGalileePlaces } from '../../src/content/galilee/places';
 import { lakePlaces } from '../../src/content/lake/places';
 import { allNeighborhoodPlaces } from '../../src/content/campaign/places';
 import { STORY_TRACKS } from '../../src/game/campaign/types';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
 
 type View = (id: string, state: GameState) => { title: string; body: string } | undefined;
 /** The panels' own views, loaded as the build loads them: they name pictures by its base path. */
@@ -389,4 +389,41 @@ test('an opened story is seen whole on a phone held wide', async ({ page, isMobi
     expect(over, name).toBeLessThanOrEqual(1);
     await expect(page.locator('.quest-more')).toBeHidden();
   }
+});
+
+/** The third of Simon's answers was out of sight there, with nothing to say that it waited. */
+test('says that an answer waits below the fold of a low chatbox', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone held wide');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page);
+  await visit(page, 'simon');
+  const cue = page.locator('.answers-more');
+  const last = page.locator('.dialogue-choices button').last();
+  await expect(last).toContainText('return in a moment');
+  await expect(cue).toHaveText('More below ↓');
+  const box = page.locator('.dialogue-box');
+  await box.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+  await expect(cue).toBeHidden();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  // One answer fits, and what tells where the words come from is no answer.
+  await page.locator('.dialogue-choices button').first().click();
+  await expect(page.locator('.dialogue-choices button')).toHaveCount(1);
+  await expect(cue).toHaveCount(0);
+});
+
+/** The frame about all of Tamar's clues showed its empty head at the foot of her words. */
+test('a speech stops above a frame that none of its words fit in', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone held wide');
+  await page.setViewportSize({ width: 844, height: 390 });
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await visit(page, 'tamar');
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const shown = () =>
+    page.locator('.road-evidence').evaluate((frame) => {
+      const fold = frame.closest('.panel-body')!.getBoundingClientRect().bottom;
+      const words = frame.querySelector('h3')!.getBoundingClientRect();
+      return frame.getBoundingClientRect().top < fold - 1 && words.bottom > fold + 1;
+    });
+  await expect.poll(shown).toBe(false);
 });

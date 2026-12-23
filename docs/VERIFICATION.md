@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A chatbox says that an answer waits below its fold · 2026-12-23
+
+**Before:** On a phone held wide the third of Simon's three answers was out of sight, and only a blank sliver of its row showed. Nothing said that more waited. Tamar's words stopped inside the empty head of the frame about her clues.
+
+**After:** A chatbox whose last answer is out of sight wears "More below" on its foot until that answer is seen. The line that tells where the words come from may wait without a word. A speech now stops above any bordered box that none of its words fit in.
+
+**Seen:** On the dev server, Simon's first words at 844×390, 667×375 and 915×412 with the cue, and at 390×664 without it, where every answer fits. Tamar, Eliab, Joel and Adina were measured at 124 window sizes each: no empty frame showed, and one tag touched the fold by a pixel.
+
+**Test:** `panel-room.spec.ts` covers the cue and the frame, and fails on the code before.
+
 ## An opened story is seen whole on a phone held wide · 2026-12-23
 
 **Before:** At 844×390 the opened story card ran 15px to 33px past its room. Its own button stood half behind the pinned links, with blank stone beneath them.
