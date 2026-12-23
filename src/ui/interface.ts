@@ -252,6 +252,8 @@ export function storyStarts(state: GameState): Set<string> {
 
 /** The opened story card's share of the height that it and a full list within reach both want. */
 const OPENED_SHARE = 0.55;
+/** Milliseconds a line said aloud may have a name across it before it is taken down. */
+const REMARK_CROSSING = 400;
 /** The windows that reaching someone or something opens. */
 const OPENED_BY_WALK: ReadonlySet<Panel | null> = new Set<Panel>(['work', 'context', 'dialogue']);
 /** Milliseconds a chosen route stands with nobody walking it before the status offers it. */
@@ -422,8 +424,8 @@ export class Interface {
   private scenePaused = false;
   private sceneControls: HTMLElement;
   private lastNearest: string | null = null;
-  /** What the traveler is walking to has just come within reach; when the walk to it ended. */
-  private reached?: { ended?: number };
+  /** What is within reach came so on a walk that was chosen; when that walk ended. */
+  private passing?: { ended?: number };
   /** What was within reach last frame, whatever the journey's state has done since. */
   private within: string | null = null;
   private lastTray = '';
@@ -471,6 +473,8 @@ export class Interface {
   >();
   /** Where each neighbor's remark stood last frame, which other names give way to. */
   private remarkBoxes = new Map<string, LabelBox & { owner: string }>();
+  /** Since when a line being read has had a name across its place. */
+  private remarkCrossed = new WeakMap<HTMLElement, number>();
   /** How tall each name stands this frame, measured even while its node is still hidden. */
   private nameHeights = new Map<string, number>();
   private remarkLines: readonly { id: string; text: string }[] = [];
@@ -1193,20 +1197,22 @@ export class Interface {
     const button = this.root.querySelector<HTMLButtonElement>('#nearby-action')!;
     const person = allInteractables.find((p) => p.id === nearest);
     const ownedFocus = document.activeElement === button;
-    // A walk opens what it leads to by itself: its prompt would only flash up in between.
+    // On a walk already chosen, what is passed comes and goes too fast to read, and lifts the foot
+    // of the page each time; what the walk leads to opens by itself. Neither raises its prompt.
+    const walking = !!destination || !!this.activeWalkTarget;
     if (nearest !== this.within) {
       this.within = nearest;
-      this.reached = nearest && nearest === destination && !ownedFocus ? {} : undefined;
+      this.passing = nearest && walking && !ownedFocus ? {} : undefined;
     }
-    if (this.reached) {
+    if (this.passing) {
       // Beside the window it opened, the prompt would offer the same thing again.
-      if (nearest === destination || OPENED_BY_WALK.has(this.panel)) this.reached.ended = undefined;
-      else if (performance.now() - (this.reached.ended ??= performance.now()) >= ROUTE_LEFT)
-        this.reached = undefined;
+      if (walking || OPENED_BY_WALK.has(this.panel)) this.passing.ended = undefined;
+      else if (performance.now() - (this.passing.ended ??= performance.now()) >= ROUTE_LEFT)
+        this.passing = undefined;
     }
     // An explicit available action already serves this object; keep the extra prompt for people.
     button.hidden =
-      !person || !!this.reached || (person.kind !== 'person' && this.trayTargets.has(person.id));
+      !person || !!this.passing || (person.kind !== 'person' && this.trayTargets.has(person.id));
     if (
       ownedFocus &&
       button.hidden &&
@@ -2148,6 +2154,7 @@ export class Interface {
       this.remarkBoxes.delete(line.id);
       if (!label || !anchor) continue;
       let node = this.overheadNodes.get(line.id);
+      const reading = !!node && !node.hidden && node.textContent === line.text;
       if (!node) {
         node = document.createElement('span');
         node.className = 'overhead-line';
@@ -2169,17 +2176,28 @@ export class Interface {
       // hidden node its height was nothing, and a remark due then was written across the name.
       const tall = this.nameHeights.get(line.id) || anchor.offsetHeight;
       // A name standing under the feet carries the remark beneath it, clear of the figure.
-      const place = remarkPlace(
-        {
-          x: label.x,
-          ...(label.below ? {} : { over: label.y - tall - 2 }),
-          under: label.y + 2,
-        },
-        sizes,
-        [...still(line.id), ...said],
-        reserved,
-        this.root.clientWidth,
-      );
+      const fit = (names: readonly LabelBox[]) =>
+        remarkPlace(
+          {
+            x: label.x,
+            ...(label.below ? {} : { over: label.y - tall - 2 }),
+            under: label.y + 2,
+          },
+          sizes,
+          names,
+          reserved,
+          this.root.clientWidth,
+        );
+      let place = fit([...still(line.id), ...said]);
+      // A name in passing leaves it no room for a frame or two. A line already being read stays
+      // up through that, where it would otherwise blink; a panel still hides it at once.
+      if (place) this.remarkCrossed.delete(node);
+      else if (reading) {
+        const now = performance.now(),
+          since = this.remarkCrossed.get(node) ?? now;
+        this.remarkCrossed.set(node, since);
+        if (now - since < REMARK_CROSSING) place = fit(said);
+      }
       node.hidden = !place;
       if (!place) continue;
       const { x, y, size } = place;

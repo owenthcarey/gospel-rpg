@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A chosen walk goes by without prompts, and a line being read does not blink · 2026-12-23
+
+**Before:** On a walk chosen from the map, the prompt offered each person and thing the traveler passed. Through the road's spring it changed its words every 50 to 300 ms, too fast to read, and lifted the foot of the page each time. On a phone, where names hold their places, a neighbor's remark blinked off for 50 to 100 ms as a name passed over it.
+
+**After:** No prompt is raised on a chosen walk. One already up when the traveler sets off stays while it is within reach, the E key still acts on whatever is nearest, and the prompt is back a fifth of a second after the walk. Walking by the keys offers what is passed, as before. A remark already up stays up through a crossing of less than 0.4 s; one that has a panel over it, or a name for longer, is still taken down, and no new line is written across a name.
+
+**Seen:** On the dev server, fifteen walks along the shore and through the spring showed only the prompt they set off beside. In two sweeps of the farm and the lanes on a phone, the remark of a neighbor setting off with the traveler no longer blinked; a few lines still went out for a moment.
+
+**Test:** `travel-status.test.ts` covers the prompt before, during and after a walk, and `remark-height.test.ts` a remark with a name, and a panel, across it.
+
 ## Names keep their step in a crowd, and prompts do not flash · 2026-12-23
 
 **Before:** Where many names stand close together, as at the road's spring, a name stepped aside for another took its own place back in the first frame with room, and was pushed off again in the next. At the end of each walk the prompt for whoever was being walked to came up for about a fifth of a second before their own window opened, and lifted everything at the foot of the page. A path along the edge of the well's reach had its prompt drop out and come straight back.

@@ -99,12 +99,18 @@ const savedRoute = () => {
 };
 
 describe('active walk status', () => {
-  it('keeps back the prompt of what a walk leads to, which opens by itself', () => {
+  it('raises no prompt on a chosen walk, for those passed or for what it leads to', () => {
     const { frame, fixture, nearby } = studio();
     const at = { x: -7, z: -5 };
-    // Someone passed on the way is offered.
-    frame(at, 'simon', 'miriam');
+    // Someone beside the traveler as they set off goes on being offered while in reach.
+    frame(undefined, undefined, 'ezra');
+    frame(at, 'simon', 'ezra');
     expect(nearby.hidden).toBe(false);
+    // Someone passed on the way is not, whether the walk is to a person or a spot of ground.
+    frame(at, 'simon', 'miriam');
+    expect(nearby.hidden).toBe(true);
+    frame(at, undefined, 'ezra');
+    expect(nearby.hidden).toBe(true);
     // The one walked to is not, on arriving nor in the frames before the talk opens.
     frame(at, 'simon', 'simon');
     expect(nearby.hidden).toBe(true);
@@ -297,6 +303,8 @@ describe('nearby prompt focus handoff', () => {
   it('leaves a different HUD control focused when the nearest prompt disappears', () => {
     const { frame, nearby, dom, canvas, cancel, travel } = studio();
     const target = { x: -12, z: -3 };
+    // She is beside the traveler as the walk begins.
+    frame(undefined, undefined, 'miriam');
     frame(target, undefined, 'miriam');
     expect(nearby.hidden).toBe(false);
     expect(travel.hidden).toBe(false);
