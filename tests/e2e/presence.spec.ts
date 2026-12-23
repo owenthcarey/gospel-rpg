@@ -631,11 +631,16 @@ test('what follows a neighbor’s answers stands clear of them and over their co
   await visit(page, 'ruth');
   const note = page.locator('.conversation-context .content-note');
   await expect(note).toContainText('Ruth will have more to say');
-  const room = await note.evaluate(
-    (line) =>
-      line.nextElementSibling!.getBoundingClientRect().top - line.getBoundingClientRect().bottom,
-  );
-  expect(room).toBeGreaterThanOrEqual(9.5);
+  // Her answer is pinned over the speech until the page is read to its foot.
+  const room = () =>
+    note.evaluate((line) => {
+      const body = line.closest('.panel-body')!;
+      body.scrollTop = body.scrollHeight;
+      return (
+        line.nextElementSibling!.getBoundingClientRect().top - line.getBoundingClientRect().bottom
+      );
+    });
+  await expect.poll(room).toBeGreaterThanOrEqual(9.5);
 });
 
 /**
