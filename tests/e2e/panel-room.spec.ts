@@ -48,10 +48,10 @@ function savedJourneys(): GameState[] {
     });
 }
 /** Draws each body in the open panel, and names what is jammed, blurred, faint or out of line. */
-function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
+function panelFaults(page: Page, bodies: Iterable<string>, within = '.panel-body') {
   return page.evaluate(
-    (bodies) => {
-      const panel = document.querySelector('.panel-body')!;
+    ({ bodies, within }) => {
+      const panel = document.querySelector(within)!;
       const framed = (node: Element) => {
         const style = getComputedStyle(node);
         return (
@@ -62,6 +62,15 @@ function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
       const channels = (color: string) => {
         const parts = color.match(/[\d.]+/g)!.map(Number);
         return { rgb: parts.slice(0, 3), alpha: parts[3] ?? 1 };
+      };
+      /** Whether a frame stands at a node's upper or lower edge: its own, or that of a part. */
+      const edged = (node: Element, side: 'top' | 'bottom'): boolean => {
+        if (framed(node)) return true;
+        const part = side === 'top' ? node.firstElementChild : node.lastElementChild;
+        if (!part || part.closest('svg') || part.matches('.sr-only')) return false;
+        const inner = part.getBoundingClientRect();
+        const outer = node.getBoundingClientRect();
+        return inner.height > 0 && Math.abs(inner[side] - outer[side]) < 1 && edged(part, side);
       };
       const light = (rgb: number[]) => {
         const [r, g, b] = rgb.map((value) => {
@@ -90,6 +99,9 @@ function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
       const found = new Set<string>();
       for (const body of bodies) {
         panel.innerHTML = body;
+        // Work comes with a frame of its own, whose head and foot rightly meet its body.
+        const work = panel.querySelector('.work-body');
+        if (work) panel.replaceChildren(...work.childNodes);
         panel.querySelectorAll('details').forEach((fold) => (fold.open = true));
         for (const node of panel.querySelectorAll<HTMLElement>('*')) {
           const style = getComputedStyle(node);
@@ -107,10 +119,13 @@ function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
             if (contrast < 4.5 && !node.closest(':disabled')) found.add(`${name} ${contrast}:1`);
           }
           const above = node.previousElementSibling;
-          if (!above || node.closest('svg') || !(framed(node) || framed(above))) continue;
+          if (!above || node.closest('svg') || !(edged(node, 'top') || edged(above, 'bottom')))
+            continue;
           const lower = node.getBoundingClientRect();
           const upper = above.getBoundingClientRect();
-          const gap = lower.top - upper.bottom;
+          // An unframed line's own padding is room as well.
+          const room = framed(above) ? 0 : parseFloat(getComputedStyle(above).paddingBottom);
+          const gap = lower.top - upper.bottom + room;
           const stacked = lower.left < upper.right && lower.right > upper.left && gap > -2;
           const name = `${node.tagName}.${node.className} under ${above.tagName}.${above.className}`;
           if (stacked && gap >= 0 && node.matches('button') && above.matches('button'))
@@ -120,7 +135,7 @@ function panelFaults(page: Page, bodies: Iterable<string>): Promise<string[]> {
       }
       return [...found];
     },
-    [...bodies],
+    { bodies: [...bodies], within },
   );
 }
 
@@ -209,6 +224,31 @@ test('every page of the journal keeps room about its framed parts', async ({ pag
   expect(await panelFaults(page, bodies)).toEqual([]);
   await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
   expect(await panelFaults(page, bodies)).toEqual([]);
+});
+
+/** A hint's own button stood against the hint in the panel of a work, though not at its place. */
+test('every piece of work keeps room about its framed parts', async ({ page }) => {
+  const [exploration] = await views('exploration');
+  const bodies = new Set<string>();
+  for (const state of savedJourneys())
+    for (const { id } of [...allGalileePlaces, ...harborPlaces]) {
+      const body = exploration!.workSurface(state, id, 'The section turned.');
+      if (body) bodies.add(body);
+    }
+  expect(bodies.size).toBeGreaterThan(40);
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page
+    .locator('[data-action="navigate"][data-value="harbor-plank"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  await expect(page.locator('.work-panel .work-body')).toBeVisible();
+  for (const size of ['standard', 'large']) {
+    await page.evaluate((value) => (document.documentElement.dataset.textSize = value), size);
+    expect(await panelFaults(page, bodies, '.work-panel .work-body'), `${size} text`).toEqual([]);
+  }
 });
 
 /** Joel's reason stood in a framed box among his plain answers, where others' were a quiet line. */

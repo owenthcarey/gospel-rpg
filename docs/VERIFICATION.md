@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A song keeps its place as it is chosen, and work panels keep room about their parts · 2026-12-22
+
+**Before:** The note marking the song now playing stood before its title and pushed it out of line with the rest, so choosing a song moved its name. In a work panel "Show a more specific hint" touched the hint, and the first nearby target stood 4px under its instruction. Tamar's two clues and, on a desktop, the places around the landing touched the heading above them.
+
+**After:** The note follows the title, and all the titles keep one edge. Each of those parts has 12px above it.
+
+**Seen:** The music list and the four panels on a phone and a desktop.
+
+**Test:** `audio.spec.ts` chooses a song and reads where every title begins. `panel-room.spec.ts` now draws every piece of work too, in both text sizes, and finds a framed part inside an unframed group. Both fail on the old styles.
+
 ## A drop-down shows its whole first letter, and titles sit on whole pixels · 2026-12-22
 
 **Before:** On a desktop each drop-down in the settings cut the first pixel off its choice: "Low" had no upright to its L and "Full guidance" none to its F. The quest card's eyebrow, an account's title and its transcript's headings and Scripture, and a phone's window titles were on lines of 15.6, 26.4, 20.7 and 23.3px. The Scripture in a transcript was 17.6px beside narration of 18px. On a phone that narration was 12px.

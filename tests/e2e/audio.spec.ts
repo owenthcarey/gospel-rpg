@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { stormStart } from '../helpers/lake';
 import { transition } from '../../src/game/quest';
-import { readableContrast, ready, dismiss } from '../helpers/connection-browser';
+import { readableContrast, ready, dismiss, settled } from '../helpers/connection-browser';
 import { readFile } from 'node:fs/promises';
 import { CREATURE_CALLS } from '../../src/content/wildlife';
 
@@ -369,6 +369,36 @@ test('unavailable Web Audio never blocks beginning or settings', async ({ page }
  * The 44px a finger needs about a volume's groove was set as room, so on a phone the value stood
  * 31px over its groove and each row had twice the space beneath its words that it had above.
  */
+test('the playing track is marked without moving its name out of line', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const music = page.locator('.toolbar [data-action="music"]');
+  await (
+    (await music.isVisible()) ? music : page.locator('.toolbar [data-action="settings"]')
+  ).click();
+  const names = page.locator('.music-list button').filter({ visible: true });
+  await expect(names.first()).toBeVisible();
+  const read = () =>
+    names.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const name = document.createRange();
+        name.selectNodeContents(button.firstChild!);
+        return {
+          left: Math.round(name.getBoundingClientRect().left),
+          note: getComputedStyle(button, '::after').content.includes('♪'),
+        };
+      }),
+    );
+  const before = await read();
+  expect(new Set(before.map((track) => track.left)).size).toBe(1);
+  expect(before.filter((track) => track.note)).toHaveLength(1);
+  await names.first().click();
+  await expect.poll(async () => (await read())[0]!.note).toBe(true);
+  expect(new Set((await read()).map((track) => track.left)).size).toBe(1);
+});
+
 test('a volume’s value stands by its groove, in a row as even on a phone', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();

@@ -1783,10 +1783,12 @@
   /* The classic red, lifted just enough for 4.6:1 on the list's dark ground. */
   color: #ff4a3a;
 }
-:root .music-list .current::before {
-  content: '♪ ';
+/* The note stands after the playing track's name, so that choosing one moves no name out of line. */
+:root .music-list .current > button::after {
+  margin-left: 6px;
+  content: '♪';
   /* The note marks the playing track to the eye; its name already says "playing". */
-  content: '♪ ' / '';
+  content: '♪' / '';
   color: #ffff00;
 }
 
@@ -2388,9 +2390,6 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-  }
-  :root #ui .music-list .current::before {
-    margin-right: 0.3em;
   }
   :root #ui .music-list :is(.music-track, .music-locked) {
     display: flex;
@@ -3789,8 +3788,7 @@
    answers are lines of text and keep their own spacing. */
 :root
   #ui
-  .panel:not(.conversation-context)
-  .panel-body
+  :is(.panel:not(.conversation-context) .panel-body, .work-panel .work-body)
   :is(
     :is(
         .context-note,
@@ -3803,8 +3801,10 @@
       > p
       + .secondary-button,
     .held-notice + :is(.primary-button, .replay-library),
-    p + :is(.held-notice, .crossing-observations),
+    p + :is(.held-notice, .crossing-observations, .work-target-list),
     .evidence-cards + .interpretation-feedback,
+    h3 + .evidence-cards,
+    summary + .work-target-list,
     .rest-sockets + .work-result
   ) {
   margin-top: 12px;
