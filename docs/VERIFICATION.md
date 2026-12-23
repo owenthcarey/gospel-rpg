@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The two boats row round each other · 2026-12-23
+
+**Before:** In "The other boat draws near" the partners' boat slid sideways straight through Simon's, its bow passing through Jesus where he sat and through the net, with both men standing and nobody at the oars. Going home the two hulls crossed through each other again, and both boats came the whole way to the shore broadside. In windows about 960 pixels wide the partners' heads were cut off by the bar along the top in the two scenes before.
+
+**After:** The partners row round Simon's bow and come in alongside the net, and only then take hold of it. Every boat points its bow where it is going and swings back as it arrives. An oar trails aft where the other hull lies close beside it. The partners wait a little nearer, in full view.
+
+**Seen:** The crossing to the net and the way home at 1280×720, eight moments of each, before and after; all ten scenes at 960×640, four moments of each.
+
+**Test:** `courses.test.ts` sails between every two of the ten scenes, ninety ways, and finds clear water between the hulls at two hundred moments of each, and no bow turning too fast. `presence.test.ts` plays the account through and finds the same of the boats as staged. Both fail on the old code.
+
 ## The net at Simon's boat floats whole, and he holds it · 2026-12-23
 
 **Before:** In "The net goes down" the net rode on the hull rather than the lake. With each rise and roll its headrope went under, and for seconds at a time the corks lay in a ring joined by nothing. The two cords from Simon's hands ended in open water inside the ring.

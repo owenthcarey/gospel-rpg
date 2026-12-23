@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { lakeCompositions } from '../../src/content/episode/composition';
+import type { SceneId } from '../../src/game/episode/types';
+import { berth, clearance, oarTrail, voyage } from '../../src/scene/regions/courses';
+
+const scenes = Object.keys(lakeCompositions) as SceneId[];
+const pairs = scenes.flatMap((a) => scenes.filter((b) => b !== a).map((b) => [a, b] as const));
+const places = (id: SceneId) => [lakeCompositions[id].boat, lakeCompositions[id].partner] as const;
+
+/**
+ * Both boats slid straight from place to place without turning, so the partners' went through
+ * Simon's bow to come alongside his net, and through it again on the way to the shore.
+ */
+describe('The two boats on the lake keep clear of each other', () => {
+  it('between any two scenes, setting out from one’s places and lying in the other’s', () => {
+    for (const [a, b] of pairs) {
+      const way = voyage(places(a), places(b));
+      for (const i of [0, 1] as const) {
+        expect(berth(way, i, 0), `${a} to ${b}`).toEqual({
+          x: expect.closeTo(places(a)[i]![0], 6),
+          z: expect.closeTo(places(a)[i]![1], 6),
+          yaw: expect.closeTo(0, 6),
+        });
+        expect(berth(way, i, 1), `${a} to ${b}`).toEqual({
+          x: expect.closeTo(places(b)[i]![0], 6),
+          z: expect.closeTo(places(b)[i]![1], 6),
+          yaw: expect.closeTo(0, 6),
+        });
+      }
+      for (let k = 0; k <= 200; k++)
+        expect(
+          clearance(berth(way, 0, k / 200), berth(way, 1, k / 200)),
+          `${a} to ${b} at ${k / 200}`,
+        ).toBeGreaterThan(-0.005);
+    }
+  });
+
+  it('bringing each bow round steadily, toward where it is going', () => {
+    for (const [a, b] of pairs) {
+      const way = voyage(places(a), places(b));
+      for (const i of [0, 1] as const) {
+        const far = Math.abs(places(b)[i]![0] - places(a)[i]![0]) > 5.5;
+        let most = 0;
+        for (let k = 1; k <= 200; k++) {
+          const [was, now] = [berth(way, i, (k - 1) / 200), berth(way, i, k / 200)];
+          // A four-second crossing: no more than a hundred and fifty-five degrees in one.
+          expect(Math.abs(now.yaw - was.yaw), `${a} to ${b} at ${k / 200}`).toBeLessThan(0.055);
+          if (Math.abs(now.yaw) > Math.abs(most)) most = now.yaw;
+        }
+        if (far)
+          expect(Math.sign(most), `${a} to ${b}`).toBe(
+            Math.sign(places(b)[i]![0] - places(a)[i]![0]),
+          );
+      }
+    }
+  });
+
+  it('trails the oar on the side the other hull lies, and leaves the rest out', () => {
+    const own = { x: 0, z: 0, yaw: 0 };
+    expect(oarTrail(own, { x: 2.5, z: 1, yaw: 0 }, 1)).toBeGreaterThan(1.2);
+    expect(oarTrail(own, { x: 2.5, z: 1, yaw: 0 }, -1)).toBe(0);
+    expect(oarTrail(own, { x: -2.5, z: 1, yaw: 0 }, -1)).toBeGreaterThan(1.2);
+    expect(oarTrail(own, { x: 9, z: 0, yaw: 0 }, 1)).toBe(0);
+    expect(oarTrail(own, { x: 2.5, z: 9, yaw: 0 }, 1)).toBe(0);
+  });
+});

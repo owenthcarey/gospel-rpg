@@ -34,6 +34,7 @@ import { sceneBeats } from '../../src/content/episode/scenes';
 import { explorationAssets } from '../../src/content/inventories';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { posedVertices } from '../helpers/posed-geometry';
+import { clearance } from '../../src/scene/regions/courses';
 import { LakeRegion } from '../../src/scene/regions/lake';
 import { RoofRegion } from '../../src/scene/regions/roof';
 import { onLake } from '../helpers/journey';
@@ -1333,6 +1334,53 @@ describe('Into the deep follows Luke’s order of places', () => {
         }
         state = transition(state, { type: 'advance-scene', checkpoint: id });
       }
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
+  /**
+   * The partners' boat slid sideways through Simon's, bow through the teacher and the net, with
+   * both men standing in it and nobody at the oars.
+   */
+  it('rows the partners round Simon’s bow, never through his hull, there and home', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.renderFrame();
+      const staged = lake as unknown as {
+        entrance: number;
+        actors: Map<string, Actor>;
+        positionScene(dt: number): void;
+      };
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      const lying = () =>
+        boats.map((b) => ({ x: b.position.x, z: b.position.z, yaw: b.rotation.y }));
+      const john: string[] = [];
+      for (const id of SCENE_IDS.slice(0, -1)) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        const to = state.episode.checkpoint!;
+        lake.update(state);
+        for (let entrance = 0; entrance <= 9.001; entrance += 0.05) {
+          staged.entrance = entrance;
+          staged.positionScene(0);
+          const [simon, partners] = lying();
+          expect(
+            clearance(simon!, partners!),
+            `${id} to ${to} at ${entrance.toFixed(2)}`,
+          ).toBeGreaterThan(-0.005);
+          if (to === 'partners') john.push(staged.actors.get('john')!.playback.clip);
+        }
+      }
+      expect(state.episode.checkpoint).toBe('return');
+      // John rows them over, and only then takes hold of the net.
+      expect([...new Set(john)]).toEqual(['Row', 'Haul']);
+      expect(john.indexOf('Haul') * 0.05).toBeCloseTo(3.9, 0);
     } finally {
       lake.dispose();
     }

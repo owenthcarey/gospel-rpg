@@ -20,13 +20,16 @@ import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { GameState, Point, Settings } from '../../game/types';
-import { LAKE_ASSETS, type ActorAsset } from '../../content/assets';
+import { LAKE_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
+import { berth, oarTrail, voyage, type Voyage } from './courses';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
 /** Seconds the boats take to reach a scene's places, and then the four to walk ashore at its close. */
+/** A boat with farther than this to go, in meters, is rowed there. */
+const ROWED = 3;
 const ENTRANCE = 4,
   ASHORE = 2;
 /**
@@ -106,7 +109,10 @@ export class LakeRegion implements RegionView {
   private disposed = false;
   private dirty = true;
   private entrance = 0;
-  private startingBoatPositions: Vector3[] = [];
+  private startingBoatHeights: number[] = [];
+  /** The boats' way to this scene's places from the last one's, if they came from one. */
+  private voyage?: Voyage;
+  private rowed: [boolean, boolean] = [false, false];
   /** Where the four stood on the shore, when they walk from there aboard the beached boats. */
   private boardFrom?: Map<string, Vector3>;
   private startCamera?: { target: Vector3; radius: number; alpha: number; beta: number };
@@ -304,7 +310,11 @@ export class LakeRegion implements RegionView {
       !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
     this.current = lakeCompositions[state.episode.checkpoint];
     this.entrance = this.reduced ? ENTRANCE + ASHORE : 0;
-    this.startingBoatPositions = this.boats.map((boat) => boat.root.position.clone());
+    this.startingBoatHeights = this.boats.map((boat) => boat.root.position.y);
+    this.voyage = voyage(
+      this.boats.map(({ root }) => [root.position.x, root.position.z] as const),
+      [this.current.boat, this.current.partner],
+    );
     this.startCamera = {
       target: this.camera.target.clone(),
       radius: this.camera.radius,
@@ -314,16 +324,34 @@ export class LakeRegion implements RegionView {
     this.time = 0;
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
     for (const cargo of this.cargo) cargo.root.setEnabled(this.current.cargo);
-    this.actors.get('simon')!.pose(this.current.simon);
-    this.actors.get('jesus')!.pose(this.current.jesus);
-    this.actors.get('james')!.pose(this.current.partners);
-    this.actors.get('john')!.pose(this.current.partners);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
     if (!this.last || this.reduced) {
       this.boardFrom = undefined;
       this.entrance = ENTRANCE + ASHORE;
+      this.voyage = undefined;
     }
+    for (const [id, actor] of this.actors) actor.pose(this.clip(id));
+    this.rowed = [this.underWay(0), this.underWay(1)];
     this.positionScene(0);
+  }
+  /** Whether a boat has yet to come to this scene's place from somewhere well away from it. */
+  private underWay(boat: 0 | 1): boolean {
+    const lead = this.boardFrom ? BOARD : 0;
+    return (
+      !this.reduced &&
+      !!this.voyage &&
+      this.voyage.lengths[boat] > ROWED &&
+      this.entrance - lead < ENTRANCE * 0.97
+    );
+  }
+  /** What each of the four does here: his part in the scene, or at the oars on the way to it. */
+  private clip(id: string): ActorClip {
+    const c = this.current!;
+    if (id === 'jesus') return c.jesus;
+    // With the net over the side he stays at its cords.
+    const netted = c.net === 'cast' || c.net === 'full';
+    if (id === 'simon') return this.underWay(0) && !netted ? 'Row' : c.simon;
+    return !this.underWay(1) ? c.partners : id === 'john' ? 'Row' : 'Sit';
   }
   private positionScene(dt: number): void {
     if (!this.current) return;
@@ -337,9 +365,13 @@ export class LakeRegion implements RegionView {
     this.boats.forEach((model, i) => {
       // The loaded hull settles, while its actual +0.10 m interior floor stays
       // above the maximum wave even at the low point of the cosmetic bob/roll.
-      const target = new Vector3(destinations[i]![0], c.cargo ? -0.2 : -0.16, destinations[i]![1]);
-      const from = this.startingBoatPositions[i] ?? target;
-      Vector3.LerpToRef(from, target, t, model.root.position);
+      const height = c.cargo ? -0.2 : -0.16,
+        from = this.startingBoatHeights[i] ?? height;
+      const lies = this.voyage
+        ? berth(this.voyage, i as 0 | 1, linear)
+        : { x: destinations[i]![0], z: destinations[i]![1], yaw: 0 };
+      model.root.position.set(lies.x, from + (height - from) * t, lies.z);
+      model.root.rotation.y = lies.yaw;
       // A hull run in to the land settles in the shallows and stops riding the swell.
       // A hull drawn up at the waterline lies still until it is put out.
       const swell =
@@ -381,6 +413,14 @@ export class LakeRegion implements RegionView {
       this.camera.alpha = c.alpha + Math.sin(this.time * 0.21) * drift;
       this.camera.beta = c.beta + Math.sin(this.time * 0.17 + 1.3) * drift * 0.5;
     }
+    // At the oars until the boat has come to its place, and then to his part in the scene.
+    ([0, 1] as const).forEach((boat) => {
+      const rowed = this.underWay(boat);
+      if (rowed === this.rowed[boat]) return;
+      this.rowed[boat] = rowed;
+      for (const [id, actor] of this.actors)
+        if ((id === 'jesus' || id === 'simon' ? 0 : 1) === boat) actor.pose(this.clip(id));
+    });
     this.stagePeople(
       this.reduced ? 1 : Math.max(0, this.entrance - lead - ENTRANCE) / ASHORE,
       lead ? Math.min(this.entrance / BOARD, 1) : 1,
@@ -473,11 +513,21 @@ export class LakeRegion implements RegionView {
         sign = i % 2 ? 1 : -1;
       const rowing = actor.playback.clip === 'Row',
         seated = actor.playback.clip === 'Sit';
+      // Where the other hull lies close on this side, the oar trails aft alongside his own.
+      const [own, other] = [boat, this.boats[i < 2 ? 1 : 0]!.root].map((hull) => ({
+        x: hull.position.x,
+        z: hull.position.z,
+        yaw: hull.rotation.y,
+      }));
+      const trail = oarTrail(own!, other!, sign);
       if (rowing || seated)
         fitOar(
           oar,
           handGrip(actor, side, boat),
-          sign * (Math.PI / 2 + (this.reduced || !rowing ? 0 : Math.sin(this.time * 2.4) * 0.16)),
+          sign *
+            (Math.PI / 2 +
+              trail +
+              (this.reduced || !rowing ? 0 : Math.sin(this.time * 2.4) * 0.16)),
           0.3,
         );
       else {
@@ -530,13 +580,7 @@ export class LakeRegion implements RegionView {
           continue;
         }
         // Aboard, he takes the scene's own place and pose in the hull.
-        actor.pose(
-          id === 'jesus'
-            ? this.current!.jesus
-            : id === 'simon'
-              ? this.current!.simon
-              : this.current!.partners,
-        );
+        actor.pose(this.clip(id));
       }
       if (this.checkpoint === 'gathering' && id === 'jesus') {
         // Luke 5:1: he stands by the lake while the crowd presses on him; he boards next.

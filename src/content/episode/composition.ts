@@ -20,7 +20,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     // Luke 5:2: two boats standing by the lake, the fishermen out of them washing their nets.
     // Both are drawn up along the waterline, as at the close, not riding five metres out.
     boat: [-10.4, 0],
-    partner: [-10.4, 5.3],
+    partner: [-10.4, 5.7],
     // Between the teacher with the crowd about him on the shore and the two empty boats.
     target: [-10.6, 0.5, 0],
     extent: 6,
@@ -73,7 +73,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   },
   lowering: {
     boat: [1, 1],
-    partner: [-4, 7],
+    partner: [-3, 5.5],
     target: [1, 0.4, 1],
     extent: 3.3,
     alpha: -0.8,
@@ -86,7 +86,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   },
   abundance: {
     boat: [1, 1],
-    partner: [-3, 6],
+    partner: [-2.7, 5.3],
     target: [1.4, 0.5, 1],
     extent: 3.3,
     alpha: -0.8,
@@ -141,7 +141,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     // Luke 5:11: brought to land. Both hulls lie along the waterline, the near gunwale over the
     // sand, rather than riding at anchor five metres out.
     boat: [-10.4, 0],
-    partner: [-10.4, 5.3],
+    partner: [-10.4, 5.7],
     target: [-10, 0.7, 1.5],
     extent: 6.3,
     alpha: -1.05,
