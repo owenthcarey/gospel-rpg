@@ -111,12 +111,20 @@ export async function narrowWorkReading(page: Page, info: TestInfo) {
   expect(before.galilee.shelter).toMatchObject({ site: 'shade', placed: ['mat'] });
   await visit(page, 'rest-breeze');
   await expect(page.locator('.work-panel')).toHaveAttribute('data-work-target', 'rest-breeze');
+  // The notice has to stand while the way back to the work is walked and the panel measured. A
+  // host drawing in software can take longer over that than any notice lasts, so its own timer
+  // is held; how long a notice stays is checked elsewhere.
+  await page.evaluate(() => {
+    const real = window.setTimeout.bind(window);
+    const held = (run: TimerHandler, after = 0, ...rest: unknown[]) =>
+      real(run, after >= 3000 && after < 30_000 ? 120_000 : after, ...rest);
+    window.setTimeout = held as typeof window.setTimeout;
+  });
   const positions: Awaited<ReturnType<typeof workPosition>>[] = [];
   for (const height of [568, 548]) {
     await page.setViewportSize({ width: 320, height });
-    // Each height gets a fresh real export notice within its ordinary lifetime. A slow host
-    // can take longer than that lifetime over the steps between, so the reading is taken
-    // again under a new notice rather than after the first has gone.
+    // Each height gets a fresh real export notice; should another take its place, the reading
+    // is taken again.
     let position!: Awaited<ReturnType<typeof workPosition>>;
     await expect(async () => {
       await exported(page);
