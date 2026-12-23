@@ -596,6 +596,8 @@ export function tileShade(x: number, z: number): number {
 const BACKDROP_SAND = Color3.FromHexString('#b8a882');
 /** Metres over which a floor's fine shading fades out before its reserve's edge. */
 const PAINT_FADE = 6;
+/** The backdrop's grid, in metres. */
+const BACKDROP_STEP = 3;
 /**
  * How strongly a corner of the playable floor is shaded for itself, from 1 well inside the
  * reserve to 0 at its edge, where the floor meets the backdrop's plain paint.
@@ -610,13 +612,30 @@ function cornerFade(p: Point, reserve?: GroundReserve): number {
   );
   return Math.max(0, Math.min(1, inside / PAINT_FADE));
 }
+/** The paint as the backdrop's coarser grid blends it, which a floor eases into at its edge. */
+function broadColor(p: Point, style: GroundStyle): Color3 {
+  const x = Math.floor(p.x / BACKDROP_STEP) * BACKDROP_STEP,
+    z = Math.floor(p.z / BACKDROP_STEP) * BACKDROP_STEP;
+  const at = (i: number, j: number) =>
+    groundColor({ x: x + i * BACKDROP_STEP, z: z + j * BACKDROP_STEP }, style);
+  const across = (p.x - x) / BACKDROP_STEP;
+  return Color3.Lerp(
+    Color3.Lerp(at(0, 0), at(1, 0), across),
+    Color3.Lerp(at(0, 1), at(1, 1), across),
+    (p.z - z) / BACKDROP_STEP,
+  );
+}
 /**
  * The paint of one corner of the playable floor: the shared broad palette, with a small shade
  * of the corner's own that is blended across its tiles as the classic engines lit their ground.
  * Up close it is a soft mottle, and far off it settles to the broad paint.
  */
 export function cornerColor(p: Point, style: GroundStyle, reserve?: GroundReserve): Color3 {
-  return groundColor(p, style).scale(1 + tileShade(p.x, p.z) * cornerFade(p, reserve));
+  const fade = cornerFade(p, reserve);
+  const own = groundColor(p, style);
+  return (fade < 1 ? Color3.Lerp(broadColor(p, style), own, fade) : own).scale(
+    1 + tileShade(p.x, p.z) * fade,
+  );
 }
 
 /** Repaint a playable floor with the shared ground palette; positions are unchanged. */
@@ -820,28 +839,52 @@ export function backdropTerrain(
     style: GroundStyle;
     base?: (p: Point) => number;
     water?: (p: Point) => boolean;
-    /** Where the land is the beach's sand, as the region's own ground paints it. */
-    sand?: (p: Point) => boolean;
+    /** A lake to the east, and the breadth of sand along it, as the region's own ground has them. */
+    shore?: { edge: (z: number) => number; beach: number };
     rise?: (p: Point) => number;
   },
 ): Mesh {
   const { reserve, size } = options;
-  const step = 3;
-  const n = Math.ceil(size / step);
+  const step = BACKDROP_STEP;
+  // An even count puts a line of corners on each edge of the reserve, all of them whole steps
+  // from the middle, so the hills meet the region's own ground there in height, light and paint.
+  const n = 2 * Math.ceil(size / step / 2);
   const positions: number[] = [],
     indices: number[] = [],
     colors: number[] = [];
   const half = (n * step) / 2;
-  for (let j = 0; j <= n; j++)
+  const level: number[] = [];
+  // One line of corners follows the water's edge and the one inland of it the beach's: left on
+  // the grid, the land stopped short of the shore, and past the village the lake bit a wedge
+  // out of the beach.
+  const { shore } = options;
+  const last = shore ? Math.round((shore.edge(0) + half) / step) : Infinity,
+    sand = last - 1;
+  // The turf's own corners along the sand, so that the two meet in a line as they do inside.
+  const turf: number[] = [];
+  for (let j = 0; j <= n; j++) {
+    const z = -half + j * step;
+    const edge = shore?.edge(z) ?? 0;
     for (let i = 0; i <= n; i++) {
-      const x = -half + i * step,
-        z = -half + j * step;
+      const x = i === last ? edge : i === sand ? edge - shore!.beach : -half + i * step;
       const p = { x, z };
-      const { hills } = backdropRise(p, options);
+      const { hills, outside } = backdropRise(p, options);
       let y = backdropHeight(p, options);
-      if (options.water?.(p)) y = Math.min(y, -0.9);
+      if (i > last) y = -1.5;
+      else if (options.water?.(p)) y = Math.min(y, -0.9);
+      else if (!outside) level.push(positions.length / 3);
       positions.push(x, y, z);
-      const c = options.sand?.(p) ? BACKDROP_SAND : groundColor(p, options.style, hills);
+      const c = i >= sand ? BACKDROP_SAND : groundColor(p, options.style, hills);
+      colors.push(c.r, c.g, c.b, 1);
+    }
+  }
+  if (shore)
+    for (let j = 0; j <= n; j++) {
+      const k = (j * (n + 1) + sand) * 3;
+      const p = { x: positions[k]!, z: positions[k + 2]! };
+      const c = groundColor(p, options.style, backdropRise(p, options).hills);
+      turf.push(positions.length / 3);
+      positions.push(p.x, positions[k + 1]!, p.z);
       colors.push(c.r, c.g, c.b, 1);
     }
   // Quads well inside the reserve lie under the region's own ground: skip them so they cost
@@ -853,9 +896,11 @@ export function backdropTerrain(
       const x = -half + i * step,
         z = -half + j * step;
       if (hidden(x, z) && hidden(x + step, z + step)) continue;
-      const a = j * (n + 1) + i;
+      const a = j * (n + 1) + i,
+        b = a + n + 1;
+      const [near, far] = i + 1 === sand ? [turf[j]!, turf[j + 1]!] : [a + 1, b + 1];
       // Babylon's left-handed front faces wind clockwise when viewed from above.
-      indices.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
+      indices.push(a, near, b, near, far, b);
     }
   const mesh = new Mesh('backdrop-terrain', scene),
     data = new VertexData(),
@@ -866,6 +911,25 @@ export function backdropTerrain(
   // Lit at its corners and blended between them, as the region's own ground is: with a tone to
   // each facet the hills began in hard dark bands across the grass, inside Nain's own wall.
   VertexData.ComputeNormals(positions, indices, normals);
+  // Turf and sand are lit as one ground along the line where they meet.
+  turf.forEach((g, j) => {
+    const k = j * (n + 1) + sand;
+    const sum = [0, 1, 2].map((axis) => normals[g * 3 + axis]! + normals[k * 3 + axis]!);
+    const length = Math.hypot(...sum) || 1;
+    sum.forEach((v, axis) => (normals[g * 3 + axis] = normals[k * 3 + axis] = v / length));
+  });
+  // Where the hills begin they are lit as the ground they meet, not as the slope they become.
+  const base = (x: number, z: number) => options.base?.({ x, z }) ?? 0;
+  for (const i of level) {
+    const x = positions[i * 3]!,
+      z = positions[i * 3 + 2]!;
+    const along = (base(x - 1, z) - base(x + 1, z)) / 2,
+      across = (base(x, z - 1) - base(x, z + 1)) / 2;
+    const length = Math.hypot(along, 1, across);
+    normals[i * 3] = along / length;
+    normals[i * 3 + 1] = 1 / length;
+    normals[i * 3 + 2] = across / length;
+  }
   data.normals = normals;
   data.applyToMesh(mesh);
   const material = new StandardMaterial('backdrop-earth', scene);

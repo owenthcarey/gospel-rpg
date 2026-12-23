@@ -108,42 +108,46 @@ describe('Capernaum’s beach', () => {
     expect(readFileSync('src/scene/world.ts', 'utf8')).toMatch(/shoreGround\(this\.scene/);
   });
 
-  it('runs on past the village in the land beyond, up to the water', () => {
+  it('runs on past the village in one band, from the turf to the water’s edge', () => {
     const engine = new NullEngine();
     const scene = new Scene(engine);
     const reserve = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
-    const build = (sand: boolean) =>
-      backdropTerrain(scene, {
-        reserve,
-        size: 280,
-        style: 'village',
-        water: (p) => p.x > shoreline(p.z) - 0.6,
-        ...(sand ? { sand: (p) => p.x > shoreline(p.z) - SAND_REACH } : {}),
-      });
-    const sandy = (mesh: ReturnType<typeof build>) => {
-      const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!,
-        colors = mesh.getVerticesData(VertexBuffer.ColorKind)!;
-      let beach = 0,
-        inland = 0;
-      // Each facet's own corners: the facets share them.
-      for (const i of mesh.getIndices()!) {
-        const x = positions[i * 3]!,
-          z = positions[i * 3 + 2]!;
-        if (z <= reserve.maxZ || z > 70) continue;
-        const pale = colors[i * 4]! > 0.6 && colors[i * 4 + 2]! > 0.4;
-        const edge = shoreline(z);
-        if (x > edge - SAND_REACH + 0.5 && x < edge - 0.6) beach += pale ? 1 : 0;
-        else if (x < edge - SAND_REACH - 3) inland += pale ? 1 : 0;
+    const land = backdropTerrain(scene, {
+      reserve,
+      size: 280,
+      style: 'village',
+      shore: { edge: shoreline, beach: SAND_REACH },
+    });
+    const at = land.getVerticesData(VertexBuffer.PositionKind)!,
+      colors = land.getVerticesData(VertexBuffer.ColorKind)!,
+      corners = land.getIndices()!;
+    const pale = (i: number) => colors[i * 4]! > 0.6 && colors[i * 4 + 2]! > 0.4;
+    let beach = 0,
+      turf = 0;
+    const rows = new Set<number>();
+    for (let f = 0; f < corners.length; f += 3) {
+      const face = [corners[f]!, corners[f + 1]!, corners[f + 2]!];
+      // Each facet's place along the shore, in metres inland of the water's edge.
+      const inland = face.map((i) => shoreline(at[i * 3 + 2]!) - at[i * 3]!);
+      if (inland.every((d) => d > -1e-4 && d < SAND_REACH + 1e-4)) {
+        // Sand from the water's edge to the beach's own breadth, above the water throughout.
+        expect(face.every(pale)).toBe(true);
+        expect(Math.min(...face.map((i) => at[i * 3 + 1]!))).toBeGreaterThan(-0.15);
+        for (const i of face) rows.add(at[i * 3 + 2]!);
+        beach++;
+      } else if (inland.every((d) => d > SAND_REACH - 1e-4 && d < SAND_REACH + 6)) {
+        // No facet inland of it is sand at any corner, so the two meet in a line.
+        expect(face.some(pale)).toBe(false);
+        turf++;
       }
-      return { beach, inland };
-    };
-    // North of the village the strip by the water is sand, and the land behind it is not.
-    const north = sandy(build(true));
-    expect(north.beach).toBeGreaterThan(10);
-    expect(north.inland).toBe(0);
-    expect(sandy(build(false)).beach).toBe(0);
+    }
+    expect(beach).toBeGreaterThan(80);
+    expect(turf).toBeGreaterThan(80);
+    // Rows of corners stand on the village's own edges, where the two beaches join.
+    expect(rows.has(reserve.minZ)).toBe(true);
+    expect(rows.has(reserve.maxZ)).toBe(true);
     expect(readFileSync('src/scene/world.ts', 'utf8')).toMatch(
-      /sand: \(p\) => p\.x > shoreline\(p\.z\) - SAND_REACH/,
+      /shore: \{ edge: shoreline, beach: SAND_REACH \}/,
     );
     scene.dispose();
     engine.dispose();

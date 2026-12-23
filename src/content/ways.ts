@@ -69,10 +69,11 @@ export function runOutExits(
 
 /**
  * The shore road leads out of Capernaum at both ends, north past the way up to the lanes and
- * south; it runs on rather than stopping in the grass, on the ground and on the maps.
+ * south; it runs on rather than stopping in the grass, on the ground and on the maps. The land
+ * along the shore stays level past the village, so no hill hides the road's end: it runs farther.
  */
 export function villageWays(): PathSegment[] {
-  return runOutExits(VILLAGE_PATHS, [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]]);
+  return runOutExits(VILLAGE_PATHS, [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]], { reach: 78 });
 }
 
 /** The ways of a region laid out from a campaign layout, as they are worn into its ground. */

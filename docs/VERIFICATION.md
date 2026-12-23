@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Capernaum's beach runs on, and no line shows where a region ends · 2026-12-23
+
+**Before:** With the camera turned toward either end of Capernaum's shore, the lake bit a pale wedge out of the beach at the village's limit, and the sand past it was a blur. In every region a faint straight line showed where its own ground stopped and the hills began. The hills' 3 m grid stood 1.5 m off the regions' edges, so neither height, light nor paint met there.
+
+**After:** The grid stands on the edges. Corners along an edge are lit as the region's own ground, and the floor's paint eases into the hills' coarser paint over its last 6 m. Past Capernaum one line of corners follows the water and one the turf, so the beach keeps its breadth and its clean edge. The land there stays level, the bank follows the shore, and the shore road runs farther so that its end is not seen.
+
+**Seen:** Nain, the road, the farm, Capernaum, the reed landing and the cove, each from two sides with the camera drawn back. An earlier attempt let the hills cut through the Galilean road and showed Capernaum's road ending; both are whole in the last pictures.
+
+**Test:** `capernaum-beach.test.ts` checks that every facet of the strip past the village is sand and none beyond it is. `backdrop-hills.test.ts` checks the light along a region's edge and that the floor's paint there equals the hills'. All three fail on the old ground.
+
 ## The hills meet the grass without a hard edge · 2026-12-23
 
 **Before:** The land beyond a region's own ground was drawn with one flat tone to each facet, while the ground beside it blends smoothly. With the camera turned, the hills began in hard dark bands: across the corner of the Galilean road, behind the roadside farm, and inside Nain's own town wall.

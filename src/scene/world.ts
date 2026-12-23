@@ -244,6 +244,10 @@ const VILLAGE_RESERVE = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
 /** On a shore the backdrop rises inland only, the lake side staying low. */
 const lakeRise = (p: Point) => Math.min(1, Math.max(0, (p.z - 14) / 10));
 
+/** Along Capernaum's shore the land past the village stays as level as its beach. */
+const villageRise = (p: Point) =>
+  Math.min(1, Math.max(0, (shoreline(p.z) - SAND_REACH - p.x) / 20));
+
 export class World {
   grid: WalkGrid;
   private layout?: ExplorationLayout;
@@ -551,9 +555,9 @@ export class World {
         reserve: VILLAGE_RESERVE,
         size: 280,
         style: 'village',
-        water: (p) => p.x > shoreline(p.z) - 0.6,
         // The beach runs on past the village to the north and south.
-        sand: (p) => p.x > shoreline(p.z) - SAND_REACH,
+        shore: { edge: shoreline, beach: SAND_REACH },
+        rise: villageRise,
       });
       this.makeWater();
       this.makePaths();
@@ -1097,7 +1101,8 @@ export class World {
   }
 
   private makeWater(): void {
-    shorelineBank(this.scene, 'capernaum-shore-bank', shoreline, -36, 42);
+    // The bank runs on along the shore past the village, as far as its water does.
+    shorelineBank(this.scene, 'capernaum-shore-bank', shoreline, -84, 90);
     // The lake starts just inside the shore rather than far under the village, where land
     // hides it but software renderers still shade it. Its grid keeps the same 180/64 m cells.
     const cell = 180 / 64,
@@ -1124,7 +1129,7 @@ export class World {
     // The shore road leads out at both ends, north past the way up to the lanes and south; it
     // runs on over the land and up the backdrop's hills rather than stopping in the grass.
     wornPaths(this.scene, 'village-footpaths', villageWays(), (p) =>
-      wayHeight(p, { reserve: VILLAGE_RESERVE }),
+      wayHeight(p, { reserve: VILLAGE_RESERVE, rise: villageRise }),
     );
     // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
     const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>
