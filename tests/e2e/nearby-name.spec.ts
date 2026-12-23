@@ -60,8 +60,8 @@ test('the tabs and the nearby action are named without their key, given as a sho
     await page.getByRole('button', { name: 'Music', exact: true }).click();
     const list = page.getByRole('list', { name: 'Music unlocked on your journey' });
     const note = await list
-      .locator('.current')
-      .evaluate((item) => getComputedStyle(item, '::before').content);
+      .locator('.current > button')
+      .evaluate((track) => getComputedStyle(track, '::after').content);
     expect(note).toContain('♪');
     expect(await list.ariaSnapshot()).not.toContain('♪');
     // So is the chat line's "Traveler:" prompt, which was read after the save notice.

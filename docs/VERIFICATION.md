@@ -418,7 +418,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** On a Mac, across the words of the neighbors in every saved journey at 1280 by 720, 41 of 182 lines still start between pixels, where 133 had. They are in paragraphs of three lines or more, whose fractions no one move can answer. No paragraph changed its height.
 
-**Test:** `pixel-grid.spec.ts` reads where every line of Leah's words begins, and `type-sizes.spec.ts` where each drop-down stands before it measures the letter. Both fail on the old aligner.
+**Test:** `pixel-grid.spec.ts` reads where every line of Leah's words begins, and `type-sizes.spec.ts` where each drop-down stands before it measures the letter. Both fail on the old aligner. The line above an arrival's name, which began half a pixel off, is read in the same spec.
 
 ## A song keeps its place as it is chosen, and work panels keep room about their parts · 2026-12-22
 

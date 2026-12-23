@@ -6,6 +6,7 @@ import { escapeHtml as esc, icon } from './icons';
 import { logoMark, ornamentRule } from './logo';
 import { trapFocus } from './focus';
 import { arrivalTop } from './arrival-placement';
+import { snapPixelLines } from './crisp';
 import './cinematic.css';
 
 export interface OpeningCardText {
@@ -315,6 +316,7 @@ export class ChapterCard {
     const top = arrivalTop(bounds.width, bounds.height, plaque.width, plaque.height, reserved);
     el.classList.toggle('is-crowded', top === undefined);
     if (top !== undefined) el.style.top = `${top - parseFloat(getComputedStyle(el).paddingTop)}px`;
+    snapPixelLines([el]);
   }
 }
 

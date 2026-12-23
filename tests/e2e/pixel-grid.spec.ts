@@ -91,6 +91,24 @@ test('a paragraph inset by a fraction of a pixel is drawn on whole pixels', asyn
   await expect.poll(async () => Math.max(...(await lines()))).toBeLessThan(0.02);
 });
 
+/** The first words seen on entering a place were centered half a pixel off beneath its name. */
+test('the small print of an arrival’s plaque is drawn on whole pixels', async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  for (const name of ['v10-return-visits', 'v7-road-complete', 'v11-landing-observed']) {
+    const save = await readFile(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    const eyebrow = page.locator('.chapter-card-eyebrow');
+    await expect(eyebrow).toBeVisible();
+    await expect.soft
+      .poll(() => offGrid(eyebrow), { message: name, timeout: 2500 })
+      .toBeLessThan(0.1);
+  }
+});
+
 /**
  * The lines of a centered paragraph start each at its own fraction, so a neighbor's words of two
  * lines began at 145.5 and 363.75. A renderer that sets type between pixels smeared them both.
