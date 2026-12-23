@@ -327,6 +327,39 @@ test('a speech whose every line is in view says nothing waits below', async ({ p
  * large text Leah's words ran on under the pinned answer with nothing to say so. The cover under
  * the answers had also hidden their own foot border, leaving a dark corner pixel beneath them.
  */
+test('a notice in a phone conversation leaves “More below” whole', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a desktop conversation keeps the words in its footer');
+  const save = await readFile('tests/fixtures/saves/v11-landing-interrupted.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page
+    .locator('[data-action="navigate"][data-value="eliab"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  const cue = page.locator('.conversation-context > .reading-more');
+  await expect(cue).toBeVisible({ timeout: 20_000 });
+  // The welcome back is still up as the conversation opens; should it have gone, stand it in.
+  await page.evaluate(() => {
+    const toast = document.querySelector<HTMLElement>('.conversation-context > .toast')!;
+    toast.hidden = false;
+  });
+  await expect
+    .poll(() =>
+      cue.evaluate((node) => {
+        // Both let a press through; for this look they are solid, so the one in front is found.
+        const toast = document.querySelector<HTMLElement>('.conversation-context > .toast')!;
+        for (const part of [node, toast]) part.style.pointerEvents = 'auto';
+        const box = node.getBoundingClientRect();
+        const seen = [box.top + 3, box.bottom - 3].map((y) =>
+          node.contains(document.elementFromPoint(box.left + box.width / 2, y)),
+        );
+        for (const part of [node, toast]) part.style.removeProperty('pointer-events');
+        return seen;
+      }),
+    )
+    .toEqual([true, true]);
+});
+
 test('a phone conversation says when more of it waits below the fold', async ({ page }) => {
   const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
   await page.setViewportSize({ width: 320, height: 568 });

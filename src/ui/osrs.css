@@ -3780,7 +3780,14 @@
     text-align: center;
   }
 }
-:root #ui .conversation-context .home-encounter > p + .secondary-button {
+:root
+  #ui
+  .conversation-context
+  :is(
+    :is(.home-encounter, .work-hints) > p + .secondary-button,
+    h3 + .evidence-cards,
+    p + .crossing-observations
+  ) {
   margin-top: 12px;
 }
 /* Nothing with a frame of its own stands against what is above it: a button under a note or its

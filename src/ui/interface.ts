@@ -1208,7 +1208,7 @@ export class Interface {
     // A notice lifted clear of the foot as it grows, by a route's guidance coming up say, can
     // rise into a side panel hung from the tabs; it is taken in at the panel's foot, as one
     // placed over the panel is, rather than lying across its edge.
-    const side = this.panel ? undefined : this.openSidePanel;
+    const side = this.reading ? undefined : this.openSidePanel;
     if (
       side &&
       this.toastNode.parentElement === this.root &&
@@ -1496,7 +1496,7 @@ export class Interface {
     }
   }
   private placeNotice(refresh = false): void {
-    const side = this.panel ? undefined : this.openSidePanel;
+    const side = this.reading ? undefined : this.openSidePanel;
     // A notice a side panel has taken in stays at its foot while both stand.
     if (side && this.toastNode.parentElement === side && !this.toastNode.hidden) return;
     this.placeNoticeAtHome(refresh);
@@ -2377,6 +2377,10 @@ export class Interface {
       if (top < rect.top - 1 || bottom > rect.bottom + 1) return false;
     }
     return true;
+  }
+  /** Whether a window is open that takes the whole reading; a task's panel leaves the world by. */
+  private get reading(): boolean {
+    return this.panel !== null && this.panel !== 'work';
   }
   private get openSidePanel(): HTMLElement | undefined {
     const name = this.openSide;

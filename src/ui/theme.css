@@ -1340,8 +1340,10 @@
   max-width: var(--bar-notice-width, 300px) !important;
 }
 /* Reading feedback takes its own row so content and return controls remain clear. */
+/* A conversation on a phone hangs "More below" across the row's upper edge, in front of it. */
 :root #ui .panel > .toast {
   position: static;
+  z-index: 2;
   flex: 0 0 auto;
   transform: none;
   animation: none;

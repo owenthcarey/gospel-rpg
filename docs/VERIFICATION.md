@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Conversations keep room, and notices keep to their place · 2026-12-23
+
+**Before:** In conversations, Eliab's "Show a more specific hint" stood against the hint above it, Tamar's evidence against its heading, and Joel's observations against their introduction. On a phone a notice in a conversation covered the lower part of "More below". With a piece of work open on a small phone, the answer to a gesture lay across the feet of the Yes and No emotes.
+
+**After:** Each has 12px above it. "More below" hangs over the notice's upper edge. The answer to a gesture stands inside the Emotes panel at its foot, as it does when no work is open.
+
+**Seen:** Eliab's hint before the change, on both layouts, and his conversation on a phone with the cue whole over a notice. The old overlap in the emotes panel, at 360 × 740.
+
+**Test:** `panel-room.spec.ts` now draws every saved journey's conversations in both text sizes, `scene-fold.spec.ts` looks for the cue in front, and `emotes.spec.ts` for the notice inside the panel. All three fail on the old code.
+
 ## The Yes emote shows a nod · 2026-12-23
 
 **Before:** The arrows beside the head in the Yes emote's picture stood one row apart. Their outlines filled that row, so they read as a small yellow ring.

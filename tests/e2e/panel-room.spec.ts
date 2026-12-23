@@ -103,6 +103,9 @@ function panelFaults(page: Page, bodies: Iterable<string>, within = '.panel-body
         const work = panel.querySelector('.work-body');
         if (work) panel.replaceChildren(...work.childNodes);
         panel.querySelectorAll('details').forEach((fold) => (fold.open = true));
+        // Answers are pinned while a long speech scrolls beneath them; they are read at rest.
+        for (const part of panel.querySelectorAll<HTMLElement>('*'))
+          if (getComputedStyle(part).position === 'sticky') part.style.position = 'static';
         for (const node of panel.querySelectorAll<HTMLElement>('*')) {
           const style = getComputedStyle(node);
           const words = [...node.childNodes].some((c) => c.nodeType === 3 && c.textContent?.trim());
@@ -224,6 +227,46 @@ test('every page of the journal keeps room about its framed parts', async ({ pag
   expect(await panelFaults(page, bodies)).toEqual([]);
   await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
   expect(await panelFaults(page, bodies)).toEqual([]);
+});
+
+/**
+ * In a conversation too: Eliab's hint still had its button standing against its words, Tamar's
+ * evidence its heading and Joel's observations their introduction.
+ */
+test('every conversation keeps room about its framed parts', async ({ page }) => {
+  const people = [
+    episodePlaces,
+    homePlaces,
+    harborPlaces,
+    allGalileePlaces,
+    allNeighborhoodPlaces,
+    ...[roadPlaces, lifePlaces, lakePlaces].flatMap((regions) => Object.values(regions)),
+  ]
+    .flat()
+    .filter((place) => place.kind === 'person');
+  const drawings = await placeViews();
+  const bodies = new Set<string>();
+  for (const state of savedJourneys())
+    for (const { id } of people)
+      for (const view of drawings) {
+        const body = view(id, state)?.body;
+        if (body) bodies.add(body);
+      }
+  expect(bodies.size).toBeGreaterThan(40);
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page
+    .locator('[data-action="navigate"][data-value="eliab"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  const within = '.conversation-context .panel-body';
+  await expect(page.locator(within)).toBeVisible();
+  for (const size of ['standard', 'large']) {
+    await page.evaluate((value) => (document.documentElement.dataset.textSize = value), size);
+    expect(await panelFaults(page, bodies, within), `${size} text`).toEqual([]);
+  }
 });
 
 /** A hint's own button stood against the hint in the panel of a work, though not at its place. */

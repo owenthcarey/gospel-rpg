@@ -615,6 +615,37 @@ test('a side panel opened under the arrival plaque moves the plaque clear', asyn
 });
 
 /**
+ * Work leaves the world in reach, gestures and all. Its panel lifted the answer to a gesture
+ * across the feet of the Emotes panel's last row, on a small phone.
+ */
+test('a gesture’s answer over a piece of work stands inside the Emotes panel', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'on a desktop the panel hangs elsewhere');
+  await page.setViewportSize({ width: 360, height: 740 });
+  const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, importSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+  await page
+    .locator('[data-action="navigate"][data-value="rest-shade"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  await expect(page.locator('.work-panel')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const panel = page.locator('#emote-panel');
+  await panel.locator('[data-value="beckon"]').click();
+  await expect(page.locator('#toast')).toContainText('Your hands are full.');
+  await expect(panel.locator('#toast')).toBeVisible();
+  // It goes back to its own place with the panel closed, and a tap there is the world's.
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect(panel).toBeHidden();
+  await expect(panel.locator('#toast')).toHaveCount(0);
+});
+
+/**
  * A notice stands clear of the foot, and rises as the foot grows. Once it stood below an open
  * Emotes panel, a route's guidance coming up under it lifted it across the panel's last row.
  */
