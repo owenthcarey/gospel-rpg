@@ -416,7 +416,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** No prompt is raised on a chosen walk. One already up when the traveler sets off stays while it is within reach, the E key still acts on whatever is nearest, and the prompt is back a fifth of a second after the walk. Walking by the keys offers what is passed, as before. A remark already up stays up through a crossing of less than 0.4 s; one that has a panel over it, or a name for longer, is still taken down, and no new line is written across a name.
 
-**Seen:** On the dev server, fifteen walks along the shore and through the spring showed only the prompt they set off beside. In two sweeps of the farm and the lanes on a phone, the remark of a neighbor setting off with the traveler no longer blinked; a few lines still went out for a moment.
+**Seen:** On the dev server, fourteen walks along the shore and through the spring showed only the prompt they set off beside. In two sweeps of the farm and the lanes on a phone, the remark of a neighbor setting off with the traveler no longer blinked; a few lines still went out for a moment.
 
 **Test:** `travel-status.test.ts` covers the prompt before, during and after a walk, and `remark-height.test.ts` a remark with a name, and a panel, across it.
 
@@ -426,7 +426,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** A name that has stepped aside stays there for eight tenths of a second while the space is still free, and only then goes home. What a walk leads to is not offered as a prompt until a fifth of a second after its window has closed, or after the walk was given up beside it. What is within reach stays so for 0.3 m more.
 
-**Seen:** On the dev server at a desktop size, visiting the road's places one after another took 240 steps, 82 of them straight back within 0.4 s, before the change and 174 and 30 after it; a phone went from 119 and 24 to 111 and 9. On fifteen walks along the shore and in the lanes no prompt came up for the walk's own end, and the well's stayed up as Ezra's path passed it.
+**Seen:** On the dev server at a desktop size, visiting the road's places one after another took 240 steps, 82 of them straight back within 0.4 s, before the change and 174 and 30 after it; a phone went from 119 and 24 to 111 and 9. On fourteen walks along the shore and in the lanes no prompt came up for the walk's own end, and the well's stayed up as Ezra's path passed it.
 
 **Test:** `labels.test.ts` covers the step a name keeps, `within-reach.test.ts` the edge of reach, and `travel-status.test.ts` the prompt at a walk's end. `nearby-actions.spec.ts` walks to Miriam from a new game and watches which prompts come up; it fails on the code before.
 
