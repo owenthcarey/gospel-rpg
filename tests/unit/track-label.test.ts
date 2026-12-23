@@ -2,15 +2,21 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseSave } from '../../src/persistence/schema';
 import { STORY_TRACKS, type StoryTrack } from '../../src/game/campaign/types';
-import { chapters, trackedChapter, trackLabel } from '../../src/content/campaign/chapters';
+import {
+  chapters,
+  storyStatus,
+  trackedChapter,
+  trackLabel,
+} from '../../src/content/campaign/chapters';
 import type { GameState } from '../../src/game/types';
 import { campaignSummary } from '../../src/ui/views/campaign';
-import { homeSummary, statusStories } from '../../src/ui/views/connection';
+import { homeSummary, recap, statusStories } from '../../src/ui/views/connection';
+import { episodeSummary } from '../../src/ui/views/episode';
 import { galileeSummary } from '../../src/ui/views/galilee';
 import { harborSummary } from '../../src/ui/views/harbor';
 import { lakeSummary } from '../../src/ui/views/lake';
 import { roadSummary } from '../../src/ui/views/road';
-import { trackButton } from '../../src/ui/views/track-button';
+import { trackButton } from '../../src/ui/views/story-parts';
 
 const load = (file: string) =>
   parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${file}`, 'utf8'))).state;
@@ -68,6 +74,35 @@ describe('the story a list marks as tracked', () => {
         expect(page(s), `${id} while ${tracking} is tracked`).toContain(own);
         expect(own.includes('is-tracked'), id).toBe(own.includes('>Tracked<'));
       }
+  });
+  it('gives its status in the list’s colors on every page, and once', () => {
+    const s = load('v10-return-visits.json');
+    const pages: [StoryTrack, string][] = [
+      ['trail', roadSummary(s, 'trail')],
+      ['roof', campaignSummary(s, 'roof')],
+      ['spring', galileeSummary(s, 'spring')],
+      ['crossing', lakeSummary(s, 'crossing')],
+      ['harbor', harborSummary(s, 'harbor')],
+      ['home', homeSummary(s)],
+    ];
+    for (const [id, page] of pages) {
+      const pills = [...page.matchAll(/status-pill" data-status="([\w-]+)"/g)].map((m) => m[1]);
+      expect(pills, id).toEqual([storyStatus(s, id)]);
+    }
+    // The first errand and Chapter I say more than a status in words, and wear its color.
+    expect(episodeSummary(load('v4-complete-episode.json'))).toContain('data-status="complete"');
+  });
+  it('is offered once in the recap: among the unfinished stories, or as one to begin', () => {
+    const begun = load('v10-return-visits.json');
+    expect(storyStatus(begun, 'home')).toBe('in-progress');
+    expect(recap(begun).match(/data-value="home"/g)).toHaveLength(1);
+    const unbegun = {
+      ...begun,
+      connection: { ...begun.connection, home: { ...begun.connection.home, visits: {} } },
+    };
+    expect(storyStatus(unbegun, 'home')).toBe('available');
+    expect(recap(unbegun)).toContain('The way home offers three return visits');
+    expect(recap(unbegun).match(/data-value="home"/g)).toHaveLength(1);
   });
 });
 

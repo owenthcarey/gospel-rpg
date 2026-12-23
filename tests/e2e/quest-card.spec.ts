@@ -44,7 +44,8 @@ test('the story card’s button keeps a space from the line above it', async ({ 
 /** On the narrowest card "Choose a story" folds, and its two lines floated in mid-column. */
 test('a folded “Choose a story” starts at the card’s left edge', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Only a phone’s card is narrow enough to fold it');
-  await page.setViewportSize({ width: 568, height: 320 });
+  // At 568px, where it once folded too, both links now fit on their line.
+  await page.setViewportSize({ width: 520, height: 320 });
   const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   const lefts = await page.locator('.quest-card').evaluate((card) => {

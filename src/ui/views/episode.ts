@@ -14,7 +14,7 @@ import { SCENE_IDS } from '../../game/episode/types';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
-import { trackButton, transcriptButton } from './track-button';
+import { statusPill, trackButton, transcriptButton } from './story-parts';
 import { keepReferences } from '../references';
 
 export function questView(state: GameState): string {
@@ -116,19 +116,28 @@ export function episodeSummary(state: GameState): string {
     '<section class="episode-summary" aria-label="Into the deep">' +
     '<div class="episode-summary-heading"><span class="chapter-icon">' +
     icon('compass') +
-    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the deep</h3></div><span class="status-pill">' +
-    (e.stage === 'complete'
-      ? 'Complete'
-      : e.stage === 'witnessing'
-        ? 'In progress'
-        : e.stage === 'aftermath'
-          ? 'Back on shore'
-          : e.stage === 'preparing'
-            ? 'Preparing the shore'
-            : state.quest === 'complete'
-              ? 'Available'
-              : 'After the first errand') +
-    '</span></div>' +
+    '</span><div><span class="eyebrow">CHAPTER I · LUKE 5:1–11</span><h3>Into the deep</h3></div>' +
+    statusPill(
+      e.stage === 'complete'
+        ? 'complete'
+        : e.stage !== 'not-started'
+          ? 'in-progress'
+          : state.quest === 'complete'
+            ? 'available'
+            : 'unavailable',
+      e.stage === 'complete'
+        ? 'Complete'
+        : e.stage === 'witnessing'
+          ? 'In progress'
+          : e.stage === 'aftermath'
+            ? 'Back on shore'
+            : e.stage === 'preparing'
+              ? 'Preparing the shore'
+              : state.quest === 'complete'
+                ? 'Available'
+                : 'After the first errand',
+    ) +
+    '</div>' +
     '<p>' +
     esc(mainObjective(state)) +
     '</p>' +

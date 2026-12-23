@@ -142,6 +142,14 @@
   font-size: 18px;
   line-height: 1.3334;
 }
+/* Where you are, what you last remembered and what it said are three things, not one run. */
+.journey-recap > p + p {
+  margin-top: 10px;
+}
+.journey-recap > :is(p, ul) + .secondary-button,
+.journey-recap > ul + p {
+  margin-top: 12px;
+}
 .journey-recap ul {
   padding-left: 1.2rem;
 }

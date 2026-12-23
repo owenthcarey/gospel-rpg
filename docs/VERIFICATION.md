@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story's status wears the quest list's colors everywhere · 2026-12-22
+
+**Before:** The list of stories and the overview gave a story's status in red, yellow or green on black, and the story's own page gave the same word in plain brown. The recap named “The way home” among the unfinished stories and then offered it again as one still to begin, and it ran the place, the last memory and its words together.
+
+**After:** One status mark serves the list, every story's page, the village's count and the first errand, in the same colors. The recap offers the way home only while it is still to begin, and its three parts stand apart.
+
+**Seen:** Thirteen stories' pages at 1100×1500 were photographed; the first errand, Chapter I and the working landing were looked at closely, with the recap from the farm.
+
+**Test:** `track-label.test.ts` checks the mark on six stories' pages and Chapter I, and that the recap offers the way home once, begun or not. `quest-card.spec.ts` now looks for the folded “Choose a story” at 520px, since both links fit on their line at 568px.
+
 ## A story's page keeps its parts apart and in line · 2026-12-22
 
 **Before:** Ruth's evidence touched the note above it, and “Read all memories” touched the rule under the last memory. On Neri's route the stop to walk to next was the faintest of the seven and stood 7px out of line. A chapter's transcript was an ordinary button for Chapter I, a bar across the page for Chapters II and III and a button with nothing around it for Chapter IV. “Optional reading” was a bare line between two cards. Chapter I's finished steps were a pale green and its saved reflection's title thin 24px type. A finished story said “Complete” twice.

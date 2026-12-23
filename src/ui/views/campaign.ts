@@ -36,7 +36,7 @@ import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
-import { trackButton, transcriptButton } from './track-button';
+import { statusPill, trackButton, transcriptButton } from './story-parts';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtLayer, builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
@@ -69,7 +69,7 @@ export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): st
     .map((id) => {
       const chapter = chapters[id];
       const status = storyStatus(s, id);
-      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3><span class="status-pill">${status.replaceAll('-', ' ')}</span><p>${chapter.complete(s) ? 'Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
+      return `<article><span class="eyebrow">${chapter.label}</span><h3>${chapter.title}</h3>${statusPill(status)}<p>${chapter.complete(s) ? 'Your choices are remembered.' : esc(campaignGoal({ ...s, tracking: id })!.text)}</p>${storySteps(campaignGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
     })
     .join(
       '',

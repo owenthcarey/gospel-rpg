@@ -27,7 +27,7 @@ import { heldReturn } from '../../game/life/objectives';
 import { chapters, storyStatus } from '../../content/campaign/chapters';
 import type { JournalFilter } from './journal';
 import { escapeHtml as esc } from '../icons';
-import { trackButton } from './track-button';
+import { statusPill, trackButton } from './story-parts';
 import { restSupplyStatus } from './item-status';
 import { storySteps } from './steps';
 import { itemArtwork } from '../item-art';
@@ -128,7 +128,7 @@ export function galileeSummary(s: GameState, filter: JournalFilter): string {
     .map((id) => {
       const goal = galileeGoal({ ...s, tracking: id })!,
         c = chapters[id];
-      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3><span class="status-pill">${storyStatus(s, id).replaceAll('-', ' ')}</span><p>${esc(goal.text)}</p>${storySteps(goal)}${c.available(s) ? trackButton(s, id) + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
+      return `<article><p class="eyebrow">${esc(c.label)}</p><h3>${esc(c.title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(goal.text)}</p>${storySteps(goal)}${c.available(s) ? trackButton(s, id) + button(goal.done ? (id === 'spring' ? 'Visit the spring again' : 'Visit Leah again') : 'Find the next stop', 'travel', goal.target) : ''}</article>`;
     })
     .join('')}</section>`;
 }
