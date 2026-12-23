@@ -427,7 +427,7 @@ async function apply(event: GameEvent): Promise<void> {
   const motion = motionFor(event, previous, state);
   if (motion) performInteraction(motion.motion, motion.target);
   const notice = noticeFor(event, previous, state);
-  if (notice) ui.toast(notice);
+  if (notice) ui.outcome(notice);
   // Drops celebrate what was actually gained, never what a notice happens to mention.
   if (!state.connection.replay) {
     const memories = state.journal.filter((id) => !previous.journal.includes(id)).length;

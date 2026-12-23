@@ -1423,6 +1423,16 @@ export class Interface {
    * Show a journal ribbon. `kind` picks its icon and accent; when omitted it is inferred from
    * the text (warnings, saves, memories, items, places, otherwise story).
    */
+  private readonly outcomes: string[] = [];
+  /**
+   * What an answer has led to. In a neighbor's window it waits for the reply it belongs with:
+   * the journey is saved between the two, and the notice stood for that time under the words
+   * already answered, moving them, before the window was drawn again around the next.
+   */
+  outcome(message: string): void {
+    if (this.actionPending && this.panel === 'context') this.outcomes.push(message);
+    else this.toast(message);
+  }
   toast(message: string, kind: ToastKind = toastKind(message)): void {
     this.messageHistory.add(message, kind);
     this.renderChat();
@@ -1503,6 +1513,7 @@ export class Interface {
     toast.hidden = held && this.panel !== null && this.panel !== 'work';
     if (!toast.hidden) takeNoticeRoom(this.overlay.querySelector<HTMLElement>('.notice-room'));
     this.placeNotice(true);
+    if (!toast.hidden) this.refitSpeech();
     if (!toast.hidden) this.revealReadingFocus();
     if (toast.parentElement === this.noticeActions) this.noticeActions.scrollTop = 0;
   }
@@ -1532,6 +1543,7 @@ export class Interface {
     const kept = actions ? this.wholeActionIn(actions) : undefined;
     toast.hidden = true;
     if (window) keepNoticeRoom(window, height);
+    this.refitSpeech();
     if (body) restAtFoot(body, top, () => this.updatePanelMore());
     if (!actions) return;
     if (kept) {
@@ -1543,6 +1555,13 @@ export class Interface {
       }
     }
     this.updateActionScrollCue();
+  }
+  /**
+   * A neighbor's speech stops on a whole line above a notice, or takes back its room, in the same
+   * frame as the notice comes or goes; left to the next, the window changed height twice.
+   */
+  private refitSpeech(): void {
+    if (this.toastNode.parentElement?.matches('.conversation-context')) this.measureWork();
   }
   private revealReadingFocus(active = document.activeElement): void {
     if (
@@ -3405,6 +3424,8 @@ export class Interface {
     const home = source.closest('.home-encounter');
     source.remove();
     (home ?? surface.querySelector('.panel-body'))?.append(foot);
+    // The page has lost a line at its head and gained one at its foot since it was fitted.
+    this.measureWork();
   }
   /** Gives a conversation its chathead; while the traveler answers, the traveler's own. */
   private decorateConversation(idOrName: string, answering = false): void {
@@ -3677,6 +3698,7 @@ export class Interface {
   }
   setActionPending(pending: boolean): void {
     this.actionPending = pending;
+    if (!pending) for (const notice of this.outcomes.splice(0)) this.toast(notice);
     this.root.dataset.actionPending = String(pending);
     this.root.setAttribute('aria-busy', String(pending || this.regionBusy));
   }

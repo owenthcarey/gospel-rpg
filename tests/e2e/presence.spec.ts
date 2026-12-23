@@ -639,6 +639,59 @@ test('what follows a neighbor’s answers stands clear of them and over their co
 });
 
 /**
+ * The journey is saved between an answer and the reply. The answer's notice did not wait for it: it
+ * stood under the words already answered and moved them, and the window then took two more heights.
+ */
+test('an answer’s notice arrives with the reply, in a window that changes once', async ({
+  page,
+  isMobile,
+}) => {
+  if (!isMobile) await page.setViewportSize({ width: 1280, height: 720 });
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'joel');
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    // A slow device, whose saves take most of a second.
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      const end = performance.now() + 700;
+      const hold = () => {
+        if (performance.now() < end) this.count().onsuccess = hold;
+      };
+      hold();
+      return request;
+    };
+    const seen: string[] = [];
+    Object.assign(window, { windowsSeen: seen });
+    const look = () => {
+      const panel = document.querySelector<HTMLElement>('.conversation-context');
+      if (panel) {
+        const words = panel.querySelector('.panel-lead')!.textContent!.trim().slice(0, 30);
+        const notice = !!panel.querySelector('#toast:not([hidden])');
+        const now = `${words} | ${panel.offsetTop}, ${panel.offsetHeight} | ${notice}`;
+        if (seen.at(-1) !== now) seen.push(now);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const answer = page.getByRole('button', { name: 'Listen to Joel’s recollection' });
+  await answer.click();
+  await expect(answer).toHaveCount(0);
+  await expect(page.locator('.conversation-context > #toast')).toBeVisible();
+  await page.waitForTimeout(500);
+  const seen = await page.evaluate(
+    () => (window as unknown as { windowsSeen: string[] }).windowsSeen,
+  );
+  expect(seen).toHaveLength(2);
+  expect(seen[0]).toMatch(/false$/);
+  expect(seen[1]).toMatch(/true$/);
+});
+
+/**
  * On a tablet held wide, a neighbor's window set Pause motion beyond its close button, so the
  * close button stood second from the corner every other window keeps it in.
  */

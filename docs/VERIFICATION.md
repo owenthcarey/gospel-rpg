@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An answer's notice arrives with the reply, in a window that changes once · 2026-12-23
+
+**Before:** The journey is saved between an answer and the reply to it. The notice an answer raised did not wait: it stood first under the words already answered, for as long as the save took. The window was then drawn around the reply, and drawn again a frame later once the speech was fitted above the notice. A window whose source line moves to its foot was also fitted before that move and again after it.
+
+**After:** In a neighbor's window an answer's notice waits for its reply. The speech is fitted in the same frame as the notice comes or goes, and after the source line has moved.
+
+**Seen:** On the dev server, with every save held open for 0.7 s, Joel's window went from his question to his reply in one step, where the code before showed four states. At ordinary speed the answers tried with Joel, Leah, Neri and Miriam each changed the window once, on a desktop and a phone, and seven windows opened at their final height or grew to it only by their opening animation.
+
+**Test:** `presence.spec.ts` records every state of Joel's window through a slow answer, and fails on the code before.
+
 ## What follows a neighbor's answers is no longer half covered · 2026-12-23
 
 **Before:** The answers in a neighbor's window are pinned to its foot while the speech scrolls behind them, with a strip of parchment below to hide it. At the end of the speech, with the answers no longer pinned, the strip lay over whatever came next. After Miriam's talk at the familiar shore it hid the top half of "See the return visits", and it shaved the line under Joel's answer that says whose words these are. Neither stood clear of the answers above. The room a window keeps after a notice also showed a seam, where the page's parchment stopped and the window's began.
