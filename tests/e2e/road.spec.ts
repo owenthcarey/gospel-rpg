@@ -72,20 +72,26 @@ test('Tamar’s clues have room for their words, and her window stops between th
   expect(second!.width).toBeGreaterThanOrEqual(190);
   if (isMobile) expect(second!.top).toBeGreaterThan(first!.bottom);
   else expect(second!.top).toBe(first!.top);
-  if (isMobile) return;
-  // However tall the page, no tag lies across the fold.
+  // However tall the page, no tag lies across the fold, and no clue shows only the empty head of
+  // its frame above it.
   const cut = () =>
     page.evaluate(() => {
       const fold = document
         .querySelector('.conversation-context > .panel-body')!
         .getBoundingClientRect().bottom;
-      return [...document.querySelectorAll('.conversation-context .status-pill')].filter((tag) => {
-        const box = tag.getBoundingClientRect();
-        return box.top < fold - 1 && box.bottom > fold + 1;
-      }).length;
+      const across = (top: number, bottom: number) => top < fold - 1 && bottom > fold + 1;
+      const tags = [...document.querySelectorAll('.conversation-context .status-pill')].filter(
+        (tag) => across(tag.getBoundingClientRect().top, tag.getBoundingClientRect().bottom),
+      );
+      const heads = [...document.querySelectorAll('.evidence-cards article')].filter((clue) => {
+        const words = document.createRange();
+        words.selectNodeContents(clue.querySelector('h3, h4, strong')!);
+        return across(clue.getBoundingClientRect().top, words.getClientRects()[0]!.bottom);
+      });
+      return tags.length + heads.length;
     });
-  for (let height = 640; height <= 760; height += 12) {
-    await page.setViewportSize({ width: 1280, height });
+  for (let height = 560; height <= 760; height += 12) {
+    await page.setViewportSize({ width: isMobile ? 390 : 1280, height });
     await page.waitForTimeout(150);
     await expect.poll(cut, `at ${height}px tall`).toBe(0);
   }

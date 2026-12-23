@@ -245,6 +245,47 @@ describe('shipped exterior house fading', () => {
   );
 });
 
+describe('a conversation behind a building', () => {
+  it.each([
+    ['house_large', 0],
+    ['market', 1],
+  ] as const)('%s hiding only the legs is drawn at %s', async (asset, drawn) => {
+    // On a phone a house stood across Joel and the traveler from the waist down.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load([asset], () => {});
+    const people = [new Vector3(0, 0, 6), new Vector3(1.2, 0, 6)];
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+      fadedMeshes: new Set(),
+      scenerySightline: new ScenerySightline(),
+      player: new TransformNode('traveler', scene),
+      camera: { position: new Vector3(0.6, 0, -8), isInFrustum: () => true },
+      reducedMotion: true,
+      conversationView: { occlusionAnchors: people },
+    });
+    const building: TransformNode = fixture.place({ asset, x: 0.6, z: 0 });
+    const meshes = building.getChildMeshes();
+    const sightline = new ScenerySightline();
+    const eye = fixture.camera.position as Vector3;
+    // Raise the camera until it sees over the building to the waist, but not yet to the feet.
+    const hides = (heights?: readonly number[]) =>
+      people.some((person) => sightline.blocks(meshes, eye, person, heights));
+    while (hides() && eye.y < 40) eye.y += 0.05;
+    expect(hides()).toBe(false);
+    expect(hides(SEEN_WHOLE)).toBe(true);
+    fixture.updateOcclusion(0.05);
+    const painted = meshes.find((m) => m.getTotalVertices())!;
+    expect(stylePlugin(painted.material!).fade).toBe(drawn);
+    library.dispose();
+  });
+});
+
 describe('the gate of Nain', () => {
   it('gives way, as a house does, to a traveler standing just inside its towers', async () => {
     // Talking to Adina by the well, the traveler stood hidden behind a solid gate tower.

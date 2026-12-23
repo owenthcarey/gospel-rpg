@@ -115,7 +115,7 @@ describe('Leaves in the near corners of a conversation shot', () => {
   it('fade only for dialogue, and only leaves', () => {
     const source = readFileSync('src/scene/world.ts', 'utf8');
     expect(source).toMatch(
-      /o\.kind === 'foliage' \? SEEN_WHOLE : undefined,\s*\),\s*\) \|\|\s*\(o\.kind === 'foliage' &&\s*this\.scenerySightline\.foreground\(/,
+      /o\.towers \? SEEN_WHOLE : undefined,\s*\),\s*\) \|\|\s*\(o\.kind === 'foliage' &&\s*this\.scenerySightline\.foreground\(/,
     );
   });
 });

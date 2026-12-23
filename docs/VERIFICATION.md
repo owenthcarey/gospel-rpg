@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Windows keep their paper whole, and no house covers a talk · 2026-12-23
+
+**Before:** The shade that marks more to read at the edge of a scrolling page was hidden, where there was no more, by covers of plain paper. On a phone they wiped the paper's grain and the frame's inner line from the head of the journal and of every conversation. A long speech could stop inside the empty head of a framed box, leaving a bare strip of Tamar's clues or Eliab's plan above the notice. A house stood across Joel and the traveler from the waist down on a phone. The empty message window's one line was drawn at 16px, off the pixel face's grid.
+
+**After:** The page sets how deep each shade stands as it is scrolled, and nothing is painted over the paper. A speech stops above a framed box unless a line of it can be seen too. In a conversation a house or the town gate gives way when it hides only the legs, as a tree does; a stall, shelter or awning stays, since a neighbor may stand at it. The line is 12px, the size of the messages it stands in for.
+
+**Seen:** On the dev server at phone size: the journal at its head, middle and foot, a scene at Nain, Eliab's window with and without a notice, and eight conversations, where Joel and the traveler now stand clear and the other seven look as they did. Before, Tamar's clues showed an empty strip at window heights from 656px to 716px on a phone.
+
+**Test:** `panel-room.spec.ts` compares the frame's inner line by its pixels, `road.spec.ts` sweeps Tamar's window over heights on both screens, and `messages.spec.ts` checks the empty window. `house-occlusion.test.ts` covers the house and the stall. Each fails on the code before. `scroll-shade.test.ts` and `reading-fold.test.ts` cover the new measures.
+
 ## An answer's notice arrives with the reply, in a window that changes once · 2026-12-23
 
 **Before:** The journey is saved between an answer and the reply to it. The notice an answer raised did not wait: it stood first under the words already answered, for as long as the save took. The window was then drawn around the reply, and drawn again a frame later once the speech was fitted above the notice. A window whose source line moves to its foot was also fitted before that move and again after it.

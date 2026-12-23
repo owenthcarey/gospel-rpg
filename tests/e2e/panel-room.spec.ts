@@ -330,3 +330,47 @@ test('a reason an answer cannot be given is a plain line at the answer’s own e
   }, joel);
   expect(reason).toEqual({ framed: false, size: '12px', aligned: true });
 });
+
+/**
+ * The head of a page that scrolls was painted over with plain paper, to hide the shade that marks
+ * more above it: the paper's grain and the frame's own inner line stopped short beside it.
+ */
+test('the frame’s inner line runs unbroken past the head of a page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'only on a phone does the page reach the frame');
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await settled(page);
+  const body = page.locator('#overlay .panel > .panel-body');
+  const edge = await body.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return { x: box.right - 1, top: box.top };
+  });
+  const lineAt = async (from: number, height: number) => {
+    const shot = await page.screenshot({
+      clip: { x: Math.floor(edge.x), y: Math.ceil(edge.top) + from, width: 1, height },
+      scale: 'css',
+    });
+    return page.evaluate(async (source) => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + source;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const pen = canvas.getContext('2d')!;
+      pen.drawImage(image, 0, 0);
+      const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+      const rows = new Set<string>();
+      for (let i = 0; i < data.length; i += 4) rows.add([...data.slice(i, i + 3)].join());
+      return [...rows];
+    }, shot.toString('base64'));
+  };
+  const line = await lineAt(60, 1);
+  expect(await lineAt(1, 40)).toEqual(line);
+  // Scrolled on, the head of the page is shaded; back at the top it is not.
+  const shade = () => body.evaluate((node) => getComputedStyle(node).backgroundSize.split(',')[0]);
+  expect(await shade()).toBe('100% 0px');
+  await body.evaluate((node) => node.scrollTo(0, 200));
+  await expect.poll(shade).toBe('100% 12px');
+});

@@ -596,24 +596,17 @@
     scrollbar-width: thin;
     scrollbar-color: #584027 #a99066;
     background-image:
-      linear-gradient(var(--parch-100) 30%, transparent),
-      linear-gradient(transparent, var(--parch-100) 70%),
       radial-gradient(farthest-side at 50% 0, #493a2775, transparent),
       radial-gradient(farthest-side at 50% 100%, #493a2775, transparent), var(--paper-grain);
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    background-repeat: no-repeat, no-repeat, repeat;
     background-position:
-      top,
-      bottom,
       top,
       bottom,
       top left;
     background-size:
-      100% 24px,
-      100% 24px,
-      100% 9px,
-      100% 9px,
+      100% calc(9px * var(--shade-above, 0)),
+      100% calc(9px * var(--shade-below, 0)),
       auto;
-    background-attachment: local, local, scroll, scroll, scroll;
   }
   :root .conversation-overlay .dialogue-compact-reading .dialogue-text:focus-visible {
     outline: 2px solid #102e56;

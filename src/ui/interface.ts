@@ -8,6 +8,7 @@ import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost, focusableElements } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
 import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
+import { shadeEdges } from './scroll-shade';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
 import { BackCloses } from './back';
@@ -1831,6 +1832,7 @@ export class Interface {
   private updateQuestMore(): void {
     const cue = this.hud.querySelector<HTMLElement>('.quest-more')!;
     const card = this.quest;
+    shadeEdges(card);
     const open = this.objectiveExpanded && card.offsetHeight > 0;
     const above = open && card.scrollTop > 1;
     const below = open && card.scrollTop + card.clientHeight < card.scrollHeight - 2;
@@ -3258,6 +3260,7 @@ export class Interface {
   private updateSceneMore(): void {
     const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
     const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
+    if (reading) shadeEdges(reading);
     if (!reading || !cue) return;
     const below = moreBelow(reading);
     const scripture = reading.querySelector('.scene-scripture');
@@ -3275,6 +3278,11 @@ export class Interface {
    * window's footer, clear of the reading and of the fold, which measures only the reading.
    */
   private updatePanelMore(): void {
+    this.overlay
+      .querySelectorAll<HTMLElement>(
+        '.panel > .panel-body, .work-body, .dialogue-compact-reading .dialogue-text',
+      )
+      .forEach(shadeEdges);
     // The work panel's cue hangs at the head of its footer, whose buttons fill the row.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel > .work-body');
     const more = work?.parentElement?.querySelector<HTMLElement>('.work-footer > .reading-more');

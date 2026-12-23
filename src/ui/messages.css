@@ -3,6 +3,10 @@
   font-size: 12px;
   color: #58472d;
 }
+.message-history-empty {
+  margin: 0;
+  font-size: 12px;
+}
 .message-list {
   display: flex;
   flex-direction: column;

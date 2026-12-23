@@ -308,6 +308,8 @@ export class World {
   private occluders: {
     node: TransformNode;
     kind: 'foliage' | 'solid';
+    /** Stands over people, and gives way in a conversation though it hides only their legs. */
+    towers: boolean;
     meshes: AbstractMesh[];
     fade: StylePlugin[];
     amount: number;
@@ -1070,6 +1072,9 @@ export class World {
       });
       this.occluders.push({
         kind: foliage ? 'foliage' : 'solid',
+        // A neighbor stands at a stall or under a shelter, which stays though its counter
+        // covers a shin.
+        towers: foliage || !['market', 'farm_shelter', 'door_awning'].includes(asset),
         node: anchor,
         meshes,
         fade,
@@ -2177,15 +2182,15 @@ export class World {
           : undefined;
     this.wildlife?.clearSight(cameraPoint, participants);
     for (const o of this.occluders) {
-      // Leaves low across the near corners of a dialogue shot fade as well, and a crown that
-      // hides the two only from the waist down.
+      // Leaves low across the near corners of a dialogue shot fade as well, and so does a crown
+      // or a house that hides the two only from the waist down.
       const blocks = participants
         ? participants.some((point) =>
             this.scenerySightline.blocks(
               o.meshes,
               cameraPoint,
               point,
-              o.kind === 'foliage' ? SEEN_WHOLE : undefined,
+              o.towers ? SEEN_WHOLE : undefined,
             ),
           ) ||
           (o.kind === 'foliage' &&

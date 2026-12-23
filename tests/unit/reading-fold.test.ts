@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldCut } from '../../src/ui/reading-fold';
+import { foldCut, frameHeads } from '../../src/ui/reading-fold';
 
 const lines = [
   { top: 100, bottom: 120 },
@@ -28,5 +28,26 @@ describe('a reading’s fold', () => {
     // past that the line at 100.
     expect(foldCut(130, [...lines, { top: 110, bottom: 140 }])).toBe(30);
     expect(foldCut(130, [{ top: 110, bottom: 140 }, ...lines])).toBe(30);
+  });
+});
+
+describe('the head of a framed box', () => {
+  const plan = { top: 110, bottom: 200 };
+  const inside = [
+    { top: 90, bottom: 105 },
+    { top: 124, bottom: 144 },
+    { top: 148, bottom: 168 },
+  ];
+  it('runs from its frame through its own first line', () => {
+    expect(frameHeads([plan], inside)).toEqual([{ top: 110, bottom: 144 }]);
+    expect(frameHeads([{ top: 300, bottom: 340 }], inside)).toEqual([]);
+  });
+  it('is shown with a line in it or not at all', () => {
+    const all = [...inside, ...frameHeads([plan], inside)];
+    expect(foldCut(117, inside)).toBe(0);
+    expect(foldCut(117, all)).toBe(7);
+    // Through its first line, the fold rises past the empty head as well.
+    expect(foldCut(130, all)).toBe(20);
+    expect(foldCut(146, all)).toBe(0);
   });
 });

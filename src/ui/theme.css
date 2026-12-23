@@ -653,29 +653,23 @@
     inset -1px -1px #3d2c1b;
 }
 
-/* Scroll shadows remain visible on phones whose native scrollbars fade away. */
+/* Scroll shadows remain visible on phones whose native scrollbars fade away. The page sets how
+   deep each stands as it is scrolled. */
 :root :is(.panel > .panel-body, .scene-reading, .work-body) {
   background-image:
-    linear-gradient(var(--scroll-cover) 30%, transparent),
-    linear-gradient(transparent, var(--scroll-cover) 70%),
     radial-gradient(farthest-side at 50% 0, var(--scroll-edge), transparent),
     radial-gradient(farthest-side at 50% 100%, var(--scroll-edge), transparent);
   background-repeat: no-repeat;
-  background-position: top, bottom, top, bottom;
+  background-position: top, bottom;
   background-size:
-    100% 32px,
-    100% 32px,
-    100% 12px,
-    100% 12px;
-  background-attachment: local, local, scroll, scroll;
+    100% calc(12px * var(--shade-above, 0)),
+    100% calc(12px * var(--shade-below, 0));
 }
 :root .panel > .panel-body,
 :root .scene-reading {
-  --scroll-cover: var(--parch-100);
   --scroll-edge: #493a2775;
 }
 :root .work-body {
-  --scroll-cover: var(--ink-800);
   --scroll-edge: #0e0b0799;
 }
 /* Keep the quest tablet's stone finish beneath its persistent scroll edges. */
@@ -683,27 +677,19 @@
 :root .quest-card:not(.objective-expanded) {
   scrollbar-width: thin;
   scrollbar-color: #584027 #a99066;
-  --scroll-cover: #342d23;
   --scroll-edge: #0e0b0799;
   background-image:
-    linear-gradient(var(--scroll-cover) 30%, transparent),
-    linear-gradient(transparent, var(--scroll-cover) 70%),
     radial-gradient(farthest-side at 50% 0, var(--scroll-edge), transparent),
     radial-gradient(farthest-side at 50% 100%, var(--scroll-edge), transparent), var(--stone-grain);
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-repeat: no-repeat, no-repeat, repeat;
   background-position:
-    top,
-    bottom,
     top,
     bottom,
     top left;
   background-size:
-    100% 32px,
-    100% 32px,
-    100% 12px,
-    100% 12px,
+    100% calc(12px * var(--shade-above, 0)),
+    100% calc(12px * var(--shade-below, 0)),
     auto;
-  background-attachment: local, local, scroll, scroll, scroll;
 }
 :root .quest-card::-webkit-scrollbar {
   width: 6px;

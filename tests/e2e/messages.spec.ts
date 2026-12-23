@@ -138,3 +138,16 @@ test('a journey that replaces another starts its chat and Messages afresh', asyn
     'Your imported journey is ready. Open Journey recap in the journal to see where you left off.',
   ]);
 });
+
+test('a message window with nothing in it yet reads in whole pixels', async ({ page }) => {
+  await ready(page);
+  // A journey come back to starts its messages afresh.
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue your journey', exact: true }).click();
+  await settled(page);
+  await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
+  const empty = page.locator('.message-history-empty');
+  await expect(empty).toBeVisible();
+  // The size of the messages it stands in for; at 16px the face's drawing fell between pixels.
+  await expect(empty).toHaveCSS('font-size', '12px');
+});
