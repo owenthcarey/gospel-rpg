@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Nobody at work is spun to the front by other people's news · 2026-12-23
+
+**Before:** Every action in a story, wherever it was taken, set each neighbor at a daily task facing their work in a single frame. Speaking to Ruth in the lanes spun her more than half a radian at once, and the water carrier far across the lane with her.
+
+**After:** Neighbors face their work at once only when they are first set down there, or under Reduce motion. After that they turn only as time passes, whatever the stories do.
+
+**Seen:** In the development build in Chromium, a probe compared every figure and prop with the frame before through visits and work in Capernaum, the lanes, the road, the farm and the lake shore. The water carrier no longer turned with Ruth, and nothing else but work being set in place moved more in one frame than its usual pace allows.
+
+**Test:** `activity-motion.test.ts` turns the workers aside, moves the story on and expects them as they were; it fails on the earlier code.
+
 ## People turn round on the spot · 2026-12-23
 
 **Before:** Pressing someone or something close by faced the traveler to it in a single frame: at the farm's way home, a half turn at once. When a conversation closed, whoever had been spoken to was put back as they stood in a single frame too, while the camera was still gliding away.

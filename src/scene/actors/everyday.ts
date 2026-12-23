@@ -17,6 +17,8 @@ export class EverydayActivity {
     actor: Actor;
     owned: boolean;
     active: boolean;
+    /** Set down facing their work: from then on they turn, and are never put. */
+    placed: boolean;
     /** Seconds left of standing turned to the traveler who greeted them. */
     attending: number;
     /** Seconds spent so, which their round picks up from rather than skipping over. */
@@ -47,6 +49,7 @@ export class EverydayActivity {
         actor,
         owned: !existing,
         active: false,
+        placed: false,
         attending: 0,
         waited: 0,
       });
@@ -60,7 +63,10 @@ export class EverydayActivity {
     this.state = state;
     for (const s of this.stations) {
       s.actor.clearLocomotionPresentation();
-      s.active = stationActive(s.definition, state);
+      const active = stationActive(s.definition, state);
+      // Someone who was not there a moment ago arrives already at their work.
+      if (s.owned && active && !s.active) s.placed = false;
+      s.active = active;
       s.actor.root.setEnabled(!s.owned || (s.active && (!this.low || s.definition.low)));
     }
     this.tick(0, state.position);
@@ -109,7 +115,10 @@ export class EverydayActivity {
       const clip = s.active ? pose.clip : 'Idle';
       const acknowledge = clip === 'Idle' && distance(player, s.actor.root.position) < 3;
       // Acknowledge the traveler with an unhurried turn; reduced motion settles immediately.
-      s.actor.turnTo(acknowledge ? player : pose.facing, this.still || dt === 0 ? 10 : dt, 5);
+      // A story's news comes with no time passed, and turns nobody: it once spun every worker
+      // to the front in a single frame, whatever they were turned to.
+      s.actor.turnTo(acknowledge ? player : pose.facing, this.still || !s.placed ? 10 : dt, 5);
+      s.placed = true;
       s.actor.setStrideSpeed(dt > 0 ? distance(before, s.actor.root.position) / dt : 0);
       s.actor.sample(clip, dt, this.still);
     }

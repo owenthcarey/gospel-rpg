@@ -155,6 +155,32 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   everyday.dispose();
 });
 
+it('leaves everyone turned as they are when the story moves on around them', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const everyday = new EverydayActivity(library, new Map(), state);
+  const { stations } = everyday as unknown as {
+    stations: { actor: Actor; active: boolean; definition: { id: string } }[];
+  };
+  const working = stations.filter((s) => s.active);
+  expect(working.length).toBeGreaterThan(0);
+  // Set down, they already face their work.
+  const set = working.map((s) => s.actor.root.rotation.y);
+  everyday.tick(1 / 60, state.position);
+  working.forEach((s, i) => expect(s.actor.root.rotation.y).toBeCloseTo(set[i]!, 1));
+  // Turned to somebody, they are not spun back to it by every action anyone takes.
+  for (const s of working) s.actor.root.rotation.y += 1.4;
+  const turned = working.map((s) => s.actor.root.rotation.y);
+  everyday.update(structuredClone(state));
+  expect(working.map((s) => s.actor.root.rotation.y)).toEqual(turned);
+  // They go back to it as time passes.
+  for (let i = 0; i < 120; i++) everyday.tick(1 / 60, { x: 60, z: 60 });
+  working.forEach((s, i) =>
+    expect(Math.abs(s.actor.root.rotation.y - turned[i]!)).toBeGreaterThan(0.5),
+  );
+  everyday.dispose();
+});
+
 it('has a greeted worker stop, turn to the traveler and go on from the same step', () => {
   const state = newGame();
   state.region = 'capernaum-lanes';
