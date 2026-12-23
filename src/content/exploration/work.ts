@@ -7,7 +7,7 @@ import { isPresenting } from '../../game/connection/accounts';
 import { activeInteractables } from '../region';
 import { practicalActions, type PracticalAction } from '../practical';
 import { worldActions, actionBlocker, actionMotion } from '../campaign/actions';
-import { galileeOffered, galileeBlocker, canTurnChannel, galileeInReach } from '../galilee/actions';
+import { galileeOffered, galileeBlocker, turnBlocker, galileeInReach } from '../galilee/actions';
 import { allGalileePlaces } from '../galilee/places';
 import { galileeText } from '../galilee/conversations';
 import {
@@ -129,9 +129,7 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       target: id,
       label: 'Turn this section clockwise',
       motion: 'Repair',
-      blocker: canTurnChannel(s, id)
-        ? undefined
-        : 'Inspect and clear both ends, return the scoop, then approach with free hands.',
+      blocker: turnBlocker(s, id),
       event: { type: 'galilee-turn', id: channel, expected: s.galilee.spring.turns[channel] },
     });
   if (

@@ -65,7 +65,8 @@
 }
 .channel-plan figcaption {
   margin-top: 0.6rem;
-  font-size: 0.8rem;
+  font-size: 12px;
+  line-height: 1.5;
   text-align: center;
 }
 .channel-directions {
@@ -98,10 +99,6 @@
 .galilee-work .context-actions button {
   width: 100%;
   min-height: 44px;
-}
-.galilee-work .context-actions p {
-  font-size: 0.85rem;
-  line-height: 1.5;
 }
 /* A reason shared by several answers stands once under them all, across the whole row. */
 .galilee-work .context-actions > .action-blocker {

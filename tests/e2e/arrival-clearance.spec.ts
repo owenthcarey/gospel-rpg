@@ -181,3 +181,37 @@ for (const text of ['standard', 'large'] as const)
       expect(leaf.reading, scene).toBeGreaterThanOrEqual(44);
     }
   });
+
+/**
+ * The veil names the place it leads to, and the arrival's plaque names it again. The one lifted
+ * while the other rose, so for half a second the same words stood twice over the world.
+ */
+test('the veil’s words are gone before the arrival’s plaque can be read', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = { frames: 0, both: 0 };
+    (window as unknown as { arrivalWords: typeof seen }).arrivalWords = seen;
+    const opacity = (node: Element | null): number =>
+      node ? Number(getComputedStyle(node).opacity) : 0;
+    const look = (): void => {
+      const veil = document.querySelector('.veil.is-revealing');
+      const plaque = document.querySelector('.chapter-card');
+      if (veil && plaque) {
+        seen.frames++;
+        const words = Math.max(
+          opacity(veil.querySelector('.veil-composition')),
+          opacity(veil.querySelector('.veil-loading')),
+        );
+        seen.both = Math.max(seen.both, Math.min(opacity(veil) * words, opacity(plaque)));
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await ready(page, completedJourney());
+  await expect(page.locator('.veil')).toHaveCount(0);
+  const seen = await page.evaluate(
+    () => (window as unknown as { arrivalWords: { frames: number; both: number } }).arrivalWords,
+  );
+  expect(seen.frames).toBeGreaterThan(0);
+  expect(seen.both).toBeLessThan(0.1);
+});

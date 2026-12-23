@@ -273,6 +273,12 @@
   opacity: 0;
   transition-duration: 450ms;
 }
+/* The words go before the cloth does: the arrival's plaque names the same place again as the
+   veil lifts, and the two stood half drawn over one another. */
+.veil.is-revealing > :is(.veil-composition, .veil-loading) {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
 .veil.is-reduced {
   transition: none;
 }

@@ -16,7 +16,7 @@ import { checkArrangement, REST_LAYOUTS } from '../../game/galilee/arrangement';
 import {
   galileeOffered,
   galileeBlocker,
-  canTurnChannel,
+  turnBlocker,
   galileeInReach,
 } from '../../content/galilee/actions';
 import { allGalileePlaces, channelName, localGalileePlaces } from '../../content/galilee/places';
@@ -104,6 +104,7 @@ export function galileeContext(
     id.startsWith('channel-') && CHANNEL_IDS.includes(id.slice(8) as ChannelId)
       ? (id.slice(8) as ChannelId)
       : null;
+  const turning = rotation && turnBlocker(s, id);
   return {
     title: place.name,
     body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${held && held.target !== id ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
@@ -115,7 +116,7 @@ export function galileeContext(
       .map((blocker) => `<p class="action-blocker">${esc(blocker!)}</p>`)
       .join(
         '',
-      )}${rotation && p.stage !== 'complete' ? `${button('Turn this section clockwise', 'galilee-turn', rotation + ':' + p.turns[rotation], !canTurnChannel(s, id))}<p>Turn with free hands after inspecting and clearing both ends.</p>` : ''}${(id === 'rest-shade' || id === 'rest-breeze') && r.site === id.slice(5) && r.stage === 'arranging' && r.placed.includes('screen') ? button('Move the screen clockwise', 'galilee-screen', String(r.screen), !!s.campaign.carrying || !galileeInReach(s, id)) : ''}</div>${spring && p.tested ? `<p class="work-result" role="status">${esc(traceWater(p.turns).message)}</p>` : ''}${spring && !['not-started', 'complete'].includes(p.stage) ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[p.hint])}</p>${p.hint < 3 ? button('Show a more specific hint', 'galilee-hint', '') : ''}</details>` : ''}${r.stage === 'ready' && !spring && id !== 'leah' ? button('Return to Leah to remember', 'travel', 'leah') : ''}</div>`,
+      )}${rotation && p.stage !== 'complete' ? `<div>${button('Turn this section clockwise', 'galilee-turn', rotation + ':' + p.turns[rotation], !!turning)}${turning ? `<p class="action-blocker">${esc(turning)}</p>` : ''}</div>` : ''}${(id === 'rest-shade' || id === 'rest-breeze') && r.site === id.slice(5) && r.stage === 'arranging' && r.placed.includes('screen') ? button('Move the screen clockwise', 'galilee-screen', String(r.screen), !!s.campaign.carrying || !galileeInReach(s, id)) : ''}</div>${spring && p.tested ? `<p class="work-result" role="status">${esc(traceWater(p.turns).message)}</p>` : ''}${spring && !['not-started', 'complete'].includes(p.stage) ? `<details class="work-hints"><summary>Help with the channel</summary><p>${esc(SPRING_HINTS[p.hint])}</p>${p.hint < 3 ? button('Show a more specific hint', 'galilee-hint', '') : ''}</details>` : ''}${r.stage === 'ready' && !spring && id !== 'leah' ? button('Return to Leah to remember', 'travel', 'leah') : ''}</div>`,
   };
 }
 export function galileeSummary(s: GameState, filter: JournalFilter): string {

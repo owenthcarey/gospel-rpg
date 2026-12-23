@@ -3876,17 +3876,6 @@
   }
 }
 
-/* A returning traveler's recap on the title card is set on the face's whole pixels with the
-   card's other copy, rather than at a blurred 15px. */
-@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  :root .welcome-recap {
-    font-size: 12px;
-  }
-  :root[data-text-size='large'] .welcome-recap {
-    font-size: 18px;
-  }
-}
-
 /* A phone held upright gives the scene's title the leaf's whole width under its small line,
    with "Pause motion" beside that line alone: kept in a column of their own, the line and the
    title each ran to three lines at 320px and left the reading a single line. */

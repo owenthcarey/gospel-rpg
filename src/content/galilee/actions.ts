@@ -287,6 +287,17 @@ export function galileeBlocker(s: GameState, action: GalileeAction): string | un
   if (!action.available(s)) return action.requirement;
   if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
 }
+/** What still holds a section back from turning, the first thing first; nothing once it turns. */
+export function turnBlocker(s: GameState, target: string): string | undefined {
+  const { notes, cleared } = s.galilee.spring;
+  if (!springWorking(s) || notes.length < 2) return 'Inspect both ends of the channel first.';
+  if (cleared.length < 2) return 'Clear the inlet stones and the entry silt first.';
+  if (s.campaign.carrying === 'channel-scoop')
+    return 'Return the scoop to its rack first: turning takes both hands.';
+  if (s.campaign.carrying)
+    return 'Your hands are occupied. Open the satchel to see where what you carry belongs.';
+  if (!galileeInReach(s, target)) return 'Approach this section to turn it.';
+}
 export function canTurnChannel(s: GameState, target: string): boolean {
-  return springPrepared(s) && !s.campaign.carrying && galileeInReach(s, target);
+  return !turnBlocker(s, target);
 }

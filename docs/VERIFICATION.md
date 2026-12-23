@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A place is named once as it opens, and small print a phone had missed · 2026-12-22
+
+**Before:** The travel veil lifted while the arrival's plaque rose, and for about half a second both named the place, each 30% drawn over the world. The title card's "Where you left off" was 15.2px on phones and tablets, softer and larger than the copy beside it, and pushed the card's last lines out of view. A spring channel's section always said to turn it "with free hands after inspecting and clearing both ends", at 13.6px, even when all that was done.
+
+**After:** The veil's words go in 120ms, before the plaque can be read. The recap is 12px on every screen, 18px in large text. A section gives only the first thing still holding it back, under its button and in the work panel alike, and nothing once it turns.
+
+**Seen:** The title card at 1280×720 and on a phone before and after; the bending channel's panel and inspection on both, ready to turn.
+
+**Test:** `arrival-clearance.spec.ts` measures both sets of words each frame (0.30 and 0.31 before, under 0.1 now); `type-sizes.spec.ts` compares the recap with the card's copy (15.2px before); `spring-inspection.test.ts` walks a section through each reason.
+
 ## A volume's value stands by its groove on a phone · 2026-12-22
 
 **Before:** The 44px a finger needs about a volume's groove was laid out as room. On a phone the value stood 31px above its groove, 22 on a desktop, and each of the four rows had more space below its words than above. The map's destinations were 67.39px a row and drifted against the pixels.

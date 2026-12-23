@@ -158,25 +158,28 @@
 }
 .welcome-recap {
   text-align: left;
-  padding: 0.7rem 1rem;
-  margin: 1rem 0 0.4rem;
+  padding: 12px 16px;
+  margin: 1rem 0 6px;
   border: 1px solid #fff6df;
   border-radius: var(--radius);
   background-color: var(--parch-100);
   background-image: var(--paper-grain);
   color: var(--fg);
-  font-size: 0.95rem;
+  font-size: 12px;
   box-shadow: var(--shadow-hud);
   max-width: 420px;
 }
 .welcome-recap p {
-  margin: 0.3rem 0;
+  margin: 5px 0;
   line-height: 1.5;
 }
 .welcome-recap summary {
   cursor: pointer;
   min-height: 32px;
-  padding-top: 0.35rem;
+  padding-block: 8px;
+}
+:root[data-text-size='large'] .welcome-recap {
+  font-size: 18px;
 }
 /* A saved route's two answers stand together: where room is short the words beside them take
    another line, rather than Cancel route dropping to a row of its own. */

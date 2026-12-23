@@ -807,3 +807,23 @@ test('words of several lines are set a whole number of pixels apart', async ({ p
   await expect(page.locator('.controls-list')).toBeVisible();
   await even('the controls');
 });
+
+/**
+ * A returning traveler's recap on the title card had been set right on a desktop only. A phone
+ * drew it at 15.2px, larger and softer than the card's other copy, and pushed the card's last
+ * lines out of its foot.
+ */
+test('the title card’s recap is set with the card’s other copy', async ({ page }) => {
+  await page.goto('/');
+  await ready(page, completedJourney());
+  await dismiss(page);
+  await page.reload();
+  const recap = page.locator('.welcome-recap');
+  await recap.locator('summary').click();
+  const lines = '.welcome-recap :is(p, summary)';
+  await expect(recap.locator('details p').first()).toBeVisible();
+  expect(await sizes(page, lines)).toEqual(await sizes(page, '.welcome-copy:not(.secondary)'));
+  expect(await fractional(page)).toEqual([]);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  expect(await sizes(page, lines)).toEqual(['18px']);
+});

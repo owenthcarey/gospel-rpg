@@ -2047,7 +2047,7 @@
   :root .panel summary,
   :root .welcome-recap summary {
     min-height: 44px;
-    padding-block: 8px;
+    padding-block: 14px;
   }
   /* Every dialogue's cross, a place's narration as much as a neighbour's talk. */
   :root .panel-header .icon-button,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { galileeText } from '../../src/content/galilee/conversations';
 import { galileeContext } from '../../src/ui/views/galilee';
 import { workTarget } from '../../src/content/exploration/work';
+import { localGalileePlaces } from '../../src/content/galilee/places';
 import { roadStart } from '../helpers/road';
 import { galileeAction, connectSpring } from '../helpers/galilee';
 
@@ -132,5 +133,36 @@ describe('the basins after the water flows', () => {
     const text = galileeText('spring-basins', s);
     expect(text).toContain(`Water now reaches the ${outlet} basin`);
     expect(text).toContain(`The ${outlet === 'north' ? 'south' : 'north'} basin stays dry`);
+  });
+});
+
+describe('a channel section says only what still holds it back', () => {
+  const reason = (s: ReturnType<typeof roadStart>): string | undefined => {
+    const body = galileeContext('channel-south', s)!.body;
+    const shown = /galilee-turn.*?<\/button>(?:<p class="action-blocker">(.*?)<\/p>)?<\/div>/.exec(
+      body,
+    )!;
+    expect(body).not.toContain('Turn with free hands after');
+    const offered = workTarget(s, 'channel-south')!.actions.find((a) => a.id === 'turn:south')!;
+    expect(shown[1]).toBe(offered.blocker);
+    return offered.blocker;
+  };
+  const beside = (s: ReturnType<typeof roadStart>) => {
+    const next = structuredClone(s);
+    const { x, z } = localGalileePlaces(next).find((p) => p.id === 'channel-south')!;
+    next.position = { x, z: z + 1.5 };
+    return next;
+  };
+  it('names each step in turn, then nothing at all', () => {
+    let s = roadStart();
+    expect(reason(beside(s))).toBe('Inspect both ends of the channel first.');
+    s = borrowScoop();
+    expect(reason(beside(s))).toBe('Clear the inlet stones and the entry silt first.');
+    for (const id of ['spring-clear-inlet', 'spring-clear-silt']) s = galileeAction(s, id);
+    expect(reason(beside(s))).toBe('Return the scoop to its rack first: turning takes both hands.');
+    s = galileeAction(s, 'spring-return');
+    expect(reason(beside(s))).toBeUndefined();
+    s.position = { x: -9, z: -9 };
+    expect(reason(s)).toBe('Approach this section to turn it.');
   });
 });
