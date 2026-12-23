@@ -3751,6 +3751,25 @@
   margin-top: 12px;
 }
 
+/* Nothing with a frame of its own stands against what is above it: a button under a note or its
+   words, a set-in note under words, a result under the supplies it judges. A conversation's
+   answers are lines of text and keep their own spacing. */
+:root
+  #ui
+  .panel:not(.conversation-context)
+  .panel-body
+  :is(
+    :is(.context-note, .work-hints, .home-encounter) > p + .secondary-button,
+    .held-notice + .primary-button,
+    p + .held-notice,
+    .rest-sockets + .work-result
+  ) {
+  margin-top: 12px;
+}
+:root #ui .panel:not(.conversation-context) .context-actions button + .action-blocker {
+  margin-top: 6px;
+}
+
 /* Work shown in a neighbor's dialogue (Eliab's landing): the help and the places nearby are the
    same plain fold under a rule, in the dialogue's crisp small print, and the plan's status line
    sits centered under the plan like the rest of the dialogue. */
@@ -3786,11 +3805,14 @@
   }
 }
 
-/* The spring channel's inspection: the sections' ends, the plan's note and the help are set in the
-   panel's crisp small print, as the rest of its fine detail is, not a blurred 16 px. A phone of
-   three pixels a point draws 16 whole and keeps it. */
+/* The spring channel's inspection, and a landing's: the sections' ends, the plan's note, a reason,
+   a result and the help are set in the panel's crisp small print, as the rest of its fine detail
+   is, not a blurred 16 px. A phone of three pixels a point draws 16 whole and keeps it. */
 @media ((min-width: 1001px) and (min-height: 560px) and (pointer: fine)), (max-resolution: 2dppx) {
   :root:not([data-text-size='large']) #ui .panel-body .channel-directions li,
+  :root:not([data-text-size='large']) #ui .panel-body .action-blocker,
+  :root:not([data-text-size='large']) #ui .panel-body .work-result,
+  :root:not([data-text-size='large']) #ui .panel-body .harbor-test-result,
   :root:not([data-text-size='large']) #ui .panel-body .channel-plan figcaption,
   :root:not([data-text-size='large']) #ui .panel-body .work-hints summary,
   :root:not([data-text-size='large']) #ui .panel-body .work-targets summary,

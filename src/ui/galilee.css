@@ -108,7 +108,7 @@
   padding: 1rem;
   border: 1px solid var(--line);
   border-left: 3px solid var(--moss);
-  background: #e3e6d0;
+  background: #b8b38a;
   color: #22301f;
   border-radius: 0 var(--radius) var(--radius) 0;
   line-height: 1.5;
@@ -122,7 +122,7 @@
 }
 .work-hints summary {
   cursor: pointer;
-  padding: 0.3rem;
+  padding: 5px 0;
 }
 .work-hints p {
   line-height: 1.5;
@@ -179,7 +179,8 @@
   background: #e3e6d0;
 }
 .rest-socket small {
-  font-size: 0.75rem;
+  font-size: 12px;
+  line-height: 1.3334;
 }
 .travel-status {
   display: flex;

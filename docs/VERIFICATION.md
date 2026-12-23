@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every place's panel keeps room about its parts · 2026-12-22
+
+**Before:** At a way out, "Neri will stay at the roadside farm" stood against the button beneath it. Seven other pairs did the same: the buttons under a remembered place, a hint and a return visit, a landing's note, a resting place's result under its supplies, and a landing's reason under its button. That result was a near-white plate used nowhere else. On a desktop the landing's reasons and results and the spring's result were a blurred 16px.
+
+**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line.
+
+**Seen:** Seven of the panels on a phone before and after; no pair closer than 4px and no odd size or leading in 3,669 drawings of 95 places across the saved journeys, on both devices and in both text sizes.
+
+**Test:** `panel-room.spec.ts` draws every place from every saved journey and measures the pairs, sizes and lines. On the old styles it names the pairs.
+
 ## A place is named once as it opens, and small print a phone had missed · 2026-12-22
 
 **Before:** The travel veil lifted while the arrival's plaque rose, and for about half a second both named the place, each 30% drawn over the world. The title card's "Where you left off" was 15.2px on phones and tablets, softer and larger than the copy beside it, and pushed the card's last lines out of view. A spring channel's section always said to turn it "with free hands after inspecting and clearing both ends", at 13.6px, even when all that was done.

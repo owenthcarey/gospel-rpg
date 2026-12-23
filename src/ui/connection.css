@@ -98,7 +98,7 @@
   color: #2c3a2c;
   border-left: 3px solid var(--gold-500);
   font-family: var(--font-serif);
-  font-size: 1.05em;
+  font-size: 18px;
 }
 .home-encounter .context-actions {
   display: grid;
@@ -108,7 +108,7 @@
    the button that follows. */
 .closing-memory {
   margin: 0 0 1rem;
-  font-size: 1.05em;
+  font-size: 18px;
   padding: 1rem 1.1rem;
   background: var(--parch-0);
   color: #2c3a2c;
