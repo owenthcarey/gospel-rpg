@@ -269,15 +269,20 @@
 .work-panel .work-result:empty {
   display: none;
 }
-.work-panel details {
+.work-panel details,
+.work-panel .work-hints {
   border-top: 1px solid var(--line);
-  margin-top: 14px;
-  padding-top: 5px;
+  margin: 14px 0 0;
+  padding: 0;
 }
-.work-panel summary {
+/* Two closed folds share the one rule between them, with the same room above it and below. */
+.work-panel details:not([open]) + details {
+  margin-top: 0;
+}
+.work-panel details > summary {
   min-height: 44px;
   display: list-item;
-  padding: 12px 2px 8px;
+  padding: 14px 2px 13px;
   cursor: pointer;
   font-size: 12px;
   line-height: 1.4;
@@ -292,7 +297,6 @@
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
-  padding: 5px 0 0;
 }
 .work-target-list {
   display: grid;

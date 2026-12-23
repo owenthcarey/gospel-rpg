@@ -3180,6 +3180,10 @@ export class Interface {
    * window's footer, clear of the reading and of the fold, which measures only the reading.
    */
   private updatePanelMore(): void {
+    // The work panel's cue hangs at the head of its footer, whose buttons fill the row.
+    const work = this.overlay.querySelector<HTMLElement>('.work-panel > .work-body');
+    const more = work?.parentElement?.querySelector<HTMLElement>('.work-footer > .reading-more');
+    if (work && more) more.hidden = !moreBelow(work);
     const body = this.overlay.querySelector<HTMLElement>(':scope > .panel > .panel-body');
     const panel = body?.parentElement;
     const footer = panel?.querySelector<HTMLElement>(':scope > .panel-footer');

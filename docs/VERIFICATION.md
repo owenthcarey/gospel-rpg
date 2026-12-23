@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A piece of work shows what can be done first · 2026-12-22
+
+**Before:** On a phone the crossing plank's panel was filled by the landing's plan, its three actions lay out of sight beneath it and nothing said so. On a small phone held wide, 568×320, the panel showed its title and its two footer buttons with nothing between them. A closed fold had twice the room below its name that it had above. In Eliab's speech window the plan, drawn at one and a half, always lost its last row: 163px of it at 1280×720.
+
+**After:** The actions come first and the plan follows, as in the full inspection. The panel carries the “More below” cue other windows have. A short phone has the panel at its side, with the work framed in the ground left open; large text takes a wider panel. The folds are even, and the footer's buttons stand under the actions. Eliab's plan is drawn at one to one in a slightly taller window.
+
+**Seen:** The plank's panel at 1100×800, 390×844, 844×390 and 568×320, the last two in large text as well; the spring's and the resting supplies' at 1100×800 and 390×844; Eliab's window at 1440×900, 1280×720 and 1100×600, where the plan still scrolls.
+
+**Test:** `work-messages.spec.ts` checks that the actions are in sight, the folds even and the footer in line, that the cue shows and goes, and that the first action is whole on two sideways phones. `pixel-icons.spec.ts` checks Eliab's plan at three sizes. `work-staging.test.ts` frames the spring at 568×320.
+
 ## A story's status wears the quest list's colors everywhere · 2026-12-22
 
 **Before:** The list of stories and the overview gave a story's status in red, yellow or green on black, and the story's own page gave the same word in plain brown. The recap named “The way home” among the unfinished stories and then offered it again as one still to begin, and it ran the place, the last memory and its words together.

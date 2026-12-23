@@ -276,3 +276,33 @@ test('a returning traveler’s title fits a phone held sideways', async ({ page,
     });
   }
 });
+
+/** Drawn at one and a half in Eliab's low speech window, the plan always lost its last row. */
+test('Eliab’s plan of the landing is seen whole beneath his words', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A phone gives his words the whole page');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, await saved('v11-landing-observed'));
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  const plan = page.locator('.conversation-context .harbor-plan');
+  await expect(plan).toBeVisible();
+  for (const [width, height] of [
+    [1280, 720],
+    [1100, 800],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect
+      .poll(
+        () =>
+          plan.evaluate((figure) => {
+            const body = figure.closest('.panel-body')!.getBoundingClientRect();
+            const ground = figure.querySelector('.plan-ground')!.getBoundingClientRect();
+            const drawn = figure.querySelector('svg')!.getScreenCTM()!.a;
+            return { drawn, cut: Math.max(0, Math.round(ground.bottom - body.bottom)) };
+          }),
+        { message: `at ${width}×${height}` },
+      )
+      .toEqual({ drawn: 1, cut: 0 });
+  }
+});

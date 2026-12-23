@@ -1825,6 +1825,9 @@
     flex: 1;
     padding: 0 13px 10px;
   }
+  :root .work-footer {
+    padding-inline: 13px;
+  }
   :root #ui.working:not(.scene-mode) .toast {
     bottom: calc(var(--compact-work-height, 44dvh) + 18px);
   }
@@ -1908,6 +1911,35 @@
   }
   :root .work-panel {
     top: 74px;
+  }
+}
+/* A phone held wide has no height to give up at its foot: between the work panel's title and its
+   two buttons nothing was left for the work itself, so the panel stands at the side, as it does on
+   a wider one. Large text takes a wider panel rather than three lines to a button. */
+@media (min-width: 480px) and (max-height: 420px) {
+  :root .work-panel {
+    left: auto;
+    height: auto;
+    width: min(310px, 54vw);
+  }
+  :root[data-text-size='large'] .work-header h2 {
+    font-size: 24px;
+  }
+  :root[data-text-size='large'] .work-panel {
+    width: min(400px, 60vw);
+  }
+  :root #ui.working:not(.scene-mode) .toast {
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100vw - 24px - min(310px, 54vw));
+  }
+  :root[data-text-size='large'] #ui.working:not(.scene-mode) .toast {
+    max-width: calc(100vw - 24px - min(400px, 60vw));
+  }
+}
+@media (min-width: 480px) and (max-width: 699px) and (max-height: 420px) {
+  :root .work-panel {
+    top: 62px;
   }
 }
 @media (min-width: 480px) and (max-height: 420px) {

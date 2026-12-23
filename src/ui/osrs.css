@@ -2766,6 +2766,22 @@
   :root #ui .conversation-context > .panel-body .eyebrow {
     text-align: center;
   }
+  /* The speech window is low, and a plan at one and a half always lost its last row beneath the
+     fold. Drawn at one to one, in a window a little taller, it is seen whole under the words.
+     Large text keeps the larger letters. */
+  :root #ui .conversation-overlay .conversation-context:has(.harbor-plan) {
+    max-height: min(60dvh, 480px);
+  }
+  :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan {
+    margin-top: 6px;
+  }
+  :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan .plan-ground {
+    width: fit-content;
+    padding: 0 8px;
+  }
+  :root:not([data-text-size='large']) #ui .conversation-context .harbor-plan svg {
+    width: var(--plan-size);
+  }
   :root #ui .conversation-context .panel-lead {
     font-size: 18px;
     line-height: 1.3334;
@@ -3891,7 +3907,8 @@
 
 /* A window without its footer, as a conversation is on a phone, hangs its "More below" on the
    same plate over the top of the answers pinned at its fold. */
-:root #ui #overlay > .panel > .reading-more {
+:root #ui #overlay > .panel > .reading-more,
+:root #ui .work-footer > .reading-more {
   position: absolute;
   left: 50%;
   z-index: 3;
@@ -3905,6 +3922,10 @@
   white-space: nowrap;
   pointer-events: none;
 }
-:root #ui #overlay > .panel > .reading-more[hidden] {
+:root #ui #overlay > .panel > .reading-more[hidden],
+:root #ui .work-footer > .reading-more[hidden] {
   display: none;
+}
+:root #ui .work-footer > .reading-more {
+  top: -8px;
 }

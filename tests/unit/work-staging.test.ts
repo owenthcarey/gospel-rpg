@@ -29,9 +29,10 @@ function workshop(width: number, height: number) {
   camera.upperRadiusLimit = 24;
   const canvas = { clientWidth: width, clientHeight: height } as HTMLCanvasElement;
   const work = new WorkPresentation(scene, camera, canvas);
+  // A short window has the panel at its side however narrow it is.
   const panel =
-    width >= 700
-      ? { left: width - 390, right: width, top: 80, bottom: height }
+    width >= 700 || height <= 420
+      ? { left: width - Math.min(390, width * 0.55), right: width, top: 80, bottom: height }
       : { left: 8, right: width - 8, top: height * 0.56, bottom: height - 8 };
   work.setBounds(panel);
   return { scene, camera, canvas, work, panel };
@@ -42,6 +43,7 @@ describe('temporary world focus geometry', () => {
     [1440, 900],
     [390, 844],
     [844, 390],
+    [568, 320],
     [360, 640],
   ] as const) {
     it(`frames all four channel sections in the unobstructed ${width}×${height} viewport`, () => {
@@ -71,8 +73,8 @@ describe('temporary world focus geometry', () => {
         scene.getTransformMatrix(),
         viewport,
       );
-      expect(middle.x).toBeCloseTo((width >= 700 ? panel.left : width) / 2, 0);
-      expect(middle.y).toBeCloseTo((width >= 700 ? height : panel.top) / 2, 0);
+      expect(middle.x).toBeCloseTo((panel.left > 8 ? panel.left : width) / 2, 0);
+      expect(middle.y).toBeCloseTo((panel.left > 8 ? height : panel.top) / 2, 0);
       for (const id of CHANNEL_IDS) {
         const p = channelPosition(id);
         for (const dx of [-1, 1])
@@ -87,9 +89,9 @@ describe('temporary world focus geometry', () => {
             expect(projected.z).toBeGreaterThan(0);
             expect(projected.z).toBeLessThan(1);
             expect(projected.x).toBeGreaterThan(10);
-            expect(projected.x).toBeLessThan(width >= 700 ? panel.left - 10 : width - 10);
+            expect(projected.x).toBeLessThan(panel.left > 8 ? panel.left - 10 : width - 10);
             expect(projected.y).toBeGreaterThan(60);
-            expect(projected.y).toBeLessThan(width >= 700 ? height - 10 : panel.top - 10);
+            expect(projected.y).toBeLessThan(panel.left > 8 ? height - 10 : panel.top - 10);
           }
       }
       expect(scene.getMeshByName('selected-work-target')!.isEnabled()).toBe(true);

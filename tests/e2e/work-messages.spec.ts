@@ -1,4 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
 import { transition } from '../../src/game/quest';
 import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layouts';
 import { REST_LAYOUTS } from '../../src/game/galilee/arrangement';
@@ -219,5 +221,71 @@ test('a notice raised at work, and the arrival card, stand in the world beside t
     };
     await expect.poll(apart, { message: `${width}×${height}` }).toBe('apart');
     await page.screenshot({ path: info.outputPath(`work-notice-${width}x${height}.png`) });
+  }
+});
+
+/**
+ * On a phone the landing's plan filled the work panel and what could be done with the plank lay
+ * out of sight beneath it, with nothing to say so; and a closed fold had twice the room below its
+ * name that it had above.
+ */
+test('a work panel shows its actions first and says what waits below', async ({ page }, info) => {
+  const phone = info.project.name === 'mobile-chromium';
+  const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page
+    .locator('[data-action="navigate"][data-value="harbor-plank"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  const panel = page.locator('.work-panel');
+  const cue = panel.locator('.reading-more');
+  await expect(panel.locator('.harbor-plan')).toBeVisible();
+  const measure = () =>
+    panel.evaluate((node) => {
+      const box = (selector: string) => node.querySelector(selector)!.getBoundingClientRect();
+      const words = (summary: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(summary);
+        return range.getBoundingClientRect();
+      };
+      const [first, second] = [...node.querySelectorAll('details')];
+      const name = words(first!.querySelector('summary')!);
+      const [above, below] = [
+        name.top - first!.getBoundingClientRect().top,
+        second!.getBoundingClientRect().top - name.bottom,
+      ];
+      const [action, footer] = [box('.work-actions button'), box('.work-footer button')];
+      return {
+        actionsSeen: box('.work-actions').bottom <= box('.work-body').bottom,
+        foldUneven: Math.abs(above - below) > 3,
+        footerInset: Math.round(footer.left - action.left),
+      };
+    });
+  await expect.poll(measure).toEqual({ actionsSeen: true, foldUneven: false, footerInset: 0 });
+  if (!phone) return;
+  await expect(cue).toHaveText('More below ↓');
+  await expect(cue).toBeVisible();
+  await panel.locator('.work-body').evaluate((body) => body.scrollTo(0, body.scrollHeight));
+  await expect(cue).toBeHidden();
+  // Held wide, a small phone showed its title and its two buttons with nothing between them.
+  await panel.locator('.work-body').evaluate((body) => body.scrollTo(0, 0));
+  for (const [width, height] of [
+    [844, 390],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect
+      .poll(
+        () =>
+          panel.evaluate((node) => {
+            const body = node.querySelector('.work-body')!.getBoundingClientRect();
+            const action = node.querySelector('.work-actions button')!.getBoundingClientRect();
+            return action.top >= body.top && action.bottom <= body.bottom;
+          }),
+        { message: `the first action at ${width}×${height}` },
+      )
+      .toBe(true);
+    await page.screenshot({ path: info.outputPath(`work-panel-${width}.png`), scale: 'css' });
   }
 });

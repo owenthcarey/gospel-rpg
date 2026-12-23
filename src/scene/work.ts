@@ -184,7 +184,7 @@ export class WorkPresentation {
     const rect = this.bounds;
     // The share of the canvas the actual panel leaves open, with large text and landscape
     // reflow: what stands to the left of a side panel, or above one along the foot.
-    const side = w >= 700;
+    const side = rect ? rect.left > w * 0.2 : w >= 700;
     const open = side
       ? { width: Math.max(0.2, (rect?.left ?? w - 360) / w), height: 1 }
       : { width: 1, height: Math.max(0.35, (rect?.top ?? h * 0.56) / h) };
