@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A drop-down shows its whole first letter, and titles sit on whole pixels · 2026-12-22
+
+**Before:** On a desktop each drop-down in the settings cut the first pixel off its choice: "Low" had no upright to its L and "Full guidance" none to its F. The quest card's eyebrow, an account's title and its transcript's headings and Scripture, and a phone's window titles were on lines of 15.6, 26.4, 20.7 and 23.3px. The Scripture in a transcript was 17.6px beside narration of 18px.
+
+**After:** The choice stands one pixel in from the edge that cut it. Every title's line is rounded to a whole pixel at whatever size it takes, and the transcript's Scripture is 18px on a 27px line.
+
+**Seen:** The three drop-downs enlarged on a phone and a desktop, before and after.
+
+**Test:** `type-sizes.spec.ts` measures the first letter's upright in the picture of a drop-down (1px and 2px on the old styles, at least 7px now) and the line heights of the titles and Scripture.
+
 ## The journal's pages keep room about their parts · 2026-12-22
 
 **Before:** "Track this story" stood against a story's last step, "Resume route" against the route's words, and the return point's button, the reply to compared evidence, Joel's reed note and the list of replays each touched what was above them. On a phone a story's second button fell to a row of its own 8px to the right of the first and against it, and the story list's headings were set on a line of 21.33px.

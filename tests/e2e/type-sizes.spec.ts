@@ -809,6 +809,81 @@ test('words of several lines are set a whole number of pixels apart', async ({ p
 });
 
 /**
+ * Titles were the last words set a part of a pixel apart: the quest card's story name at 15.6px,
+ * an account's title and Scripture in its transcript at 26.4px, a phone's window titles at 23.3px.
+ * All that stands beneath such a line is moved by the same part of a pixel.
+ */
+test('titles and Scripture are set on whole pixels', async ({ page }) => {
+  const load = async (name: string) => {
+    const save = readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await settled(page);
+  };
+  const parts = async (selector: string) => {
+    const lines = await page
+      .locator(selector)
+      .filter({ visible: true })
+      .evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).lineHeight)));
+    expect(lines.length, selector).toBeGreaterThan(0);
+    return lines.map((line) => Math.round(Math.abs(line - Math.round(line)) * 100) / 100);
+  };
+  const whole = async (selector: string) =>
+    expect.soft(new Set(await parts(selector)), selector).toEqual(new Set([0]));
+  await load('v10-way-home-complete');
+  await whole('.quest-eyebrow');
+  await whole('.quest-card h1');
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await whole('.panel-header h2');
+  await load('v9-storm-waking');
+  await whole('.scene-heading h1');
+  await page.locator('[data-action="transcript"]').first().click();
+  await whole('.panel-header h2');
+  await whole('.transcript-beat h3');
+  await whole('.transcript-beat blockquote');
+});
+
+/**
+ * A drop-down cuts its choice at the edge of its padding. Between two pixels, that edge took the
+ * first one of the first letter: "Low" had lost the upright of its L, and "Full" that of its F.
+ */
+test('a drop-down shows the whole of its first letter', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  for (const choice of ['Low', 'Full guidance']) {
+    const list = page
+      .locator('#overlay select')
+      .filter({ has: page.locator('option:checked', { hasText: new RegExp(`^${choice}$`) }) });
+    await list.scrollIntoViewIfNeeded();
+    const picture = (await list.screenshot()).toString('base64');
+    const upright = await page.evaluate(async (picture) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${picture}`;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      // Past the sunken frame, the first column with ink is the letter's upright.
+      for (let x = Math.round(8 * devicePixelRatio); x < image.width / 2; x++) {
+        let ink = 0;
+        for (let y = Math.round(8 * devicePixelRatio); y < image.height - 8 * devicePixelRatio; y++)
+          if (data[(y * image.width + x) * 4]! < 90) ink++;
+        if (ink) return ink / devicePixelRatio;
+      }
+      return 0;
+    }, picture);
+    expect.soft(upright, choice).toBeGreaterThanOrEqual(7);
+  }
+});
+
+/**
  * A returning traveler's recap on the title card had been set right on a desktop only. A phone
  * drew it at 15.2px, larger and softer than the card's other copy, and pushed the card's last
  * lines out of its foot.

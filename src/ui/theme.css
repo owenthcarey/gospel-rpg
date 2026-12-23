@@ -993,6 +993,9 @@
 :root .setting-row select,
 :root .journal-filter select {
   font-size: 12px;
+  /* A list cuts its choice at the edge of its padding, and where that falls between two pixels
+     the first one drawn is lost: "Low" went without the upright of its L. */
+  text-indent: 1px;
   border-radius: 1px;
   border-color: #775834;
   background-color: #d0ba8e;

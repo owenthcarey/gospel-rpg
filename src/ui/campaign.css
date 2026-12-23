@@ -81,7 +81,7 @@
   padding-left: 18px;
   border-left: 2px solid var(--gold-500);
   font-family: var(--font-serif);
-  font-size: 1.1em;
+  font-size: 18px;
   color: #283823;
 }
 [data-text-size='large'] .panel-body,

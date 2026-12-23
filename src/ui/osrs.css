@@ -1301,6 +1301,17 @@
   visibility: hidden;
 }
 
+/* Titles keep to whole pixels at every size they take, and so does all that is set beneath them. */
+:root #ui :is(.panel-header h2, .scene-heading h1, .transcript-beat h3) {
+  line-height: round(1.1667em, 1px);
+}
+:root #ui .quest-card h1 {
+  line-height: round(1.2223em, 1px);
+}
+:root #ui .quest-eyebrow {
+  line-height: 1.3334;
+}
+
 /* Scripture and transcripts read in the calligraphic face, as books do; original narration
    stays in the interface face so scripture remains distinct. */
 :root #ui .dialogue-text.scripture,
