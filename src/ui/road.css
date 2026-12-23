@@ -90,8 +90,9 @@
   line-height: 1.5;
   color: var(--muted);
 }
+/* The panels' moss, darkened until it can be read on their parchment. */
 .remembered-detail {
-  color: var(--moss);
+  color: #36411c;
   font-weight: 700;
 }
 .route-interpretation {

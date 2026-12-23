@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** At a way out, "Neri will stay at the roadside farm" stood against the button beneath it. Seven other pairs did the same: the buttons under a remembered place, a hint and a return visit, a landing's note, a resting place's result under its supplies, and a landing's reason under its button. That result was a near-white plate used nowhere else. On a desktop the landing's reasons and results and the spring's result were a blurred 16px.
 
-**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line. In the chatbox, why an answer cannot be given yet is a plain 12px line at the answer's edge, where Joel's had stood in a box.
+**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line. In the chatbox, why an answer cannot be given yet is a plain 12px line at the answer's edge, where Joel's had stood in a box. "Noted in your journal." is a darker moss that stands out from the parchment by 5.1 to 1, where it had been 3.6.
 
 **Seen:** Seven of the panels on a phone before and after; no pair closer than 4px and no odd size or leading in 3,669 drawings of 95 places across the saved journeys, on both devices and in both text sizes.
 
-**Test:** `panel-room.spec.ts` draws every place from every saved journey and measures the pairs, sizes and lines. On the old styles it names the pairs.
+**Test:** `panel-room.spec.ts` draws every place from every saved journey and measures the pairs, sizes and lines. On the old styles it names the pairs. It also holds every word in those panels to a contrast of 4.5 to 1.
 
 ## A place is named once as it opens, and small print a phone had missed · 2026-12-22
 

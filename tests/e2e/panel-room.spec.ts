@@ -40,9 +40,10 @@ async function placeViews(): Promise<View[]> {
  * remembered place's button, a hint's, a landing's note, a resting place's result. Every place is
  * drawn as each saved journey finds it, so that a new panel cannot bring the fault back. A few
  * reasons and results were also set at a blurred 16px on a desktop, and a remembered line on a
- * leading of 25.2.
+ * leading of 25.2; and "Noted in your journal" was a green that stood out from its parchment by
+ * only 3.6 to 1.
  */
-test('every place’s panel keeps room about its framed parts, and its words to the pixels', async ({
+test('every place’s panel keeps room about its framed parts, and its words crisp and clear', async ({
   page,
 }) => {
   const folder = 'tests/fixtures/saves/';
@@ -92,6 +93,34 @@ test('every place’s panel keeps room about its framed parts, and its words to 
         const style = getComputedStyle(node);
         return parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderBottomWidth) > 0;
       };
+      const channels = (color: string) => {
+        const parts = color.match(/[\d.]+/g)!.map(Number);
+        return { rgb: parts.slice(0, 3), alpha: parts[3] ?? 1 };
+      };
+      const light = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((value) => {
+          const part = value / 255;
+          return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      /** How far a node's words stand out from the plates they are drawn over. */
+      const standsOut = (node: Element) => {
+        const plates = [];
+        for (let at: Element | null = node; at; at = at.parentElement) {
+          const plate = channels(getComputedStyle(at).backgroundColor);
+          plates.push(plate);
+          if (plate.alpha >= 1) break;
+        }
+        const ground = plates
+          .reverse()
+          .reduce(
+            (under, { rgb, alpha }) => under.map((v, i) => rgb[i]! * alpha + v * (1 - alpha)),
+            [255, 255, 255],
+          );
+        const pair = [light(channels(getComputedStyle(node).color).rgb), light(ground)];
+        return (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05);
+      };
       const found = new Set<string>();
       for (const body of bodies) {
         panel.innerHTML = body;
@@ -108,6 +137,8 @@ test('every place’s panel keeps room about its framed parts, and its words to 
               found.add(`${name} ${size}px`);
             if (Math.abs(leading - Math.round(leading)) > 0.05)
               found.add(`${name} lines ${leading}px apart`);
+            const contrast = Math.round(standsOut(node) * 100) / 100;
+            if (contrast < 4.5 && !node.closest(':disabled')) found.add(`${name} ${contrast}:1`);
           }
           const above = node.previousElementSibling;
           if (!above || node.closest('svg') || !(framed(node) || framed(above))) continue;
