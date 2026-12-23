@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A scene's words get more of a phone held upright · 2026-12-23
+
+**Before:** On a phone held upright, "Return to the house" had a row to itself under a story scene's other two quiet choices. The words kept 137px of height at 390×844 and 77px at 320×568.
+
+**After:** The three choices share one row, on two short lines where they need them, and each is still 44px tall. The words have 188px and 139px at the same sizes. A replay has four choices and keeps two rows, set closer together.
+
+**Seen:** The roof scene was measured and photographed at 390×844, 360×640, 320×568 and 640×900, at both reading sizes, and a replay at 390×844 and 320×568.
+
+**Test:** `scene-landscape.spec.ts` asks for the reading's height, one row, 44px targets and whole labels. It fails on the old layout.
+
 ## A returning traveler's title card fits, or says that it goes on · 2026-12-23
 
 **Before:** With a saved journey at 1280×720, "Saves & settings" ran 4px past the foot of the title's card. At 1280×640 and on a 360×640 phone it was out of sight. Opening "Where you left off" at those two sizes put "Continue your journey" out of sight as well. Nothing said that the card scrolled.

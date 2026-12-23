@@ -49,3 +49,43 @@ test('a phone held wide keeps a scene’s words in reading room beside the world
     expect(clear, `the notice stays beside the scene panel at ${width}×${height}`).toBe(true);
   }
 });
+
+/**
+ * Held upright, a phone gave the scene's three quiet choices two rows, "Return to the house"
+ * alone on the second. The words kept 137px at 390px wide and 77px at 320px.
+ */
+test('a phone held upright gives a scene’s choices one row and its words the rest', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile-chromium', 'A phone held upright is a touch layout.');
+  const save = await readFile('tests/fixtures/saves/v5-interrupted-roof.json', 'utf8');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  const panel = page.locator('#scene-controls');
+  await expect(panel).toBeVisible();
+  for (const { width, height, room } of [
+    { width: 390, height: 844, room: 175 },
+    { width: 320, height: 568, room: 120 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => panel.evaluate((node) => node.querySelector('.scene-reading')!.clientHeight), {
+        message: `reading at ${width}×${height}`,
+        timeout: 15_000,
+      })
+      .toBeGreaterThanOrEqual(room);
+    const choices = await panel.locator('.scene-secondary button').evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const box = button.getBoundingClientRect();
+        return {
+          top: Math.round(box.top),
+          height: Math.round(box.height),
+          cut: button.scrollWidth > button.clientWidth || button.scrollHeight > button.clientHeight,
+        };
+      }),
+    );
+    expect(choices).toHaveLength(3);
+    expect(new Set(choices.map((choice) => choice.top)).size, `rows at ${width}px`).toBe(1);
+    expect(choices.every((choice) => choice.height >= 44 && !choice.cut)).toBe(true);
+  }
+});
