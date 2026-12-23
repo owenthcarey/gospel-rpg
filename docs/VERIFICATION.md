@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Answers stay pinned, and a page keeps its place · 2026-12-23
+
+**Before:** Four tests failed on the hosted run of `20baa99e`, and three of them had found faults brought in that day. Where a neighbor's answers follow an empty set of their own, as Leah's and Ruth's do, the rule for what follows the answers unpinned them, and a small window showed no answer. A second notice in Settings took away the blank that keeps the page still after the first. A page that ran on only into its own blank foot was shaded as though more waited there. On a slow machine a reader at the foot of a speech was left 16px above it when the window changed size, because a focused answer had been brought into view first. At the larger reading size the opened story card cut a step through its letters.
+
+**After:** The answers are pinned again. The blank is kept until the reader scrolls past it. The shade follows the same measure as "More below". A page moved down from its foot is still at its foot. The card hides the line its pinned links would cut, until it is scrolled.
+
+**Seen:** On the dev server the three specs the failures came from pass on both screens. The slow machine was reproduced with the processor throttled 8 and 14 times: 16px left before, none after.
+
+**Test:** `scene-fold.spec.ts` throttles the processor for the reader at the foot, and fails without that fix. Its test of Leah's window now uses one 620px tall, since at 640px she has the room she lacked. `panel-room.spec.ts` covers the story card.
+
 ## A chatbox says that an answer waits below its fold · 2026-12-23
 
 **Before:** On a phone held wide the third of Simon's three answers was out of sight, and only a blank sliver of its row showed. Nothing said that more waited. Tamar's words stopped inside the empty head of the frame about her clues.

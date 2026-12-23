@@ -3762,10 +3762,11 @@
   pointer-events: none;
 }
 /* What follows the answers comes into sight only once they have left the foot, so it stands over
-   that cover, which shaved the tops off Joel's source line and a homecoming's note. */
-:root #ui .conversation-context > .panel-body > .context-actions ~ *,
-:root #ui .conversation-context > .panel-body > * > .context-actions ~ *,
-:root #ui .conversation-context > .panel-body > :has(> .context-actions) ~ * {
+   that cover, which shaved the tops off Joel's source line and a homecoming's note. The answers
+   themselves can follow an empty set of their own, and stay pinned. */
+:root #ui .conversation-context > .panel-body > .context-actions ~ :not(.context-actions),
+:root #ui .conversation-context > .panel-body > * > .context-actions ~ :not(.context-actions),
+:root #ui .conversation-context > .panel-body > :has(> .context-actions) ~ :not(.context-actions) {
   position: relative;
   z-index: 2;
 }

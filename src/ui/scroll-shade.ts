@@ -4,10 +4,11 @@ const FULL = 24;
 /**
  * Shades the edge of a scrolling page that has more beyond it. Style sheets alone can do it only
  * by painting plain covers over the shades, and a cover hid the grain of the paper and the inner
- * line of the frame along the head of every page not yet scrolled.
+ * line of the frame along the head of every page not yet scrolled. Where the page runs on only
+ * into its own blank foot, `more` says that nothing waits there.
  */
-export function shadeEdges(page: HTMLElement): void {
-  const left = page.scrollHeight - page.clientHeight - page.scrollTop;
+export function shadeEdges(page: HTMLElement, more = true): void {
+  const left = more ? page.scrollHeight - page.clientHeight - page.scrollTop : 0;
   for (const [edge, beyond] of [
     ['--shade-above', page.scrollTop],
     ['--shade-below', left],

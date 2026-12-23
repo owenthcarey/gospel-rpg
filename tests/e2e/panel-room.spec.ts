@@ -342,6 +342,12 @@ test('the frame’s inner line runs unbroken past the head of a page', async ({ 
   await page.locator('.toolbar [data-action="journal"]').click();
   await settled(page);
   const body = page.locator('#overlay .panel > .panel-body');
+  // The window opens a little small; measured as it grows, its edge is not where it will stand.
+  await body.evaluate((node) =>
+    Promise.all(
+      node.parentElement!.getAnimations({ subtree: true }).map((motion) => motion.finished),
+    ),
+  );
   const edge = await body.evaluate((node) => {
     const box = node.getBoundingClientRect();
     return { x: box.right - 1, top: box.top };
@@ -426,4 +432,58 @@ test('a speech stops above a frame that none of its words fit in', async ({ page
       return frame.getBoundingClientRect().top < fold - 1 && words.bottom > fold + 1;
     });
   await expect.poll(shown).toBe(false);
+});
+
+/** At the larger reading size the last step in sight showed only the tops of its letters. */
+test('an opened story’s pinned links never cut a step through its letters', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone');
+  test.setTimeout(90_000);
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await page.getByRole('button', { name: 'Settings and saves', exact: true }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  const card = page.locator('.quest-card');
+  await card.locator('.objective-toggle').click();
+  /** The lines of the steps that the stone behind the links lies across, and the steps hidden. */
+  const cut = () =>
+    card.evaluate((node) => {
+      const fold = node.querySelector('.objective-toggle')!.getBoundingClientRect().top + 6;
+      const passages = [
+        ...node.querySelectorAll<HTMLElement>('.current-objective, .quest-steps li'),
+      ];
+      return passages.flatMap((step) => {
+        const hidden = /inset\(0px 0px ([\d.]+)(px|%)/.exec(getComputedStyle(step).clipPath);
+        const box = step.getBoundingClientRect();
+        const rise = hidden ? (hidden[2] === '%' ? box.height : Number(hidden[1])) : 0;
+        const words = document.createRange();
+        words.selectNodeContents(step);
+        return [...words.getClientRects()]
+          .filter((line) => line.top < fold - 1 && line.bottom > fold + 1)
+          .filter((line) => line.top < box.bottom - rise - 1)
+          .map(() => step.textContent!.trim());
+      });
+    });
+  for (const [width, height] of [
+    [390, 844],
+    [390, 664],
+    [844, 390],
+    [667, 375],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(cut, `${width}x${height}`).toEqual([]);
+  }
+  // Scrolled on, every step is whole again.
+  await card.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+  await expect
+    .poll(() =>
+      card.evaluate(
+        (node) =>
+          [...node.querySelectorAll<HTMLElement>('li')].filter((li) => li.style.clipPath).length,
+      ),
+    )
+    .toBe(0);
 });

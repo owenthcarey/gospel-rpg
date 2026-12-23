@@ -137,7 +137,8 @@ function followReader(element: HTMLElement): void {
  * lets the browser clamp the scroll to the taller box, and shortening it again left a reader who
  * had come to the foot a few pixels above it, still told that more waited below. A window grown
  * shorter has already taken the foot from view before the refit, so a reader is still at the foot
- * when they last scrolled there and have not moved since, over the same speech.
+ * when they last scrolled there and have not moved up since, over the same speech: a focused
+ * answer brought into view can already have moved it down a little.
  */
 function keepingPlace(element: HTMLElement, fit: () => void): void {
   followReader(element);
@@ -145,7 +146,7 @@ function keepingPlace(element: HTMLElement, fit: () => void): void {
   const last = places.get(element);
   const atFoot =
     atItsFoot(element) ||
-    (top > 0 && !!last?.foot && last.top === top && last.length === element.scrollHeight);
+    (top > 0 && !!last?.foot && top >= last.top && last.length === element.scrollHeight);
   fit();
   const place = atFoot ? element.scrollHeight - element.clientHeight : top;
   if (Math.abs(element.scrollTop - place) >= 1) element.scrollTop = place;
@@ -181,6 +182,23 @@ export function fitReadingFold(
     // A low window with no room to leave a whole head out still stops between two lines.
     shorten(reading, reading.offsetHeight - cut >= minimum ? cut : foldCut(fold, lines), minimum);
   });
+}
+
+/**
+ * Hides the last line in sight of some passages where a fold at `fold` on the screen cuts
+ * through it, for a box that cannot be made shorter without moving what stands about it.
+ */
+export function hideCutLine(passages: readonly HTMLElement[], fold: number): void {
+  for (const passage of passages) {
+    const { top, bottom } = passage.getBoundingClientRect();
+    const lines = top < fold && bottom > fold ? lineBoxes(passage) : [];
+    const cut = foldCut(fold, lines);
+    // Nothing of a passage cut in its first line is left, the box beside a step included.
+    const first = Math.min(...lines.map((line) => line.top));
+    const hidden = fold - cut <= first + 1 ? '100%' : `${(bottom - fold + cut).toFixed(1)}px`;
+    const clip = cut > 0 ? `inset(0 0 ${hidden})` : '';
+    if (passage.style.clipPath !== clip) passage.style.clipPath = clip;
+  }
 }
 
 /**

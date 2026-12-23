@@ -7,7 +7,7 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost, focusableElements } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
-import { fitReadingFold, fitRowFold, moreBelow } from './reading-fold';
+import { fitReadingFold, fitRowFold, hideCutLine, moreBelow } from './reading-fold';
 import { shadeEdges } from './scroll-shade';
 import type { WorkRect } from '../scene/work';
 import { leftMenu, menuPosition } from '../game/gestures';
@@ -1837,6 +1837,13 @@ export class Interface {
     const above = open && card.scrollTop > 1;
     const below = open && card.scrollTop + card.clientHeight < card.scrollHeight - 2;
     this.wearCue(cue, card, above, below);
+    // The stone behind its pinned links, which begins a little below their own boxes, cut the
+    // last step in sight through its letters. Scrolled, the steps pass behind it as they will.
+    const links = card.querySelector<HTMLElement>('.objective-toggle');
+    hideCutLine(
+      [...card.querySelectorAll<HTMLElement>('.current-objective, .quest-steps li')],
+      links && below && !above ? links.getBoundingClientRect().top + 6 : Infinity,
+    );
   }
   /** Sets a cue on the foot of the frame it speaks for, by the right corner, or puts it away. */
   private wearCue(cue: HTMLElement, frame: HTMLElement, above: boolean, below: boolean): void {
@@ -3260,7 +3267,7 @@ export class Interface {
   private updateSceneMore(): void {
     const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
     const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
-    if (reading) shadeEdges(reading);
+    if (reading) shadeEdges(reading, moreBelow(reading));
     if (!reading || !cue) return;
     const below = moreBelow(reading);
     const scripture = reading.querySelector('.scene-scripture');
@@ -3282,7 +3289,7 @@ export class Interface {
       .querySelectorAll<HTMLElement>(
         '.panel > .panel-body, .work-body, .dialogue-compact-reading .dialogue-text',
       )
-      .forEach(shadeEdges);
+      .forEach((page) => shadeEdges(page, moreBelow(page)));
     this.updateAnswersMore();
     // The work panel's cue hangs at the head of its footer, whose buttons fill the row.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel > .work-body');

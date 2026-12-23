@@ -164,6 +164,10 @@ test('a reader at the foot of a speech stays there as it is fitted again', async
   const speech = page.locator('.conversation-context > .panel-body');
   const cue = page.locator('.conversation-context > .panel-footer > .reading-more');
   await expect(cue).toBeVisible();
+  // On a slow machine the focused answer is brought into view before the speech is fitted, and
+  // the few pixels that moved were taken for the reader leaving the foot.
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send('Emulation.setCPUThrottlingRate', { rate: 8 });
   for (const height of [801, 806, 810, 777, 760]) {
     // The reader scrolls to the foot, and the window then changes, a frame or more later.
     await speech.evaluate(
@@ -307,6 +311,8 @@ test('a speech whose every line is in view says nothing waits below', async ({ p
   const speech = page.locator('.conversation-context > .panel-body');
   await expect(speech).toBeVisible();
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
+  // The room a notice has left in the window, its words whole, outlasts a slightly lower page.
+  await page.setViewportSize({ width: 1024, height: 620 });
   // The box scrolls, but only into its padding: nothing in it reaches below the fold.
   await expect
     .poll(() =>
@@ -320,6 +326,10 @@ test('a speech whose every line is in view says nothing waits below', async ({ p
     )
     .toEqual({ overruns: true, inView: true });
   await expect(page.locator('.conversation-context > .panel-footer > .reading-more')).toBeHidden();
+  // Nor does a shade along its foot say otherwise.
+  await expect
+    .poll(() => speech.evaluate((node) => getComputedStyle(node).backgroundSize))
+    .toBe('100% 0px, 100% 0px');
 });
 
 /**

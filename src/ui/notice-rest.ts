@@ -44,6 +44,8 @@ export function restAtFoot(body: HTMLElement, top: number, changed?: () => void)
 
 /** Marks a window that keeps the room of a notice that has left it. */
 const ROOM = 'notice-room';
+/** The pages holding that room as blank of their own, apart from any a reader's place needs. */
+const padded = new WeakSet<HTMLElement>();
 
 /**
  * A window no taller than its words grows by a notice's row and would shrink again without it:
@@ -64,12 +66,14 @@ export function keepNoticeRoom(panel: HTMLElement, height: number): void {
   if (left < 1) return;
   const padding = parseFloat(getComputedStyle(body).paddingBottom) || 0;
   body.style.paddingBottom = `${padding + left}px`;
+  padded.add(body);
 }
 /** Gives the room back, to a notice about to stand there. */
 export function takeNoticeRoom(panel: HTMLElement | null | undefined): void {
   if (!panel?.classList.contains(ROOM)) return;
   panel.classList.remove(ROOM);
-  panel.querySelector<HTMLElement>(':scope > .panel-body')!.style.paddingBottom = '';
+  const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
+  if (body && padded.delete(body)) body.style.paddingBottom = '';
 }
 
 function apply(
