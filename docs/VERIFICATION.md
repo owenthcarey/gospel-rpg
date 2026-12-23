@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A returning traveler's title card fits, or says that it goes on · 2026-12-23
+
+**Before:** With a saved journey at 1280×720, "Saves & settings" ran 4px past the foot of the title's card. At 1280×640 and on a 360×640 phone it was out of sight. Opening "Where you left off" at those two sizes put "Continue your journey" out of sight as well. Nothing said that the card scrolled.
+
+**After:** Below 760px of height a returning traveler's card leaves out the line that begins "Walk the shore", and below 680px the opening paragraph too. Where the card still runs on, a tag on its frame says "More below ↓", or "More above ↑" at its foot. The heading of the note at the journal's foot now grows with its text at the larger reading size.
+
+**Seen:** Measured and photographed at eight sizes, with the fold shut and open. Shut, every button is in view at all of them but 360×640, where "Saves & settings" waits below and the tag says so. Open, the tag shows at the seven sizes where the card runs on.
+
+**Test:** `opening.spec.ts` asks for the room under the last button, and for the tag as the fold opens and the card is scrolled; it fails on the old card. `type-sizes.spec.ts` covers the note.
+
 ## Headings keep pace with their words · 2026-12-23
 
 **Before:** At the larger reading size, several headings were smaller than the text beneath them. A phone's story card had a 16px title over an 18px objective. On a desktop, a speaker's name stayed at 18px over 24px speech, and so did the journey recap's headings over its prose. At the normal size on a phone, "Last remembered" shrank to 12px while "Unfinished stories" stayed at 18. Eliab's window lost its extra height whenever a notice had been in it, and cut 22px off his plan of the landing; the hosted run caught that. Ruth's note showed in the strip beneath her pinned answer. The journal's new row of controls would have printed as an empty frame.

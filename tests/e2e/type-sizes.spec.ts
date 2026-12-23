@@ -356,7 +356,8 @@ test('large reading reaches the journey recap', async ({ page, isMobile }) => {
     await page.locator('[data-action="recap"]').click();
     await expect(page.locator('.journey-recap p').first()).toBeVisible();
     const sizes = await page
-      .locator('.journey-recap p')
+      // "Last remembered" heads what follows, and keeps the headings' size.
+      .locator('.journey-recap p:not(.recap-memory)')
       .evaluateAll((nodes) => [...new Set(nodes.map((n) => getComputedStyle(n).fontSize))]);
     await page.keyboard.press('Escape');
     return sizes;
@@ -984,6 +985,14 @@ test('the recap’s headings share one size, never smaller than the words they h
     expect(sizes.headings.length).toBeGreaterThan(2);
     expect(new Set(sizes.headings).size, `${size}: ${sizes.headings}`).toBe(1);
     expect(sizes.headings[0], size).toBeGreaterThanOrEqual(sizes.prose);
+    await dismiss(page);
+    // So does the heading of the note at the journal's foot.
+    await page.locator('.toolbar [data-action="journal"]').click();
+    const note = await page.locator('.journal-reading > .content-note').evaluate((box) => {
+      const px = (part: string) => parseFloat(getComputedStyle(box.querySelector(part)!).fontSize);
+      return { heading: px('strong'), prose: px('p') };
+    });
+    expect(note.heading, size).toBeGreaterThanOrEqual(note.prose);
     await dismiss(page);
   }
 });

@@ -1558,6 +1558,7 @@
 }
 :root[data-text-size='large'] .journal-reading .reference-tag,
 :root[data-text-size='large'] .journal-reading :is(.opportunity-place, .overview-footnote),
+:root[data-text-size='large'] .journal-reading .content-note > strong,
 :root[data-text-size='large'] .journal-reading .content-note p {
   font-size: 18px;
   line-height: 1.5;

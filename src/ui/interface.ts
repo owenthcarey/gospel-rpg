@@ -3291,6 +3291,7 @@ export class Interface {
       )
       .forEach((page) => shadeEdges(page, moreBelow(page)));
     this.updateAnswersMore();
+    this.updateWelcomeMore();
     // The work panel's cue hangs at the head of its footer, whose buttons fill the row.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel > .work-body');
     const more = work?.parentElement?.querySelector<HTMLElement>('.work-footer > .reading-more');
@@ -3342,21 +3343,38 @@ export class Interface {
    */
   private updateAnswersMore(): void {
     const box = this.overlay.querySelector<HTMLElement>(':scope > .dialogue-box');
-    let cue = this.overlay.querySelector<HTMLElement>(':scope > .answers-more');
     const last = box?.querySelector<HTMLElement>('.dialogue-choices button:last-child');
     const foot = box ? box.getBoundingClientRect().bottom - box.clientTop : 0;
-    const below = !!last && last.getBoundingClientRect().bottom > foot + 2;
-    if (!box || (!cue && !below)) {
+    this.frameCue(
+      'answers-more',
+      box,
+      false,
+      !!last && last.getBoundingClientRect().bottom > foot + 2,
+    );
+  }
+  /**
+   * The title's card runs on past its foot in a low window. Opening "Where you left off" there put
+   * the button that continues the journey out of sight, with nothing to say that it had only moved.
+   */
+  private updateWelcomeMore(): void {
+    const card = this.overlay.querySelector<HTMLElement>(':scope > .welcome-card');
+    const runsOn = !!card && card.scrollHeight - card.clientHeight > 2;
+    this.frameCue('welcome-more', card, runsOn && card.scrollTop > 2, runsOn && moreBelow(card));
+  }
+  /** A cue on the foot of a frame that stands alone in the overlay, made when first needed. */
+  private frameCue(kind: string, frame: HTMLElement | null, above: boolean, below: boolean): void {
+    let cue = this.overlay.querySelector<HTMLElement>(`:scope > .${kind}`);
+    if (!frame || (!cue && !above && !below)) {
       cue?.remove();
       return;
     }
     if (!cue) {
       cue = document.createElement('div');
-      cue.className = 'tray-more answers-more';
+      cue.className = `tray-more ${kind}`;
       cue.setAttribute('aria-hidden', 'true');
       this.overlay.append(cue);
     }
-    this.wearCue(cue, box, false, below);
+    this.wearCue(cue, frame, above, below);
   }
   private measureWork(): void {
     this.fitScene();

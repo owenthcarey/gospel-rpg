@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { ready, exported } from '../helpers/connection-browser';
 import { worldPixels } from '../helpers/rendering';
 import { writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
 
 // The cold open plays only on a first journey outside automation. These cases opt back in by
 // hiding `navigator.webdriver`, the one condition the game uses to skip it for test runs.
@@ -422,4 +424,38 @@ test('in an upright window the title box and its words stand in the middle', asy
       for (const words of found.words) expect(Math.abs(words - width / 2)).toBeLessThanOrEqual(6);
     }, `${width}×${height}`).toPass({ timeout: 10_000 });
   }
+});
+
+/**
+ * At 1280×720 a returning traveler found "Saves & settings" hard on the card's foot. Lower down it
+ * was out of sight, and opening "Where you left off" put "Continue your journey" there as well.
+ */
+test('a returning traveler’s card shows its buttons, or says that more waits below', async ({
+  page,
+  isMobile,
+}) => {
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  const card = page.locator('.welcome-card');
+  const more = page.locator('.welcome-more');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+  await expect
+    .poll(() =>
+      card.evaluate((node) => {
+        const saves = node.querySelector('.welcome-saves')!;
+        return node.getBoundingClientRect().bottom - saves.getBoundingClientRect().bottom;
+      }),
+    )
+    .toBeGreaterThanOrEqual(12);
+  await expect(more).toBeHidden();
+  await card.getByText('Where you left off').click();
+  await expect(more).toHaveText('More below ↓');
+  await card.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(more).toHaveText('More above ↑');
+  await expect(card.locator('.welcome-saves')).toBeInViewport({ ratio: 1 });
+  await card.evaluate((node) => (node.scrollTop = 0));
+  await card.getByText('Where you left off').click();
+  await expect(more).toBeHidden();
 });

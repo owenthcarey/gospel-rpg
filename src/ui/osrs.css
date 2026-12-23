@@ -1900,6 +1900,18 @@
   font-family: var(--font-sans);
   line-height: 1.3334;
 }
+/* A returning traveler knows how the journey begins, and a low window needs the room its words take:
+   at 720px "Saves & settings" stood hard on the card's foot, and lower down it was out of sight. */
+@media (max-height: 760px) {
+  :root #ui .welcome-card:has(.welcome-recap) > .welcome-copy.secondary {
+    display: none;
+  }
+}
+@media (max-height: 680px) {
+  :root #ui .welcome-card:has(.welcome-recap) > .welcome-copy {
+    display: none;
+  }
+}
 @media (min-width: 480px) and (max-height: 420px) {
   /* Short landscapes are phone screens: compact copy stays readable at high density. */
   :root #ui .welcome-copy {
