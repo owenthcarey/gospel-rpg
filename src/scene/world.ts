@@ -28,7 +28,7 @@ import {
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
-import { turnToward, type ScreenRect } from '../game/presence';
+import { angleDelta, turnToward, type ScreenRect } from '../game/presence';
 import { comeAbout, headway } from '../game/lake/steering';
 import { HarborPresentation, dressVillage } from './harbor';
 import { storedJarObstacles } from '../game/harbor/arrangement';
@@ -258,6 +258,10 @@ export class World {
   private conversationView?: ConversationPresentation;
   private active = false;
   private travelerBoat?: TravelerBoat;
+  /** Someone spoken to, going back to how they stood: where to, and where they were last left. */
+  private leaving?: { actor: Actor; to: number; at: number };
+  /** The heading a standing traveler is turning round to, until they face it. */
+  private turning?: number;
   /** Where the traveler's bow is coming round to, until it lies there. */
   private bow?: number;
   private boatMoving = false;
@@ -1551,9 +1555,35 @@ export class World {
     }
     if (this.playerModel) {
       const heading = Math.PI + Math.atan2(target.x - this.position.x, target.z - this.position.z);
-      this.playerModel.rotation.y =
-        dt && !this.reducedMotion ? turnToward(this.playerModel.rotation.y, heading, dt) : heading;
+      // Turned to someone from a standstill, they come round over the next few frames.
+      this.turning = dt || this.reducedMotion ? undefined : heading;
+      if (this.reducedMotion) this.playerModel.rotation.y = heading;
+      else if (dt)
+        this.playerModel.rotation.y = turnToward(this.playerModel.rotation.y, heading, dt);
     }
+  }
+  /** Bring a traveler on the spot round to whoever or whatever they have turned to. */
+  private turnRound(dt: number): void {
+    if (this.turning === undefined || !this.playerModel) return;
+    const from = this.playerModel.rotation.y;
+    const there =
+      this.reducedMotion || Math.abs(angleDelta(from, this.turning)) < 0.005 || !!this.seatedAction;
+    if (!this.seatedAction)
+      this.playerModel.rotation.y = there ? this.turning : turnToward(from, this.turning, dt);
+    if (there) this.turning = undefined;
+  }
+  /** Someone spoken to turns back to how they stood, unless something else turns them first. */
+  private turnAway(dt: number): void {
+    const { actor, to, at } = this.leaving ?? {};
+    if (!actor || to === undefined) return;
+    const root = actor.root;
+    if (root.isDisposed() || root.rotation.y !== at) {
+      this.leaving = undefined;
+      return;
+    }
+    const there = this.reducedMotion || Math.abs(angleDelta(at, to)) < 0.005;
+    root.rotation.y = there ? to : turnToward(at, to, dt, 5);
+    this.leaving = there ? undefined : { actor, to, at: root.rotation.y };
   }
   /** Bring the hull round to its bearing as a boat turns, not all at once like a compass needle. */
   private comeAbout(dt: number): void {
@@ -2010,9 +2040,13 @@ export class World {
   }
   private simulate(dt: number): void {
     // The bow swings on to its landing behind the landing's own page, which holds the world.
-    if (!document.hidden) this.comeAbout(dt);
+    if (!document.hidden) {
+      this.comeAbout(dt);
+      this.turnRound(dt);
+    }
     if (!this.paused && !document.hidden) {
       this.time += dt;
+      this.turnAway(dt);
       this.activity?.tick(dt, false);
       this.neighborhood?.tick(dt, this.position);
       this.road?.tick(dt, this.position, this.destination === 'neri');
@@ -2171,8 +2205,9 @@ export class World {
       document.hidden ||
       (this.paused &&
         (!this.conversationView?.animated || this.reducedMotion) &&
-        // A bow still swinging on to its landing would come round in jerks.
+        // A turn not yet finished, a hull's or the traveler's, would go on in jerks.
         this.bow === undefined &&
+        this.turning === undefined &&
         !this.cadence.due(now))
     )
       return;
@@ -2740,7 +2775,14 @@ export class World {
       if (this.conversationView?.active && !this.reducedMotion) {
         // Restore the exact bookmark, then glide there from the conversation framing.
         const from = cameraPose(this.camera);
+        const actor = this.conversationView.partner;
+        const turned = actor?.root.rotation.y;
         this.conversationView.clear();
+        // Put back exactly as they stood, they would spin round in a single frame.
+        if (actor && turned !== undefined && !actor.root.isDisposed()) {
+          this.leaving = { actor, to: actor.root.rotation.y, at: turned };
+          actor.root.rotation.y = turned;
+        }
         // Reading owns its viewport fit; restore the ordinary layout at its current size.
         this.fitCamera();
         this.cameraReturn = { from, to: cameraPose(this.camera), t: 0 };
@@ -2761,7 +2803,17 @@ export class World {
       this.conversationView?.clear();
       return;
     }
-    this.conversationView?.select(id, actor, this.actorPlayer, rect);
+    // The conversation turns both people itself, and leaves the traveler facing who they spoke to.
+    const facing = this.turning;
+    this.turning = undefined;
+    // With their arms full they are not turned there, so they are round before it opens.
+    if (facing !== undefined && ['Carry', 'MatCarry'].includes(this.actorPlayer.playback.clip))
+      this.playerModel.rotation.y = facing;
+    // Spoken to again before they are back as they stood, that is still where they go back to.
+    const stood = this.leaving?.actor === actor ? this.leaving.to : undefined;
+    if (stood !== undefined) this.leaving = undefined;
+    else this.turnAway(Infinity);
+    this.conversationView?.select(id, actor, this.actorPlayer, rect, { facing, stood });
     this.conversationView?.setPaused(paused);
   }
   frameWork(): void {

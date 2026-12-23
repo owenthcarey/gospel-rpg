@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## People turn round on the spot · 2026-12-23
+
+**Before:** Pressing someone or something close by faced the traveler to it in a single frame: at the farm's way home, a half turn at once. When a conversation closed, whoever had been spoken to was put back as they stood in a single frame too, while the camera was still gliding away.
+
+**After:** The traveler comes round over about a third of a second, behind whatever the visit opens as well, and a conversation takes the turn over from where it has got to. The other person turns back to how they stood once the talk is over, unless their work or their walk turns them first. Spoken to again before they are back, they still remember where that was. Reduce motion still settles both at once.
+
+**Seen:** In the development build in Chromium, visiting Miriam turned the traveler at most 34 degrees in any one frame, and photographs taken as her conversation closed show her going round to her stall by degrees.
+
+**Test:** `turning-round.test.ts` watches each turn frame by frame. Its three tests of a turn over time fail on the earlier code.
+
 ## The traveler's boat comes about · 2026-12-23
 
 **Before:** Afloat, the hull took each new bearing in a single frame, a 5 m boat spinning like a compass needle, and set off at full speed stern first if need be. Pressing the landing it already lay on turned it to north, that being the bearing to nowhere. The ring drawn about the traveler's feet was stretched to go round the hull, but the hull is longer, so all that showed was one bright arc beside the planks.

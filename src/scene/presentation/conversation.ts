@@ -151,6 +151,10 @@ export class ConversationPresentation {
   get animated(): boolean {
     return this.active && !this.paused;
   }
+  /** Whoever the traveler is speaking to. */
+  get partner(): Actor | undefined {
+    return this.speaker?.actor;
+  }
   get id(): string | undefined {
     return this.targetId;
   }
@@ -162,7 +166,17 @@ export class ConversationPresentation {
     if (!a || !b) return;
     return [a, b];
   }
-  select(id: string, speaker: Actor, listener: Actor, rect?: ScreenRect): void {
+  /**
+   * Each is put back at the end as they stand now, or as they were about to: `facing` is the
+   * heading the listener was still turning to, `stood` the one the speaker was going back to.
+   */
+  select(
+    id: string,
+    speaker: Actor,
+    listener: Actor,
+    rect?: ScreenRect,
+    headings: { facing?: number; stood?: number } = {},
+  ): void {
     if (JSON.stringify(this.panel) !== JSON.stringify(rect)) this.layoutChanged = true;
     this.panel = rect;
     if (this.targetId === id && this.speaker?.actor === speaker) return;
@@ -185,14 +199,14 @@ export class ConversationPresentation {
     this.speaker = {
       actor: speaker,
       pose: speakerPose,
-      heading: speaker.root.rotation.y,
+      heading: headings.stood ?? speaker.root.rotation.y,
       clip: speaker.snapshotPose(),
       locomotion: speakerLocomotion,
     };
     this.listener = {
       actor: listener,
       pose: listenerPose,
-      heading: listener.root.rotation.y,
+      heading: headings.facing ?? listener.root.rotation.y,
       clip: listener.snapshotPose(),
       locomotion: listenerLocomotion,
       supportedHold:
