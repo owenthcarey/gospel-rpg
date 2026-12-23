@@ -120,9 +120,13 @@ async function dockNative(
     await expect(page.locator('.minimap-destination')).toBeHidden();
   }
   // Animation callbacks can precede a throttled paused render. Observe the settled facing.
-  const settledHeading = normalizeHeading(
-    Math.atan2(LANDINGS[berth].water.x - arrived.x, LANDINGS[berth].water.z - arrived.z),
-  );
+  // Lying on the landing's own spot there is no bearing to it, and the hull keeps its own.
+  const settledHeading =
+    distance(arrived, LANDINGS[berth].water) < 0.01
+      ? before.lake.boat.heading
+      : normalizeHeading(
+          Math.atan2(LANDINGS[berth].water.x - arrived.x, LANDINGS[berth].water.z - arrived.z),
+        );
   await expect
     .poll(async () => {
       const text = await page.locator('#game-canvas').getAttribute('data-boat-heading'),

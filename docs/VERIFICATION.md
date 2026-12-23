@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The traveler's boat comes about · 2026-12-23
+
+**Before:** Afloat, the hull took each new bearing in a single frame, a 5 m boat spinning like a compass needle, and set off at full speed stern first if need be. Pressing the landing it already lay on turned it to north, that being the bearing to nowhere. The ring drawn about the traveler's feet was stretched to go round the hull, but the hull is longer, so all that showed was one bright arc beside the planks.
+
+**After:** The bow swings round to its bearing over about a second, the shorter way, and the boat makes little way until it points where it is going. It finishes the turn behind the landing's page, drawn at the full rate until it lies still. A course given up leaves the hull as it lies, and a landing underfoot leaves its heading alone. There is no ring under a hull. Reduce motion still turns it at once.
+
+**Seen:** On the production build in Chromium the boat, laid stern on to the sheltered cove, was photographed swinging round through eight frames as it pulled away. A calculation along every course between the lake's five places kept the bow, stern and sides at least 0.97 m from the water's edge.
+
+**Test:** `steering.test.ts` checks the turn itself; `rowing-restart.test.ts` checks the turn behind a page, a course given up and a landing underfoot; `player-ring.test.ts` checks the ring; `lake.spec.ts` watches a whole turn in the browser. The two new rowing tests and the browser test fail on the earlier code.
+
 ## Turning back shows a scene at once, and lightning lights the sea · 2026-12-23
 
 **Before:** "Previous scene" played the change backward. At Nain Jesus stepped back through a bearer, and the young man lay in the air at the gate while his bier was still being carried over to him. In the storm, lightning lit the boats and everyone in them but left the sea around them dark.

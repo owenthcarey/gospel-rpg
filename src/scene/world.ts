@@ -29,6 +29,7 @@ import {
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
 import { turnToward, type ScreenRect } from '../game/presence';
+import { comeAbout, headway } from '../game/lake/steering';
 import { HarborPresentation, dressVillage } from './harbor';
 import { storedJarObstacles } from '../game/harbor/arrangement';
 import { EverydayActivity } from './actors/everyday';
@@ -257,6 +258,8 @@ export class World {
   private conversationView?: ConversationPresentation;
   private active = false;
   private travelerBoat?: TravelerBoat;
+  /** Where the traveler's bow is coming round to, until it lies there. */
+  private bow?: number;
   private boatMoving = false;
   private mooredBoat?: TransformNode;
   private lakeCompany?: Actor;
@@ -774,9 +777,8 @@ export class World {
       this.state.region as ExplorationRegion,
     );
     if (this.state.region === 'galilee-water') {
-      this.travelerBoat = new TravelerBoat(this.library, this.player, this.actorPlayer);
+      this.travelerBoat = new TravelerBoat(this.library, this.player, this.actorPlayer, ring);
       this.player.rotation.y = this.state.lake.boat.heading;
-      ring.scaling.setAll(2.2);
     } else if (isLakeRegion(this.state.region) || this.state.region === 'capernaum') {
       this.mooredBoat = this.library.instantiate(
         'boat',
@@ -1539,9 +1541,12 @@ export class World {
 
   private face(target: Point, dt?: number): void {
     if (this.travelerBoat) {
-      this.player.rotation.y = normalizeHeading(
+      // Lying on the very spot, there is no bearing to it: the hull keeps the one it has.
+      if (distance(target, this.position) < 0.01) return;
+      this.bow = normalizeHeading(
         Math.atan2(target.x - this.position.x, target.z - this.position.z),
       );
+      if (this.reducedMotion) this.comeAbout(0);
       return;
     }
     if (this.playerModel) {
@@ -1549,6 +1554,18 @@ export class World {
       this.playerModel.rotation.y =
         dt && !this.reducedMotion ? turnToward(this.playerModel.rotation.y, heading, dt) : heading;
     }
+  }
+  /** Bring the hull round to its bearing as a boat turns, not all at once like a compass needle. */
+  private comeAbout(dt: number): void {
+    if (this.bow === undefined) return;
+    this.player.rotation.y = this.reducedMotion
+      ? this.bow
+      : comeAbout(this.player.rotation.y, this.bow, dt);
+    if (this.player.rotation.y === this.bow) this.bow = undefined;
+  }
+  private get headway(): number {
+    if (this.bow === undefined || this.reducedMotion) return 1;
+    return headway(this.player.rotation.y, this.bow);
   }
   nearest(): Interactable | undefined {
     return [...this.destinations]
@@ -1585,6 +1602,8 @@ export class World {
     // An animal waiting to be reached is waiting for a walk that has just ended.
     this.dropPet();
     this.walkRamp = 0;
+    // A course given up leaves the hull lying as it is; one that has ended brings it round.
+    if (this.path.length || this.keys.size) this.bow = undefined;
     this.path = [];
     this.destination = undefined;
     this.marker.setEnabled(false);
@@ -1820,7 +1839,10 @@ export class World {
     }
   }
   setPosition(p: Point, snap = false): void {
-    if (this.travelerBoat && snap) this.player.rotation.y = this.state.lake.boat.heading;
+    if (this.travelerBoat && snap) {
+      this.player.rotation.y = this.state.lake.boat.heading;
+      this.bow = undefined;
+    }
     this.position = this.grid.walkable(p) ? { ...p } : (this.grid.nearest(p) ?? { x: -1, z: -3 });
     if (this.player)
       this.player.position.set(
@@ -1987,6 +2009,8 @@ export class World {
     }
   }
   private simulate(dt: number): void {
+    // The bow swings on to its landing behind the landing's own page, which holds the world.
+    if (!document.hidden) this.comeAbout(dt);
     if (!this.paused && !document.hidden) {
       this.time += dt;
       this.activity?.tick(dt, false);
@@ -2029,7 +2053,7 @@ export class World {
           .scale(dz)
           .add(right.scale(dx))
           .normalize()
-          .scale(dt * 3.25 * runPace);
+          .scale(dt * 3.25 * runPace * this.headway);
         const next = slideStep(this.grid, this.position, { x: movement.x, z: movement.z });
         if (distance(this.position, next) > 0.00001) {
           this.face(next, dt);
@@ -2043,6 +2067,7 @@ export class World {
           dt *
             this.pace(dt) *
             runPace *
+            this.headway *
             (this.destination === 'amos-waypoint' || this.destination === 'neri-meeting'
               ? 0.44
               : 1),
@@ -2146,6 +2171,8 @@ export class World {
       document.hidden ||
       (this.paused &&
         (!this.conversationView?.animated || this.reducedMotion) &&
+        // A bow still swinging on to its landing would come round in jerks.
+        this.bow === undefined &&
         !this.cadence.due(now))
     )
       return;

@@ -356,6 +356,8 @@ function wakeStudio() {
   };
 }
 
+/** Where forward input bears under this camera, so a run starts with its bow already round. */
+const AHEAD = (3 * Math.PI) / 2;
 function wakeReference<T>(run: (f: ReturnType<typeof wakeStudio>) => T): T {
   const f = wakeStudio();
   try {
@@ -394,6 +396,7 @@ it.each(['q', 'r'] as const)(
 
 it('keeps rest wake when admitted forward input reaches the real water boundary', () => {
   const expected = wakeReference((f) => {
+      f.parent.rotation.y = AHEAD;
       f.send('w');
       for (let i = 0; i < 32; i++) {
         const before = f.world.getPosition();
@@ -407,6 +410,7 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
     }),
     f = wakeStudio();
   try {
+    f.parent.rotation.y = AHEAD;
     const start = f.world.getPosition();
     expect(f.send('w').defaultPrevented).toBe(true);
     let blocked = false,
@@ -443,6 +447,7 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
 
 it('matches actual manual rowing and settles wake on release, stop and ordinary pause', () => {
   const expected = wakeReference((f) => {
+      f.parent.rotation.y = AHEAD;
       f.send('w');
       f.render();
       f.render();
@@ -468,6 +473,7 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     }),
     f = wakeStudio();
   try {
+    f.parent.rotation.y = AHEAD;
     const start = f.world.getPosition();
     expect(f.send('w').defaultPrevented).toBe(true);
     f.render();
@@ -620,6 +626,64 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     f.world.refreshFrame(false);
     f.render(0);
     expect(f.check(0.4)).toEqual(expected.paused);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('comes about over many frames, behind the page its landing opens as well, and lies on its bearing', () => {
+  const f = wakeStudio();
+  try {
+    const start = f.world.getPosition();
+    f.parent.rotation.y = Math.PI;
+    const landing = { id: 'landing', name: 'Landing', kind: 'place', x: start.x, z: start.z + 1 };
+    f.world.destinations = [landing];
+    f.world.callbacks.interact.mockImplementation(() => f.world.setPaused(true));
+    f.world.navigate('landing');
+    expect(f.world.paused).toBe(true);
+    const seen = [f.parent.rotation.y];
+    for (let i = 0; i < 200; i++) {
+      const draws = f.draw.mock.calls.length;
+      f.render(16);
+      if (f.parent.rotation.y === seen.at(-1)) break;
+      // No page slows the turn to the ten frames a second of a scene that stands still.
+      expect(f.draw.mock.calls.length).toBe(draws + 1);
+      seen.push(f.parent.rotation.y);
+    }
+    expect(seen.length).toBeGreaterThan(30);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i]! - seen[i - 1]!)).toBeLessThan(0.16);
+    expect(f.world.getBoatHeading()).toBe(0);
+    expect(f.world.getPosition()).toEqual(start);
+    // Settled, it draws no oftener than any other waiting scene.
+    const draws = f.draw.mock.calls.length;
+    for (let i = 0; i < 6; i++) f.render(16);
+    expect(f.draw.mock.calls.length - draws).toBeLessThan(3);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('leaves the hull lying as it is when a course is given up, or its landing is the very spot', () => {
+  const f = wakeStudio();
+  try {
+    const start = f.world.getPosition();
+    f.parent.rotation.y = 2;
+    expect(f.world.walkTo({ x: start.x, z: start.z + 1 })).toBe(true);
+    f.render();
+    f.render();
+    const heading = f.parent.rotation.y;
+    expect(heading).toBeLessThan(2);
+    expect(heading).toBeGreaterThan(1);
+    f.world.stop();
+    for (let i = 0; i < 10; i++) f.render();
+    expect(f.parent.rotation.y).toBe(heading);
+    const here = f.world.getPosition();
+    f.world.destinations = [{ id: 'here', name: 'Here', kind: 'place', ...here }];
+    f.world.navigate('here');
+    expect(f.world.callbacks.interact).toHaveBeenCalledWith('here');
+    for (let i = 0; i < 10; i++) f.render();
+    expect(f.parent.rotation.y).toBe(heading);
   } finally {
     f.dispose();
   }

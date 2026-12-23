@@ -32,7 +32,10 @@ export class TravelerBoat {
     library: AssetLibrary,
     parent: TransformNode,
     private actor: Actor,
+    /** The ring about the traveler's feet: under a hull it is only a stray arc past the planks. */
+    ring?: TransformNode,
   ) {
+    ring?.setEnabled(false);
     this.model = library.instantiate('boat', 'traveler-boat');
     this.model.root.parent = parent;
     this.model.root.scaling.set(1.35, 1, 1.25);
