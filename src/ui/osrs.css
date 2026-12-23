@@ -2954,11 +2954,6 @@
     box-shadow: none;
     text-align: center;
   }
-  :root #ui .conversation-context .context-actions .action-blocker {
-    margin: 0 0 4px;
-    padding: 0 12px;
-    text-align: center;
-  }
 }
 
 /* Gains rise beside the orbs, as classic experience drops do; only in the desktop frame. */
@@ -3751,6 +3746,32 @@
   margin-top: 12px;
 }
 
+/* Why an answer cannot be given yet is a quiet line under it in the chatbox, whoever is asked:
+   at the answers' own edge on a phone, and centered with them on a desktop. */
+:root #ui .conversation-context .context-actions :is(.held-notice, .action-blocker) {
+  margin: 0;
+  padding: 6px 10px 8px;
+  border: 0;
+  background: none;
+  font-size: 12px;
+}
+:root[data-text-size='large']
+  #ui
+  .conversation-context
+  .context-actions
+  :is(.held-notice, .action-blocker) {
+  font-size: 18px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-context .context-actions :is(.held-notice, .action-blocker) {
+    margin-bottom: 4px;
+    padding: 0 12px;
+    text-align: center;
+  }
+}
+:root #ui .conversation-context .home-encounter > p + .secondary-button {
+  margin-top: 12px;
+}
 /* Nothing with a frame of its own stands against what is above it: a button under a note or its
    words, a set-in note under words, a result under the supplies it judges. A conversation's
    answers are lines of text and keep their own spacing. */

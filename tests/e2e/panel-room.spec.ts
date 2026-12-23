@@ -127,3 +127,40 @@ test('every place’s panel keeps room about its framed parts, and its words to 
   );
   expect(faults).toEqual([]);
 });
+
+/** Joel's reason stood in a framed box among his plain answers, where others' were a quiet line. */
+test('a reason an answer cannot be given is a plain line at the answer’s own edge', async ({
+  page,
+}) => {
+  const read = (name: string) =>
+    parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+  const [contextView] = await placeViews();
+  const joel = contextView!('joel', read('v10-way-home-complete'))!.body;
+  expect(joel).toContain('class="held-notice"');
+  await ready(page, read('v10-return-visits'));
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#nearby-action').click();
+  await expect(page.locator('.conversation-context .panel-body')).toBeVisible();
+  const reason = await page.evaluate((body) => {
+    const panel = document.querySelector('.conversation-context .panel-body')!;
+    panel.innerHTML = body;
+    const words = (node: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect();
+    };
+    const line = panel.querySelector('.context-actions .held-notice')!;
+    const answer = words(line.previousElementSibling!);
+    const style = getComputedStyle(line);
+    const own = words(line);
+    return {
+      framed: parseFloat(style.borderLeftWidth) + parseFloat(style.borderTopWidth) > 0,
+      size: style.fontSize,
+      aligned:
+        Math.abs(own.left - answer.left) <= 2 ||
+        Math.abs(own.left + own.right - answer.left - answer.right) <= 4,
+    };
+  }, joel);
+  expect(reason).toEqual({ framed: false, size: '12px', aligned: true });
+});

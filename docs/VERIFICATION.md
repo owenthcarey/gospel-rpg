@@ -414,7 +414,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** At a way out, "Neri will stay at the roadside farm" stood against the button beneath it. Seven other pairs did the same: the buttons under a remembered place, a hint and a return visit, a landing's note, a resting place's result under its supplies, and a landing's reason under its button. That result was a near-white plate used nowhere else. On a desktop the landing's reasons and results and the spring's result were a blurred 16px.
 
-**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line.
+**After:** Each has 12px above it, a reason 6px. The result takes the green of the supplies it judges. The small print is 12px on a desktop, and remembered lines are 18px on a 27px line. In the chatbox, why an answer cannot be given yet is a plain 12px line at the answer's edge, where Joel's had stood in a box.
 
 **Seen:** Seven of the panels on a phone before and after; no pair closer than 4px and no odd size or leading in 3,669 drawings of 95 places across the saved journeys, on both devices and in both text sizes.
 
