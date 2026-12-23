@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tamar's clues have room for their words, and a long speech stops clear of both columns · 2026-12-23
+
+**Before:** A clue's two cards stood side by side by the width of the page, not of the window they were in. On a tablet held upright Tamar's window is narrow, and each card was about 117px wide, a word or two to the line. Where a long speech runs on below its window, the window stops between two lines; it looked at the lines once, so stopping clear of one column could still cut a line or a tag in the other.
+
+**After:** The road's clues and the lake's landmarks stand side by side only where each has 190px, and one above the other elsewhere. The window goes on rising until it cuts nothing in either column, a clue's framed tag included. When a notice leaves a window whose speech still has more below, the speech takes the notice's room.
+
+**Seen:** On the dev server Tamar's cards stood one above the other at 820 by 1180 and side by side at 1280 by 720, with "To find" whole. Tamar's, Eliab's and Joel's windows were measured with the notice there and gone at 1280 by 720, 1280 by 600 and 768 by 1024: no blank was left above the footer while more waited below. The lake's landmarks were not opened.
+
+**Test:** `road.spec.ts` checks the cards at both sizes and the fold at eleven window heights, and fails on the code before. `reading-fold.test.ts` and `notice-rest.test.ts` cover the two rules.
+
 ## A conversation holds still when a notice leaves, and no tree covers the pair's legs · 2026-12-23
 
 **Before:** A neighbor's window grows by a row for a notice. When the notice left, the window shrank at once: on a desktop the speech and the answers dropped 28px, and the camera, which frames the pair above the window, jumped with it in a single frame. In a 1280 by 720 window there was not room for the row, and the page's last line was shaded as though more lay below. On an upright tablet an olive stood over Leah and the traveler from the waist down, because only the face and the waist were looked at when deciding whether a tree is in the way.

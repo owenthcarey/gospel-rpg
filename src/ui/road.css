@@ -33,6 +33,11 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
+/* Two clues stand side by side only where each has room for a few words to the line: the window
+   may be narrow on a wide page, as a neighbor's is on a tablet held upright. */
+.evidence-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, 50% - 0.5rem)), 1fr));
+}
 .evidence-cards article,
 .journey-destinations article {
   padding: 1rem;
@@ -165,7 +170,6 @@
   white-space: normal;
 }
 @media (max-width: 600px) {
-  .evidence-cards,
   .journey-destinations {
     grid-template-columns: 1fr;
   }

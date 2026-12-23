@@ -11,8 +11,15 @@ export interface LineBox {
  */
 export function foldCut(fold: number, lines: readonly LineBox[]): number {
   let top = fold;
-  for (const line of lines)
-    if (line.top < fold - 1 && line.bottom > fold + 1) top = Math.min(top, line.top);
+  // Words set in columns do not share their lines: a fold clear of one may cross another.
+  for (let crossed = true; crossed;) {
+    crossed = false;
+    for (const line of lines)
+      if (line.top < top - 1 && line.bottom > top + 1) {
+        top = line.top;
+        crossed = true;
+      }
+  }
   return Math.max(0, fold - top);
 }
 
@@ -36,8 +43,10 @@ function lineBoxes(root: HTMLElement, skip?: Element | null): LineBox[] {
       parent.checkVisibility?.() === false
     )
       continue;
+    // A word in a frame of its own, a clue's Noted, is cut wherever its frame is.
+    const frame = parent.closest('.status-pill');
     range.selectNodeContents(node);
-    for (const rect of range.getClientRects())
+    for (const rect of (frame ?? range).getClientRects())
       if (rect.width && rect.height) lines.push({ top: rect.top, bottom: rect.bottom });
   }
   return lines;

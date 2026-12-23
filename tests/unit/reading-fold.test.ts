@@ -21,6 +21,12 @@ describe('a reading’s fold', () => {
     expect(foldCut(124.5, lines)).toBe(0);
   });
   it('clears the tallest of lines side by side at the fold', () => {
-    expect(foldCut(130, [...lines, { top: 118, bottom: 150 }])).toBe(12);
+    expect(foldCut(130, [...lines, { top: 120, bottom: 150 }])).toBe(10);
+  });
+  it('rises again where clearing one column crosses a line of the next', () => {
+    // Past the top of the line at 124, a taller line beside it from 110 to 140 is still cut, and
+    // past that the line at 100.
+    expect(foldCut(130, [...lines, { top: 110, bottom: 140 }])).toBe(30);
+    expect(foldCut(130, [{ top: 110, bottom: 140 }, ...lines])).toBe(30);
   });
 });

@@ -53,10 +53,15 @@ const ROOM = 'notice-room';
  */
 export function keepNoticeRoom(panel: HTMLElement, height: number): void {
   const footer = panel.querySelector<HTMLElement>(':scope > .panel-footer');
-  const left = height - panel.offsetHeight;
-  if (!footer || left < 1) return;
-  footer.style.marginTop = `${left}px`;
+  if (!footer) return;
   panel.classList.add(ROOM);
+  // A long speech stops on a whole line above the notice. It is let out before the window is
+  // measured, and fitted again as it grows: while more waits below, the room is the speech's.
+  const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
+  body?.style.removeProperty('max-height');
+  if (body && body.scrollHeight > body.clientHeight + 1) return;
+  const left = height - panel.offsetHeight;
+  if (left >= 1) footer.style.marginTop = `${left}px`;
 }
 /** Gives the room back, to a notice about to stand there. */
 export function takeNoticeRoom(panel: HTMLElement | null | undefined): void {

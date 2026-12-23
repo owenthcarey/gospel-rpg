@@ -46,6 +46,51 @@ async function exported(page: Page) {
   return parseSave(JSON.parse(await readFile((await (await download).path())!, 'utf8')));
 }
 
+/**
+ * Tamar's window is narrow on a tablet held upright, where her two clues stood side by side in
+ * columns of a word or two. Along the foot of a desktop page its fold cut through a clue's tag.
+ */
+test('Tamar’s clues have room for their words, and her window stops between them', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(
+    isMobile ? { width: 820, height: 1180 } : { width: 1280, height: 720 },
+  );
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'tamar');
+  const clues = page.locator('.conversation-context .evidence-cards article');
+  await expect(clues).toHaveCount(2);
+  const [first, second] = await clues.evaluateAll((all) =>
+    all.map((clue) => {
+      const { top, bottom, width } = (clue as HTMLElement).getBoundingClientRect();
+      return { top, bottom, width };
+    }),
+  );
+  expect(first!.width).toBeGreaterThanOrEqual(190);
+  expect(second!.width).toBeGreaterThanOrEqual(190);
+  if (isMobile) expect(second!.top).toBeGreaterThan(first!.bottom);
+  else expect(second!.top).toBe(first!.top);
+  if (isMobile) return;
+  // However tall the page, no tag lies across the fold.
+  const cut = () =>
+    page.evaluate(() => {
+      const fold = document
+        .querySelector('.conversation-context > .panel-body')!
+        .getBoundingClientRect().bottom;
+      return [...document.querySelectorAll('.conversation-context .status-pill')].filter((tag) => {
+        const box = tag.getBoundingClientRect();
+        return box.top < fold - 1 && box.bottom > fold + 1;
+      }).length;
+    });
+  for (let height = 640; height <= 760; height += 12) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.waitForTimeout(150);
+    await expect.poll(cut, `at ${height}px tall`).toBe(0);
+  }
+});
+
 test('the road opens after Chapter II; Tamar’s investigation supports observation, retry, hints, reload and both memories', async ({
   page,
 }, info) => {

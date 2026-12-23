@@ -120,6 +120,11 @@ describe('a window grown for a notice', () => {
   /** A window as tall as its words, its footer, and whatever room the footer keeps above it. */
   const grown = (words: number, tallest = Infinity) => {
     const footer = { style: { marginTop: '' } };
+    const body = {
+      style: { removeProperty: () => '' },
+      scrollHeight: words,
+      clientHeight: Math.min(words, tallest),
+    };
     const names = new Set<string>();
     const node = {
       classList: {
@@ -127,7 +132,7 @@ describe('a window grown for a notice', () => {
         remove: (name: string) => void names.delete(name),
         contains: (name: string) => names.has(name),
       },
-      querySelector: () => footer,
+      querySelector: (part: string) => (part.includes('footer') ? footer : body),
       get offsetHeight() {
         return Math.min(tallest, words + (parseFloat(footer.style.marginTop) || 0));
       },
@@ -144,7 +149,7 @@ describe('a window grown for a notice', () => {
     expect(node.offsetHeight).toBe(361);
   });
 
-  it('leaves a window of a fixed height, which gives the room to its page, alone', () => {
+  it('leaves the room to a speech with more waiting below', () => {
     const { footer, node } = grown(900, 389);
     keepNoticeRoom(node, 389);
     expect(footer.style.marginTop).toBe('');
