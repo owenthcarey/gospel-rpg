@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Links within reach carry no stray line · 2026-12-23
+
+**Before:** On a desktop each "More actions at…" link in the list of what is within reach had a dark line beneath it. It was the shadow of an underline that is transparent until the link is pointed at. The links also began 3px in from the list's heading and its buttons.
+
+**After:** A link has no underline at all until it is pointed at, and begins at the list's edge.
+
+**Seen:** The list by the working landing, before and after. No other link in the windows opened had such a shadow.
+
+**Test:** `nearby-actions.spec.ts` reads the link's line before and after pointing at it, and its edge against the heading's. It fails with either old rule.
+
 ## Neighbors' words and drop-downs start on whole pixels · 2026-12-22
 
 **Before:** Text is moved onto whole pixels as it is drawn, but two kinds were passed over. The lines of a centered paragraph start each at its own fraction, so Leah's first words began at 145.5 and 363.75. A drop-down's choice cannot be measured, and its frame stood at 490.59. A Mac draws such letters whole; the Linux renderer that runs the tests smeared the drop-downs' letters across two pixels each.

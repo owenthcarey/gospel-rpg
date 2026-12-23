@@ -1411,13 +1411,13 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  text-decoration: underline;
-  text-decoration-color: transparent;
+  /* No line at all until it is pointed at: a transparent one still casts its words' shadow. */
+  text-decoration: none;
   text-underline-offset: 4px;
 }
 .text-button:hover {
   color: var(--accent-strong);
-  text-decoration-color: currentColor;
+  text-decoration: underline;
 }
 .welcome-card > .text-button {
   display: flex;

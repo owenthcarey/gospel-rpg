@@ -531,3 +531,31 @@ test('an opened story and a full list within reach share a middling window', asy
   await expect(listCue).toHaveText('More below ↓');
   await expect(listCue).toBeVisible();
 });
+
+/**
+ * The links to more actions wore a dark line beneath them: the shadow of an underline that is
+ * transparent until it is pointed at. They also began three pixels in from the list's edge.
+ */
+test('links to more actions carry no line until pointed at, and keep the list’s edge', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a finger does not point');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  const link = page.locator('.nearby-more-actions .text-button').first();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveCSS('text-decoration-line', 'none');
+  const edges = await page.evaluate(() => {
+    const words = document.createRange();
+    words.selectNodeContents(document.querySelector('.nearby-more-actions .text-button')!);
+    const heading = document.createRange();
+    heading.selectNodeContents(document.querySelector('.action-tray > .eyebrow')!);
+    return [words, heading].map((range) => range.getBoundingClientRect().left);
+  });
+  expect(Math.abs(edges[0]! - edges[1]!)).toBeLessThanOrEqual(1);
+  await link.hover();
+  await expect(link).toHaveCSS('text-decoration-line', 'underline');
+});

@@ -193,7 +193,7 @@
   width: 100%;
   min-height: 34px;
   justify-content: space-between;
-  padding: 5px 3px;
+  padding: 5px 0;
   color: var(--text-ink);
   line-height: 1.3334;
   text-align: left;
