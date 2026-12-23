@@ -14,6 +14,9 @@ import { WaterPresentation } from '../presentation/water';
 import { backdropTerrain, fbm } from '../presentation/ground';
 import { PausedCadence } from '../presentation/cadence';
 
+/** How far the view turns to either side as it drifts, in radians. */
+const SWAY = 0.035;
+
 /**
  * The welcome backdrop: dawn over the lake, built entirely from code. It requests no models,
  * saves nothing and is disposed when the first journey region opens.
@@ -23,7 +26,9 @@ export class TitleView {
   private camera: ArcRotateCamera;
   private stage: StageEnvironment;
   private water: WaterPresentation;
-  private boats: { root: TransformNode; homeX: number; homeZ: number }[] = [];
+  private boats: { root: TransformNode; homeX: number; homeZ: number; scale: number }[] = [];
+  private boxAt?: { left: number; right: number };
+  private boxRead = -Infinity;
   private time = 0;
   private last = 0;
   private reduced = false;
@@ -33,6 +38,8 @@ export class TitleView {
   constructor(
     private engine: Engine,
     quality: Settings['quality'] = 'high',
+    /** Where the welcome box stands, as the parts of the view's width at its left and right. */
+    private box?: () => { left: number; right: number } | undefined,
   ) {
     this.scene = new Scene(engine);
     this.scene.skipPointerMovePicking = true;
@@ -76,7 +83,7 @@ export class TitleView {
       [48, -6, 1],
       [88, 26, 0.8],
     ] as const)
-      this.boats.push({ root: this.sailBoat(x, z, s), homeX: x, homeZ: z });
+      this.boats.push({ root: this.sailBoat(x, z, s), homeX: x, homeZ: z, scale: s });
     this.stage.setView(new Vector3(40, 4, 0));
   }
   /** Low shore stones and reeds framing the lower left of the view. */
@@ -296,7 +303,7 @@ export class TitleView {
     const running = !this.paused && !this.reduced;
     if (running) this.time += dt;
     // A slow breathing drift keeps the view alive without drawing attention.
-    this.camera.alpha = Math.PI + Math.sin(this.time * 0.05) * 0.035;
+    this.camera.alpha = Math.PI + Math.sin(this.time * 0.05) * SWAY;
     this.camera.beta = 1.4 + Math.sin(this.time * 0.07) * 0.012;
     const drift = Math.sin(this.time * 0.08) * 1.5;
     // An upright tablet sees less to either side, and the near boat stood half out of its view. The
@@ -304,11 +311,30 @@ export class TitleView {
     const aspect = this.engine.getAspectRatio(this.camera);
     const reach = aspect < 0.6 ? Infinity : Math.tan(this.camera.fov / 2) * aspect * 0.76;
     const { target, radius } = this.camera;
-    this.boats.forEach(({ root: boat, homeX, homeZ }, i) => {
+    // The box is looked for twice a second, as it may grow or move. While a window stands in its
+    // place the boats keep theirs.
+    if (!this.boxAt || now - this.boxRead > 500) {
+      this.boxRead = now;
+      this.boxAt = this.box?.() ?? this.boxAt;
+    }
+    this.boats.forEach(({ root: boat, homeX, homeZ, scale }, i) => {
       // Keep the welcome composition intact even after a long idle session.
       boat.position.x = homeX + drift * (i ? -0.6 : 1);
       const side = (radius + homeX - target.x) * reach;
       boat.position.z = Math.min(Math.max(homeZ, target.z - side), target.z + side);
+      if (this.boxAt && aspect >= 0.6) {
+        // In a low window the box covers more of the lake and cut the near boat in half: each
+        // stands off its own side of it, or off the other where that side has no open water.
+        const span = (radius + boat.position.x - target.x) * Math.tan(this.camera.fov / 2) * aspect;
+        // Half its length, some water, and how far the view's sway carries it at that distance.
+        const clear = 3 * scale + (boat.position.x - target.x) * SWAY,
+          right = (2 * this.boxAt.right - 1) * span + clear,
+          left = (1 - 2 * this.boxAt.left) * span + clear;
+        // Open water enough to sail in, and not a sliver at the window's edge.
+        const room = 0.9 * span - 2.5 * scale;
+        if (i && left <= room) boat.position.z = Math.max(boat.position.z, target.z + left);
+        else if (right <= room) boat.position.z = Math.min(boat.position.z, target.z - right);
+      }
       boat.position.y = Math.sin(this.time * 0.9 + i) * 0.06;
       boat.rotation.z = Math.sin(this.time * 0.7 + i) * 0.025;
     });

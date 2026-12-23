@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title's boats sail clear of its box · 2026-12-23
+
+**Before:** The title's two boats kept one place on the lake whatever the window. At 1280×720 and 1024×768 the welcome box cut the near one in half and hid the far one, and in a low, wide window it hid both.
+
+**After:** The view asks where the box stands, and each boat keeps to open water on its own side of it. Where the box stands at the left, as at 960×640, both sail to its right. Upright tablets and phones are as they were.
+
+**Seen:** The title at 1280×720, 1440×900, 1920×1080, 2200×640, 1024×768 and 960×640: both boats whole and clear of the box in each.
+
+**Test:** `title-view.test.ts` measures both boats against the box at four of those sizes through 90 seconds of drift, and again once a window has taken the box's place. All four fail on the old view.
+
 ## Capernaum's shore is dressed past the village · 2026-12-23
 
 **Before:** Once the beach ran on past the village, its stones and reeds stopped at the last house, and the shore road, carried straight on, slanted across the sand at its far end.

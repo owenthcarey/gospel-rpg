@@ -203,7 +203,11 @@ export class GameRuntime {
     return this.titleLoad;
   }
   private async prepareTitle(): Promise<void> {
-    const title = new TitleView(this.engine, this.settings?.quality);
+    const title = new TitleView(this.engine, this.settings?.quality, () => {
+      const box = document.querySelector('.welcome-card')?.getBoundingClientRect();
+      const width = this.canvas.clientWidth;
+      return box?.width && width ? { left: box.left / width, right: box.right / width } : undefined;
+    });
     this.pendingTitle = title;
     try {
       // Apply preferences before compilation and retain choices made during loading.

@@ -22,7 +22,10 @@ afterEach(() => {
   }
 });
 
-function studio(size?: { width: number; height: number }) {
+function studio(
+  size?: { width: number; height: number },
+  box?: () => { left: number; right: number } | undefined,
+) {
   engine = size
     ? new NullEngine({
         renderWidth: size.width,
@@ -41,7 +44,7 @@ function studio(size?: { width: number; height: number }) {
   vi.spyOn(Scene.prototype, 'render').mockImplementation(() => {});
   vi.spyOn(StageEnvironment.prototype, 'tick').mockImplementation(() => {});
   vi.spyOn(WaterPresentation.prototype, 'tick').mockImplementation(() => {});
-  const view = new TitleView(engine);
+  const view = new TitleView(engine, 'high', box);
   view.applySettings({ ...DEFAULT_SETTINGS, quality: 'low' });
   const boats = view.scene.transformNodes.filter((node) => node.name === 'title-boat');
   expect(boats).toHaveLength(2);
@@ -190,6 +193,56 @@ describe('welcome scene', () => {
       expect(far).toBeLessThan(0.5 - edge);
     }
   });
+
+  it.each([
+    // The welcome box as it stands at each of these sizes, and the sides the boats have for sailing.
+    { width: 1280, height: 720, left: 416, right: 864, far: 'left' },
+    { width: 1024, height: 768, left: 288, right: 736, far: 'left' },
+    { width: 2200, height: 640, left: 876, right: 1324, far: 'left' },
+    { width: 960, height: 640, left: 58, right: 470, far: 'right' },
+  ])(
+    'sails both boats clear of the welcome box at $width by $height',
+    ({ width, height, left, right, far }) => {
+      const at = { left: left / width, right: right / width };
+      let standing: typeof at | undefined = at;
+      const { view, boats, frame } = studio({ width, height }, () => standing);
+      const camera = view.scene.activeCamera!;
+      const across = (boat: (typeof boats)[number]) => {
+        boat.computeWorldMatrix(true);
+        const matrix = camera.getViewMatrix(true).multiply(camera.getProjectionMatrix(true));
+        const xs = boat.getChildMeshes().flatMap((mesh) => {
+          mesh.computeWorldMatrix(true);
+          return mesh
+            .getBoundingInfo()
+            .boundingBox.vectorsWorld.map(
+              (corner) => (Vector3.TransformCoordinates(corner, matrix).x + 1) / 2,
+            );
+        });
+        return { from: Math.min(...xs), to: Math.max(...xs) };
+      };
+      const clear = () => {
+        const near = across(boats[0]!),
+          distant = across(boats[1]!);
+        expect(near.from).toBeGreaterThan(at.right);
+        expect(near.to).toBeLessThan(1);
+        if (far === 'left') {
+          expect(distant.to).toBeLessThan(at.left);
+          expect(distant.from).toBeGreaterThan(0);
+        } else {
+          expect(distant.from).toBeGreaterThan(at.right);
+          expect(distant.to < near.from || distant.from > near.to).toBe(true);
+        }
+      };
+      for (let k = 0; k < 900; k++) {
+        frame();
+        if (k % 30 === 0) clear();
+      }
+      // A window opened in the box's place leaves them where they are.
+      standing = undefined;
+      for (let k = 0; k < 20; k++) frame();
+      clear();
+    },
+  );
 
   it('holds the live pose while paused, hidden or reduced and resumes without catching up', () => {
     const { view, boats, frame, document } = studio();
