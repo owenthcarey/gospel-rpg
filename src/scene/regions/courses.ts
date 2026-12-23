@@ -178,7 +178,7 @@ export function clearance(a: Berth, b: Berth): number {
 /** How far an oar's blade reaches from the middle of its hull, held straight out to the side. */
 const OAR = { hand: 0.4, length: 3.65 };
 /**
- * How far aft an oar on one side (−1 or 1) must trail, in radians, to keep its blade out of the
+ * How far aft an oar on one side (-1 or 1) must trail, in radians, to keep its blade out of the
  * other hull: nothing with open water beside it, almost along the hull when they lie together.
  */
 export function oarTrail(own: Berth, other: Berth, side: number): number {
