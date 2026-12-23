@@ -2988,6 +2988,10 @@
     box-shadow: none;
     text-align: center;
   }
+  /* The note belongs to the speech above it, not to the answers it all but touched. */
+  :root #ui .conversation-context .content-note + .context-actions {
+    margin-top: 10px;
+  }
 }
 
 /* Gains rise beside the orbs, as classic experience drops do; only in the desktop frame. */

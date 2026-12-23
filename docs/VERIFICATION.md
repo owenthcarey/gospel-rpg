@@ -414,7 +414,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** The answers in a neighbor's window are pinned to its foot while the speech scrolls behind them, with a strip of parchment below to hide it. At the end of the speech, with the answers no longer pinned, the strip lay over whatever came next. After Miriam's talk at the familiar shore it hid the top half of "See the return visits", and it shaved the line under Joel's answer that says whose words these are. Neither stood clear of the answers above. The room a window keeps after a notice also showed a seam, where the page's parchment stopped and the window's began.
 
-**After:** What follows the answers is drawn over the strip and stands 12px or 14px clear of them. The notice's room is part of the page, so its parchment runs on to the foot.
+**After:** What follows the answers is drawn over the strip and stands 12px or 14px clear of them. On a desktop a note above the answers, such as Ruth's about the account still to come, has 10px beneath it where it had 4px. The notice's room is part of the page, so its parchment runs on to the foot.
 
 **Seen:** On the dev server at 1280 by 720 the button and the source line were whole and clear in both windows, where the code before showed them cut. The windows for the places and neighbors in every saved journey were drawn at five sizes: nothing directly after a set of answers was left under the strip. The kept room showed no seam at 820 by 1180, 768 by 1024 and 1280 by 720.
 

@@ -625,6 +625,17 @@ test('what follows a neighbor’s answers stands clear of them and over their co
       .evaluate((body) => (body.scrollTop = body.scrollHeight));
     await expect.poll(async () => (await next()).gap).toBeGreaterThanOrEqual(gap - 0.5);
   }
+  // Ruth's note about the account still to come does not touch the answer beneath it.
+  const save = await readFile('tests/fixtures/saves/v11-lane-amphora-crossing-high.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'ruth');
+  const note = page.locator('.conversation-context .content-note');
+  await expect(note).toContainText('Ruth will have more to say');
+  const room = await note.evaluate(
+    (line) =>
+      line.nextElementSibling!.getBoundingClientRect().top - line.getBoundingClientRect().bottom,
+  );
+  expect(room).toBeGreaterThanOrEqual(9.5);
 });
 
 /**
