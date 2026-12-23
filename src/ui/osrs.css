@@ -3712,6 +3712,25 @@
     --card-side: 12px;
   }
 }
+/* On a phone held wide the opened story ran a few pixels past its room, and its own button stood
+   half behind the pinned links with blank stone left under them. Drawn in a little, it is seen
+   whole. */
+@media (min-width: 700px) and (max-height: 420px) {
+  :root:not([data-text-size='large']) #ui .quest-card.objective-expanded {
+    padding-top: 8px;
+  }
+  :root:not([data-text-size='large']) #ui .quest-card.objective-expanded h1 {
+    margin-block: 4px;
+  }
+  :root:not([data-text-size='large']) #ui .quest-card.objective-expanded .current-objective {
+    margin-top: 4px;
+  }
+  :root:not([data-text-size='large']) #ui .quest-card.objective-expanded .quest-steps {
+    gap: 5px;
+    margin-top: 8px;
+    padding-block: 8px;
+  }
+}
 /* Over the frame whose edge it sits on, and whatever stands close beneath. */
 :root #ui .tray-more {
   z-index: 6;

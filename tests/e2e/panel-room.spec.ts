@@ -374,3 +374,19 @@ test('the frame’s inner line runs unbroken past the head of a page', async ({ 
   await body.evaluate((node) => node.scrollTo(0, 200));
   await expect.poll(shade).toBe('100% 12px');
 });
+
+/** An opened story ran 15px to 33px past its room there, its button half behind the pinned links. */
+test('an opened story is seen whole on a phone held wide', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a phone held wide');
+  await page.setViewportSize({ width: 844, height: 390 });
+  for (const name of ['v10-way-home-complete', 'v7-road-investigation', 'v11-landing-observed']) {
+    const save = JSON.parse(readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8'));
+    await ready(page, parseSave(save).state);
+    const card = page.locator('.quest-card');
+    await card.locator('.objective-toggle').click();
+    await expect(card).toHaveClass(/objective-expanded/);
+    const over = await card.evaluate((node) => node.scrollHeight - node.clientHeight);
+    expect(over, name).toBeLessThanOrEqual(1);
+    await expect(page.locator('.quest-more')).toBeHidden();
+  }
+});

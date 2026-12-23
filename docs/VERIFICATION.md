@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An opened story is seen whole on a phone held wide · 2026-12-23
+
+**Before:** At 844×390 the opened story card ran 15px to 33px past its room. Its own button stood half behind the pinned links, with blank stone beneath them.
+
+**After:** The card's gaps are drawn in there, and a story of three steps fits without scrolling.
+
+**Seen:** On the dev server, four stories of three steps at 844×390 and 915×412. The first errand has four steps and still scrolls 9px at 844×390, and at 667×375 every card scrolls as it did.
+
+**Test:** `panel-room.spec.ts` opens three of the stories, and fails on the styles before.
+
 ## Windows keep their paper whole, and no house covers a talk · 2026-12-23
 
 **Before:** The shade that marks more to read at the edge of a scrolling page was hidden, where there was no more, by covers of plain paper. On a phone they wiped the paper's grain and the frame's inner line from the head of the journal and of every conversation. A long speech could stop inside the empty head of a framed box, leaving a bare strip of Tamar's clues or Eliab's plan above the notice. A house stood across Joel and the traveler from the waist down on a phone. The empty message window's one line was drawn at 16px, off the pixel face's grid.
