@@ -2239,7 +2239,7 @@
 :root #ui .emote-title {
   margin: 0 0 6px;
   color: #ff981f;
-  font: 700 12px/1.4 var(--font-sans);
+  font: 700 12px/1.3334 var(--font-sans);
   text-align: center;
   text-shadow: 1px 1px 0 #000;
 }
@@ -3067,7 +3067,7 @@
 :root #ui .music-panel .music-now {
   margin: 0 0 4px;
   color: #ff981f;
-  font: 12px/1.4 var(--font-sans);
+  font: 12px/1.3334 var(--font-sans);
   text-align: center;
   text-shadow: 1px 1px 0 #000;
 }
@@ -3089,7 +3089,7 @@
 :root #ui .music-panel .music-count {
   margin: 4px 0 0;
   color: #ff981f;
-  font: 12px/1.4 var(--font-sans);
+  font: 12px/1.3334 var(--font-sans);
   text-align: center;
   text-shadow: 1px 1px 0 #000;
 }
@@ -3228,7 +3228,7 @@
   }
   :root #ui #overlay:has(.satchel-surface) .panel-header h2 {
     color: #ff981f;
-    font: 700 12px/1.4 var(--font-sans);
+    font: 700 12px/1.3334 var(--font-sans);
     text-align: center;
     text-shadow: 1px 1px 0 #000;
   }

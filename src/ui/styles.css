@@ -601,7 +601,7 @@ kbd {
 }
 .quest-intro {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--text-cream-2);
   margin-top: 10px;
 }
@@ -683,7 +683,7 @@ kbd {
 }
 .quest-reference {
   font:
-    italic 13px/1.4 var(--font-serif),
+    italic 13px/1.3334 var(--font-serif),
     serif;
   color: var(--text-cream-3);
   margin-top: 8px;
@@ -1126,7 +1126,7 @@ kbd {
   border-radius: 6px 999px 999px 6px;
   box-shadow: var(--shadow-hud);
   font:
-    500 18px/1.4 var(--font-serif),
+    500 18px/1.3334 var(--font-serif),
     serif;
   max-width: min(600px, 90vw);
   text-align: left;
@@ -1253,7 +1253,7 @@ kbd {
 }
 .welcome-copy {
   font:
-    400 18px/1.6 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   max-width: 380px;
   color: var(--text-cream-2);
@@ -1361,7 +1361,7 @@ kbd {
 }
 .welcome-note {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--text-cream-3);
   margin-top: 26px;
   padding-top: 14px;
@@ -1430,7 +1430,7 @@ kbd {
 }
 .storage-warning {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: #f2c996;
   margin-top: 12px;
 }
@@ -1545,7 +1545,7 @@ kbd {
 }
 .panel-lead {
   font:
-    400 18px/1.6 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   color: var(--fg-2);
   margin-bottom: 22px;
@@ -1555,7 +1555,7 @@ kbd {
   color: var(--fg);
 }
 .panel p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .journal-summary {
   display: flex;
@@ -1581,7 +1581,7 @@ kbd {
 }
 .journal-summary p {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--fg-2);
   margin-top: 4px;
 }
@@ -1619,7 +1619,7 @@ kbd {
 }
 .journal-entry p {
   font-size: 18px;
-  line-height: 1.65;
+  line-height: 1.5;
   color: var(--fg-2);
   margin-top: 6px;
   max-width: 660px;
@@ -1647,7 +1647,7 @@ kbd {
 }
 .content-note {
   font-size: 12px;
-  line-height: 1.65;
+  line-height: 1.5;
   padding: 16px 18px;
   background: rgba(232, 219, 189, 0.5);
   border-left: 2px solid var(--gold-500);
@@ -1880,7 +1880,7 @@ kbd {
   display: block;
   font-size: 12px;
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--fg-2);
   margin-top: 3px;
 }
@@ -2031,7 +2031,7 @@ kbd {
 .settings-note {
   font-size: 12px;
   color: var(--fg-2);
-  line-height: 1.6;
+  line-height: 1.5;
   margin-bottom: 12px;
 }
 .save-slot {
@@ -2070,7 +2070,7 @@ kbd {
   color: var(--fg-2);
   display: block;
   margin-top: 2px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 /* A slot's date and time wrap together, never "Dec 11," above "5:42 PM". */
 .save-slot .slot-time {
@@ -2266,7 +2266,7 @@ kbd {
 }
 .dialogue-text {
   font:
-    400 18px/1.6 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   margin: 16px 0;
   color: var(--fg);
@@ -2400,7 +2400,7 @@ kbd {
 }
 #loading-message {
   font:
-    italic 17px/1.6 var(--font-serif),
+    italic 17px/1.5 var(--font-serif),
     serif;
   color: var(--text-cream-2);
   max-width: 460px;
@@ -2449,7 +2449,7 @@ kbd {
 }
 .loading-error p {
   font:
-    18px/1.6 var(--font-serif),
+    18px/1.5 var(--font-serif),
     serif;
   color: var(--text-cream-2);
   margin-bottom: 25px;
@@ -2567,7 +2567,7 @@ kbd {
 .soundtrack-note p {
   margin: 0.4rem 0;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--fg-2);
 }
 .soundtrack-note small {
@@ -2610,7 +2610,7 @@ kbd {
 .exploration-intro {
   color: var(--fg-2);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 14px 0;
 }
 .memory-progress {
@@ -2642,7 +2642,7 @@ kbd {
 }
 .village-summary > p {
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--fg-2);
   margin: 14px 0;
 }

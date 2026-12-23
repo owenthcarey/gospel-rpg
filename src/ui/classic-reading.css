@@ -22,7 +22,7 @@
     inset 1px 1px #9b8053,
     inset -1px -1px #291d10;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
   text-shadow: 1px 1px #1b130b;
 }
 /* Where the row has room, its tabs share it evenly, as a classic tab strip does. A tab no
@@ -72,7 +72,7 @@
   margin: 10px 0 15px;
 }
 :root .journey-overview .overview-intro h3 {
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
   margin: 5px 0;
 }
 :root .journey-overview .overview-intro p:not(.eyebrow) {
@@ -89,7 +89,7 @@
 :root .panel-body p.guide-lead,
 :root .directory-entry-copy > p {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 /* A window's own plain paragraphs, and those of the way home and Ruth's pouch, read at the body
    size unless a rule of their own says otherwise: without one they fell to the page's 16px,
@@ -121,7 +121,7 @@
 :root .crossing-evidence p,
 :root .crossing-hints summary {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 :root .journey-overview > section > h3 {
   margin: 17px 0 9px;
@@ -167,7 +167,7 @@
 :root .opportunity .quest-row-heading h3 {
   margin: 4px 0 0;
   color: var(--text-ink);
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
 }
 :root .current-opportunity .quest-row-heading h3 {
   font-size: 18px;
@@ -175,7 +175,7 @@
 :root .opportunity .quest-row-heading .eyebrow {
   margin: 0;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
   color: var(--text-ink);
 }
 :root .quest-state {
@@ -186,7 +186,7 @@
   color: #ffb69b;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3334;
   white-space: nowrap;
 }
 :root [data-story-status='in-progress'] .quest-state {
@@ -196,12 +196,12 @@
   margin: 0;
   color: var(--text-ink);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 :root .opportunity .quest-row-description .opportunity-place {
   margin-top: 6px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 :root .opportunity .opportunity-place .icon {
   width: 16px;
@@ -253,12 +253,12 @@
   margin: 0 0 5px;
   color: #f0d79a;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .story-register h3 {
   margin: 0;
   color: #cbbfa4;
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
 }
 :root .story-register .status-pill {
   display: inline-flex;
@@ -270,7 +270,7 @@
   border: 1px solid #8d7049;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3334;
   letter-spacing: 0.03em;
   box-shadow: none;
 }

@@ -4,6 +4,10 @@
 .galilee-work .panel-lead {
   max-width: 65ch;
 }
+/* An inspection's heading stands a little clear of the words it heads. */
+.panel :is(.galilee-work, .harbor-inspection) > .eyebrow + .panel-lead {
+  margin-top: 6px;
+}
 .channel-plan {
   margin: 1.1rem 0;
   padding: 1rem;
@@ -110,7 +114,7 @@
   background: #e3e6d0;
   color: #22301f;
   border-radius: 0 var(--radius) var(--radius) 0;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .work-hints {
   margin: 1rem 0;
@@ -124,7 +128,7 @@
   padding: 0.3rem;
 }
 .work-hints p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .rest-plan {
   padding: 1rem;

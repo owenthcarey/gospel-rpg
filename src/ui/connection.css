@@ -86,7 +86,7 @@
 }
 .home-encounter {
   color: var(--fg);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 .home-encounter .caption-source {
   color: var(--fg-2);
@@ -171,7 +171,7 @@
 }
 .welcome-recap p {
   margin: 0.3rem 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .welcome-recap summary {
   cursor: pointer;

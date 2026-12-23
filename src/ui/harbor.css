@@ -32,7 +32,7 @@
   fill: #2f3f1e;
 }
 .harbor-plan figcaption {
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 0.6rem;
   font-size: 0.9rem;
 }
@@ -46,7 +46,7 @@
 .harbor-test-result {
   border-left: 3px solid #bcac69;
   padding: 0.7rem 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .work-panel .harbor-plan {
   margin: 0.6rem 0;

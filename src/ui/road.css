@@ -20,7 +20,7 @@
   margin: 1rem 0;
   padding: 0.85rem 1rem;
   border-left: 3px solid var(--gold-500);
-  line-height: 1.65;
+  line-height: 1.5;
   font-family: var(--font-serif);
   font-size: 1.05em;
 }
@@ -110,7 +110,7 @@
   border-left: 3px solid var(--gold-500);
   padding: 0.8rem 1rem;
   background: rgba(255, 252, 243, 0.6);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 .panel .company-overview > h3 + p {
   margin-top: 6px;
@@ -155,7 +155,7 @@
   margin: 0.5rem 0;
 }
 .journey-destinations p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .journey-destinations button {
   white-space: normal;

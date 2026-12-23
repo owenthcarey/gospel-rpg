@@ -19,7 +19,7 @@
   margin: 10px 0;
 }
 .campaign-stories p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 /* A box of its own, so the words under it keep their distance from its edge. */
 .campaign-stories .status-pill,
@@ -42,7 +42,7 @@
 .context-note {
   border-top: 1px solid var(--line);
   padding-top: 16px;
-  line-height: 1.7;
+  line-height: 1.5;
   color: var(--fg-2);
 }
 .held-notice {
@@ -66,7 +66,7 @@
 }
 .scene-description {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 12px;
 }
 .scene-description summary {
@@ -74,7 +74,7 @@
   padding: 8px 0;
 }
 .transcript-beat {
-  line-height: 1.7;
+  line-height: 1.5;
 }
 .transcript-beat blockquote {
   margin: 18px 0;
@@ -88,11 +88,11 @@
 [data-text-size='large'] .dialogue-text,
 [data-text-size='large'] .scene-narration {
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scene-scripture {
   font-size: 24px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scene-controls {
   max-height: 78dvh;
@@ -119,11 +119,11 @@
 [data-text-size='large'] .scene-caption > .scene-narration,
 [data-text-size='large'] .dialogue-text {
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scripture-caption > .scene-scripture {
   font-size: 24px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 /* The story's own button keeps a space from the line above it, as the card's lines do. Open, the
    steps above it bring their own. */

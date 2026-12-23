@@ -729,3 +729,81 @@ for (const [save, story, page_] of [
     });
     expect(Math.min(...gaps), `room between the rows: ${gaps}`).toBeGreaterThanOrEqual(3);
   });
+
+/**
+ * Words of several lines were set 18.6 or 30.6px apart, so a screen drew one line 18 below the
+ * last and the next one 19, and a story's own narration stood further apart than any speech.
+ */
+const unevenLines = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#ui *')].flatMap((node) => {
+      if (!node.getClientRects().length || getComputedStyle(node).display.startsWith('inline'))
+        return [];
+      const words = [...node.childNodes].filter((n) => n.nodeType === 3 && n.textContent?.trim());
+      const tops = words.flatMap((text) => {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return [...range.getClientRects()].filter((box) => box.width > 1).map((box) => box.top);
+      });
+      const height = parseFloat(getComputedStyle(node).lineHeight);
+      const lines = new Set(tops.map((top) => Math.round(top / height))).size;
+      return lines > 1 && Math.abs(height - Math.round(height)) > 0.02
+        ? [`${node.tagName}.${node.className} ${height}px`]
+        : [];
+    }),
+  );
+
+test('words of several lines are set a whole number of pixels apart', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const load = async (name: string) => {
+    const save = readFileSync(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await settled(page);
+  };
+  const even = async (where: string) => {
+    for (const size of ['standard', 'large']) {
+      await page.evaluate((value) => (document.documentElement.dataset.textSize = value), size);
+      await page
+        .locator('#overlay details')
+        .evaluateAll((folds) =>
+          folds.forEach((fold) => ((fold as HTMLDetailsElement).open = true)),
+        );
+      expect.soft(await unevenLines(page), `${where}, ${size} text`).toEqual([]);
+    }
+    await page.evaluate(() => (document.documentElement.dataset.textSize = 'standard'));
+  };
+  await load('v11-landing-observed');
+  await even('the world');
+  await page
+    .locator('[data-action="navigate"][data-value="harbor-plank"]')
+    .first()
+    .evaluate((button: HTMLElement) => button.click());
+  await expect(page.locator('.work-panel')).toBeVisible();
+  await even('a piece of work');
+  await page.locator('[data-action="work-inspect"]').first().click();
+  await expect(page.locator('.harbor-inspection')).toBeVisible();
+  await even('its inspection');
+
+  await load('v8-living-galilee-complete');
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await even('the journal');
+  for (const category of ['stories', 'people', 'places', 'memories']) {
+    await page
+      .locator(`.journal-categories [data-action="journal-category"][data-value="${category}"]`)
+      .click();
+    await even(category);
+  }
+  await page.locator('#overlay [data-action="recap"]').click();
+  await even('the recap');
+  await page.keyboard.press('Escape');
+  for (const place of ['inventory', 'map', 'settings']) {
+    await page.locator(`.toolbar [data-action="${place}"]`).click();
+    await expect(page.locator('#overlay > .panel')).toBeVisible();
+    await even(place);
+    if (place !== 'settings') await page.keyboard.press('Escape');
+  }
+  await page.locator('#overlay [data-action="help"]').click();
+  await expect(page.locator('.controls-list')).toBeVisible();
+  await even('the controls');
+});

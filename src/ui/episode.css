@@ -2,7 +2,7 @@
 .current-objective {
   color: var(--gold);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
   margin: 14px 0 0;
 }
 :root .quest-card h1 {
@@ -21,7 +21,7 @@
 }
 :root .quest-steps li {
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
 }
 :root .quest-track {
   min-height: 44px;
@@ -51,7 +51,7 @@
 }
 .episode-summary > p {
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 18px;
 }
 .episode-objectives {
@@ -67,7 +67,7 @@
   align-items: flex-start;
   gap: 9px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .episode-objectives .icon {
   width: 16px;
@@ -105,7 +105,7 @@
 }
 .saved-reflection p {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
   margin: 12px 0 0;
 }
 .carried-object {
@@ -118,7 +118,7 @@
 }
 .carried-object p {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 12px 0;
 }
 .scene-mode .quest-card,
@@ -255,7 +255,7 @@
   letter-spacing: 0.01em;
   color: var(--fg-2);
   margin: 0 0 8px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 .caption-source .icon {
   width: 16px;
@@ -266,7 +266,7 @@
 /* Original narration: quieter sans, clearly not scripture. */
 .scene-caption > p:last-child {
   font:
-    400 18px/1.6 var(--font-sans),
+    400 18px/1.5 var(--font-sans),
     sans-serif;
   color: var(--fg-2);
   margin: 0;
@@ -291,7 +291,7 @@
 }
 .scripture-caption > p:last-child {
   font:
-    400 18px/1.55 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   color: #283823;
 }
@@ -325,7 +325,7 @@
 .scene-observation p {
   padding: 0 14px 12px;
   font:
-    italic 16px/1.6 var(--font-serif),
+    italic 16px/1.5 var(--font-serif),
     serif;
   color: var(--fg-2);
 }
@@ -386,7 +386,7 @@
 }
 .transcript-beat p:not(.caption-source) {
   font:
-    400 18px/1.65 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   margin: 0 0 16px;
 }
@@ -418,7 +418,7 @@
 }
 .summary-account p {
   font:
-    400 18px/1.65 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   margin-bottom: 14px;
 }
@@ -474,18 +474,18 @@
 }
 :root .dialogue-text {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 :root .panel-body .panel-lead {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 :root .map-destinations button {
   min-height: 50px;
 }
 :root .map-destinations button small {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .map-destinations button span {
   font-size: 12px;
@@ -551,7 +551,7 @@
   :root .current-objective {
     font-size: 16px;
     margin-top: 7px;
-    line-height: 1.4;
+    line-height: 1.3334;
   }
   :root .quest-track {
     padding: 7px 0 0;
@@ -628,7 +628,7 @@
   }
   :root .dialogue-text {
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   :root .dialogue-main h2 {
     font-size: 27px;
@@ -638,7 +638,7 @@
   }
   :root .dialogue-choices button {
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
     min-height: 48px;
   }
   :root .dialogue-source {
@@ -729,7 +729,7 @@
   }
   .scene-caption > p:last-child {
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   .scripture-caption > p:last-child {
     font-size: 18px;

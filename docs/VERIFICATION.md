@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Lines of words stand an even distance apart · 2026-12-22
+
+**Before:** The interface set its lines at 1.35 to 1.75 times their size, which for 12px letters is 16.8, 18.6 or 19.2px. A screen cannot draw a fifth of a pixel, so one line stood 18 below the last and the next 19, on the title's own welcome as in every window. A story's narration in an inspection stood 30.6px apart, wider than any speech, with its heading tight against it.
+
+**After:** Those lines are set at one and a half or one and a third, which come out whole at every size the pixel face is used at. An inspection's narration is 27px apart and its heading stands 6px clear.
+
+**Seen:** The welcome, the journal's five pages, Settings and the controls at 1100×800, beside the same pages of the build before.
+
+**Test:** `type-sizes.spec.ts` opens the world, a piece of work and its inspection, the journal's pages, the recap, the satchel, the map, Settings and the controls in both text sizes, and finds no words of several lines a fraction of a pixel apart. On the earlier build it lists 18.6, 31.5, 16.8, 29.7 and others.
+
 ## A piece of work shows what can be done first · 2026-12-22
 
 **Before:** On a phone the crossing plank's panel was filled by the landing's plan, its three actions lay out of sight beneath it and nothing said so. On a small phone held wide, 568×320, the panel showed its title and its two footer buttons with nothing between them. A closed fold had twice the room below its name that it had above. In Eliab's speech window the plan, drawn at one and a half, always lost its last row: 163px of it at 1280×720.

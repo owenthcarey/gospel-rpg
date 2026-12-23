@@ -95,7 +95,7 @@
 }
 :root .conversation-overlay .dialogue-text {
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--fg);
   margin: 14px 0;
 }

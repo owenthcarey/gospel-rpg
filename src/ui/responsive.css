@@ -80,7 +80,7 @@
   }
   :root .dialogue-text {
     font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.5;
     margin: 12px 0;
   }
   :root .time-of-day {
@@ -204,7 +204,7 @@
   }
   :root .village-shortcut small {
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 1.3334;
   }
   :root .village-shortcut > .icon:last-child {
     display: none;
@@ -531,7 +531,7 @@
   }
   :root .dialogue-text {
     font-size: 17px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   :root .dialogue-choices button {
     padding: 12px 10px;
