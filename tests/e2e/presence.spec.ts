@@ -617,3 +617,40 @@ test('a story’s lone answer keeps no blank number column', async ({ page }) =>
   });
   expect(inset).toBeLessThanOrEqual(2);
 });
+
+/**
+ * In the villagers' own dialogue the close button stood second from the corner, and each press of
+ * Pause motion slid it aside, its other answer being longer.
+ */
+test('a villager’s dialogue keeps its close button in the corner through Pause motion', async ({
+  page,
+}) => {
+  await ready(page, newGame());
+  await visit(page, 'simon');
+  const header = page.locator('.dialogue-main header');
+  const motion = header.locator('.conversation-motion');
+  const close = header.locator('.icon-button');
+  await expect(motion).toHaveText('Pause motion');
+  const places = async () => {
+    const [head, button, corner] = await Promise.all(
+      [header, motion, close].map(async (node) => (await node.boundingBox())!),
+    );
+    return { head: head!, button: button!, corner: corner! };
+  };
+  const before = await places();
+  expect(before.corner.x + before.corner.width).toBeCloseTo(before.head.x + before.head.width, 0);
+  expect(before.button.x + before.button.width).toBeLessThanOrEqual(before.corner.x);
+  // The label stands in the middle of its button, not at the top of the room kept for it.
+  const label = await motion.evaluate((node) => {
+    const text = document.createRange();
+    text.selectNodeContents(node);
+    const [a, b] = [text.getBoundingClientRect(), node.getBoundingClientRect()];
+    return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2);
+  });
+  expect(label).toBeLessThan(2);
+  await motion.click();
+  await expect(motion).toHaveText('Resume motion');
+  const after = await places();
+  expect(after.corner.x).toBeCloseTo(before.corner.x, 1);
+  expect(after.button.width).toBeCloseTo(before.button.width, 0);
+});

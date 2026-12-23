@@ -2683,6 +2683,23 @@
     > button:first-of-type {
     margin-left: auto;
   }
+  /* In talk the motion button comes before it, and brings it along to the corner. */
+  :root:not([data-text-size='large'])
+    #ui
+    .conversation-overlay
+    .dialogue-main
+    header:has(> .conversation-motion)
+    > button:first-of-type {
+    margin-left: 0;
+  }
+  :root:not([data-text-size='large'])
+    #ui
+    .conversation-overlay
+    .dialogue-main
+    header
+    > .conversation-motion {
+    margin-left: auto;
+  }
   :root #ui :is(.conversation-overlay, .dialogue-overlay) .dialogue-main header > div:first-child {
     flex: 1 1 auto;
     text-align: center;

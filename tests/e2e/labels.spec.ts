@@ -345,3 +345,55 @@ test('a name is set at its own person’s feet, not over the traveler behind the
     })
     .toEqual({ overlapping: true, beneath: true });
 });
+
+/**
+ * A pointer left where it chose a walk had names pass beneath it, each counted as pointed at,
+ * and so placed first and out from under it. It then lost its place and stepped back, and so on:
+ * the names about it changed places every other frame for a second at a time.
+ */
+test('names passing under a resting pointer do not leap to and fro', async ({ page }) => {
+  const saved = 'tests/fixtures/saves/v11-lane-amphora-crossing-high.json';
+  await ready(page, parseSave(JSON.parse(readFileSync(saved, 'utf8'))).state);
+  await dismiss(page);
+  await settled(page);
+  await page.evaluate(() => {
+    const names = new Map<
+      Element,
+      { x: number; y: number; way: number; at: number; run: number }
+    >();
+    const watch = (at: number) => {
+      for (const name of document.querySelectorAll<HTMLElement>('.world-label')) {
+        const { left, y, width } = name.getBoundingClientRect();
+        const x = left + width / 2;
+        const last = names.get(name);
+        if (!width) {
+          names.delete(name);
+          continue;
+        }
+        // Up or down where it stands: a name the camera sweeps across the page goes sideways too.
+        const hop = last && Math.abs(y - last.y) > 12 && Math.abs(x - last.x) < 6;
+        const way = hop ? Math.sign(y - last.y) : 0;
+        if (!way) names.set(name, { ...(last ?? { way: 0, at: 0, run: 0 }), x, y });
+        else {
+          // How many times running it has turned back, within a quarter second each.
+          const turned = way === -last!.way ? 1 : 0;
+          const run = at - last!.at < 250 ? last!.run + turned : 0;
+          names.set(name, { x, y, way, at, run });
+          const most = Number(document.body.dataset.leaps ?? 0);
+          if (run > most) document.body.dataset.leaps = String(run);
+        }
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  for (const id of ['ruth', 'amos']) {
+    await page.locator('.toolbar [data-action="map"]').click();
+    await page.locator(`.map-destinations [data-value="${id}"]`).click();
+    await expect(page.locator('.conversation-context')).toBeVisible({ timeout: 40_000 });
+    // Closed by key, so the pointer still rests where it chose the walk.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.conversation-context')).toHaveCount(0);
+  }
+  expect(Number(await page.evaluate(() => document.body.dataset.leaps ?? 0))).toBeLessThan(4);
+});

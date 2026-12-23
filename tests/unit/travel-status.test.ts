@@ -79,6 +79,16 @@ function studio(plan?: RoutePlan) {
   return { ui, frame, fixture, resume, cancel, travel, guidance, minimap, dom, canvas, nearby };
 }
 
+/** Frames keep coming for a while, as they do in play. */
+function stand(frame: () => void, milliseconds: number) {
+  const now = performance.now();
+  const clock = vi.spyOn(performance, 'now');
+  for (let t = 0; t <= milliseconds; t += 45) {
+    clock.mockReturnValue(now + t);
+    frame();
+  }
+  clock.mockRestore();
+}
 const savedRoute = () => {
   const state = newGame();
   state.connection.route = { target: 'olive' };
@@ -193,11 +203,28 @@ describe('active walk status', () => {
     // A leading article falls to lowercase mid-sentence.
     frame({ x: -7, z: -5 }, 'landing');
     expect(guidance.textContent).toMatch(/^(.* · )?Approaching the landing$/);
-    frame();
+    stand(frame, 270);
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
+  });
+
+  it('never offers to resume a route in the moments before its walk begins and after it ends', () => {
+    const { frame, travel, resume, guidance } = studio(savedRoute());
+    // Chosen on the map, the route is saved a few frames before the traveler sets off.
+    stand(frame, 90);
+    expect(travel.hidden).toBe(true);
+    frame({ x: -7, z: -5 }, 'olive');
+    expect(guidance.textContent).toBe('Approaching Olive grove');
+    // They arrive a few frames before the route is put away.
+    stand(frame, 90);
+    expect(guidance.textContent).toBe('Approaching Olive grove');
+    expect(resume.hidden).toBe(true);
+    // A route left standing is offered soon enough.
+    stand(frame, 270);
+    expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
+    expect(resume.hidden).toBe(false);
   });
 
   it('keeps a saved destination resumable during an anonymous walk and after its interruption', () => {
@@ -218,7 +245,7 @@ describe('active walk status', () => {
   it('preserves an unavailable saved route and its disabled Resume control', () => {
     const plan = { ...savedRoute(), available: false, message: 'There is no open route.' };
     const { frame, travel, resume, guidance } = studio(plan);
-    frame();
+    stand(frame, 270);
     expect(travel.hidden).toBe(false);
     expect(guidance.textContent).toBe('Olive grove · There is no open route.');
     expect(resume.hidden).toBe(false);

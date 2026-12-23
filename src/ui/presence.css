@@ -69,6 +69,13 @@
   min-width: 36px;
   min-height: 36px;
 }
+/* The close button keeps the window's top-right corner, as every window's does. On the smallest
+   phones the motion button goes to a row of its own, and leaves the corner to it already. */
+@media (min-width: 360px) {
+  .conversation-overlay .dialogue-main header .icon-button {
+    order: 1;
+  }
+}
 :root .conversation-motion {
   margin: 0;
   font-size: 12px;
@@ -80,6 +87,18 @@
   padding: 4px 12px;
   border: 1px solid var(--btn-line);
   border-radius: 999px;
+}
+/* Its longer answer's width is kept for it, so a press never slides the close button aside. */
+:root .conversation-motion {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+:root .conversation-motion::after {
+  height: 0;
+  overflow: hidden;
+  content: 'Resume motion';
+  visibility: hidden;
 }
 :root .conversation-motion[aria-pressed='true'] {
   background: var(--moss);

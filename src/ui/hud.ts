@@ -27,6 +27,26 @@ export function labelExpanded(s: LabelState): boolean {
     s.distance <= LABEL_NEAR[s.kind]
   );
 }
+/**
+ * The name a mouse was moved onto. A name that slides beneath a resting mouse, or stands where a
+ * finger last tapped, is not pointed at. Placed first for lying there, it would step out from
+ * under the pointer, lose its place for having gone, step back, and so on every other frame.
+ */
+export class PointedName {
+  private node?: Element;
+  move(event: { pointerType: string; target: EventTarget | null }): void {
+    const target = event.target as Partial<Element> | null;
+    this.node =
+      event.pointerType === 'touch' ? undefined : (target?.closest?.('.world-label') ?? undefined);
+  }
+  /** Whether this name is still the one pointed at. Once it has moved away, only the mouse finds it again. */
+  is(node: Pick<Element, 'matches'>): boolean {
+    if (node !== this.node) return false;
+    if (node.matches(':hover')) return true;
+    this.node = undefined;
+    return false;
+  }
+}
 /** Placement priority: interaction first, then guidance, then proximity. */
 export function labelPriority(s: LabelState): number {
   if (s.hovered || s.focused) return 5;

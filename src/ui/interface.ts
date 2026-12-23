@@ -108,6 +108,7 @@ import { logoLockup } from './logo';
 import { itemArtwork, placeArt } from './item-art';
 import {
   HintFade,
+  PointedName,
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
@@ -250,6 +251,8 @@ export function storyStarts(state: GameState): Set<string> {
 
 /** The opened story card's share of the height that it and a full list within reach both want. */
 const OPENED_SHARE = 0.55;
+/** Milliseconds a chosen route stands with nobody walking it before the status offers it. */
+const ROUTE_LEFT = 200;
 
 /**
  * A save slot names the furthest chapter it completed, or the Gospel scene it was paused in.
@@ -407,6 +410,7 @@ export class Interface {
   private lastSceneKey = '';
   private focusBefore?: HTMLElement;
   private labelNodes = new Map<string, HTMLElement>();
+  private pointed = new PointedName();
   private active = false;
   private currentState?: GameState;
   private travelPlan?: RoutePlan;
@@ -840,6 +844,7 @@ export class Interface {
     root.addEventListener('pointerdown', this.onPointer);
     document.addEventListener('pointerdown', this.onWorldPress, true);
     document.addEventListener('focusin', this.onWorldFocus);
+    root.addEventListener('pointermove', this.onPointed);
     root.addEventListener('pointerover', this.onInterfaceHover);
     root.addEventListener('pointerleave', this.onInterfaceHover);
     window.addEventListener('keydown', this.onKey);
@@ -1064,6 +1069,8 @@ export class Interface {
     this.noteInteraction();
     this.placeNotice(true);
   }
+  /** When a chosen route was first seen standing with nobody walking it. */
+  private routeLeft?: number;
   private renderTravelStatus(destination?: string): void {
     const travel = this.root.querySelector<HTMLElement>('#travel-status')!;
     const selected =
@@ -1072,6 +1079,14 @@ export class Interface {
       allInteractables.find((p) => p.id === destination);
     const plan = this.travelPlan;
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
+    // A route is chosen a few frames before its walk begins and outlasts it by a few more. Said
+    // at once, "Resume route" flashed up at the start of every walk chosen on the map.
+    if (!plan || selected || walking || this.worldPaused || this.graphicsPaused)
+      this.routeLeft = undefined;
+    else {
+      this.routeLeft ??= performance.now();
+      if (performance.now() - this.routeLeft < ROUTE_LEFT) return;
+    }
     const cancel = travel.querySelector<HTMLButtonElement>('[data-action="cancel-navigation"]')!;
     // The control also clears a saved route; on land, with only that route left to cancel, say so.
     const cancelText =
@@ -1157,7 +1172,7 @@ export class Interface {
         nearest: id === nearest,
         target: node.classList.contains('quest-target'),
         selected: id === destination,
-        hovered: node.matches(':hover'),
+        hovered: this.pointed.is(node),
         // A label whose Choose Option menu is open keeps its focus allowance until focus returns.
         focused: node === focused || node.hasAttribute('data-menu-open'),
       };
@@ -1961,6 +1976,7 @@ export class Interface {
     menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   /** Classic interface controls describe themselves in the corner, as world actions do. */
+  private onPointed = (e: PointerEvent): void => this.pointed.move(e);
   private onInterfaceHover = (e: PointerEvent): void => {
     const hint = this.interfaceHint;
     if (!hint) return;
@@ -3918,6 +3934,7 @@ export class Interface {
     document.removeEventListener('pointerdown', this.onWorldPress, true);
     document.removeEventListener('focusin', this.onWorldFocus);
     this.interfaceHint.remove();
+    this.root.removeEventListener('pointermove', this.onPointed);
     this.root.removeEventListener('pointerover', this.onInterfaceHover);
     this.root.removeEventListener('pointerleave', this.onInterfaceHover);
     window.removeEventListener('keydown', this.onKey);

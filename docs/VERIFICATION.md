@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Names, a walk's status and the close button hold still · 2026-12-23
+
+**Before:** Three things in the interface moved that should not have. A name passing beneath a pointer at rest, or where a finger last tapped, counted as pointed at, so it was placed first and out from under the pointer; it then lost its place, stepped back, and began again, and the names around it changed places every other frame. Each walk chosen on the map opened with a flash of "Resume route" and "Cancel route" for about a twentieth of a second. In a villager's dialogue the close button stood second from the corner, and each press of Pause motion slid it 9 px.
+
+**After:** Only a mouse that is moved onto a name points at it, and once the name has gone from under it the mouse has to find it again. A saved route is offered for resuming only when it has stood for a fifth of a second with nobody walking it. The close button has the dialogue's top-right corner, with Pause motion beside it, and the motion button is as wide as the longer of its two answers.
+
+**Seen:** On the dev server, walking from the lanes' passage to Ruth and on to Amos, one name turned back 15 or 16 times running on a phone and 6 on a desktop; with the change no name turned back as many as four times, in three runs on each. Walks chosen on the map open on "Approaching Miriam". With each of six villagers' names, in eleven window sizes at both text sizes, neither button covers the name or the other button, and the close button did not move when Pause motion was pressed.
+
+**Test:** `interface-hud.test.ts` covers what counts as pointing and `travel-status.test.ts` the moments before and after a walk. `labels.spec.ts` counts the leaps on that walk and `presence.spec.ts` finds the close button in its corner before and after Pause motion. The browser tests and the walk's test fail on the code before.
+
 ## Nobody at work is spun to the front by other people's news · 2026-12-23
 
 **Before:** Every action in a story, wherever it was taken, set each neighbor at a daily task facing their work in a single frame. Speaking to Ruth in the lanes spun her more than half a radian at once, and the water carrier far across the lane with her.

@@ -10,6 +10,7 @@ import {
   labelPlacementPriority,
   labelPriority,
   noticeTime,
+  PointedName,
   SHARED_SPOT,
   sharesSpot,
   toastKind,
@@ -42,6 +43,32 @@ const label = (over: Partial<LabelState> = {}): LabelState => ({
 });
 
 describe('world label hierarchy', () => {
+  it('points at a name the mouse was moved onto, not at one that slid beneath it', () => {
+    const over = { hovered: false };
+    const name = {
+      closest: (selector: string) => (selector === '.world-label' ? name : null),
+      matches: () => over.hovered,
+    } as unknown as Element;
+    const pointed = new PointedName();
+    // The name passes under a mouse at rest.
+    over.hovered = true;
+    expect(pointed.is(name)).toBe(false);
+    // The mouse is moved onto it.
+    pointed.move({ pointerType: 'mouse', target: name });
+    expect(pointed.is(name)).toBe(true);
+    // It is carried off, and back beneath the resting mouse: it has to be found again.
+    over.hovered = false;
+    expect(pointed.is(name)).toBe(false);
+    over.hovered = true;
+    expect(pointed.is(name)).toBe(false);
+    pointed.move({ pointerType: 'mouse', target: name });
+    expect(pointed.is(name)).toBe(true);
+    // The mouse goes on over the world, and a finger points at nothing by lifting off it.
+    pointed.move({ pointerType: 'mouse', target: { closest: () => null } as unknown as Element });
+    expect(pointed.is(name)).toBe(false);
+    pointed.move({ pointerType: 'touch', target: name });
+    expect(pointed.is(name)).toBe(false);
+  });
   it('shows distant people and places as markers only', () => {
     expect(labelExpanded(label())).toBe(false);
     expect(labelExpanded(label({ kind: 'place', distance: LABEL_NEAR.person }))).toBe(false);

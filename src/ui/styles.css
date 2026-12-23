@@ -777,7 +777,6 @@ kbd {
   display: none;
 }
 .world-label.expanded .label-name,
-.world-label:hover .label-name,
 .world-label:focus-visible .label-name {
   display: inline-flex;
   animation: label-open var(--dur) var(--ease-out) both;
