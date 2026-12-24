@@ -2435,6 +2435,13 @@
     grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   }
 }
+/* In a low window the panel reaches the foot, where it lay over the hint bar's help button. The
+   bar and what is within reach stand centered in the room left beside it. */
+@media (min-width: 700px) and (max-width: 900px) and (min-height: 421px) and (max-height: 500px) {
+  :root #ui:has(#emote-panel:not([hidden])) .bottom-center {
+    left: calc((100vw - 244px) / 2);
+  }
+}
 /* A phone held wide is too short for five rows of three: the last gestures lay under the
    panel's foot, a scroll away. There the gestures stand four to a row, and five on the
    shortest screens, so all fourteen are in sight at once. */

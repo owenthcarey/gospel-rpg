@@ -685,3 +685,37 @@ test('a notice that the growing foot lifts into the Emotes panel stands at its f
     )
     .toEqual({ shown: true, taken: true, across: false });
 });
+
+/**
+ * A laptop's window at twice its size is wide enough for the desktop's foot bar and low enough
+ * for the panel to reach it, and the panel lay over the bar's help button.
+ */
+test('in a low window the foot bar stands clear beside the Emotes panel', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, importSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  const panel = page.locator('#emote-panel');
+  for (const [width, height] of [
+    [700, 421],
+    [720, 450],
+    [853, 480],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    if (!(await panel.isVisible())) await page.locator('.toolbar [data-action="emotes"]').click();
+    await expect(panel).toBeVisible();
+    await expect(page.locator('.control-hints')).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const side = document.querySelector('#emote-panel')!.getBoundingClientRect();
+            const bar = document.querySelector('.control-hints')!.getBoundingClientRect();
+            return { left: bar.left >= 0, clear: bar.right <= side.left };
+          }),
+        { message: `${width}×${height}` },
+      )
+      .toEqual({ left: true, clear: true });
+  }
+});

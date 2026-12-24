@@ -483,9 +483,10 @@ for (const palette of ['none', 'active'] as const)
     };
 
     // The compass's four directions and Cancel; then the world's own Walk here and Cancel.
+    // An arrow goes on from the entry the mouse is over.
     const entries = page.locator('.world-option-menu:not([hidden])').getByRole('menuitem');
     for (const [raise, count, from, next] of [
-      [() => page.locator('.minimap-compass').click({ button: 'right' }), 5, 3, 1],
+      [() => page.locator('.minimap-compass').click({ button: 'right' }), 5, 3, 4],
       [() => page.mouse.click(640, 520, { button: 'right' }), 2, 0, 1],
     ] as const) {
       await raise();

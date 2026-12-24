@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The Emotes panel keeps off the foot bar · 2026-12-24
+
+**Before:** In a window 700 to about 850px wide and 421 to 480px tall, the open Emotes panel lay over the right end of the foot bar, where the help button is.
+
+**After:** While the panel is open there, the foot bar and the button for what is within reach stand centered in the room beside it.
+
+**Seen:** The panel open at 166 window sizes from 320×480 to 1000×844, at both reading sizes, with a mouse and with touch: it lay over the foot bar at 15 of them with a mouse and 6 with touch before, and at none after.
+
+**Test:** `emotes.spec.ts` measures the bar and the panel in three low windows, and fails on the old code. `compass-menu.spec.ts` now expects an arrow key to go on from the entry the mouse is over; it still held the old step, back to the top.
+
 ## Arrows in conversation, and room for speech in a low window · 2026-12-24
 
 **Before:** The arrow keys went down every menu but did nothing in a conversation. In a wide window 421 to 480px tall, as a laptop's is at twice its size, a neighbor's heading took two rows, and at 720×450 one line of a four-line speech showed above the answers.
