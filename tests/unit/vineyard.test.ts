@@ -191,7 +191,9 @@ describe('Vines stand in rows with an alley between', () => {
         expect(drawn[i]).toContain(`width="${(row.to - row.from) * 6}"`);
         expect(drawn[i]).toContain(`y="${(16 - row.z - 0.4) * 6}"`);
       }
-      expect(svg.indexOf('map-row')).toBeLessThan(svg.indexOf('<path'));
+      // Under the worn ways, and over the water beyond them.
+      expect(svg.indexOf('map-ways')).toBeGreaterThan(svg.lastIndexOf('map-row'));
+      expect(svg.indexOf('map-row')).toBeGreaterThan(svg.indexOf('map-water'));
       expect(svg).not.toContain('map-field');
     }
   });

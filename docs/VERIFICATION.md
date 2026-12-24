@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Maps follow the shore, and show the road's lake · 2026-12-24
+
+**Before:** On the maps of the cove, the reed landing and the open lake, the shore went in little stairs. The radar beside the Galilean road showed grass to its east, where the lake fills the view.
+
+**After:** The shore is one smooth line along the water's edge. The road's lake is on the radar, with grass down to the water as in the world.
+
+**Seen:** The radar at the reed landing, the cove and on the open lake, and from two places at the road's east edge, where the lake lies on the same side as in the view behind it. The cove's large map.
+
+**Test:** `layout-map.test.ts` checks that the drawn shore lies on the coast in all three places, and that the road's lake is drawn clear of its walkable ground and trees. Both fail on the old code.
+
 ## Roads cross their hills, and rooms stand in one dark · 2026-12-24
 
 **Before:** From the lowest camera, darker ridges stood up behind the pale far hills at the farm. Each road leaving a region ended in the grass a little under the skyline. The lake beside the road stopped in a straight diagonal short of its far shore. Round the two rooms the ground ended in a hard line across the view, a shade darker than what lay past it.

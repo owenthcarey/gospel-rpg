@@ -52,6 +52,51 @@ describe('The local maps of the lake', () => {
     expect(coastLayer('roadside-farm', frameOf('roadside-farm'))).toBe('');
   });
 
+  /** The shore went in little stairs, a square of map at a time, under a turning radar. */
+  it('draw the shore as the line the water follows', () => {
+    for (const region of ['reed-landing', 'sheltered-cove', 'galilee-water']) {
+      const frame = frameOf(region);
+      const d = coastLayer(region, frame).match(/class="map-water" d="([^"]*)"/)![1]!;
+      let aslant = 0;
+      for (const piece of d.match(/M[^z]*/g)!) {
+        if (piece.includes('H')) continue;
+        const points = piece.slice(1).split('L');
+        points.forEach((point, i) => {
+          const [x, y] = point.split(' ').map(Number) as [number, number];
+          const [u, v] = points[(i + 1) % points.length]!.split(' ').map(Number) as [
+            number,
+            number,
+          ];
+          if (Math.abs(x - u) < 0.02 || Math.abs(y - v) < 0.02) return;
+          aslant++;
+          const at = { x: frame.min + x / frame.scale, z: frame.max - y / frame.scale };
+          expect(Math.abs(coastDistance(region, at)!), `${region} ${at.x},${at.z}`).toBeLessThan(
+            0.08,
+          );
+        });
+      }
+      expect(aslant, region).toBeGreaterThan(60);
+    }
+  });
+
+  /** It fills the view to the east, and the radar showed grass there. */
+  it('show the lake beside the Galilean road where its ground goes under', () => {
+    expect(coastCell('galilean-road', { x: 24, z: -8 })).toBe('water');
+    expect(coastCell('galilean-road', { x: 24, z: 6 })).toBeUndefined();
+    expect(coastCell('galilean-road', { x: 0, z: -8 })).toBeUndefined();
+    const road = campaignLayout('galilean-road')!;
+    // Nobody walks on it, and no tree stands in it.
+    for (let x = road.bounds.min; x <= road.bounds.max; x++)
+      for (let z = road.bounds.min; z <= road.bounds.max; z++)
+        expect(coastCell('galilean-road', { x, z }), `${x},${z}`).toBeUndefined();
+    for (const tree of road.decor.filter((d) => naturalScenery(d.asset)))
+      expect(coastCell('galilean-road', tree), `${tree.x},${tree.z}`).toBeUndefined();
+    const map = neighborhoodMap(fixture('v8-channel-prepared'), false)!;
+    expect(map).toContain('class="map-water"');
+    // Its bank is grass to the water.
+    expect(map).not.toContain('map-sand');
+  });
+
   it('draw trees and rocks as themselves, and keep the walled blocks for what is built', () => {
     const lake = campaignLayout('galilee-water')!;
     // The islet's and the headland's footprints are rocks, not buildings.

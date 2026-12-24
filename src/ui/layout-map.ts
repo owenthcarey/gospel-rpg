@@ -3,8 +3,8 @@
  * sandy edge where a region has them, and trees and rocks drawn as themselves rather than
  * as the dark walled blocks that mark buildings and furniture.
  */
-import type { Decor } from '../content/campaign/layouts';
-import { coastDistance } from '../content/lake/coast';
+import { groundHeight, type Decor } from '../content/campaign/layouts';
+import { ROAD_LAKE, coastDistance } from '../content/lake/coast';
 import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
 import { houseMark, treeMark } from './map-scenery';
@@ -48,48 +48,87 @@ export function naturalScenery(asset: string): boolean {
   return TREES.has(asset) || asset in ROCKS;
 }
 
+/**
+ * How far out into a lake a point lies, for the map: over nothing at the water's edge and under
+ * it on land; undefined where there is no lake. Beside the Galilean road the water stands
+ * wherever its ground has fallen under the lake's level.
+ */
+function offshore(region: string, p: Point): number | undefined {
+  if (region === 'galilean-road') return ROAD_LAKE.level - groundHeight(region, p);
+  return coastDistance(region, p);
+}
+/** The road's bank is grass to the water; the crossing's shores have sand along them. */
+const sandAlong = (region: string) => (region === 'galilean-road' ? 0 : SAND_WIDTH);
+
 /** What the map shows at a point of a lake region: water, its sandy edge, or neither. */
 export function coastCell(region: string, p: Point): 'water' | 'sand' | undefined {
-  const d = coastDistance(region, p);
+  const d = offshore(region, p);
   if (d === undefined) return undefined;
-  return d > 0 ? 'water' : d > -SAND_WIDTH ? 'sand' : undefined;
+  return d > 0 ? 'water' : d > -sandAlong(region) ? 'sand' : undefined;
 }
 
 /**
- * The water and its sandy edge, from the coast the water shader draws; empty where the
- * region has no lake. Each row of cells is drawn as runs, one path for each.
+ * The ground lying farther out than `edge`, as one path: whole cells in runs along each row, and
+ * each cell the edge crosses cut along it. Filled cell by whole cell, a shore went in stairs.
+ */
+function beyondEdge(out: readonly number[][], edge: number, from: number, px: number): string {
+  let path = '';
+  const at = (v: number) => r((from + v) * px);
+  for (let row = 0; row + 1 < out.length; row++) {
+    const cells = out[row]!.length - 1;
+    let start = -1;
+    for (let col = 0; col <= cells; col++) {
+      // The cell's corners in turn, each with how far past the edge it lies.
+      const corners = [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ].map(([u, v]) => [col + u!, row + v!, (out[row + v!]![col + u!] ?? 0) - edge] as const);
+      const whole = col < cells && corners.every(([, , d]) => d > 0);
+      if (whole && start < 0) start = col;
+      if (!whole && start >= 0) {
+        path += `M${at(start)} ${at(row)}H${at(col)}V${at(row + 1)}H${at(start)}z`;
+        start = -1;
+      }
+      if (whole || col === cells || corners.every(([, , d]) => d <= 0)) continue;
+      const cut: string[] = [];
+      corners.forEach(([x, y, d], k) => {
+        if (d > 0) cut.push(`${at(x)} ${at(y)}`);
+        const [nx, ny, nd] = corners[(k + 1) % 4]!;
+        if (d > 0 === nd > 0) return;
+        const t = d / (d - nd);
+        cut.push(`${at(x + (nx - x) * t)} ${at(y + (ny - y) * t)}`);
+      });
+      path += `M${cut.join('L')}z`;
+    }
+  }
+  return path;
+}
+
+/**
+ * The water and its sandy edge, along the coast the world's own water has; empty where the
+ * region has no lake.
  */
 const coasts = new Map<string, string>();
 export function coastLayer(region: string, frame: MapFrame): string {
-  if (coastDistance(region, { x: 0, z: 0 }) === undefined) return '';
+  if (offshore(region, { x: 0, z: 0 }) === undefined) return '';
   const key = `${region} ${frame.min} ${frame.max} ${frame.scale}`;
   const known = coasts.get(key);
   if (known !== undefined) return known;
   const cell = (frame.max - frame.min) / COAST_CELLS,
-    px = cell * frame.scale,
     // The cells beyond each side within the radar's reach.
     from = -COAST_CELLS * MAP_REACH,
-    to = COAST_CELLS * (1 + MAP_REACH);
-  const runs = { water: '', sand: '' };
-  for (let row = from; row < to; row++) {
-    const z = frame.max - (row + 0.5) * cell;
-    let kind: keyof typeof runs | undefined,
-      start = from;
-    for (let col = from; col <= to; col++) {
-      let next: keyof typeof runs | undefined;
-      if (col < to) {
-        next = coastCell(region, { x: frame.min + (col + 0.5) * cell, z });
-      }
-      if (next === kind) continue;
-      // Each run reaches a hair past its end, so neighbouring runs leave no seam.
-      if (kind)
-        runs[kind] +=
-          `M${r(start * px)} ${r(row * px)}h${r((col - start) * px + 0.2)}v${r(px + 0.2)}h${r(-((col - start) * px + 0.2))}z`;
-      kind = next;
-      start = col;
-    }
-  }
-  const layer = `<g class="map-coast"><path class="map-water" d="${runs.water}" fill="${MAP_WATER}"/><path class="map-sand" d="${runs.sand}" fill="${MAP_SAND}"/></g>`;
+    across = COAST_CELLS * (1 + 2 * MAP_REACH) + 1;
+  const out = Array.from({ length: across }, (_, row) =>
+    Array.from({ length: across }, (_, col) =>
+      offshore(region, { x: frame.min + (from + col) * cell, z: frame.max - (from + row) * cell })!,
+    ),
+  );
+  const px = cell * frame.scale,
+    sand = sandAlong(region);
+  // The sand runs on under the water, so no grass shows between them.
+  const layer = `<g class="map-coast">${sand ? `<path class="map-sand" d="${beyondEdge(out, -sand, from, px)}" fill="${MAP_SAND}"/>` : ''}<path class="map-water" d="${beyondEdge(out, 0, from, px)}" fill="${MAP_WATER}"/></g>`;
   coasts.set(key, layer);
   return layer;
 }
