@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 /**
  * The story card's button stood directly against the line above it, where the card's other lines
@@ -96,4 +96,57 @@ test('a memory’s number stands level with the line beside it', async ({ page }
       .first()
       .evaluate((node) => getComputedStyle(node).color);
   expect(await color('cite')).not.toBe(await color('p'));
+});
+
+/**
+ * A closed card gives way to a notice, or to a story's own dialogue box, and was cut wherever
+ * that fell: through the letters of its objective, or leaving a strip of its button.
+ */
+test('a closed card that gives way shows no line or button in part', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.quest-card .secondary-button').click();
+  await expect(page.getByRole('button', { name: 'Take the mended net' })).toBeVisible();
+  for (const [width, height] of [
+    [720, 450],
+    [853, 480],
+    [960, 540],
+    [412, 760],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    // The box and the card settle over a few frames, a whole card passing the check before then.
+    await page.waitForTimeout(500);
+    const cut = await page.evaluate(() => {
+      const card = document.querySelector<HTMLElement>('.quest-card')!;
+      const fold = card.getBoundingClientRect().top + card.clientTop + card.clientHeight;
+      const range = document.createRange();
+      const cut: string[] = [];
+      const crosses = (top: number, bottom: number) => top < fold - 1 && bottom > fold + 1;
+      for (const line of card.querySelectorAll<HTMLElement>(
+        'h1, .current-objective, .text-button',
+      )) {
+        const hidden = /^inset\(0px 0px ([\d.]+)(px|%)/.exec(getComputedStyle(line).clipPath);
+        const box = line.getBoundingClientRect();
+        const foot = !hidden
+          ? box.bottom
+          : hidden[2] === '%'
+            ? box.top
+            : box.bottom - Number(hidden[1]);
+        range.selectNodeContents(line);
+        for (const rect of range.getClientRects())
+          if (rect.top < foot - 1 && crosses(rect.top, rect.bottom))
+            cut.push(line.className || line.tagName);
+      }
+      for (const button of card.querySelectorAll<HTMLElement>('.secondary-button')) {
+        const box = button.getBoundingClientRect();
+        if (getComputedStyle(button).clipPath === 'none' && crosses(box.top, box.bottom))
+          cut.push(button.textContent!.trim());
+      }
+      return cut;
+    });
+    expect(cut, `${width}×${height}`).toEqual([]);
+  }
 });

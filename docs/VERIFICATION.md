@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Folded notes open into view, and a squeezed card ends on a whole line · 2026-12-24
+
+**Before:** "Pause and notice", near the foot of a scene's reading, opened to show its first line, with the rest below the fold. The other folded notes did the same. A closed quest card giving way to a story's dialogue box was cut through its objective or left a strip of its button.
+
+**After:** Pressing a folded note moves its page up by what is hidden, keeping the pressed line in sight. A closed card that has given way hides a line or button its foot would cut.
+
+**Seen:** "Pause and notice" at six window sizes: the whole note shows at three, and at the three lowest it begins at the top of the reading. The help with the channel, its work targets and the journal's other stories, each at three sizes. The card beside the drying rack's dialogue at six sizes.
+
+**Test:** `scene-fold.spec.ts` opens the note at a desktop and a phone size, and `quest-card.spec.ts` looks for cut lines and buttons in four windows. Both fail on the old code.
+
 ## Low windows keep the quest card and the menus clear · 2026-12-24
 
 **Before:** In a window 720×450, a walk stacked its line, the hints and the button for what is within reach at the foot, and the button stood over the quest card's corner by 47×23px. With the Emotes panel open, a long notice was lifted across the menus, and in large text a nearby action lay over the card's last row.

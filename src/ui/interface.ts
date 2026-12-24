@@ -869,6 +869,9 @@ export class Interface {
     for (const type of ['scroll', 'toggle', 'load'])
       this.overlay.addEventListener(type, () => this.updatePanelMore(), true);
     this.sceneControls.addEventListener('toggle', () => this.fitScene(), true);
+    // Registered after the page has been fitted to the opened note.
+    root.addEventListener('click', this.onNotePressed, true);
+    root.addEventListener('toggle', this.onNoteOpened, true);
     // A scene's lines settle into place once it has risen in.
     this.sceneControls.addEventListener('animationend', () => this.fitScene());
     root.addEventListener('click', this.onClick);
@@ -1863,13 +1866,30 @@ export class Interface {
     // last step in sight through its letters. Scrolled, the steps pass behind it as they will.
     const links = card.querySelector<HTMLElement>('.objective-toggle');
     const resting = Math.abs(card.scrollTop - this.questLead) <= 1 || !above;
-    const fold = links && below && resting ? links.getBoundingClientRect().top + 6 : Infinity;
+    // A closed card gives way to a notice or a story's dialogue box with nothing pinned: its own
+    // foot cut through its objective, or left a strip of the button.
+    const squeezed =
+      !this.objectiveExpanded &&
+      card.offsetHeight > 0 &&
+      card.scrollTop <= 1 &&
+      card.scrollHeight > card.clientHeight + 2;
+    const fold =
+      links && below && resting
+        ? links.getBoundingClientRect().top + 6
+        : squeezed
+          ? card.getBoundingClientRect().top + card.clientTop + card.clientHeight
+          : Infinity;
     hideCutLine(
       [...card.querySelectorAll<HTMLElement>('.current-objective, .quest-steps li')],
       fold,
     );
     // "Follow the path" was cut through its letters too, or showed a thread of its edge below.
     hidePastFold([...card.querySelectorAll<HTMLElement>('.secondary-button')], fold);
+    // Its links are taller than their words, which alone are seen.
+    hideCutLine(
+      [...card.querySelectorAll<HTMLElement>('.objective-toggle, .quest-story-selector')],
+      squeezed ? fold : Infinity,
+    );
   }
   /** Sets a cue on the foot of the frame it speaks for, by the right corner, or puts it away. */
   private wearCue(cue: HTMLElement, frame: HTMLElement, above: boolean, below: boolean): void {
@@ -3323,6 +3343,30 @@ export class Interface {
       ),
     );
   }
+  /** The folded note a reader has just pressed open, rather than one a redrawn page restores. */
+  private pressedNote?: Element;
+  private readonly onNotePressed = (e: Event) => {
+    const summary = e.target instanceof Element ? e.target.closest('summary') : null;
+    const note = summary?.parentElement;
+    this.pressedNote = note && !note.hasAttribute('open') ? note : undefined;
+  };
+  /**
+   * A note opened near the foot of its page showed its first line and left the rest below the
+   * fold. The page moves up by what is hidden, keeping the line that was pressed in sight.
+   */
+  private readonly onNoteOpened = (e: Event) => {
+    const note = this.pressedNote;
+    if (!note || e.target !== note || !note.hasAttribute('open')) return;
+    this.pressedNote = undefined;
+    let page = note.parentElement;
+    while (page && page.scrollHeight <= page.clientHeight + 1) page = page.parentElement;
+    if (!page || !this.root.contains(page) || !/auto|scroll/.test(getComputedStyle(page).overflowY))
+      return;
+    const head = page.getBoundingClientRect().top + page.clientTop;
+    const { top, bottom } = note.getBoundingClientRect();
+    const hidden = bottom + 8 - (head + page.clientHeight);
+    if (hidden > 0) page.scrollTop += Math.max(0, Math.min(hidden, top - head - 8));
+  };
   /** A scene's reading stops between two lines, and says what is left below it. */
   private fitScene(): void {
     const reading = this.sceneControls.querySelector<HTMLElement>('.scene-reading');
@@ -4157,6 +4201,8 @@ export class Interface {
     clearTimeout(this.toastTimer);
     clearTimeout(this.revealTimer);
     this.root.removeEventListener('click', this.onClick);
+    this.root.removeEventListener('click', this.onNotePressed, true);
+    this.root.removeEventListener('toggle', this.onNoteOpened, true);
     this.root.removeEventListener('change', this.onChange);
     this.root.removeEventListener('input', this.onInput);
     this.root.removeEventListener('pointerdown', this.onPointer);

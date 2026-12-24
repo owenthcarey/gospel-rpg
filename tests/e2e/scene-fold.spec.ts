@@ -471,3 +471,40 @@ test('a phone conversation says when more of it waits below the fold', async ({ 
     })
     .toBe(true);
 });
+
+/**
+ * A folded note at the foot of a scene's reading, or of a piece of work's, opened to show its
+ * first line and left the rest below the fold.
+ */
+test('a folded note opens into view, with the line that was pressed still in sight', async ({
+  page,
+  isMobile,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v8-channel-prepared.json', 'utf8');
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1120, height: 630 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.panel button', { hasText: 'Replay Gospel scenes' }).first().click();
+  await page.locator('.replay-library button[data-value^="lake:astonish"]').first().click();
+  const pressed = page.locator('.scene-reading summary', { hasText: 'Pause and notice' });
+  await expect(pressed).toBeVisible({ timeout: 30_000 });
+  const reading = page.locator('.scene-reading');
+  await reading.evaluate((node) => (node.scrollTop = 0));
+  await pressed.click();
+  await expect
+    .poll(() =>
+      pressed.evaluate((summary) => {
+        const note = summary.parentElement!.getBoundingClientRect();
+        const page = summary.closest('.scene-reading')!.getBoundingClientRect();
+        const head = summary.getBoundingClientRect();
+        return {
+          headed: head.top >= page.top && head.bottom <= page.bottom,
+          // All of it, or where the page is shorter than the note, as much as there is room for.
+          filled: note.bottom <= page.bottom || note.top - page.top <= 10,
+        };
+      }),
+    )
+    .toEqual({ headed: true, filled: true });
+});
