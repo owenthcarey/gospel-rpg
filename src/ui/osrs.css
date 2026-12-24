@@ -424,6 +424,36 @@
   }
 }
 
+/* A tablet held sideways has the same corner free. In the middle, the list of what is within
+   reach stood over the traveler and the landing they were working at. It ends clear of the
+   camera buttons, 325px down, and scrolls where that is too little. */
+@media (min-width: 1001px) and (min-height: 600px) and (pointer: coarse) {
+  :root #ui .bottom-center {
+    left: auto;
+    right: 16px;
+    width: min(400px, 34vw);
+    max-height: calc(100dvh - 16px - 337px);
+    align-items: flex-end;
+    transform: none;
+  }
+  :root #ui .bottom-center .action-tray {
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+  }
+  /* A notice stands at the foot between the traveler's card and that column. Centered on the
+     screen it met the list's edge and was lifted over the middle of the world. */
+  :root
+    #ui:not(.scene-mode):not(.working):not(.conversing):not(:has(#overlay.dialogue-overlay))
+    > .toast {
+    --foot-room: calc(100vw - 254px - 28px - min(400px, 34vw));
+    left: calc(254px + var(--foot-room) / 2);
+    bottom: 16px;
+    max-width: var(--foot-room);
+  }
+}
+
 /* The action under the pointer reads in the corner, as a white verb and a coloured name. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) and (hover: hover) {
   :root .world-action-hint {

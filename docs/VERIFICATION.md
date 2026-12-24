@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A sideways tablet keeps the traveler in sight · 2026-12-23
+
+**Before:** On a tablet held sideways the list of what is within reach opened in the middle of the screen. At 1180×820 beside the working landing it covered the traveler and the landing.
+
+**After:** The list, the nearby action, a saved route and the hints stand in the lower right corner, as they do in a mid-width desktop window, and the list ends below the camera buttons. A notice stands at the foot between the traveler's card and the hints.
+
+**Seen:** Four journeys were measured at 1180×820, 1024×768, 1366×1024 and 1133×744, and two were photographed. The traveler and Eliab were in clear view beside the list, which still covers part of the landing. Random play at four sideways sizes and one upright reported no overlap; the last run ended on a timeout while taking its closing picture.
+
+**Test:** `tablet-foot.spec.ts` checks the list, the camera buttons and the notice at two sizes. It fails on the old styles.
+
 ## Show steps shows the step to do · 2026-12-23
 
 **Before:** At 320×568, while a notice stood under the story card, "Show steps" opened it on its title and objective alone. None of the steps was in sight on 33 of the 38 saved journeys with a story card, at the standard reading size, and an empty space or a rule stood where they belonged. At 360×640 the same happened beside a full list of nearby actions.
