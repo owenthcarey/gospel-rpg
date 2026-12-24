@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A right-drag turns the camera from a name · 2026-12-24
+
+**Before:** "Right-drag to look", as the help teaches, did nothing when the drag began on a floating name. The middle button already worked there.
+
+**After:** A right press on a name that moves more than 8px is given to the camera, the same distance that makes a drag over the world. A still right-click opens the name's menu as before.
+
+**Seen:** While photographing the cove, a drag begun on "View over the lake" left the view as it was. The same drag now turns it from Simon's name.
+
+**Test:** `through-names.spec.ts` drags from Simon's name with the right button, then right-clicks it. The drag fails on the old code, which turned the camera by nothing.
+
 ## Hills stand round every lake · 2026-12-24
 
 **Before:** With the camera low, the open lake ended in a straight blue edge under bare sky. It was the one outdoor region with no far hills. Its banks were long bars of land with a second beach behind, and their ends stood a meter above the water, their sand burnt out to pale yellow. Around every region the ring of hills failed to meet itself, which left a slot of sky. At Capernaum a strip of lake lay across the hills. Below the Galilean road, hills stood over the lake in cliffs, and a strip of ground lay across the water.

@@ -48,6 +48,36 @@ test('the wheel and a middle drag reach the camera through a name', async ({ pag
   await expect(page.locator('#overlay .panel')).toHaveCount(0);
 });
 
+/** The help teaches right-drag to look, and begun on a name it did nothing. */
+test('a right drag turns the camera from a name, and a right-click opens its menu', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a mouse');
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  const menu = page.getByRole('menu', { name: 'Choose Option' });
+  const name = await middle(page, 'simon');
+  expect(name.onName).toBe(true);
+  const before = await bearing(page);
+  await page.mouse.move(name.x, name.y);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(name.x + 150, name.y, { steps: 8 });
+  await page.mouse.up({ button: 'right' });
+  await expect.poll(async () => Math.abs((await bearing(page)) - before)).toBeGreaterThan(5);
+  await expect(menu).toBeHidden();
+
+  await page.waitForTimeout(700);
+  const still = await middle(page, 'simon');
+  expect(still.onName).toBe(true);
+  const turned = await bearing(page);
+  await page.mouse.click(still.x, still.y, { button: 'right' });
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText('Simon');
+  expect(await bearing(page)).toBeCloseTo(turned, 1);
+});
+
 test('two fingers move the camera with one of them on a name', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile-chromium', 'touches sent through Chromium');
   const session = await page.context().newCDPSession(page);
