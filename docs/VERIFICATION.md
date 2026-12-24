@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal names the opening errand · 2026-12-23
+
+**Before:** A new traveler's story card read "A place by the water", while the journal's front page called the selected story "Into the deep". Nothing there tied the errand to its chapter.
+
+**After:** Until the errand is done, the journal's entry reads "A place by the water · Speak with Simon." under the chapter's title.
+
+**Seen:** The front page was photographed at 320×568, 390×844 and 1024×700.
+
+**Test:** `exploration.test.ts` checks the entry before and after the errand.
+
 ## The local map fits its window with its key · 2026-12-23
 
 **Before:** The local map and its list were sized by the whole screen, though their window is nine tenths of it. In windows shorter than about 860px the key under them ran 6 to 28px past the frame and was cut along its foot, or through its letters on an iPad.
