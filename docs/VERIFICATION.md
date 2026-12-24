@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A walk ends quietly on a slow machine too · 2026-12-24
+
+**Before:** At about five frames a second, one frame could both bring the traveler within reach of someone and end the walk to them. The prompt to talk to them then stood at the foot of the page until their window opened. The hosted browser run failed on it twice.
+
+**After:** The prompt is held back if the walk was still on in the frame before.
+
+**Seen:** The walk to Miriam at 29 frame spacings on the old code: the prompt showed at one of them, 205ms. On the new code it showed at none of twelve from 190 to 245ms.
+
+**Test:** `travel-status.test.ts` ends a walk and comes within reach in one frame, and fails on the old code.
+
 ## The Emotes panel keeps off the foot bar · 2026-12-24
 
 **Before:** In a window 700 to about 850px wide and 421 to 480px tall, the open Emotes panel lay over the right end of the foot bar, where the help button is.

@@ -135,6 +135,22 @@ describe('active walk status', () => {
     expect(nearby.hidden).toBe(false);
   });
 
+  it('raises no prompt when one long step both comes within reach and ends the walk', () => {
+    const { ui, frame, nearby } = studio();
+    // Where frames are few, nobody was within reach on the last frame of the walk.
+    frame({ x: -7, z: -5 }, 'simon');
+    frame(undefined, undefined, 'simon');
+    expect(nearby.hidden).toBe(true);
+    ui.setHandover(true);
+    stand(() => frame(undefined, undefined, 'simon'), 900);
+    ui.setHandover(false);
+    expect(nearby.hidden).toBe(true);
+    // Met without a walk before it, someone within reach is offered at once.
+    frame();
+    frame(undefined, undefined, 'miriam');
+    expect(nearby.hidden).toBe(false);
+  });
+
   it('describes an anonymous water course and its actual cancellation as steering', () => {
     const { frame, fixture, travel, resume, cancel, guidance, minimap } = studio();
     fixture.currentState = { ...newGame(), region: 'galilee-water' };

@@ -442,6 +442,8 @@ export class Interface {
   /** What is within reach came so on a walk that was chosen; when that walk ended. */
   private passing?: { ended?: number };
   private handover = false;
+  /** Whether a walk that was chosen was still on last frame. */
+  private walked = false;
   /** What was within reach last frame, whatever the journey's state has done since. */
   private within: string | null = null;
   private lastTray = '';
@@ -1229,8 +1231,10 @@ export class Interface {
     const walking = !!destination || !!this.activeWalkTarget;
     if (nearest !== this.within) {
       this.within = nearest;
-      this.passing = nearest && walking && !ownedFocus ? {} : undefined;
+      // Where frames are few, one of them comes within reach and ends the walk together.
+      this.passing = nearest && (walking || this.walked) && !ownedFocus ? {} : undefined;
     }
+    this.walked = walking;
     if (this.passing) {
       // Beside the window it opened, the prompt would offer the same thing again.
       if (walking || this.handover || OPENED_BY_WALK.has(this.panel))
