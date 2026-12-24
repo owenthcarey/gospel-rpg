@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The last chapter leads to the way home · 2026-12-24
+
+**Before:** Finishing "Peace, be still" opens "The way home". The only word of it was a notice under the Congratulations scroll. The finished card offered the memories alone, again and again.
+
+**After:** The card offers "Take the way home", with the memories among its opened steps. Once the way home is walked, the memories come first.
+
+**Seen:** The finished chapter's card at 1366×768, 1024×600, 844×390, 390×844 and 320×568, and the button pressed from the keyboard, which left the focus on "Follow the path". At 320×568 the card scrolls by 5px.
+
+**Test:** `story-steps.test.ts`, which fails on the old code.
+
 ## The card asks for what is left, and the chapter comes first · 2026-12-24
 
 **Before:** After the account in the gathering house, the quest card asked for time with Ruth, Hannah and the room until all three were done, even with two of them behind the traveler. Nain's card did the same. Ruth and Hannah also offered their own errands before the visit the chapter had sent the traveler for, and taking the first answer led the card away from the chapter. A notice could wrap with its dot at the start of the second line.

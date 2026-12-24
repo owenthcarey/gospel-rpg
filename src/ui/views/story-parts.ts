@@ -1,4 +1,4 @@
-import { chapterAhead, storyStatus, trackLabel } from '../../content/campaign/chapters';
+import { chapterAhead, chapters, storyStatus, trackLabel } from '../../content/campaign/chapters';
 import type { StoryTrack } from '../../game/campaign/types';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
@@ -28,19 +28,24 @@ export function statusPill(
 }
 
 /**
- * What a finished story's card offers. The way on to the next chapter comes first, and the
- * memories wait among the opened steps; with every chapter read, the memories are what is left.
+ * What a finished story's card offers. The way on comes first, to the next chapter or, once the
+ * last is read, to the way home it opens; the memories wait among the opened steps. With the
+ * way home walked too, the memories are what is left.
  */
 export function finishedStory(s: GameState, id: StoryTrack): { main: string; more: string } {
   const ahead = chapterAhead(s);
+  const home = chapters.home.available(s) && !chapters.home.complete(s);
   const memories = `data-action="journal" data-value="memories:${id}"`;
-  if (!ahead)
+  if (!ahead && !home)
     return {
       main: `<button class="secondary-button" ${memories}>Read your memories ${icon('arrow')}</button>`,
       more: '',
     };
+  const [track, words] = ahead
+    ? ['main', `Follow ${ahead.label.split(' · ')[0]!}`]
+    : ['home', 'Take the way home'];
   return {
-    main: `<button class="secondary-button" data-action="track-story" data-value="main">Follow ${esc(ahead.label.split(' · ')[0]!)} ${icon('arrow')}</button>`,
+    main: `<button class="secondary-button" data-action="track-story" data-value="${track}">${esc(words)} ${icon('arrow')}</button>`,
     more: `<button class="village-shortcut" ${memories}>${icon('leaf')}<span>Read your memories<small>Kept in your journal</small></span>${icon('arrow')}</button>`,
   };
 }

@@ -180,9 +180,16 @@ describe('a finished story’s card', () => {
     expect(morning).toContain('data-value="memories:village"');
   });
 
-  it('offers its memories first once every chapter is read', () => {
+  it('leads from the last chapter to the way home it opens', () => {
+    const storm = card('v9-across-the-lake-complete.json', { tracking: 'storm' });
+    expect(storm).toContain('data-action="track-story" data-value="home">Take the way home ');
+    expect(storm).toContain('class="village-shortcut" data-action="journal"');
+    expect(storm).toContain('data-value="memories:storm"');
+  });
+
+  it('offers its memories first once the way home is walked too', () => {
     const home = card('v10-way-home-complete.json');
-    expect(home).not.toContain('>Follow ');
+    expect(home).not.toMatch(/>(Follow|Take) /);
     expect(home).toContain('class="secondary-button" data-action="journal"');
   });
 

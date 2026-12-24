@@ -36,8 +36,7 @@ function homeStillToVisit(s: GameState): string {
   const left = HOME_VISITS.filter((visit) => !s.connection.home.visits[visit]).map(
     (visit) => HOME_FACES[visit],
   );
-  const names = left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left.at(-1) : left[0];
-  return `Visit ${names}${left.length > 1 ? ', in any order' : ''}.`;
+  return `Visit ${listed(left)}${left.length > 1 ? ', in any order' : ''}.`;
 }
 export function campaignGoal(s: GameState): StoryGoal | undefined {
   const harbor = harborGoal(s);
