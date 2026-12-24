@@ -1,4 +1,6 @@
 import { test, expect, type Locator } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
 import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 // Windows High Contrast and its like: the system repaints every fill and letter in its own
@@ -93,4 +95,60 @@ test('a forced palette still shows what is chosen, open, locked and set', async 
     .first()
     .evaluate((n) => getComputedStyle(n).color);
   expect(unheard).not.toBe(heard);
+});
+
+/**
+ * What a forced palette took from the maps and the frame: a key whose "You are here" and
+ * "Visited" were the same empty box, gold icons on a white canvas, and small frames whose upper
+ * and lower edges were painted over by the plate behind their words.
+ */
+test('a forced palette keeps the maps’ keys, inks the icons and leaves small frames whole', async ({
+  page,
+}) => {
+  const save = readFileSync('tests/fixtures/saves/v9-cove-berthed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await settled(page);
+  await dismiss(page);
+  const fills = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
+
+  // Every icon in sight is inked as the words it stands with.
+  const strays = await page.locator('#ui svg.icon').evaluateAll((nodes) =>
+    nodes
+      .filter((node) => node.checkVisibility())
+      .filter(
+        (node) => getComputedStyle(node).color !== getComputedStyle(node.parentElement!).color,
+      )
+      .map((node) => node.parentElement!.textContent!.trim()),
+  );
+  expect(strays).toEqual([]);
+  await expect(page.locator('.world-label .label-name').first()).toHaveCSS(
+    'forced-color-adjust',
+    'none',
+  );
+
+  await page.locator('.toolbar [data-action="map"]').click();
+  // Dalia, a neighbor, is told from the places; so are the key's people.
+  const [person, place] = await Promise.all([
+    fills('.map-destinations .destination-marker.person'),
+    fills('.map-destinations .destination-marker.place:not(.target)'),
+  ]);
+  expect(person.length).toBeGreaterThan(0);
+  expect(place.length).toBeGreaterThan(0);
+  expect(person).not.toContain(place[0]);
+  expect(await fills('.map-legend .legend-person')).toEqual([person[0]]);
+
+  await page.locator('[data-action="journey-map"]').first().click();
+  const key = await fills('.journey-map-legend i');
+  expect(key.length).toBeGreaterThan(2);
+  expect(new Set(key).size).toBe(key.length);
+  await dismiss(page);
+
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await expect(page.locator('.setting-row input[type="checkbox"]').first()).toHaveCSS(
+    'forced-color-adjust',
+    'none',
+  );
 });

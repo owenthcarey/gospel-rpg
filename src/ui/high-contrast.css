@@ -32,14 +32,72 @@
     color: HighlightText;
     text-shadow: none;
   }
-  :root:root #ui .secondary-button[aria-pressed='true'] .icon {
-    color: HighlightText;
+  /* A drawn icon keeps its own gold, all but lost on a white canvas. It is inked as the words
+     it stands beside are, in a chosen button too. */
+  :root:root #ui svg.icon {
+    color: inherit !important;
+  }
+
+  /* Choose Option's title stood on black and its lit entry turned yellow. */
+  :root:root .world-option-title {
+    border-bottom: 1px solid CanvasText;
+  }
+  /* It, and an answer's darker band in a conversation, are told by the selection colours. The
+     one that is lit is under a mouse that leads, or else holds the keyboard. */
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions).pointer-opened
+    button:not(:disabled):hover,
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions):not(.pointer-opened)
+    button:focus-visible {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    text-shadow: none !important;
+  }
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions).pointer-opened
+    button:not(:disabled):hover
+    :is(.world-option-name, .choice-index),
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions):not(.pointer-opened)
+    button:focus-visible
+    :is(.world-option-name, .choice-index),
+  :root:root .context-actions.pointer-opened button:not(:disabled):hover::before,
+  :root:root .context-actions:not(.pointer-opened) button:focus-visible::before {
+    color: inherit !important;
   }
 
   /* The side tab whose window is open keeps its picture and is ringed instead. */
   :root:root #ui .toolbar button[aria-expanded='true'] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+
+  /* The plate laid behind words set tight in a small frame covers its upper and lower edges, as
+     on "More below", a ticked box and the names in the world. These are given the same colours
+     outright, without the plate. */
+  :root:root
+    #ui
+    :is(.scene-more, .reading-more, .list-more, .tray-more, .action-scroll-cue, .route-scroll-cue),
+  :root:root .setting-row input[type='checkbox'],
+  :root:root #world-labels .world-label .label-name {
+    forced-color-adjust: none;
+    border-color: CanvasText !important;
+    background: Canvas !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    text-shadow: none !important;
+  }
+  :root:root .setting-row input[type='checkbox']::before {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  /* A map's key and its destinations' markers are told by their colours, which the map beside
+     them keeps. */
+  :root:root #ui :is(.map-legend, .journey-map-legend, .map-destinations) i {
+    forced-color-adjust: none;
   }
 
   /* A volume's groove was a dark fill with a bevel; drawn as a line it shows the knob's run. */

@@ -410,6 +410,36 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## High contrast keeps the maps' keys · 2026-12-24
+
+**Before:** Under a forced high-contrast palette the maps' keys lost their fills: on the journey map "You are here" and "Visited" were the same empty box, and each local destination wore the same empty ring. The hint bar's icons and the title's leaf stayed gold on white. "More below", the names in the world and a ticked box had gaps in their upper and lower edges, painted over by the plate the palette lays behind words.
+
+**After:** Keys and destination markers keep the map's own colors, icons are inked as the words beside them, and small frames are whole.
+
+**Seen:** The title, world, satchel, settings, talk, work, journal and both maps at 390×844, and the world, journal and both maps on a desktop, all under a forced palette in Chromium. Windows' own High Contrast themes were not tried.
+
+**Test:** `high-contrast.spec.ts` checks the icons, a name, both keys, the destination markers and a check box. With any one rule taken out, its own check fails.
+
+## Menus stand over titles, and one line is lit · 2026-12-24
+
+**Before:** An arriving place's title was drawn over a right-click menu opened beneath it, hiding "Choose Option" and the first line. After an arrow key a menu lit two entries, the one the keyboard held and the one a resting mouse was over, and a conversation's answers did the same after Tab. Under a forced high-contrast palette neither showed which line was lit, so a keyboard player could not see what Enter would choose.
+
+**After:** A menu stands over notices and titles alike. One line is lit at a time: a key takes the light, and a mouse that moves over the lines takes it back. A forced palette fills the lit line with the system's selection colors and rules a line under the menu's title.
+
+**Seen:** The menu over Capernaum's title, and the answers of Miriam and Amos, each under the mouse, then a key, in both palettes. A walk with Tab through the title, eight windows and four journal pages under a forced palette, comparing pictures with and without focus, found the answers to be the only unseen focus.
+
+**Test:** `compass-menu.spec.ts` lays a title over an open menu, and passes the light between mouse and keys in the compass menu, the world's menu and Miriam's answers, in both palettes. All three checks fail on the old code.
+
+## "More below" goes with the notice that raised it · 2026-12-24
+
+**Before:** On a phone held sideways, with a route saved, a notice above the nearby action raised "More below". The cue takes a few pixels from the list, so once the notice had gone the action was still cut by those pixels, and the cue stayed up with nothing below but the tray's edge.
+
+**After:** The cue is put away when the list would hold everything without it.
+
+**Seen:** At 844×390 beside the boat at the sheltered cove, with the walking line up. A frame-by-frame look at the walking line and the tray, in three saves and about 7,200 frames, found no moment when one covered the other.
+
+**Test:** `nearby-actions.spec.ts` waits out the notice with a route saved, and checks that the cue goes and the tray is whole. On the old code the cue is still up 20 seconds later.
+
 ## The village story joins the journal, and grain leaves high contrast · 2026-12-24
 
 **Before:** The finished village story kept an older look: its three memories lay on pale mint plates, and its last line was set at 19px, where the pixel face blurs. At a landing, "Board the boat" was lettered at 18px beside "See connected places" at 12px. Under a forced high-contrast palette the stone's grain still speckled every page behind its words.

@@ -17,7 +17,7 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture, leftMenu, menuPosition } from '../game/gestures';
+import { TapGesture, leadsMenu, leftMenu, menuPosition } from '../game/gestures';
 import { gameKey } from '../game/keys';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
@@ -252,6 +252,10 @@ export class InteractionFeedback {
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
     if (this.origin && Math.hypot(e.clientX - this.origin.x, e.clientY - this.origin.y) > 8)
       this.origin.moved = true;
+    if (!this.pointerOpened && this.menu.contains(e.target as Node) && leadsMenu(e)) {
+      this.pointerOpened = true;
+      this.menu.classList.add('pointer-opened');
+    }
     // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
     if (
       !this.menu.hidden &&

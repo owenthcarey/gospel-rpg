@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
+import { dismiss, exported, ready, settled, visit } from '../helpers/connection-browser';
 
 test('right-clicking the compass offers Look North, East, South and West', async ({
   page,
@@ -421,3 +421,96 @@ test('an open menu stands over a notice', async ({ page, isMobile }) => {
   expect(lines.some((line) => line.over)).toBe(true);
   expect(lines.every((line) => line.top)).toBe(true);
 });
+
+/** The arriving place's title was drawn over a menu opened beneath it, hiding its first lines. */
+test('an open menu stands over a place’s arriving title', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The right button belongs to the desktop pointer');
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  const menu = page.locator('.world-option-menu:not([hidden])');
+  await page.mouse.click(640, 420, { button: 'right' });
+  await expect(menu).toBeVisible();
+  const covered = await menu.evaluate((node) => {
+    // The title leaves after a few seconds, so one is laid here to be found under the menu.
+    const title = document.createElement('div');
+    title.className = 'chapter-card is-in';
+    title.style.cssText = 'inset: 0; pointer-events: auto; animation: none';
+    document.querySelector('#ui')!.append(title);
+    const drawn = [...node.children].map((line) => {
+      const r = line.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    });
+    // Beside the menu the title is what is found, so it does lie beneath.
+    const beside = document.elementFromPoint(node.getBoundingClientRect().right + 20, 420);
+    title.remove();
+    return { over: beside === title, hidden: drawn.filter((top) => !node.contains(top)).length };
+  });
+  expect(covered).toEqual({ over: true, hidden: 0 });
+});
+
+/**
+ * After an arrow key a menu lit both the entry the keyboard held and the one a resting mouse was
+ * over, and a conversation's answers did the same after Tab. Under a forced palette, which
+ * repaints every fill, neither the menu nor the answers showed which was lit at all.
+ */
+for (const palette of ['none', 'active'] as const)
+  test(`one entry and one answer are lit at a time${palette === 'active' ? ', in a forced palette too' : ''}`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'A finger lights nothing');
+    await page.emulateMedia({ forcedColors: palette });
+    const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await settled(page);
+    await dismiss(page);
+    /** Which lines wear the lit color, or in a forced palette the system's selection colors. */
+    const lit = (lines: Locator, color: string) =>
+      lines.evaluateAll(
+        (nodes, color) =>
+          nodes.flatMap((node, i) => {
+            const style = getComputedStyle(node);
+            return style.forcedColorAdjust === 'none' || style.color === color ? [i] : [];
+          }),
+        color,
+      );
+    const yellow = 'rgb(255, 255, 0)';
+    const over = async (line: Locator) => {
+      const box = (await line.boundingBox())!;
+      await page.mouse.move(box.x + 12, box.y + box.height / 2);
+      await page.mouse.move(box.x + 20, box.y + box.height / 2, { steps: 2 });
+    };
+
+    // The compass's four directions and Cancel; then the world's own Walk here and Cancel.
+    const entries = page.locator('.world-option-menu:not([hidden])').getByRole('menuitem');
+    for (const [raise, count, from, next] of [
+      [() => page.locator('.minimap-compass').click({ button: 'right' }), 5, 3, 1],
+      [() => page.mouse.click(640, 520, { button: 'right' }), 2, 0, 1],
+    ] as const) {
+      await raise();
+      await expect(entries).toHaveCount(count);
+      await over(entries.nth(from));
+      await expect.poll(() => lit(entries, yellow)).toEqual([from]);
+      await page.keyboard.press('ArrowDown');
+      await expect.poll(() => lit(entries, yellow)).toEqual([next]);
+      await over(entries.nth(from));
+      await expect.poll(() => lit(entries, yellow)).toEqual([from]);
+      await page.keyboard.press('Escape');
+      await expect(entries).toHaveCount(0);
+    }
+
+    // Miriam's two answers.
+    await visit(page, 'miriam');
+    const answers = page.locator('.dialogue-choices button');
+    const white = 'rgb(255, 255, 255)';
+    await expect(answers).toHaveCount(2);
+    await over(answers.nth(0));
+    await expect.poll(() => lit(answers, white)).toEqual([0]);
+    await answers.nth(0).focus();
+    await page.keyboard.press('Tab');
+    await expect(answers.nth(1)).toBeFocused();
+    await expect.poll(() => lit(answers, white)).toEqual([1]);
+    await over(answers.nth(0));
+    await expect.poll(() => lit(answers, white)).toEqual([0]);
+  });

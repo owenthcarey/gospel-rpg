@@ -399,6 +399,40 @@ test('on a sideways phone names keep clear of the list above a saved route', asy
 });
 
 /**
+ * "More below" takes a few pixels of its own from the short list. Raised while a notice filled
+ * it, it kept the one action beneath cut by those pixels, and so stayed up for good, with
+ * nothing below it but the tray's edge.
+ */
+test('on a sideways phone "More below" goes when the notice that raised it does', async ({
+  page,
+}) => {
+  const saved = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v9-cove-berthed.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, {
+    ...saved,
+    // Beside the boat, with a way inland saved.
+    position: { x: 0, z: -6 },
+    connection: { ...saved.connection, route: { target: 'miriam' } },
+  });
+  await dismiss(page);
+  const tray = page.locator('#action-tray');
+  const cue = page.locator('.action-scroll-cue');
+  await expect(tray).toBeVisible();
+  await expect(page.locator('#travel-status')).toBeVisible();
+  // The notice of the opened save fills the list, and the cue rightly says so.
+  await expect(cue).toBeVisible();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await expect(cue).toBeHidden();
+  const cut = await tray.evaluate((node) => {
+    const list = node.closest('.hud-actions')!;
+    return list.scrollHeight - list.clientHeight;
+  });
+  expect(cut).toBeLessThanOrEqual(1);
+});
+
+/**
  * Between a phone and the classic frame the list stood at its whole height over the story card's
  * "Show steps". Under a notice, which squeezes the card, it also grew into the room the card had
  * given up, and left the card a sliver.

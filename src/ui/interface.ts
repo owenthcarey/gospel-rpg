@@ -10,7 +10,7 @@ import { layoutDialogueReading } from './dialogue-reading';
 import { fitReadingFold, fitRowFold, hideCutLine, hidePastFold, moreBelow } from './reading-fold';
 import { shadeEdges } from './scroll-shade';
 import type { WorkRect } from '../scene/work';
-import { leftMenu, menuPosition } from '../game/gestures';
+import { leadsMenu, leftMenu, menuPosition } from '../game/gestures';
 import { BackCloses } from './back';
 import { gameKey, keyCap, learnKeyCaps, type KeyboardLayout, type PlacedKey } from '../game/keys';
 import type { ReadingRect } from '../game/presence';
@@ -220,6 +220,15 @@ globalThis.addEventListener?.(
       '.dialogue-choices.pointer-opened,.context-actions.pointer-opened',
     ))
       choices.classList.remove('pointer-opened');
+  },
+  true,
+);
+// A mouse that moves over the answers after a key takes the light back from it.
+globalThis.addEventListener?.(
+  'pointermove',
+  (event) => {
+    if (leadsMenu(event) && event.target instanceof Element)
+      event.target.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
   },
   true,
 );
@@ -1887,13 +1896,30 @@ export class Interface {
       else actions.style.removeProperty('--hud-action-notice-height');
     }
     this.wholeAction = enabled ? this.wholeActionIn(actions) : undefined;
-    const above = enabled && actions.scrollTop > 1;
-    const below = enabled && actions.scrollTop + actions.clientHeight < actions.scrollHeight - 1;
+    const over = enabled && !this.fitsUncued(actions);
+    const above = over && actions.scrollTop > 1;
+    const below = over && actions.scrollTop + actions.clientHeight < actions.scrollHeight - 1;
     this.actionScrollCue.hidden = !above && !below;
     const more = [above && 'above', below && 'below'].filter(Boolean).join(' ');
     if ((actions.dataset.more ?? '') !== more) actions.dataset.more = more;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (this.actionScrollCue.textContent !== text) this.actionScrollCue.textContent = text;
+  }
+  /**
+   * Whether the short list would hold everything were its cue put away. The cue takes a few
+   * pixels of its own from the list: raised by a passing notice, it kept the action beneath cut
+   * by those same pixels, and so kept itself up, with nothing below but the tray's edge.
+   */
+  private fitsUncued(actions: HTMLElement): boolean {
+    const cue = this.actionScrollCue;
+    const over = () => actions.scrollHeight - actions.clientHeight;
+    if (cue.hidden || over() <= 1 || over() > cue.offsetHeight) return false;
+    const top = actions.scrollTop;
+    cue.hidden = true;
+    const fits = over() <= 1;
+    cue.hidden = false;
+    if (!fits && actions.scrollTop !== top) actions.scrollTop = top;
+    return fits;
   }
   /**
    * The nearby action the reader has scrolled to on a sideways phone: the one last seen whole
@@ -1982,6 +2008,8 @@ export class Interface {
     };
     // As the classic menu does, one opened by the mouse goes once the mouse wanders off it.
     const wander = (event: PointerEvent) => {
+      if (menu.contains(event.target as Node) && leadsMenu(event))
+        menu.classList.add('pointer-opened');
       if (
         event.pointerType === 'mouse' &&
         menu.classList.contains('pointer-opened') &&

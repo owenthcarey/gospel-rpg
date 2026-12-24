@@ -41,6 +41,12 @@ export class TapGesture {
   }
 }
 
+/** Whether an open menu's light should follow the mouse again after an arrow key took it: only
+ * for a mouse that has really moved, as a browser reports one at rest when a menu opens there. */
+export function leadsMenu(e: Pick<PointerEvent, 'pointerType' | 'movementX' | 'movementY'>) {
+  return e.pointerType === 'mouse' && (e.movementX !== 0 || e.movementY !== 0);
+}
+
 /** Whether a pointer at (x, y) has gone further than a short way outside an open menu's box,
  * where the classic menu closes itself. */
 export function leftMenu(

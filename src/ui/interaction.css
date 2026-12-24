@@ -19,9 +19,10 @@
   max-width: calc(100vw - 16px);
 }
 /* An open menu stands over everything in the interface, notices included, as the satchel's
-   item menu does: a notice arriving under the pointer once hid all but Cancel. */
+   item menu does: a notice arriving under the pointer once hid all but Cancel, and a place's
+   title its first lines. Only a scene's own curtains are drawn over it. */
 .world-option-menu {
-  z-index: 60;
+  z-index: 75;
   color: #fff;
   min-width: 170px;
   max-width: calc(100vw - 16px);

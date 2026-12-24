@@ -532,6 +532,22 @@
 :root #ui .dialogue-choices.pointer-opened button:focus-visible:not(:hover) .choice-index {
   color: #800000;
 }
+/* Nor are two lit at once: a key's answer puts out the one a resting mouse is over. */
+:root
+  #ui
+  .dialogue-choices:not(.pointer-opened):has(button:focus-visible)
+  button:hover:not(:focus-visible) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
+}
+:root
+  #ui
+  .dialogue-choices:not(.pointer-opened):has(button:focus-visible)
+  button:hover:not(:focus-visible)
+  .choice-index {
+  color: #800000;
+}
 /* A touch screen keeps the last tap as a hover, so the answer drawn next beneath the finger
    would be lit as though already chosen. Where nothing can hover, only a key lights one. */
 @media (hover: none) {
@@ -1766,6 +1782,13 @@
   outline: 1px dotted #fff;
   outline-offset: -2px;
 }
+/* One entry is lit at a time: once an arrow key has moved, the one under a resting mouse
+   goes dark until the mouse moves over the menu again. */
+:root
+  .world-option-menu:not(.pointer-opened):has(button:focus-visible)
+  button:hover:not(:focus-visible) {
+  color: inherit;
+}
 @media (pointer: coarse) {
   :root .world-option-menu button {
     min-height: 44px;
@@ -2474,7 +2497,7 @@
 }
 :root #ui .item-option-menu {
   position: fixed;
-  z-index: 60;
+  z-index: 75;
   /* The HUD layer passes the pointer through; a menu must catch every click it covers. */
   pointer-events: auto;
 }
@@ -3034,6 +3057,22 @@
     background: #86714c;
     text-shadow: 0.0834em 0.0834em 0 #000;
     outline: 0;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
+    button:hover:not(:focus-visible, :disabled) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+  }
+  :root
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
+    button:hover:not(:focus-visible, :disabled)::before {
+    color: #800000;
   }
   /* Opened by a click, the focused first answer is not lit until a key is pressed. */
   :root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
