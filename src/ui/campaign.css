@@ -98,6 +98,12 @@
   max-height: 78dvh;
   overflow-y: auto;
 }
+/* Beside the scene, larger words have at least the height the ordinary ones do. */
+@media (min-width: 901px) {
+  [data-text-size='large'] .scene-controls {
+    max-height: max(78dvh, calc(100dvh - 125px));
+  }
+}
 @media (max-width: 700px) {
   .campaign-stories {
     grid-template-columns: 1fr;

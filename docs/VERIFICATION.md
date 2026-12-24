@@ -410,6 +410,36 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title card is whole on a sideways tablet · 2026-12-23
+
+**Before:** At 1024×768 a returning traveler's title card hid "Saves & settings" below its foot. The "More below" tag that should have said so was set 340px under the screen, because the card was centered by a transform its position did not include.
+
+**After:** The card fits whole there, and with "Where you left off" open the tag stands on its foot.
+
+**Seen:** Random play found it. The card was measured, open and closed, at 1024×768, 1180×820, 1080×810, 960×600, 1366×1024 and 768×1024. At 960×600 it still scrolls, with the tag in sight.
+
+**Test:** `tablet-foot.spec.ts` checks the last button and the tag at 1024×768. It fails on the old styles.
+
+## A notice keeps to the scene on a sideways tablet · 2026-12-23
+
+**Before:** Over a story scene on a wide tablet the notice stood in the middle of the window. When the reading card rose high enough, as it did with large words and the scene's description open, the notice lay 53px over its corner.
+
+**After:** The notice stands in the middle of the scene, beside the card.
+
+**Seen:** Random play found it. The two were measured at six tablet sizes with ordinary and large words, and never met.
+
+**Test:** `tablet-foot.spec.ts` checks that the notice ends before the card at 1180×820 and 1024×768. It fails on the old styles.
+
+## Large words have their full height beside a scene · 2026-12-23
+
+**Before:** On a tablet held sideways a scene's card could be 695px tall at 1180×820 with ordinary words, but only 640px with large ones. The third scene of Through the roof hid its last row.
+
+**After:** Large words have at least the same height as ordinary ones.
+
+**Seen:** Four saved scenes, one from each Gospel story, were measured with large words at 1180×820 and 1366×1024, and all of them fit whole. At 1024×768 two of the four still scroll.
+
+**Test:** `tablet-foot.spec.ts` opens the roof scene with large words and checks that nothing is left to scroll. It fails on the old styles.
+
 ## A scene's words stand under it on an upright tablet · 2026-12-23
 
 **Before:** On a tablet held upright a story scene stood in the middle of the screen while its words were set against the right edge, with 154px of spare room on their left at 820×1180 and 16px on their right.

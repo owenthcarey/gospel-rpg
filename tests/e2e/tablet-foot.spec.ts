@@ -93,3 +93,74 @@ test('on an upright tablet a scene’s words stand in the middle, under the scen
       .toBe(true);
   }
 });
+
+/** Larger words were held to less height than the ordinary ones, and their last row was hidden. */
+test('beside a scene on a sideways tablet, large words have room to be read whole', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A tablet');
+  await page.setViewportSize({ width: 1180, height: 820 });
+  const save = await readFile('tests/fixtures/saves/v5-interrupted-roof.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('.scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15000 });
+  await page.evaluate(() => {
+    document.documentElement.dataset.textSize = 'large';
+  });
+  await expect
+    .poll(() =>
+      page
+        .locator('.scene-reading')
+        .evaluate((reading) => reading.scrollHeight - reading.clientHeight),
+    )
+    .toBeLessThanOrEqual(1);
+});
+
+/** The reading panel can rise nearly to the top bar, and a notice in the middle lay over it. */
+test('on a sideways tablet a notice keeps to the scene beside its words', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A tablet');
+  await page.setViewportSize({ width: 1180, height: 820 });
+  const save = await readFile('tests/fixtures/saves/v5-interrupted-roof.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('.scene-controls')).toBeVisible();
+  for (const [width, height] of [
+    [1180, 820],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const gap = () =>
+      page.evaluate(() => {
+        // The notice is shown afresh each time, so its fading does not hurry the measuring.
+        const notice = document.querySelector<HTMLElement>('#toast')!;
+        notice.hidden = false;
+        const words = document.querySelector('.scene-controls')!.getBoundingClientRect();
+        const box = notice.getBoundingClientRect();
+        return box.width > 200 && box.left >= 0 && box.right <= words.left;
+      });
+    await expect.poll(gap, { message: `${width}×${height}` }).toBe(true);
+  }
+});
+
+/** The title card hid its last button there, and "More below" was set half a screen too low. */
+test('on a sideways tablet the title card shows its last button, or says where it is', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A tablet');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  const card = page.locator('.welcome-card');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  await expect(card.locator('.welcome-saves')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.welcome-more')).toBeHidden();
+  await card.getByText('Where you left off').click();
+  await expect(page.locator('.welcome-more')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.welcome-more')).toHaveText('More below ↓');
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+});

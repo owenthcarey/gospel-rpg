@@ -803,6 +803,30 @@
     background: radial-gradient(ellipse at 50% 55%, #0000 30%, #0000008c 100%);
   }
 }
+/* Held sideways the box stands at the left, centered by margins too. Lifted there by a transform,
+   its own place was read as half a screen lower, and "More below" was set out of sight. */
+@media (orientation: landscape) and (min-height: 541px) and (max-width: 1000px),
+  (orientation: landscape) and (min-height: 541px) and (pointer: coarse) {
+  :root #ui .welcome-overlay .welcome-card {
+    top: 0;
+    bottom: 0;
+    margin-block: auto;
+    height: fit-content;
+    transform: none;
+  }
+}
+/* At 1024x768 its last button fell below the fold: the crest and the edges give up some air. */
+@media (orientation: landscape) and (min-height: 541px) and (max-height: 819px) and (max-width: 1000px),
+  (orientation: landscape) and (min-height: 541px) and (max-height: 819px) and (pointer: coarse) {
+  :root #ui .welcome-overlay .welcome-card {
+    max-height: calc(100dvh - 32px);
+    padding-block: 14px;
+  }
+  :root #ui .welcome-card > .welcome-brand {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :root #ui .crest-torch {
     animation: none;
@@ -3476,6 +3500,15 @@
     left: calc((100vw - min(max(50vw, 430px), 56vw) - 12px) / 2);
     transform: translateX(-50%);
     max-width: calc(100vw - min(max(50vw, 430px), 56vw) - 36px);
+  }
+}
+/* A sideways tablet's reading panel can rise nearly to the top bar, where a notice in the middle
+   of the window lay over its corner: the notice keeps to the scene beside it. */
+@media (min-width: 901px) and (min-height: 541px) and (orientation: landscape) {
+  :root #ui.scene-mode > .toast {
+    left: calc((100vw - min(560px, 43vw) - 28px) / 2);
+    transform: translateX(-50%);
+    max-width: calc(100vw - min(560px, 43vw) - 60px);
   }
 }
 /* On the smallest phones held wide the scene panel rises to just under the top bar and widens
