@@ -7,6 +7,7 @@ import { HOME_VISITS, type HomeVisit } from '../connection/types';
 import { nextGateway, placeRegion, WALK_ROUTES } from '../../content/campaign/places';
 import { lifeGoal, withHeldGuidance } from '../life/objectives';
 import { roadGoal } from '../road/objectives';
+import { listed } from '../sentence';
 export interface StoryGoal {
   title: string;
   text: string;
@@ -16,6 +17,14 @@ export interface StoryGoal {
   steps: string[];
   /** How many of the steps lie behind the traveler: the next one is current, those before it are struck through. */
   reached: number;
+}
+/** The visits still to make after the account, so the card never asks for one already made. */
+function roofVisits(made: GameState['campaign']['roof']['aftermath']): string {
+  const people = (['ruth', 'hannah'] as const).filter((id) => !made.includes(id));
+  if (!people.length) return 'Return to the gathering house and the room you remember.';
+  const names: string[] = people.map((id) => (id === 'ruth' ? 'Ruth' : 'Hannah'));
+  if (!made.includes('house')) names.push('the room you remember');
+  return `Spend time with ${listed(names)}.`;
 }
 export function localTarget(s: GameState, target: string): string {
   const region = placeRegion(target, s) ?? 'capernaum';
@@ -175,7 +184,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text =
         r.aftermath.length === 3
           ? 'Choose a reflection in the gathering house.'
-          : 'Spend time with Ruth, Hannah and the room you remember.';
+          : roofVisits(r.aftermath);
     }
     if (r.stage === 'complete') {
       text =

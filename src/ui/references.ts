@@ -9,6 +9,13 @@ export const keepReferences = (html: string): string =>
   html.replace(REFERENCE, (reference) => `<span class="scripture-ref">${reference}</span>`);
 
 /**
+ * A line of feedback or guidance, escaped: its references stay whole, and the dot between two
+ * phrases ends the first one's line where they wrap, rather than beginning the second's.
+ */
+export const keepWhole = (html: string): string =>
+  keepReferences(html.replaceAll(' · ', '&nbsp;· '));
+
+/**
  * The same, over text already in the page: each reference in a text node under `root` is
  * wrapped in place, so a window keeps "Mark 4:35–41" on one line whichever view drew it.
  * Attributes, form fields and references already wrapped are left alone.

@@ -17,6 +17,7 @@ import {
   noteTargets,
   actionBlocker,
   actionRequirement,
+  type WorldAction,
 } from '../../content/campaign/actions';
 import { lifeText } from '../../content/life/conversations';
 import { roofReturned } from '../../game/campaign/progress';
@@ -37,7 +38,7 @@ import { regions } from '../../content/regions';
 import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
 import { finishedStory, statusPill, trackButton, transcriptButton } from './story-parts';
-import { keepReferences } from '../references';
+import { keepWhole } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtLayer, builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
 import { wayLayer } from '../map-scenery';
@@ -59,7 +60,7 @@ export function campaignQuest(s: GameState): string | undefined {
     s.lake.trail.stage === 'exploring' &&
     s.lake.trail.evidence.length === 2;
   const finished = goal.done ? finishedStory(s, chapter.id) : undefined;
-  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details">${storySteps(goal)}</div>${finished?.main ?? button(discovering || comparing ? 'Review the clues' : 'Follow the path', comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.destination ?? goal.target)}<div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p>${finished?.more ?? ''}</div><button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>`;
+  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepWhole(esc(goal.text))}</p><div class="quest-details">${storySteps(goal)}</div>${finished?.main ?? button(discovering || comparing ? 'Review the clues' : 'Follow the path', comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.destination ?? goal.target)}<div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p>${finished?.more ?? ''}</div><button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>`;
 }
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';
@@ -114,7 +115,11 @@ export function contextView(id: string, s: GameState): { title: string; body: st
       body: `<p class="panel-lead">${gateway.id === 'to-lanes' && s.campaign.roof.stage === 'not-started' ? 'Some days later, the way up into the neighborhood is open.' : esc(examineText(place, s))}</p>${s.road.company.stage === 'walking' ? `<p class="held-notice">${companyTravelsThrough(s, gateway) ? 'Neri is here and ready. You will continue through this doorway together.' : 'Neri will stay ' + esc(regions[s.road.company.region].where) + '. Find him again in the journal or journey map.'}</p>` : ''}${button('Continue to ' + inSentence(regions[gateway.to].title), 'journey', id, true)}`,
     };
   const actions = worldActions.filter((a) => a.target === id);
-  const available = actions.filter((a) => a.available(s));
+  // While the chapter is followed, the visit it asks for is offered before a neighbor's errand,
+  // as her own words have it: the errand would lead the quest card away from the chapter.
+  const asked = (a: WorldAction) =>
+    Number(['main', 'roof'].includes(s.tracking) && a.id.startsWith('after-'));
+  const available = actions.filter((a) => a.available(s)).sort((a, b) => asked(b) - asked(a));
   const blocked = actions.filter((a) => a.visible?.(s) && !a.available(s));
   const narration = lifeText(id, s);
   const prose = narration

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The card asks for what is left, and the chapter comes first · 2026-12-24
+
+**Before:** After the account in the gathering house, the quest card asked for time with Ruth, Hannah and the room until all three were done, even with two of them behind the traveler. Nain's card did the same. Ruth and Hannah also offered their own errands before the visit the chapter had sent the traveler for, and taking the first answer led the card away from the chapter. A notice could wrap with its dot at the start of the second line.
+
+**After:** Both cards name only what is left. While the chapter is followed, its visit is the first answer. The dot between two phrases ends the first line.
+
+**Seen:** Chapters I and II, and the first scenes of III, played on a 390×844 phone with fewer markers. The order of Ruth's and Hannah's answers was seen there after the change. The new wording of the cards was tested in the rules only.
+
+**Test:** `settled-places.test.ts` and `references.test.ts`.
+
 ## A failed test leads to what stopped it · 2026-12-24
 
 **Before:** After a water test at the spring failed, "Follow the path" led back to the source, where the only thing to press was the same test. At Eliab's landing the card said to turn the plank, and the path led to the landing's entrance. The spring's words also spoke of "the turn section", which the world, the plan and the buttons call the bending channel.

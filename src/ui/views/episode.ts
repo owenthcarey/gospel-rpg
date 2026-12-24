@@ -16,7 +16,7 @@ import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
 import { finishedStory, statusPill, trackButton, transcriptButton } from './story-parts';
 import { trackedChapter } from '../../content/campaign/chapters';
-import { keepReferences } from '../references';
+import { keepWhole } from '../references';
 
 export function questView(state: GameState): string {
   const campaign = campaignQuest(state);
@@ -61,7 +61,7 @@ export function questView(state: GameState): string {
       (done ? 'COMPLETE' : count + ' / ' + rows.length) +
       '</span></div>',
     '<h1>' + esc(title) + '</h1>',
-    '<p class="current-objective">' + keepReferences(esc(objective)) + '</p>',
+    '<p class="current-objective">' + keepWhole(esc(objective)) + '</p>',
     '<div class="quest-details"><ol class="quest-steps">',
     ...rows.map(
       (row) =>

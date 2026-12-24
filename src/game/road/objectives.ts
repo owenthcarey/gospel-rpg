@@ -2,6 +2,16 @@ import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
 import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
 import { regions } from '../../content/regions';
+import { listed } from '../sentence';
+/** The moments still to spend at Nain, so the card never asks for one already spent. */
+function nainVisits(made: GameState['road']['chapter']['aftermath']): string {
+  const places = (['gate', 'courtyard'] as const).filter((id) => !made.includes(id));
+  if (!places.length) return 'Listen to Adina.';
+  const remember = 'Remember the ' + listed(places);
+  return made.includes('neighbor')
+    ? remember + '.'
+    : remember + (places.length > 1 ? ',' : '') + ' and listen to Adina.';
+}
 export function trailTarget(s: GameState): string {
   const t = s.road.trail;
   if (t.stage === 'interpreted') return 'farm-landmark';
@@ -127,7 +137,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
           : c.stage === 'aftermath'
             ? c.aftermath.length === 3
               ? 'Choose a reflection at the gate.'
-              : 'Remember the gate and courtyard, and listen to Adina.'
+              : nainVisits(c.aftermath)
             : 'Nain’s gate stands quiet. The road leads back past the farm to Capernaum.';
   return {
     title: 'At the gate',

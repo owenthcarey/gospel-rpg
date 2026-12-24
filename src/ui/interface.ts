@@ -104,7 +104,7 @@ import type { ScreenLabel } from '../scene/world';
 import { escapeHtml as esc, icon } from './icons';
 import { wholeParts } from './parts';
 import { keepPixelLinesCrisp } from './crisp';
-import { keepReferences, keepReferencesIn } from './references';
+import { keepReferences, keepReferencesIn, keepWhole } from './references';
 import { openingGuidance, personIdentity, personTitle, portraitUrl } from '../content/presence';
 import { logoLockup } from './logo';
 import { itemArtwork, placeArt } from './item-art';
@@ -1530,7 +1530,7 @@ export class Interface {
     const held = this.heldNotice?.message === message && this.heldNotice.kind === kind;
     toast.dataset.held = String(held);
     toast.dataset.kind = kind;
-    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${keepReferences(esc(message))}</span>`;
+    toast.innerHTML = `<span class="toast-icon">${icon(TOAST_ICONS[kind])}</span><span class="toast-text">${keepWhole(esc(message))}</span>`;
     // Restart the ribbon animation when one notice replaces another, weighed afresh for where
     // it stands.
     this.root.classList.remove('notice-in-bar');

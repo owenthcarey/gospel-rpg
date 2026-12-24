@@ -245,6 +245,54 @@ describe('Ruth after the gathering house', () => {
   });
 });
 
+describe('A visit the chapter asks for', () => {
+  it('is asked for on the quest card only while it is still to be made', async () => {
+    const { campaignGoal } = await import('../../src/game/campaign/objectives');
+    const roof = fixture('v5-interrupted-roof.json');
+    Object.assign(roof.campaign.roof, { stage: 'aftermath', checkpoint: null });
+    roof.tracking = 'main';
+    const asks = (...made: string[]) => {
+      Object.assign(roof.campaign.roof, { aftermath: made });
+      return campaignGoal(roof)!.text;
+    };
+    expect(asks()).toBe('Spend time with Ruth, Hannah and the room you remember.');
+    expect(asks('ruth')).toBe('Spend time with Hannah and the room you remember.');
+    expect(asks('house')).toBe('Spend time with Ruth and Hannah.');
+    expect(asks('ruth', 'house')).toBe('Spend time with Hannah.');
+    expect(asks('ruth', 'hannah')).toBe('Return to the gathering house and the room you remember.');
+    expect(asks('ruth', 'hannah', 'house')).toBe('Choose a reflection in the gathering house.');
+    const nain = fixture('v7-nain-checkpoint.json');
+    Object.assign(nain.road.chapter, { stage: 'aftermath', checkpoint: null });
+    nain.tracking = 'nain';
+    const left = (...made: string[]) => {
+      Object.assign(nain.road.chapter, { aftermath: made });
+      return campaignGoal(nain)!.text;
+    };
+    expect(left()).toBe('Remember the gate and courtyard, and listen to Adina.');
+    expect(left('courtyard')).toBe('Remember the gate and listen to Adina.');
+    expect(left('courtyard', 'neighbor')).toBe('Remember the gate.');
+    expect(left('gate', 'courtyard')).toBe('Listen to Adina.');
+  });
+  it('is offered before an errand while the chapter is followed', async () => {
+    const { contextView } = await import('../../src/ui/views/campaign');
+    const s = fixture('v5-interrupted-roof.json');
+    Object.assign(s, { region: 'capernaum-lanes' });
+    Object.assign(s.campaign.roof, { stage: 'aftermath', checkpoint: null, aftermath: [] });
+    const answers = (id: string) =>
+      [...contextView(id, s)!.body.matchAll(/data-action="campaign-action" data-value="([^"]*)"/g)]
+        .map((m) => m[1]!)
+        .filter((action) => /accept|after-/.test(action));
+    for (const tracking of ['main', 'roof'] as const) {
+      s.tracking = tracking;
+      expect(answers('ruth')).toEqual(['after-ruth', 'life-thread-accept']);
+      expect(answers('hannah')).toEqual(['after-hannah', 'table-accept']);
+    }
+    // Followed for herself, her errand keeps its place.
+    s.tracking = 'belonging';
+    expect(answers('ruth')).toEqual(['life-thread-accept', 'after-ruth']);
+  });
+});
+
 describe('The gathering house once the reflection is chosen', () => {
   it('names the reflection kept instead of asking for one with nothing to choose', async () => {
     const { contextView } = await import('../../src/ui/views/campaign');
