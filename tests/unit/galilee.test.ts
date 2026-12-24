@@ -11,7 +11,7 @@ import {
   SPRING_ENDINGS,
   type Direction,
 } from '../../src/game/galilee/types';
-import { ports, traceWater } from '../../src/game/galilee/channel';
+import { channelName, ports, traceWater } from '../../src/game/galilee/channel';
 import { checkArrangement } from '../../src/game/galilee/arrangement';
 import { galileeActions } from '../../src/content/galilee/actions';
 import { localGalileePlaces } from '../../src/content/galilee/places';
@@ -63,11 +63,41 @@ describe('physical channel connections', () => {
     }
     expect({ north, south }).toEqual({ north: 8, south: 8 });
   });
+  it('leads from each failed test to the section that stopped it, until a basin fills', () => {
+    const s = preparedSpring();
+    s.tracking = 'spring';
+    const spring = s.galilee.spring;
+    // Before a test nothing is known, and the way leads to the source to make one.
+    expect(galileeGoal(s)!.target).toBe('spring-source');
+    for (let n = 0; n < 256; n++) {
+      for (const [i, id] of CHANNEL_IDS.entries())
+        spring.turns[id] = (Math.floor(n / 4 ** i) % 4) as Direction;
+      let turned = 0;
+      for (; !traceWater(spring.turns).outlet; turned++) {
+        expect(turned).toBeLessThan(12);
+        spring.tested = true;
+        const goal = galileeGoal(s)!;
+        expect(goal.text).toBe(traceWater(spring.turns).message);
+        const id = CHANNEL_IDS.find((channel) => goal.target === 'channel-' + channel)!;
+        expect(goal.text).toContain(channelName(id).replace('The', 'the'));
+        spring.turns[id] = ((spring.turns[id] + 1) % 4) as Direction;
+        spring.tested = false;
+        expect(galileeGoal(s)!.target).toBe('spring-source');
+      }
+      // The last hint names every section's place, so the way needs no test to lead on.
+      spring.hint = 3;
+      spring.turns.entry = 0;
+      expect(galileeGoal(s)!.target).toBe('channel-entry');
+      spring.turns.entry = 1;
+      expect(galileeGoal(s)!.target).toBe('spring-source');
+      spring.hint = 0;
+    }
+  });
   it('reports the first closed port without wetting the disconnected section', () => {
     expect(traceWater(newGalilee().spring.turns)).toMatchObject({ path: [], outlet: null });
     const flow = traceWater({ entry: 1, turn: 3, north: 0, south: 2 });
     expect(flow.path).toEqual(['entry', 'turn']);
-    expect(flow.message).toContain('north section');
+    expect(flow.message).toContain('north channel');
     expect(ports('entry', 1)).toEqual([1, 3]);
   });
 });

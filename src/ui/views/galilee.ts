@@ -10,6 +10,7 @@ import {
   DIRECTIONS,
   ports,
   SPRING_HINTS,
+  channelName,
   traceWater,
 } from '../../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../../game/galilee/arrangement';
@@ -19,7 +20,7 @@ import {
   turnBlocker,
   galileeInReach,
 } from '../../content/galilee/actions';
-import { allGalileePlaces, channelName, localGalileePlaces } from '../../content/galilee/places';
+import { allGalileePlaces, localGalileePlaces } from '../../content/galilee/places';
 import { inSentence } from '../../content/region';
 import { galileeText } from '../../content/galilee/conversations';
 import { galileeGoal } from '../../game/galilee/objectives';

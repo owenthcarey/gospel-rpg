@@ -15,14 +15,21 @@ export function channelPosition(id: ChannelId) {
   const cell = CHANNEL_CELLS[id];
   return { x: CHANNEL_ORIGIN.x + cell.x * 2, z: CHANNEL_ORIGIN.z + cell.z * 2 };
 }
+/** Each section named as the other places are; the bend is named for its shape, not the turning. */
+export function channelName(id: ChannelId): string {
+  return `The ${id === 'turn' ? 'bending' : id} channel`;
+}
 export function ports(id: ChannelId, rotation: Direction): Direction[] {
   return (CHANNEL_CELLS[id].shape === 'straight' ? [0, 2] : [0, 1]).map(
     (d) => ((d + rotation) % 4) as Direction,
   );
 }
+const named = (id: ChannelId) => channelName(id).replace('The', 'the');
 export interface FlowResult {
   path: ChannelId[];
   outlet: 'north' | 'south' | null;
+  /** The section that turns the water back or sends it astray, while none reaches a basin. */
+  stopped?: ChannelId;
   message: string;
 }
 /** Follow real adjacent openings from the west source. Bounded even for forged cyclic data. */
@@ -42,7 +49,8 @@ export function traceWater(turns: GalileeState['spring']['turns']): FlowResult {
       return {
         path,
         outlet: null,
-        message: `Water stops before the ${id} section: its ${DIRECTIONS[incoming]} end is closed.`,
+        stopped: id,
+        message: `Water stops before ${named(id)}: its ${DIRECTIONS[incoming]} end is closed.`,
       };
     path.push(id);
     const outgoing = openings.find((d) => d !== incoming)!;
@@ -64,7 +72,8 @@ export function traceWater(turns: GalileeState['spring']['turns']): FlowResult {
       return {
         path,
         outlet: null,
-        message: `Water leaves the ${id} section toward the ${DIRECTIONS[outgoing]}, where no channel receives it.`,
+        stopped: id,
+        message: `Water leaves ${named(id)} toward the ${DIRECTIONS[outgoing]}, where no channel receives it.`,
       };
     incoming = ((outgoing + 2) % 4) as Direction;
     id = neighbor;
@@ -72,12 +81,13 @@ export function traceWater(turns: GalileeState['spring']['turns']): FlowResult {
   return {
     path,
     outlet: null,
+    stopped: path.at(-1)!,
     message: 'The water returns to an earlier section. Connect a route to a basin.',
   };
 }
 export const SPRING_HINTS = [
   'Follow the open ends from the source on the west. Either receiving basin is useful.',
-  'The entry must carry water east. The turn then sends it north or south into a bend.',
-  'For the north basin: entry east–west, turn north–west, north bend east–south.',
-  'Set Entry to east / west, Turn to west / north, and North to east / south. Test at the source. The South section may stay as it is.',
+  'The entry channel must carry water east. The bending channel then sends it north or south.',
+  'For the north basin: entry channel east–west, bending channel north–west, north channel east–south.',
+  'Set Entry to east / west, Bending to west / north, and North to east / south. Test at the source. The South channel may stay as it is.',
 ] as const;

@@ -1,7 +1,7 @@
 import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
 import { checkArrangement, supplyList } from './arrangement';
-import { SPRING_HINTS } from './channel';
+import { SPRING_HINTS, traceWater } from './channel';
 import { REST_SUPPLIES } from './types';
 export function galileeGoal(s: GameState): StoryGoal | undefined {
   if (s.tracking !== 'spring' && s.tracking !== 'shelter') return;
@@ -43,8 +43,12 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
         text = 'Return the scoop, then turn the channel sections with free hands.';
         target = 'spring-tools';
       } else {
-        text = SPRING_HINTS[p.hint];
-        target = p.hint === 3 ? 'channel-entry' : 'spring-source';
+        // A test names the section that stops the water, and the last hint gives every section
+        // its place: the way then leads to the next one to turn, and back to the source to test.
+        const flow = traceWater(p.turns);
+        const known = p.tested || p.hint === 3;
+        text = p.tested && p.hint === 0 ? flow.message : SPRING_HINTS[p.hint];
+        target = known && flow.stopped ? 'channel-' + flow.stopped : 'spring-source';
       }
     }
     if (p.stage === 'flowing')

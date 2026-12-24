@@ -83,6 +83,39 @@ describe('working landing', () => {
     expect(s.harbor.tested).toBe(false);
     expect(s.harbor.stage).toBe('working');
   });
+  it('leads from each failed test to what stopped it, on either side', () => {
+    for (const side of ['north', 'south'] as const) {
+      let s = preparedHarbor();
+      const seen: string[] = [];
+      expect(campaignGoal(s)!.target).toBe('harbor-entrance');
+      while (s.harbor.stage !== 'ready') {
+        s = harborAction(s, 'test');
+        if (s.harbor.stage === 'ready') break;
+        const goal = campaignGoal(s)!;
+        expect(goal.text).toBe(traceHarbor(s.harbor).message);
+        seen.push(goal.target);
+        expect(seen.length).toBeLessThan(6);
+        s = harborAction(
+          s,
+          {
+            'harbor-entrance': 'clear',
+            'harbor-plank': s.harbor.plank === 'rack' ? 'plank-' + side : 'turn',
+            'harbor-nets': 'cargo-nets',
+            'harbor-jars': 'cargo-jars',
+          }[goal.target]!,
+        );
+        // Something has moved, and only another test can say what that changed.
+        expect(campaignGoal(s)!.target).toBe('harbor-entrance');
+      }
+      expect(seen).toEqual([
+        'harbor-entrance',
+        'harbor-plank',
+        'harbor-plank',
+        side === 'north' ? 'harbor-nets' : 'harbor-jars',
+      ]);
+      expect(campaignGoal(s)!.target).toBe('eliab');
+    }
+  });
   it('accepts observations in either order and refuses remote, stale, carried or premature actions', () => {
     let s = harborAction(newGame(), 'accept');
     s = harborAction(s, 'observe-passage');

@@ -3,10 +3,9 @@ import type { ActionMotion } from './campaign/actions';
 import { worldAction, actionMotion } from './campaign/actions';
 import { harborActions, harborNotice } from './harbor/actions';
 import { galileeActions } from './galilee/actions';
-import { channelName } from './galilee/places';
 import { roadActions } from './road/actions';
 import { actionFor } from './episode/interactions';
-import { DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
+import { channelName, DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
 import { trackedChapter } from './campaign/chapters';
 

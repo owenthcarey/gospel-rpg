@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A failed test leads to what stopped it · 2026-12-24
+
+**Before:** After a water test at the spring failed, "Follow the path" led back to the source, where the only thing to press was the same test. At Eliab's landing the card said to turn the plank, and the path led to the landing's entrance. The spring's words also spoke of "the turn section", which the world, the plan and the buttons call the bending channel.
+
+**After:** After a failed test the path leads to the section, plank or cargo that stopped it, and the spring's card says what the test found, as the landing's did. Once something has moved, it leads back to test again. The spring's sections have one name each.
+
+**Seen:** Both puzzles played by the card: the spring led to the entry channel and then the bending channel, and the landing to the plank.
+
+**Test:** `galilee.test.ts` goes by the path alone from each of the 256 arrangements to a filled basin. `harbor.test.ts` does the same for both crossings. Both fail on the old code.
+
+## The chat box keeps its foot during work · 2026-12-24
+
+**Before:** On a computer, opening a work panel hid the chat box's bottom row with the walking prompts. The box was left floating above the window's edge.
+
+**After:** The row stays, with its line filters, messages and help. The walking prompts still leave.
+
+**Seen:** The working landing's panel at 1366×768, before and after.
+
+**Test:** `classic-interface.spec.ts` opens the panel, checks that the row has not moved and presses a filter. It fails on the old styles.
+
 ## Tamar's last hints name no missing button · 2026-12-24
 
 **Before:** The last hint for Tamar's trail said to use “Find the next detail”. The quest card shows the same hint, and its button is "Follow the path"; the named one is only in the journal.
