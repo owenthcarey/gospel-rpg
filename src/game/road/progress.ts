@@ -194,6 +194,8 @@ export function transitionRoad(state: GameState, event: RoadEvent): GameState {
         return state;
       w.position = { x: meeting.x, z: meeting.z };
       w.step++;
+      // The stop is met, and the meeting place goes on ahead: a route to this one is over.
+      if (next.connection.route?.target === 'neri-meeting') next.connection.route = null;
       if (w.step === COMPANY_PATHS[w.route!].length) w.stage = 'arrived';
       break;
     }

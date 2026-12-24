@@ -166,6 +166,17 @@ describe('independent neighborhood stories', () => {
     s = { ...s, position: { x: target.x - 2, z: target.z + 2 } };
     expect(transition(s, { type: 'walk-step' })).toBe(s);
   });
+  it('ends the route to a turn once it is met, and leaves any other route alone', () => {
+    let s = action(action(action(district(), 'walk-accept'), 'walk-outer'), 'walk-start');
+    const target = WALK_ROUTES.outer[0]!;
+    s = { ...s, region: 'capernaum-lanes', position: { ...target } };
+    s.campaign.walk.position = { ...target };
+    const going = (to: string) =>
+      transition(transition(s, { type: 'route-select', target: to }), { type: 'walk-step' });
+    expect(going('amos-waypoint').campaign.walk.step).toBe(1);
+    expect(going('amos-waypoint').connection.route).toBeNull();
+    expect(going('ruth').connection.route).toEqual({ target: 'ruth' });
+  });
   it('returns held objects without losing the option to help', () => {
     let s = action(action(district(), 'table-accept'), 'table-bakehouse');
     for (const [take, put] of [

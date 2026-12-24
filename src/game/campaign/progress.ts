@@ -215,6 +215,8 @@ export function transitionCampaign(state: GameState, event: CampaignEvent): Game
         return state;
       c.walk.position = { ...target };
       c.walk.step++;
+      // The turn is met, and the meeting place goes on ahead: a route to this one is over.
+      if (next.connection.route?.target === 'amos-waypoint') next.connection.route = null;
       if (c.walk.step === route.length) c.walk.stage = 'arrived';
       break;
     }

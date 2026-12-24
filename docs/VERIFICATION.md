@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A met turn ends its route · 2026-12-24
+
+**Before:** Walking with Amos, "Follow the path" led to the next turn, and once it was met the line stayed at the foot of the window: "Meeting place · Your destination is in this region", with Resume route and Cancel route. The meeting place had already moved on. Neri's stops went the same way.
+
+**After:** Meeting at a turn or a stop ends the route to it. Any other route is left alone.
+
+**Seen:** The rest of the outer lane walked with Amos by the card's button alone, from the first turn to the courtyard, with no route line left standing between turns. Neri's walk was tested in the rules only.
+
+**Test:** `campaign.test.ts` and `road.test.ts` fail on the old code.
+
 ## A window puts the congratulations scroll away · 2026-12-24
 
 **Before:** Opening the journal in the seconds after finishing a story left the Congratulations scroll hanging over its tabs.

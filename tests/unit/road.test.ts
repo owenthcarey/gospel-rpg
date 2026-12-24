@@ -179,7 +179,11 @@ describe('A companion across region boundaries', () => {
           s.position = { x: node.x, z: node.z };
           expect(transition(s, { type: 'road-step', step: s.road.company.step + 1 })).toBe(s);
           s.road.company.position = { ...s.position };
+          // The route to a stop is over once it is met, though the next stop goes by its name.
+          s = transition(s, { type: 'route-select', target: 'neri-meeting' });
+          expect(s.connection.route).toEqual({ target: 'neri-meeting' });
           s = transition(s, { type: 'road-step', step: s.road.company.step });
+          expect(s.connection.route).toBeNull();
         }
         s = makeSave(s).state;
       }
