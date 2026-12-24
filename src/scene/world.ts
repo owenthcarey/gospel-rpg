@@ -51,7 +51,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
-import { regionHorizon } from './environment/horizon';
+import { regionHorizon, regionRim } from './environment/horizon';
 import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline, SEEN_WHOLE } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
@@ -488,6 +488,7 @@ export class World {
             : // Past the reserve a way leaving the region climbs the backdrop's hills with the land.
               wayHeight(p, {
                 reserve: REGION_RESERVE,
+                rim: regionRim(initial.region),
                 base: (q) => groundHeight(initial.region, q),
                 rise,
               }),
@@ -501,8 +502,12 @@ export class World {
           this.scene,
         );
         lane.position.y = -0.03;
-        lane.material = this.material('surrounding-lane-stone', '#2f2d26');
-        lane.receiveShadows = true;
+        // One flat dark with what lies past its edge, whatever the light: a shade apart, the
+        // ground ended in a hard line across the view.
+        const dark = this.material('surrounding-lane-stone', '#000000');
+        dark.disableLighting = true;
+        dark.emissiveColor = Color3.FromHexString(environmentFor(region).fog.color);
+        lane.material = dark;
         lane.isPickable = false;
         // The doorstep is a short worn way out of the door, its far end rounded off as every
         // way outside is, and not a slab cut square into the dark.
@@ -527,6 +532,7 @@ export class World {
       else if (!inside)
         backdropTerrain(this.scene, {
           reserve: REGION_RESERVE,
+          rim: regionRim(initial.region),
           size: 260,
           style: groundStyle(initial.region),
           base: (p) => groundHeight(initial.region, p),
@@ -542,10 +548,10 @@ export class World {
         this.water = new WaterPresentation(this.scene, {
           name: 'distant-galilee',
           width: 84,
-          // South to where the hills climb out of it again.
-          depth: 62,
+          // East and south as far as the far hills, and under them.
+          depth: 98,
           x: 55,
-          z: -29,
+          z: -47,
           y: ROAD_LAKE.level,
           land: ROAD_LAKE.land,
           blend: ROAD_LAKE.blend,
@@ -560,6 +566,7 @@ export class World {
       this.makeTerrain();
       backdropTerrain(this.scene, {
         reserve: VILLAGE_RESERVE,
+        rim: regionRim(initial.region),
         size: 280,
         style: 'village',
         // The beach runs on past the village to the north and south.
@@ -1133,7 +1140,11 @@ export class World {
     // The shore road leads out at both ends, north past the way up to the lanes and south; it
     // runs on over the land and up the backdrop's hills rather than stopping in the grass.
     wornPaths(this.scene, 'village-footpaths', villageWays(), (p) =>
-      wayHeight(p, { reserve: VILLAGE_RESERVE, rise: villageRise }),
+      wayHeight(p, {
+        reserve: VILLAGE_RESERVE,
+        rim: regionRim('capernaum'),
+        rise: villageRise,
+      }),
     );
     // Pebbles worked up through the beaten earth: low faceted stones, partly sunk, in a few shades.
     const tones = ['#a39878', '#8f8a7a', '#b9ab83', '#9a9384'].map((hex) =>

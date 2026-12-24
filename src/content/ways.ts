@@ -7,6 +7,12 @@ import { VILLAGE_PATHS } from './terrain';
 export type PathSegment = readonly [Point, Point, number];
 
 /**
+ * How far out a road leaving a region runs, in metres: over the top of the hills round it and
+ * down behind them. Any shorter, seen from low down, it stopped in the grass under their crest.
+ */
+export const ROAD_REACH = 72;
+
+/**
  * Ways that leave a region run on out of sight instead of stopping in the grass: each end that
  * stands at an exit, toward the edge of the walkable ground, heading out across it, is carried
  * straight on until the hills beyond the playable floor have risen over it. Other ends keep
@@ -18,9 +24,7 @@ export function runOutExits(
   options: { edge?: number; reach?: number; within?: number } = {},
 ): PathSegment[] {
   const edge = options.edge ?? 11,
-    // Just inside the edge of the 100 m ground, so no bare grass shows past a road's end at the
-    // farthest zoom; the hills at 88 m stand beyond.
-    reach = options.reach ?? 48,
+    reach = options.reach ?? ROAD_REACH,
     within = options.within ?? 4.5;
   return segments.map(([a, b, width]) => {
     const run = (end: Point, from: Point): Point => {
@@ -76,7 +80,10 @@ const SHORE_ROAD_REACH = 78;
  * than other ways do, and bears a little inland to keep beside the beach, not slant across it.
  */
 export function villageWays(): PathSegment[] {
-  const ways = runOutExits(VILLAGE_PATHS, [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]]);
+  // Straight on for the first of it, and then bearing inland.
+  const ways = runOutExits(VILLAGE_PATHS, [VILLAGE_PATHS[0][0], VILLAGE_PATHS[1][1]], {
+    reach: 48,
+  });
   const on = ([, , width]: PathSegment, end: Point): PathSegment => [
     end,
     { x: end.x - 2, z: Math.sign(end.z) * SHORE_ROAD_REACH },

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
@@ -6,10 +7,10 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Ray } from '@babylonjs/core/Culling/ray';
 import '@babylonjs/core/Culling/ray';
 import { environmentFor } from '../../src/content/environment';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { coastDistance } from '../../src/content/lake/coast';
-import { horizonRings, regionHorizon } from '../../src/scene/environment/horizon';
-import { crossingBankHeight } from '../../src/scene/presentation/ground';
+import { horizonRings, regionHorizon, regionRim } from '../../src/scene/environment/horizon';
+import { backdropHeight, crossingBankHeight } from '../../src/scene/presentation/ground';
 
 let engine: NullEngine, scene: Scene;
 beforeEach(() => {
@@ -69,6 +70,51 @@ describe('The far hills', () => {
           for (const axis of [0, 1, 2]) expect(b[axis], region).toBeCloseTo(a[axis]!, 3);
         }
     }
+  });
+});
+
+describe('The land before the far hills', () => {
+  /** It ran on behind them at full height, and its dark ridges stood up over their haze. */
+  it('has come down again where the first of them stands', () => {
+    for (const region of [
+      'galilean-road',
+      'roadside-farm',
+      'nain-gate',
+      'capernaum-lanes',
+    ] as const) {
+      const shape = {
+        reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+        rim: regionRim(region),
+      };
+      const { center, radius } = regionHorizon(region)!;
+      let highest = 0;
+      for (let turn = 0; turn < 72; turn++)
+        for (let out = 30; out <= 180; out += 3) {
+          const a = (turn / 72) * Math.PI * 2;
+          const height = backdropHeight(
+            { x: center.x + out * Math.cos(a), z: center.z + out * Math.sin(a) },
+            { ...shape, base: (p) => groundHeight(region, p) },
+          );
+          if (out >= radius * 0.97) expect(height, `${region} ${out}`).toBeLessThanOrEqual(1.5);
+          // Nothing of it stands over their lowest saddles from behind.
+          if (out >= radius * 1.03) expect(height, `${region} ${out}`).toBeLessThan(0);
+          else highest = Math.max(highest, height);
+        }
+      // They are hills still, between the region and its horizon.
+      expect(highest, region).toBeGreaterThan(5);
+    }
+  });
+
+  it('is one flat dark round a room', () => {
+    for (const room of ['gathering-house', 'bakehouse'] as const) {
+      expect(regionHorizon(room, true)).toBeUndefined();
+      expect(environmentFor(room).fog).toEqual({ color: '#353026', density: 0 });
+    }
+    // The ground outside the walls is painted that same color, unlit.
+    const world = readFileSync('src/scene/world.ts', 'utf8');
+    expect(world).toMatch(
+      /dark\.disableLighting = true;\s+dark\.emissiveColor = Color3\.FromHexString\(environmentFor\(region\)\.fog\.color\);/,
+    );
   });
 });
 

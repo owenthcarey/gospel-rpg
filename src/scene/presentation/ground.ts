@@ -813,11 +813,19 @@ export function cellBand(
   return polygon.length >= 3 && Math.abs(area) > 1e-6 ? polygon : undefined;
 }
 
+export interface BackdropShape {
+  reserve: GroundReserve;
+  /** How much of their height the hills have at a point, from 0 to 1. */
+  rise?: (p: Point) => number;
+  /**
+   * Where the first of the far hills stands. This land comes down again before it: running on
+   * behind at full height, its darker ridges stood up over the paler, hazier hills in front.
+   */
+  rim?: { x: number; z: number; radius: number };
+}
+
 /** How far past the reserve a point lies, and the hills rising there over the region's ground. */
-function backdropRise(
-  p: Point,
-  options: { reserve: GroundReserve; rise?: (p: Point) => number },
-): { outside: number; hills: number } {
+function backdropRise(p: Point, options: BackdropShape): { outside: number; hills: number } {
   const { reserve } = options;
   const d = Math.max(
     reserve.minX - p.x,
@@ -826,7 +834,9 @@ function backdropRise(
     p.z - reserve.maxZ,
     0,
   );
-  const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26);
+  const { rim } = options;
+  const near = rim ? rim.radius - Math.hypot(p.x - rim.x, p.z - rim.z) : Infinity;
+  const lift = (options.rise?.(p) ?? 1) * Math.min(1, d / 26) * Math.min(1, Math.max(0, near / 26));
   return {
     outside: d,
     hills: lift * lift * (3 - 2 * lift) * (4.5 + fbm(p.x * 0.035, p.z * 0.035) * 9),
@@ -838,8 +848,11 @@ function backdropRise(
  */
 export function backdropHeight(
   p: Point,
-  options: { reserve: GroundReserve; base?: (p: Point) => number; rise?: (p: Point) => number },
+  options: BackdropShape & { base?: (p: Point) => number },
 ): number {
+  const { rim } = options;
+  // Past the first of the far hills it drops from sight: a plain stood up over their saddles.
+  if (rim && Math.hypot(p.x - rim.x, p.z - rim.z) > rim.radius * 1.04) return -1.5;
   const { outside, hills } = backdropRise(p, options);
   return (options.base?.(p) ?? 0) + hills - (outside > 0 ? 0.02 : 0.12);
 }
@@ -850,7 +863,7 @@ export function backdropHeight(
  */
 export function wayHeight(
   p: Point,
-  options: { reserve: GroundReserve; base?: (p: Point) => number; rise?: (p: Point) => number },
+  options: BackdropShape & { base?: (p: Point) => number },
 ): number {
   const base = options.base?.(p) ?? 0;
   const { outside, hills } = backdropRise(p, options);
@@ -867,7 +880,8 @@ export function backdropTerrain(
     water?: (p: Point) => boolean;
     /** A lake to the east, and the breadth of sand along it, as the region's own ground has them. */
     shore?: { edge: (z: number) => number; beach: number };
-    rise?: (p: Point) => number;
+    rise?: BackdropShape['rise'];
+    rim?: BackdropShape['rim'];
   },
 ): Mesh {
   const { reserve, size } = options;

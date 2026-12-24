@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Roads cross their hills, and rooms stand in one dark · 2026-12-24
+
+**Before:** From the lowest camera, darker ridges stood up behind the pale far hills at the farm. Each road leaving a region ended in the grass a little under the skyline. The lake beside the road stopped in a straight diagonal short of its far shore. Round the two rooms the ground ended in a hard line across the view, a shade darker than what lay past it.
+
+**After:** The land near a region comes down again before the first far hill and drops from sight behind it. Roads run 72 m out, over the top and down the far side, where they had run 48 m. The road's lake carries on under the hills. The ground round a room is one flat color with the dark past it.
+
+**Seen:** Photographs from the lowest, farthest camera at four turns: the farm, Nain's gate, the road, the lanes, Capernaum's shore, the cove, the reed landing, the bakehouse and the gathering house. In the close-ups taken of the farm, Nain, road and lanes, the roads pass over the crest.
+
+**Test:** `region-horizon.test.ts` checks that the land has come down where the far hills stand, and that a room's ground takes the color past it. `path-run-out.test.ts` checks that every road ends well below its crest on the far side, which fails at the old 48 m.
+
 ## A right-drag turns the camera from a name · 2026-12-24
 
 **Before:** "Right-drag to look", as the help teaches, did nothing when the drag began on a floating name. The middle button already worked there.

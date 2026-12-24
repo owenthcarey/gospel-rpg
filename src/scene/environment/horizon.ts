@@ -22,9 +22,9 @@ export interface HorizonOptions {
 }
 
 /**
- * The hills round a region, out past its own ground and its water; none indoors. Where there is
- * a lake its water runs on past the first of them, so land is laid behind each: over their
- * saddles it would show as slivers of lake up in the hills.
+ * The hills round a region, out past its own ground and its water; none indoors. Land is laid
+ * behind each: a lake runs on past the first of them, and over their saddles it would show as
+ * slivers of water up in the hills.
  */
 export function regionHorizon(
   region: string,
@@ -33,17 +33,14 @@ export function regionHorizon(
   if (inside) return undefined;
   if (region === 'capernaum')
     return { center: { x: -10, z: 3 }, radius: 92, seed: 11, backfill: true };
-  const afloat = region === 'galilee-water';
-  return {
-    center: { x: 0, z: 0 },
-    radius: 88,
-    seed: afloat ? 41 : region.length * 7,
-    backfill:
-      afloat ||
-      region === 'reed-landing' ||
-      region === 'sheltered-cove' ||
-      region === 'galilean-road',
-  };
+  const seed = region === 'galilee-water' ? 41 : region.length * 7;
+  return { center: { x: 0, z: 0 }, radius: 88, seed, backfill: true };
+}
+
+/** Where the first of those hills stands, by which the land before them comes down again. */
+export function regionRim(region: string): { x: number; z: number; radius: number } {
+  const { center, radius } = regionHorizon(region)!;
+  return { ...center, radius: radius * 0.96 };
 }
 
 function random(seed: number): number {
