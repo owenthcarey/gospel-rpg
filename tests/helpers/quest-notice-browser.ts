@@ -14,50 +14,88 @@ async function painted(page: Page) {
   );
 }
 
-export async function questNoticePosition(page: Page) {
-  return page.locator('.quest-card').evaluate((card) => {
-    const button = card.querySelector<HTMLElement>('.village-shortcut')!;
-    const toast = document.querySelector<HTMLElement>('#toast')!;
-    const reading = card.getBoundingClientRect();
-    const control = button.getBoundingClientRect();
-    const notice = toast.getBoundingClientRect();
-    const rect = (bounds: DOMRect) => ({
-      top: bounds.top,
-      bottom: bounds.bottom,
-      left: bounds.left,
-      right: bounds.right,
-      height: bounds.height,
-    });
-    const active = document.activeElement as HTMLElement | null;
-    const overlapWidth = Math.max(
-      0,
-      Math.min(reading.right, notice.right) - Math.max(reading.left, notice.left),
-    );
-    const overlapHeight = Math.max(
-      0,
-      Math.min(reading.bottom, notice.bottom) - Math.max(reading.top, notice.top),
-    );
-    return {
-      card: rect(reading),
-      button: rect(control),
-      notice: rect(notice),
-      noticeVisible: !toast.hidden,
-      noticeParent: toast.parentElement?.id,
-      overlapArea: toast.hidden ? 0 : overlapWidth * overlapHeight,
-      scrollTop: card.scrollTop,
-      activeTag: active?.tagName,
-      focusedAction: active?.dataset.action,
-      focusedValue: active?.dataset.value,
-      expanded: card.querySelector('.objective-toggle')?.getAttribute('aria-expanded'),
-      visible:
-        control.top >= reading.top &&
-        control.bottom <= reading.bottom &&
-        control.left >= reading.left &&
-        control.right <= reading.right &&
-        control.top >= 0 &&
-        control.bottom <= innerHeight,
-    };
+/** Runs in the page: where the card, its shortcut and the notice stand. */
+function position() {
+  const card = document.querySelector<HTMLElement>('.quest-card')!;
+  const button = card.querySelector<HTMLElement>('.village-shortcut')!;
+  const toast = document.querySelector<HTMLElement>('#toast')!;
+  const reading = card.getBoundingClientRect();
+  const control = button.getBoundingClientRect();
+  const notice = toast.getBoundingClientRect();
+  const rect = (bounds: DOMRect) => ({
+    top: bounds.top,
+    bottom: bounds.bottom,
+    left: bounds.left,
+    right: bounds.right,
+    height: bounds.height,
   });
+  const active = document.activeElement as HTMLElement | null;
+  const overlapWidth = Math.max(
+    0,
+    Math.min(reading.right, notice.right) - Math.max(reading.left, notice.left),
+  );
+  const overlapHeight = Math.max(
+    0,
+    Math.min(reading.bottom, notice.bottom) - Math.max(reading.top, notice.top),
+  );
+  return {
+    card: rect(reading),
+    button: rect(control),
+    notice: rect(notice),
+    noticeVisible: !toast.hidden,
+    noticeHeld: toast.dataset.held,
+    noticeParent: toast.parentElement?.id,
+    overlapArea: toast.hidden ? 0 : overlapWidth * overlapHeight,
+    scrollTop: card.scrollTop,
+    activeTag: active?.tagName,
+    focusedAction: active?.dataset.action,
+    focusedValue: active?.dataset.value,
+    expanded: card.querySelector('.objective-toggle')?.getAttribute('aria-expanded'),
+    visible:
+      control.top >= reading.top &&
+      control.bottom <= reading.bottom &&
+      control.left >= reading.left &&
+      control.right <= reading.right &&
+      control.top >= 0 &&
+      control.bottom <= innerHeight,
+  };
+}
+
+export async function questNoticePosition(page: Page) {
+  return page.evaluate(position);
+}
+
+interface NoticeWatch {
+  measureNotice: typeof position;
+  raisedNotice: Promise<ReturnType<typeof position>>;
+}
+
+/**
+ * Raises a notice and measures the page as soon as it has come to rest. The page does its own
+ * measuring: a notice is up for 4.8 s, and on a slow machine it had gone again before this
+ * test's next few questions reached it.
+ */
+async function raised(page: Page, says: string, act: () => Promise<void>) {
+  // The browser takes this as its own script, whatever the page's policy on evaluated text.
+  await page.evaluate(`window.measureNotice = ${position.toString()}`);
+  await page.evaluate((says) => {
+    const toast = document.querySelector<HTMLElement>('#toast')!;
+    const where = window as unknown as NoticeWatch;
+    where.raisedNotice = new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (!toast.textContent!.includes(says)) return;
+        observer.disconnect();
+        const frame = () => new Promise((next) => requestAnimationFrame(next));
+        void Promise.allSettled(toast.getAnimations().map((animation) => animation.finished))
+          .then(frame)
+          .then(frame)
+          .then(() => resolve(where.measureNotice()));
+      });
+      observer.observe(toast, { childList: true });
+    });
+  }, says);
+  await act();
+  return page.evaluate(() => (window as unknown as NoticeWatch).raisedNotice);
 }
 
 async function expandedQuest(page: Page, height: number, large: boolean) {
@@ -107,14 +145,12 @@ export async function keyboardQuestNotice(page: Page, info: TestInfo) {
     }
     // Each resized layout receives real tracking feedback with its natural 4.8 s lifetime.
     // Software-rendered WebGL can use that entire lifetime on browser round trips alone.
-    await page.locator(shortcut).press('Enter');
-    await settledNotice(page);
+    const position = await raised(page, 'tracked', () => page.locator(shortcut).press('Enter'));
     await expect(page.locator(shortcut)).toHaveAttribute(
       'data-value',
       index === 1 ? 'village' : 'main',
     );
     await expect(page.locator(shortcut)).toBeFocused();
-    const position = await questNoticePosition(page);
     positions.push(position);
     await writeFile(
       info.outputPath('quest-notice-keyboard-position.json'),
@@ -157,11 +193,10 @@ export async function pointerQuestNotice(
   await page.locator(shortcut).scrollIntoViewIfNeeded();
   const before = await questNoticePosition(page);
   expect(before.visible).toBe(true);
-  if (touch) await page.locator(shortcut).tap();
-  else await page.locator(shortcut).click();
-  await settledNotice(page);
+  const after = await raised(page, 'tracked', () =>
+    touch ? page.locator(shortcut).tap() : page.locator(shortcut).click(),
+  );
   await expect(page.locator(shortcut)).toHaveAttribute('data-value', 'main');
-  const after = await questNoticePosition(page);
   await page.screenshot({ path: info.outputPath('quest-notice-pointer.png'), scale: 'css' });
   await writeFile(
     info.outputPath('quest-notice-pointer-position.json'),
@@ -244,14 +279,12 @@ export async function graphicsQuestNotice(
       scale: 'css',
     });
     await expect(page.locator(shortcut)).toBeEnabled();
-    if (touch) {
-      await page.locator('.toolbar [data-action="map"]').focus();
-      await page.locator(shortcut).tap();
-    } else await page.locator(shortcut).press('Enter');
-    await settledNotice(page);
+    if (touch) await page.locator('.toolbar [data-action="map"]').focus();
+    const tracking = await raised(page, 'tracked', () =>
+      touch ? page.locator(shortcut).tap() : page.locator(shortcut).press('Enter'),
+    );
     await expect(page.locator(shortcut)).toHaveAttribute('data-value', 'main');
-    await expect(page.locator('#toast')).toHaveAttribute('data-held', 'false');
-    const tracking = await questNoticePosition(page);
+    expect(tracking.noticeHeld).toBe('false');
     if (touch && browserName === 'webkit') expect(tracking.activeTag).toBe('BODY');
     else await expect(page.locator(shortcut)).toBeFocused();
     clearNotice(tracking);
@@ -280,23 +313,23 @@ export async function graphicsQuestNotice(
       });
       observer.observe(card, { childList: true });
     });
-    if (touch) await page.locator(shortcut).tap();
-    else await page.locator(shortcut).press('Enter');
-    await settledNotice(page);
+    const later = await raised(page, 'tracked', () =>
+      touch ? page.locator(shortcut).tap() : page.locator(shortcut).press('Enter'),
+    );
     await expect(page.locator(shortcut)).toHaveAttribute('data-value', 'village');
     await expect(page.locator('.toolbar [data-action="map"]')).toBeFocused();
-    const later = await questNoticePosition(page);
     clearNotice(later);
     positions.push(later);
-  } finally {
+  } catch (error) {
     await extension.evaluate((value) => value!.restoreContext());
-    await extension.dispose();
+    throw error;
   }
+  const restored = await raised(page, 'The view has been restored.', () =>
+    extension.evaluate((value) => value!.restoreContext()),
+  );
+  await extension.dispose();
   await expect(page.locator('#ui')).toHaveAttribute('data-graphics-paused', 'false');
-  await expect(page.locator('#toast')).toContainText('The view has been restored.');
-  await settledNotice(page);
   await expect(page.locator('.toolbar [data-action="map"]')).toBeFocused();
-  const restored = await questNoticePosition(page);
   clearNotice(restored);
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   await painted(page);
