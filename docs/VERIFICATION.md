@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Room above the way to a plainer hint · 2026-12-24
+
+**Before:** In the journal, "Show a more specific hint" stood hard against Joel's hint above it, and 5px below Tamar's.
+
+**After:** Both stand 8px clear, as the buttons beside each clue do.
+
+**Seen:** Random play found Joel's. Every story's page in six saves was then measured at 1024×768 with its folds open. Tamar's was the only other one that stood closer than 8px.
+
+**Test:** `connection.spec.ts` measures both as it opens them. It fails on the old styles.
+
 ## The room a notice leaves is given back in a new window · 2026-12-23
 
 **Before:** A conversation keeps the row its opening notice stood in, so that the answers don't move under the pointer. The row was kept when the window changed size too: at 390×844 Ruth's answers stood 42px above the foot of the page while her words were cut short.

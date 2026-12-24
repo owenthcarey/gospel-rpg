@@ -63,6 +63,10 @@
 .journey-companion button {
   margin: 0.3rem 0.4rem 0.3rem 0;
 }
+/* A line clear of the hint it would add to, as Joel's stands. */
+.road-hint p + button {
+  margin-top: 8px;
+}
 .marker-study {
   margin: 0.8rem 0 1rem;
 }

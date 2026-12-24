@@ -21,8 +21,10 @@
 .crossing-observations article {
   padding: 1rem;
 }
-/* A landmark's way to it stands a line clear of its description, as a road clue's status does. */
-.crossing-observations article button {
+/* A landmark's way to it stands a line clear of its description, as a road clue's status does,
+   and so does the way to a plainer hint. */
+.crossing-observations article button,
+.crossing-hints > button {
   margin-top: 8px;
 }
 .crossing-feedback {

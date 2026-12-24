@@ -310,7 +310,14 @@ test('direct story shortcuts reopen their reading content after status filtering
       'true',
     );
     if (selector === '.crossing-evidence') await page.locator('.crossing-hints summary').click();
-    await page.getByRole('button', { name: 'Show a more specific hint', exact: true }).click();
+    const plainer = page.getByRole('button', { name: 'Show a more specific hint', exact: true });
+    // Joel's stood hard against the hint above it, and Tamar's 5px away.
+    const gap = await plainer.evaluate((node) => {
+      const hint = node.previousElementSibling!.getBoundingClientRect();
+      return node.getBoundingClientRect().top - hint.bottom;
+    });
+    expect(gap, selector).toBeGreaterThanOrEqual(7.5);
+    await plainer.click();
     await expect(page.locator(selector!)).toBeVisible();
     if (info.project.name === 'mobile-chromium') {
       await act(page, 'journal-status', 'completed');
