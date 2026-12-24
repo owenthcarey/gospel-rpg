@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 /**
  * Held wide, a phone gave a Gospel scene's reading panel a two-line title, a roomy frame and a
@@ -87,5 +87,50 @@ test('a phone held upright gives a scene’s choices one row and its words the r
     expect(choices).toHaveLength(3);
     expect(new Set(choices.map((choice) => choice.top)).size, `rows at ${width}px`).toBe(1);
     expect(choices.every((choice) => choice.height >= 44 && !choice.cut)).toBe(true);
+  }
+});
+
+/**
+ * A replay's four links wrapped by themselves, and in a panel beside the scene "Return to your
+ * journey" stood alone on a second row.
+ */
+test('a replay’s four links stand in one row or in pairs', async ({ page, isMobile }) => {
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1366, height: 768 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.panel button', { hasText: 'Replay Gospel scenes' }).first().click();
+  await page.locator('.replay-library button[data-value^="lake:"]').nth(1).click();
+  const links = page.locator('.scene-secondary button');
+  await expect(links).toHaveCount(4, { timeout: 30_000 });
+  for (const [width, height, rows] of isMobile
+    ? ([
+        [390, 844, 2],
+        [768, 1024, 1],
+        [1024, 768, 2],
+      ] as const)
+    : ([
+        [1024, 768, 2],
+        [1120, 630, 2],
+        [1180, 800, 1],
+        [1366, 768, 1],
+      ] as const)) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          links.evaluateAll((nodes) => {
+            const counts = new Map<number, number>();
+            for (const node of nodes) {
+              const row = Math.round(node.getBoundingClientRect().top / 8);
+              counts.set(row, (counts.get(row) ?? 0) + 1);
+            }
+            return [...counts.values()];
+          }),
+        { message: `${width}×${height}` },
+      )
+      .toEqual(rows === 1 ? [4] : [2, 2]);
   }
 });

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A replay's links stand in a row or in pairs · 2026-12-24
+
+**Before:** In a scene's panel narrower than about 450px, as it is beside the scene in windows up to about 1170px wide, "Return to your journey" stood alone on a second row under the other three links.
+
+**After:** The four links stand in one row where it fits, and otherwise two and two.
+
+**Seen:** A replayed lake scene at 66 window sizes from 480×630 to 2560×1100 at the standard reading size: one row or two pairs at each.
+
+**Test:** `scene-landscape.spec.ts` counts the links in each row at desktop, tablet and phone sizes, and fails on the old code. The low-window walk in `nearby-actions.spec.ts` now measures on the first frame and lets the walk end by itself: on the slower hosted machine the walk was over before the test could cancel it.
+
 ## Folded notes open into view, and a squeezed card ends on a whole line · 2026-12-24
 
 **Before:** "Pause and notice", near the foot of a scene's reading, opened to show its first line, with the rest below the fold. The other folded notes did the same. A closed quest card giving way to a story's dialogue box was cut through its objective or left a strip of its button.

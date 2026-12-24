@@ -657,25 +657,36 @@ test('in a low window a walk leaves what is within reach clear of the quest card
     // A notice shortens the card while it stands.
     await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
     await expect(page.locator('#nearby-action')).toBeVisible();
+    // Offered before the walk began, the prompt stays beside its line. Both are measured on the
+    // frame the line comes up, as so short a walk can be over by the next look at the page.
+    const measured = page.evaluate(
+      () =>
+        new Promise<{ name: string; shown: boolean; clear: boolean }[]>((done) => {
+          const look = () => {
+            if (!document.querySelector<HTMLElement>('#travel-status')!.offsetHeight)
+              return requestAnimationFrame(look);
+            const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+            return done(
+              ['#nearby-action', '#travel-status'].map((name) => {
+                const rect = document.querySelector(name)!.getBoundingClientRect();
+                return {
+                  name,
+                  shown: rect.height > 0,
+                  clear: rect.left >= card.right || rect.top >= card.bottom,
+                };
+              }),
+            );
+          };
+          look();
+        }),
+    );
     await page.mouse.click(width * 0.66, height * 0.6);
-    await expect(page.locator('#travel-status')).toBeVisible();
-    // Offered before the walk began, the prompt stays beside its line; both are measured there.
-    const rows = await page.evaluate(() => {
-      const card = document.querySelector('.quest-card')!.getBoundingClientRect();
-      return ['#nearby-action', '#travel-status'].map((name) => {
-        const rect = document.querySelector(name)!.getBoundingClientRect();
-        return {
-          name,
-          shown: rect.height > 0,
-          clear: rect.left >= card.right || rect.top >= card.bottom,
-        };
-      });
-    });
+    const rows = await measured;
     expect(rows, `${width}×${height} ${textSize}`).toEqual([
       { name: '#nearby-action', shown: true, clear: true },
       { name: '#travel-status', shown: true, clear: true },
     ]);
-    await page.locator('#travel-status [data-action]:visible').last().click();
+    await expect(page.locator('#travel-status')).toBeHidden({ timeout: 30_000 });
     // Once the walk is over the hints and their help button are back.
     await expect(page.locator('.control-hints')).toBeVisible();
   }

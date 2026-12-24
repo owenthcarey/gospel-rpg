@@ -4236,6 +4236,25 @@
   }
 }
 
+/* A replay's four links stand two and two in a panel too narrow for one row, as on a phone:
+   "Return to your journey" fell to a row alone. */
+:root #ui .scene-footer {
+  container-type: inline-size;
+  container-name: scene-footer;
+}
+@media (min-width: 641px) and (min-height: 541px) {
+  @container scene-footer (max-width: 455px) {
+    :root #ui .scene-secondary:has(> :nth-child(4)) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    :root #ui .scene-secondary:has(> :nth-child(4)) button {
+      justify-self: start;
+      text-align: left;
+    }
+  }
+}
+
 /* At the larger reading size a phone's work panel grew its two side tools with the words, and
    "Read the full inspection" ran to three lines at 320px. The longer name takes the wider share
    and keeps to two, and a short phone's title is the size of the words, so the work has the
