@@ -2656,17 +2656,10 @@ kbd {
   align-items: center;
   gap: 10px;
   padding: 13px 12px;
-  border: 1px solid var(--btn-line);
-  border-radius: var(--radius);
-  background: var(--parch-0);
-  color: var(--fg);
   text-align: left;
   font:
     500 18px var(--font-serif),
     serif;
-}
-.discovery-card:hover {
-  border-color: var(--accent);
 }
 .discovery-card .icon {
   color: var(--accent);
@@ -2679,15 +2672,10 @@ kbd {
   margin-top: 3px;
   color: var(--fg-2);
 }
-.discovery-card.remembered {
-  border-color: rgba(61, 88, 70, 0.55);
-  background: #e7ead6;
-  color: #2c4234;
-}
 .village-summary > .village-complete {
   color: var(--accent);
   font:
-    italic 19px var(--font-serif),
+    italic 18px/1.5 var(--font-serif),
     serif;
   margin-bottom: 0;
 }

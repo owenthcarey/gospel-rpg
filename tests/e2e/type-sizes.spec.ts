@@ -996,3 +996,50 @@ test('the recap’s headings share one size, never smaller than the words they h
     await dismiss(page);
   }
 });
+
+/**
+ * The finished morning's last line was set at 19px, between the pixel face's whole sizes, and
+ * its three memories lay on pale mint plates from an older look of the journal.
+ */
+test('the finished village story is set and painted as the journal is', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories [data-value="stories"]').click();
+  await page.locator('[data-action="journal-status"][data-value="completed"]').click();
+  await page.locator('[data-action="open-story"][data-value="village"]').click();
+  const summary = page.locator('.village-summary');
+  await expect(summary.locator('.discovery-card.remembered')).toHaveCount(3);
+  for (const [width, height] of [
+    [390, 844],
+    [1024, 768],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const said = await sizes(page, '.village-summary > p:not(.village-complete)');
+    expect(await sizes(page, '.village-complete'), `${width}×${height}`).toEqual(said);
+  }
+  // No plate is brighter than the page it lies on.
+  const light = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node) => {
+        const [r, g, b] = getComputedStyle(node).backgroundColor.match(/\d+/g)!.map(Number);
+        return r! * 0.3 + g! * 0.59 + b! * 0.11;
+      });
+  expect(await light('.discovery-card.remembered')).toBeLessThan(await light('.village-summary'));
+});
+
+/** "Board the boat" stood half as big again as "See connected places" in the same row. */
+test('a landing’s two buttons are lettered alike', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v9-cove-berthed.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await visit(page, 'board-sheltered-cove');
+  await expect(page.locator('.gate-actions button')).toHaveCount(2);
+  expect(await sizes(page, '.gate-actions button')).toHaveLength(1);
+});

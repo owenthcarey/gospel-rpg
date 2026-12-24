@@ -891,6 +891,30 @@
   border-color: #536039;
   background: #b8b38a;
 }
+/* A memory's place is stone to press, and takes a filled slot's olive once remembered. */
+:root .discovery-card {
+  border: 1px solid #4b351f;
+  border-radius: 1px;
+  background: var(--stone-grain), #b8a079;
+  box-shadow:
+    inset 1px 1px #d9bd88,
+    inset -1px -1px #85663c;
+  color: #100b05;
+}
+:root .discovery-card.remembered {
+  border-color: #536039;
+  background: var(--stone-grain), #b8b38a;
+  box-shadow:
+    inset 1px 1px #d3cfa6,
+    inset -1px -1px #85825a;
+}
+:root .discovery-card:hover {
+  border-color: #4b351f;
+  background: var(--stone-grain), #c9b189;
+}
+:root .discovery-card.remembered:hover {
+  background: var(--stone-grain), #c6c198;
+}
 /* Each landmark or clue is a darker inset on the stone card. */
 :root .evidence-cards article {
   border-color: #93734d;

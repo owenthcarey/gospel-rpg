@@ -5,6 +5,9 @@
 @media (forced-colors: active) {
   /* Grain, bevel shading and the soft shades at a scrolling edge are pictures, which a forced
      palette keeps: over its plain canvas they are only smudges behind the words. */
+  :root:root {
+    --stone-grain: none;
+  }
   :root:root .primary-button,
   :root:root #ui .quest-card,
   :root:root #ui .traveler-card,

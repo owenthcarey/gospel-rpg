@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The village story joins the journal, and grain leaves high contrast · 2026-12-24
+
+**Before:** The finished village story kept an older look: its three memories lay on pale mint plates, and its last line was set at 19px, where the pixel face blurs. At a landing, "Board the boat" was lettered at 18px beside "See connected places" at 12px. Under a forced high-contrast palette the stone's grain still speckled every page behind its words.
+
+**After:** Memories are stone to press, and take the olive of a filled slot once remembered. The last line is 18px, and the landing's two buttons are both 12px, so on a phone they share a row. A forced palette drops the grain everywhere.
+
+**Seen:** The village story finished and in progress, at desktop and phone width. The cove's landing at three sizes. The world, journal, map and satchel under a forced palette, where only map markers and orbs keep a picture.
+
+**Test:** `type-sizes.spec.ts` checks the line's size, the plates' brightness and the landing's buttons. `high-contrast.spec.ts` checks the journal for grain. All fail on the old styles.
+
 ## The next passage's button fits its page · 2026-12-24
 
 **Before:** On the journey map, "Approach the next passage" was set at 18px among 12px buttons. It broke onto two lines at every window size, even with half the row empty.

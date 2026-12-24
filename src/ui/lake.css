@@ -56,3 +56,8 @@
   gap: 10px;
   margin-top: 14px;
 }
+/* One size of lettering along the row; a button alone keeps the larger. */
+.gate-actions > .primary-button:not(:only-child) {
+  padding: 8px 16px;
+  font-size: 12px;
+}

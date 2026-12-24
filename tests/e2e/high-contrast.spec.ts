@@ -58,6 +58,15 @@ test('a forced palette still shows what is chosen, open, locked and set', async 
   // or its light letters would stand on that light plate.
   await expect(chosen).toHaveCSS('forced-color-adjust', 'none');
   await expect(chosen).toHaveCSS('background-image', 'none');
+  // Nor is the stone's grain left speckled behind any page's words.
+  const grained = await page
+    .locator('.panel, .panel *')
+    .evaluateAll((nodes) =>
+      nodes
+        .filter((node) => getComputedStyle(node).backgroundImage.includes("width='6' height='6'"))
+        .map((node) => node.className),
+    );
+  expect(grained).toEqual([]);
 
   // The side tab whose window is open is ringed.
   const tab = page.locator('.toolbar [data-action="journal"]');
