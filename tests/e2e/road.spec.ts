@@ -215,7 +215,15 @@ for (const route of ['shade', 'terrace'] as const)
             { timeout: 60_000 },
           )
           .toBeLessThanOrEqual(1.2);
-        await expect(page.locator('#toast')).toContainText('Stay near Neri', { timeout: 60_000 });
+        // Whoever comes first, the card then leads on through the doorway.
+        await expect(page.locator('#toast')).toContainText(/Stay near Neri|You and Neri/, {
+          timeout: 60_000,
+        });
+        await page.locator('.quest-card [data-action="navigate"]').click();
+        await expect(page.getByRole('dialog')).toContainText('Neri is here and ready', {
+          timeout: 60_000,
+        });
+        await close(page);
         await door(page, node.exit, node.exit === 'farm-exit' ? 'galilean-road' : 'nain-gate');
         await expect(page.locator('#quest-card')).toContainText(
           `Stop ${step + 2} / ${path.length}`,

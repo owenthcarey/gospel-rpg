@@ -1,5 +1,5 @@
 import type { GameState } from '../types';
-import type { Gateway } from '../../content/campaign/places';
+import { gateways, type Gateway } from '../../content/campaign/places';
 import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
 import { nearRoadPlace, roadActionAllowed } from '../../content/road/actions';
 import { distance } from '../pathfinding';
@@ -65,6 +65,11 @@ export function companyTravelsThrough(s: GameState, gate: Gateway): boolean {
     distance(w.position, meeting) <= 1.2 &&
     isRoadRegion(gate.to)
   );
+}
+/** The doorway a traveler and Neri have both come to, and may now go through together. */
+export function companyDoorway(s: GameState): Gateway | undefined {
+  if (s.road.company.stage !== 'walking') return;
+  return gateways.find((gate) => gate.from === s.region && companyTravelsThrough(s, gate));
 }
 export function roadJourney(next: GameState, gate: Gateway, previous: GameState): void {
   if (isRoadRegion(gate.to) && next.road.chapter.stage === 'not-started') {

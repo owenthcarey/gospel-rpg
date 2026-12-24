@@ -24,6 +24,7 @@ import { normalizeHeading } from './game/lake/navigation';
 import { galileeActions } from './content/galilee/actions';
 import { practicalActions } from './content/practical';
 import { suggestStory } from './content/exploration/suggestions';
+import { companyDoorway } from './game/road/progress';
 import type { Direction } from './game/galilee/types';
 import { traceWater } from './game/galilee/channel';
 import { checkArrangement } from './game/galilee/arrangement';
@@ -459,7 +460,9 @@ function openDialogue(id: string): void {
   if (target && target.family !== 'ordinary' && openWork(id)) return;
   if (id === 'neri-meeting') {
     ui.toast(
-      'Stay near Neri at this stop. At a doorway, wait until you are together before continuing.',
+      companyDoorway(snapshot())
+        ? 'You and Neri have both come to the way out. Follow the path to go on together.'
+        : 'Stay near Neri at this stop. At a doorway, wait until you are together before continuing.',
     );
     return;
   }
@@ -584,6 +587,8 @@ function resumeRoute(): void {
   else ui.toast(plan.message);
 }
 async function navigateTo(target: string): Promise<void> {
+  // With Neri beside the traveler at a doorway, the stop is met: the way on is through it.
+  if (target === 'neri-meeting') target = companyDoorway(snapshot())?.id ?? target;
   if (ui.panel === 'work') {
     clearWorking();
     ui.close();

@@ -14,7 +14,7 @@ import { COMPANY_PATHS, companyMeeting } from '../../src/content/road/routes';
 import { nainBeats } from '../../src/content/road/scenes';
 import { nainVerses } from '../../src/content/road/scripture';
 import { roadJournal } from '../../src/content/road/journal';
-import { roadJournalIds } from '../../src/game/road/progress';
+import { companyDoorway, roadJournalIds } from '../../src/game/road/progress';
 import { roadStart, roadAction, roadAt, completedRoof } from '../helpers/road';
 import { gateway, district } from '../helpers/campaign';
 import { makeSave, parseSave } from '../../src/persistence/schema';
@@ -171,7 +171,12 @@ describe('A companion across region boundaries', () => {
           const alone = gateway(s, node.exit);
           expect(alone.road.company.region).toBe(node.region);
           expect(alone.road.company.step).toBe(before.step);
+          expect(companyDoorway(s)).toBeUndefined();
           s.road.company.position = { x: node.x, z: node.z };
+          // With both at the doorway the way on is through it; a traveler hanging back is not there.
+          s.position = { x: node.x, z: node.z };
+          expect(companyDoorway(s)?.id).toBe(node.exit);
+          expect(companyDoorway({ ...s, position: { x: node.x + 4, z: node.z } })).toBeUndefined();
           s = gateway(s, node.exit);
           expect(s.road.company.region).toBe(s.region);
           expect(s.position).toEqual(s.road.company.position);

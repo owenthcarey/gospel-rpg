@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neri's doorways open to the path · 2026-12-24
+
+**Before:** At a doorway on Neri's walk, with both walkers standing at it, "Follow the path" only said again to wait until they were together. The way on had to be found by its name in the world or on the map.
+
+**After:** With both at the doorway, the path leads to it, and the message says they have both come. With Neri still on his way, it says to wait as before.
+
+**Seen:** Neri's shaded route walked from the farm to Nain's courtyard by the card's button and the panels it opened, through both doorways.
+
+**Test:** `road.test.ts` checks the doorway for a pair together and a traveler hanging back; `road.spec.ts` presses the card at each doorway.
+
 ## A met turn ends its route · 2026-12-24
 
 **Before:** Walking with Amos, "Follow the path" led to the next turn, and once it was met the line stayed at the foot of the window: "Meeting place · Your destination is in this region", with Resume route and Cancel route. The meeting place had already moved on. Neri's stops went the same way.
