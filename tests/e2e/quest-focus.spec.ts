@@ -3,7 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from '../helpers/connection-browser';
 
-const shortcut = '.quest-card .village-shortcut';
+/** The control that changes the story followed: a row among the steps, or a finished story's button. */
+const shortcut = '.quest-card [data-action="track-story"]';
 
 async function painted(page: Page) {
   await page.evaluate(
@@ -16,7 +17,7 @@ async function painted(page: Page) {
 
 async function questPosition(page: Page) {
   return page.locator('.quest-card').evaluate((card) => {
-    const button = card.querySelector<HTMLElement>('.village-shortcut')!;
+    const button = card.querySelector<HTMLElement>('[data-action="track-story"]')!;
     const control = button.getBoundingClientRect();
     const reading = card.getBoundingClientRect();
     const active = document.activeElement as HTMLElement | null;
@@ -68,6 +69,7 @@ test('quest story shortcuts retain the inverse control through expanded tracking
     const selected = page.locator(shortcut);
     await expect(selected).toHaveAttribute('data-action', 'track-story');
     await expect(selected).toHaveAttribute('data-value', story);
+    if (positions.at(-1)?.story === 'main') await selected.focus();
     await expect(selected).toBeFocused();
     const before = await questPosition(page);
     expect(before.visible).toBe(true);
@@ -78,11 +80,13 @@ test('quest story shortcuts retain the inverse control through expanded tracking
     const inverse = story === 'village' ? 'main' : 'village';
     await expect(selected).toHaveAttribute('data-value', inverse);
     await expect(selected).toBeEnabled();
-    await expect(selected).toBeFocused();
-    await expect(selected).toBeInViewport({ ratio: 1 });
+    // From a finished story's button the reader goes on to the chapter's own.
+    const next = story === 'main' ? page.locator('.quest-card [data-action="navigate"]') : selected;
+    await expect(next).toBeFocused();
+    await expect(next).toBeInViewport({ ratio: 1 });
     const after = await questPosition(page);
     expect(after.expanded).toBe('true');
-    expect(after.visible).toBe(true);
+    if (story === 'village') expect(after.visible).toBe(true);
     // Shorter cards clamp the bookmark; longer cards may scroll enough to reveal the successor.
     expect(after.scrollTop).toBeGreaterThanOrEqual(Math.min(before.scrollTop, after.maxScroll) - 1);
     expect(after.scrollTop).toBeLessThanOrEqual(after.maxScroll);

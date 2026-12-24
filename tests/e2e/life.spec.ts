@@ -192,7 +192,10 @@ test('the landing bench supports both material routes, visible repair, pause, sa
   await close(page);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-action-motion', '');
   await page.screenshot({ path: info.outputPath('landing-' + method + '.png') });
-  await page.getByRole('button', { name: 'Read your memories', exact: true }).click();
+  // A chapter is still ahead, so the finished story keeps its memories among its steps.
+  await expect(page.locator('.quest-card [data-action="track-story"]')).toContainText('Follow');
+  await page.locator('.objective-toggle').click();
+  await page.locator('.quest-card [data-value="memories:rest"]').click();
   await expect(page.getByRole('button', { name: 'Memories', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

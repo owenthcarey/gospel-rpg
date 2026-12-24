@@ -976,7 +976,9 @@ export class Interface {
             return;
           // Story toggles change their value while retaining the same place in the card.
           const inverse = shortcut
-            ? this.quest.querySelector<HTMLButtonElement>('.village-shortcut:not(:disabled)')
+            ? this.quest.querySelector<HTMLButtonElement>(
+                '[data-action="track-story"]:not(:disabled)',
+              )
             : null;
           restoreFocus(this.quest, action, inverse?.dataset.value ?? value);
           const focused = document.activeElement;

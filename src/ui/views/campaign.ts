@@ -36,7 +36,7 @@ import { fieldRows } from '../../content/fields';
 import { regions } from '../../content/regions';
 import { activeInteractables, inSentence } from '../../content/region';
 import { escapeHtml as esc, icon } from '../icons';
-import { statusPill, trackButton, transcriptButton } from './story-parts';
+import { finishedStory, statusPill, trackButton, transcriptButton } from './story-parts';
 import { keepReferences } from '../references';
 import { mapIconGlyph, regionMapIcons } from '../map-icons';
 import { builtLayer, builtObstacles, coastLayer, reachRect, sceneryLayer } from '../layout-map';
@@ -58,7 +58,8 @@ export function campaignQuest(s: GameState): string | undefined {
     s.tracking === 'crossing' &&
     s.lake.trail.stage === 'exploring' &&
     s.lake.trail.evidence.length === 2;
-  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details">${storySteps(goal)}</div>${button(goal.done ? 'Read your memories' : discovering || comparing ? 'Review the clues' : 'Follow the path', goal.done ? 'journal' : comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.done ? `memories:${chapter.id}` : (goal.destination ?? goal.target))}<div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p></div><button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>`;
+  const finished = goal.done ? finishedStory(s, chapter.id) : undefined;
+  return `<div class="quest-eyebrow"><span class="quest-diamond">${icon('star')}</span> ${chapter.optional ? 'OPTIONAL STORY' : chapter.label.split(' · ')[0]!.toUpperCase()} <span class="quest-count">${goal.done ? 'COMPLETE' : `${goal.reached} / ${goal.steps.length}`}</span></div><h1>${esc(goal.title)}</h1><p class="current-objective">${keepReferences(esc(goal.text))}</p><div class="quest-details">${storySteps(goal)}</div>${finished?.main ?? button(discovering || comparing ? 'Review the clues' : 'Follow the path', comparing ? 'lake-guide' : discovering ? 'road-guide' : 'navigate', goal.destination ?? goal.target)}<div class="quest-details"><p class="quest-reference">${chapter.optional ? 'Optional · Original traveler story' : esc(chapter.source!.title) + ' · World English Bible'}</p>${finished?.more ?? ''}</div><button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>`;
 }
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';

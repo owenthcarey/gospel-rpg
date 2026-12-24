@@ -3,7 +3,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { dismiss, exported, ready, settled } from './connection-browser';
 
-const shortcut = '.quest-card .village-shortcut';
+/** The control that changes the story followed: a row among the steps, or a finished story's button. */
+const shortcut = '.quest-card [data-action="track-story"]';
 
 async function painted(page: Page) {
   await page.evaluate(
@@ -17,7 +18,10 @@ async function painted(page: Page) {
 /** Runs in the page: where the card, its shortcut and the notice stand. */
 function position() {
   const card = document.querySelector<HTMLElement>('.quest-card')!;
-  const button = card.querySelector<HTMLElement>('.village-shortcut')!;
+  // The control the reader is on, or the one that changes the story when focus is elsewhere.
+  const button =
+    card.querySelector<HTMLElement>('button:focus') ??
+    card.querySelector<HTMLElement>('[data-action="track-story"]')!;
   const toast = document.querySelector<HTMLElement>('#toast')!;
   const reading = card.getBoundingClientRect();
   const control = button.getBoundingClientRect();
@@ -132,6 +136,10 @@ function clearNotice(position: Awaited<ReturnType<typeof questNoticePosition>>) 
   expect(position.expanded).toBe('true');
 }
 
+/** Where focus stands after each press: a finished story's button leads to the chapter's own. */
+const following = (press: number) =>
+  press === 1 ? '.quest-card [data-action="navigate"]' : shortcut;
+
 export async function keyboardQuestNotice(page: Page, info: TestInfo) {
   const journey = await expandedQuest(page, 568, false);
   await page.locator(shortcut).focus();
@@ -141,7 +149,8 @@ export async function keyboardQuestNotice(page: Page, info: TestInfo) {
     if (index) {
       await page.setViewportSize({ width: 320, height });
       await painted(page);
-      await expect(page.locator(shortcut)).toBeFocused();
+      await expect(page.locator(following(index - 1))).toBeFocused();
+      await page.locator(shortcut).focus();
     }
     // Each resized layout receives real tracking feedback with its natural 4.8 s lifetime.
     // Software-rendered WebGL can use that entire lifetime on browser round trips alone.
@@ -150,7 +159,7 @@ export async function keyboardQuestNotice(page: Page, info: TestInfo) {
       'data-value',
       index === 1 ? 'village' : 'main',
     );
-    await expect(page.locator(shortcut)).toBeFocused();
+    await expect(page.locator(following(index))).toBeFocused();
     positions.push(position);
     await writeFile(
       info.outputPath('quest-notice-keyboard-position.json'),

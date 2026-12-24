@@ -212,6 +212,11 @@ export function trackedChapter(s: GameState): ChapterDefinition {
         : s.tracking
   ];
 }
+/** The Gospel chapter still ahead of a finished story, or nothing once every chapter is read. */
+export function chapterAhead(s: GameState): ChapterDefinition | undefined {
+  const chapter = trackedChapter({ ...s, tracking: 'main' });
+  return chapter.complete(s) || !chapter.available(s) ? undefined : chapter;
+}
 /**
  * What a story list's track button says for one story: "Tracked" on the story the card shows,
  * whichever track led there, and nothing on a finished chapter that would only hand on to the

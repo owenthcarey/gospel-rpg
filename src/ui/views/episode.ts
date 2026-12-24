@@ -14,7 +14,8 @@ import { SCENE_IDS } from '../../game/episode/types';
 import { villageObjective, villageTarget, discoveryOrder } from '../../game/quest';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
-import { statusPill, trackButton, transcriptButton } from './story-parts';
+import { finishedStory, statusPill, trackButton, transcriptButton } from './story-parts';
+import { trackedChapter } from '../../content/campaign/chapters';
 import { keepReferences } from '../references';
 
 export function questView(state: GameState): string {
@@ -25,6 +26,7 @@ export function questView(state: GameState): string {
   const objective = village ? villageObjective(state) : mainObjective(state);
   const target = village ? villageTarget(state) : mainTarget(state);
   const done = village ? state.villageStory === 'complete' : state.episode.stage === 'complete';
+  const finished = done ? finishedStory(state, village ? 'village' : 'main') : undefined;
   const rows = village
     ? [
         {
@@ -66,7 +68,7 @@ export function questView(state: GameState): string {
         '<li class="' +
         (row.done ? 'done' : row.id === current ? 'current' : '') +
         '"><span class="step-mark">' +
-        (row.done ? icon('check') : '') +
+        (row.done ? icon('tick') : '') +
         '</span>' +
         (row.done
           ? '<span class="sr-only">Done: </span>'
@@ -79,15 +81,12 @@ export function questView(state: GameState): string {
     '</ol></div>',
     // The same brown button and story selector as every later chapter's card, so the card keeps
     // its look when Chapter I gives way to the next.
-    '<button class="secondary-button" data-action="' +
-      (done ? 'journal' : 'navigate') +
-      '" data-value="' +
-      esc(done ? 'memories:' + (village ? 'village' : 'main') : target) +
-      '">' +
-      (done ? 'Read your memories' : 'Follow the path') +
-      ' ' +
-      icon('arrow') +
-      '</button>',
+    finished?.main ??
+      '<button class="secondary-button" data-action="navigate" data-value="' +
+        esc(target) +
+        '">Follow the path ' +
+        icon('arrow') +
+        '</button>',
     '<div class="quest-details"><div class="quest-reference">' +
       (village
         ? 'An optional story · Your own pace'
@@ -95,17 +94,20 @@ export function questView(state: GameState): string {
           ? 'PRELUDE COMPLETE · Luke 5:1–11'
           : 'Inspired by Luke 5:1–11') +
       '</div>',
-    '<button class="village-shortcut" data-action="track-story" data-value="' +
-      (village ? 'main' : 'village') +
-      '">' +
-      icon('leaf') +
-      '<span>' +
-      (village ? 'Track the main story' : 'An ordinary morning') +
-      '<small>' +
-      (village ? 'Into the deep' : 'Track Ezra’s optional village story') +
-      '</small></span>' +
-      icon('arrow') +
-      '</button></div>',
+    (finished?.more ||
+      '<button class="village-shortcut" data-action="track-story" data-value="' +
+        (village ? 'main' : 'village') +
+        '">' +
+        icon('leaf') +
+        '<span>' +
+        (village ? 'Track the main story' : 'An ordinary morning') +
+        '<small>' +
+        (village
+          ? esc(trackedChapter({ ...state, tracking: 'main' }).title)
+          : 'Track Ezra’s optional village story') +
+        '</small></span>' +
+        icon('arrow') +
+        '</button>') + '</div>',
     // The story choice closes the card, beside the steps toggle, open or closed.
     '<button class="compact-journal quest-story-selector text-button" data-action="journal" data-value="stories">Choose a story</button>',
   ].join('');

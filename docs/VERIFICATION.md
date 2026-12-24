@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A finished story leads on to the next chapter · 2026-12-24
+
+**Before:** With a story finished and chapters still ahead, the card's one large button read "Read your memories". The way on was behind "Choose a story", in a list. Chapter I and Ezra's story also ticked their steps with a larger check that ran over its box.
+
+**After:** The button reads "Follow Chapter III", or whichever comes next, and the card turns to that chapter. The memories wait among the opened steps, and take the button back once every chapter is read. Low windows, which have no room for that row, reach them through the journal. Every story's steps have the same small tick.
+
+**Seen:** The finished card closed and open at 720×450, 844×390, 320×568, 1024×600 and 768×1024, in both reading sizes at 320×568; and four finished stories on desktop and phone, where the three with a chapter ahead turned to it with focus on "Follow the path".
+
+**Test:** `story-steps.test.ts` reads the finished cards and fails on the old ones; `quest-focus.spec.ts`, `quest-notice.spec.ts` and `life.spec.ts` follow the button and the memories in the browser.
+
 ## Miriam answers about the bread · 2026-12-24
 
 **Before:** Except while she had the loaves to give, asking Miriam "About the bread…" brought back her greeting, and the two choices went round in a circle. Ezra, asked "What is this place?", left only a goodbye, so his other question meant starting the talk again.

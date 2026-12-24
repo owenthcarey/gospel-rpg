@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { campaignGoal } from '../../src/game/campaign/objectives';
 import { campaignQuest, campaignSummary } from '../../src/ui/views/campaign';
+import { questView } from '../../src/ui/views/episode';
+import { icon } from '../../src/ui/icons';
 import { roadSummary } from '../../src/ui/views/road';
 import { STORY_TRACKS } from '../../src/game/campaign/types';
 import type { Direction } from '../../src/game/galilee/types';
@@ -161,5 +163,35 @@ describe('story steps', () => {
     expect(home({ farm: 'company', shore: saved.connection.home.visits.farm })).toBe(
       'Visit Hannah.',
     );
+  });
+});
+
+describe('a finished story’s card', () => {
+  const card = (name: string, change = {}) =>
+    questView({ ...saves.find(([file]) => file === name)![1], ...change });
+
+  it('leads on to the chapter ahead, with its memories among the opened steps', () => {
+    const roof = card('v7-beyond-capernaum.json');
+    expect(roof).toContain('data-action="track-story" data-value="main">Follow Chapter III ');
+    expect(roof).toContain('class="village-shortcut" data-action="journal"');
+    expect(roof).toContain('data-value="memories:roof"');
+    const morning = card('v3-complete-village.json', { tracking: 'village' });
+    expect(morning).toContain('data-action="track-story" data-value="main">Follow Chapter I ');
+    expect(morning).toContain('data-value="memories:village"');
+  });
+
+  it('offers its memories first once every chapter is read', () => {
+    const home = card('v10-way-home-complete.json');
+    expect(home).not.toContain('>Follow ');
+    expect(home).toContain('class="secondary-button" data-action="journal"');
+  });
+
+  it('ticks its steps with the same small mark in every story', () => {
+    const tick = icon('tick');
+    for (const html of [
+      card('v7-beyond-capernaum.json'),
+      card('v3-complete-village.json', { tracking: 'village' }),
+    ])
+      expect(html).toContain(`<span class="step-mark">${tick}</span>`);
   });
 });
