@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A window puts the congratulations scroll away · 2026-12-24
+
+**Before:** Opening the journal in the seconds after finishing a story left the Congratulations scroll hanging over its tabs.
+
+**After:** Any window opened over the scroll puts it away. The talk that finished the story goes on beneath it as before.
+
+**Seen:** "Peace, be still" finished and the journal opened at once, before the change. Ruth's story finished in her own talk, after it: the scroll stood over the talk.
+
+**Test:** `story-scroll.spec.ts` opens the journal as the scroll appears, and fails on the old code.
+
 ## A finished story leads on to the next chapter · 2026-12-24
 
 **Before:** With a story finished and chapters still ahead, the card's one large button read "Read your memories". The way on was behind "Choose a story", in a list. Chapter I and Ezra's story also ticked their steps with a larger check that ran over its box.

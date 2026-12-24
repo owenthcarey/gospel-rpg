@@ -87,3 +87,42 @@ test('completing a story unrolls the congratulations scroll once and adds a chat
   const after = await exported(page);
   expect(after.villageStory).toBe('complete');
 });
+
+/** It hung over the journal's own tabs when the journal was opened on the heels of a story. */
+test('a window opened over the congratulations scroll puts it away', async ({ page }) => {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v3-complete-village.json', 'utf8'),
+  ).state;
+  state.villageStory = 'exploring';
+  state.villageMemory = null;
+  state.journal = state.journal.filter((id) => id !== 'ezra-memory');
+  await ready(page, state);
+  await visit(page, 'ezra');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /The voices at the well/ }).click();
+  await settled(page);
+  await dialog.getByRole('button', { name: /Sit with Ezra a little longer/ }).click();
+  await expect(dialog.getByRole('button', { name: /Remember this morning/ })).toBeVisible();
+  await settled(page);
+  // The scroll stays 6.4 s, which a slow machine could spend on the next two questions.
+  const left = await page.evaluate(
+    () =>
+      new Promise<boolean>((done) => {
+        const scroll = () => document.querySelector('.story-scroll');
+        // The talk closes itself once the scroll is up. The journal is opened after it, pressed
+        // for again while the game is still busy with the talk.
+        const look = () => {
+          if (document.querySelector('#overlay .journal-reading')) return done(!!scroll());
+          if (scroll() && !document.querySelector('#overlay')!.firstElementChild)
+            document.querySelector<HTMLElement>('.toolbar [data-action="journal"]')!.click();
+          return requestAnimationFrame(look);
+        };
+        document
+          .querySelector<HTMLElement>('.dialogue-choices button[data-action="choice"]')!
+          .click();
+        look();
+      }),
+  );
+  await expect(page.locator('#overlay .journal-reading')).toBeVisible();
+  expect(left).toBe(false);
+});

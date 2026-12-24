@@ -2687,18 +2687,22 @@ export class Interface {
       requestAnimationFrame(() => (announcer.textContent = line));
     }
   }
+  private putScrollAway(): void {
+    clearTimeout(this.storyScrollTimer);
+    // Test doubles may build an interface without its markup.
+    this.root?.querySelector('.story-scroll')?.remove();
+  }
   /** The classic completion scroll: a passing celebration that never takes focus or input. */
   storyComplete(title: string, points: number): void {
     this.messageHistory.add(`Congratulations, you’ve completed a story: ${title}!`, 'memory', true);
     this.drop('scroll', '+1 Story point');
     this.renderChat();
-    this.root.querySelector('.story-scroll')?.remove();
+    this.putScrollAway();
     const scroll = document.createElement('section');
     scroll.className = 'story-scroll';
     scroll.setAttribute('aria-hidden', 'true');
     scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${pixelIcon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
     this.root.append(scroll);
-    clearTimeout(this.storyScrollTimer);
     this.storyScrollTimer = setTimeout(() => {
       scroll.classList.add('leaving');
       this.storyScrollTimer = setTimeout(() => scroll.remove(), 400);
@@ -2784,6 +2788,10 @@ export class Interface {
     // A window already open redraws in place; only opening it plays its entrance.
     const redraw = this.panel === panel && !!this.overlay.firstElementChild;
     if (panel !== 'work') this.closeSidePanels();
+    // A window opened over the completion scroll puts it away. The talk or the work that
+    // completed the story may still go on beneath it.
+    if (!redraw && (!this.panel || !/^(work|context|dialogue)$/.test(panel ?? '')))
+      this.putScrollAway();
     if (!this.panel)
       this.focusBefore =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
