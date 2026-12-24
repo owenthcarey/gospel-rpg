@@ -34,7 +34,9 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
       } else if (p.cleared.length < 2) {
         if (s.campaign.carrying === 'channel-scoop') {
           target = p.cleared.includes('inlet') ? 'channel-entry' : 'spring-source';
-          text = 'Use the scoop to clear the inlet and entry silt in either order.';
+          text = p.cleared.length
+            ? `Use the scoop to clear the ${p.cleared.includes('inlet') ? 'entry' : 'inlet'} silt.`
+            : 'Use the scoop to clear the inlet and entry silt in either order.';
         } else {
           target = 'spring-tools';
           text = 'Borrow the scoop from its rack south of the channel.';
@@ -70,7 +72,9 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
       text =
         r.inspected.length === 2
           ? 'Choose either resting place. Both offer a useful welcome.'
-          : 'Visit the olive shade and the open resting place before choosing.';
+          : r.inspected.length
+            ? `Visit the ${r.inspected.includes('shade') ? 'open resting place' : 'olive shade'} too before choosing.`
+            : 'Visit the olive shade and the open resting place before choosing.';
     }
     if (r.stage === 'arranging') {
       target = 'rest-' + r.site;

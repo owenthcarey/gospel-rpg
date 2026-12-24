@@ -1,5 +1,14 @@
 import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
+import { listed } from '../sentence';
+/** The visits still to make at the cove, so the card never asks for one already made. */
+function coveVisits(made: GameState['lake']['chapter']['aftermath']): string {
+  const places = (['landing', 'lookout'] as const)
+    .filter((id) => !made.includes(id))
+    .map((id) => (id === 'landing' ? 'landing' : 'quiet lookout'));
+  const names = made.includes('neighbor') ? places : [...places, 'Dalia'];
+  return `Visit ${places.length ? 'the ' : ''}${listed(names)} after the account.`;
+}
 export function lakeGoal(s: GameState): StoryGoal | undefined {
   if (
     s.road.chapter.stage !== 'complete' ||
@@ -60,9 +69,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
           ? 'dalia'
           : 'storm-viewpoint';
     text =
-      c.aftermath.length === 3
-        ? 'Choose a reflection at the viewpoint.'
-        : 'Visit the landing, quiet lookout and Dalia after the account.';
+      c.aftermath.length === 3 ? 'Choose a reflection at the viewpoint.' : coveVisits(c.aftermath);
   }
   if (c.stage === 'complete')
     text =

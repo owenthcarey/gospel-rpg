@@ -97,7 +97,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
         text = 'Compare both clues with the pouch resting on the shore.';
         target = 'sewing-rest';
       } else if (!thread.clues.includes('water')) {
-        text = 'Inspect the thread by the water point. The bakehouse cloth can come first.';
+        text = `Inspect the thread by the water point.${thread.clues.includes('cloth') ? '' : ' The bakehouse cloth can come first.'}`;
         target = 'thread-clue';
       } else {
         text = 'Inspect the stitching on Ruth’s cloth in the bakehouse.';

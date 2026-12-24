@@ -35,8 +35,14 @@ function available(id: string, s: GameState): boolean {
 export function lakePracticalActions(s: GameState): PracticalAction[] {
   if (s.road.chapter.stage !== 'complete') return [];
   const places = localLakePlaces(s);
+  // While the chapter is followed, the visit it asks for comes before a place's own notes.
+  const asked = (id: string) =>
+    Number(
+      s.tracking !== 'crossing' && id.startsWith('after-') && s.lake.chapter.stage === 'aftermath',
+    );
+  const ordered = [...lakeActions].sort((a, b) => asked(b.id) - asked(a.id));
   return [
-    ...lakeActions.flatMap((a) => {
+    ...ordered.flatMap((a) => {
       const p = places.find((p) => p.id === a.target);
       if (!p || !available(a.id, s)) return [];
       const event = { type: 'lake-action' as const, id: a.id };

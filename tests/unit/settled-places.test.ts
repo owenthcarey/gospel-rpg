@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { localGalileePlaces } from '../../src/content/galilee/places';
 import { parseSave } from '../../src/persistence/schema';
+import { stormAftermath } from '../helpers/lake';
 
 const fixture = (file: string) =>
   parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${file}`, 'utf8'))).state;
@@ -246,6 +247,28 @@ describe('Ruth after the gathering house', () => {
 });
 
 describe('A visit the chapter asks for', () => {
+  it('leaves the cove’s card and comes first at its landing', async () => {
+    const { campaignGoal } = await import('../../src/game/campaign/objectives');
+    const { lakePracticalActions } = await import('../../src/content/lake/actions');
+    const s = stormAftermath();
+    s.tracking = 'main';
+    const asks = (...made: string[]) => {
+      Object.assign(s.lake.chapter, { aftermath: made });
+      return campaignGoal(s)!.text;
+    };
+    expect(asks('landing')).toBe('Visit the quiet lookout and Dalia after the account.');
+    expect(asks('landing', 'lookout')).toBe('Visit Dalia after the account.');
+    expect(asks('landing', 'neighbor')).toBe('Visit the quiet lookout after the account.');
+    expect(asks('neighbor')).toBe('Visit the landing and quiet lookout after the account.');
+    expect(asks()).toBe('Visit the landing, quiet lookout and Dalia after the account.');
+    const landing = () =>
+      lakePracticalActions(s)
+        .filter((a) => a.target === 'cove-shore')
+        .map((a) => a.id);
+    expect(landing()).toEqual(['lake:after-landing', 'lake:cove-shore']);
+    s.tracking = 'crossing';
+    expect(landing()).toEqual(['lake:cove-shore', 'lake:after-landing']);
+  });
   it('is asked for on the quest card only while it is still to be made', async () => {
     const { campaignGoal } = await import('../../src/game/campaign/objectives');
     const roof = fixture('v5-interrupted-roof.json');
@@ -467,5 +490,44 @@ describe('Eliab and the bakehouse door once their stories are done', () => {
     expect(localNeighborhoodPlaces(s).find((p) => p.id === 'to-bakehouse')?.role).toBe(
       'A warm oven and a shared table',
     );
+  });
+});
+
+describe('A quest card with part of its step done', () => {
+  it('names only the part still to do', async () => {
+    const { campaignGoal } = await import('../../src/game/campaign/objectives');
+    const { villageObjective } = await import('../../src/game/quest');
+    const s = fixture('v7-beyond-capernaum.json');
+    s.tracking = 'belonging';
+    Object.assign(s.life.thread, { stage: 'searching', clues: [] });
+    expect(campaignGoal(s)!.text).toContain('The bakehouse cloth can come first.');
+    Object.assign(s.life.thread, { clues: ['cloth'] });
+    expect(campaignGoal(s)!.text).toBe('Inspect the thread by the water point.');
+
+    s.tracking = 'spring';
+    Object.assign(s.galilee.spring, { stage: 'working', notes: ['source', 'basins'] });
+    s.campaign.carrying = 'channel-scoop';
+    const silt = (...cleared: string[]) => {
+      Object.assign(s.galilee.spring, { cleared });
+      return campaignGoal(s)!.text;
+    };
+    expect(silt()).toContain('in either order');
+    expect(silt('inlet')).toBe('Use the scoop to clear the entry silt.');
+    expect(silt('silt')).toBe('Use the scoop to clear the inlet silt.');
+
+    s.campaign.carrying = null;
+    s.tracking = 'shelter';
+    const visit = (...inspected: string[]) => {
+      Object.assign(s.galilee.shelter, { stage: 'planning', inspected });
+      return campaignGoal(s)!.text;
+    };
+    expect(visit('shade')).toBe('Visit the open resting place too before choosing.');
+    expect(visit('breeze')).toBe('Visit the olive shade too before choosing.');
+
+    const morning = (...discoveries: string[]) =>
+      villageObjective({ ...s, villageStory: 'exploring', discoveries: discoveries as never });
+    expect(morning()).toMatch(/^Remember the well, the grove and the shore\u00a0/);
+    expect(morning('olive')).toMatch(/^Remember the well and the shore\u00a0/);
+    expect(morning('well', 'olive')).toMatch(/^Remember the shore\u00a0/);
   });
 });

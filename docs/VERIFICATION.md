@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every card names only what is still to do · 2026-12-24
+
+**Before:** Five more cards went on naming a part already done: the cove's visits after Mark's account, Ruth's two clues when the cloth was read first, the spring's silt, Leah's two resting places and Ezra's three memories. At the cove's landing, the place's own note was offered before the visit the chapter had asked for.
+
+**After:** Each card names only the part left. While the chapter is followed, its visit is the first choice at the landing.
+
+**Seen:** Chapters III and IV played on a desktop by keyboard alone, as far as the cove's landing, before the change; every step was reached and pressed with Tab and Enter. The new wording was tested in the rules only.
+
+**Test:** `settled-places.test.ts`, which fails on each old file.
+
 ## The last chapter leads to the way home · 2026-12-24
 
 **Before:** Finishing "Peace, be still" opens "The way home". The only word of it was a notice under the Congratulations scroll. The finished card offered the memories alone, again and again.
