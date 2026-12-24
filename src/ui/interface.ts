@@ -1798,10 +1798,11 @@ export class Interface {
       !this.toastNode.hidden && this.toastNode.offsetWidth > 0
         ? this.toastNode.getBoundingClientRect()
         : undefined;
-    // A side panel hung from the tabs at the head of a phone's screen can reach past the
-    // middle; it is no part of the foot, and lifted a notice onto the tabs themselves.
+    // A side panel hung from the tabs at the head of the screen can reach past the middle, and
+    // in a low window all but to the foot; it is no part of the foot, and lifted a notice onto
+    // the tabs themselves.
     const hung = (node: HTMLElement | undefined, rect: DOMRect) =>
-      !!node?.matches('.emote-panel') && height - rect.bottom >= rect.top;
+      !!node?.matches('.emote-panel') && rect.top < height / 3;
     const lower = [
       ...bounds,
       ...(story ? [{ lower: true, rect: story, node: undefined }] : []),

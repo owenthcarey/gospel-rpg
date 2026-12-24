@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Low windows keep the quest card and the menus clear · 2026-12-24
+
+**Before:** In a window 720×450, a walk stacked its line, the hints and the button for what is within reach at the foot, and the button stood over the quest card's corner by 47×23px. With the Emotes panel open, a long notice was lifted across the menus, and in large text a nearby action lay over the card's last row.
+
+**After:** In windows at least 700px wide and 421 to 540px tall the hints step aside for a walk's line, and up to 500px tall for the Emotes panel. They come back afterward. Up to 900px wide, what is within reach stands between the card and the minimap. A notice no longer counts a panel hung from the tabs as part of the page's foot.
+
+**Seen:** A walk beside the courtyard table and a refused clap afloat, at 700×421, 720×450, 820×450 and 900×500 in both reading sizes. Nothing touched the card, the panel or the menus, but for 5px of the button at 700×421 in large text. The column then moved 8px further right, and that size was not photographed again.
+
+**Test:** `nearby-actions.spec.ts` walks in three low windows, and `emotes.spec.ts` measures the column and a long notice beside the panel. All three fail on the old code.
+
 ## A walk ends quietly on a slow machine too · 2026-12-24
 
 **Before:** At about five frames a second, one frame could both bring the traveler within reach of someone and end the walk to them. The prompt to talk to them then stood at the foot of the page until their window opened. The hosted browser run failed on it twice.

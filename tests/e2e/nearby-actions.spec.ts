@@ -637,3 +637,46 @@ test('a walk ends in what it leads to without its prompt flashing up first', asy
   await page.keyboard.press('Escape');
   await expect(page.locator('#nearby-action')).toContainText('Miriam');
 });
+
+// A walk's line made a third row at the foot of a low window, and lifted what is within reach over
+// the corner of the quest card.
+test('in a low window a walk leaves what is within reach clear of the quest card', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  for (const [width, height, textSize] of [
+    [720, 450, 'standard'],
+    [720, 421, 'large'],
+    [800, 500, 'large'],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    await settled(page);
+    await page.evaluate((size) => (document.documentElement.dataset.textSize = size), textSize);
+    // A notice shortens the card while it stands.
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+    await expect(page.locator('#nearby-action')).toBeVisible();
+    await page.mouse.click(width * 0.66, height * 0.6);
+    await expect(page.locator('#travel-status')).toBeVisible();
+    // Offered before the walk began, the prompt stays beside its line; both are measured there.
+    const rows = await page.evaluate(() => {
+      const card = document.querySelector('.quest-card')!.getBoundingClientRect();
+      return ['#nearby-action', '#travel-status'].map((name) => {
+        const rect = document.querySelector(name)!.getBoundingClientRect();
+        return {
+          name,
+          shown: rect.height > 0,
+          clear: rect.left >= card.right || rect.top >= card.bottom,
+        };
+      });
+    });
+    expect(rows, `${width}×${height} ${textSize}`).toEqual([
+      { name: '#nearby-action', shown: true, clear: true },
+      { name: '#travel-status', shown: true, clear: true },
+    ]);
+    await page.locator('#travel-status [data-action]:visible').last().click();
+    // Once the walk is over the hints and their help button are back.
+    await expect(page.locator('.control-hints')).toBeVisible();
+  }
+});

@@ -687,35 +687,81 @@ test('a notice that the growing foot lifts into the Emotes panel stands at its f
 });
 
 /**
- * A laptop's window at twice its size is wide enough for the desktop's foot bar and low enough
- * for the panel to reach it, and the panel lay over the bar's help button.
+ * A laptop's window at twice its size is wide enough for the desktop's foot column and low enough
+ * for the panel to reach it: the panel lay over the hints' help button, and what is within reach
+ * stood over the quest card's last row in large text.
  */
-test('in a low window the foot bar stands clear beside the Emotes panel', async ({ page }) => {
+test('in a low window the foot column stands clear beside the Emotes panel', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 450 });
-  const save = await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8');
+  const save = await readFile('tests/fixtures/saves/v9-afloat-with-supply.json', 'utf8');
   await ready(page, importSave(save).state);
   await dismiss(page);
   await settled(page);
   const panel = page.locator('#emote-panel');
-  for (const [width, height] of [
-    [700, 421],
-    [720, 450],
-    [853, 480],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    if (!(await panel.isVisible())) await page.locator('.toolbar [data-action="emotes"]').click();
-    await expect(panel).toBeVisible();
-    await expect(page.locator('.control-hints')).toBeVisible();
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() => {
-            const side = document.querySelector('#emote-panel')!.getBoundingClientRect();
-            const bar = document.querySelector('.control-hints')!.getBoundingClientRect();
-            return { left: bar.left >= 0, clear: bar.right <= side.left };
-          }),
-        { message: `${width}×${height}` },
-      )
-      .toEqual({ left: true, clear: true });
-  }
+  for (const textSize of ['standard', 'large'])
+    for (const [width, height] of [
+      [700, 421],
+      [720, 450],
+      [853, 480],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate((size) => (document.documentElement.dataset.textSize = size), textSize);
+      if (!(await panel.isVisible())) await page.locator('.toolbar [data-action="emotes"]').click();
+      await expect(panel).toBeVisible();
+      await expect(page.locator('#action-tray')).toBeVisible();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const box = (name: string) => document.querySelector(name)!.getBoundingClientRect();
+              const side = box('#emote-panel');
+              const card = box('.quest-card');
+              const tray = box('#action-tray');
+              return {
+                beside: tray.left >= 0 && box('.bottom-center').right <= side.left,
+                underCard: tray.top >= card.bottom,
+              };
+            }),
+          { message: `${width}×${height} ${textSize}` },
+        )
+        .toEqual({ beside: true, underCard: true });
+    }
+  // With the panel put away the hints and their help button are back.
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect(page.locator('.control-hints')).toBeVisible();
+});
+
+/**
+ * So low a window counted the panel as part of the page's foot, and a notice wide enough to meet
+ * it was lifted above it, across the menus.
+ */
+test('in a low window a notice keeps off the menus beside the Emotes panel', async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, importSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 20_000 });
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect(page.locator('#emote-panel')).toBeVisible();
+  // Examining a neighbor is answered in a sentence or two.
+  await page.locator('.world-label.person:visible').first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: /^Examine/ }).click();
+  const notice = page.locator('#toast');
+  await expect(notice).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const toast = document.querySelector<HTMLElement>('#toast')!;
+        const rect = toast.getBoundingClientRect();
+        const side = document.querySelector('#emote-panel')!.getBoundingClientRect();
+        const bar = document.querySelector('.topbar')!.getBoundingClientRect();
+        return {
+          shown: !toast.hidden,
+          underTheMenus: rect.top >= bar.bottom,
+          besideOrWithin: toast.parentElement?.id === 'emote-panel' || rect.right <= side.left,
+        };
+      }),
+    )
+    .toEqual({ shown: true, underTheMenus: true, besideOrWithin: true });
 });
