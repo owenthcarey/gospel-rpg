@@ -380,6 +380,9 @@ test('modal focus includes disclosures and the import control, while work remain
   await file.focus();
   await expect(file).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('[data-setting="quality"]')).toBeFocused();
+  await page.locator('#overlay [data-action="replay-opening"]').focus();
+  await page.keyboard.press('Tab');
   // Without the desktop frame's Rest tab, Settings offers resting first.
   if (isMobile) {
     await expect(page.getByRole('button', { name: 'Rest for now', exact: true })).toBeFocused();
