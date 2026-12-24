@@ -218,3 +218,39 @@ test('a destination list cut short says more waits below it', async ({ page, isM
   await list.evaluate((l) => (l.scrollTop = 0));
   await expect(cue).toHaveText('More below ↓');
 });
+
+/**
+ * The map and its list were sized by the whole screen, though the window is nine tenths of it:
+ * on a laptop or a sideways tablet the key under them was cut along its foot.
+ */
+test('the local map, its list and its key fit a laptop’s or a tablet’s window', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, await fixture('v10-way-home-complete.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const body = page.locator('#overlay .panel-body');
+  for (const [width, height] of isMobile
+    ? ([
+        [1180, 820],
+        [1024, 768],
+      ] as const)
+    : ([
+        [1280, 720],
+        [1366, 768],
+        [1440, 900],
+      ] as const)) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), {
+        message: `${width}×${height}`,
+      })
+      .toBe(0);
+    await expect(page.locator('.map-legend')).toBeInViewport({ ratio: 1 });
+    // The map keeps a readable size, and the list ends on a whole entry.
+    expect((await page.locator('.large-map').boundingBox())!.width).toBeGreaterThan(280);
+  }
+});

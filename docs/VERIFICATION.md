@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The local map fits its window with its key · 2026-12-23
+
+**Before:** The local map and its list were sized by the whole screen, though their window is nine tenths of it. In windows shorter than about 860px the key under them ran 6 to 28px past the frame and was cut along its foot, or through its letters on an iPad.
+
+**After:** The two are sized by the window. At 1280×720 and 1366×768, and on a tablet at 1180×820 and 1024×768, the map, the list and the key are in view together with nothing to scroll. At the larger reading size a touch screen still has 10px to scroll, all of it under the key. Below about 650px tall the map keeps its least size and the window scrolls.
+
+**Seen:** Two journeys were measured at seven sizes with a mouse and with touch, at both reading sizes.
+
+**Test:** `campaign-map.spec.ts` opens the map at three laptop and two tablet sizes. It fails on the old styles.
+
 ## A neighbor's name and words close up on phones and tablets · 2026-12-23
 
 **Before:** In a neighbor's conversation "Pause motion" had a row to itself under the portrait on a tablet held upright and on phones wider than about 390px. Two margins met above the first words, though nothing divides the sheet there. At 412×915 Ruth's thanks ran 61px past the frame.
