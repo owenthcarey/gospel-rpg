@@ -268,10 +268,13 @@
   font-size: 12px;
   line-height: 1.5;
 }
+/* One line, in the size of the destinations' own buttons beside it. */
 :root .journey-guidance > button {
   flex-shrink: 0;
-  max-width: 225px;
-  white-space: normal;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
 }
 :root .journey-atlas {
   display: grid;
@@ -593,7 +596,6 @@
     padding: 11px;
   }
   :root .journey-guidance > button {
-    max-width: none;
     width: 100%;
   }
   :root .journey-atlas {

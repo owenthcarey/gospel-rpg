@@ -254,3 +254,33 @@ test('the local map, its list and its key fit a laptop’s or a tablet’s windo
     expect((await page.locator('.large-map').boundingBox())!.width).toBeGreaterThan(280);
   }
 });
+
+/** It was half as big again as every button round it, and broke onto two lines at any width. */
+test('the way to the next passage is one line, in the size of the buttons beside it', async ({
+  page,
+}) => {
+  await ready(page, await fixture('v9-afloat.json'));
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.getByRole('button', { name: 'Journey map', exact: true }).click();
+  const passage = page.getByRole('button', { name: 'Approach the next passage' });
+  const beside = page.locator('.journey-destination button').first();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(passage).toBeVisible();
+    const size = await beside.evaluate((node) => getComputedStyle(node).fontSize);
+    await expect.soft(passage).toHaveCSS('font-size', size);
+    // Compared in lines: a wrapped label is drawn at two heights.
+    const lines = await passage.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents([...node.childNodes].find((n) => n.nodeType === 3) ?? node);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    expect.soft(lines, `${width}×${height}`).toBe(1);
+  }
+});

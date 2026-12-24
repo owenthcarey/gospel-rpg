@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The next passage's button fits its page · 2026-12-24
+
+**Before:** On the journey map, "Approach the next passage" was set at 18px among 12px buttons. It broke onto two lines at every window size, even with half the row empty.
+
+**After:** It is 12px and one line, 44px tall, like the destinations' own buttons.
+
+**Seen:** Eight window sizes from 320×568 to 1920×1080. A survey of 300 journal, satchel, map and settings pages found no other button out of step at the standard reading size.
+
+**Test:** `campaign-map.spec.ts` compares its size and counts its lines at four sizes. Both fail on the old style at all four.
+
 ## Maps follow the shore, and show the road's lake · 2026-12-24
 
 **Before:** On the maps of the cove, the reed landing and the open lake, the shore went in little stairs. The radar beside the Galilean road showed grass to its east, where the lake fills the view.
