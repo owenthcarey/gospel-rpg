@@ -198,6 +198,17 @@ describe('A companion across region boundaries', () => {
       expect(s.journal).toContain('company-route-' + route);
       expect(gateway(s, 'nain-exit').road.company).toEqual(s.road.company);
     });
+  it('gives hints that hold on the quest card, where no journal button can be named', () => {
+    const s = roadAction(roadAt(roadStart(), 'tamar'), 'trail-accept');
+    s.tracking = 'trail';
+    for (const stage of ['exploring', 'interpreted'] as const)
+      for (const hint of [0, 1, 2, 3] as const) {
+        s.road.trail.stage = stage;
+        s.road.trail.hint = hint;
+        expect(roadGoal(s)!.text).toBe(trailHint(s));
+        expect(trailHint(s)).not.toMatch(/“|”/);
+      }
+  });
   it('guides a traveler back to the independently saved companion', () => {
     let s = roadAction(gateway(roadStart(), 'to-farm'), 'company-accept');
     s = gateway(s, 'farm-exit');

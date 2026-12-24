@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tamar's last hints name no missing button · 2026-12-24
+
+**Before:** The last hint for Tamar's trail said to use “Find the next detail”. The quest card shows the same hint, and its button is "Follow the path"; the named one is only in the journal.
+
+**After:** The last hints say that the path now leads there, which holds on the card and in the journal.
+
+**Seen:** The trail played from Tamar's request to the shared memory, with all three hints taken.
+
+**Test:** `road.test.ts` checks that no hint on the card quotes a button, and fails on the old code.
+
 ## Neri's doorways open to the path · 2026-12-24
 
 **Before:** At a doorway on Neri's walk, with both walkers standing at it, "Follow the path" only said again to wait until they were together. The way on had to be found by its name in the world or on the map.
