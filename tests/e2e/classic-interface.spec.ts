@@ -989,6 +989,31 @@ test('a full chat log is no keyboard stop', async ({ page }, info) => {
 });
 
 /**
+ * A work panel puts away the walking prompts at the window's foot. The chat box's own bottom row
+ * stands in the same column and went with them, which left the box floating above the edge.
+ */
+test('the chat box keeps its foot while a work panel is open', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'The chat box belongs to the classic frame.');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const save = await readFile('tests/fixtures/saves/v11-landing-interrupted.json', 'utf8');
+  await ready(page, (await importSave(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const foot = page.locator('.control-hints');
+  const before = await foot.boundingBox();
+  await page.keyboard.press('e');
+  await expect(page.locator('#overlay .work-panel')).toBeVisible();
+  await expect(foot).toBeVisible();
+  expect(await foot.boundingBox()).toEqual(before);
+  // What is within reach and the walk's line stay away while the work has the floor.
+  await expect(page.locator('#nearby-action')).toBeHidden();
+  const lines = page.locator('[data-chat-filter="public"]');
+  await lines.click();
+  await expect(lines).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#overlay .work-panel')).toBeVisible();
+});
+
+/**
  * The 3D engine gave the world's canvas a tab index of 1 at every move of the pointer, which
  * ranks a keyboard stop ahead of the whole page's own order.
  */

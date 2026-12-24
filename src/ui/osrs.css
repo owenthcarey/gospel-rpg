@@ -391,6 +391,13 @@
   :root #ui .control-hints button:hover {
     color: #fff;
   }
+  /* A work panel puts the walking prompts away, but this row is the chat box's own foot. */
+  :root #ui.working:not(.scene-mode) .bottom-center {
+    display: contents;
+  }
+  :root #ui.working:not(.scene-mode) .bottom-center > :not(.control-hints) {
+    display: none;
+  }
 }
 /* On a tablet or any touch screen the time of day still lies over the world, so it reads in
    the same overlay yellow, over a black shadow, as the names around it. */
