@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Miriam answers about the bread · 2026-12-24
+
+**Before:** Except while she had the loaves to give, asking Miriam "About the bread…" brought back her greeting, and the two choices went round in a circle. Ezra, asked "What is this place?", left only a goodbye, so his other question meant starting the talk again.
+
+**After:** Miriam speaks of the loaves: before Simon's errand, while they are carried, and afterwards. Ezra's answer leads on to "What should I look for?".
+
+**Seen:** A new journey played by the quest card and the first untried answer from the title to the end of "Into the deep"; no conversation repeated itself.
+
+**Test:** `dialogue-answers.test.ts` walks Simon's, Miriam's and Ezra's talks in a new journey and every saved one, and fails on the old lines.
+
 ## A replay's links stand in a row or in pairs · 2026-12-24
 
 **Before:** In a scene's panel narrower than about 450px, as it is beside the scene in windows up to about 1170px wide, "Return to your journey" stood alone on a second row under the other three links.

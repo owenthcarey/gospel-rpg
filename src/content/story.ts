@@ -248,7 +248,34 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'Life in Capernaum',
         provenance: original,
         text: 'The lake gives us fish, and the fields give us grain. We depend on one another for the rest. Speak with Ezra near the olive trees; he is always glad of company.',
-        choices: [{ label: 'About the bread…', say: true, next: 'miriam' }, goodbye],
+        // While she has the loaves to give, asking leads back to them.
+        choices: [
+          {
+            label: 'About the bread…',
+            say: true,
+            next:
+              state.quest === 'gathering' && !state.inventory.includes('bread')
+                ? 'miriam'
+                : 'miriam-bread',
+          },
+          goodbye,
+        ],
+      };
+    case 'miriam-bread':
+      return {
+        speaker: 'Miriam',
+        subtitle: 'Village baker',
+        provenance: original,
+        text:
+          state.quest === 'not-started'
+            ? 'Barley loaves, and I was up before the sun to bake them. I have set some aside for the people gathering by the water. Simon will know who can carry them.'
+            : state.inventory.includes('bread')
+              ? 'Those are barley loaves, still a little warm. Keep the linen over them as you walk. Simon is waiting for them by the boats.'
+              : 'Barley loaves, and I am up before the sun to bake them. There will be more tomorrow. Someone is always hungry, and someone is always willing to carry them.',
+        choices: [
+          { label: 'Tell me about the village', say: true, next: 'miriam-village' },
+          goodbye,
+        ],
       };
     case 'nets':
       return {
@@ -450,7 +477,10 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'A village beside the lake',
         provenance: original,
         text: 'Capernaum, on the northern shore of Galilee. Boats come and go, and news travels with them. You are welcome to rest here before the road calls you on.',
-        choices: [goodbye],
+        choices: [
+          { label: 'What should I look for?', say: true, next: 'ezra-invitation' },
+          goodbye,
+        ],
       };
     case 'well':
     case 'shore':
