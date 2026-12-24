@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile, readFile } from 'node:fs/promises';
 import { ready, exported, settled, dismiss } from '../helpers/connection-browser';
+import { lakeAt, stormAftermath } from '../helpers/lake';
 import { parseSave } from '../../src/persistence/schema';
 
 async function selectedBounds(page: Page) {
@@ -188,4 +189,34 @@ test('reading menus retain selected controls, complete volume values and focus r
   await expect(opener).toBeFocused();
   expect(errors).toEqual([]);
   await writeFile(info.outputPath('reading-rotation.json'), JSON.stringify(report, null, 2));
+});
+
+test('a place opens on its first answer, and on Close where the answer is out of view', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await ready(page, lakeAt(stormAftermath(), 'cove-shore'));
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  const answer = page.getByRole('button', { name: 'Remember the landing', exact: true });
+  const close = page.getByRole('button', { name: 'Close menu', exact: true });
+  await expect(answer).toBeFocused();
+  // What a finished answer gives way to waits to be chosen: a held or second Enter takes nothing.
+  await page.keyboard.press('Enter');
+  await expect(answer).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Notice the inward landing' })).toBeVisible();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, lakeAt(stormAftermath(), 'cove-shore'));
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  await expect(answer).toBeAttached();
+  await expect(close).toBeFocused();
 });

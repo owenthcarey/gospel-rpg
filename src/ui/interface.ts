@@ -2846,9 +2846,9 @@ export class Interface {
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
               : panel === 'context'
-                ? this.overlay.querySelector<HTMLElement>(
+                ? (this.overlay.querySelector<HTMLElement>(
                     '.conversation-context .context-actions button:not([disabled])',
-                  )
+                  ) ?? (redraw ? undefined : this.placeAnswer()))
                 : undefined;
           if (answer && pointerLast)
             answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
@@ -2859,6 +2859,19 @@ export class Interface {
           )?.focus({ preventScroll: panel === 'context' });
         }
       });
+  }
+  /**
+   * What a place offers first, for the keyboard to start on as it does in a talk: Enter then
+   * does what the traveler came for rather than closing the window. An answer still below the
+   * fold is left to be read first, and so is what a finished answer gives way to.
+   */
+  private placeAnswer(): HTMLElement | undefined {
+    const body = this.overlay.querySelector('.panel-body')?.getBoundingClientRect();
+    const answer = this.overlay.querySelector<HTMLElement>(
+      '.panel-body .primary-button:not([disabled])',
+    );
+    const at = answer?.getBoundingClientRect();
+    return answer && at && body && at.bottom <= body.bottom + 1 ? answer : undefined;
   }
   close(): void {
     this.actions.presentationLayout?.();

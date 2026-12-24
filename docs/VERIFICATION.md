@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Enter does what a place is for · 2026-12-24
+
+**Before:** A talk, and every place of Chapter I, opened with the keyboard on its first answer. From Chapter II on, a place opened on its Close button, so a press of Enter shut the window the traveler had walked to.
+
+**After:** A place opens on its first answer, the boat's landings too. Where a low window leaves that answer cut or out of view, the keyboard still starts on Close. Once an answer is given it stays on Close, so a second Enter chooses nothing.
+
+**Seen:** Chapters III and IV by keyboard alone on a desktop as far as the cove, with each place answered by Enter at once; the landing and the crossing's window at 1366×768, and the landing at 844×390, where Close kept the focus.
+
+**Test:** `reading-focus.spec.ts` on both projects, which fails on the old code.
+
 ## Every card names only what is still to do · 2026-12-24
 
 **Before:** Five more cards went on naming a part already done: the cove's visits after Mark's account, Ruth's two clues when the cloth was read first, the spring's silt, Leah's two resting places and Ezra's three memories. At the cove's landing, the place's own note was offered before the visit the chapter had asked for.
