@@ -67,7 +67,10 @@ export function frameHeads(frames: readonly LineBox[], lines: readonly LineBox[]
   });
 }
 
-/** The boxes with a border on every side that a reading's fold falls inside. */
+/**
+ * The framed boxes that a reading's fold falls inside: those with a border on every side, and
+ * those with one down the left of a ground of their own, as a remembered choice has.
+ */
 function framesAcross(reading: HTMLElement, fold: number): LineBox[] {
   const all = [...reading.querySelectorAll('section, article, aside, div, blockquote')];
   const { boxes } = fromTop(
@@ -77,7 +80,11 @@ function framesAcross(reading: HTMLElement, fold: number): LineBox[] {
   return boxes.filter((box, i) => {
     if (box.top >= fold || box.bottom <= fold) return false;
     const style = getComputedStyle(all[i]!);
-    return parseFloat(style.borderTopWidth) > 0 && parseFloat(style.borderLeftWidth) > 0;
+    const grounded =
+      style.backgroundImage !== 'none' || !/^rgba\(.*, 0\)$/.test(style.backgroundColor);
+    return (
+      parseFloat(style.borderLeftWidth) > 0 && (parseFloat(style.borderTopWidth) > 0 || grounded)
+    );
   });
 }
 

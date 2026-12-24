@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No empty head of a tinted card at a fold · 2026-12-23
+
+**Before:** At 1280×720 Leah's words at the farm ended in a pale strip 7px tall: the top of the card with the traveler's remembered choice, whose words waited below the fold. The fold left out the empty head of a frame bordered on every side, but this card has a border only at its left.
+
+**After:** A box with a left border and a ground of its own counts as a frame, and the speech stops above it.
+
+**Seen:** The strip was seen in a photograph of the conversation. Measured again, the speech now ends exactly where the card begins.
+
+**Test:** `scene-fold.spec.ts` checks the card's head against the fold. It fails on the old code.
+
 ## No stray line along a speech's fold · 2026-12-23
 
 **Before:** With a neighbor's header closed up, Tamar's words on a phone 390px wide and 668px tall stopped one pixel into the frame of a clue's tag, which showed as a stray line. The hosted run caught it in `road.spec.ts`, which had not been run for that change.

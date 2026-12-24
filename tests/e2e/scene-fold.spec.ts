@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
 
 /** Visible lines of the reading that its fold cuts through, as the reading stands now. */
 const cutLines = (page: Page) =>
@@ -143,6 +143,27 @@ test('a conversation says when more of it waits below the fold', async ({ page }
       return cue.isHidden();
     })
     .toBe(true);
+});
+
+/** A remembered choice, a tinted card with an edge only at its left, showed 7px of nothing. */
+test('a speech’s fold shows no empty head of a tinted card', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'home-farm');
+  const card = page.locator('.home-encounter blockquote');
+  await expect(card).toContainText('Your remembered choice');
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const headAcross = () =>
+    card.evaluate((node) => {
+      const fold = node.closest('.panel-body')!.getBoundingClientRect().bottom;
+      const words = node.querySelector('strong')!.getBoundingClientRect();
+      return node.getBoundingClientRect().top < fold - 1 && words.bottom > fold + 1;
+    });
+  await expect.poll(headAcross).toBe(false);
+  // The card does wait below here: had it all been in sight there would be nothing to test.
+  await expect(card.locator('strong')).not.toBeInViewport();
 });
 
 /**
