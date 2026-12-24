@@ -47,6 +47,27 @@ export function leadsMenu(e: Pick<PointerEvent, 'pointerType' | 'movementX' | 'm
   return e.pointerType === 'mouse' && (e.movementX !== 0 || e.movementY !== 0);
 }
 
+const STEPS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+/**
+ * The line of a menu, or of a conversation's answers, that a key goes to next; nothing for a key
+ * that does not step. It goes on from the line a leading mouse is over, or else from the one that
+ * holds the keyboard.
+ */
+export function stepLine<T extends Element>(
+  lines: readonly T[],
+  key: string,
+  mouseLed: boolean,
+): T | undefined {
+  if (!STEPS.includes(key)) return undefined;
+  if (key === 'Home') return lines[0];
+  if (key === 'End') return lines.at(-1);
+  const over = mouseLed ? lines.findIndex((line) => line.matches(':hover')) : -1;
+  const at =
+    over >= 0 ? over : lines.findIndex((line) => line === line.ownerDocument.activeElement);
+  if (at < 0) return key === 'ArrowDown' ? lines[0] : lines.at(-1);
+  return lines[(at + (key === 'ArrowDown' ? 1 : -1) + lines.length) % lines.length];
+}
+
 /** Whether a pointer at (x, y) has gone further than a short way outside an open menu's box,
  * where the classic menu closes itself. */
 export function leftMenu(

@@ -898,3 +898,96 @@ test('a neighbor’s Pause motion stands beside the portrait, and a wide phone h
       .toBe(true);
   }
 });
+
+/**
+ * The arrow keys go down a menu's entries, but in a conversation they did nothing: a player had
+ * to know the numbers or reach for Tab.
+ */
+test('the arrow keys step through a conversation’s answers', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no arrow keys');
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  // A neighbor's answers, and the story's own.
+  await visit(page, 'amos');
+  await page.keyboard.press('Space');
+  const answers = page.locator('.conversation-context .context-actions button');
+  await expect(answers).toHaveCount(2);
+  await expect(answers.nth(0)).toBeFocused();
+  for (const [key, at] of [
+    ['ArrowDown', 1],
+    ['ArrowDown', 0],
+    ['ArrowUp', 1],
+    ['Home', 0],
+    ['End', 1],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(answers.nth(at), key).toBeFocused();
+    await expect(answers.nth(at), key).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
+  // From the answer a mouse is over, not from the one that quietly holds the keyboard.
+  const box = (await answers.nth(0).boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.move(box.x + 30, box.y + box.height / 2, { steps: 2 });
+  await expect(answers.nth(1)).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(answers.nth(1)).toBeFocused();
+  await expect(answers.nth(1)).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(answers.nth(0)).toHaveCSS('color', 'rgb(0, 0, 0)');
+
+  // In a window too short for the speech the arrows still scroll it.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.mouse.move(2, 2);
+  const body = page.locator('.conversation-context .panel-body');
+  await expect
+    .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight))
+    .toBeGreaterThan(4);
+  await answers.nth(0).focus();
+  await body.evaluate((node) => (node.scrollTop = 0));
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  await expect(answers.nth(0)).toBeFocused();
+});
+
+/**
+ * A laptop's window at twice its size is about 450px tall. The speaker's heading took two rows
+ * of it, and of a three-line speech the first line alone showed above the answers.
+ */
+test('a low, wide window shows the whole speech above its answers', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v6-living-capernaum.json', 'utf8');
+  await page.setViewportSize({ width: 720, height: 450 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await visit(page, 'amos');
+  await page.keyboard.press('Space');
+  const panel = page.locator('.conversation-context');
+  await expect(panel.locator('.context-actions button')).toHaveCount(2);
+  // The answer's notice takes its own row at first, then gives it back.
+  for (const notice of [true, false]) {
+    if (!notice) await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    for (const [width, height] of [
+      [720, 450],
+      [853, 480],
+      [911, 430],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            panel.evaluate((box) => {
+              const at = (selector: string) => box.querySelector(selector)!.getBoundingClientRect();
+              const speech = at('.panel-lead');
+              return {
+                top: speech.top >= at('.panel-body').top - 1,
+                foot: speech.bottom <= at('.context-actions').top + 1,
+                inside: box.getBoundingClientRect().bottom <= innerHeight,
+              };
+            }),
+          { message: `${width}×${height}${notice ? ' under a notice' : ''}` },
+        )
+        .toEqual({ top: true, foot: true, inside: true });
+    }
+  }
+});

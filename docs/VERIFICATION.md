@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Arrows in conversation, and room for speech in a low window · 2026-12-24
+
+**Before:** The arrow keys went down every menu but did nothing in a conversation. In a wide window 421 to 480px tall, as a laptop's is at twice its size, a neighbor's heading took two rows, and at 720×450 one line of a four-line speech showed above the answers.
+
+**After:** Up, down, Home and End step through the answers, starting from the one a mouse is over. Where the speech runs past its window the arrows still scroll it. In those low windows the portrait, name and both controls share one row, as on a phone held sideways, and the window is as tall as its speech needs. The neighbor's one-line description is left out there to make the room.
+
+**Seen:** Amos's question at nine window sizes, with and without a notice. The whole speech stands clear of its answers at 720×450, 853×480, 911×430 and 1000×480. At 1000×500 a notice still covers part of it until the notice leaves.
+
+**Test:** `presence.spec.ts` steps through Amos's answers by key, from a hovered answer, and in a window that scrolls; and checks three low windows with and without a notice. Both fail on the old code.
+
 ## High contrast keeps the maps' keys · 2026-12-24
 
 **Before:** Under a forced high-contrast palette the maps' keys lost their fills: on the journey map "You are here" and "Visited" were the same empty box, and each local destination wore the same empty ring. The hint bar's icons and the title's leaf stayed gold on white. "More below", the names in the world and a ticked box had gaps in their upper and lower edges, painted over by the plate the palette lays behind words.

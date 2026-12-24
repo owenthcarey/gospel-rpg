@@ -10,7 +10,7 @@ import { layoutDialogueReading } from './dialogue-reading';
 import { fitReadingFold, fitRowFold, hideCutLine, hidePastFold, moreBelow } from './reading-fold';
 import { shadeEdges } from './scroll-shade';
 import type { WorkRect } from '../scene/work';
-import { leadsMenu, leftMenu, menuPosition } from '../game/gestures';
+import { leadsMenu, leftMenu, menuPosition, stepLine } from '../game/gestures';
 import { BackCloses } from './back';
 import { gameKey, keyCap, learnKeyCaps, type KeyboardLayout, type PlacedKey } from '../game/keys';
 import type { ReadingRect } from '../game/presence';
@@ -211,15 +211,18 @@ interface AnimalCall {
  * key is pressed: until then an answer lights only under the pointer, as in the classic games.
  */
 let pointerLast = false;
+/** Whether the answers were lit by the mouse, not the keyboard, as the last key went down. */
+let mouseLed = false;
 globalThis.addEventListener?.('pointerdown', () => (pointerLast = true), true);
 globalThis.addEventListener?.(
   'keydown',
   () => {
     pointerLast = false;
-    for (const choices of document.querySelectorAll(
+    const led = document.querySelectorAll(
       '.dialogue-choices.pointer-opened,.context-actions.pointer-opened',
-    ))
-      choices.classList.remove('pointer-opened');
+    );
+    mouseLed = led.length > 0;
+    for (const choices of led) choices.classList.remove('pointer-opened');
   },
   true,
 );
@@ -792,6 +795,7 @@ export class Interface {
         return;
       }
       if (this.panel && this.panel !== 'work') {
+        this.stepAnswers(e);
         trapFocus(e, this.overlay);
         if (e.key === 'Tab') this.revealReadingFocus();
       } else if (
@@ -1874,6 +1878,26 @@ export class Interface {
     cue.style.left = frame.offsetLeft + frame.offsetWidth + moved.m41 + 'px';
     cue.style.top = frame.offsetTop + frame.offsetHeight + moved.m42 + 'px';
   }
+  /**
+   * The arrow keys go from answer to answer in a conversation, as they do down a menu. Where the
+   * speech runs past its window they are left to scroll it.
+   */
+  private stepAnswers(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !(e.target instanceof Element)) return;
+    const list = e.target.closest('.dialogue-choices,.context-actions');
+    const answers = [...(list?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? [])];
+    if (answers.length < 2) return;
+    const next = stepLine(answers, e.key, mouseLed);
+    if (!next) return;
+    for (let box = list; box && box !== this.overlay; box = box.parentElement)
+      if (
+        box.scrollHeight > box.clientHeight + 1 &&
+        /auto|scroll/.test(getComputedStyle(box).overflowY)
+      )
+        return;
+    e.preventDefault();
+    next.focus({ preventScroll: true });
+  }
   private updateActionScrollCue(): void {
     this.updateTrayMore();
     this.updateQuestMore();
@@ -2037,8 +2061,11 @@ export class Interface {
     for (const entry of options) option(entry.verb, entry.item ?? '', entry.action);
     option('Cancel', '', () => {});
     menu.addEventListener('keydown', (event) => {
-      const entries = [...menu.querySelectorAll<HTMLButtonElement>('button')];
-      const at = entries.indexOf(document.activeElement as HTMLButtonElement);
+      const next = stepLine(
+        [...menu.querySelectorAll('button')],
+        event.key,
+        menu.classList.contains('pointer-opened'),
+      );
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -2047,17 +2074,11 @@ export class Interface {
         // As the world's menu does: Tab puts the menu away and goes on from the control that
         // raised it, rather than walking the frame with the menu left standing open.
         close(true);
-      } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      } else if (next) {
         event.preventDefault();
         event.stopPropagation();
         menu.classList.remove('pointer-opened');
-        const to =
-          event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? entries.length - 1
-              : (at + (event.key === 'ArrowDown' ? 1 : -1) + entries.length) % entries.length;
-        entries[to]?.focus();
+        next.focus();
       } else if (['j', 'i', 'm', '?', 'f3'].includes(gameKey(event))) {
         // A window's key opens the window: the menu goes first, as the world's does, and the
         // control that raised it holds the keyboard for the window to hand back.
@@ -3257,7 +3278,11 @@ export class Interface {
       ['Music tab', 'Replay any score you have heard; a red one says where it plays', 'frame'],
       ['Rest tab', 'Save and return to the title', 'frame'],
       ['Settings', 'Music, sound, saved journeys and rest', 'compact'],
-      ['1–9 / Space in conversation', 'Choose an answer / continue a single answer', 'desktop'],
+      [
+        '1–9 / Space in conversation',
+        'Choose an answer / continue a single answer; ↑ / ↓ step through them',
+        'desktop',
+      ],
       ['Enter', 'Say something aloud; start with red: or wave: to color or move it', 'desktop'],
       [
         ['Click a person or object', 'Tap a person or object'],

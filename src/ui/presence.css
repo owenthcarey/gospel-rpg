@@ -373,7 +373,9 @@
   }
 }
 
-@media (min-width: 480px) and (max-height: 420px) {
+/* A phone held sideways, or a laptop's window zoomed to twice its size, has little height for a
+   speech: the portrait, name and both controls share one low row, and the words get the rest. */
+@media (min-width: 480px) and (max-height: 420px), (min-width: 700px) and (max-height: 480px) {
   :root #ui .conversation-context {
     left: auto;
     right: 10px;
@@ -465,10 +467,17 @@
   }
 }
 
-@media (min-width: 700px) and (max-height: 420px) {
+@media (min-width: 700px) and (max-height: 480px) {
   :root #ui .conversation-context {
     width: 47vw;
     right: 12px;
+  }
+}
+/* With the height to spare, a short speech stands in a window of its own height. */
+@media (min-width: 700px) and (min-height: 421px) and (max-height: 480px) {
+  :root #ui .conversation-context {
+    bottom: auto;
+    height: auto;
   }
 }
 

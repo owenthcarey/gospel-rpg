@@ -17,7 +17,7 @@ import {
   type SceneryExamine,
 } from '../content/scenery-examine';
 import type { ScreenClick } from './input';
-import { TapGesture, leadsMenu, leftMenu, menuPosition } from '../game/gestures';
+import { TapGesture, leadsMenu, leftMenu, menuPosition, stepLine } from '../game/gestures';
 import { gameKey } from '../game/keys';
 import { HoldView } from './hold-view';
 import '../ui/interaction.css';
@@ -595,20 +595,15 @@ export class InteractionFeedback {
         e.preventDefault();
         e.stopImmediatePropagation();
       }
-    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      return;
+    }
+    const next = stepLine([...this.menu.querySelectorAll('button')], e.key, this.pointerOpened);
+    if (next) {
       e.preventDefault();
       e.stopImmediatePropagation();
       this.pointerOpened = false;
       this.menu.className = 'world-option-menu';
-      const buttons = [...this.menu.querySelectorAll<HTMLButtonElement>('button')];
-      const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      const index =
-        e.key === 'Home'
-          ? 0
-          : e.key === 'End'
-            ? buttons.length - 1
-            : (current + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
-      buttons[index]?.focus();
+      next.focus();
     } else if (['j', 'i', 'm', '?', 'f3'].includes(gameKey(e))) {
       // The regular panel records its return target after this event bubbles.
       // Restore a visible world control before that panel captures the focus bookmark.

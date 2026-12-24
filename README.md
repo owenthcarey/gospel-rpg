@@ -65,7 +65,7 @@ Open the URL printed by Vite. Select **Begin your journey** (a first journey pla
 | Emotes tab                              | Wave, bow, cheer, clap and other gestures |
 | Music tab (desktop)                     | Replay any score you have heard           |
 | Rest tab (desktop)                      | Save and return to the title              |
-| 1–9 / Space in conversation             | Choose an answer / continue               |
+| 1–9 / Space in conversation             | Choose an answer (or ↑ / ↓) / continue    |
 | Enter (desktop)                         | Say something aloud from the chatbox      |
 | Click a name / choose a map destination | Approach and interact                     |
 | WASD / arrow keys                       | Move relative to the camera               |
