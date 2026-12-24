@@ -3,7 +3,6 @@ import { ready, settled } from '../helpers/connection-browser';
 
 test('deferred dialog initialization preserves a control already focused in its new surface', async ({
   page,
-  isMobile,
 }) => {
   await ready(page);
   // A user or assistive technology can choose a control before the next paint.
@@ -29,12 +28,6 @@ test('deferred dialog initialization preserves a control already focused in its 
   );
   await expect(page.locator('#import-save')).toBeFocused();
   await page.keyboard.press('Tab');
-  // Without the desktop frame's Rest tab, Settings offers resting first.
-  if (isMobile) {
-    await expect(page.getByRole('button', { name: 'Rest for now', exact: true })).toBeFocused();
-    await page.keyboard.press('Tab');
-  }
-  await expect(
-    page.getByRole('button', { name: 'Start a new journey…', exact: true }),
-  ).toBeFocused();
+  // The next control along is the first of the settings beneath the saves.
+  await expect(page.locator('[data-setting="quality"]')).toBeFocused();
 });

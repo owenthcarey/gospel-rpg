@@ -4,7 +4,8 @@ import { dismiss, ready, settled } from '../helpers/connection-browser';
 /**
  * A notice in a window stands above its footer and takes its room from the page. When it left a
  * page scrolled to its foot, the page slid down by the notice's height: a tap meant for Export
- * fell on the save slot above it. Hosted runs met it as a save export that never downloaded.
+ * fell on the save slot above it. Hosted runs met it as a save export that never downloaded. The
+ * guide's button stands at the foot now.
  */
 test('a window scrolled to its foot stays put when its notice leaves', async ({ page }) => {
   // Short enough that Settings scrolls in the desktop frame as it does on a phone.
@@ -16,7 +17,7 @@ test('a window scrolled to its foot stays put when its notice leaves', async ({ 
   await page.locator('.toolbar [data-action="settings"]').click();
   const body = page.locator('#overlay .panel > .panel-body');
   const toast = page.locator('#toast');
-  const exportButton = page.locator('#overlay button[data-action="export"]');
+  const guide = page.locator('#overlay button[data-action="help"]');
   await page.locator('#overlay [data-action="save-slot"]').first().click();
   await expect(toast).toBeVisible();
   // The notice stands in the window, between the page and its footer.
@@ -25,24 +26,25 @@ test('a window scrolled to its foot stays put when its notice leaves', async ({ 
   await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
   const foot = await body.evaluate((node) => node.scrollTop);
   expect(foot, 'Settings scrolls').toBeGreaterThan(noticeHeight);
-  const before = (await exportButton.boundingBox())!;
+  const before = (await guide.boundingBox())!;
   await expect(toast).toBeHidden({ timeout: 15_000 });
   // The page has its room back and has not moved under the pointer.
-  const after = (await exportButton.boundingBox())!;
-  expect(Math.abs(after.y - before.y), 'Export stays where it was').toBeLessThanOrEqual(1);
+  const after = (await guide.boundingBox())!;
+  expect(Math.abs(after.y - before.y), 'the button stays where it was').toBeLessThanOrEqual(1);
   expect(await body.evaluate((node) => node.scrollTop)).toBeCloseTo(foot, 0);
-  // So a press where Export was still exports.
-  const download = page.waitForEvent('download');
-  await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2);
-  expect((await download).suggestedFilename()).toMatch(/\.json$/);
+  // So a press where the button was still finds it.
+  const pressed = await page.evaluate(
+    ([x, y]) =>
+      document.elementFromPoint(x!, y!)?.closest<HTMLElement>('[data-action]')?.dataset.action,
+    [before.x + before.width / 2, before.y + before.height / 2],
+  );
+  expect(pressed).toBe('help');
   // The blank the notice left closes as the reader scrolls up, the page moving by the scroll
   // alone, and is gone once they have scrolled past it.
   const blank = await body.evaluate((node) => parseFloat(node.style.paddingBottom));
   expect(blank).toBeGreaterThan(noticeHeight / 2);
   await body.evaluate((node) => (node.scrollTop -= 30));
-  await expect
-    .poll(async () => Math.round((await exportButton.boundingBox())!.y - after.y))
-    .toBe(30);
+  await expect.poll(async () => Math.round((await guide.boundingBox())!.y - after.y)).toBe(30);
   await expect
     .poll(() => body.evaluate((node) => parseFloat(node.style.paddingBottom)))
     .toBeCloseTo(blank - 30, 0);
