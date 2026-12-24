@@ -445,6 +445,23 @@ test('says that an answer waits below the fold of a low chatbox', async ({ page,
   await expect(cue).toHaveCount(0);
 });
 
+/** Centered by a transform, the box was read as standing half its width further right. */
+test('a low window’s chatbox wears its cue on its own foot', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a small tablet');
+  await page.setViewportSize({ width: 960, height: 600 });
+  await ready(page);
+  await visit(page, 'simon');
+  await expect(page.locator('.answers-more')).toHaveText('More below ↓');
+  const astray = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('.dialogue-box')!.getBoundingClientRect();
+      const cue = document.querySelector('.answers-more')!.getBoundingClientRect();
+      const across = cue.left >= box.left && cue.right <= box.right;
+      return across && cue.top < box.bottom && cue.bottom >= box.bottom ? 'none' : 'astray';
+    });
+  await expect.poll(astray).toBe('none');
+});
+
 /** The frame about all of Tamar's clues showed its empty head at the foot of her words. */
 test('a speech stops above a frame that none of its words fit in', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a phone held wide');

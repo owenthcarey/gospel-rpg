@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A low window's chatbox keeps its cue · 2026-12-23
+
+**Before:** At 960×600 Simon's last answer waited below the fold, but the "More below" that says so stood at 1171px across, off the screen. The box is centered by a transform, and its cue was placed without it.
+
+**After:** A cue counts the transform of the frame it belongs to, and stands on that frame's foot.
+
+**Seen:** The dialogue box and its cue were measured at ten window sizes. The cue was astray only at 960×600, and is now on the box there too.
+
+**Test:** `panel-room.spec.ts` checks that the cue lies on the box's lower edge at 960×600. It fails on the old code.
+
 ## The title card is whole on a sideways tablet · 2026-12-23
 
 **Before:** At 1024×768 a returning traveler's title card hid "Saves & settings" below its foot. The "More below" tag that should have said so was set 340px under the screen, because the card was centered by a transform its position did not include.

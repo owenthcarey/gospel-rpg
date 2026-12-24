@@ -1857,8 +1857,11 @@ export class Interface {
     if (cue.hidden) return;
     const text = above && below ? 'More ↑ ↓' : above ? 'More above ↑' : 'More below ↓';
     if (cue.textContent !== text) cue.textContent = text;
-    cue.style.left = frame.offsetLeft + frame.offsetWidth + 'px';
-    cue.style.top = frame.offsetTop + frame.offsetHeight + 'px';
+    // A frame's offsets leave out the transform that centers it: beside a dialogue in a window
+    // 960px wide, "More below" stood off the screen.
+    const moved = new DOMMatrixReadOnly(getComputedStyle(frame).transform);
+    cue.style.left = frame.offsetLeft + frame.offsetWidth + moved.m41 + 'px';
+    cue.style.top = frame.offsetTop + frame.offsetHeight + moved.m42 + 'px';
   }
   private updateActionScrollCue(): void {
     this.updateTrayMore();
