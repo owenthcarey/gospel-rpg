@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbor's name and words close up on phones and tablets · 2026-12-23
+
+**Before:** In a neighbor's conversation "Pause motion" had a row to itself under the portrait on a tablet held upright and on phones wider than about 390px. Two margins met above the first words, though nothing divides the sheet there. At 412×915 Ruth's thanks ran 61px past the frame.
+
+**After:** The button stands beside the portrait, under the name, wherever the header does not fit on one row, and an upright phone has one margin instead of two. Ruth's thanks fit whole at 412×915 and 430×932.
+
+**Seen:** Ruth was photographed at 390×844, 412×915, 430×932, 768×1024, 820×1180, 960×800, 844×390 and 896×414, and Tamar and Joel at 320×568 and 412×915.
+
+**Test:** `presence.spec.ts` checks the button's place at four sizes and that Ruth's speech has nothing to scroll at 412×915. It fails on the old styles.
+
 ## A sideways tablet keeps the traveler in sight · 2026-12-23
 
 **Before:** On a tablet held sideways the list of what is within reach opened in the middle of the screen. At 1180×820 beside the working landing it covered the traveler and the landing.

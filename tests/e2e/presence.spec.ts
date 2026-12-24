@@ -856,3 +856,45 @@ test('a short phone’s chatbox opens on the speaker’s name, with an answer in
     )
     .toBeLessThanOrEqual(2);
 });
+
+/**
+ * Between the phone's header and the one that fits on a single row, "Pause motion" had a row to
+ * itself under the portrait: on the widest phones and on a tablet held upright.
+ */
+test('a neighbor’s Pause motion stands beside the portrait, and a wide phone holds the speech', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Phones and tablets');
+  await page.setViewportSize({ width: 412, height: 915 });
+  const save = await readFile('tests/fixtures/saves/v11-lane-amphora-crossing-high.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="ruth"]').first().click();
+  const panel = page.locator('.conversation-context');
+  await expect(panel).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const reading = panel.locator('.panel-body');
+  await expect.poll(() => reading.evaluate((n) => n.scrollHeight - n.clientHeight)).toBe(0);
+  for (const [width, height] of [
+    [412, 915],
+    [430, 932],
+    [820, 1180],
+    [960, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          panel.evaluate((node) => {
+            const box = (query: string) => node.querySelector(query)!.getBoundingClientRect();
+            const portrait = box('.context-portrait');
+            const motion = box('.conversation-motion');
+            return motion.left >= portrait.right && motion.top < portrait.bottom;
+          }),
+        { message: `${width}×${height}` },
+      )
+      .toBe(true);
+  }
+});

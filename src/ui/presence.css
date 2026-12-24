@@ -310,109 +310,66 @@
     order: 2;
   }
 }
-/* Narrower than that, the motion button always stands beneath: the name fills the row beside
-   the portrait and the close button. Left to wrap only when it no longer fit, "Pause motion"
-   kept the row a few pixels short of 414 and "Resume motion" fell beneath it, so pausing a
-   conversation moved its own button and pushed the speech down. */
+/* Narrower than that, the motion button always stands beneath the name, beside the portrait's
+   lower half: a row of its own under the portrait took the height of two lines from the
+   speech. Left to wrap only when it no longer fit, "Pause motion" kept the row a few pixels
+   short of 414 and "Resume motion" fell beneath it, so pausing a conversation moved its own
+   button and pushed the speech down. */
 @container conversation-context (max-width: 413.98px) {
+  :root #ui .conversation-context > .panel-header {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      'portrait title close'
+      'portrait motion motion';
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  :root #ui .conversation-context > .panel-header > .context-portrait {
+    grid-area: portrait;
+    align-self: center;
+  }
+
   :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
-    flex-basis: calc(100% - 66px - 44px - 24px);
+    grid-area: title;
+    min-width: 0;
+  }
+
+  :root #ui .conversation-context > .panel-header h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    grid-area: close;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    align-self: start;
+  }
+
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    grid-area: motion;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
   }
 }
-@media (max-width: 699px) {
-  @container conversation-context (max-width: 380px) {
-    :root #ui .conversation-context > .panel-header {
-      display: grid;
-      grid-template-columns: 66px minmax(0, 1fr) 44px;
-      grid-template-areas:
-        'portrait title close'
-        'portrait motion motion';
-      column-gap: 8px;
-      row-gap: 6px;
-      align-items: center;
-      flex: 0 0 auto;
-    }
 
-    :root #ui .conversation-context > .panel-header > .context-portrait {
-      grid-area: portrait;
-      align-self: center;
-    }
-
-    :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
-      grid-area: title;
-      min-width: 0;
-    }
-
-    :root #ui .conversation-context > .panel-header h2 {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-
-    :root #ui .conversation-context > .panel-header > .icon-button {
-      grid-area: close;
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      align-self: start;
-    }
-
-    :root #ui .conversation-context > .panel-header > .conversation-motion {
-      grid-area: motion;
-      justify-self: start;
-      min-width: 44px;
-      min-height: 44px;
-      max-width: 100%;
-      white-space: normal;
-    }
+/* The speaker's row and the words share one sheet with no line between, and their two margins
+   left a blank line there on a phone, a few pixels more than kept a whole speech from fitting. */
+@media (max-width: 699px) and (min-height: 421px) {
+  :root #ui .conversation-context > .panel-header {
+    padding: 10px 14px 0;
   }
-}
-@media (min-width: 700px) and (max-height: 420px) {
-  @container conversation-context (max-width: 392px) {
-    :root #ui .conversation-context > .panel-header {
-      display: grid;
-      grid-template-columns: 66px minmax(0, 1fr) 44px;
-      grid-template-areas:
-        'portrait title close'
-        'portrait motion motion';
-      column-gap: 8px;
-      row-gap: 6px;
-      align-items: center;
-      flex: 0 0 auto;
-    }
-
-    :root #ui .conversation-context > .panel-header > .context-portrait {
-      grid-area: portrait;
-      align-self: center;
-    }
-
-    :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
-      grid-area: title;
-      min-width: 0;
-    }
-
-    :root #ui .conversation-context > .panel-header h2 {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-
-    :root #ui .conversation-context > .panel-header > .icon-button {
-      grid-area: close;
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      align-self: start;
-    }
-
-    :root #ui .conversation-context > .panel-header > .conversation-motion {
-      grid-area: motion;
-      justify-self: start;
-      min-width: 44px;
-      min-height: 44px;
-      max-width: 100%;
-      white-space: normal;
-    }
+  :root #ui .conversation-context > .panel-body {
+    padding-block: 10px;
   }
 }
 
