@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The room a notice leaves is given back in a new window · 2026-12-23
+
+**Before:** A conversation keeps the row its opening notice stood in, so that the answers don't move under the pointer. The row was kept when the window changed size too: at 390×844 Ruth's answers stood 42px above the foot of the page while her words were cut short.
+
+**After:** The row is given back as the window changes size, and the answers stand on the foot of the page. On a phone, a tinted note's empty top no longer shows above them either.
+
+**Seen:** Eleven conversations in five saves were opened at 1280×720 and measured at 1280×720, 390×844, 390×700 and 1024×768. With both changes, Ruth's was measured again and no empty head is left.
+
+**Test:** `notice-rest.spec.ts` shrinks the window after the notice has gone. It fails on the old code.
+
 ## No empty head of a tinted card at a fold · 2026-12-23
 
 **Before:** At 1280×720 Leah's words at the farm ended in a pale strip 7px tall: the top of the card with the traveler's remembered choice, whose words waited below the fold. The fold left out the empty head of a frame bordered on every side, but this card has a border only at its left.

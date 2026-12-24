@@ -51,8 +51,8 @@ const padded = new WeakSet<HTMLElement>();
  * A window no taller than its words grows by a notice's row and would shrink again without it:
  * one along the foot of the page let its speech and its answers down by the row, under the
  * reader's eye and pointer. Call this once the notice is gone, with the window's height as it
- * was, and that room stays, blank at the foot of the page, until the window is drawn again or
- * another notice takes it.
+ * was, and that room stays, blank at the foot of the page, until the window is drawn again,
+ * another notice takes it, or the screen changes size.
  */
 export function keepNoticeRoom(panel: HTMLElement, height: number): void {
   const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
@@ -68,7 +68,7 @@ export function keepNoticeRoom(panel: HTMLElement, height: number): void {
   body.style.paddingBottom = `${padding + left}px`;
   padded.add(body);
 }
-/** Gives the room back, to a notice about to stand there. */
+/** Gives the room back, to a notice about to stand there or to a page laid out afresh. */
 export function takeNoticeRoom(panel: HTMLElement | null | undefined): void {
   if (!panel?.classList.contains(ROOM)) return;
   panel.classList.remove(ROOM);

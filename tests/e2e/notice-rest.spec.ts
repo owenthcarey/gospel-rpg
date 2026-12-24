@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
 
 /**
  * A notice in a window stands above its footer and takes its room from the page. When it left a
@@ -94,4 +96,32 @@ test('a tap on a window’s notice puts it away, and the window stays as it was'
   await page.keyboard.press('Escape');
   await expect(page.locator('#overlay .panel')).toHaveCount(0);
   expect(await toast.evaluate((node) => getComputedStyle(node).pointerEvents)).toBe('none');
+});
+
+/**
+ * A conversation keeps the row its opening notice stood in, blank, so that its answers stay under
+ * the pointer. Kept in a smaller window too, it was room that the speech there went without.
+ */
+test('the blank a notice leaves in a conversation is gone once the window changes size', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A desktop window');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const save = JSON.parse(readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await visit(page, 'ruth');
+  const body = page.locator('.conversation-context > .panel-body');
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const blank = () => body.evaluate((node) => parseFloat(node.style.paddingBottom) || 0);
+  await expect.poll(blank).toBeGreaterThan(20);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(blank).toBe(0);
+  // The answers stand on the foot of the page, as they do in a window opened at that size.
+  const under = await body.evaluate((node) => {
+    const answers = [...node.querySelectorAll<HTMLElement>('.context-actions')];
+    const shown = answers.find((list) => list.offsetHeight > 0)!;
+    return node.getBoundingClientRect().bottom - shown.getBoundingClientRect().bottom;
+  });
+  expect(under).toBeLessThanOrEqual(12);
 });

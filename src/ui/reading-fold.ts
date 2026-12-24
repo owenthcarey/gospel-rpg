@@ -72,7 +72,7 @@ export function frameHeads(frames: readonly LineBox[], lines: readonly LineBox[]
  * those with one down the left of a ground of their own, as a remembered choice has.
  */
 function framesAcross(reading: HTMLElement, fold: number): LineBox[] {
-  const all = [...reading.querySelectorAll('section, article, aside, div, blockquote')];
+  const all = [...reading.querySelectorAll('section, article, aside, div, blockquote, p')];
   const { boxes } = fromTop(
     reading,
     all.map((box) => box.getBoundingClientRect()),

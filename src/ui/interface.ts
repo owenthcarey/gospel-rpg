@@ -380,6 +380,8 @@ export class Interface {
   private readonly onMenuResize = () => {
     this.renderCameraDisclosure();
     this.syncUnderSide();
+    // The room a notice left is kept so that nothing moves; in a new window everything has.
+    takeNoticeRoom(this.overlay.querySelector<HTMLElement>('.notice-room'));
     // Publish the new panel bounds before the next render, including paused conversations.
     this.measureWork();
     const active = document.activeElement;
