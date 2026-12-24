@@ -3726,7 +3726,10 @@
   width: calc(100cqi + 2 * var(--card-side) - 4px);
   z-index: -1;
   background: var(--stone-grain), #342d23;
+  /* The line outside covers a row of pixels that a phone's odd scale left clear at the foot,
+     where a thread of the words beneath showed. */
   box-shadow:
+    0 1px #15110c,
     inset 0 -1px #15110c,
     inset 0 -2px #2a2015;
 }

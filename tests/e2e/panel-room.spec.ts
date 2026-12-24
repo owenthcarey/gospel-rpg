@@ -459,6 +459,30 @@ test('a speech stops above a frame that none of its words fit in', async ({ page
   await expect.poll(shown).toBe(false);
 });
 
+/** Behind a neighbour's pinned answers the dark line inside the frame's foot was painted out. */
+test('a phone conversation’s page ends above the line inside its frame', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone’s conversation has no footer');
+  const save = JSON.parse(
+    readFileSync('tests/fixtures/saves/v11-lane-amphora-crossing-high.json', 'utf8'),
+  );
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  // A notice still up is moved to the foot of the page, and holds it off the frame.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await visit(page, 'ruth');
+  const panel = page.locator('.conversation-context');
+  await expect(panel.locator('.context-actions button').first()).toBeVisible();
+  const room = await panel.evaluate((frame) => {
+    const page = frame.querySelector('.panel-body')!.getBoundingClientRect();
+    const foot = frame.getBoundingClientRect().bottom;
+    return foot - parseFloat(getComputedStyle(frame).borderBottomWidth) - page.bottom;
+  });
+  expect(room).toBeGreaterThanOrEqual(0.99);
+});
+
 /** At the larger reading size the last step in sight showed only the tops of its letters. */
 test('an opened story’s pinned links never cut a step through its letters', async ({
   page,

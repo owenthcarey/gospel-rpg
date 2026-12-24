@@ -425,3 +425,39 @@ test('opening the steps on a phone held wide keeps Hide steps in sight', async (
     await expect(page.locator('.quest-more')).toBeHidden();
   }
 });
+
+/**
+ * On a 360px phone the pinned links cut "Follow the path" through its letters. At 320px a thread
+ * of whatever passed behind them showed along the card's foot, on the frame itself.
+ */
+test('a button past an opened story’s fold waits whole until the card is scrolled', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone held upright');
+  const save = JSON.parse(
+    await readFile('tests/fixtures/saves/v8-resting-place-unfinished.json', 'utf8'),
+  );
+  await page.setViewportSize({ width: 360, height: 640 });
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const card = page.locator('.quest-card');
+  await card.locator('.objective-toggle').click();
+  await expect(page.locator('.quest-more')).toHaveText('More below ↓');
+  const path = card.getByRole('button', { name: 'Follow the path' });
+  /** Whether the stone behind the links lies across the button, and whether it is put away. */
+  const past = () =>
+    path.evaluate((button) => {
+      const links = button.closest('.quest-card')!.querySelector('.objective-toggle')!;
+      return {
+        past: button.getBoundingClientRect().bottom > links.getBoundingClientRect().top + 7,
+        hidden: getComputedStyle(button).clipPath !== 'none',
+      };
+    });
+  await expect.poll(past).toEqual({ past: true, hidden: true });
+  await card.evaluate((node) => node.scrollTo(0, node.scrollHeight));
+  await expect.poll(past).toEqual({ past: false, hidden: false });
+  await path.click();
+  await expect(card.locator('.objective-toggle')).toBeVisible();
+});

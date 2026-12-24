@@ -244,6 +244,11 @@
   :root #ui .conversation-context > .panel-footer {
     display: none;
   }
+  /* The reading then ends at the frame, and the leaf behind the pinned answers covered the dark
+     line inside the frame's foot, but for its two corners. */
+  :root #ui .conversation-context > .panel-body {
+    margin-bottom: 1px;
+  }
 }
 @media (max-height: 540px) and (min-width: 700px) {
   :root #ui.conversing:not(.scene-mode) > .toast {

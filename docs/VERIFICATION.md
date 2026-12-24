@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Settings in two even columns, and whole edges on a phone · 2026-12-23
+
+**Before:** The settings window set "Your experience" under the music, so one column ran some 750px past the other. On a 360px phone the links pinned to an opened story's foot cut "Follow the path" through its letters, and at 320px a thread of the words behind them showed on the card's frame. In a neighbor's conversation on a phone, the dark line inside the frame's foot broke off between its two corners.
+
+**After:** Music fills one column of the settings, and the saves and "Your experience" the other. At 1280×720 there are 384px to scroll, down from 719px. A button past the card's fold waits whole until the card is scrolled, nothing shows on the frame, and the conversation's line runs from corner to corner.
+
+**Seen:** The settings were measured at 1280×720, 1440×900, 1920×1080, 768×1024, 844×390 and 390×844. The story card was photographed on four journeys at 320×568 and 360×640, at both reading sizes, and Ruth's conversation at 320×568 and 390×844.
+
+**Test:** `settings-refresh.spec.ts` compares the two columns, `quest-focus.spec.ts` checks the button before and after scrolling, and `panel-room.spec.ts` asks that a conversation's page end above the frame's line. Each fails on the old layout.
+
 ## A short phone's chatbox opens on the speaker's name · 2026-12-23
 
 **Before:** At 320×568 a story conversation opened scrolled 39px down to its first answer. Simon's name was out of sight and the close button was cut in half. At 360px wide, "Fisherman of Capernaum" had a line to each word.

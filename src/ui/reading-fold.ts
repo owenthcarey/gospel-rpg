@@ -201,6 +201,14 @@ export function hideCutLine(passages: readonly HTMLElement[], fold: number): voi
   }
 }
 
+/** Hides each control a fold at `fold` on the screen cuts, or that lies past it, until it is clear. */
+export function hidePastFold(controls: readonly HTMLElement[], fold: number): void {
+  for (const control of controls) {
+    const clip = control.getBoundingClientRect().bottom > fold + 1 ? 'inset(0 0 100%)' : '';
+    if (control.style.clipPath !== clip) control.style.clipPath = clip;
+  }
+}
+
 /**
  * Shortens a scrolling list that runs below its fold so the fold falls between two of its rows,
  * never through one, as the classic interface's lists stop on a whole entry. Its rows are

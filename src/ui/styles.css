@@ -1859,12 +1859,10 @@ kbd {
 .settings-grid > div {
   min-width: 0;
 }
-/* The saves stay in view beside the longer list of settings, rather than scrolling away and
-   leaving an empty column. */
-.settings-grid > div:last-child {
-  position: sticky;
-  top: 0;
-  align-self: start;
+/* Music fills one column, and the saves and the other settings the other, each much of a length.
+   With the settings under the music, one column ran on twice as far beside an empty half. */
+.settings-grid > div > h3:not(:first-child) {
+  margin-top: 26px;
 }
 .setting-row {
   display: flex;
