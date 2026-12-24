@@ -4121,6 +4121,20 @@
   }
 }
 
+/* A short phone's chatbox opened scrolled to its first answer, with the speaker's name and the
+   way out cut in half above it. A little more height holds the name, the words and an answer. */
+@media (max-width: 640px) and (min-height: 541px) and (max-height: 700px) {
+  :root #ui {
+    --chatbox-height: 65dvh;
+  }
+}
+/* At 360px "Fisherman of Capernaum" had a line to each word beside a roomy "Pause motion". */
+@media (min-width: 341px) and (max-width: 374px) and (min-height: 541px) {
+  :root #ui .conversation-overlay .dialogue-main header .conversation-motion {
+    padding-inline: 5px;
+  }
+}
+
 /* The nearby action's verb and name wrap together as one phrase. */
 :root .nearby-action .nearby-text {
   min-width: 0;

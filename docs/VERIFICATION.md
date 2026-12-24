@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A short phone's chatbox opens on the speaker's name · 2026-12-23
+
+**Before:** At 320×568 a story conversation opened scrolled 39px down to its first answer. Simon's name was out of sight and the close button was cut in half. At 360px wide, "Fisherman of Capernaum" had a line to each word.
+
+**After:** On phones up to 700px tall a conversation may take 65% of the height, up from 57%. Simon's name, his words and his first answer are in view together at 320×568, all three answers at 360×640, and the source line too at 375×667. Joel's opening words fit whole at 320×568. "Pause motion" is a little narrower below 375px, and the role takes two lines.
+
+**Seen:** Simon, Ezra, Joel and Ruth were photographed at these sizes, the last two at both reading sizes. The people talking stayed in view above the page.
+
+**Test:** `presence.spec.ts` asks for the name, the way out and an answer inside the frame, and for the role's lines. It fails on the old limits.
+
 ## Large reading leaves a phone room for the work · 2026-12-23
 
 **Before:** At the larger reading size a phone's work panel enlarged "Read the full inspection" and "Frame the work" with the words. At 320×568 the first ran to three lines under a two-line title, and the work kept 84px.

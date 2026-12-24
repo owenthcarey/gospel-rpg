@@ -812,3 +812,47 @@ test('a villager’s dialogue keeps its close button in the corner through Pause
   expect(after.corner.x).toBeCloseTo(before.corner.x, 1);
   expect(after.button.width).toBeCloseTo(before.button.width, 0);
 });
+
+/**
+ * At 320×568 Simon's chatbox opened scrolled to its first answer, his name out of sight and the
+ * way out cut in half. At 360px his role had a line to each word.
+ */
+test('a short phone’s chatbox opens on the speaker’s name, with an answer in reach', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone held upright');
+  const save = JSON.parse(await readFile('tests/fixtures/saves/v1-arrival.json', 'utf8'));
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await visit(page, 'simon');
+  const box = page.locator('.dialogue-box');
+  await expect(box.locator('.dialogue-choices button').first()).toBeVisible();
+  const seen = await box.evaluate((node) => {
+    const frame = node.getBoundingClientRect();
+    const whole = (part: string) => {
+      const rect = node.querySelector(part)!.getBoundingClientRect();
+      return rect.top >= frame.top && rect.bottom <= frame.bottom;
+    };
+    return {
+      scrolled: node.scrollTop,
+      name: whole('h2'),
+      close: whole('[data-action="close"]'),
+      answer: whole('.dialogue-choices button'),
+    };
+  });
+  expect(seen).toEqual({ scrolled: 0, name: true, close: true, answer: true });
+  await page.setViewportSize({ width: 360, height: 640 });
+  const role = box.locator('header p').first();
+  await expect
+    .poll(() =>
+      role.evaluate((node) =>
+        Math.round(
+          node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight),
+        ),
+      ),
+    )
+    .toBeLessThanOrEqual(2);
+});
