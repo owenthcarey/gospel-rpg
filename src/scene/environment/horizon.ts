@@ -21,6 +21,31 @@ export interface HorizonOptions {
   seed?: number;
 }
 
+/**
+ * The hills round a region, out past its own ground and its water; none indoors. Where there is
+ * a lake its water runs on past the first of them, so land is laid behind each: over their
+ * saddles it would show as slivers of lake up in the hills.
+ */
+export function regionHorizon(
+  region: string,
+  inside = false,
+): Omit<HorizonOptions, 'colors'> | undefined {
+  if (inside) return undefined;
+  if (region === 'capernaum')
+    return { center: { x: -10, z: 3 }, radius: 92, seed: 11, backfill: true };
+  const afloat = region === 'galilee-water';
+  return {
+    center: { x: 0, z: 0 },
+    radius: 88,
+    seed: afloat ? 41 : region.length * 7,
+    backfill:
+      afloat ||
+      region === 'reed-landing' ||
+      region === 'sheltered-cove' ||
+      region === 'galilean-road',
+  };
+}
+
 function random(seed: number): number {
   const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
   return n - Math.floor(n);
@@ -77,7 +102,8 @@ export function horizonRings(scene: Scene, options: HorizonOptions): Mesh {
       const low = base.scale(0.82 + jitter),
         high = base.scale(1.06 + jitter);
       const r0 = radius * (0.97 + random(seed + i + ring * 3) * 0.06),
-        r1 = radius * (0.97 + random(seed + i + 1 + ring * 3) * 0.06);
+        // The last facet closes on the first: a foot of its own left a slot of sky between them.
+        r1 = radius * (0.97 + random(seed + ((i + 1) % segments) + ring * 3) * 0.06);
       const x0 = cx + Math.cos(p.a) * r0,
         z0 = cz + Math.sin(p.a) * r0,
         x1 = cx + Math.cos(q.a) * r1,

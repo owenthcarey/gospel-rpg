@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { boxDistance, smoothUnion } from '../../src/scene/presentation/ground';
+import { boxDistance, crossingBankHeight, smoothUnion } from '../../src/scene/presentation/ground';
 import { SHORE_FALL, SHORE_WATER, coastDistance, shoreFloor } from '../../src/content/lake/coast';
 import { groundHeight } from '../../src/content/campaign/layouts';
 
@@ -70,12 +70,21 @@ describe('The landing shores have one rounded coast', () => {
    * cells its waterline crossed held that turn and its outline stepped along the grid.
    */
   it('raises the crossing banks evenly over more than a cell’s diagonal', () => {
+    const cell = 1.2 * Math.SQRT2;
+    let near = 0;
+    // The islet and both inner shores, up to where the land behind begins to climb.
+    for (let x = -26; x <= 26; x += 0.1)
+      for (let z = -40; z <= 40; z += 0.1) {
+        const inland = -coastDistance('galilee-water', { x, z })!;
+        if (Math.abs(inland) > cell) continue;
+        // One slope from the water's own level at the coast, with no turn within a cell of it.
+        const height = crossingBankHeight({ x, z }) + 0.04;
+        if (inland > 0) expect(height / inland, `${x},${z}`).toBeCloseTo(0.1 / 1.8, 5);
+        else expect(height, `${x},${z}`).toBeLessThanOrEqual(0);
+        near++;
+      }
+    expect(near).toBeGreaterThan(10_000);
     const world = readFileSync('src/scene/world.ts', 'utf8');
-    const rise = /c < 0 \? -0\.04 \+ 0\.1 \* Math\.min\(1, -c \/ ([\d.]+)\)/.exec(world);
-    expect(rise).not.toBeNull();
-    expect(Number(rise![1])).toBeGreaterThan(1.2 * Math.SQRT2);
-    // The banks meet the crossing's water level exactly at the coast.
-    expect(world).toMatch(/Math\.max\(-0\.4, -0\.04 - c \* 0\.3\)/);
     expect(world).toMatch(/y: afloat \? -0\.04 : SHORE_WATER/);
   });
 });

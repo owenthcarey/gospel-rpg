@@ -6,6 +6,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../../game/types';
 import { noise } from '../../game/presence';
+import { coastDistance } from '../../content/lake/coast';
 import type { PathSegment } from '../../content/ways';
 
 export interface GroundReserve {
@@ -553,6 +554,31 @@ export function fbm(x: number, z: number, octaves = 4): number {
 }
 
 export { boxDistance, smoothUnion, coastMargin } from '../../content/lake/coast';
+
+/**
+ * Below the Galilean road the hills come down to the lake on every side of it, rather than
+ * standing over it in cliffs: none on the lake itself, and none at full height within 28 m.
+ */
+export const roadLakeRise = (p: Point): number =>
+  Math.min(1, Math.hypot(Math.max(0, 18 - p.x), Math.max(0, p.z - 1, -44 - p.z)) / 28);
+
+/** The ground of the crossing's banks and islet, the land rolling up toward the hills behind. */
+export function crossingBankHeight(p: Point): number {
+  const inland = Math.max(0, Math.abs(p.x) - 26);
+  // Height follows the distance to the coast, so the water line crosses each cell where the
+  // shader's own coast is, inside its foam, rather than stepping along the grid. Inland it
+  // rises evenly over more than a cell's diagonal, so no cell the waterline crosses holds the
+  // turn to level ground.
+  const c = coastDistance('galilee-water', p)!;
+  const beach = c < 0 ? -0.04 + 0.1 * Math.min(1, -c / 1.8) : Math.max(-0.4, -0.04 - c * 0.3);
+  // It comes down to the beach at either end of a bank as well as along the crossing.
+  const end = Math.min(1, Math.max(0, -c / 4));
+  // Past what stands on the banks.
+  const back =
+    Math.min(1, Math.max(0, (Math.abs(p.x) - 36) / 40)) * Math.min(1, Math.max(0, -c / 16));
+  const roll = back * back * (3 - 2 * back) * (2 + fbm(p.x * 0.05, p.z * 0.05) * 5);
+  return beach + Math.min(1.6, inland * 0.12) * end + roll;
+}
 
 export type GroundStyle = 'village' | 'dry' | 'shore' | 'lane';
 const GROUND_PALETTES: Record<GroundStyle, readonly [string, string, string, string]> = {

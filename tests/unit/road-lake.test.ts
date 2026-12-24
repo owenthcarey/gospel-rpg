@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
+import { backdropHeight, roadLakeRise } from '../../src/scene/presentation/ground';
 import { ROAD_LAKE, boxDistance, smoothUnion } from '../../src/content/lake/coast';
 
 /**
@@ -41,6 +42,33 @@ describe('The lake below the Galilean road', () => {
       expect(groundHeight('galilean-road', tree), `${tree.x},${tree.z}`).toBeGreaterThan(
         ROAD_LAKE.level + 0.25,
       );
+  });
+
+  /** They stood over it in cliffs on two sides, and a strip of them lay across the water. */
+  it('has hills that come down to it on every side', () => {
+    const ground = (x: number, z: number) =>
+      backdropHeight(
+        { x, z },
+        {
+          reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
+          base: (p) => groundHeight('galilean-road', p),
+          rise: roadLakeRise,
+        },
+      );
+    for (let x = 24; x <= 96; x += 1) {
+      for (let z = -60; z <= 24; z += 1) {
+        const steep = Math.max(
+          Math.abs(ground(x + 1, z) - ground(x, z)),
+          Math.abs(ground(x, z + 1) - ground(x, z)),
+        );
+        expect(steep, `${x},${z}`).toBeLessThan(1.1);
+        // Nothing stands up out of the lake.
+        if (z >= -46 && z <= -2) expect(ground(x, z), `${x},${z}`).toBeLessThan(ROAD_LAKE.level);
+      }
+      // The water, laid from z 2 to -60, ends under rising ground.
+      expect(ground(x, -60), `${x}`).toBeGreaterThan(ROAD_LAKE.level);
+      expect(ground(x, 2), `${x}`).toBeGreaterThan(ROAD_LAKE.level);
+    }
   });
 
   it('is the lake’s own painted water', () => {

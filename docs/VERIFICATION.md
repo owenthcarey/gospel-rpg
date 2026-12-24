@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Hills stand round every lake · 2026-12-24
+
+**Before:** With the camera low, the open lake ended in a straight blue edge under bare sky. It was the one outdoor region with no far hills. Its banks were long bars of land with a second beach behind, and their ends stood a meter above the water, their sand burnt out to pale yellow. Around every region the ring of hills failed to meet itself, which left a slot of sky. At Capernaum a strip of lake lay across the hills. Below the Galilean road, hills stood over the lake in cliffs, and a strip of ground lay across the water.
+
+**After:** Hills ring the open lake. Its banks run back to them and slope into the water at each end. The rings close, and land lies behind each one wherever there is a lake. The road's hills come down to its lake on every side. The crossing's inner shores, where the boat can go and the maps are unchanged.
+
+**Seen:** The lake, the road, Capernaum and the reed landing, each from four sides at the lowest and farthest view. The lake and the road were also seen from the usual view and from above, the lake at both qualities.
+
+**Test:** `region-horizon.test.ts` looks past the lake's far edge from 216 views, compares the two ends of each ring in four regions, and samples the banks' ends and backs. `road-lake.test.ts` checks the slope of the hills around the road's lake and that no ground stands in it. Each fails on the old shapes.
+
 ## Room above the way to a plainer hint · 2026-12-24
 
 **Before:** In the journal, "Show a more specific hint" stood hard against Joel's hint above it, and 5px below Tamar's.

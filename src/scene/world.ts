@@ -22,6 +22,8 @@ import {
   shoreGround,
   paintGround,
   backdropTerrain,
+  crossingBankHeight,
+  roadLakeRise,
   wayHeight,
   floorHeight,
   type GroundStyle,
@@ -49,6 +51,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { StageEnvironment } from './environment/stage';
+import { regionHorizon } from './environment/horizon';
 import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline, SEEN_WHOLE } from './environment/occlusion';
 import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
@@ -413,7 +416,8 @@ export class World {
     this.camera.panningSensibility = 0;
     this.camera.wheelDeltaPercentage = 0.015;
     this.camera.minZ = 0.2;
-    this.camera.maxZ = 220;
+    // The boat's view draws back further than a walker's, and still ends in hills.
+    this.camera.maxZ = initial.region === 'galilee-water' ? 270 : 220;
     this.camera.fov = 0.7;
     this.camera.inertia = 0.72;
 
@@ -429,12 +433,7 @@ export class World {
     this.stage = new StageEnvironment(this.scene, this.camera, environmentFor(region), {
       quality,
       sky: 200,
-      horizon:
-        region === 'galilee-water' || this.layout?.inside
-          ? undefined
-          : this.layout
-            ? { center: { x: 0, z: 0 }, radius: 88, seed: region.length * 7 }
-            : { center: { x: -10, z: 3 }, radius: 92, seed: 11 },
+      horizon: regionHorizon(region, this.layout?.inside),
       ground: (x, z) => (region === 'galilee-water' ? -0.05 : groundHeight(region, { x, z })),
     });
     this.shadow = this.stage.shadow;
@@ -446,6 +445,7 @@ export class World {
     if (this.layout) {
       const inside = this.layout.inside;
       const shore = isLakeRegion(initial.region) && initial.region !== 'galilee-water';
+      const rise = shore ? lakeRise : initial.region === 'galilean-road' ? roadLakeRise : undefined;
       const floor = CreateGround(
         'walkable-terrain',
         {
@@ -489,7 +489,7 @@ export class World {
               wayHeight(p, {
                 reserve: REGION_RESERVE,
                 base: (q) => groundHeight(initial.region, q),
-                rise: shore ? lakeRise : undefined,
+                rise,
               }),
         );
       if (inside) {
@@ -530,12 +530,8 @@ export class World {
           size: 260,
           style: groundStyle(initial.region),
           base: (p) => groundHeight(initial.region, p),
-          water: shore
-            ? (p) => p.z < 13 && !(Math.abs(p.x) < 14 && p.z > -8)
-            : initial.region === 'galilean-road'
-              ? (p) => p.x > 30 && p.z < 0 && p.z > -40
-              : undefined,
-          rise: shore ? lakeRise : undefined,
+          water: shore ? (p) => p.z < 13 && !(Math.abs(p.x) < 14 && p.z > -8) : undefined,
+          rise,
         });
       if (isLakeRegion(initial.region)) this.makeCrossingTerrain();
       if (initial.region === 'galilean-road') {
@@ -546,9 +542,10 @@ export class World {
         this.water = new WaterPresentation(this.scene, {
           name: 'distant-galilee',
           width: 84,
-          depth: 47,
+          // South to where the hills climb out of it again.
+          depth: 62,
           x: 55,
-          z: -21.5,
+          z: -29,
           y: ROAD_LAKE.level,
           land: ROAD_LAKE.land,
           blend: ROAD_LAKE.blend,
@@ -888,12 +885,12 @@ export class World {
     this.stage.attachWater(this.water);
     if (afloat) {
       // Banks and the islet share the water shader's irregular coast, so foam meets real land.
-      const coast = (p: Point) => coastDistance('galilee-water', p)!;
-      const land = (p: Point) => coast(p) < 0;
+      const land = (p: Point) => coastDistance('galilee-water', p)! < 0;
       for (const [x, z, width, depth] of [
         // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
-        [-41, 0, 46, 110],
-        [41, 0, 46, 110],
+        // Their far sides reach under the first of the hills.
+        [-55, 0, 74, 110],
+        [55, 0, 74, 110],
         [-5, 3, 12, 11],
       ] as const) {
         const bank = CreateGround(
@@ -905,15 +902,7 @@ export class World {
         const positions = bank.getVerticesData(VertexBuffer.PositionKind)!;
         for (let i = 0; i < positions.length; i += 3) {
           const p = { x: positions[i]! + x, z: positions[i + 2]! + z };
-          const inland = Math.max(0, Math.abs(p.x) - 26);
-          // Height follows the distance to the coast, so the water line crosses each cell where
-          // the shader's own coast is, inside its foam, rather than stepping along the grid.
-          // Inland it rises evenly over more than a cell's diagonal, so no cell the waterline
-          // crosses holds the turn to level ground.
-          const c = coast(p);
-          const beach =
-            c < 0 ? -0.04 + 0.1 * Math.min(1, -c / 1.8) : Math.max(-0.4, -0.04 - c * 0.3);
-          positions[i + 1] = beach + Math.min(1.6, inland * 0.12);
+          positions[i + 1] = crossingBankHeight(p);
         }
         const normals: number[] = [];
         VertexData.ComputeNormals(positions, bank.getIndices()!, normals);
