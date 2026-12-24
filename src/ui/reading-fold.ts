@@ -15,7 +15,9 @@ export function foldCut(fold: number, lines: readonly LineBox[]): number {
   for (let crossed = true; crossed;) {
     crossed = false;
     for (const line of lines)
-      if (line.top < top - 1 && line.bottom > top + 1) {
+      // Half a pixel is forgiven above: a whole one showed the edge of a tag's frame as a stray
+      // line along the fold.
+      if (line.top < top - 0.5 && line.bottom > top + 1) {
         top = line.top;
         crossed = true;
       }

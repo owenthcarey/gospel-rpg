@@ -20,6 +20,9 @@ describe('a reading’s fold', () => {
     expect(foldCut(120.5, lines)).toBe(0);
     expect(foldCut(124.5, lines)).toBe(0);
   });
+  it('rises past the one pixel of a frame that would show as a stray line', () => {
+    expect(foldCut(125, lines)).toBe(1);
+  });
   it('clears the tallest of lines side by side at the fold', () => {
     expect(foldCut(130, [...lines, { top: 120, bottom: 150 }])).toBe(10);
   });

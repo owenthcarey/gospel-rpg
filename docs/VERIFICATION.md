@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No stray line along a speech's fold · 2026-12-23
+
+**Before:** With a neighbor's header closed up, Tamar's words on a phone 390px wide and 668px tall stopped one pixel into the frame of a clue's tag, which showed as a stray line. The hosted run caught it in `road.spec.ts`, which had not been run for that change.
+
+**After:** The fold rises past a line or a frame by anything more than half a pixel. It used to forgive a whole one.
+
+**Seen:** Tamar's window was measured every 4px from 560px to 760px tall, and no tag or empty frame lies across its fold.
+
+**Test:** `road.spec.ts` passes on both browser projects. `reading-fold.test.ts` checks the one-pixel case.
+
 ## A low window's chatbox keeps its cue · 2026-12-23
 
 **Before:** At 960×600 Simon's last answer waited below the fold, but the "More below" that says so stood at 1171px across, off the screen. The box is centered by a transform, and its cue was placed without it.
