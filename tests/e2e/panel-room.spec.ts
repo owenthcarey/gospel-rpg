@@ -314,9 +314,12 @@ test('large reading leaves a short phone room for the work itself', async ({ pag
   await expect(work).toBeVisible();
   await expect
     .poll(() => work.evaluate((node) => node.clientHeight), { timeout: 15_000 })
-    .toBeGreaterThanOrEqual(130);
-  for (const tool of await page.locator('.work-footer button').all())
+    .toBeGreaterThanOrEqual(150);
+  // Without taking it from the two tools, which stay a finger tall at the size of the words.
+  for (const tool of await page.locator('.work-footer button').all()) {
     expect((await tool.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await tool.evaluate((node) => getComputedStyle(node).fontSize)).toBe('18px');
+  }
 });
 
 /** Joel's reason stood in a framed box among his plain answers, where others' were a quiet line. */

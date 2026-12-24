@@ -4110,11 +4110,17 @@
 }
 
 /* At the larger reading size a phone's work panel grew its two side tools with the words, and
-   "Read the full inspection" ran to three lines at 320px. They keep the size of a scene's
-   choices, and a short phone's title the size of the words, so the work has the room. */
+   "Read the full inspection" ran to three lines at 320px. The longer name takes the wider share
+   and keeps to two, and a short phone's title is the size of the words, so the work has the
+   room. */
 @media (max-width: 640px) and (min-height: 541px) {
+  :root[data-text-size='large'] #ui .work-footer {
+    flex-wrap: nowrap;
+  }
   :root[data-text-size='large'] #ui .work-footer .secondary-button {
-    font-size: 12px;
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    line-height: 20px;
   }
 }
 @media (max-width: 640px) and (min-height: 541px) and (max-height: 640px) {

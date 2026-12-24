@@ -436,6 +436,8 @@ export class Interface {
   private journalFilter: JournalFilter = 'all';
   private journalStatus: StoryStatusFilter = 'all';
   private objectiveExpanded = false;
+  /** Where the opened card was set to lead with its steps, until the reader moves it. */
+  private questLead = 0;
   private conversationPaused = false;
   /** Whom the traveler is talking with, kept in view while the traveler answers. */
   private conversationPartner?: string;
@@ -1840,7 +1842,8 @@ export class Interface {
     // The stone behind its pinned links, which begins a little below their own boxes, cut the
     // last step in sight through its letters. Scrolled, the steps pass behind it as they will.
     const links = card.querySelector<HTMLElement>('.objective-toggle');
-    const fold = links && below && !above ? links.getBoundingClientRect().top + 6 : Infinity;
+    const resting = Math.abs(card.scrollTop - this.questLead) <= 1 || !above;
+    const fold = links && below && resting ? links.getBoundingClientRect().top + 6 : Infinity;
     hideCutLine(
       [...card.querySelectorAll<HTMLElement>('.current-objective, .quest-steps li')],
       fold,
@@ -3518,10 +3521,35 @@ export class Interface {
     this.renderObjective();
     // Its foot is pinned, so an opened card reads from its title.
     if (this.objectiveExpanded) this.quest.scrollTop = 0;
+    this.questLead = 0;
     const toggle = this.quest.querySelector<HTMLElement>('.objective-toggle') ?? undefined;
     this.pendingQuestReveal = toggle;
     this.placeNotice(true);
     this.revealInQuest(toggle);
+    if (this.objectiveExpanded) this.leadWithSteps();
+  }
+  /**
+   * An opened card reads from its title, but under a notice on a small phone the title and the
+   * objective were all it had room for, and Show steps showed no step. There it opens on them,
+   * on the current one if the first ones fill it. What crowds the card settles over the next
+   * frames; a card the reader has moved since is left alone.
+   */
+  private leadWithSteps(frames = 3): void {
+    const card = this.quest;
+    const steps = card.querySelector<HTMLElement>('.quest-steps');
+    const links = card.querySelector<HTMLElement>('.objective-toggle');
+    if (!this.objectiveExpanded || card.scrollTop > 0 || !steps?.firstElementChild || !links)
+      return;
+    const fold = links.getBoundingClientRect().top + 6;
+    const squeezed = this.root.style.getPropertyValue('--quest-notice-max-height') !== '';
+    if (squeezed && steps.firstElementChild.getBoundingClientRect().bottom > fold) {
+      const top = card.getBoundingClientRect().top + card.clientTop + 6;
+      const list = steps.getBoundingClientRect().top - top;
+      const current = steps.querySelector('.current')?.getBoundingClientRect();
+      card.scrollTop = current && current.bottom - list > fold ? current.top - top : list;
+      this.questLead = card.scrollTop;
+      this.updateQuestMore();
+    } else if (frames > 0) requestAnimationFrame(() => this.leadWithSteps(frames - 1));
   }
   /** The opened card's two links, which stand at its foot however it is scrolled. */
   private pinnedInQuest(control: Element): boolean {

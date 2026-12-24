@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Show steps shows the step to do · 2026-12-23
+
+**Before:** At 320×568, while a notice stood under the story card, "Show steps" opened it on its title and objective alone. None of the steps was in sight on 33 of the 38 saved journeys with a story card, at the standard reading size, and an empty space or a rule stood where they belonged. At 360×640 the same happened beside a full list of nearby actions.
+
+**After:** Where a notice or the list leaves no room for a step under the title, the card opens on its steps, or on the current one if the finished ones would fill it. The title is a scroll away and "More ↑ ↓" says so. A card with room still reads from its title.
+
+**Seen:** Five journeys were photographed at 320×568 and 360×640, at both reading sizes. The step to do was whole in each, and no edge of a button showed at the fold.
+
+**Test:** `quest-focus.spec.ts` opens two journeys under their notice at 320×568 and looks for the current step, then scrolls back to the title and checks that the card stays there. It fails on the old code.
+
 ## Settings in two even columns, and whole edges on a phone · 2026-12-23
 
 **Before:** The settings window set "Your experience" under the music, so one column ran some 750px past the other. On a 360px phone the links pinned to an opened story's foot cut "Follow the path" through its letters, and at 320px a thread of the words behind them showed on the card's frame. In a neighbor's conversation on a phone, the dark line inside the frame's foot broke off between its two corners.
@@ -434,7 +444,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** At the larger reading size a phone's work panel enlarged "Read the full inspection" and "Frame the work" with the words. At 320×568 the first ran to three lines under a two-line title, and the work kept 84px.
 
-**After:** On a phone held upright those two buttons keep 12px, as a story scene's choices do. On a phone no taller than 640px the panel's title is the size of its words. The work keeps at least 151px at 320×568, and 191px at 390×844, up from 167px.
+**After:** On a phone held upright the longer name takes the wider share of the row, and both keep to two lines at the size of the words. On a phone no taller than 640px the panel's title is the size of its words. For Eliab's plank the work keeps 169px at 320×568 and 216px at 390×844. A first version set the two buttons at 12px; the hosted `work-reading.spec.ts`, which holds a work panel's buttons to at least 17px at this size, caught it.
 
 **Seen:** All 54 panels that the saved journeys can draw were measured at 390×844, 360×640 and 320×568, at both reading sizes. No button's label is cut.
 

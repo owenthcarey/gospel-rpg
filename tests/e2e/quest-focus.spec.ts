@@ -461,3 +461,41 @@ test('a button past an opened story’s fold waits whole until the card is scrol
   await path.click();
   await expect(card.locator('.objective-toggle')).toBeVisible();
 });
+
+/**
+ * Under a notice on a small phone the opened card had room for its title and objective alone:
+ * Show steps showed no step, or an empty space with a rule above it.
+ */
+test('opening a story under a notice on a small phone shows the step to do', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'The phone’s story card');
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const name of ['v11-landing-observed', 'v6-interrupted-repair']) {
+    const save = await readFile(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await ready(page, parseSave(JSON.parse(save)).state);
+    await dismiss(page);
+    const card = page.locator('.quest-card');
+    await expect(page.locator('#toast')).toBeVisible();
+    await card.locator('.objective-toggle').click();
+    const sight = () =>
+      card.evaluate((node) => {
+        const step = node.querySelector('.quest-steps .current')!.getBoundingClientRect();
+        const fold = node.querySelector('.objective-toggle')!.getBoundingClientRect().top + 6;
+        const button = node.querySelector<HTMLElement>(':scope > .secondary-button')!;
+        const box = button.getBoundingClientRect();
+        return {
+          step: step.top >= node.getBoundingClientRect().top && step.bottom <= fold + 1,
+          // A clipped button waits out of sight until the card is scrolled.
+          cutButton: box.top < fold && box.bottom > fold + 1 && !button.style.clipPath,
+        };
+      });
+    await expect.poll(sight, name).toEqual({ step: true, cutButton: false });
+    await expect(page.locator('#toast')).toBeVisible();
+    // A reader who scrolls back to the title keeps their place.
+    await card.evaluate((node) => (node.scrollTop = 0));
+    await page.waitForTimeout(300);
+    expect(await card.evaluate((node) => node.scrollTop)).toBe(0);
+  }
+});
