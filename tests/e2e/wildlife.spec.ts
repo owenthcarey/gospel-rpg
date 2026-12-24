@@ -193,7 +193,11 @@ test('a sparrow on the wing answers Examine, as the butterflies under it do', as
     await expect(offer).toBeVisible({ timeout: 400 });
   }).toPass({ timeout: 100_000 });
   // A bird is a living thing: its name reads in yellow, and looking at it is all there is to do.
-  await expect(menu.getByRole('menuitem')).toHaveText(['Walk here', 'Examine Sparrow', 'Cancel']);
+  // Caught over a wall or a tree, the menu names that after it.
+  const lines = await menu.getByRole('menuitem').allTextContents();
+  expect(lines.slice(0, 2)).toEqual(['Walk here', 'Examine Sparrow']);
+  expect(lines.at(-1)).toBe('Cancel');
+  for (const line of lines.slice(2, -1)) expect(line).toMatch(/^Examine /);
   await offer.click();
   await examined(page, SPARROW_EXAMINE.text);
 
