@@ -524,6 +524,16 @@
     padding-right: 20px;
   }
 }
+/* On a tablet held upright the scene stands in the middle over its words, but the leaf was set
+   against the right edge, with all the spare room on its left. */
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 701px) and (orientation: portrait) {
+  .scene-controls {
+    --leaf: min(650px, calc(100vw - 32px));
+    width: var(--leaf);
+    right: calc((100vw - var(--leaf)) / 2);
+    right: round(calc((100vw - var(--leaf)) / 2), 1px);
+  }
+}
 @media (max-width: 640px) {
   :root .quest-card {
     left: 12px;

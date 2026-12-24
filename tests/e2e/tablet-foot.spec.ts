@@ -64,3 +64,32 @@ test('on a sideways tablet the list and the notice leave the traveler in sight',
     await expect(last).toBeInViewport({ ratio: 0.95 });
   }
 });
+
+/** Upright, a story scene stands in the middle, but its words were set against the right edge. */
+test('on an upright tablet a scene’s words stand in the middle, under the scene', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'A tablet');
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const save = await readFile('tests/fixtures/saves/v7-nain-checkpoint.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  const leaf = page.locator('.scene-controls');
+  await expect(leaf).toBeVisible();
+  for (const [width, height] of [
+    [820, 1180],
+    [768, 1024],
+    [835, 1194],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        async () => {
+          const box = (await leaf.boundingBox())!;
+          return Math.abs(box.x - (width - box.x - box.width)) <= 1.5;
+        },
+        { message: `${width}×${height}` },
+      )
+      .toBe(true);
+  }
+});
