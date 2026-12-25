@@ -946,7 +946,8 @@ export class Interface {
     const sceneKey = inScene ? view.region + ':' + this.sceneCheckpoint(view) : '';
     // Reveal scripture once per scene; later re-renders of the same scene appear at once.
     this.sceneControls.classList.toggle('reveal-done', sceneKey === this.lastSceneKey);
-    if (sceneKey !== this.lastSceneKey && inScene) this.startReveal();
+    const newScene = sceneKey !== this.lastSceneKey;
+    if (newScene && inScene) this.startReveal();
     this.lastSceneKey = sceneKey;
     this.sceneControls.innerHTML = inScene
       ? view.region === 'storm-account'
@@ -957,6 +958,8 @@ export class Interface {
             ? roofControls(view, this.scenePaused)
             : sceneControls(view, this.scenePaused)
       : '';
+    // A leaf that scrolls whole opens each scene at its first words.
+    if (newScene) this.sceneControls.scrollTop = 0;
     this.fitScene();
     const press = this.touch.matches ? 'Tap' : 'Click';
     this.root.querySelector('.control-hints span')!.innerHTML =
@@ -2965,7 +2968,7 @@ export class Interface {
       this.renderNotice(this.heldNotice.message, this.heldNotice.kind);
     this.placeNotice(true);
     if (this.active && this.currentState && isPresenting(this.currentState)) {
-      this.sceneControls.querySelector<HTMLElement>('.scene-continue')?.focus();
+      this.focusScene();
       return;
     }
     if (!this.active) return;
@@ -3480,11 +3483,14 @@ export class Interface {
     const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
     if (reading) shadeEdges(reading, moreBelow(reading));
     if (!reading || !cue) return;
-    const below = moreBelow(reading);
+    // In the smallest windows the whole leaf scrolls, its ways on after its words.
+    const page =
+      getComputedStyle(this.sceneControls).overflowY === 'auto' ? this.sceneControls : reading;
+    const below = moreBelow(page);
     const scripture = reading.querySelector('.scene-scripture');
     const unseen =
       !!scripture &&
-      scripture.getBoundingClientRect().top > reading.getBoundingClientRect().bottom - 24;
+      scripture.getBoundingClientRect().top > page.getBoundingClientRect().bottom - 24;
     cue.hidden = !below;
     const text = unseen ? 'Scripture below ↓' : 'More below ↓';
     if (cue.textContent !== text) cue.textContent = text;
@@ -4026,7 +4032,10 @@ export class Interface {
     }
   }
   focusScene(): void {
-    this.sceneControls.querySelector<HTMLElement>('.scene-continue')?.focus();
+    // Without scrolling: where the leaf scrolls whole, that would pass over the scene's words.
+    this.sceneControls
+      .querySelector<HTMLElement>('.scene-continue')
+      ?.focus({ preventScroll: true });
   }
   transcript(state: GameState, chapter?: string): void {
     const account =

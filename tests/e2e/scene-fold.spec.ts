@@ -405,6 +405,13 @@ test('“More below” keeps clear of a phone conversation’s notice, which a t
 }) => {
   test.skip(!isMobile, 'a desktop conversation writes its news on the page');
   await page.setViewportSize({ width: 320, height: 568 });
+  // A notice is up for five seconds or so, less than a slow machine takes to look at it twice:
+  // here it stays until it is put away.
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((run: TimerHandler, wait = 0, ...rest: unknown[]) =>
+      later(run, wait >= 4800 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
+  });
   const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
@@ -424,7 +431,7 @@ test('“More below” keeps clear of a phone conversation’s notice, which a t
   expect(await top()).toBeGreaterThanOrEqual(box.y + box.height);
   const before = await top();
   await notice.click();
-  await expect(notice).toBeHidden({ timeout: 1000 });
+  await expect(notice).toBeHidden();
   await expect(cue).toBeVisible();
   expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
 });
@@ -544,4 +551,61 @@ test('a folded note opens into view, with the line that was pressed still in sig
       }),
     )
     .toEqual({ headed: true, filled: true });
+});
+
+/**
+ * At 400% zoom an account was set in half the window's width, a word to a line, with its Scripture
+ * and its ways on past the foot, and work showed a title and two buttons with none of the work.
+ */
+test('the smallest windows leave room for an account’s words and for the work', async ({
+  page,
+}) => {
+  const state = async (name: string) =>
+    parseSave(JSON.parse(await readFile(`tests/fixtures/saves/${name}.json`, 'utf8'))).state;
+  const leaf = page.locator('#scene-controls');
+  for (const height of [320, 256]) {
+    await page.setViewportSize({ width: 320, height });
+    await ready(page, await state('v4-interrupted-lake'));
+    await expect(leaf).toBeVisible();
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    const inside = (target: string) =>
+      leaf.evaluate((node, query) => {
+        const around = node.getBoundingClientRect();
+        const box = node.querySelector(query)!.getBoundingClientRect();
+        return box.top >= around.top && box.bottom <= Math.min(around.bottom, innerHeight);
+      }, target);
+    // The scene opens at its first words, though the keyboard waits on the way on.
+    await expect(leaf.locator('.scene-continue')).toBeFocused();
+    expect(await inside('.scene-narration'), `${height}`).toBe(true);
+    const title = await leaf.locator('h1').textContent();
+    await page.keyboard.press('Enter');
+    await expect(leaf.locator('h1')).not.toHaveText(title!);
+    expect(await leaf.evaluate((node) => node.scrollTop)).toBe(0);
+    const words = leaf.locator('.scene-scripture');
+    expect((await words.boundingBox())!.width).toBeGreaterThan(220);
+    // Reading on reaches all of the Scripture, then every way on.
+    for (const target of ['.scene-scripture', '.scene-continue', '.scene-secondary']) {
+      await leaf.locator(target).scrollIntoViewIfNeeded();
+      await expect.poll(() => inside(target), { message: `${height} ${target}` }).toBe(true);
+    }
+  }
+  // An older phone with its browser's bars showing had the same half of the width.
+  await page.setViewportSize({ width: 320, height: 480 });
+  expect((await leaf.boundingBox())!.width).toBe(300);
+  await page.setViewportSize({ width: 320, height: 320 });
+  await ready(page, await state('v11-landing-observed'));
+  await dismiss(page);
+  await settled(page);
+  // What is within reach is given its column, and its first action is seen whole.
+  const tray = (await page.locator('#action-tray').boundingBox())!;
+  const first = (await page.locator('#action-tray button').first().boundingBox())!;
+  expect(first.y + first.height).toBeLessThanOrEqual(tray.y + tray.height);
+  await page
+    .locator('[data-action="navigate"][data-value="harbor-plank"]')
+    .first()
+    .dispatchEvent('click');
+  const work = page.locator('.work-panel > .work-body');
+  await expect(work).toBeVisible({ timeout: 20_000 });
+  // At least one whole button of the work, under what it is for.
+  await expect.poll(async () => (await work.boundingBox())!.height).toBeGreaterThan(90);
 });

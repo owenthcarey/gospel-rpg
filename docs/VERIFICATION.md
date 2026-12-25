@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An account and the work are given a narrow window’s width · 2026-12-25
+
+**Before:** Any narrow window under 541px tall, an older phone with its browser’s bars showing or a page at 400% zoom, was laid out as a phone held wide. An account stood in half the width, one word to a line. At 320×320 its Scripture and its ways on ran off the foot, with no way to scroll to them. The work panel showed its title and two buttons with none of the work between them, and the list of what is within reach set “Move the net cargo into storage” in four lines and cut the last off.
+
+**After:** All three take the width there is. Under 391px tall the whole leaf scrolls, its words first and its ways on after them; each scene opens at its first words, and “More below” keeps to the corner. A notice stands over the menus there, not over the words. Wide windows are laid out as they were.
+
+**Seen:** On the dev server: “The net goes down” and “More than the net can hold” at 320×256, 320×320, 320×480 and 400×400, the first also at large text; the crossing plank’s work at 320×256, 320×320 and 400×400; the landing’s list of actions at the four sizes.
+
+**Test:** `scene-fold.spec.ts`, “the smallest windows leave room for an account’s words and for the work”, fails on the old layout, where the scene’s first words are out of view.
+
 ## The smallest windows keep everything in reach · 2026-12-25
 
 **Before:** In a window of about 320×320, which a page at four times its size leaves, the minimap stood over the foot of the quest card with “Show steps” under it, and three of the gestures lay off the left edge. At 320×256 the minimap stood over the menus.
