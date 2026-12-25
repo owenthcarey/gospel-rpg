@@ -3972,6 +3972,15 @@
   }
 }
 
+/* With nothing to do here the row of choices is empty, and kept a gap twice the others' size
+   between what is in hand and what is wanted first. */
+:root #ui .context-actions:not(:has(*)) {
+  display: none;
+}
+/* The way out to the work itself stands no further from the choices than they do from the rest. */
+:root #ui .context-actions:has(*) + .return-to-work {
+  margin-top: 0;
+}
 /* A shelf or basket that keeps a prop shows that prop beside its name, as an item window does. */
 :root #ui .context-item-art {
   flex: none;

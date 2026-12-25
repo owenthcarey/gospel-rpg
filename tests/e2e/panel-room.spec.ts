@@ -631,6 +631,42 @@ test('a window’s title keeps beside its picture', async ({ page }) => {
   expect(gap).toBeLessThanOrEqual(30);
 });
 
+/**
+ * With nothing to do at a shelf an empty row of choices kept its room, a hole between what is in
+ * hand and what is wanted first; and the jug's shelf showed a small bag for want of the jug.
+ */
+test('a shelf shows what it keeps and spaces its notes evenly', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v6-interrupted-repair.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  for (const [shelf, art] of [
+    ['jug-shelf', /jug\.webp$/],
+    ['tool-shelf', /cart-handle\.webp$/],
+    ['brace-shelf', /wood-brace\.webp$/],
+  ] as const) {
+    await visit(page, shelf);
+    const panel = page.locator('#overlay > .panel');
+    await expect(panel.locator('.context-item-art img')).toHaveAttribute('src', art);
+    const gaps = await panel.evaluate((node) => {
+      const parts = [
+        ...node.querySelectorAll<HTMLElement>(
+          '.held-notice, .context-actions, .content-note, .return-to-work',
+        ),
+      ]
+        .filter((part) => part.offsetHeight > 0)
+        .map((part) => ({ top: part.offsetTop, foot: part.offsetTop + part.offsetHeight }));
+      return parts.slice(1).map((part, index) => part.top - parts[index]!.foot);
+    });
+    expect(gaps.length, shelf).toBeGreaterThan(0);
+    for (const gap of gaps) {
+      expect(gap, shelf).toBeGreaterThanOrEqual(12);
+      expect(gap, shelf).toBeLessThanOrEqual(26);
+    }
+    await dismiss(page);
+  }
+});
+
 /** At 320 by 320, a page at 400%, a window's title and foot took more of it than its page did. */
 test('the smallest windows give most of a page to what is read', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 320 });

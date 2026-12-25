@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The bakehouse shelves show what they keep · 2026-12-25
+
+**Before:** The window for the empty jug showed a small generic bag, because its shelf asked for a picture by a name none has. The handcart handle’s window showed nothing, though its picture exists. With nothing to do there, an empty row of choices left a 42px hole between the two notes, and “Work in the world” stood 34px under the brace’s own button.
+
+**After:** Each shelf shows its own thing, and the parts of the window stand 17 to 22px apart.
+
+**Seen:** On the dev server with touch and with a mouse: the bread, jug, handle and brace shelves, the table and the oven.
+
+**Test:** `item-icons.test.ts` asks that every shelf’s picture exists, and `panel-room.spec.ts` opens three shelves and measures their gaps. Both fail on the old code.
+
 ## A scene stands in the middle beside another app · 2026-12-25
 
 **Before:** Between 641 and 700 wide, as when an iPad shows two apps, a Gospel scene’s panel stood up to 34px from the left edge and 16px from the right. Its last link, such as “Return to the house”, had a row to itself, which pushed “Describe this scene” out of sight.

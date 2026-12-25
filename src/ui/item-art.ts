@@ -21,7 +21,8 @@ export const itemSprites: Readonly<Record<string, string>> = {
 /** Places that keep one of those props, shown with it as an item's window is. */
 export const placeArt: Readonly<Record<string, string>> = {
   'bread-shelf': 'bread-basket',
-  'jug-shelf': 'jug',
+  'jug-shelf': 'empty-jug',
+  'tool-shelf': 'cart-handle',
   'cord-basket': 'lashing-cord',
   'brace-shelf': 'wood-brace',
 };
