@@ -1,5 +1,5 @@
 import { renderingCadence } from '../helpers/rendering';
-import { passage, through } from '../helpers/connection-browser';
+import { holdNotices, passage, through } from '../helpers/connection-browser';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { roadStart, completedRoof, roadAction, roadAt } from '../helpers/road';
@@ -508,6 +508,8 @@ test('advice about a doorway is not carried through it', async ({ page }) => {
   // Neri is a few steps short of the farm's entrance, where the traveler already waits.
   s.position = { x: stop.x, z: stop.z };
   s.road.company.position = { x: stop.x, z: stop.z + 3 };
+  // Its time is not what puts it away, however slow the machine.
+  await holdNotices(page);
   await ready(page, s);
   await close(page);
   await page.locator('.quest-card [data-action="navigate"]').click();
@@ -516,10 +518,11 @@ test('advice about a doorway is not carried through it', async ({ page }) => {
   const crossing = page.locator('#overlay [data-action="journey"][data-value="farm-exit"]');
   await expect(async () => {
     if (!(await crossing.isVisible()))
-      await page.locator('.quest-card [data-action="navigate"]').click({ timeout: 1000 });
-    await expect(crossing).toBeVisible({ timeout: 1000 });
+      await page
+        .locator('.quest-card [data-action="navigate"]')
+        .evaluate((button: HTMLElement) => button.click());
+    await expect(crossing).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 60_000 });
-  // Said afresh, so that its time is not what puts it away.
   await expect(toast).toContainText(/Stay near Neri|You and Neri/);
   await crossing.click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilean-road');

@@ -209,3 +209,15 @@ export async function pressTwice(button: Locator) {
   await button.page().waitForTimeout(450);
   await button.click();
 }
+
+/**
+ * A notice is up for five seconds or so, less than a slow machine takes to look at it twice. With
+ * this said before the page is opened, each stays until something puts it away.
+ */
+export async function holdNotices(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((run: TimerHandler, wait = 0, ...rest: unknown[]) =>
+      later(run, wait >= 4800 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
+  });
+}

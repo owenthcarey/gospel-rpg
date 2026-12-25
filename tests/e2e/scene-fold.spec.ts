@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
+import { dismiss, holdNotices, ready, settled, visit } from '../helpers/connection-browser';
 
 /** Visible lines of the reading that its fold cuts through, as the reading stands now. */
 const cutLines = (page: Page) =>
@@ -405,13 +405,7 @@ test('“More below” keeps clear of a phone conversation’s notice, which a t
 }) => {
   test.skip(!isMobile, 'a desktop conversation writes its news on the page');
   await page.setViewportSize({ width: 320, height: 568 });
-  // A notice is up for five seconds or so, less than a slow machine takes to look at it twice:
-  // here it stays until it is put away.
-  await page.addInitScript(() => {
-    const later = window.setTimeout.bind(window);
-    window.setTimeout = ((run: TimerHandler, wait = 0, ...rest: unknown[]) =>
-      later(run, wait >= 4800 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
-  });
+  await holdNotices(page);
   const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
