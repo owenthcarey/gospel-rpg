@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The smallest windows keep everything in reach · 2026-12-25
+
+**Before:** In a window of about 320×320, which a page at four times its size leaves, the minimap stood over the foot of the quest card with “Show steps” under it, and three of the gestures lay off the left edge. At 320×256 the minimap stood over the menus.
+
+**After:** In windows under 480px wide and 391px tall the card keeps to the room beside the map and ends above the messages and help. The Emotes panel is never wider than the window. Under 301px tall the map steps aside, and its tab still opens the large one.
+
+**Seen:** The card closed and opened, and the Emotes panel, at 320×320, 320×256, 360×360, 400×330 and 470×390; 320×392 and 320×400 are laid out as they were. At 320×256 the card and the panel scroll.
+
+**Test:** “the smallest windows keep the story card and every gesture in reach” in `tests/e2e/quest-focus.spec.ts` fails on the earlier styles.
+
 ## A phone conversation’s notice goes at a tap · 2026-12-25
 
 **Before:** In a conversation on a phone, “More below” lay across the upper frame of a notice, against its first line at 320px. The notice took a third of the words there for five seconds, and a tap on it did nothing, though it puts a notice away in every other window. In the smallest compact conversation the cross stood to the left of “Pause motion” instead of in the corner.

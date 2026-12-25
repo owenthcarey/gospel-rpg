@@ -503,3 +503,53 @@ test('opening a story under a notice on a small phone shows the step to do', asy
     expect(await card.evaluate((node) => node.scrollTop)).toBe(0);
   }
 });
+
+/**
+ * A page at four times its size leaves about 320 by 320. The minimap stood over the foot of the
+ * quest card there, with "Show steps" under it, and three of the gestures lay off the left edge.
+ */
+test('the smallest windows keep the story card and every gesture in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const covered = (scope: string) =>
+    page.locator(scope).evaluateAll((buttons) =>
+      buttons
+        .filter((node) => (node as HTMLElement).offsetHeight > 0)
+        .filter((node) => {
+          const box = node.getBoundingClientRect();
+          const front = document.elementFromPoint(
+            (box.left + box.right) / 2,
+            (box.top + box.bottom) / 2,
+          );
+          return box.left < 0 || box.right > innerWidth || !front || !node.contains(front);
+        })
+        .map((node) => node.textContent!.trim()),
+    );
+  for (const [width, height] of [
+    [320, 320],
+    [360, 360],
+    [400, 330],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await settled(page);
+    await expect.poll(() => covered('.quest-card button'), `${width}`).toEqual([]);
+    await page.locator('.objective-toggle').click();
+    await expect(page.locator('.quest-story-selector')).toBeVisible();
+    const pair = await page.evaluate(() =>
+      ['.quest-story-selector', '.objective-toggle'].map((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(name)!);
+        return range.getBoundingClientRect();
+      }),
+    );
+    expect(pair[0]!.right, 'the two links stand apart').toBeLessThanOrEqual(pair[1]!.left);
+    await page.locator('.objective-toggle').click();
+    await page.locator('.toolbar [data-action="emotes"]').click();
+    await expect(page.locator('#emote-panel button').first()).toBeVisible();
+    expect(await covered('#emote-panel button'), `${width}`).toEqual([]);
+    await page.locator('.toolbar [data-action="emotes"]').click();
+  }
+});
