@@ -469,6 +469,11 @@ test('a narrow or low window draws the pixel face at its own sizes', async ({ pa
       await page.locator('.journal-categories [data-value="stories"]').click();
       await expect(page.locator('.story-register').first()).toBeVisible();
       expect(await offGrid(page), 'stories').toEqual([]);
+      // A transcript's fold and its source link stood at 16px on every screen but the largest.
+      await page.locator('[data-journal-filter]').selectOption('roof');
+      await page.locator('#overlay [data-action="transcript"][data-value="roof"]').click();
+      await expect(page.locator('.transcript-beat summary').first()).toBeVisible();
+      expect(await offGrid(page), 'transcript').toEqual([]);
     } else {
       await page.locator('#overlay [data-action="journey-map"]').click();
       await expect(page.locator('.journey-destination h3').first()).toBeVisible();
@@ -1122,4 +1127,23 @@ test('what is told around a neighbor’s words grows with them', async ({ page, 
     expect(await sizes(page, '.panel-body p.content-note')).toEqual([expected]);
     await dismiss(page);
   }
+});
+
+/** Under a heading at 18px, the words the traveler had chosen to say stood in 12px serif. */
+test('what the traveler said is read at one size with its heading', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  const save = readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  const told = page.locator('.home-encounter');
+  await expect(told.locator('.closing-memory')).toBeAttached();
+  for (const words of ['blockquote > strong', 'blockquote > p', '.closing-memory'])
+    expect(await sizes(page, `.home-encounter ${words}`), words).toEqual(['18px']);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'Stories' }).click();
+  await page.locator('[data-journal-filter]').selectOption('main');
+  await expect(page.locator('.saved-reflection p')).toBeAttached();
+  expect(await sizes(page, '.saved-reflection > *')).toEqual(['18px']);
 });

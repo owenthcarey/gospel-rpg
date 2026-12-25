@@ -103,7 +103,7 @@
 .saved-reflection strong {
   font-size: 18px;
 }
-.saved-reflection p {
+:root .panel-body .saved-reflection p {
   font-size: 18px;
   line-height: 1.5;
   margin: 12px 0 0;

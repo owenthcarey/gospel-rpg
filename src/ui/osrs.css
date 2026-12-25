@@ -2268,12 +2268,6 @@
   :root #ui .conversation-overlay .dialogue-choices button {
     font-size: 18px;
   }
-  /* A transcript's scene toggle and its source link are set as the scene panel's own toggle
-     is, at a size the pixel face draws crisply rather than a blurred 16 px. */
-  :root #ui .transcript-beat summary,
-  :root #ui .panel-body > .source-link {
-    font-size: 12px;
-  }
   /* The key numbers are written in the same size, as a neighbour's answers have them. */
   :root #ui .conversation-overlay .dialogue-choices .choice-index {
     font-size: inherit;
@@ -2284,6 +2278,17 @@
   }
 }
 
+/* A transcript's scene toggle and its source link are set as the scene panel's own toggle is, at a
+   size the pixel face draws crisply rather than a blurred 16 px, on every screen. */
+:root #ui .transcript-beat summary,
+:root #ui .panel-body > .source-link {
+  font-size: 12px;
+}
+/* An opened description stands as far below its toggle as narration does below its caption. A
+   phone's toggle has that room in its own height. */
+:where(.transcript-beat details[open]) > summary {
+  padding-bottom: 8px;
+}
 /* The story list totals completed stories, as the classic quest list totals its points. */
 :root #ui .story-points {
   margin: 0 0 8px;

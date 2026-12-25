@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What the traveler said is read at one size · 2026-12-25
+
+**Before:** Under “Your remembered choice”, written at 18px, the words the traveler had chosen stood at 12px in the serif face, the smallest text on the page. On a phone the closing memory and a chapter’s saved reflection fell to 12px as well, though their own rules asked for 18. A transcript’s “Describe this scene” and its source link were drawn at 16px, which blurs the pixel face, on every screen but the largest, and an opened description stood against its toggle.
+
+**After:** Each is read at 18px, as the quotation it stands in is. The toggle and the link are 12px on every screen, and an opened description stands as far below its toggle as narration does below its caption.
+
+**Seen:** Leah’s welcome at 1280×800 and 390×844, and the transcript of Through the roof at both sizes with a description open. Every page drawn from the saved journeys was then measured at six window sizes and both reading sizes; the one odd size reported was a scene heading that the probe had drawn outside its own frame.
+
+**Test:** In `tests/e2e/type-sizes.spec.ts`, “what the traveler said is read at one size with its heading”, and “a narrow or low window draws the pixel face at its own sizes”, which now opens a transcript. Both fail on the earlier styles.
+
 ## Large type reaches every talk, and windows come to rest · 2026-12-25
 
 **Before:** On phones and tablets, choosing the larger reading size changed nothing in a talk: the ordinary speech was already 18 pixels, as large as the large one. In a 320×320 window with large type, a talk changed between two layouts on every frame for as long as it stood open. Behind any open window, every line on the page was measured and set again about eight times a second. In Safari, which leaves a pressed button without the focus, a song not heard yet went under the notice that answered it.
