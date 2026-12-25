@@ -226,6 +226,7 @@ export class ChapterCard {
   private resolve?: () => void;
   private layoutObserver?: ResizeObserver;
   private noticeObserver?: MutationObserver;
+  private workObserver?: MutationObserver;
   private onResize = () => this.place();
 
   constructor(private host: HTMLElement = appHost()) {
@@ -256,6 +257,9 @@ export class ChapterCard {
       this.noticeObserver = new MutationObserver(this.onResize);
       this.noticeObserver.observe(notice, { attributes: true, attributeFilter: ['hidden'] });
     }
+    // A piece of work opened while the plaque stands: it rose over the plaque in a short window.
+    this.workObserver = new MutationObserver(this.onResize);
+    this.workObserver.observe(this.host, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', this.onResize);
     this.place();
     const t = CHAPTER_CARD_TIMING;
@@ -277,6 +281,8 @@ export class ChapterCard {
     this.layoutObserver = undefined;
     this.noticeObserver?.disconnect();
     this.noticeObserver = undefined;
+    this.workObserver?.disconnect();
+    this.workObserver = undefined;
     window.removeEventListener('resize', this.onResize);
     this.timers.forEach(clearTimeout);
     this.timers = [];
@@ -291,7 +297,7 @@ export class ChapterCard {
     // the plaque once lay over a phone's lower gestures until it faded.
     return [
       ...this.host.querySelectorAll(
-        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.hud-actions,.traveler-card,.emote-panel,#toast,#scene-controls',
+        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.hud-actions,.traveler-card,.emote-panel,.work-panel,#toast,#scene-controls',
       ),
     ];
   }

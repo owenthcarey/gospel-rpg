@@ -194,7 +194,9 @@ test('in a short window the story card stands clear of the map and opens to its 
   const covered = () =>
     page.evaluate(() => {
       const over = [
-        ...document.querySelectorAll('.minimap-wrap button, .bottom-center button'),
+        ...document.querySelectorAll(
+          '.minimap-wrap button, .bottom-center button, .camera-controls button',
+        ),
       ].map((node) => node.getBoundingClientRect());
       return [...document.querySelectorAll<HTMLElement>('.quest-card button')]
         .filter((button) => {

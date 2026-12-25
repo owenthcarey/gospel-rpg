@@ -2528,7 +2528,7 @@
 @media (min-width: 480px) and (max-width: 699px) and (min-height: 421px) and (max-height: 540px) {
   /* The map lay over the closed card's own buttons here too. */
   :root:root #ui .quest-card {
-    width: min(420px, calc(100vw - 154px));
+    width: min(390px, calc(100vw - 172px));
     max-width: none;
     right: auto;
   }

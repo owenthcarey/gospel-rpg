@@ -289,3 +289,41 @@ test('a work panel shows its actions first and says what waits below', async ({ 
     await page.screenshot({ path: info.outputPath(`work-panel-${width}.png`), scale: 'css' });
   }
 });
+
+// In a short window the work panel reaches higher, and it rose over an arrival card still up.
+test('an arrival card steps clear of the work panel in a short window', async ({ page }) => {
+  // The card stays up for as long as this looks, however slow the machine.
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((run: TimerHandler, wait = 0, ...rest: unknown[]) =>
+      later(run, wait >= 3000 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
+  });
+  await ready(page, preparedSpring());
+  await dismiss(page);
+  await expect(page.locator('.chapter-card')).toHaveCount(1);
+  await visit(page, 'channel-entry');
+  await expect(page.locator('.work-panel')).toBeVisible();
+  for (const [width, height] of [
+    [390, 440],
+    [390, 500],
+    [600, 460],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const card = document.querySelector('.chapter-card')!;
+            const words = card.querySelector('.chapter-card-inner')!.getBoundingClientRect();
+            const work = document.querySelector('.work-panel')!.getBoundingClientRect();
+            const over =
+              Math.min(words.right, work.right) - Math.max(words.left, work.left) > 1 &&
+              Math.min(words.bottom, work.bottom) - Math.max(words.top, work.top) > 1;
+            return over && getComputedStyle(card).visibility !== 'hidden';
+          }),
+        `${width}×${height}`,
+      )
+      .toBe(false);
+  }
+});

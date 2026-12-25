@@ -445,6 +445,40 @@ test('the smallest window opens on the game’s name with both ways in', async (
 });
 
 /**
+ * In a window up to 540px tall the title was drawn at 21px, between two sizes the pixel face has, so
+ * its strokes came out uneven, and the card ran on to the window's foot with nothing in it.
+ */
+test('a short window’s title card keeps the pixel sizes and ends under its words', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  for (const [width, height] of [
+    [390, 540],
+    [600, 480],
+    [960, 540],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page.locator('.welcome-card').evaluate((card) => {
+            const box = card.getBoundingClientRect();
+            const last = card.querySelector('.welcome-saves')!.getBoundingClientRect();
+            const size = parseFloat(getComputedStyle(card.querySelector('h1')!).fontSize);
+            return {
+              offGrid: size % 6,
+              empty: box.bottom - last.bottom > 48,
+              middle: Math.abs(box.top - (innerHeight - box.bottom)) <= 1,
+            };
+          }),
+        `${width}×${height}`,
+      )
+      .toEqual({ offGrid: 0, empty: false, middle: true });
+  }
+});
+
+/**
  * At 1280×720 a returning traveler found "Saves & settings" hard on the card's foot. Lower down it
  * was out of sight, and opening "Where you left off" put "Continue your journey" there as well.
  */

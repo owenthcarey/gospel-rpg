@@ -1928,14 +1928,19 @@
     top: 16px;
     bottom: 16px;
     transform: none;
+    /* As tall as what it says, in the middle of the window. */
+    height: fit-content;
+    margin-block: auto;
     max-height: calc(100dvh - 32px);
   }
   :root .welcome-brand {
     margin-bottom: 12px;
     padding-bottom: 12px;
   }
+}
+@media (max-width: 479px) and (max-height: 480px) {
   :root .welcome-card h1 {
-    font-size: 21px;
+    font-size: 18px;
   }
 }
 @media (min-width: 700px) and (max-height: 540px) {
@@ -1978,6 +1983,9 @@
 @media (min-width: 480px) and (max-height: 420px) {
   :root .welcome-card,
   :root .welcome-overlay .welcome-card {
+    /* Here its lines share out the whole height. */
+    height: auto;
+    margin-block: 0;
     left: 20px;
     right: 20px;
     width: auto;
