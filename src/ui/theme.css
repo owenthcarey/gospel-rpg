@@ -1363,11 +1363,17 @@
   margin: 0 16px 12px;
 }
 /* That row is the window's for as long as the notice stays, so a tap or click there puts the
-   notice away sooner. One held up for a condition still unresolved stays, and a
-   conversation's news is written on its page rather than laid over it. */
+   notice away sooner. One held up for a condition still unresolved stays, and so does the news
+   that the classic frame's chatbox writes on its own page rather than lays over it. */
 :root #ui .panel:not(.conversation-context) > .toast:not([data-held='true']) {
   pointer-events: auto;
   cursor: pointer;
+}
+@media not all and (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-context > .toast:not([data-held='true']) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
 }
 :root .action-tray {
   max-width: 100%;

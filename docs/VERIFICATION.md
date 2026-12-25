@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A phone conversation’s notice goes at a tap · 2026-12-25
+
+**Before:** In a conversation on a phone, “More below” lay across the upper frame of a notice, against its first line at 320px. The notice took a third of the words there for five seconds, and a tap on it did nothing, though it puts a notice away in every other window. In the smallest compact conversation the cross stood to the left of “Pause motion” instead of in the corner.
+
+**After:** The cue hangs from the window’s own foot, with a notice there or without, and does not move as one leaves. A tap or click puts the notice away; the line that the large desktop chatbox writes on its own page still lets every press through. The cross keeps its corner.
+
+**Seen:** Leah’s conversation at 390×844, 320×568 and 360×640, at both reading sizes, with the notice and after a tap on it. Simon’s at 390×320 and 320×320 with large type, and at smaller windows, where the whole card scrolls instead.
+
+**Test:** “‘More below’ keeps clear of a phone conversation’s notice, which a tap puts away” in `tests/e2e/scene-fold.spec.ts`, and “a neighbor’s talk comes to rest in the smallest window with large type” in `tests/e2e/dialogue-short-window.spec.ts`, which now looks at the cross as well. Both fail on the earlier code. `tests/e2e/dialogue-reading.spec.ts` looks for the scrolling card at 300px wide: at 320 the compact conversation fits, and had been found missing only while the two layouts took turns.
+
 ## What the traveler said is read at one size · 2026-12-25
 
 **Before:** Under “Your remembered choice”, written at 18px, the words the traveler had chosen stood at 12px in the serif face, the smallest text on the page. On a phone the closing memory and a chapter’s saved reflection fell to 12px as well, though their own rules asked for 18. A transcript’s “Describe this scene” and its source link were drawn at 16px, which blurs the pixel face, on every screen but the largest, and an opened description stood against its toggle.

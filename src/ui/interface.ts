@@ -1520,7 +1520,8 @@ export class Interface {
   /**
    * In a window a notice takes a row of the reading for as long as it stays, a third of the
    * page on a phone held sideways. A tap or click there puts it away at once; its words are
-   * still in the chat's messages. One held up for a condition still unresolved stays.
+   * still in the chat's messages. One held up for a condition still unresolved stays, and the
+   * line written on the classic frame's chatbox lets every press through to the page.
    */
   private readonly onNoticeClick = () => {
     if (!this.noticeLeavesAtATap()) return;
@@ -1536,7 +1537,7 @@ export class Interface {
     return (
       !toast.hidden &&
       toast.dataset.held !== 'true' &&
-      !!toast.parentElement?.matches('.panel:not(.conversation-context), .emote-panel')
+      !!toast.parentElement?.matches('.panel, .emote-panel')
     );
   }
   /**
@@ -3543,6 +3544,12 @@ export class Interface {
     ].find((node) => node.offsetHeight > 0);
     // With something to read beneath the answers, it is the window's own foot that says so.
     const last = answers && atFootOf(answers, body) ? answers : body;
+    // A notice stands between the reading and that foot: hung from the reading, the cue lay across
+    // the notice's upper frame, against its first line, and moved again as the notice left.
+    if (panel.querySelector(':scope > #toast:not([hidden])')) {
+      cue.style.top = `${panel.clientHeight - 2}px`;
+      return;
+    }
     const foot = last.getBoundingClientRect().bottom;
     const top = foot - panel.getBoundingClientRect().top - panel.clientTop;
     // Straddling their foot, over the parchment that covers the reading's padding beneath them.

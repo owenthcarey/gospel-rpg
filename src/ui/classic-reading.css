@@ -610,6 +610,10 @@
   .conversation-overlay .dialogue-compact-reading .conversation-motion {
     flex-shrink: 0;
   }
+  /* This header keeps to one row, so the motion button never leaves the corner to the cross. */
+  .conversation-overlay .dialogue-compact-reading .dialogue-main header .icon-button {
+    order: 1;
+  }
   :root .conversation-overlay .dialogue-compact-reading .dialogue-text {
     max-height: var(--dialogue-question-height, none);
     margin: 4px 0;

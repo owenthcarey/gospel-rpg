@@ -395,6 +395,40 @@ test('a notice in a phone conversation leaves “More below” whole', async ({ 
     .toEqual([true, true]);
 });
 
+/**
+ * The cue lay across a notice's upper frame, against its first line, and moved as the notice left.
+ * The notice itself, a third of the words at 320px, could be tapped away in any window but this.
+ */
+test('“More below” keeps clear of a phone conversation’s notice, which a tap puts away', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a desktop conversation writes its news on the page');
+  await page.setViewportSize({ width: 320, height: 568 });
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('#nearby-action').click();
+  const cue = page.locator('.conversation-context > .reading-more');
+  const notice = page.locator('.conversation-context > .toast');
+  await expect(cue).toBeVisible();
+  await expect(notice).toBeVisible();
+  // Read once the window has opened and the notice has taken its row.
+  await page.locator('.conversation-context').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => 0)));
+    for (let frame = 0; frame < 20; frame++)
+      await new Promise((next) => requestAnimationFrame(next));
+  });
+  const top = async () => (await cue.boundingBox())!.y;
+  const box = (await notice.boundingBox())!;
+  expect(await top()).toBeGreaterThanOrEqual(box.y + box.height);
+  const before = await top();
+  await notice.click();
+  await expect(notice).toBeHidden({ timeout: 1000 });
+  await expect(cue).toBeVisible();
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+});
+
 test('a phone conversation says when more of it waits below the fold', async ({ page }) => {
   const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
   await page.setViewportSize({ width: 320, height: 568 });

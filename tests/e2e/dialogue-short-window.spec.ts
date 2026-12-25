@@ -111,4 +111,13 @@ test('a neighbor’s talk comes to rest in the smallest window with large type',
       return seen.length;
     });
   await expect.poll(layouts, { timeout: 15_000 }).toBe(1);
+  // A mouse's scrollbar leaves the answer too narrow for one line, and the whole card scrolls.
+  if (!isMobile) return;
+  // It rests with the speech and a whole answer in view together, and the cross in its corner.
+  await expect(page.locator('.dialogue-box')).toHaveClass(/dialogue-compact-reading/);
+  const right = (selector: string) =>
+    page.locator(`.dialogue-main header ${selector}`).evaluate((node) => {
+      return node.getBoundingClientRect().right;
+    });
+  expect(await right('.icon-button')).toBeGreaterThan(await right('.conversation-motion'));
 });
