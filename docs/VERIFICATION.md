@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The smallest window opens at the beginning · 2026-12-25
+
+**Before:** At 320×320 the title page opened scrolled down to “Begin your journey”, with the game’s name out of sight above it. In Safari’s engine a Gospel scene opened there past its title and first words too: a button focused without scrolling was brought into view a moment later, for whatever had been focused with scrolling just before.
+
+**After:** The title card has a compact form in windows under 480px wide and 391px tall, as it has on a phone held wide, and shows the name, the headline, its few lines and both buttons at once. A scene keeps its place through Safari’s late scroll.
+
+**Seen:** On the dev server: the title page at 320×256, 320×320, 320×480 and 360×560. At 320×256 it still opens a little way down. “The net goes down” at 320×320 in WebKit.
+
+**Test:** `opening.spec.ts`, “the smallest window opens on the game’s name with both ways in”, and `tests/compat/scene.spec.ts`, which fails in WebKit on the old code with the leaf 113px down.
+
 ## An account and the work are given a narrow window’s width · 2026-12-25
 
 **Before:** Any narrow window under 541px tall, an older phone with its browser’s bars showing or a page at 400% zoom, was laid out as a phone held wide. An account stood in half the width, one word to a line. At 320×320 its Scripture and its ways on ran off the foot, with no way to scroll to them. The work panel showed its title and two buttons with none of the work between them, and the list of what is within reach set “Move the net cargo into storage” in four lines and cut the last off.

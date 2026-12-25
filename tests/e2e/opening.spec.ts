@@ -426,6 +426,24 @@ test('in an upright window the title box and its words stand in the middle', asy
   }
 });
 
+/** At 320 by 320, a page at 400%, the card opened at its first button, the game's name above it. */
+test('the smallest window opens on the game’s name with both ways in', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  const seen = () =>
+    page.evaluate(() => {
+      const card = document.querySelector<HTMLElement>('.welcome-card')!.getBoundingClientRect();
+      const parts = ['.logo-word', 'h1', '.welcome-copy', '.primary-button', '.welcome-saves'];
+      return parts.filter((name) => {
+        const box = document.querySelector(`.welcome-card ${name}`)!.getBoundingClientRect();
+        return box.top < card.top || box.bottom > card.bottom;
+      });
+    });
+  await expect.poll(seen, { message: 'parts out of sight' }).toEqual([]);
+  await expect(page.locator('.welcome-more')).toHaveCount(0);
+});
+
 /**
  * At 1280×720 a returning traveler found "Saves & settings" hard on the card's foot. Lower down it
  * was out of sight, and opening "Where you left off" put "Continue your journey" there as well.

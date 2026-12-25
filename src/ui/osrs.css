@@ -2605,6 +2605,43 @@
   }
 }
 @media (max-width: 479px) and (max-height: 390px) {
+  /* The page opened at its first button, with the game's name out of sight above it. */
+  :root #ui .welcome-overlay .welcome-card {
+    padding: 8px 14px;
+  }
+  :root #ui .welcome-brand {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  :root #ui .welcome-brand .logo-mark {
+    width: 36px;
+    height: 36px;
+  }
+  :root #ui .welcome-brand .logo-word {
+    font-size: 24px;
+  }
+  :root #ui .welcome-overlay .welcome-card > .eyebrow,
+  :root #ui .welcome-overlay .welcome-card > .welcome-meta {
+    display: none;
+  }
+  :root #ui .welcome-overlay .welcome-card .primary-button {
+    margin-top: 0;
+    min-height: 44px;
+  }
+  :root #ui .welcome-card h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 20px;
+  }
+  :root #ui .welcome-copy {
+    margin: 0 0 8px;
+  }
+  :root #ui .welcome-overlay .welcome-card > .text-button {
+    /* As the wide phone's card does, over the !important of the link's own rule. */
+    margin-block: 0 !important;
+  }
+}
+@media (max-width: 479px) and (max-height: 390px) {
   /* Here a scene's title and ways on, kept in place, left its words a line or none: the whole
      leaf scrolls instead, the words first. */
   :root #ui .scene-controls {

@@ -4036,6 +4036,15 @@ export class Interface {
     this.sceneControls
       .querySelector<HTMLElement>('.scene-continue')
       ?.focus({ preventScroll: true });
+    // Safari brings the focused button into view a moment later all the same, for whatever was
+    // focused with scrolling just before it.
+    const leaf = this.sceneControls;
+    const place = leaf.scrollTop;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (leaf.scrollTop !== place) leaf.scrollTop = place;
+      }),
+    );
   }
   transcript(state: GameState, chapter?: string): void {
     const account =
