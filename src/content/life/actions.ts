@@ -151,7 +151,7 @@ export const lifeActions: readonly WorldAction[] = [
       target,
       verb: 'Carry' as const,
       label: 'Borrow the ' + name,
-      notice: 'Material in hand · Bring it to the landing bench on the shore.',
+      notice: `${method === 'lashing' ? 'Cord' : 'Brace'} in hand · Bring it to the landing bench on the shore.`,
       visible: (s: GameState) =>
         working(s) && s.life.bench.method === method && s.campaign.carrying !== item,
       available: (s: GameState) => working(s) && s.life.bench.method === method && empty(s),

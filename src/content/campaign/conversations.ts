@@ -132,7 +132,7 @@ export function neighborhoodText(id: string, s: GameState): string {
         ? 'Bread and water stand on it together.'
         : on.length
           ? `The ${on[0] === 'bread' ? 'bread basket' : 'filled jug'} is already here, waiting for the ${on[0] === 'bread' ? 'water' : 'bread'}.`
-          : 'It is still bare. Bread and water placed here remain visible when you return.'
+          : 'It is still bare. Whatever you set here will be waiting when you return.'
     }`;
   }
   if (id === 'bread-shelf')

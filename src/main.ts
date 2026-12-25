@@ -215,6 +215,7 @@ async function changeRegion(next: GameState, opening = false): Promise<void> {
     title: regions[destination].title,
     line: placeLines[destination],
   });
+  ui.leaveNotice();
   try {
     await world.load(next, (message) => {
       loadingMessage.textContent = message;

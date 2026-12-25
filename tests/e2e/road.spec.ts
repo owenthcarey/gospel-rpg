@@ -498,3 +498,31 @@ for (const region of ['galilean-road', 'roadside-farm', 'nain-gate', 'nain-accou
     await writeFile(info.outputPath('road-render-metrics.json'), JSON.stringify(records, null, 2));
     expect(errors).toEqual([]);
   });
+
+test('advice about a doorway is not carried through it', async ({ page }) => {
+  test.setTimeout(120_000);
+  let s = roadAction(gateway(roadStart(), 'to-farm'), 'company-accept');
+  s = transition(s, { type: 'road-route', id: 'shade' });
+  s = roadAction(s, 'company-start');
+  const stop = COMPANY_PATHS.shade[0]!;
+  // Neri is a few steps short of the farm's entrance, where the traveler already waits.
+  s.position = { x: stop.x, z: stop.z };
+  s.road.company.position = { x: stop.x, z: stop.z + 3 };
+  await ready(page, s);
+  await close(page);
+  await page.locator('.quest-card [data-action="navigate"]').click();
+  const toast = page.locator('#toast');
+  await expect(toast).toContainText(/Stay near Neri|You and Neri/, { timeout: 60_000 });
+  const crossing = page.locator('#overlay [data-action="journey"][data-value="farm-exit"]');
+  await expect(async () => {
+    if (!(await crossing.isVisible()))
+      await page.locator('.quest-card [data-action="navigate"]').click({ timeout: 1000 });
+    await expect(crossing).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 60_000 });
+  // Said afresh, so that its time is not what puts it away.
+  await expect(toast).toContainText(/Stay near Neri|You and Neri/);
+  await crossing.click();
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilean-road');
+  await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
+  await expect(toast).toBeHidden({ timeout: 250 });
+});

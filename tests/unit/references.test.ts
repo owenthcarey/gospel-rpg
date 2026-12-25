@@ -5,9 +5,9 @@ import { keepReferences, keepWhole } from '../../src/ui/references';
 /** The title's chapter list broke "Mark 4:35–41" after its dash, leaving "41." on a new line. */
 describe('Scripture references in running text', () => {
   it('end a line with the dot between two phrases, never begin one with it', () => {
-    expect(keepWhole('A table for neighbors complete · Your welcome remains visible.')).toBe(
-      'A table for neighbors complete&nbsp;· Your welcome remains visible.',
-    );
+    expect(
+      keepWhole('A table for neighbors complete · Bread and water wait for whoever comes by.'),
+    ).toBe('A table for neighbors complete&nbsp;· Bread and water wait for whoever comes by.');
     expect(keepWhole('Through the roof · Mark 2:1–12')).toBe(
       'Through the roof&nbsp;· <span class="scripture-ref">Mark 2:1–12</span>',
     );

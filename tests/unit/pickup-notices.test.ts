@@ -11,4 +11,7 @@ it('says what was picked up, then where it goes', () => {
   );
   expect(taken.length).toBeGreaterThan(7);
   for (const a of taken) expect(a.notice, a.id).toMatch(/^[A-Z][a-z]+ in hand · /);
+  // Named for itself: the bench’s cord and its brace were both “Material in hand”.
+  const named = new Set(taken.map((a) => a.notice!.split(' ')[0]));
+  expect(named.size).toBe(new Set(taken.map((a) => a.id)).size);
 });

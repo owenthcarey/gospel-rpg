@@ -410,11 +410,21 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is said of a doorway stays on its near side · 2026-12-24
+
+**Before:** On the walk with Neri, “You and Neri have both come to the way out. Follow the path to go on together.” still stood on the screen in the next place, after the traveler had gone on.
+
+**After:** A notice about the place just left is put away while the road between is on the screen. A warning or word of a save goes along with the traveler. Everything stays in the messages.
+
+**Seen:** The walk with Neri from the farm to the bench at Nain on a tablet at 1024×768, before the change; the farm’s entrance crossed in the browser test after it.
+
+**Test:** `road.spec.ts` “advice about a doorway is not carried through it” on both projects, which fails on the old code.
+
 ## Working windows say only what is so · 2026-12-24
 
-**Before:** With the bread, the jug or a supply in hand, the card said to set “what you carry” down. The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
+**Before:** With the bread, the jug or a supply in hand, the card said to set “what you carry” down. The bench’s cord and its brace were both “Material in hand”. The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
 
-**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones. A card names the thing in hand and where it goes: “Set the filled jug on the courtyard table.”
+**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones. A card names the thing in hand and where it goes: “Set the filled jug on the courtyard table.” The cord and the brace are named as they are taken up.
 
 **Seen:** The newly chosen open resting place, checked, pictured on a tablet at 1024×768; its words read back there and at 390×844 on both projects. The cards for a filled jug and a reed screen in hand at 320×568 and 1366×768.
 

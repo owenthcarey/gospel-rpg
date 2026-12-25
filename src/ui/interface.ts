@@ -1499,6 +1499,18 @@ export class Interface {
     }
   };
   /**
+   * On the way to another place, what was said about the last one stays behind: “Follow the path
+   * to go on together” stood on the far side of the doorway it spoke of. A warning, or word of a
+   * save, is about the journey and goes along.
+   */
+  leaveNotice(): void {
+    const toast = this.toastNode;
+    if (toast.hidden || toast.dataset.held === 'true') return;
+    if (toast.dataset.kind === 'warning' || toast.dataset.kind === 'save') return;
+    clearTimeout(this.toastTimer);
+    this.noticeRead();
+  }
+  /**
    * In a window a notice takes a row of the reading for as long as it stays, a third of the
    * page on a phone held sideways. A tap or click there puts it away at once; its words are
    * still in the chat's messages. One held up for a condition still unresolved stays.

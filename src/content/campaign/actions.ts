@@ -242,7 +242,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'hannah',
     verb: 'Listen',
     label: 'Tell Hannah the table is ready',
-    notice: 'A table for neighbors complete · Your welcome remains visible.',
+    notice: 'A table for neighbors complete · Bread and water wait for whoever comes by.',
     available: (s) =>
       s.campaign.table.stage === 'preparing' && s.campaign.table.delivered.length === 2,
     requirement: 'Place bread and water on your chosen table.',
