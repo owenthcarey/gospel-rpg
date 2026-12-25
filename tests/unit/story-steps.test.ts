@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
+import { homeSummary } from '../../src/ui/views/connection';
 import { campaignGoal } from '../../src/game/campaign/objectives';
 import { campaignQuest, campaignSummary } from '../../src/ui/views/campaign';
 import { questView } from '../../src/ui/views/episode';
@@ -152,14 +153,20 @@ describe('story steps', () => {
 
   it('names only the familiar faces still to visit on the way home', () => {
     const [, saved] = saves.find(([name]) => name === 'v10-return-visits.json')!;
-    const home = (visits: typeof saved.connection.home.visits) =>
-      campaignGoal({
-        ...saved,
-        tracking: 'home',
-        connection: { ...saved.connection, home: { ...saved.connection.home, visits } },
-      })!.text;
+    const after = (visits: typeof saved.connection.home.visits) => ({
+      ...saved,
+      tracking: 'home' as const,
+      connection: { ...saved.connection, home: { ...saved.connection.home, visits } },
+    });
+    const home = (visits: Parameters<typeof after>[0]) => campaignGoal(after(visits))!.text;
+    const page = (visits: Parameters<typeof after>[0]) => homeSummary(after(visits));
     expect(home({})).toBe('Visit Leah, Hannah and Miriam, in any order.');
     expect(home({ farm: 'company' })).toBe('Visit Hannah and Miriam, in any order.');
+    // The journal's page names the same faces, and says nothing of visits already made.
+    expect(page({ farm: 'company' })).toContain('<p>Visit Hannah and Miriam, in any order. ');
+    expect(page({ farm: 'company', table: 'listening', shore: 'beginning' })).not.toContain(
+      '<p>Visit ',
+    );
     expect(home({ farm: 'company', shore: saved.connection.home.visits.farm })).toBe(
       'Visit Hannah.',
     );

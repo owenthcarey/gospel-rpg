@@ -190,6 +190,10 @@
   margin: 5px 0;
   line-height: 1.5;
 }
+/* A memory's reference belongs to the words above it, not to the count below. */
+.welcome-recap .reference-tag {
+  margin-bottom: 10px;
+}
 .welcome-recap summary {
   cursor: pointer;
   min-height: 32px;

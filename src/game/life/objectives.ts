@@ -181,13 +181,27 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
   }
 }
 
+/**
+ * Whether a story's next step takes empty hands. Talking, looking and choosing never do, so a
+ * traveler is not sent across the country to put a thing down before a conversation.
+ */
+const NEEDS_HANDS: Partial<Record<StoryTrack, (s: GameState) => boolean>> = {
+  neighbors: ({ campaign: { walk } }) =>
+    walk.stage === 'invited' && walk.route === 'passage' && !walk.gateOpen,
+  table: ({ campaign: { table } }) =>
+    table.stage === 'preparing' && !!table.location && table.delivered.length < 2,
+  belonging: ({ life }) => life.thread.stage === 'identified',
+  rest: ({ life }) => life.bench.stage === 'working' || life.bench.stage === 'fitted',
+  spring: ({ galilee: { spring } }) => spring.stage === 'working' && spring.notes.length === 2,
+  shelter: ({ galilee: { shelter } }) =>
+    shelter.stage === 'arranging' ||
+    (shelter.stage === 'planning' && shelter.inspected.length === 2),
+};
+
 /** A tracked practical story must never route a player to another uncarryable object. */
 export function withHeldGuidance(s: GameState, goal: StoryGoal): StoryGoal {
   const item = s.campaign.carrying && heldItems[s.campaign.carrying];
-  const practical = ['neighbors', 'table', 'belonging', 'rest', 'spring', 'shelter'].includes(
-    s.tracking,
-  );
-  if (item && practical && item.story !== s.tracking && !goal.done)
+  if (item && item.story !== s.tracking && !goal.done && NEEDS_HANDS[s.tracking]?.(s))
     return { ...goal, ...heldReturn(s)! };
   return goal;
 }

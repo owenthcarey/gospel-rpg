@@ -52,7 +52,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       ],
     };
   }
-  let text = 'Return to Capernaum’s landing and board for the sheltered cove.',
+  let text = `${s.region === 'capernaum' ? 'Go down' : 'Return'} to Capernaum’s landing and board for the sheltered cove.`,
     target = 'storm-viewpoint';
   if (c.stage === 'exploring')
     text =
@@ -72,8 +72,7 @@ export function lakeGoal(s: GameState): StoryGoal | undefined {
       c.aftermath.length === 3 ? 'Choose a reflection at the viewpoint.' : coveVisits(c.aftermath);
   }
   if (c.stage === 'complete')
-    text =
-      'The lake lies calm. Its shores, and the stories you have yet to finish, are there to return to.';
+    text = 'The lake lies calm. Its shores and the people beside them are there to return to.';
   return {
     title: 'Peace, be still',
     text,

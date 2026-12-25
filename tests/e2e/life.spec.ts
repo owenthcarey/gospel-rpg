@@ -264,7 +264,8 @@ test('a carried pouch has a usable return route while journal travel preserves a
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.locator('[data-action="track-story"][data-value="rest"]').click();
   await close(page);
-  await expect(page.locator('#quest-card')).toContainText('resting place on the shore');
+  // Looking at the bench takes no empty hands, so the card leads there and not to the pouch's place.
+  await expect(page.locator('#quest-card')).toContainText('Inspect the loose bench beside');
   await page.locator('.toolbar [data-action="inventory"]').click();
   await page.getByRole('button', { name: 'Find the return point', exact: true }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');

@@ -7,7 +7,7 @@ import { regions } from '../../content/regions';
 import { isRoadRegion } from '../../game/road/types';
 import { objectiveTarget } from '../../game/quest';
 import { trackedChapter } from '../../content/campaign/chapters';
-import { landmark } from './journal';
+import { toLandmark } from './journal';
 import { placeMark } from '../place-marks';
 import { escapeHtml as esc, icon } from '../icons';
 
@@ -118,7 +118,7 @@ export function journeyMap(s: GameState): string {
     .map((id, index) => {
       const p = journeyPlaces[id],
         doorway = nextGateway(here, id);
-      return `<article class="journey-destination ${id === here ? 'current' : ''}"><header><span class="journey-destination-number" aria-hidden="true">${index + 1}</span><div><h3>${esc(regions[id].title)}</h3><span class="journey-destination-status">${id === here ? 'You are here' : known.includes(id) ? 'Visited' : 'Not yet visited'}</span></div></header><p>${esc(p.description)}</p>${doorway ? `<p class="journey-next-passage">From here: ${esc(gateways.find((g) => g.id === doorway)!.name)}</p>` : ''}<button class="secondary-button" data-action="travel" data-value="${p.destination}">${id === here ? `Walk to ${esc(landmark(p.destination))}` : 'Follow the path'} ${icon('arrow')}</button></article>`;
+      return `<article class="journey-destination ${id === here ? 'current' : ''}"><header><span class="journey-destination-number" aria-hidden="true">${index + 1}</span><div><h3>${esc(regions[id].title)}</h3><span class="journey-destination-status">${id === here ? 'You are here' : known.includes(id) ? 'Visited' : 'Not yet visited'}</span></div></header><p>${esc(p.description)}</p>${doorway ? `<p class="journey-next-passage">From here: ${esc(gateways.find((g) => g.id === doorway)!.name)}</p>` : ''}<button class="secondary-button" data-action="travel" data-value="${p.destination}">${id === here ? esc(toLandmark(id)) : 'Follow the path'} ${icon('arrow')}</button></article>`;
     })
     .join(
       '',

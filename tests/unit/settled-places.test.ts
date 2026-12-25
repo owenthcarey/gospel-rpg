@@ -24,6 +24,32 @@ describe('Finished work reads as done on the map and in the menus', () => {
     expect(names['rest-supplies']).toBe('The supply rack');
   });
 
+  it('recalls Ezra’s grove only when the resting place is in the shade', async () => {
+    const { galileeAcknowledgement } = await import('../../src/content/galilee/conversations');
+    const s = fixture('v8-living-galilee-complete.json');
+    s.villageMemory = 'olive';
+    s.galilee.shelter.site = 'shade';
+    expect(galileeAcknowledgement('ruth', s)).toContain('The shade brings back the grove');
+    s.galilee.shelter.site = 'breeze';
+    expect(galileeAcknowledgement('ruth', s)).toContain('Leah’s resting place');
+    expect(galileeAcknowledgement('ruth', s)).not.toContain('shade');
+  });
+
+  it('labels the supply rack with what still waits on it', () => {
+    const s = fixture('v8-resting-place-unfinished.json');
+    s.region = 'roadside-farm';
+    s.galilee.shelter.placed = [];
+    s.campaign.carrying = null;
+    expect(roles(s)['rest-supplies']).toBe('A mat, water and a folding screen');
+    s.galilee.shelter.placed = ['mat'];
+    expect(roles(s)['rest-supplies']).toBe('Water and a folding screen');
+    s.campaign.carrying = 'rest-water';
+    expect(roles(s)['rest-supplies']).toBe('A folding screen');
+    s.campaign.carrying = null;
+    s.galilee.shelter.placed = ['mat', 'water', 'screen'];
+    expect(roles(s)['rest-supplies']).toBe('Empty · Its supplies are out');
+  });
+
   it('lets the spring’s channels say the water runs through them', () => {
     const s = fixture('v8-living-galilee-complete.json');
     s.region = 'galilean-road';
@@ -295,6 +321,39 @@ describe('A visit the chapter asks for', () => {
     expect(left('courtyard')).toBe('Remember the gate and listen to Adina.');
     expect(left('courtyard', 'neighbor')).toBe('Remember the gate.');
     expect(left('gate', 'courtyard')).toBe('Listen to Adina.');
+  });
+  it('is not asked for as a journey to where the traveler already stands', async () => {
+    const { campaignGoal } = await import('../../src/game/campaign/objectives');
+    const roof = fixture('v5-interrupted-roof.json');
+    const nain = fixture('v7-nain-checkpoint.json');
+    const says = (
+      s: typeof roof,
+      region: typeof roof.region,
+      chapter: { stage: string },
+      change: object,
+    ) => {
+      Object.assign(chapter, change);
+      return campaignGoal({ ...s, region, tracking: 'main' })!.text;
+    };
+    const house = roof.campaign.roof;
+    const early = { stage: 'exploring', checkpoint: null };
+    expect(says(roof, 'capernaum-lanes', house, early)).toContain('Enter the gathering house');
+    expect(says(roof, 'gathering-house', house, early)).toMatch(/^Approach the place in the house/);
+    expect(says(roof, 'gathering-house', house, { stage: 'witnessing' })).toBe(
+      'Approach the place in the house to resume Mark’s account.',
+    );
+    const visited = { stage: 'aftermath', aftermath: ['ruth', 'hannah'] };
+    expect(says(roof, 'gathering-house', house, visited)).toBe(
+      'Stand a while in the room you remember.',
+    );
+    const gate = nain.road.chapter;
+    expect(says(nain, 'galilean-road', gate, early)).toContain('Follow the Galilean road to Nain');
+    expect(says(nain, 'nain-gate', gate, early)).toBe(
+      'Approach the place at the gate to witness Luke’s account.',
+    );
+    expect(says(nain, 'nain-gate', gate, { stage: 'witnessing' })).toBe(
+      'Approach the place at the gate to resume Luke’s account.',
+    );
   });
   it('is offered before an errand while the chapter is followed', async () => {
     const { contextView } = await import('../../src/ui/views/campaign');

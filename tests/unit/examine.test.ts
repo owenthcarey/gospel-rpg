@@ -3,6 +3,8 @@ import { activeInteractables, allInteractables } from '../../src/content/region'
 import { examinations, examineText } from '../../src/content/examine';
 import { lifePresentation } from '../../src/content/life/presentation';
 import { action, at, district } from '../helpers/campaign';
+import { worldActions } from '../../src/content/campaign/actions';
+import { galileeActions } from '../../src/content/galilee/actions';
 import { importSave, makeSave } from '../../src/persistence/schema';
 import { personTitle } from '../../src/content/presence';
 import { readFileSync } from 'node:fs';
@@ -88,9 +90,25 @@ it('examines the shelves, rack and plank as they are now', () => {
   );
   s.galilee.shelter = { ...s.galilee.shelter, placed: ['mat', 'water'] };
   s.campaign.carrying = 'rest-screen';
-  expect(examineText(place('rest-supplies'), s)).toContain('An empty rack.');
+  expect(examineText(place('rest-supplies'), s)).toBe(
+    'An empty rack. The last of its supplies is in your hands.',
+  );
+  s.campaign.carrying = null;
+  expect(examineText(place('rest-supplies'), s)).toBe(
+    'The farm’s rack. It still holds the folding reed screen.',
+  );
   s.harbor = { ...s.harbor, plank: 'north' };
   expect(examineText(place('harbor-plank'), s)).toContain('laid at the crossing');
+});
+
+it('says of a thing set down only what is so', () => {
+  const s = district();
+  s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: [] };
+  // An empty jug set back was never filled, so nothing asks to fill it again.
+  const jug = worldActions.find((a) => a.id === 'return-jug')!;
+  expect(jug.notice).toBe('The jug is back on its shelf, ready to be filled.');
+  const mat = galileeActions.find((a) => a.id === 'shelter-place-shade-mat')!;
+  expect(mat.notice).toBe('You set the mat down. You can still move it if it does not suit.');
 });
 
 it('examines the chosen table by what has been set on it', () => {

@@ -127,13 +127,17 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       : c.stage === 'aftermath' && !c.aftermath.includes('neighbor')
         ? 'adina'
         : 'nain-viewpoint';
+  // At the gate, the card speaks of the place to stand and not of the road to it.
+  const there = s.region === 'nain-gate';
   const text =
     c.stage === 'not-started'
       ? 'Some days later · Take the road beyond Capernaum’s lanes.'
       : c.stage === 'exploring'
-        ? 'Follow the Galilean road to Nain and witness Luke’s account. The farm and its travelers can wait.'
+        ? there
+          ? 'Approach the place at the gate to witness Luke’s account.'
+          : 'Follow the Galilean road to Nain and witness Luke’s account. The farm and its travelers can wait.'
         : c.stage === 'witnessing'
-          ? 'Return to Nain’s gate to resume Luke’s account.'
+          ? `${there ? 'Approach the place at the gate' : 'Return to Nain’s gate'} to resume Luke’s account.`
           : c.stage === 'aftermath'
             ? c.aftermath.length === 3
               ? 'Choose a reflection at the gate.'

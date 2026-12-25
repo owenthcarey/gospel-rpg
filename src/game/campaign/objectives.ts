@@ -19,9 +19,12 @@ export interface StoryGoal {
   reached: number;
 }
 /** The visits still to make after the account, so the card never asks for one already made. */
-function roofVisits(made: GameState['campaign']['roof']['aftermath']): string {
+function roofVisits(made: GameState['campaign']['roof']['aftermath'], inside: boolean): string {
   const people = (['ruth', 'hannah'] as const).filter((id) => !made.includes(id));
-  if (!people.length) return 'Return to the gathering house and the room you remember.';
+  if (!people.length)
+    return inside
+      ? 'Stand a while in the room you remember.'
+      : 'Return to the gathering house and the room you remember.';
   const names: string[] = people.map((id) => (id === 'ruth' ? 'Ruth' : 'Hannah'));
   if (!made.includes('house')) names.push('the room you remember');
   return `Spend time with ${listed(names)}.`;
@@ -163,15 +166,16 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     };
   } else {
     const r = c.roof;
+    // Inside the house, the card speaks of the place to stand and not of the way in.
+    const inside = s.region === 'gathering-house';
     let text = 'Some days later · Follow the road into the neighborhood.',
       target = 'to-lanes';
     if (r.stage === 'exploring') {
-      text =
-        'Enter the gathering house and witness Mark’s account. Your neighbors’ errands can wait.';
+      text = `${inside ? 'Approach the place in the house to' : 'Enter the gathering house and'} witness Mark’s account. Your neighbors’ errands can wait.`;
       target = 'house-viewpoint';
     }
     if (r.stage === 'witnessing') {
-      text = 'Return to the gathering house to resume Mark’s account.';
+      text = `${inside ? 'Approach the place in the house' : 'Return to the gathering house'} to resume Mark’s account.`;
       target = 'house-viewpoint';
     }
     if (r.stage === 'aftermath') {
@@ -183,7 +187,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
       text =
         r.aftermath.length === 3
           ? 'Choose a reflection in the gathering house.'
-          : roofVisits(r.aftermath);
+          : roofVisits(r.aftermath, inside);
     }
     if (r.stage === 'complete') {
       text =

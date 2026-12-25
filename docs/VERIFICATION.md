@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A recap keeps the reference, and the card knows where you stand · 2026-12-24
+
+**Before:** The journal’s memories carry their references, but the recap and the title card gave the same words without them. A line of Mark stood there unmarked. The title card told a traveler with a jug only how to put it back. Inside the gathering house the quest card said "Enter the gathering house", and at Nain’s gate it said to follow the road to Nain. The way home’s page named all three neighbors after one was visited. Out on the lake, the map and the journal offered "Walk to the split rock". Ruth spoke overhead of needle and thread with her pouch already lost. The closing memory spoke of unfinished work when none was left, and news of the spring brought back a shade nobody had arranged.
+
+**After:** Both recaps show the memory’s reference. The title card names what is held and where it goes next. The two chapter cards speak of the place to stand once the traveler is there. The way home’s page names only the visits left, and a boat rows. Ruth wonders where her pouch has gone.
+
+**Seen:** The recap and the title card at 1366×768 and on the Pixel layout, for the storm, for Nain’s gate and for a filled jug. The way home’s page was seen at the same sizes with one visit made. The other new words were tested in the rules only.
+
+**Test:** `item-status-views.test.ts`, `settled-places.test.ts`, `story-steps.test.ts`, `journal-places.test.ts` and `chatter.test.ts`.
+
+## Nobody is sent off to put a thing down before a talk · 2026-12-24
+
+**Before:** With another story’s item in hand, the card sent a traveler to put it back first, whatever came next. With Ruth’s pouch, following Hannah’s table led to the shore instead of to Hannah. Beside Amos with a filled jug, the walk’s next step became the jug’s shelf. Windows by the spring asked for free hands where nothing there takes them. Leah’s one mat was called "Mats", and the rack’s label went on naming what had been carried off. An empty jug set back said "Fill it again", and Leah’s supplies "can be recovered before completion".
+
+**After:** Free hands are asked for only when the next step takes them. The rack is labeled with what still waits on it. The notices say plainly what was set down.
+
+**Seen:** The card in Chromium on the desktop, with Ruth’s pouch in hand and the bench’s story followed. The rest was tested in the rules only.
+
+**Test:** `life.test.ts`, `galilee.test.ts`, `settled-places.test.ts`, `examine.test.ts` and `life.spec.ts`.
+
 ## A window says what is so, and shows what it holds · 2026-12-24
 
 **Before:** The bread basket asked a traveler with empty hands to "set down anything in your hands", and went on asking after the bread was delivered. The jug, the pouch, the bench and its materials spoke of hands in the same way. "Work in the world" touched the answers above it, and on a phone held wide it waited below the fold with nothing to say so. A title beside a picture stood adrift in the middle of its bar. The tool shelf ended on "While carrying the handcart handle." with no handle in hand, the water point sent a traveler with a full jug for an empty one, and the pouch on the shore sent its finder to clues that sent them back to Ruth. Five small places opened with "You stop for a moment and look around."

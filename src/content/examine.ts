@@ -1,5 +1,7 @@
 import type { Interactable } from './region';
 import type { GameState } from '../game/types';
+import { suppliesOnRack, supplyList } from '../game/galilee/arrangement';
+import { REST_SUPPLIES } from '../game/galilee/types';
 import { villagePresentation } from '../game/episode/presentation';
 
 /**
@@ -44,7 +46,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'spring-source': 'A spring feeding a little stone channel beside the road.',
   'spring-basins': 'Stone basins at the end of the water channel.',
   'spring-tools': 'A wooden scoop lies on a low rack beside the channel.',
-  'rest-supplies': 'Mats, water and a folding screen, ready for a resting place.',
+  'rest-supplies': 'A mat, water and a folding screen, ready for a resting place.',
   'boat-study': 'A fishing boat drawn up to rest after the night’s work.',
   'net-study': 'Knotted cord, mended by patient hands.',
   james: 'One of Simon’s partners, working beside his brother John.',
@@ -142,7 +144,7 @@ export function examineText(place: Interactable, state?: GameState): string {
     place.id === 'rest-' + state.galilee.shelter.site
   ) {
     observation =
-      'Mats, a jar of water and a reed screen, set out where travelers can rest a while.';
+      'A mat, a jar of water and a reed screen, set out where travelers can rest a while.';
   } else if (place.id === 'tamar' && state?.road.trail.stage === 'complete') {
     observation = 'A traveler who has found again the place she once rested along this road.';
   } else if (place.id === 'neri' && state?.road.company.stage === 'complete') {
@@ -200,13 +202,13 @@ export function examineText(place: Interactable, state?: GameState): string {
   } else if (place.id === 'tool-shelf' && state?.campaign.walk.gateOpen) {
     observation = 'An empty shelf. Its handle lies in the handcart in the lanes now.';
   } else if (place.id === 'rest-supplies' && state) {
-    const shelter = state.galilee.shelter;
-    if (
-      (['mat', 'water', 'screen'] as const).every(
-        (id) => shelter.placed.includes(id) || state.campaign.carrying === `rest-${id}`,
-      )
-    )
-      observation = 'An empty rack. Its supplies have gone to the resting place.';
+    const waiting = suppliesOnRack(state);
+    if (!waiting.length)
+      observation = state.campaign.carrying?.startsWith('rest-')
+        ? 'An empty rack. The last of its supplies is in your hands.'
+        : 'An empty rack. Its supplies have gone to the resting place.';
+    else if (waiting.length < REST_SUPPLIES.length)
+      observation = `The farm’s rack. It still holds ${supplyList(waiting)}.`;
   } else if (place.id === 'passage' && state) {
     observation = state.campaign.walk.gateOpen
       ? 'A narrow passage between the houses. The handcart stands aside now, its handle in the bed.'

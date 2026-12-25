@@ -225,6 +225,16 @@ describe('resting-place arrangements', () => {
     expect(a?.blocker).toContain('hands');
   });
 });
+it('asks for free hands only at the places whose work takes them', async () => {
+  const { parseSave } = await import('../../src/persistence/schema');
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  const s = parseSave(JSON.parse(save)).state;
+  expect(s.campaign.carrying).toBe('rest-screen');
+  const asks = (id: string) => galileeContext(id, s)!.body.includes('Find the return point');
+  // Nothing at the basins, the closed channel or Leah's side is stopped by the screen.
+  expect(['spring-source', 'spring-basins', 'channel-entry', 'leah'].filter(asks)).toEqual([]);
+  expect(asks('rest-breeze')).toBe(true);
+});
 describe('v8 validation and regional contracts', () => {
   it('migrates every v1–v7 portable save without changing its prior fields or journal', () => {
     for (const file of readdirSync('tests/fixtures/saves').filter((f) =>

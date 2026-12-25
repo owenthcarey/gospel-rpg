@@ -1,5 +1,5 @@
 import type { GameState } from '../../game/types';
-import type { StoryTrack } from '../../game/campaign/types';
+import type { ExplorationRegion, StoryTrack } from '../../game/campaign/types';
 import { REGISTER_ORDER } from './connection';
 import { chapters } from '../../content/campaign/chapters';
 import { journalEntries } from '../../content/story';
@@ -139,6 +139,10 @@ export function landmark(id: string): string {
     return place.name.replace(/^\w+/, (article) => article.toLowerCase());
   return place.kind === 'person' ? place.name : 'the ' + place.name;
 }
+/** The way to a place's own landmark, from within it: on foot, or by oar on the lake. */
+export function toLandmark(id: ExplorationRegion): string {
+  return `${id === 'galilee-water' ? 'Row' : 'Walk'} to ${landmark(journeyPlaces[id].destination)}`;
+}
 export function journalPlaces(s: GameState): string {
   const here = travelerRegion(s);
   return `<p class="panel-lead directory-lead">Places you have reached, joined by paths and lake crossings.</p><button class="secondary-button" data-action="journey-map">See the connected journey map</button><div class="journal-directory">${knownRegions(
@@ -147,7 +151,7 @@ export function journalPlaces(s: GameState): string {
     .map(
       (id) =>
         // The place underfoot is marked, as a map's "you are here", and its button walks within it.
-        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? `Walk to ${esc(landmark(journeyPlaces[id].destination))}` : `Travel to ${esc(inSentence(regions[id].title))}`}</button></article>`,
+        `<article${id === here ? ' class="directory-here" aria-current="location"' : ''}><div class="directory-entry-copy"><h3>${esc(regions[id].title)}${id === here ? ' <span class="here-mark">You are here</span>' : ''}</h3><p>${esc(journeyPlaces[id].description)}</p></div><button class="secondary-button" data-action="travel" data-value="${journeyPlaces[id].destination}">${id === here ? esc(toLandmark(id)) : `Travel to ${esc(inSentence(regions[id].title))}`}</button></article>`,
     )
     .join('')}</div>`;
 }

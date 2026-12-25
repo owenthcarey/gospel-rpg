@@ -260,7 +260,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'jug-shelf',
     verb: 'Place',
     label: 'Return the jug to its shelf',
-    notice: 'The jug is back on the shelf. Fill it again when you are ready.',
+    notice: 'The jug is back on its shelf, ready to be filled.',
     available: (s) => ['empty-jug', 'water-jug'].includes(s.campaign.carrying ?? ''),
     requirement: 'While carrying a jug.',
     done: () => true,

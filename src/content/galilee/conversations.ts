@@ -1,5 +1,5 @@
 import type { GameState } from '../../game/types';
-import { REST_LAYOUTS, supplyList } from '../../game/galilee/arrangement';
+import { REST_LAYOUTS, suppliesOnRack, supplyList } from '../../game/galilee/arrangement';
 import { REST_SUPPLIES } from '../../game/galilee/types';
 import { traceWater } from '../../game/galilee/channel';
 export function galileeText(id: string, s: GameState): string {
@@ -13,7 +13,7 @@ export function galileeText(id: string, s: GameState): string {
       const place =
         g.shelter.site === 'shade' ? 'the olive shade' : 'the open patch east of the path';
       const missing = REST_SUPPLIES.filter((id) => !g.shelter.placed.includes(id));
-      const onRack = missing.filter((id) => s.campaign.carrying !== `rest-${id}`);
+      const onRack = suppliesOnRack(s);
       const progress = onRack.length
         ? `The rack still holds ${supplyList(onRack)}. Carry ${onRack.length > 1 ? 'them over one at a time' : 'it over'} when you are ready.`
         : missing.length
@@ -63,9 +63,7 @@ export function galileeText(id: string, s: GameState): string {
   if (id === 'rest-supplies') {
     if (g.shelter.stage === 'complete')
       return `Your work with Leah is complete. Travelers use ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} you prepared. Your chosen memory is kept in the journal.`;
-    const waiting = REST_SUPPLIES.filter(
-      (id) => !g.shelter.placed.includes(id) && s.campaign.carrying !== `rest-${id}`,
-    );
+    const waiting = suppliesOnRack(s);
     if (waiting.length === REST_SUPPLIES.length)
       return 'Leah has set aside one woven mat, one jar of water and one folding reed screen. Carry one at a time. Unplaced supplies remain here; placed supplies can be picked up again until you finish with Leah.';
     return `${
@@ -97,7 +95,12 @@ export function galileeAcknowledgement(id: string, s: GameState): string {
     );
   if (lines.length && s.episode.reflection === 'community')
     lines.push('It brings to mind the neighbors who kept you company after the boats returned.');
-  if (lines.length && s.villageMemory === 'olive')
+  // Only the shaded place recalls the grove: a mended spring or the open patch has no shade.
+  if (
+    s.villageMemory === 'olive' &&
+    s.galilee.shelter.stage === 'complete' &&
+    s.galilee.shelter.site === 'shade'
+  )
     lines.push('The shade brings back the grove you remembered with Ezra.');
   return lines.join(' ');
 }

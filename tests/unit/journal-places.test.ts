@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { journalPlaces } from '../../src/ui/views/journal';
+import { journeyMap } from '../../src/ui/views/journey';
 import { regions } from '../../src/content/regions';
 
 const load = (name: string) =>
@@ -17,6 +18,15 @@ describe('journal places', () => {
     expect(html).toContain('>Walk to the resting shelter</button>');
     expect(html).toContain('>Travel to Capernaum lanes</button>');
     expect(html).toContain('>Travel to the gathering house</button>');
+  });
+
+  it('rows to its landmark on the lake, on the map as in the journal', () => {
+    const s = load('v9-afloat-with-supply');
+    expect(s.region).toBe('galilee-water');
+    for (const html of [journalPlaces(s), journeyMap(s)]) {
+      expect(html).toContain('Row to the split rock');
+      expect(html).not.toContain('Walk to');
+    }
   });
 
   it('counts a Gospel scene as the place it was entered from', () => {

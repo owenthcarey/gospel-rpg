@@ -117,7 +117,9 @@ it('gives Joel no steering advice his recollection does not', () => {
 describe('Ruth’s chatter while her pouch is lost', () => {
   it('turns from needle and thread to the search, and back once it is found', () => {
     const s = district();
-    expect(chatterLines('ruth', s)).toEqual(CHATTER.ruth);
+    // Lost before anyone asks after it, so she never speaks of sewing first.
+    expect(chatterLines('ruth', s)).toContain('Where could that pouch have gone?');
+    expect(chatterLines('ruth', s)!.join()).not.toMatch(/needle|cloth is done/i);
     s.life.thread.stage = 'searching';
     const searching = chatterLines('ruth', s)!;
     expect(searching).toContain('Where could that pouch have gone?');
@@ -161,4 +163,9 @@ it('gives each neighbor remarks of their own, not a near copy of another’s', (
         0.6,
       );
     }
+});
+
+it('gives the travelers at Leah’s resting place nothing to say of shade, whichever patch was chosen', () => {
+  for (const n of [0, 1, 2])
+    expect(ownGreeting('galilee-resting-traveler-' + n)).not.toMatch(/shade/i);
 });

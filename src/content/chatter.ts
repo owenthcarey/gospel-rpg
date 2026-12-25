@@ -101,7 +101,8 @@ const OWN_GREETINGS: readonly (readonly [RegExp, string])[] = [
   [/^home-company-\d+$/, 'You have been far, I hear.'],
   [/^galilee-water-traveler$/, 'Good water, and cold.'],
   [/^galilee-resting-traveler-0$/, 'A kind place to rest, this.'],
-  [/^galilee-resting-traveler-\d+$/, 'The shade is welcome.'],
+  // The traveler may have chosen the open patch, so this one does not speak of shade.
+  [/^galilee-resting-traveler-\d+$/, 'I could stay all afternoon.'],
   [/^cove-resting-company$/, 'Quiet water in here.'],
 ];
 export const ownGreeting = (placement: string | undefined): string | undefined =>
@@ -183,7 +184,8 @@ const UNSETTLED: Readonly<
   Record<string, { now: (s: GameState) => boolean; lines: readonly string[] }>
 > = {
   ruth: {
-    now: (s) => ['searching', 'identified'].includes(s.life.thread.stage),
+    // It is lost before she is first asked about it.
+    now: (s) => ['not-started', 'searching', 'identified'].includes(s.life.thread.stage),
     lines: [
       'Where could that pouch have gone?',
       'Blue edging, and my own double stitch…',

@@ -2,8 +2,11 @@ import type { Interactable } from '../region';
 import type { GameState } from '../../game/types';
 import { CHANNEL_IDS, REST_SITES } from '../../game/galilee/types';
 import { channelName, channelPosition } from '../../game/galilee/channel';
-import { REST_LAYOUTS } from '../../game/galilee/arrangement';
+import { REST_LAYOUTS, suppliesOnRack } from '../../game/galilee/arrangement';
+import { listed, sentenceStart } from '../../game/sentence';
 
+/** The rack's supplies as its label names them. */
+const SUPPLY = { mat: 'a mat', water: 'water', screen: 'a folding screen' };
 export const galileePlaces = {
   'galilean-road': [
     {
@@ -51,7 +54,7 @@ export const galileePlaces = {
     {
       id: 'rest-supplies',
       name: 'The resting supplies',
-      role: 'Mats, water and a folding screen',
+      role: 'A mat, water and a folding screen',
       kind: 'object',
       x: -3,
       z: 0,
@@ -78,7 +81,7 @@ export function localGalileePlaces(s: GameState): Interactable[] {
     ? (galileePlaces[s.region as keyof typeof galileePlaces] ?? []).map((p) => {
         const role = settledRole(p.id, s);
         // Once everything is carried out, the label no longer promises supplies on the rack.
-        const emptied = p.id === 'rest-supplies' && s.galilee.shelter.stage === 'complete';
+        const emptied = p.id === 'rest-supplies' && !suppliesOnRack(s).length;
         return role ? { ...p, role, ...(emptied ? { name: 'The supply rack' } : {}) } : p;
       })
     : [];
@@ -94,6 +97,10 @@ function settledRole(id: string, s: GameState): string | undefined {
     if (id.startsWith('rest-') && id !== 'rest-supplies') return 'A place you considered';
     if (id === 'rest-supplies')
       return 'Set out in ' + REST_LAYOUTS[shelter.site].title.replace(/^The /, 'the ');
+  }
+  if (id === 'rest-supplies') {
+    const waiting = listed(suppliesOnRack(s).map((supply) => SUPPLY[supply]));
+    return waiting ? sentenceStart(waiting) : 'Empty · Its supplies are out';
   }
   if (spring.stage === 'complete') {
     if (id.startsWith('channel-')) return 'The water runs through it now';

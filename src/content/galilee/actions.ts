@@ -174,7 +174,7 @@ export const galileeActions: readonly GalileeAction[] = [
         target: 'rest-' + site,
         label: `Place the ${supply} here`,
         requirement: `Carry the ${supply} from the farm rack to your chosen site.`,
-        notice: `The ${supply} is placed. It can be recovered before completion.`,
+        notice: `You set the ${supply} down. You can still move it if it does not suit.`,
         motion: 'PutDown',
         available: (s) =>
           atSite(s, site) &&
@@ -241,7 +241,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-supplies',
       label: `Return the ${supply} to the rack`,
       requirement: 'Carry this supply back to its farm rack.',
-      notice: `The ${supply} is safely back. It can be carried again.`,
+      notice: `You set the ${supply} back on the farm rack.`,
       motion: 'PutDown',
       available: (s) => s.campaign.carrying === 'rest-' + supply,
       apply: (s) => {

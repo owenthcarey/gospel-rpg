@@ -194,13 +194,21 @@ describe('interleaved actions and useful guidance', () => {
       action(plan('brace'), 'life-take-brace'),
     ];
   };
+  const STORIES = ['neighbors', 'table', 'belonging', 'rest'] as const;
+  /** Each story brought to a step that takes empty hands. */
+  const wanting: Record<(typeof STORIES)[number], (s: GameState) => GameState> = {
+    neighbors: (s) => action(action(s, 'walk-accept'), 'walk-passage'),
+    table: (s) => action(action(s, 'table-accept'), 'table-courtyard'),
+    belonging: (s) => identify(s),
+    rest: (s) => plan('lashing', s),
+  };
   it('routes each foreign held object to its actual return point in every practical story', () => {
     for (const s of holding())
-      for (const tracking of ['neighbors', 'table', 'belonging', 'rest'] as const) {
+      for (const tracking of STORIES) {
         const item = heldItems[s.campaign.carrying!];
         if (item.story === tracking) continue;
         const local = {
-          ...s,
+          ...wanting[tracking](s),
           tracking,
           region: 'gathering-house' as const,
           position: { x: 0, z: -2 },
@@ -210,6 +218,21 @@ describe('interleaved actions and useful guidance', () => {
         expect(heldReturn(s)!.target).toBe(item.target);
         expect(makeSave(local).state.campaign.carrying).toBe(s.campaign.carrying);
       }
+  });
+  it('sends nobody to put a thing down before a talk, a look or a walk', () => {
+    const first = { neighbors: 'amos', table: 'hannah', belonging: 'ruth', rest: 'landing-bench' };
+    for (const s of holding())
+      for (const tracking of STORIES) {
+        if (heldItems[s.campaign.carrying!].story === tracking) continue;
+        const goal = campaignGoal({ ...s, tracking })!;
+        expect(goal.destination, tracking).toBe(first[tracking]);
+        expect(goal.text).not.toContain('return');
+      }
+    // Beside Amos with Hannah's jug, the walk goes on to the next turn.
+    const file = new URL('../fixtures/saves/v5-carrying-water.json', import.meta.url);
+    const walking = parseSave(JSON.parse(readFileSync(file, 'utf8'))).state;
+    expect(walking.campaign.carrying).toBe('water-jug');
+    expect(campaignGoal({ ...walking, tracking: 'neighbors' })!.destination).toBe('amos-waypoint');
   });
   it('cannot overwrite old held items by borrowing new ones, or new items with old ones', () => {
     for (let s of holding()) {

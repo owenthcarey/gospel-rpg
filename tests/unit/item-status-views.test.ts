@@ -108,6 +108,23 @@ describe('earned supplies stay consistent across reading views', () => {
     },
   );
 
+  it.each([
+    ['v5-carrying-water.json', 'In your hands: Filled jug. Set what you carry on the courtyard'],
+    ['v9-afloat-with-supply.json', 'Stowed aboard: Folding reed screen. Place what you carry at'],
+  ])('tells the title card what is held and where it goes for %s', (file, words) => {
+    expect(recap(fixture(file), true)).toContain(words);
+  });
+
+  it('keeps a memory’s reference beside it in both recaps', () => {
+    const state = fixture('v9-storm-waking.json');
+    for (const compact of [true, false])
+      expect(recap(state, compact)).toMatch(
+        /already filled\.<\/p><span class="reference-tag">Scripture · WEB · Mark 4:37<\/span>/,
+      );
+    // A traveler's own memory is nobody's scripture and carries no such line.
+    expect(recap(fixture('v5-carrying-water.json'))).not.toContain('reference-tag');
+  });
+
   it('locates the placed mat at its authored site while the alternative keeps relocation blocked', () => {
     const state = fixture('v8-resting-place-unfinished.json');
     const before = structuredClone(state);

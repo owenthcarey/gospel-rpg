@@ -83,7 +83,7 @@ export const homeChoices: Record<string, { choice: string; title: string; text: 
   remain: {
     choice: 'Remain awhile',
     title: 'A while longer among neighbors',
-    text: 'This part of my journey is complete, and I choose to remain awhile. The road and lake will still be here. Today there is time for the people nearby and the work I left unfinished.',
+    text: 'This part of my journey is complete, and I choose to remain awhile. The road and lake will still be here. Today there is time for the people nearby, and for any work still unfinished.',
   },
 };
 export const homeJournal: Record<string, { title: string; text: string }> = Object.fromEntries([
