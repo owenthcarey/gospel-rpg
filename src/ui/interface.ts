@@ -1561,8 +1561,24 @@ export class Interface {
       this.clearQuestNoticeSpace();
     }
   }
+  /**
+   * What a notice must not cover in the page it stands under: the button that was just pressed,
+   * or the focused one while it is in sight. Safari leaves a pressed button unfocused, so the
+   * press itself is remembered. A reader who has scrolled on from either is left where they are.
+   */
+  private keptUnderNotice(): Element | null {
+    const press = this.lastPress;
+    if (press?.control.isConnected && performance.now() - press.at < 1000) return press.control;
+    const active = document.activeElement;
+    const page = active?.closest('.panel > .panel-body');
+    if (!active || !page) return null;
+    const own = active.getBoundingClientRect();
+    const seen = page.getBoundingClientRect();
+    return own.bottom > seen.top && own.top < seen.bottom ? active : null;
+  }
   private renderNotice(message: string, kind: ToastKind): void {
     const toast = this.toastNode;
+    const kept = this.keptUnderNotice();
     const held = this.heldNotice?.message === message && this.heldNotice.kind === kind;
     toast.dataset.held = String(held);
     toast.dataset.kind = kind;
@@ -1577,7 +1593,7 @@ export class Interface {
     if (!toast.hidden) takeNoticeRoom(this.overlay.querySelector<HTMLElement>('.notice-room'));
     this.placeNotice(true);
     if (!toast.hidden) this.refitSpeech();
-    if (!toast.hidden) this.revealReadingFocus();
+    if (!toast.hidden) this.revealReadingFocus(kept);
     if (toast.parentElement === this.noticeActions) this.noticeActions.scrollTop = 0;
   }
   /**
@@ -3422,8 +3438,11 @@ export class Interface {
     );
   }
   /** The folded note a reader has just pressed open, rather than one a redrawn page restores. */
+  private lastPress?: { control: HTMLElement; at: number };
   private pressedNote?: Element;
   private readonly onNotePressed = (e: Event) => {
+    const pressed = e.target instanceof Element ? e.target.closest<HTMLElement>('button,a') : null;
+    this.lastPress = pressed ? { control: pressed, at: performance.now() } : undefined;
     const summary = e.target instanceof Element ? e.target.closest('summary') : null;
     const note = summary?.parentElement;
     this.pressedNote = note && !note.hasAttribute('open') ? note : undefined;

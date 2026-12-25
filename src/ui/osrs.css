@@ -2883,12 +2883,27 @@
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-text-size='large'] #ui .conversation-context .context-actions button,
-:root[data-text-size='large']
-  #ui
-  .conversation-context
-  .context-actions:has(> :nth-child(2))::before {
-  font-size: 24px;
+/* The larger reading size reaches a talk on every screen with the height for it. On a phone or a
+   tablet the ordinary speech had grown to the large one's size, and choosing Large changed
+   nothing there. A short window and the narrowest phone keep 18px, so that a talk opens on its
+   speaker's name with an answer in reach. */
+@media (min-width: 341px) and (min-height: 541px) {
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-text:not(.scripture),
+  :root[data-text-size='large'] #ui .conversation-context .panel-lead {
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-box h2,
+  :root[data-text-size='large'] #ui .conversation-context > .panel-header h2,
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-choices button,
+  :root[data-text-size='large'] #ui .conversation-context .context-actions button,
+  :root[data-text-size='large']
+    #ui
+    .conversation-context
+    .context-actions:has(> :nth-child(2))::before {
+    font-size: 24px;
+    line-height: 1.25;
+  }
 }
 /* Several answers carry their keys at the left edge in red, as the story's own do; the keys
    count every answer in order, a closed one too, so the numbers count them all. */
@@ -4036,14 +4051,15 @@
   margin-top: 12px;
 }
 
-/* Why an answer cannot be given yet is a quiet line under it in the chatbox, whoever is asked:
-   at the answers' own edge on a phone, and centered with them on a desktop. */
+/* Why an answer cannot be given yet is a quiet line under it in the chatbox, whoever is asked,
+   centered with them. */
 :root #ui .conversation-context .context-actions :is(.held-notice, .action-blocker) {
   margin: 0;
   padding: 6px 10px 8px;
   border: 0;
   background: none;
   font-size: 12px;
+  text-align: center;
 }
 :root[data-text-size='large']
   #ui
@@ -4056,7 +4072,6 @@
   :root #ui .conversation-context .context-actions :is(.held-notice, .action-blocker) {
     margin-bottom: 4px;
     padding: 0 12px;
-    text-align: center;
   }
 }
 :root

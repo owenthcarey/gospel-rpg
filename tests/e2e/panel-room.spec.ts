@@ -451,8 +451,13 @@ test('says that an answer waits below the fold of a low chatbox', async ({ page,
 /** Centered by a transform, the box was read as standing half its width further right. */
 test('a low window’s chatbox wears its cue on its own foot', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'a small tablet');
-  await page.setViewportSize({ width: 960, height: 600 });
+  await page.setViewportSize({ width: 720, height: 541 });
   await ready(page);
+  await dismiss(page);
+  // The larger type fills it past its foot.
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
   await visit(page, 'simon');
   await expect(page.locator('.answers-more')).toHaveText('More below ↓');
   const astray = () =>

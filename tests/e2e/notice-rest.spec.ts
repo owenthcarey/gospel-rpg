@@ -125,3 +125,43 @@ test('the blank a notice leaves in a conversation is gone once the window change
   });
   expect(under).toBeLessThanOrEqual(12);
 });
+
+/**
+ * Safari leaves a pressed button without the focus, and so does a press by voice. Pressed at the
+ * foot of the page, a song not heard yet went under the very notice that answered it; and where
+ * something further up still held the focus, the page leapt back to that instead.
+ */
+test('a button pressed without taking the focus stays in sight above its notice', async ({
+  page,
+}) => {
+  // Too narrow for the chatbox, which answers instead where there is one.
+  const size = page.viewportSize()!;
+  if (size.width > size.height) await page.setViewportSize({ width: 960, height: 600 });
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  const toast = page.locator('#toast');
+  await expect(toast).toBeHidden({ timeout: 15_000 });
+  const song = page.locator('#overlay [data-action="music-locked"]').last();
+  const place = () =>
+    song.evaluate((node) => {
+      const own = node.getBoundingClientRect();
+      const page = node.closest('.panel-body')!.getBoundingClientRect();
+      return { above: own.top - page.top, below: page.bottom - own.bottom };
+    });
+  await page.locator('#overlay .panel-header button').first().focus();
+  await page.locator('#overlay .panel-body button').first().focus();
+  // The song stands whole on the last line of the page.
+  await song.evaluate((node) => {
+    const body = node.closest('.panel-body')!;
+    body.scrollTop += node.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+  });
+  expect(Math.abs((await place()).below)).toBeLessThanOrEqual(1);
+  await song.evaluate((node: HTMLElement) => node.click());
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText('You have not heard this music yet');
+  const { above, below } = await place();
+  expect(above, 'the song is not above the page').toBeGreaterThanOrEqual(-1);
+  expect(below, 'the song is not under its notice').toBeGreaterThanOrEqual(-1);
+});

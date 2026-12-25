@@ -83,3 +83,32 @@ for (const view of [
     await expect(toast).toBeVisible();
     expect(await toast.evaluate((node) => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
   });
+
+/**
+ * In the smallest window with large type the talk has two layouts, and which it took turned on
+ * half a pixel that each of them gave and took back: it changed from one to the other on every
+ * frame, for as long as it stood open.
+ */
+test('a neighbor’s talk comes to rest in the smallest window with large type', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.locator('[data-setting="reducedMotion"]').check();
+  await page.locator('#import-save').setInputFiles('tests/fixtures/saves/v1-arrival.json');
+  await settled(page);
+  await visitSimon(page, isMobile);
+  const layouts = () =>
+    page.locator('.dialogue-box').evaluate(async (box) => {
+      const seen: string[] = [];
+      for (let frame = 0; frame < 40; frame++) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (seen.at(-1) !== box.className) seen.push(box.className);
+      }
+      return seen.length;
+    });
+  await expect.poll(layouts, { timeout: 15_000 }).toBe(1);
+});

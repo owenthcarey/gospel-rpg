@@ -290,6 +290,49 @@ test('the large reading size keeps the story buttons on whole pixels', async ({
 });
 
 /**
+ * A hair set among a button's words made two boxes of them, and "Track this story" stood in two
+ * columns with a gap between, in a row whose buttons changed size as it was drawn.
+ */
+test('a button’s words of several lines stay together on whole pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await page.locator('#import-save').setInputFiles('tests/fixtures/saves/v6-living-capernaum.json');
+  await settled(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('.journal-categories > button', { hasText: 'Stories' }).click();
+  const button = page
+    .locator('.story-register .story-actions > button', { hasText: 'Track this story' })
+    .first();
+  // Once the pass has been over the page, so that the words are read as they stand after it.
+  await expect(
+    page
+      .locator('.story-register')
+      .locator('[data-pixel-indent], [data-pixel-shift], [data-pixel-hair]')
+      .first(),
+  ).toBeAttached();
+  const lines = await button.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return [...range.getClientRects()].map(({ left, right, top }) => ({ left, right, top }));
+  });
+  const frame = await button.evaluate((node) => {
+    const { left, right } = node.getBoundingClientRect();
+    return (left + right) / 2;
+  });
+  expect(lines.length).toBeGreaterThan(1);
+  for (const [index, { left, right, top }] of lines.entries()) {
+    if (index) expect(top, 'each line is under the last').toBeGreaterThan(lines[index - 1]!.top);
+    expect(Math.abs((left + right) / 2 - frame), 'centered').toBeLessThan(2);
+  }
+  // An indent meets the first line to the rest; with three lines, one may be left between.
+  const whole = lines.filter(({ left }) => Math.abs(left - Math.round(left)) < 0.1);
+  expect(whole.length).toBeGreaterThanOrEqual(lines.length - 1);
+});
+
+/**
  * The first notice of a journey, "Welcome to Capernaum…", was centered half a pixel off, and on a
  * phone it left "begin." alone on its second line.
  */
@@ -318,4 +361,35 @@ test('notices are drawn on whole pixels and wrap evenly', async ({ page, isMobil
   await expect
     .poll(async () => ((await notice.isVisible()) ? offGrid(notice) : 1))
     .toBeLessThan(0.1);
+});
+
+/**
+ * The world's prompt is told several times a second to stay hidden behind an open window. Each
+ * telling was taken for a change, and every line in the window was measured and set again.
+ */
+test('a window at rest has its lines set once and then left alone', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.locator('#overlay .panel')).toBeVisible();
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const reset = () =>
+    page.evaluate(async () => {
+      let count = 0;
+      const watch = new MutationObserver((records) => (count += records.length));
+      watch.observe(document.querySelector('#overlay')!, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-pixel-indent', 'data-pixel-shift'],
+      });
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      watch.disconnect();
+      return count;
+    });
+  // Lines there are to set: without any, nothing would be seen to be set again.
+  await expect(
+    page.locator('#overlay :is([data-pixel-indent],[data-pixel-shift])').first(),
+  ).toBeAttached();
+  await expect.poll(reset, { timeout: 15_000 }).toBe(0);
 });

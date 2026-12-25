@@ -1043,3 +1043,56 @@ test('a landing’s two buttons are lettered alike', async ({ page }) => {
   await expect(page.locator('.gate-actions button')).toHaveCount(2);
   expect(await sizes(page, '.gate-actions button')).toHaveLength(1);
 });
+
+/**
+ * On a phone or a tablet the ordinary speech was as large as the large one: a reader who chose
+ * Large was given not a word of a talk any larger. A neighbor's answers then stood larger than
+ * what they answered.
+ */
+test('the large reading size reaches a talk on every screen, words and answers alike', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 960, height: 600 });
+  const choose = async (size: string) => {
+    await page.locator('.toolbar [data-action="settings"]').click();
+    await page.locator('[data-setting="textSize"]').selectOption(size);
+    await dismiss(page);
+  };
+  const talk = async (within: string, words: string, answers: string) => {
+    const box = page.locator(within);
+    await expect(box).toBeVisible();
+    return [
+      ...(await sizes(page, `${within} h2`)),
+      ...(await sizes(page, `${within} ${words}`)),
+      ...(await sizes(page, `${within} ${answers}`)),
+    ];
+  };
+  await ready(page);
+  await dismiss(page);
+  for (const [size, expected] of [
+    ['standard', '18px'],
+    ['large', '24px'],
+  ] as const) {
+    await choose(size);
+    await visit(page, 'simon');
+    expect(await talk('.dialogue-box', '.dialogue-text', '.dialogue-choices button')).toEqual([
+      expected,
+      expected,
+      expected,
+    ]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dialogue-box')).toHaveCount(0);
+  }
+  const met = readFileSync('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(met)).state);
+  await dismiss(page);
+  await choose('large');
+  await visit(page, 'tamar');
+  const neighbor = await talk('.conversation-context', '.panel-lead', '.context-actions button');
+  expect(new Set(neighbor)).toEqual(new Set(['24px']));
+  // The shortest window keeps the talk's name, words and an answer together at 18px.
+  await page.setViewportSize({ width: 844, height: 390 });
+  const short = await talk('.conversation-context', '.panel-lead', '.context-actions button');
+  expect(new Set(short)).toEqual(new Set(['18px']));
+});

@@ -149,6 +149,34 @@ function setHairs(block: HTMLElement, starts: number[], shift: number): void {
   }
 }
 
+/** Whether a block lays out what stands in it as boxes in a row or a grid, not as running text. */
+const setsBoxes = (block: HTMLElement) => /flex|grid/.test(getComputedStyle(block).display);
+
+/**
+ * Meets the first line of a paragraph to the rest, once they are moved by `shift`. A button sets
+ * its words as one box; a hair among them made two, and "Track this story" came apart in the
+ * middle. An indent adds nothing between them, though it reaches the first line alone. One that
+ * would break the lines elsewhere is turned to the pixel on the other side, or given back.
+ */
+function setIndent(block: HTMLElement, starts: number[], shift: number): void {
+  const had = block.style.textIndent;
+  const more = -2 * offGrid(starts[0]! + shift);
+  if (onGrid(starts[0]! + shift)) return;
+  for (const indent of [more, more - 2 * Math.sign(more)]) {
+    block.style.textIndent = `${(parseFloat(had) || 0) + indent}px`;
+    block.setAttribute(INDENTED, '');
+    const [first, ...rest] = lineStarts(inlineText(block));
+    if (
+      rest.length === starts.length - 1 &&
+      rest.every((at, i) => Math.abs(at - starts[i + 1]!) < ON_GRID) &&
+      onGrid(first! + shift)
+    )
+      return;
+  }
+  block.style.textIndent = had;
+  block.toggleAttribute(INDENTED, !!had);
+}
+
 interface Line {
   block: HTMLElement;
   texts: Text[];
@@ -230,9 +258,11 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
     if (getComputedStyle(block).textAlign !== 'center' || !movable(block)) return [];
     const starts = lineStarts(texts);
     if (starts.length < 2 || starts.every(onGrid)) return [];
-    return [{ block, starts, shift: paragraphShift(starts) }];
+    const boxed = setsBoxes(block);
+    return [{ block, starts, boxed, shift: paragraphShift(boxed ? starts.slice(1) : starts) }];
   });
-  for (const { block, starts, shift } of paragraphs) setHairs(block, starts, shift);
+  for (const { block, starts, boxed, shift } of paragraphs)
+    (boxed ? setIndent : setHairs)(block, starts, shift);
   const centered = new Set(paragraphs.map(({ block }) => block));
   // Taking those indents back can move lines that had reached the grid, as entries in a row do
   // when one before them narrows, and a block of several lines has no indent to take. So every
@@ -266,6 +296,15 @@ function carriesText({ effect }: Animation): boolean {
   return !moved || !!moved.textContent?.trim();
 }
 
+/** Whether anything is other than it was: what is hidden is often told to hide again. */
+export const altered = (
+  records: readonly Pick<MutationRecord, 'type' | 'target' | 'attributeName' | 'oldValue'>[],
+) =>
+  records.some(
+    ({ type, target, attributeName, oldValue }) =>
+      type !== 'attributes' || (target as Element).getAttribute(attributeName!) !== oldValue,
+  );
+
 /**
  * Keeps the given surfaces' lines on the grid as they are drawn, shown, resized and as the
  * face itself arrives. Changes are gathered into one pass a frame.
@@ -298,7 +337,11 @@ export function keepPixelLinesCrisp(surfaces: Element[]): () => void {
       watch();
     });
   };
-  const observer = new MutationObserver(schedule);
+  // The prompt and the route's line are written afresh many times a second, mostly as they
+  // were, and each time every line on the page was measured again.
+  const observer = new MutationObserver((records) => {
+    if (altered(records)) schedule();
+  });
   const watch = () => {
     for (const surface of surfaces)
       observer.observe(surface, {
@@ -306,6 +349,7 @@ export function keepPixelLinesCrisp(surfaces: Element[]): () => void {
         childList: true,
         characterData: true,
         attributes: true,
+        attributeOldValue: true,
         attributeFilter: ['hidden', 'class', 'aria-pressed', 'aria-expanded'],
       });
   };

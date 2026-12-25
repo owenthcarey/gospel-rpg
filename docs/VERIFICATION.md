@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large type reaches every talk, and windows come to rest · 2026-12-25
+
+**Before:** On phones and tablets, choosing the larger reading size changed nothing in a talk: the ordinary speech was already 18 pixels, as large as the large one. In a 320×320 window with large type, a talk changed between two layouts on every frame for as long as it stood open. Behind any open window, every line on the page was measured and set again about eight times a second. In Safari, which leaves a pressed button without the focus, a song not heard yet went under the notice that answered it.
+
+**After:** Large speech, names and answers are 24 pixels wherever the window is at least 341 pixels wide and 541 tall; smaller windows keep 18, so that a talk opens on its speaker’s name with an answer in reach. A window at rest is left alone. What was just pressed stays in sight above its notice, and a reader who has scrolled on is not pulled back. The reason beneath an answer that cannot be given is centered with the answers on a phone too.
+
+**Seen:** Simon’s talk with large type at eight sizes from 320×568 to 1024×768; the journal, map, emotes and settings at seven sizes in both reading sizes, with no line left off its place once the repeated passes were gone; the unheard song pressed in Playwright’s WebKit at 390×844.
+
+**Test:** `type-sizes.spec.ts` “the large reading size reaches a talk on every screen, words and answers alike”, `dialogue-short-window.spec.ts` “a neighbor’s talk comes to rest in the smallest window with large type”, `pixel-grid.spec.ts` “a window at rest has its lines set once and then left alone” and “a button’s words of several lines stay together on whole pixels”, `notice-rest.spec.ts` “a button pressed without taking the focus stays in sight above its notice”, and `crisp-altered.test.ts`.
+
 ## Four transcripts, one way of reading them · 2026-12-25
 
 **Before:** The transcript of the roof ran the game’s narration and the Scripture together with neither named, and its closing note touched the card above. Three of the four had a bare link to their source at the foot, 13 pixels tall under a finger, each in other words. Reasons for a greyed choice spoke of objects, sections and repair methods.
