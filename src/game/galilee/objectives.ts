@@ -1,6 +1,6 @@
 import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
-import { checkArrangement, supplyList } from './arrangement';
+import { checkArrangement, REST_LAYOUTS, supplyList } from './arrangement';
 import { SPRING_HINTS, traceWater } from './channel';
 import { REST_SUPPLIES } from './types';
 export function galileeGoal(s: GameState): StoryGoal | undefined {
@@ -78,8 +78,9 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
     }
     if (r.stage === 'arranging') {
       target = 'rest-' + r.site;
-      if (s.campaign.carrying?.startsWith('rest-'))
-        text = 'Place what you carry at the chosen resting place.';
+      const held = REST_SUPPLIES.find((id) => s.campaign.carrying === `rest-${id}`);
+      if (held && r.site)
+        text = `Place ${supplyList([held])} at ${REST_LAYOUTS[r.site].title.replace(/^The/, 'the')}.`;
       else if (r.placed.length < 3) {
         target = 'rest-supplies';
         const waiting = REST_SUPPLIES.filter((id) => !r.placed.includes(id));

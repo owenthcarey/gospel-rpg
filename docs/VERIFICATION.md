@@ -412,11 +412,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Working windows say only what is so · 2026-12-24
 
-**Before:** The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
+**Before:** With the bread, the jug or a supply in hand, the card said to set “what you carry” down. The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
 
-**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones.
+**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones. A card names the thing in hand and where it goes: “Set the filled jug on the courtyard table.”
 
-**Seen:** The newly chosen open resting place, checked, pictured on a tablet at 1024×768; its words read back there and at 390×844 on both projects.
+**Seen:** The newly chosen open resting place, checked, pictured on a tablet at 1024×768; its words read back there and at 390×844 on both projects. The cards for a filled jug and a reed screen in hand at 320×568 and 1366×768.
 
 **Test:** `galilee.test.ts` and `toolbar-fit.spec.ts`, which fail on the old code.
 

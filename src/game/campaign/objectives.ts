@@ -5,7 +5,7 @@ import { galileeGoal } from '../galilee/objectives';
 import type { GameState } from '../types';
 import { HOME_VISITS, type HomeVisit } from '../connection/types';
 import { nextGateway, placeRegion, WALK_ROUTES } from '../../content/campaign/places';
-import { lifeGoal, withHeldGuidance } from '../life/objectives';
+import { heldItems, lifeGoal, withHeldGuidance } from '../life/objectives';
 import { roadGoal } from '../road/objectives';
 import { listed } from '../sentence';
 export interface StoryGoal {
@@ -135,7 +135,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
         text = 'Fill the jug at the water point.';
         target = 'water-point';
       } else if (c.carrying === 'bread-basket' || c.carrying === 'water-jug') {
-        text = 'Set what you carry on the ' + t.location + ' table.';
+        text = `Set the ${heldItems[c.carrying].name} on the ${t.location} table.`;
         target = t.location + '-table';
       } else if (c.carrying === 'cart-handle') {
         text = 'Return the handle or clear the passage to free your hands.';

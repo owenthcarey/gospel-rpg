@@ -121,8 +121,18 @@ describe('Satchel return and task destinations', () => {
 
   it.each([
     ['v6-carrying-pouch.json', 'sewing-rest', 'ruth', 'Return the pouch to Ruth'],
-    ['v5-carrying-water.json', 'jug-shelf', 'courtyard-table', 'Set what you carry'],
-    ['v8-supply-on-the-road.json', 'rest-supplies', 'rest-shade', 'Place what you carry'],
+    [
+      'v5-carrying-water.json',
+      'jug-shelf',
+      'courtyard-table',
+      'Set the filled jug on the courtyard table.',
+    ],
+    [
+      'v8-supply-on-the-road.json',
+      'rest-supplies',
+      'rest-shade',
+      'Place the folding reed screen at the olive shade.',
+    ],
   ])('keeps two useful destinations for %s', (file, returnPoint, nextStop, text) => {
     const state = transition(fixture(file!), { type: 'track-story', story: 'roof' });
     expect(state.tracking).toBe('roof');

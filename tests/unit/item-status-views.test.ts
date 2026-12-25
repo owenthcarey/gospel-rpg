@@ -34,8 +34,12 @@ const commands = (html: string) =>
 describe('earned supplies stay consistent across reading views', () => {
   it.each([
     ['v6-carrying-pouch.json', 'ruth', 'Return the pouch to Ruth'],
-    ['v5-carrying-water.json', 'courtyard-table', 'Set what you carry'],
-    ['v8-supply-on-the-road.json', 'rest-shade', 'Place what you carry'],
+    ['v5-carrying-water.json', 'courtyard-table', 'Set the filled jug on the courtyard table.'],
+    [
+      'v8-supply-on-the-road.json',
+      'rest-shade',
+      'Place the folding reed screen at the olive shade.',
+    ],
   ])(
     'keeps the carried item’s next stop when tracking another story for %s',
     (file, target, text) => {
@@ -109,8 +113,11 @@ describe('earned supplies stay consistent across reading views', () => {
   );
 
   it.each([
-    ['v5-carrying-water.json', 'In your hands: Filled jug. Set what you carry on the courtyard'],
-    ['v9-afloat-with-supply.json', 'Stowed aboard: Folding reed screen. Place what you carry at'],
+    ['v5-carrying-water.json', 'In your hands: Filled jug. Set the filled jug on the courtyard'],
+    [
+      'v9-afloat-with-supply.json',
+      'Stowed aboard: Folding reed screen. Place the folding reed screen at',
+    ],
   ])('tells the title card what is held and where it goes for %s', (file, words) => {
     expect(recap(fixture(file), true)).toContain(words);
   });

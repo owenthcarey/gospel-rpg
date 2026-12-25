@@ -105,7 +105,7 @@ test('carried supplies keep their own next stop when another story is selected',
   );
   await expect(page.locator('.carried-next-step')).toContainText('Room under the olives');
   await expect(page.locator('.carried-next-step')).toContainText(
-    'Place what you carry at the chosen resting place.',
+    'Place the folding reed screen at the olive shade.',
   );
   await expect(next).toHaveAttribute('data-value', 'rest-shade');
   for (const layout of [
