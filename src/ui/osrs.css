@@ -2603,7 +2603,13 @@
   :root #ui .scene-controls {
     right: 10px;
     width: calc(100vw - 20px);
-    max-height: calc(100dvh - 150px);
+    /* Never less than a window of 420px gives it: a pixel taller, it fell to one line. */
+    max-height: max(calc(100dvh - 150px), min(342px, calc(100dvh - 78px)));
+  }
+  /* A notice stands over the menus, not over the words. */
+  :root #ui.scene-mode > .toast {
+    top: 6px;
+    bottom: auto;
   }
   /* The bar beneath the title already counts the scenes. */
   :root #ui .scene-heading .eyebrow {
@@ -2616,6 +2622,18 @@
   }
   :root #ui .bottom-center .nearby-choices button {
     padding: 4px 8px;
+  }
+}
+@media (min-width: 641px) and (max-width: 700px) and (min-height: 541px) and (max-height: 600px) {
+  /* The leaf rises near the menus here: a notice sits just beneath them, clear of its title. */
+  :root #ui.scene-mode > .toast {
+    top: 68px;
+  }
+}
+@media (max-width: 699px) and (min-height: 421px) and (max-height: 540px) {
+  /* 44% of so short a window was all title and foot, with half a button of the work between. */
+  :root:root:root #ui {
+    --compact-work-height: max(44dvh, min(302px, calc(100dvh - 150px)));
   }
 }
 @media (max-width: 479px) and (max-height: 420px) {
@@ -2634,8 +2652,7 @@
     --compact-work-height: calc(100dvh - 78px);
   }
   /* A notice stands over the menus, not over the words or the work. */
-  :root #ui.working:not(.scene-mode) .toast,
-  :root #ui.scene-mode > .toast {
+  :root #ui.working:not(.scene-mode) .toast {
     top: 6px;
     bottom: auto;
   }
@@ -3824,7 +3841,7 @@
    18px size and the frame's padding tightens, so the narration and scripture keep a reading
    area rather than a single line. Notices centre in the world beside it, as on the desktop
    frame, rather than over the scene's title. */
-@media (max-height: 540px) and (min-width: 560px) {
+@media (max-height: 540px) and (min-width: 480px) {
   :root #ui .scene-heading {
     padding: 8px 14px;
   }
@@ -3880,7 +3897,20 @@
 /* On the smallest phones held wide the scene panel rises to just under the top bar and widens
    so its title keeps one line; the progress bar already counts the scenes, so the small line
    above the title stands aside for the words. */
-@media (max-height: 400px) and (min-width: 560px) {
+@media (max-height: 540px) and (min-width: 480px) and (max-width: 559px) {
+  /* Half of so narrow a window set a scene's title in four lines and left its words none. */
+  :root #ui .scene-controls {
+    width: 60vw;
+  }
+  :root #ui .scene-heading .eyebrow {
+    display: none;
+  }
+  :root #ui.scene-mode > .toast {
+    left: calc((40vw - 12px) / 2);
+    max-width: calc(40vw - 36px);
+  }
+}
+@media (max-height: 400px) and (min-width: 480px) {
   :root #ui .scene-controls {
     width: 60vw;
     /* A 390px-tall phone at large text still keeps a fifth of the height for the world. */

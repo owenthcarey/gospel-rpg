@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Short windows keep room to read · 2026-12-25
+
+**Before:** In windows 421 to 540px tall, a Gospel scene could show one line of its account, and a work panel half a button. A 520×480 window set the scene's title in four lines. A 694×541 window showed 41px of the account.
+
+**After:** Each panel takes at least about the height it has in a slightly shorter window. Windows 480 to 559px wide give a scene three fifths of their width. Notices in scenes stand over the menus, or just beneath them, where the panel now rises.
+
+**Seen:** One scene and two work panels, from 300 to 700px tall at nine or fewer widths, with the ordinary and the large text at seven sizes. At 390×421 the account went from 32 to 95px and the work from 52 to 138px. At 480×320 a scene still shows only 29 to 49px of its account.
+
+**Test:** `scene-landscape.spec.ts` measures both panels in five short windows and checks that the notice is clear of the title.
+
 ## Placed supplies are named by their place · 2026-12-25
 
 **Before:** Beside supplies marked “At the rack” and “Placed here”, one set out at the other resting place read “Placed at: The open resting place”.

@@ -537,6 +537,12 @@
     right: round(calc((100vw - var(--leaf)) / 2), 1px);
   }
 }
+@media (min-width: 641px) and (max-width: 700px) and (min-height: 541px) {
+  /* A short window beside another app keeps the lines a phone's leaf does. */
+  .scene-controls {
+    max-height: max(52dvh, min(405px, calc(100dvh - 150px)));
+  }
+}
 @media (max-width: 640px) {
   :root .quest-card {
     left: 12px;

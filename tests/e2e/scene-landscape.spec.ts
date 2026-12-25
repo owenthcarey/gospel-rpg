@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { dismiss, holdNotices, ready, settled, visit } from '../helpers/connection-browser';
 
 /**
  * Held wide, a phone gave a Gospel scene's reading panel a two-line title, a roomy frame and a
@@ -133,4 +133,52 @@ test('a replay’s four links stand in one row or in pairs', async ({ page, isMo
       )
       .toEqual(rows === 1 ? [4] : [2, 2]);
   }
+});
+
+// A window a pixel taller than the shortest phone's fell to one line of an account, and to half a
+// button of the work, while most of it showed the ground behind.
+test('a short window keeps lines of an account and a button of the work', async ({ page }) => {
+  const open = async (name: string) => {
+    const save = await readFile(`tests/fixtures/saves/${name}.json`, 'utf8');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ready(page, parseSave(JSON.parse(save)).state);
+  };
+  const room = async (width: number, height: number, selector: string, least: number) => {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => page.locator(selector).evaluate((node) => node.clientHeight), {
+        message: `${selector} at ${width}×${height}`,
+        timeout: 15_000,
+      })
+      .toBeGreaterThanOrEqual(least);
+  };
+  await holdNotices(page);
+  await open('v5-interrupted-roof');
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  await expect(page.locator('#toast')).toBeVisible();
+  for (const [width, height, least] of [
+    [390, 421, 80],
+    [520, 480, 100],
+    [694, 541, 120],
+  ] as const) {
+    await room(width, height, '.scene-reading', least);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const notice = document.querySelector('#toast')!.getBoundingClientRect();
+          const title = document.querySelector('.scene-heading h1')!.getBoundingClientRect();
+          return (
+            Math.min(notice.right, title.right) - Math.max(notice.left, title.left) <= 0 ||
+            Math.min(notice.bottom, title.bottom) - Math.max(notice.top, title.top) <= 0
+          );
+        }),
+      )
+      .toBe(true);
+  }
+  await open('v8-channel-prepared');
+  await dismiss(page);
+  await visit(page, 'channel-turn');
+  await expect(page.locator('.work-panel')).toBeVisible();
+  await room(390, 421, '.work-body', 110);
+  await room(600, 480, '.work-body', 110);
 });
