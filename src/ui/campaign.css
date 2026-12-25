@@ -108,6 +108,11 @@
   .campaign-stories {
     grid-template-columns: 1fr;
   }
+  .context-actions button {
+    min-height: 48px;
+  }
+}
+@media (max-width: 640px) {
   .scene-secondary {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -116,9 +121,6 @@
     padding: 9px;
     font-size: 12px;
     white-space: normal;
-  }
-  .context-actions button {
-    min-height: 48px;
   }
 }
 [data-text-size='large'] .panel-body .panel-lead,

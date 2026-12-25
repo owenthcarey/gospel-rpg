@@ -526,8 +526,10 @@
   }
 }
 /* On a tablet held upright the scene stands in the middle over its words, but the leaf was set
-   against the right edge, with all the spare room on its left. */
-@media (min-width: 701px) and (max-width: 900px) and (min-height: 701px) and (orientation: portrait) {
+   against the right edge, with all the spare room on its left. An app sharing an iPad's screen
+   is as little as 641px wide. */
+@media (min-width: 641px) and (max-width: 900px) and (min-height: 701px) and (orientation: portrait),
+  (min-width: 641px) and (max-width: 700px) and (min-height: 541px) {
   .scene-controls {
     --leaf: min(650px, calc(100vw - 32px));
     width: var(--leaf);

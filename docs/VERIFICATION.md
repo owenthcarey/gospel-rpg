@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A scene stands in the middle beside another app · 2026-12-25
+
+**Before:** Between 641 and 700 wide, as when an iPad shows two apps, a Gospel scene’s panel stood up to 34px from the left edge and 16px from the right. Its last link, such as “Return to the house”, had a row to itself, which pushed “Describe this scene” out of sight.
+
+**After:** The panel stands in the middle and its links share one row, as on every wider upright tablet. A replay’s four links do too.
+
+**Seen:** On the dev server with touch, a scene and a replay at both text sizes, at 640×900, 641×900, 694×1024, 700×1000 and 744×1133. The landscape sizes 667×375, 660×540 and 690×600 were measured as well.
+
+**Test:** `tablet-foot.spec.ts` measures the panel and its links at 694×1024, 641×960 and 690×600 as well. It fails on the old code.
+
 ## The story card fills the largest phones evenly · 2026-12-25
 
 **Before:** On phones 430 and 440 wide the story card stopped at 390px, 12px from the left edge and 28 to 38px from the right, while its notices below ran evenly from side to side.

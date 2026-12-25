@@ -80,6 +80,10 @@ test('on an upright tablet a scene’s words stand in the middle, under the scen
     [820, 1180],
     [768, 1024],
     [835, 1194],
+    // Two apps side by side on a tablet, where its links also took a second row.
+    [694, 1024],
+    [641, 960],
+    [690, 600],
   ] as const) {
     await page.setViewportSize({ width, height });
     await expect
@@ -91,6 +95,18 @@ test('on an upright tablet a scene’s words stand in the middle, under the scen
         { message: `${width}×${height}` },
       )
       .toBe(true);
+    await expect
+      .poll(
+        () =>
+          leaf
+            .locator('.scene-secondary button')
+            .evaluateAll(
+              (links) =>
+                new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size,
+            ),
+        { message: `rows of links at ${width}×${height}` },
+      )
+      .toBe(1);
   }
 });
 
