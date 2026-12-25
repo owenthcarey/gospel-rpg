@@ -219,6 +219,21 @@ describe('interleaved actions and useful guidance', () => {
         expect(makeSave(local).state.campaign.carrying).toBe(s.campaign.carrying);
       }
   });
+  it('leaves the pouch’s place for the search to find, and names the clue still to come', () => {
+    let s = action(district(), 'life-thread-accept');
+    const note = () =>
+      contextView('ruth', at(s, 'ruth'))!.body.match(/content-note">([^<]*)</)?.[1];
+    expect(note()).toBe('Look by the water point and in Hannah’s bakehouse, in either order.');
+    // From the first clue on, her own words name what is left, and nothing repeats them.
+    s = action(s, 'life-clue-water');
+    expect(note()).toBeUndefined();
+    expect(contextView('ruth', at(s, 'ruth'))!.body).toContain('Her mending in the bakehouse');
+    s = action(s, 'life-clue-cloth');
+    expect(note()).toBeUndefined();
+    expect(contextView('ruth', at(s, 'ruth'))!.body).toContain('The shore is the place left');
+    s = action(s, 'life-identify');
+    expect(note()).toBe('Bring Ruth’s pouch from its resting place on the shore.');
+  });
   it('sends nobody to put a thing down before a talk, a look or a walk', () => {
     const first = { neighbors: 'amos', table: 'hannah', belonging: 'ruth', rest: 'landing-bench' };
     for (const s of holding())

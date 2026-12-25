@@ -95,24 +95,28 @@ export function galileeContext(
     p = s.galilee.spring,
     r = s.galilee.shelter;
   const actions = galileeOffered(s, id);
-  // A reason that holds back several answers alike is said once, under them all, rather
-  // than under each in turn.
-  const blockers = actions.map((a) => galileeBlocker(s, a));
-  const shared = (blocker: string | undefined) =>
-    !!blocker && blockers.filter((other) => other === blocker).length > 1;
   const held = heldReturn(s);
   const rotation =
     id.startsWith('channel-') && CHANNEL_IDS.includes(id.slice(8) as ChannelId)
       ? (id.slice(8) as ChannelId)
       : null;
-  const turning = rotation && turnBlocker(s, id);
   // Empty hands are asked for only where something here takes them.
   const wantsHands =
     actions.some((a) => a.freeHands) ||
     (!!rotation && p.stage === 'working' && p.cleared.length === 2);
+  const aside = held && held.target !== id && wantsHands;
+  // Where the held thing goes is said above the work, so the work says only that it waits.
+  const reason = (blocker: string | undefined) =>
+    aside && blocker === held.text ? 'Your hands are full.' : blocker;
+  const turning = rotation && reason(turnBlocker(s, id));
+  // A reason that holds back several answers alike is said once, under them all, rather
+  // than under each in turn.
+  const blockers = actions.map((a) => reason(galileeBlocker(s, a)));
+  const shared = (blocker: string | undefined) =>
+    !!blocker && blockers.filter((other) => other === blocker).length > 1;
   return {
     title: place.name,
-    body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${held && held.target !== id && wantsHands ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
+    body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${aside ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
       .map((a, i) => {
         const blocker = blockers[i];
         return `<div>${button(a.label, 'galilee-action', a.id, !!blocker)}${blocker && !shared(blocker) ? `<p class="action-blocker">${esc(blocker)}</p>` : ''}</div>`;

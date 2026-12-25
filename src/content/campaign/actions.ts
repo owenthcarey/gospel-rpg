@@ -140,7 +140,7 @@ export const worldActions: readonly WorldAction[] = [
     available: (s) =>
       s.campaign.walk.stage === 'invited' &&
       (s.campaign.walk.route === 'outer' || s.campaign.walk.gateOpen),
-    requirement: 'Choose a route; clear the cart if taking the passage.',
+    requirement: 'Move the handcart out of the passage first.',
     done: (s) => ['walking', 'arrived', 'complete'].includes(s.campaign.walk.stage),
   },
   {
@@ -188,7 +188,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'bread-shelf',
     verb: 'Carry',
     label: 'Carry the bread basket',
-    notice: 'Carry the bread to your chosen table.',
+    notice: 'Bread in hand · Take it to your chosen table.',
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('bread') && freeHands(s),
     requirement: 'Choose a table with Hannah first.',
@@ -199,7 +199,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'jug-shelf',
     verb: 'Carry',
     label: 'Carry the empty jug',
-    notice: 'Fill the jug at the water point in the lanes.',
+    notice: 'Jug in hand · Fill it at the water point in the lanes.',
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('water') && freeHands(s),
     requirement: 'Choose a table with Hannah first.',
@@ -212,7 +212,7 @@ export const worldActions: readonly WorldAction[] = [
     label: 'Fill the jug with water',
     notice: 'Jug filled · Take it to your chosen table.',
     available: (s) => s.campaign.carrying === 'empty-jug',
-    requirement: 'Carry the empty jug from the bakehouse shelf.',
+    requirement: 'Bring the empty jug from the bakehouse shelf.',
     done: tableDone,
   },
   ...(['courtyard', 'bakehouse'] as const).flatMap((location) =>
@@ -230,8 +230,11 @@ export const worldActions: readonly WorldAction[] = [
         tableAt(s, location) &&
         s.campaign.carrying === (item === 'bread' ? 'bread-basket' : 'water-jug') &&
         !s.campaign.table.delivered.includes(item),
-      requirement: 'Bring ' + item + ' to the table you chose with Hannah.',
-      done: tableDone,
+      requirement:
+        item === 'bread'
+          ? 'Bring the bread from its shelf in the bakehouse.'
+          : 'Fill the jug at the water point and bring it here.',
+      done: (s: GameState) => tableDone(s) || s.campaign.table.delivered.includes(item),
     })),
   ),
   {
@@ -333,6 +336,13 @@ export function actionRequirement(action: WorldAction, s: GameState): string {
   const placing = /^place-(bread|water)-/.exec(action.id);
   if (placing && !s.campaign.table.location)
     return `Choose a table with Hannah in her bakehouse first, then bring ${placing[1]} to it.`;
+  if (placing && !s.campaign.table.delivered.length)
+    return 'Bring bread and water here, in either order.';
+  // With the loose pieces stacked, only the material is still to come.
+  if (/^life-fit-/.test(action.id) && s.life.bench.stage === 'working' && s.life.bench.cleared)
+    return s.life.bench.method === 'lashing'
+      ? 'Bring the spare cord from its basket beside the landing.'
+      : 'Bring Hannah’s spare wooden brace from the bakehouse.';
   const taking = { 'take-bread': 'bread', 'take-jug': 'water' }[action.id];
   if (taking && s.campaign.table.delivered.some((item) => item === taking))
     return `The ${taking} is already on the table you chose.`;
@@ -347,6 +357,9 @@ export function actionRequirement(action: WorldAction, s: GameState): string {
   // The pouch's clues belong to a search that begins with Ruth.
   if (action.id === 'life-identify' && s.life.thread.stage === 'not-started')
     return 'First speak with Ruth about her missing sewing pouch.';
+  // Nor is the pouch known to lie on the shore while its clues are still to be found.
+  if (action.id === 'life-return-pouch' && s.life.thread.stage === 'searching')
+    return 'Look by the water point and in Hannah’s bakehouse, in either order.';
   return action.requirement;
 }
 export function actionBlocker(action: WorldAction, s: GameState): string | undefined {

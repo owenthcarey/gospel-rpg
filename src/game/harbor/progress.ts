@@ -1,5 +1,6 @@
 import type { GameState } from '../types';
 import { distance } from '../pathfinding';
+import { heldReturn } from '../life/objectives';
 import { harborPlace } from '../../content/harbor/places';
 import { traceHarbor } from './arrangement';
 import {
@@ -55,7 +56,7 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
       : 'Test a clear passage before choosing a memory.';
   if (h.notes.length !== 2) return 'Inspect the water marks and the western passage first.';
   if (s.campaign.carrying || s.episode.carrying)
-    return 'Put down what you carry before working with both hands.';
+    return heldReturn(s)?.text ?? 'Put down what you carry before working with both hands.';
   if (id === 'clear' && h.cleared) return 'The rope is already coiled.';
   if (id.startsWith('plank-') && h.plank === id.slice(6)) return 'The plank is already here.';
   if (id === 'test' && h.tested)

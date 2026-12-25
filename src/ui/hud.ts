@@ -139,7 +139,7 @@ export function noticeTime(message: string): number {
 export function toastKind(message: string): ToastKind {
   const text = message.toLowerCase();
   if (
-    /could not|couldn|unavailable|failed|went wrong|try again|not be saved|cannot|can’t|can't/.test(
+    /could not|couldn|unavailable|failed|went wrong|try again|not be saved|cannot|can’t|can't|out of reach|no clear path|no longer available|^move closer/.test(
       text,
     )
   )
@@ -151,8 +151,10 @@ export function toastKind(message: string): ToastKind {
     )
   )
     return 'memory';
+  // A thing taken up, filled, set down or put back, whichever it is. Eliab's plank and cargo are
+  // moved about his landing and never carried.
   if (
-    /^(?:fill the jug|jug filled|bread placed|water placed|handle in hand|the jug is back|the handle is back)\b/.test(
+    /^(?:\w+ (?:in hand|filled|placed) ·|the (?!plank|cargo)[\w ]+ is back (?:on|in) |you set the )/.test(
       text,
     )
   )

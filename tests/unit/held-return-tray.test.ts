@@ -28,15 +28,25 @@ describe('nearby return guidance for an actually held object', () => {
     const view = nearbyActions(s);
     expect(commands(view)).toContainEqual({ id: 'galilee:spring-return', disabled: false });
     expect(view).not.toContain('galilee:spring-borrow');
-    expect(view).not.toContain('Your hands are occupied');
     expect(s).toEqual(before);
 
-    // The full inspection and authoritative action contract retain the explanation.
-    expect(practicalActions(s).find((a) => a.id === 'galilee:spring-borrow')?.blocker).toContain(
-      'Your hands are occupied',
-    );
-    expect(galileeContext('spring-tools', s)!.body).toContain('data-value="spring-borrow"');
+    // Nor does the rack's own window offer to lend what is already in hand.
+    expect(practicalActions(s).some((a) => a.id === 'galilee:spring-borrow')).toBe(false);
+    expect(galileeContext('spring-tools', s)!.body).not.toContain('data-value="spring-borrow"');
+    expect(galileeContext('spring-tools', s)!.body).toContain('data-value="spring-return"');
     expect(transition(s, { type: 'galilee-action', id: 'spring-borrow' })).toBe(s);
+  });
+
+  it('says where a held thing goes once, above the work it holds back', () => {
+    const s = inspectedSpring();
+    s.campaign.carrying = 'sewing-pouch';
+    const { body } = galileeContext('spring-tools', at(s, 'spring-tools'))!;
+    expect(body.match(/To free your hands/g)).toHaveLength(1);
+    expect(body).toContain('Your hands are full.');
+    // The tray has no such notice over it, and gives the place itself.
+    expect(nearbyActions(at(s, 'spring-tools'))).toContain(
+      'To free your hands, return Ruth’s sewing pouch',
+    );
   });
 
   it('restores Borrow when the scoop is returned before the unfinished work is done', () => {
@@ -76,9 +86,14 @@ describe('nearby return guidance for an actually held object', () => {
       expect(view).not.toContain('galilee:shelter-take-' + supply);
       for (const other of ['mat', 'water', 'screen'].filter((id) => id !== supply)) {
         expect(visible).toContainEqual({ id: 'galilee:shelter-take-' + other, disabled: true });
-        expect(view).toContain('id="block-galilee:shelter-take-' + other + '"');
+        // Each still points at the reason, which the two of them share.
+        const reason = view.match(
+          new RegExp(`data-value="galilee:shelter-take-${other}"[^>]*aria-describedby="([^"]+)"`),
+        )![1];
+        expect(view).toContain(`<p id="${reason}">`);
       }
       expect(visible).toHaveLength(3);
+      expect(view.match(/<p id="block-/g)).toHaveLength(1);
       expect(view).not.toContain('More actions');
       expect(s).toEqual(before);
       const returned = galileeAction(s, 'shelter-return-' + supply);

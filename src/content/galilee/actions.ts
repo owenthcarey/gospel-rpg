@@ -1,6 +1,8 @@
 import type { GameState } from '../../game/types';
 import type { ActionMotion } from '../campaign/actions';
 import { distance } from '../../game/pathfinding';
+import { heldReturn } from '../../game/life/objectives';
+import { sentenceStart } from '../../game/sentence';
 import { localGalileePlaces } from './places';
 import { checkArrangement } from '../../game/galilee/arrangement';
 import { traceWater } from '../../game/galilee/channel';
@@ -211,7 +213,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-' + site,
       label: 'Check the resting place',
       requirement: 'Choose this site and leave your hands free to check the seat and approach.',
-      notice: 'Inspect the arrangement and its approach.',
+      notice: 'You look over the arrangement and the way in to it.',
       motion: 'Use',
       freeHands: true,
       available: (s) => atSite(s, site),
@@ -228,7 +230,7 @@ export const galileeActions: readonly GalileeAction[] = [
       label: `Carry the ${supply}`,
       requirement:
         'Choose a resting site, leave your hands free and take a supply not already placed.',
-      notice: `Carry the ${supply} to your chosen resting place.`,
+      notice: `${sentenceStart(supply)} in hand · Take it to your chosen resting place.`,
       motion: 'PickUp',
       freeHands: true,
       available: (s) => arranging(s) && !s.galilee.shelter.placed.includes(supply),
@@ -272,7 +274,8 @@ export function galileeOffered(s: GameState, target?: string): GalileeAction[] {
     (a) =>
       (target === undefined || a.target === target) &&
       (a.visible?.(s) ?? a.available(s)) &&
-      a.id !== 'shelter-take-' + carried,
+      a.id !== 'shelter-take-' + carried &&
+      !(a.id === 'spring-borrow' && s.campaign.carrying === 'channel-scoop'),
   );
 }
 export function galileeInReach(s: GameState, target: string): boolean {
@@ -283,7 +286,7 @@ export function galileeBlocker(s: GameState, action: GalileeAction): string | un
   if (action.freeHands && s.campaign.carrying)
     return s.campaign.carrying.startsWith('rest-')
       ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`
-      : 'Your hands are occupied. Open the satchel to see where what you carry belongs.';
+      : heldReturn(s)!.text;
   if (!action.available(s)) return action.requirement;
   if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
 }
@@ -294,8 +297,7 @@ export function turnBlocker(s: GameState, target: string): string | undefined {
   if (cleared.length < 2) return 'Clear the inlet stones and the entry silt first.';
   if (s.campaign.carrying === 'channel-scoop')
     return 'Return the scoop to its rack first: turning takes both hands.';
-  if (s.campaign.carrying)
-    return 'Your hands are occupied. Open the satchel to see where what you carry belongs.';
+  if (s.campaign.carrying) return heldReturn(s)!.text;
   if (!galileeInReach(s, target)) return 'Approach this section to turn it.';
 }
 export function canTurnChannel(s: GameState, target: string): boolean {

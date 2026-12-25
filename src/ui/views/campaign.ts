@@ -137,7 +137,9 @@ export function contextView(id: string, s: GameState): { title: string; body: st
     ['fitted', 'complete'].includes(s.life.bench.stage);
   // The material of the method not chosen is not needed, and the table not chosen stays as it
   // is: each window says so and asks nothing.
+  // Nor is Ruth's own reminder of the clue still to find repeated under it.
   const setAside =
+    (id === 'ruth' && s.life.thread.stage === 'searching' && !!s.life.thread.clues.length) ||
     (id === 'cord-basket' && s.life.bench.method === 'brace') ||
     (id === 'brace-shelf' && s.life.bench.method === 'lashing') ||
     ((id === 'courtyard-table' || id === 'bakehouse-table') &&

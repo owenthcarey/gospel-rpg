@@ -2,6 +2,18 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## A thing picked up is told as one
+
+**Before:** Taking Hannah’s bread showed the satchel on the notice and flashed the satchel’s tab. Taking Ruth’s pouch, the bench’s cord or brace, the scoop or any of Leah’s supplies showed a scroll or a map pin, and no tab flashed. The bread, the empty jug and Leah’s supplies were told as orders ("Carry the mat to your chosen resting place"). A path out of reach carried the map pin, as an arrival does. With full hands at Eliab’s landing the card gave a hint for the work, and the window said only to put the thing down. Within reach, three greyed choices gave the same reason three times. As soon as Ruth said her pouch was lost, her window asked for "the identified pouch from the shore".
+
+**After:** Anything taken up, set down or put back carries the satchel and flashes its tab, and each pick-up reads "Mat in hand · Take it to your chosen resting place." A refused path carries the warning sign. At the landing, the card and the window name where the held thing goes. Choices that wait for the same thing say so once, beneath the last of them. Ruth’s window names the clues still to look at, and the shore only once they are found.
+
+The neighbors’ and Galilee’s stories were then played in random orders by a script, and every window read at every step. That found the bench asking for its loose pieces to be cleared after they were, the chosen table asking for bread it already had, the scoop’s rack lending a scoop already in hand, and the spring sending full hands to the satchel to learn where a thing belongs. Each now names only what is still to do.
+
+**Seen:** Eliab’s landing was played with Ruth’s pouch in hand at 1366×768 and 390×844: the pouch was set back and taken up again, each with the satchel on its notice.
+
+**Test:** `interface-hud.test.ts`, `pickup-notices.test.ts`, `held-return-tray.test.ts`, `life.test.ts`, `neighbor-progress.test.ts` and `harbor.test.ts`.
+
 ## Unfinished stories as a row of buttons · 2026-12-05
 
 The journey recap listed each unfinished story as a stone button inside a bulleted list, so a stray bullet sat beside each button and the buttons stood 19px in from their heading. The list is now a wrapping row of buttons with no markers, level with “Unfinished stories”. An end-to-end check on the v6-living-capernaum fixture measures the marker and the alignment.

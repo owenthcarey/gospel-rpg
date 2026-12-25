@@ -29,7 +29,9 @@ import { examinations } from '../../src/content/examine';
 import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
 import { logoMark } from '../../src/ui/logo';
-import { worldAction } from '../../src/content/campaign/actions';
+import { worldAction, worldActions } from '../../src/content/campaign/actions';
+import { galileeActions } from '../../src/content/galilee/actions';
+import { lifeActions } from '../../src/content/life/actions';
 
 const label = (over: Partial<LabelState> = {}): LabelState => ({
   kind: 'person',
@@ -150,6 +152,27 @@ describe('journal ribbons', () => {
       expect(action, id).toBeDefined();
       expect(toastKind(action!.notice), id).toBe('item');
     }
+  });
+  it('marks a way that cannot be walked as it marks any other refusal', () => {
+    for (const text of [
+      'There is no clear path to it.',
+      'That path is out of reach. Try the village paths.',
+      'That route is out of reach. Try the open water or choose a landing on the map.',
+      'Move closer to a person or place to interact, or choose a destination in the map.',
+      'This action is no longer available.',
+    ])
+      expect(toastKind(text), text).toBe('warning');
+  });
+  it('knows anything taken up, set down or put back for an item, whichever story it belongs to', () => {
+    const handled = [...worldActions, ...galileeActions, ...lifeActions].filter(
+      ({ motion, id }) => motion === 'PickUp' || motion === 'PutDown' || /-(take|return)-/.test(id),
+    );
+    expect(handled.length).toBeGreaterThan(20);
+    for (const a of handled) expect(toastKind(a.notice), a.id).toBe('item');
+    expect(toastKind('The plank is back on its rack.')).not.toBe('item');
+    // Work that leaves nothing in the hands stays with its story.
+    for (const id of ['life-clear-bench', 'open-passage', 'walk-accept'])
+      expect(toastKind(worldAction(id)!.notice), id).toBe('story');
   });
   it('keeps warnings, saves and memories ahead of an item result', () => {
     const notice = worldAction('fill-jug')!.notice;

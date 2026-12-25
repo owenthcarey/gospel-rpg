@@ -20,6 +20,26 @@ import { campaignGoal } from '../../src/game/campaign/objectives';
 import { parseHarbor } from '../../src/persistence/harbor';
 
 describe('working landing', () => {
+  it('sends full hands to put a thing down once the work itself is next, and says where', () => {
+    const file = new URL('../fixtures/saves/v6-carrying-pouch.json', import.meta.url);
+    const saved = parseSave(JSON.parse(readFileSync(file, 'utf8'))).state;
+    const goal = (notes: ('passage' | 'water')[]) =>
+      campaignGoal({
+        ...saved,
+        tracking: 'harbor',
+        harbor: { ...newHarbor(), stage: 'working', notes },
+      })!.text;
+    expect(goal(['passage'])).toContain('Study the marks');
+    const where = 'To free your hands, return Ruth’s sewing pouch to its resting place';
+    expect(goal(['passage', 'water'])).toContain(where);
+    const s = structuredClone(saved);
+    s.harbor = { ...newHarbor(), stage: 'working', notes: ['passage', 'water'] };
+    s.position = {
+      x: harborPlace('harbor-entrance', s.harbor)!.x,
+      z: harborPlace('harbor-entrance', s.harbor)!.z,
+    };
+    expect(harborBlocker(s, 'clear')).toContain(where);
+  });
   it('solves every combination from actual connectivity, with two equal routes', () => {
     for (const plank of ['rack', 'north', 'south'] as const)
       for (const turn of [0, 1] as const)

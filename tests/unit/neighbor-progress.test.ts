@@ -176,7 +176,7 @@ describe('The note beneath a conversation with nothing left to choose', () => {
     s.campaign.table = { stage: 'complete', location: 'courtyard', delivered: ['bread', 'water'] };
     for (const id of ['thread-clue', 'cloth-clue', 'sewing-rest', 'bread-shelf', 'jug-shelf'])
       expect(note(id, s), id).toBeUndefined();
-    expect(note('water-point', s) ?? '').not.toContain('Carry the empty jug');
+    expect(note('water-point', s) ?? '').not.toContain('empty jug');
     expect(note('bakehouse-table', s)).toBeUndefined();
   });
 
@@ -202,12 +202,33 @@ describe('The note beneath a conversation with nothing left to choose', () => {
     );
     expect(note('sewing-rest', s)).toBe('First speak with Ruth about her missing sewing pouch.');
     s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: [] };
-    expect(note('water-point', s)).toBe('Carry the empty jug from the bakehouse shelf.');
+    expect(note('water-point', s)).toBe('Bring the empty jug from the bakehouse shelf.');
     s.campaign.carrying = 'water-jug';
     expect(note('water-point', s)).toBe('Your jug is full. Take it to your chosen table.');
     s.campaign.carrying = null;
     s.campaign.table.delivered = ['water'];
     expect(note('water-point', s)).toBe('The water is already on the table you chose.');
+  });
+
+  it('asks at the chosen table only for what is not on it yet', () => {
+    const s = district();
+    s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: [] };
+    expect(note('courtyard-table', s)).toBe('Bring bread and water here, in either order.');
+    s.campaign.table.delivered = ['bread'];
+    expect(note('courtyard-table', s)).toBe('Fill the jug at the water point and bring it here.');
+    s.campaign.table.delivered = ['water'];
+    expect(note('courtyard-table', s)).toBe('Bring the bread from its shelf in the bakehouse.');
+  });
+
+  it('asks at the bench only for the material once the loose pieces are stacked', () => {
+    const s = district();
+    s.life.bench = { ...s.life.bench, stage: 'working', method: 'lashing', cleared: false };
+    expect(contextView('landing-bench', s)!.body).toContain('Clear the loose pieces or fetch');
+    s.life.bench.cleared = true;
+    const { body } = contextView('landing-bench', s)!;
+    expect(body).toContain('stacked safely');
+    expect(body).not.toContain('Clear the loose pieces');
+    expect(body).toContain('Bring the spare cord from its basket beside the landing.');
   });
 
   it('gives every place kept for its note something of its own to see', () => {

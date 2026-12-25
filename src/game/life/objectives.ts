@@ -109,7 +109,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text =
         s.campaign.carrying === 'sewing-pouch'
           ? 'Return the pouch to Ruth in the courtyard.'
-          : 'Carry the identified pouch from its resting place on the shore.';
+          : 'Bring Ruth’s pouch from its resting place on the shore.';
     }
     if (thread.stage === 'returned')
       text =
@@ -186,6 +186,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
  * traveler is not sent across the country to put a thing down before a conversation.
  */
 const NEEDS_HANDS: Partial<Record<StoryTrack, (s: GameState) => boolean>> = {
+  harbor: ({ harbor }) => harbor.stage === 'working' && harbor.notes.length === 2,
   neighbors: ({ campaign: { walk } }) =>
     walk.stage === 'invited' && walk.route === 'passage' && !walk.gateOpen,
   table: ({ campaign: { table } }) =>
