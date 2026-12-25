@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { transition } from '../../src/game/quest';
-import { newGame } from '../../src/game/types';
+import { newGame, type GameState } from '../../src/game/types';
 import {
   CHANNEL_IDS,
   newGalilee,
@@ -19,6 +19,8 @@ import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layo
 import { galileeAcknowledgement } from '../../src/content/galilee/conversations';
 import { galileeContext } from '../../src/ui/views/galilee';
 import { practicalActions } from '../../src/content/practical';
+import { workTarget } from '../../src/content/exploration/work';
+import { toastKind } from '../../src/ui/hud';
 import { makeSave, parseSave, parseSettings } from '../../src/persistence/schema';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { approachPath, clearancePosition } from '../../src/game/navigation';
@@ -350,10 +352,13 @@ describe('Room under the olives card', () => {
     expect(card(['mat'])).toBe(
       'Carry the remaining supplies from the farm rack: the resting water jar and the folding reed screen.',
     );
-    expect(card([])).toContain(
-      ': the woven mat, the resting water jar and the folding reed screen.',
+    // Nothing brought yet leaves none “remaining”, and a single screen is not “supplies”.
+    expect(card([])).toBe(
+      'Carry the supplies from the farm rack: the woven mat, the resting water jar and the folding reed screen.',
     );
-    expect(card(['mat', 'water'])).toMatch(/: the folding reed screen\.$/);
+    expect(card(['mat', 'water'])).toBe(
+      'Carry the last of the supplies from the farm rack: the folding reed screen.',
+    );
     // The resting place's own check named them the same way: “Still needed here: water, screen.”
     expect(checkArrangement({ ...state.galilee.shelter, placed: ['mat'] }).message).toBe(
       'Still needed here: the resting water jar and the folding reed screen. Supplies wait on the farm rack.',
@@ -381,4 +386,35 @@ it('at the supply rack, offers the screen only back, and says its reason once', 
   expect(panel).toContain('shelter-return-screen');
   expect(panel.match(/You are carrying the screen\./g)).toHaveLength(1);
   expect(practicalActions(s).map((a) => a.id)).not.toContain('galilee:shelter-take-screen');
+});
+
+describe('the resting place’s window', () => {
+  const at = (s: GameState, id: string) => workTarget(s, id)!.status;
+  it('gives a screen no direction until one stands there', () => {
+    let s = chosenShelter(roadStart(), 'breeze');
+    expect(at(s, 'rest-breeze')).toBe(checkArrangement(s.galilee.shelter).message);
+    s = galileeAction(galileeAction(s, 'shelter-take-screen'), 'shelter-place-breeze-screen');
+    expect(at(s, 'rest-breeze')).toMatch(/^Screen: \w+\. Still needed here: /);
+  });
+  it('says at the rack what the rack still holds', () => {
+    let s = chosenShelter(roadStart(), 'breeze');
+    expect(at(s, 'rest-supplies')).toBe(
+      'A mat, water and a folding screen, ready for a resting place.',
+    );
+    s = galileeAction(galileeAction(s, 'shelter-take-mat'), 'shelter-place-breeze-mat');
+    expect(at(s, 'rest-supplies')).toContain('It still holds the resting water jar and');
+  });
+  it('speaks of a tested arrangement only once there is one', () => {
+    let s = galileeAction(roadStart(), 'spring-start');
+    for (const id of ['spring-source', 'spring-basins', 'spring-tools'])
+      expect(at(s, id), id).not.toContain('arrangement');
+    expect(at(s, 'spring-tools')).toBe('A wooden scoop lies on a low rack beside the channel.');
+    s = preparedSpring();
+    expect(at(s, 'spring-source')).toBe('Water has not been tested in this arrangement.');
+    expect(at(s, 'spring-tools')).toBe('A wooden scoop lies on a low rack beside the channel.');
+  });
+  it('does not call what is missing an item', () => {
+    const missing = checkArrangement(chosenShelter().galilee.shelter).message;
+    expect(toastKind(missing)).toBe('place');
+  });
 });

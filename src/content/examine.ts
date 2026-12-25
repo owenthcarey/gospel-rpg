@@ -145,6 +145,14 @@ export function examineText(place: Interactable, state?: GameState): string {
   ) {
     observation =
       'A mat, a jar of water and a reed screen, set out where travelers can rest a while.';
+  } else if (
+    state?.galilee.shelter.placed.length &&
+    place.id === 'rest-' + state.galilee.shelter.site
+  ) {
+    // What has been set out so far lies there to be seen.
+    const placed = REST_SUPPLIES.filter((id) => state.galilee.shelter.placed.includes(id));
+    const list = supplyList(placed);
+    observation += ` ${list[0]!.toUpperCase()}${list.slice(1)} ${placed.length > 1 ? 'are' : 'is'} set out here.`;
   } else if (place.id === 'tamar' && state?.road.trail.stage === 'complete') {
     observation = 'A traveler who has found again the place she once rested along this road.';
   } else if (place.id === 'neri' && state?.road.company.stage === 'complete') {
@@ -162,6 +170,14 @@ export function examineText(place: Interactable, state?: GameState): string {
     observation = ['fitted', 'complete'].includes(state.life.bench.stage)
       ? 'A low wooden bench beside the landing, steady on its mended support.'
       : 'A low wooden bench beside the landing. It rocks on a loose support.';
+  } else if (
+    place.id === 'harbor-entrance' &&
+    (state?.harbor.cargo.nets || state?.harbor.cargo.jars)
+  ) {
+    observation =
+      state.harbor.cargo.nets && state.harbor.cargo.jars
+        ? 'A small working landing, its cargo stowed clear of the crossing.'
+        : 'A small working landing, with some of its cargo stowed out of the way.';
   } else if (place.id === 'harbor-nets' && state?.harbor.cargo.nets) {
     observation = 'Fishing gear stowed in its bay, clear of the northern approach.';
   } else if (place.id === 'harbor-jars' && state?.harbor.cargo.jars) {

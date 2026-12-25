@@ -317,7 +317,7 @@
   font-size: 12px;
   padding: 8px;
 }
-.work-footer span {
+.work-footer > span {
   display: block;
   width: 100%;
   font-size: 12px;
@@ -436,7 +436,7 @@ html[data-text-size='large'] .work-header h2 {
     padding: 8px 14px;
     gap: 5px;
   }
-  .work-footer span {
+  .work-footer > span {
     display: none;
   }
   .working .toast {
@@ -472,7 +472,7 @@ html[data-text-size='large'] .work-header h2 {
   .work-footer {
     padding: 8px 12px;
   }
-  .work-footer span {
+  .work-footer > span {
     display: none;
   }
   .working .topbar {

@@ -35,8 +35,8 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
         if (s.campaign.carrying === 'channel-scoop') {
           target = p.cleared.includes('inlet') ? 'channel-entry' : 'spring-source';
           text = p.cleared.length
-            ? `Use the scoop to clear the ${p.cleared.includes('inlet') ? 'entry' : 'inlet'} silt.`
-            : 'Use the scoop to clear the inlet and entry silt in either order.';
+            ? `Use the scoop to clear the ${p.cleared.includes('inlet') ? 'entry silt' : 'inlet stones'}.`
+            : 'Use the scoop to clear the inlet stones and the entry silt in either order.';
         } else {
           target = 'spring-tools';
           text = 'Borrow the scoop from its rack south of the channel.';
@@ -82,10 +82,9 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
         text = 'Place what you carry at the chosen resting place.';
       else if (r.placed.length < 3) {
         target = 'rest-supplies';
-        text =
-          'Carry the remaining supplies from the farm rack: ' +
-          supplyList(REST_SUPPLIES.filter((id) => !r.placed.includes(id))) +
-          '.';
+        const waiting = REST_SUPPLIES.filter((id) => !r.placed.includes(id));
+        const which = ['supplies', 'remaining supplies', 'last of the supplies'][r.placed.length];
+        text = `Carry the ${which} from the farm rack: ${supplyList(waiting)}.`;
       } else
         text = checkArrangement(r).ready
           ? 'Check the resting place and its clear approach.'

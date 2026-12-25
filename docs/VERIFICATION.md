@@ -2,28 +2,6 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
-## The keyboard starts on the work itself
-
-**Before:** Earlier the same day, places began to open with the keyboard on their first answer. The windows for longer work were missed: the spring, Leah’s resting places and Eliab’s landing still opened on Close, so Enter shut them. When laying the plank carried it out of reach, its window closed and the keyboard was left on nothing, or on “Move the net cargo into storage”, which a second Enter would have done.
-
-**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there.
-
-**Seen:** The spring as far as turning its sections, and Eliab’s landing as far as laying the plank, by keyboard alone at 1366×768.
-
-**Test:** `reading-focus.spec.ts` on both projects; its three new tests cover the spring, the plank and a held key.
-
-## A thing picked up is told as one
-
-**Before:** Taking Hannah’s bread showed the satchel on the notice and flashed the satchel’s tab. Taking Ruth’s pouch, the bench’s cord or brace, the scoop or any of Leah’s supplies showed a scroll or a map pin, and no tab flashed. The bread, the empty jug and Leah’s supplies were told as orders ("Carry the mat to your chosen resting place"). A path out of reach carried the map pin, as an arrival does. With full hands at Eliab’s landing the card gave a hint for the work, and the window said only to put the thing down. Within reach, three greyed choices gave the same reason three times. As soon as Ruth said her pouch was lost, her window asked for "the identified pouch from the shore".
-
-**After:** Anything taken up, set down or put back carries the satchel and flashes its tab, and each pick-up reads "Mat in hand · Take it to your chosen resting place." A refused path carries the warning sign. At the landing, the card and the window name where the held thing goes. Choices that wait for the same thing say so once, beneath the last of them. Ruth’s window names the clues still to look at, and the shore only once they are found.
-
-The neighbors’ and Galilee’s stories were then played in random orders by a script, and every window read at every step. That found the bench asking for its loose pieces to be cleared after they were, the chosen table asking for bread it already had, the scoop’s rack lending a scoop already in hand, and the spring sending full hands to the satchel to learn where a thing belongs. Each now names only what is still to do.
-
-**Seen:** Eliab’s landing was played with Ruth’s pouch in hand at 1366×768 and 390×844: the pouch was set back and taken up again, each with the satchel on its notice.
-
-**Test:** `interface-hud.test.ts`, `pickup-notices.test.ts`, `held-return-tray.test.ts`, `life.test.ts`, `neighbor-progress.test.ts` and `harbor.test.ts`.
-
 ## Unfinished stories as a row of buttons · 2026-12-05
 
 The journey recap listed each unfinished story as a stone button inside a bulleted list, so a stray bullet sat beside each button and the buttons stood 19px in from their heading. The list is now a wrapping row of buttons with no markers, level with “Unfinished stories”. An end-to-end check on the v6-living-capernaum fixture measures the marker and the alignment.
@@ -431,6 +409,48 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 ## Save slots name Chapter I · 2026-12-14
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
+
+## Working windows say only what is so · 2026-12-24
+
+**Before:** The window of a newly chosen resting place read “Screen: south.” with no screen there, and because of it a check printed “Still needed here…” twice. The same words as a notice wore the satchel’s icon and flashed the satchel, though nothing had been picked up. The rack was described as holding a mat, water and a screen whatever had been taken. On a tablet every working window said to “press Escape”. At the spring, “Water has not been tested in this arrangement” met the first visit, before the channel was clear, and stood at the scoop’s rack; the card asked for “the inlet silt” where stones lie.
+
+**After:** A screen’s direction is given once a screen is placed, and the check is read once. Its notice wears a place’s icon. The rack says what it still holds. Escape is named only where the pointer is a mouse. The spring’s source, basins and rack describe themselves until the channel is clear, and the card asks for the inlet stones.
+
+**Seen:** The newly chosen open resting place, checked, pictured on a tablet at 1024×768; its words read back there and at 390×844 on both projects.
+
+**Test:** `galilee.test.ts` and `toolbar-fit.spec.ts`, which fail on the old code.
+
+## Examine sees what has been set out · 2026-12-24
+
+**Before:** A resting place with its mat and water already laid was still examined as bare ground, and Eliab’s landing kept “cargo on either side of the crossing” after its cargo was stowed. Leah’s card asked for “the remaining supplies” before any had been brought, and when only the screen was left.
+
+**After:** Examining the chosen resting place names what is set out there so far, and the landing says when some or all of its cargo is stowed. The card asks for the supplies, the remaining supplies, or the last of them.
+
+**Seen:** The open resting place with its mat and water at 1366×768 and 390×844, and the landing with its nets stowed at 1366×768.
+
+**Test:** `examine.test.ts` and `galilee.test.ts`, which fail on the old code.
+
+## The keyboard starts on the work itself · 2026-12-24
+
+**Before:** Earlier the same day, places began to open with the keyboard on their first answer. The windows for longer work were missed: the spring, Leah’s resting places and Eliab’s landing still opened on Close, so Enter shut them. When laying the plank carried it out of reach, its window closed and the keyboard was left on nothing, or on “Move the net cargo into storage”, which a second Enter would have done.
+
+**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there.
+
+**Seen:** The spring as far as turning its sections, and Eliab’s landing as far as laying the plank, by keyboard alone at 1366×768.
+
+**Test:** `reading-focus.spec.ts` on both projects; its three new tests cover the spring, the plank and a held key.
+
+## A thing picked up is told as one · 2026-12-24
+
+**Before:** Taking Hannah’s bread showed the satchel on the notice and flashed the satchel’s tab. Taking Ruth’s pouch, the bench’s cord or brace, the scoop or any of Leah’s supplies showed a scroll or a map pin, and no tab flashed. The bread, the empty jug and Leah’s supplies were told as orders ("Carry the mat to your chosen resting place"). A path out of reach carried the map pin, as an arrival does. With full hands at Eliab’s landing the card gave a hint for the work, and the window said only to put the thing down. Within reach, three greyed choices gave the same reason three times. As soon as Ruth said her pouch was lost, her window asked for "the identified pouch from the shore".
+
+**After:** Anything taken up, set down or put back carries the satchel and flashes its tab, and each pick-up reads "Mat in hand · Take it to your chosen resting place." A refused path carries the warning sign. At the landing, the card and the window name where the held thing goes. Choices that wait for the same thing say so once, beneath the last of them. Ruth’s window names the clues still to look at, and the shore only once they are found.
+
+The neighbors’ and Galilee’s stories were then played in random orders by a script, and every window read at every step. That found the bench asking for its loose pieces to be cleared after they were, the chosen table asking for bread it already had, the scoop’s rack lending a scoop already in hand, and the spring sending full hands to the satchel to learn where a thing belongs. Each now names only what is still to do.
+
+**Seen:** Eliab’s landing was played with Ruth’s pouch in hand at 1366×768 and 390×844: the pouch was set back and taken up again, each with the satchel on its notice.
+
+**Test:** `interface-hud.test.ts`, `pickup-notices.test.ts`, `held-return-tray.test.ts`, `life.test.ts`, `neighbor-progress.test.ts` and `harbor.test.ts`.
 
 ## A recap keeps the reference, and the card knows where you stand · 2026-12-24
 

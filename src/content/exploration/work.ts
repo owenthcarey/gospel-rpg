@@ -1,6 +1,7 @@
 import { harborActions } from '../harbor/actions';
 import { harborPlaces } from '../harbor/places';
 import { harborText } from '../harbor/conversations';
+import { examineText } from '../examine';
 import { HARBOR_CENTER, traceHarbor } from '../../game/harbor/arrangement';
 import type { GameState, Point } from '../../game/types';
 import { isPresenting } from '../../game/connection/accounts';
@@ -155,19 +156,24 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
             .map((d) => DIRECTIONS[d])
             .join(' / ') +
           '.'
-        : spring.tested
-          ? traceWater(spring.turns).message
-          : spring.stage === 'not-started'
-            ? 'Look at the source to begin.'
-            : 'Water has not been tested in this arrangement.'
+        : spring.stage === 'not-started'
+          ? 'Look at the source to begin.'
+          : // There is no arrangement to speak of until the water has a clear way in.
+            id === 'spring-tools' || spring.cleared.length < 2
+            ? examineText(p, s)
+            : spring.tested
+              ? traceWater(spring.turns).message
+              : 'Water has not been tested in this arrangement.'
       : family === 'shelter' && site
         ? s.galilee.shelter.site === site
-          ? 'Screen: ' +
-            DIRECTIONS[s.galilee.shelter.screen] +
-            '. ' +
-            checkArrangement(s.galilee.shelter).message
+          ? // A screen faces no way until there is one here.
+            (s.galilee.shelter.placed.includes('screen')
+              ? `Screen: ${DIRECTIONS[s.galilee.shelter.screen]}. `
+              : '') + checkArrangement(s.galilee.shelter).message
           : REST_LAYOUTS[site].description
-        : p.role;
+        : id === 'rest-supplies'
+          ? examineText(p, s)
+          : p.role;
   return {
     id,
     title: p.name,

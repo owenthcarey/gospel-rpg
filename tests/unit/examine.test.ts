@@ -3,6 +3,9 @@ import { activeInteractables, allInteractables } from '../../src/content/region'
 import { examinations, examineText } from '../../src/content/examine';
 import { lifePresentation } from '../../src/content/life/presentation';
 import { action, at, district } from '../helpers/campaign';
+import { chosenShelter, galileeAction } from '../helpers/galilee';
+import { preparedHarbor } from '../helpers/harbor';
+import { roadStart } from '../helpers/road';
 import { worldActions } from '../../src/content/campaign/actions';
 import { galileeActions } from '../../src/content/galilee/actions';
 import { importSave, makeSave } from '../../src/persistence/schema';
@@ -288,4 +291,36 @@ it('tells one thing in several places by where it is, and two doors apart', () =
     bakehouse = words(examinations['bakehouse-exit']!);
   const shared = [...house].filter((word) => bakehouse.has(word)).length;
   expect(shared / (house.size + bakehouse.size - shared)).toBeLessThan(0.6);
+});
+
+it('sees what has been set out so far at the chosen resting place, and only there', () => {
+  let s = chosenShelter(roadStart(), 'breeze');
+  const look = (id: string) =>
+    examineText(
+      allInteractables.find((p) => p.id === id)!,
+      s,
+    );
+  expect(look('rest-breeze')).toBe('An open spot where the breeze comes through.');
+  s = galileeAction(galileeAction(s, 'shelter-take-mat'), 'shelter-place-breeze-mat');
+  expect(look('rest-breeze')).toBe(
+    'An open spot where the breeze comes through. The woven mat is set out here.',
+  );
+  s = galileeAction(galileeAction(s, 'shelter-take-water'), 'shelter-place-breeze-water');
+  expect(look('rest-breeze')).toContain(
+    'The woven mat and the resting water jar are set out here.',
+  );
+  expect(look('rest-shade')).toBe('Shade under the olive trees. Cool, even at midday.');
+  // Picked up again, it is no longer there to be seen.
+  s = galileeAction(s, 'shelter-recover-breeze-mat');
+  expect(look('rest-breeze')).toContain('The resting water jar is set out here.');
+});
+
+it('no longer sees cargo beside a crossing it has been cleared from', () => {
+  const landing = allInteractables.find((p) => p.id === 'harbor-entrance')!;
+  let s = preparedHarbor();
+  expect(examineText(landing, s)).toContain('cargo on either side');
+  s = { ...s, harbor: { ...s.harbor, cargo: { nets: true, jars: false } } };
+  expect(examineText(landing, s)).not.toContain('either side');
+  s = { ...s, harbor: { ...s.harbor, cargo: { nets: true, jars: true } } };
+  expect(examineText(landing, s)).toContain('stowed');
 });

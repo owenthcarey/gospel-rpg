@@ -572,7 +572,7 @@ describe('A quest card with part of its step done', () => {
     };
     expect(silt()).toContain('in either order');
     expect(silt('inlet')).toBe('Use the scoop to clear the entry silt.');
-    expect(silt('silt')).toBe('Use the scoop to clear the inlet silt.');
+    expect(silt('silt')).toBe('Use the scoop to clear the inlet stones.');
 
     s.campaign.carrying = null;
     s.tracking = 'shelter';

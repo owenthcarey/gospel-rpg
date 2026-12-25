@@ -151,6 +151,8 @@ export function toastKind(message: string): ToastKind {
     )
   )
     return 'memory';
+  // What a look at the resting place finds wanting puts nothing in the satchel.
+  if (/^still needed here:/.test(text)) return 'place';
   // A thing taken up, filled, set down or put back, whichever it is. Eliab's plank and cargo are
   // moved about his landing and never carried.
   if (

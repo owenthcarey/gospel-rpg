@@ -47,7 +47,9 @@ describe('Satchel return and task destinations', () => {
       const borrowed = borrowedScoop();
       const initial = unchangedView(borrowed);
       expect(destinations(initial)).toEqual(['spring-source', 'spring-tools']);
-      expect(initial).toContain('Use the scoop to clear the inlet and entry silt in either order.');
+      expect(initial).toContain(
+        'Use the scoop to clear the inlet stones and the entry silt in either order.',
+      );
 
       const once = galileeAction(borrowed, 'spring-clear-' + first);
       const remaining = first === 'inlet' ? 'channel-entry' : 'spring-source';

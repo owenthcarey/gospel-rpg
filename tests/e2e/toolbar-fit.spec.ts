@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
 import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
+import { chosenShelter } from '../helpers/galilee';
+import { roadStart } from '../helpers/road';
 
 /**
  * On a 390px phone the stone tabs ran 10px past the top bar's padding to the screen's edge, with
@@ -292,4 +294,20 @@ test('the hints beside the chat name keys only where there are keys', async ({
   await expect(page.locator('.control-hints > span').first()).toBeVisible();
   if (isMobile) await expect(keys).toBeHidden();
   else await expect(keys).toBeVisible();
+});
+
+test('a working window speaks of Escape only where there is a key to press', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await ready(page, chosenShelter(roadStart(), 'breeze'));
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  const line = page.locator('.work-footer > span');
+  await expect(line).toBeVisible();
+  const words = await line.evaluate((node) => (node as HTMLElement).innerText);
+  expect(words).toBe(isMobile ? 'Walk away to leave.' : 'Walk away or press Escape to leave.');
 });
