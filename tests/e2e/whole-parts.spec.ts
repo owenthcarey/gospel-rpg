@@ -27,8 +27,8 @@ test('a save slot’s place, progress and time each keep whole', async ({ page }
     }),
   );
   expect(parts.map((part) => part.text)).toEqual([
-    'Through the roof ·',
-    'A way through the roof ·',
+    'Through the roof\u00a0·',
+    'A way through the roof\u00a0·',
     expect.any(String),
   ]);
   for (const part of parts) expect(part.lines, part.text!).toBe(1);
@@ -77,6 +77,35 @@ test('a long phrase in the destination list runs on from the part before it', as
     });
   });
   expect(Math.abs(middles[0]! - middles[1]!)).toBeLessThan(4);
+});
+
+/** On a phone "Where the mended net hung" was followed by a line that began "· Simon has it now". */
+test('no line of the destination list begins with a separator', async ({ page }) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, state);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const line = page.locator('.map-destinations small', { hasText: 'Simon has it now' });
+  await expect(line).toBeVisible();
+  const begun: number[] = [];
+  for (const width of [320, 340, 360, 375, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const starts = await line.evaluate((node) => {
+      const words = node.firstChild!;
+      const dot = words.textContent!.indexOf('·');
+      const top = (at: number) => {
+        const range = document.createRange();
+        range.setStart(words, at);
+        range.setEnd(words, at + 1);
+        return Math.round(range.getBoundingClientRect().top);
+      };
+      return top(dot) !== top(dot - 2);
+    });
+    if (starts) begun.push(width);
+  }
+  expect(begun).toEqual([]);
 });
 
 /** A Gospel scene's eyebrow broke "SCENE 3" above "OF 8" at 320px. */

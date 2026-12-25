@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No line begins with a dot · 2026-12-25
+
+**Before:** On a phone the fishing net’s note on the map’s list read “Where the mended net hung”, then a line beginning “· Simon has it now”.
+
+**After:** The dot stays with the words before it, after a long phrase as after a short one.
+
+**Seen:** The old line in WebKit at a phone’s size. The new one was measured, not looked at.
+
+**Test:** `whole-parts.spec.ts` reads that note at seven widths from 320 to 430px; on the old code it breaks at 375px. `whole-parts.test.ts` covers the text itself.
+
 ## A long note has its own room on the map’s list · 2026-12-25
 
 **Before:** In the local map’s list, an entry whose note took two lines was squeezed to the height of the others, 44 or 50px for 49px of words, and ran into the entries above and below: one on the road at 768 to 1024px wide, three at 660px.
