@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A long note has its own room on the map’s list · 2026-12-25
+
+**Before:** In the local map’s list, an entry whose note took two lines was squeezed to the height of the others, 44 or 50px for 49px of words, and ran into the entries above and below: one on the road at 768 to 1024px wide, three at 660px.
+
+**After:** Every entry keeps the height of its own words. One with a single line of notes is 44px tall, or 50px with a mouse, in every place; one with two lines is 60px. The list still stops on a whole entry.
+
+**Seen:** The crowded row and its replacement on the dev server at 820×1180. The new rows were measured in seven journeys at six sizes, with touch and with a mouse: none is tighter than its words and none is cut by the list’s foot.
+
+**Test:** `campaign-map.spec.ts` measures the road’s rows at 660, 768 and 1024px. It fails on the old code.
+
 ## The smallest windows give their room to the page · 2026-12-25
 
 **Before:** At 320×320 the journal’s title and foot left 138px of the window for its page, and 74px at 320×256.

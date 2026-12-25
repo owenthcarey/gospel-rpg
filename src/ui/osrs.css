@@ -4012,6 +4012,12 @@
   :root #ui .map-layout .map-destinations {
     max-height: min(460px, max(240px, calc(90dvh - 350px)));
   }
+  /* An entry whose note takes two lines was squeezed to the height of the rest, and ran into the
+     entries above and below. Each keeps the height of its own words. */
+  :root #ui .map-layout .map-destinations button {
+    flex: none;
+    padding-block: 5px 4px;
+  }
 }
 
 /* On phones the story's own dialogue speaks at a neighbour's size, 18 px for the name, the

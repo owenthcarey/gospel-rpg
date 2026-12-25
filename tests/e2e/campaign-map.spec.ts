@@ -219,6 +219,34 @@ test('a destination list cut short says more waits below it', async ({ page, isM
   await expect(cue).toHaveText('More below ↓');
 });
 
+/** On a tablet the terrace marker's two-line note ran into the entries above and below it. */
+test('an entry whose note takes two lines has a row tall enough for it', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await ready(page, await fixture('v7-road-investigation.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  await expect(list).toBeVisible();
+  for (const width of [660, 768, 1024]) {
+    await page.setViewportSize({ width, height: 1024 });
+    const rows = () =>
+      list.evaluate((node) => {
+        const all = [...node.children].map((row) => ({
+          room: (row as HTMLElement).offsetHeight,
+          words: (row.querySelector(':scope > span') as HTMLElement).offsetHeight,
+        }));
+        const least = Math.min(...all.map((row) => row.words));
+        return {
+          wrapped: all.some((row) => row.words > least),
+          tight: all.filter((row) => row.room < row.words + 8).length,
+        };
+      });
+    await expect.poll(rows, `${width}`).toMatchObject({ tight: 0 });
+    // The narrowest list has such an entry whatever the traveler has noted.
+    if (width === 660) expect((await rows()).wrapped).toBe(true);
+  }
+});
+
 /**
  * The map and its list were sized by the whole screen, though the window is nine tenths of it:
  * on a laptop or a sideways tablet the key under them was cut along its foot.
