@@ -15,12 +15,13 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ? 'Ruth recognizes the blue edging in your hands. “You found it. Those two little stitches are mine.”'
           : 'Ruth listens as you describe the matching thread and paired stitches. “That does sound like mine. I will be here when you bring it.”';
       if (thread.stage === 'searching')
-        return `“I paused at the water point, left some mending with Hannah and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.” ${
+        return `“I paused at the water point, left some mending with Hannah and walked to the shore,” Ruth recalls. “My pouch has blue edging. I sew two small stitches together, with a little space after them.”${
           thread.clues.length === 2
-            ? 'You have seen both: the blue thread by the water point and the paired stitches on her cloth. The shore is the place left to look.'
+            ? ' You have seen both: the blue thread by the water point and the paired stitches on her cloth. The shore is the place left to look.'
             : thread.clues.length
-              ? `You have already seen ${thread.clues.includes('water') ? 'the blue thread by the water point' : 'the paired stitches on her cloth'}. ${thread.clues.includes('water') ? 'Her mending in the bakehouse' : 'The water point'} may tell you the rest.`
-              : 'Both clues can be remembered in your journal.'
+              ? ` You have already seen ${thread.clues.includes('water') ? 'the blue thread by the water point' : 'the paired stitches on her cloth'}. ${thread.clues.includes('water') ? 'Her mending in the bakehouse' : 'The water point'} may tell you the rest.`
+              : // Where to look is said beneath: “both clues” named two that nobody had found.
+                ''
         }`;
       return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or in Hannah’s bakehouse with my mending, or down at the shore. Would you keep an eye out for it?”';
     case 'thread-clue':

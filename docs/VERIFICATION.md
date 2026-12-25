@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Hannah asks for what she is answered · 2026-12-25
+
+**Before:** After the gathering house Hannah went on asking “Will you sit for a moment?” once you had sat, over the answer “Prepare a table for neighbors”, and a memory of the lake stood between the question and its answer. Ruth said both clues could be remembered before either had been found.
+
+**After:** The memory comes before her question. Once you have sat with her she asks, “Would you help me set a table for the neighbors?” Ruth describes the pouch, and the line beneath says where to look.
+
+**Seen:** The old words, at 1024×768. The new ones were read as text for the saved journeys, not in the window.
+
+**Test:** `settled-places.test.ts` “asks you to sit, and once you have, asks for help with a table”; `ruth-clues.test.ts` “says where to look before either is found, and names no clue”.
+
 ## A neighbor speaks of one thing at a time · 2026-12-25
 
 **Before:** Ruth’s first words ran to eight lines and four matters: her pouch, that help would be welcome, the gathering house, and that some days had passed. She went on pointing to the house while her pouch was being looked for. News of the spring and the farm was added after a question had been asked, so that Neri’s “Would you care to walk together?” ended on a resting place, and Tamar’s memory of a shelter on two other stories.

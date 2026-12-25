@@ -262,7 +262,7 @@ describe('Ruth after the gathering house', () => {
     expect(s.life.thread.stage).toBe('not-started');
     const body = contextView('ruth', s)!.body;
     expect(body.indexOf('I came with so many thoughts')).toBeLessThan(
-      body.indexOf('After a while, Ruth turns an empty fold'),
+      body.indexOf('By and by she turns an empty fold'),
     );
     // Once the pouch is home she does not make room for you twice.
     const home = structuredClone(s);
@@ -286,6 +286,24 @@ describe('Ruth before the gathering house', () => {
     const searching = says(action(first, 'life-thread-accept'));
     expect(searching).toContain('My pouch has blue edging');
     expect(searching).not.toContain('gathering house');
+  });
+});
+
+describe('Hannah after the gathering house', () => {
+  it('asks you to sit, and once you have, asks for help with a table', async () => {
+    const { neighborhoodText } = await import('../../src/content/campaign/conversations');
+    const s = fixture('v10-way-home-complete.json');
+    expect(s.campaign.table.stage).toBe('not-started');
+    s.campaign.roof.stage = 'aftermath';
+    s.campaign.roof.aftermath = [];
+    expect(neighborhoodText('hannah', s)).toMatch(/“Will you sit for a moment\?” Hannah asks\.$/);
+    s.campaign.roof.aftermath = ['hannah'];
+    for (const stage of ['aftermath', 'complete'] as const) {
+      s.campaign.roof.stage = stage;
+      const said = neighborhoodText('hannah', s);
+      expect(said).toMatch(/Would you help me set a table for the neighbors\?”$/);
+      expect(said).not.toContain('sit for a moment');
+    }
   });
 });
 

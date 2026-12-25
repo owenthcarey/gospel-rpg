@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lifeText } from '../../src/content/life/conversations';
+import { contextView } from '../../src/ui/views/campaign';
 import { district } from '../helpers/campaign';
 import type { ThreadClue } from '../../src/game/life/types';
 
@@ -10,8 +11,10 @@ function searching(clues: ThreadClue[]) {
 }
 
 describe('Ruth remembers which clues you have already seen', () => {
-  it('points to both clues before either is found', () => {
-    expect(lifeText('ruth', searching([]))).toContain('Both clues can be remembered');
+  it('says where to look before either is found, and names no clue', () => {
+    const body = contextView('ruth', { ...searching([]), region: 'capernaum-lanes' })!.body;
+    expect(body).toContain('Look by the water point and in Hannah’s bakehouse, in either order.');
+    expect(body).not.toContain('Both clues');
   });
   it('names the found clue and the place still to look', () => {
     const water = lifeText('ruth', searching(['water']))!;

@@ -99,7 +99,7 @@ function ruthProse(errand: string, s: GameState): string {
     );
   // The pouch comes in place of the quiet: told whole, the two ran to nine lines.
   const [welcome] = company.split(' She does not try');
-  return welcome + ' ' + errand.replace(/^Ruth turns/, 'After a while, Ruth turns');
+  return welcome + ' ' + errand.replace(/^Ruth turns/, 'By and by she turns');
 }
 export function contextView(id: string, s: GameState): { title: string; body: string } | undefined {
   const lake = lakeContext(id, s);
