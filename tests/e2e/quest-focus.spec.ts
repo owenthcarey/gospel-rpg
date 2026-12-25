@@ -569,4 +569,32 @@ test('the smallest windows keep the story card and every gesture in reach', asyn
     await expect(page.locator('#travel-status')).toBeHidden();
     await expect(page.locator('.objective-toggle')).toBeVisible();
   }
+  // Where someone or somewhere is near, the button for it lay over the card's own.
+  const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#nearby-action')).toBeVisible();
+  for (const [width, height] of [
+    [320, 320],
+    [360, 360],
+    [400, 330],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const foot = (name: string) =>
+              document.querySelector(`.quest-card > ${name}`)!.getBoundingClientRect().bottom;
+            const near = document.querySelector('#nearby-action')!.getBoundingClientRect().top;
+            return Math.round(
+              Math.max(foot('.secondary-button'), foot('.objective-toggle')) - near,
+            );
+          }),
+        `${width}`,
+      )
+      .toBeLessThanOrEqual(0);
+  }
 });

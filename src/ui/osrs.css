@@ -2523,18 +2523,29 @@
     max-height: calc(100dvh - 146px);
   }
 }
-@media (max-width: 359px) and (max-height: 390px) {
-  /* Its two links do not fit side by side: the choice of a story waits with the steps, on two
-     short lines there, and the chapter's own small heading with them. */
+@media (max-width: 479px) and (max-height: 390px) {
+  /* The button for whoever is near lay over the links under the card's own: that and Show steps
+     share a row, as they do in taller narrow windows, and the choice of a story waits with the
+     steps. */
   :root
     #ui
     .quest-card:not(.objective-expanded):not(:has(> .quest-story-selector:focus))
-    > .quest-story-selector,
-  :root #ui .quest-card:not(.objective-expanded) > .quest-eyebrow {
+    > .quest-story-selector {
     display: none;
   }
-  :root #ui .quest-card:not(.objective-expanded) {
-    padding-block: 3px 2px;
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded):has(> .secondary-button):not(
+      :has(> .quest-story-selector:focus)
+    ) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6px;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded):not(:has(> .quest-story-selector:focus))
+    > .secondary-button {
+    grid-column: 1;
   }
   /* One line of what to do next leaves the links within the card; Show steps has the rest. */
   :root #ui .quest-card:not(.objective-expanded) .current-objective {
@@ -2542,6 +2553,28 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
+    line-height: 20px;
+  }
+}
+@media (max-width: 359px) and (max-height: 390px) {
+  /* The links stand on two short lines each, and the chapter's own small heading waits with the
+     steps. */
+  :root #ui .quest-card:not(.objective-expanded) > .quest-eyebrow {
+    display: none;
+  }
+  :root #ui .quest-card:not(.objective-expanded) > .objective-toggle {
+    max-width: 48px;
+    white-space: normal;
+    text-align: right;
+  }
+  :root #ui .quest-card:not(.objective-expanded) {
+    padding-block: 3px 2px;
+  }
+  :root #ui .quest-card:not(.objective-expanded) > h1 {
+    margin-block: 2px 0;
+  }
+  :root #ui .quest-card:not(.objective-expanded) > .secondary-button {
+    margin-top: 3px;
   }
   :root #ui .quest-card.objective-expanded > .quest-story-selector {
     max-width: 60px;

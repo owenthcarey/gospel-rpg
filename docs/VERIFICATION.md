@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story card keeps clear of what is near · 2026-12-25
+
+**Before:** In windows under 480px wide and 391px tall, the button for whoever or whatever is near lay over “Show steps” and part of the story’s own button. A phone at 320×320 lost 53px of the card to it.
+
+**After:** The story’s button and “Show steps” share a row, as they do in taller narrow windows, and the task takes one line, with the rest among the steps. Nothing on the card is covered.
+
+**Seen:** On the dev server at 320×320, 360×360 and 400×330, as a phone: “The way home” beside the familiar shore, “Room under the olives” beside the way back to Capernaum, and “A place by the water” with nobody near.
+
+**Test:** `quest-focus.spec.ts`, “the smallest windows keep the story card and every gesture in reach”, fails on the old layout by 53px on a phone and 60px with a mouse.
+
 ## The smallest window opens at the beginning · 2026-12-25
 
 **Before:** At 320×320 the title page opened scrolled down to “Begin your journey”, with the game’s name out of sight above it. In Safari’s engine a Gospel scene opened there past its title and first words too: a button focused without scrolling was brought into view a moment later, for whatever had been focused with scrolling just before.
