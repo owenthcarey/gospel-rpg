@@ -56,7 +56,7 @@ export function galileeText(id: string, s: GameState): string {
       : 'A wooden scoop lies on a low rack.';
     const task =
       g.spring.cleared.length === 2
-        ? `The inlet and entry trough are clear. ${carrying ? 'Put the scoop back before turning the channel with both hands.' : 'Turn the channel sections with free hands.'}`
+        ? `The inlet and entry trough are clear. ${carrying ? 'Put the scoop back before turning the channel with both hands.' : 'Turn the channel sections with both hands free.'}`
         : `Use it to ${g.spring.cleared.length ? 'clear the remaining ' + (g.spring.cleared.includes('inlet') ? 'entry silt' : 'inlet stones') : 'lift the inlet stones and entry silt'}. Put it back before turning the channel with both hands.`;
     return `${rack} ${task}`;
   }
@@ -65,7 +65,7 @@ export function galileeText(id: string, s: GameState): string {
       return `Your work with Leah is complete. Travelers use ${g.shelter.site === 'shade' ? 'the shaded place' : 'the open resting place'} you prepared. Your chosen memory is kept in the journal.`;
     const waiting = suppliesOnRack(s);
     if (waiting.length === REST_SUPPLIES.length)
-      return 'Leah has set aside one woven mat, one jar of water and one folding reed screen. Carry one at a time. Unplaced supplies remain here; placed supplies can be picked up again until you finish with Leah.';
+      return 'Leah has set aside one woven mat, one jar of water and one folding reed screen. Carry one at a time. What you leave waits here, and what you set down can be picked up again until you finish with Leah.';
     return `${
       waiting.length
         ? `The rack still holds ${supplyList(waiting)}.`

@@ -288,7 +288,7 @@ export function galileeBlocker(s: GameState, action: GalileeAction): string | un
       ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`
       : heldReturn(s)!.text;
   if (!action.available(s)) return action.requirement;
-  if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
+  if (!galileeInReach(s, action.target)) return 'Come closer to do this.';
 }
 /** What still holds a section back from turning, the first thing first; nothing once it turns. */
 export function turnBlocker(s: GameState, target: string): string | undefined {
@@ -298,7 +298,7 @@ export function turnBlocker(s: GameState, target: string): string | undefined {
   if (s.campaign.carrying === 'channel-scoop')
     return 'Return the scoop to its rack first: turning takes both hands.';
   if (s.campaign.carrying) return heldReturn(s)!.text;
-  if (!galileeInReach(s, target)) return 'Approach this section to turn it.';
+  if (!galileeInReach(s, target)) return 'Come closer to turn it.';
 }
 export function canTurnChannel(s: GameState, target: string): boolean {
   return !turnBlocker(s, target);

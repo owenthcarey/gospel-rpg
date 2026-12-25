@@ -65,7 +65,7 @@ test('full spring inspections remember each clearance and the carried or returne
   await act(page, 'galilee-action', 'spring-return');
   await act(page, 'work-inspect');
   await expect(narration).toContainText('scoop lies on a low rack');
-  await expect(narration).toContainText('Turn the channel sections with free hands');
+  await expect(narration).toContainText('Turn the channel sections with both hands free');
   await expect(narration).not.toContainText('rack is empty');
   await expect(narration).not.toContainText('Put the scoop back');
   await page.keyboard.press('Escape');

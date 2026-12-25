@@ -137,7 +137,7 @@ export const lifeActions: readonly WorldAction[] = [
       working(s) &&
       !s.life.bench.cleared &&
       (empty(s) || ['lashing-cord', 'wood-brace'].includes(s.campaign.carrying!)),
-    requirement: 'Choose a repair method first.',
+    requirement: 'Choose how to mend the bench first.',
     done: (s) => s.life.bench.cleared || fitted(s),
   },
   ...(
@@ -155,7 +155,7 @@ export const lifeActions: readonly WorldAction[] = [
       visible: (s: GameState) =>
         working(s) && s.life.bench.method === method && s.campaign.carrying !== item,
       available: (s: GameState) => working(s) && s.life.bench.method === method && empty(s),
-      requirement: 'Choose this repair method at the landing bench first.',
+      requirement: 'Choose this way of mending at the landing bench first.',
     },
     {
       id: 'life-return-' + method,

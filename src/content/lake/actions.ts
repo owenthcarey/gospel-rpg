@@ -51,7 +51,7 @@ export function lakePracticalActions(s: GameState): PracticalAction[] {
           id: 'lake:' + a.id,
           target: a.target,
           label: a.id === 'enter' && s.lake.chapter.checkpoint ? 'Resume Peace, be still' : a.label,
-          blocker: distance(s.position, p) < 2.8 ? undefined : 'Approach this place to continue.',
+          blocker: distance(s.position, p) < 2.8 ? undefined : 'Come closer to do this.',
           event,
         },
       ];
@@ -62,7 +62,7 @@ export function lakePracticalActions(s: GameState): PracticalAction[] {
         id: 'lake:' + g.id,
         target: g.id,
         label: g.to === 'galilee-water' ? 'Board the boat' : 'Dock and step ashore',
-        blocker: lakeGateAllowed(s, g) ? undefined : 'Approach this landing with your boat.',
+        blocker: lakeGateAllowed(s, g) ? undefined : 'Row up to this landing first.',
         event: { type: 'journey' as const, gateway: g.id },
       })),
   ];

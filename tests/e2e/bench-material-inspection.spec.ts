@@ -100,7 +100,7 @@ test('bench material inspections follow native borrowing, return and fitting', a
     'The repair is in place. Return to the landing bench to sit and check the seat.',
   );
   await expect(page.getByRole('dialog')).not.toContainText(
-    'Choose this repair method at the landing bench first.',
+    'Choose this way of mending at the landing bench first.',
   );
   await expect(page.locator('.panel')).toHaveCSS('opacity', '1');
   await page.screenshot({ path: info.outputPath('fitted-material-source.png'), scale: 'css' });

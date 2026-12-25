@@ -42,7 +42,7 @@ export function galileeGoal(s: GameState): StoryGoal | undefined {
           text = 'Borrow the scoop from its rack south of the channel.';
         }
       } else if (s.campaign.carrying === 'channel-scoop') {
-        text = 'Return the scoop, then turn the channel sections with free hands.';
+        text = 'Return the scoop, then turn the channel sections with both hands free.';
         target = 'spring-tools';
       } else {
         // A test names the section that stops the water, and the last hint gives every section

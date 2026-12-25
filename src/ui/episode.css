@@ -367,6 +367,10 @@
   gap: 22px;
   margin-top: 26px;
 }
+/* A note after the last scene stands clear of its card, as the scenes do of one another. */
+.transcript + p {
+  margin-top: 22px;
+}
 .transcript-beat {
   padding: 24px 26px;
   background: rgba(255, 252, 243, 0.55);
@@ -393,9 +397,6 @@
 .transcript-beat .caption-source {
   margin-top: 14px;
   font-size: 12px;
-}
-.transcript-beat + p:has(> a[target='_blank']:only-child) {
-  margin-top: 12px;
 }
 .source-link {
   display: inline-flex;

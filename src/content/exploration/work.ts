@@ -146,7 +146,7 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       motion: 'Repair',
       blocker: screenCanMove(s, id)
         ? undefined
-        : 'Come to your chosen resting place with free hands.',
+        : 'Come to your chosen resting place with your hands free.',
       event: { type: 'galilee-screen', expected: s.galilee.shelter.screen },
     });
   const spring = s.galilee.spring;

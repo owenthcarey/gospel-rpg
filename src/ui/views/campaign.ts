@@ -1,3 +1,4 @@
+import { sourceLink, transcriptBeats } from './transcript';
 import { examineText } from '../../content/examine';
 import { lakeContext } from './lake';
 import { galileeContext } from './galilee';
@@ -197,7 +198,7 @@ export function roofControls(s: GameState, paused: boolean): string {
   );
 }
 export function roofTranscript(): string {
-  return `<p class="panel-lead">Mark 2:1–12 · World English Bible. Scripture is public domain. Scene descriptions and traveler observations are original. Reading the transcript leaves your place in the account as it is.</p>${roofBeats.map((b) => `<article class="transcript-beat"><span class="eyebrow">${b.reference}</span><h3>${esc(b.title)}</h3><p>${esc(b.narration)}</p><blockquote>${esc(roofScripture(b))}</blockquote><p><strong>Scene description:</strong> ${esc(b.description)}</p><p>${esc(b.observation)}</p></article>`).join('')}<p><a href="${ROOF_SOURCE.url}" target="_blank" rel="noopener noreferrer">Read Mark 2:1–12 · WEB</a></p><p>Parallel account, separately attributed: <a href="${ROOF_SOURCE.parallel}" target="_blank" rel="noopener noreferrer">Luke 5:17–26 · WEB</a>. Mark describes opening the roof; Luke mentions tiles. The game does not combine their wording into a new quotation.</p>`;
+  return `<p class="panel-lead">The Scripture is in the public domain. The scene descriptions and the traveler’s observations are original. Reading the transcript leaves your place in the account as it is.</p>${sourceLink(ROOF_SOURCE.url, 'Mark 2:1–12')}${transcriptBeats(roofBeats.map((b) => ({ ...b, scripture: roofScripture(b) })))}<p>Luke tells this account too, and is attributed separately. Mark describes opening the roof; Luke mentions tiles. The game does not combine their wording into a new quotation.</p>${sourceLink(ROOF_SOURCE.parallel, 'Luke 5:17–26')}`;
 }
 export function roofSummary(s: GameState): string {
   return `<p class="caption-source">Original summary of Mark 2:1–12</p><p class="panel-lead">Four people bring a man to Jesus. Unable to reach him through the crowd, they open the roof and lower the man on his mat. Jesus speaks forgiveness, answers the scribes’ question about authority, and tells the man to rise and go home. The man rises, takes his mat and goes out. The people are amazed and glorify God.</p><p>All eight scenes and the complete transcript can be read in the journal. Return to the gathering house, spend time with Ruth and Hannah, then choose a reflection.</p>${button('Return to the aftermath', 'roof-summary', s.campaign.roof.checkpoint ?? '', true)}`;

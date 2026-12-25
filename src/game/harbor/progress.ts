@@ -39,7 +39,7 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
   if (distance(s.position, target) >= 2.8)
     return harborActionTarget(id) === 'eliab'
       ? 'Walk over to Eliab first.'
-      : 'Approach this part of the landing to act.';
+      : 'Come closer to do this.';
   if (id === 'accept')
     return h.stage === 'not-started' ? undefined : 'You have already accepted Eliab’s invitation.';
   if (h.stage === 'not-started') return 'Speak with Eliab to begin this optional story.';

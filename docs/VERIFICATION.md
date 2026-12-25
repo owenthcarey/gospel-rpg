@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Four transcripts, one way of reading them · 2026-12-25
+
+**Before:** The transcript of the roof ran the game’s narration and the Scripture together with neither named, and its closing note touched the card above. Three of the four had a bare link to their source at the foot, 13 pixels tall under a finger, each in other words. Reasons for a greyed choice spoke of objects, sections and repair methods.
+
+**After:** Each transcript opens with the same link, 44 pixels tall, and says over every scene which words are the narration and which are Scripture; the description of a scene unfolds beneath it. The window’s title no longer repeats “Transcript”. A choice out of reach says “Come closer to do this.”
+
+**Seen:** The transcripts of the roof, the gate and the storm at 390×844 and 1280×720.
+
+**Test:** `plain-words.test.ts` “says why a thing cannot be done yet as one traveler would to another” and “gives every transcript the same link to its Scripture, and names what is Scripture”.
+
 ## Every line of a speech stands on whole pixels · 2026-12-25
 
 **Before:** The lines of a centered speech start each at its own fraction of a pixel, and only the first could be brought to the others: of three lines beginning at 145.5, 156.75 and 216, two stayed between pixels, where some browsers smear them. Nothing was set right until the speaker’s head had stopped talking, two seconds after the window opened.

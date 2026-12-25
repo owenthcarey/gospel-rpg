@@ -35,7 +35,7 @@ export function practicalActions(s: GameState): PracticalAction[] {
         target: a.destination,
         label: a.label,
         motion: a.motion,
-        blocker: episodeActionInReach(s, a.id) ? undefined : 'Approach this object to act.',
+        blocker: episodeActionInReach(s, a.id) ? undefined : 'Come closer to do this.',
         event: { type: 'episode-action' as const, id: a.id },
       })),
     ...galileeOffered(s)

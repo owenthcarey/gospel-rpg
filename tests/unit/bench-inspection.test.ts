@@ -19,7 +19,7 @@ for (const [method, source, item, otherSource] of [
     const cleared = action(held, 'life-clear-bench');
     const fitted = action(cleared, 'life-fit-' + method);
     const complete = action(fitted, 'life-test-bench');
-    const preparation = 'Choose this repair method at the landing bench first.';
+    const preparation = 'Choose this way of mending at the landing bench first.';
 
     for (const [stage, earned] of [
       ['initial', initial],
@@ -93,7 +93,7 @@ for (const [method, source, item, otherSource] of [
       });
     }
 
-    // The choosing line ("Choose this repair method…, then free your hands") stood under the
+    // The choosing line ("Choose this way of mending…, then free your hands") stood under the
     // borrow action's own free-hands reason, after the method had been chosen.
     it('gives the free-hands guidance once when other work occupies your hands', () => {
       const invited = action(chosen, 'walk-accept');
@@ -108,7 +108,7 @@ for (const [method, source, item, otherSource] of [
         'To free your hands, return the handcart handle to its shelf in the bakehouse.',
       );
       const bench = contextView('landing-bench', at(local, 'landing-bench'))!.body;
-      expect(bench).not.toContain('Choose a repair method.');
+      expect(bench).not.toContain('Choose how to mend the bench.');
       expect(bench).toContain('To free your hands, return the handcart handle');
       expect(body).not.toContain(`data-value="life-take-${method}"`);
       expect(body).not.toContain('The repair is in place.');

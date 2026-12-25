@@ -4011,12 +4011,12 @@ export class Interface {
       'transcript',
       this.panelShell(
         account === 'storm'
-          ? 'Peace, be still · Transcript'
+          ? 'Peace, be still'
           : account === 'nain'
-            ? 'At the gate · Transcript'
+            ? 'At the gate'
             : account === 'roof'
-              ? 'Through the roof · Transcript'
-              : 'Into the deep · Transcript',
+              ? 'Through the roof'
+              : 'Into the deep',
         'THE COMPLETE SCENE TRANSCRIPT',
         account === 'storm'
           ? stormTranscript()

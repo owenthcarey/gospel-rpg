@@ -64,7 +64,7 @@ describe('Satchel return and task destinations', () => {
       expect(completedClearing).not.toContain('Find the next stop');
       expect(completedClearing).toContain('A spring for travelers');
       expect(completedClearing).toContain(
-        'Return the scoop, then turn the channel sections with free hands.',
+        'Return the scoop, then turn the channel sections with both hands free.',
       );
       expect(completedClearing).toContain('IN YOUR HANDS');
       expect(completedClearing).toContain('<h3>Wooden scoop</h3>');
@@ -99,7 +99,9 @@ describe('Satchel return and task destinations', () => {
     const html = unchangedView(tracked);
     expect(destinations(html)).toEqual(['spring-tools']);
     expect(html).toContain('A spring for travelers');
-    expect(html).toContain('Return the scoop, then turn the channel sections with free hands.');
+    expect(html).toContain(
+      'Return the scoop, then turn the channel sections with both hands free.',
+    );
     expect(tracked.tracking).toBe('roof');
   });
 

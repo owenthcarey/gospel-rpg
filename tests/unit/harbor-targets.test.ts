@@ -80,7 +80,7 @@ describe('physical working-landing targets from original journeys', () => {
     expect(transition(changed, turn.event)).toBe(changed);
     const oldStand = walk(north, before.position);
     expect(workTarget(oldStand, 'harbor-plank')?.near).toBe(false);
-    expect(harborBlocker(oldStand, 'turn')).toBe('Approach this part of the landing to act.');
+    expect(harborBlocker(oldStand, 'turn')).toBe('Come closer to do this.');
     expect(transition(oldStand, turn.event)).toBe(oldStand);
     expect(original).toEqual(before);
   });

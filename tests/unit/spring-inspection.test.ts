@@ -76,7 +76,7 @@ describe('spring inspections follow the physical work', () => {
       s = galileeAction(s, 'spring-return');
       const returned = galileeText('spring-tools', s);
       expect(returned).toContain('scoop lies on a low rack');
-      expect(returned).toContain('Turn the channel sections with free hands');
+      expect(returned).toContain('Turn the channel sections with both hands free');
       expect(returned).not.toContain('Put the scoop back');
       expect(galileeContext('spring-tools', s)?.body).toContain(returned);
     });
@@ -163,6 +163,6 @@ describe('a channel section says only what still holds it back', () => {
     s = galileeAction(s, 'spring-return');
     expect(reason(beside(s))).toBeUndefined();
     s.position = { x: -9, z: -9 };
-    expect(reason(s)).toBe('Approach this section to turn it.');
+    expect(reason(s)).toBe('Come closer to turn it.');
   });
 });
