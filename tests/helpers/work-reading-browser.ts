@@ -146,7 +146,7 @@ export async function narrowWorkReading(page: Page, info: TestInfo) {
       await visit(page, 'rest-breeze');
       await page.locator('.work-supplies').scrollIntoViewIfNeeded();
       await expect(page.locator('.work-supplies .rest-socket')).toHaveText([
-        'mat Placed at: The olive shade',
+        'mat At the olive shade',
         'water At the rack',
         'screen At the rack',
       ]);
@@ -195,7 +195,7 @@ export async function narrowWorkReading(page: Page, info: TestInfo) {
   await page.locator('[data-action="work-inspect"]').click();
   await expect(page.locator('.rest-plan')).toBeVisible();
   await expect(page.locator('.rest-sockets .rest-socket small')).toHaveText([
-    'Placed at: The olive shade',
+    'At the olive shade',
     'At the rack',
     'At the rack',
   ]);

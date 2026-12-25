@@ -146,8 +146,9 @@ describe('earned supplies stay consistent across reading views', () => {
         expect(workStatus(work, supply)).toBe(inspectionStatus(inspection, supply));
       if (site === 'shade') expect(inspectionStatus(inspection, 'mat')).toBe('Placed here');
       else {
-        expect(inspectionStatus(inspection, 'mat')).toContain(selectedTitle);
-        expect(inspectionStatus(inspection, 'mat')).not.toBe('At the rack');
+        // Beside "At the rack" it read "Placed at: The olive shade", capital and all.
+        expect(selectedTitle).toBe('The olive shade');
+        expect(inspectionStatus(inspection, 'mat')).toBe('At the olive shade');
         expect(
           commands(work).some(({ id, disabled }) => id === 'shelter-choose-breeze' && !disabled),
         ).toBe(false);

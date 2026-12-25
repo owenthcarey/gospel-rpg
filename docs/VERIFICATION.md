@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Placed supplies are named by their place · 2026-12-25
+
+**Before:** Beside supplies marked “At the rack” and “Placed here”, one set out at the other resting place read “Placed at: The open resting place”.
+
+**After:** It reads “At the open resting place” or “At the olive shade”.
+
+**Test:** `item-status-views.test.ts` and the work-reading browser specs ask for the new words.
+
 ## The bakehouse shelves show what they keep · 2026-12-25
 
 **Before:** The window for the empty jug showed a small generic bag, because its shelf asked for a picture by a name none has. The handcart handle’s window showed nothing, though its picture exists. With nothing to do there, an empty row of choices left a 42px hole between the two notes, and “Work in the world” stood 34px under the brace’s own button.
