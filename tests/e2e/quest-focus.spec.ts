@@ -551,5 +551,16 @@ test('the smallest windows keep the story card and every gesture in reach', asyn
     await expect(page.locator('#emote-panel button').first()).toBeVisible();
     expect(await covered('#emote-panel button'), `${width}`).toEqual([]);
     await page.locator('.toolbar [data-action="emotes"]').click();
+    // A walk's own line stood over the card's buttons, and over what the walk was for.
+    await page.locator('.quest-card [data-action="navigate"]').click();
+    const walk = page.locator('#travel-status');
+    await expect(walk).toBeVisible();
+    await page.locator('#game-canvas').focus();
+    const card = (await page.locator('.quest-card').boundingBox())!;
+    // No more of the card than its frame at the foot, which is 5px deep.
+    expect(card.y + card.height - (await walk.boundingBox())!.y, `${width}`).toBeLessThan(5);
+    await walk.getByRole('button', { name: 'Cancel walk' }).click();
+    await expect(walk).toBeHidden();
+    await expect(page.locator('.objective-toggle')).toBeVisible();
   }
 });

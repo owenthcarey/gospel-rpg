@@ -414,9 +414,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** In a window of about 320×320, which a page at four times its size leaves, the minimap stood over the foot of the quest card with “Show steps” under it, and three of the gestures lay off the left edge. At 320×256 the minimap stood over the menus.
 
-**After:** In windows under 480px wide and 391px tall the card keeps to the room beside the map and ends above the messages and help. The Emotes panel is never wider than the window. Under 301px tall the map steps aside, and its tab still opens the large one.
+**After:** In windows under 480px wide and 391px tall the card keeps to the room beside the map and ends above the messages and help. The Emotes panel is never wider than the window. Under 301px tall the map steps aside, and its tab still opens the large one. While a walk’s line or the list of what is within reach is shown there, the card gives its title and its task alone, so neither covers a button.
 
-**Seen:** The card closed and opened, and the Emotes panel, at 320×320, 320×256, 360×360, 400×330 and 470×390; 320×392 and 320×400 are laid out as they were. At 320×256 the card and the panel scroll.
+**Seen:** The card closed and opened, and the Emotes panel, at 320×320, 320×256, 360×360, 400×330 and 470×390; 320×392 and 320×400 are laid out as they were. A walk to the fishing net at 320×320, 360×360 and 400×330. At 320×256 the card and the panel scroll.
 
 **Test:** “the smallest windows keep the story card and every gesture in reach” in `tests/e2e/quest-focus.spec.ts` fails on the earlier styles.
 
