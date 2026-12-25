@@ -110,33 +110,62 @@ test('the small print of an arrival’s plaque is drawn on whole pixels', async 
 });
 
 /**
- * The lines of a centered paragraph start each at its own fraction, so a neighbor's words of two
- * lines began at 145.5 and 363.75. A renderer that sets type between pixels smeared them both.
+ * The lines of a centered paragraph start each at its own fraction, so a neighbor's words of
+ * three lines began at 145.5, 156.75 and 216. A renderer that sets type between pixels smeared
+ * two of them. They were seen to only once the speaker's head had stopped talking, too.
  */
-test('a neighbor’s words of two lines are drawn on whole pixels', async ({ page, isMobile }) => {
+test('a neighbor’s words of several lines are drawn on whole pixels at once', async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, 'a phone sets its dialogue from the left');
   await page.setViewportSize({ width: 1280, height: 720 });
-  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
-  await ready(page, parseSave(JSON.parse(save)).state);
-  await dismiss(page);
-  await settled(page);
-  await page.locator('#nearby-action').click();
-  const words = page.locator('.conversation-context .panel-lead');
-  await expect(words.first()).toBeVisible();
-  const starts = () =>
-    words.evaluateAll((paragraphs) =>
-      paragraphs.map((paragraph) => {
-        const lines = document.createRange();
-        lines.selectNodeContents(paragraph);
-        return [...lines.getClientRects()].map(({ left }) => left);
-      }),
-    );
-  expect((await starts()).filter((lines) => lines.length === 2).length).toBeGreaterThan(1);
-  await expect
-    .poll(async () =>
-      (await starts()).flat().filter((left) => Math.abs(left - Math.round(left)) >= 0.1),
-    )
-    .toEqual([]);
+  // The head goes on talking for as long as the test does.
+  await page.addInitScript(() =>
+    addEventListener('animationstart', (event) => {
+      if (event.animationName !== 'chathead-talk') return;
+      for (const talk of (event.target as Element).getAnimations()) talk.playbackRate = 0.001;
+    }),
+  );
+  for (const [name, large] of [
+    ['v10-return-visits', false],
+    ['v10-way-home-complete', false],
+    ['v10-way-home-complete', true],
+  ] as const) {
+    const save = parseSave(
+      JSON.parse(await readFile(`tests/fixtures/saves/${name}.json`, 'utf8')),
+    ).state;
+    await ready(page, save);
+    if (large) await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+    await dismiss(page);
+    await settled(page);
+    await page.locator('#nearby-action').click();
+    const words = page.locator('.conversation-context .panel-lead').first();
+    await expect(words).toBeVisible();
+    // Where each line's own words begin, whatever stands around them.
+    const starts = () =>
+      words.evaluate((paragraph) => {
+        const lines = new Map<number, number>();
+        const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+        for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          for (const { left, top, width } of range.getClientRects())
+            if (width)
+              lines.set(Math.round(top), Math.min(lines.get(Math.round(top)) ?? Infinity, left));
+        }
+        return [...lines.values()];
+      });
+    expect((await starts()).length, name).toBeGreaterThan(2);
+    await expect
+      .poll(
+        async () => (await starts()).filter((left) => Math.abs(left - Math.round(left)) >= 0.1),
+        { message: name },
+      )
+      .toEqual([]);
+    // The hairs that bring them there are no part of what is said.
+    expect(await words.evaluate((paragraph) => paragraph.textContent)).not.toMatch(/ {2}/);
+  }
 });
 
 /**

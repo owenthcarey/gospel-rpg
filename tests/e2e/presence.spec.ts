@@ -746,7 +746,8 @@ test('a conversation’s close button keeps the window’s top-right corner', as
 
 /**
  * A story's lone answer has no key number before it, but kept the number's empty column, so
- * its words stood indented past a blank square with nothing to line up with.
+ * its words stood indented past a blank square with nothing to line up with. They stand in the
+ * middle now, and such a column would push them off it.
  */
 test('a story’s lone answer keeps no blank number column', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -760,20 +761,18 @@ test('a story’s lone answer keeps no blank number column', async ({ page }) =>
   const answer = page.locator('#overlay .dialogue-box .dialogue-choices button');
   await expect(answer).toHaveCount(1);
   await expect(answer).toBeVisible();
-  const inset = await answer.evaluate((button) => {
+  const off = await answer.evaluate((button) => {
     // The answer's own words, past where the hidden number stood.
     const text = [...button.childNodes].find(
       (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
     )!;
     const words = document.createRange();
     words.selectNodeContents(text);
-    return (
-      words.getBoundingClientRect().left -
-      button.getBoundingClientRect().left -
-      parseFloat(getComputedStyle(button).paddingLeft)
-    );
+    const line = words.getBoundingClientRect(),
+      box = button.getBoundingClientRect();
+    return Math.abs(line.left + line.right - box.left - box.right) / 2;
   });
-  expect(inset).toBeLessThanOrEqual(2);
+  expect(off).toBeLessThanOrEqual(2);
 });
 
 /**

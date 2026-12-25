@@ -2713,39 +2713,41 @@
   }
 }
 
-/* Classic answers are centred lines with no row rules or arrows; the number stays at the left
-   edge so keys 1 to 9 remain discoverable. */
+/* An answer is a centred line without an arrow, as in the classic chatbox. A phone set a
+   story's at the left in black and a neighbor's in the middle in blue, each with an arrow, and
+   numbered the story's alone for keys it does not have. */
+:root #ui .dialogue-choices button {
+  position: relative;
+  justify-content: center;
+  padding-inline: 34px;
+  text-align: center;
+}
+:root #ui .dialogue-choices button > .icon,
+:root #ui .conversation-context .context-actions button > .icon {
+  display: none;
+}
+/* The number stays at the left edge so keys 1 to 9 remain discoverable. */
+:root #ui .dialogue-choices .choice-index {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* A single answer reads as the classic blue line that continues the conversation; on the
+   desktop its number stays in the accessible name. */
+:root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) button:not(:hover, :focus-visible),
+:root
+  #ui
+  .dialogue-choices.pointer-opened:not(:has(> button:nth-of-type(2)))
+  button:focus-visible:not(:hover) {
+  color: #0000c0;
+}
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* The frame's lines stand close, with no rules between them. */
   :root #ui .dialogue-choices button {
-    position: relative;
-    justify-content: center;
     min-height: 32px;
     padding-inline: 40px;
-    text-align: center;
     border-bottom: 0;
-  }
-  :root #ui .dialogue-choices button > .icon {
-    display: none;
-  }
-  :root #ui .dialogue-choices .choice-index {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  /* A single answer reads as the classic blue line that continues the conversation; its
-     number stays in the accessible name. */
-  :root
-    #ui
-    .dialogue-choices:not(:has(> button:nth-of-type(2)))
-    button:not(:hover, :focus-visible) {
-    color: #0000c0;
-  }
-  :root
-    #ui
-    .dialogue-choices.pointer-opened:not(:has(> button:nth-of-type(2)))
-    button:focus-visible:not(:hover) {
-    color: #0000c0;
   }
   :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) .choice-index {
     display: grid;
@@ -2864,6 +2866,135 @@
 /* People met outside the story's own dialogue speak in the same chat dialogue: docked at the
    foot of the world, the chathead to the left, the name in maroon over plain black speech,
    rather than a dark-headed side window. */
+/* A neighbor's answers are the story's own on every screen. */
+:root #ui .conversation-context .context-actions {
+  background: #bba57a;
+  border-color: #9b8158;
+}
+:root #ui .conversation-context .context-actions button {
+  justify-content: center;
+  width: 100%;
+  padding-inline: 34px;
+  color: #000;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: center;
+  text-shadow: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-text-size='large'] #ui .conversation-context .context-actions button,
+:root[data-text-size='large']
+  #ui
+  .conversation-context
+  .context-actions:has(> :nth-child(2))::before {
+  font-size: 24px;
+}
+/* Several answers carry their keys at the left edge in red, as the story's own do; the keys
+   count every answer in order, a closed one too, so the numbers count them all. */
+:root #ui .conversation-context .context-actions:has(> :nth-child(2)) {
+  counter-reset: answer;
+}
+:root #ui .conversation-context .context-actions:has(> :nth-child(2)) button {
+  position: relative;
+  counter-increment: answer;
+}
+:root #ui .conversation-context .context-actions:has(> :nth-child(2)) button::before {
+  content: counter(answer) / '';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #800000;
+  font-weight: 700;
+}
+:root
+  #ui
+  .conversation-context
+  .context-actions:has(> :nth-child(2))
+  button:is(:not(:disabled):hover, :focus-visible)::before {
+  color: #ffff00;
+}
+:root
+  #ui
+  .conversation-context
+  .context-actions.pointer-opened:has(> :nth-child(2))
+  button:focus-visible:not(:hover)::before {
+  color: #800000;
+}
+:root #ui .conversation-context .context-actions button:not(:disabled):hover,
+:root #ui .conversation-context .context-actions button:focus-visible {
+  color: #fff;
+  background: #86714c;
+  text-shadow: 0.0834em 0.0834em 0 #000;
+  outline: 0;
+}
+:root
+  #ui
+  .conversation-context
+  .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
+  button:hover:not(:focus-visible, :disabled) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
+}
+:root
+  #ui
+  .conversation-context
+  .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
+  button:hover:not(:focus-visible, :disabled)::before {
+  color: #800000;
+}
+/* Opened by a click, the focused first answer is not lit until a key is pressed. */
+:root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
+  color: #000;
+  background: transparent;
+  text-shadow: none;
+}
+:root
+  #ui
+  .conversation-context
+  .context-actions:not(:has(> :nth-child(2)))
+  button:not(:hover, :focus-visible, :disabled),
+:root
+  #ui
+  .conversation-context
+  .context-actions.pointer-opened:not(:has(> :nth-child(2)))
+  button:focus-visible:not(:hover) {
+  color: #0000c0;
+}
+:root #ui .conversation-context .context-actions button:disabled {
+  color: #6b5a3a;
+}
+/* A touch screen keeps the last tap as a hover, and lights nothing by it. */
+@media (hover: none) {
+  :root #ui .conversation-context .context-actions button:hover:not(:focus-visible, :disabled) {
+    color: #000;
+    background: transparent;
+    text-shadow: none;
+  }
+  :root #ui .dialogue-choices:not(:has(> button:nth-of-type(2))) button:hover:not(:focus-visible),
+  :root
+    #ui
+    .conversation-context
+    .context-actions:not(:has(> :nth-child(2)))
+    button:hover:not(:focus-visible, :disabled) {
+    color: #0000c0;
+  }
+}
+/* A finger has no keys to be told of. */
+@media (pointer: coarse) {
+  :root #ui .dialogue-choices .choice-index,
+  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button::before {
+    display: none;
+  }
+  :root #ui .dialogue-choices button,
+  :root #ui .conversation-context .context-actions button {
+    padding-inline: 10px;
+  }
+}
+
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui .conversation-overlay .conversation-context {
     top: auto;
@@ -3026,105 +3157,9 @@
     text-align: center;
   }
   :root #ui .conversation-context .context-actions button {
-    justify-content: center;
-    width: 100%;
     min-height: 32px;
     padding: 4px 40px;
-    color: #000;
-    font-size: 18px;
-    font-weight: 400;
-    text-align: center;
-    text-shadow: none;
-    background: transparent;
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  :root[data-text-size='large'] #ui .conversation-context .context-actions button,
-  :root[data-text-size='large']
-    #ui
-    .conversation-context
-    .context-actions:has(> :nth-child(2))::before {
-    font-size: 24px;
-  }
-  :root #ui .conversation-context .context-actions button > .icon {
-    display: none;
-  }
-  /* Several answers carry their keys at the left edge in red, as the story's own do; the keys
-     count every answer in order, a closed one too, so the numbers count them all. */
-  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) {
-    counter-reset: answer;
-  }
-  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button {
-    position: relative;
-    counter-increment: answer;
-  }
-  :root #ui .conversation-context .context-actions:has(> :nth-child(2)) button::before {
-    content: counter(answer) / '';
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #800000;
-    font-weight: 700;
-  }
-  :root
-    #ui
-    .conversation-context
-    .context-actions:has(> :nth-child(2))
-    button:is(:not(:disabled):hover, :focus-visible)::before {
-    color: #ffff00;
-  }
-  :root
-    #ui
-    .conversation-context
-    .context-actions.pointer-opened:has(> :nth-child(2))
-    button:focus-visible:not(:hover)::before {
-    color: #800000;
-  }
-  :root #ui .conversation-context .context-actions button:not(:disabled):hover,
-  :root #ui .conversation-context .context-actions button:focus-visible {
-    color: #fff;
-    background: #86714c;
-    text-shadow: 0.0834em 0.0834em 0 #000;
-    outline: 0;
-  }
-  :root
-    #ui
-    .conversation-context
-    .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
-    button:hover:not(:focus-visible, :disabled) {
-    color: #000;
-    background: transparent;
-    text-shadow: none;
-  }
-  :root
-    #ui
-    .conversation-context
-    .context-actions:has(> :nth-child(2)):not(.pointer-opened):has(button:focus-visible)
-    button:hover:not(:focus-visible, :disabled)::before {
-    color: #800000;
-  }
-  /* Opened by a click, the focused first answer is not lit until a key is pressed. */
-  :root #ui .conversation-context .context-actions.pointer-opened button:focus-visible:not(:hover) {
-    color: #000;
-    background: transparent;
-    text-shadow: none;
-  }
-  :root
-    #ui
-    .conversation-context
-    .context-actions:not(:has(> :nth-child(2)))
-    button:not(:hover, :focus-visible, :disabled),
-  :root
-    #ui
-    .conversation-context
-    .context-actions.pointer-opened:not(:has(> :nth-child(2)))
-    button:focus-visible:not(:hover) {
-    color: #0000c0;
-  }
-  :root #ui .conversation-context .context-actions button:disabled {
-    color: #6b5a3a;
   }
   :root #ui .conversation-context .content-note {
     margin: 6px 0 0;
@@ -3488,12 +3523,12 @@
   }
 }
 
-/* In a short desktop window, a docked conversation held to half the height ran its source
-   line, "Original dialogue · Inspired by Luke 5:1–3", out of sight below a hidden scroll. It
-   may take a little more of the screen there, so what is said and where it comes from both show. */
-@media (min-width: 1001px) and (min-height: 560px) and (max-height: 760px) and (pointer: fine) {
+/* In a short window, a conversation held to half the height ran its source line, "Original
+   dialogue · Inspired by Luke 5:1–3", out of sight below a hidden scroll. It may take a little
+   more of the screen there, so what is said and where it comes from both show. */
+@media (min-width: 700px) and (min-height: 541px) and (max-height: 760px) {
   :root #ui .conversation-overlay .dialogue-box {
-    max-height: min(60dvh, 440px);
+    max-height: min(64dvh, 440px);
   }
 }
 

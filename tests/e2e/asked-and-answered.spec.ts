@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { transition } from '../../src/game/quest';
-import { gateway } from '../helpers/campaign';
 import { completedJourney, homeAt } from '../helpers/connection';
-import { act, dismiss, importState, ready, settled, visit } from '../helpers/connection-browser';
+import { act, dismiss, ready, settled, visit } from '../helpers/connection-browser';
 import { coveStart, dock, lakeAction, lakeAt, lakeStart, sail } from '../helpers/lake';
 import { roadAction, roadAt, roadStart } from '../helpers/road';
 
@@ -99,24 +98,85 @@ test('Joel’s memory can be read above the answers it leads to', async ({ page 
   await expect(page.locator('#quest-card')).toContainText('sheltered cove');
 });
 
-test('every neighbor’s answers end alike on a phone', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'The desktop’s answers are centred lines without a mark');
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await ready(page, homeAt(completedJourney(), 'farm'));
-  // An answer to a question, one to an invitation, and the line that only goes on.
-  for (const [state, id] of [
-    [homeAt(completedJourney(), 'farm'), 'home-farm'],
-    [gateway(roadStart(), 'to-farm'), 'leah'],
-    [lakeAt(coveStart(), 'dalia'), 'dalia'],
+test('a neighbor is answered as the story is, on every screen', async ({ page, isMobile }) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 900, height: 700 });
+  const look = (list: string) =>
+    page
+      .locator(list)
+      .first()
+      .evaluate((answers) => {
+        const buttons = [...answers.querySelectorAll('button')];
+        const face = (node: Element, part?: string) => getComputedStyle(node, part);
+        const last = buttons.at(-1)!;
+        const index = last.querySelector('.choice-index');
+        // The words themselves, without the number or the arrow.
+        const words = document.createRange();
+        const line = [...last.childNodes].find(
+          (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+        )!;
+        words.selectNode(line);
+        const text = words.getBoundingClientRect(),
+          box = last.getBoundingClientRect();
+        return {
+          several: buttons.length > 1,
+          color: face(last).color,
+          size: face(last).fontSize,
+          band: face(answers).backgroundColor,
+          centred: Math.abs(text.left + text.right - box.left - box.right) / 2 <= 2,
+          arrow: [...last.querySelectorAll(':scope > .icon')].some((mark) =>
+            mark.checkVisibility(),
+          ),
+          numbered: index
+            ? face(index).display !== 'none'
+            : !['none', 'normal'].includes(face(last, '::before').content) &&
+              face(last, '::before').display !== 'none',
+        };
+      });
+  const story = '.dialogue-choices',
+    neighbor = '.conversation-context .context-actions:has(button)';
+  const plain = { size: '18px', band: 'rgb(187, 165, 122)', centred: true, arrow: false };
+  // Several answers are black, and numbered where there are keys; one alone is blue.
+  const several = { ...plain, several: true, color: 'rgb(0, 0, 0)', numbered: !isMobile };
+  const lone = { ...plain, several: false, color: 'rgb(0, 0, 192)', numbered: false };
+  for (const [state, id, list, wanted] of [
+    [undefined, 'simon', story, several],
+    [undefined, 'nets', story, lone],
+    [homeAt(completedJourney(), 'farm'), 'home-farm', neighbor, several],
+    [lakeAt(coveStart(), 'dalia'), 'dalia', neighbor, lone],
   ] as const) {
-    await dismiss(page);
-    await page.getByRole('button', { name: 'Settings and saves' }).click();
-    await importState(page, state);
+    if (id === 'nets') await page.getByRole('button', { name: 'Leave conversation' }).click();
+    else await ready(page, state);
     await visit(page, id);
-    const answers = page.locator('.conversation-context .context-actions button');
-    await expect(answers.first()).toBeVisible();
-    await expect(answers.locator('.icon')).toHaveCount(await answers.count());
-    await expect(answers.locator('.icon').first()).toBeVisible();
+    await expect(page.locator(list).first()).toBeVisible();
+    expect(await look(list), id).toEqual(wanted);
+  }
+});
+
+/** Held to 48% of a short window, Simon's box ran the line saying whose words these are under its foot. */
+test('a short window shows Simon’s words, his answers and their source', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone’s box has its own height');
+  await ready(page);
+  await visit(page, 'simon');
+  for (const [width, height] of [
+    [900, 700],
+    [800, 600],
+    [720, 560],
+    [1024, 560],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('.dialogue-box')
+            .evaluate((box) => Math.max(0, box.scrollHeight - box.clientHeight)),
+        { message: `${width}×${height}` },
+      )
+      .toBe(0);
+    await expect(page.locator('.dialogue-source')).toBeInViewport({ ratio: 1 });
   }
 });

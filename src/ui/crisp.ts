@@ -4,10 +4,12 @@
  * smears into the stone, as "Your satchel" and the emote "Cheer" did. Each single line of the
  * face within the given surfaces is moved onto the pixel grid with a text indent: the smallest
  * shift there is, which moves no box, border or background. A paragraph of several lines set
- * from the left is moved as a whole, and a centered one so that its later lines reach the grid,
- * with an indent to bring its first to them.
+ * from the left is moved as a whole. A centered one is moved so that most of its lines reach the
+ * grid, and each of the others is given a hair of space at its end, which moves its start by half
+ * as much.
  */
 const INDENTED = 'data-pixel-indent';
+const HAIR = 'data-pixel-hair';
 const SHIFTED = 'data-pixel-shift';
 
 const isPixelFace = (style: CSSStyleDeclaration) => style.fontFamily.includes('Way Pixel');
@@ -85,16 +87,66 @@ const ON_GRID = 0.1;
 
 const onGrid = (start: number) => Math.abs(offGrid(start)) < ON_GRID;
 
-/** The move that brings most of a centered paragraph's lines after its first onto the grid. */
-function paragraphShift(rest: number[]): number {
+/** The move that brings most of a centered paragraph's lines onto the grid. */
+function paragraphShift(starts: number[]): number {
   let best = 0;
-  let most = rest.filter(onGrid).length;
-  for (const start of rest) {
+  let most = starts.filter(onGrid).length;
+  for (const start of starts) {
     const shift = -offGrid(start);
-    const reached = rest.filter((other) => onGrid(other + shift)).length;
+    const reached = starts.filter((other) => onGrid(other + shift)).length;
     if (reached > most) [best, most] = [shift, reached];
   }
   return best;
+}
+
+/** Where the last word of each of a block's lines ends, from the first line down. */
+function lineEnds(texts: Text[]): { text: Text; at: number }[] {
+  const ends = new Map<number, { text: Text; at: number }>();
+  for (const text of texts)
+    for (const word of text.data.matchAll(/\S+/g)) {
+      const at = word.index + word[0].length;
+      const last = document.createRange();
+      last.setStart(text, at - 1);
+      last.setEnd(text, at);
+      ends.set(Math.round(last.getBoundingClientRect().top), { text, at });
+    }
+  return [...ends].sort(([above], [below]) => above - below).map(([, end]) => end);
+}
+
+function removeHair(hair: Element): void {
+  const { parentNode } = hair;
+  hair.remove();
+  // The text it stood in is one again.
+  parentNode?.normalize();
+}
+
+/**
+ * Brings every line of a centered paragraph onto the grid, once it is moved by `shift`. A line
+ * already full, which a hair would break elsewhere, is left as it was.
+ */
+function setHairs(block: HTMLElement, starts: number[], shift: number): void {
+  const wants = starts.map((start) => {
+    const past = start + shift - Math.floor(start + shift);
+    return onGrid(start + shift) ? 0 : 2 * past;
+  });
+  // From the last line up, so that the ends above stay where they were found.
+  for (let line = starts.length - 1; line >= 0; line--) {
+    const width = wants[line]!;
+    const end = width ? lineEnds(inlineText(block))[line] : undefined;
+    if (!end) continue;
+    const hair = document.createElement('span');
+    hair.setAttribute(HAIR, '');
+    hair.setAttribute('aria-hidden', 'true');
+    // An empty inline box breaks no line before or after it, as a block set in the line would.
+    hair.style.paddingInlineStart = `${width}px`;
+    end.text.parentNode!.insertBefore(hair, end.text.splitText(end.at));
+    const now = lineStarts(inlineText(block));
+    const kept =
+      now.length === starts.length &&
+      now.every((at, i) => i >= line || Math.abs(at - starts[i]!) < ON_GRID) &&
+      onGrid(now[line]! + shift);
+    if (!kept) removeHair(hair);
+  }
 }
 
 interface Line {
@@ -132,6 +184,8 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
         block.style.translate = '';
         block.removeAttribute(SHIFTED);
       }
+  for (const surface of shown)
+    for (const hair of surface.querySelectorAll(`[${HAIR}]`)) removeHair(hair);
   const lines = candidates(shown);
   // How far an indent moves a line depends on how the line is set: a centered line moves half of
   // it, one in a centered flex box less again, as its box grows too. So each off-grid line is
@@ -170,32 +224,15 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
     line.block.style.textIndent = '';
     line.block.removeAttribute(INDENTED);
   }
-  // The lines of a centered paragraph start each at its own fraction, and only the first can be
-  // indented. So the paragraph is moved for the rest, and its first line indented to meet them.
+  // The lines of a centered paragraph start each at its own fraction, so no one move suits them
+  // all: a speech of five lines was left with two or three of them smeared.
   const paragraphs = lines.flatMap(({ block, texts }) => {
     if (getComputedStyle(block).textAlign !== 'center' || !movable(block)) return [];
     const starts = lineStarts(texts);
-    const [first, ...rest] = starts;
-    if (first === undefined || !rest.length || starts.every(onGrid)) return [];
-    const shift = paragraphShift(rest);
-    return [{ block, texts, starts, shift, indent: -2 * offGrid(first + shift) }];
+    if (starts.length < 2 || starts.every(onGrid)) return [];
+    return [{ block, starts, shift: paragraphShift(starts) }];
   });
-  // An indent that broke the lines elsewhere, as in a first line already full, is turned to the
-  // pixel on the other side, and given back if that misses too.
-  let unset = paragraphs;
-  for (const turn of [0, 2, undefined]) {
-    for (const { block, indent } of unset) {
-      const next = turn === undefined ? undefined : indent - turn * Math.sign(indent);
-      block.style.textIndent = next === undefined ? '' : `${next}px`;
-      block.toggleAttribute(INDENTED, next !== undefined);
-    }
-    unset = unset.filter(({ texts, starts, shift }) => {
-      const now = lineStarts(texts);
-      const kept =
-        now.length === starts.length && now.slice(1).every((at, i) => at === starts[i + 1]);
-      return !kept || !onGrid(now[0]! + shift);
-    });
-  }
+  for (const { block, starts, shift } of paragraphs) setHairs(block, starts, shift);
   const centered = new Set(paragraphs.map(({ block }) => block));
   // Taking those indents back can move lines that had reached the grid, as entries in a row do
   // when one before them narrows, and a block of several lines has no indent to take. So every
@@ -223,6 +260,12 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
   }
 }
 
+/** Whether a movement carries words with it, rather than a picture alone. */
+function carriesText({ effect }: Animation): boolean {
+  const moved = effect instanceof KeyframeEffect ? effect.target : null;
+  return !moved || !!moved.textContent?.trim();
+}
+
 /**
  * Keeps the given surfaces' lines on the grid as they are drawn, shown, resized and as the
  * face itself arrives. Changes are gathered into one pass a frame.
@@ -236,11 +279,14 @@ export function keepPixelLinesCrisp(surfaces: Element[]): () => void {
       const shown = surfaces.filter((surface) => surface.isConnected);
       // A window still zooming or sliding in would be measured where it will not rest, so the
       // pass waits for every movement that ends; a lasting glow or pulse is no reason to wait.
+      // Nor is a picture's own: a speaker's head talks for two seconds, and the speech beside it
+      // was smeared all that while and then stirred.
       const moving = shown
         .flatMap((surface) => surface.getAnimations({ subtree: true }))
         .filter(
           (animation) =>
             animation.playState === 'running' &&
+            carriesText(animation) &&
             Number.isFinite(Number(animation.effect?.getComputedTiming().endTime)),
         );
       if (moving.length) {

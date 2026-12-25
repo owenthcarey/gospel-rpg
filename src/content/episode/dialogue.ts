@@ -19,11 +19,12 @@ function noteChoice(state: GameState, id: NoteId): Choice[] {
     : [];
 }
 function observation(state: GameState, id: NoteId): Dialogue {
+  const note = noteEntries[id];
   return {
-    speaker: noteEntries[id].title,
+    speaker: note.title,
     subtitle: 'An observation · Artistic interpretation',
     provenance: narration,
-    text: noteEntries[id].text,
+    text: 'seen' in note ? note.seen : note.text,
     choices: [...noteChoice(state, id), leave],
   };
 }
@@ -190,8 +191,12 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           subtitle: 'Into the deep · Complete',
           provenance: narration,
           text:
-            reflectionEntries[e.reflection!].text +
-            ' The full account is in your journal. Your neighbors are about the village, and Ezra still has an invitation for you.',
+            `Your journal keeps the page you chose, “${reflectionEntries[e.reflection!].title}”, and the full account beside it. Your neighbors are about the village, and Ezra ` +
+            {
+              'not-started': 'has an invitation for you.',
+              exploring: 'would like to hear what you remember of it.',
+              complete: 'keeps a place for you beneath the olives.',
+            }[s.villageStory],
           choices: [
             { label: 'Remember the reflection I chose', next: 'reflection-' + e.reflection },
             leave,

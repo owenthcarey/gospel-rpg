@@ -56,7 +56,16 @@ export const items: Record<ItemId, { name: string; description: string; icon: st
     icon: 'bread',
   },
 };
-export const journalEntries: Record<string, { title: string; text: string; reference?: string }> = {
+export const journalEntries: Record<
+  string,
+  {
+    title: string;
+    text: string;
+    /** The same moment as the world tells it: the journal says “I”, and the world says “you”. */
+    seen?: string;
+    reference?: string;
+  }
+> = {
   ...harborJournal,
   ...homeJournal,
   ...galileeJournal,
@@ -104,6 +113,7 @@ export const journalEntries: Record<string, { title: string; text: string; refer
   olive: {
     title: 'Under the olive trees',
     text: 'Silver-green leaves stir above the path. I rested here a moment. There is no need to hurry through this place.',
+    seen: 'Silver-green leaves stir above the path. There is shade enough to rest a moment, and no need to hurry through this place.',
   },
   'ezra-invitation': {
     title: 'An ordinary morning',
@@ -491,7 +501,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'A moment along the way',
         provenance: narration,
         reference: entry.reference,
-        text: entry.text,
+        text: entry.seen ?? entry.text,
         choices: [
           {
             label: state.discoveries.includes(id)

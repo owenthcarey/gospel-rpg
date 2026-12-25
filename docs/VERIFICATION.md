@@ -410,13 +410,43 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every line of a speech stands on whole pixels · 2026-12-25
+
+**Before:** The lines of a centered speech start each at its own fraction of a pixel, and only the first could be brought to the others: of three lines beginning at 145.5, 156.75 and 216, two stayed between pixels, where some browsers smear them. Nothing was set right until the speaker’s head had stopped talking, two seconds after the window opened.
+
+**After:** A line that falls between pixels is given a hair of space at its end, which moves it onto them, and the words are set as the window opens.
+
+**Seen:** Leah’s welcome at 1280×720, enlarged five times. The browser used here rounds type to whole pixels by itself, so the old and new looked equally sharp in it; the difference was measured, not seen.
+
+**Test:** `pixel-grid.spec.ts` “a neighbor’s words of several lines are drawn on whole pixels at once”.
+
+## An answer looks the same wherever it is given · 2026-12-25
+
+**Before:** Only the desktop frame drew answers as the classic chatbox does. On a phone or in a narrower window a story’s answers were black, set at the left, numbered and ended in an arrow; a neighbor’s were blue without numbers, and some had an arrow and some had none. In a window 700 to 1000 pixels wide and up to 760 tall, Simon’s box also ran the line under his answers out of sight.
+
+**After:** Every answer is a centred line without an arrow: black where there are several, blue where there is one. The key numbers stand at the left where there is a mouse, and are left out under a finger. Simon’s first words, his answers and their source fit in a short window.
+
+**Seen:** Simon at 390×844, 720×560, 800×600, 900×700 and 1024×560; Leah, Dalia and Amos at 390×844, 844×390, 900×700 and 1366×768.
+
+**Test:** `asked-and-answered.spec.ts` “a neighbor is answered as the story is, on every screen” and “a short window shows Simon’s words, his answers and their source”.
+
+## The world says “you” and the journal says “I” · 2026-12-25
+
+**Before:** Four places read out the journal’s own page, so that the olives said “I rested here a moment” before you had, and the shore said “I will remember the partners” and then “in your journal”. The shore also said Ezra still had an invitation for you after you had sat with him.
+
+**After:** The olives, the landing and the net are told to the traveler, and the journal keeps its page as the traveler wrote it. The shore names the page you chose, and speaks of Ezra as you left him.
+
+**Seen:** The olives at 1024×768 and 390×844. The others were read as text, for every place in every saved journey.
+
+**Test:** `world-voice.test.ts`: “says “you” of a place, where the journal says “I””, “speaks of Ezra as you left him, looking out from the shore”, “tells a study as it is seen, and the journal keeps it as it was lived”.
+
 ## Hannah asks for what she is answered · 2026-12-25
 
 **Before:** After the gathering house Hannah went on asking “Will you sit for a moment?” once you had sat, over the answer “Prepare a table for neighbors”, and a memory of the lake stood between the question and its answer. Ruth said both clues could be remembered before either had been found.
 
 **After:** The memory comes before her question. Once you have sat with her she asks, “Would you help me set a table for the neighbors?” Ruth describes the pouch, and the line beneath says where to look.
 
-**Seen:** The old words, at 1024×768. The new ones were read as text for the saved journeys, not in the window.
+**Seen:** Hannah’s old words at 1024×768, and her new ones once the account is complete at 1024×768 and 390×844. Her question just after the account, and Ruth’s new words, were read as text only.
 
 **Test:** `settled-places.test.ts` “asks you to sit, and once you have, asks for help with a table”; `ruth-clues.test.ts` “says where to look before either is found, and names no clue”.
 
@@ -424,11 +454,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Ruth’s first words ran to eight lines and four matters: her pouch, that help would be welcome, the gathering house, and that some days had passed. She went on pointing to the house while her pouch was being looked for. News of the spring and the farm was added after a question had been asked, so that Neri’s “Would you care to walk together?” ended on a resting place, and Tamar’s memory of a shelter on two other stories.
 
-**After:** Ruth points to the house and asks after her pouch, “Would you keep an eye out for it?”, and until it is found speaks only of that. News from elsewhere is told once a neighbor has nothing to ask. On a phone every neighbor’s answers end in the arrow that the story’s own do; Leah’s, Joel’s and Dalia’s had none.
+**After:** Ruth points to the house and asks after her pouch, “Would you keep an eye out for it?”, and until it is found speaks only of that. News from elsewhere is told once a neighbor has nothing to ask.
 
 **Seen:** Ruth’s first words at 390×844 and 1024×768.
 
-**Test:** `settled-places.test.ts` “points the way and asks about her pouch, then speaks only of the pouch” and “is told once they have nothing to ask”; “every neighbor’s answers end alike on a phone” in `asked-and-answered.spec.ts`.
+**Test:** `settled-places.test.ts` “points the way and asks about her pouch, then speaks only of the pouch” and “is told once they have nothing to ask”.
 
 ## A question stands above its answers · 2026-12-25
 
