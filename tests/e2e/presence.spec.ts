@@ -593,7 +593,7 @@ test('a notice leaving a neighbor’s dialogue leaves the words and answers wher
 
 /**
  * The answers carry a strip of parchment beneath them, to cover the speech that scrolls behind
- * them while they are pinned. Unpinned, it covered the top half of whatever came next: the button
+ * them while they are pinned. Unpinned, it covered the top half of whatever came next: what stands
  * after Miriam's shore talk, and the line under Joel's answer saying whose words these are.
  */
 test('what follows a neighbor’s answers stands clear of them and over their cover', async ({
@@ -613,13 +613,13 @@ test('what follows a neighbor’s answers stands clear of them and over their co
       };
     });
   for (const [file, place, text, gap] of [
-    ['v9-across-the-lake-complete', 'home-shore', 'See the return visits', 12],
-    ['v10-way-home-complete', 'joel', 'Original dialogue · An imagined shore', 14],
+    ['v9-across-the-lake-complete', 'home-shore', /^You remember the partners/, 12],
+    ['v10-way-home-complete', 'joel', /^Original dialogue · An imagined shore$/, 14],
   ] as const) {
     const save = await readFile(`tests/fixtures/saves/${file}.json`, 'utf8');
     await ready(page, parseSave(JSON.parse(save)).state);
     await visit(page, place);
-    expect(await next()).toMatchObject({ text, above: 1 });
+    expect(await next()).toMatchObject({ text: expect.stringMatching(text), above: 1 });
     await page
       .locator('.conversation-context > .panel-body')
       .evaluate((body) => (body.scrollTop = body.scrollHeight));

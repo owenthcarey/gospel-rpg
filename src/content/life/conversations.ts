@@ -22,7 +22,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
               ? `You have already seen ${thread.clues.includes('water') ? 'the blue thread by the water point' : 'the paired stitches on her cloth'}. ${thread.clues.includes('water') ? 'Her mending in the bakehouse' : 'The water point'} may tell you the rest.`
               : 'Both clues can be remembered in your journal.'
         }`;
-      return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or perhaps when I left my mending in Hannah’s bakehouse. I walked down to the shore afterward.” She would welcome help, whenever you have time.';
+      return 'Ruth turns an empty fold of her shawl. “I have misplaced my sewing pouch. It was with me at the water point, or in Hannah’s bakehouse with my mending, or down at the shore. Would you keep an eye out for it?”';
     case 'thread-clue':
       if (thread.stage === 'not-started')
         return 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes; on its own, it tells you little.';

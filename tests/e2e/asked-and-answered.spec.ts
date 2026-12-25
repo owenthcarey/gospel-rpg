@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { transition } from '../../src/game/quest';
+import { gateway } from '../helpers/campaign';
 import { completedJourney, homeAt } from '../helpers/connection';
-import { act, dismiss, ready, settled, visit } from '../helpers/connection-browser';
-import { dock, lakeAction, lakeAt, lakeStart, sail } from '../helpers/lake';
+import { act, dismiss, importState, ready, settled, visit } from '../helpers/connection-browser';
+import { coveStart, dock, lakeAction, lakeAt, lakeStart, sail } from '../helpers/lake';
 import { roadAction, roadAt, roadStart } from '../helpers/road';
 
 function askedByTamar() {
@@ -96,4 +97,26 @@ test('Joel’s memory can be read above the answers it leads to', async ({ page 
   await page.screenshot({ path: info.outputPath('joel-reply.png'), scale: 'css' });
   await act(page, 'lake-interpret', 'sheltered');
   await expect(page.locator('#quest-card')).toContainText('sheltered cove');
+});
+
+test('every neighbor’s answers end alike on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The desktop’s answers are centred lines without a mark');
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, homeAt(completedJourney(), 'farm'));
+  // An answer to a question, one to an invitation, and the line that only goes on.
+  for (const [state, id] of [
+    [homeAt(completedJourney(), 'farm'), 'home-farm'],
+    [gateway(roadStart(), 'to-farm'), 'leah'],
+    [lakeAt(coveStart(), 'dalia'), 'dalia'],
+  ] as const) {
+    await dismiss(page);
+    await page.getByRole('button', { name: 'Settings and saves' }).click();
+    await importState(page, state);
+    await visit(page, id);
+    const answers = page.locator('.conversation-context .context-actions button');
+    await expect(answers.first()).toBeVisible();
+    await expect(answers.locator('.icon')).toHaveCount(await answers.count());
+    await expect(answers.locator('.icon').first()).toBeVisible();
+  }
 });

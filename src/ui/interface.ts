@@ -4233,6 +4233,12 @@ export class Interface {
         'beforeend',
         `<div class="context-actions"><button data-action="close">${this.touch.matches ? 'Tap' : 'Click'} here to continue</button></div>`,
       );
+    // The answers of every neighbor end alike, as the story's own do: on a phone Hannah's ended
+    // in an arrow and Leah's and Joel's in nothing.
+    for (const answer of this.overlay.querySelectorAll(
+      '.conversation-context .context-actions button',
+    ))
+      if (!answer.querySelector('.icon')) answer.insertAdjacentHTML('beforeend', icon('arrow'));
     this.footProvenance();
     const art = placeArt[id];
     if (art && !this.overlay.querySelector('.context-portrait'))

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { localGalileePlaces } from '../../src/content/galilee/places';
 import { parseSave } from '../../src/persistence/schema';
+import type { GameState } from '../../src/game/types';
 import { stormAftermath } from '../helpers/lake';
 
 const fixture = (file: string) =>
@@ -269,6 +270,36 @@ describe('Ruth after the gathering house', () => {
     home.life.thread.ending = 'welcome';
     const again = contextView('ruth', home)!.body;
     expect(again.match(/makes room/g)).toHaveLength(1);
+  });
+});
+
+describe('Ruth before the gathering house', () => {
+  it('points the way and asks about her pouch, then speaks only of the pouch', async () => {
+    const { contextView } = await import('../../src/ui/views/campaign');
+    const { action, at, district } = await import('../helpers/campaign');
+    const first = at(district(), 'ruth');
+    const says = (s: GameState) =>
+      contextView('ruth', s)!.body.match(/<p class="panel-lead">(.*?)<\/p>/s)![1]!;
+    expect(says(first)).toContain('She turns an empty fold of her shawl');
+    // The days since the lake were told after all this, in a speech that ran to nine lines.
+    expect(says(first).length).toBeLessThan(360);
+    const searching = says(action(first, 'life-thread-accept'));
+    expect(searching).toContain('My pouch has blue edging');
+    expect(searching).not.toContain('gathering house');
+  });
+});
+
+describe('News between neighbors', () => {
+  it('is told once they have nothing to ask', async () => {
+    const { roadContext } = await import('../../src/ui/views/road');
+    const { roadAt, roadStart } = await import('../helpers/road');
+    const s = roadAt(roadStart(), 'tamar');
+    s.galilee.spring.stage = 'complete';
+    const says = (state: GameState) => roadContext('tamar', state)!.body;
+    expect(says(s)).toContain('I would like to find that place again.');
+    expect(says(s)).not.toContain('water now reaching a basin');
+    s.road.trail.stage = 'complete';
+    expect(says(s)).toContain('water now reaching a basin');
   });
 });
 

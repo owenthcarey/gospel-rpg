@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbor speaks of one thing at a time · 2026-12-25
+
+**Before:** Ruth’s first words ran to eight lines and four matters: her pouch, that help would be welcome, the gathering house, and that some days had passed. She went on pointing to the house while her pouch was being looked for. News of the spring and the farm was added after a question had been asked, so that Neri’s “Would you care to walk together?” ended on a resting place, and Tamar’s memory of a shelter on two other stories.
+
+**After:** Ruth points to the house and asks after her pouch, “Would you keep an eye out for it?”, and until it is found speaks only of that. News from elsewhere is told once a neighbor has nothing to ask. On a phone every neighbor’s answers end in the arrow that the story’s own do; Leah’s, Joel’s and Dalia’s had none.
+
+**Seen:** Ruth’s first words at 390×844 and 1024×768.
+
+**Test:** `settled-places.test.ts` “points the way and asks about her pouch, then speaks only of the pouch” and “is told once they have nothing to ask”; “every neighbor’s answers end alike on a phone” in `asked-and-answered.spec.ts`.
+
 ## A question stands above its answers · 2026-12-25
 
 **Before:** On the way home Leah, Hannah and Miriam spoke in up to seven paragraphs with what the traveler remembers told between their words. The answers keep to the window’s foot, so they lay over the last of it, which was the question: at every size tried, Miriam’s “Which thought will you carry from the shore?” could not be read. Tamar’s three ways were a stack of brown buttons, with the third below the fold. A speech’s foot cut through any button that crossed it, and on a phone “More below” hung from the answers with more to read in sight beneath them.

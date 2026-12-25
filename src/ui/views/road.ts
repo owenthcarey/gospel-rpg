@@ -119,13 +119,19 @@ export function roadContext(id: string, s: GameState): { title: string; body: st
   const evidence = id === 'road-spring' ? 'spring' : id === 'road-terrace' ? 'terrace' : undefined;
   const t = s.road.trail,
     c = s.road.company;
+  const offered = roadActions.filter((a) => a.target === id && a.available(s));
+  // News of other places waits until there is nothing being asked: it followed “Would you care to
+  // walk together?”, and left the traveler answering the wrong thing.
+  const asking =
+    !!offered.length ||
+    (id === 'tamar' && t.stage !== 'complete') ||
+    (id === 'neri' && c.stage !== 'complete');
   let body = `<p class="eyebrow">ORIGINAL ${p.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ARTISTIC INTERPRETATION</p>`;
   if (evidence) {
     body += `${markerStudy(evidence)}<p class="panel-lead">${esc(trailEvidence[evidence].detail)}</p>${t.evidence.includes(evidence) ? '<p class="remembered-detail">Noted in your journal.</p>' : t.stage === 'exploring' ? button('Note this marker', 'road-evidence', evidence, true) : t.stage === 'complete' ? '<p>Tamar has found the place she remembered; this marker stands as it did.</p>' : '<p>These details may help someone remember a place along the road. Tamar is nearby.</p>'}`;
   } else
-    body += `<p class="panel-lead">${esc(roadProse(id, s))} ${esc(galileeAcknowledgement(id, s))}</p>`;
-  body += `<div class="context-actions">${roadActions
-    .filter((a) => a.target === id && a.available(s))
+    body += `<p class="panel-lead">${esc(roadProse(id, s))}${asking ? '' : ' ' + esc(galileeAcknowledgement(id, s))}</p>`;
+  body += `<div class="context-actions">${offered
     .map((a) =>
       button(
         a.id === 'nain-enter' && s.road.chapter.stage === 'witnessing'

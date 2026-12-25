@@ -87,14 +87,19 @@ const itemLabel = (name: string) => name[0]!.toUpperCase() + name.slice(1);
 function ruthProse(errand: string, s: GameState): string {
   const company = neighborhoodText('ruth', s);
   // As she takes the pouch back she asks you to stay a while; the gathering house can wait.
-  if (s.life.thread.stage === 'returned' && !roofReturned(s)) return errand;
+  // While her pouch is looked for, and before she has asked, she speaks of one thing at a time.
+  if (!roofReturned(s) && s.life.thread.stage === 'not-started')
+    return company + ' ' + errand.replace(/^Ruth turns/, 'She turns');
+  if (!roofReturned(s) && s.life.thread.stage !== 'complete') return errand;
   if (!roofReturned(s) || s.campaign.table.stage === 'complete') return errand + ' ' + company;
   if (['returned', 'complete'].includes(s.life.thread.stage))
     return (
       errand +
       ' She does not try to explain what happened at the house; she keeps you company while you think it over.'
     );
-  return company + ' ' + errand.replace(/^Ruth turns/, 'After a while, Ruth turns');
+  // The pouch comes in place of the quiet: told whole, the two ran to nine lines.
+  const [welcome] = company.split(' She does not try');
+  return welcome + ' ' + errand.replace(/^Ruth turns/, 'After a while, Ruth turns');
 }
 export function contextView(id: string, s: GameState): { title: string; body: string } | undefined {
   const lake = lakeContext(id, s);
@@ -127,6 +132,10 @@ export function contextView(id: string, s: GameState): { title: string; body: st
       ? ruthProse(narration, s)
       : narration
     : neighborhoodText(id, s);
+  // News of other places waits until there is nothing being asked.
+  const asking =
+    !!available.length ||
+    (id === 'ruth' && ['searching', 'identified', 'returned'].includes(s.life.thread.stage));
   const note = noteTargets[id];
   const reflection =
     id === 'house-viewpoint' && s.campaign.roof.stage === 'aftermath' && roofReadyReflection(s);
@@ -165,7 +174,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
           );
   return {
     title: place.name,
-    body: `<p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p><p class="panel-lead">${esc(prose)} ${esc(galileeAcknowledgement(id, s))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available.map((a) => button(a.label, 'campaign-action', a.id, true)).join('')}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}`,
+    body: `<p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p><p class="panel-lead">${esc(prose)}${asking ? '' : ' ' + esc(galileeAcknowledgement(id, s))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available.map((a) => button(a.label, 'campaign-action', a.id, true)).join('')}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}`,
   };
 }
 export function roofControls(s: GameState, paused: boolean): string {
