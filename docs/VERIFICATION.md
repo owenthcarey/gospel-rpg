@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A short window’s story card stands beside the map · 2026-12-25
+
+**Before:** In windows under 700px wide and roughly 391 to 520px tall, the map covered “Show steps” and often “Follow the path”. Opened at 390×391, the card was shorter than when closed and hid what to do next.
+
+**After:** Up to 540px tall the card stands beside the map, open or closed. In the lowest of these windows a long errand is cut to one to three lines, and “Show steps” has the rest.
+
+**Seen:** Six saves at seven widths, twelve heights and both text sizes, with a mouse and by touch. From 390px tall up, no button of the closed card was covered. At 300px tall the button for whoever is near can still lie over its links.
+
+**Test:** `quest-card.spec.ts` checks five short windows at both text sizes, closed and open.
+
 ## Short windows keep room to read · 2026-12-25
 
 **Before:** In windows 421 to 540px tall, a Gospel scene could show one line of its account, and a work panel half a button. A 520×480 window set the scene's title in four lines. A 694×541 window showed 41px of the account.

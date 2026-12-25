@@ -176,3 +176,70 @@ test('a phone’s story card keeps the same room on both sides, open or shut', a
     await page.locator('.objective-toggle').click();
   }
 });
+
+/**
+ * Between the smallest windows and a phone's height the card ran across the map, which covered
+ * "Show steps" and often the button beside it. Opened, it had to end above the map, and hid what
+ * to do next.
+ */
+test('in a short window the story card stands clear of the map and opens to its steps', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const covered = () =>
+    page.evaluate(() => {
+      const over = [
+        ...document.querySelectorAll('.minimap-wrap button, .bottom-center button'),
+      ].map((node) => node.getBoundingClientRect());
+      return [...document.querySelectorAll<HTMLElement>('.quest-card button')]
+        .filter((button) => {
+          const box = button.getBoundingClientRect();
+          return over.some(
+            (other) =>
+              Math.min(box.right, other.right) - Math.max(box.left, other.left) > 1 &&
+              Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 1,
+          );
+        })
+        .map((button) => button.textContent!.trim());
+    });
+  const toggle = page.locator('.objective-toggle');
+  for (const text of ['normal', 'large']) {
+    await page.evaluate((size) => (document.documentElement.dataset.textSize = size), text);
+    for (const [width, height] of [
+      [320, 460],
+      [390, 400],
+      [430, 440],
+      [480, 430],
+      [600, 460],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const at = `${text} text at ${width}×${height}`;
+      await expect.poll(covered, at).toEqual([]);
+      await toggle.click();
+      await expect(toggle).toHaveText(/Hide steps/);
+      await expect
+        .poll(
+          () =>
+            page.locator('.quest-card').evaluate((card) => {
+              const top = card.getBoundingClientRect().top;
+              const foot = card.querySelector('.objective-toggle')!.getBoundingClientRect().top;
+              return [...card.querySelectorAll('.current-objective, .quest-steps li')].some(
+                (line) => {
+                  const box = line.getBoundingClientRect();
+                  return box.top >= top && box.bottom <= foot + 6;
+                },
+              );
+            }),
+          `opened, ${at}`,
+        )
+        .toBe(true);
+      await toggle.click();
+      await expect(toggle).toHaveText(/Show steps/);
+    }
+  }
+});
