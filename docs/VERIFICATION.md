@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A small phone’s title card shows every way in · 2026-12-25
+
+**Before:** At 375×553, about the room a small iPhone’s browser leaves, “Saves & settings” was below the title card’s fold for new and returning travelers. At 320×568 it was too.
+
+**After:** On such phones the card leaves out lines that only add to the ones above them and draws its rows a little closer, so every button is in sight. A returning traveler’s card leaves out the note on the four Gospel chapters up to 700px tall, and a new one’s does so at 320px wide.
+
+**Seen:** Both cards at ten sizes, with a mouse and by touch. A returning traveler’s card still scrolls to it at 320×480.
+
+**Test:** `opening.spec.ts` checks both cards at three phone sizes.
+
 ## A walk’s line keeps clear of a short window’s card · 2026-12-25
 
 **Before:** In windows under 700px wide and 421 to 460px tall, “Cancel walk” and its line lay over the foot of a full story card, by up to 50px.

@@ -511,3 +511,45 @@ test('a returning traveler’s card shows its buttons, or says that more waits b
   await card.getByText('Where you left off').click();
   await expect(more).toBeHidden();
 });
+
+// Between a small phone's own bars the browser leaves some 550px, and "Saves & settings", the way
+// to a kept journey, waited below the card's fold.
+test('a small phone’s title card shows every way in, for a new or a returning traveler', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto('/');
+  const shown = async (who: string) => {
+    for (const [width, height] of [
+      [375, 553],
+      [320, 568],
+      [390, 664],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            page.locator('.welcome-card').evaluate((card) => {
+              const box = card.getBoundingClientRect();
+              return [...card.querySelectorAll(':scope > button')]
+                .filter((button) => {
+                  const words = document.createRange();
+                  words.selectNodeContents(button);
+                  const line = words.getBoundingClientRect();
+                  return line.top < box.top || line.bottom > box.bottom - 6;
+                })
+                .map((button) => button.textContent!.trim());
+            }),
+          `${who} at ${width}×${height}`,
+        )
+        .toEqual([]);
+    }
+  };
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  await shown('new');
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  await expect(page.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  await shown('returning');
+});

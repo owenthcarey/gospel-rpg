@@ -1996,6 +1996,41 @@
     display: none;
   }
 }
+/* A small phone's browser leaves some 550px of height, where "Saves & settings" waited below the
+   card's fold: the lines that only add to the ones above them give it their room. */
+@media (max-width: 479px) and (min-height: 541px) and (max-height: 620px) {
+  :root #ui .welcome-card > .welcome-copy.secondary {
+    display: none;
+  }
+  :root #ui .welcome-brand {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+}
+@media (max-width: 479px) and (max-height: 700px) {
+  :root #ui .welcome-card:has(.welcome-recap) > :is(.welcome-meta, .welcome-note) {
+    display: none;
+  }
+}
+@media (max-width: 479px) and (max-height: 620px) {
+  :root #ui .welcome-card > .welcome-recap {
+    margin-block: 10px 0;
+  }
+  :root #ui .welcome-card > .welcome-recap ~ .primary-button {
+    margin-top: 14px;
+  }
+  :root #ui .welcome-card > .welcome-recap ~ .welcome-saves {
+    margin-top: 0;
+  }
+}
+@media (max-width: 359px) and (max-height: 620px) {
+  :root #ui .welcome-card > .welcome-note {
+    display: none;
+  }
+  :root #ui .welcome-card h1 {
+    font-size: 18px;
+  }
+}
 @media (min-width: 480px) and (max-height: 420px) {
   /* Short landscapes are phone screens: compact copy stays readable at high density. */
   :root #ui .welcome-copy {
