@@ -150,3 +150,29 @@ test('a closed card that gives way shows no line or button in part', async ({ pa
     expect(cut, `${width}×${height}`).toEqual([]);
   }
 });
+
+/** On the largest phones the card stopped short of the right, under a notice that did not. */
+test('a phone’s story card keeps the same room on both sides, open or shut', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const save = await readFile('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const card = page.locator('.quest-card');
+  for (const steps of ['shut', 'open']) {
+    for (const width of [360, 390, 430, 440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect
+        .poll(
+          () =>
+            card.evaluate((node) => {
+              const sides = node.getBoundingClientRect();
+              return [sides.left, innerWidth - sides.right].map(Math.round);
+            }),
+          `${width}, ${steps}`,
+        )
+        .toEqual([12, 12]);
+    }
+    await page.locator('.objective-toggle').click();
+  }
+});

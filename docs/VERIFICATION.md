@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story card fills the largest phones evenly · 2026-12-25
+
+**Before:** On phones 430 and 440 wide the story card stopped at 390px, 12px from the left edge and 28 to 38px from the right, while its notices below ran evenly from side to side.
+
+**After:** It keeps 12px on both sides, as on every smaller phone. From 480 wide it is the compact card it was.
+
+**Seen:** On the dev server with touch at 430×932, 440×956, 479×1000 and 507×1024, shut and with its steps open. The title, recap, menus, journal tabs, both maps, emotes, help, messages, replay list and one Gospel scene were measured at twelve sizes for the same slip, and none had it.
+
+**Test:** `quest-card.spec.ts` measures both sides at 360, 390, 430 and 440 wide. It fails on the old code.
+
 ## A talk box keeps even sides · 2026-12-25
 
 **Before:** In windows 641 to 699 wide, such as an iPad showing two apps, the box a villager speaks in stood 10px from the left edge and 38px from the right. On phones it was 10px and 14px.

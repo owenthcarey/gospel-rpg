@@ -1892,6 +1892,14 @@
     display: none;
   }
 }
+/* The largest phones, 430 and 440 wide, kept more room to the right of the card than to its left,
+   where its notices and every smaller phone's card fill the width evenly. */
+@media (max-width: 479px) {
+  :root .quest-card,
+  :root .quest-card:not(.objective-expanded) {
+    max-width: none;
+  }
+}
 @media (max-width: 360px) and (orientation: portrait) {
   :root[data-text-size='large'] #ui {
     /* Two-line chrome still leaves room to read a complete supply status. */
