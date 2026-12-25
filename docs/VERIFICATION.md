@@ -428,7 +428,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** Leah’s conversation at 390×844, 320×568 and 360×640, at both reading sizes, with the notice and after a tap on it. Simon’s at 390×320 and 320×320 with large type, and at smaller windows, where the whole card scrolls instead.
 
-**Test:** “‘More below’ keeps clear of a phone conversation’s notice, which a tap puts away” in `tests/e2e/scene-fold.spec.ts`, and “a neighbor’s talk comes to rest in the smallest window with large type” in `tests/e2e/dialogue-short-window.spec.ts`, which now looks at the cross as well. Both fail on the earlier code. `tests/e2e/dialogue-reading.spec.ts` looks for the scrolling card at 300px wide: at 320 the compact conversation fits, and had been found missing only while the two layouts took turns.
+**Test:** “‘More below’ keeps clear of a phone conversation’s notice, which a tap puts away” in `tests/e2e/scene-fold.spec.ts`, and “a neighbor’s talk comes to rest in the smallest window with large type” in `tests/e2e/dialogue-short-window.spec.ts`, which now looks at the cross as well. Both fail on the earlier code. `tests/e2e/dialogue-reading.spec.ts` looks for the scrolling card at 300px wide: at 320 the compact conversation fits, and had been found missing only while the two layouts took turns. That test then found “Pause motion” stopping flush against the frame of the scrolling card, its ring cut off, when a keyboard reached it; it now stops 6px inside.
 
 ## What the traveler said is read at one size · 2026-12-25
 

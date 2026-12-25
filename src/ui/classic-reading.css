@@ -657,8 +657,12 @@
   }
 }
 
-/* Native focus keeps complete answers clear of the short reading frame. */
+/* Native focus keeps complete answers clear of the short reading frame, and the buttons beside the
+   speaker's name with the ring about them. */
 @media (max-height: 420px) {
+  :root .conversation-overlay .dialogue-box:not(.dialogue-compact-reading) {
+    scroll-padding-block: 6px;
+  }
   :root .conversation-overlay .dialogue-choices button {
     scroll-margin-block: 2px;
   }
