@@ -201,6 +201,8 @@
   }
   :root .conversation-overlay .dialogue-box {
     width: calc(100vw - 20px);
+    /* Every box's own limit took up to 28px more off the right side alone. */
+    max-width: none;
     left: 10px;
     transform: none;
     bottom: 10px;

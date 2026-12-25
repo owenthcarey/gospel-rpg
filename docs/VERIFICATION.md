@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A talk box keeps even sides · 2026-12-25
+
+**Before:** In windows 641 to 699 wide, such as an iPad showing two apps, the box a villager speaks in stood 10px from the left edge and 38px from the right. On phones it was 10px and 14px.
+
+**After:** It keeps 10px on both sides, as the neighbors’ panel does.
+
+**Seen:** On the dev server with touch, measured at fourteen sizes from 600 to 932 wide. Those of 700 and wider are as they were.
+
+**Test:** `presence.spec.ts` measures both sides at 694, 641, 640, 390 and 320 wide. It fails on the old code.
+
 ## A low satchel well still shows its four places · 2026-12-25
 
 **Before:** On a phone or tablet, with nothing in the satchel and something in hand, the well above the carried thing was a blank dark bar under “0 / 4 spaces used”.

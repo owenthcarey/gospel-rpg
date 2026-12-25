@@ -990,3 +990,28 @@ test('a low, wide window shows the whole speech above its answers', async ({ pag
     }
   }
 });
+
+/** The village's talk box stood 28px nearer the left on a small tablet, and 4px on a phone. */
+test('a talk box keeps the same room on both sides in narrow windows', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 694, height: 1024 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.locator('.map-destinations [data-value="miriam"]').click();
+  const box = page.locator('.conversation-overlay .dialogue-box');
+  await expect(box).toBeVisible({ timeout: 40_000 });
+  for (const width of [694, 641, 640, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(
+        () =>
+          box.evaluate((node) => {
+            const sides = node.getBoundingClientRect();
+            return [sides.left, innerWidth - sides.right].map(Math.round);
+          }),
+        `${width}`,
+      )
+      .toEqual([10, 10]);
+  }
+});
