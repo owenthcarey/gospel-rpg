@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile, readFile } from 'node:fs/promises';
 import { ready, exported, settled, dismiss } from '../helpers/connection-browser';
+import { action, at } from '../helpers/campaign';
 import { lakeAt, stormAftermath } from '../helpers/lake';
+import { completedRoof } from '../helpers/road';
 import { parseSave } from '../../src/persistence/schema';
 
 async function selectedBounds(page: Page) {
@@ -219,4 +221,27 @@ test('a place opens on its first answer, and on Close where the answer is out of
   await page.keyboard.press('e');
   await expect(answer).toBeAttached();
   await expect(close).toBeFocused();
+});
+
+test('a place with nothing more to say or offer gives the world back after its answer', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const open = async (state: Parameters<typeof ready>[1]) => {
+    await ready(page, state);
+    await dismiss(page);
+    await settled(page);
+    await page.locator('#game-canvas').focus();
+    await page.keyboard.press('e');
+  };
+  await open(lakeAt(stormAftermath(), 'cove-lookout'));
+  await page.getByRole('button', { name: 'Spend a quiet moment here', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#game-canvas')).toBeFocused();
+  await expect(page.locator('.chat-log li').last()).toContainText('Your lake memory');
+
+  // A clue says something new once it is remembered, and stays to be read.
+  await open(at(action(completedRoof(), 'life-thread-accept'), 'thread-clue'));
+  await page.getByRole('button', { name: 'Remember the blue thread', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('You have remembered its color.');
 });

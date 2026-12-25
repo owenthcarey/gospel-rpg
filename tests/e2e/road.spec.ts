@@ -27,7 +27,9 @@ async function importState(page: Page, state: GameState) {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
 async function close(page: Page) {
-  await page.getByRole('button', { name: 'Close menu', exact: true }).click();
+  // A place with nothing left to say or offer has already given the world back.
+  const closeButton = page.getByRole('button', { name: 'Close menu', exact: true });
+  if (await closeButton.isVisible()) await closeButton.click();
 }
 async function visit(page: Page, id: string) {
   await page.locator('.toolbar [data-action="map"]').click();

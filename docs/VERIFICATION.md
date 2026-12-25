@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An answered place gives the world back · 2026-12-24
+
+**Before:** In Chapter I a place's window closed once its one thing was done. From Chapter II on it stayed, saying the same words with nothing left to press but Close.
+
+**After:** A place that says nothing new and offers nothing more closes by itself after its answer, and the notice and the card say what was done. A clue that has something new to say stays to be read.
+
+**Seen:** Ruth's thread by keyboard on a desktop: the window for the bakehouse cloth closed once its stitch was remembered, and the blue thread's stayed with its new words. The quiet lookout closed after its moment.
+
+**Test:** `reading-focus.spec.ts` on both projects, which fails on the old code.
+
 ## Enter does what a place is for · 2026-12-24
 
 **Before:** A talk, and every place of Chapter I, opened with the keyboard on its first answer. From Chapter II on, a place opened on its Close button, so a press of Enter shut the window the traveler had walked to.

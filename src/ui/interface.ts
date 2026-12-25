@@ -2860,6 +2860,17 @@ export class Interface {
         }
       });
   }
+  /** What a place's window says, its buttons aside; nothing for a talk or another window. */
+  placeWords(): string | undefined {
+    if (this.panel !== 'context' || this.overlay.querySelector('.conversation-context')) return;
+    const body = this.overlay.querySelector('.panel-body')?.cloneNode(true) as Element | undefined;
+    for (const button of body?.querySelectorAll('button') ?? []) button.remove();
+    return body?.textContent?.trim();
+  }
+  /** Whether a place's window still offers anything beyond closing it. */
+  placeOffers(): boolean {
+    return !!this.overlay.querySelector('.panel-body :is(button:not([disabled]), a, summary)');
+  }
   /**
    * What a place offers first, for the keyboard to start on as it does in a talk: Enter then
    * does what the traveler came for rather than closing the window. An answer still below the

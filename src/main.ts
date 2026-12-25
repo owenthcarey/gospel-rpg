@@ -508,6 +508,15 @@ async function close(restoreOpener = false): Promise<void> {
   if (isPresenting(state)) ui.focusScene();
   else if (!restoreOpener || focusLost()) canvas.focus();
 }
+/**
+ * After an answer: the window is drawn again with what is left to say or do there. A place with
+ * nothing new to say and nothing more to offer gives the traveler back the world instead.
+ */
+async function answered(id: string): Promise<void> {
+  const words = ui.placeWords();
+  ui.context(id, snapshot());
+  if (words !== undefined && ui.placeWords() === words && !ui.placeOffers()) await close();
+}
 async function begin(saved?: GameState): Promise<void> {
   journey.claim();
   await saveQueue.catch(() => {});
@@ -1115,13 +1124,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
             !conversationContinues(value, snapshot()))
         )
           await close();
-        else if (contextId) ui.context(contextId, snapshot());
+        else if (contextId) await answered(contextId);
       }
       break;
     case 'neighbor-note':
       if (parseStoryCommand(name, value)) {
         await apply(parseStoryCommand(name, value)!);
-        if (contextId) ui.context(contextId, snapshot());
+        if (contextId) await answered(contextId);
       }
       break;
     case 'road-action':
@@ -1140,7 +1149,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         name === 'road-ending'
       )
         await close();
-      else if (contextId) ui.context(contextId, snapshot());
+      else if (contextId) await answered(contextId);
       if (name === 'road-interpret') ui.focusTrail('feedback');
       break;
     }
@@ -1159,7 +1168,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (event) await apply(event);
       if (state.region === 'storm-account' || name === 'storm-reflect' || name === 'lake-ending')
         await close();
-      else if (contextId && ui.panel === 'context') ui.context(contextId, snapshot());
+      else if (contextId && ui.panel === 'context') await answered(contextId);
       else ui.journal(snapshot(), 'stories', 'crossing', 'all');
       if (name === 'lake-hint') {
         const hints = document.querySelector<HTMLDetailsElement>('.crossing-hints');
