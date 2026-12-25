@@ -25,9 +25,9 @@ describe('the lake journal’s boat', () => {
 describe('the boat’s windows', () => {
   it('gives crossing advice when boarding and leaves it out when stepping ashore', () => {
     const boarding = lakeContext('board-capernaum', fixture('v9-ready-to-cross.json'))!.body;
-    expect(boarding).toContain('Menus pause the crossing.');
+    expect(boarding).toContain('The boat rests while a menu is open');
     const docking = lakeContext('dock-sheltered-cove', fixture('v9-crossing-evidence.json'))!.body;
-    expect(docking).not.toContain('Menus pause the crossing.');
+    expect(docking).not.toContain('while a menu is open');
     expect(docking).toContain('board again from this landing');
   });
 });

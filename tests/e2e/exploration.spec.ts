@@ -452,7 +452,7 @@ test('focused landing controls still require deliberate boarding and docking', a
   const { lakeStart } = await import('../helpers/lake');
   await ready(page, lakeStart());
   await visit(page, 'board-capernaum');
-  await page.getByRole('button', { name: 'Work in the world' }).click();
+  await page.getByRole('button', { name: 'See the landing' }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await page.route('**/boat.glb', (route) => route.abort());
   await act(page, 'journey', 'board-capernaum');
@@ -466,7 +466,7 @@ test('focused landing controls still require deliberate boarding and docking', a
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilee-water');
   await expect(page.locator('.work-panel')).toHaveCount(0);
   await visit(page, 'dock-capernaum');
-  await page.getByRole('button', { name: 'Work in the world' }).click();
+  await page.getByRole('button', { name: 'See the landing' }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilee-water');
   await act(page, 'journey', 'dock-capernaum');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');

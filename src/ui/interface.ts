@@ -4200,16 +4200,19 @@ export class Interface {
     // A person is introduced by who they are, as the story's own dialogue introduces Simon;
     // a thing or a place by where it stands.
     const person = personIdentity(id);
+    const work = workTarget(state, id);
     this.show(
       'context',
       this.panelShell(
         esc(view.title),
         esc((person && personTitle(person.id)) ?? regions[state.region].title.toUpperCase()),
-        (workTarget(state, id)
-          ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
-            esc(id) +
-            '">Work in the world</button>'
-          : '') + view.body,
+        // The way out to the place itself follows what is said of it, never comes before.
+        view.body +
+          (work
+            ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
+              esc(id) +
+              `">${work.actions.some((a) => a.event.type === 'journey') ? 'See the landing' : 'Work in the world'}</button>`
+            : ''),
       ),
     );
     this.decorateConversation(id);

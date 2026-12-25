@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Joel says his memory before asking about it · 2026-12-24
+
+**Before:** With both landmarks studied, Joel asked “Which landing fits them both?” with his recollection in a box beneath, and the three answers pinned over that box: at 1024×768 none of the memory they are chosen by could be read, at 1366×768 one line. A boat’s window began with a button, “Work in the world”, above anything said of the crossing, and ended “There is no timer or damage.”
+
+**After:** Joel says the memory himself, asks, and the answers follow; what was seen of each landmark stands beneath, and his reply to a wrong landing comes into view. The boat’s window opens on its own words and ends with “See the landing”. It says “The boat rests while a menu is open, or when you cancel its course. Take all the time you like.”
+
+**Seen:** Joel’s window at 390×844, 768×1024, 1024×768, 1366×768 and 1920×1080, his reply at 768×1024 and 1024×768, the boat’s window at 390×844 and 1366×768, and the landing’s panel at 1024×768.
+
+**Test:** `joel-memory.spec.ts` on both projects, and “focused landing controls still require deliberate boarding and docking” in `exploration.spec.ts`.
+
+## Work spoken of in a traveler’s words · 2026-12-24
+
+**Before:** Every working window offered “Choose a nearby work target · Select a target to approach it. Actions become available within reach.” Elsewhere “the arrangement can still be changed”, “a more specific hint is available in the landing plan”, the boats lay with “their cargo still visible”, Hannah’s table ended with “Your welcome remains visible”, and Tamar’s card said “An unsupported route can be tried again.”
+
+**After:** The list is “Places around the channel”, the farm or the landing: “Choose one to walk there. Its work waits until you are within reach.” The other lines are said as a neighbor would say them.
+
+**Seen:** The list opened at the channel and the resting place at 1366×768, and at the channel at 390×844.
+
+**Test:** `plain-words.test.ts`, which fails on the old code.
+
 ## What is said of a doorway stays on its near side · 2026-12-24
 
 **Before:** On the walk with Neri, “You and Neri have both come to the way out. Follow the path to go on together.” still stood on the screen in the next place, after the traveler had gone on.

@@ -146,7 +146,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         provenance: narration,
         text: hasReturned(e)
           ? e.aftermath.includes('landing')
-            ? 'A filled basket rests beside the landing. The boats are quiet, their cargo still visible. The fishermen have followed Jesus; the village is still here to explore.'
+            ? 'A filled basket rests beside the landing. The boats lie quiet, the catch still aboard. The fishermen have followed Jesus; the village is still here to explore.'
             : 'You are back on the shore. The boats have returned, and a filled basket waits at the edge of the landing. You can help set it down nearby.'
           : e.carrying
             ? 'There is a clear patch of ground beside the landing. You can set the empty basket here, within reach of anyone returning from the boats.'

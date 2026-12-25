@@ -136,7 +136,7 @@ export function roadContext(id: string, s: GameState): { title: string; body: st
     )
     .join('')}</div>`;
   if (id === 'tamar' && t.stage === 'exploring' && t.evidence.length === 2)
-    body += `<section class="route-interpretation"><h3>Which way matches both details?</h3><p>Choose a route using the observations you recorded. A mismatch leaves your evidence intact.</p>${TRAIL_INTERPRETATIONS.map((choice) => button(interpretationText[choice].label, 'road-interpret', choice)).join('')}${t.interpretation ? `<p class="interpretation-feedback" role="status">${esc(interpretationText[t.interpretation].response)}</p>` : ''}</section>`;
+    body += `<section class="route-interpretation"><h3>Which way matches both details?</h3><p>Choose a way by the two markers you studied. If it doesn’t fit, what you found stays in your journal.</p>${TRAIL_INTERPRETATIONS.map((choice) => button(interpretationText[choice].label, 'road-interpret', choice)).join('')}${t.interpretation ? `<p class="interpretation-feedback" role="status">${esc(interpretationText[t.interpretation].response)}</p>` : ''}</section>`;
   if (id === 'tamar' && t.stage === 'arrived')
     body += `<div class="context-actions">${TRAIL_ENDINGS.map((ending) => button(ending === 'observation' ? 'Remember looking closely' : 'Remember the company', 'road-ending', ending, true)).join('')}</div>`;
   if (id === 'tamar' && t.stage !== 'not-started' && t.stage !== 'complete')

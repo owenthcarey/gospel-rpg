@@ -33,10 +33,23 @@ const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCa
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
 
-export function crossingEvidence(s: GameState): string {
+/** Both landmarks are studied, and the landing they point to is still to be chosen. */
+const choosingLanding = ({ stage, evidence }: GameState['lake']['trail']) =>
+  stage === 'exploring' && evidence.length === 2;
+const landingChoices = () =>
+  `<div class="context-actions">${LAKE_INTERPRETATIONS.map((id) => button(interpretations[id].label, 'lake-interpret', id)).join('')}</div>`;
+const crossingReply = ({ interpretation }: GameState['lake']['trail']) =>
+  interpretation
+    ? `<p class="crossing-feedback" role="status">${esc(interpretations[interpretation].text)}</p>`
+    : '';
+/**
+ * What the traveler has to go by. While Joel is asking which landing it was, he says his memory
+ * himself and the answers stand under it, so only the landmarks are left to read here.
+ */
+export function crossingEvidence(s: GameState, asked = false): string {
   const t = s.lake.trail;
   if (t.stage === 'not-started') return '';
-  return `<section class="crossing-evidence" aria-label="Lake navigation evidence"><h3>Joel’s recollection</h3><p>${esc(joelRecollection)}</p><div class="crossing-observations">${LAKE_EVIDENCE.map((id) => `<article><h4>${esc(lakeEvidence[id].title)}</h4><p>${t.evidence.includes(id) ? esc(lakeEvidence[id].text) : 'Not yet studied. Approach this landmark by boat.'}</p>${button('Navigate to ' + (id === 'reeds' ? 'the reed bank' : 'the split rock'), 'travel', 'lake-' + id)}</article>`).join('')}</div>${t.evidence.length === 2 && t.stage === 'exploring' ? `<h3>Which landing fits both observations?</h3><div class="context-actions">${LAKE_INTERPRETATIONS.map((id) => button(interpretations[id].label, 'lake-interpret', id)).join('')}</div>` : ''}${t.interpretation ? `<p class="crossing-feedback" role="status">${esc(interpretations[t.interpretation].text)}</p>` : ''}${t.stage !== 'complete' ? `<details class="crossing-hints"><summary>Optional navigation hints</summary><p>${esc(t.stage === 'arrived' ? 'The sheltered landing is found. Share a memory with Joel at Capernaum’s landing.' : (crossingHints[t.hint] ?? crossingHints[0]!))}</p>${t.stage === 'arrived' ? button('Return to Joel', 'travel', 'joel') : t.hint < 3 ? button('Show a more specific hint', 'lake-hint') : '<p>The map can guide the boat along a clear route.</p>'}</details>` : ''}</section>`;
+  return `<section class="crossing-evidence" aria-label="Lake navigation evidence">${asked ? '<h3>What you have seen</h3>' : `<h3>Joel’s recollection</h3><p>${esc(joelRecollection)}</p>`}<div class="crossing-observations">${LAKE_EVIDENCE.map((id) => `<article><h4>${esc(lakeEvidence[id].title)}</h4><p>${t.evidence.includes(id) ? esc(lakeEvidence[id].text) : 'Not yet studied. Approach this landmark by boat.'}</p>${button('Navigate to ' + (id === 'reeds' ? 'the reed bank' : 'the split rock'), 'travel', 'lake-' + id)}</article>`).join('')}</div>${asked ? '' : (choosingLanding(t) ? '<h3>Which landing fits both observations?</h3>' + landingChoices() : '') + crossingReply(t)}${t.stage !== 'complete' ? `<details class="crossing-hints"><summary>Optional navigation hints</summary><p>${esc(t.stage === 'arrived' ? 'The sheltered landing is found. Share a memory with Joel at Capernaum’s landing.' : (crossingHints[t.hint] ?? crossingHints[0]!))}</p>${t.stage === 'arrived' ? button('Return to Joel', 'travel', 'joel') : t.hint < 3 ? button('Show a more specific hint', 'lake-hint') : '<p>The map can guide the boat along a clear route.</p>'}</details>` : ''}</section>`;
 }
 export function lakeSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !['storm', 'crossing'].includes(filter)) return '';
@@ -61,7 +74,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     const boarding = gate.to === 'galilee-water';
     return {
       title: boarding ? 'An ordinary crossing' : gate.name,
-      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? '<span class="pointer-key">Steer with ' + steeringKeys() + ' or arrow keys, or click clear water.</span><span class="touch-key">Tap clear water to steer.</span> Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `Menus pause the crossing. Cancel course also stops the boat. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'There is no timer or damage.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
+      body: `<p class="caption-source">Original traveler journey · Compressed, imagined geography</p><p class="panel-lead">${boarding ? '<span class="pointer-key">Steer with ' + steeringKeys() + ' or arrow keys, or click clear water.</span><span class="touch-key">Tap clear water to steer.</span> Choose a named destination on the map to follow a safe route around rocks. At a landing, approach and choose Dock and step ashore.' : 'The boat rests beside the landing. Step ashore to explore; your boat will wait here for your return.'}</p><p>${boarding ? `The boat rests while a menu is open, or when you cancel its course. ${s.campaign.carrying ? 'Your carried supply stays with you, stowed aboard while you row.' : 'Take all the time you like.'}` : s.campaign.carrying ? 'Your carried supply comes ashore with you.' : 'Nothing is lost by stepping ashore; you can board again from this landing.'}</p>${lakeGateAllowed(s, gate) ? '' : '<p class="held-notice">Approach this landing with your boat before continuing.</p>'}<div class="gate-actions">${lakeGateAllowed(s, gate) ? button(boarding ? 'Board the boat' : 'Dock and step ashore', 'journey', gate.id, true) : ''}${button('See connected places', 'journey-map')}</div>`,
     };
   }
   const p = localLakePlaces(s).find((p) => p.id === id);
@@ -80,7 +93,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
             ? '“Behind the headland, then. Take the boat across and see whether the landing is as I remember it.”'
             : t.stage === 'exploring'
               ? t.evidence.length === 2
-                ? '“You have seen the reeds and the split rock. Which landing fits them both?”'
+                ? `“${joelRecollection} You have seen them both now. Which landing was it?”`
                 : t.evidence.length
                   ? `“You have seen ${t.evidence[0] === 'reeds' ? 'the reed bank' : 'the split rock'}. The other landmark is still out on the water, and the boat is yours to use.”`
                   : '“The boat is yours to use. Study the reed bank and the split rock from the water, and tell me what you notice.”'
@@ -113,7 +126,9 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     .join('')}</div>`;
   if (id === 'joel' && t.stage === 'arrived')
     body += `<div class="context-actions">${LAKE_ENDINGS.map((ending) => button(ending === 'attention' ? 'Remember looking closely' : 'Remember the welcome', 'lake-ending', ending, true)).join('')}</div>`;
-  if (id === 'joel' && t.stage !== 'not-started') body += crossingEvidence(s);
+  const asked = id === 'joel' && choosingLanding(t);
+  if (asked) body += landingChoices() + crossingReply(t);
+  if (id === 'joel' && t.stage !== 'not-started') body += crossingEvidence(s, asked);
   if (id === 'storm-viewpoint') {
     if (c.stage === 'aftermath' && c.aftermath.length === 3)
       body += `<h3>What stays with you?</h3><div class="context-actions">${STORM_REFLECTIONS.map((id) => button(stormReflections[id].title, 'storm-reflect', id, true)).join('')}</div>`;

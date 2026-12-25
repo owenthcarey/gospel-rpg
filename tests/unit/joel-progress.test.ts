@@ -34,7 +34,7 @@ describe('Joel follows the crossing instead of asking again', () => {
       'You have seen the split rock.',
     );
     expect(joel({ stage: 'exploring', evidence: ['reeds', 'split-rock'] })).toContain(
-      'Which landing fits them both?',
+      'You have seen them both now. Which landing was it?',
     );
     expect(joel({ stage: 'exploring', evidence: [] })).not.toContain('Would you look for it?');
   });

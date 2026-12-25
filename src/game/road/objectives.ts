@@ -71,7 +71,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
           : t.stage === 'arrived'
             ? 'Return to Tamar and choose what to remember together.'
             : t.stage === 'exploring' && t.evidence.length === 2
-              ? 'Compare both observations with Tamar’s recollection. An unsupported route can be tried again.'
+              ? 'Tell Tamar which way both markers point. If a way doesn’t fit, you can try another.'
               : trailHint(s);
     return {
       title: 'A way remembered',

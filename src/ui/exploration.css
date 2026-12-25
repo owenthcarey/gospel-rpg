@@ -382,7 +382,7 @@
   outline-offset: 3px;
 }
 .return-to-work {
-  margin-bottom: 18px;
+  margin-top: 14px;
 }
 /* The way into the work stands apart from the answers it follows. */
 .dialogue-choices + [data-action='work-open'] {

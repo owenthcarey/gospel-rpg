@@ -68,7 +68,7 @@ export function harborActions(s: GameState): HarborAction[] {
           ? `Return the ${cargo === 'nets' ? 'net' : 'jar'} cargo to the approach`
           : `Move the ${cargo === 'nets' ? 'net' : 'jar'} cargo into storage`,
         notice: h.cargo[cargo]
-          ? 'The cargo is back on the approach. The arrangement can still be changed.'
+          ? 'The cargo is back on the approach. It can be moved again.'
           : 'The cargo is in its storage bay. Its approach is open.',
         motion: 'Use',
       });
@@ -103,7 +103,7 @@ export function harborNotice(s: GameState, event: HarborEvent): string {
   if (event.id === 'test') return traceHarbor(s.harbor).message;
   if (event.id.startsWith('remember-'))
     return 'A clear way to the water complete · Your memory is in the journal.';
-  if (event.id === 'hint') return 'A more specific hint is available in the landing plan.';
+  if (event.id === 'hint') return 'The landing plan has a plainer hint for you.';
   if (event.id === 'turn')
     return 'The plank runs ' + (s.harbor.turn === 0 ? 'east–west' : 'north–south') + '.';
   if (event.id.startsWith('plank-'))

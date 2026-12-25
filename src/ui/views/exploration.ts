@@ -64,6 +64,13 @@ function finishedWork(family: string, s: GameState): string | undefined {
     return 'The landing is clear. Your work with Eliab is finished.';
   return undefined;
 }
+/** The list of a work’s other places, named for where the traveler is. */
+const placesAround = {
+  spring: 'Places around the channel',
+  shelter: 'Places around the farm',
+  harbor: 'Places around the landing',
+  ordinary: 'Places close by',
+} as const;
 export function workSurface(
   s: GameState,
   targetId: string,
@@ -104,7 +111,7 @@ export function workSurface(
     target.family === 'harbor' && s.harbor.tested ? traceHarbor(s.harbor).message : undefined;
   const state = target.status === harborResult ? '' : target.status;
   const related = target.related.length
-    ? `<details class="work-targets"><summary>Choose a nearby work target</summary><p>Select a target to approach it. Actions become available within reach.</p><div class="work-target-list">${target.related.map((p) => button(p.title + (p.status ? ' · ' + p.status : ''), 'work-visit', p.id, p.id === targetId)).join('')}</div></details>`
+    ? `<details class="work-targets"><summary>${placesAround[target.family]}</summary><p>Choose one to walk there. Its work waits until you are within reach.</p><div class="work-target-list">${target.related.map((p) => button(p.title + (p.status ? ' · ' + p.status : ''), 'work-visit', p.id, p.id === targetId)).join('')}</div></details>`
     : '';
-  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}<div class="work-actions">${actionButtons || `<p>${esc(finishedWork(target.family, s) ?? 'There is nothing to do here just now.')}</p>`}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${target.family === 'harbor' ? harborPlan(s) : ''}${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer"><div class="reading-more" aria-hidden="true" hidden>More below ↓</div>${button('Read the full inspection', 'work-inspect', target.id)}${button('Frame the work', 'work-frame', target.id)}<span>Walk away<span class="pointer-key"> or press Escape</span> to leave.</span></footer></section>`;
+  return `<section class="work-panel" role="dialog" aria-modal="false" aria-labelledby="work-title" data-work-target="${esc(target.id)}"><header class="work-header"><div><p class="eyebrow">${target.family === 'harbor' ? 'A CLEAR WAY TO THE WATER' : target.family === 'spring' ? 'A SPRING FOR TRAVELERS' : target.family === 'shelter' ? 'ROOM UNDER THE OLIVES' : 'WITHIN REACH'}</p><h2 id="work-title">${esc(target.title)}</h2></div><button class="icon-button" data-action="close" aria-label="Close menu">${icon('close')}</button></header><div class="work-body">${state ? `<p class="work-state">${esc(state)}</p>` : ''}${supplies}<div class="work-actions">${actionButtons || `<p>${esc(finishedWork(target.family, s) ?? 'There is nothing to do here just now.')}</p>`}</div><p class="work-result" role="status" aria-live="polite">${esc(feedback)}</p>${target.family === 'harbor' ? harborPlan(s) : ''}${screen}${hint}${target.family === 'harbor' ? harborHints(s) : ''}${related}</div><footer class="work-footer"><div class="reading-more" aria-hidden="true" hidden>More below ↓</div>${button('Read the full inspection', 'work-inspect', target.id)}${button(target.actions.some((a) => a.event.type === 'journey') ? 'Frame the landing' : 'Frame the work', 'work-frame', target.id)}<span>Walk away<span class="pointer-key"> or press Escape</span> to leave.</span></footer></section>`;
 }
