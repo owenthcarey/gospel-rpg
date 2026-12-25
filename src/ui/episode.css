@@ -665,7 +665,8 @@
   :root .panel-header h2 {
     font-size: 27px;
   }
-  :root .panel-body p {
+  /* The larger reading size has a rule of its own, which this one outranked on a phone. */
+  :root:where(:not([data-text-size='large'])) .panel-body p {
     font-size: 12px;
   }
   .episode-summary {

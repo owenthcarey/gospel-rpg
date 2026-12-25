@@ -1096,3 +1096,30 @@ test('the large reading size reaches a talk on every screen, words and answers a
   const short = await talk('.conversation-context', '.panel-lead', '.context-actions button');
   expect(new Set(short)).toEqual(new Set(['18px']));
 });
+
+/** On a phone, what was told around a neighbor's words stayed at 12px beside a speech twice it. */
+test('what is told around a neighbor’s words grows with them', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  const save = readFileSync('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  for (const [size, expected] of [
+    ['standard', '12px'],
+    ['large', '18px'],
+  ] as const) {
+    await page.locator('.toolbar [data-action="settings"]').click();
+    await page.locator('[data-setting="textSize"]').selectOption(size);
+    await dismiss(page);
+    await page.locator('#nearby-action').click();
+    await expect(page.locator('.conversation-context .home-around p').first()).toBeAttached();
+    expect(await sizes(page, '.conversation-context .home-around p')).toEqual([expected]);
+    await dismiss(page);
+    // A note at the foot of a page is read as the page is.
+    await page.locator('.toolbar [data-action="journal"]').click();
+    await page.locator('.journal-categories > button', { hasText: 'Stories' }).click();
+    await page.locator('[data-journal-filter]').selectOption('roof');
+    await expect(page.locator('.panel-body p.content-note').first()).toBeAttached();
+    expect(await sizes(page, '.panel-body p.content-note')).toEqual([expected]);
+    await dismiss(page);
+  }
+});

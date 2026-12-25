@@ -497,6 +497,7 @@
 :root[data-text-size='large'] .crossing-evidence p,
 :root[data-text-size='large'] .crossing-hints summary,
 :root[data-text-size='large'] .directory-entry-copy > p,
+:root[data-text-size='large'] .panel-body p.content-note,
 :root[data-text-size='large'] .soundtrack-note p,
 :root[data-text-size='large'] .soundtrack-note small,
 :root[data-text-size='large'] .story-register h3 {
