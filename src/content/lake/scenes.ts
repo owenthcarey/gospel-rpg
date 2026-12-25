@@ -82,7 +82,7 @@ export const stormBeats: readonly StormBeat[] = [
     title: 'Who then is this?',
     verse: '4:41',
     narration:
-      'Mark closes this passage with the disciples’ question. Beyond the boat lies the open water. Return to your traveler at the sheltered cove, where a neighbor and a quiet lookout offer time to remember.',
+      'Mark closes this passage with the disciples’ question. Beyond the boat lies the open water. We return now to the imagined traveler. The conversations and reflections that follow are original responses alongside the account.',
     description:
       'The view widens over the level boat and open water. The disciples remain gathered near Jesus. The cove’s warm colors return at the edge of the frame.',
     observation:

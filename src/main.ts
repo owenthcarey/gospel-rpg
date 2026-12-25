@@ -211,7 +211,11 @@ async function changeRegion(next: GameState, opening = false): Promise<void> {
   ui.setBusy(true);
   await veil.cover({
     reduced: settings.reducedMotion,
-    eyebrow: opening ? 'The journey begins' : 'The journey continues',
+    eyebrow: next.connection.replay
+      ? 'An account revisited'
+      : opening
+        ? 'The journey begins'
+        : 'The journey continues',
     title: regions[destination].title,
     line: placeLines[destination],
   });

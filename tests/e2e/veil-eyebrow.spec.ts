@@ -29,6 +29,22 @@ test('the loading screen begins a new journey and continues a saved one', async 
   await page.locator('.toolbar [data-action="settings"]').click();
   await importState(page, saved);
   expect(await eyebrows()).toEqual(['The journey begins', 'The journey continues']);
+  // An account opened to be read again is not the journey going on; coming back from it is.
+  const finished = importSave(
+    await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'),
+  ).state;
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await importState(page, finished);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.locator('#overlay [data-action="replay-library"]').first().click();
+  await page.locator('#overlay [data-action="replay-open"]').first().click();
+  await expect(page.locator('#scene-controls')).toBeVisible();
+  expect((await eyebrows()).slice(2)).toEqual(['An account revisited']);
+  await settled(page);
+  await page.locator('#scene-controls [data-action="scene-leave"]').click();
+  await expect(page.locator('#scene-controls')).toBeHidden();
+  expect((await eyebrows()).slice(2)).toEqual(['An account revisited', 'The journey continues']);
 });
 
 /**

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An account read again says so · 2026-12-25
+
+**Before:** Opening a finished account from the scene library covered the screen with “The journey continues”. The last page of Mark 4 told the traveler to return “at the sheltered cove, where a neighbor and a quiet lookout offer time to remember”, though a replay returns to wherever it was opened, and the journal’s transcript says the same words anywhere.
+
+**After:** The veil says “An account revisited” on the way in and “The journey continues” on the way back. Mark 4 closes as the other three accounts do: we return to the imagined traveler, and what follows is original.
+
+**Seen:** On the dev server at 360×640 and 1280×720: Luke 5’s first and third scenes and Mark 4’s last, each replayed from Capernaum’s market, and the return from both. These pictures were taken before the new wording.
+
+**Test:** `veil-eyebrow.spec.ts` follows a replay in and out, and fails on the old code. `account-close.test.ts` reads the last page of all four accounts.
+
 ## The story card keeps clear of what is near · 2026-12-25
 
 **Before:** In windows under 480px wide and 391px tall, the button for whoever or whatever is near lay over “Show steps” and part of the story’s own button. A phone at 320×320 lost 53px of the card to it.
