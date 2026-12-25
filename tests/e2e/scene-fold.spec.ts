@@ -155,6 +155,9 @@ test('a speech’s fold shows no empty head of a tinted card', async ({ page }, 
   const card = page.locator('.home-encounter blockquote');
   await expect(card).toContainText('Your remembered choice');
   await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  // Large words in a low window: the fold falls inside the card's head.
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await page.setViewportSize({ width: 1280, height: 560 });
   const headAcross = () =>
     card.evaluate((node) => {
       const fold = node.closest('.panel-body')!.getBoundingClientRect().bottom;

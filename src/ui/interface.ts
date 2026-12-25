@@ -7,7 +7,14 @@ import { workTarget, type ScreenPreview } from '../content/exploration/work';
 import { requiresWorldView, requiresWorldEvent } from '../game/commands';
 import { trapFocus, restoreFocus, focusLost, focusableElements } from './focus';
 import { layoutDialogueReading } from './dialogue-reading';
-import { fitReadingFold, fitRowFold, hideCutLine, hidePastFold, moreBelow } from './reading-fold';
+import {
+  atFootOf,
+  fitReadingFold,
+  fitRowFold,
+  hideCutLine,
+  hidePastFold,
+  moreBelow,
+} from './reading-fold';
 import { shadeEdges } from './scroll-shade';
 import type { WorkRect } from '../scene/work';
 import { leadsMenu, leftMenu, menuPosition, stepLine } from '../game/gestures';
@@ -3515,10 +3522,12 @@ export class Interface {
         ':scope > .context-actions, :scope > * > .context-actions',
       ),
     ].find((node) => node.offsetHeight > 0);
-    const foot = (answers ?? body).getBoundingClientRect().bottom;
+    // With something to read beneath the answers, it is the window's own foot that says so.
+    const last = answers && atFootOf(answers, body) ? answers : body;
+    const foot = last.getBoundingClientRect().bottom;
     const top = foot - panel.getBoundingClientRect().top - panel.clientTop;
     // Straddling their foot, over the parchment that covers the reading's padding beneath them.
-    cue.style.top = `${Math.round(top - 4)}px`;
+    cue.style.top = `${Math.round(top - (last === body ? 1 : 4))}px`;
   }
   /**
    * The answers of a chatbox taller than its room run on past its foot, where the third of Simon's

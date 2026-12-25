@@ -78,7 +78,9 @@ function roadProse(id: string, s: GameState): string {
         : t.stage === 'not-started' && s.road.visited['roadside-farm']
           ? // The traveler has walked to the farm already; she wonders whether they passed it.
             `“${tamarRecollection}” Tamar looks along the road. “You have been this way already. Perhaps you passed it.”`
-          : `“${tamarRecollection}”`;
+          : t.stage === 'exploring' && t.evidence.length === 2
+            ? `“${tamarRecollection} Which way fits both markers?”`
+            : `“${tamarRecollection}”`;
   if (id === 'neri')
     return c.stage === 'complete'
       ? `“I am glad we shared the ${c.route === 'shade' ? 'shade beneath the olives' : 'view across the terraces'}.” Neri remains seated in the courtyard. “There is still room for company here.”`
@@ -136,7 +138,7 @@ export function roadContext(id: string, s: GameState): { title: string; body: st
     )
     .join('')}</div>`;
   if (id === 'tamar' && t.stage === 'exploring' && t.evidence.length === 2)
-    body += `<section class="route-interpretation"><h3>Which way matches both details?</h3><p>Choose a way by the two markers you studied. If it doesn’t fit, what you found stays in your journal.</p>${TRAIL_INTERPRETATIONS.map((choice) => button(interpretationText[choice].label, 'road-interpret', choice)).join('')}${t.interpretation ? `<p class="interpretation-feedback" role="status">${esc(interpretationText[t.interpretation].response)}</p>` : ''}</section>`;
+    body += `<div class="context-actions">${TRAIL_INTERPRETATIONS.map((choice) => button(interpretationText[choice].label, 'road-interpret', choice)).join('')}</div><section class="route-interpretation">${t.interpretation ? `<p class="interpretation-feedback" role="status">${esc(interpretationText[t.interpretation].response)}</p>` : '<p>If a way doesn’t fit, what you found stays in your journal.</p>'}</section>`;
   if (id === 'tamar' && t.stage === 'arrived')
     body += `<div class="context-actions">${TRAIL_ENDINGS.map((ending) => button(ending === 'observation' ? 'Remember looking closely' : 'Remember the company', 'road-ending', ending, true)).join('')}</div>`;
   if (id === 'tamar' && t.stage !== 'not-started' && t.stage !== 'complete')

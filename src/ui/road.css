@@ -109,15 +109,8 @@
   gap: 0.7rem;
   margin: 1rem 0;
 }
-.route-interpretation h3,
 .route-interpretation p {
   margin: 0.2rem 0;
-}
-.route-interpretation button {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-  white-space: normal;
 }
 .interpretation-feedback {
   border-left: 3px solid var(--gold-500);

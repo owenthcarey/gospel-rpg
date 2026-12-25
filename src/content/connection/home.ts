@@ -113,40 +113,47 @@ export function homeReady(s: GameState): boolean {
 export function homeTarget(s: GameState): string {
   return homePlaces.find((p) => !s.connection.home.visits[p.visit])?.id ?? 'home-shore';
 }
+export interface HomeConversation {
+  speaker: string;
+  /** The neighbor's own words, all of them, so that they stand together. */
+  said: string;
+  /** The question the traveler's answers are to; it goes once it has been answered. */
+  asks: string;
+  /** What the traveler sees and remembers here, read beneath the answers. */
+  around: string[];
+}
 /** Each acknowledgement names only choices actually earned, including unspecified old memories. */
-export function homeConversation(
-  s: GameState,
-  visit: HomeVisit,
-): { speaker: string; paragraphs: string[] } {
+export function homeConversation(s: GameState, visit: HomeVisit): HomeConversation {
   if (visit === 'farm') {
     const r = s.galilee.shelter;
     return {
       speaker: 'Leah',
-      paragraphs: [
-        '“You have come back along the road. Sit for a moment, if you like. A return can be a visit of its own.”',
+      said: `You have come back along the road. Sit for a moment, if you like. A return can be a visit of its own. ${
+        s.galilee.spring.stage === 'complete'
+          ? 'There is water at the channel again. I think of the hands that cleared it whenever a traveler stops there.'
+          : 'People arrive with different needs. Sometimes there is work to do, and sometimes someone simply needs company.'
+      }`,
+      asks: 'When you remember this road, will you think of making room, or of accepting the company offered to you?',
+      around: [
         r.stage === 'complete'
           ? `The resting place you arranged ${r.site === 'shade' ? 'under the olive shade' : 'in the open breeze'} is still welcoming company.`
           : 'The farm offers its ordinary shade, and a bench beside the path.',
-        s.galilee.spring.stage === 'complete'
-          ? '“There is water at the channel again. I think of the hands that cleared it whenever a traveler stops there.”'
-          : '“People arrive with different needs. Sometimes there is work to do, and sometimes someone simply needs company.”',
-        '“When you remember this road, will you think of making room, or of accepting the company offered to you?”',
       ],
     };
   }
   if (visit === 'table')
     return {
       speaker: 'Hannah',
-      paragraphs: [
-        '“I wondered whether our paths would meet again. There is time to talk while the bread cools.”',
+      said: `I wondered whether our paths would meet again. There is time to talk while the bread cools. ${
+        s.life.thread.stage === 'complete'
+          ? 'Ruth has her pouch beside her again. Something small can hold a great deal of familiar work. '
+          : ''
+      }We never hear all of another person’s story. But we can listen, and share what is at hand.`,
+      asks: 'What will you remember from this table?',
+      around: [
         s.campaign.table.stage === 'complete'
           ? `The ${s.campaign.table.location === 'courtyard' ? 'courtyard' : 'indoor'} table you chose remains a place for neighbors.`
           : 'An ordinary table stands nearby, with room enough for two.',
-        ...(s.life.thread.stage === 'complete'
-          ? [
-              '“Ruth has her pouch beside her again. Something small can hold a great deal of familiar work.”',
-            ]
-          : []),
         ...(s.campaign.walk.stage === 'complete'
           ? ['You remember the walk with Amos, and the time it took to arrive together.']
           : []),
@@ -155,15 +162,15 @@ export function homeConversation(
               'You tell Hannah that Neri reached Nain with you. His company is part of the road you remember.',
             ]
           : []),
-        '“We never hear all of another person’s story. But we can listen, and share what is at hand. What will you remember from this table?”',
       ],
     };
   const reflection = s.episode.reflection;
   const memory = s.villageMemory;
   return {
     speaker: 'Miriam',
-    paragraphs: [
-      '“The landing is the same place, but you know more paths from it now. Welcome back.”',
+    said: 'The landing is the same place, but you know more paths from it now. Welcome back. A familiar place can teach us to look closely. It can also give us somewhere to begin again.',
+    asks: 'Which thought will you carry from the shore?',
+    around: [
       reflection === 'wonder'
         ? 'You remember choosing wonder after the catch and calling.'
         : reflection === 'trust'
@@ -187,7 +194,6 @@ export function homeConversation(
           ]
         : []),
       'Beyond the landing lies the lake you crossed.',
-      '“A familiar place can teach us to look closely. It can also give us somewhere to begin again. Which thought will you carry from the shore?”',
     ],
   };
 }

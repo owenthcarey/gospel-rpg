@@ -32,12 +32,12 @@ export const interpretationText: Record<TrailInterpretation, { label: string; re
     ridge: {
       label: 'The eastern ridge · Beyond the terrace stones',
       response:
-        'The stones match, but their branching mark points back toward the farm. The exposed ridge has no resting shelter. Keep both observations and try another route.',
+        'The stones match, but their branching mark points back toward the farm. The exposed ridge has no resting shelter. What you found still holds; try another way.',
     },
     spring: {
       label: 'The spring · Beside the dark stone',
       response:
-        'The spring has one dark stone and wet ground. Tamar remembers two pale stones and a dry place beneath a split olive. Your evidence is safe; compare it again.',
+        'The spring has one dark stone and wet ground. Tamar remembers two pale stones and a dry place beneath a split olive. What you found still holds; try another way.',
     },
   };
 export const nainReflections: Record<NainReflection, JournalEntry> = {

@@ -104,6 +104,15 @@
   display: grid;
   gap: 0.6rem;
 }
+/* What the traveler remembers stands clear of the answers it follows and of the button after. */
+.home-around {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+.home-around p {
+  margin: 0;
+}
 /* The traveler's closing words read as the remembered choice above them does, with room before
    the button that follows. */
 .closing-memory {

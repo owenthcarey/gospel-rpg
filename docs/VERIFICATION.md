@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A question stands above its answers · 2026-12-25
+
+**Before:** On the way home Leah, Hannah and Miriam spoke in up to seven paragraphs with what the traveler remembers told between their words. The answers keep to the window’s foot, so they lay over the last of it, which was the question: at every size tried, Miriam’s “Which thought will you carry from the shore?” could not be read. Tamar’s three ways were a stack of brown buttons, with the third below the fold. A speech’s foot cut through any button that crossed it, and on a phone “More below” hung from the answers with more to read in sight beneath them.
+
+**After:** The neighbor speaks and asks, the answers follow, and what is seen and remembered there reads beneath them. The question goes once it is answered. Tamar asks “Which way fits both markers?” and is answered from the same list as everyone else. A speech stops above a button that will not fit, and “More below” hangs from the window’s own foot where there is reading under the answers. Hints and replies in both searches speak of what was seen, not of evidence and observations.
+
+**Seen:** The three homecomings and the closing choice at 390×844 and 1024×768; Tamar at 390×844, 768×1024, 1024×768, 1366×768 and 1920×1080.
+
+**Test:** `asked-and-answered.spec.ts` and `scene-fold.spec.ts` on both projects, and `connection.test.ts` “asks before it is answered”.
+
 ## Joel says his memory before asking about it · 2026-12-24
 
 **Before:** With both landmarks studied, Joel asked “Which landing fits them both?” with his recollection in a box beneath, and the three answers pinned over that box: at 1024×768 none of the memory they are chosen by could be read, at 1366×768 one line. A boat’s window began with a button, “Work in the world”, above anything said of the crossing, and ended “There is no timer or damage.”
@@ -418,7 +428,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** Joel’s window at 390×844, 768×1024, 1024×768, 1366×768 and 1920×1080, his reply at 768×1024 and 1024×768, the boat’s window at 390×844 and 1366×768, and the landing’s panel at 1024×768.
 
-**Test:** `joel-memory.spec.ts` on both projects, and “focused landing controls still require deliberate boarding and docking” in `exploration.spec.ts`.
+**Test:** “Joel’s memory can be read above the answers it leads to” in `asked-and-answered.spec.ts` on both projects, and “focused landing controls still require deliberate boarding and docking” in `exploration.spec.ts`.
 
 ## Work spoken of in a traveler’s words · 2026-12-24
 

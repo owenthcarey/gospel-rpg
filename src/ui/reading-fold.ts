@@ -162,6 +162,12 @@ function keepingPlace(element: HTMLElement, fit: () => void): void {
   notePlace(element, atFoot && element.scrollTop > 0);
 }
 
+/** Whether answers pinned in a reading are at its foot, with none of it in sight beneath them. */
+export function atFootOf(answers: HTMLElement, reading: HTMLElement): boolean {
+  const beneath = reading.getBoundingClientRect().bottom - answers.getBoundingClientRect().bottom;
+  return Math.abs(beneath) < 24;
+}
+
 /** Sets an element's height so its fold rises by `cut`, if that leaves it `minimum` tall. */
 function shorten(element: HTMLElement, cut: number, minimum: number): void {
   const height = element.offsetHeight - cut;
@@ -171,7 +177,8 @@ function shorten(element: HTMLElement, cut: number, minimum: number): void {
 /**
  * Shortens a scrolling reading that runs below its fold so the fold falls between two lines, as
  * the reading stands at its start; scrolled, its lines are measured as though it were not. A
- * `cover` pinned to the reading's foot, as a conversation's answers are, is its fold instead.
+ * `cover` pinned to the reading's foot, as a conversation's answers are, is its fold instead,
+ * unless there is reading in sight beneath it. A button is left out whole, as a line is.
  */
 export function fitReadingFold(
   reading: HTMLElement,
@@ -182,10 +189,25 @@ export function fitReadingFold(
     reading.style.removeProperty('max-height');
     if (reading.scrollHeight <= reading.clientHeight + 1) return;
     const { scale, boxes: lines } = fromTop(reading, lineBoxes(reading, cover));
-    const covered = cover
-      ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
-      : Infinity;
-    const fold = Math.min(reading.clientTop + reading.clientHeight, covered);
+    const foot = reading.clientTop + reading.clientHeight;
+    const covered =
+      cover && atFootOf(cover, reading)
+        ? (cover.getBoundingClientRect().top - reading.getBoundingClientRect().top) / scale
+        : Infinity;
+    const fold = Math.min(foot, covered);
+    const buttons = [...reading.querySelectorAll('button')].filter(
+      (button) => !cover?.contains(button) && button.checkVisibility?.() !== false,
+    );
+    lines.push(
+      ...fromTop(
+        reading,
+        buttons.map((button) => {
+          const { top, bottom } = button.getBoundingClientRect();
+          // The line about it is drawn outside its own box, and showed along the fold.
+          return { top: top - 2, bottom };
+        }),
+      ).boxes,
+    );
     const heads = frameHeads(framesAcross(reading, fold), lines);
     const cut = foldCut(fold, [...lines, ...heads]);
     // A low window with no room to leave a whole head out still stops between two lines.

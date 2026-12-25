@@ -16,22 +16,22 @@ export const lakeEvidence = {
 export const interpretations = {
   exposed: {
     label: 'The reed landing on the open shore',
-    text: 'The reeds match, but this landing faces the open water. Joel remembers shelter behind a headland. Keep your evidence and compare again.',
+    text: 'The reeds match, but this landing faces the open water. Joel remembers shelter behind a headland. What you saw still holds; think again.',
   },
   island: {
     label: 'The split rock itself',
-    text: 'The rock marks the turn, but has no landing. Look beyond the gap toward the headland. Nothing has been lost.',
+    text: 'The rock marks the turn, but has no landing. Look beyond the gap toward the headland.',
   },
   sheltered: {
     label: 'The cove behind the northeastern headland',
-    text: 'Both observations agree. Pass around the headland, dock at the sheltered cove and inspect its inward-facing landing.',
+    text: 'The reeds and the rock agree. Pass around the headland, dock at the sheltered cove and see its inward-facing landing.',
   },
 } as const;
 export const crossingHints = [
-  'Joel remembers an inward-facing landing. Observe the reeds and the split rock from the water.',
+  'Joel remembers an inward-facing landing. Look at the reeds and the split rock from the water.',
   'The reeds mark the exposed eastern bank; the split rock is on the low island. The map can guide your boat to either.',
-  'The correct landing lies beyond the headland, northeast of the split rock. Compare both observations in the journal.',
-  'Study the reed bank and the split rock on the lake map. Choose “The cove behind the northeastern headland,” navigate to the sheltered cove, dock and inspect the inward landing. Return to Joel afterward.',
+  'The landing lies beyond the headland, northeast of the split rock. What you saw of both is in the journal.',
+  'Study the reed bank and the split rock on the lake map. Choose “The cove behind the northeastern headland,” row to the sheltered cove, dock and see the inward landing. Return to Joel afterward.',
 ] as const;
 export const stormReflections = {
   stillness: {

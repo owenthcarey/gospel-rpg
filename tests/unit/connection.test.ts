@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { newGame, type GameEvent } from '../../src/game/types';
+import { newGame, type GameEvent, type GameState } from '../../src/game/types';
 import { transition } from '../../src/game/quest';
 import { accounts, displayRegion, presentationState } from '../../src/game/connection/accounts';
 import {
@@ -17,6 +17,7 @@ import {
   homePlaces,
   homeRole,
 } from '../../src/content/connection/home';
+import type { HomeVisit } from '../../src/game/connection/types';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
 import { chapters, storyStatus } from '../../src/content/campaign/chapters';
@@ -26,6 +27,12 @@ import { sail, dock, lakeStart } from '../helpers/lake';
 
 const roundTrip = (s: ReturnType<typeof newGame>) =>
   parseSave(JSON.parse(JSON.stringify(makeSave(s)))).state;
+/** Everything a return visit says, in the neighbor's words and the traveler's memory. */
+const words = (s: GameState, visit: HomeVisit) => {
+  const { said, asks, around } = homeConversation(s, visit);
+  return [said, asks, ...around].join(' ');
+};
+
 describe('persistent travel intent', () => {
   it('retains the final destination across boarding, docking, menus and multiple land regions', () => {
     let s = completedJourney();
@@ -223,10 +230,10 @@ describe('The way home', () => {
   it('acknowledges only earned optional memories and preserves equal alternatives', () => {
     const s = completedJourney();
     // Unfinished farm work is neither credited nor asked for: Leah simply offers the shade.
-    const farm = homeConversation(s, 'farm').paragraphs.join(' ');
+    const farm = words(s, 'farm');
     expect(farm).toContain('ordinary shade');
     expect(farm).not.toMatch(/resting place you arranged|finish/);
-    expect(homeConversation(s, 'table').paragraphs.join(' ')).not.toContain('Ruth has her pouch');
+    expect(words(s, 'table')).not.toContain('Ruth has her pouch');
     const earned = structuredClone(s);
     earned.galilee.shelter.stage = 'complete';
     earned.galilee.shelter.site = 'breeze';
@@ -235,11 +242,27 @@ describe('The way home', () => {
     earned.life.thread.stage = 'complete';
     earned.life.bench.stage = 'complete';
     earned.life.bench.method = 'brace';
-    expect(homeConversation(earned, 'farm').paragraphs.join(' ')).toContain('open breeze');
-    expect(homeConversation(earned, 'table').paragraphs.join(' ')).toContain('courtyard table');
-    expect(homeConversation(earned, 'table').paragraphs.join(' ')).toContain('Ruth has her pouch');
-    expect(homeConversation(earned, 'shore').paragraphs.join(' ')).toContain('brace');
+    expect(words(earned, 'farm')).toContain('open breeze');
+    expect(words(earned, 'table')).toContain('courtyard table');
+    expect(words(earned, 'table')).toContain('Ruth has her pouch');
+    expect(words(earned, 'shore')).toContain('brace');
     expect(homeContext('home-farm', homeAt(s, 'farm'))!.body).toContain('Original dialogue');
+  });
+  it('asks before it is answered, and the answers follow the question', () => {
+    for (const visit of HOME_VISITS) {
+      const before = homeAt(completedJourney(), visit);
+      const id = homePlaces.find((p) => p.visit === visit)!.id;
+      const { asks, around } = homeConversation(before, visit);
+      const asked = homeContext(id, before)!.body;
+      // The answers were pinned over the question, with the traveler's memories told between.
+      expect(asked).toMatch(
+        new RegExp(`${asks.replace('?', '\\?')}”</p><div class="context-actions">`),
+      );
+      expect(asked.indexOf(around[0]!)).toBeGreaterThan(asked.indexOf('context-actions'));
+      const choice = HOME_CHOICES[visit][0]!;
+      const after = transition(before, { type: 'home-remember', visit, choice });
+      expect(homeContext(id, after)!.body).not.toContain(asks);
+    }
   });
 
   it('heads a return visit with who speaks there, and names the stop in its source line', () => {

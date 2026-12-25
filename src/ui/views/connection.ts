@@ -69,10 +69,17 @@ export function homeContext(id: string, s: GameState): { title: string; body: st
           `<button class="primary-button" data-action="home-remember" data-value="${visit}:${choice}" ${near ? '' : 'disabled'}>${esc(homeChoices[choice]!.choice)}</button>`,
       )
       .join('');
+  const closing =
+    place.visit === 'shore' && homeReady(s) && !s.connection.home.reflection
+      ? `<h3>What will you carry from this journey?</h3><p>This is a stopping place for the four-chapter journey. All paths and unfinished stories stay open.</p><div class="context-actions">${(['onward', 'remain'] as const).map((choice) => `<button class="primary-button" data-action="home-reflect" data-value="${choice}" ${near ? '' : 'disabled'}>${esc(homeChoices[choice]!.choice)}</button>`).join('')}</div>`
+      : '';
+  // The neighbor speaks, asks, and is answered; the answers, which keep to the window's foot,
+  // stood over the question while what the traveler remembers was told between them.
+  const speech = `“${conversation.said}${remembered ? '' : ' ' + conversation.asks}”`;
   // Named for who speaks, as every conversation is; the stop's own name ends its source line.
   return {
     title: conversation.speaker,
-    body: `<section class="home-encounter"><p class="caption-source">Original dialogue and traveler narration · ${conversation.speaker}, a fictional neighbor · ${esc(place.name)}</p>${conversation.paragraphs.map((p) => `<p class="panel-lead">${esc(p)}</p>`).join('')}${remembered ? `<blockquote><strong>Your remembered choice</strong><p>${esc(homeChoices[remembered]!.text)}</p></blockquote>` : `<div class="context-actions">${choices(place.visit)}</div>`}${place.visit === 'shore' && homeReady(s) && !s.connection.home.reflection ? `<h3>What will you carry from this journey?</h3><p>This is a stopping place for the four-chapter journey. All paths and unfinished stories stay open.</p><div class="context-actions">${(['onward', 'remain'] as const).map((choice) => `<button class="primary-button" data-action="home-reflect" data-value="${choice}" ${near ? '' : 'disabled'}>${esc(homeChoices[choice]!.choice)}</button>`).join('')}</div>` : ''}${s.connection.home.reflection ? `<p class="closing-memory">${esc(homeChoices[s.connection.home.reflection]!.text)}</p>` : ''}${!near ? '<p>Approach this place to share a memory.</p>' : ''}${button('See the return visits', 'open-story', 'home')}</section>`,
+    body: `<section class="home-encounter"><p class="caption-source">Original dialogue and traveler narration · ${conversation.speaker}, a fictional neighbor · ${esc(place.name)}</p><p class="panel-lead">${esc(speech)}</p>${remembered ? closing : `<div class="context-actions">${choices(place.visit)}</div>`}${near ? '' : '<p>Approach this place to share a memory.</p>'}${remembered ? `<blockquote><strong>Your remembered choice</strong><p>${esc(homeChoices[remembered]!.text)}</p></blockquote>` : ''}${s.connection.home.reflection ? `<p class="closing-memory">${esc(homeChoices[s.connection.home.reflection]!.text)}</p>` : ''}<div class="home-around">${conversation.around.map((p) => `<p>${esc(p)}</p>`).join('')}</div>${button('See the return visits', 'open-story', 'home')}</section>`,
   };
 }
 export function replayLibrary(s: GameState): string {
