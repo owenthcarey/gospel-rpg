@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The smallest windows give their room to the page · 2026-12-25
+
+**Before:** At 320×320 the journal’s title and foot left 138px of the window for its page, and 74px at 320×256.
+
+**After:** In windows under 480px wide and up to 390px tall, the small line over the title is kept for screen readers only, and the title and foot each keep about a button’s height. The journal’s page has 187px and 123px.
+
+**Seen:** On the dev server with touch at 320×320: the journal’s five pages, the journey map, help, the satchel and settings. The same pages were measured, not looked at, at 320×256.
+
+**Test:** `panel-room.spec.ts` opens the journal, satchel, map and settings at 320×320 and asks that the page be half as tall again as the title and foot together. It fails on the old code.
+
 ## An account read again says so · 2026-12-25
 
 **Before:** Opening a finished account from the scene library covered the screen with “The journey continues”. The last page of Mark 4 told the traveler to return “at the sheltered cove, where a neighbor and a quiet lookout offer time to remember”, though a replay returns to wherever it was opened, and the journal’s transcript says the same words anywhere.

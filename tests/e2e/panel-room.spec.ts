@@ -630,3 +630,33 @@ test('a window’s title keeps beside its picture', async ({ page }) => {
   expect(gap).toBeGreaterThanOrEqual(8);
   expect(gap).toBeLessThanOrEqual(30);
 });
+
+/** At 320 by 320, a page at 400%, a window's title and foot took more of it than its page did. */
+test('the smallest windows give most of a page to what is read', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  for (const menu of ['journal', 'inventory', 'map', 'settings']) {
+    await page.locator(`.toolbar [data-action="${menu}"]`).click();
+    const window = page.locator('#overlay > .panel');
+    await expect(window).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          window.evaluate((panel) => {
+            const tall = (part: string) =>
+              panel.querySelector(`:scope > ${part}`)!.getBoundingClientRect().height;
+            return tall('.panel-body') > 1.5 * (tall('.panel-header') + tall('.panel-footer'));
+          }),
+        menu,
+      )
+      .toBe(true);
+    // The way out at the foot is still a finger's height.
+    const out = window.locator('> .panel-footer .text-button').last();
+    expect(await out.evaluate((button: HTMLElement) => button.offsetHeight)).toBeGreaterThanOrEqual(
+      44,
+    );
+    await dismiss(page);
+  }
+});
