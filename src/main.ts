@@ -303,6 +303,8 @@ function refreshWork(): void {
     clearWorking();
     ui.close();
     syncPause();
+    // The opener's place in the tray passes to another action, which a second Enter would take.
+    if (!isPresenting(state)) canvas.focus();
     return;
   }
   if (working.preview && !validPreview(current, working.target, working.preview))

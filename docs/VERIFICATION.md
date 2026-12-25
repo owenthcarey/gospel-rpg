@@ -2,6 +2,16 @@
 
 [Evidence retention and the selected galleries](verification/README.md) describe which images remain in the checkout. Historical test results retain their original scope; routine captures are generated artifacts.
 
+## The keyboard starts on the work itself
+
+**Before:** Earlier the same day, places began to open with the keyboard on their first answer. The windows for longer work were missed: the spring, Leah’s resting places and Eliab’s landing still opened on Close, so Enter shut them. When laying the plank carried it out of reach, its window closed and the keyboard was left on nothing, or on “Move the net cargo into storage”, which a second Enter would have done.
+
+**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there.
+
+**Seen:** The spring as far as turning its sections, and Eliab’s landing as far as laying the plank, by keyboard alone at 1366×768.
+
+**Test:** `reading-focus.spec.ts` on both projects; its three new tests cover the spring, the plank and a held key.
+
 ## A thing picked up is told as one
 
 **Before:** Taking Hannah’s bread showed the satchel on the notice and flashed the satchel’s tab. Taking Ruth’s pouch, the bench’s cord or brace, the scoop or any of Leah’s supplies showed a scroll or a map pin, and no tab flashed. The bread, the empty jug and Leah’s supplies were told as orders ("Carry the mat to your chosen resting place"). A path out of reach carried the map pin, as an arrival does. With full hands at Eliab’s landing the card gave a hint for the work, and the window said only to put the thing down. Within reach, three greyed choices gave the same reason three times. As soon as Ruth said her pouch was lost, her window asked for "the identified pouch from the shore".

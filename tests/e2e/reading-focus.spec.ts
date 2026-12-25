@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { writeFile, readFile } from 'node:fs/promises';
 import { ready, exported, settled, dismiss } from '../helpers/connection-browser';
-import { action, at } from '../helpers/campaign';
+import { action, at, completedEpisode } from '../helpers/campaign';
+import { harborAction, preparedHarbor } from '../helpers/harbor';
 import { lakeAt, stormAftermath } from '../helpers/lake';
 import { completedRoof } from '../helpers/road';
+import { preparedSpring } from '../helpers/galilee';
 import { parseSave } from '../../src/persistence/schema';
 
 async function selectedBounds(page: Page) {
@@ -244,4 +246,79 @@ test('a place with nothing more to say or offer gives the world back after its a
   await open(at(action(completedRoof(), 'life-thread-accept'), 'thread-clue'));
   await page.getByRole('button', { name: 'Remember the blue thread', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('You have remembered its color.');
+});
+
+test('work beside the road opens on its first answer, and turns a section by Enter alone', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await ready(page, at(preparedSpring(), 'channel-entry'));
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  const turn = page.getByRole('button', { name: 'Turn this section clockwise', exact: true });
+  await expect(turn).toBeFocused();
+  // The same section can be turned again and again without reaching for it.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.work-panel')).toBeVisible();
+  await expect(turn).toBeFocused();
+  // With hands full the answer cannot be given, and the keyboard keeps to Close.
+  const holding = at(preparedSpring(), 'channel-entry');
+  holding.campaign.carrying = 'channel-scoop';
+  await page.keyboard.press('Escape');
+  await ready(page, holding);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.press('e');
+  await expect(turn).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();
+});
+
+test('work that moves its own object out of reach hands the keyboard back to the world', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await ready(page, harborAction(preparedHarbor(completedEpisode()), 'clear'));
+  await dismiss(page);
+  await settled(page);
+  // The button that opens the window leaves the tray once the plank is laid.
+  await page.getByRole('button', { name: 'More actions at the crossing plank' }).focus();
+  await page.keyboard.press('Enter');
+  const place = page
+    .locator('.work-panel')
+    .getByRole('button', { name: 'Place the plank at the north crossing', exact: true });
+  await expect(place).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.work-panel')).toHaveCount(0);
+  await expect(page.locator('#game-canvas')).toBeFocused();
+});
+
+test('an Enter still held from opening a window does not go on to answer in it', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const held = async () => {
+    await page.keyboard.down('Enter');
+    // A second key-down with no key-up between is what a held key sends.
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(80);
+      await page.keyboard.down('Enter');
+    }
+    await page.keyboard.up('Enter');
+  };
+  await ready(page, harborAction(preparedHarbor(completedEpisode()), 'clear'));
+  await dismiss(page);
+  await settled(page);
+  await page.getByRole('button', { name: 'More actions at the crossing plank' }).focus();
+  await held();
+  const place = page
+    .locator('.work-panel')
+    .getByRole('button', { name: 'Place the plank at the north crossing', exact: true });
+  await expect(place).toBeFocused();
+  expect((await exported(page)).harbor.plank).toBe('rack');
 });

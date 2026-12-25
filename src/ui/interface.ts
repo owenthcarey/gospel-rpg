@@ -784,6 +784,19 @@ export class Interface {
         this.toggleCameraDisclosure();
         return;
       }
+      // The Enter that opened a place or its work, still held down, is one press: it does not
+      // go on to answer there. In a talk it runs on through the speech, as it always has.
+      if (
+        e.repeat &&
+        e.key === 'Enter' &&
+        (this.panel === 'work' || this.panel === 'context') &&
+        e.target instanceof HTMLButtonElement &&
+        this.overlay.contains(e.target) &&
+        !this.overlay.querySelector('.conversation-context')
+      ) {
+        e.preventDefault();
+        return;
+      }
       // A side panel opened over a task's panel is the one in front, and closes first.
       const side = this.openSide;
       if (
@@ -2849,7 +2862,9 @@ export class Interface {
                 ? (this.overlay.querySelector<HTMLElement>(
                     '.conversation-context .context-actions button:not([disabled])',
                   ) ?? (redraw ? undefined : this.placeAnswer()))
-                : undefined;
+                : panel === 'work'
+                  ? this.placeAnswer()
+                  : undefined;
           if (answer && pointerLast)
             answer.closest('.dialogue-choices,.context-actions')?.classList.add('pointer-opened');
           // A neighbour's speech stays in view above a focused answer it may run past.
@@ -2872,14 +2887,14 @@ export class Interface {
     return !!this.overlay.querySelector('.panel-body :is(button:not([disabled]), a, summary)');
   }
   /**
-   * What a place offers first, for the keyboard to start on as it does in a talk: Enter then
+   * What a place or its work offers first, for the keyboard to start on as in a talk: Enter then
    * does what the traveler came for rather than closing the window. An answer still below the
    * fold is left to be read first, and so is what a finished answer gives way to.
    */
   private placeAnswer(): HTMLElement | undefined {
-    const body = this.overlay.querySelector('.panel-body')?.getBoundingClientRect();
+    const body = this.overlay.querySelector('.panel-body, .work-body')?.getBoundingClientRect();
     const answer = this.overlay.querySelector<HTMLElement>(
-      '.panel-body .primary-button:not([disabled])',
+      ':is(.panel-body .primary-button, .work-action button):not([disabled])',
     );
     const at = answer?.getBoundingClientRect();
     return answer && at && body && at.bottom <= body.bottom + 1 ? answer : undefined;
@@ -2910,8 +2925,11 @@ export class Interface {
       this.sceneControls.querySelector<HTMLElement>('.scene-continue')?.focus();
       return;
     }
-    if (this.active)
-      (this.focusBefore ?? document.querySelector<HTMLElement>('#game-canvas'))?.focus();
+    if (!this.active) return;
+    this.focusBefore?.focus();
+    // What opened the window may have gone with the work done in it: the world takes the keys.
+    if (!this.focusBefore || focusLost())
+      document.querySelector<HTMLElement>('#game-canvas')?.focus();
   }
   /**
    * The tabs stay in reach while a window is open, as the classic side tabs do: a click on one
