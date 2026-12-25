@@ -658,3 +658,61 @@ test('in the smallest windows a walk leaves the opened steps in sight above its 
   // As a walk began the card shrank to a sliver, 22px tall, and grew back half a second later.
   expect(least).toBeGreaterThan(55);
 });
+
+/**
+ * Opened in a taller window the card reads from its title, and once the window was made small a
+ * walk's line cut it off above the step being followed. A place the reader chose is left alone.
+ */
+test('a walk brings the step into a card opened in a taller window, unless it was scrolled', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const card = page.locator('.quest-card');
+  await page.locator('.objective-toggle').click();
+  await expect(page.locator('.objective-toggle')).toHaveText(/Hide steps/);
+  await page.setViewportSize({ width: 320, height: 390 });
+  await settled(page);
+  let walks = 0;
+  /** The card's place, and whether the step shows, at the first sight of a walk's line. */
+  const walked = async (from: number) => {
+    if (await page.locator('#overlay .panel').count()) await page.keyboard.press('Escape');
+    await expect(page.locator('#overlay .panel')).toHaveCount(0);
+    await card.evaluate((node, top) => (node.scrollTop = top), from);
+    await page.locator('.toolbar [data-action="map"]').click();
+    const seen = await page.evaluate(
+      async (row) => {
+        const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+        document.querySelectorAll<HTMLElement>('.map-destinations button')[row]!.click();
+        const walk = part('#travel-status');
+        const frame = () => new Promise((next) => requestAnimationFrame(next));
+        while (walk.hidden) await frame();
+        let place = -1;
+        let step = false;
+        let clear = false;
+        while (!clear) {
+          await frame();
+          if (walk.hidden) break;
+          const box = part('.quest-card').getBoundingClientRect();
+          const words = part('.quest-steps .current').getBoundingClientRect();
+          clear = box.bottom <= walk.getBoundingClientRect().top;
+          place = part('.quest-card').scrollTop;
+          step = words.top >= box.top && words.bottom <= box.bottom;
+        }
+        if (!walk.hidden) part('#travel-status [data-action="cancel-navigation"]').click();
+        return clear ? { step, moved: place > 0 } : 'the walk was over first';
+      },
+      (walks++ % 2) * 2,
+    );
+    await expect(page.locator('#travel-status')).toBeHidden();
+    return seen;
+  };
+  await expect.poll(() => walked(0), { timeout: 60_000 }).toEqual({ step: true, moved: true });
+  await expect.poll(() => card.evaluate((node) => node.scrollTop), 'back to its place').toBe(0);
+  await card.dispatchEvent('wheel', { deltaY: 0 });
+  await expect.poll(() => walked(0), { timeout: 60_000 }).toEqual({ step: false, moved: false });
+});

@@ -427,6 +427,8 @@ export class Interface {
    * card's own new words, briefly leave it less room to scroll than the place needs.
    */
   private questPlace?: number;
+  /** Whether the reader has scrolled the opened card, whose place is then theirs alone. */
+  private questRead = false;
   private pendingQuestReveal?: HTMLElement;
   private toastTimer?: ReturnType<typeof setTimeout>;
   private heldNotice?: { message: string; kind: ToastKind };
@@ -703,10 +705,9 @@ export class Interface {
     // Once the reader scrolls the card, their new place is the one to keep. Enter on a story
     // choice is not a scroll: it is what moves the notices the place is held through.
     for (const type of ['wheel', 'touchstart', 'pointerdown'])
-      this.quest.addEventListener(type, () => (this.questPlace = undefined), { passive: true });
+      this.quest.addEventListener(type, () => this.questScrolled(), { passive: true });
     this.quest.addEventListener('keydown', (event) => {
-      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab)$/.test(event.key))
-        this.questPlace = undefined;
+      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab)$/.test(event.key)) this.questScrolled();
     });
     this.renderChat();
     for (const button of this.hud.querySelectorAll<HTMLElement>(
@@ -1739,6 +1740,29 @@ export class Interface {
     this.holdQuestPlace(place);
     this.pendingQuestReveal = undefined;
   }
+  private questScrolled(): void {
+    this.questPlace = undefined;
+    this.questRead = true;
+  }
+  /**
+   * A walk's line shortens the opened card, and the step being followed could fall just past its
+   * new edge. Unless the reader has chosen a place, the card moves as far as shows that step,
+   * and goes back when it has its room again.
+   */
+  private keepStepInSight(place: number): void {
+    const card = this.quest;
+    const step = card.querySelector<HTMLElement>('.quest-steps .current');
+    if (!this.objectiveExpanded || this.questRead || !step?.offsetHeight) return;
+    const links = card.querySelector<HTMLElement>('.objective-toggle');
+    const top = card.getBoundingClientRect().top + card.clientTop + 6;
+    const fold = links?.offsetHeight
+      ? links.getBoundingClientRect().top
+      : top + card.clientHeight - 12;
+    const box = step.getBoundingClientRect();
+    if (box.bottom <= fold) return;
+    card.scrollTop += Math.min(box.bottom - fold, box.top - top);
+    this.questPlace = place;
+  }
   /** Scrolls the card to the reader's place, holding it while the card has too little room. */
   private holdQuestPlace(place: number): void {
     this.quest.scrollTop = place;
@@ -1827,6 +1851,8 @@ export class Interface {
       if (space) this.root.style.setProperty('--quest-notice-max-height', space);
       else this.root.style.removeProperty('--quest-notice-max-height');
       this.holdQuestPlace(place);
+      const walk = this.root.querySelector<HTMLElement>('#travel-status');
+      if (space && reaches && walk && !walk.hidden) this.keepStepInSight(place);
     }
     if (!open) return;
     const active = document.activeElement;
@@ -3742,6 +3768,7 @@ export class Interface {
   toggleObjective(): void {
     this.objectiveExpanded = !this.objectiveExpanded;
     this.questPlace = undefined;
+    this.questRead = false;
     this.renderObjective();
     // Its foot is pinned, so an opened card reads from its title.
     if (this.objectiveExpanded) this.quest.scrollTop = 0;
