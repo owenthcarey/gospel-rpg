@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The farm’s rack and the spring’s stone are solid · 2026-12-25
+
+**Before:** The traveler walked straight through the farm’s supply rack and through the standing stone at the spring, and could stop in the rack’s end to talk with Leah. Neri waited in its other end at the first meeting of his walk.
+
+**After:** Both are walked round. Neri waits a step further east, on the path at the courtyard’s edge. A journey saved inside the rack opens beside it.
+
+**Seen:** On the dev server at 1280×800 and 1440 wide: Leah’s talk reached from three sides, before and after, and Neri at the new meeting. Journeys saved at two spots inside the rack opened one step clear of it.
+
+**Test:** `solid-scenery.test.ts` asks that no one can stand in the rack, the spring or its basins, and that every meeting of both Neri’s routes is open ground. The first fails on the old code. `npc-locomotion-clearance.test.ts` walks both routes to the end.
+
 ## No line begins with a dot · 2026-12-25
 
 **Before:** On a phone the fishing net’s note on the map’s list read “Where the mended net hung”, then a line beginning “· Simon has it now”.

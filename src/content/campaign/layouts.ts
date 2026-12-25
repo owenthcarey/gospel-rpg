@@ -360,10 +360,20 @@ export function layoutObstacles(s: GameState): Obstacle[] {
     ...(villageObstacles[s.region] ?? []),
     // New furniture is resolved by the runtime grid; the historical save terrain stays valid.
     ...(s.region === 'galilean-road'
-      ? [wall(8, -5, 1.6, 1.6), wall(8, -9, 1.6, 1.6), wall(4, -11, 1.5, 0.8)]
+      ? [
+          wall(8, -5, 1.6, 1.6),
+          wall(8, -9, 1.6, 1.6),
+          wall(4, -11, 1.5, 0.8),
+          // The spring's standing stone, and only the cell it stands in.
+          wall(2, -7, 1.1, 1.1),
+        ]
       : []),
     ...(s.region === 'roadside-farm'
-      ? Object.values(REST_LAYOUTS).map((p) => wall(p.x, p.z + 0.9, 1.7, 0.8))
+      ? [
+          // The rack the supplies wait on, as long and as deep as its twin at the spring.
+          wall(-3, 0, 1.5, 0.8),
+          ...Object.values(REST_LAYOUTS).map((p) => wall(p.x, p.z + 0.9, 1.7, 0.8)),
+        ]
       : []),
     ...(s.region === 'roadside-farm' &&
     s.galilee.shelter.site &&
