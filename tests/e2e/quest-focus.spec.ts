@@ -598,3 +598,44 @@ test('the smallest windows keep the story card and every gesture in reach', asyn
       .toBeLessThanOrEqual(0);
   }
 });
+
+/** Steps left open lay under the walk's own line, the step being followed among them. */
+test('in the smallest windows a walk leaves the opened steps in sight above its line', async ({
+  page,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await page.setViewportSize({ width: 320, height: 320 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.objective-toggle').click();
+  await expect(page.locator('.objective-toggle')).toHaveText(/Hide steps/);
+  for (const height of [320, 390]) {
+    await page.setViewportSize({ width: 320, height });
+    await settled(page);
+    await page.locator('.toolbar [data-action="map"]').click();
+    // The page itself looks while the walk lasts, however slow the machine.
+    const seen = await page.evaluate(async () => {
+      const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+      part('.map-destinations button').click();
+      const walk = part('#travel-status');
+      const frame = () => new Promise((next) => requestAnimationFrame(next));
+      while (walk.hidden) await frame();
+      let clear = false;
+      let step = false;
+      while (!walk.hidden && !(clear && step)) {
+        await frame();
+        const card = part('.quest-card').getBoundingClientRect();
+        clear = card.bottom <= walk.getBoundingClientRect().top;
+        const words = part('.quest-steps .current').getBoundingClientRect();
+        step = words.top >= card.top && words.top + 16 <= card.bottom;
+      }
+      part('#travel-status [data-action="cancel-navigation"]')?.click();
+      return { clear, step };
+    });
+    expect(seen, `${height}`).toEqual({ clear: true, step: true });
+    await expect(page.locator('#travel-status')).toBeHidden();
+    await expect(page.locator('.objective-toggle')).toBeVisible();
+  }
+});

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Opened steps stay in sight during a walk · 2026-12-25
+
+**Before:** In the smallest windows, steps left open on the story card lay under the walk’s own line for as long as the walk lasted, the step being followed among them.
+
+**After:** The opened card ends above the line, and its links step aside until the walk is over, so the current step can be read on the way.
+
+**Seen:** On the dev server with touch at 320×320 and 320×390, in two stories, with the steps open and shut. At 320×256 the walk’s line still covers the closed card.
+
+**Test:** `quest-focus.spec.ts` opens the steps and walks at both sizes. It fails on the old code.
+
 ## The farm’s rack and the spring’s stone are solid · 2026-12-25
 
 **Before:** The traveler walked straight through the farm’s supply rack and through the standing stone at the spring, and could stop in the rack’s end to talk with Leah. Neri waited in its other end at the first meeting of his walk.
