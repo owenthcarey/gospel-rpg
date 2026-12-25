@@ -14,10 +14,12 @@ export interface WorldAction {
   available: (s: GameState) => boolean;
   requirement: string;
   visible?: (s: GameState) => boolean;
-  /** Already behind the traveler: its requirement no longer says what to do next. */
+  /**
+   * Already behind the traveler: its requirement no longer says what to do next. Setting a thing
+   * back asks nothing of hands that do not hold it, so it is always so.
+   */
   done?: (s: GameState) => boolean;
   motion?: ActionMotion;
-  needsFreeHands?: boolean;
 }
 const freeHands = (s: GameState) => s.campaign.carrying === null;
 const preparingTable = (s: GameState) =>
@@ -114,7 +116,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Handle in hand · Use it on the cart in the passage.',
     available: (s) =>
       s.campaign.walk.route === 'passage' && !s.campaign.walk.gateOpen && freeHands(s),
-    requirement: 'Choose the passage with Amos and leave one hand free.',
+    requirement: 'Choose the passage with Amos first.',
     // Moved aside, or the walk takes the outer lane instead: the handle is not wanted.
     done: (s) => s.campaign.walk.gateOpen || s.campaign.walk.route === 'outer',
   },
@@ -189,7 +191,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Carry the bread to your chosen table.',
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('bread') && freeHands(s),
-    requirement: 'Choose a table and set down anything in your hands.',
+    requirement: 'Choose a table with Hannah first.',
     done: tableDone,
   },
   {
@@ -200,7 +202,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'Fill the jug at the water point in the lanes.',
     available: (s) =>
       preparingTable(s) && !s.campaign.table.delivered.includes('water') && freeHands(s),
-    requirement: 'Choose a table and set down anything in your hands.',
+    requirement: 'Choose a table with Hannah first.',
     done: tableDone,
   },
   {
@@ -251,7 +253,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'You set the basket of bread back on its shelf.',
     available: (s) => s.campaign.carrying === 'bread-basket',
     requirement: 'While carrying the bread basket.',
-    done: tableDone,
+    done: () => true,
   },
   {
     id: 'return-jug',
@@ -261,7 +263,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'The jug is back on the shelf. Fill it again when you are ready.',
     available: (s) => ['empty-jug', 'water-jug'].includes(s.campaign.carrying ?? ''),
     requirement: 'While carrying a jug.',
-    done: tableDone,
+    done: () => true,
   },
   {
     id: 'return-handle',
@@ -271,6 +273,7 @@ export const worldActions: readonly WorldAction[] = [
     notice: 'You lean the handle back against its shelf.',
     available: (s) => s.campaign.carrying === 'cart-handle',
     requirement: 'While carrying the handcart handle.',
+    done: () => true,
   },
 ];
 export const noteTargets: Record<string, NeighborNote> = {
@@ -318,7 +321,11 @@ export function actionMotion(action: WorldAction): ActionMotion | undefined {
   );
 }
 /** What an action still needs, said for where the walk with Amos stands. */
+/** What an action waits for. Full hands are named only when they alone stand in its way. */
 export function actionRequirement(action: WorldAction, s: GameState): string {
+  const held = heldReturn(s);
+  if (held && action.available({ ...s, campaign: { ...s.campaign, carrying: null } }))
+    return held.text;
   // The handle is no use until the passage is the way chosen with Amos.
   if (action.id === 'open-passage' && s.campaign.walk.route !== 'passage')
     return 'Choose this way with Amos first, then bring the handcart handle from Hannah’s bakehouse.';
@@ -326,15 +333,22 @@ export function actionRequirement(action: WorldAction, s: GameState): string {
   const placing = /^place-(bread|water)-/.exec(action.id);
   if (placing && !s.campaign.table.location)
     return `Choose a table with Hannah in her bakehouse first, then bring ${placing[1]} to it.`;
+  const taking = { 'take-bread': 'bread', 'take-jug': 'water' }[action.id];
+  if (taking && s.campaign.table.delivered.some((item) => item === taking))
+    return `The ${taking} is already on the table you chose.`;
+  if (action.id === 'fill-jug') {
+    if (s.campaign.table.delivered.includes('water'))
+      return 'The water is already on the table you chose.';
+    if (s.campaign.carrying === 'water-jug')
+      return 'Your jug is full. Take it to your chosen table.';
+    if (!s.campaign.table.location)
+      return 'Choose a table with Hannah first, then bring the empty jug from her bakehouse.';
+  }
+  // The pouch's clues belong to a search that begins with Ruth.
+  if (action.id === 'life-identify' && s.life.thread.stage === 'not-started')
+    return 'First speak with Ruth about her missing sewing pouch.';
   return action.requirement;
 }
 export function actionBlocker(action: WorldAction, s: GameState): string | undefined {
-  if (action.available(s)) return;
-  const held = heldReturn(s);
-  if (
-    held &&
-    (action.needsFreeHands || action.verb === 'Carry' || action.id === 'life-clear-bench')
-  )
-    return held.text;
-  return actionRequirement(action, s);
+  return action.available(s) ? undefined : actionRequirement(action, s);
 }

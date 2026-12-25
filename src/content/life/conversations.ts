@@ -51,7 +51,7 @@ export function lifeText(id: string, s: GameState): string | undefined {
           ' Miriam has noticed the place made useful again.'
         );
       if (bench.stage === 'fitted')
-        return 'The repair is fitted. The seat looks steady, but an empty bench cannot tell the whole story. Set down anything in your hands and sit for a moment to check it.';
+        return `The repair is fitted. The seat looks steady, but an empty bench cannot tell the whole story. ${s.campaign.carrying ? 'Set down what is in your hands and sit' : 'Sit'} for a moment to check it.`;
       if (bench.stage === 'working')
         return (
           (bench.cleared

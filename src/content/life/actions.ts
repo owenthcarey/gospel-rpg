@@ -63,9 +63,8 @@ export const lifeActions: readonly WorldAction[] = [
     notice: 'Pouch in hand · Take it to Ruth in the courtyard.',
     visible: (s) => identified(s) && s.campaign.carrying !== 'sewing-pouch',
     available: (s) => identified(s) && empty(s),
-    requirement: 'Identify the pouch from both clues, then free your hands.',
+    requirement: 'Identify the pouch from both clues first.',
     done: returned,
-    needsFreeHands: true,
   },
   {
     id: 'life-set-pouch',
@@ -75,7 +74,7 @@ export const lifeActions: readonly WorldAction[] = [
     notice: 'You set the pouch back in its resting place on the shore.',
     available: (s) => s.campaign.carrying === 'sewing-pouch',
     requirement: 'While carrying Ruth’s pouch.',
-    done: returned,
+    done: () => true,
   },
   {
     id: 'life-return-pouch',
@@ -138,7 +137,7 @@ export const lifeActions: readonly WorldAction[] = [
       working(s) &&
       !s.life.bench.cleared &&
       (empty(s) || ['lashing-cord', 'wood-brace'].includes(s.campaign.carrying!)),
-    requirement: 'Choose a repair method. Keep only its material in your hands.',
+    requirement: 'Choose a repair method first.',
     done: (s) => s.life.bench.cleared || fitted(s),
   },
   ...(
@@ -156,8 +155,7 @@ export const lifeActions: readonly WorldAction[] = [
       visible: (s: GameState) =>
         working(s) && s.life.bench.method === method && s.campaign.carrying !== item,
       available: (s: GameState) => working(s) && s.life.bench.method === method && empty(s),
-      requirement: 'Choose this repair method at the landing bench, then free your hands.',
-      needsFreeHands: true,
+      requirement: 'Choose this repair method at the landing bench first.',
     },
     {
       id: 'life-return-' + method,
@@ -167,7 +165,7 @@ export const lifeActions: readonly WorldAction[] = [
       notice: `The ${name} is back in its place. The bench waits as you left it.`,
       available: (s: GameState) => s.campaign.carrying === item,
       requirement: 'While carrying the ' + name + '.',
-      done: fitted,
+      done: () => true,
     },
     {
       id: 'life-fit-' + method,
@@ -197,8 +195,7 @@ export const lifeActions: readonly WorldAction[] = [
     notice: 'A place to rest complete · A steady seat is ready for the next neighbor.',
     available: (s) => s.life.bench.stage === 'fitted' && empty(s),
     visible: (s) => s.life.bench.stage === 'fitted',
-    requirement: 'Fit the repair, then set down anything in your hands before sitting.',
+    requirement: 'Fit the repair before sitting.',
     done: (s) => s.life.bench.stage === 'complete',
-    needsFreeHands: true,
   },
 ];

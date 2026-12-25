@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A window says what is so, and shows what it holds · 2026-12-24
+
+**Before:** The bread basket asked a traveler with empty hands to "set down anything in your hands", and went on asking after the bread was delivered. The jug, the pouch, the bench and its materials spoke of hands in the same way. "Work in the world" touched the answers above it, and on a phone held wide it waited below the fold with nothing to say so. A title beside a picture stood adrift in the middle of its bar. The tool shelf ended on "While carrying the handcart handle." with no handle in hand, the water point sent a traveler with a full jug for an empty one, and the pouch on the shore sent its finder to clues that sent them back to Ruth. Five small places opened with "You stop for a moment and look around."
+
+**After:** Full hands are named only when they alone stand in the way, with where to put the thing down. Otherwise the note names the step still ahead. The button stands apart, "More below" counts it, and the title keeps beside its picture. The five places each have words of their own.
+
+**Seen:** The landing's window at 1366×768, 1024×600, 768×1024, 390×844, 844×390 and 320×568, and the bread basket's at 1366×768, 768×1024, 390×844 and 320×568. Chapter I, the scenes of II and two neighbors’ errands were played on a tablet held upright, and Chapters III and IV on one held wide, to the start of the way home. The water point, the outer lane, the roof beams and the threshold were read at 1024×640. The other new words were tested in the rules only.
+
+**Test:** `neighbor-progress.test.ts`, `bench-inspection.test.ts` and `panel-room.spec.ts`. The layout tests fail on each old file.
+
 ## An answered place gives the world back · 2026-12-24
 
 **Before:** In Chapter I a place's window closed once its one thing was done. From Chapter II on it stayed, saying the same words with nothing left to press but Close.

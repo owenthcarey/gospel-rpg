@@ -19,7 +19,7 @@ for (const [method, source, item, otherSource] of [
     const cleared = action(held, 'life-clear-bench');
     const fitted = action(cleared, 'life-fit-' + method);
     const complete = action(fitted, 'life-test-bench');
-    const preparation = 'Choose this repair method at the landing bench, then free your hands.';
+    const preparation = 'Choose this repair method at the landing bench first.';
 
     for (const [stage, earned] of [
       ['initial', initial],

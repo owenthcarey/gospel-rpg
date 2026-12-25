@@ -183,7 +183,51 @@ describe('The note beneath a conversation with nothing left to choose', () => {
   it('still says what comes first before a story begins', () => {
     const s = district();
     expect(note('thread-clue', s)).toBe('First speak with Ruth about her missing sewing pouch.');
-    expect(note('bread-shelf', s)).toBe('Choose a table and set down anything in your hands.');
+    expect(note('bread-shelf', s)).toBe('Choose a table with Hannah first.');
+  });
+
+  it('asks nothing of hands that do not hold the thing to set back', () => {
+    const s = district();
+    s.campaign.walk = { ...s.campaign.walk, stage: 'complete', route: 'outer' };
+    expect(note('tool-shelf', s)).toBeUndefined();
+    expect(contextView('tool-shelf', s)!.body).toContain('You took the outer lane with Amos');
+    for (const place of ['tool-shelf', 'bread-shelf', 'jug-shelf', 'sewing-rest', 'cord-basket'])
+      expect(note(place, s) ?? '', place).not.toContain('While carrying');
+  });
+
+  it('tells the jug’s bearer where it goes, and sends the pouch’s finder to Ruth', () => {
+    const s = district();
+    expect(note('water-point', s)).toBe(
+      'Choose a table with Hannah first, then bring the empty jug from her bakehouse.',
+    );
+    expect(note('sewing-rest', s)).toBe('First speak with Ruth about her missing sewing pouch.');
+    s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: [] };
+    expect(note('water-point', s)).toBe('Carry the empty jug from the bakehouse shelf.');
+    s.campaign.carrying = 'water-jug';
+    expect(note('water-point', s)).toBe('Your jug is full. Take it to your chosen table.');
+    s.campaign.carrying = null;
+    s.campaign.table.delivered = ['water'];
+    expect(note('water-point', s)).toBe('The water is already on the table you chose.');
+  });
+
+  it('gives every place kept for its note something of its own to see', () => {
+    const s = district();
+    for (const place of ['water-point', 'lane-note', 'house-note', 'beam-note', 'oven-note'])
+      expect(contextView(place, s)!.body, place).not.toContain('look around');
+  });
+
+  it('speaks of full hands only when they alone stand in the way', () => {
+    const s = district();
+    s.campaign.carrying = 'cart-handle';
+    expect(note('bread-shelf', s)).toBe('Choose a table with Hannah first.');
+    s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: [] };
+    expect(note('bread-shelf', s)).toMatch(/^To free your hands, return the /);
+    s.campaign.carrying = null;
+    expect(note('bread-shelf', s)).toBeUndefined();
+    s.campaign.table.delivered = ['bread'];
+    expect(note('bread-shelf', s)).toBe('The bread is already on the table you chose.');
+    s.campaign.table.delivered = ['water'];
+    expect(note('jug-shelf', s)).toBe('The water is already on the table you chose.');
   });
 });
 

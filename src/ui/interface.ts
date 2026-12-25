@@ -3490,7 +3490,12 @@ export class Interface {
    */
   private updateAnswersMore(): void {
     const box = this.overlay.querySelector<HTMLElement>(':scope > .dialogue-box');
-    const last = box?.querySelector<HTMLElement>('.dialogue-choices button:last-child');
+    // The way into the work, or back to it, stands below the answers and is pressed as they are.
+    const last = [
+      ...(box?.querySelectorAll<HTMLElement>(
+        '.dialogue-choices button:last-child, [data-action="work-open"]',
+      ) ?? []),
+    ].at(-1);
     const foot = box ? box.getBoundingClientRect().bottom - box.clientTop : 0;
     this.frameCue(
       'answers-more',

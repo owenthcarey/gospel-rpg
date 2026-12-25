@@ -1,6 +1,15 @@
 import type { GameState } from '../../game/types';
 import { roofReturned } from '../../game/campaign/progress';
 import { roofReflections } from './journal';
+/** What the traveler sees first at a place kept for its note, which says what it may mean. */
+const NOTICED: Record<string, string> = {
+  'water-point': 'The lanes’ well stands in the open. The water below its rim is cool and still.',
+  'lane-note': 'The way is wide here, and the ground is worn by carts as well as feet.',
+  'house-note': 'The threshold is worn smooth in the middle, where everyone steps.',
+  'beam-note': 'Roof beams cross overhead, laid with branches and packed earth.',
+  'oven-note': 'The clay oven’s fire is kept low and steady for the day’s bread.',
+};
+
 /** Every voice here is an original fictional neighbor or traveler narration. */
 export function neighborhoodText(id: string, s: GameState): string {
   const c = s.campaign;
@@ -144,7 +153,13 @@ export function neighborhoodText(id: string, s: GameState): string {
     return 'The shelf is bare while you carry the handcart handle. Use it on the cart in the passage, or return it here to free your hands.';
   if (id === 'tool-shelf' && c.walk.gateOpen)
     return 'The shelf is bare. Its handle lies in the bed of the handcart, drawn aside to the wall in the lanes, and the passage stays open.';
+  if (
+    id === 'tool-shelf' &&
+    c.walk.route === 'outer' &&
+    ['walking', 'arrived', 'complete'].includes(c.walk.stage)
+  )
+    return 'The handle of the handcart outside leans against its shelf. You took the outer lane with Amos, so the cart can stay where it is.';
   if (id === 'tool-shelf')
     return 'The removable handle fits the handcart outside. Borrow it after choosing the passage with Amos, then use it at the cart.';
-  return 'You stop for a moment and look around.';
+  return NOTICED[id] ?? 'You stop for a moment and look around.';
 }

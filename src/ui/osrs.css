@@ -3685,6 +3685,10 @@
   height: 48px;
   margin-right: 10px;
 }
+/* The title keeps to its picture's side, where every other window begins its own. */
+:root #ui .context-item-art + * {
+  margin-right: auto;
+}
 :root #ui .context-item-art .satchel-sprite {
   width: 48px;
   height: 48px;

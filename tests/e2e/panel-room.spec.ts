@@ -12,7 +12,10 @@ import { allGalileePlaces } from '../../src/content/galilee/places';
 import { lakePlaces } from '../../src/content/lake/places';
 import { allNeighborhoodPlaces } from '../../src/content/campaign/places';
 import { STORY_TRACKS } from '../../src/game/campaign/types';
+import { at } from '../helpers/campaign';
 import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
+import { returnedShore } from '../helpers/journey';
+import { completedRoof } from '../helpers/road';
 
 type View = (id: string, state: GameState) => { title: string; body: string } | undefined;
 /** The panels' own views, loaded as the build loads them: they name pictures by its base path. */
@@ -585,4 +588,40 @@ test('the journal’s buttons keep one place from tab to tab, with the filter be
       expect(Math.abs((await middle(filter)) - (await middle(recap)))).toBeLessThanOrEqual(1);
   }
   expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(1);
+});
+
+/** The way into the work touched the answers above it, and waited below the fold unsaid. */
+test('the way into the work stands apart from the answers, and a low chatbox says it is there', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'a phone, upright and held wide');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, returnedShore());
+  await visit(page, 'landing');
+  const work = page.getByRole('button', { name: 'Work in the world', exact: true });
+  await expect(work).toBeVisible();
+  const gap = await page.evaluate(() => {
+    const answers = document.querySelector('.dialogue-choices')!.getBoundingClientRect();
+    const entry = document.querySelector('.dialogue-choices + [data-action="work-open"]')!;
+    return entry.getBoundingClientRect().top - answers.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator('.answers-more')).toHaveText('More below ↓');
+  await work.scrollIntoViewIfNeeded();
+  await expect(page.locator('.answers-more')).toBeHidden();
+});
+
+/** Between its picture and its close button, a title was set adrift in the middle of its bar. */
+test('a window’s title keeps beside its picture', async ({ page }) => {
+  await ready(page, at(completedRoof(), 'bread-shelf'));
+  await visit(page, 'bread-shelf');
+  const gap = await page.evaluate(() => {
+    const art = document.querySelector('.panel-header .context-item-art')!;
+    const title = art.nextElementSibling!;
+    return title.getBoundingClientRect().left - art.getBoundingClientRect().right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(8);
+  expect(gap).toBeLessThanOrEqual(30);
 });
