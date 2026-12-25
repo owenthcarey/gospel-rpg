@@ -552,15 +552,21 @@ test('the smallest windows keep the story card and every gesture in reach', asyn
     expect(await covered('#emote-panel button'), `${width}`).toEqual([]);
     await page.locator('.toolbar [data-action="emotes"]').click();
     // A walk's own line stood over the card's buttons, and over what the walk was for.
-    await page.locator('.quest-card [data-action="navigate"]').click();
-    const walk = page.locator('#travel-status');
-    await expect(walk).toBeVisible();
-    await page.locator('#game-canvas').focus();
-    const card = (await page.locator('.quest-card').boundingBox())!;
+    // The walk is short, so the page itself looks at its first sight of the line, then ends it.
+    const under = await page.evaluate(async () => {
+      const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+      part('.quest-card [data-action="navigate"]').click();
+      part('#game-canvas').focus();
+      const walk = part('#travel-status');
+      while (walk.hidden) await new Promise((next) => requestAnimationFrame(next));
+      const depth =
+        part('.quest-card').getBoundingClientRect().bottom - walk.getBoundingClientRect().top;
+      part('#travel-status [data-action="cancel-navigation"]').click();
+      return depth;
+    });
     // No more of the card than its frame at the foot, which is 5px deep.
-    expect(card.y + card.height - (await walk.boundingBox())!.y, `${width}`).toBeLessThan(5);
-    await walk.getByRole('button', { name: 'Cancel walk' }).click();
-    await expect(walk).toBeHidden();
+    expect(under, `${width}`).toBeLessThan(5);
+    await expect(page.locator('#travel-status')).toBeHidden();
     await expect(page.locator('.objective-toggle')).toBeVisible();
   }
 });
