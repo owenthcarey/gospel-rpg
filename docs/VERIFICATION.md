@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A low satchel well still shows its four places · 2026-12-25
+
+**Before:** On a phone or tablet, with nothing in the satchel and something in hand, the well above the carried thing was a blank dark bar under “0 / 4 spaces used”.
+
+**After:** The bar shows its four places with the faint edges the taller well has. The classic desktop tab still leaves empty spaces bare.
+
+**Seen:** On the dev server with touch at 320×568, 390×844, 844×390 and 820×1180, and with a mouse at 900×700 and 1280×720.
+
+**Test:** `satchel-menu.spec.ts` looks at both wells. The low one fails on the old code with touch.
+
 ## A walk brings the followed step into a shortened card · 2026-12-25
 
 **Before:** A story card opened in a taller window reads from its title. When the window was then made small, a walk’s line cut the card off above the step being followed. This is also why the test of the entry below failed now and then on the built game.

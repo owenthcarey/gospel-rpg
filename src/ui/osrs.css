@@ -1449,7 +1449,7 @@
 /* In a window on a phone or tablet no frame of tabs stands round the well to say what it is,
    so each empty space keeps a faint edge: four places, some of them filled. The desktop tab
    below is the classic inventory and leaves them bare. */
-:root #ui .satchel-surface:not(.satchel-carried-only) .satchel-empty-mark {
+:root #ui .satchel-surface .satchel-empty-mark {
   border-color: #ffffff1f;
   box-shadow: inset 1px 1px #00000040;
 }
@@ -1548,7 +1548,7 @@
   :root #ui .satchel-surface .satchel-help {
     display: none;
   }
-  :root #ui .satchel-surface:not(.satchel-carried-only) .satchel-empty-mark {
+  :root #ui .satchel-surface .satchel-empty-mark {
     border-color: transparent;
     box-shadow: none;
   }

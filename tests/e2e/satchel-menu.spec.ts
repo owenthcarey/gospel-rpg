@@ -107,31 +107,34 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
  * In a window on a phone or tablet the satchel's well was a blank dark box under "1 / 4 spaces
  * used", with nothing to say the rest of it was three more places.
  */
-test('empty satchel spaces keep a faint edge in a window and none on the desktop tab', async ({
-  page,
-}, info) => {
-  const state = importSave(
-    await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8'),
-  ).state;
-  await ready(page, state);
-  await dismiss(page);
-  await page.locator('.toolbar [data-action="inventory"]').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  const marks = page.locator('.satchel-slot-empty .satchel-empty-mark');
-  await expect(marks).toHaveCount(3);
-  const edges = await marks.evaluateAll((nodes) =>
-    nodes.map((node) => ({
-      edge: getComputedStyle(node).borderTopColor,
-      wide: node.getBoundingClientRect().width > 40,
-    })),
-  );
-  for (const mark of edges) {
-    expect(mark.wide).toBe(true);
-    // The desktop tab is the classic inventory, where an empty space is simply empty.
-    if (info.project.name === 'chromium') expect(mark.edge).toBe('rgba(0, 0, 0, 0)');
-    else expect(mark.edge).toMatch(/^rgba\(255, 255, 255, 0\.1\d*\)$/);
-  }
-});
+// With nothing packed and something in hand the well is a low strip, which was blank as well.
+for (const [save, empty] of [
+  ['v3-carrying-bread', 3],
+  ['v8-supply-on-the-road', 4],
+] as const)
+  test(`${empty} empty satchel spaces keep a faint edge in a window and none on the desktop tab`, async ({
+    page,
+  }, info) => {
+    const state = importSave(await readFile(`tests/fixtures/saves/${save}.json`, 'utf8')).state;
+    await ready(page, state);
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="inventory"]').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const marks = page.locator('.satchel-slot-empty .satchel-empty-mark');
+    await expect(marks).toHaveCount(empty);
+    const edges = await marks.evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        edge: getComputedStyle(node).borderTopColor,
+        wide: node.getBoundingClientRect().width > 40,
+      })),
+    );
+    for (const mark of edges) {
+      expect(mark.wide).toBe(true);
+      // The desktop tab is the classic inventory, where an empty space is simply empty.
+      if (info.project.name === 'chromium') expect(mark.edge).toBe('rgba(0, 0, 0, 0)');
+      else expect(mark.edge).toMatch(/^rgba\(255, 255, 255, 0\.1\d*\)$/);
+    }
+  });
 
 /**
  * An open window made the tabs inert under its backdrop, so a click on another tab did nothing
