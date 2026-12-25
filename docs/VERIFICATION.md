@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A walk’s line keeps clear of a short window’s card · 2026-12-25
+
+**Before:** In windows under 700px wide and 421 to 460px tall, “Cancel walk” and its line lay over the foot of a full story card, by up to 50px.
+
+**After:** Up to 480px tall the card sets its buttons aside while a walk is under way, as the lowest windows already did. They return when it ends, and a keyboard’s place among them is kept.
+
+**Seen:** Two saves at seven widths, twelve heights and both text sizes, with a mouse and by touch. The most they overlap is 3px, at 320px tall.
+
+**Test:** `quest-card.spec.ts` starts walks in three short windows.
+
 ## Short windows’ title card and arrival card · 2026-12-25
 
 **Before:** In windows up to 540px tall the title card drew its heading at 21px, between two of the pixel face’s sizes, and ran on past its last line to the window’s foot. A work panel in a short window rose over an arrival card still up. At 520×480 the camera’s buttons overlapped the new story card by 16px.

@@ -2634,6 +2634,15 @@
     display: none;
   }
 }
+@media (max-width: 699px) and (min-height: 421px) and (max-height: 480px) {
+  /* A walk's line is taller than what is within reach, and still met the card's foot here. */
+  :root
+    #ui:has(#travel-status:not([hidden]))
+    .quest-card:not(.objective-expanded):not(:has(:focus-visible))
+    > button {
+    display: none;
+  }
+}
 @media (max-width: 479px) and (max-height: 540px) {
   /* A phone held wide shares its width out, a half to an account and a third to what is within
      reach. In a narrow window that set an account one word to a line, its Scripture never

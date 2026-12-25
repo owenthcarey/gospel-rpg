@@ -245,3 +245,49 @@ test('in a short window the story card stands clear of the map and opens to its 
     }
   }
 });
+
+// A walk's line is taller than what is within reach, and lay over the foot of a full card.
+test('in a short window a walk’s line stands clear of the story card', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  for (const [width, height] of [
+    [320, 450],
+    [480, 430],
+    [600, 421],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    let walks = 0;
+    await expect
+      .poll(
+        async () => {
+          if (await page.locator('#overlay .panel').count()) await page.keyboard.press('Escape');
+          await expect(page.locator('#overlay .panel')).toHaveCount(0);
+          await page.locator('.toolbar [data-action="map"]').click();
+          // The walk is short: the page itself looks at the first sight of its line, then ends it.
+          return page.evaluate(
+            async (row) => {
+              const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+              document.querySelectorAll<HTMLElement>('.map-destinations button')[row]!.click();
+              const walk = part('#travel-status');
+              const frame = () => new Promise((next) => requestAnimationFrame(next));
+              for (let tries = 0; walk.hidden && tries < 600; tries++) await frame();
+              await frame();
+              if (walk.hidden) return 'no walk seen';
+              const card = part('.quest-card').getBoundingClientRect();
+              const clear = card.bottom <= walk.getBoundingClientRect().top + 1;
+              part('#travel-status [data-action="cancel-navigation"]').click();
+              return clear;
+            },
+            (walks++ % 2) * 2,
+          );
+        },
+        { message: `${width}×${height}`, timeout: 40_000 },
+      )
+      .toBe(true);
+    await expect(page.locator('#travel-status')).toBeHidden();
+  }
+});
