@@ -429,6 +429,8 @@ export class Interface {
   private atmosphere?: string;
   private lastSceneKey = '';
   private focusBefore?: HTMLElement;
+  /** Set from a window's opening until its first frame, when it takes the keyboard. */
+  private focusOwed = false;
   private labelNodes = new Map<string, HTMLElement>();
   private pointed = new PointedName();
   private steps = new NameSteps();
@@ -785,14 +787,16 @@ export class Interface {
         return;
       }
       // The Enter that opened a place or its work, still held down, is one press: it does not
-      // go on to answer there. In a talk it runs on through the speech, as it always has.
+      // go on to answer there, nor press again what is within reach while the window is on its
+      // way. In a talk it runs on through the speech, as it always has.
       if (
         e.repeat &&
         e.key === 'Enter' &&
-        (this.panel === 'work' || this.panel === 'context') &&
         e.target instanceof HTMLButtonElement &&
-        this.overlay.contains(e.target) &&
-        !this.overlay.querySelector('.conversation-context')
+        (e.target.closest('#action-tray, #nearby-action, .quest-card') ||
+          ((this.panel === 'work' || this.panel === 'context') &&
+            this.overlay.contains(e.target) &&
+            !this.overlay.querySelector('.conversation-context')))
       ) {
         e.preventDefault();
         return;
@@ -2800,6 +2804,10 @@ export class Interface {
   private show(panel: Panel, content: string, initialFocus = true): void {
     // A window already open redraws in place; only opening it plays its entrance.
     const redraw = this.panel === panel && !!this.overlay.firstElementChild;
+    // Drawn again before its first frame, a window has yet to take the keyboard, and still must.
+    const owed = redraw && this.focusOwed;
+    initialFocus ||= owed;
+    this.focusOwed = initialFocus;
     if (panel !== 'work') this.closeSidePanels();
     // A window opened over the completion scroll puts it away. The talk or the work that
     // completed the story may still go on beneath it.
@@ -2851,17 +2859,16 @@ export class Interface {
     const surface = this.overlay.firstElementChild;
     if (initialFocus)
       requestAnimationFrame(() => {
-        if (
-          this.overlay.firstElementChild === surface &&
-          !this.overlay.contains(document.activeElement)
-        ) {
+        if (this.overlay.firstElementChild !== surface) return;
+        this.focusOwed = false;
+        if (!this.overlay.contains(document.activeElement)) {
           const answer =
             panel === 'dialogue'
               ? this.overlay.querySelector<HTMLElement>('[data-action="choice"]:not([disabled])')
               : panel === 'context'
                 ? (this.overlay.querySelector<HTMLElement>(
                     '.conversation-context .context-actions button:not([disabled])',
-                  ) ?? (redraw ? undefined : this.placeAnswer()))
+                  ) ?? (redraw && !owed ? undefined : this.placeAnswer()))
                 : panel === 'work'
                   ? this.placeAnswer()
                   : undefined;

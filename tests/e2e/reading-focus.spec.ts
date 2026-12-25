@@ -315,7 +315,12 @@ test('an Enter still held from opening a window does not go on to answer in it',
   await dismiss(page);
   await settled(page);
   await page.getByRole('button', { name: 'More actions at the crossing plank' }).focus();
+  // On a slow machine the key repeats before the window is up: it pressed the button in the tray
+  // eight times over, and the window opened with the keyboard on nothing.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
   await held();
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   const place = page
     .locator('.work-panel')
     .getByRole('button', { name: 'Place the plank at the north crossing', exact: true });

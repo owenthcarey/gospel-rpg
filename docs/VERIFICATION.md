@@ -434,7 +434,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Earlier the same day, places began to open with the keyboard on their first answer. The windows for longer work were missed: the spring, Leah’s resting places and Eliab’s landing still opened on Close, so Enter shut them. When laying the plank carried it out of reach, its window closed and the keyboard was left on nothing, or on “Move the net cargo into storage”, which a second Enter would have done.
 
-**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there.
+**After:** A working window opens on its first answer when that answer is in view and can be given, and on Close otherwise. A section of the channel can be turned again and again by Enter. When whatever opened a window has gone, closing it gives the keyboard to the world. The Enter that opened a place or its work, still held down, does not go on to answer there, nor press the tray again while a slow machine brings the window up. A window drawn again before its first frame still takes the keyboard.
 
 **Seen:** The spring as far as turning its sections, and Eliab’s landing as far as laying the plank, by keyboard alone at 1366×768.
 
