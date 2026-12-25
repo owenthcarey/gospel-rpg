@@ -418,7 +418,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** On the dev server with touch at 320×320 and 320×390, in two stories, with the steps open and shut. At 320×256 the walk’s line still covers the closed card.
 
-**Test:** `quest-focus.spec.ts` opens the steps and walks at both sizes. It fails on the old code.
+**Then:** The first version cut the card to a 22px sliver for the half second in which the button for whoever was near was still up. The card now always keeps two lines of a step. The first version’s test also failed once on the built game, because a short walk ended before a busy machine had drawn it; the test now walks again until it has seen one.
+
+**Test:** `quest-focus.spec.ts` opens the steps and walks at both sizes, and measures the card for as long as each walk lasts. It fails on the old code for the covered steps and on the first version for the sliver, and passes with the processor slowed ten times.
 
 ## The farm’s rack and the spring’s stone are solid · 2026-12-25
 

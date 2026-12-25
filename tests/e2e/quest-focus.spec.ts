@@ -611,31 +611,50 @@ test('in the smallest windows a walk leaves the opened steps in sight above its 
   await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
   await page.locator('.objective-toggle').click();
   await expect(page.locator('.objective-toggle')).toHaveText(/Hide steps/);
+  let walks = 0;
+  let least = Infinity;
+  /** Whether a walk shows the step, looked at by the page itself for as long as it lasts. */
+  const walked = async () => {
+    // A walk that arrived has opened the place it came to.
+    if (await page.locator('#overlay .panel').count()) await page.keyboard.press('Escape');
+    await expect(page.locator('#overlay .panel')).toHaveCount(0);
+    await page.locator('.toolbar [data-action="map"]').click();
+    const seen = await page.evaluate(
+      async (row) => {
+        const part = (name: string) => document.querySelector<HTMLElement>(name)!;
+        document.querySelectorAll<HTMLElement>('.map-destinations button')[row]!.click();
+        const walk = part('#travel-status');
+        const frame = () => new Promise((next) => requestAnimationFrame(next));
+        while (walk.hidden) await frame();
+        let least = Infinity;
+        let shown = false;
+        while (!shown) {
+          await frame();
+          if (walk.hidden) break;
+          const card = part('.quest-card').getBoundingClientRect();
+          const words = part('.quest-steps .current').getBoundingClientRect();
+          least = Math.min(least, card.height);
+          shown =
+            card.bottom <= walk.getBoundingClientRect().top &&
+            words.top >= card.top &&
+            words.top + 16 <= card.bottom;
+        }
+        if (!walk.hidden) part('#travel-status [data-action="cancel-navigation"]').click();
+        return { shown, least };
+      },
+      (walks++ % 2) * 2,
+    );
+    await expect(page.locator('#travel-status')).toBeHidden();
+    least = Math.min(least, seen.least);
+    return seen.shown;
+  };
   for (const height of [320, 390]) {
     await page.setViewportSize({ width: 320, height });
     await settled(page);
-    await page.locator('.toolbar [data-action="map"]').click();
-    // The page itself looks while the walk lasts, however slow the machine.
-    const seen = await page.evaluate(async () => {
-      const part = (name: string) => document.querySelector<HTMLElement>(name)!;
-      part('.map-destinations button').click();
-      const walk = part('#travel-status');
-      const frame = () => new Promise((next) => requestAnimationFrame(next));
-      while (walk.hidden) await frame();
-      let clear = false;
-      let step = false;
-      while (!walk.hidden && !(clear && step)) {
-        await frame();
-        const card = part('.quest-card').getBoundingClientRect();
-        clear = card.bottom <= walk.getBoundingClientRect().top;
-        const words = part('.quest-steps .current').getBoundingClientRect();
-        step = words.top >= card.top && words.top + 16 <= card.bottom;
-      }
-      part('#travel-status [data-action="cancel-navigation"]')?.click();
-      return { clear, step };
-    });
-    expect(seen, `${height}`).toEqual({ clear: true, step: true });
-    await expect(page.locator('#travel-status')).toBeHidden();
+    // A walk is over in a few seconds, which a slow machine may draw in as many frames.
+    await expect.poll(walked, { message: `${height}`, timeout: 60_000 }).toBe(true);
     await expect(page.locator('.objective-toggle')).toBeVisible();
   }
+  // As a walk began the card shrank to a sliver, 22px tall, and grew back half a second later.
+  expect(least).toBeGreaterThan(55);
 });
