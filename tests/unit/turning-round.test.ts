@@ -1,0 +1,152 @@
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+import { Scene } from '@babylonjs/core/scene';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
+import { angleDelta } from '../../src/game/presence';
+import { WalkGrid } from '../../src/game/pathfinding';
+import { newGame } from '../../src/game/types';
+import { World } from '../../src/scene/world';
+
+let engine: NullEngine, scene: Scene;
+beforeAll(() => {
+  engine = new NullEngine();
+  scene = new Scene(engine);
+});
+afterAll(() => {
+  scene.dispose();
+  engine.dispose();
+});
+
+/** The scene's own turning, `navigate`, `stop` and `simulate`, with stand-ins for the rest. */
+interface Turning {
+  simulate(dt: number): void;
+  navigate(id: string): void;
+  setConversation(id?: string): void;
+  paused: boolean;
+  reducedMotion: boolean;
+}
+function standing(heading = 0) {
+  const interact = vi.fn();
+  const playerModel = new TransformNode('traveler', scene);
+  playerModel.rotation.y = heading;
+  const actorPlayer = { root: playerModel, performing: false, playback: { clip: 'Idle' } };
+  const world = Object.assign(Object.create(World.prototype), {
+    state: { ...newGame(), region: 'capernaum-lanes' },
+    position: { x: 0, z: 0 },
+    player: { position: new Vector3(), rotation: new Vector3() },
+    playerModel,
+    actorPlayer,
+    actors: new Map(),
+    camera: new ArcRotateCamera('turning', 0, 0.8, 20, Vector3.Zero(), scene),
+    cameraTarget: () => new Vector3(),
+    fitCamera() {},
+    poseTraveler() {},
+    showRoute() {},
+    setRun() {},
+    keys: new Set<string>(),
+    path: [],
+    grid: new WalkGrid([]),
+    routeDots: [],
+    marker: { setEnabled() {}, position: new Vector3() },
+    callbacks: { interact, notice() {} },
+    paused: false,
+    reducedMotion: false,
+    time: 0,
+    walkRamp: 0,
+    destinations: [{ id: 'behind', name: 'Behind', kind: 'place', x: 0, z: 1.5 }],
+  }) as Turning & Record<string, unknown>;
+  return { world, playerModel, interact };
+}
+/** Every heading over a second and a half, and the greatest turn made in one frame. */
+function watch(world: Turning, root: TransformNode) {
+  const seen = [root.rotation.y];
+  for (let i = 0; i < 90; i++) {
+    world.simulate(1 / 60);
+    seen.push(root.rotation.y);
+  }
+  const most = Math.max(...seen.slice(1).map((now, i) => Math.abs(angleDelta(seen[i]!, now))));
+  return { seen, most };
+}
+
+describe('turning round on the spot', () => {
+  beforeEach(() => vi.stubGlobal('document', { hidden: false }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('brings the traveler round to what stands behind them over several frames', () => {
+    const { world, playerModel, interact } = standing();
+    // The world is held by whatever the visit opens; the turn goes on behind it.
+    interact.mockImplementation(() => (world.paused = true));
+    world.navigate('behind');
+    expect(interact).toHaveBeenCalledWith('behind');
+    const { seen, most } = watch(world, playerModel);
+    expect(Math.abs(angleDelta(seen[0]!, 0))).toBeLessThan(0.01);
+    expect(most).toBeLessThan(0.7);
+    expect(angleDelta(seen.at(-1)!, Math.PI)).toBe(0);
+  });
+  it('turns them at once under Reduce motion', () => {
+    const { world, playerModel } = standing();
+    world.reducedMotion = true;
+    world.navigate('behind');
+    expect(angleDelta(playerModel.rotation.y, Math.PI)).toBe(0);
+  });
+  it('lets someone spoken to turn back as they stood, and lets anything else turn them first', () => {
+    const { world } = standing();
+    const root = new TransformNode('miriam', scene);
+    const partner = { root };
+    const close = () => {
+      root.rotation.y = 2.4;
+      world.conversationView = {
+        active: true,
+        partner,
+        clear() {
+          root.rotation.y = 0.2;
+        },
+      };
+      world.setConversation(undefined);
+      world.conversationView = undefined;
+    };
+    close();
+    const { seen, most } = watch(world, root);
+    expect(seen[0]).toBe(2.4);
+    expect(most).toBeLessThan(0.3);
+    expect(seen.at(-1)).toBe(0.2);
+    // Set to work before they are back, they face their work and stay facing it.
+    close();
+    world.simulate(1 / 60);
+    root.rotation.y = -1;
+    world.simulate(1 / 60);
+    world.simulate(1 / 60);
+    expect(root.rotation.y).toBe(-1);
+  });
+  it('remembers how someone stood though they are spoken to again before they are back', () => {
+    const { world, playerModel } = standing();
+    const root = new TransformNode('simon', scene);
+    root.position.z = 1.5;
+    const actor = { root, lookAt() {}, tick() {} };
+    (world.actors as Map<string, unknown>).set('simon', actor);
+    root.rotation.y = 2.4;
+    const select = vi.fn();
+    world.conversationView = {
+      active: true,
+      partner: actor,
+      clear: () => (root.rotation.y = 0.2),
+      select,
+      setPaused() {},
+    };
+    world.setConversation(undefined);
+    world.conversationView = Object.assign({}, world.conversationView, { active: false });
+    world.simulate(1 / 60);
+    expect(root.rotation.y).toBeGreaterThan(2);
+    world.setConversation('simon');
+    expect(select.mock.lastCall!.slice(0, 3)).toEqual(['simon', actor, world.actorPlayer]);
+    expect(select.mock.lastCall![4]).toEqual({ facing: undefined, stood: 0.2 });
+    // And the traveler, still coming round as it opens, is left facing them.
+    world.destinations = [{ id: 'simon', name: 'Simon', kind: 'person', x: 0, z: 1.5 }];
+    world.navigate('simon');
+    expect(playerModel.rotation.y).toBe(0);
+    world.setConversation('simon');
+    expect(angleDelta(select.mock.lastCall![4].facing, Math.PI)).toBe(0);
+  });
+});

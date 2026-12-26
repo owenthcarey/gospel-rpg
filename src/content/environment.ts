@@ -69,7 +69,7 @@ export const environmentProfiles: Record<RegionId | 'title', EnvironmentProfile>
     label: 'Inside the gathering house',
     sun: { azimuth: 2.6, elevation: 0.9, color: '#fff6e6', intensity: 0.58, disc: 0 },
     fill: { sky: '#eee9df', ground: '#a0927e', intensity: 0.76 },
-    fog: { color: '#50493e', density: 0 },
+    fog: { color: '#353026', density: 0 },
     shadow: { darkness: 0.42, extent: 12 },
     wind: 0,
     clouds: 0,
@@ -83,7 +83,7 @@ export const environmentProfiles: Record<RegionId | 'title', EnvironmentProfile>
     label: 'The warmth of the bakehouse',
     sun: { azimuth: 2.9, elevation: 0.85, color: '#fff0da', intensity: 0.56, disc: 0 },
     fill: { sky: '#eee5d6', ground: '#a08d72', intensity: 0.76 },
-    fog: { color: '#50493e', density: 0 },
+    fog: { color: '#353026', density: 0 },
     shadow: { darkness: 0.42, extent: 12 },
     wind: 0,
     clouds: 0,
@@ -275,4 +275,16 @@ export function blendProfiles(
     particles: late.particles,
     flock: late.flock,
   };
+}
+
+/** The HUD's time-of-day glyph: a low sun at dawn and evening, a door indoors, waves in a storm. */
+export type AtmosphereIcon = 'sun' | 'dawn' | 'door' | 'wave';
+export function atmosphereIcon(label: string): AtmosphereIcon {
+  const profile = [...Object.values(environmentProfiles), stormProfile].find(
+    (p) => p.label === label,
+  );
+  if (!profile) return 'sun';
+  if (profile.particles.includes('rain')) return 'wave';
+  if (profile.interior) return 'door';
+  return profile.sun.elevation < 0.4 ? 'dawn' : 'sun';
 }

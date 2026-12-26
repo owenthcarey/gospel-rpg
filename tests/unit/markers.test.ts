@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { modelVertices } from '../helpers/glb';
+import { modelTriangles, modelVertices } from '../helpers/glb';
+import { roadLayouts } from '../../src/content/road/layouts';
+import { trailEvidence } from '../../src/content/road/journal';
+import { gateways } from '../../src/content/campaign/places';
 
 type Vertex = ReturnType<typeof modelVertices>[number];
 const span = (vs: Vertex[], k: 'x' | 'y' | 'z') => {
@@ -29,7 +32,7 @@ describe('The terrace marker is a pair of old standing stones', () => {
       expect(Math.abs(v.x)).toBeLessThan(0.7);
       expect(Math.abs(v.z)).toBeLessThan(0.3);
     }
-    // The taller stone is the one the mark is on, on the east in the game as it always was.
+    // The taller stone is the one the mark is on, on the east until the road turns the pair about.
     const top = model.reduce((a, b) => (b.y > a.y ? b : a));
     expect(top.x).toBeGreaterThan(0);
     const short = model.filter((v) => v.x < -0.1 && v.y > 0.3);
@@ -118,6 +121,54 @@ describe('The spring marker is a spring in a ring of stones with a dark stone be
       const tip = mark.filter((v) => v.x > 0.03);
       expect(span(tail, 'y')[1] - span(tail, 'y')[0]).toBeLessThan(0.06);
       expect(span(tip, 'y')[1] - span(tip, 'y')[0]).toBeGreaterThan(0.18);
+    }
+  });
+});
+
+/**
+ * The loader turns a model's x about, so the branch carved toward the west in Blender pointed
+ * east in the game, away from the farm its clue sends the traveler to.
+ */
+describe('The branch carved on each of the road’s marks', () => {
+  const road = roadLayouts['galilean-road'].decor;
+  it.each(['spring_marker', 'terrace_marker'] as const)('points west on the %s', (asset) => {
+    const placed = road.find((d) => d.asset === asset)!;
+    const model = modelVertices(asset);
+    // The mark stands apart from its stone in tone: pale on the dark one, dark on the pale.
+    const mark = model.filter((v) =>
+      asset === 'spring_marker'
+        ? v.y > 0.5 && v.color[0] > 0.5
+        : v.y > 0.35 && Math.max(...v.color) < 0.3,
+    );
+    const turn = placed.rotation ?? 0;
+    const east = mark.map((v) => v.x * Math.cos(turn) + v.z * Math.sin(turn));
+    const middle = (Math.min(...east) + Math.max(...east)) / 2;
+    const reach = (side: number) => {
+      const heights = mark.filter((_, i) => Math.sign(east[i]! - middle) === side).map((v) => v.y);
+      return Math.max(...heights) - Math.min(...heights);
+    };
+    // Its two arms spread at the tip, and its tail is a single stroke.
+    expect(reach(-1)).toBeGreaterThan(reach(1) * 2);
+    expect(gateways.find((g) => g.id === 'to-farm')!.x).toBeLessThan(placed.x);
+  });
+
+  it('is described as pointing west', () => {
+    expect(trailEvidence.spring.detail).toContain('A carved branch points west');
+    expect(trailEvidence.terrace.detail).toContain('points back toward the western farm');
+  });
+
+  it('is not grown over: no lichen on the broad faces it is cut in', () => {
+    for (const asset of ['spring_marker', 'terrace_marker']) {
+      const lichen = modelTriangles(asset).filter((corners) =>
+        corners.every(({ color: [r, g, b] }) => g > r && g > b * 1.4 && r > 0.4),
+      );
+      expect(lichen.length, asset).toBeGreaterThan(0);
+      for (const [a, b, c] of lichen) {
+        const nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y),
+          ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z),
+          nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+        expect(Math.abs(nz) / Math.hypot(nx, ny, nz), asset).toBeLessThan(0.95);
+      }
     }
   });
 });

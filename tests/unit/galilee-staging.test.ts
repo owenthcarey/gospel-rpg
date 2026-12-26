@@ -13,6 +13,7 @@ import { ports, traceWater } from '../../src/game/galilee/channel';
 import { preparedSpring, connectSpring, arrangedShelter } from '../helpers/galilee';
 import { galileeAction } from '../helpers/galilee';
 import { explorationAssets } from '../../src/content/inventories';
+import { groundHeight } from '../../src/content/campaign/layouts';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
   const actual = await original<typeof import('@babylonjs/core/Loading/sceneLoader')>();
@@ -170,5 +171,15 @@ describe('Living Galilee shipped geometry', () => {
     expect(scene.getTransformNodeByName('galilee-resting-traveler-0')!.isEnabled()).toBe(true);
     expect(scene.getTransformNodeByName('galilee-resting-traveler-1')!.isEnabled()).toBe(true);
     expect(scene.getTransformNodeByName('galilee-stored-mat')!.isEnabled()).toBe(false);
+    // They sit as every neighbor on a bench does, skirt folded over the lap: the floor 'Sit'
+    // stood their skirts straight out from their knees like barrels.
+    activity.tick(1 / 30);
+    const company = (activity as unknown as { company: Actor[] }).company;
+    expect(company.length).toBe(2);
+    for (const actor of company) {
+      const { x, y, z } = actor.root.position;
+      expect(actor.playback.clip).toBe('BenchSit');
+      expect(y - groundHeight('roadside-farm', { x, z })).toBeCloseTo(0.14, 5);
+    }
   });
 });

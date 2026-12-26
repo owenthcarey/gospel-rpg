@@ -93,6 +93,9 @@ describe('A sheepfold stands round the flock on the Galilean road', () => {
     const east = walls.find((w) => w.x === olive.x && w.z < olive.z)!;
     expect(olive.z - ends(east)[1].z).toBeLessThan(0.6);
     expect(north.at(-1)![1].x).toBeGreaterThan(olive.x - 0.3);
+    // It runs down to the south side, 0.25 m to each face of its middle, and meets it.
+    const south = Math.min(...walls.map((w) => w.z));
+    expect(ends(east)[0].z).toBeLessThanOrEqual(south + 0.25);
   });
 
   it('keeps every sheep inside, with room to wander and none against a wall', () => {
@@ -129,7 +132,8 @@ describe('A sheepfold stands round the flock on the Galilean road', () => {
 
   it('closes no ground outside itself, and leaves the road and its places as they were', () => {
     const own = decorFootprints(walls);
-    expect(own).toHaveLength(4);
+    // The two along the south are past the edge of the ground, and close none of it.
+    expect(own).toHaveLength(6);
     const without = layoutObstacles(state).filter(
       (o) => !own.some((f) => f.x === o.x && f.z === o.z && f.width === o.width),
     );

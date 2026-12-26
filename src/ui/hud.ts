@@ -27,6 +27,26 @@ export function labelExpanded(s: LabelState): boolean {
     s.distance <= LABEL_NEAR[s.kind]
   );
 }
+/**
+ * The name a mouse was moved onto. A name that slides beneath a resting mouse, or stands where a
+ * finger last tapped, is not pointed at. Placed first for lying there, it would step out from
+ * under the pointer, lose its place for having gone, step back, and so on every other frame.
+ */
+export class PointedName {
+  private node?: Element;
+  move(event: { pointerType: string; target: EventTarget | null }): void {
+    const target = event.target as Partial<Element> | null;
+    this.node =
+      event.pointerType === 'touch' ? undefined : (target?.closest?.('.world-label') ?? undefined);
+  }
+  /** Whether this name is still the one pointed at. Once it has moved away, only the mouse finds it again. */
+  is(node: Pick<Element, 'matches'>): boolean {
+    if (node !== this.node) return false;
+    if (node.matches(':hover')) return true;
+    this.node = undefined;
+    return false;
+  }
+}
 /** Placement priority: interaction first, then guidance, then proximity. */
 export function labelPriority(s: LabelState): number {
   if (s.hovered || s.focused) return 5;
@@ -39,25 +59,28 @@ export function labelPriority(s: LabelState): number {
 
 /**
  * A place and a person a step apart share a spot: the way home's places stand beside the
- * person they return to, a metre off, and on screen their names would take the same space.
+ * person they return to, a metre or so off (the familiar shore is a pace and a half from
+ * Miriam), and on screen their names would take the same space.
  */
-export const SHARED_SPOT = 1.25;
+export const SHARED_SPOT = 1.5;
 export function sharesSpot(a: { x: number; z: number }, b: { x: number; z: number }): boolean {
   return Math.hypot(a.x - b.x, a.z - b.z) < SHARED_SPOT;
 }
 
-/** Let a nearby person keep its space beside an ordinary co-located nearest place. */
+/**
+ * Let a nearby person keep its space over an ordinary place of the same spot, nearest or not: the
+ * person's name stays over the head and the place's name finds room beside it.
+ */
 export function labelPlacementPriority(s: LabelState, nearbyPersonSharesPoint: boolean): number {
   if (
     s.kind === 'place' &&
-    s.nearest &&
     nearbyPersonSharesPoint &&
     !s.hovered &&
     !s.focused &&
     !s.selected &&
     !s.target
   )
-    return 1.5;
+    return Math.min(labelPriority(s), 1.5);
   return labelPriority(s);
 }
 
@@ -104,24 +127,46 @@ export const TOAST_ICONS: Record<ToastKind, string> = {
   warning: 'warning',
   save: 'save',
 };
+/**
+ * How long a notice stays up: long enough to read at an unhurried 230 words a minute, and never
+ * less than the short notice's 4.8 s. The chatbox and message log keep every line besides.
+ */
+export function noticeTime(message: string): number {
+  const words = message.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(4800, 1000 + words * 260);
+}
 /** Infer a notice's kind from its text when the caller does not say. */
 export function toastKind(message: string): ToastKind {
   const text = message.toLowerCase();
   if (
-    /could not|couldn|unavailable|failed|went wrong|try again|not be saved|cannot|can’t|can't/.test(
+    /could not|couldn|unavailable|failed|went wrong|try again|not be saved|cannot|can’t|can't|out of reach|no clear path|no longer available|^move closer/.test(
       text,
     )
   )
     return 'warning';
   if (/\bsaved?\b|export|import/.test(text)) return 'save';
-  if (/journal|memory|memories|remembered|reflection|observation/.test(text)) return 'memory';
   if (
-    /^(?:fill the jug|jug filled|bread placed|water placed|handle in hand|the jug is back|the handle is back)\b/.test(
+    /journal|memory|memories|remembered|reflection|observation|you note|both (?:markers|landmarks) found/.test(
+      text,
+    )
+  )
+    return 'memory';
+  // What a look at the resting place finds wanting puts nothing in the satchel.
+  if (/^still needed here:/.test(text)) return 'place';
+  // A thing taken up, filled, set down or put back, whichever it is. Eliab's plank and cargo are
+  // moved about his landing and never carried.
+  if (
+    /^(?:\w+ (?:in hand|filled|placed) ·|the (?!plank|cargo)[\w ]+ is back (?:on|in) |you set the )/.test(
       text,
     )
   )
     return 'item';
-  if (/satchel|delivered|basket|supplies|in your hands|carry|carrying/.test(text)) return 'item';
+  if (
+    /satchel|delivered|basket|supplies|in your hands|carry|carrying|handle back|pouch back/.test(
+      text,
+    )
+  )
+    return 'item';
   if (/arrived|welcome to|landing|dock|shore|steer|route|walk|approach/.test(text)) return 'place';
   return 'story';
 }

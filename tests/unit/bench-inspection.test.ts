@@ -19,7 +19,7 @@ for (const [method, source, item, otherSource] of [
     const cleared = action(held, 'life-clear-bench');
     const fitted = action(cleared, 'life-fit-' + method);
     const complete = action(fitted, 'life-test-bench');
-    const preparation = 'Choose this repair method at the landing bench, then free your hands.';
+    const preparation = 'Choose this way of mending at the landing bench first.';
 
     for (const [stage, earned] of [
       ['initial', initial],
@@ -29,8 +29,10 @@ for (const [method, source, item, otherSource] of [
     ] as const) {
       it(`preserves the available material observation while ${stage}`, () => {
         const local = at(earned, source);
-        const baseline = at(initial, source);
+        // Once the method is chosen its material is offered plainly; until then it is only described.
+        const baseline = at(stage === 'initial' || stage === 'planning' ? initial : chosen, source);
         expect(lifeText(source, local)).toBe(lifeText(source, baseline));
+        expect(lifeText(source, local)).not.toContain('if you chose');
         const place = activeInteractables(local).find((p) => p.id === source)!;
         expect(examineText(place, local)).toBe(examineText(place));
         expect(local.campaign.carrying).toBeNull();
@@ -76,16 +78,24 @@ for (const [method, source, item, otherSource] of [
           );
           expect(body).not.toContain(preparation);
           expect(body).not.toContain('data-action="campaign-action"');
-          expect(contextView(otherSource, at(saved, otherSource))!.body).toContain(preparation);
+          // The other method's material is left unused, and its window asks nothing of you.
+          const unused = contextView(otherSource, at(saved, otherSource))!.body;
+          expect(unused).toContain('unused');
+          expect(unused).not.toContain(preparation);
         }
         expect(saved).toEqual(before);
-        expect(lifeText(otherSource, saved)).toBe(lifeText(otherSource, initial));
-        for (const other of allInteractables.filter((p) => p.id !== source))
-          expect(examineText(other, saved)).toBe(examineText(other));
+        expect(lifeText(otherSource, saved)).toContain(stage === 'held' ? 'not needed' : 'unused');
+        // The bench itself is described as repaired once fitted; nothing else changes.
+        for (const other of allInteractables.filter(
+          (p) => p.id !== source && p.id !== 'landing-bench',
+        ))
+          expect(examineText(other, saved)).toBe(examineText(other, initial));
       });
     }
 
-    it('keeps the preparation and free-hands guidance when other work occupies your hands', () => {
+    // The choosing line ("Choose this way of mending…, then free your hands") stood under the
+    // borrow action's own free-hands reason, after the method had been chosen.
+    it('gives the free-hands guidance once when other work occupies your hands', () => {
       const invited = action(chosen, 'walk-accept');
       const passage = action(invited, 'walk-passage');
       const local = at(action(passage, 'borrow-handle'), source);
@@ -93,10 +103,13 @@ for (const [method, source, item, otherSource] of [
       expect(local.campaign.carrying).toBe('cart-handle');
       expect(local.life.bench.stage).toBe('working');
       const body = contextView(source, local)!.body;
-      expect(body).toContain(preparation);
+      expect(body).not.toContain(preparation);
       expect(body).toContain(
-        'To free your hands, return the handcart handle to its bakehouse bracket.',
+        'To free your hands, return the handcart handle to its shelf in the bakehouse.',
       );
+      const bench = contextView('landing-bench', at(local, 'landing-bench'))!.body;
+      expect(bench).not.toContain('Choose how to mend the bench.');
+      expect(bench).toContain('To free your hands, return the handcart handle');
       expect(body).not.toContain(`data-value="life-take-${method}"`);
       expect(body).not.toContain('The repair is in place.');
       expect(body).not.toContain('The repair is complete.');

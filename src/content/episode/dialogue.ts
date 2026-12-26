@@ -19,11 +19,12 @@ function noteChoice(state: GameState, id: NoteId): Choice[] {
     : [];
 }
 function observation(state: GameState, id: NoteId): Dialogue {
+  const note = noteEntries[id];
   return {
-    speaker: noteEntries[id].title,
+    speaker: note.title,
     subtitle: 'An observation · Artistic interpretation',
     provenance: narration,
-    text: noteEntries[id].text,
+    text: 'seen' in note ? note.seen : note.text,
     choices: [...noteChoice(state, id), leave],
   };
 }
@@ -41,7 +42,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     if (e.stage === 'not-started')
       return {
         speaker: 'Simon',
-        subtitle: 'Into the Deep · The morning continues',
+        subtitle: 'Into the deep · The morning continues',
         provenance: original,
         text: 'Thank you for the net and bread. There are a few small things left to put in order on the shore. An empty basket by Miriam’s stall needs a place at the landing, and a loose rope is lying across the path. Would you help make room for the people who are gathering?',
         choices: [
@@ -50,7 +51,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
             event: { type: 'start-episode' },
             close: true,
           },
-          { label: 'Tell me about the boats', next: 'boat-study' },
+          { label: 'Tell me about the boats', say: true, next: 'boat-study' },
           { label: 'I’ll return when I am ready', close: true },
         ],
       };
@@ -59,10 +60,10 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       subtitle: hasReturned(e) ? 'The road ahead' : 'Making room on the shore',
       provenance: hasReturned(e) ? narration : original,
       text: hasReturned(e)
-        ? 'The boats are here, but Simon and his partners have followed Jesus. Their departure belongs to Luke’s account. Your imagined traveler can remain with the village, or read the account again in the journal.'
+        ? 'The boats are here, but Simon and his partners have followed Jesus. Their departure belongs to Luke’s account. You can stay with the village, or read the account again in the journal.'
         : preparationsReady(e)
           ? 'Everything is in its place. Find a spot near the water, friend. There is room for you to listen.'
-          : 'There is an empty basket beside Miriam’s stall. Set it at the landing, coil the loose rope by the boats, and find a place at the edge of the gathering. Take your time.',
+          : 'There is an empty basket beside Miriam’s stall. Set it at the landing, coil the loose rope by the boats and find a place at the edge of the gathering. Take your time.',
       choices: [{ label: 'About the work by the water', next: 'landing' }, leave],
     };
   }
@@ -80,7 +81,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
               trust:
                 'There are paths we know, and steps we have yet to take. I hope you find good company along yours.',
               community:
-                'Then remember that there is room beside the stall whenever you return. A neighbor is glad to be remembered.',
+                'There is room beside the stall whenever you return. It is good to be remembered by a neighbor.',
             }[e.reflection]
           : 'The shore seems quieter now. I have no great speech for such a morning. There is still bread to share, though, and a place beside me if you would like to sit. Sometimes company is enough.') +
         (s.life.bench.stage === 'complete'
@@ -88,7 +89,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           : ''),
       choices: [
         ...action(s, 'talk-miriam'),
-        { label: 'Tell me about the village', next: 'miriam-village' },
+        { label: 'Tell me about the village', say: true, next: 'miriam-village' },
         leave,
       ],
     };
@@ -100,7 +101,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       text: 'A morning can leave more than one kind of memory. When you are ready, tell yourself what will stay with you. It need not be the same thing that stays with anyone else. There is no answer I am waiting for you to give.',
       choices: [
         ...action(s, 'talk-ezra'),
-        { label: 'About our ordinary morning', next: 'ezra-village' },
+        { label: 'About our ordinary morning', say: true, next: 'ezra-village' },
         leave,
       ],
     };
@@ -114,14 +115,14 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
             wonder:
               'Wonder is a good companion if you let it ask its questions. You need not put the whole morning into words before you go.',
             trust:
-              'Then carry that question gently. A journey is made of steps, and there is time to notice each one.',
+              'Trust is learned along the road as much as at its start. A journey is made of steps, and there is time to notice each one.',
             community:
               'I am glad you remember the people. A place is more than its paths and buildings; it is also the company we find there.',
           }[e.reflection]
         : 'Water, boats, voices on the shore: you have a morning to remember. When you have visited Miriam and helped by the landing, return to the viewpoint and choose a memory of your own.',
       choices: [
         ...action(s, 'talk-ezra'),
-        { label: 'About our ordinary morning', next: 'ezra-village' },
+        { label: 'About our ordinary morning', say: true, next: 'ezra-village' },
         leave,
       ],
     };
@@ -129,7 +130,8 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     case 'supply-basket':
       return {
         speaker: 'The basket beside the stall',
-        subtitle: 'Carry · An imagined act of help',
+        subtitle: 'Carry · A small act of help',
+        art: 'empty-basket',
         provenance: narration,
         text: e.preparations.includes('basket')
           ? 'The empty basket you carried is at the landing now. There are other baskets beside the stall, but none needs to be moved.'
@@ -145,13 +147,13 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         provenance: narration,
         text: hasReturned(e)
           ? e.aftermath.includes('landing')
-            ? 'A filled basket rests beside the landing. The boats are quiet, their cargo still visible. The fishermen have followed Jesus; the imagined village aftermath is yours to explore.'
-            : 'You are back with your imagined traveler. The boats have returned, and a filled basket waits at the edge of the landing. You can help set it down nearby. This action is connective fiction after the Gospel scene.'
+            ? 'A filled basket rests beside the landing. The boats lie quiet, the catch still aboard. The fishermen have followed Jesus; the village is still here to explore.'
+            : 'You are back on the shore. The boats have returned, and a filled basket waits at the edge of the landing. You can help set it down nearby.'
           : e.carrying
             ? 'There is a clear patch of ground beside the landing. You can set the empty basket here, within reach of anyone returning from the boats.'
             : e.preparations.includes('basket')
               ? 'The empty basket is where you left it. The landing is ready. A short path leads north to the gathering and the shoreline viewpoint.'
-              : 'A clear patch of shore offers a place to put things down. In the traveler’s imagined errand, an empty basket waits by Miriam’s stall.',
+              : 'A clear patch of shore offers a place to put things down. An empty basket waits by Miriam’s stall.',
         choices: [
           ...action(s, hasReturned(e) ? 'receive-catch' : 'place-basket'),
           { label: 'Look more closely at the landing', next: 'landing-study' },
@@ -161,7 +163,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
     case 'mooring':
       return {
         speaker: 'A loose mooring rope',
-        subtitle: 'Assist · An imagined act of help',
+        subtitle: 'Assist · A small act of help',
         provenance: narration,
         text: e.preparations.includes('mooring')
           ? 'The rope rests in a tidy coil beside the post. The path is clear. Your small task is finished.'
@@ -186,11 +188,15 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       if (e.stage === 'complete')
         return {
           speaker: 'The shore, and the road ahead',
-          subtitle: 'Into the Deep · Complete',
+          subtitle: 'Into the deep · Complete',
           provenance: narration,
           text:
-            reflectionEntries[e.reflection!].text +
-            ' The episode is complete. The full account remains in your journal, and the village is open for walking, conversation, and Ezra’s optional story.',
+            `Your journal keeps the page you chose, “${reflectionEntries[e.reflection!].title}”, and the full account beside it. Your neighbors are about the village, and Ezra ` +
+            {
+              'not-started': 'has an invitation for you.',
+              exploring: 'would like to hear what you remember of it.',
+              complete: 'keeps a place for you beneath the olives.',
+            }[s.villageStory],
           choices: [
             { label: 'Remember the reflection I chose', next: 'reflection-' + e.reflection },
             leave,
@@ -203,7 +209,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           provenance: narration,
           text: aftermathReady(e)
             ? 'You have helped at the landing and spent a little time with Miriam and Ezra. Pause beside the water. Which part of this morning would you like to carry in your journal? There is no preferred answer.'
-            : 'The boats are back, and your traveler has returned to the village. Help set down a filled basket at the landing, visit Miriam, and speak with Ezra. Then return here to choose a memory of your own.',
+            : 'The boats are back, and you have returned to the village. Help set down a filled basket at the landing, visit Miriam and speak with Ezra. Then return here to choose a memory of your own.',
           choices: aftermathReady(e) ? reflectionChoices() : [leave],
         };
       if (e.stage === 'witnessing')
@@ -211,7 +217,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
           speaker: 'A view across the water',
           subtitle: 'Resume the Gospel account',
           provenance: narration,
-          text: 'Your place in the narrated account has been kept. Return to the same scene whenever you are ready. Your traveler remains on shore while the presentation takes a closer view of the boats.',
+          text: 'Your place in the narrated account is kept, and you return to the same scene. Your traveler stays on the shore while the account takes a closer view of the boats.',
           choices: [
             {
               label: 'Resume the account on the lake',
@@ -223,11 +229,11 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         };
       return {
         speaker: 'A view across the water',
-        subtitle: 'Into the Deep · Luke 5:1–11',
+        subtitle: 'Into the deep · Luke 5:1–11',
         provenance: narration,
         text: preparationsReady(e)
           ? 'The shore is ready. Your traveler finds a place near the water. The next scenes are a narrated dramatization of Luke’s account, with closer views of the boats. Read at your own pace. You can pause, return to the village, or finish with a summary at any time.'
-          : 'From here, you can look toward the boats. First, speak with Simon and help make room on the shore. The basket, loose rope, and gathering each offer a small imagined act of help.',
+          : 'From here, you can look toward the boats. First, speak with Simon and help make room on the shore. There is a basket to carry, a loose rope to coil and room to make in the gathering.',
         choices:
           e.stage === 'preparing' && preparationsReady(e)
             ? [

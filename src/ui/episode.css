@@ -2,7 +2,7 @@
 .current-objective {
   color: var(--gold);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
   margin: 14px 0 0;
 }
 :root .quest-card h1 {
@@ -21,7 +21,7 @@
 }
 :root .quest-steps li {
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
 }
 :root .quest-track {
   min-height: 44px;
@@ -51,7 +51,7 @@
 }
 .episode-summary > p {
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 18px;
 }
 .episode-objectives {
@@ -67,20 +67,20 @@
   align-items: flex-start;
   gap: 9px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .episode-objectives .icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 .episode-objectives .done {
-  color: #6c735b;
+  color: #54442c;
 }
 .story-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin-top: 22px;
 }
@@ -88,9 +88,11 @@
   min-height: 44px;
   font-size: 12px;
 }
-.story-track-button {
-  margin-bottom: 16px;
-  min-height: 44px;
+@media (pointer: fine) {
+  /* A mouse needs no taller a button here than in the cards beside it. */
+  .story-actions button {
+    min-height: 0;
+  }
 }
 .saved-reflection {
   margin: 22px 0;
@@ -99,13 +101,11 @@
   background: #bca86a15;
 }
 .saved-reflection strong {
-  font:
-    24px var(--font-serif),
-    serif;
-}
-.saved-reflection p {
   font-size: 18px;
-  line-height: 1.7;
+}
+:root .panel-body .saved-reflection p {
+  font-size: 18px;
+  line-height: 1.5;
   margin: 12px 0 0;
 }
 .carried-object {
@@ -118,7 +118,7 @@
 }
 .carried-object p {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 12px 0;
 }
 .scene-mode .quest-card,
@@ -137,6 +137,9 @@
   right: 28px;
   bottom: 28px;
   width: min(560px, 43vw);
+  /* A whole number of pixels wide, so the leaf's left edge, and the pixel face set from it,
+     lands on the pixel grid rather than 0.4px off it at 1280px. */
+  width: min(560px, round(down, 43vw, 1px));
   max-height: calc(100dvh - 125px);
   display: flex;
   flex-direction: column;
@@ -252,7 +255,7 @@
   letter-spacing: 0.01em;
   color: var(--fg-2);
   margin: 0 0 8px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 .caption-source .icon {
   width: 16px;
@@ -263,7 +266,7 @@
 /* Original narration: quieter sans, clearly not scripture. */
 .scene-caption > p:last-child {
   font:
-    400 18px/1.6 var(--font-sans),
+    400 18px/1.5 var(--font-sans),
     sans-serif;
   color: var(--fg-2);
   margin: 0;
@@ -288,7 +291,7 @@
 }
 .scripture-caption > p:last-child {
   font:
-    400 18px/1.55 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   color: #283823;
 }
@@ -315,27 +318,14 @@
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  list-style: none;
-}
-.scene-observation summary::-webkit-details-marker {
-  display: none;
 }
 .scene-observation summary::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid var(--accent);
-  border-bottom: 1.5px solid var(--accent);
-  transform: rotate(-45deg);
-  transition: transform var(--dur) var(--ease-out);
-}
-.scene-observation[open] summary::before {
-  transform: rotate(45deg);
+  color: var(--accent);
 }
 .scene-observation p {
   padding: 0 14px 12px;
   font:
-    italic 16px/1.6 var(--font-serif),
+    italic 16px/1.5 var(--font-serif),
     serif;
   color: var(--fg-2);
 }
@@ -377,6 +367,10 @@
   gap: 22px;
   margin-top: 26px;
 }
+/* A note after the last scene stands clear of its card, as the scenes do of one another. */
+.transcript + p {
+  margin-top: 22px;
+}
 .transcript-beat {
   padding: 24px 26px;
   background: rgba(255, 252, 243, 0.55);
@@ -396,19 +390,13 @@
 }
 .transcript-beat p:not(.caption-source) {
   font:
-    400 18px/1.65 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   margin: 0 0 16px;
 }
 .transcript-beat .caption-source {
   margin-top: 14px;
   font-size: 12px;
-}
-.transcript-notice {
-  border-left: 2px solid var(--sage);
-  padding-left: 16px;
-  color: var(--fg-2);
-  font-style: italic;
 }
 .source-link {
   display: inline-flex;
@@ -420,6 +408,7 @@
 }
 .source-link .icon {
   width: 16px;
+  height: 16px;
 }
 .summary-account {
   margin: 22px 0;
@@ -430,7 +419,7 @@
 }
 .summary-account p {
   font:
-    400 18px/1.65 var(--font-serif),
+    400 18px/1.5 var(--font-serif),
     serif;
   margin-bottom: 14px;
 }
@@ -441,6 +430,26 @@
   border-collapse: collapse;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+}
+:root .diagnostics-table + h3 {
+  margin-top: 24px;
+}
+:root .diagnostics-table + h3 + p {
+  margin-top: 6px;
+}
+/* The tables' own size, which the face draws whole: at the page's 16px it blurs. */
+:root .panel-body:has(> .diagnostics-table) p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+:root .asset-diagnostics + details {
+  margin-top: 16px;
+}
+:root .asset-diagnostics + details summary {
+  font-size: 18px;
+}
+:root .asset-diagnostics + details p {
+  margin-top: 6px;
 }
 .diagnostics-table th,
 .diagnostics-table td,
@@ -466,18 +475,18 @@
 }
 :root .dialogue-text {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 :root .panel-body .panel-lead {
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.5;
 }
 :root .map-destinations button {
   min-height: 50px;
 }
 :root .map-destinations button small {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .map-destinations button span {
   font-size: 12px;
@@ -489,6 +498,7 @@
 @media (min-width: 1100px) {
   .scene-controls {
     width: min(560px, 43vw);
+    width: min(560px, round(down, 43vw, 1px));
   }
 }
 @media (max-width: 900px) {
@@ -515,6 +525,24 @@
     padding-right: 20px;
   }
 }
+/* On a tablet held upright the scene stands in the middle over its words, but the leaf was set
+   against the right edge, with all the spare room on its left. An app sharing an iPad's screen
+   is as little as 641px wide. */
+@media (min-width: 641px) and (max-width: 900px) and (min-height: 701px) and (orientation: portrait),
+  (min-width: 641px) and (max-width: 700px) and (min-height: 541px) {
+  .scene-controls {
+    --leaf: min(650px, calc(100vw - 32px));
+    width: var(--leaf);
+    right: calc((100vw - var(--leaf)) / 2);
+    right: round(calc((100vw - var(--leaf)) / 2), 1px);
+  }
+}
+@media (min-width: 641px) and (max-width: 700px) and (min-height: 541px) {
+  /* A short window beside another app keeps the lines a phone's leaf does. */
+  .scene-controls {
+    max-height: max(52dvh, min(405px, calc(100dvh - 150px)));
+  }
+}
 @media (max-width: 640px) {
   :root .quest-card {
     left: 12px;
@@ -530,19 +558,19 @@
     margin-top: 6px;
   }
   :root .quest-card .quest-eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.05em;
   }
   :root .quest-card .quest-count {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .quest-details {
     display: none;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     margin-top: 7px;
-    line-height: 1.4;
+    line-height: 1.3334;
   }
   :root .quest-track {
     padding: 7px 0 0;
@@ -558,6 +586,15 @@
     padding: 9px 0;
     font-size: 12px;
     min-height: 40px;
+  }
+  /* Open, the card's foot keeps the order it has closed: the story choice at the text's left
+     edge and the steps toggle at its right, on one line. It follows the steps in the card's own
+     flow, so a card scrolled on a short screen never draws it over them. The toggle's own
+     padding keeps the two apart, so the narrowest card still holds both. */
+  :root .quest-card.objective-expanded > .compact-journal {
+    display: inline-flex;
+    position: static;
+    margin-right: 0;
   }
   :root .quest-track {
     width: 52%;
@@ -610,7 +647,7 @@
   }
   :root .dialogue-text {
     font-size: 16px;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   :root .dialogue-main h2 {
     font-size: 27px;
@@ -620,7 +657,7 @@
   }
   :root .dialogue-choices button {
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.5;
     min-height: 48px;
   }
   :root .dialogue-source {
@@ -636,8 +673,9 @@
   :root .panel-header h2 {
     font-size: 27px;
   }
-  :root .panel-body p {
-    font-size: 15px;
+  /* The larger reading size has a rule of its own, which this one outranked on a phone. */
+  :root:where(:not([data-text-size='large'])) .panel-body p {
+    font-size: 12px;
   }
   .episode-summary {
     padding: 18px;
@@ -656,15 +694,21 @@
     grid-template-columns: 1fr;
   }
   .episode-objectives li {
-    font-size: 15px;
+    font-size: 12px;
   }
   .episode-summary .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
   }
   .story-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+  /* A story page's few buttons keep the width of their words, side by side where they fit. */
+  .journal-reading > .story-actions,
+  .episode-summary > .story-actions,
+  .village-summary > .story-actions {
+    flex-direction: row;
   }
   .carried-object {
     flex-direction: column;
@@ -673,7 +717,9 @@
     right: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
     width: calc(100vw - 20px);
-    max-height: 55dvh;
+    /* A short phone's leaf still keeps some lines of the reading under its title and ways on:
+       at 55% of a 568px screen those alone filled it, and its last way on ran off the foot. */
+    max-height: min(max(55dvh, 405px), calc(100dvh - 150px));
   }
   .scene-heading {
     padding: 14px 16px 10px;
@@ -681,17 +727,18 @@
   }
   .scene-heading h1 {
     font-size: 23px;
-    line-height: 1.2;
+    line-height: 1.1667;
   }
   .scene-heading .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.5;
     letter-spacing: 0.03em;
   }
+  /* On one line at the face's own 12px, leaving the scene's title its room beside it. */
   .scene-pause {
-    font-size: 11px;
-    padding: 6px 9px;
-    max-width: 86px;
+    font-size: 12px;
+    padding: 6px 8px;
+    white-space: nowrap;
     flex-shrink: 0;
   }
   .scene-progress {
@@ -702,7 +749,7 @@
   }
   .scene-caption > p:last-child {
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.5;
   }
   .scripture-caption > p:last-child {
     font-size: 18px;
@@ -711,7 +758,7 @@
     padding: 10px 16px;
   }
   .scene-continue {
-    font-size: 13px;
+    font-size: 12px;
     padding: 10px 12px;
     min-height: 46px;
   }

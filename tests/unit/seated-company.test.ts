@@ -10,7 +10,7 @@ const HALF = { long: 1.2 - 0.3, short: 0.275 };
  * bench's very end, his body hanging past it and seated on nothing.
  */
 describe('Seated villagers', () => {
-  const seated = VILLAGE_STATIONS.filter((s) => s.clip === 'Sit');
+  const seated = VILLAGE_STATIONS.filter((s) => s.clip === 'BenchSit');
 
   it('sit well inside a bench of their own place', () => {
     expect(seated.length).toBeGreaterThan(1);

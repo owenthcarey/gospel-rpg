@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HELD_ITEMS } from '../../src/game/campaign/types';
 import { items } from '../../src/content/story';
-import { itemArtwork } from '../../src/ui/item-art';
+import { itemArtwork, placeArt } from '../../src/ui/item-art';
 
 const folder = new URL('../../public/assets/items/', import.meta.url);
 const itemIds = [...Object.keys(items), ...HELD_ITEMS, 'empty-basket'];
@@ -19,6 +19,13 @@ describe('original item sprite delivery', () => {
     }
     expect([...referenced].sort()).toEqual(readdirSync(folder).sort());
     expect(referenced.size).toBe(13);
+  });
+
+  it('gives every shelf that keeps a prop that prop’s own picture', () => {
+    // The jug's shelf asked for a name no picture has, and showed a small bag in its place.
+    for (const [place, prop] of Object.entries(placeArt))
+      expect(itemArtwork(prop), place).toContain('<img ');
+    expect(placeArt['tool-shelf']).toBe('cart-handle');
   });
 
   it('distinguishes an empty jug from water carried for either table or resting place', () => {

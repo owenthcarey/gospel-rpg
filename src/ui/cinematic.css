@@ -21,6 +21,10 @@
     radial-gradient(70% 55% at 50% 50%, rgba(8, 13, 10, 0.62), rgba(8, 13, 10, 0.4) 70%),
     linear-gradient(rgba(8, 13, 10, 0.4), transparent 30%, transparent 70%, rgba(8, 13, 10, 0.5));
 }
+/* Replayed somewhere other than the lake it describes, the opening plays over darkness. */
+.cold-open.is-veiled .cold-open-scrim {
+  background: #080d0a;
+}
 /* The HUD and title copy recede while the opening plays (the dialog is modal). */
 .has-cold-open > #ui {
   opacity: 0;
@@ -80,7 +84,7 @@
 }
 .cold-open-eyebrow {
   font:
-    600 12px/1.4 var(--font-display),
+    600 12px/1.3334 var(--font-display),
     serif;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -269,6 +273,12 @@
   opacity: 0;
   transition-duration: 450ms;
 }
+/* The words go before the cloth does: the arrival's plaque names the same place again as the
+   veil lifts, and the two stood half drawn over one another. */
+.veil.is-revealing > :is(.veil-composition, .veil-loading) {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
 .veil.is-reduced {
   transition: none;
 }
@@ -287,23 +297,15 @@
 }
 .veil-mark {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 64px;
+  height: 64px;
   margin-bottom: 8px;
-  color: var(--gold-300);
 }
 .veil-mark svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.veil-ring {
-  inset: -8px !important;
-  width: calc(100% + 16px) !important;
-  height: calc(100% + 16px) !important;
-  color: var(--gold-200);
-  animation: ring-turn 2.8s linear infinite;
 }
 .veil-eyebrow {
   font:
@@ -333,9 +335,6 @@
     italic 18px/1.5 var(--font-serif),
     serif;
   color: var(--text-cream-2);
-}
-.veil.is-reduced .veil-ring {
-  animation: none;
 }
 
 @keyframes fade-out {
@@ -394,9 +393,6 @@
     transition: none !important;
     transform: none !important;
   }
-  .veil-ring {
-    animation: none !important;
-  }
 }
 
 /* Chapter announcements use the same compact game typography as the HUD. */
@@ -424,7 +420,7 @@
 .cold-open-text {
   font-family: var(--font-sans);
   font-size: clamp(18px, 2vw, 24px);
-  line-height: 1.55;
+  line-height: 1.5;
   text-shadow: 1px 2px #100c07;
 }
 .cold-open-actions button {
@@ -467,7 +463,7 @@
   font-family: var(--font-sans);
   font-size: clamp(24px, 2.3vw, 30px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1667;
   text-shadow: 1px 2px #100c07;
 }
 .chapter-card-reference,

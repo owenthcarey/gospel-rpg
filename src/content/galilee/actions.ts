@@ -1,6 +1,8 @@
 import type { GameState } from '../../game/types';
 import type { ActionMotion } from '../campaign/actions';
 import { distance } from '../../game/pathfinding';
+import { heldReturn } from '../../game/life/objectives';
+import { sentenceStart } from '../../game/sentence';
 import { localGalileePlaces } from './places';
 import { checkArrangement } from '../../game/galilee/arrangement';
 import { traceWater } from '../../game/galilee/channel';
@@ -33,7 +35,7 @@ export const galileeActions: readonly GalileeAction[] = [
     id: 'spring-start',
     target: 'spring-source',
     label: 'Help restore the spring channel',
-    requirement: 'Available after Through the Roof.',
+    requirement: 'Available after Through the roof.',
     notice: 'A spring for travelers · Inspect the source and receiving basins.',
     available: (s) => s.galilee.spring.stage === 'not-started',
     apply: (s) => {
@@ -73,7 +75,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-tools',
     label: 'Return the wooden scoop',
     requirement: 'Carry the scoop back to its rack.',
-    notice: 'The scoop is back on its rack. Your work is remembered.',
+    notice: 'The scoop is back on its rack, and your hands are free.',
     motion: 'PutDown',
     available: (s) => s.campaign.carrying === 'channel-scoop',
     apply: (s) => {
@@ -116,7 +118,7 @@ export const galileeActions: readonly GalileeAction[] = [
     target: 'spring-source',
     label: ending === 'patience' ? 'Remember the patient work' : 'Remember the shared water',
     requirement: 'Test a connected route to either basin.',
-    notice: 'A spring for travelers complete · Water and your memory remain.',
+    notice: 'A spring for travelers complete · Water runs for the next traveler.',
     available: (s) => s.galilee.spring.stage === 'flowing',
     apply: (s) => {
       s.galilee.spring.stage = 'complete';
@@ -127,7 +129,7 @@ export const galileeActions: readonly GalileeAction[] = [
     id: 'shelter-start',
     target: 'leah',
     label: 'Make room under the olives',
-    requirement: 'Leah welcomes company after Through the Roof.',
+    requirement: 'Leah welcomes company after Through the roof.',
     notice: 'Room under the olives · Visit both possible resting places.',
     available: (s) => s.galilee.shelter.stage === 'not-started',
     apply: (s) => {
@@ -141,7 +143,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-' + site,
       label: site === 'shade' ? 'Inspect the olive shade' : 'Inspect the open resting place',
       requirement: 'Speak with Leah first. Both sites deserve a look.',
-      notice: 'The site and its clear approach are recorded.',
+      notice: 'You look over the site and the clear way in to it.',
       available: (s) =>
         ['planning', 'arranging'].includes(s.galilee.shelter.stage) &&
         !s.galilee.shelter.inspected.includes(site),
@@ -174,7 +176,7 @@ export const galileeActions: readonly GalileeAction[] = [
         target: 'rest-' + site,
         label: `Place the ${supply} here`,
         requirement: `Carry the ${supply} from the farm rack to your chosen site.`,
-        notice: `The ${supply} is placed. It can be recovered before completion.`,
+        notice: `You set the ${supply} down. You can still move it if it does not suit.`,
         motion: 'PutDown',
         available: (s) =>
           atSite(s, site) &&
@@ -211,7 +213,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-' + site,
       label: 'Check the resting place',
       requirement: 'Choose this site and leave your hands free to check the seat and approach.',
-      notice: 'Inspect the arrangement and its approach.',
+      notice: 'You look over the arrangement and the way in to it.',
       motion: 'Use',
       freeHands: true,
       available: (s) => atSite(s, site),
@@ -227,8 +229,8 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-supplies',
       label: `Carry the ${supply}`,
       requirement:
-        'Choose a resting site, leave your hands free, and take a supply not already placed.',
-      notice: `Carry the ${supply} to your chosen resting place.`,
+        'Choose a resting site, leave your hands free and take a supply not already placed.',
+      notice: `${sentenceStart(supply)} in hand · Take it to your chosen resting place.`,
       motion: 'PickUp',
       freeHands: true,
       available: (s) => arranging(s) && !s.galilee.shelter.placed.includes(supply),
@@ -241,7 +243,7 @@ export const galileeActions: readonly GalileeAction[] = [
       target: 'rest-supplies',
       label: `Return the ${supply} to the rack`,
       requirement: 'Carry this supply back to its farm rack.',
-      notice: `The ${supply} is safely back. It can be carried again.`,
+      notice: `You set the ${supply} back on the farm rack.`,
       motion: 'PutDown',
       available: (s) => s.campaign.carrying === 'rest-' + supply,
       apply: (s) => {
@@ -262,16 +264,42 @@ export const galileeActions: readonly GalileeAction[] = [
     },
   })),
 ];
+/**
+ * The actions a place offers now. A supply already in hand is not offered again: its way back
+ * to the rack stands instead.
+ */
+export function galileeOffered(s: GameState, target?: string): GalileeAction[] {
+  const carried = s.campaign.carrying?.startsWith('rest-') && s.campaign.carrying.slice(5);
+  return galileeActions.filter(
+    (a) =>
+      (target === undefined || a.target === target) &&
+      (a.visible?.(s) ?? a.available(s)) &&
+      a.id !== 'shelter-take-' + carried &&
+      !(a.id === 'spring-borrow' && s.campaign.carrying === 'channel-scoop'),
+  );
+}
 export function galileeInReach(s: GameState, target: string): boolean {
   return localGalileePlaces(s).some((p) => p.id === target && distance(s.position, p) < 2.6);
 }
 export function galileeBlocker(s: GameState, action: GalileeAction): string | undefined {
-  if (s.campaign.roof.stage !== 'complete') return 'Complete Through the Roof to reach the road.';
+  if (s.campaign.roof.stage !== 'complete') return 'Complete Through the roof to reach the road.';
   if (action.freeHands && s.campaign.carrying)
-    return 'Your hands are occupied. Use the satchel to find this object’s return point.';
+    return s.campaign.carrying.startsWith('rest-')
+      ? `You are carrying the ${s.campaign.carrying.slice(5)}. Set it at your resting place or return it to the rack first.`
+      : heldReturn(s)!.text;
   if (!action.available(s)) return action.requirement;
-  if (!galileeInReach(s, action.target)) return 'Approach this object to act.';
+  if (!galileeInReach(s, action.target)) return 'Come closer to do this.';
+}
+/** What still holds a section back from turning, the first thing first; nothing once it turns. */
+export function turnBlocker(s: GameState, target: string): string | undefined {
+  const { notes, cleared } = s.galilee.spring;
+  if (!springWorking(s) || notes.length < 2) return 'Inspect both ends of the channel first.';
+  if (cleared.length < 2) return 'Clear the inlet stones and the entry silt first.';
+  if (s.campaign.carrying === 'channel-scoop')
+    return 'Return the scoop to its rack first: turning takes both hands.';
+  if (s.campaign.carrying) return heldReturn(s)!.text;
+  if (!galileeInReach(s, target)) return 'Come closer to turn it.';
 }
 export function canTurnChannel(s: GameState, target: string): boolean {
-  return springPrepared(s) && !s.campaign.carrying && galileeInReach(s, target);
+  return !turnBlocker(s, target);
 }

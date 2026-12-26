@@ -8,9 +8,10 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Ray } from '@babylonjs/core/Culling/ray';
 import { AssetLibrary } from '../../src/scene/assets';
-import { ScenerySightline } from '../../src/scene/environment/occlusion';
+import { ScenerySightline, SEEN_WHOLE } from '../../src/scene/environment/occlusion';
 import { stylePlugin } from '../../src/scene/environment/matte';
 import { World } from '../../src/scene/world';
+import { examinable } from '../../src/scene/interaction';
 import { PausedCadence } from '../../src/scene/presentation/cadence';
 import { newGame } from '../../src/game/types';
 import { obstacles, isLand } from '../../src/content/region';
@@ -53,6 +54,19 @@ describe('house sightlines', () => {
     expect(sightline.blocks([box], new Vector3(0, 1, -10), new Vector3(0, 0, 10))).toBe(true);
     box.position.x = 3;
     expect(sightline.blocks([box], new Vector3(0, 1, -10), new Vector3(0, 0, 10))).toBe(false);
+  });
+
+  it('counts what hides only the legs when someone should be seen whole', () => {
+    const scene = studio();
+    const box = CreateBox('low crown', { width: 2, depth: 1, height: 0.12 }, scene);
+    box.position.y = 0.65;
+    const sightline = new ScenerySightline();
+    const camera = new Vector3(0, 1, -10),
+      person = new Vector3(0, 0, 10);
+    expect(sightline.blocks([box], camera, person)).toBe(false);
+    expect(sightline.blocks([box], camera, person, SEEN_WHOLE)).toBe(true);
+    box.position.y = -0.4;
+    expect(sightline.blocks([box], camera, person, SEEN_WHOLE)).toBe(false);
   });
 
   it('ignores a rotated bounding-box corner and geometry beyond the traveler', () => {
@@ -113,6 +127,7 @@ describe('shipped exterior house fading', () => {
       boats: [],
       cutaways: [],
       occluders: [],
+      fadedMeshes: new Set(),
       scenerySightline: new ScenerySightline(),
       player: new TransformNode('traveler', scene),
       actorPlayer: { playback: { clip: 'Idle', frame: 0, action: '' } },
@@ -125,7 +140,7 @@ describe('shipped exterior house fading', () => {
       paused: false,
       pendingRotation: 0,
       lastRender: 0,
-      lastFrame: Infinity,
+      following: { due: () => false },
       simulate() {},
       fitCamera() {},
       tickArrival() {},
@@ -165,6 +180,7 @@ describe('shipped exterior house fading', () => {
         actors: new Map(),
         boats: [],
         occluders: [],
+        fadedMeshes: new Set(),
         scenerySightline: new ScenerySightline(),
         player: new TransformNode('traveler', scene),
         camera: { position: new Vector3(-23.095, 23.46, -18.898) },
@@ -227,4 +243,103 @@ describe('shipped exterior house fading', () => {
       library.dispose();
     },
   );
+});
+
+describe('a conversation behind a building', () => {
+  it.each([
+    ['house_large', 0],
+    ['market', 1],
+  ] as const)('%s hiding only the legs is drawn at %s', async (asset, drawn) => {
+    // On a phone a house stood across Joel and the traveler from the waist down.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load([asset], () => {});
+    const people = [new Vector3(0, 0, 6), new Vector3(1.2, 0, 6)];
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+      fadedMeshes: new Set(),
+      scenerySightline: new ScenerySightline(),
+      player: new TransformNode('traveler', scene),
+      camera: { position: new Vector3(0.6, 0, -8), isInFrustum: () => true },
+      reducedMotion: true,
+      conversationView: { occlusionAnchors: people },
+    });
+    const building: TransformNode = fixture.place({ asset, x: 0.6, z: 0 });
+    const meshes = building.getChildMeshes();
+    const sightline = new ScenerySightline();
+    const eye = fixture.camera.position as Vector3;
+    // Raise the camera until it sees over the building to the waist, but not yet to the feet.
+    const hides = (heights?: readonly number[]) =>
+      people.some((person) => sightline.blocks(meshes, eye, person, heights));
+    while (hides() && eye.y < 40) eye.y += 0.05;
+    expect(hides()).toBe(false);
+    expect(hides(SEEN_WHOLE)).toBe(true);
+    fixture.updateOcclusion(0.05);
+    const painted = meshes.find((m) => m.getTotalVertices())!;
+    expect(stylePlugin(painted.material!).fade).toBe(drawn);
+    library.dispose();
+  });
+});
+
+describe('the gate of Nain', () => {
+  it('gives way, as a house does, to a traveler standing just inside its towers', async () => {
+    // Talking to Adina by the well, the traveler stood hidden behind a solid gate tower.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load(['town_gate'], () => {});
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+      fadedMeshes: new Set(),
+      scenerySightline: new ScenerySightline(),
+      player: new TransformNode('traveler', scene),
+      camera: { position: new Vector3(-3.4, 10, -12) },
+      reducedMotion: true,
+    });
+    const gate: TransformNode = fixture.place({ asset: 'town_gate', x: 0, z: -0.3 });
+    expect(fixture.occluders.map((o: { kind: string }) => o.kind)).toEqual(['solid']);
+    const mesh = gate.getChildMeshes().find((m) => m.getTotalVertices())!;
+    fixture.player.position.set(-3.4, 0, 1.6);
+    fixture.updateOcclusion(0.05);
+    expect(stylePlugin(mesh.material!).fade).toBeCloseTo(0.18, 2);
+    fixture.player.position.set(-3.4, 0, 8);
+    fixture.updateOcclusion(0.05);
+    expect(stylePlugin(mesh.material!).fade).toBe(1);
+    library.dispose();
+  });
+});
+
+describe('Capernaum’s boats', () => {
+  it('examine as riding on the water or drawn up on the stones, as each lies', async () => {
+    // The two at the jetty, afloat and bobbing, said they were drawn up on the stones.
+    const scene = studio();
+    const library = new AssetLibrary(scene);
+    await library.load(['boat'], () => {});
+    const fixture = Object.assign(Object.create(World.prototype), {
+      scene,
+      library,
+      state: newGame(),
+      actors: new Map(),
+      boats: [],
+      occluders: [],
+      fadedMeshes: new Set(),
+    });
+    const text = (p: Placement) =>
+      examinable(
+        (fixture.place(p) as TransformNode).getChildMeshes().find((m) => m.getTotalVertices())!,
+      )?.text;
+    expect(text({ asset: 'boat', x: 11.7, z: 6 })).toMatch(/riding on the water/);
+    expect(text({ asset: 'boat', x: 6.8, z: -5 })).toMatch(/drawn up on the stones/);
+    expect(fixture.boats).toHaveLength(1);
+    library.dispose();
+  });
 });

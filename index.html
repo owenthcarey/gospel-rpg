@@ -1,14 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#211d17" />
+    <!-- The game is written in English and quotes the World English Bible word for word; a
+         browser's own translation would reword the Scripture under its caption, in letters
+         the pixel face does not have. -->
+    <meta name="google" content="notranslate" />
     <meta
       name="description"
       content="An unhurried adventure through first-century Galilee. Explore Capernaum, meet its people, and discover the stories of the Gospels."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="The Way" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The Way · A journey through Galilee" />
+    <meta
+      property="og:description"
+      content="An unhurried adventure through first-century Galilee. Explore Capernaum, meet its people, and discover the stories of the Gospels."
+    />
     <title>The Way · A journey through Galilee</title>
   </head>
   <body>
@@ -22,30 +37,59 @@
       <div id="loading" role="status">
         <div class="loading-mark" aria-hidden="true">
           <svg
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            width="64"
+            height="64"
+            viewBox="0 0 32 32"
+            shape-rendering="crispEdges"
             focusable="false"
           >
-            <circle cx="24" cy="24" r="21.2" />
-            <circle cx="24" cy="24" r="18" stroke-width="0.8" opacity=".55" />
-            <path d="M9.6 25.4h28.8" />
-            <path d="M17.4 25.4a6.6 6.6 0 0 1 13.2 0" />
-            <path d="M24 12.6v2.8M16.2 16.2l1.9 1.9M31.8 16.2l-1.9 1.9M12.6 21.6h2.4M33 21.6h2.4" />
             <path
-              d="M17 41c2.8-3.6 6.6-4.6 7-7 .3-2.1-.7-4.6-.6-6.4M27.4 41c.2-2.6.9-4.8.6-7-.3-2.4-2.8-4.6-3.4-6.4"
+              fill="#120e09"
+              d="M12 0h8v1h-8zM9 1h4v1h-4zM19 1h4v1h-4zM8 2h2v1h-2zM22 2h2v1h-2zM6 3h2v1h-2zM13 3h6v1h-6zM24 3h2v1h-2zM5 4h2v1h-2zM10 4h3v1h-3zM19 4h3v1h-3zM25 4h2v1h-2zM4 5h1v1h-1zM9 5h1v1h-1zM22 5h1v1h-1zM27 5h1v1h-1zM3 6h2v1h-2zM7 6h2v1h-2zM23 6h2v1h-2zM27 6h2v1h-2zM3 7h1v1h-1zM6 7h2v1h-2zM24 7h2v1h-2zM28 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM25 8h1v1h-1zM29 8h1v1h-1zM1 9h2v1h-2zM5 9h1v1h-1zM26 9h1v1h-1zM29 9h2v1h-2zM1 10h1v1h-1zM4 10h1v1h-1zM27 10h1v1h-1zM30 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM0 12h2v1h-2zM4 12h1v1h-1zM27 12h1v1h-1zM30 12h2v1h-2zM0 13h1v1h-1zM3 13h1v1h-1zM28 13h1v1h-1zM31 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM28 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM3 15h1v1h-1zM28 15h1v1h-1zM31 15h1v1h-1zM0 16h1v1h-1zM3 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h1v1h-1zM3 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM28 18h1v1h-1zM31 18h1v1h-1zM0 19h2v1h-2zM4 19h1v1h-1zM27 19h1v1h-1zM30 19h2v1h-2zM1 20h1v1h-1zM4 20h1v1h-1zM27 20h1v1h-1zM30 20h1v1h-1zM1 21h1v1h-1zM4 21h1v1h-1zM27 21h1v1h-1zM30 21h1v1h-1zM1 22h2v1h-2zM5 22h1v1h-1zM26 22h1v1h-1zM29 22h2v1h-2zM2 23h1v1h-1zM6 23h1v1h-1zM25 23h1v1h-1zM29 23h1v1h-1zM3 24h1v1h-1zM6 24h2v1h-2zM24 24h2v1h-2zM28 24h1v1h-1zM3 25h2v1h-2zM7 25h2v1h-2zM23 25h2v1h-2zM27 25h2v1h-2zM4 26h1v1h-1zM9 26h1v1h-1zM22 26h1v1h-1zM27 26h1v1h-1zM5 27h2v1h-2zM10 27h3v1h-3zM19 27h3v1h-3zM25 27h2v1h-2zM6 28h2v1h-2zM13 28h6v1h-6zM24 28h2v1h-2zM8 29h2v1h-2zM22 29h2v1h-2zM9 30h4v1h-4zM19 30h4v1h-4zM12 31h8v1h-8z"
             />
-            <path d="M12.2 29.6h4.2M31.4 29.6h4.6M14.2 33.4h3M31.2 33.4h2.8" />
-            <circle
-              class="loading-ring"
-              cx="24"
-              cy="24"
-              r="23.6"
-              stroke-width="0.8"
-              pathLength="100"
+            <path
+              fill="#ffd45c"
+              d="M13 1h6v1h-6zM10 2h12v1h-12zM8 3h5v1h-5zM19 3h5v1h-5zM7 4h3v1h-3zM22 4h1v1h-1zM5 5h4v1h-4zM5 6h2v1h-2zM4 7h2v1h-2zM3 8h3v1h-3zM3 9h2v1h-2zM2 10h2v1h-2zM2 11h2v1h-2zM2 12h2v1h-2zM1 13h2v1h-2zM1 14h2v1h-2zM1 15h2v1h-2zM1 16h2v1h-2zM1 17h2v1h-2zM4 17h24v1h-24zM1 18h2v1h-2zM2 19h2v1h-2zM2 20h2v1h-2zM2 21h2v1h-2zM3 22h2v1h-2zM3 23h1v1h-1z"
+            />
+            <path
+              fill="#2b2318"
+              d="M13 4h6v1h-6zM10 5h12v1h-12zM9 6h6v1h-6zM17 6h6v1h-6zM8 7h7v1h-7zM17 7h7v1h-7zM7 8h2v1h-2zM10 8h12v1h-12zM23 8h2v1h-2zM6 9h4v1h-4zM11 9h10v1h-10zM22 9h4v1h-4zM5 10h22v1h-22zM5 11h9v1h-9zM18 11h9v1h-9zM5 12h1v1h-1zM8 12h4v1h-4zM20 12h4v1h-4zM26 12h1v1h-1zM4 13h4v1h-4zM9 13h2v1h-2zM21 13h2v1h-2zM24 13h4v1h-4zM4 14h7v1h-7zM21 14h7v1h-7zM4 15h6v1h-6zM22 15h6v1h-6zM4 16h6v1h-6zM22 16h6v1h-6z"
+            />
+            <path
+              fill="#d8a23c"
+              d="M23 4h2v1h-2zM23 5h4v1h-4zM25 6h2v1h-2zM26 7h2v1h-2zM26 8h3v1h-3zM27 9h1v1h-1zM4 23h2v1h-2zM4 24h2v1h-2zM5 25h2v1h-2zM5 26h4v1h-4zM7 27h3v1h-3zM8 28h1v1h-1z"
+            />
+            <path
+              fill="#f0a830"
+              d="M15 6h2v1h-2zM15 7h2v1h-2zM9 8h1v1h-1zM22 8h1v1h-1zM10 9h1v1h-1zM21 9h1v1h-1zM6 12h2v1h-2zM24 12h2v1h-2zM8 13h1v1h-1zM23 13h1v1h-1z"
+            />
+            <path
+              fill="#96641f"
+              d="M28 9h1v1h-1zM28 10h2v1h-2zM28 11h2v1h-2zM28 12h2v1h-2zM29 13h2v1h-2zM29 14h2v1h-2zM29 15h2v1h-2zM29 16h2v1h-2zM29 17h2v1h-2zM29 18h2v1h-2zM28 19h2v1h-2zM28 20h2v1h-2zM28 21h2v1h-2zM27 22h2v1h-2zM26 23h3v1h-3zM26 24h2v1h-2zM25 25h2v1h-2zM23 26h4v1h-4zM22 27h3v1h-3zM9 28h4v1h-4zM19 28h5v1h-5zM10 29h12v1h-12zM13 30h6v1h-6z"
+            />
+            <path
+              fill="#ffc83c"
+              d="M14 11h4v1h-4zM12 12h1v1h-1zM17 12h3v1h-3zM11 13h1v1h-1zM17 13h4v1h-4zM11 14h1v1h-1zM17 14h4v1h-4zM10 15h1v1h-1zM17 15h5v1h-5zM10 16h1v1h-1zM17 16h5v1h-5z"
+            />
+            <path
+              fill="#ffe98c"
+              d="M13 12h4v1h-4zM12 13h5v1h-5zM12 14h5v1h-5zM11 15h6v1h-6zM11 16h6v1h-6z"
+            />
+            <path
+              fill="#1f2f38"
+              d="M4 18h11v1h-11zM17 18h11v1h-11zM5 19h1v1h-1zM10 19h5v1h-5zM18 19h4v1h-4zM26 19h1v1h-1zM5 20h10v1h-10zM19 20h8v1h-8zM5 21h3v1h-3zM11 21h3v1h-3zM19 21h2v1h-2zM25 21h2v1h-2zM6 22h7v1h-7zM18 22h8v1h-8zM10 23h2v1h-2zM18 23h2v1h-2zM23 23h2v1h-2zM8 24h3v1h-3zM18 24h6v1h-6zM9 25h2v1h-2zM19 25h2v1h-2zM10 26h1v1h-1zM20 26h2v1h-2z"
+            />
+            <path
+              fill="#dcb878"
+              d="M15 18h1v1h-1zM15 19h2v1h-2zM15 20h3v1h-3zM14 21h4v1h-4zM13 22h4v1h-4zM12 23h5v1h-5zM11 24h6v1h-6zM11 25h7v1h-7zM11 26h8v1h-8zM13 27h6v1h-6z"
+            />
+            <path
+              fill="#a98246"
+              d="M16 18h1v1h-1zM17 19h1v1h-1zM18 20h1v1h-1zM18 21h1v1h-1zM17 22h1v1h-1zM17 23h1v1h-1zM17 24h1v1h-1zM18 25h1v1h-1zM19 26h1v1h-1z"
+            />
+            <path
+              fill="#5f8ea0"
+              d="M6 19h4v1h-4zM22 19h4v1h-4zM8 21h3v1h-3zM21 21h4v1h-4zM7 23h3v1h-3zM20 23h3v1h-3zM21 25h2v1h-2z"
             />
           </svg>
         </div>
@@ -53,9 +97,14 @@
         <h1>The Way</h1>
         <p id="loading-message">Preparing the shores of Galilee…</p>
         <div class="loading-line"></div>
+        <noscript>
+          <p class="loading-noscript">
+            The Way needs JavaScript, and a browser with WebGL 2. Turn JavaScript on for this page
+            and load it again.
+          </p>
+        </noscript>
       </div>
     </div>
-    <noscript>This adventure requires JavaScript and a browser with WebGL 2 support.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

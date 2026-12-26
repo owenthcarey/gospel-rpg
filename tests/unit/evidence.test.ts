@@ -52,8 +52,12 @@ describe('permanent review evidence', () => {
   it('accepts a declared gallery and exempts shipped sources and test references', () => {
     const f = fixture();
     for (const path of [
+      'public/apple-touch-icon.png',
+      'public/share-card.jpg',
+      'public/icon-maskable-512.png',
       'public/assets/models/prop.glb',
       'public/assets/items/bread.webp',
+      'public/assets/studies/spring-marker.webp',
       'src/ui/fonts/way-pixel-regular.woff2',
       'assets/source/kit.blend',
       'tests/e2e/screenshots/spec/reference.png',
@@ -67,7 +71,9 @@ describe('permanent review evidence', () => {
     f.put('docs/verification/extra.png', f.bytes);
     f.put('accidental-export.bin', f.bytes);
     f.put('src/ui/fonts/nested/face.woff2', f.bytes);
-    expect(f.check().filter((error) => error.startsWith('Unlisted binary:'))).toHaveLength(3);
+    // Only the home-screen icon itself ships from the top of public/.
+    f.put('public/capture.png', f.bytes);
+    expect(f.check().filter((error) => error.startsWith('Unlisted binary:'))).toHaveLength(4);
   });
 
   it('detects both changed content and falsified byte counts', () => {

@@ -13,10 +13,15 @@
   gap: 0.85rem;
   margin: 1rem 0;
 }
+/* Nothing on the way or in hand: a paragraph's space before the story list, not a section's. */
+.recap-details:empty {
+  display: block;
+  margin: 0.9rem 0 0;
+}
 .connection-stories article,
 .recap-details article,
 .replay-library section {
-  padding: 1rem 1.1rem;
+  padding: 16px 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--parch-50);
@@ -33,6 +38,15 @@
 .connection-stories h4,
 .recap-details h4 {
   margin: 0 0 0.55rem;
+}
+/* Two answers side by side in a recap card, such as Resume route and Cancel route, keep a
+   stone's gap between them as the other button rows do. */
+.recap-details article .secondary-button:has(+ .secondary-button) {
+  margin-right: 8px;
+}
+/* A carried thing's onward step reads above its way back, each with its own button. */
+.recap-details article .secondary-button + p {
+  margin-top: 0.85rem;
 }
 /* Each unfinished story is a button of its own; a list bullet beside a stone button reads as stray. */
 .journey-recap .recap-stories {
@@ -60,9 +74,19 @@
   border-radius: var(--radius);
   background: rgba(255, 252, 243, 0.5);
 }
+/* Spaced as the other stories' cards are, rather than its title, words and button run together. */
+.home-summary h3 {
+  margin: 10px 0;
+}
+.home-summary .status-pill + p {
+  margin: 8px 0 12px;
+}
+.connection-stories article h4 + p {
+  margin: 6px 0 12px;
+}
 .home-encounter {
   color: var(--fg);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 .home-encounter .caption-source {
   color: var(--fg-2);
@@ -74,13 +98,33 @@
   color: #2c3a2c;
   border-left: 3px solid var(--gold-500);
   font-family: var(--font-serif);
-  font-size: 1.05em;
+  font-size: 18px;
+}
+/* The general paragraph sizes are for the interface's words; what the traveler chose to say, and
+   says in closing, keeps the size of the quotation it stands in. */
+:root .home-encounter blockquote p,
+:root .panel-body .closing-memory {
+  font-size: 18px;
+  line-height: 1.5;
 }
 .home-encounter .context-actions {
   display: grid;
   gap: 0.6rem;
 }
+/* What the traveler remembers stands clear of the answers it follows and of the button after. */
+.home-around {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+.home-around p {
+  margin: 0;
+}
+/* The traveler's closing words read as the remembered choice above them does, with room before
+   the button that follows. */
 .closing-memory {
+  margin: 0 0 1rem;
+  font-size: 18px;
   padding: 1rem 1.1rem;
   background: var(--parch-0);
   color: #2c3a2c;
@@ -93,11 +137,16 @@
 }
 .replay-library ol {
   margin: 0.7rem 0 0;
-  padding-left: 1.7rem;
+  padding-left: 27px;
 }
 .replay-library li {
   margin: 0.35rem 0;
-  padding-left: 0.2rem;
+  padding-left: 3px;
+}
+/* The scene numbers keep to a size the pixel face draws crisply, the size of the scene names, and
+   their indent to whole pixels, so each number's stop stands clear of it. */
+.replay-library li::marker {
+  font-size: 12px;
 }
 .replay-library button {
   width: 100%;
@@ -105,7 +154,34 @@
 }
 .journey-recap {
   color: var(--fg);
-  line-height: 1.6;
+  /* A size the pixel face draws crisply, as the panel leads are set; 16 px blurs it. */
+  font-size: 18px;
+  line-height: 1.3334;
+}
+/* Where you are, what you last remembered and what it said are three things, not one run. */
+.journey-recap > p + p {
+  margin-top: 10px;
+}
+/* What you last remembered heads its own words, as "Unfinished stories" does. A phone sets the
+   prose smaller, and took this heading for a line of it. */
+:root .panel .journey-recap > .recap-memory {
+  font-size: 18px;
+  line-height: 1.3334;
+}
+/* Large reading sets the recap at 24px on a wide window, and its headings stood smaller than the
+   words beneath them. A phone keeps both at 18. */
+@media (min-width: 641px) {
+  :root[data-text-size='large'] .panel .journey-recap > .recap-memory,
+  :root[data-text-size='large'] .panel .journey-recap h4 {
+    font-size: 24px;
+  }
+}
+.journey-recap > .recap-memory + p {
+  margin-top: 6px;
+}
+.journey-recap > :is(p, ul) + .secondary-button,
+.journey-recap > ul + p {
+  margin-top: 12px;
 }
 .journey-recap ul {
   padding-left: 1.2rem;
@@ -115,33 +191,45 @@
 }
 .welcome-recap {
   text-align: left;
-  padding: 0.7rem 1rem;
-  margin: 1rem 0 0.4rem;
+  padding: 12px 16px;
+  margin: 1rem 0 6px;
   border: 1px solid #fff6df;
   border-radius: var(--radius);
   background-color: var(--parch-100);
   background-image: var(--paper-grain);
   color: var(--fg);
-  font-size: 0.95rem;
+  font-size: 12px;
   box-shadow: var(--shadow-hud);
   max-width: 420px;
 }
 .welcome-recap p {
-  margin: 0.3rem 0;
-  line-height: 1.45;
+  margin: 5px 0;
+  line-height: 1.5;
+}
+/* A memory's reference belongs to the words above it, not to the count below. */
+.welcome-recap .reference-tag {
+  margin-bottom: 10px;
 }
 .welcome-recap summary {
   cursor: pointer;
   min-height: 32px;
-  padding-top: 0.35rem;
+  padding-block: 8px;
 }
+:root[data-text-size='large'] .welcome-recap {
+  font-size: 18px;
+}
+/* A saved route's two answers stand together: where room is short the words beside them take
+   another line, rather than Cancel route dropping to a row of its own. */
 #travel-status {
   max-width: min(540px, 85vw);
-  flex-wrap: wrap;
 }
 #travel-status > span {
   flex: 1 1 200px;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+#travel-status > button {
+  flex: none;
 }
 
 @media (max-width: 700px) {

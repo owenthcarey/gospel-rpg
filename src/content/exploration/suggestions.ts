@@ -2,7 +2,7 @@ import type { GameState } from '../../game/types';
 import { STORY_TRACKS, type StoryTrack } from '../../game/campaign/types';
 import { chapters, storyStatus, trackedChapter } from '../campaign/chapters';
 import { campaignGoal } from '../../game/campaign/objectives';
-import { mainObjective, mainTarget } from '../../game/episode/objectives';
+import { mainObjective, mainTarget, mainTitle } from '../../game/episode/objectives';
 import { villageObjective, villageTarget } from '../../game/quest';
 import { routeDestination, routePlan } from '../../game/connection/routes';
 import { heldReturn } from '../../game/life/objectives';
@@ -20,6 +20,15 @@ export interface StorySuggestion {
   available: boolean;
   status: 'available' | 'in-progress';
   local: boolean;
+}
+
+/**
+ * Chapter I opens with an errand of its own name, which the story card wears until it is done.
+ * Listed under the chapter's title, the errand is named too, so the two are seen to be one.
+ */
+function mainText(s: GameState): string {
+  const errand = mainTitle(s);
+  return errand === chapters.main.title ? mainObjective(s) : `${errand} · ${mainObjective(s)}`;
 }
 
 /** Uses each story's existing objective; suggestions never mutate tracking or progress. */
@@ -42,7 +51,7 @@ export function suggestStory(s: GameState, id: StoryTrack): StorySuggestion | un
     id,
     title: chapters[id].title,
     label: chapters[id].label,
-    text: goal?.text ?? (id === 'village' ? villageObjective(view) : mainObjective(view)),
+    text: goal?.text ?? (id === 'village' ? villageObjective(view) : mainText(view)),
     target,
     destination: route?.title ?? chapters[id].title,
     region: destination?.region ?? chapters[id].region,

@@ -23,7 +23,7 @@ import {
   returnedShore,
 } from '../helpers/journey';
 
-describe('Into the Deep progression', () => {
+describe('Into the deep progression', () => {
   it('unlocks only after the prelude and never changes it', () => {
     expect(transition(newGame(), { type: 'start-episode' })).toEqual(newGame());
     const initial = completedPrelude();
@@ -127,7 +127,9 @@ describe('Into the Deep progression', () => {
     expect(complete.journal).toContain('episode-complete');
     expect(transition(complete, { type: 'reflect', id })).toBe(complete);
     expect(makeSave(complete).state).toEqual(complete);
-    expect(mainObjective(complete)).toContain('complete');
+    expect(mainObjective(complete)).toBe(
+      'The boats are drawn up, and the village goes on with its morning.',
+    );
     expect(dialogueFor('miriam', complete).text).not.toEqual(dialogueFor('miriam', returned).text);
   });
   it('records optional observations once and independently from preparation', () => {
@@ -262,3 +264,12 @@ it.each(REFLECTIONS)(
     ).toBe(true);
   },
 );
+
+// A traveler who chose the trust reflection read it under the same heading as the first
+// errand's close, two memories titled “An invitation to trust”.
+it('gives every journal entry a title of its own', () => {
+  const byTitle = new Map<string, string[]>();
+  for (const [id, entry] of Object.entries(journalEntries))
+    byTitle.set(entry.title, [...(byTitle.get(entry.title) ?? []), id]);
+  expect([...byTitle].filter(([, ids]) => ids.length > 1)).toEqual([]);
+});

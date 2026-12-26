@@ -6,14 +6,26 @@
 .panel .crossing-evidence h4 {
   scroll-margin-top: 1rem;
 }
+/* Room beneath the recollection's heading for the focus ring it takes when reviewed. */
+.panel .crossing-evidence > h3,
+.panel .crossing-observations h4,
+.panel .recap-details + h4 {
+  margin-bottom: 6px;
+}
 .crossing-observations {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, 50% - 0.5rem)), 1fr));
   gap: 1rem;
   margin-bottom: 1.2rem;
 }
 .crossing-observations article {
   padding: 1rem;
+}
+/* A landmark's way to it stands a line clear of its description, as a road clue's status does,
+   and so does the way to a plainer hint. */
+.crossing-observations article button,
+.crossing-hints > button {
+  margin-top: 8px;
 }
 .crossing-feedback {
   padding: 1rem;
@@ -31,10 +43,21 @@
   white-space: normal;
 }
 @media (max-width: 600px) {
-  .crossing-observations {
-    grid-template-columns: 1fr;
-  }
   .crossing-evidence {
     padding: 0.85rem;
   }
+}
+
+/* A landing's way on and its map sit side by side, level and apart, as one row of choices. */
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+/* One size of lettering along the row; a button alone keeps the larger. */
+.gate-actions > .primary-button:not(:only-child) {
+  padding: 8px 16px;
+  font-size: 12px;
 }

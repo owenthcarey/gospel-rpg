@@ -1,13 +1,14 @@
 import { harborActions } from '../harbor/actions';
 import { harborPlaces } from '../harbor/places';
 import { harborText } from '../harbor/conversations';
+import { examineText } from '../examine';
 import { HARBOR_CENTER, traceHarbor } from '../../game/harbor/arrangement';
 import type { GameState, Point } from '../../game/types';
 import { isPresenting } from '../../game/connection/accounts';
 import { activeInteractables } from '../region';
 import { practicalActions, type PracticalAction } from '../practical';
 import { worldActions, actionBlocker, actionMotion } from '../campaign/actions';
-import { galileeActions, galileeBlocker, canTurnChannel, galileeInReach } from '../galilee/actions';
+import { galileeOffered, galileeBlocker, turnBlocker, galileeInReach } from '../galilee/actions';
 import { allGalileePlaces } from '../galilee/places';
 import { galileeText } from '../galilee/conversations';
 import {
@@ -98,17 +99,15 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       : undefined;
   const site = id === 'rest-shade' ? 'shade' : id === 'rest-breeze' ? 'breeze' : undefined;
   const actions: WorkAction[] = galilee
-    ? galileeActions
-        .filter((a) => a.target === id && (a.visible?.(s) ?? a.available(s)))
-        .map((a) => ({
-          id: 'galilee:' + a.id,
-          target: id,
-          label: a.label,
-          blocker: galileeBlocker(s, a),
-          motion: a.motion,
-          notice: a.notice,
-          event: { type: 'galilee-action', id: a.id },
-        }))
+    ? galileeOffered(s, id).map((a) => ({
+        id: 'galilee:' + a.id,
+        target: id,
+        label: a.label,
+        blocker: galileeBlocker(s, a),
+        motion: a.motion,
+        notice: a.notice,
+        event: { type: 'galilee-action', id: a.id },
+      }))
     : [
         ...practicalActions(s).filter((a) => a.target === id && a.event.type !== 'campaign-action'),
         ...worldActions
@@ -131,9 +130,7 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       target: id,
       label: 'Turn this section clockwise',
       motion: 'Repair',
-      blocker: canTurnChannel(s, id)
-        ? undefined
-        : 'Inspect and clear both ends, return the scoop, then approach with free hands.',
+      blocker: turnBlocker(s, id),
       event: { type: 'galilee-turn', id: channel, expected: s.galilee.spring.turns[channel] },
     });
   if (
@@ -147,7 +144,9 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
       target: id,
       label: 'Move the screen clockwise',
       motion: 'Repair',
-      blocker: screenCanMove(s, id) ? undefined : 'Approach your selected site with free hands.',
+      blocker: screenCanMove(s, id)
+        ? undefined
+        : 'Come to your chosen resting place with your hands free.',
       event: { type: 'galilee-screen', expected: s.galilee.shelter.screen },
     });
   const spring = s.galilee.spring;
@@ -159,19 +158,24 @@ export function workTarget(s: GameState, id: string): WorkTarget | undefined {
             .map((d) => DIRECTIONS[d])
             .join(' / ') +
           '.'
-        : spring.tested
-          ? traceWater(spring.turns).message
-          : spring.stage === 'not-started'
-            ? 'Look at the source to begin.'
-            : 'Water has not been tested in this arrangement.'
+        : spring.stage === 'not-started'
+          ? 'Look at the source to begin.'
+          : // There is no arrangement to speak of until the water has a clear way in.
+            id === 'spring-tools' || spring.cleared.length < 2
+            ? examineText(p, s)
+            : spring.tested
+              ? traceWater(spring.turns).message
+              : 'Water has not been tested in this arrangement.'
       : family === 'shelter' && site
         ? s.galilee.shelter.site === site
-          ? 'Screen: ' +
-            DIRECTIONS[s.galilee.shelter.screen] +
-            '. ' +
-            checkArrangement(s.galilee.shelter).message
+          ? // A screen faces no way until there is one here.
+            (s.galilee.shelter.placed.includes('screen')
+              ? `Screen: ${DIRECTIONS[s.galilee.shelter.screen]}. `
+              : '') + checkArrangement(s.galilee.shelter).message
           : REST_LAYOUTS[site].description
-        : p.role;
+        : id === 'rest-supplies'
+          ? examineText(p, s)
+          : p.role;
   return {
     id,
     title: p.name,

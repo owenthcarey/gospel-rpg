@@ -1,7 +1,7 @@
 export const galileeJournal: Record<string, { title: string; text: string; reference?: string }> = {
   'galilee-spring-start': {
     title: 'A spring for travelers',
-    text: 'A narrow stone channel has fallen out of use beside the road. I can inspect its source and basins, clear it with a borrowed scoop, and turn the loose sections so water reaches a resting place.',
+    text: 'A narrow stone channel has fallen out of use beside the road. I can inspect its source and basins, clear it with a borrowed scoop and turn the loose sections so water reaches a resting place.',
   },
   'galilee-spring-note-source': {
     title: 'The source on the west',
@@ -21,7 +21,7 @@ export const galileeJournal: Record<string, { title: string; text: string; refer
   },
   'galilee-spring-patience': {
     title: 'A little patient work',
-    text: 'I remember stopping to look at the openings, turning a section, and trying again. The water takes the connected way. A traveler pauses beside the basin.',
+    text: 'I remember stopping to look at the openings, turning a section and trying again. The water takes the connected way. A traveler pauses beside the basin.',
   },
   'galilee-spring-sharing': {
     title: 'Water beside the road',
@@ -29,7 +29,7 @@ export const galileeJournal: Record<string, { title: string; text: string; refer
   },
   'galilee-shelter-start': {
     title: 'Room under the olives',
-    text: 'Leah, an imagined farm host, has a mat, a water jar and a folding reed screen to share. She asks me to look at both possible resting places before arranging one.',
+    text: 'Leah, who keeps the farm by the road, has a mat, a water jar and a folding reed screen to share. She asks me to look at both possible resting places before arranging one.',
   },
   'galilee-shelter-site-shade': {
     title: 'The olive shade',

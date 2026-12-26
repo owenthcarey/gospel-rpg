@@ -54,7 +54,7 @@ describe('Journal cards', () => {
 
   it('draw the landing plan on the channel plan’s stone, without its pastels', () => {
     const harbor = css('harbor.css');
-    expect(harbor).toMatch(/\.harbor-plan svg \{[^}]*background: var\(--stone-grain\), #cbb78f/);
+    expect(harbor).toMatch(/\.plan-ground \{[^}]*background: var\(--stone-grain\), #cbb78f/);
     expect(harbor).toMatch(/\.harbor-plan \.dry \{\s*fill: #ddd0a3;/);
     expect(harbor).not.toMatch(/#f2ecd4|#afc3bf|#b8d7a7|#d9cc9c/);
   });
@@ -65,21 +65,17 @@ describe('Journal cards', () => {
     expect(lake).not.toMatch(/#edf0dc|#fcf7e7|#dae4cf|#f7efd6/);
   });
 
-  it('frame the road marker’s study square, around the drawing alone', () => {
-    expect(readFileSync('src/ui/views/road.ts', 'utf8')).toContain(
-      '<rect width="360" height="180" fill="#c2b58d"/>',
-    );
-    const study = rules(css('road.css')).find((r) => r.selectors.includes('.marker-study svg'))!;
-    expect(study.body).toMatch(/border-radius: 1px/);
-    expect(study.body).toMatch(/aspect-ratio: 2/);
+  it('frame the road marker’s study square, around the picture alone', () => {
+    const frame = rules(css('road.css')).find((r) => r.selectors.includes('.marker-picture'))!;
+    expect(frame.body).toMatch(/width: fit-content/);
+    expect(frame.body).not.toMatch(/border-radius/);
   });
 
   it('draw every plan in the views with square tiles', () => {
     const views = readdirSync('src/ui/views').map((f) => readFileSync(`src/ui/views/${f}`, 'utf8'));
     const corners = views.flatMap((v) =>
-      [...v.matchAll(/<rect[^>]*\brx="(\d+)"/g)].map((m) => +m[1]!),
+      [...v.matchAll(/<rect[^>]*\brx="(\d+)"/g)].map((m) => m[1]!),
     );
-    expect(corners.length).toBeGreaterThan(2);
-    for (const rx of corners) expect(rx).toBeLessThanOrEqual(1);
+    expect(corners).toEqual([]);
   });
 });

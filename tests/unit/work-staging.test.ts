@@ -29,9 +29,10 @@ function workshop(width: number, height: number) {
   camera.upperRadiusLimit = 24;
   const canvas = { clientWidth: width, clientHeight: height } as HTMLCanvasElement;
   const work = new WorkPresentation(scene, camera, canvas);
+  // A short window has the panel at its side however narrow it is.
   const panel =
-    width >= 700
-      ? { left: width - 390, right: width, top: 80, bottom: height }
+    width >= 700 || height <= 420
+      ? { left: width - Math.min(390, width * 0.55), right: width, top: 80, bottom: height }
       : { left: 8, right: width - 8, top: height * 0.56, bottom: height - 8 };
   work.setBounds(panel);
   return { scene, camera, canvas, work, panel };
@@ -42,6 +43,7 @@ describe('temporary world focus geometry', () => {
     [1440, 900],
     [390, 844],
     [844, 390],
+    [568, 320],
     [360, 640],
   ] as const) {
     it(`frames all four channel sections in the unobstructed ${width}×${height} viewport`, () => {
@@ -57,9 +59,22 @@ describe('temporary world focus geometry', () => {
       work.select(workTarget(state, 'channel-entry'), state);
       work.tick(true, 1 / 60);
       scene.render();
+      // The world is drawn to every edge, on under the panel, with the work in the open share.
+      expect([
+        camera.viewport.x,
+        camera.viewport.y,
+        camera.viewport.width,
+        camera.viewport.height,
+      ]).toEqual([0, 0, 1, 1]);
       const viewport = camera.viewport.toGlobal(width, height);
-      // WebGL viewport Y starts at the bottom; DOM/projected pixels start at the top.
-      viewport.y = height - viewport.y - viewport.height;
+      const middle = Vector3.Project(
+        work.focusPoint!,
+        Matrix.Identity(),
+        scene.getTransformMatrix(),
+        viewport,
+      );
+      expect(middle.x).toBeCloseTo((panel.left > 8 ? panel.left : width) / 2, 0);
+      expect(middle.y).toBeCloseTo((panel.left > 8 ? height : panel.top) / 2, 0);
       for (const id of CHANNEL_IDS) {
         const p = channelPosition(id);
         for (const dx of [-1, 1])
@@ -74,9 +89,9 @@ describe('temporary world focus geometry', () => {
             expect(projected.z).toBeGreaterThan(0);
             expect(projected.z).toBeLessThan(1);
             expect(projected.x).toBeGreaterThan(10);
-            expect(projected.x).toBeLessThan(width >= 700 ? panel.left - 10 : width - 10);
+            expect(projected.x).toBeLessThan(panel.left > 8 ? panel.left - 10 : width - 10);
             expect(projected.y).toBeGreaterThan(60);
-            expect(projected.y).toBeLessThan(width >= 700 ? height - 10 : panel.top - 10);
+            expect(projected.y).toBeLessThan(panel.left > 8 ? height - 10 : panel.top - 10);
           }
       }
       expect(scene.getMeshByName('selected-work-target')!.isEnabled()).toBe(true);
@@ -93,6 +108,7 @@ describe('temporary world focus geometry', () => {
         camera.viewport.width,
         camera.viewport.height,
       ]).toEqual([0, 0, 1, 1]);
+      expect(camera.targetScreenOffset.asArray()).toEqual([0, 0]);
       expect(camera.lowerRadiusLimit).toBe(8);
       expect(camera.upperRadiusLimit).toBe(24);
       work.dispose();

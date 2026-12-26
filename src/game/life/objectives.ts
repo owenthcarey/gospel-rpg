@@ -51,7 +51,7 @@ export const heldItems: Record<
   'cart-handle': {
     name: 'handcart handle',
     target: 'tool-shelf',
-    place: 'its bakehouse bracket',
+    place: 'its shelf in the bakehouse',
     story: 'neighbors',
   },
   'sewing-pouch': {
@@ -75,18 +75,16 @@ export const heldItems: Record<
 };
 export function heldReturn(s: GameState): { text: string; target: string } | undefined {
   const item = s.campaign.carrying && heldItems[s.campaign.carrying];
-  return item
-    ? {
-        text:
-          'To free your hands, return ' +
-          (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') +
-          item.name +
-          ' to ' +
-          item.place +
-          '. Your progress will be remembered.',
-        target: item.target,
-      }
-    : undefined;
+  if (!item) return undefined;
+  const thing = (s.campaign.carrying === 'sewing-pouch' ? '' : 'the ') + item.name;
+  return {
+    // Afloat, the thing rides stowed in the boat: there are no hands to free until the shore.
+    text:
+      s.region === 'galilee-water'
+        ? `Once ashore, return ${thing} to ${item.place}.`
+        : `To free your hands, return ${thing} to ${item.place}.`,
+    target: item.target,
+  };
 }
 
 export function lifeGoal(s: GameState): StoryGoal | undefined {
@@ -99,7 +97,7 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
         text = 'Compare both clues with the pouch resting on the shore.';
         target = 'sewing-rest';
       } else if (!thread.clues.includes('water')) {
-        text = 'Inspect the thread by the water point. The bakehouse cloth can come first.';
+        text = `Inspect the thread by the water point.${thread.clues.includes('cloth') ? '' : ' The bakehouse cloth can come first.'}`;
         target = 'thread-clue';
       } else {
         text = 'Inspect the stitching on Ruth’s cloth in the bakehouse.';
@@ -111,22 +109,29 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text =
         s.campaign.carrying === 'sewing-pouch'
           ? 'Return the pouch to Ruth in the courtyard.'
-          : 'Carry the identified pouch from its resting place on the shore.';
+          : 'Bring Ruth’s pouch from its resting place on the shore.';
     }
     if (thread.stage === 'returned')
       text =
         'Share the route you followed or a quiet welcome with Ruth. Both memories are welcome.';
     if (thread.stage === 'complete')
-      text = 'Ruth’s pouch is beside her. Your chosen memory remains in the journal.';
+      text = 'Ruth’s pouch is beside her. Your chosen memory is kept in the journal.';
     return {
       title: 'A familiar thread',
       text,
       target,
       done: thread.stage === 'complete',
+      // Both clues remembered finish the second step before the comparison is made.
+      reached:
+        thread.stage === 'searching' && thread.clues.length === 2
+          ? 2
+          : { 'not-started': 0, searching: 1, identified: 2, returned: 2, complete: 3 }[
+              thread.stage
+            ],
       steps: [
         'Listen to Ruth',
         'Remember two clues in either order',
-        'Compare, return, and share a memory',
+        'Compare, return and share a memory',
       ],
     };
   }
@@ -160,6 +165,13 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
       text,
       target,
       done: bench.stage === 'complete',
+      // A cleared seat with the material in hand finishes the second step before the fitting.
+      reached:
+        bench.stage === 'working' &&
+        bench.cleared &&
+        s.campaign.carrying === (bench.method === 'lashing' ? 'lashing-cord' : 'wood-brace')
+          ? 2
+          : { 'not-started': 0, planning: 0, working: 1, fitted: 2, complete: 3 }[bench.stage],
       steps: [
         'Inspect and choose a repair',
         'Clear the seat and bring material in either order',
@@ -169,13 +181,28 @@ export function lifeGoal(s: GameState): StoryGoal | undefined {
   }
 }
 
+/**
+ * Whether a story's next step takes empty hands. Talking, looking and choosing never do, so a
+ * traveler is not sent across the country to put a thing down before a conversation.
+ */
+const NEEDS_HANDS: Partial<Record<StoryTrack, (s: GameState) => boolean>> = {
+  harbor: ({ harbor }) => harbor.stage === 'working' && harbor.notes.length === 2,
+  neighbors: ({ campaign: { walk } }) =>
+    walk.stage === 'invited' && walk.route === 'passage' && !walk.gateOpen,
+  table: ({ campaign: { table } }) =>
+    table.stage === 'preparing' && !!table.location && table.delivered.length < 2,
+  belonging: ({ life }) => life.thread.stage === 'identified',
+  rest: ({ life }) => life.bench.stage === 'working' || life.bench.stage === 'fitted',
+  spring: ({ galilee: { spring } }) => spring.stage === 'working' && spring.notes.length === 2,
+  shelter: ({ galilee: { shelter } }) =>
+    shelter.stage === 'arranging' ||
+    (shelter.stage === 'planning' && shelter.inspected.length === 2),
+};
+
 /** A tracked practical story must never route a player to another uncarryable object. */
 export function withHeldGuidance(s: GameState, goal: StoryGoal): StoryGoal {
   const item = s.campaign.carrying && heldItems[s.campaign.carrying];
-  const practical = ['neighbors', 'table', 'belonging', 'rest', 'spring', 'shelter'].includes(
-    s.tracking,
-  );
-  if (item && practical && item.story !== s.tracking && !goal.done)
+  if (item && item.story !== s.tracking && !goal.done && NEEDS_HANDS[s.tracking]?.(s))
     return { ...goal, ...heldReturn(s)! };
   return goal;
 }

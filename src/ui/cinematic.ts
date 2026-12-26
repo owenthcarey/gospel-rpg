@@ -6,6 +6,7 @@ import { escapeHtml as esc, icon } from './icons';
 import { logoMark, ornamentRule } from './logo';
 import { trapFocus } from './focus';
 import { arrivalTop } from './arrival-placement';
+import { snapPixelLines } from './crisp';
 import './cinematic.css';
 
 export interface OpeningCardText {
@@ -17,11 +18,23 @@ export type ColdOpenResult = 'finished' | 'skipped';
 /** Card timing in milliseconds; a card fades in, holds, then fades out. */
 export const COLD_OPEN_TIMING = {
   card: 5800,
+  /** Reading time given to each word of a longer card. */
+  perWord: 260,
   fadeIn: 1100,
   fadeOut: 800,
   manualOut: 320,
   exit: 700,
 };
+/**
+ * How long a cold-open card stays up, fades included. A card holds long enough to be read at an
+ * unhurried 230 words a minute once it has faded in, and never for less than the short card's
+ * own time; Continue still moves on for a quicker reader.
+ */
+export function coldOpenCardTime(text: string): number {
+  const t = COLD_OPEN_TIMING,
+    words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(t.card, t.fadeIn + words * t.perWord + t.fadeOut);
+}
 export const CHAPTER_CARD_TIMING = { fadeIn: 700, hold: 3000, fadeOut: 900 };
 export const VEIL_TIMING = { cover: 350, reveal: 450, reduced: 60 };
 
@@ -44,8 +57,11 @@ const appHost = (): HTMLElement => document.querySelector<HTMLElement>('#app') ?
 
 /**
  * A skippable, letterboxed sequence of original-narration cards over the live title view.
- * Focus starts on Skip. Escape skips; click, ArrowRight/PageDown, and Enter or Space (outside
- * a focused button) advance. Under reduced motion, cards are static and advance manually.
+ * Focus starts on Continue, so the key that continues a conversation continues the opening;
+ * Skip is one Tab away and Escape skips from anywhere. Click, ArrowRight/PageDown, and Enter
+ * or Space outside a focused button advance too. A key still held from the title screen does
+ * nothing here, so a long press on Begin cannot run through every card. Under reduced motion,
+ * cards are static and advance manually.
  */
 export class ColdOpen {
   private element?: HTMLElement;
@@ -54,6 +70,7 @@ export class ColdOpen {
   private resolve?: (result: ColdOpenResult) => void;
   private cards: readonly OpeningCardText[] = [];
   private reduced = false;
+  private replay = false;
   private leaving = false;
   private focusBefore?: Element | null;
   private onKey = (e: KeyboardEvent) => this.key(e);
@@ -67,16 +84,18 @@ export class ColdOpen {
   play(
     cards: readonly OpeningCardText[],
     provenance: string,
-    opts: { reduced: boolean },
+    opts: { reduced: boolean; veiled?: boolean; replay?: boolean },
   ): Promise<ColdOpenResult> {
     this.finish('skipped', true);
     if (!cards.length) return Promise.resolve('finished');
     this.cards = cards;
     this.reduced = opts.reduced;
+    this.replay = !!opts.replay;
     this.state = { index: 0, total: cards.length, result: null };
     this.focusBefore = document.activeElement;
     const el = document.createElement('section');
-    el.className = 'cold-open' + (opts.reduced ? ' is-reduced' : '');
+    el.className =
+      'cold-open' + (opts.reduced ? ' is-reduced' : '') + (opts.veiled ? ' is-veiled' : '');
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'Opening');
@@ -88,7 +107,7 @@ export class ColdOpen {
     this.host.append(el);
     this.host.classList.add('has-cold-open');
     window.addEventListener('keydown', this.onKey, true);
-    el.querySelector<HTMLElement>('.cold-open-skip')!.focus({ preventScroll: true });
+    el.querySelector<HTMLElement>('.cold-open-continue')!.focus({ preventScroll: true });
     // Insert the text after mounting so the live region announces the first card.
     requestAnimationFrame(() => this.render());
     return new Promise((resolve) => (this.resolve = resolve));
@@ -132,12 +151,14 @@ export class ColdOpen {
       li.classList.toggle('is-current', i === this.state.index);
     });
     const next = el.querySelector<HTMLElement>('.cold-open-continue')!;
-    next.innerHTML = `${last ? 'Begin' : 'Continue'} ${icon('arrow')}`;
+    // Watched again, the last card closes the opening rather than beginning a journey.
+    next.innerHTML = `${last ? (this.replay ? 'Finish' : 'Begin') : 'Continue'} ${icon('arrow')}`;
     if (this.reduced) return;
-    const t = COLD_OPEN_TIMING;
+    const t = COLD_OPEN_TIMING,
+      shown = coldOpenCardTime(card.text);
     this.timers.push(
-      setTimeout(() => slot.classList.add('is-leaving'), t.card - t.fadeOut),
-      setTimeout(() => this.next(), t.card),
+      setTimeout(() => slot.classList.add('is-leaving'), shown - t.fadeOut),
+      setTimeout(() => this.next(), shown),
     );
   }
   private key(e: KeyboardEvent): void {
@@ -150,7 +171,10 @@ export class ColdOpen {
       return;
     }
     e.stopPropagation();
-    if (e.key === 'Escape') {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+      // A held key is not a second press: it must not press the focused button again.
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
       e.preventDefault();
       this.skip();
     } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -202,6 +226,7 @@ export class ChapterCard {
   private resolve?: () => void;
   private layoutObserver?: ResizeObserver;
   private noticeObserver?: MutationObserver;
+  private workObserver?: MutationObserver;
   private onResize = () => this.place();
 
   constructor(private host: HTMLElement = appHost()) {
@@ -232,6 +257,9 @@ export class ChapterCard {
       this.noticeObserver = new MutationObserver(this.onResize);
       this.noticeObserver.observe(notice, { attributes: true, attributeFilter: ['hidden'] });
     }
+    // A piece of work opened while the plaque stands: it rose over the plaque in a short window.
+    this.workObserver = new MutationObserver(this.onResize);
+    this.workObserver.observe(this.host, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', this.onResize);
     this.place();
     const t = CHAPTER_CARD_TIMING;
@@ -253,6 +281,8 @@ export class ChapterCard {
     this.layoutObserver = undefined;
     this.noticeObserver?.disconnect();
     this.noticeObserver = undefined;
+    this.workObserver?.disconnect();
+    this.workObserver = undefined;
     window.removeEventListener('resize', this.onResize);
     this.timers.forEach(clearTimeout);
     this.timers = [];
@@ -263,9 +293,11 @@ export class ChapterCard {
     resolve?.();
   }
   private reservations(): Element[] {
+    // The side panels are among them: one opened while the plaque stands moves it clear, where
+    // the plaque once lay over a phone's lower gestures until it faded.
     return [
       ...this.host.querySelectorAll(
-        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.traveler-card,#toast,#scene-controls',
+        '.topbar,.quest-card,.minimap-wrap,.bottom-center,.hud-actions,.traveler-card,.emote-panel,.work-panel,#toast,#scene-controls',
       ),
     ];
   }
@@ -275,7 +307,7 @@ export class ChapterCard {
     const bounds = this.host.getBoundingClientRect();
     const plaque = el.querySelector('.chapter-card-inner')!.getBoundingClientRect();
     const reserved = this.reservations().flatMap((node) => {
-      const rect = node.getBoundingClientRect();
+      const rect = settledRect(node);
       return rect.width && rect.height && getComputedStyle(node).visibility !== 'hidden'
         ? [
             {
@@ -290,11 +322,35 @@ export class ChapterCard {
     const top = arrivalTop(bounds.width, bounds.height, plaque.width, plaque.height, reserved);
     el.classList.toggle('is-crowded', top === undefined);
     if (top !== undefined) el.style.top = `${top - parseFloat(getComputedStyle(el).paddingTop)}px`;
+    snapPixelLines([el]);
   }
+}
+
+/**
+ * Where a piece stands once its own entrance has played: the scene's leaf rises about 14px
+ * as it appears, and a plaque placed clear of where it began was overlapped where it ended.
+ * Each animation is held at its end for the measurement, then set back where it was, within
+ * one frame, so nothing is drawn meanwhile.
+ */
+function settledRect(node: Element): DOMRect {
+  const playing = (node.getAnimations?.() ?? []).filter(
+    (animation) => animation.playState === 'running' || animation.playState === 'paused',
+  );
+  if (!playing.length) return node.getBoundingClientRect();
+  const times = playing.map((animation) => animation.currentTime);
+  for (const animation of playing) {
+    const end = animation.effect?.getComputedTiming().endTime;
+    if (typeof end === 'number' && Number.isFinite(end)) animation.currentTime = end;
+  }
+  const rect = node.getBoundingClientRect();
+  playing.forEach((animation, i) => (animation.currentTime = times[i]!));
+  return rect;
 }
 
 export interface VeilCover {
   reduced: boolean;
+  /** The line over the place's name: a new journey begins, any other change continues it. */
+  eyebrow?: string;
   title?: string;
   line?: string;
   /** Scene tint for the veil, any CSS color. */
@@ -322,7 +378,7 @@ export class Veil {
       el.className = 'veil';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
-      el.innerHTML = `<div class="veil-composition"><span class="veil-mark">${logoMark('veil-logo')}<svg class="veil-ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="23" fill="none" stroke="currentColor" stroke-width=".8" stroke-linecap="round" pathLength="100" stroke-dasharray="18 82"/></svg></span><p class="veil-eyebrow">The journey continues</p><h2 class="veil-title"></h2>${ornamentRule('veil-rule')}<p class="veil-line"></p></div><p class="veil-loading" aria-hidden="true">Loading - please wait.</p>`;
+      el.innerHTML = `<div class="veil-composition"><span class="veil-mark">${logoMark('veil-logo')}</span><p class="veil-eyebrow">The journey continues</p><h2 class="veil-title"></h2>${ornamentRule('veil-rule')}<p class="veil-line"></p></div><p class="veil-loading" aria-hidden="true">Loading - please wait.</p>`;
       this.element = el;
       this.host.append(el);
     }
@@ -330,6 +386,7 @@ export class Veil {
     el.classList.remove('is-revealing');
     if (opts.tint) el.style.setProperty('--veil-tint', opts.tint);
     else el.style.removeProperty('--veil-tint');
+    el.querySelector('.veil-eyebrow')!.textContent = opts.eyebrow ?? 'The journey continues';
     el.querySelector('.veil-title')!.textContent = opts.title ?? '';
     el.querySelector('.veil-line')!.textContent = opts.line ?? '';
     el.classList.toggle('has-title', !!opts.title);

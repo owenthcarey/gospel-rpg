@@ -2,7 +2,7 @@ import type { JournalEntry } from '../campaign/journal';
 export const lifeJournal: Record<string, JournalEntry> = {
   'thread-invitation': {
     title: 'A familiar thread',
-    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse, and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces. This is an original neighborhood story.',
+    text: 'Ruth misplaced her sewing pouch between the water point, Hannah’s bakehouse and the shore. She remembered blue edging and her own double stitch. I offered to follow those small traces.',
   },
   'thread-clue-water': {
     title: 'Blue at the water point',
@@ -22,7 +22,7 @@ export const lifeJournal: Record<string, JournalEntry> = {
   },
   'thread-ending-route': {
     title: 'The route between small things',
-    text: 'I told Ruth about the thread, the cloth, and the pouch beside the shore. We retraced her morning in words. A few ordinary details had carried me back to a familiar face.',
+    text: 'I told Ruth about the thread, the cloth and the pouch beside the shore. We retraced her morning in words. A few ordinary details had carried me back to a familiar face.',
   },
   'thread-ending-welcome': {
     title: 'A quiet welcome with Ruth',
@@ -30,19 +30,19 @@ export const lifeJournal: Record<string, JournalEntry> = {
   },
   'bench-inspected': {
     title: 'A place to rest',
-    text: 'The bench beside the landing rocks where a support has loosened. Miriam has set its loose pieces underneath. A rope lashing or a fitted wooden brace could make this ordinary seat useful again. This is an original practical adventure.',
+    text: 'The bench beside the landing rocks where a support has loosened. Miriam has set its loose pieces underneath. A rope lashing or a fitted wooden brace could make this ordinary seat useful again.',
   },
   'bench-method-lashing': {
     title: 'A lashing for the seat',
-    text: 'I chose to secure the support with spare cord from the landing. Clearing the loose pieces and fetching the cord can happen in either order. The lashing will remain visible when the seat is ready.',
+    text: 'I chose to lash the support with spare cord from the landing. I can clear the loose pieces or fetch the cord first; the lashing will show once the seat is mended.',
   },
   'bench-method-brace': {
     title: 'A brace beneath the seat',
-    text: 'I chose the spare wooden brace from Hannah’s bakehouse. Clearing the loose pieces and fetching the brace can happen in either order. The fitted wood will remain visible when the seat is ready.',
+    text: 'I chose the spare wooden brace from Hannah’s bakehouse. I can clear the loose pieces or fetch the brace first; the fitted wood will show once the seat is mended.',
   },
   'bench-cleared': {
     title: 'Room beneath the bench',
-    text: 'I stacked the loose pieces safely beside the seat. There is space to fit the chosen repair. Work can wait here if I need to leave.',
+    text: 'I stacked the loose pieces safely beside the seat. There is space to fit the chosen repair, and the seat will wait until I bring it.',
   },
   'bench-fitted': {
     title: 'A steady support',

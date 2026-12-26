@@ -17,6 +17,14 @@ export interface ShotMotion {
   shake?: number;
 }
 
+/**
+ * Whether the reader has turned back to an earlier scene. Its tableau is then set at once, like
+ * a restored one: a moment already told is shown again, never walked, rowed or carried backward.
+ */
+export function turnsBack<Id>(scenes: readonly Id[], from: Id | undefined, to: Id): boolean {
+  return from !== undefined && scenes.indexOf(to) < scenes.indexOf(from);
+}
+
 function ease(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }

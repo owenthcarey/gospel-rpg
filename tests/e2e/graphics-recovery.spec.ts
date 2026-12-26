@@ -349,9 +349,13 @@ test('full inspection stays readable while physical commands pause and resume', 
         observer.observe(node, { attributes: true, attributeFilter: ['transform'] });
       }),
   );
+  expect(positionAfterReturn).toBe('translate(132,126)');
   await act(page, 'galilee-screen', '2');
   await expect(page.locator('.rest-plan')).toContainText('Screen on the west side');
-  await expect(player).toHaveAttribute('transform', positionAfterReturn!);
+  // The screen now stands where the traveler did, so they step one pace clear of it, and the
+  // radar says so a frame later. Until that frame it still shows the old place, which this
+  // check once read as their not having moved, and passed or failed by which came first.
+  await expect(player).toHaveAttribute('transform', 'translate(138,132)');
   const changed = await exported(page);
   expect(changed.galilee.shelter.screen).toBe(3);
   expect(changed.episode).toEqual(state.episode);
@@ -385,8 +389,12 @@ test('paused collection choices retain the conversation while reading and keyboa
     await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
     await expect(bread).toBeDisabled();
     await page.keyboard.press('2');
+    // The traveler asks aloud first, then Miriam answers.
+    await expect(page.locator('.dialogue-text')).toContainText('Tell me about the village');
+    await page.keyboard.press('Space');
     await expect(page.locator('.dialogue-text')).toContainText('The lake gives us fish');
     await page.getByRole('button', { name: /About the bread/ }).click();
+    await page.getByRole('button', { name: /here to continue/ }).click();
     await expect(bread).toBeDisabled();
     await expect(reading).toBeFocused();
     await expect(page.locator('.dialogue-box')).toHaveCSS('opacity', '1');

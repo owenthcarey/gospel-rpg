@@ -32,6 +32,16 @@ test('right-clicking a satchel item offers Examine and Cancel and returns focus'
   await expect(menu).toHaveCount(0);
   await expect(page.locator('#satchel-inspection')).toContainText('Barley loaves');
   await expect(item).toHaveAttribute('aria-pressed', 'true');
+  // The examined item shows pixel for pixel, as its slot does, and inside its frame.
+  const art = await page.locator('.satchel-inspection-art').evaluate((frame) => {
+    const box = frame.getBoundingClientRect(),
+      sprite = frame.querySelector('img')!.getBoundingClientRect();
+    return {
+      width: sprite.width,
+      inside: sprite.left >= box.left && sprite.right <= box.right && sprite.bottom <= box.bottom,
+    };
+  });
+  expect(art).toEqual({ width: 64, inside: true });
 });
 
 /**
@@ -80,7 +90,51 @@ test('the desktop satchel docks above the tabs like the other side panels', asyn
   // The item is a sprite alone, named for screen readers and in its tooltip.
   await expect(page.locator('.satchel-slot h3')).toHaveCSS('width', '1px');
   await expect(page.locator('.satchel-slot-button')).toHaveAccessibleName(/Barley loaves/);
+  // The errand's next stop fits whole in the tab's fixed frame, its button clear of the tabs.
+  const fit = await panel.evaluate((box) => {
+    const body = box.querySelector('.panel-body')!;
+    const button = box.querySelector('.satchel-return button')!.getBoundingClientRect();
+    return {
+      overflow: body.scrollHeight - body.clientHeight,
+      clearance: document.querySelector('.toolbar')!.getBoundingClientRect().top - button.bottom,
+    };
+  });
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.clearance).toBeGreaterThan(0);
 });
+
+/**
+ * In a window on a phone or tablet the satchel's well was a blank dark box under "1 / 4 spaces
+ * used", with nothing to say the rest of it was three more places.
+ */
+// With nothing packed and something in hand the well is a low strip, which was blank as well.
+for (const [save, empty] of [
+  ['v3-carrying-bread', 3],
+  ['v8-supply-on-the-road', 4],
+] as const)
+  test(`${empty} empty satchel spaces keep a faint edge in a window and none on the desktop tab`, async ({
+    page,
+  }, info) => {
+    const state = importSave(await readFile(`tests/fixtures/saves/${save}.json`, 'utf8')).state;
+    await ready(page, state);
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="inventory"]').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const marks = page.locator('.satchel-slot-empty .satchel-empty-mark');
+    await expect(marks).toHaveCount(empty);
+    const edges = await marks.evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        edge: getComputedStyle(node).borderTopColor,
+        wide: node.getBoundingClientRect().width > 40,
+      })),
+    );
+    for (const mark of edges) {
+      expect(mark.wide).toBe(true);
+      // The desktop tab is the classic inventory, where an empty space is simply empty.
+      if (info.project.name === 'chromium') expect(mark.edge).toBe('rgba(0, 0, 0, 0)');
+      else expect(mark.edge).toMatch(/^rgba\(255, 255, 255, 0\.1\d*\)$/);
+    }
+  });
 
 /**
  * An open window made the tabs inert under its backdrop, so a click on another tab did nothing

@@ -6,6 +6,7 @@ import {
   layoutObstacles,
 } from '../../src/content/campaign/layouts';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { COMPANY_PATHS } from '../../src/content/road/routes';
 import {
   BEACHED_BOAT,
   NET_RACK,
@@ -184,6 +185,27 @@ describe('Scenery is solid', () => {
         }
       expect(open, region).toBeGreaterThan(40);
     }
+  });
+
+  /**
+   * The scene sets these out itself (`actors/galilee.ts`), so no layout lists them: the traveler
+   * walked through the farm's supply rack and the spring's standing stone, and stood in the
+   * rack's end to talk with Leah.
+   */
+  it('lets the traveler stand inside no rack, basin or spring of the living road', () => {
+    for (const [region, pieces] of [
+      ['galilean-road', { source: [2, -7], north: [8, -5], south: [8, -9], rack: [4, -11] }],
+      ['roadside-farm', { rack: [-3, 0], end: [-4, 0], otherEnd: [-2, 0] }],
+    ] as const) {
+      const grid = gridFor(journeys.get(region)!);
+      for (const [name, [x, z]] of Object.entries(pieces))
+        expect(grid.walkable({ x, z }), `${region} ${name}`).toBe(false);
+    }
+  });
+
+  it('has Neri wait on open ground at every meeting of both his routes', () => {
+    for (const meeting of Object.values(COMPANY_PATHS).flat())
+      expect(gridFor(journeys.get(meeting.region)!).walkable(meeting), meeting.name).toBe(true);
   });
 
   it('still brings the traveler to every place that is open in every saved journey', () => {

@@ -16,6 +16,12 @@
   min-height: 36px;
   margin-top: 4px;
 }
+/* Beside "Choose a story" the toggle read as one phrase with it, so it keeps to the card's far
+   edge, open or closed, under the story count. A phone's card is a grid and places it there. */
+#ui .quest-card > .objective-toggle {
+  float: right;
+  margin: 0;
+}
 .quest-card .compact-journal {
   display: inline-flex;
 }
@@ -51,7 +57,7 @@
 }
 .overview-intro p,
 .opportunity p {
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .opportunity-list {
   display: grid;
@@ -86,8 +92,11 @@
   flex: 0 0 16px;
   margin-top: 2px;
 }
-.journey-overview .secondary-button {
-  min-height: 44px;
+/* A finger's 44px; with a mouse, "Browse all stories" stands as Journey recap does above it. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  .journey-overview .secondary-button {
+    min-height: 44px;
+  }
 }
 .overview-notice {
   background: rgba(255, 252, 243, 0.6);
@@ -98,6 +107,10 @@
 }
 .overview-notice h4 {
   margin: 0 0 8px;
+}
+/* A carried thing's onward step and its way back each keep their own button and room. */
+.overview-notice .secondary-button + p {
+  margin-top: 12px;
 }
 .elsewhere-stories {
   margin: 24px 0;
@@ -113,7 +126,7 @@
 .overview-footnote {
   color: var(--fg-2);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 18px 0 12px;
 }
 .work-overlay {
@@ -130,6 +143,7 @@
   right: 16px;
   bottom: 16px;
   width: min(380px, 43vw);
+  width: min(380px, round(down, 43vw, 1px));
   display: flex;
   flex-direction: column;
   pointer-events: auto;
@@ -169,7 +183,7 @@
 }
 .work-panel .eyebrow {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
   color: var(--gold-300);
   margin: 0;
 }
@@ -191,7 +205,7 @@
 }
 .work-panel p {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .work-state {
   padding: 12px 0;
@@ -214,7 +228,7 @@
   min-height: 44px;
   padding: 10px 14px;
   font-size: 18px;
-  line-height: 1.35;
+  line-height: 1.3334;
   white-space: normal;
   box-shadow:
     0 6px 14px -8px rgba(0, 0, 0, 0.6),
@@ -255,18 +269,23 @@
 .work-panel .work-result:empty {
   display: none;
 }
-.work-panel details {
+.work-panel details,
+.work-panel .work-hints {
   border-top: 1px solid var(--line);
-  margin-top: 14px;
-  padding-top: 5px;
+  margin: 14px 0 0;
+  padding: 0;
 }
-.work-panel summary {
+/* Two closed folds share the one rule between them, with the same room above it and below. */
+.work-panel details:not([open]) + details {
+  margin-top: 0;
+}
+.work-panel details > summary {
   min-height: 44px;
   display: list-item;
-  padding: 12px 2px 8px;
+  padding: 14px 2px 13px;
   cursor: pointer;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
   color: var(--gold-100);
 }
 .work-panel details p,
@@ -278,7 +297,6 @@
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
-  padding: 5px 0 0;
 }
 .work-target-list {
   display: grid;
@@ -299,11 +317,11 @@
   font-size: 12px;
   padding: 8px;
 }
-.work-footer span {
+.work-footer > span {
   display: block;
   width: 100%;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
   color: var(--text-cream-3);
 }
 .work-supplies {
@@ -319,7 +337,7 @@
   border-radius: var(--radius-sm);
   padding: 7px;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 .work-supplies .rest-socket strong {
   display: block;
@@ -364,7 +382,11 @@
   outline-offset: 3px;
 }
 .return-to-work {
-  margin-bottom: 18px;
+  margin-top: 14px;
+}
+/* The way into the work stands apart from the answers it follows. */
+.dialogue-choices + [data-action='work-open'] {
+  margin-top: 10px;
 }
 html[data-text-size='large'] .work-panel p:not(.eyebrow),
 html[data-text-size='large'] .work-panel summary,
@@ -414,7 +436,7 @@ html[data-text-size='large'] .work-header h2 {
     padding: 8px 14px;
     gap: 5px;
   }
-  .work-footer span {
+  .work-footer > span {
     display: none;
   }
   .working .toast {
@@ -450,7 +472,7 @@ html[data-text-size='large'] .work-header h2 {
   .work-footer {
     padding: 8px 12px;
   }
-  .work-footer span {
+  .work-footer > span {
     display: none;
   }
   .working .topbar {

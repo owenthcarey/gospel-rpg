@@ -1,4 +1,5 @@
-import type { GameState, Settings } from '../../game/types';
+import type { GameState, Point, Settings } from '../../game/types';
+import { turnToward } from '../../game/presence';
 import { passageMarkers, HOME_COMPANY } from '../../content/connection/presentation';
 import { groundHeight } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
@@ -8,6 +9,7 @@ import { Actor } from './actor';
 export class ConnectionActivity {
   private markers = new Map<string, Model>();
   private company: Actor[] = [];
+  private attention = new Map<Actor, { at: Point; left: number }>();
   private settingsValue?: Settings;
   private complete = false;
   constructor(library: AssetLibrary, s: GameState) {
@@ -41,8 +43,32 @@ export class ConnectionActivity {
       actor.root.setEnabled(this.complete && (i === 0 || this.settingsValue?.quality !== 'low')),
     );
   }
+  /**
+   * One of the company at the door who has been greeted turns to the traveler for a few
+   * seconds, then back to the others.
+   */
+  attend(placement: string | undefined, at: Point, seconds: number): boolean {
+    const actor = this.company.find(({ root }) => root.name === placement);
+    if (!actor) return false;
+    this.attention.set(actor, { at: { ...at }, left: seconds });
+    return true;
+  }
   tick(dt: number): void {
-    for (const actor of this.company)
-      actor.sample('Idle', dt, this.settingsValue?.reducedMotion ?? false);
+    const still = this.settingsValue?.reducedMotion ?? false;
+    for (const [i, actor] of this.company.entries()) {
+      const attention = this.attention.get(actor);
+      if (attention) {
+        actor.turnTo(attention.at, still ? 10 : dt, 7);
+        attention.left -= dt;
+        if (attention.left <= 0) this.attention.delete(actor);
+      } else
+        actor.root.rotation.y = turnToward(
+          actor.root.rotation.y,
+          HOME_COMPANY[i]!.rotation,
+          still ? 10 : dt,
+          5,
+        );
+      actor.sample('Idle', dt, still);
+    }
   }
 }

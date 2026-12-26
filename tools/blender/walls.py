@@ -79,9 +79,11 @@ WALL_PALETTE = {
     'quay_grey': ('quay_limestone_grey', (.42, .42, .37)),
     'quay_basalt': ('quay_basalt', (.32, .33, .30)),
     # A flat roof: mud packed over a bed of brushwood laid across beams, as the friends dug through.
-    'roof_mud': ('roof_mud', (.45, .37, .24)),
-    'roof_mud_pale': ('roof_mud_pale', (.49, .41, .27)),
-    'roof_mud_dark': ('roof_mud_dark', (.40, .32, .20)),
+    # Earth, a good deal darker than the limed plaster of the walls under it, so a roof seen from
+    # above reads as packed mud inside its pale parapet and not as one block with the walls.
+    'roof_mud': ('roof_mud', (.31, .245, .15)),
+    'roof_mud_pale': ('roof_mud_pale', (.36, .29, .185)),
+    'roof_mud_dark': ('roof_mud_dark', (.255, .20, .12)),
     'roof_brush': ('roof_brushwood', (.43, .33, .17)),
     'roof_beam': ('roof_beam', (.30, .20, .11)),
     # The well: the shaft's wet dark stone, the water far down it, the rope and the vessels.
@@ -404,12 +406,13 @@ BEAMS = (-2.6, -1.85, -1.1, 1.1, 1.85, 2.6)
 
 
 def beam_box(x, z, half_width, reach, polys):
-    """A squared beam along Y, its ends showing past the walls."""
+    """A squared beam along Y, its ends showing past the walls, and its top too: past the roof's
+    edge, and where the opening's edge has crumbled back from it."""
     x0, x1, z0, z1 = x - half_width, x + half_width, z - half_width, z + half_width
     y0, y1 = -reach, reach
     c = [Vector(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
                              (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
-    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)]:
+    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)]:
         polys.append(([c[i] for i in quad], 'roof_beam'))
 
 
@@ -740,11 +743,11 @@ def passage_marker():
     half = .02
     front = [Vector((x, -half, z)) for x, z in outline]
     back = [Vector((x, half, z)) for x, z in outline]
-    polys.append((front, 'sign_board'))
-    polys.append((back[::-1], 'sign_board'))
+    polys.append((front[::-1], 'sign_board'))
+    polys.append((back, 'sign_board'))
     for k in range(len(outline)):
         n = (k + 1) % len(outline)
-        polys.append(([front[n], front[k], back[k], back[n]], 'sign_board'))
+        polys.append(([back[n], back[k], front[k], front[n]], 'sign_board'))
     polys += tube_polys(post + Vector((0, 0, .955)), post + Vector((0, 0, 1.015)), .066, .066, 5, 'well_rope')
     # The pale cloth that marks a deliberate way, tied at the post's head and hanging down.
     tie = post + Vector((0, -.05, top - .04))
@@ -1037,10 +1040,10 @@ def coursed_run(polys, rng, x0, x1, y0, y1, top, inner=None, damp=0.0, short=.26
         cuts.pop()
     cuts.append(end)
     # The core, drawn in from both faces, only its long faces and top: the joints are all of it
-    # that shows.
+    # that shows. It stands clear of the block set furthest back, or the two would shimmer.
     lo, hi = (y0, y1) if along_x else (x0, x1)
     core_top = top - .04
-    for v in (lo + .008, hi - .008):
+    for v in (lo + .016, hi - .016):
         corners = ([(start, v, -.02), (end, v, -.02), (end, v, core_top), (start, v, core_top)] if along_x
                    else [(v, start, -.02), (v, end, -.02), (v, end, core_top), (v, start, core_top)])
         centre = ((x0 + x1) / 2, (y0 + y1) / 2, 0)
@@ -1543,7 +1546,9 @@ def build():
         oven()
         kit_common.export_static('oven', str(OUT), report=shaded)
         doorway()
-        kit_common.export_static('doorway', str(OUT), report=shaded)
+        # A room's near wall is cut down to look in over it: the lintel is put away then, as it
+        # would otherwise lie across the way out.
+        kit_common.export_static('doorway', str(OUT), report=shaded, above=(DOOR_HEAD - .05, 'doorway_head'))
         terrace_wall()
         kit_common.export_static('terrace_wall', str(OUT), report=shaded)
         gate()

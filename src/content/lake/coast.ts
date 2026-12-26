@@ -42,10 +42,13 @@ export const SHORE_LAND: readonly LandBox[] = [
 ];
 /** Meters over which the landing's land rounds into the far shore's. */
 export const SHORE_BLEND = 4;
-/** Afloat: the west and east banks, and the islet of the split rock. */
+/**
+ * Afloat: the west and east banks, and the islet of the split rock. The banks run on under the
+ * far hills, so neither ends in a second beach behind.
+ */
 export const CROSSING_LAND: readonly LandBox[] = [
-  { x: -40, z: 0, halfX: 18, halfZ: 50 },
-  { x: 40, z: 0, halfX: 18, halfZ: 50 },
+  { x: -72, z: 0, halfX: 50, halfZ: 50 },
+  { x: 72, z: 0, halfX: 50, halfZ: 50 },
   { x: -5, z: 3, halfX: 2.5, halfZ: 2 },
 ];
 

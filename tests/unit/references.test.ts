@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { keepReferences } from '../../src/ui/references';
+import { keepReferences, keepWhole } from '../../src/ui/references';
 
 /** The title's chapter list broke "Mark 4:35–41" after its dash, leaving "41." on a new line. */
 describe('Scripture references in running text', () => {
+  it('end a line with the dot between two phrases, never begin one with it', () => {
+    expect(
+      keepWhole('A table for neighbors complete · Bread and water wait for whoever comes by.'),
+    ).toBe('A table for neighbors complete&nbsp;· Bread and water wait for whoever comes by.');
+    expect(keepWhole('Through the roof · Mark 2:1–12')).toBe(
+      'Through the roof&nbsp;· <span class="scripture-ref">Mark 2:1–12</span>',
+    );
+  });
   it('stay whole on one line, leaving the words around them as they were', () => {
     expect(keepReferences('Luke 7:11–17 and Mark 4:35–41.')).toBe(
       '<span class="scripture-ref">Luke 7:11–17</span> and <span class="scripture-ref">Mark 4:35–41</span>.',
@@ -23,7 +31,7 @@ describe('Scripture references in running text', () => {
     );
     for (const view of ['campaign', 'episode'])
       expect(readFileSync(`src/ui/views/${view}.ts`, 'utf8')).toMatch(
-        /current-objective[^\n]*keepReferences\(esc\(/,
+        /current-objective[^\n]*keepWhole\(esc\(/,
       );
   });
 });

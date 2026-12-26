@@ -53,7 +53,7 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
     region: 'gathering-house',
     origin: { x: -4, z: 2 },
     facing: { x: 0, z: 2 },
-    clip: 'Sit',
+    clip: 'BenchSit',
     period: 20,
     gate: 'roof',
     low: true,
@@ -64,7 +64,7 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
     // Across the table from the neighbor on the near bench, well inside the far bench's ends.
     origin: { x: 6.5, z: 4.3 },
     facing: { x: 6.5, z: 3 },
-    clip: 'Sit',
+    clip: 'BenchSit',
     period: 21,
     gate: 'table',
     low: false,
@@ -102,6 +102,6 @@ export function stationPose(
   return {
     position: station.origin,
     facing: station.facing,
-    clip: station.clip === 'Sit' || still || phase < 0.4 ? station.clip : 'Idle',
+    clip: station.clip === 'BenchSit' || still || phase < 0.4 ? station.clip : 'Idle',
   };
 }

@@ -14,7 +14,8 @@ export interface MeetingPoint extends Point {
 const farm: readonly MeetingPoint[] = [
   {
     region: 'roadside-farm',
-    x: -2,
+    // Clear of the supply rack, whose end is 1.3 to the west.
+    x: -1,
     z: 0,
     name: 'The courtyard edge',
     description: 'Neri joins you beside the farm courtyard.',

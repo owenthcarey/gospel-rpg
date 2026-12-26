@@ -1,6 +1,8 @@
 import type { ScreenRect } from '../../game/presence';
+import { STORM_TIMING } from '../../content/lake/storm-timing';
 import { frameSubject } from '../presentation/framing';
-import { ShotDirector } from '../presentation/shots';
+import { ShotDirector, turnsBack } from '../presentation/shots';
+import { STORM_SCENES } from '../../game/lake/types';
 import { WaterPresentation } from '../presentation/water';
 import { StageEnvironment } from '../environment/stage';
 import { environmentFor, stormProfile } from '../../content/environment';
@@ -18,6 +20,7 @@ import type { ActorClip, AssetId } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { boatSupport } from '../actors/boat';
+import { fitOar, handGrip } from '../presentation/attachments';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
@@ -30,7 +33,10 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'john',
   'rock',
   'cove_headland',
+  'villager',
 ];
+/** Seconds Jesus takes to rise from the cushion as he speaks the command. */
+const RISE = STORM_TIMING.rise;
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
   readonly scene: Scene;
@@ -41,10 +47,14 @@ export class StormRegion implements RegionView {
   private others: Model[] = [];
   private actors: Actor[] = [];
   private oars: TransformNode[] = [];
+  /** A rower in each of the other small boats, and the pair of oars he pulls. */
+  private crews: { actor: Actor; boat: TransformNode; oars: TransformNode[] }[] = [];
   private water: WaterPresentation;
   private flood: Mesh;
   private sea: StandardMaterial;
   private time = 0;
+  /** Whether the squall is rising, moved on from the evening crossing rather than restored. */
+  private squall = false;
   private readingBounds?: ScreenRect;
   private last = 0;
   private cadence = new PausedCadence();
@@ -120,18 +130,36 @@ export class StormRegion implements RegionView {
       actor.root.position.set(0, 0.2, i === 0 ? 1.1 : i === 1 ? -0.8 : 0.25);
       this.actors.push(actor);
     }
+    // No one rows while the teacher sleeps and the wind rises: the oars lie shipped along
+    // the gunwales, clear of the seated disciples, instead of reaching across the hull.
     for (const side of [-1, 1]) {
       const oar = this.library.instantiate('oar', 'storm-oar-' + side).root;
       oar.parent = this.boat.root;
-      oar.position.set(side * 0.7, 0.65, -0.5);
-      oar.rotation.y = (side * Math.PI) / 2;
+      oar.scaling.set(1 / 1.45, 1, 1 / 1.7);
+      oar.position.set(side * 0.36, 0.62, -0.35);
+      oar.rotation.set(0, side * 0.04, side * 0.12);
       this.oars.push(oar);
     }
+    // Mark's other small boats go with him, each rowed by someone of the crowd left on shore,
+    // not set adrift empty on the water.
     for (let i = 0; i < 2; i++) {
       const boat = this.library.instantiate('boat', 'other-small-boat-' + i);
       boat.root.position.set(i ? 7 : -8, -0.12, 8 + i * 2);
       boat.root.rotation.y = -0.2;
+      boat.root.scaling.set(1.35, 1, 1.25);
+      boatSupport(boat.root, 'other-boat-seat-' + i, 1.15, 0.25, 0.59, -0.15);
       this.others.push(boat);
+      const actor = new Actor(this.library.instantiate('villager', 'other-boat-rower-' + i));
+      actor.root.parent = boat.root;
+      actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
+      actor.root.position.set(0, 0.22, -0.15);
+      actor.root.rotation.y = Math.PI;
+      const oars = (['left', 'right'] as const).map((side) => {
+        const oar = this.library.instantiate('oar', `other-boat-${i}-oar-${side}`).root;
+        oar.parent = boat.root;
+        return oar;
+      });
+      this.crews.push({ actor, boat: boat.root, oars });
     }
     for (let i = 0; i < 4; i++) {
       const rock = this.library.instantiate(
@@ -147,12 +175,20 @@ export class StormRegion implements RegionView {
   private compose(): void {
     if (!this.boat) return;
     const id = this.state.lake.chapter.checkpoint ?? 'evening';
+    // Mark 4:37: a great windstorm arose. Moving on from the crossing, it builds over three
+    // seconds. Mark 4:39: it ceases at his word, once he has risen and rebuked it, and lifts the
+    // same way.
+    const building =
+      this.squall && !this.reduced ? Math.min(this.time / STORM_TIMING.squall, 1) : 1;
+    const ceasing = Math.min(Math.max((this.time - RISE) / STORM_TIMING.calm, 0), 1);
     const rough = ['storm', 'waking'].includes(id)
-      ? 1
+      ? id === 'storm'
+        ? building * building * (3 - 2 * building)
+        : 1
       : id === 'command'
         ? this.reduced
           ? 0
-          : 1 - Math.min(this.time / 3, 1)
+          : 1 - ceasing * ceasing * (3 - 2 * ceasing)
         : 0;
     this.rough = rough;
     this.stage.blend(stormProfile, rough);
@@ -172,36 +208,95 @@ export class StormRegion implements RegionView {
       0,
     );
     this.boat.root.rotation.z = this.reduced ? 0 : Math.sin(this.time * 1.5) * 0.045 * rough;
-    this.flood.setEnabled(rough > 0.05);
+    // Mark 4:37: the waves beat into the boat, so that it was already filled. The water in
+    // the hull rises with the squall from just over the floorboards, and drains with the calm.
+    this.flood.setEnabled(rough > 0.01);
+    this.flood.position.y = 0.12 + 0.27 * rough;
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
+    const facesTeacher = ['waking', 'command', 'calm', 'question'].includes(id);
+    // Mark 4:39: he awoke. He rises from the cushion as the command begins, rather than
+    // standing at once where he lay.
+    const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
+    const up = rising * rising * (3 - 2 * rising);
     this.actors.forEach((a, i) => {
       const clip: ActorClip =
         i === 0
           ? sleeping
             ? 'Recline'
             : id === 'command'
-              ? 'Gesture'
+              ? rising < 1
+                ? 'Rise'
+                : 'Gesture'
               : 'Idle'
           : id === 'waking' && i === 2
             ? 'Kneel'
             : 'Sit';
       a.root.position.set(
         0,
-        i === 0 ? (sleeping ? 0.7 : 0.57) : 0.2,
-        i === 0 ? (sleeping ? 0.05 : 0.7) : i === 1 ? -1.05 : -0.2,
+        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : 0.2,
+        i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 1 ? -1.05 : -0.2,
       );
-      a.root.rotation.y = i === 0 && !sleeping ? Math.PI : 0;
-      a.sampleAt(clip, this.reduced || sleeping || clip === 'Sit' ? 0 : (this.time % 2) / 2);
+      // From the waking on, the scene text has the disciples turn to the stern and Jesus,
+      // once risen, face them: everyone looks inward along the boat rather than out to sea.
+      a.root.rotation.y = i === 0 ? 0 : facesTeacher ? Math.PI : 0;
+      a.sampleAt(
+        clip,
+        // The clip stands him fully upright two-thirds of the way through.
+        clip === 'Rise'
+          ? up * 0.67
+          : this.reduced || sleeping || clip === 'Sit'
+            ? 0
+            : // Risen, his rebuke begins from the start of its loop.
+              ((this.time - (id === 'command' && i === 0 ? RISE : 0)) % 2) / 2,
+      );
     });
     this.water.setStorm(rough);
     this.water.quality(this.low);
     this.water.tick(this.time, this.reduced);
     this.water.setRipples([{ x: 0, z: 0, radius: 2.2, strength: 0.4 + rough * 0.5 }]);
-    this.others.forEach((b) => b.root.setEnabled(id !== 'waking'));
+    this.others.forEach((b, i) => {
+      // They ride the same swell, a beat apart from the teacher's boat and each other.
+      const sway = this.reduced ? 0 : Math.sin(this.time * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
+      b.root.position.y = -0.12 + sway;
+      b.root.rotation.z = sway;
+    });
+    this.crews.forEach(({ actor, boat, oars }, i) => {
+      // They pull for the far shore on calm water; in the storm they hold on, oars shipped.
+      const rowing = rough < 0.5;
+      // As the wind drops they take the oars up again, swinging them out over the gunwales
+      // rather than having them appear in the rowlocks between one frame and the next.
+      const out = Math.min(Math.max((0.5 - rough) / 0.45, 0), 1);
+      const swing = out * out * (3 - 2 * out);
+      actor.sampleAt(
+        rowing ? 'Row' : 'Sit',
+        this.reduced || !rowing ? 0 : ((this.time + i * 0.7) % 2) / 2,
+      );
+      oars.forEach((oar, side) => {
+        const sign = side ? 1 : -1;
+        oar.rotation.set(0, sign * 0.04, sign * 0.12);
+        oar.position.set(sign * 0.36, 0.62, 0.3);
+        if (!rowing) return;
+        const shipped = { position: oar.position.clone(), rotation: oar.rotation.clone() };
+        fitOar(
+          oar,
+          handGrip(actor, side ? 'right' : 'left', boat),
+          sign *
+            (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.time + i * 0.7) * Math.PI) * 0.16)),
+          0.3,
+        );
+        if (swing < 1) {
+          oar.position = Vector3.Lerp(shipped.position, oar.position, swing);
+          oar.rotation = Vector3.Lerp(shipped.rotation, oar.rotation, swing);
+        }
+      });
+    });
     const alpha = id === 'waking' ? -1.5 : -1.05,
       beta = 0.9;
     const canvas = this.engine.getRenderingCanvas()!;
     const extent = id === 'waking' ? 2.45 : id === 'command' ? 3 : id === 'question' ? 5 : 4.2;
+    // "Other small boats" draws back to take in the company that follows (Mark 4:36), and the
+    // calm shows them again; elsewhere the shot keeps to the main boat.
+    const company = id === 'boats' || id === 'calm';
     // Checkpoints ease between framed shots; a first or restored composition is immediate.
     this.shots.shot(
       id,
@@ -209,8 +304,8 @@ export class StormRegion implements RegionView {
         this.camera,
         canvas.clientWidth,
         canvas.clientHeight,
-        new Vector3(0, 0.7, 0),
-        extent,
+        company ? new Vector3(-0.5, 0.7, 5) : new Vector3(0, 0.7, 0),
+        company ? 7.5 : extent,
         alpha,
         beta,
         this.readingBounds,
@@ -226,7 +321,13 @@ export class StormRegion implements RegionView {
     };
   }
   update(state: GameState): void {
-    if (this.state.lake.chapter.checkpoint !== state.lake.chapter.checkpoint) this.time = 0;
+    const from = this.state.lake.chapter.checkpoint,
+      to = state.lake.chapter.checkpoint;
+    if (from !== to) {
+      this.time = 0;
+      this.squall = from === 'boats' && to === 'storm';
+      if (turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening')) this.composed = false;
+    }
     this.state = structuredClone(state);
     this.compose();
   }

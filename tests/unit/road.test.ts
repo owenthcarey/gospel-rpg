@@ -14,7 +14,7 @@ import { COMPANY_PATHS, companyMeeting } from '../../src/content/road/routes';
 import { nainBeats } from '../../src/content/road/scenes';
 import { nainVerses } from '../../src/content/road/scripture';
 import { roadJournal } from '../../src/content/road/journal';
-import { roadJournalIds } from '../../src/game/road/progress';
+import { companyDoorway, roadJournalIds } from '../../src/game/road/progress';
 import { roadStart, roadAction, roadAt, completedRoof } from '../helpers/road';
 import { gateway, district } from '../helpers/campaign';
 import { makeSave, parseSave } from '../../src/persistence/schema';
@@ -53,6 +53,16 @@ describe('Road unlock and durable investigation', () => {
     expect(after.campaign.roof).toEqual(before.campaign.roof);
     expect(makeSave(after).version).toBe(11);
     expect(gateway(after, 'road-to-lanes').region).toBe('capernaum-lanes');
+  });
+  it('sets the traveler down just past the gateway taken, not where they last stood', () => {
+    // On the road by the Capernaum end, then into the farm and back out of its track.
+    const road = gateway(completedRoof(), 'to-road');
+    expect(road.position).toEqual(roadGateways.find((g) => g.id === 'to-road')!.arrival);
+    const farm = gateway(road, 'to-farm'),
+      back = gateway(farm, 'farm-exit');
+    expect(back.region).toBe('galilean-road');
+    expect(back.position).toEqual(roadGateways.find((g) => g.id === 'farm-exit')!.arrival);
+    expect(back.road.visited['galilean-road']).toEqual(back.position);
   });
   for (const order of [
     ['spring', 'terrace'],
@@ -161,7 +171,12 @@ describe('A companion across region boundaries', () => {
           const alone = gateway(s, node.exit);
           expect(alone.road.company.region).toBe(node.region);
           expect(alone.road.company.step).toBe(before.step);
+          expect(companyDoorway(s)).toBeUndefined();
           s.road.company.position = { x: node.x, z: node.z };
+          // With both at the doorway the way on is through it; a traveler hanging back is not there.
+          s.position = { x: node.x, z: node.z };
+          expect(companyDoorway(s)?.id).toBe(node.exit);
+          expect(companyDoorway({ ...s, position: { x: node.x + 4, z: node.z } })).toBeUndefined();
           s = gateway(s, node.exit);
           expect(s.road.company.region).toBe(s.region);
           expect(s.position).toEqual(s.road.company.position);
@@ -169,7 +184,11 @@ describe('A companion across region boundaries', () => {
           s.position = { x: node.x, z: node.z };
           expect(transition(s, { type: 'road-step', step: s.road.company.step + 1 })).toBe(s);
           s.road.company.position = { ...s.position };
+          // The route to a stop is over once it is met, though the next stop goes by its name.
+          s = transition(s, { type: 'route-select', target: 'neri-meeting' });
+          expect(s.connection.route).toEqual({ target: 'neri-meeting' });
           s = transition(s, { type: 'road-step', step: s.road.company.step });
+          expect(s.connection.route).toBeNull();
         }
         s = makeSave(s).state;
       }
@@ -179,6 +198,17 @@ describe('A companion across region boundaries', () => {
       expect(s.journal).toContain('company-route-' + route);
       expect(gateway(s, 'nain-exit').road.company).toEqual(s.road.company);
     });
+  it('gives hints that hold on the quest card, where no journal button can be named', () => {
+    const s = roadAction(roadAt(roadStart(), 'tamar'), 'trail-accept');
+    s.tracking = 'trail';
+    for (const stage of ['exploring', 'interpreted'] as const)
+      for (const hint of [0, 1, 2, 3] as const) {
+        s.road.trail.stage = stage;
+        s.road.trail.hint = hint;
+        expect(roadGoal(s)!.text).toBe(trailHint(s));
+        expect(trailHint(s)).not.toMatch(/“|”/);
+      }
+  });
   it('guides a traveler back to the independently saved companion', () => {
     let s = roadAction(gateway(roadStart(), 'to-farm'), 'company-accept');
     s = gateway(s, 'farm-exit');

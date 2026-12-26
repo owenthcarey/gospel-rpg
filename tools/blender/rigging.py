@@ -154,6 +154,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         hem, robe = rig.pose.bones["seat_hem"], rig.pose.bones["robe"]
         hem.matrix = robe.matrix @ robe.bone.matrix_local.inverted() @ hem.bone.matrix_local
 
+    # The body and head bones point up and the limbs down, so a positive x turn tips the body
+    # and head forward (toward -Y, the actor's front) but swings an arm or leg back.
     def pose(clip, phase):
         for bone in rig.pose.bones:
             bone.rotation_euler = (0, 0, 0)
@@ -180,7 +182,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["root"].location.y = -.04*(1 - abs(wave))
             p["root"].rotation_euler.y = wave*.07
             p["body"].rotation_euler.y = -wave*.11
-            p["body"].rotation_euler.x = -.035
+            # A walker leans a touch into the stride.
+            p["body"].rotation_euler.x = .035
             p["head"].rotation_euler.y = wave*.05
             p["root"].rotation_euler.z = math.sin(phase*math.tau*2)*.015
             for side, sign in [("left", 1), ("right", -1)]:
@@ -210,8 +213,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             # A small bow with the right hand to the chest, then an open palm.
             reach = math.sin(math.pi * phase) ** 2
             bow = math.sin(math.pi * min(1, phase*1.6)) ** 2
-            p["body"].rotation_euler.x = -.14 * bow
-            p["head"].rotation_euler.x = -.12 * bow
+            p["body"].rotation_euler.x = .14 * bow
+            p["head"].rotation_euler.x = .12 * bow
             p["arm_right"].rotation_euler.x = -.82 * reach
             p["arm_right"].rotation_euler.z = -.18 * reach
             p["forearm_right"].rotation_euler.x = -.75 * reach
@@ -227,8 +230,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Bow":
             # A deep, unhurried bow from the waist, hands low, then upright.
             bow = math.sin(math.pi * phase) ** 2
-            p["body"].rotation_euler.x = -.62 * bow
-            p["head"].rotation_euler.x = -.18 * bow
+            p["body"].rotation_euler.x = .62 * bow
+            p["head"].rotation_euler.x = .18 * bow
             p["root"].location.y = -.03 * bow
             for side in ("left", "right"):
                 p["arm_" + side].rotation_euler.x = .18 * bow
@@ -242,7 +245,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_right"].rotation_euler.z = -2.6 * up
             for side, sign in [("left", 1), ("right", -1)]:
                 p["forearm_" + side].rotation_euler.z = sign * .25 * up * (1 - hop)
-            p["head"].rotation_euler.x = .12 * up
+            # The head lifts to look up as the arms go up.
+            p["head"].rotation_euler.x = -.12 * up
             for side in ("left", "right"):
                 p["leg_" + side].rotation_euler.x = .25 * hop
         if clip == "Clap":
@@ -266,7 +270,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["arm_left"].rotation_euler.x = -.32 * hold
             p["arm_left"].rotation_euler.z = -.18 * hold
             p["forearm_left"].rotation_euler.x = -1.35 * hold
-            p["head"].rotation_euler.x = -.1 * hold
+            p["head"].rotation_euler.x = .1 * hold
             p["head"].rotation_euler.z = .1 * hold
         if clip == "Shrug":
             # Open palms turned outward at the hips, with a tilt of the head.
@@ -290,8 +294,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Yes":
             # Three nods.
             nod = max(0, math.sin(phase * math.tau * 3)) * math.sin(math.pi * phase) ** .5
-            p["head"].rotation_euler.x = -.3 * nod
-            p["body"].rotation_euler.x = -.02 * nod
+            p["head"].rotation_euler.x = .3 * nod
+            p["body"].rotation_euler.x = .02 * nod
         if clip == "No":
             # Three shakes of the head.
             shake = math.sin(phase * math.tau * 3) * math.sin(math.pi * phase) ** .5
@@ -299,9 +303,9 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Listen":
             # Attentive: a slight lean, two gentle nods and hands clasped low.
             nod = max(0, math.sin(phase * math.tau * 2)) ** 2
-            p["head"].rotation_euler.x = -.05 - .06 * nod
+            p["head"].rotation_euler.x = .05 + .06 * nod
             p["head"].rotation_euler.z = .04 * math.sin(phase * math.tau)
-            p["body"].rotation_euler.x = -.03 + .008 * wave
+            p["body"].rotation_euler.x = .03 + .008 * wave
             p["root"].rotation_euler.z = .01 * math.sin(phase * math.tau)
             for side in ("left", "right"):
                 p["arm_" + side].rotation_euler.x = -.22
@@ -341,7 +345,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["root"].rotation_euler.x = -math.pi/2 * amount
             p["root"].location.y = .12*amount
         if clip == "Use":
-            p["body"].rotation_euler.x = -.12
+            p["body"].rotation_euler.x = .12
             p["forearm_right"].rotation_euler.x += wave*.2
         if clip == "SitUp":
             # From the same supported reclining pose to a seated pose. The scene
@@ -361,7 +365,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Kneel":
             p["root"].location.y = -.38
             p["robe"].scale.y = .68
-            p["body"].rotation_euler.x = -.10
+            p["body"].rotation_euler.x = .10
             for side in ("left", "right"):
                 p["thigh_" + side].rotation_euler.x = -.15
                 p["leg_" + side].rotation_euler.x = 1.70
@@ -370,8 +374,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         # sampled separately after pickup, so a stationary traveler never steps.
         if clip in ("PickUp", "PutDown", "Repair"):
             reach = math.sin(math.pi * phase) ** 2
-            p["body"].rotation_euler.x = -.32 * reach
-            p["head"].rotation_euler.x = -.12 * reach
+            p["body"].rotation_euler.x = .32 * reach
+            p["head"].rotation_euler.x = .12 * reach
             p["root"].location.y = -.12 * reach
             for side in ("left", "right"):
                 p["thigh_" + side].rotation_euler.x = -.15 * reach
@@ -396,6 +400,11 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 p["thigh_" + side].rotation_euler.x = -1.25 * amount
                 p["leg_" + side].rotation_euler.x = 1.2 * amount
                 p["forearm_" + side].rotation_euler.x = -.45 * amount
+        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair", "Haul", "Use", "Kneel"):
+            # The skirt hangs from the waist as the torso bends or leans back. Carried with it
+            # like a plank, its hem swung out behind a bow and bared the legs in front, and
+            # rose off the sandals as a hauler leaned back on a rope.
+            p["robe"].rotation_euler.x = -.8 * p["body"].rotation_euler.x
         if bench_actor:
             if clip not in ("SitDown", "BenchSit"):
                 # Preserve every legacy clip, including Sit/Row, on the same mesh.

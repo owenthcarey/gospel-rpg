@@ -28,8 +28,8 @@ export interface ExplorationView extends RegionView {
   stop(): void;
   nearest(): import('../../content/region').Interactable | undefined;
   rotate(direction: number): void;
-  zoom(direction: number): void;
-  resetCamera(): void;
+  zoom(direction: number, glide?: boolean): void;
+  resetCamera(glide?: boolean): void;
   performInteraction(
     motion?: import('../../content/campaign/actions').ActionMotion,
     target?: string,

@@ -59,6 +59,7 @@ function setup(point: Point, still: boolean, width = 1440, height = 900) {
     actors: new Map(),
     boats: [],
     occluders: [],
+    fadedMeshes: new Set(),
     scenerySightline: new ScenerySightline(),
     player: new TransformNode('traveler navigation', scene),
     reducedMotion: still,

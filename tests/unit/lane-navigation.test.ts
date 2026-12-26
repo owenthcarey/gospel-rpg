@@ -74,6 +74,7 @@ function standingWorld(state: GameState) {
     layout,
     grid: grid(state),
     position: { ...state.position },
+    scene,
     player: new TransformNode('standing traveler', scene),
     camera: { target: { copyFrom: vi.fn() } },
     marker: { position: { set: vi.fn() }, setEnabled: vi.fn() },

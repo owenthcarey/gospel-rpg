@@ -14,8 +14,11 @@ export function harborGoal(s: GameState): StoryGoal | undefined {
       target = 'harbor-water';
       text = 'Study the marks on the wet stone at the eastern landing.';
     } else {
-      target = 'harbor-entrance';
-      text = h.tested ? traceHarbor(h).message : HARBOR_HINTS[h.hint];
+      // A test names what stops the passage, and the last hint gives a whole arrangement: the
+      // way then leads to the next thing to move, and back to the entrance to test it.
+      const trace = traceHarbor(h);
+      target = (h.tested || h.hint === 3 ? trace.stopped : undefined) ?? 'harbor-entrance';
+      text = h.tested ? trace.message : HARBOR_HINTS[h.hint];
     }
   }
   if (h.stage === 'ready')
@@ -24,13 +27,21 @@ export function harborGoal(s: GameState): StoryGoal | undefined {
     text =
       'The ' +
       h.plank +
-      ' crossing remains open. Eliab remembers your ' +
+      ' crossing stays clear. Eliab remembers your ' +
       (h.ending === 'patience' ? 'patient work.' : 'care in making room.');
   return {
     title: 'A clear way to the water',
     target,
     text,
     done: h.stage === 'complete',
+    reached:
+      h.stage === 'complete'
+        ? 3
+        : h.stage === 'ready'
+          ? 2
+          : h.notes.includes('passage') && h.notes.includes('water')
+            ? 1
+            : 0,
     steps: [
       'Inspect the passage and water marks',
       'Arrange a dry crossing with open approaches',

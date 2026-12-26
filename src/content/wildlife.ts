@@ -118,7 +118,8 @@ export const CREATURE_CALLS: Readonly<
 > = {
   goat: { calls: ['Maa!'] },
   sheep: { calls: ['Baa!'] },
-  donkey: { calls: ['Hee-haw!'] },
+  // A rubbed nose gets a soft blow through it, not the bray it gives the whole field.
+  donkey: { calls: ['Hee-haw!'], answer: 'Hrrmf.' },
   hen: { calls: ['Cluck.', 'Cluck cluck.'], alarm: 'Bwark!' },
   duck: { calls: ['Quack!'] },
   dog: { calls: ['Woof!'] },
@@ -201,7 +202,7 @@ export const wildlife: Readonly<Partial<Record<ExplorationRegion, readonly Creat
       ]),
     ],
     'capernaum-lanes': [
-      ...flock('lane-hen', 'hen', { x: -8, z: -11 }, 2.4, [
+      ...flock('lane-hen', 'hen', { x: -10, z: -11 }, 2, [
         [0, 0],
         [1, 0.8],
         [-1.1, 0.4],

@@ -45,7 +45,10 @@ export function layoutDialogueReading(overlay: HTMLElement): void {
     !Number.isFinite(allowance) ||
     !Number.isFinite(line) ||
     allowance < readingMinimum ||
-    header.scrollWidth > header.clientWidth
+    // The type is moved onto whole pixels by up to half of one, which is not a line too long.
+    // Counted as one, it turned the layout away, was undone with it, and the talk changed between
+    // its two layouts on every frame.
+    header.scrollWidth > header.clientWidth + 1
   ) {
     // Keep the original single scrollport when this authored content cannot
     // retain a full question line (44px on touch) and answer beside its controls.

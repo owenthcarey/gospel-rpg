@@ -2,6 +2,16 @@ import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
 import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
 import { regions } from '../../content/regions';
+import { listed } from '../sentence';
+/** The moments still to spend at Nain, so the card never asks for one already spent. */
+function nainVisits(made: GameState['road']['chapter']['aftermath']): string {
+  const places = (['gate', 'courtyard'] as const).filter((id) => !made.includes(id));
+  if (!places.length) return 'Listen to Adina.';
+  const remember = 'Remember the ' + listed(places);
+  return made.includes('neighbor')
+    ? remember + '.'
+    : remember + (places.length > 1 ? ',' : '') + ' and listen to Adina.';
+}
 export function trailTarget(s: GameState): string {
   const t = s.road.trail;
   if (t.stage === 'interpreted') return 'farm-landmark';
@@ -17,15 +27,23 @@ export function trailHint(s: GameState): string {
       'Follow the direction in the marks. The resting place is dry.',
       'The branching marks point west, away from the exposed ridge.',
       'Take the western fork to the farm. Look for the split olive beside the shelter.',
-      'Use Find the next detail to approach the resting shelter at the roadside farm.',
+      'The path now leads to the resting shelter, beside the split olive at the roadside farm.',
     ][t.hint]!;
   if (t.stage === 'arrived')
     return 'Tamar is waiting beside the southern part of the Galilean road. Return to share your memory.';
+  if (t.evidence.length === 2)
+    return 'Both markers found. Return to Tamar and choose the way that fits both details.';
   return [
-    'Look at the road itself. Water, stones and a branching mark may help you remember.',
-    'There are two markers: one near water, another where the path turns across the terraces.',
-    'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
-    'Use Find the next detail to approach the next unrecorded marker, then return to Tamar to compare both details.',
+    t.evidence.length
+      ? `One marker found. Look along the road for the other; ${t.evidence.includes('spring') ? 'stones where the path turns' : 'water'} may lead you to it.`
+      : 'Look at the road itself. Water, stones and a branching mark may help you remember.',
+    t.evidence.length
+      ? `One marker found. The other is ${t.evidence.includes('spring') ? 'where the path turns across the terraces' : 'near water'}.`
+      : 'There are two markers: one near water, another where the path turns across the terraces.',
+    t.evidence.length
+      ? `One marker remains: ${t.evidence.includes('spring') ? 'the paired terrace stones on the eastern rise' : 'the spring west of the fork'}.`
+      : 'The spring is west of the fork. The paired terrace stones are on the eastern rise. You can inspect either first.',
+    'The path now leads to the marker you have not found yet. With both, return to Tamar to compare them.',
   ][t.hint]!;
 }
 export function roadGoal(s: GameState): StoryGoal | undefined {
@@ -37,10 +55,11 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
   if (s.campaign.roof.stage !== 'complete')
     return {
       title: 'The Road to Nain',
-      text: 'Complete your reflection in Through the Roof to continue beyond Capernaum.',
+      text: 'Complete your reflection in Through the roof to continue beyond Capernaum.',
       target: 'house-viewpoint',
       done: false,
-      steps: ['Complete Through the Roof', 'Continue to the road beyond Capernaum'],
+      steps: ['Complete Through the roof', 'Continue to the road beyond Capernaum'],
+      reached: 0,
     };
   if (s.tracking === 'trail') {
     const t = s.road.trail;
@@ -52,13 +71,14 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
           : t.stage === 'arrived'
             ? 'Return to Tamar and choose what to remember together.'
             : t.stage === 'exploring' && t.evidence.length === 2
-              ? 'Compare both observations with Tamar’s recollection. An unsupported route can be tried again.'
+              ? 'Tell Tamar which way both markers point. If a way doesn’t fit, you can try another.'
               : trailHint(s);
     return {
       title: 'A way remembered',
       text,
       target: trailTarget(s),
       done: t.stage === 'complete',
+      reached: { 'not-started': 0, exploring: 1, interpreted: 2, arrived: 2, complete: 3 }[t.stage],
       steps: [
         'Listen to Tamar’s recollection',
         'Inspect two markers in either order and interpret the route',
@@ -77,17 +97,22 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
             ? 'Begin the walk with Neri at the farm.'
             : 'Choose shade or the open terraces with Neri. Both routes reach Nain.'
           : c.stage === 'complete'
-            ? 'Your walk is remembered. Neri rests in the courtyard at Nain.'
+            ? 'Neri rests by the courtyard bench at Nain, where you arrived together.'
             : c.stage === 'arrived'
               ? 'Share a final moment with Neri beside the courtyard bench.'
               : c.region !== s.region
                 ? `Neri is waiting ${regions[c.region].where}. Return to him to continue together.`
-                : `${meeting!.description} Stop\u00a0${c.step + 1}\u00a0/\u00a0${COMPANY_PATHS[c.route!].length}. Neri waits if you go too far.`;
+                : `${meeting!.description} ${meeting!.description.startsWith('Neri ') ? 'He' : 'Neri'} waits if you go too far. Stop\u00a0${c.step + 1}\u00a0/\u00a0${COMPANY_PATHS[c.route!].length}`;
     return {
       title: 'Company on the road',
       text,
       target: c.stage === 'walking' && c.region === s.region ? 'neri-meeting' : 'neri',
       done: c.stage === 'complete',
+      // A chosen route finishes the first step before the walk begins.
+      reached:
+        c.stage === 'invited' && c.route
+          ? 1
+          : { 'not-started': 0, invited: 0, walking: 1, arrived: 2, complete: 3 }[c.stage],
       steps: [
         'Choose a route with Neri',
         'Meet at each turn and doorway together',
@@ -102,23 +127,34 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
       : c.stage === 'aftermath' && !c.aftermath.includes('neighbor')
         ? 'adina'
         : 'nain-viewpoint';
+  // At the gate, the card speaks of the place to stand and not of the road to it.
+  const there = s.region === 'nain-gate';
   const text =
     c.stage === 'not-started'
-      ? 'Later in your imagined journey · Take the road beyond Capernaum’s lanes.'
+      ? 'Some days later · Take the road beyond Capernaum’s lanes.'
       : c.stage === 'exploring'
-        ? 'Follow the Galilean road to Nain and witness Luke’s account. The farm and travelers are optional.'
+        ? there
+          ? 'Approach the place at the gate to witness Luke’s account.'
+          : 'Follow the Galilean road to Nain and witness Luke’s account. The farm and its travelers can wait.'
         : c.stage === 'witnessing'
-          ? 'Continue At the gate at your own pace.'
+          ? `${there ? 'Approach the place at the gate' : 'Return to Nain’s gate'} to resume Luke’s account.`
           : c.stage === 'aftermath'
             ? c.aftermath.length === 3
               ? 'Choose a reflection at the gate.'
-              : 'Remember the gate and courtyard, and listen to Adina.'
-            : 'At the gate complete. The road, farm and Capernaum remain open.';
+              : nainVisits(c.aftermath)
+            : 'Nain’s gate stands quiet. The road leads back past the farm to Capernaum.';
   return {
     title: 'At the gate',
     text,
     target,
     done: c.stage === 'complete',
+    reached: {
+      'not-started': 0,
+      exploring: s.road.visited['nain-gate'] ? 1 : 0,
+      witnessing: 1,
+      aftermath: 2,
+      complete: 3,
+    }[c.stage],
     steps: [
       'Follow the road to Nain',
       'Witness Luke 7:11–17',

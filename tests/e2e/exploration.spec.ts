@@ -25,7 +25,7 @@ test('the journey overview prioritizes local play and deliberately follows the c
   await expect(
     page.locator('[data-action="journal-category"][data-value="overview"]'),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.current-opportunity')).toContainText('Into the Deep');
+  await expect(page.locator('.current-opportunity')).toContainText('Into the deep');
   await expect(page.locator('.opportunity')).toHaveCount(3);
   await expect(page.locator('.journey-overview')).not.toContainText('Room under the olives');
   await readableContrast(page, '.opportunity p');
@@ -70,7 +70,7 @@ test('the journey overview prioritizes local play and deliberately follows the c
   await expect(page.locator('[data-journal-filter]')).toHaveValue('main');
   await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();
   await expect(register).toHaveCount(0);
-  await expect(page.locator('.episode-summary')).toContainText('Into the Deep');
+  await expect(page.locator('.episode-summary')).toContainText('Into the deep');
   await expect(page.locator('.episode-objectives li')).toHaveCount(9);
   await act(page, 'transcript', 'lake');
   await expect(page.locator('.transcript-beat')).toHaveCount(accounts.lake.scenes.length);
@@ -102,6 +102,10 @@ test('journal categories and story filters keep keyboard focus without taking la
     await expect(category).toHaveAttribute('aria-pressed', 'true');
     await expect(category).toBeFocused();
   }
+  for (const name of ['Journey recap', 'Replay Gospel scenes']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name, exact: true })).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   const filter = page.getByRole('combobox', { name: 'Filter journal by story' });
   await expect(filter).toBeFocused();
@@ -110,10 +114,10 @@ test('journal categories and story filters keep keyboard focus without taking la
   await expect(filter).toBeFocused();
   await filter.selectOption('all');
   await expect(filter).toBeFocused();
-  for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+Tab');
+  for (let step = 0; step < 6; step++) await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   await expect(categories.getByRole('button', { name: 'Stories', exact: true })).toBeFocused();
-  for (let step = 0; step < 4; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 6; step++) await page.keyboard.press('Tab');
   await expect(filter).toBeFocused();
   await filter.selectOption('main');
   await expect(filter).toHaveValue('main');
@@ -301,7 +305,7 @@ test('replay overview can return to the actual traveler without changing the jou
   await ready(page, s);
   await page.locator('.toolbar [data-action="journal"]').click();
   await expect(page.locator('aside.overview-notice').first()).toContainText(
-    'Replaying Through the Roof',
+    'Replaying Through the roof',
   );
   await act(page, 'scene-leave');
   await settled(page);
@@ -354,6 +358,7 @@ test('canvas dragging leaves work selected while a deliberate ground tap leaves 
 
 test('modal focus includes disclosures and the import control, while work remains nonmodal', async ({
   page,
+  isMobile,
 }) => {
   await ready(page, preparedSpring());
   await visit(page, 'channel-entry');
@@ -375,6 +380,14 @@ test('modal focus includes disclosures and the import control, while work remain
   await file.focus();
   await expect(file).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('[data-setting="quality"]')).toBeFocused();
+  await page.locator('#overlay [data-action="replay-opening"]').focus();
+  await page.keyboard.press('Tab');
+  // Without the desktop frame's Rest tab, Settings offers resting first.
+  if (isMobile) {
+    await expect(page.getByRole('button', { name: 'Rest for now', exact: true })).toBeFocused();
+    await page.keyboard.press('Tab');
+  }
   await expect(
     page.getByRole('button', { name: 'Start a new journey…', exact: true }),
   ).toBeFocused();
@@ -439,7 +452,7 @@ test('focused landing controls still require deliberate boarding and docking', a
   const { lakeStart } = await import('../helpers/lake');
   await ready(page, lakeStart());
   await visit(page, 'board-capernaum');
-  await page.getByRole('button', { name: 'Work in the world' }).click();
+  await page.getByRole('button', { name: 'See the landing' }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   await page.route('**/boat.glb', (route) => route.abort());
   await act(page, 'journey', 'board-capernaum');
@@ -453,9 +466,54 @@ test('focused landing controls still require deliberate boarding and docking', a
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilee-water');
   await expect(page.locator('.work-panel')).toHaveCount(0);
   await visit(page, 'dock-capernaum');
-  await page.getByRole('button', { name: 'Work in the world' }).click();
+  await page.getByRole('button', { name: 'See the landing' }).click();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilee-water');
   await act(page, 'journey', 'dock-capernaum');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
   expect((await exported(page)).lake.boat.mode).toBe('ashore');
+});
+
+/**
+ * A place's arrival plaque centred on the window ran over the work panel's title and its first
+ * action, everywhere but the classic frame. The plaque lasts under five seconds, which a slow
+ * renderer can miss, so one with the same markup is stood up while the panel is open.
+ */
+test('an arrival plaque stands in the world beside a work panel', async ({ page }, info) => {
+  const sizes =
+    info.project.name === 'mobile-chromium'
+      ? ([
+          [768, 1024],
+          [844, 390],
+        ] as const)
+      : ([
+          [1440, 900],
+          [900, 560],
+          [720, 700],
+        ] as const);
+  await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
+  await ready(page, preparedSpring());
+  await visit(page, 'spring-source');
+  const panel = page.locator('.work-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('.chapter-card')).toHaveCount(0, { timeout: 15_000 });
+  await page.locator('#ui').evaluate((ui) => {
+    ui.insertAdjacentHTML(
+      'beforeend',
+      '<div class="chapter-card is-in" data-stand-in><div class="chapter-card-inner"><span class="chapter-card-eyebrow">Vines and terraces</span><span class="chapter-card-title">The Galilean road</span></div></div>',
+    );
+  });
+  const plaque = page.locator('[data-stand-in] .chapter-card-inner');
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => {
+        const card = (await plaque.boundingBox())!;
+        const side = (await panel.boundingBox())!;
+        return Math.round(side.x - (card.x + card.width));
+      }, `the plaque beside the panel at ${width}×${height}`)
+      .toBeGreaterThanOrEqual(8);
+    const card = (await plaque.boundingBox())!;
+    const side = (await panel.boundingBox())!;
+    expect(Math.abs(card.x + card.width / 2 - side.x / 2), 'centred beside it').toBeLessThan(12);
+  }
 });

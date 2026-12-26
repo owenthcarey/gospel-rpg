@@ -22,8 +22,23 @@
     inset 1px 1px #9b8053,
     inset -1px -1px #291d10;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
   text-shadow: 1px 1px #1b130b;
+}
+/* Where the row has room, its tabs share it evenly, as a classic tab strip does. A tab no
+   longer takes its width from its label, so each label can be set on whole pixels without
+   moving its neighbors (see crisp.ts). */
+@media (min-width: 768px) {
+  :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
+    flex-basis: 0;
+  }
+}
+/* A window's tabs are 44px wherever a finger works them: a phone held wide is wider than the
+   699px the narrow layout below stops at, and its tabs stood at the desktop's 40px. */
+@media (max-height: 540px), (pointer: coarse) {
+  :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
+    min-height: 44px;
+  }
 }
 :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button:hover {
   color: #fff0ba;
@@ -52,26 +67,84 @@
 :root .journey-tools > .secondary-button {
   font-size: 12px;
 }
+/* Where there is width for it, the story filter stands on the buttons' own line: on a line of its
+   own it left a window held wide no room for the first story. */
+@media (min-width: 700px) {
+  :root .journal-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin: 12px 0;
+  }
+  :root .journal-controls > :is(.journey-tools, .journal-filter) {
+    margin: 0;
+  }
+}
+/* With a mouse the filter is as tall as the buttons beside it. A finger keeps its 44px. */
+@media (min-width: 700px) and (min-height: 541px) and (pointer: fine) {
+  :root .journal-controls > .journal-filter > select {
+    min-height: 35px;
+    padding-block: 6px;
+  }
+}
 
 :root .journey-overview .overview-intro {
   margin: 10px 0 15px;
 }
 :root .journey-overview .overview-intro h3 {
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
   margin: 5px 0;
 }
 :root .journey-overview .overview-intro p:not(.eyebrow) {
   font-size: 12px;
   margin: 0;
 }
-/* A notice in the overview, the map and journal directories' opening note and their entries read at
-   the body size of the overview's cards; the larger reading size is for conversation. */
+/* A notice in the overview, the map and journal directories' opening note and their entries, and
+   the plain guidance that opens the controls, replay, new-journey and waiting windows, read at the
+   body size of the overview's cards; the larger reading size is for conversation. */
 :root .journey-overview .overview-notice,
 :root .journey-overview .overview-notice p,
+:root .journey-overview .opportunity-list > p,
 :root .panel-body p.directory-lead,
+:root .panel-body p.guide-lead,
 :root .directory-entry-copy > p {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
+}
+/* A window's own plain paragraphs, and those of the way home and Ruth's pouch, read at the body
+   size unless a rule of their own says otherwise: without one they fell to the page's 16px,
+   between two of the pixel face's whole sizes. Others take their container's size. */
+:where(.panel-body) > p:where(:not([class])),
+:where(.panel-body :is(.home-summary, .home-encounter, .thread-evidence, .route-interpretation))
+  p:where(:not([class])) {
+  font-size: 12px;
+}
+:where(:root[data-text-size='large'] .panel-body) > p:where(:not([class])),
+:where(:root[data-text-size='large'] .panel-body)
+  :where(.home-summary, .home-encounter, .thread-evidence, .route-interpretation)
+  p:where(:not([class])) {
+  font-size: 18px;
+}
+/* The road's and the lake's clues, as the journal reviews them, set no size of their own and
+   took the page's 16px, which the pixel face blurs: they read in the cards' body print too, as
+   does the step of the story they belong to. So do a companion's road, what the replays and an
+   empty list of stories say of themselves, and why a piece of work cannot be done yet. */
+:root .campaign-stories > article > p,
+:root .galilee-work .action-blocker,
+:root .company-overview > p,
+:root .company-route li,
+:root .company-route li span,
+:root .journey-companion > p,
+:root .replay-library section > p,
+:root .story-register > .connection-empty,
+:root .panel-body > .source-link,
+:root .road-evidence p,
+:root .crossing-evidence p,
+:root .crossing-hints summary {
+  font-size: 12px;
+  line-height: 1.5;
 }
 :root .journey-overview > section > h3 {
   margin: 17px 0 9px;
@@ -117,7 +190,7 @@
 :root .opportunity .quest-row-heading h3 {
   margin: 4px 0 0;
   color: var(--text-ink);
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
 }
 :root .current-opportunity .quest-row-heading h3 {
   font-size: 18px;
@@ -125,7 +198,7 @@
 :root .opportunity .quest-row-heading .eyebrow {
   margin: 0;
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
   color: var(--text-ink);
 }
 :root .quest-state {
@@ -136,7 +209,7 @@
   color: #ffb69b;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3334;
   white-space: nowrap;
 }
 :root [data-story-status='in-progress'] .quest-state {
@@ -146,17 +219,17 @@
   margin: 0;
   color: var(--text-ink);
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 :root .opportunity .quest-row-description .opportunity-place {
   margin-top: 6px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 :root .opportunity .opportunity-place .icon {
-  width: 14px;
-  height: 14px;
-  flex-basis: 14px;
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
 }
 :root .opportunity .story-actions {
   display: flex;
@@ -203,12 +276,12 @@
   margin: 0 0 5px;
   color: #f0d79a;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .story-register h3 {
   margin: 0;
   color: #cbbfa4;
-  font: 700 18px/1.35 var(--font-sans);
+  font: 700 18px/1.3334 var(--font-sans);
 }
 :root .story-register .status-pill {
   display: inline-flex;
@@ -220,7 +293,7 @@
   border: 1px solid #8d7049;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3334;
   letter-spacing: 0.03em;
   box-shadow: none;
 }
@@ -249,6 +322,27 @@
   margin: 0;
   font-size: 12px;
 }
+/* Wide enough for one line per story, the register keeps its badges and buttons in shared
+   columns, as a quest list does, rather than letting each row's labels set its own edges. */
+@media (min-width: 700px) {
+  :root .story-register {
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  }
+  :root .story-register > * {
+    grid-column: 1 / -1;
+  }
+  :root .story-register > article {
+    grid-template-columns: subgrid;
+    column-gap: 10px;
+  }
+  :root .story-register > article > .story-actions {
+    display: contents;
+  }
+  :root .story-register .status-pill {
+    justify-content: center;
+    margin-right: 4px;
+  }
+}
 :root .dialogue-choices {
   gap: 0;
   padding: 3px;
@@ -267,8 +361,9 @@
   border-bottom: 1px solid #a58a5e;
   border-radius: 0;
   box-shadow: none;
-  font-size: 12px;
-  font-weight: 700;
+  /* The answers are read at the speech's own size, not as small print beneath it. */
+  font-size: 18px;
+  font-weight: 400;
   text-shadow: none;
 }
 :root .dialogue-choices button:last-child {
@@ -297,7 +392,61 @@
   background: transparent;
   border: 0;
   box-shadow: none;
-  font-size: 12px;
+  font-size: inherit;
+}
+/* A neighbour's answers sit in the same list as the story's own; on the desktop layout the
+   classic interface restyles both as one band. */
+:root .conversation-context .context-actions {
+  display: grid;
+  gap: 0;
+  padding: 3px;
+  border: 2px solid #8a6d44;
+  background: var(--stone-grain), #c5ae82;
+  box-shadow: var(--bevel-sunken);
+}
+:root .conversation-context .context-actions:empty {
+  display: none;
+}
+:root .conversation-context .context-actions button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: #102e56;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #a58a5e;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: left;
+  text-shadow: none;
+}
+:root .conversation-context .context-actions button:last-child {
+  border-bottom: 0;
+}
+/* A lone answer is the prompt that continues, and it stands centred, as it does in the frame. */
+:root .conversation-context .context-actions:not(:has(> :nth-child(2))) button {
+  justify-content: center;
+  text-align: center;
+}
+/* An answer, and a story's buttons in the journal, are 44px wherever a finger works them. The
+   42px above undid the windows' own rule, and each narrow-screen rule that put it back stopped
+   at 699px of width, short of a tablet or a phone held wide. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .conversation-context .context-actions button,
+  :root .dialogue-choices button,
+  :root .conversation-overlay .dialogue-choices button,
+  :root .opportunity .story-actions .secondary-button,
+  :root .story-register .story-actions .secondary-button {
+    min-height: 44px;
+  }
+}
+:root .conversation-context .context-actions button:hover,
+:root .conversation-context .context-actions button:focus-visible {
+  color: #0c2a51;
+  background: #dfcba3;
 }
 :root .dialogue-choices button .icon {
   color: inherit;
@@ -307,13 +456,48 @@
 :root .dialogue-choices button:focus-visible .icon {
   transform: none;
 }
+/* The guide to the controls is read as well as its opening lines are. */
+:root[data-text-size='large'] .controls-list > div,
+:root[data-text-size='large'] .controls-list ~ .content-note {
+  font-size: 18px;
+}
+:root[data-text-size='large'] .controls-list dt {
+  flex: none;
+  max-width: 45%;
+}
+@media (max-width: 519px) {
+  /* Two columns of it on a phone break every few words: each control stands over what it does. */
+  :root[data-text-size='large'] .controls-list > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+  :root[data-text-size='large'] .controls-list dt {
+    max-width: none;
+  }
+  :root[data-text-size='large'] .controls-list dd {
+    text-align: left;
+  }
+}
 :root[data-text-size='large'] .opportunity .quest-row-heading h3,
 :root[data-text-size='large'] .opportunity .quest-row-description p,
 :root[data-text-size='large'] .journey-overview .overview-intro p:not(.eyebrow),
 :root[data-text-size='large'] .journey-overview .overview-notice,
 :root[data-text-size='large'] .journey-overview .overview-notice p,
+:root[data-text-size='large'] .journey-overview .opportunity-list > p,
 :root[data-text-size='large'] .panel-body p.directory-lead,
+:root[data-text-size='large'] .panel-body p.guide-lead,
+:root[data-text-size='large'] .galilee-work .action-blocker,
+:root[data-text-size='large'] .company-overview > p,
+:root[data-text-size='large'] .company-route li,
+:root[data-text-size='large'] .company-route li span,
+:root[data-text-size='large'] .journey-companion > p,
+:root[data-text-size='large'] .replay-library section > p:not(.eyebrow),
+:root[data-text-size='large'] .story-register > .connection-empty,
+:root[data-text-size='large'] .road-evidence p,
+:root[data-text-size='large'] .crossing-evidence p,
+:root[data-text-size='large'] .crossing-hints summary,
 :root[data-text-size='large'] .directory-entry-copy > p,
+:root[data-text-size='large'] .panel-body p.content-note,
 :root[data-text-size='large'] .soundtrack-note p,
 :root[data-text-size='large'] .soundtrack-note small,
 :root[data-text-size='large'] .story-register h3 {
@@ -337,7 +521,7 @@
   :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {
     min-height: 44px;
     padding: 8px;
-    font-size: 14px;
+    font-size: 12px;
     white-space: normal;
   }
   :root .journey-overview .opportunity {
@@ -350,6 +534,7 @@
   }
   :root .opportunity .quest-row-heading h3 {
     font-size: 16px;
+    line-height: 22px;
   }
   :root .opportunity .story-actions {
     width: 100%;
@@ -366,6 +551,7 @@
   }
   :root .story-register h3 {
     font-size: 16px;
+    line-height: 22px;
   }
   :root .story-register .story-actions {
     grid-column: 1 / -1;
@@ -378,13 +564,24 @@
   :root .dialogue-choices button,
   :root .conversation-overlay .dialogue-choices button {
     min-height: 44px;
-    font-size: 15px;
+    /* A story's answers are read at its speech's size, as a neighbour's are. */
+    font-size: 18px;
     padding: 8px;
   }
 }
 @media (max-width: 519px) {
   :root .journal-categories > .secondary-button {
     flex: 1 1 calc(33.333% - 4px);
+    min-width: 0;
+  }
+  /* Five tabs sit two over three, so "Your journey" has a half-width tab and stays on one
+     line beside its neighbors instead of wrapping in a third. */
+  :root .journal-categories > .secondary-button:nth-child(-n + 2) {
+    flex-basis: calc(50% - 4px);
+  }
+  /* The four story statuses pair off two by two rather than leaving Completed alone. */
+  :root .story-status-tabs > .secondary-button {
+    flex: 1 1 calc(50% - 4px);
     min-width: 0;
   }
 }
@@ -413,6 +610,10 @@
   .conversation-overlay .dialogue-compact-reading .conversation-motion {
     flex-shrink: 0;
   }
+  /* This header keeps to one row, so the motion button never leaves the corner to the cross. */
+  .conversation-overlay .dialogue-compact-reading .dialogue-main header .icon-button {
+    order: 1;
+  }
   :root .conversation-overlay .dialogue-compact-reading .dialogue-text {
     max-height: var(--dialogue-question-height, none);
     margin: 4px 0;
@@ -422,24 +623,17 @@
     scrollbar-width: thin;
     scrollbar-color: #584027 #a99066;
     background-image:
-      linear-gradient(var(--parch-100) 30%, transparent),
-      linear-gradient(transparent, var(--parch-100) 70%),
       radial-gradient(farthest-side at 50% 0, #493a2775, transparent),
       radial-gradient(farthest-side at 50% 100%, #493a2775, transparent), var(--paper-grain);
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    background-repeat: no-repeat, no-repeat, repeat;
     background-position:
-      top,
-      bottom,
       top,
       bottom,
       top left;
     background-size:
-      100% 24px,
-      100% 24px,
-      100% 9px,
-      100% 9px,
+      100% calc(9px * var(--shade-above, 0)),
+      100% calc(9px * var(--shade-below, 0)),
       auto;
-    background-attachment: local, local, scroll, scroll, scroll;
   }
   :root .conversation-overlay .dialogue-compact-reading .dialogue-text:focus-visible {
     outline: 2px solid #102e56;
@@ -463,8 +657,12 @@
   }
 }
 
-/* Native focus keeps complete answers clear of the short reading frame. */
+/* Native focus keeps complete answers clear of the short reading frame, and the buttons beside the
+   speaker's name with the ring about them. */
 @media (max-height: 420px) {
+  :root .conversation-overlay .dialogue-box:not(.dialogue-compact-reading) {
+    scroll-padding-block: 6px;
+  }
   :root .conversation-overlay .dialogue-choices button {
     scroll-margin-block: 2px;
   }
@@ -473,7 +671,8 @@
 /* Way Pixel draws crisply only at 12, 18, 24, 30 and 36px. These lines sat between them: the
    tray's subtitle at 10px, a scene's description at 16 and its save note at 13, the journal's
    story filter and its Elsewhere heading at 16, and a memory's source tag at 13.5. Each takes
-   the nearest size its neighbours use. */
+   the nearest size its neighbours use. A phone draws each CSS pixel as two or three of its own,
+   so there the face is crisp at multiples of 6px or of 4, and its smallest lines take 12px. */
 :root .nearby-choices small,
 :root .scene-observation p,
 :root .scene-save-note,
@@ -483,4 +682,34 @@
 }
 :root .elsewhere-stories summary {
   font-size: 18px;
+}
+/* The fold's name sits in the middle of its tap height rather than at its top, so a closed fold
+   leaves no blank band before the footnote below it. */
+:root .journey-overview .elsewhere-stories summary {
+  box-sizing: border-box;
+  padding-block: 8px;
+}
+:root .journey-overview .elsewhere-stories:not([open]) {
+  margin-bottom: 18px;
+}
+/* A phone's 16 and 20px are whole at three screen pixels a point. A narrow window on a desktop, or
+   a phone of two, draws the face whole at 18 instead. The larger reading size keeps its own. */
+@media (max-width: 699px) and (max-resolution: 2dppx) {
+  :root .quest-card h1,
+  :root .quest-card:not(.objective-expanded) h1,
+  :root .current-objective,
+  :root .panel-header h2,
+  :root .conversation-context .panel-header h2,
+  :root .scene-heading h1,
+  :root .opportunity .quest-row-heading h3,
+  :root .story-register h3,
+  :root .journey-destination h3 {
+    font-size: 18px;
+  }
+}
+@media (min-width: 700px) {
+  :root .remembered-detail,
+  :root .held-notice {
+    font-size: 18px;
+  }
 }

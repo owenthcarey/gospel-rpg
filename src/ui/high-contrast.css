@@ -1,0 +1,122 @@
+/* A forced palette (Windows High Contrast, and the like) repaints every fill and letter in the
+   reader's own few colours and drops every shadow. Whatever the frame tells by a darker fill,
+   a glow or a tint alone is lost there, so each such thing is told again in the system's own
+   colours, which the palette leaves as they are. */
+@media (forced-colors: active) {
+  /* Grain, bevel shading and the soft shades at a scrolling edge are pictures, which a forced
+     palette keeps: over its plain canvas they are only smudges behind the words. */
+  :root:root {
+    --stone-grain: none;
+  }
+  :root:root .primary-button,
+  :root:root #ui .quest-card,
+  :root:root #ui .traveler-card,
+  :root:root #ui .panel-header::after {
+    background-image: none !important;
+  }
+
+  /* The one chosen among its fellows: a journal or map heading, a chat filter, a satchel slot,
+     motion held still. */
+  :root:root #ui .secondary-button[aria-pressed='true'],
+  :root:root #ui .chat-filter[aria-pressed='true'],
+  :root:root #ui .satchel-slot-button[aria-pressed='true'],
+  :root:root #ui .scene-pause[aria-pressed='true'],
+  :root:root #ui .conversation-motion[aria-pressed='true'],
+  :root:root #ui [role='tab'][aria-selected='true'] {
+    /* The palette lays a plain plate behind every word it colours, which would hide these: the
+       chosen one is taken out of its hands and given its two selection colours outright. */
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    box-shadow: none;
+    color: HighlightText;
+    text-shadow: none;
+  }
+  /* A drawn icon keeps its own gold, all but lost on a white canvas. It is inked as the words
+     it stands beside are, in a chosen button too. */
+  :root:root #ui svg.icon {
+    color: inherit !important;
+  }
+
+  /* Choose Option's title stood on black and its lit entry turned yellow. */
+  :root:root .world-option-title {
+    border-bottom: 1px solid CanvasText;
+  }
+  /* It, and an answer's darker band in a conversation, are told by the selection colours. The
+     one that is lit is under a mouse that leads, or else holds the keyboard. */
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions).pointer-opened
+    button:not(:disabled):hover,
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions):not(.pointer-opened)
+    button:focus-visible {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    text-shadow: none !important;
+  }
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions).pointer-opened
+    button:not(:disabled):hover
+    :is(.world-option-name, .choice-index),
+  :root:root
+    :is(.world-option-menu, .dialogue-choices, .context-actions):not(.pointer-opened)
+    button:focus-visible
+    :is(.world-option-name, .choice-index),
+  :root:root .context-actions.pointer-opened button:not(:disabled):hover::before,
+  :root:root .context-actions:not(.pointer-opened) button:focus-visible::before {
+    color: inherit !important;
+  }
+
+  /* The side tab whose window is open keeps its picture and is ringed instead. */
+  :root:root #ui .toolbar button[aria-expanded='true'] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  /* The plate laid behind words set tight in a small frame covers its upper and lower edges, as
+     on "More below", a ticked box and the names in the world. These are given the same colours
+     outright, without the plate. */
+  :root:root
+    #ui
+    :is(.scene-more, .reading-more, .list-more, .tray-more, .action-scroll-cue, .route-scroll-cue),
+  :root:root .setting-row input[type='checkbox'],
+  :root:root #world-labels .world-label .label-name {
+    forced-color-adjust: none;
+    border-color: CanvasText !important;
+    background: Canvas !important;
+    box-shadow: none !important;
+    color: CanvasText !important;
+    text-shadow: none !important;
+  }
+  :root:root .setting-row input[type='checkbox']::before {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  /* A map's key and its destinations' markers are told by their colours, which the map beside
+     them keeps. */
+  :root:root #ui :is(.map-legend, .journey-map-legend, .map-destinations) i {
+    forced-color-adjust: none;
+  }
+
+  /* A volume's groove was a dark fill with a bevel; drawn as a line it shows the knob's run. */
+  :root:root .setting-row input[type='range']::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+  }
+  :root:root .setting-row input[type='range']::-moz-range-track {
+    border: 1px solid CanvasText;
+  }
+
+  /* A phone's story card joins its button to the words above with no top edge, which a fill
+     made good. As an outline alone it needs all four sides. */
+  :root:root #ui .quest-card .secondary-button {
+    border-top: 1px solid ButtonBorder;
+  }
+
+  /* A tune not yet heard was red beside the green ones: here it takes the palette's own colour
+     for what cannot be used yet. */
+  :root:root #ui .music-list .music-locked {
+    color: GrayText;
+  }
+}

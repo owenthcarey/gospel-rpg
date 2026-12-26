@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { newGame } from '../../src/game/types';
-import { importState, ready } from '../helpers/connection-browser';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
 
 interface NoticeFrame {
   noticeVisible: boolean;
@@ -266,4 +268,132 @@ test('temporary import notices clear world names and release their space when th
       delete node.noticeFrames;
     });
   }
+});
+
+/**
+ * A landmark the boat stops beside, the reed bank, had its name over the water where the boat
+ * stops, five metres short of the reeds. Its name now stands over the reeds: pointing just
+ * under the name finds them, where it used to find open water to steer to.
+ */
+test('a landmark reached by boat carries its name over itself', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  const save = readFileSync('tests/fixtures/saves/v9-crossing-evidence.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const name = page.locator('.world-label', { hasText: /^Reed bank$/ });
+  await expect(name).toBeVisible();
+  const box = (await name.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height + 25);
+  await expect(page.locator('.world-action-hint')).toBeVisible();
+  await expect(page.locator('.world-action-hint')).toContainText('Study Reed bank');
+});
+
+/** "Room on the road" is where Leah stands, and its name was written across her. */
+test('a place is named beside the neighbor who stands there', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone keeps its names where they stand');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v10-return-visits.json', 'utf8'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, parseSave(saved).state);
+  await dismiss(page);
+  await settled(page);
+  const place = page.locator('.world-label', { hasText: 'Room on the road' });
+  const leah = page.locator('.world-label', { hasText: 'Leah' });
+  await expect(place).toBeVisible();
+  await expect(leah).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [name, over] = [(await place.boundingBox())!, (await leah.boundingBox())!];
+      // Her name stands over her head, and her figure in the 60px beneath it.
+      const middle = over.x + over.width / 2;
+      const top = over.y + over.height + 6;
+      return (
+        name.x < middle && name.x + name.width > middle && name.y < top + 54 && name.y > top - 16
+      );
+    })
+    .toBe(false);
+});
+
+/** Stepping up off the traveler, "Tamar" came to rest over the traveler's head, as if theirs. */
+test('a name is set at its own person’s feet, not over the traveler behind them', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone keeps its names where they stand');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8'));
+  const state = parseSave(saved).state;
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await ready(page, { ...state, position: { ...state.position, x: -2.2, z: -5.8 } });
+  await dismiss(page);
+  await settled(page);
+  const tamar = page.locator('.world-label', { hasText: 'Tamar' });
+  await expect(tamar).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [x, , feet] = (
+        await page.evaluate(
+          () => document.querySelector<HTMLElement>('[data-traveler]')!.dataset.traveler!,
+        )
+      )
+        .split(' ')
+        .map(Number);
+      const name = (await tamar.boundingBox())!;
+      return {
+        overlapping: name.x < x! && name.x + name.width > x!,
+        beneath: name.y > feet!,
+      };
+    })
+    .toEqual({ overlapping: true, beneath: true });
+});
+
+/**
+ * A pointer left where it chose a walk had names pass beneath it, each counted as pointed at,
+ * and so placed first and out from under it. It then lost its place and stepped back, and so on:
+ * the names about it changed places every other frame for a second at a time.
+ */
+test('names passing under a resting pointer do not leap to and fro', async ({ page }) => {
+  const saved = 'tests/fixtures/saves/v11-lane-amphora-crossing-high.json';
+  await ready(page, parseSave(JSON.parse(readFileSync(saved, 'utf8'))).state);
+  await dismiss(page);
+  await settled(page);
+  await page.evaluate(() => {
+    const names = new Map<
+      Element,
+      { x: number; y: number; way: number; at: number; run: number }
+    >();
+    const watch = (at: number) => {
+      for (const name of document.querySelectorAll<HTMLElement>('.world-label')) {
+        const { left, y, width } = name.getBoundingClientRect();
+        const x = left + width / 2;
+        const last = names.get(name);
+        if (!width) {
+          names.delete(name);
+          continue;
+        }
+        // Up or down where it stands: a name the camera sweeps across the page goes sideways too.
+        const hop = last && Math.abs(y - last.y) > 12 && Math.abs(x - last.x) < 6;
+        const way = hop ? Math.sign(y - last.y) : 0;
+        if (!way) names.set(name, { ...(last ?? { way: 0, at: 0, run: 0 }), x, y });
+        else {
+          // How many times running it has turned back, within a quarter second each.
+          const turned = way === -last!.way ? 1 : 0;
+          const run = at - last!.at < 250 ? last!.run + turned : 0;
+          names.set(name, { x, y, way, at, run });
+          const most = Number(document.body.dataset.leaps ?? 0);
+          if (run > most) document.body.dataset.leaps = String(run);
+        }
+      }
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
+  for (const id of ['ruth', 'amos']) {
+    await page.locator('.toolbar [data-action="map"]').click();
+    await page.locator(`.map-destinations [data-value="${id}"]`).click();
+    await expect(page.locator('.conversation-context')).toBeVisible({ timeout: 40_000 });
+    // Closed by key, so the pointer still rests where it chose the walk.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.conversation-context')).toHaveCount(0);
+  }
+  expect(Number(await page.evaluate(() => document.body.dataset.leaps ?? 0))).toBeLessThan(4);
 });

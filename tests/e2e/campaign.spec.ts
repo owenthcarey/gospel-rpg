@@ -6,6 +6,7 @@ import { SCENE_IDS } from '../../src/game/episode/types';
 import { ROOF_SCENES } from '../../src/game/campaign/types';
 import { makeSave } from '../../src/persistence/schema';
 import { action, district } from '../helpers/campaign';
+import { passage } from '../helpers/connection-browser';
 import { requiredRegionAssets } from '../../src/content/render-contract';
 
 async function ready(page: Page, buffer?: Buffer): Promise<void> {
@@ -35,12 +36,7 @@ async function doAction(page: Page, id: string): Promise<void> {
   await page.locator('[data-action="campaign-action"][data-value="' + id + '"]').click();
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
-async function door(page: Page, id: string, region: string): Promise<void> {
-  await visit(page, id);
-  await page.locator('[data-action="journey"][data-value="' + id + '"]').click();
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
-  await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
-}
+const door = passage;
 async function exported(page: Page): Promise<ReturnType<typeof makeSave>> {
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const download = page.waitForEvent('download');
@@ -60,7 +56,7 @@ test('a v4 traveler walks into Chapter II, resumes every scene and completes the
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await ready(page);
-  await expect(page.locator('#quest-card')).toContainText('Through the Roof');
+  await expect(page.locator('#quest-card')).toContainText('Through the roof');
   await door(page, 'to-lanes', 'capernaum-lanes');
   await page.screenshot({ path: info.outputPath('district.png') });
   await door(page, 'to-house', 'gathering-house');

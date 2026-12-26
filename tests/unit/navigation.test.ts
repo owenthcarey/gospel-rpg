@@ -36,6 +36,19 @@ it('approaches an obstacle from a reachable side', () => {
   expect(path.at(-1)!.x).toBeLessThan(0);
   expect(approachPath(grid, { x: -5, z: 0 }, { x: 100, z: 100 })).toEqual([]);
 });
+it('stands beside low stonework rather than in it, unless there is nowhere else', () => {
+  const grid = new WalkGrid();
+  const from = { x: -5, z: 0 },
+    target = { x: 0, z: 0 };
+  // Everything west of the target is a walkable channel: the nearest place is in it.
+  const channel = (p: { x: number; z: number }) => p.x < 1;
+  expect(channel(approachPath(grid, from, target).at(-1)!)).toBe(true);
+  const beside = approachPath(grid, from, target, undefined, channel).at(-1)!;
+  expect(channel(beside)).toBe(false);
+  expect(distance(beside, target)).toBeLessThan(2.25);
+  // With nothing else in reach, the channel is still a place to stand.
+  expect(approachPath(grid, from, target, undefined, () => true).length).toBeGreaterThan(0);
+});
 
 describe('RFC-011 smoothed routes', () => {
   it('pulls open routes straight, keeps the destination and never crosses blocked cells', () => {

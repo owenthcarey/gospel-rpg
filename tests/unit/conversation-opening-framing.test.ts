@@ -139,8 +139,8 @@ function wholeBodies(f: Fixture, bounds: Rect) {
   // Unit oracle ONLY, after the real tick/render. This helper force-prepares skin
   // and cannot serve as native cached-submission evidence or a pre-tick cache primer.
   for (const [actor, asset, expectedCount] of [
-    [f.speaker, 'miriam', 3236],
-    [f.listener, 'traveler', 2980],
+    [f.speaker, 'miriam', 3176],
+    [f.listener, 'traveler', 3040],
   ] as const) {
     const meshes = actor.model.root.getChildMeshes().filter((mesh) => mesh.getTotalVertices());
     expect(meshes.length).toBeGreaterThan(0);
@@ -240,6 +240,41 @@ it('fits a changed live panel immediately and keeps ordinary easing on subsequen
       Vector3.Distance(from, desired.target),
     );
     wholeBodies(f, changed);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('glides when the panel grows under a shot already being watched, and cuts for a new view size', () => {
+  const f = fixture(),
+    short = { ...panel, top: 268 },
+    noticed = { ...panel, top: 240 };
+  try {
+    f.view.select('miriam', f.speaker, f.listener, short);
+    for (let i = 0; i < 90; i++) render(f, 1 / 60);
+    const from = f.camera.target.clone();
+    // A notice takes its row in the dialogue, and the panel's top edge moves for it.
+    f.view.select('miriam', f.speaker, f.listener, noticed);
+    const steps: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      const last = f.camera.target.clone();
+      render(f, 1 / 60);
+      steps.push(Vector3.Distance(f.camera.target, last));
+    }
+    const whole = Vector3.Distance(f.camera.target, from);
+    expect(whole).toBeGreaterThan(0.01);
+    expect(Math.max(...steps)).toBeLessThan(whole * 0.2);
+    expect(steps.at(-1)).toBeLessThan(whole * 0.001);
+    wholeBodies(f, noticed);
+
+    // Turned to its side, the page is a new picture, fitted at once.
+    const size = { width: f.canvas.clientWidth, height: f.canvas.clientHeight };
+    Object.defineProperty(f.canvas, 'clientHeight', { value: size.height + 40, writable: true });
+    f.view.select('miriam', f.speaker, f.listener, short);
+    render(f, 1 / 60);
+    const fitted = f.camera.target.clone();
+    render(f, 1 / 60);
+    expect(Vector3.Distance(f.camera.target, fitted)).toBeLessThan(whole * 0.001);
   } finally {
     f.dispose();
   }
@@ -391,6 +426,9 @@ function returningDialogue(reduced = false) {
   f.camera.upperRadiusLimit = houseLayout.camera.max;
   f.camera.target.setAll(0);
   const world = Object.assign(Object.create(World.prototype), {
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     engine,
     scene,
     camera: f.camera,
@@ -421,7 +459,7 @@ function returningDialogue(reduced = false) {
     pendingRotation: 0,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
     // The camera fixture has no playerModel, as in camera-keyboard.test.ts;
     // unrelated traveler support is not part of this camera regression.
   }) as World;

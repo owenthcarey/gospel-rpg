@@ -16,27 +16,27 @@ export const lakeEvidence = {
 export const interpretations = {
   exposed: {
     label: 'The reed landing on the open shore',
-    text: 'The reeds match, but this landing faces the open water. Joel remembers shelter behind a headland. Keep your evidence and compare again.',
+    text: 'The reeds match, but this landing faces the open water. Joel remembers shelter behind a headland. What you saw still holds; think again.',
   },
   island: {
     label: 'The split rock itself',
-    text: 'The rock marks the turn, but has no landing. Look beyond the gap toward the headland. Nothing has been lost.',
+    text: 'The rock marks the turn, but has no landing. Look beyond the gap toward the headland.',
   },
   sheltered: {
     label: 'The cove behind the northeastern headland',
-    text: 'Both observations agree. Pass around the headland, dock at the sheltered cove and inspect its inward-facing landing.',
+    text: 'The reeds and the rock agree. Pass around the headland, dock at the sheltered cove and see its inward-facing landing.',
   },
 } as const;
 export const crossingHints = [
-  'Joel remembers an inward-facing landing. Observe the reeds and the split rock from the water.',
+  'Joel remembers an inward-facing landing. Look at the reeds and the split rock from the water.',
   'The reeds mark the exposed eastern bank; the split rock is on the low island. The map can guide your boat to either.',
-  'The correct landing lies beyond the headland, northeast of the split rock. Compare both observations in the journal.',
-  'Study The reed bank and The split rock on the lake map. Choose “The cove behind the northeastern headland,” navigate to The sheltered cove, dock, and inspect The inward landing. Return to Joel afterward.',
+  'The landing lies beyond the headland, northeast of the split rock. What you saw of both is in the journal.',
+  'Study the reed bank and the split rock on the lake map. Choose “The cove behind the northeastern headland,” row to the sheltered cove, dock and see the inward landing. Return to Joel afterward.',
 ] as const;
 export const stormReflections = {
   stillness: {
     title: 'Room for stillness',
-    text: 'I remember the great calm in Mark’s account. At this imagined shore, I chose to leave a little space for stillness.',
+    text: 'I remember the great calm in Mark’s account. At the cove, I chose to leave a little space for stillness.',
   },
   trust: {
     title: 'A question carried onward',
@@ -44,7 +44,7 @@ export const stormReflections = {
   },
   wonder: {
     title: 'Wonder on the water',
-    text: 'I remember the disciples’ question: who then is this? The full account remains in my journal as I continue.',
+    text: 'I remember the disciples’ question: who then is this? I can read the whole account again whenever I wish.',
   },
 } as const;
 const original = (title: string, text: string): JournalEntry => ({
@@ -55,7 +55,7 @@ const original = (title: string, text: string): JournalEntry => ({
 export const lakeJournal: Record<string, JournalEntry> = {
   'storm-invitation': original(
     'Across the lake',
-    'An ordinary boat opens a new part of the imagined journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. The navigation adventure is optional.',
+    'An ordinary boat opens a new part of the journey. At the sheltered cove, a narrated viewpoint follows Mark 4:35–41. Joel’s way by the landmarks can wait for another day.',
   ),
   ...Object.fromEntries(
     stormBeats.map((b) => [
@@ -69,7 +69,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-after-landing': original(
     'The landing after the account',
-    'The ordinary boat is still at its berth. Its small journey belongs to my imagined travels; the Gospel account remains whole in the transcript.',
+    'The ordinary boat is still at its berth, rocking a little where I left it.',
   ),
   'storm-after-lookout': original(
     'A quiet view',
@@ -77,7 +77,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-after-neighbor': original(
     'A neighbor at the cove',
-    'Dalia welcomed me back. Her ordinary hospitality belongs to this imagined shore.',
+    'Dalia welcomed me back, with room beside the shelter if I wished to rest.',
   ),
   ...Object.fromEntries(
     Object.entries(stormReflections).map(([id, entry]) => [
@@ -87,7 +87,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'storm-complete': original(
     'Peace, be still',
-    'I followed Mark’s account, returned to the cove and chose a memory. The four Gospel transcripts and all earlier places remain available.',
+    'I followed Mark’s account, returned to the cove and chose a memory. The lake lies calm now, and the boat waits to carry me back across.',
   ),
   'crossing-invitation': original('A sheltered way', joelRecollection),
   ...Object.fromEntries(
@@ -111,7 +111,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'crossing-complete': original(
     'A sheltered way remembered',
-    'The two landings remain open. I can return by boat whenever I wish.',
+    'I can cross back to either landing by boat whenever I wish.',
   ),
   'lake-note-reed-shore': original(
     'Reeds beside open water',

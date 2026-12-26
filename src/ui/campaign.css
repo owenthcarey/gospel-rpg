@@ -4,6 +4,10 @@
   gap: 12px;
   margin: 20px 0;
 }
+/* A journal filtered to one story shows its card across the row, not in a third of it. */
+.campaign-stories article:only-child {
+  grid-column: 1 / -1;
+}
 .campaign-stories article {
   border: 1px solid var(--line-strong);
   padding: 18px;
@@ -15,7 +19,12 @@
   margin: 10px 0;
 }
 .campaign-stories p {
-  line-height: 1.6;
+  line-height: 1.5;
+}
+/* A box of its own, so the words under it keep their distance from its edge. */
+.campaign-stories .status-pill,
+.home-summary .status-pill {
+  display: inline-block;
 }
 .campaign-stories .status-pill + p {
   margin-top: 8px;
@@ -33,7 +42,7 @@
 .context-note {
   border-top: 1px solid var(--line);
   padding-top: 16px;
-  line-height: 1.7;
+  line-height: 1.5;
   color: var(--fg-2);
 }
 .held-notice {
@@ -57,7 +66,7 @@
 }
 .scene-description {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 12px;
 }
 .scene-description summary {
@@ -65,34 +74,45 @@
   padding: 8px 0;
 }
 .transcript-beat {
-  line-height: 1.7;
+  line-height: 1.5;
 }
 .transcript-beat blockquote {
   margin: 18px 0;
   padding-left: 18px;
   border-left: 2px solid var(--gold-500);
   font-family: var(--font-serif);
-  font-size: 1.1em;
+  font-size: 18px;
   color: #283823;
 }
 [data-text-size='large'] .panel-body,
 [data-text-size='large'] .dialogue-text,
 [data-text-size='large'] .scene-narration {
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scene-scripture {
   font-size: 24px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scene-controls {
   max-height: 78dvh;
   overflow-y: auto;
 }
+/* Beside the scene, larger words have at least the height the ordinary ones do. */
+@media (min-width: 901px) {
+  [data-text-size='large'] .scene-controls {
+    max-height: max(78dvh, calc(100dvh - 125px));
+  }
+}
 @media (max-width: 700px) {
   .campaign-stories {
     grid-template-columns: 1fr;
   }
+  .context-actions button {
+    min-height: 48px;
+  }
+}
+@media (max-width: 640px) {
   .scene-secondary {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -102,29 +122,30 @@
     font-size: 12px;
     white-space: normal;
   }
-  .context-actions button {
-    min-height: 48px;
-  }
 }
 [data-text-size='large'] .panel-body .panel-lead,
 [data-text-size='large'] .scene-caption > .scene-narration,
 [data-text-size='large'] .dialogue-text {
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.5;
 }
 [data-text-size='large'] .scripture-caption > .scene-scripture {
   font-size: 24px;
-  line-height: 1.6;
+  line-height: 1.5;
+}
+/* The story's own button keeps a space from the line above it, as the card's lines do. Open, the
+   steps above it bring their own. */
+:root .quest-card:not(.objective-expanded) > .secondary-button {
+  margin-top: 6px;
 }
 @media (max-width: 640px) {
   .quest-card > .secondary-button {
     min-height: 36px;
     padding: 6px 10px;
-    margin-top: 6px;
     font-size: 12px;
   }
   [data-text-size='large'] .scene-controls {
-    max-height: 62dvh;
+    max-height: min(max(62dvh, 405px), calc(100dvh - 150px));
   }
 }
 .scene-heading,

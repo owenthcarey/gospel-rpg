@@ -30,8 +30,8 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     living: true,
   },
   dog: { name: 'Dog', text: 'Nobody’s dog, and everybody’s.', living: true },
-  house: { name: 'House', text: 'A small stone house with a flat roof.' },
-  house_large: { name: 'House', text: 'A family house, built around a shared courtyard.' },
+  house: { name: 'House', text: 'A small stone house. The flat roof is half the living space.' },
+  house_large: { name: 'House', text: 'A family house. The room on the roof is kept for guests.' },
   market: { name: 'Market stall', text: 'A striped awning keeps the sun off the goods.' },
   olive: { name: 'Olive tree', text: 'Old, gnarled and still bearing fruit.' },
   split_olive: { name: 'Olive tree', text: 'Split by age, and still growing anyway.' },
@@ -60,12 +60,12 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   },
   fig_tree: { name: 'Fig tree', text: 'Broad leaves for shade, and the first figs of the year.' },
   boat: { name: 'Fishing boat', text: 'A wooden fishing boat, drawn up on the stones.' },
-  nets: { name: 'Nets', text: 'Nets spread out to dry.' },
-  crate: { name: 'Crate', text: 'A sturdy wooden crate.' },
-  amphora: { name: 'Jar', text: 'A clay jar for oil or water.' },
-  reeds: { name: 'Reeds', text: 'Reeds growing at the water’s edge.' },
+  nets: { name: 'Nets', text: 'Nets spread out to dry. Most of the holes are meant to be there.' },
+  crate: { name: 'Crate', text: 'A sturdy wooden crate, its lid pegged down.' },
+  amphora: { name: 'Jar', text: 'A clay jar. Oil or water, it keeps either one cool.' },
+  reeds: { name: 'Reeds', text: 'Reeds at the water’s edge. Something small rustles in them.' },
   reed_bank: { name: 'Reeds', text: 'A thick bank of reeds along the shore.' },
-  rock: { name: 'Rocks', text: 'Field stones, bedded too deep for anyone to shift.' },
+  rock: { name: 'Rocks', text: 'Weathered stones, bedded too deep for anyone to shift.' },
   split_rock: { name: 'Rock', text: 'A boulder cracked clean in two.' },
   stone_seat: {
     name: 'Stone seat',
@@ -81,8 +81,11 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     text: 'Basalt, bored through for a boat’s line.',
   },
   door_awning: { name: 'Awning', text: 'A little shade over the doorway.' },
-  courtyard_planter: { name: 'Planter', text: 'Herbs growing in a stone planter.' },
-  low_wall: { name: 'Wall', text: 'A low dry-stone wall.' },
+  courtyard_planter: {
+    name: 'Planter',
+    text: 'Mint and thyme in a stone planter, picked a leaf at a time.',
+  },
+  low_wall: { name: 'Wall', text: 'A low dry-stone wall. Not one stone of it is mortared.' },
   terrace_wall: { name: 'Terrace wall', text: 'Stone terraces hold the hillside in place.' },
   // The farm's pair, by the shelter; the road's own pair is Tamar's to inspect.
   terrace_marker: {
@@ -90,7 +93,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     text: 'Two pale stones, a branch scratched on them pointing the way.',
   },
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
-  gate: { name: 'Gate', text: 'A simple wooden gate.' },
+  gate: { name: 'Gate', text: 'A simple wooden gate. It swings, with some encouragement.' },
   farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
   straw_heap: {
     name: 'Straw',
@@ -108,41 +111,66 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   vine: { name: 'Vines', text: 'In full leaf. The grapes are set, but small and green yet.' },
   sheaf: { name: 'Sheaves', text: 'Wheat bound in sheaves and stood together to dry.' },
   wheat: { name: 'Wheat', text: 'Heavy in the ear, and nearly ready for the sickle.' },
-  oven: { name: 'Oven', text: 'A clay oven. The fire is kept low and steady, for bread.' },
-  worktable: { name: 'Table', text: 'A well-used wooden table.' },
-  bench: { name: 'Bench', text: 'A plain wooden bench.' },
-  stool: { name: 'Stool', text: 'A three-legged stool.' },
-  shelf: { name: 'Shelves', text: 'Shelves for jars and bowls.' },
-  jug: { name: 'Jug', text: 'A clay jug.' },
+  oven: { name: 'Oven', text: 'A clay oven, a small fire glowing in its mouth.' },
+  worktable: { name: 'Table', text: 'A well-used wooden table, scrubbed clean.' },
+  bench: { name: 'Bench', text: 'A plain wooden bench, with room for one more.' },
+  stool: { name: 'Stool', text: 'A three-legged stool. It never wobbles.' },
+  shelf: { name: 'Shelves', text: 'Shelves for jars and bowls, each in its place.' },
+  jug: { name: 'Jug', text: 'A clay jug, with a chip out of the lip.' },
   bread_basket: { name: 'Bread basket', text: 'A basket of fresh loaves. It smells wonderful.' },
   flour_sack: { name: 'Flour sack', text: 'A sack of flour, ready for tomorrow’s baking.' },
-  handcart: { name: 'Handcart', text: 'A small cart for carrying loads along the road.' },
-  mat_flat: { name: 'Mat', text: 'A woven sleeping mat.' },
+  handcart: { name: 'Handcart', text: 'A small cart for loads along the road. One wheel squeaks.' },
+  mat_flat: { name: 'Mat', text: 'A woven sleeping mat, flatter than it was when new.' },
   mat_rolled: { name: 'Mat', text: 'A woven mat, rolled up for the day.' },
-  oar: { name: 'Oar', text: 'A spare oar.' },
-  basket_fish: { name: 'Basket', text: 'A basket of the night’s small catch.' },
+  oar: { name: 'Oar', text: 'A spare oar, in case the other goes over the side.' },
+  basket_fish: { name: 'Basket', text: 'A basket of fish, still wet from the lake.' },
   basket_empty: { name: 'Basket', text: 'A woven basket, empty for now.' },
   net_workbench: { name: 'Workbench', text: 'A bench for mending nets, worn smooth by hands.' },
   net_folded: { name: 'Net', text: 'A net, folded and ready for the boat.' },
   net_cast: { name: 'Net', text: 'Let down into the deep. Its floats ride on the water.' },
   net_full: { name: 'Net', text: 'Heavy with fish. The mesh is straining.' },
-  bread_board: { name: 'Bread board', text: 'A board dusted with flour.' },
+  bread_board: {
+    name: 'Bread board',
+    text: 'A board dusted with flour, and a few crumbs nobody has claimed.',
+  },
   bread_bundle: { name: 'Bread', text: 'Loaves wrapped in cloth for the road.' },
-  crossing_plank: { name: 'Plank', text: 'A plank laid across the wet ground.' },
+  crossing_plank: {
+    name: 'Plank',
+    text: 'A plank laid across the wet ground. It keeps most of the mud off.',
+  },
   stone_threshold: { name: 'Threshold', text: 'A stone step, hollowed by many feet.' },
   wall_footing: { name: 'Wall', text: 'The stone footing of a wall.' },
-  room_wall: { name: 'Wall', text: 'A plastered wall.' },
+  room_wall: { name: 'Wall', text: 'A plastered wall, whitewashed fresh this spring.' },
   doorway: { name: 'Doorway', text: 'A low doorway. Mind your head.' },
   exterior_steps: { name: 'Steps', text: 'Stone steps up to the roof.' },
   landing_mat: { name: 'Mat', text: 'A mat for sitting on by the water.' },
-  water_basin: { name: 'Basin', text: 'A stone basin of clear water.' },
+  water_basin: { name: 'Basin', text: 'A stone basin of clear water, cool to the touch.' },
   channel_straight: { name: 'Channel', text: 'A little stone channel carrying water.' },
-  channel_bend: { name: 'Channel', text: 'A little stone channel carrying water.' },
-  supply_rack: { name: 'Rack', text: 'A rack for drying and storing supplies.' },
-  resting_mat: { name: 'Mat', text: 'A mat for a tired traveler.' },
-  reed_screen: { name: 'Screen', text: 'A woven reed screen against the wind.' },
+  channel_bend: { name: 'Channel', text: 'The channel turns, and the water turns with it.' },
+  // Props of the village's later stories, which stand about as scenery until their day comes.
+  bench_loose: { name: 'Bench', text: 'A low bench with a loose leg. Sit down gently.' },
+  bench_lashed: { name: 'Bench', text: 'A low bench, bound firm at the joint with cord.' },
+  bench_braced: { name: 'Bench', text: 'A low bench, made steady with a wooden brace.' },
+  bench_pieces: { name: 'Bench pieces', text: 'Bits of wood that ought to be part of a bench.' },
+  mooring: { name: 'Coil of rope', text: 'Good rope, coiled so that it will run out clean.' },
+  sewing_pouch: { name: 'Pouch', text: 'A small pouch for needles and thread, neatly stitched.' },
+  thread_clue: { name: 'Thread', text: 'A length of thread that has come away from something.' },
+  mending_cloth: { name: 'Cloth', text: 'Mended cloth. The stitches are small and even.' },
+  lashing_cord: { name: 'Cord', text: 'Strong cord, wound into a neat hank.' },
+  wood_brace: { name: 'Brace', text: 'A short length of wood, cut to hold a joint square.' },
+  cart_handle: { name: 'Cart handle', text: 'A handcart’s handle, its grip polished dark by use.' },
+  channel_scoop: { name: 'Scoop', text: 'A wooden scoop for clearing a water channel.' },
+  spring_marker: { name: 'Spring', text: 'Water rises here beside a dark standing stone.' },
+  shrub: { name: 'Shrub', text: 'A tough little bush that asks for nothing but sun.' },
+  flowers: { name: 'Wildflowers', text: 'They came up after the rains, all on their own.' },
+  supply_rack: { name: 'Rack', text: 'A rack that keeps supplies up off the damp ground.' },
+  resting_mat: { name: 'Mat', text: 'A mat for a tired traveler. It looks very inviting.' },
+  reed_screen: {
+    name: 'Screen',
+    text: 'A woven reed screen. It turns the wind and lets the light through.',
+  },
   passage_marker: { name: 'Signpost', text: 'It points the way to the next place on the road.' },
-  boat_cushion: { name: 'Cushion', text: 'A cushion for the stern of a boat.' },
+  boat_cushion: { name: 'Cushion', text: 'A cushion for the stern of a boat, stuffed with wool.' },
 };
 
 /** The examine line for a scenery asset, if it has one. */
@@ -159,6 +187,19 @@ export const namedScenery = {
     name: 'Sheepfold',
     text: 'Dry-stone walls to keep the flock together through the night.',
   },
+  'vineyard-wall': {
+    name: 'Vineyard wall',
+    text: 'Dry stone, to keep the hens and the sheep off the vines.',
+  },
+  'boat-afloat': {
+    name: 'Fishing boat',
+    text: 'A wooden fishing boat, riding on the water close to shore.',
+  },
+  // Built in code at the working landing, and plain scenery until the landing's story begins.
+  'loose-rope': {
+    name: 'Rope',
+    text: 'A length of rope lying where feet go. Mind your step.',
+  },
 } as const satisfies Record<string, SceneryExamine>;
 export type NamedScenery = keyof typeof namedScenery;
 
@@ -173,7 +214,8 @@ export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
  * who are none of Capernaum's people; their placements are named for them.
  */
 export const TRAVELER_EXAMINE: SceneryExamine = {
-  name: 'Traveler',
+  // Not "Traveler": that is the player's own name, in the chatbox and in every conversation.
+  name: 'Wayfarer',
   text: 'Another traveler on the road, dusty to the knees.',
   living: true,
 };
@@ -184,6 +226,13 @@ export const isTravelerPlacement = (placement: string | undefined): boolean =>
 export const BUTTERFLY_EXAMINE: SceneryExamine = {
   name: 'Butterfly',
   text: 'It cannot settle on one flower for long.',
+  living: true,
+};
+
+/** Sparrows fly only as a flock drawn in code; the gulls beside them share the shore gull's line. */
+export const SPARROW_EXAMINE: SceneryExamine = {
+  name: 'Sparrow',
+  text: 'A small brown bird with a great deal to say.',
   living: true,
 };
 

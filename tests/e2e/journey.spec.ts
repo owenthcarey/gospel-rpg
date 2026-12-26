@@ -1,7 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { ready, exported, readableContrast } from '../helpers/connection-browser';
+import {
+  answered,
+  ready,
+  exported,
+  pressTwice,
+  readableContrast,
+} from '../helpers/connection-browser';
 
 async function start(page: Page) {
   await page.goto('/');
@@ -19,6 +25,7 @@ async function travel(page: Page, id: string) {
 }
 async function choice(page: Page, name: string) {
   await page.getByRole('button', { name: new RegExp(name) }).click();
+  await answered(page);
 }
 
 test('satchel examination supports keyboard selection without changing carried supplies', async ({
@@ -98,7 +105,7 @@ test('carried supplies keep their own next stop when another story is selected',
   );
   await expect(page.locator('.carried-next-step')).toContainText('Room under the olives');
   await expect(page.locator('.carried-next-step')).toContainText(
-    'Place what you carry at the chosen resting place.',
+    'Place the folding reed screen at the olive shade.',
   );
   await expect(next).toHaveAttribute('data-value', 'rest-shade');
   for (const layout of [
@@ -154,7 +161,7 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await expect(page.locator('#quest-card')).toContainText('COMPLETE');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Memories', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'An invitation to trust' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A first errand done' })).toBeVisible();
   await expect(page.locator('.content-note').last()).toContainText('original');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and saves' }).click();
@@ -170,7 +177,8 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await page.getByRole('button', { name: 'Begin a new journey', exact: true }).click();
   await expect(page.locator('#quest-card')).toContainText('0 / 5');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
-  await page.locator('[data-action="load-slot"][data-value="slot-1"]').click();
+  // Loading leaves the journey just begun, so the slot asks before it does.
+  await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-1"]'));
   await expect(page.locator('#quest-card')).toContainText('COMPLETE');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page

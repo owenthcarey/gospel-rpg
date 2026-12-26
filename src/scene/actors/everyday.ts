@@ -17,6 +17,12 @@ export class EverydayActivity {
     actor: Actor;
     owned: boolean;
     active: boolean;
+    /** Set down facing their work: from then on they turn, and are never put. */
+    placed: boolean;
+    /** Seconds left of standing turned to the traveler who greeted them. */
+    attending: number;
+    /** Seconds spent so, which their round picks up from rather than skipping over. */
+    waited: number;
   }[] = [];
   private time = 0;
   private still = false;
@@ -38,7 +44,15 @@ export class EverydayActivity {
           true,
           ground && definition.id === 'water-tender' ? { locomotionClearance: { ground } } : {},
         );
-      this.stations.push({ definition, actor, owned: !existing, active: false });
+      this.stations.push({
+        definition,
+        actor,
+        owned: !existing,
+        active: false,
+        placed: false,
+        attending: 0,
+        waited: 0,
+      });
     }
     this.update(state);
   }
@@ -49,7 +63,10 @@ export class EverydayActivity {
     this.state = state;
     for (const s of this.stations) {
       s.actor.clearLocomotionPresentation();
-      s.active = stationActive(s.definition, state);
+      const active = stationActive(s.definition, state);
+      // Someone who was not there a moment ago arrives already at their work.
+      if (s.owned && active && !s.active) s.placed = false;
+      s.active = active;
       s.actor.root.setEnabled(!s.owned || (s.active && (!this.low || s.definition.low)));
     }
     this.tick(0, state.position);
@@ -60,17 +77,48 @@ export class EverydayActivity {
     for (const station of this.stations) station.actor.setLocomotionReducedMotion(s.reducedMotion);
     this.update(this.state);
   }
+  /**
+   * A worker on their feet who has been greeted leaves off where they stand and turns to the
+   * traveler for a few seconds, then goes on with their round from the same step. Company
+   * sitting at a table or in the house answers from the bench.
+   */
+  attend(placement: string | undefined, seconds: number): boolean {
+    const s = this.stations.find(
+      (station) =>
+        station.owned &&
+        station.definition.clip !== 'BenchSit' &&
+        station.actor.root.name === placement,
+    );
+    if (!s) return false;
+    s.attending = seconds;
+    return true;
+  }
   tick(dt: number, player: Point): void {
     this.time += dt;
     for (const s of this.stations) {
+      if (s.attending > 0) {
+        s.attending -= dt;
+        s.waited += dt;
+        s.actor.turnTo(player, this.still ? 10 : dt, 7);
+        s.actor.setStrideSpeed(0);
+        s.actor.sample('Idle', dt, this.still);
+        continue;
+      }
       const before = { x: s.actor.root.position.x, z: s.actor.root.position.z };
-      const pose = stationPose(s.definition, this.time, this.still);
+      const pose = stationPose(s.definition, this.time - s.waited, this.still);
       if (s.owned)
-        s.actor.root.position.set(pose.position.x, pose.clip === 'Sit' ? 0.14 : 0, pose.position.z);
+        s.actor.root.position.set(
+          pose.position.x,
+          pose.clip === 'BenchSit' ? 0.14 : 0,
+          pose.position.z,
+        );
       const clip = s.active ? pose.clip : 'Idle';
       const acknowledge = clip === 'Idle' && distance(player, s.actor.root.position) < 3;
       // Acknowledge the traveler with an unhurried turn; reduced motion settles immediately.
-      s.actor.turnTo(acknowledge ? player : pose.facing, this.still || dt === 0 ? 10 : dt, 5);
+      // A story's news comes with no time passed, and turns nobody: it once spun every worker
+      // to the front in a single frame, whatever they were turned to.
+      s.actor.turnTo(acknowledge ? player : pose.facing, this.still || !s.placed ? 10 : dt, 5);
+      s.placed = true;
       s.actor.setStrideSpeed(dt > 0 ? distance(before, s.actor.root.position) / dt : 0);
       s.actor.sample(clip, dt, this.still);
     }

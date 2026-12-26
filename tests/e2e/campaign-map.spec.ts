@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
-import { dismiss, exported, ready } from '../helpers/connection-browser';
+import { dismiss, exported, holdNotices, ready } from '../helpers/connection-browser';
 
 const fixture = async (name: string) =>
   parseSave(JSON.parse(await readFile(`tests/fixtures/saves/${name}`, 'utf8'))).state;
@@ -90,6 +90,17 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await expect(page.locator('.map-destinations [data-value="to-lanes"] small')).toHaveText(
     'Next stop',
   );
+  // The next stop is the list's one highlighted row, scrolled into the list's view on opening.
+  const nextStop = page.locator('.map-destinations .next-stop');
+  await expect(nextStop).toHaveAttribute('data-value', 'to-lanes');
+  expect(
+    await nextStop.evaluate((row) => {
+      const list = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+    }),
+  ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
   expect(
     await page
       .locator('.map-destinations [data-action="travel"]')
@@ -104,4 +115,236 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await page.screenshot({ path: info.outputPath('tracked-capernaum-gateway.png'), scale: 'css' });
   const after = await exported(page);
   expect({ ...after, playTime: before.playTime }).toEqual(before);
+});
+
+/** Rows the destination list cuts across its top edge. */
+function halfRowsAtTop(page: Page): Promise<number> {
+  return page.locator('.map-destinations').evaluate((list) => {
+    const edge = list.getBoundingClientRect().top;
+    return [...list.children].filter((row) => {
+      const box = row.getBoundingClientRect();
+      return box.top < edge - 0.5 && box.bottom > edge + 0.5;
+    }).length;
+  });
+}
+
+/** Brought down to the road's next stop, the list opened on half of its first row. */
+test('the destination list opens on a whole row with the next stop in view', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop window holds a list that scrolls within it');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, await fixture('v8-channel-prepared.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  expect(await list.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  const nextStop = list.locator('.next-stop');
+  await expect(nextStop).toBeVisible();
+  expect(
+    await nextStop.evaluate((row) => {
+      const edges = row.closest('.map-destinations')!.getBoundingClientRect(),
+        box = row.getBoundingClientRect();
+      return box.top >= edges.top - 1 && box.bottom <= edges.bottom + 1;
+    }),
+  ).toBe(true);
+  expect(await halfRowsAtTop(page)).toBe(0);
+});
+
+/**
+ * The map listed "The quiet lookout" and "A view over the lake" while the world, its menus and
+ * the corner name them bare, Quiet lookout and View over the lake, as the classic menus do. A
+ * row now carries the very name the traveler looks for over the place.
+ */
+test('the destination list names each place as the world does', async ({ page }) => {
+  await ready(page, await fixture('v9-cove-berthed.json'));
+  await dismiss(page);
+  const worldNames = await page
+    .locator('.world-label')
+    .evaluateAll((labels) =>
+      Object.fromEntries(
+        labels.map((l) => [
+          (l as HTMLElement).dataset.value!,
+          l.querySelector('.label-name')!.textContent!.trim(),
+        ]),
+      ),
+    );
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const rows = await page
+    .locator('.map-destinations [data-action="travel"]')
+    .evaluateAll((buttons) =>
+      buttons.map((b): [string, string] => [
+        (b as HTMLElement).dataset.value!,
+        b.querySelector('small')!.parentElement!.firstChild!.textContent!.trim(),
+      ]),
+    );
+  expect(rows.map(([id]) => id)).toEqual(
+    expect.arrayContaining(['cove-shore', 'storm-viewpoint', 'cove-lookout']),
+  );
+  for (const [id, name] of rows) expect(name, id).toBe(worldNames[id]);
+  expect(Object.fromEntries(rows)).toMatchObject({
+    'cove-shore': 'Inward landing',
+    'cove-lookout': 'Quiet lookout',
+  });
+});
+
+/**
+ * The list stops on a whole entry, and where no scrollbar shows (a touch screen, or a Mac that
+ * hides one until it is used) the cut read as the end: four of the cove's eighteen places showed.
+ */
+test('a destination list cut short says more waits below it', async ({ page, isMobile }) => {
+  await page.setViewportSize(
+    isMobile ? { width: 768, height: 1024 } : { width: 1024, height: 640 },
+  );
+  await ready(page, await fixture('v9-across-the-lake-complete.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  const cue = page.locator('.map-destination-column > .list-more');
+  await expect(cue).toHaveText('More below ↓');
+  await expect(cue).toBeVisible();
+  // It hangs under the list's foot, clear of the map's key, and is no row of the list.
+  const [cueBox, listBox, keyBox] = await Promise.all(
+    [cue, list, page.locator('.map-legend')].map((n) => n.boundingBox()),
+  );
+  expect(cueBox!.y).toBeGreaterThanOrEqual(listBox!.y + listBox!.height);
+  expect(cueBox!.y + cueBox!.height).toBeLessThanOrEqual(keyBox!.y);
+  expect(cueBox!.x + cueBox!.width).toBeLessThanOrEqual(listBox!.x + listBox!.width + 0.5);
+  await list.evaluate((l) => (l.scrollTop = 40));
+  await expect(cue).toHaveText('More ↑ ↓');
+  await list.evaluate((l) => (l.scrollTop = l.scrollHeight));
+  await expect(cue).toHaveText('More above ↑');
+  await list.evaluate((l) => (l.scrollTop = 0));
+  await expect(cue).toHaveText('More below ↓');
+});
+
+/** On a tablet the terrace marker's two-line note ran into the entries above and below it. */
+test('an entry whose note takes two lines has a row tall enough for it', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await ready(page, await fixture('v7-road-investigation.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const list = page.locator('.map-destinations');
+  await expect(list).toBeVisible();
+  for (const width of [660, 768, 1024]) {
+    await page.setViewportSize({ width, height: 1024 });
+    const rows = () =>
+      list.evaluate((node) => {
+        const all = [...node.children].map((row) => ({
+          room: (row as HTMLElement).offsetHeight,
+          words: (row.querySelector(':scope > span') as HTMLElement).offsetHeight,
+        }));
+        const least = Math.min(...all.map((row) => row.words));
+        return {
+          wrapped: all.some((row) => row.words > least),
+          tight: all.filter((row) => row.room < row.words + 8).length,
+        };
+      });
+    await expect.poll(rows, `${width}`).toMatchObject({ tight: 0 });
+    // The narrowest list has such an entry whatever the traveler has noted.
+    if (width === 660) expect((await rows()).wrapped).toBe(true);
+  }
+});
+
+/**
+ * The map and its list were sized by the whole screen, though the window is nine tenths of it:
+ * on a laptop or a sideways tablet the key under them was cut along its foot.
+ */
+test('the local map, its list and its key fit a laptop’s or a tablet’s window', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, await fixture('v10-way-home-complete.json'));
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const body = page.locator('#overlay .panel-body');
+  for (const [width, height] of isMobile
+    ? ([
+        [1180, 820],
+        [1024, 768],
+      ] as const)
+    : ([
+        [1280, 720],
+        [1366, 768],
+        [1440, 900],
+      ] as const)) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), {
+        message: `${width}×${height}`,
+      })
+      .toBe(0);
+    await expect(page.locator('.map-legend')).toBeInViewport({ ratio: 1 });
+    // The map keeps a readable size, and the list ends on a whole entry.
+    expect((await page.locator('.large-map').boundingBox())!.width).toBeGreaterThan(280);
+  }
+});
+
+// On a tall screen the list stopped at the height a laptop leaves it, with half the road's places
+// out of sight above empty parchment.
+test('a tall screen’s map lists more places, with its key clear of a notice', async ({ page }) => {
+  await holdNotices(page);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await ready(page, await fixture('v7-road-investigation.json'));
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(page.locator('.map-destinations')).toBeVisible();
+  for (const [width, height] of [
+    [820, 1180],
+    [744, 1133],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const size = `${width}×${height}`;
+    await expect
+      .poll(
+        () => page.locator('.map-destinations').evaluate((list) => list.clientHeight),
+        `list at ${size}`,
+      )
+      .toBeGreaterThan(540);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const key = document.querySelector('.map-legend')!.getBoundingClientRect();
+            const notice = document.querySelector('#toast')!.getBoundingClientRect();
+            return notice.height > 0 && key.bottom <= notice.top;
+          }),
+        `key above the notice at ${size}`,
+      )
+      .toBe(true);
+  }
+});
+
+/** It was half as big again as every button round it, and broke onto two lines at any width. */
+test('the way to the next passage is one line, in the size of the buttons beside it', async ({
+  page,
+}) => {
+  await ready(page, await fixture('v9-afloat.json'));
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.getByRole('button', { name: 'Journey map', exact: true }).click();
+  const passage = page.getByRole('button', { name: 'Approach the next passage' });
+  const beside = page.locator('.journey-destination button').first();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(passage).toBeVisible();
+    const size = await beside.evaluate((node) => getComputedStyle(node).fontSize);
+    await expect.soft(passage).toHaveCSS('font-size', size);
+    // Compared in lines: a wrapped label is drawn at two heights.
+    const lines = await passage.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents([...node.childNodes].find((n) => n.nodeType === 3) ?? node);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    expect.soft(lines, `${width}×${height}`).toBe(1);
+  }
 });

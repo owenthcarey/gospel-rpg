@@ -11,6 +11,7 @@ test('a newly carried item flashes the Satchel tab until it is opened', async ({
   const satchel = page.locator('.toolbar [data-action="inventory"]');
   await travel('simon');
   await page.getByRole('button', { name: /Of course/ }).click();
+  await page.getByRole('button', { name: /here to continue/ }).click();
   await page.getByRole('button', { name: /I’ll bring the net/ }).click();
   await expect(satchel).not.toHaveClass(/tab-flash/);
   // Drops count what the journey actually gained: nothing for agreeing to help, then the

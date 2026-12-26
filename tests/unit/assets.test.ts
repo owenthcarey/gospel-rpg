@@ -52,6 +52,9 @@ function model(id: string): { bytes: Buffer; gltf: Gltf; binaryOffset: number } 
   };
 }
 
+/** Static props with a part of their own: the doorway's lintel goes when a room's wall is cut. */
+const PARTS: Partial<Record<string, readonly string[]>> = { doorway: ['doorway_head'] };
+
 describe('the complete original asset manifest', () => {
   it('matches the shipped files and stays within the download budget', () => {
     const files = readdirSync(new URL('../../public/assets/models/', import.meta.url))
@@ -139,8 +142,13 @@ describe('the complete original asset manifest', () => {
         }
     } else {
       expect(gltf.skins ?? []).toHaveLength(0);
-      expect(primitives).toHaveLength(1);
-      expect(primitives[0]!.attributes.COLOR_0).toBeDefined();
+      // One mesh, drawn at once, but for a part the game puts away on its own.
+      expect(
+        gltf.nodes.flatMap((node) => (node.mesh === undefined ? [] : [node.name])).sort(),
+      ).toEqual(
+        [...(PARTS[asset.id] ?? []), gltf.nodes[gltf.scenes[gltf.scene]!.nodes[0]!]!.name].sort(),
+      );
+      expect(primitives).toHaveLength(1 + (PARTS[asset.id]?.length ?? 0));
       const root = gltf.nodes[gltf.scenes[gltf.scene]!.nodes[0]!]!;
       expect(root.name.replace(/\.\d+$/, '')).toBe(asset.id);
     }

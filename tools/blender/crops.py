@@ -223,6 +223,9 @@ CROP_PALETTE = {
     'cart_ash_shade': ('cart_ash_shade', (.41, .29, .17)),
     'cart_worn': ('cart_worn', (.64, .52, .35)),
     'cart_iron': ('cart_iron', (.20, .19, .18)),
+    # Its wheels are of older, darker wood, so they stand out from the road under them.
+    'cart_wheel': ('cart_wheel', (.25, .165, .09)),
+    'cart_spoke': ('cart_spoke', (.34, .23, .13)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -240,7 +243,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'net_folded', 'bread_board', 'split_olive',
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
-           'thread_clue', 'wood_brace', 'cart_handle', 'mat_flat',
+           'thread_clue', 'wood_brace', 'cart_handle', 'handcart', 'mat_flat',
            'resting_mat')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
@@ -447,14 +450,14 @@ def straw_heap():
         foot = Vector((math.cos(a) * r * .95, math.sin(a) * r * .86, h))
         out = Vector((math.cos(a), math.sin(a), rng.uniform(.2, .9))).normalized()
         tip = foot + out * rng.uniform(.16, .28)
-        ribbon('heap_stalk', [foot, tip], [.018, .004], (-math.sin(a), math.cos(a), 0),
+        ribbon('heap_stalk', [foot, tip], [.018, .004], (math.sin(a), -math.cos(a), 0),
                'chaff_pale' if i % 2 else 'ear_pale')
     for i in range(9):
         a = i * math.tau / 9 + rng.uniform(-.2, .2)
         r = rng.uniform(.74, .92)
         at = Vector((math.cos(a) * r, math.sin(a) * r * .9, .012))
         along = Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0)) * rng.uniform(.1, .17)
-        ribbon('heap_litter', [at - along, at + along], [.03, .03], (-along.y, along.x, 0),
+        ribbon('heap_litter', [at - along, at + along], [.03, .03], (along.y, -along.x, 0),
                'chaff_pale' if i % 3 else 'chaff')
     # The fork: a long ash shaft split into three tines, each bent up a little at the tip.
     foot, neck = Vector((.5, -.34, .2)), Vector((.14, -.08, 1.34))
@@ -661,7 +664,7 @@ def beehive():
             y = -.3 + i * .3 + rng.uniform(-.06, .06)
             eave = Vector((side * .62, y, .85))
             ribbon('hive_straw', [eave, eave + Vector((side * rng.uniform(.05, .1), 0, -rng.uniform(.04, .08)))],
-                   [rng.uniform(.07, .11), rng.uniform(.04, .07)], (0, 1, 0),
+                   [rng.uniform(.07, .11), rng.uniform(.04, .07)], (0, -side, 0),
                    'chaff_pale' if side < 0 else 'chaff')
         top = Vector((side * .3, -side * .16, 1.0))
         ear('hive_weight', top - Vector((0, 0, .05)), top + Vector((side * .02, 0, .07)), .085, 'hive_stone')
@@ -742,7 +745,8 @@ def olive_mill():
                        'olive_mash')
     # A basket of the day's olives waiting beside the basin.
     basket = Vector((-1.12, .52, 0))
-    lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29)],
+    lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29),
+                          (.28, .27, .27), (.2, .24, .24)],
           'wicker', 10, smooth=False, cap_top=False).location = basket
     kit_common.ico('mill_heap', basket + Vector((0, 0, .27)), (.25, .25, .09), 'olive_black')
     for k in range(4):
@@ -1431,13 +1435,14 @@ def mending_cloth():
     rng = random.Random(3307)
     # The tray: low, woven, a little oval.
     lathe('mend_tray', [(0, MEND_HALF_X * .9, MEND_HALF_Y * .9), (.06, MEND_HALF_X, MEND_HALF_Y),
-                        (.075, MEND_HALF_X - .015, MEND_HALF_Y - .015)], 'wicker', 10, smooth=False,
+                        (.075, MEND_HALF_X - .015, MEND_HALF_Y - .015),
+                        (.02, MEND_HALF_X * .9, MEND_HALF_Y * .9)], 'wicker', 10, smooth=False,
           cap_top=False, cap_bottom=False)
     lathe('mend_tray_floor', [(.02, MEND_HALF_X * .9, MEND_HALF_Y * .9)], 'mat_binding', 10, smooth=False,
           cap_bottom=False)
     # The folds beneath the top layer, their edges showing a shade apart.
     box('mend_fold', (0, .01, .06), (.5, .36, .07), 'sack_shade', .015)
-    box('mend_fold', (-.01, 0, .1), (.52, .37, .03), 'cloth', .01)
+    box('mend_fold', (-.01, 0, .1), (.52, .35, .03), 'cloth', .01)
     # The top layer: a sheet draped over the folds, its hem hanging over their edges and bound in
     # blue, one corner pulled loose over the tray's rim.
     xs = (-.29, -.25, -.15, -.05, .05, .15, .25, .29)
@@ -1488,8 +1493,9 @@ def sweep(name, points, radius, material, sides=5):
             verts.append(p + (side * math.cos(angle) + up * math.sin(angle)) * radius)
     for k in range(len(points) - 1):
         for n in range(sides):
+            # Wound so that each face looks out of the cord, for the light and the baked shade.
             a, b = k * sides + n, k * sides + (n + 1) % sides
-            faces.append((a, b, b + sides, a + sides))
+            faces.append((b, a, a + sides, b + sides))
     return mesh(name, verts, faces, material)
 
 
@@ -1620,10 +1626,11 @@ def bread_basket():
     rng = random.Random(6007)
     woven_basket('bread', rim=False)
     z, r = BASKET_RINGS[-1]
-    # The cloth folds over the rim all round, unevenly, and two corners hang down outside.
-    lathe('bread_cloth', [(z - .04, r * .93, r * .93), (z + .025, r + .01, r + .01), (z - .03, r + .035, r + .035)],
+    # The cloth folds over the rim all round, unevenly, and two corners hang down outside. Drawn
+    # from its outer hem in, so that its linen faces the light and not the wicker.
+    lathe('bread_cloth', [(z - .03, r + .035, r + .035), (z + .025, r + .01, r + .01), (z - .04, r * .93, r * .93)],
           'sack', BASKET_SIDES, smooth=False, cap_top=False, cap_bottom=False,
-          wobble=lambda a, k: .05 * math.sin(3 * a + k))
+          wobble=lambda a, k: .05 * math.sin(3 * a + 2 - k))
     for a in (.7, 3.6):
         out = Vector((math.cos(a), math.sin(a), 0))
         side = Vector((-out.y, out.x, 0))
@@ -1976,7 +1983,7 @@ def timber(name, x0, x1, half_w, half_h, z, chamfer, rng, stations=4, faces=('br
             c2, d = rings[k + 1][(f + 1) % n], rings[k + 1][f]
             base = len(verts)
             verts += [a, b, c2, d]
-            quads.append((base, base + 3, base + 2, base + 1))
+            quads.append((base, base + 1, base + 2, base + 3))
         mesh(name, verts, quads, faces[shade[f]])
     mesh(name + '_end', list(reversed(rings[0])), [tuple(range(n))], end)
     mesh(name + '_end', rings[-1], [tuple(range(n))], end)
@@ -1991,12 +1998,12 @@ def wood_brace():
     # The tenon: narrower and thinner, its shoulder square to the beam.
     timber('brace_tenon', -.425, -.33, .045, .032, .055, .006, rng, stations=1)
     # The peg hole, bored down through the beam near the tenon.
-    hole = [(-.25 + math.cos(k * math.tau / 7) * .017, math.sin(k * math.tau / 7) * .017, .1065) for k in range(7)]
+    hole = [(-.25 + math.cos(k * math.tau / 7) * .017, math.sin(k * math.tau / 7) * .017, .1095) for k in range(7)]
     mesh('brace_peg_hole', hole, [tuple(range(7))], 'crate_dark')
     # The cleat across the far end, pegged down with two pegs.
     timber('brace_cleat', .26, .42, .11, .045, .145 - .045, .012, rng, stations=2)
     for y in (-.055, .055):
-        peg = [(.34 + math.cos(k * math.tau / 6) * .014, y + math.sin(k * math.tau / 6) * .014, .1455)
+        peg = [(.34 + math.cos(k * math.tau / 6) * .014, y + math.sin(k * math.tau / 6) * .014, .1495)
                for k in range(6)]
         mesh('brace_peg', peg, [tuple(range(6))], 'brace_end')
 
@@ -2020,6 +2027,83 @@ def cart_handle():
     pole('handle_grip', (-.39, -.64, 0), (.39, -.64, 0), .04, 'cart_ash', 7, 1)
     tube('handle_grip_worn', (-.2, -.64, 0), (.2, -.64, 0), .0415, .0415, 7, 'cart_worn')
     pole('handle_stretcher', (-.36, .3, -.006), (.36, .3, -.006), .024, 'cart_ash_shade', 6, 1)
+
+
+# The handcart stands across the lanes' passage and is set aside beside the wall once its handle
+# is fitted: its bed runs along y, front (where the handle fits) toward -y, within CART_REACH of
+# its middle along y and CART_WIDTH across x, so the place laid for it still holds it.
+CART_REACH = .95
+CART_WIDTH = .8
+CART_WHEEL = .4
+
+
+def cart_wheel(x, rng):
+    """A cart wheel: a rim of twelve felloes, six spokes and a hub, its axle along x."""
+    rim, inner, half = CART_WHEEL, CART_WHEEL - .065, .035
+    n = 12
+    verts, faces = [], []
+    for k in range(n):
+        a = k * math.tau / n + rng.uniform(-.01, .01)
+        for r in (rim, inner):
+            for dx in (-half, half):
+                verts.append((x + dx, math.cos(a) * r, CART_WHEEL + math.sin(a) * r))
+    for k in range(n):
+        o, q = 4 * k, 4 * ((k + 1) % n)
+        faces += [(q, q + 1, o + 1, o), (o + 3, q + 3, q + 2, o + 2), (o + 2, q + 2, q, o),
+                  (q + 1, q + 3, o + 3, o + 1)]
+    mesh('cart_wheel_rim', verts, faces, 'cart_wheel')
+    for k in range(6):
+        a = k * math.tau / 6 + .26
+        beam('cart_wheel_spoke', (x, math.cos(a) * .07, CART_WHEEL + math.sin(a) * .07),
+             (x, math.cos(a) * (inner + .01), CART_WHEEL + math.sin(a) * (inner + .01)), .03, 'cart_spoke', 5, .8)
+    hub = kit_common.cone('cart_wheel_hub', (x, 0, CART_WHEEL), .085, .07, .2, 'brace_wood_shade', 8)
+    hub.rotation_euler = (0, math.pi / 2, 0)
+    cap = kit_common.cone('cart_wheel_pin', (x + math.copysign(.11, x), 0, CART_WHEEL), .035, .03, .04,
+                          'cart_iron', 6)
+    cap.rotation_euler = (0, math.pi / 2, 0)
+
+
+def handcart():
+    """A two-wheeled handcart with its handle taken off: a bed of planks on two long bearers, low
+    plank sides held by stakes, an axle under the middle on spoked wheels, and the bearers' front
+    ends bound with iron and pierced, the sockets the borrowed handle's shafts fit. Without its
+    handle it rests level on a pair of short legs at the front."""
+    rng = random.Random(6203)
+    bed_top, half_x, back = .64, .46, .8
+    front = -.8
+    # Two bearers under the bed, running on forward past it as the handle's sockets.
+    for x in (-.34, .34):
+        box('cart_bearer', (x, (back + front - .12) / 2, bed_top - .09), (.08, back - front + .12, .1), 'brace_wood_shade',
+            .01)
+        box('cart_socket', (x, front - .06, bed_top - .09), (.1, .1, .12), 'cart_iron', .008)
+        hole = [(x + math.cos(k * math.tau / 6) * .016, front - .06 + math.sin(k * math.tau / 6) * .016,
+                 bed_top - .028) for k in range(6)]
+        mesh('cart_socket_hole', hole, [tuple(range(6))], 'crate_dark')
+        # The legs it rests on while the handle is away, splayed a little forward.
+        beam('cart_leg', (x, front + .1, bed_top - .14), (x * 1.08, front + .04, 0), .03, 'brace_wood_shade', 5, .85)
+    # The bed: five planks laid lengthwise, each its own shade and a little uneven at the ends.
+    planks = 5
+    for k in range(planks):
+        x0 = -half_x + 2 * half_x * k / planks
+        x1 = x0 + 2 * half_x / planks - .012
+        box('cart_plank', ((x0 + x1) / 2, (back + front) / 2 + rng.uniform(-.015, .015), bed_top - .025),
+            (x1 - x0, back - front + rng.uniform(-.02, .01), .05), 'cart_ash' if k % 2 else 'brace_wood', .004)
+    # Low sides of two boards each, and a lower board at either end.
+    for side in (-1, 1):
+        x = side * (half_x + .02)
+        for z, mat in ((bed_top + .07, 'cart_ash_shade'), (bed_top + .2, 'cart_ash')):
+            box('cart_side_board', (x, (back + front) / 2, z), (.035, back - front, .11), mat, .006)
+        for y in (front + .06, 0, back - .06):
+            box('cart_stake', (x + side * .03, y, bed_top + .1), (.045, .055, .36), 'brace_wood_shade', .006)
+    for y, height in ((front + .015, .11), (back - .015, .11)):
+        box('cart_end_board', (0, y, bed_top + .07), (2 * half_x, .03, height), 'cart_ash_shade', .006)
+    # The axle and its wheels.
+    beam('cart_axle', (-CART_WIDTH + .1, 0, CART_WHEEL), (CART_WIDTH - .1, 0, CART_WHEEL), .035, 'brace_end', 6, 1)
+    for x in (-CART_WIDTH + .19, CART_WIDTH - .19):
+        cart_wheel(x, rng)
+        # Blocks between bed and axle.
+        box('cart_axle_block', (x * .55, 0, (CART_WHEEL + bed_top - .14) / 2), (.08, .14, bed_top - .14 - CART_WHEEL + .04),
+            'brace_wood_shade')
 
 
 # The mat the paralysed man is let down on: its poles where the first one's were, and its corners
@@ -2068,7 +2152,8 @@ def mat_flat():
         y = side * half_y
         verts = [(-half_x, y - side * .04, top + .006), (half_x, y - side * .04, top + .006),
                  (half_x, y, top + .006), (-half_x, y, top + .006), (-half_x, y, top - .03), (half_x, y, top - .03)]
-        mesh('pallet_binding', verts, [(0, 1, 2, 3), (3, 2, 5, 4)], 'mat_binding')
+        faces = [(0, 1, 2, 3), (3, 2, 5, 4)]
+        mesh('pallet_binding', verts, faces if side > 0 else [f[::-1] for f in faces], 'mat_binding')
     # Cord lashing the mat's sides to the poles, and a knot round each pole at the corners.
     for x in (-PALLET_POLE, PALLET_POLE):
         for y in (-.6, -.2, .2, .6):
@@ -2617,7 +2702,7 @@ def courtyard_planter():
         ia, ib = lift(inner[k], h), lift(inner[n], h)
         tris['trough'] += [facing_up(lift(la, h), lift(lb, h), ib), facing_up(lift(la, h), ib, ia)]
         # The inside of the wall down to the soil.
-        tris['trough_shade'] += [(ib, ia, lift(inner[k], soil)), (ib, lift(inner[k], soil), lift(inner[n], soil))]
+        tris['trough_shade'] += [(ia, ib, lift(inner[k], soil)), (lift(inner[k], soil), ib, lift(inner[n], soil))]
     tris['soil'] += [facing_up(*[lift(p, soil) for p in inner[:3]]), facing_up(lift(inner[0], soil), lift(inner[2], soil), lift(inner[3], soil))]
     # It is built of dressed slabs, not cut from one stone: their joints show down the ends and
     # across each long side.
@@ -2793,7 +2878,8 @@ def hand_mill():
     beam('quern_peg', (.17, .05, .2), (.19, .06, .38), .025, 'mill_wood', 5, .8)
     # Grain waiting in a bowl beside it, for the next handful.
     bowl = Vector((-.42, .26, .01))
-    lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13)], 'bowl', 10,
+    lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13), (.05, .11, .11)],
+          'bowl', 10,
           smooth=False, cap_top=False).location = bowl
     kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.12, .12, .03), 'grain')
 
@@ -2969,6 +3055,8 @@ def build():
         kit_common.export_static('wood_brace', str(OUT), report=shaded, strength=.34)
         cart_handle()
         kit_common.export_static('cart_handle', str(OUT), report=shaded, strength=.34)
+        handcart()
+        kit_common.export_static('handcart', str(OUT), report=shaded, strength=.34)
         mat_flat()
         kit_common.export_static('mat_flat', str(OUT), report=shaded, strength=.3)
         resting_mat()

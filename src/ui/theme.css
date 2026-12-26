@@ -20,10 +20,6 @@
 :root select {
   border-radius: 1px;
 }
-:root .icon {
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
 :root .world-vignette {
   background: none;
 }
@@ -54,8 +50,8 @@
   gap: 9px;
 }
 :root .logo-hud .logo-mark {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   filter: none;
 }
 :root .logo-hud .logo-word {
@@ -178,7 +174,7 @@
 :root .quest-card h1,
 :root .quest-card:not(.objective-expanded) h1 {
   font-size: 18px;
-  line-height: 1.25;
+  line-height: 1.2223;
   margin: 9px 0 8px;
   color: #ffe07a;
   text-shadow: 1px 1px #0e0b07;
@@ -207,8 +203,11 @@
   padding: 12px 0;
   border-color: #786345;
 }
+/* A step's box stands beside its first line; centred, it fell between the lines of a step that
+   the larger reading size wraps. */
 :root .quest-steps li {
-  line-height: 1.45;
+  align-items: flex-start;
+  line-height: 1.5;
   gap: 8px;
   font-size: 12px;
 }
@@ -216,17 +215,57 @@
   transform: none;
   width: 11px;
   height: 11px;
+  margin-top: 3px;
+  margin-top: round(down, calc((1lh - 11px) / 2), 1px);
   border-color: #a8905f;
   background: #211b12;
 }
 :root .step-mark .icon {
   transform: none;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
+  /* The box holds 9px; the small tick sits in the middle of its larger grid. */
+  margin: -3px -4px -4px -3px;
 }
 :root .current .step-mark {
   background: #e4be55;
   box-shadow: none;
+}
+/* A step behind the traveler is struck through, as a quest journal crosses off what is done,
+   so the eye falls on the first line still standing. */
+:root .quest-steps li.done {
+  color: #9c8a68;
+  text-decoration: line-through;
+  text-decoration-color: #9c8a68b0;
+}
+:root .quest-steps li.current {
+  color: #f2cf67;
+}
+/* On a journal page the same list is written in ink: dark for what lies ahead, the next step in the
+   blue of a page's highlighted line, and what is done struck through in a faded brown. */
+:root .campaign-stories .quest-steps {
+  border-color: #93734d;
+}
+:root .campaign-stories .quest-steps li {
+  color: #2d2416;
+}
+:root .campaign-stories .quest-steps li.current {
+  color: #000080;
+}
+:root .campaign-stories .quest-steps li.done {
+  color: #54442c;
+  text-decoration-color: #54442cb0;
+}
+:root .campaign-stories .step-mark {
+  border-color: #6b5a42;
+  background: transparent;
+}
+:root .campaign-stories .current .step-mark {
+  border-color: #000080;
+  background: #000080;
+}
+:root .campaign-stories .done .step-mark {
+  color: #2d2416;
 }
 :root .quest-card .objective-toggle,
 :root .quest-card .compact-journal,
@@ -236,26 +275,44 @@
   min-height: 36px;
 }
 :root .quest-card .objective-toggle {
-  gap: 7px;
+  gap: 4px;
 }
+/* Every fold wears the face's own mark in place of the browser's, a smooth triangle at any size. */
+:root #ui summary {
+  list-style: none;
+}
+:root #ui summary::-webkit-details-marker {
+  display: none;
+}
+:root #ui summary::before {
+  content: '▸';
+  content: '▸' / '';
+  display: inline-block;
+  width: 1em;
+  font-family: var(--font-sans);
+}
+:root #ui details[open] > summary::before {
+  content: '▾';
+  content: '▾' / '';
+}
+/* The face's own marks: a corner of a box, turned, was soft at 1x. The second line of each keeps
+   the mark from being read out; the button already says whether it is open. */
 .quest-card .objective-toggle::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg);
+  content: '▾';
+  content: '▾' / '';
 }
 .quest-card .objective-toggle[aria-expanded='true']::after {
-  transform: rotate(-135deg);
+  content: '▴';
+  content: '▴' / '';
 }
 :root .quest-reference {
   font-family: var(--font-sans);
   font-style: normal;
   font-size: 12px;
 }
+/* Clear of the compass below it: at 77px a long place line ran its icon onto the compass's rim. */
 :root .time-of-day {
-  top: 77px;
+  top: 74px;
   right: 20px;
   font-family: var(--font-sans);
   font-style: normal;
@@ -470,8 +527,16 @@
   font-weight: 700;
   text-shadow: 1px 1px #21170b;
 }
+/* A finger needs 44px. The phone's own rule (episode.css) is read before this sheet, so the
+   42px above undid it; the size is given again here, for every screen a finger works. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .nearby-action {
+    min-height: 44px;
+  }
+}
 :root .nearby-action:hover {
-  background: #7a613d;
+  /* Lighter than at rest, while its yellow still reads at 5:1. */
+  background: #725a38;
 }
 /* The name takes its colour from the classic menus: yellow for people, cyan for places. */
 :root .nearby-action .nearby-name.is-person {
@@ -524,7 +589,7 @@
   font-size: 24px;
   color: #f2d77e;
   margin-top: 4px;
-  line-height: 1.2;
+  line-height: 1.1667;
   text-shadow: 1px 1px #17120b;
 }
 :root .panel-header .eyebrow {
@@ -588,29 +653,23 @@
     inset -1px -1px #3d2c1b;
 }
 
-/* Scroll shadows remain visible on phones whose native scrollbars fade away. */
+/* Scroll shadows remain visible on phones whose native scrollbars fade away. The page sets how
+   deep each stands as it is scrolled. */
 :root :is(.panel > .panel-body, .scene-reading, .work-body) {
   background-image:
-    linear-gradient(var(--scroll-cover) 30%, transparent),
-    linear-gradient(transparent, var(--scroll-cover) 70%),
     radial-gradient(farthest-side at 50% 0, var(--scroll-edge), transparent),
     radial-gradient(farthest-side at 50% 100%, var(--scroll-edge), transparent);
   background-repeat: no-repeat;
-  background-position: top, bottom, top, bottom;
+  background-position: top, bottom;
   background-size:
-    100% 32px,
-    100% 32px,
-    100% 12px,
-    100% 12px;
-  background-attachment: local, local, scroll, scroll;
+    100% calc(12px * var(--shade-above, 0)),
+    100% calc(12px * var(--shade-below, 0));
 }
 :root .panel > .panel-body,
 :root .scene-reading {
-  --scroll-cover: var(--parch-100);
   --scroll-edge: #493a2775;
 }
 :root .work-body {
-  --scroll-cover: var(--ink-800);
   --scroll-edge: #0e0b0799;
 }
 /* Keep the quest tablet's stone finish beneath its persistent scroll edges. */
@@ -618,27 +677,19 @@
 :root .quest-card:not(.objective-expanded) {
   scrollbar-width: thin;
   scrollbar-color: #584027 #a99066;
-  --scroll-cover: #342d23;
   --scroll-edge: #0e0b0799;
   background-image:
-    linear-gradient(var(--scroll-cover) 30%, transparent),
-    linear-gradient(transparent, var(--scroll-cover) 70%),
     radial-gradient(farthest-side at 50% 0, var(--scroll-edge), transparent),
     radial-gradient(farthest-side at 50% 100%, var(--scroll-edge), transparent), var(--stone-grain);
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-repeat: no-repeat, no-repeat, repeat;
   background-position:
-    top,
-    bottom,
     top,
     bottom,
     top left;
   background-size:
-    100% 32px,
-    100% 32px,
-    100% 12px,
-    100% 12px,
+    100% calc(12px * var(--shade-above, 0)),
+    100% calc(12px * var(--shade-below, 0)),
     auto;
-  background-attachment: local, local, scroll, scroll, scroll;
 }
 :root .quest-card::-webkit-scrollbar {
   width: 6px;
@@ -646,7 +697,7 @@
 }
 :root .panel-body p,
 :root .panel-lead {
-  line-height: 1.55;
+  line-height: 1.5;
 }
 :root .panel h3 {
   font-size: 18px;
@@ -724,8 +775,32 @@
     inset -1px -1px #5a3d22;
   transform: none;
 }
+/* A slot's button that has asked "are you sure?" turns the red of a warning until it is
+   pressed again or let go, and the row says beneath what the second press loses. */
+:root .small-button.is-armed,
+:root .small-button.is-armed:hover:not(:disabled) {
+  background: var(--stone-grain), #7c2a1c;
+  border-color: #33100a;
+  box-shadow:
+    inset 1px 1px #b8563f,
+    inset -1px -1px #4a160d;
+  color: #fff1d6;
+}
+:root .save-slot .slot-confirm {
+  color: #6e1f12;
+  font-weight: 700;
+}
+:root .save-slot .slot-confirm:empty {
+  display: none;
+}
+/* A pressed button reads as held down; so does the story being tracked, rather than looking
+   like one more button to press. */
 :root .secondary-button[aria-pressed='true'],
 :root .secondary-button[aria-pressed='true']:hover:not(:disabled),
+:root .replay-library .secondary-button[aria-current='step'],
+:root .replay-library .secondary-button[aria-current='step']:hover:not(:disabled),
+:root .secondary-button.is-tracked,
+:root .secondary-button.is-tracked:hover:not(:disabled),
 :root .scene-pause[aria-pressed='true'],
 :root .conversation-motion[aria-pressed='true'],
 :root .conversation-context .conversation-motion[aria-pressed='true'] {
@@ -738,6 +813,11 @@
 }
 :root .secondary-button[aria-pressed='true'] .icon {
   color: #ffe08a;
+}
+/* The chapter card's tan stone button sits on the dark HUD, whose gold accent all but
+   vanishes on tan; its arrow takes the label's ink. */
+:root .quest-card > .secondary-button .icon {
+  color: inherit;
 }
 :root .text-button {
   font-size: 12px;
@@ -811,6 +891,30 @@
   border-color: #536039;
   background: #b8b38a;
 }
+/* A memory's place is stone to press, and takes a filled slot's olive once remembered. */
+:root .discovery-card {
+  border: 1px solid #4b351f;
+  border-radius: 1px;
+  background: var(--stone-grain), #b8a079;
+  box-shadow:
+    inset 1px 1px #d9bd88,
+    inset -1px -1px #85663c;
+  color: #100b05;
+}
+:root .discovery-card.remembered {
+  border-color: #536039;
+  background: var(--stone-grain), #b8b38a;
+  box-shadow:
+    inset 1px 1px #d3cfa6,
+    inset -1px -1px #85825a;
+}
+:root .discovery-card:hover {
+  border-color: #4b351f;
+  background: var(--stone-grain), #c9b189;
+}
+:root .discovery-card.remembered:hover {
+  background: var(--stone-grain), #c6c198;
+}
 /* Each landmark or clue is a darker inset on the stone card. */
 :root .evidence-cards article {
   border-color: #93734d;
@@ -853,12 +957,18 @@
   gap: 13px;
   padding: 14px 0;
 }
-:root .journal-entry p {
+:root .journal-entry p,
+:root .journal-empty {
   font-size: 12px;
+}
+:root .journal-empty {
+  margin: 6px 0 14px;
 }
 :root .entry-number {
   font-family: var(--font-sans);
   font-size: 12px;
+  /* Level with the story's name beside it. */
+  line-height: 1.5;
 }
 :root .content-note,
 :root .saved-reflection {
@@ -878,9 +988,8 @@
   margin-bottom: 11px;
 }
 :root .item-art .icon {
-  width: 40px;
-  height: 40px;
-  stroke-width: 1.6;
+  width: 48px;
+  height: 48px;
   filter: drop-shadow(1px 2px #302010);
 }
 :root .setting-row {
@@ -894,6 +1003,9 @@
 :root .setting-row select,
 :root .journal-filter select {
   font-size: 12px;
+  /* A list cuts its choice at the edge of its padding, and where that falls between two pixels
+     the first one drawn is lost: "Low" went without the upright of its L. */
+  text-indent: 1px;
   border-radius: 1px;
   border-color: #775834;
   background-color: #d0ba8e;
@@ -908,24 +1020,24 @@
   box-shadow: var(--bevel-sunken);
 }
 :root .setting-row input[type='checkbox']::before {
+  content: '✓';
+  content: '✓' / '';
   display: none;
-  top: 4px;
-  left: 7px;
-  width: 7px;
-  height: 12px;
-  border-radius: 0;
-  border: solid #ffe07a;
-  border-width: 0 3px 3px 0;
+  top: -1px;
+  left: 5px;
+  width: auto;
+  height: auto;
+  font: 24px/26px var(--font-sans);
+  color: #ffe07a;
   background: none;
   box-shadow: none;
-  transform: rotate(45deg);
 }
 :root .setting-row input[type='checkbox']:checked {
   background: #55472d;
 }
 :root .setting-row input[type='checkbox']:checked::before {
   display: block;
-  transform: rotate(45deg);
+  transform: none;
 }
 /* A volume is a sunken groove with a small stone knob. Each engine's parts get their own rule:
    a list naming the other engine's pseudo-element is dropped whole. */
@@ -986,7 +1098,7 @@
 :root .conversation-overlay .dialogue-text {
   font-family: var(--font-sans);
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin: 12px 0;
 }
 :root .dialogue-text.scripture {
@@ -1062,7 +1174,7 @@
 :root .work-header h2 {
   font-family: var(--font-sans);
   font-size: 18px;
-  line-height: 1.2;
+  line-height: 1.1667;
   color: #f2d77e;
   text-shadow: 1px 1px #17120b;
 }
@@ -1110,6 +1222,18 @@
   border-radius: 0;
   background: #241e15;
 }
+/* A result the status line already says is announced, not shown a second time. */
+:root .work-panel .work-result.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 :root .work-footer {
   padding: 10px 16px;
   background: #2c2419;
@@ -1146,7 +1270,7 @@
 }
 :root .scene-caption > p:last-child {
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 :root .scripture-caption > p:last-child {
   font-family: var(--font-serif);
@@ -1158,6 +1282,37 @@
   font-size: 1em;
   font-weight: inherit;
   color: inherit;
+}
+/* Large reading reaches a Gospel scene's words too, as it does a neighbour's: the narration and
+   the scene's description at the pixel face's next crisp size, the Scripture a step up in the
+   reading face. */
+:root[data-text-size='large'] .scene-caption > p:last-child,
+:root[data-text-size='large'] .scene-observation p {
+  font-size: 18px;
+  line-height: 1.5;
+}
+:root[data-text-size='large'] .scripture-caption > p:last-child {
+  font-size: 24px;
+  line-height: 1.5;
+}
+/* The recap already reads at 18px, so large reading takes it to the face's next crisp size. A
+   phone sets window paragraphs at 12px, and there large reading brings the recap to the 18px
+   its other windows read at. */
+:root[data-text-size='large'] .journey-recap {
+  font-size: 24px;
+}
+@media (max-width: 640px) {
+  :root[data-text-size='large'] .journey-recap p {
+    font-size: 18px;
+  }
+}
+/* A transcript reads its narration and Scripture at 18px; large reading takes both a step up. */
+:root .panel-body .transcript-beat p:not(.caption-source) {
+  font-size: 18px;
+}
+:root[data-text-size='large'] .panel-body .transcript-beat p:not(.caption-source),
+:root[data-text-size='large'] .transcript-beat blockquote {
+  font-size: 22px;
 }
 :root .scene-footer {
   --accent: var(--text-ink);
@@ -1184,9 +1339,21 @@
     inset 1px 1px #96784b,
     inset -1px -1px #20160c;
 }
+/* Where a story's dialogue leaves no room above it, a notice stands in the top bar, over the
+   game's name and beside the menus, rather than across them. */
+:root #ui.notice-in-bar > .toast {
+  top: 4px !important;
+  bottom: auto !important;
+  left: 8px !important;
+  right: auto !important;
+  transform: none !important;
+  max-width: var(--bar-notice-width, 300px) !important;
+}
 /* Reading feedback takes its own row so content and return controls remain clear. */
+/* A conversation on a phone hangs "More below" across the row's upper edge, in front of it. */
 :root #ui .panel > .toast {
   position: static;
+  z-index: 2;
   flex: 0 0 auto;
   transform: none;
   animation: none;
@@ -1194,6 +1361,19 @@
   min-width: 0;
   max-width: none;
   margin: 0 16px 12px;
+}
+/* That row is the window's for as long as the notice stays, so a tap or click there puts the
+   notice away sooner. One held up for a condition still unresolved stays, and so does the news
+   that the classic frame's chatbox writes on its own page rather than lays over it. */
+:root #ui .panel:not(.conversation-context) > .toast:not([data-held='true']) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+@media not all and (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .conversation-context > .toast:not([data-held='true']) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
 }
 :root .action-tray {
   max-width: 100%;
@@ -1234,8 +1414,8 @@
   border-bottom: 2px solid #76603c;
 }
 :root .welcome-brand .logo-mark {
-  width: 48px;
-  height: 48px;
+  width: 64px;
+  height: 64px;
   filter: none;
 }
 :root .welcome-brand .logo-word {
@@ -1255,7 +1435,7 @@
 :root .welcome-card h1 {
   font-family: var(--font-display);
   font-size: 24px;
-  line-height: 1.2;
+  line-height: 1.1667;
   font-weight: 700;
   letter-spacing: 0;
   color: #f3dfa5;
@@ -1264,7 +1444,7 @@
 :root .welcome-copy {
   font-family: var(--font-sans);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   margin-top: 14px;
 }
 :root .welcome-copy.secondary {
@@ -1293,9 +1473,32 @@
   font-size: 12px;
   margin-top: 13px;
 }
+/* The line runs as text, so when it wraps the leaf leads its first line and each phrase
+   keeps whole, rather than the leaf standing apart beside a two-line block. */
+:root #ui .welcome-meta {
+  display: block;
+  text-align: center;
+}
+:root .welcome-meta .icon {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+:root .welcome-meta .phrase {
+  white-space: nowrap;
+}
+/* Where the two stand on lines of their own, no dot hangs between them. */
+@media (max-width: 345px) {
+  :root .welcome-meta .phrase-dot {
+    display: none;
+  }
+  :root .welcome-meta .phrase-dot + .phrase {
+    display: block;
+  }
+}
 :root .welcome-note {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.5;
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid #6f5a3b;
@@ -1353,6 +1556,10 @@
 :root[data-text-size='large'] .current-objective {
   font-size: 18px;
 }
+/* A story's steps grow with the objective above them, on its card and its journal page. */
+:root[data-text-size='large'] .quest-steps li {
+  font-size: 18px;
+}
 :root[data-text-size='large'] .conversation-overlay .dialogue-text {
   font-size: 18px;
 }
@@ -1362,12 +1569,13 @@
 /* Journal reading must survive the compact theme and phone paragraph rules. */
 :root[data-text-size='large'] .journal-reading p:not(.eyebrow, .content-note) {
   font-size: inherit;
-  line-height: 1.65;
+  line-height: 1.5;
 }
 :root[data-text-size='large'] .journal-reading .journal-entry p:not(.eyebrow),
+:root[data-text-size='large'] .journal-reading .journal-empty,
 :root[data-text-size='large'] .journal-reading .opportunity p:not(.eyebrow, .opportunity-place) {
   font-size: 18px;
-  line-height: 1.75;
+  line-height: 1.5;
 }
 :root[data-text-size='large'] .journal-reading h3 {
   font-size: 18px;
@@ -1380,9 +1588,10 @@
 }
 :root[data-text-size='large'] .journal-reading .reference-tag,
 :root[data-text-size='large'] .journal-reading :is(.opportunity-place, .overview-footnote),
+:root[data-text-size='large'] .journal-reading .content-note > strong,
 :root[data-text-size='large'] .journal-reading .content-note p {
   font-size: 18px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 :root #ui.working:not(.scene-mode) .toast {
   bottom: 20px;
@@ -1430,10 +1639,6 @@
     padding-inline: 10px;
     gap: 8px;
   }
-  :root .logo-hud .logo-mark {
-    width: 28px;
-    height: 28px;
-  }
   :root .logo-hud .logo-word {
     font-size: 19px;
   }
@@ -1475,7 +1680,7 @@
     grid-column: 1;
     width: 100%;
     min-height: 44px;
-    margin: 0;
+    margin: 6px 0 0;
     padding-block: 5px;
     border-top: 0;
     font-size: 12px;
@@ -1499,9 +1704,12 @@
     margin: 0;
     padding-block: 5px;
     white-space: normal;
+    /* Folded, it still starts at the text's left edge. */
+    justify-content: flex-start;
+    text-align: start;
   }
   :root .current-objective {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
   }
   :root .quest-card.objective-expanded {
@@ -1533,7 +1741,7 @@
   :root .control-hints {
     padding: 4px 5px 4px 8px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     max-width: 100%;
     white-space: normal;
   }
@@ -1564,7 +1772,7 @@
   }
   :root .route-scroll-cue {
     grid-column: 1 / -1;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     color: #ffe07a;
   }
@@ -1597,7 +1805,7 @@
     padding: 14px 16px;
   }
   :root .panel-body p.eyebrow {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .setting-row:has([data-setting='guidance']) {
     flex-direction: column;
@@ -1642,6 +1850,9 @@
     flex: 1;
     padding: 0 13px 10px;
   }
+  :root .work-footer {
+    padding-inline: 13px;
+  }
   :root #ui.working:not(.scene-mode) .toast {
     bottom: calc(var(--compact-work-height, 44dvh) + 18px);
   }
@@ -1675,10 +1886,18 @@
     margin-bottom: 18px;
   }
   :root .welcome-note {
-    font-size: 10px;
+    font-size: 12px;
   }
   :root .welcome-location {
     display: none;
+  }
+}
+/* The largest phones, 430 and 440 wide, kept more room to the right of the card than to its left,
+   where its notices and every smaller phone's card fill the width evenly. */
+@media (max-width: 479px) {
+  :root .quest-card,
+  :root .quest-card:not(.objective-expanded) {
+    max-width: none;
   }
 }
 @media (max-width: 360px) and (orientation: portrait) {
@@ -1709,14 +1928,19 @@
     top: 16px;
     bottom: 16px;
     transform: none;
+    /* As tall as what it says, in the middle of the window. */
+    height: fit-content;
+    margin-block: auto;
     max-height: calc(100dvh - 32px);
   }
   :root .welcome-brand {
     margin-bottom: 12px;
     padding-bottom: 12px;
   }
+}
+@media (max-width: 479px) and (max-height: 480px) {
   :root .welcome-card h1 {
-    font-size: 21px;
+    font-size: 18px;
   }
 }
 @media (min-width: 700px) and (max-height: 540px) {
@@ -1727,16 +1951,50 @@
     top: 74px;
   }
 }
+/* A phone held wide has no height to give up at its foot: between the work panel's title and its
+   two buttons nothing was left for the work itself, so the panel stands at the side, as it does on
+   a wider one. Large text takes a wider panel rather than three lines to a button. */
+@media (min-width: 480px) and (max-height: 420px) {
+  :root .work-panel {
+    left: auto;
+    height: auto;
+    width: min(310px, 54vw);
+  }
+  :root[data-text-size='large'] .work-header h2 {
+    font-size: 24px;
+  }
+  :root[data-text-size='large'] .work-panel {
+    width: min(400px, 60vw);
+  }
+  :root #ui.working:not(.scene-mode) .toast {
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100vw - 24px - min(310px, 54vw));
+  }
+  :root[data-text-size='large'] #ui.working:not(.scene-mode) .toast {
+    max-width: calc(100vw - 24px - min(400px, 60vw));
+  }
+}
+@media (min-width: 480px) and (max-width: 699px) and (max-height: 420px) {
+  :root .work-panel {
+    top: 62px;
+  }
+}
 @media (min-width: 480px) and (max-height: 420px) {
   :root .welcome-card,
   :root .welcome-overlay .welcome-card {
+    /* Here its lines share out the whole height. */
+    height: auto;
+    margin-block: 0;
     left: 20px;
     right: 20px;
     width: auto;
     max-width: none;
     padding: 10px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* The closing line sits under the card's centre with everything above it, and Saves &
+       settings at the right edge: an empty column as wide as that button balances it. */
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
     column-gap: 14px;
   }
   :root .welcome-card > * {
@@ -1762,25 +2020,58 @@
   }
   :root .welcome-copy {
     margin-top: 8px;
-    line-height: 1.45;
+    line-height: 1.5;
   }
   :root .welcome-card .primary-button {
     margin-top: 8px;
     max-width: none;
   }
   :root .welcome-meta {
-    grid-column: 1;
+    grid-column: 2;
     align-self: center;
     margin-top: 0;
   }
   :root .welcome-card > .welcome-saves {
-    grid-column: 2;
+    grid-column: 3;
     align-self: center;
-    margin-top: 0 !important;
+    margin: 0 0 0 auto !important;
+    /* On the narrowest sideways phones the button keeps its one line and the closing line
+       gives up its centring instead. */
+    min-width: max-content;
+    white-space: nowrap;
+  }
+  /* A returning traveler's card: the recap stands at the left with Continue and Start a new
+     journey beside it, rather than flush left above them with half the card empty beside it
+     and the card's last two rows pushed below the fold. */
+  :root .welcome-card:has(.welcome-recap) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root .welcome-card > .welcome-recap {
+    grid-column: 1;
+    grid-row: span 2;
+    align-self: center;
+    max-width: none;
+    margin: 8px 0 0;
+  }
+  :root .welcome-card:has(.welcome-recap) > .primary-button {
+    grid-column: 2;
+    align-self: end;
+  }
+  :root .welcome-card:has(.welcome-recap) > .text-button:not(.welcome-saves) {
+    grid-column: 2;
+    align-self: start;
+    justify-self: center;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-meta {
+    grid-column: 1;
+  }
+  :root .welcome-card:has(.welcome-recap) > .welcome-saves {
+    grid-column: 2;
   }
 }
 @media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
   :root .panel button,
+  :root .dialogue-box .secondary-button,
   :root .welcome-card button,
   :root .scene-controls button,
   :root .panel select,
@@ -1788,6 +2079,7 @@
   :root .quest-card > .secondary-button,
   :root .quest-card .quest-track,
   :root .quest-card .objective-toggle,
+  :root .quest-card > .quest-story-selector,
   :root #travel-status button,
   :root .import-button,
   :root .conversation-motion {
@@ -1796,9 +2088,11 @@
   :root .panel summary,
   :root .welcome-recap summary {
     min-height: 44px;
-    padding-block: 8px;
+    padding-block: 14px;
   }
+  /* Every dialogue's cross, a place's narration as much as a neighbour's talk. */
   :root .panel-header .icon-button,
+  :root .dialogue-box .dialogue-main header .icon-button,
   :root .conversation-overlay .dialogue-main header .icon-button {
     width: 44px;
     height: 44px;
@@ -1840,17 +2134,24 @@
     margin-left: auto;
     float: none;
   }
+  /* Three turning buttons over two zoom buttons, the lower pair sharing the row evenly. */
   :root .camera-controls {
     display: grid;
-    grid-template-columns: repeat(3, 44px);
+    grid-template-columns: repeat(6, 1fr);
     width: 144px;
     gap: 2px;
     margin-top: 10px;
   }
   :root .camera-controls button {
-    width: 44px;
+    grid-column: span 2;
+    width: auto;
+    min-width: 44px;
     height: 44px;
     min-height: 44px;
+  }
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: span 3;
   }
 }
 :root .camera-command-buttons {
@@ -1881,10 +2182,16 @@
     #ui:not(.scene-mode):not(.working)
     .camera-controls.camera-compact.camera-expanded
     .camera-disclosure {
-    grid-column: 3;
+    grid-column: 5 / span 2;
     grid-row: 2;
-    width: 44px;
+    width: auto;
     padding: 0;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .camera-controls.camera-compact.camera-expanded
+    :is([data-action='zoom-in'], [data-action='zoom-out']) {
+    grid-column: span 2;
   }
 }
 @media (max-width: 699px) and (min-height: 641px) and (orientation: portrait) {
@@ -1892,8 +2199,9 @@
     min-height: 44px;
   }
 }
-/* Short portrait exploration keeps one row of quest actions above the world. */
-@media (max-width: 479px) and (max-height: 640px) and (orientation: portrait) {
+/* Short portrait exploration keeps one row of quest actions above the world. In the lowest of
+   these windows the card stands beside the map instead, and is laid out as any narrow one is. */
+@media (max-width: 479px) and (min-height: 391px) and (max-height: 640px) and (orientation: portrait) {
   :root
     #ui:not(.scene-mode):not(.working)
     .quest-card:not(.objective-expanded):has(> .quest-story-selector):not(
@@ -1914,10 +2222,6 @@
       calc(100dvh - 74px - var(--notice-bottom, 250px)),
       var(--quest-notice-max-height, 50dvh)
     );
-  }
-  :root #ui:not(.scene-mode):not(.working) .quest-card.objective-expanded > .quest-story-selector {
-    position: static;
-    margin-inline-start: 8px;
   }
   :root
     #ui:not(.scene-mode):not(.working)
@@ -1945,9 +2249,27 @@
   :root .quest-card .quest-eyebrow {
     flex-wrap: wrap;
   }
+  /* Each of the two links takes the width of its own words, not half the card: halved, "Show
+     steps" stood on two lines in a window under 600px wide, and "Choose a story" beside it in
+     one of 568px, the narrowest that holds the pair. Narrower still, they share the row and
+     wrap as before. */
   :root #ui:not(.scene-mode):not(.working) .quest-card:not(.objective-expanded) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
     column-gap: 8px;
+  }
+  /* The story's own button spans both and shared its width between them, which left the choice
+     3px too little at 568px: the toggle takes its words and the choice the rest. */
+  :root[data-text-size='standard']
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :root
+    #ui:not(.scene-mode):not(.working)
+    .quest-card:not(.objective-expanded)
+    > .objective-toggle {
+    justify-content: flex-end;
+    padding-inline: 2px;
   }
   :root .quest-card:not(.objective-expanded) > .secondary-button {
     padding-inline: 6px;
@@ -2053,15 +2375,22 @@
     scroll-margin: 2px;
   }
   :root .action-scroll-cue {
+    /* The tag every other list and card wears on its foot, by the right corner. */
     display: block;
     flex-shrink: 0;
+    align-self: flex-end;
+    position: relative;
+    z-index: 1;
+    margin: -11px 8px 0 0;
     background: #30291f;
     border: 1px solid #17120b;
-    color: #d9c694;
-    font-size: 10px;
+    color: #ffff00;
+    text-shadow: 1px 1px 0 #000;
+    font-size: 12px;
     line-height: 12px;
-    text-align: right;
-    padding: 0 4px;
+    white-space: nowrap;
+    padding: 0 6px;
+    pointer-events: none;
   }
   :root .action-tray {
     flex: 0 0 auto;
@@ -2085,6 +2414,7 @@
   :root .travel-status span {
     grid-column: 1 / -1;
     min-width: 0;
+    padding-inline: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2094,6 +2424,10 @@
     min-width: 44px;
     padding: 4px 2px;
     font-size: 11px;
+  }
+  /* A lone answer fills the row, as it does on an upright phone. */
+  :root #travel-status button[hidden] + button {
+    grid-column: 1 / -1;
   }
   :root .control-hints > span {
     display: none;
@@ -2107,16 +2441,22 @@
 @media (min-width: 480px) and (max-width: 699px) and (max-height: 420px) {
   :root .hud-actions > .toast,
   :root #ui:not(.scene-mode):not(.working):not(.conversing) .hud-actions > .toast {
-    padding-inline: 4px;
+    padding-inline: 8px 4px;
   }
 }
 @media (min-width: 700px) and (max-height: 420px) {
+  /* Five 44px buttons, the 2px between them and the frame's own edge. */
   :root .minimap-wrap,
   :root .camera-controls {
-    width: 228px;
+    width: 236px;
   }
   :root .camera-controls {
     grid-template-columns: repeat(5, 44px);
+  }
+  :root .camera-controls button,
+  :root .camera-controls [data-action='zoom-in'],
+  :root .camera-controls [data-action='zoom-out'] {
+    grid-column: auto;
   }
   :root .bottom-center {
     left: 308px;

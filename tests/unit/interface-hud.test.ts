@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { galileePlaces } from '../../src/content/galilee/places';
 import { homePlaces } from '../../src/content/connection/home';
+import { allInteractables } from '../../src/content/region';
 import {
   HintFade,
   LABEL_NEAR,
   labelExpanded,
   labelPlacementPriority,
   labelPriority,
+  noticeTime,
+  PointedName,
   SHARED_SPOT,
   sharesSpot,
   toastKind,
@@ -15,10 +18,20 @@ import {
   TOAST_KINDS,
   type LabelState,
 } from '../../src/ui/hud';
-import { coldOpenStep, type ColdOpenState } from '../../src/ui/cinematic';
+import {
+  COLD_OPEN_TIMING,
+  coldOpenCardTime,
+  coldOpenStep,
+  type ColdOpenState,
+} from '../../src/ui/cinematic';
+import { openingCards } from '../../src/content/opening';
+import { examinations } from '../../src/content/examine';
+import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
 import { logoMark } from '../../src/ui/logo';
-import { worldAction } from '../../src/content/campaign/actions';
+import { worldAction, worldActions } from '../../src/content/campaign/actions';
+import { galileeActions } from '../../src/content/galilee/actions';
+import { lifeActions } from '../../src/content/life/actions';
 
 const label = (over: Partial<LabelState> = {}): LabelState => ({
   kind: 'person',
@@ -32,6 +45,32 @@ const label = (over: Partial<LabelState> = {}): LabelState => ({
 });
 
 describe('world label hierarchy', () => {
+  it('points at a name the mouse was moved onto, not at one that slid beneath it', () => {
+    const over = { hovered: false };
+    const name = {
+      closest: (selector: string) => (selector === '.world-label' ? name : null),
+      matches: () => over.hovered,
+    } as unknown as Element;
+    const pointed = new PointedName();
+    // The name passes under a mouse at rest.
+    over.hovered = true;
+    expect(pointed.is(name)).toBe(false);
+    // The mouse is moved onto it.
+    pointed.move({ pointerType: 'mouse', target: name });
+    expect(pointed.is(name)).toBe(true);
+    // It is carried off, and back beneath the resting mouse: it has to be found again.
+    over.hovered = false;
+    expect(pointed.is(name)).toBe(false);
+    over.hovered = true;
+    expect(pointed.is(name)).toBe(false);
+    pointed.move({ pointerType: 'mouse', target: name });
+    expect(pointed.is(name)).toBe(true);
+    // The mouse goes on over the world, and a finger points at nothing by lifting off it.
+    pointed.move({ pointerType: 'mouse', target: { closest: () => null } as unknown as Element });
+    expect(pointed.is(name)).toBe(false);
+    pointed.move({ pointerType: 'touch', target: name });
+    expect(pointed.is(name)).toBe(false);
+  });
   it('shows distant people and places as markers only', () => {
     expect(labelExpanded(label())).toBe(false);
     expect(labelExpanded(label({ kind: 'place', distance: LABEL_NEAR.person }))).toBe(false);
@@ -93,7 +132,7 @@ describe('journal ribbons', () => {
     expect(toastKind('A new memory has been added to your journal.')).toBe('memory');
     expect(toastKind('Supplies delivered · Jesus is waiting by the water.')).toBe('item');
     expect(toastKind('You have arrived together. Speak with Amos.')).toBe('place');
-    expect(toastKind('Chapter begun · A place by the water')).toBe('story');
+    expect(toastKind('Chapter begun · A place by the water.')).toBe('story');
   });
   it('uses item feedback for authored jug, handle and table operations', () => {
     for (const id of [
@@ -113,6 +152,27 @@ describe('journal ribbons', () => {
       expect(action, id).toBeDefined();
       expect(toastKind(action!.notice), id).toBe('item');
     }
+  });
+  it('marks a way that cannot be walked as it marks any other refusal', () => {
+    for (const text of [
+      'There is no clear path to it.',
+      'That path is out of reach. Try the village paths.',
+      'That route is out of reach. Try the open water or choose a landing on the map.',
+      'Move closer to a person or place to interact, or choose a destination in the map.',
+      'This action is no longer available.',
+    ])
+      expect(toastKind(text), text).toBe('warning');
+  });
+  it('knows anything taken up, set down or put back for an item, whichever story it belongs to', () => {
+    const handled = [...worldActions, ...galileeActions, ...lifeActions].filter(
+      ({ motion, id }) => motion === 'PickUp' || motion === 'PutDown' || /-(take|return)-/.test(id),
+    );
+    expect(handled.length).toBeGreaterThan(20);
+    for (const a of handled) expect(toastKind(a.notice), a.id).toBe('item');
+    expect(toastKind('The plank is back on its rack.')).not.toBe('item');
+    // Work that leaves nothing in the hands stays with its story.
+    for (const id of ['life-clear-bench', 'open-passage', 'walk-accept'])
+      expect(toastKind(worldAction(id)!.notice), id).toBe('story');
   });
   it('keeps warnings, saves and memories ahead of an item result', () => {
     const notice = worldAction('fill-jug')!.notice;
@@ -153,20 +213,55 @@ describe('cold open progression', () => {
     expect(s).toMatchObject({ index: 1, result: 'skipped' });
     expect(coldOpenStep(s, 'advance')).toBe(s);
   });
+  /** Thirty words once had under four seconds at full strength before fading away unread. */
+  it('holds each card long enough to read at 240 words a minute', () => {
+    const t = COLD_OPEN_TIMING;
+    for (const card of openingCards) {
+      const words = card.text.split(/\s+/).length,
+        held = coldOpenCardTime(card.text) - t.fadeIn - t.fadeOut;
+      expect(held, card.eyebrow).toBeGreaterThanOrEqual(words * 250);
+      expect(coldOpenCardTime(card.text)).toBeGreaterThanOrEqual(t.card);
+    }
+    // The short closing line keeps its time; it is not stretched into a pause.
+    expect(coldOpenCardTime(openingCards.at(-1)!.text)).toBe(t.card);
+  });
 });
 
 describe('icons and mark', () => {
-  it('draw every icon on one 24 px, 1.6 stroke grid, hidden from assistive technology', () => {
+  it('draw every icon as a bitmap of whole cells on one 16 px grid, hidden from assistive technology', () => {
     for (const name of iconNames) {
       const svg = icon(name);
-      expect(svg).toContain('viewBox="0 0 24 24"');
-      expect(svg).toContain('stroke-width="1.6"');
+      expect(svg).toContain('viewBox="0 0 16 16"');
+      expect(svg).toContain('shape-rendering="crispEdges"');
+      expect(svg).not.toContain('stroke');
       expect(svg).toContain('aria-hidden="true"');
+      const paths = [...svg.matchAll(/ d="([^"]*)"/g)].map(([, d]) => d!);
+      expect(paths.length, name).toBeGreaterThan(0);
+      for (const d of paths) expect(d, name).toMatch(/^(M\d+ \d+h\d+v1h-\d+z)+$/);
+      const cells = paths
+        .flatMap((d) => [...d.matchAll(/M(\d+) (\d+)h(\d+)/g)])
+        .map(([, x, y, run]) => ({ right: Number(x) + Number(run), y: Number(y) }));
+      for (const { right, y } of cells) {
+        expect(right, name).toBeLessThanOrEqual(16);
+        expect(y, name).toBeLessThan(16);
+      }
     }
     expect(icon('not-an-icon')).toBe(icon('leaf'));
   });
   it('keeps the logo mark decorative', () => {
     expect(logoMark()).toContain('aria-hidden="true"');
+  });
+  it('draws the logo mark in whole cells, the same on the loading page before any script runs', () => {
+    const paths = (markup: string) =>
+      [...markup.matchAll(/<path\s+fill="([^"]+)"\s+d="([^"]+)"/g)].map(([, fill, d]) => [fill, d]);
+    const mark = paths(logoMark());
+    expect(mark.length).toBeGreaterThan(8);
+    for (const [, d] of mark) expect(d).toMatch(/^(M\d+ \d+h\d+v1h-\d+z)+$/);
+    const loading = readFileSync('index.html', 'utf8').match(
+      /<div class="loading-mark"[\s\S]*?<\/svg>/,
+    )![0];
+    expect(loading).toContain('viewBox="0 0 32 32"');
+    expect(paths(loading)).toEqual(mark);
   });
 });
 
@@ -179,12 +274,44 @@ describe('A person beside a place of the same spot', () => {
     const leah = galileePlaces['roadside-farm'].find((p) => p.id === 'leah')!,
       room = homePlaces.find((p) => p.id === 'home-farm')!;
     expect(sharesSpot(leah, room)).toBe(true);
+    // The familiar shore stands a pace and a half from Miriam, whom it returns to.
+    const miriam = allInteractables.find((p) => p.id === 'miriam')!,
+      landing = homePlaces.find((p) => p.id === 'home-shore')!;
+    expect(sharesSpot(miriam, landing)).toBe(true);
     const nearest = label({ kind: 'place', nearest: true, distance: 1 });
     expect(labelPlacementPriority(nearest, true)).toBeLessThan(
       labelPriority(label({ distance: 2 })),
     );
+    // Not only the nearest: a place in view beside its host gives way to the host's name too.
+    const beside = label({ kind: 'place', distance: 3 });
+    expect(labelPlacementPriority(beside, true)).toBeLessThan(
+      labelPriority(label({ distance: 2 })),
+    );
+    // And a place that has receded keeps its low place in the order.
+    expect(labelPlacementPriority(label({ kind: 'place', distance: 20 }), true)).toBe(0);
     expect(readFileSync('src/ui/interface.ts', 'utf8')).toContain(
       'nearbyPeople.some((person) => sharesSpot(person, point))',
     );
+  });
+});
+
+describe('notice timing', () => {
+  /**
+   * A phone shows Examine as a notice. Every notice once left after 4.8 s, short of the second
+   * it takes to see one appear and the time to read Simon's 17 words.
+   */
+  it('holds each examine text for a glance and a read at 240 words a minute', () => {
+    const texts = [
+      ...Object.entries(examinations),
+      ...Object.entries(sceneryExaminations).map(([id, e]) => [id, e!.text] as const),
+    ];
+    for (const [id, text] of texts) {
+      const words = text.split(/\s+/).length;
+      expect(noticeTime(text), id).toBeGreaterThanOrEqual(1000 + words * 250);
+    }
+  });
+  it('keeps a short notice at its familiar 4.8 s', () => {
+    expect(noticeTime('Your hands are full.')).toBe(4800);
+    expect(noticeTime('')).toBe(4800);
   });
 });

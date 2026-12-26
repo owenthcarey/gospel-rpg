@@ -2,6 +2,11 @@ import { Ray } from '@babylonjs/core/Culling/ray';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 
+/** The heights on a person, in meters, that scenery must leave clear: waist and face. */
+const SEEN = [0.9, 1.6] as const;
+/** The same down to the shins, for someone who should be seen whole. */
+export const SEEN_WHOLE = [0.3, ...SEEN] as const;
+
 /** Reusable geometry probe; dithered scenery retains its real collision and pick geometry. */
 export class ScenerySightline {
   private ray = new Ray(Vector3.Zero(), Vector3.Zero());
@@ -10,6 +15,7 @@ export class ScenerySightline {
     meshes: readonly AbstractMesh[],
     camera: Readonly<Vector3>,
     focus: Readonly<Vector3>,
+    heights: readonly number[] = SEEN,
   ): boolean {
     if (
       !Number.isFinite(camera.x) ||
@@ -21,7 +27,7 @@ export class ScenerySightline {
     )
       return false;
     this.ray.origin.copyFrom(camera);
-    for (const height of [0.9, 1.6]) {
+    for (const height of heights) {
       this.ray.direction.copyFrom(focus);
       this.ray.direction.y += height;
       this.ray.direction.subtractInPlace(camera);

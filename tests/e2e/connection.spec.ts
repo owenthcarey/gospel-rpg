@@ -4,7 +4,7 @@ import { completedJourney, homeAt } from '../helpers/connection';
 import { accounts } from '../../src/game/connection/accounts';
 import { ACCOUNTS } from '../../src/game/connection/types';
 import { parseSave } from '../../src/persistence/schema';
-import { routePlan } from '../../src/game/connection/routes';
+import { gatewayAsks, routePlan } from '../../src/game/connection/routes';
 import {
   ready,
   settled,
@@ -14,6 +14,7 @@ import {
   journal,
   library,
   readableContrast,
+  onward,
 } from '../helpers/connection-browser';
 
 // Elapsed seconds can accrue while opening menus before and after replay.
@@ -60,11 +61,16 @@ test('a saved multi-region destination survives interruption and requires delibe
         .locator('#action-tray [data-action="quick-action"][data-value="lake:' + gate + '"]')
         .click();
       await settled(page);
-    } else await act(page, 'journey', gate);
+    } else if (gatewayAsks(s, gate!)) await act(page, 'journey', gate);
+    // An ordinary door or road the route walks through by itself.
+    else continue;
     await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region!);
     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 60_000 });
   }
-  await expect(page.getByRole('heading', { name: 'A shared table', exact: true })).toBeVisible();
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'bakehouse');
+  // The stop's conversation is headed by who speaks there, as every conversation is.
+  await expect(page.getByRole('heading', { name: 'Hannah', exact: true })).toBeVisible();
+  await expect(page.locator('.home-encounter')).toContainText('A shared table');
   const arrived = await exported(page);
   expect(arrived.connection.route).toBeNull();
   expect(arrived.lake.boat.berth).toBe('capernaum');
@@ -106,9 +112,7 @@ test('all four replay accounts keep the journey intact through transcripts, prev
       'true',
     );
     await page.locator('#scene-controls [data-action="transcript"]').click();
-    await expect(page.locator('.transcript-beat, .transcript-scene')).toHaveCount(
-      accounts[account].scenes.length,
-    );
+    await expect(page.locator('.transcript-beat')).toHaveCount(accounts[account].scenes.length);
     await dismiss(page);
     await page.locator('[data-action="replay-previous"]').click();
     await settled(page);
@@ -129,6 +133,15 @@ test('all four replay accounts keep the journey intact through transcripts, prev
     );
     await page.screenshot({ path: info.outputPath('replay-' + account + '.png') });
     await page.locator('[data-action="replay-library"]').click();
+    // The library opens at the scene being read, held down, rather than at its top.
+    const reading = page.locator('.replay-library [aria-current="step"]');
+    await expect(reading).toHaveCount(1);
+    await expect(reading).toHaveAttribute(
+      'data-value',
+      account + ':' + accounts[account].scenes[1]!.id,
+    );
+    await expect(reading).toBeInViewport();
+    await expect(reading).toBeFocused();
     await act(page, 'replay-open', account + ':' + accounts[account].scenes.at(-1)!.id);
     await page.locator('.scene-continue').click();
     await settled(page);
@@ -225,13 +238,9 @@ test('return encounters, recap and journal statuses remain usable with skipped s
     await journal(page);
     await page.locator('[data-journal-filter]').selectOption('home');
     await act(page, 'travel', 'home-' + id);
-    for (const gate of routePlan(saved, 'home-' + id)!.steps.slice(0, -1)) {
-      await expect(
-        page.locator(`#overlay [data-action="journey"][data-value="${gate}"]`),
-      ).toBeVisible({ timeout: 60_000 });
-      await act(page, 'journey', gate);
-    }
-    await expect(page.locator('.home-encounter')).toBeVisible({ timeout: 60_000 });
+    for (const gate of routePlan(saved, 'home-' + id)!.steps.slice(0, -1))
+      await onward(page, saved, gate);
+    await expect(page.locator('.home-encounter')).toBeVisible({ timeout: 120_000 });
     for (const selector of ['p:not(.caption-source)', '.caption-source', '.primary-button'])
       contrast[id + '-' + selector] = await readableContrast(page, '.home-encounter ' + selector);
     await page.locator('[data-action="home-remember"]').first().click();
@@ -249,16 +258,11 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   // The final reflection stays local to Miriam: travel back through the actual route.
   await journal(page);
   await page.locator('[data-journal-filter]').selectOption('home');
-  await page.getByRole('button', { name: 'Return to the familiar landing', exact: true }).click();
+  await page.getByRole('button', { name: 'Return to the familiar shore', exact: true }).click();
   await settled(page);
   const plan = routePlan(final, 'home-shore')!;
-  for (const gate of plan.steps.slice(0, -1)) {
-    await expect(
-      page.locator(`#overlay [data-action="journey"][data-value="${gate}"]`),
-    ).toBeVisible({ timeout: 60_000 });
-    await act(page, 'journey', gate);
-  }
-  await expect(page.locator('[data-action="home-reflect"]')).toHaveCount(2);
+  for (const gate of plan.steps.slice(0, -1)) await onward(page, final, gate);
+  await expect(page.locator('[data-action="home-reflect"]')).toHaveCount(2, { timeout: 120_000 });
   await act(page, 'home-reflect', info.project.name === 'chromium' ? 'onward' : 'remain');
   final = await exported(page);
   expect(final.connection.home.reflection).toBeTruthy();
@@ -267,7 +271,9 @@ test('return encounters, recap and journal statuses remain usable with skipped s
   await expect(page.locator('.connection-stories')).toContainText('The way home');
   await act(page, 'recap');
   await expect(page.locator('.recap-memory')).toContainText(
-    info.project.name === 'chromium' ? 'Carry the welcome onward' : 'Remain awhile',
+    info.project.name === 'chromium'
+      ? 'The welcome carried onward'
+      : 'A while longer among neighbors',
   );
   contrast.recap = await readableContrast(page, '.journey-recap > p');
   contrast.recapHeading = await readableContrast(page, '.journey-recap h4');
@@ -304,7 +310,14 @@ test('direct story shortcuts reopen their reading content after status filtering
       'true',
     );
     if (selector === '.crossing-evidence') await page.locator('.crossing-hints summary').click();
-    await page.getByRole('button', { name: 'Show a more specific hint', exact: true }).click();
+    const plainer = page.getByRole('button', { name: 'Show a more specific hint', exact: true });
+    // Joel's stood hard against the hint above it, and Tamar's 5px away.
+    const gap = await plainer.evaluate((node) => {
+      const hint = node.previousElementSibling!.getBoundingClientRect();
+      return node.getBoundingClientRect().top - hint.bottom;
+    });
+    expect(gap, selector).toBeGreaterThanOrEqual(7.5);
+    await plainer.click();
     await expect(page.locator(selector!)).toBeVisible();
     if (info.project.name === 'mobile-chromium') {
       await act(page, 'journal-status', 'completed');
@@ -327,7 +340,7 @@ test('the recap sets unfinished stories as buttons level with their heading', as
   await journal(page);
   await act(page, 'recap');
   const story = page.locator('.recap-stories button').first();
-  await expect(story).toHaveText('Through the Roof');
+  await expect(story).toHaveText('Through the roof');
   const layout = await story.evaluate((button) => {
     const heading = [...button.closest('.journey-recap')!.querySelectorAll('h4')].find((h) =>
       h.textContent?.includes('Unfinished'),
@@ -339,4 +352,67 @@ test('the recap sets unfinished stories as buttons level with their heading', as
   });
   expect(layout.marker).toBe('none');
   expect(Math.abs(layout.offset)).toBeLessThanOrEqual(1);
+});
+
+/**
+ * A homecoming holds its answers in a section of its own, where the pin that keeps a neighbour's
+ * answers at the foot of the speech did not reach, nor the fold that stops the speech above
+ * them: Miriam's window opened focused on an answer below the fold.
+ */
+test('a homecoming’s answers stand in view under the speech, focused', async ({
+  page,
+  isMobile,
+}) => {
+  const sizes = isMobile
+    ? [{ width: 844, height: 390 }]
+    : [
+        { width: 1024, height: 640 },
+        { width: 1001, height: 560 },
+        { width: 1440, height: 900 },
+      ];
+  const save = await readFile('tests/fixtures/saves/v9-across-the-lake-complete.json', 'utf8');
+  await page.setViewportSize(sizes[0]!);
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.getByRole('button', { name: 'Open local map', exact: true }).click();
+  const shore = page.locator('.map-destinations [data-value="home-shore"]');
+  await shore.scrollIntoViewIfNeeded();
+  await shore.click();
+  const answers = page.locator('.conversation-context .home-encounter > .context-actions');
+  await expect(answers.locator('button').first()).toBeFocused();
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    const where = `${size.width}×${size.height}`;
+    // Both answers stand inside the speech's visible box, and the speech stops between two
+    // lines above them rather than running on underneath.
+    await expect
+      .poll(
+        () =>
+          answers.evaluate((block) => {
+            const speech = block.closest<HTMLElement>('.panel-body')!;
+            const box = speech.getBoundingClientRect();
+            const top = box.top + speech.clientTop;
+            const bottom = top + speech.clientHeight;
+            const buttons = [...block.querySelectorAll('button')].map((b) =>
+              b.getBoundingClientRect(),
+            );
+            const fold = block.getBoundingClientRect().top;
+            const walker = document.createTreeWalker(speech, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            const problems: string[] = [];
+            if (buttons.some((b) => b.top < top - 0.5 || b.bottom > bottom + 0.5))
+              problems.push('an answer out of view');
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              if (!node.textContent!.trim() || block.contains(node.parentElement)) continue;
+              range.selectNodeContents(node);
+              for (const rect of range.getClientRects())
+                if (rect.width && rect.top < fold - 1 && rect.bottom > fold + 1)
+                  problems.push('cut: ' + node.textContent!.trim().slice(0, 40));
+            }
+            return problems;
+          }),
+        { message: where },
+      )
+      .toEqual([]);
+  }
 });

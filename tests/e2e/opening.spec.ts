@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { ready, exported } from '../helpers/connection-browser';
 import { worldPixels } from '../helpers/rendering';
 import { writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { parseSave } from '../../src/persistence/schema';
 
 // The cold open plays only on a first journey outside automation. These cases opt back in by
 // hiding `navigator.webdriver`, the one condition the game uses to skip it for test runs.
@@ -253,12 +255,26 @@ test('a first journey opens with a skippable cold open, then a veiled arrival an
   const opening = page.getByRole('dialog', { name: 'Opening' });
   await expect(opening).toBeVisible();
   await expect(opening.locator('.cold-open-provenance')).toContainText('Original narration');
+  // Focus used to start on Skip, so the key that continues a conversation ended the opening.
+  await expect(page.locator('.cold-open-continue')).toBeFocused();
+  const narration = opening.locator('.cold-open-text');
+  const first = (await narration.textContent())!;
+  expect(first.length).toBeGreaterThan(20);
+  await page.keyboard.press('Space');
+  await expect(narration).not.toHaveText(first);
+  const second = (await narration.textContent())!;
+  // A key held down is one press, not a run through every card.
+  await page.keyboard.down('Enter');
+  await expect(narration).not.toHaveText(second);
+  const third = (await narration.textContent())!;
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(narration).toHaveText(third);
+  await expect(opening).toBeVisible();
+  await page.keyboard.press('Tab');
   await expect(page.locator('.cold-open-skip')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.locator('.cold-open-continue')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('.cold-open-skip')).toBeFocused();
-  await page.locator('.cold-open-continue').click();
   await page.locator('.cold-open-skip').click();
   await expect(opening).toHaveCount(0);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'capernaum');
@@ -367,9 +383,172 @@ test('the title is the same black login box, yellow headline and stone button at
   ]) {
     await page.setViewportSize(layout);
     const card = page.locator('.welcome-card');
-    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.88)');
+    // Solid: boats sailing behind a see-through card showed through its words as ghosts.
+    await expect(card, JSON.stringify(layout)).toHaveCSS('background-color', 'rgb(5, 8, 10)');
     await expect(card.locator('h1')).toHaveCSS('color', 'rgb(255, 255, 0)');
     await expect(card.locator('> .eyebrow')).toHaveCSS('color', 'rgb(255, 152, 31)');
     await expect(card.locator('.primary-button')).toHaveCSS('color', 'rgb(255, 255, 255)');
   }
+});
+
+test('in an upright window the title box and its words stand in the middle', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/');
+  await expect(page.locator('.welcome-saves')).toHaveCSS('opacity', '1');
+  for (const [width, height] of [
+    [820, 1180],
+    [768, 1024],
+    [600, 960],
+    [480, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(async () => {
+      const found = await page.locator('.welcome-card').evaluate((card) => {
+        const middle = (box: DOMRect) => (box.left + box.right) / 2;
+        const words = document.createRange();
+        return {
+          box: middle(card.getBoundingClientRect()),
+          transform: getComputedStyle(card).transform,
+          words: [...card.querySelectorAll(':scope > :is(h1, .welcome-copy, .welcome-note)')].map(
+            (part) => {
+              words.selectNodeContents(part);
+              return middle(words.getBoundingClientRect());
+            },
+          ),
+        };
+      });
+      expect(Math.abs(found.box - width / 2)).toBeLessThanOrEqual(1);
+      expect(found.transform, 'no half pixels').toBe('none');
+      expect(found.words.length).toBeGreaterThanOrEqual(3);
+      for (const words of found.words) expect(Math.abs(words - width / 2)).toBeLessThanOrEqual(6);
+    }, `${width}×${height}`).toPass({ timeout: 10_000 });
+  }
+});
+
+/** At 320 by 320, a page at 400%, the card opened at its first button, the game's name above it. */
+test('the smallest window opens on the game’s name with both ways in', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  const seen = () =>
+    page.evaluate(() => {
+      const card = document.querySelector<HTMLElement>('.welcome-card')!.getBoundingClientRect();
+      const parts = ['.logo-word', 'h1', '.welcome-copy', '.primary-button', '.welcome-saves'];
+      return parts.filter((name) => {
+        const box = document.querySelector(`.welcome-card ${name}`)!.getBoundingClientRect();
+        return box.top < card.top || box.bottom > card.bottom;
+      });
+    });
+  await expect.poll(seen, { message: 'parts out of sight' }).toEqual([]);
+  await expect(page.locator('.welcome-more')).toHaveCount(0);
+});
+
+/**
+ * In a window up to 540px tall the title was drawn at 21px, between two sizes the pixel face has, so
+ * its strokes came out uneven, and the card ran on to the window's foot with nothing in it.
+ */
+test('a short window’s title card keeps the pixel sizes and ends under its words', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  for (const [width, height] of [
+    [390, 540],
+    [600, 480],
+    [960, 540],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page.locator('.welcome-card').evaluate((card) => {
+            const box = card.getBoundingClientRect();
+            const last = card.querySelector('.welcome-saves')!.getBoundingClientRect();
+            const size = parseFloat(getComputedStyle(card.querySelector('h1')!).fontSize);
+            return {
+              offGrid: size % 6,
+              empty: box.bottom - last.bottom > 48,
+              middle: Math.abs(box.top - (innerHeight - box.bottom)) <= 1,
+            };
+          }),
+        `${width}×${height}`,
+      )
+      .toEqual({ offGrid: 0, empty: false, middle: true });
+  }
+});
+
+/**
+ * At 1280×720 a returning traveler found "Saves & settings" hard on the card's foot. Lower down it
+ * was out of sight, and opening "Where you left off" put "Continue your journey" there as well.
+ */
+test('a returning traveler’s card shows its buttons, or says that more waits below', async ({
+  page,
+  isMobile,
+}) => {
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  const card = page.locator('.welcome-card');
+  const more = page.locator('.welcome-more');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1280, height: 720 });
+  await expect
+    .poll(() =>
+      card.evaluate((node) => {
+        const saves = node.querySelector('.welcome-saves')!;
+        return node.getBoundingClientRect().bottom - saves.getBoundingClientRect().bottom;
+      }),
+    )
+    .toBeGreaterThanOrEqual(12);
+  await expect(more).toBeHidden();
+  await card.getByText('Where you left off').click();
+  await expect(more).toHaveText('More below ↓');
+  await card.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  await expect(more).toHaveText('More above ↑');
+  await expect(card.locator('.welcome-saves')).toBeInViewport({ ratio: 1 });
+  await card.evaluate((node) => (node.scrollTop = 0));
+  await card.getByText('Where you left off').click();
+  await expect(more).toBeHidden();
+});
+
+// Between a small phone's own bars the browser leaves some 550px, and "Saves & settings", the way
+// to a kept journey, waited below the card's fold.
+test('a small phone’s title card shows every way in, for a new or a returning traveler', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto('/');
+  const shown = async (who: string) => {
+    for (const [width, height] of [
+      [375, 553],
+      [320, 568],
+      [390, 664],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            page.locator('.welcome-card').evaluate((card) => {
+              const box = card.getBoundingClientRect();
+              return [...card.querySelectorAll(':scope > button')]
+                .filter((button) => {
+                  const line = button.getBoundingClientRect();
+                  return line.top < box.top || line.bottom > box.bottom + 1;
+                })
+                .map((button) => button.textContent!.trim());
+            }),
+          `${who} at ${width}×${height}`,
+        )
+        .toEqual([]);
+    }
+  };
+  await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
+  await shown('new');
+  // This journey's last memory takes two lines.
+  const save = readFileSync('tests/fixtures/saves/v6-interrupted-repair.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  await expect(page.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  await shown('returning');
 });

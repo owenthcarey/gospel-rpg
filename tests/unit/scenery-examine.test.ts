@@ -34,10 +34,40 @@ describe('scenery examine', () => {
     expect(BUTTERFLY_EXAMINE.living).toBe(true);
   });
 
+  it('gives each thing its own line, not a near copy of another thing’s', () => {
+    // Hannah's oven and a plain oven elsewhere both said their fire was kept low and steady for
+    // bread, one word apart.
+    const words = (line: string) => new Set(line.toLowerCase().match(/[a-z’']+/g));
+    const near = (a: string, b: string) => {
+      const [x, y] = [words(a), words(b)];
+      const shared = [...x].filter((word) => y.has(word)).length;
+      return shared / (x.size + y.size - shared);
+    };
+    const scenery = Object.values(sceneryExaminations).map((line) => line!.text);
+    const others = [...scenery, ...Object.values(examinations)];
+    for (const [i, line] of scenery.entries())
+      for (const other of others.slice(i + 1))
+        expect(near(line, other), `${line} | ${other}`).toBeLessThan(0.6);
+  });
+
+  it('leaves no prop or animal model without a line, so none is silent when it is only scenery', () => {
+    // A story's prop answers through its story while that is under way, and as scenery
+    // before and after. Tufts and pebbles are the ground; the roof pieces and the bier's
+    // frame are seen only inside a Gospel account, where nothing is examined.
+    const silent = assets
+      .filter((asset) => asset.kind !== 'actor' && !sceneryExamine(asset.id))
+      .map((asset) => asset.id);
+    expect(silent.sort()).toEqual(
+      ['grass_tuft', 'pebbles', 'procession_frame', 'roof_opening', 'roof_panel'].sort(),
+    );
+    expect(sceneryExamine('bench_loose')?.name).toBe(sceneryExamine('bench_braced')?.name);
+    expect(sceneryExamine('sewing_pouch')?.name).toBe('Pouch');
+  });
+
   it('answers for every piece of scenery set out in every region', () => {
     // As in the classic games, anything the traveler can see and not otherwise use has a
     // line. Pieces with a story of their own answer through it; a cut-away roof is the
-    // roof story's own; ground cover is never picked.
+    // roof story's own; ground cover is scattered, not set out, and answers through boxes.
     const regions = [
       'capernaum-lanes',
       'gathering-house',
@@ -77,12 +107,35 @@ describe('scenery examine', () => {
   it('examines only visible, enabled, non-interactive scenery, and always the fishing spot', () => {
     expect(examinable(mesh({ assetId: 'boat' }))?.name).toBe('Fishing boat');
     expect(examinable(mesh({ assetId: 'boat', interactionId: 'board-capernaum' }))).toBeUndefined();
+    // A story's prop standing by before or after its story is scenery for the time being.
+    const resting = { interactionId: 'harbor-jars', dormant: true as never };
+    expect(examinable(mesh({ assetId: 'amphora', ...resting }))?.name).toBe('Jar');
+    expect(examinable(mesh({ assetId: 'bench_loose', ...resting }))?.name).toBe('Bench');
+    expect(examinable(mesh({ assetId: 'mooring', ...resting }))?.name).toBe('Coil of rope');
+    expect(examinable(mesh({ examine: 'loose-rope', ...resting }))?.name).toBe('Rope');
+    expect(
+      examinable(mesh({ examine: 'loose-rope', interactionId: 'harbor-entrance' })),
+    ).toBeUndefined();
+    // A story person who is only standing by has no scenery line, and is simply walked past.
+    expect(examinable(mesh({ assetId: 'simon', ...resting }))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'boat' }, false))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'boat' }, true, false))).toBeUndefined();
     expect(examinable(mesh({ assetId: 'grass_tuft' }))).toBeUndefined();
     expect(examinable(mesh(null))).toBeUndefined();
     // Ground cover picks as one base copy at the origin, never the plants on screen.
     expect(examinable({ ...mesh({ assetId: 'boat' }), hasThinInstances: true })).toBeUndefined();
+    expect(examinable({ ...mesh({ assetId: 'shrub' }), hasThinInstances: true })).toBeUndefined();
+    // The undrawn boxes around its shrubs and flowers are tested copy by copy, and answer.
+    const boxes = (examine: string, enabled = true) => ({
+      ...mesh({ examine, clickbox: true as never }, true, enabled),
+      hasThinInstances: true,
+      thinInstanceEnablePicking: true,
+    });
+    expect(examinable(boxes('shrub'))?.name).toBe('Shrub');
+    expect(examinable(boxes('flowers'))?.name).toBe('Wildflowers');
+    expect(examinable(boxes('shrub', false))).toBeUndefined();
+    // Tufts and pebbles are the ground itself and have no line to give.
+    expect(sceneryExamine('grass_tuft') ?? sceneryExamine('pebbles')).toBeUndefined();
     // The spot's pick target is never drawn; the bubbles above it are too small to aim at.
     expect(examinable(mesh({ examine: 'fishing-spot' }, false))).toBe(FISHING_SPOT_EXAMINE);
     // A butterfly's target is undrawn too, and goes with the butterflies when they are off.

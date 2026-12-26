@@ -1,5 +1,6 @@
 import type { GameState } from '../types';
 import { distance } from '../pathfinding';
+import { heldReturn } from '../life/objectives';
 import { harborPlace } from '../../content/harbor/places';
 import { traceHarbor } from './arrangement';
 import {
@@ -35,16 +36,19 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
       : undefined;
   const target = harborPlace(harborActionTarget(id) ?? '', h);
   if (!target) return 'This action is not available.';
-  if (distance(s.position, target) >= 2.8) return 'Approach this part of the landing to act.';
+  if (distance(s.position, target) >= 2.8)
+    return harborActionTarget(id) === 'eliab'
+      ? 'Walk over to Eliab first.'
+      : 'Come closer to do this.';
   if (id === 'accept')
-    return h.stage === 'not-started' ? undefined : 'Eliab’s invitation is already remembered.';
+    return h.stage === 'not-started' ? undefined : 'You have already accepted Eliab’s invitation.';
   if (h.stage === 'not-started') return 'Speak with Eliab to begin this optional story.';
-  if (h.stage === 'complete') return 'This arrangement is remembered and remains in use.';
+  if (h.stage === 'complete') return 'The landing is arranged and stays in use.';
   if (id.startsWith('observe-')) {
     const note = id.slice(8);
     return HARBOR_NOTES.some((n) => n === note) && !h.notes.some((n) => n === note)
       ? undefined
-      : 'This detail is already recorded.';
+      : 'You have already looked at this.';
   }
   if (id.startsWith('remember-'))
     return HARBOR_ENDINGS.some((n) => id === 'remember-' + n) && h.stage === 'ready'
@@ -52,7 +56,7 @@ export function harborBlocker(s: GameState, id: string): string | undefined {
       : 'Test a clear passage before choosing a memory.';
   if (h.notes.length !== 2) return 'Inspect the water marks and the western passage first.';
   if (s.campaign.carrying || s.episode.carrying)
-    return 'Put down what you carry before working with both hands.';
+    return heldReturn(s)?.text ?? 'Put down what you carry before working with both hands.';
   if (id === 'clear' && h.cleared) return 'The rope is already coiled.';
   if (id.startsWith('plank-') && h.plank === id.slice(6)) return 'The plank is already here.';
   if (id === 'test' && h.tested)

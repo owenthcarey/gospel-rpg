@@ -1,4 +1,5 @@
 import { renderingCadence } from '../helpers/rendering';
+import { holdNotices, passage, through } from '../helpers/connection-browser';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { roadStart, completedRoof, roadAction, roadAt } from '../helpers/road';
@@ -26,7 +27,9 @@ async function importState(page: Page, state: GameState) {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
 async function close(page: Page) {
-  await page.getByRole('button', { name: 'Close menu', exact: true }).click();
+  // A place with nothing left to say or offer has already given the world back.
+  const closeButton = page.getByRole('button', { name: 'Close menu', exact: true });
+  if (await closeButton.isVisible()) await closeButton.click();
 }
 async function visit(page: Page, id: string) {
   await page.locator('.toolbar [data-action="map"]').click();
@@ -37,17 +40,64 @@ async function act(page: Page, id: string, type = 'road-action') {
   await page.locator(`[data-action="${type}"][data-value="${id}"]`).click();
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
 }
-async function door(page: Page, id: string, region: string) {
-  await visit(page, id);
-  await act(page, id, 'journey');
-  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', region);
-}
+const door = passage;
 async function exported(page: Page) {
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   return parseSave(JSON.parse(await readFile((await (await download).path())!, 'utf8')));
 }
+
+/**
+ * Tamar's window is narrow on a tablet held upright, where her two clues stood side by side in
+ * columns of a word or two. Along the foot of a desktop page its fold cut through a clue's tag.
+ */
+test('Tamar’s clues have room for their words, and her window stops between them', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(
+    isMobile ? { width: 820, height: 1180 } : { width: 1280, height: 720 },
+  );
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'tamar');
+  const clues = page.locator('.conversation-context .evidence-cards article');
+  await expect(clues).toHaveCount(2);
+  const [first, second] = await clues.evaluateAll((all) =>
+    all.map((clue) => {
+      const { top, bottom, width } = (clue as HTMLElement).getBoundingClientRect();
+      return { top, bottom, width };
+    }),
+  );
+  expect(first!.width).toBeGreaterThanOrEqual(190);
+  expect(second!.width).toBeGreaterThanOrEqual(190);
+  if (isMobile) expect(second!.top).toBeGreaterThan(first!.bottom);
+  else expect(second!.top).toBe(first!.top);
+  // However tall the page, no tag lies across the fold, and no clue shows only the empty head of
+  // its frame above it.
+  const cut = () =>
+    page.evaluate(() => {
+      const fold = document
+        .querySelector('.conversation-context > .panel-body')!
+        .getBoundingClientRect().bottom;
+      const across = (top: number, bottom: number) => top < fold - 1 && bottom > fold + 1;
+      const tags = [...document.querySelectorAll('.conversation-context .status-pill')].filter(
+        (tag) => across(tag.getBoundingClientRect().top, tag.getBoundingClientRect().bottom),
+      );
+      const heads = [...document.querySelectorAll('.evidence-cards article')].filter((clue) => {
+        const words = document.createRange();
+        words.selectNodeContents(clue.querySelector('h3, h4, strong')!);
+        return across(clue.getBoundingClientRect().top, words.getClientRects()[0]!.bottom);
+      });
+      return tags.length + heads.length;
+    });
+  for (let height = 560; height <= 760; height += 12) {
+    await page.setViewportSize({ width: isMobile ? 390 : 1280, height });
+    await page.waitForTimeout(150);
+    await expect.poll(cut, `at ${height}px tall`).toBe(0);
+  }
+});
 
 test('the road opens after Chapter II; Tamar’s investigation supports observation, retry, hints, reload and both memories', async ({
   page,
@@ -60,7 +110,7 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('main');
-  await expect(page.locator('.journal-summary')).toContainText('The prelude is complete');
+  await expect(page.locator('.journal-summary')).toContainText('Your first errand is complete');
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('nain');
   await expect(page.locator('.road-stories')).toContainText('At the gate');
   await close(page);
@@ -72,7 +122,15 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   const order = mobile ? ['terrace', 'spring'] : ['spring', 'terrace'];
   for (const id of order) {
     await visit(page, 'road-' + id);
-    await expect(page.locator('.marker-study svg')).toHaveAttribute('aria-label', /stone/);
+    const study = page.locator('.marker-study img');
+    await expect(study).toHaveAttribute('alt', /stone/);
+    // The picture is the marker's own, drawn no larger than it was made.
+    await expect
+      .poll(() => study.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBe(440);
+    expect(await study.evaluate((img) => img.getBoundingClientRect().width)).toBeLessThanOrEqual(
+      440,
+    );
     await page.screenshot({ path: info.outputPath('inspection-' + id + '.png') });
     await act(page, id, 'road-evidence');
     await close(page);
@@ -80,10 +138,17 @@ test('the road opens after Chapter II; Tamar’s investigation supports observat
   await page.reload();
   await page.getByRole('button', { name: 'Continue your journey' }).click();
   await visit(page, 'tamar');
+  await expect(page.getByRole('button', { name: 'Compare with Tamar' })).toHaveCount(0);
+  // Her question reads at one of the pixel face's whole sizes, not at the page's 16px.
+  await expect(page.locator('.route-interpretation > p').first()).toHaveCSS('font-size', '12px');
   await act(page, 'ridge', 'road-interpret');
   await expect(page.locator('.route-interpretation')).toContainText(
     'exposed ridge has no resting shelter',
   );
+  // Her reply is shown once, beside the choices, and brought into view.
+  await expect(page.locator('#overlay .interpretation-feedback')).toHaveCount(1);
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeFocused();
+  await expect(page.locator('.route-interpretation .interpretation-feedback')).toBeInViewport();
   await act(page, 'shelter', 'road-interpret');
   for (let i = 0; i < 3; i++)
     await page.getByRole('button', { name: 'Show a more specific hint' }).click();
@@ -152,7 +217,15 @@ for (const route of ['shade', 'terrace'] as const)
             { timeout: 60_000 },
           )
           .toBeLessThanOrEqual(1.2);
-        await expect(page.locator('#toast')).toContainText('Stay near Neri', { timeout: 60_000 });
+        // Whoever comes first, the card then leads on through the doorway.
+        await expect(page.locator('#toast')).toContainText(/Stay near Neri|You and Neri/, {
+          timeout: 60_000,
+        });
+        await page.locator('.quest-card [data-action="navigate"]').click();
+        await expect(page.getByRole('dialog')).toContainText('Neri is here and ready', {
+          timeout: 60_000,
+        });
+        await close(page);
         await door(page, node.exit, node.exit === 'farm-exit' ? 'galilean-road' : 'nain-gate');
         await expect(page.locator('#quest-card')).toContainText(
           `Stop ${step + 2} / ${path.length}`,
@@ -304,11 +377,12 @@ test('an imported waiting companion stays put through Gospel reading, reload and
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
   await page.getByRole('combobox', { name: 'Filter journal by story' }).selectOption('company');
   await page.locator('.company-overview [data-value="neri"]').click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await act(page, 'nain-exit', 'journey');
-  await door(page, 'to-farm', 'roadside-farm');
-  await visit(page, 'neri');
-  await expect(page.getByRole('dialog')).toContainText('I will wait here');
+  // Neri's way back runs through both gates, which ask only while walking together.
+  await through(page, 'nain-exit', 'galilean-road');
+  await through(page, 'to-farm', 'roadside-farm');
+  // The route carries on to Neri himself and opens his words on arrival; a map opened over
+  // that arrival would race it.
+  await expect(page.getByRole('dialog')).toContainText('I will wait here', { timeout: 60_000 });
   await close(page);
   const resumed = await exported(page);
   expect(resumed.state.road.company.region).toBe('roadside-farm');
@@ -424,3 +498,34 @@ for (const region of ['galilean-road', 'roadside-farm', 'nain-gate', 'nain-accou
     await writeFile(info.outputPath('road-render-metrics.json'), JSON.stringify(records, null, 2));
     expect(errors).toEqual([]);
   });
+
+test('advice about a doorway is not carried through it', async ({ page }) => {
+  test.setTimeout(120_000);
+  let s = roadAction(gateway(roadStart(), 'to-farm'), 'company-accept');
+  s = transition(s, { type: 'road-route', id: 'shade' });
+  s = roadAction(s, 'company-start');
+  const stop = COMPANY_PATHS.shade[0]!;
+  // Neri is a few steps short of the farm's entrance, where the traveler already waits.
+  s.position = { x: stop.x, z: stop.z };
+  s.road.company.position = { x: stop.x, z: stop.z + 3 };
+  // Its time is not what puts it away, however slow the machine.
+  await holdNotices(page);
+  await ready(page, s);
+  await close(page);
+  await page.locator('.quest-card [data-action="navigate"]').click();
+  const toast = page.locator('#toast');
+  await expect(toast).toContainText(/Stay near Neri|You and Neri/, { timeout: 60_000 });
+  const crossing = page.locator('#overlay [data-action="journey"][data-value="farm-exit"]');
+  await expect(async () => {
+    if (!(await crossing.isVisible()))
+      await page
+        .locator('.quest-card [data-action="navigate"]')
+        .evaluate((button: HTMLElement) => button.click());
+    await expect(crossing).toBeVisible({ timeout: 5000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(toast).toContainText(/Stay near Neri|You and Neri/);
+  await crossing.click();
+  await expect(page.locator('#game-canvas')).toHaveAttribute('data-region', 'galilean-road');
+  await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
+  await expect(toast).toBeHidden({ timeout: 250 });
+});

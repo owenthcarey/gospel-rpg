@@ -4,6 +4,10 @@
 .galilee-work .panel-lead {
   max-width: 65ch;
 }
+/* An inspection's heading stands a little clear of the words it heads. */
+.panel :is(.galilee-work, .harbor-inspection) > .eyebrow + .panel-lead {
+  margin-top: 6px;
+}
 .channel-plan {
   margin: 1.1rem 0;
   padding: 1rem;
@@ -12,18 +16,57 @@
   border: 1px solid var(--line-strong);
   color: #32443c;
 }
-.channel-plan svg {
+/* The channel's and the landing's plans are drawn in pixels, as the lettering in them is: at one,
+   one and a half or two of them a unit, whichever the page has room for, and reduced only where
+   it has not room for one. */
+:is(.channel-plan, .harbor-plan) svg {
+  --plan-size: calc(var(--plan-wide) * 1px);
   display: block;
-  max-height: 340px;
-  width: 100%;
+  width: min(100%, var(--plan-size));
+  width: min(
+    100%,
+    var(--plan-size) * 1.5,
+    max(var(--plan-size), round(down, 100%, var(--plan-size) / 2))
+  );
+  height: auto;
+  margin: 0 auto;
+  shape-rendering: crispEdges;
 }
-.channel-plan text {
-  fill: #32443c;
-  font-size: 12px;
-  font-family: inherit;
+:is(.channel-plan, .harbor-plan) text {
+  fill: #2d2416;
+  font: 12px var(--font-sans);
+}
+.channel-plan :is(rect, path) {
+  fill: none;
+  stroke-width: 2;
+}
+.channel-plan .slab {
+  fill: #ddd0a3;
+  stroke: #6c6348;
+}
+.channel-plan .trough {
+  stroke: #4c4430;
+  stroke-width: 16;
+}
+.channel-plan .bed {
+  stroke: #938660;
+  stroke-width: 12;
+}
+.channel-plan .water {
+  stroke: #3f86ab;
+  stroke-width: 12;
+}
+.channel-plan .basin {
+  fill: #938660;
+  stroke: #4c4430;
+}
+.channel-plan .basin.filled {
+  fill: #3f86ab;
 }
 .channel-plan figcaption {
-  font-size: 0.8rem;
+  margin-top: 0.6rem;
+  font-size: 12px;
+  line-height: 1.5;
   text-align: center;
 }
 .channel-directions {
@@ -57,18 +100,18 @@
   width: 100%;
   min-height: 44px;
 }
-.galilee-work .context-actions p {
-  font-size: 0.85rem;
-  line-height: 1.5;
+/* A reason shared by several answers stands once under them all, across the whole row. */
+.galilee-work .context-actions > .action-blocker {
+  grid-column: 1 / -1;
 }
 .work-result {
   padding: 1rem;
   border: 1px solid var(--line);
   border-left: 3px solid var(--moss);
-  background: #e3e6d0;
+  background: #b8b38a;
   color: #22301f;
   border-radius: 0 var(--radius) var(--radius) 0;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .work-hints {
   margin: 1rem 0;
@@ -79,10 +122,10 @@
 }
 .work-hints summary {
   cursor: pointer;
-  padding: 0.3rem;
+  padding: 5px 0;
 }
 .work-hints p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .rest-plan {
   padding: 1rem;
@@ -90,6 +133,17 @@
   border: 1px solid var(--line-strong);
   background: rgba(255, 252, 243, 0.55);
   border-radius: var(--radius);
+}
+/* The plan's sentence stands clear of its heading and of the supplies, and what is in hand and the
+   reason a piece of work must wait stand clear of their buttons. */
+.panel .galilee-work .held-notice > p + button {
+  margin-top: 8px;
+}
+.panel .rest-plan > h3 + p {
+  margin: 6px 0 12px;
+}
+.panel .galilee-work .action-blocker {
+  margin-top: 6px;
 }
 .rest-sockets {
   display: grid;
@@ -113,9 +167,11 @@
   justify-content: center;
   height: 32px;
 }
+/* Exactly half the 64px picture, smoothly averaged so its outline stays unbroken. */
 :root .rest-plan .rest-supply-art > .satchel-sprite {
   width: 32px;
   height: 32px;
+  image-rendering: auto;
 }
 .rest-socket.filled {
   border-style: solid;
@@ -123,7 +179,8 @@
   background: #e3e6d0;
 }
 .rest-socket small {
-  font-size: 0.75rem;
+  font-size: 12px;
+  line-height: 1.3334;
 }
 .travel-status {
   display: flex;
@@ -143,9 +200,6 @@
   .channel-plan {
     padding: 0.5rem;
   }
-  .channel-plan svg {
-    max-height: 230px;
-  }
   .galilee-work .context-actions {
     grid-template-columns: 1fr;
   }
@@ -154,11 +208,6 @@
   }
   .travel-status {
     font-size: 0.75rem;
-  }
-}
-@media (max-height: 500px) {
-  .channel-plan svg {
-    max-height: 190px;
   }
 }
 

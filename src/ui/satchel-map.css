@@ -9,8 +9,8 @@
   margin-bottom: 14px;
 }
 :root .satchel-capacity > .icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 :root .satchel-help {
   margin-left: auto;
@@ -67,12 +67,14 @@
   height: 56px;
   flex-shrink: 0;
   object-fit: contain;
-  image-rendering: pixelated;
 }
+/* Item pictures are 64 pixels square. Drawn pixel for pixel at any other size they lose whole
+   rows and columns and their outline thickens and thins, so they are scaled smoothly, and drawn
+   pixel for pixel only where they are shown whole (see osrs.css). */
 :root .satchel-slot-button > .icon,
 :root .satchel-empty-mark > .icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
 }
 :root .satchel-quantity {
   position: absolute;
@@ -89,7 +91,7 @@
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.3334;
   color: var(--text-ink);
 }
 :root .satchel-slot:has(.satchel-slot-button[aria-pressed='true']) h3 {
@@ -103,7 +105,7 @@
   gap: 7px;
   color: var(--text-ink);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .satchel-empty-mark {
   color: #a18a61;
@@ -139,8 +141,8 @@
     inset -1px -1px #977950;
 }
 :root .satchel-inspection-art .icon {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
 }
 :root .satchel-inspection .eyebrow {
   display: block;
@@ -153,7 +155,7 @@
   display: block;
   font-family: var(--font-sans);
   font-size: 18px;
-  line-height: 1.35;
+  line-height: 1.3334;
 }
 :root .satchel-inspection p {
   margin: 7px 0 0;
@@ -218,10 +220,16 @@
   margin: 0 5px 5px 0;
   white-space: normal;
 }
-:root .carried-next-step {
+:root .carried-next-step,
+:root .carried-return.carried-after {
   margin-top: 10px;
   padding-top: 12px;
   border-top: 1px solid #876b42;
+}
+:root .carried-next-step.carried-lead {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 :root .journey-atlas-surface {
   color: var(--text-ink);
@@ -246,24 +254,27 @@
   min-width: 0;
 }
 :root .journey-guidance > div > .icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
 }
 :root .journey-guidance strong {
   display: block;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .journey-guidance p {
   margin: 5px 0 0;
   font-size: 12px;
   line-height: 1.5;
 }
+/* One line, in the size of the destinations' own buttons beside it. */
 :root .journey-guidance > button {
   flex-shrink: 0;
-  max-width: 225px;
-  white-space: normal;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
 }
 :root .journey-atlas {
   display: grid;
@@ -272,6 +283,9 @@
   gap: 14px;
 }
 :root .journey-chart {
+  /* Beside a long destination list the chart stays in view, as a map pinned open on the table. */
+  position: sticky;
+  top: 0;
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -291,7 +305,7 @@
   color: #f1d890;
   background: var(--stone-grain), #4d3b25;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .journey-chart-title > span:first-child {
   font-size: 12px;
@@ -299,12 +313,23 @@
   letter-spacing: 0.1em;
 }
 :root .journey-chart .journey-map {
-  width: 100%;
+  --journey-map-size: calc(var(--journey-map-units) * 1px);
+  /* The map is drawn in pixels: as wide as it says, or twice that where the chart has room,
+     and only reduced where the chart is narrower than the map. */
+  --journey-map-wide: min(
+    100% - 16px,
+    var(--journey-map-most) * var(--journey-map-size),
+    max(var(--journey-map-size), round(down, 100% - 16px, var(--journey-map-size)))
+  );
+  width: calc(100% - 16px);
+  width: var(--journey-map-wide);
   max-height: 530px;
-  margin: 0;
-  /* None at the foot, so the lake meets the legend. */
-  padding: 8px 8px 0;
+  /* None at the foot, so the lake meets the legend; whole pixels at the side. */
+  margin: 8px auto 0;
+  margin-left: round(down, (100% - var(--journey-map-wide)) / 2, 1px);
+  padding: 0;
   overflow: visible;
+  shape-rendering: crispEdges;
 }
 :root .journey-map-water {
   fill: #5d8ba3;
@@ -313,40 +338,39 @@
 :root .journey-map-shore {
   fill: none;
   stroke: #e0cf98;
-  stroke-width: 7;
+  stroke-width: 5;
 }
 :root .journey-map-waves path {
   fill: none;
   stroke: #9cc2d4;
-  stroke-width: 2;
+  stroke-width: 1;
 }
 :root .journey-map-sea {
   fill: #d9ecf4;
-  font: 700 17px var(--font-sans);
-  letter-spacing: 0.06em;
+  font: 700 12px var(--font-sans);
   paint-order: stroke;
   stroke: #2f5468;
-  stroke-width: 3;
-  stroke-linejoin: round;
+  stroke-width: 2;
+  stroke-linejoin: miter;
 }
 :root .journey-map-route {
   fill: none;
   stroke: #6b5130;
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: square;
 }
 :root .journey-map-route.tracked {
   stroke: #774113;
-  stroke-width: 5;
+  stroke-width: 4;
 }
 :root .journey-map-marker {
   fill: #9b7d50;
   stroke: #4e351d;
-  stroke-width: 2;
+  stroke-width: 1;
 }
 :root .journey-map-place.unvisited .journey-map-marker {
   fill: #c5ae82;
-  stroke-dasharray: 5 3;
+  stroke-dasharray: 3 2;
 }
 :root .journey-map-place.here .journey-map-marker {
   fill: #dec265;
@@ -354,13 +378,11 @@
 :root .journey-map-current {
   fill: none;
   stroke: #3f3017;
-  stroke-width: 3;
-}
-:root .journey-map-glyph {
-  fill: none;
-  stroke: #382516;
   stroke-width: 2;
-  stroke-linejoin: miter;
+}
+/* A place not yet seen is only sketched in. */
+:root .journey-map-place.unvisited .journey-map-glyph {
+  opacity: 0.55;
 }
 :root .journey-map-number-back {
   fill: #44301c;
@@ -369,20 +391,20 @@
 }
 :root .journey-map-number {
   fill: #ffe599;
-  font: 700 18px var(--font-sans);
+  font: 700 12px var(--font-sans);
 }
-/* A name is drawn twice: first its halo, wide enough to part the route lines that pass
-   behind it, then its letters, so a second line's halo never cuts the first line's
+/* A name is drawn twice: first its halo, under its place's tile and wide enough to part the
+   route lines that pass behind it, then its letters, so a second line's halo never cuts the first line's
    descenders. */
 :root .journey-map-halo,
 :root .journey-map-label {
-  font: 700 18px var(--font-sans);
+  font: 700 12px var(--font-sans);
 }
 :root .journey-map-halo {
   fill: #c5ae82;
   stroke: #c5ae82;
-  stroke-width: 9;
-  stroke-linejoin: round;
+  stroke-width: 12;
+  stroke-linejoin: miter;
 }
 :root .journey-map-label {
   fill: #382516;
@@ -391,7 +413,7 @@
 :root .journey-map-place.afloat .journey-map-halo {
   fill: #2f5468;
   stroke: #2f5468;
-  stroke-width: 4;
+  stroke-width: 2;
 }
 :root .journey-map-place.afloat .journey-map-label {
   fill: #fff1c4;
@@ -405,7 +427,7 @@
   color: #382516;
   background: var(--stone-grain), #b8a077;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .journey-map-legend > span {
   display: flex;
@@ -470,11 +492,11 @@
   color: var(--text-ink);
   font-family: var(--font-sans);
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3334;
 }
 :root .journey-destination-status {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3334;
 }
 :root .journey-destination p {
   margin: 9px 0;
@@ -489,6 +511,12 @@
   width: 100%;
   min-height: 40px;
   margin: 3px 0 0;
+}
+/* The way to a place on the journey map is 44px wherever a finger asks for it. */
+@media (max-width: 699px), (max-height: 540px), (pointer: coarse) {
+  :root .journey-destination > button {
+    min-height: 44px;
+  }
 }
 :root .journey-companion {
   margin-top: 17px;
@@ -510,13 +538,14 @@
 :root[data-text-size='large'] .journey-guidance strong,
 :root[data-text-size='large'] .journey-guidance p,
 :root[data-text-size='large'] .journey-destination h3,
-:root[data-text-size='large'] .journey-destination p {
+:root[data-text-size='large'] .journey-destination p,
+:root[data-text-size='large'] .journey-atlas-surface > .content-note {
   font-size: 18px;
 }
 @media (max-width: 699px) {
   :root .satchel-help {
     flex-basis: 100%;
-    margin: 1px 0 0 25px;
+    margin: 1px 0 0 23px;
   }
   :root .satchel-slots {
     gap: 7px;
@@ -567,27 +596,30 @@
     padding: 11px;
   }
   :root .journey-guidance > button {
-    max-width: none;
     width: 100%;
   }
   :root .journey-atlas {
     grid-template-columns: minmax(0, 1fr);
   }
-  :root .journey-chart .journey-map {
-    max-height: 380px;
-    padding: 4px 4px 0;
+  :root .journey-chart {
+    position: static;
   }
+  :root .journey-chart .journey-map {
+    width: calc(100% - 8px);
+    max-height: 380px;
+    margin: 4px auto 0;
+  }
+  /* The numbers name the places here, so a name's halo goes with it: on the lake the halo is
+     the name again in deep blue, and stood alone as small dark letters. */
+  :root .journey-map-halo,
   :root .journey-map-label {
     display: none;
   }
-  :root .journey-map-number {
-    font-size: 20px;
-  }
   :root .journey-map-badge {
     /* Leave room above 14px after the atlas viewBox scales to the phone. */
-    transform: scale(calc(var(--journey-map-units) / 420));
+    transform: scale(calc(var(--journey-map-units) / 254));
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: left bottom;
   }
   :root .journey-destination {
     padding: 12px;
@@ -596,21 +628,22 @@
     font-size: 16px;
   }
   :root .journey-destination p {
-    font-size: 14px;
+    font-size: 12px;
   }
 }
 @media (max-width: 379px) {
   :root .journey-map-badge {
-    transform: scale(calc(var(--journey-map-units) / 330));
+    transform: scale(calc(var(--journey-map-units) / 196));
   }
 }
 @media (pointer: coarse) and (max-height: 500px) and (min-width: 700px) {
-  :root .journey-map-number {
-    font-size: 20px;
+  :root .journey-chart .journey-map {
+    width: calc(100% - 16px);
+    margin: 8px auto 0;
   }
   :root .journey-map-badge {
-    transform: scale(calc(var(--journey-map-units) / 460));
+    transform: scale(calc(var(--journey-map-units) / 332));
     transform-box: fill-box;
-    transform-origin: center;
+    transform-origin: left bottom;
   }
 }

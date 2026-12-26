@@ -79,6 +79,17 @@ export class HarborPresentation {
     wet.position.set(center.x, 0.018, center.z);
     wet.material = matte(scene, 'landing-water-marks', '#678f91');
     wet.isPickable = false;
+    // The quay's edges shade the water below them, so the strip reads as water standing in a
+    // gap between the stones and not as paint laid on the ground.
+    const bands = [-1, 1].map((side) => {
+      const band = CreateGround('landing-wet-shade', { width: 0.12, height: 3.45 }, scene);
+      band.position.set(center.x + side * 0.515, 0.02, center.z);
+      return band;
+    });
+    const shade = Mesh.MergeMeshes(bands, true)!;
+    shade.name = 'landing-wet-shade';
+    shade.material = matte(scene, 'landing-water-shade', '#4c7276');
+    shade.isPickable = false;
     this.plank = library.instantiate('crossing_plank', 'working-crossing-plank', 'harbor-plank');
     this.nets = library.instantiate('net_folded', 'working-net-cargo', 'harbor-nets');
     this.nets.root.scaling.setAll(0.75);
@@ -100,7 +111,7 @@ export class HarborPresentation {
     );
     this.rope.material = matte(scene, 'landing-flax', '#ccb780');
     this.rope.isPickable = true;
-    this.rope.metadata = { interactionId: 'harbor-entrance' };
+    this.rope.metadata = { interactionId: 'harbor-entrance', examine: 'loose-rope' };
     // Each storage bay is marked by a reed mat laid on the ground for the cargo to stand on,
     // woven across and bound at its edge. A bare rope hoop read as a selection ring.
     const reed = matte(scene, 'landing-bay-reed', '#a99462'),
@@ -150,6 +161,10 @@ export class HarborPresentation {
     this.plank.root.position.set(p.x, 0.08, p.z);
     this.plank.root.rotation.y = (h.turn * Math.PI) / 2;
     this.nets.root.position.set(n.x, h.cargo.nets ? 0.02 : 0.12, n.z);
+    // Left on the stones it is heaped deep enough to read as a load in the way; stowed in
+    // its bay it lies spread flat, low enough to step past.
+    if (h.cargo.nets) this.nets.root.scaling.setAll(0.75);
+    else this.nets.root.scaling.set(0.9, 2.6, 0.9);
     this.jars.root.position.set(j.x, h.cargo.jars ? 0 : 0.12, j.z);
     this.rope.setEnabled(!h.cleared);
     this.route.dispose();

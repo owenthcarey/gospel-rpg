@@ -343,20 +343,18 @@ it('reads rendered sloping triangles at the displayed actor, independently of it
   }
 });
 
-it('keeps the real rower ring centered on its hull navigation parent at its established scale', () => {
+it('draws no ring under a hull, where only an arc of it showed beside the planks', () => {
   const { world, actor, ring, player, snapshot, dispose } = fixture();
   try {
-    world.travelerBoat = new TravelerBoat(library, player, actor);
+    expect(ring.isEnabled()).toBe(true);
+    world.travelerBoat = new TravelerBoat(library, player, actor, ring);
     player.rotation.y = 0.4;
-    ring.scaling.setAll(2.2);
     const before = snapshot();
     for (let step = 0; step < 12; step++) {
       world.poseTraveler(true, 0.05, 3.25);
       expect(actor.playback.clip).toBe('Row');
       expect(actor.root.position.asArray()).toEqual([0, 0.19, -0.45]);
-      expect(ring.position.asArray()).toEqual([0, 0.045, 0]);
-      expect(ring.scaling.asArray()).toEqual([2.2, 2.2, 2.2]);
-      expect(ring.parent).toBe(player);
+      expect(ring.isEnabled()).toBe(false);
       expect(snapshot()).toEqual(before);
     }
   } finally {

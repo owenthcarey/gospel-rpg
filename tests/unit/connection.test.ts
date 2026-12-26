@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { newGame, type GameEvent } from '../../src/game/types';
+import { newGame, type GameEvent, type GameState } from '../../src/game/types';
 import { transition } from '../../src/game/quest';
 import { accounts, displayRegion, presentationState } from '../../src/game/connection/accounts';
 import {
@@ -11,16 +11,28 @@ import {
   newConnection,
 } from '../../src/game/connection/types';
 import { routeDestination, routePlan } from '../../src/game/connection/routes';
-import { homeAvailable, homeConversation, homePlaces } from '../../src/content/connection/home';
+import {
+  homeAvailable,
+  homeConversation,
+  homePlaces,
+  homeRole,
+} from '../../src/content/connection/home';
+import type { HomeVisit } from '../../src/game/connection/types';
 import { makeSave, parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
 import { chapters, storyStatus } from '../../src/content/campaign/chapters';
-import { recap, statusStories, homeContext } from '../../src/ui/views/connection';
+import { recap, statusStories, homeContext, replayLibrary } from '../../src/ui/views/connection';
 import { completedJourney, homeAt } from '../helpers/connection';
 import { sail, dock, lakeStart } from '../helpers/lake';
 
 const roundTrip = (s: ReturnType<typeof newGame>) =>
   parseSave(JSON.parse(JSON.stringify(makeSave(s)))).state;
+/** Everything a return visit says, in the neighbor's words and the traveler's memory. */
+const words = (s: GameState, visit: HomeVisit) => {
+  const { said, asks, around } = homeConversation(s, visit);
+  return [said, asks, ...around].join(' ');
+};
+
 describe('persistent travel intent', () => {
   it('retains the final destination across boarding, docking, menus and multiple land regions', () => {
     let s = completedJourney();
@@ -32,10 +44,14 @@ describe('persistent travel intent', () => {
       'to-bakehouse',
       'home-table',
     ]);
+    // Each leg names its own act: boarding, docking, then crossing on foot.
+    expect(routePlan(s)?.message).toMatch(/\. Board when you are ready\.$/);
     s = roundTrip(sail(s));
     expect(routePlan(s)?.leg).toBe('dock-capernaum');
+    expect(routePlan(s)?.message).toMatch(/\. Dock when you are ready\.$/);
     s = roundTrip(dock(s, 'capernaum'));
     expect(routePlan(s)?.steps).toEqual(['to-lanes', 'to-bakehouse', 'home-table']);
+    expect(routePlan(s)?.message).toMatch(/\. Cross when you are ready\.$/);
     expect(transition(s, { type: 'route-arrive', target: 'home-table' })).toBe(s);
     s = homeAt(s, 'table');
     expect(s.connection.route?.target).toBe('home-table');
@@ -188,6 +204,15 @@ describe('The way home', () => {
         expect(s.road.company).toEqual(before.road.company);
         expect(chapters.home.complete(s)).toBe(true);
       });
+  it('names a stop already visited as one to visit again in the directory', () => {
+    let s = completedJourney();
+    expect(homeRole('home-shore', s)).toBe('The way home · Return to Miriam');
+    s = homeAt(s, 'shore');
+    s = transition(s, { type: 'home-remember', visit: 'shore', choice: HOME_CHOICES.shore[0] });
+    expect(homeRole('home-shore', s)).toBe('The way home · Visit again');
+    expect(homeRole('home-table', s)).toBe('The way home · Return to Hannah');
+    expect(homeRole('miriam', s)).toBeUndefined();
+  });
   it('guards location, distance, choices and chapter availability', () => {
     for (const visit of HOME_VISITS) {
       const event = { type: 'home-remember', visit, choice: HOME_CHOICES[visit][0] } as const;
@@ -204,10 +229,11 @@ describe('The way home', () => {
   });
   it('acknowledges only earned optional memories and preserves equal alternatives', () => {
     const s = completedJourney();
-    expect(homeConversation(s, 'farm').paragraphs.join(' ')).toContain(
-      'does not ask you to finish',
-    );
-    expect(homeConversation(s, 'table').paragraphs.join(' ')).not.toContain('Ruth has her pouch');
+    // Unfinished farm work is neither credited nor asked for: Leah simply offers the shade.
+    const farm = words(s, 'farm');
+    expect(farm).toContain('ordinary shade');
+    expect(farm).not.toMatch(/resting place you arranged|finish/);
+    expect(words(s, 'table')).not.toContain('Ruth has her pouch');
     const earned = structuredClone(s);
     earned.galilee.shelter.stage = 'complete';
     earned.galilee.shelter.site = 'breeze';
@@ -216,11 +242,35 @@ describe('The way home', () => {
     earned.life.thread.stage = 'complete';
     earned.life.bench.stage = 'complete';
     earned.life.bench.method = 'brace';
-    expect(homeConversation(earned, 'farm').paragraphs.join(' ')).toContain('open breeze');
-    expect(homeConversation(earned, 'table').paragraphs.join(' ')).toContain('courtyard table');
-    expect(homeConversation(earned, 'table').paragraphs.join(' ')).toContain('Ruth has her pouch');
-    expect(homeConversation(earned, 'shore').paragraphs.join(' ')).toContain('brace');
+    expect(words(earned, 'farm')).toContain('open breeze');
+    expect(words(earned, 'table')).toContain('courtyard table');
+    expect(words(earned, 'table')).toContain('Ruth has her pouch');
+    expect(words(earned, 'shore')).toContain('brace');
     expect(homeContext('home-farm', homeAt(s, 'farm'))!.body).toContain('Original dialogue');
+  });
+  it('asks before it is answered, and the answers follow the question', () => {
+    for (const visit of HOME_VISITS) {
+      const before = homeAt(completedJourney(), visit);
+      const id = homePlaces.find((p) => p.visit === visit)!.id;
+      const { asks, around } = homeConversation(before, visit);
+      const asked = homeContext(id, before)!.body;
+      // The answers were pinned over the question, with the traveler's memories told between.
+      expect(asked).toMatch(
+        new RegExp(`${asks.replace('?', '\\?')}”</p><div class="context-actions">`),
+      );
+      expect(asked.indexOf(around[0]!)).toBeGreaterThan(asked.indexOf('context-actions'));
+      const choice = HOME_CHOICES[visit][0]!;
+      const after = transition(before, { type: 'home-remember', visit, choice });
+      expect(homeContext(id, after)!.body).not.toContain(asks);
+    }
+  });
+
+  it('heads a return visit with who speaks there, and names the stop in its source line', () => {
+    const view = homeContext('home-farm', homeAt(completedJourney(), 'farm'))!;
+    expect(view.title).toBe('Leah');
+    expect(view.body).toMatch(
+      /<p class="caption-source">Original dialogue[^<]*· Room on the road<\/p>/,
+    );
   });
 });
 
@@ -262,6 +312,10 @@ describe('v10 validation and journey surfaces', () => {
     s.connection.route = { target: 'home-farm' };
     expect(recap(s)).toContain('Room on the road');
     expect(recap(s, true)).not.toContain('data-action=');
+    // The title's recap counts unfinished stories only when there are some to count.
+    const fresh = recap(newGame(), true);
+    expect(fresh).not.toMatch(/\b0 unfinished/);
+    expect(fresh).toContain('<p>Find your full Journey recap in the journal after continuing.</p>');
   });
   it.each([
     ['simon', false],
@@ -287,4 +341,21 @@ describe('v10 validation and journey surfaces', () => {
       if (!available) expect(welcome).not.toContain('Resume it after continuing.');
     },
   );
+});
+
+describe('the Gospel scene library', () => {
+  /** Chosen from within a replay, the list holds down the scene being read, as a quest list keeps its place. */
+  it('marks only the scene being replayed, and none outside a replay', () => {
+    const journey = completedJourney();
+    const current = (html: string) =>
+      [...html.matchAll(/data-value="([^"]+)"[^>]*aria-current="step"/g)].map((m) => m[1]);
+    expect(current(replayLibrary(journey))).toEqual([]);
+    const reading = transition(journey, {
+      type: 'replay-open',
+      account: 'storm',
+      checkpoint: 'boats',
+    });
+    expect(reading.connection.replay).toEqual({ account: 'storm', checkpoint: 'boats' });
+    expect(current(replayLibrary(reading))).toEqual(['storm:boats']);
+  });
 });

@@ -43,14 +43,14 @@ export const roadActions: readonly RoadAction[] = [
     id: 'company-finish',
     target: 'neri',
     label: 'Remember your walk together',
-    notice: 'Your walk is remembered. Neri rests in the courtyard.',
+    notice: 'You sit a while together. Neri rests in the courtyard now.',
     available: (s) => s.road.company.stage === 'arrived',
   },
   {
     id: 'nain-enter',
     target: 'nain-viewpoint',
     label: 'Witness Luke’s account',
-    notice: 'At the gate · Continue at your own pace.',
+    notice: 'At the gate · Luke 7:11–17',
     available: (s) => ['exploring', 'witnessing'].includes(s.road.chapter.stage),
   },
   ...(['gate', 'courtyard', 'neighbor'] as const).map((id) => ({
@@ -62,7 +62,7 @@ export const roadActions: readonly RoadAction[] = [
         : id === 'courtyard'
           ? 'Spend a quiet moment here'
           : 'Listen to Adina',
-    notice: 'A moment after the account is recorded in your journal.',
+    notice: 'You take a quiet moment. Your journal has been updated.',
     available: (s: GameState) => aftermath(s) && !s.road.chapter.aftermath.includes(id),
   })),
 ];

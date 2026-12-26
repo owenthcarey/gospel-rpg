@@ -20,6 +20,26 @@ import { campaignGoal } from '../../src/game/campaign/objectives';
 import { parseHarbor } from '../../src/persistence/harbor';
 
 describe('working landing', () => {
+  it('sends full hands to put a thing down once the work itself is next, and says where', () => {
+    const file = new URL('../fixtures/saves/v6-carrying-pouch.json', import.meta.url);
+    const saved = parseSave(JSON.parse(readFileSync(file, 'utf8'))).state;
+    const goal = (notes: ('passage' | 'water')[]) =>
+      campaignGoal({
+        ...saved,
+        tracking: 'harbor',
+        harbor: { ...newHarbor(), stage: 'working', notes },
+      })!.text;
+    expect(goal(['passage'])).toContain('Study the marks');
+    const where = 'To free your hands, return Ruth’s sewing pouch to its resting place';
+    expect(goal(['passage', 'water'])).toContain(where);
+    const s = structuredClone(saved);
+    s.harbor = { ...newHarbor(), stage: 'working', notes: ['passage', 'water'] };
+    s.position = {
+      x: harborPlace('harbor-entrance', s.harbor)!.x,
+      z: harborPlace('harbor-entrance', s.harbor)!.z,
+    };
+    expect(harborBlocker(s, 'clear')).toContain(where);
+  });
   it('solves every combination from actual connectivity, with two equal routes', () => {
     for (const plank of ['rack', 'north', 'south'] as const)
       for (const turn of [0, 1] as const)
@@ -82,6 +102,39 @@ describe('working landing', () => {
     s = harborAction(s, 'plank-rack');
     expect(s.harbor.tested).toBe(false);
     expect(s.harbor.stage).toBe('working');
+  });
+  it('leads from each failed test to what stopped it, on either side', () => {
+    for (const side of ['north', 'south'] as const) {
+      let s = preparedHarbor();
+      const seen: string[] = [];
+      expect(campaignGoal(s)!.target).toBe('harbor-entrance');
+      while (s.harbor.stage !== 'ready') {
+        s = harborAction(s, 'test');
+        if (s.harbor.stage === 'ready') break;
+        const goal = campaignGoal(s)!;
+        expect(goal.text).toBe(traceHarbor(s.harbor).message);
+        seen.push(goal.target);
+        expect(seen.length).toBeLessThan(6);
+        s = harborAction(
+          s,
+          {
+            'harbor-entrance': 'clear',
+            'harbor-plank': s.harbor.plank === 'rack' ? 'plank-' + side : 'turn',
+            'harbor-nets': 'cargo-nets',
+            'harbor-jars': 'cargo-jars',
+          }[goal.target]!,
+        );
+        // Something has moved, and only another test can say what that changed.
+        expect(campaignGoal(s)!.target).toBe('harbor-entrance');
+      }
+      expect(seen).toEqual([
+        'harbor-entrance',
+        'harbor-plank',
+        'harbor-plank',
+        side === 'north' ? 'harbor-nets' : 'harbor-jars',
+      ]);
+      expect(campaignGoal(s)!.target).toBe('eliab');
+    }
   });
   it('accepts observations in either order and refuses remote, stale, carried or premature actions', () => {
     let s = harborAction(newGame(), 'accept');
@@ -201,14 +254,14 @@ describe('ordinary village activity and budgets', () => {
         ? []
         : GROUND_COVER;
       if (!['capernaum', 'capernaum-lanes', 'gathering-house', 'bakehouse'].includes(id)) {
-        // The evening cove alone also keeps a fire, the farm its wheat, sheaves and hives, the road
-        // its vines, sheepfold and fig and Nain its threshing floor, awnings, cypresses, fig and
-        // larger houses, listed among their scenery.
+        // The evening cove alone also keeps a fire and a cypress on its rise, the farm its wheat, sheaves and hives, the road
+        // its vines, sheepfold and fig, the reed landing a fig and a cypress on its rise, and Nain its threshing
+        // floor, awnings, cypresses, fig and larger houses, listed among their scenery.
         const added =
           {
-            'sheltered-cove': ['campfire', 'fish_rack', 'stone_seat'],
-            'reed-landing': ['reed_bundle', 'mat_rolled', 'stone_seat'],
-            'roadside-farm': ['sheaf', 'wheat', 'beehive'],
+            'sheltered-cove': ['campfire', 'fish_rack', 'stone_seat', 'cypress'],
+            'reed-landing': ['reed_bundle', 'mat_rolled', 'stone_seat', 'fig_tree', 'cypress'],
+            'roadside-farm': ['sheaf', 'wheat', 'beehive', 'vine'],
             'galilean-road': ['vine', 'low_wall', 'fig_tree'],
             'nain-gate': [
               'door_awning',
@@ -231,7 +284,10 @@ describe('ordinary village activity and budgets', () => {
         ).toEqual([...old.assets, ...cover, ...wildlifeAssets(id as ExplorationRegion)]);
       } else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
-          expect.arrayContaining(old.assets),
+          // The lanes' passage gate was retired: the story's barrier is the handcart alone.
+          expect.arrayContaining(
+            old.assets.filter((asset) => !(id === 'capernaum-lanes' && asset === 'gate')),
+          ),
         );
     }
   });

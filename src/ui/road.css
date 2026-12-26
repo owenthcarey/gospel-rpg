@@ -10,19 +10,33 @@
   border-radius: var(--radius);
   background: rgba(255, 252, 243, 0.55);
 }
+/* Brought to the top of the journal when reviewed, as the lake's clues are, with room above the
+   heading for its focus ring. */
+.panel .road-evidence :is(h3, h4) {
+  line-height: 1.3334;
+}
+.panel .road-evidence h3,
+.panel .road-hint {
+  scroll-margin-top: 1rem;
+}
 .road-evidence blockquote {
   margin: 1rem 0;
   padding: 0.85rem 1rem;
   border-left: 3px solid var(--gold-500);
-  line-height: 1.65;
+  line-height: 1.5;
   font-family: var(--font-serif);
-  font-size: 1.05em;
+  font-size: 18px;
 }
 .evidence-cards,
 .journey-destinations {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+/* Two clues stand side by side only where each has room for a few words to the line: the window
+   may be narrow on a wide page, as a neighbor's is on a tablet held upright. */
+.evidence-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, 50% - 0.5rem)), 1fr));
 }
 .evidence-cards article,
 .journey-destinations article {
@@ -41,35 +55,53 @@
   padding-top: 1rem;
 }
 .road-hint h4 {
-  margin: 0;
+  /* Room beneath for the focus ring it takes when a hint is shown. */
+  margin: 0 0 6px;
 }
 .road-hint button,
 .company-overview > button,
 .journey-companion button {
   margin: 0.3rem 0.4rem 0.3rem 0;
 }
+/* A line clear of the hint it would add to, as Joel's stands. */
+.road-hint p + button {
+  margin-top: 8px;
+}
 .marker-study {
   margin: 0.8rem 0 1rem;
 }
-.marker-study svg {
-  display: block;
-  /* As wide as the drawing at its height, so the frame holds the picture and nothing beside it. */
-  width: min(100%, 470px);
-  height: auto;
-  aspect-ratio: 2;
+.marker-picture {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
+  padding: 12px 14px;
+  background: #b7a47c;
+  box-shadow: var(--bevel-sunken);
   border: 1px solid #6f5534;
-  border-radius: 1px;
+}
+.marker-picture img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.marker-west {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font: 12px/1 var(--font-sans);
+  color: #2d2416;
 }
 .marker-study figcaption {
   margin-top: 0.6rem;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
 }
+/* The panels' moss, darkened until it can be read on their parchment. */
 .remembered-detail {
-  color: var(--moss);
+  color: #36411c;
   font-weight: 700;
 }
 .route-interpretation {
@@ -77,42 +109,36 @@
   gap: 0.7rem;
   margin: 1rem 0;
 }
-.route-interpretation h3,
 .route-interpretation p {
   margin: 0.2rem 0;
-}
-.route-interpretation button {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-  white-space: normal;
 }
 .interpretation-feedback {
   border-left: 3px solid var(--gold-500);
   padding: 0.8rem 1rem;
   background: rgba(255, 252, 243, 0.6);
-  line-height: 1.65;
+  line-height: 1.5;
 }
+.panel .company-overview > h3 + p {
+  margin-top: 6px;
+}
+/* Whole pixels, so each number and its stop start on the pixel face's own grid. */
 .company-route {
-  padding-left: 1.4rem;
+  padding-left: 24px;
 }
 .company-route li {
-  margin: 1rem 0;
-  padding-left: 0.4rem;
+  margin: 16px 0;
+  padding-left: 6px;
 }
 .company-route li span {
   display: block;
-  margin-top: 0.3rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  margin-top: 5px;
 }
 .company-route .done {
   color: var(--muted);
 }
+/* The stop to walk to next, in the ink of a story's next step. */
 .company-route .current {
-  color: var(--accent);
-  border-left: 3px solid var(--gold-500);
-  padding-left: 0.65rem;
+  color: #000080;
 }
 .map-tabs {
   display: flex;
@@ -135,13 +161,12 @@
   margin: 0.5rem 0;
 }
 .journey-destinations p {
-  line-height: 1.6;
+  line-height: 1.5;
 }
 .journey-destinations button {
   white-space: normal;
 }
 @media (max-width: 600px) {
-  .evidence-cards,
   .journey-destinations {
     grid-template-columns: 1fr;
   }

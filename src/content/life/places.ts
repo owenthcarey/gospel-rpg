@@ -34,7 +34,7 @@ export const lifePlaces: Record<ExplorationRegion, readonly Interactable[]> = {
   'capernaum-lanes': [
     {
       id: 'thread-clue',
-      name: 'A thread by the water',
+      name: 'A loose thread',
       role: 'Inspect · Ruth’s missing pouch',
       kind: 'object',
       x: -9,

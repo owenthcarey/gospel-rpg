@@ -9,7 +9,7 @@
   border-bottom-color: #171410;
   box-shadow: 0 0 0 1px #15120e;
   font:
-    18px/1.4 var(--font-sans, Arial),
+    18px/1.3334 var(--font-sans, Arial),
     sans-serif;
   text-shadow: 1px 1px #000;
 }
@@ -18,7 +18,11 @@
   pointer-events: none;
   max-width: calc(100vw - 16px);
 }
+/* An open menu stands over everything in the interface, notices included, as the satchel's
+   item menu does: a notice arriving under the pointer once hid all but Cancel, and a place's
+   title its first lines. Only a scene's own curtains are drawn over it. */
 .world-option-menu {
+  z-index: 75;
   color: #fff;
   min-width: 170px;
   max-width: calc(100vw - 16px);
@@ -54,6 +58,13 @@
   background: #514735;
   outline: 1px solid #b5a17b;
   outline-offset: -1px;
+}
+/* Opened under the pointer, the menu holds focus for the keyboard without lighting an entry:
+   only the one under the pointer turns yellow, until an arrow key moves the focus. */
+:root .world-option-menu.pointer-opened button:focus-visible:not(:hover) {
+  color: inherit;
+  background: transparent;
+  outline: 0;
 }
 .world-label {
   -webkit-touch-callout: none;

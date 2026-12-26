@@ -69,6 +69,13 @@
   min-width: 36px;
   min-height: 36px;
 }
+/* The close button keeps the window's top-right corner, as every window's does. On the smallest
+   phones the motion button goes to a row of its own, and leaves the corner to it already. */
+@media (min-width: 360px) {
+  .conversation-overlay .dialogue-main header .icon-button {
+    order: 1;
+  }
+}
 :root .conversation-motion {
   margin: 0;
   font-size: 12px;
@@ -80,6 +87,18 @@
   padding: 4px 12px;
   border: 1px solid var(--btn-line);
   border-radius: 999px;
+}
+/* Its longer answer's width is kept for it, so a press never slides the close button aside. */
+:root .conversation-motion {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+:root .conversation-motion::after {
+  height: 0;
+  overflow: hidden;
+  content: 'Resume motion';
+  visibility: hidden;
 }
 :root .conversation-motion[aria-pressed='true'] {
   background: var(--moss);
@@ -95,7 +114,7 @@
 }
 :root .conversation-overlay .dialogue-text {
   font-size: 18px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--fg);
   margin: 14px 0;
 }
@@ -182,10 +201,12 @@
   }
   :root .conversation-overlay .dialogue-box {
     width: calc(100vw - 20px);
+    /* Every box's own limit took up to 28px more off the right side alone. */
+    max-width: none;
     left: 10px;
     transform: none;
     bottom: 10px;
-    max-height: 57dvh;
+    max-height: var(--chatbox-height, 57dvh);
     padding: 16px;
     gap: 12px;
   }
@@ -212,13 +233,23 @@
     top: auto;
     bottom: 10px;
     width: auto;
-    max-height: 57dvh;
+    max-height: var(--chatbox-height, 57dvh);
   }
   .conversation-context .panel-header {
     padding: 14px 16px;
   }
   .conversation-context .panel-body {
     padding: 14px 16px;
+  }
+  /* As in the story's own dialogue box, the close button and the line that continues end the
+     conversation; a third way out at the foot only pushes the source line out of sight. */
+  :root #ui .conversation-context > .panel-footer {
+    display: none;
+  }
+  /* The reading then ends at the frame, and the leaf behind the pinned answers covered the dark
+     line inside the frame's foot, but for its two corners. */
+  :root #ui .conversation-context > .panel-body {
+    margin-bottom: 1px;
   }
 }
 @media (max-height: 540px) and (min-width: 700px) {
@@ -255,7 +286,7 @@
 @media (max-width: 699px) and (max-height: 420px) {
   :root #ui.conversing:not(.scene-mode) > .toast {
     top: auto;
-    bottom: calc(57dvh + 18px);
+    bottom: calc(var(--chatbox-height, 57dvh) + 18px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -269,104 +300,84 @@
   container-type: inline-size;
   container-name: conversation-context;
 }
-@media (max-width: 699px) {
-  @container conversation-context (max-width: 380px) {
-    :root #ui .conversation-context > .panel-header {
-      display: grid;
-      grid-template-columns: 66px minmax(0, 1fr) 44px;
-      grid-template-areas:
-        'portrait title close'
-        'portrait motion motion';
-      column-gap: 8px;
-      row-gap: 6px;
-      align-items: center;
-      flex: 0 0 auto;
-    }
-
-    :root #ui .conversation-context > .panel-header > .context-portrait {
-      grid-area: portrait;
-      align-self: center;
-    }
-
-    :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
-      grid-area: title;
-      min-width: 0;
-    }
-
-    :root #ui .conversation-context > .panel-header h2 {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-
-    :root #ui .conversation-context > .panel-header > .icon-button {
-      grid-area: close;
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      align-self: start;
-    }
-
-    :root #ui .conversation-context > .panel-header > .conversation-motion {
-      grid-area: motion;
-      justify-self: start;
-      min-width: 44px;
-      min-height: 44px;
-      max-width: 100%;
-      white-space: normal;
-    }
+/* Where the portrait, the name and both controls share one row, the close button keeps the
+   window's top-right corner, as every window's does, with Pause motion just inside it. The
+   row is measured with the wider "Resume motion". A narrower header wraps the motion button
+   beneath, the close button already in the corner. */
+@container conversation-context (min-width: 414px) {
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    order: 1;
+  }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    order: 2;
   }
 }
-@media (min-width: 700px) and (max-height: 420px) {
-  @container conversation-context (max-width: 392px) {
-    :root #ui .conversation-context > .panel-header {
-      display: grid;
-      grid-template-columns: 66px minmax(0, 1fr) 44px;
-      grid-template-areas:
-        'portrait title close'
-        'portrait motion motion';
-      column-gap: 8px;
-      row-gap: 6px;
-      align-items: center;
-      flex: 0 0 auto;
-    }
+/* Narrower than that, the motion button always stands beneath the name, beside the portrait's
+   lower half: a row of its own under the portrait took the height of two lines from the
+   speech. Left to wrap only when it no longer fit, "Pause motion" kept the row a few pixels
+   short of 414 and "Resume motion" fell beneath it, so pausing a conversation moved its own
+   button and pushed the speech down. */
+@container conversation-context (max-width: 413.98px) {
+  :root #ui .conversation-context > .panel-header {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      'portrait title close'
+      'portrait motion motion';
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: center;
+    flex: 0 0 auto;
+  }
 
-    :root #ui .conversation-context > .panel-header > .context-portrait {
-      grid-area: portrait;
-      align-self: center;
-    }
+  :root #ui .conversation-context > .panel-header > .context-portrait {
+    grid-area: portrait;
+    align-self: center;
+  }
 
-    :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
-      grid-area: title;
-      min-width: 0;
-    }
+  :root #ui .conversation-context > .panel-header > div:not(.context-portrait) {
+    grid-area: title;
+    min-width: 0;
+  }
 
-    :root #ui .conversation-context > .panel-header h2 {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
+  :root #ui .conversation-context > .panel-header h2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
-    :root #ui .conversation-context > .panel-header > .icon-button {
-      grid-area: close;
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
-      min-height: 44px;
-      align-self: start;
-    }
+  :root #ui .conversation-context > .panel-header > .icon-button {
+    grid-area: close;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    align-self: start;
+  }
 
-    :root #ui .conversation-context > .panel-header > .conversation-motion {
-      grid-area: motion;
-      justify-self: start;
-      min-width: 44px;
-      min-height: 44px;
-      max-width: 100%;
-      white-space: normal;
-    }
+  :root #ui .conversation-context > .panel-header > .conversation-motion {
+    grid-area: motion;
+    justify-self: start;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
   }
 }
 
-@media (min-width: 480px) and (max-height: 420px) {
+/* The speaker's row and the words share one sheet with no line between, and their two margins
+   left a blank line there on a phone, a few pixels more than kept a whole speech from fitting. */
+@media (max-width: 699px) and (min-height: 421px) {
+  :root #ui .conversation-context > .panel-header {
+    padding: 10px 14px 0;
+  }
+  :root #ui .conversation-context > .panel-body {
+    padding-block: 10px;
+  }
+}
+
+/* A phone held sideways, or a laptop's window zoomed to twice its size, has little height for a
+   speech: the portrait, name and both controls share one low row, and the words get the rest. */
+@media (min-width: 480px) and (max-height: 420px), (min-width: 700px) and (max-height: 480px) {
   :root #ui .conversation-context {
     left: auto;
     right: 10px;
@@ -383,8 +394,8 @@
   :root #ui .conversation-context > .panel-header {
     grid-row: 1;
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px max-content;
-    grid-template-areas: 'portrait title close motion';
+    grid-template-columns: 44px minmax(0, 1fr) max-content 44px;
+    grid-template-areas: 'portrait title motion close';
     gap: 6px;
     align-items: center;
     padding-block: 4px;
@@ -458,10 +469,17 @@
   }
 }
 
-@media (min-width: 700px) and (max-height: 420px) {
+@media (min-width: 700px) and (max-height: 480px) {
   :root #ui .conversation-context {
     width: 47vw;
     right: 12px;
+  }
+}
+/* With the height to spare, a short speech stands in a window of its own height. */
+@media (min-width: 700px) and (min-height: 421px) and (max-height: 480px) {
+  :root #ui .conversation-context {
+    bottom: auto;
+    height: auto;
   }
 }
 

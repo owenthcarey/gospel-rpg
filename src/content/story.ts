@@ -11,10 +11,12 @@ import { roadJournal } from './road/journal';
 import { episodeDialogue } from './episode/dialogue';
 import { episodeJournal } from './episode/journal';
 import { hasMemories, hasSupplies } from '../game/quest';
-import type { GameEvent, GameState, ItemId } from '../game/types';
+import type { DiscoveryId, GameEvent, GameState, ItemId } from '../game/types';
 
 export interface Choice {
   label: string;
+  /** The traveler says this answer aloud on a page of its own before the reply, as in the classic chatbox. */
+  say?: boolean;
   next?: string;
   event?: GameEvent;
   close?: boolean;
@@ -25,7 +27,22 @@ export interface Dialogue {
   text: string;
   provenance: 'Original dialogue' | 'Original narration' | 'Scripture · WEB';
   reference?: string;
+  /** An object's own picture, shown where a person's chathead would be. */
+  art?: string;
   choices: Choice[];
+}
+/**
+ * The traveler speaks the chosen answer aloud before the conversation goes on to `next`. An option reads as a heading, "Tell me about the
+ * teacher", but said aloud it is a sentence and ends as one.
+ */
+export function travelerSays(text: string, next: string): Dialogue {
+  return {
+    speaker: 'Traveler',
+    subtitle: 'You',
+    text: /[.?!…”]$/.test(text) ? text : text + '.',
+    provenance: 'Original dialogue',
+    choices: [{ label: 'Click here to continue', next }],
+  };
 }
 export const items: Record<ItemId, { name: string; description: string; icon: string }> = {
   net: {
@@ -39,7 +56,16 @@ export const items: Record<ItemId, { name: string; description: string; icon: st
     icon: 'bread',
   },
 };
-export const journalEntries: Record<string, { title: string; text: string; reference?: string }> = {
+export const journalEntries: Record<
+  string,
+  {
+    title: string;
+    text: string;
+    /** The same moment as the world tells it: the journal says “I”, and the world says “you”. */
+    seen?: string;
+    reference?: string;
+  }
+> = {
   ...harborJournal,
   ...homeJournal,
   ...galileeJournal,
@@ -69,35 +95,55 @@ export const journalEntries: Record<string, { title: string; text: string; refer
     text: 'The supplies are with Simon. Jesus is by the shore, and the people are gathering to listen.',
     reference: 'Luke 5:1–3',
   },
+  // Not the trust reflection's own title, which a traveler who chooses it reads beside this.
   complete: {
-    title: 'An invitation to trust',
-    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Speak with Simon to begin Into the Deep, or remain in the village a little longer.',
+    title: 'A first errand done',
+    text: 'My first errand is finished. The Gospel account continues through the catch and calling. Simon can begin Into the deep with me, or I can remain in the village a little longer.',
     reference: 'Luke 5:1–11',
   },
   shore: {
     title: 'One lake, many names',
-    text: 'The Sea of Galilee is also called the lake of Gennesaret in Luke. Here, water connects villages, livelihoods, and the journeys of Jesus.',
+    text: 'The Sea of Galilee is also called the lake of Gennesaret in Luke. Here, water connects villages, livelihoods and the journeys of Jesus.',
     reference: 'Luke 5:1',
   },
   well: {
     title: 'At the village well',
-    text: 'In this imagined village, the well is a meeting place. A pause in the daily work becomes a chance to hear a neighbor’s story.',
+    text: 'The well is where the village meets. A pause in the daily work becomes a chance to hear a neighbor’s story.',
   },
   olive: {
     title: 'Under the olive trees',
-    text: 'Silver-green leaves stir above the path. Take a moment to rest. There is no need to hurry through this place.',
+    text: 'Silver-green leaves stir above the path. I rested here a moment. There is no need to hurry through this place.',
+    seen: 'Silver-green leaves stir above the path. There is shade enough to rest a moment, and no need to hurry through this place.',
   },
   'ezra-invitation': {
     title: 'An ordinary morning',
-    text: 'Ezra invited me to notice three places: the village well, the olive grove, and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and places I have already visited are part of the story.',
+    text: 'Ezra invited me to notice three places: the village well, the olive grove and the shore. When I have remembered each in my journal, he would like to hear what I found. There is no hurry, and the places I have already seen count as well.',
   },
   'ezra-memory': {
     title: 'A place among neighbors',
-    text: 'I returned to Ezra with memories of water, shade, and the lake. We sat together beneath the olives. A village that was unfamiliar this morning now holds faces I know, and paths I can find again. I came as a traveler; for a little while, I was a neighbor.',
+    text: 'I returned to Ezra with memories of water, shade and the lake. We sat together beneath the olives. A village that was unfamiliar this morning now holds faces I know, and paths I can find again. I came as a traveler; for a little while, I was a neighbor.',
   },
 };
 
 const goodbye: Choice = { label: 'Until we speak again', close: true };
+/** Ezra's “visit the well and rest beneath the olive trees”, naming only places not yet remembered. */
+function remainingPlaces(found: readonly DiscoveryId[]): string {
+  const places = (['well', 'olive', 'shore'] as const)
+    .filter((id) => !found.includes(id))
+    .map(
+      (id) =>
+        ({
+          well: 'visit the well',
+          olive: 'rest beneath the olive trees',
+          shore: 'look out over the lake',
+        })[id],
+    );
+  const text =
+    places.length > 1
+      ? places.slice(0, -1).join(', ') + ' and ' + places.at(-1)
+      : (places[0] ?? '');
+  return text[0]!.toUpperCase() + text.slice(1);
+}
 export function dialogueFor(id: string, state: GameState): Dialogue {
   const harbor = harborPlace(id);
   if (harbor)
@@ -123,10 +169,10 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           subtitle: 'Fisherman of Capernaum',
           provenance: original,
           reference: 'Inspired by Luke 5:1–3',
-          text: 'Peace to you, traveler. A long night on the water, and little to show for it. Now people are gathering to hear the teacher. Would you lend a hand while I ready the boat?',
+          text: 'Peace to you, traveler. A long night on the water, and nothing to show for it. Now people are gathering to hear the teacher. Would you lend a hand while I ready the boat?',
           choices: [
-            { label: 'Of course. What do you need?', next: 'simon-request' },
-            { label: 'Tell me about the teacher', next: 'simon-teacher' },
+            { label: 'Of course. What do you need?', say: true, next: 'simon-request' },
+            { label: 'Tell me about the teacher', say: true, next: 'simon-teacher' },
             { label: 'I’ll return in a moment', close: true },
           ],
         };
@@ -145,7 +191,11 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           speaker: 'Simon',
           subtitle: 'Fisherman of Capernaum',
           provenance: original,
-          text: 'The mended net is on the drying rack south of here. Miriam has a stall by the village path. When you have both the net and the bread, bring them back to me.',
+          text: state.inventory.includes('net')
+            ? 'You have the mended net. Miriam has bread at her stall by the village path. When you have that as well, bring both back to me.'
+            : state.inventory.includes('bread')
+              ? 'You have Miriam’s bread. The mended net is still on the drying rack south of here. When you have that as well, bring both back to me.'
+              : 'The mended net is on the drying rack south of here. Miriam has a stall by the village path. When you have both the net and the bread, bring them back to me.',
           choices: [goodbye],
         };
       return {
@@ -172,7 +222,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'Fisherman of Capernaum',
         provenance: original,
         text: 'Jesus of Nazareth. People have come from the village to hear him. See for yourself; he is here beside the lake.',
-        choices: [{ label: 'How can I help?', next: 'simon-request' }, goodbye],
+        choices: [{ label: 'How can I help?', say: true, next: 'simon-request' }, goodbye],
       };
     case 'miriam':
       if (state.quest === 'gathering' && !state.inventory.includes('bread'))
@@ -187,7 +237,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
               event: { type: 'collect', item: 'bread' },
               close: true,
             },
-            { label: 'Tell me about the village', next: 'miriam-village' },
+            { label: 'Tell me about the village', say: true, next: 'miriam-village' },
           ],
         };
       return {
@@ -197,7 +247,10 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         text:
           galileeAcknowledgement('miriam', state) ||
           'Peace to you. The morning’s bread is cooling, and everyone seems to be going down to the water. If you are looking for Simon, you will find him by the boats.',
-        choices: [{ label: 'Tell me about the village', next: 'miriam-village' }, goodbye],
+        choices: [
+          { label: 'Tell me about the village', say: true, next: 'miriam-village' },
+          goodbye,
+        ],
       };
     case 'miriam-village':
       return {
@@ -205,19 +258,49 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'Life in Capernaum',
         provenance: original,
         text: 'The lake gives us fish, and the fields give us grain. We depend on one another for the rest. Speak with Ezra near the olive trees; he is always glad of company.',
-        choices: [{ label: 'About the bread…', next: 'miriam' }, goodbye],
+        // While she has the loaves to give, asking leads back to them.
+        choices: [
+          {
+            label: 'About the bread…',
+            say: true,
+            next:
+              state.quest === 'gathering' && !state.inventory.includes('bread')
+                ? 'miriam'
+                : 'miriam-bread',
+          },
+          goodbye,
+        ],
+      };
+    case 'miriam-bread':
+      return {
+        speaker: 'Miriam',
+        subtitle: 'Village baker',
+        provenance: original,
+        text:
+          state.quest === 'not-started'
+            ? 'Barley loaves, and I was up before the sun to bake them. I have set some aside for the people gathering by the water. Simon will know who can carry them.'
+            : state.inventory.includes('bread')
+              ? 'Those are barley loaves, still a little warm. Keep the linen over them as you walk. Simon is waiting for them by the boats.'
+              : 'Barley loaves, and I am up before the sun to bake them. There will be more tomorrow. Someone is always hungry, and someone is always willing to carry them.',
+        choices: [
+          { label: 'Tell me about the village', say: true, next: 'miriam-village' },
+          goodbye,
+        ],
       };
     case 'nets':
       return {
         speaker: 'The drying rack',
         subtitle: 'Along the southern shore',
+        art: 'net',
         provenance: narration,
         text:
           state.inventory.includes('net') ||
           state.quest === 'delivered' ||
           state.quest === 'complete'
             ? 'You have already taken the mended net for Simon. The remaining cords sway gently in the lake breeze.'
-            : 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. This is the net Simon needs.',
+            : state.quest === 'not-started'
+              ? 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. Someone by the boats will be glad of it.'
+              : 'A mended flax net hangs between wooden posts, its knots still pale from careful repair. This is the net Simon needs.',
         choices:
           state.quest === 'gathering' && !state.inventory.includes('net')
             ? [
@@ -236,7 +319,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           subtitle: 'An invitation to listen',
           provenance: narration,
           reference: 'Luke 5:1–11',
-          text: 'You find a place among those gathered along the shore. Your first errand is finished. There is room to listen. Return to Simon to help prepare the shore; the narrated Gospel account follows in its own time. An optional scripture reading is available in your journal.',
+          text: 'You find a place among those gathered along the shore. Your first errand is finished. There is room to listen. Afterward, Simon will be glad of help preparing the shore.',
           choices: [
             { label: 'Stay a moment and listen', event: { type: 'listen' }, close: true },
             { label: 'Return to the village', close: true },
@@ -275,7 +358,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
               next: state.villageMemory ? 'ezra-' + state.villageMemory : 'ezra-choose-memory',
             },
             ...(state.episode.stage === 'aftermath' || state.episode.stage === 'complete'
-              ? [{ label: 'About the boats and the morning', next: 'ezra-after' }]
+              ? [{ label: 'About the boats and the morning', say: true, next: 'ezra-after' }]
               : []),
             goodbye,
           ],
@@ -309,7 +392,9 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
           speaker: 'Ezra',
           subtitle: `${state.discoveries.length} of 3 places remembered`,
           provenance: original,
-          text: 'There is no hurry. Visit the well, rest beneath the olive trees, and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
+          text: state.discoveries.length
+            ? `There is no hurry. ${remainingPlaces(state.discoveries)}. Come back when you have a memory of each, and we will sit a while.`
+            : 'There is no hurry. Visit the well, rest beneath the olive trees and look out over the lake. Write down what you notice. Come back when you have a memory of each, and we will sit a while.',
           choices: [{ label: 'I’ll keep exploring', close: true }, goodbye],
         };
       return {
@@ -318,8 +403,8 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         provenance: original,
         text: 'A traveler sees what those of us at home can forget to notice. The water, the shade of the olives, a friend at the well. Look around. There are gifts in an ordinary morning.',
         choices: [
-          { label: 'What should I look for?', next: 'ezra-invitation' },
-          { label: 'What is this place?', next: 'ezra-place' },
+          { label: 'What should I look for?', say: true, next: 'ezra-invitation' },
+          { label: 'What is this place?', say: true, next: 'ezra-place' },
           { label: 'I’ll return another time', close: true },
         ],
       };
@@ -402,7 +487,10 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'A village beside the lake',
         provenance: original,
         text: 'Capernaum, on the northern shore of Galilee. Boats come and go, and news travels with them. You are welcome to rest here before the road calls you on.',
-        choices: [goodbye],
+        choices: [
+          { label: 'What should I look for?', say: true, next: 'ezra-invitation' },
+          goodbye,
+        ],
       };
     case 'well':
     case 'shore':
@@ -413,7 +501,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         subtitle: 'A moment along the way',
         provenance: narration,
         reference: entry.reference,
-        text: entry.text,
+        text: entry.seen ?? entry.text,
         choices: [
           {
             label: state.discoveries.includes(id)
