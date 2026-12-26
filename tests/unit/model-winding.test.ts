@@ -191,7 +191,8 @@ function look(mesh: Point[][]): { behind: number; doubled: number } {
 
 // Open shapes have no inside to measure, so these are looked at. The linen round the bread was
 // drawn from behind, as were the mat's far end and the hollows of the tray, the bowl and the
-// baskets. A few leaves and slits remain in view.
+// baskets. The roofs' beams had no tops where they stand past the edge. A few leaves and slits
+// remain in view.
 it.each([
   ['bread_basket', 0.04],
   ['courtyard_planter', 0.06],
@@ -199,6 +200,8 @@ it.each([
   ['mat_flat', 0.01],
   ['hand_mill', 0.015],
   ['olive_mill', 0.015],
+  ['roof_opening', 0.001],
+  ['roof_panel', 0.001],
 ] as const)('%s shows the camera the faces of its parts', (name, most) => {
   expect(look(triangles(name).flat()).behind).toBeLessThan(most);
 });

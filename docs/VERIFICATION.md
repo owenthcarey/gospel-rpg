@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The roofs’ beams have tops · 2026-12-25
+
+**Before:** The beams under a flat roof had no upper face. Where their ends stand past the roof’s edge, and where the opening in Mark’s account has crumbled back from one, the camera looked into a hollow beam.
+
+**After:** Every beam is closed on top, in the whole roof and the opened one.
+
+**Seen:** The opened roof from the closest view, old and new. In a grid of points across that view, twelve fell on the backs of the roof’s faces before and none do now.
+
+**Test:** `model-winding.test.ts` looks at both roofs from round about. Both failed before.
+
 ## The spring’s channels stand clear of their own cores · 2026-12-25
 
 **Before:** Some of the channels’ kerb stones lay 0.2mm over the dark core behind them, close enough to trade places in the depth buffer from afar. The edge of Ruth’s mending did the same with its folds, and the spare brace’s peg hole lay partly under its wood.

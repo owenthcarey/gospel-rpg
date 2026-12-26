@@ -406,12 +406,13 @@ BEAMS = (-2.6, -1.85, -1.1, 1.1, 1.85, 2.6)
 
 
 def beam_box(x, z, half_width, reach, polys):
-    """A squared beam along Y, its ends showing past the walls."""
+    """A squared beam along Y, its ends showing past the walls, and its top too: past the roof's
+    edge, and where the opening's edge has crumbled back from it."""
     x0, x1, z0, z1 = x - half_width, x + half_width, z - half_width, z + half_width
     y0, y1 = -reach, reach
     c = [Vector(v) for v in [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
                              (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]]
-    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0)]:
+    for quad in [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (3, 2, 1, 0), (4, 5, 6, 7)]:
         polys.append(([c[i] for i in quad], 'roof_beam'))
 
 
