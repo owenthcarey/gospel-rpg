@@ -4131,14 +4131,15 @@
 /* The local map kept its full square on a laptop's 768px screen and pushed its own key below the
    panel's fold, so the dots and rings on it went unexplained. Beside its list, the map and the
    list take the height the window has, and the key stays in view under them. The
-   window is nine tenths of the screen: counted from the whole of it, the key's foot was cut. */
+   window is nine tenths of the screen: counted from the whole of it, the key's foot was cut.
+   On a tall tablet or monitor the list goes on past the map, short of a notice's height. */
 @media (min-width: 641px) {
   :root #ui .map-layout .large-map {
     width: min(100%, max(240px, calc(90dvh - 350px)));
     justify-self: center;
   }
   :root #ui .map-layout .map-destinations {
-    max-height: min(460px, max(240px, calc(90dvh - 350px)));
+    max-height: max(min(460px, max(240px, calc(90dvh - 350px))), min(760px, calc(90dvh - 420px)));
   }
   /* An entry whose note takes two lines was squeezed to the height of the rest, and ran into the
      entries above and below. Each keeps the height of its own words. */

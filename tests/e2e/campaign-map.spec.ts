@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
 import { activeInteractables } from '../../src/content/region';
-import { dismiss, exported, ready } from '../helpers/connection-browser';
+import { dismiss, exported, holdNotices, ready } from '../helpers/connection-browser';
 
 const fixture = async (name: string) =>
   parseSave(JSON.parse(await readFile(`tests/fixtures/saves/${name}`, 'utf8'))).state;
@@ -280,6 +280,42 @@ test('the local map, its list and its key fit a laptop’s or a tablet’s windo
     await expect(page.locator('.map-legend')).toBeInViewport({ ratio: 1 });
     // The map keeps a readable size, and the list ends on a whole entry.
     expect((await page.locator('.large-map').boundingBox())!.width).toBeGreaterThan(280);
+  }
+});
+
+// On a tall screen the list stopped at the height a laptop leaves it, with half the road's places
+// out of sight above empty parchment.
+test('a tall screen’s map lists more places, with its key clear of a notice', async ({ page }) => {
+  await holdNotices(page);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await ready(page, await fixture('v7-road-investigation.json'));
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(page.locator('.map-destinations')).toBeVisible();
+  for (const [width, height] of [
+    [820, 1180],
+    [744, 1133],
+    [1024, 1366],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const size = `${width}×${height}`;
+    await expect
+      .poll(
+        () => page.locator('.map-destinations').evaluate((list) => list.clientHeight),
+        `list at ${size}`,
+      )
+      .toBeGreaterThan(540);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const key = document.querySelector('.map-legend')!.getBoundingClientRect();
+            const notice = document.querySelector('#toast')!.getBoundingClientRect();
+            return notice.height > 0 && key.bottom <= notice.top;
+          }),
+        `key above the notice at ${size}`,
+      )
+      .toBe(true);
   }
 });
 

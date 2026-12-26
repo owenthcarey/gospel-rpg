@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A tall screen’s map lists more places · 2026-12-25
+
+**Before:** The local map’s list stopped at 460px tall on every larger screen. An upright tablet or a 1080p monitor scrolled through the road’s fourteen places above empty parchment.
+
+**After:** On screens taller than about 980px the list goes on past the map, up to 760px, and leaves a notice’s height free so the map’s key stays clear of it.
+
+**Seen:** The road and Capernaum’s shore at 744×1133, 820×1180, 1024×1366, 1920×1080 and 2560×1440, with a mouse and by touch. All fourteen road places fit at 1024×1366 and 2560×1440. At 1180×820 and 1440×900 the list keeps its former height.
+
+**Test:** `campaign-map.spec.ts` measures the list and the key beside a notice at three tablet sizes.
+
 ## A small phone’s work panel shows its supplies whole · 2026-12-25
 
 **Before:** At 375×553 the resting place’s three supplies were cut through at the panel’s fold.
