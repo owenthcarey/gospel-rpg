@@ -181,4 +181,6 @@ test('a short window keeps lines of an account and a button of the work', async 
   await expect(page.locator('.work-panel')).toBeVisible();
   await room(390, 421, '.work-body', 110);
   await room(600, 480, '.work-body', 110);
+  // And a small phone, between its browser's bars, where three supplies were cut through.
+  await room(375, 553, '.work-body', 150);
 });

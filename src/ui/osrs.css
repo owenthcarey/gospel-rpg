@@ -2712,7 +2712,7 @@
     top: 68px;
   }
 }
-@media (max-width: 699px) and (min-height: 421px) and (max-height: 540px) {
+@media (max-width: 699px) and (min-height: 421px) and (max-height: 686px) {
   /* 44% of so short a window was all title and foot, with half a button of the work between. */
   :root:root:root #ui {
     --compact-work-height: max(44dvh, min(302px, calc(100dvh - 150px)));
