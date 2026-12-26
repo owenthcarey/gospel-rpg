@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A crowded-out name returns only to lasting room · 2026-12-25
+
+**Before:** Where people and places stand close together, a name with no room is hidden so that it does not lie across another. While the view moved, room for it often opened for a frame or two and closed again, and the name flickered with it.
+
+**After:** A name still goes at once, but comes back only when its room has lasted a quarter of a second. One that has just come into view, or that keyboard focus rests on, does not wait.
+
+**Seen:** On the development server, about 20 seconds of walking and turning in each of four saved journeys, on desktop and phone sizes, one run each before and after: names gone for under a tenth of a second fell from 13 to 0, and for under three tenths from 53 to 5. Names shown only briefly before losing their place again changed little, from 36 to 31.
+
+**Test:** `labels.test.ts` opens a name’s room for two frames, then for good, and covers focus and a name that left the view meanwhile.
+
 ## Choosing what is already open keeps it open · 2026-12-25
 
 **Before:** With a piece of work open beside the world, clicking that same thing closed its panel, brought back the story card, the radar and every name, and opened the same panel again a moment later: a flash of the whole screen for nothing.

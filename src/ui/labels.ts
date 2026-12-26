@@ -60,6 +60,8 @@ export function measureLabels(
 
 /** How long a name that has stepped aside stays there before it may step back, in ms. */
 export const STEP_HOLD = 800;
+/** How long there must be room again for a name crowded out by others before it returns, in ms. */
+export const RETURN_WAIT = 250;
 /** A smaller change is a name being nudged along by a neighbor, not a step. */
 const STEP = 8;
 /**
@@ -68,9 +70,34 @@ const STEP = 8;
  */
 export class NameSteps {
   private steps = new Map<string, NameStep & { at: number }>();
+  /** Names crowded out by others, each with when room for it was first seen again. */
+  private crowded = new Map<string, number | undefined>();
   held(id: string, now: number): NameStep | undefined {
     const step = this.steps.get(id);
     return step && now - step.at < STEP_HOLD ? step : undefined;
+  }
+  /**
+   * Hold back the names that were crowded out until their room has lasted. In a crowd on the
+   * move it often opens for a frame or two, and a name taking each such chance would flicker.
+   * One that keyboard focus rests on, or that has only now come into view, never waits.
+   */
+  returning(
+    labels: readonly LabelCandidate[],
+    placed: readonly ScreenLabel[],
+    now: number,
+  ): ScreenLabel[] {
+    return placed.map((label, index) => {
+      const { id, visible, focused } = labels[index]!;
+      if (!visible || (label.visible && focused)) this.crowded.delete(id);
+      else if (!label.visible) this.crowded.set(id, undefined);
+      else if (this.crowded.has(id)) {
+        const since = this.crowded.get(id) ?? now;
+        this.crowded.set(id, since);
+        if (now - since < RETURN_WAIT) return { ...label, visible: false };
+        this.crowded.delete(id);
+      }
+      return label;
+    });
   }
   settle(labels: readonly ScreenLabel[], placed: readonly ScreenLabel[], now: number): void {
     placed.forEach((label, index) => {

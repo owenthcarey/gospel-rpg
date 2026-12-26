@@ -7,6 +7,7 @@ import {
   NameSteps,
   overlaps,
   remarkPlace,
+  RETURN_WAIT,
   STEP_HOLD,
   type SizedLabel,
 } from '../../src/ui/labels';
@@ -213,4 +214,33 @@ it('keeps a name at the feet it stands under while the view draws back from a ta
   }
   // The talk is well behind, and there is room over his head again.
   expect(frame(STEP_HOLD, 345, 400)).toMatchObject({ y: 345, visible: true });
+});
+
+it('brings a crowded-out name back once its room has lasted, not for a frame or two', () => {
+  const steps = new NameSteps();
+  const crowd = [{ left: 0, right: 390, top: 0, bottom: 844 }];
+  const frame = (now: number, reserved: typeof crowd, name: Partial<SizedLabel> = {}) => {
+    const sized = [{ ...label('well', 190, 260), ...name }];
+    return steps.returning(sized, arrangeLabels(sized, reserved, 390, 844), now)[0]!.visible;
+  };
+  // Come into view, it is named at once.
+  expect(frame(0, [])).toBe(true);
+  // Where there is no room it goes at once, for it would lie across another name.
+  expect(frame(16, crowd)).toBe(false);
+  // Room opens for two frames and closes again.
+  expect(frame(32, [])).toBe(false);
+  expect(frame(48, [])).toBe(false);
+  expect(frame(64, crowd)).toBe(false);
+  // It opens for good: the wait is counted from now, not from the first chance.
+  expect(frame(80, [])).toBe(false);
+  expect(frame(64 + RETURN_WAIT, [])).toBe(false);
+  expect(frame(80 + RETURN_WAIT, [])).toBe(true);
+  expect(frame(96 + RETURN_WAIT, [])).toBe(true);
+  // Keyboard focus never waits for its name.
+  expect(frame(1000, crowd)).toBe(false);
+  expect(frame(1016, [], { focused: true })).toBe(true);
+  // Nor does a name that left the view while it was crowded out, and has only now come back.
+  expect(frame(1032, crowd)).toBe(false);
+  expect(frame(1048, crowd, { visible: false })).toBe(false);
+  expect(frame(1064, [])).toBe(true);
 });

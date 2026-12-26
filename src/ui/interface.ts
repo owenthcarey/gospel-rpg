@@ -1387,15 +1387,19 @@ export class Interface {
         : [],
     );
     const arrange = () =>
-      arrangeLabels(
+      this.steps.returning(
         sized,
-        reserved,
-        this.root.clientWidth,
-        height,
-        // Phones keep their names where they stand: touch markers there must not shuffle.
-        fine ? travelerClearance(head) : [],
-        fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
-        fine ? figures : [],
+        arrangeLabels(
+          sized,
+          reserved,
+          this.root.clientWidth,
+          height,
+          // Phones keep their names where they stand: touch markers there must not shuffle.
+          fine ? travelerClearance(head) : [],
+          fine ? [...this.spokenBounds(), ...this.remarkBoxes.values()] : [],
+          fine ? figures : [],
+        ),
+        now,
       );
     let placed = arrange();
     // Names step clear of a remark under a mouse. A phone's stay put, so there the remark does.
