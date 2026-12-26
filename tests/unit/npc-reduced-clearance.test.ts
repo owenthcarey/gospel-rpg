@@ -303,7 +303,7 @@ it('grounds actual World reduced Walk0 and preserves paused/first-fresh-normal s
     paused: false,
     reducedMotion: false,
     lastRender: 0,
-    lastFrame: Infinity,
+    following: { due: () => false },
     cadence: new PausedCadence(),
     time: 17,
     pendingRotation: 0,

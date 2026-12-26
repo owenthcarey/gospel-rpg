@@ -137,7 +137,7 @@ import {
 } from '../content/region';
 import { distance, findPath, WalkGrid } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
-import { PausedCadence } from './presentation/cadence';
+import { FollowCadence, PausedCadence } from './presentation/cadence';
 import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
 import {
   FRESH_RUN,
@@ -373,9 +373,9 @@ export class World {
   private boats: TransformNode[] = [];
   private people = new Map<string, TransformNode>();
   private time = 0;
-  private lastFrame = 0;
   private lastRender = 0;
   private cadence = new PausedCadence();
+  private following = new FollowCadence();
   private cameraAspectScale = 1;
   /** A short, wide phone keeps its prompts and chat in the lower part of the screen. */
   private shortLandscape?: MediaQueryList;
@@ -2380,7 +2380,7 @@ export class World {
     this.setData('actorFrame', playback.frame.toFixed(2));
     this.setData('actorHeading', String(this.playerModel?.rotation.y ?? Number.NaN));
     this.setData('actionMotion', this.seatedAction ? 'SitDown' : playback.action);
-    if (performance.now() - this.lastFrame > 45) this.publishFrame();
+    if (this.following.due(performance.now(), () => this.eye())) this.publishFrame();
   }
   /** Publish the HUD now, so a pause shows the minimap where the traveler actually stopped. */
   flushFrame(): void {
@@ -2436,9 +2436,14 @@ export class World {
       .map((v) => v.toFixed(1))
       .join(' ');
   }
-  /** Hand the HUD this frame's position, labels and heading; every 45 ms while rendering. */
+  /** Where the camera stands, what it looks at and how the page frames it. */
+  private eye(): number[] {
+    const { globalPosition: at, target, targetScreenOffset: offset } = this.camera;
+    return [at.x, at.y, at.z, target.x, target.y, target.z, offset.x, offset.y];
+  }
+  /** Hand the HUD this frame's position, labels and heading, as often as `following` says. */
   private publishFrame(): void {
-    this.lastFrame = performance.now();
+    const began = performance.now();
     const width = this.engine.getRenderWidth(),
       height = this.engine.getRenderHeight();
     const rect = this.canvas.getBoundingClientRect();
@@ -2756,6 +2761,7 @@ export class World {
           }
         : undefined,
     );
+    this.following.followed(began, performance.now(), this.eye());
   }
   activate(): void {
     this.active = true;

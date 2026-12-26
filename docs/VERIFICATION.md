@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Names and the radar keep up with the view · 2026-12-25
+
+**Before:** The world was drawn with every frame, but the names over it and the radar were moved only about twenty times a second. As the view turned or followed a walk, names jumped along behind their people and the radar turned in ticks.
+
+**After:** While the view moves they follow every frame, as long as that is cheap. Each update is timed, and a device that makes them slowly falls back toward the old beat, which a still view keeps to anyway.
+
+**Seen:** On the development server, turning the view beside the spring: Tamar’s name moved about 2.5px at a time on the desktop instead of 6.4px, and 1.0px instead of 2.9px on the phone. With the processor slowed four and six times, the phone kept its frame rate (60 and 43 a second) and its old steps. On the desktop slowed six times the rate was 37 against 41, in one run of each.
+
+**Test:** `cadence.test.ts` covers a cheap update, a dear one, one between, and a still view. The rate in a browser depends on the machine, so no browser test asserts it.
+
 ## The zoom and reset buttons glide · 2026-12-25
 
 **Before:** Turning, looking north and the wheel all moved the camera smoothly, but each press of “Zoom in” or “Zoom out” threw it three meters in a single frame, and “Reset camera” cut straight to the new view.

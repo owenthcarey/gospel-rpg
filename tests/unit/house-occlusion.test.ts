@@ -140,7 +140,7 @@ describe('shipped exterior house fading', () => {
       paused: false,
       pendingRotation: 0,
       lastRender: 0,
-      lastFrame: Infinity,
+      following: { due: () => false },
       simulate() {},
       fitCamera() {},
       tickArrival() {},

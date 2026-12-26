@@ -459,7 +459,7 @@ function returningDialogue(reduced = false) {
     pendingRotation: 0,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
     // The camera fixture has no playerModel, as in camera-keyboard.test.ts;
     // unrelated traveler support is not part of this camera regression.
   }) as World;

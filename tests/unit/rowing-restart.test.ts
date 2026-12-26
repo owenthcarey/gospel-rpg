@@ -262,7 +262,7 @@ function wakeStudio() {
     pendingRotation: 0,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
     cadence: new PausedCadence(),
     dataCache: new Map(),
     guidance: 'full',

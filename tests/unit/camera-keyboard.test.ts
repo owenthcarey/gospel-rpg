@@ -95,7 +95,7 @@ function studio() {
     cameraAspectScale: 1,
     time: 0,
     lastRender: now,
-    lastFrame: Infinity,
+    following: { due: () => false },
   });
   const world = fixture as World;
   const binding = bindExplorationInput({

@@ -44,7 +44,7 @@ function pausedFrame() {
     paused: true,
     reducedMotion: true,
     lastRender: 0,
-    lastFrame: Infinity,
+    following: { due: () => false },
     cadence: new PausedCadence(),
     time: 0,
     pendingRotation: 0,
