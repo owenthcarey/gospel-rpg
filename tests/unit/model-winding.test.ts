@@ -107,3 +107,79 @@ describe('model winding', () => {
     expect(triangles(name).flatMap(insideOut)).toEqual([]);
   });
 });
+
+/** The share of a model, seen from round about at the camera's height, that is seen from behind. */
+function seenFromBehind(mesh: Point[][]): number {
+  const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a: Point, b: Point): Point => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const along = (k: number): number[] => mesh.flatMap((t) => t.map((p) => p[k]!));
+  const low = [0, 1, 2].map((k) => Math.min(...along(k)));
+  const high = [0, 1, 2].map((k) => Math.max(...along(k)));
+  const middle = low.map((n, k) => (n + high[k]!) / 2) as Point;
+  const reach = Math.hypot(...low.map((n, k) => high[k]! - n)) / 2;
+  const tilt = (48 * Math.PI) / 180;
+  const rays = 30;
+  let seen = 0;
+  let behind = 0;
+  for (let turn = 0; turn < 8; turn++) {
+    const a = (turn * Math.PI) / 4;
+    const ray: Point = [
+      -Math.cos(a) * Math.cos(tilt),
+      -Math.sin(tilt),
+      -Math.sin(a) * Math.cos(tilt),
+    ];
+    const side: Point = [-Math.sin(a), 0, Math.cos(a)];
+    const up = cross(side, ray);
+    const faces = mesh.map(([p, q, r]) => {
+      const flat = (v: Point): [number, number, number] => {
+        const from = minus(v, middle);
+        return [dot(from, side), dot(from, up), dot(from, ray)];
+      };
+      return {
+        at: [flat(p!), flat(q!), flat(r!)],
+        facing: dot(cross(minus(q!, p!), minus(r!, p!)), ray),
+      };
+    });
+    for (let i = 0; i < rays * rays; i++) {
+      const x = (((i % rays) + 0.5) / rays - 0.5) * 2 * reach;
+      const y = ((Math.floor(i / rays) + 0.5) / rays - 0.5) * 2 * reach;
+      let depth = Infinity;
+      let facing = 0;
+      for (const { at, facing: away } of faces) {
+        const [p, q, r] = at as [Point, Point, Point];
+        const area = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
+        if (Math.abs(area) < 1e-12) continue;
+        const u = ((x - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (y - p[1])) / area;
+        const v = ((q[0] - p[0]) * (y - p[1]) - (x - p[0]) * (q[1] - p[1])) / area;
+        if (u < 0 || v < 0 || u + v > 1) continue;
+        const z = p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]);
+        if (z >= depth) continue;
+        depth = z;
+        facing = away;
+      }
+      if (depth === Infinity) continue;
+      seen++;
+      if (facing > 0) behind++;
+    }
+  }
+  return behind / seen;
+}
+
+// Open shapes have no inside to measure, so these are looked at. The linen round the bread was
+// drawn from behind, as were the mat's far end and the hollows of the tray, the bowl and the
+// baskets. A few leaves and slits remain in view.
+it.each([
+  ['bread_basket', 0.04],
+  ['courtyard_planter', 0.06],
+  ['mending_cloth', 0.01],
+  ['mat_flat', 0.01],
+  ['hand_mill', 0.015],
+  ['olive_mill', 0.015],
+] as const)('%s shows the camera the faces of its parts', (name, most) => {
+  expect(seenFromBehind(triangles(name).flat())).toBeLessThan(most);
+});

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The bread’s linen and open vessels show their right sides · 2026-12-25
+
+**Before:** The linen folded round the bread basket was drawn from its back and looked dark grey. The far end of the paralysed man’s mat and the inner walls of the courtyard planters were turned away too. The mending tray, the hand mill’s bowl and the olive mill’s basket had no inner sides, so the backs of their outer ones showed.
+
+**After:** The linen is pale, the mat’s two ends match, and the tray, bowl, basket and planters have inner sides of their own. The satchel’s bread basket is redrawn.
+
+**Seen:** The six models side by side, old and new, in Blender from the game’s height. Lighting every thin surface from both sides was tried in the game as well and left out: it turned the vines and the wheat nearly black.
+
+**Test:** `model-winding.test.ts` looks at the six from eight sides and counts how much is seen from behind; all six failed before.
+
 ## Ropes, handles and a cart’s wheels are lit from outside · 2026-12-25
 
 **Before:** Seventeen models had a piece whose faces looked inward, so the light and the kit’s baked shade fell on the wrong side. The mooring and net ropes, the jugs’ handles, the spare cord, the spare brace, the signpost’s board and the handcart’s wheel rims were drawn too dark. The rims showed as black hoops with hardly a spoke.

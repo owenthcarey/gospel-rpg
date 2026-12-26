@@ -745,7 +745,8 @@ def olive_mill():
                        'olive_mash')
     # A basket of the day's olives waiting beside the basin.
     basket = Vector((-1.12, .52, 0))
-    lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29)],
+    lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29),
+                          (.28, .27, .27), (.2, .24, .24)],
           'wicker', 10, smooth=False, cap_top=False).location = basket
     kit_common.ico('mill_heap', basket + Vector((0, 0, .27)), (.25, .25, .09), 'olive_black')
     for k in range(4):
@@ -1434,7 +1435,8 @@ def mending_cloth():
     rng = random.Random(3307)
     # The tray: low, woven, a little oval.
     lathe('mend_tray', [(0, MEND_HALF_X * .9, MEND_HALF_Y * .9), (.06, MEND_HALF_X, MEND_HALF_Y),
-                        (.075, MEND_HALF_X - .015, MEND_HALF_Y - .015)], 'wicker', 10, smooth=False,
+                        (.075, MEND_HALF_X - .015, MEND_HALF_Y - .015),
+                        (.02, MEND_HALF_X * .9, MEND_HALF_Y * .9)], 'wicker', 10, smooth=False,
           cap_top=False, cap_bottom=False)
     lathe('mend_tray_floor', [(.02, MEND_HALF_X * .9, MEND_HALF_Y * .9)], 'mat_binding', 10, smooth=False,
           cap_bottom=False)
@@ -1624,10 +1626,11 @@ def bread_basket():
     rng = random.Random(6007)
     woven_basket('bread', rim=False)
     z, r = BASKET_RINGS[-1]
-    # The cloth folds over the rim all round, unevenly, and two corners hang down outside.
-    lathe('bread_cloth', [(z - .04, r * .93, r * .93), (z + .025, r + .01, r + .01), (z - .03, r + .035, r + .035)],
+    # The cloth folds over the rim all round, unevenly, and two corners hang down outside. Drawn
+    # from its outer hem in, so that its linen faces the light and not the wicker.
+    lathe('bread_cloth', [(z - .03, r + .035, r + .035), (z + .025, r + .01, r + .01), (z - .04, r * .93, r * .93)],
           'sack', BASKET_SIDES, smooth=False, cap_top=False, cap_bottom=False,
-          wobble=lambda a, k: .05 * math.sin(3 * a + k))
+          wobble=lambda a, k: .05 * math.sin(3 * a + 2 - k))
     for a in (.7, 3.6):
         out = Vector((math.cos(a), math.sin(a), 0))
         side = Vector((-out.y, out.x, 0))
@@ -2149,7 +2152,8 @@ def mat_flat():
         y = side * half_y
         verts = [(-half_x, y - side * .04, top + .006), (half_x, y - side * .04, top + .006),
                  (half_x, y, top + .006), (-half_x, y, top + .006), (-half_x, y, top - .03), (half_x, y, top - .03)]
-        mesh('pallet_binding', verts, [(0, 1, 2, 3), (3, 2, 5, 4)], 'mat_binding')
+        faces = [(0, 1, 2, 3), (3, 2, 5, 4)]
+        mesh('pallet_binding', verts, faces if side > 0 else [f[::-1] for f in faces], 'mat_binding')
     # Cord lashing the mat's sides to the poles, and a knot round each pole at the corners.
     for x in (-PALLET_POLE, PALLET_POLE):
         for y in (-.6, -.2, .2, .6):
@@ -2698,7 +2702,7 @@ def courtyard_planter():
         ia, ib = lift(inner[k], h), lift(inner[n], h)
         tris['trough'] += [facing_up(lift(la, h), lift(lb, h), ib), facing_up(lift(la, h), ib, ia)]
         # The inside of the wall down to the soil.
-        tris['trough_shade'] += [(ib, ia, lift(inner[k], soil)), (ib, lift(inner[k], soil), lift(inner[n], soil))]
+        tris['trough_shade'] += [(ia, ib, lift(inner[k], soil)), (lift(inner[k], soil), ib, lift(inner[n], soil))]
     tris['soil'] += [facing_up(*[lift(p, soil) for p in inner[:3]]), facing_up(lift(inner[0], soil), lift(inner[2], soil), lift(inner[3], soil))]
     # It is built of dressed slabs, not cut from one stone: their joints show down the ends and
     # across each long side.
@@ -2874,7 +2878,8 @@ def hand_mill():
     beam('quern_peg', (.17, .05, .2), (.19, .06, .38), .025, 'mill_wood', 5, .8)
     # Grain waiting in a bowl beside it, for the next handful.
     bowl = Vector((-.42, .26, .01))
-    lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13)], 'bowl', 10,
+    lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13), (.05, .11, .11)],
+          'bowl', 10,
           smooth=False, cap_top=False).location = bowl
     kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.12, .12, .03), 'grain')
 
