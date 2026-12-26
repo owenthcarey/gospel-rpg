@@ -224,11 +224,13 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   await page.waitForTimeout(150);
   // The ground's Walk here gives way to the person's action rather than sharing the corner.
   if (info.project.name === 'chromium') {
-    const ground = await bareGround(page);
-    // Finding the ground leaves the pointer on it; a real move over it is what shows the hint.
-    await page.mouse.move(ground.x - 12, ground.y - 6);
-    await page.mouse.move(ground.x, ground.y, { steps: 4 });
-    await expect(page.locator('.world-walk-hint')).toBeVisible();
+    // A slow machine may draw the reset view only after the ground was found: find it again.
+    await expect(async () => {
+      const ground = await bareGround(page);
+      await page.mouse.move(ground.x - 12, ground.y - 6);
+      await page.mouse.move(ground.x, ground.y, { steps: 4 });
+      await expect(page.locator('.world-walk-hint')).toBeVisible({ timeout: 5000 });
+    }).toPass();
     await page.waitForTimeout(100);
   }
   await page.locator('.world-label[data-value="simon"]').hover();
@@ -241,6 +243,40 @@ test('right drags orbit without opening an option menu and menus fit short viewp
   await page.keyboard.down('q');
   await expect(page.locator('.world-action-hint')).toBeHidden();
   await page.keyboard.up('q');
+});
+
+/**
+ * The corner goes quiet while the view turns or follows a walk. It used to stay blank after,
+ * until the mouse stirred; the classic corner always names what is under the pointer.
+ */
+test('the corner speaks again once the view is still, though the mouse has not moved', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'chromium', 'A finger has no resting place to read');
+  await ready(page);
+  await dismiss(page);
+  const corner = page.locator('.world-walk-hint:visible, .world-action-hint:visible');
+  const ground = await bareGround(page);
+  await page.mouse.move(ground.x - 12, ground.y - 6);
+  await page.mouse.move(ground.x, ground.y, { steps: 4 });
+  await expect(corner).toHaveCount(1);
+  // The view is turned from the keyboard.
+  await page.locator('#game-canvas').focus();
+  await page.keyboard.down('q');
+  await expect(corner).toHaveCount(0);
+  await page.keyboard.up('q');
+  await expect(corner).toHaveCount(1);
+  // A window is opened over the world and closed.
+  await page.keyboard.press('j');
+  await expect(page.getByRole('dialog')).toContainText('A traveler’s journal');
+  await expect(corner).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(corner).toHaveCount(1);
+  // The traveler walks where the mouse was pressed, and arrives.
+  await page.mouse.click(ground.x, ground.y);
+  await settled(page);
+  await expect(corner).toHaveCount(1);
 });
 
 test('wheel zoom takes over a returning camera and stays quiet behind the journal', async ({

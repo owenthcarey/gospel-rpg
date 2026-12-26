@@ -118,6 +118,10 @@ export class InteractionFeedback {
   /** A pick put off until the spacing between picks allows it. */
   private trailing?: ReturnType<typeof setTimeout>;
   private pointer = { x: 0, y: 0 };
+  /** Where a mouse with no button held was last seen. */
+  private resting?: ScreenClick;
+  /** Waits for the view to stop before looking again under a resting mouse. */
+  private again?: ReturnType<typeof setTimeout>;
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -169,6 +173,7 @@ export class InteractionFeedback {
   private down = (e: PointerEvent) => {
     clearTimeout(this.trailing);
     this.trailing = undefined;
+    this.resting = undefined;
     if (e.pointerType === 'touch') {
       // A repeated ID belongs to a new sequence after a lost release (for example app switching).
       if (this.touches.has(e.pointerId)) {
@@ -247,6 +252,7 @@ export class InteractionFeedback {
   }
   private move = (e: PointerEvent) => {
     this.pointer = { x: e.clientX, y: e.clientY };
+    this.rest(e);
     const touch = this.touches.get(e.pointerId);
     if (touch && Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 8) this.rejectTouches();
     this.labelGesture.move(e.pointerId, e.clientX, e.clientY);
@@ -266,8 +272,35 @@ export class InteractionFeedback {
       this.close(false);
     this.hover(e);
   };
+  private rest(e: PointerEvent) {
+    this.resting =
+      e.pointerType === 'mouse' && !e.buttons ? { x: e.clientX, y: e.clientY } : undefined;
+  }
+  /**
+   * The corner says nothing while the view turns or follows a walk. Once the view is still it
+   * names what now lies under the mouse, which need not stir for it.
+   */
+  private lookAgain() {
+    clearTimeout(this.again);
+    this.again = undefined;
+    if (!this.resting) return;
+    this.again = setTimeout(() => {
+      this.again = undefined;
+      const at = this.resting;
+      if (this.disposed || !at) return;
+      this.hover({
+        clientX: at.x,
+        clientY: at.y,
+        target: document.elementFromPoint(at.x, at.y),
+        buttons: 0,
+        pointerType: 'mouse',
+      });
+    }, 150);
+  }
   /** The corner text for what lies under a resting or moving mouse. */
-  private hover(e: PointerEvent) {
+  private hover(
+    e: Pick<PointerEvent, 'clientX' | 'clientY' | 'target' | 'buttons' | 'pointerType'>,
+  ) {
     clearTimeout(this.trailing);
     this.trailing = undefined;
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
@@ -340,6 +373,8 @@ export class InteractionFeedback {
       if (this.hold?.id === e.pointerId) this.cancelHold();
     }
     this.labelGesture.up(e.pointerId, e.clientX, e.clientY);
+    this.rest(e);
+    this.lookAgain();
     const origin = this.origin;
     this.origin = undefined;
     if (e.button !== 2 || !origin || origin.moved || this.input.paused()) return;
@@ -381,6 +416,7 @@ export class InteractionFeedback {
   };
   private cancel = (e: PointerEvent) => {
     this.clear();
+    this.resting = undefined;
     this.touches.delete(e.pointerId);
   };
   private visibility = () => {
@@ -388,6 +424,7 @@ export class InteractionFeedback {
   };
   private loseFocus = () => {
     this.clear();
+    this.resting = undefined;
     // The browser may never deliver a release while another app owns focus.
     // Blur clears canonical input; hidden documents also pause the world and clear it.
     this.touches.clear();
@@ -425,6 +462,7 @@ export class InteractionFeedback {
     if (this.hold && this.changedView(this.hold.view)) this.rejectTouches();
     if ((!this.hint.hidden || !this.walkHint.hidden) && this.changedView(this.hoverView))
       this.clearHover();
+    this.lookAgain();
   };
   /** Scenery is unpickable for speed; a right-click alone looks for something to examine. */
   private scenery(
@@ -709,9 +747,11 @@ export class InteractionFeedback {
   /** Menus and hints must disappear as soon as the world pauses or changes region. */
   setPaused(paused: boolean) {
     if (paused) this.clear();
+    else this.lookAgain();
   }
   dispose() {
     clearTimeout(this.trailing);
+    clearTimeout(this.again);
     if (this.disposed) return;
     this.clear();
     this.disposed = true;

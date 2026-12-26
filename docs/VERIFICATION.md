@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The corner speaks again once the view is still · 2026-12-25
+
+**Before:** The corner’s words (“Walk here”, “Talk-to Simon”) go while the view turns, while it follows a walk and while a window is open. They then stayed away until the mouse was moved, so a traveler who clicked, walked and arrived saw an empty corner.
+
+**After:** Once the view has been still for a moment, the game looks again under the resting mouse and says what is there now.
+
+**Seen:** On the desktop project, with the mouse left where it was, the corner came back after the view was turned from the keyboard, after the journal was closed and after a walk.
+
+**Test:** `classic-interface.spec.ts` does those three things without moving the mouse between them. It fails on the old code at the first. The older right-drag test, which failed once and passed on its second try on a hosted machine while waiting for “Walk here”, now finds its ground again if the view was still settling. Both also passed on the development server with the processor slowed twelve times.
+
 ## The roofs’ beams have tops · 2026-12-25
 
 **Before:** The beams under a flat roof had no upper face. Where their ends stand past the roof’s edge, and where the opening in Mark’s account has crumbled back from one, the camera looked into a hollow beam.
