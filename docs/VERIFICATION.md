@@ -426,7 +426,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** On such phones the card leaves out lines that only add to the ones above them and draws its rows a little closer, so every button is in sight. A returning traveler’s card leaves out the note on the four Gospel chapters up to 700px tall, and a new one’s does so at 320px wide.
 
-**Seen:** Both cards at ten sizes, with a mouse and by touch. A returning traveler’s card still scrolls to it at 320×480.
+**Seen:** Both cards at ten sizes, with a mouse and by touch, and in WebKit. A last memory that takes two lines fits as well. A returning traveler’s card still scrolls to the button at 320×480, and by a few pixels at 375×540.
 
 **Test:** `opening.spec.ts` checks both cards at three phone sizes.
 

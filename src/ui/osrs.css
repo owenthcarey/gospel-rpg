@@ -2013,6 +2013,10 @@
   }
 }
 @media (max-width: 479px) and (max-height: 620px) {
+  /* A long memory takes two lines here. */
+  :root #ui .welcome-card:has(> .welcome-recap) {
+    padding-block: 12px;
+  }
   :root #ui .welcome-card > .welcome-recap {
     margin-block: 10px 0;
   }

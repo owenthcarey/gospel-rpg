@@ -533,10 +533,8 @@ test('a small phone’s title card shows every way in, for a new or a returning 
               const box = card.getBoundingClientRect();
               return [...card.querySelectorAll(':scope > button')]
                 .filter((button) => {
-                  const words = document.createRange();
-                  words.selectNodeContents(button);
-                  const line = words.getBoundingClientRect();
-                  return line.top < box.top || line.bottom > box.bottom - 6;
+                  const line = button.getBoundingClientRect();
+                  return line.top < box.top || line.bottom > box.bottom + 1;
                 })
                 .map((button) => button.textContent!.trim());
             }),
@@ -547,7 +545,8 @@ test('a small phone’s title card shows every way in, for a new or a returning 
   };
   await expect(page.locator('.welcome-card .primary-button')).toBeFocused();
   await shown('new');
-  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  // This journey's last memory takes two lines.
+  const save = readFileSync('tests/fixtures/saves/v6-interrupted-repair.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await page.reload();
   await expect(page.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
