@@ -186,3 +186,31 @@ it('leaves a name where it has stepped for a moment, not back at the first chanc
   expect(frame(300 + STEP_HOLD, []).y).toBe(260);
   expect(frame(350 + STEP_HOLD, []).y).toBe(260);
 });
+
+it('keeps a name at the feet it stands under while the view draws back from a talk', () => {
+  const steps = new NameSteps();
+  const card = [{ left: 0, right: 390, top: 0, bottom: 262 }];
+  /** Ezra on the page as the camera leaves him: his figure shrinks as it comes down the page. */
+  const frame = (now: number, y: number, feet: number, reserved = card) => {
+    const ezra = { ...label('ezra', 180, y, 3), width: 60, height: 52, feet };
+    const sized = [{ ...ezra, held: steps.held('ezra', now) }];
+    const placed = arrangeLabels(sized, reserved, 390, 844);
+    steps.settle(sized, placed, now);
+    return placed[0]!;
+  };
+  // The story card comes back over his head as the talk closes, and his name steps down.
+  expect(frame(-50, 215, 375, [])).toMatchObject({ y: 215, visible: true });
+  for (const [now, y, feet] of [
+    [0, 215, 375],
+    [150, 270, 390],
+    [300, 320, 400],
+    [450, 340, 398],
+  ] as const) {
+    const placed = frame(now, y, feet);
+    expect(placed).toMatchObject({ visible: true, below: true });
+    // Its top stays 6px under the feet, however tall the figure was when it stepped there.
+    expect(placed.y - 52 - feet).toBe(6);
+  }
+  // The talk is well behind, and there is room over his head again.
+  expect(frame(STEP_HOLD, 345, 400)).toMatchObject({ y: 345, visible: true });
+});

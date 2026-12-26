@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A name stays at the feet it stands under · 2026-12-25
+
+**Before:** With no room over a person’s head, their name stands under their feet, and it holds a new place for a moment so that it does not flicker. That place was measured from the head. As the view drew back from a talk on a phone the figure shrank, but the name kept the tall figure’s distance and drifted down into the grass before hopping up again.
+
+**After:** A name under someone’s feet is measured from the feet, so it stays there however the view moves, and goes back over the head once there is room.
+
+**Seen:** On the development server at phone size, closing the talk with Ezra, filmed before and after: his name hung well below him by the end of the glide before, and now stays just beneath his feet until it moves above his head.
+
+**Test:** `labels.test.ts` draws the view back from a talk and expects the name 6px under the feet at each step. On the old code it was 46px away at the second.
+
 ## Names and the radar keep up with the view · 2026-12-25
 
 **Before:** The world was drawn with every frame, but the names over it and the radar were moved only about twenty times a second. As the view turned or followed a walk, names jumped along behind their people and the radar turned in ticks.

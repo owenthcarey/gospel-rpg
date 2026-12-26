@@ -17,6 +17,13 @@ export interface NameStep {
   offset: number;
   below: boolean;
 }
+/**
+ * Where a name's step is measured from: over the head, or for one standing under a person, the
+ * feet. As the view draws back a figure shrinks, and a name measured from the head would be left
+ * hanging in the grass the tall figure's height below them.
+ */
+const stepBase = (label: ScreenLabel, below: boolean): number =>
+  below ? (label.feet ?? label.y) : label.y;
 export interface SizedLabel extends LabelCandidate {
   width: number;
   height: number;
@@ -72,8 +79,8 @@ export class NameSteps {
         return;
       }
       const last = this.steps.get(label.id);
-      const offset = label.y - labels[index]!.y,
-        below = !!label.below;
+      const below = !!label.below,
+        offset = label.y - stepBase(labels[index]!, below);
       const stepped = !!last && (last.below !== below || Math.abs(last.offset - offset) > STEP);
       this.steps.set(label.id, { offset, below, at: stepped ? now : (last?.at ?? -Infinity) });
     });
@@ -145,7 +152,11 @@ export function arrangeLabels(
           occupied.push(box);
           return true;
         };
-        if (label.held && place(label.y + label.held.offset, label.held.below)) return true;
+        if (
+          label.held &&
+          place(stepBase(label, label.held.below) + label.held.offset, label.held.below)
+        )
+          return true;
         // Preserve the usual placements before fitting a measured gap between occupied edges.
         if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
         const edges = blocked
