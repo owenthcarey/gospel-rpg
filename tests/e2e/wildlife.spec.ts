@@ -205,3 +205,23 @@ test('a sparrow on the wing answers Examine, as the butterflies under it do', as
   expect(after).toEqual({ ...before, playTime: after.playTime, position: after.position });
   expect(errors).toEqual([]);
 });
+
+/** The corner went on offering to pet an animal after it had walked out from under the mouse. */
+test('an animal that wanders off takes its name out of the corner', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no resting place to read');
+  await ready(page, { ...newGame(), position: { x: -8, z: -14 } });
+  await dismiss(page);
+  await settled(page);
+  const canvas = page.locator('#game-canvas');
+  const hint = page.locator('.world-action-hint');
+  await expect(async () => {
+    const [name, x, y] = (await canvas.getAttribute('data-nearest-animal'))!.split(' ');
+    expect(name).toBe('sheep');
+    await page.mouse.move(Number(x) + 3, Number(y) + 3);
+    await page.mouse.move(Number(x), Number(y));
+    await expect(hint).toHaveText('Pet Sheep', { timeout: 1_000 });
+  }).toPass();
+  // The mouse stays where it is. Whatever comes next, it is not the sheep that left.
+  await expect(page.locator('.world-walk-hint')).toBeVisible();
+  await expect(hint).toBeHidden();
+});

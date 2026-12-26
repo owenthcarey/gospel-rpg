@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The corner keeps up with animals that wander · 2026-12-25
+
+**Before:** With the mouse at rest on a sheep, the corner went on reading “Pet Sheep” after the sheep had walked away, though a click there would only have walked.
+
+**After:** While words stand in the corner, the game looks four times a second for an animal or a villager coming under the resting mouse or leaving it, and reads the place again when one does.
+
+**Seen:** The corner turned from “Pet Sheep” to “Walk here” by itself as the sheep in the meadow ambled off.
+
+**Test:** `wildlife.spec.ts` points at a sheep, leaves the mouse there and waits. It fails on the old code. On the new it passed six times on the development server, and twice more with the processor slowed twelve times.
+
 ## The corner speaks again once the view is still · 2026-12-25
 
 **Before:** The corner’s words (“Walk here”, “Talk-to Simon”) go while the view turns, while it follows a walk and while a window is open. They then stayed away until the mouse was moved, so a traveler who clicked, walked and arrived saw an empty corner.

@@ -122,6 +122,8 @@ export class InteractionFeedback {
   private resting?: ScreenClick;
   /** Waits for the view to stop before looking again under a resting mouse. */
   private again?: ReturnType<typeof setTimeout>;
+  /** Watches for an animal or a villager coming under a resting mouse, or leaving it. */
+  private watch?: ReturnType<typeof setTimeout>;
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -286,16 +288,30 @@ export class InteractionFeedback {
     if (!this.resting) return;
     this.again = setTimeout(() => {
       this.again = undefined;
-      const at = this.resting;
-      if (this.disposed || !at) return;
-      this.hover({
-        clientX: at.x,
-        clientY: at.y,
-        target: document.elementFromPoint(at.x, at.y),
-        buttons: 0,
-        pointerType: 'mouse',
-      });
+      this.hoverAtRest();
     }, 150);
+  }
+  private hoverAtRest() {
+    const at = this.resting;
+    if (this.disposed || !at) return;
+    this.hover({
+      clientX: at.x,
+      clientY: at.y,
+      target: document.elementFromPoint(at.x, at.y),
+      buttons: 0,
+      pointerType: 'mouse',
+    });
+  }
+  /** Animals and villagers move of themselves, so the words are looked at again when one does. */
+  private watchLife(under: AbstractMesh | undefined) {
+    clearTimeout(this.watch);
+    this.watch = setTimeout(() => {
+      this.watch = undefined;
+      const at = this.resting;
+      if (this.disposed || !at || (this.hint.hidden && this.walkHint.hidden)) return;
+      if (this.creatureAt(at.x, at.y)?.mesh === under) this.watchLife(under);
+      else this.hoverAtRest();
+    }, 250);
   }
   /** The corner text for what lies under a resting or moving mouse. */
   private hover(
@@ -339,6 +355,7 @@ export class InteractionFeedback {
         this.hint.dataset.more = String(looks.length + (picked?.ground ? 1 : 0));
         this.hint.hidden = false;
         this.position(this.hint, e.clientX + 16, e.clientY + 18);
+        this.watchLife(this.creatureAt(e.clientX, e.clientY)?.mesh);
         return;
       }
       if (picked?.ground) {
@@ -346,6 +363,7 @@ export class InteractionFeedback {
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
         this.walkHint.hidden = false;
         this.examineAtRest();
+        this.watchLife(this.creatureAt(e.clientX, e.clientY)?.mesh);
       }
       return;
     }
@@ -498,6 +516,16 @@ export class InteractionFeedback {
     const behind = front.examine.living && this.scenery(x, y, ground, front.examine);
     return behind ? [front, behind] : [front];
   }
+  /** The nearest animal or villager on the pointer's line, whatever may stand in front. */
+  private creatureAt(x: number, y: number): { mesh: AbstractMesh; distance: number } | undefined {
+    const { touchable } = this.input;
+    if (!touchable || this.input.paused()) return undefined;
+    const rect = this.input.canvas.getBoundingClientRect();
+    const near = this.input.scene.pick(x - rect.left, y - rect.top, touchable);
+    return near?.hit && near.pickedMesh
+      ? { mesh: near.pickedMesh, distance: near.distance }
+      : undefined;
+  }
   /**
    * The living thing under a screen point that offers a touch, if nothing stands in front
    * of it and it is nearer than `within` along the view.
@@ -507,15 +535,13 @@ export class InteractionFeedback {
     y: number,
     within?: number,
   ): { name: string; verb: string; act: (click?: ScreenClick) => void } | undefined {
-    const { touch, touchable } = this.input;
-    if (!touch || !touchable || this.input.paused()) return undefined;
-    const rect = this.input.canvas.getBoundingClientRect();
-    const near = this.input.scene.pick(x - rect.left, y - rect.top, touchable);
-    if (!near?.hit || !near.pickedMesh) return undefined;
+    const { touch } = this.input;
+    const near = touch && this.creatureAt(x, y);
+    if (!near) return undefined;
     if (within !== undefined && near.distance > within + 0.05) return undefined;
     // Only now is the slower look through all scenery worth it: a wall may hide the animal.
     const found = this.scenery(x, y, within);
-    if (found?.mesh !== near.pickedMesh) return undefined;
+    if (found?.mesh !== near.mesh) return undefined;
     const offer = touch(found.mesh);
     return offer && { ...offer, name: found.examine.name };
   }
@@ -752,6 +778,7 @@ export class InteractionFeedback {
   dispose() {
     clearTimeout(this.trailing);
     clearTimeout(this.again);
+    clearTimeout(this.watch);
     if (this.disposed) return;
     this.clear();
     this.disposed = true;
