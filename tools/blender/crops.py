@@ -223,6 +223,9 @@ CROP_PALETTE = {
     'cart_ash_shade': ('cart_ash_shade', (.41, .29, .17)),
     'cart_worn': ('cart_worn', (.64, .52, .35)),
     'cart_iron': ('cart_iron', (.20, .19, .18)),
+    # Its wheels are of older, darker wood, so they stand out from the road under them.
+    'cart_wheel': ('cart_wheel', (.25, .165, .09)),
+    'cart_spoke': ('cart_spoke', (.34, .23, .13)),
 }
 # One length of a row: this long and this wide, so rows a stride apart leave earth between.
 ROW_LENGTH = .9
@@ -447,14 +450,14 @@ def straw_heap():
         foot = Vector((math.cos(a) * r * .95, math.sin(a) * r * .86, h))
         out = Vector((math.cos(a), math.sin(a), rng.uniform(.2, .9))).normalized()
         tip = foot + out * rng.uniform(.16, .28)
-        ribbon('heap_stalk', [foot, tip], [.018, .004], (-math.sin(a), math.cos(a), 0),
+        ribbon('heap_stalk', [foot, tip], [.018, .004], (math.sin(a), -math.cos(a), 0),
                'chaff_pale' if i % 2 else 'ear_pale')
     for i in range(9):
         a = i * math.tau / 9 + rng.uniform(-.2, .2)
         r = rng.uniform(.74, .92)
         at = Vector((math.cos(a) * r, math.sin(a) * r * .9, .012))
         along = Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0)) * rng.uniform(.1, .17)
-        ribbon('heap_litter', [at - along, at + along], [.03, .03], (-along.y, along.x, 0),
+        ribbon('heap_litter', [at - along, at + along], [.03, .03], (along.y, -along.x, 0),
                'chaff_pale' if i % 3 else 'chaff')
     # The fork: a long ash shaft split into three tines, each bent up a little at the tip.
     foot, neck = Vector((.5, -.34, .2)), Vector((.14, -.08, 1.34))
@@ -661,7 +664,7 @@ def beehive():
             y = -.3 + i * .3 + rng.uniform(-.06, .06)
             eave = Vector((side * .62, y, .85))
             ribbon('hive_straw', [eave, eave + Vector((side * rng.uniform(.05, .1), 0, -rng.uniform(.04, .08)))],
-                   [rng.uniform(.07, .11), rng.uniform(.04, .07)], (0, 1, 0),
+                   [rng.uniform(.07, .11), rng.uniform(.04, .07)], (0, -side, 0),
                    'chaff_pale' if side < 0 else 'chaff')
         top = Vector((side * .3, -side * .16, 1.0))
         ear('hive_weight', top - Vector((0, 0, .05)), top + Vector((side * .02, 0, .07)), .085, 'hive_stone')
@@ -1488,8 +1491,9 @@ def sweep(name, points, radius, material, sides=5):
             verts.append(p + (side * math.cos(angle) + up * math.sin(angle)) * radius)
     for k in range(len(points) - 1):
         for n in range(sides):
+            # Wound so that each face looks out of the cord, for the light and the baked shade.
             a, b = k * sides + n, k * sides + (n + 1) % sides
-            faces.append((a, b, b + sides, a + sides))
+            faces.append((b, a, a + sides, b + sides))
     return mesh(name, verts, faces, material)
 
 
@@ -1976,7 +1980,7 @@ def timber(name, x0, x1, half_w, half_h, z, chamfer, rng, stations=4, faces=('br
             c2, d = rings[k + 1][(f + 1) % n], rings[k + 1][f]
             base = len(verts)
             verts += [a, b, c2, d]
-            quads.append((base, base + 3, base + 2, base + 1))
+            quads.append((base, base + 1, base + 2, base + 3))
         mesh(name, verts, quads, faces[shade[f]])
     mesh(name + '_end', list(reversed(rings[0])), [tuple(range(n))], end)
     mesh(name + '_end', rings[-1], [tuple(range(n))], end)
@@ -2042,13 +2046,13 @@ def cart_wheel(x, rng):
                 verts.append((x + dx, math.cos(a) * r, CART_WHEEL + math.sin(a) * r))
     for k in range(n):
         o, q = 4 * k, 4 * ((k + 1) % n)
-        faces += [(o, o + 1, q + 1, q), (o + 2, q + 2, q + 3, o + 3), (o, q, q + 2, o + 2),
-                  (o + 1, o + 3, q + 3, q + 1)]
-    mesh('cart_wheel_rim', verts, faces, 'cart_ash_shade')
+        faces += [(q, q + 1, o + 1, o), (o + 3, q + 3, q + 2, o + 2), (o + 2, q + 2, q, o),
+                  (q + 1, q + 3, o + 3, o + 1)]
+    mesh('cart_wheel_rim', verts, faces, 'cart_wheel')
     for k in range(6):
         a = k * math.tau / 6 + .26
         beam('cart_wheel_spoke', (x, math.cos(a) * .07, CART_WHEEL + math.sin(a) * .07),
-             (x, math.cos(a) * (inner + .01), CART_WHEEL + math.sin(a) * (inner + .01)), .022, 'cart_ash', 5, .8)
+             (x, math.cos(a) * (inner + .01), CART_WHEEL + math.sin(a) * (inner + .01)), .03, 'cart_spoke', 5, .8)
     hub = kit_common.cone('cart_wheel_hub', (x, 0, CART_WHEEL), .085, .07, .2, 'brace_wood_shade', 8)
     hub.rotation_euler = (0, math.pi / 2, 0)
     cap = kit_common.cone('cart_wheel_pin', (x + math.copysign(.11, x), 0, CART_WHEEL), .035, .03, .04,
@@ -2092,7 +2096,7 @@ def handcart():
         box('cart_end_board', (0, y, bed_top + .07), (2 * half_x, .03, height), 'cart_ash_shade', .006)
     # The axle and its wheels.
     beam('cart_axle', (-CART_WIDTH + .1, 0, CART_WHEEL), (CART_WIDTH - .1, 0, CART_WHEEL), .035, 'brace_end', 6, 1)
-    for x in (-CART_WIDTH + .14, CART_WIDTH - .14):
+    for x in (-CART_WIDTH + .19, CART_WIDTH - .19):
         cart_wheel(x, rng)
         # Blocks between bed and axle.
         box('cart_axle_block', (x * .55, 0, (CART_WHEEL + bed_top - .14) / 2), (.08, .14, bed_top - .14 - CART_WHEEL + .04),

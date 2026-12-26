@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Ropes, handles and a cart’s wheels are lit from outside · 2026-12-25
+
+**Before:** Seventeen models had a piece whose faces looked inward, so the light and the kit’s baked shade fell on the wrong side. The mooring and net ropes, the jugs’ handles, the spare cord, the spare brace, the signpost’s board and the handcart’s wheel rims were drawn too dark. The rims showed as black hoops with hardly a spoke.
+
+**After:** The recipes wind those pieces outward, and the hive’s and straw heap’s loose straws face up. The cart’s wheels are of darker wood, with stouter spokes, set closer to its bed. The satchel’s seven icons drawn from these models are redrawn.
+
+**Seen:** The handcart in the lanes and the seven icons, before and after. Capernaum’s landing and the sheltered cove with the new models.
+
+**Test:** `model-winding.test.ts` reads every shipped model and finds no closed piece or open tube inside out; it failed for all seventeen before.
+
 ## A tall screen’s map lists more places · 2026-12-25
 
 **Before:** The local map’s list stopped at 460px tall on every larger screen. An upright tablet or a 1080p monitor scrolled through the road’s fourteen places above empty parchment.

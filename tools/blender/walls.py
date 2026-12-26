@@ -742,11 +742,11 @@ def passage_marker():
     half = .02
     front = [Vector((x, -half, z)) for x, z in outline]
     back = [Vector((x, half, z)) for x, z in outline]
-    polys.append((front, 'sign_board'))
-    polys.append((back[::-1], 'sign_board'))
+    polys.append((front[::-1], 'sign_board'))
+    polys.append((back, 'sign_board'))
     for k in range(len(outline)):
         n = (k + 1) % len(outline)
-        polys.append(([front[n], front[k], back[k], back[n]], 'sign_board'))
+        polys.append(([back[n], back[k], front[k], front[n]], 'sign_board'))
     polys += tube_polys(post + Vector((0, 0, .955)), post + Vector((0, 0, 1.015)), .066, .066, 5, 'well_rope')
     # The pale cloth that marks a deliberate way, tied at the post's head and hanging down.
     tie = post + Vector((0, -.05, top - .04))
