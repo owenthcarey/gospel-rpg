@@ -1442,7 +1442,7 @@ def mending_cloth():
           cap_bottom=False)
     # The folds beneath the top layer, their edges showing a shade apart.
     box('mend_fold', (0, .01, .06), (.5, .36, .07), 'sack_shade', .015)
-    box('mend_fold', (-.01, 0, .1), (.52, .37, .03), 'cloth', .01)
+    box('mend_fold', (-.01, 0, .1), (.52, .35, .03), 'cloth', .01)
     # The top layer: a sheet draped over the folds, its hem hanging over their edges and bound in
     # blue, one corner pulled loose over the tray's rim.
     xs = (-.29, -.25, -.15, -.05, .05, .15, .25, .29)
@@ -1998,12 +1998,12 @@ def wood_brace():
     # The tenon: narrower and thinner, its shoulder square to the beam.
     timber('brace_tenon', -.425, -.33, .045, .032, .055, .006, rng, stations=1)
     # The peg hole, bored down through the beam near the tenon.
-    hole = [(-.25 + math.cos(k * math.tau / 7) * .017, math.sin(k * math.tau / 7) * .017, .1065) for k in range(7)]
+    hole = [(-.25 + math.cos(k * math.tau / 7) * .017, math.sin(k * math.tau / 7) * .017, .1095) for k in range(7)]
     mesh('brace_peg_hole', hole, [tuple(range(7))], 'crate_dark')
     # The cleat across the far end, pegged down with two pegs.
     timber('brace_cleat', .26, .42, .11, .045, .145 - .045, .012, rng, stations=2)
     for y in (-.055, .055):
-        peg = [(.34 + math.cos(k * math.tau / 6) * .014, y + math.sin(k * math.tau / 6) * .014, .1455)
+        peg = [(.34 + math.cos(k * math.tau / 6) * .014, y + math.sin(k * math.tau / 6) * .014, .1495)
                for k in range(6)]
         mesh('brace_peg', peg, [tuple(range(6))], 'brace_end')
 

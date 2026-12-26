@@ -108,8 +108,11 @@ describe('model winding', () => {
   });
 });
 
-/** The share of a model, seen from round about at the camera's height, that is seen from behind. */
-function seenFromBehind(mesh: Point[][]): number {
+/**
+ * A model seen from round about at the camera's height: the share of it that is seen from behind,
+ * and the share where a second face lies within a millimeter under the first.
+ */
+function look(mesh: Point[][]): { behind: number; doubled: number } {
   const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const cross = (a: Point, b: Point): Point => [
     a[1] * b[2] - a[2] * b[1],
@@ -117,6 +120,10 @@ function seenFromBehind(mesh: Point[][]): number {
     a[0] * b[1] - a[1] * b[0],
   ];
   const dot = (a: Point, b: Point): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (a: Point): Point => {
+    const length = Math.hypot(...a) || 1;
+    return [a[0] / length, a[1] / length, a[2] / length];
+  };
   const along = (k: number): number[] => mesh.flatMap((t) => t.map((p) => p[k]!));
   const low = [0, 1, 2].map((k) => Math.min(...along(k)));
   const high = [0, 1, 2].map((k) => Math.max(...along(k)));
@@ -126,6 +133,7 @@ function seenFromBehind(mesh: Point[][]): number {
   const rays = 30;
   let seen = 0;
   let behind = 0;
+  let doubled = 0;
   for (let turn = 0; turn < 8; turn++) {
     const a = (turn * Math.PI) / 4;
     const ray: Point = [
@@ -142,7 +150,7 @@ function seenFromBehind(mesh: Point[][]): number {
       };
       return {
         at: [flat(p!), flat(q!), flat(r!)],
-        facing: dot(cross(minus(q!, p!), minus(r!, p!)), ray),
+        facing: dot(unit(cross(minus(q!, p!), minus(r!, p!))), ray),
       };
     });
     for (let i = 0; i < rays * rays; i++) {
@@ -150,6 +158,7 @@ function seenFromBehind(mesh: Point[][]): number {
       const y = ((Math.floor(i / rays) + 0.5) / rays - 0.5) * 2 * reach;
       let depth = Infinity;
       let facing = 0;
+      const hits: { z: number; away: number }[] = [];
       for (const { at, facing: away } of faces) {
         const [p, q, r] = at as [Point, Point, Point];
         const area = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
@@ -158,6 +167,7 @@ function seenFromBehind(mesh: Point[][]): number {
         const v = ((q[0] - p[0]) * (y - p[1]) - (x - p[0]) * (q[1] - p[1])) / area;
         if (u < 0 || v < 0 || u + v > 1) continue;
         const z = p[2] + u * (q[2] - p[2]) + v * (r[2] - p[2]);
+        hits.push({ z, away });
         if (z >= depth) continue;
         depth = z;
         facing = away;
@@ -165,9 +175,18 @@ function seenFromBehind(mesh: Point[][]): number {
       if (depth === Infinity) continue;
       seen++;
       if (facing > 0) behind++;
+      if (
+        hits.some(
+          ({ z, away }) =>
+            z - depth > 1e-7 &&
+            (z - depth) * Math.abs(facing) < 0.001 &&
+            Math.abs(away - facing) < 0.005,
+        )
+      )
+        doubled++;
     }
   }
-  return behind / seen;
+  return { behind: behind / seen, doubled: doubled / seen };
 }
 
 // Open shapes have no inside to measure, so these are looked at. The linen round the bread was
@@ -181,5 +200,13 @@ it.each([
   ['hand_mill', 0.015],
   ['olive_mill', 0.015],
 ] as const)('%s shows the camera the faces of its parts', (name, most) => {
-  expect(seenFromBehind(triangles(name).flat())).toBeLessThan(most);
+  expect(look(triangles(name).flat()).behind).toBeLessThan(most);
 });
+
+// Two faces that all but touch trade places in the depth buffer as the camera moves, and shimmer.
+it.each(['channel_straight', 'channel_bend', 'water_basin', 'wood_brace', 'mending_cloth'])(
+  '%s has no two faces lying together',
+  (name) => {
+    expect(look(triangles(name).flat()).doubled).toBeLessThan(0.003);
+  },
+);

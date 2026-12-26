@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The spring’s channels stand clear of their own cores · 2026-12-25
+
+**Before:** Some of the channels’ kerb stones lay 0.2mm over the dark core behind them, close enough to trade places in the depth buffer from afar. The edge of Ruth’s mending did the same with its folds, and the spare brace’s peg hole lay partly under its wood.
+
+**After:** The core stands 8mm further back, the fold is narrower, and the hole and pegs sit above the wood.
+
+**Seen:** The spring from the closest view, old and new: the two pictures match, and no shimmer was caught on this machine before the change. The satchel’s brace is redrawn.
+
+**Test:** `model-winding.test.ts` looks for faces lying within a millimeter of each other. Both channels and the mending failed before; the basin and the brace are watched too.
+
 ## The bread’s linen and open vessels show their right sides · 2026-12-25
 
 **Before:** The linen folded round the bread basket was drawn from its back and looked dark grey. The far end of the paralysed man’s mat and the inner walls of the courtyard planters were turned away too. The mending tray, the hand mill’s bowl and the olive mill’s basket had no inner sides, so the backs of their outer ones showed.

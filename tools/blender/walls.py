@@ -1039,10 +1039,10 @@ def coursed_run(polys, rng, x0, x1, y0, y1, top, inner=None, damp=0.0, short=.26
         cuts.pop()
     cuts.append(end)
     # The core, drawn in from both faces, only its long faces and top: the joints are all of it
-    # that shows.
+    # that shows. It stands clear of the block set furthest back, or the two would shimmer.
     lo, hi = (y0, y1) if along_x else (x0, x1)
     core_top = top - .04
-    for v in (lo + .008, hi - .008):
+    for v in (lo + .016, hi - .016):
         corners = ([(start, v, -.02), (end, v, -.02), (end, v, core_top), (start, v, core_top)] if along_x
                    else [(v, start, -.02), (v, end, -.02), (v, end, core_top), (v, start, core_top)])
         centre = ((x0 + x1) / 2, (y0 + y1) / 2, 0)
