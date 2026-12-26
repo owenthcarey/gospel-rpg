@@ -489,6 +489,9 @@ export class Interface {
   private chatter = new ChatterSchedule((id) => chatterLines(id, this.currentState));
   private heardTracks = new Set<string>();
   private interfaceHintKey = '';
+  /** Where the pointer was last seen over the interface, and the next look at what is there. */
+  private hoverAt = { x: 0, y: 0 };
+  private hoverWatch?: ReturnType<typeof setTimeout>;
   /** The control whose browser tooltip waits while the corner names it. */
   private quietTitle?: HTMLElement;
   private speechUntil = 0;
@@ -2217,13 +2220,28 @@ export class Interface {
     menu.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
   /** Classic interface controls describe themselves in the corner, as world actions do. */
-  private onPointed = (e: PointerEvent): void => this.pointed.move(e);
+  private onPointed = (e: PointerEvent): void => {
+    this.pointed.move(e);
+    this.hoverAt = { x: e.clientX, y: e.clientY };
+  };
   private onInterfaceHover = (e: PointerEvent): void => {
+    this.hoverAt = { x: e.clientX, y: e.clientY };
+    const target = e.type === 'pointerover' && e.target instanceof Element ? e.target : null;
+    this.describeHover(target, e.pointerType === 'mouse');
+  };
+  private describeHover(target: Element | null, mouse: boolean): void {
     const hint = this.interfaceHint;
     if (!hint) return;
-    const target = e.type === 'pointerover' && e.target instanceof Element ? e.target : null;
     const described = target ? interfaceHover(target) : undefined;
-    this.quietTooltip(described && e.pointerType === 'mouse' ? target : null);
+    this.quietTooltip(described && mouse ? target : null);
+    // A window closed or redrawn under a still mouse tells it nothing, so while the corner
+    // speaks it looks now and then for what is really there.
+    clearTimeout(this.hoverWatch);
+    if (described && mouse)
+      this.hoverWatch = setTimeout(
+        () => this.describeHover(document.elementFromPoint(this.hoverAt.x, this.hoverAt.y), true),
+        100,
+      );
     // Touch the DOM only when the description changes; most crossings are over the world.
     const key = described
       ? described.verb + '\n' + (described.item ?? '') + '\n' + (described.more ?? '')
@@ -2241,7 +2259,7 @@ export class Interface {
       name.textContent = ' ' + described.item;
       hint.append(name);
     }
-  };
+  }
   /**
    * The corner already names a control under the mouse, as the classic client's does; its
    * browser tooltip would say it again in a box of the system's own, so it waits until the
@@ -4367,6 +4385,7 @@ export class Interface {
     this.root.removeEventListener('pointerdown', this.onPointer);
     document.removeEventListener('pointerdown', this.onWorldPress, true);
     document.removeEventListener('focusin', this.onWorldFocus);
+    clearTimeout(this.hoverWatch);
     this.interfaceHint.remove();
     this.root.removeEventListener('pointermove', this.onPointed);
     this.root.removeEventListener('pointerover', this.onInterfaceHover);

@@ -112,4 +112,28 @@ describe('interface hover text', () => {
       ),
     ).toEqual({ verb: 'Unlock hint', item: 'Small Sails, Wide Sky' });
   });
+
+  it('names a window’s cross, and a journal entry by its story', () => {
+    const button = (action: string, story?: string) =>
+      ({
+        dataset: { action },
+        matches: () => false,
+        closest: (selector: string) =>
+          selector === 'article' && story
+            ? { querySelector: () => ({ textContent: ` ${story} ` }) }
+            : selector === (story ? '.story-actions button' : '.icon-button[data-action="close"]')
+              ? button(action, story)
+              : null,
+      }) as unknown as Element;
+    expect(interfaceHover(button('close'))).toEqual({ verb: 'Close' });
+    expect(interfaceHover(button('open-story', 'An ordinary morning'))).toEqual({
+      verb: 'Read',
+      item: 'An ordinary morning',
+    });
+    expect(interfaceHover(button('follow-story', 'An ordinary morning'))).toEqual({
+      verb: 'Follow',
+      item: 'An ordinary morning',
+    });
+    expect(interfaceHover(button('track-story', 'An ordinary morning'))).toBeUndefined();
+  });
 });

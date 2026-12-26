@@ -8,6 +8,13 @@ export function interfaceHover(
       verb: 'Examine',
       item: slot.getAttribute('title') ?? slot.dataset.quietTitle ?? '',
     };
+  // A window's red cross, whichever window it is.
+  if (target.closest('.icon-button[data-action="close"]')) return { verb: 'Close' };
+  // The journal's entries: what a click does with the story, and the story's name.
+  const entry = target.closest<HTMLElement>('.story-actions button');
+  const does = { 'open-story': 'Read', 'follow-story': 'Follow' }[entry?.dataset.action ?? ''];
+  const story = does && entry?.closest('article')?.querySelector('h3')?.textContent?.trim();
+  if (does && story) return { verb: does, item: story };
   // Emotes and music tracks say what a click does with them, as the classic tabs' entries do:
   // the action in white and the name in the items' orange. A track's first text is its title
   // (the hidden heard/playing state follows it), and one not yet heard answers with where it

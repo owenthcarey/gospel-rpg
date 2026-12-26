@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The corner names a window’s controls, and forgets them with it · 2026-12-25
+
+**Before:** The corner named the tabs, the orbs and the satchel’s things, but not a window’s cross or the journal’s stories. Words read over a window also outlived it: close one with Escape while the mouse lay on an entry and the entry’s words stayed. Since the corner began to look again by itself, “Walk here” was then written over them.
+
+**After:** A cross reads “Close”, and a story’s buttons read “Read” or “Follow” with its name in orange. The interface and the world each notice when what lies under a still mouse is replaced, so only one of them speaks. On the shortest desktop screens, where a wide window reaches the corner, the interface’s words stay away while it is open.
+
+**Seen:** The journal at 1280×720 with “Read Into the deep” above it. At seven desktop sizes, in both text sizes, the words stood clear of the journal, map and satchel windows, only touching the journal’s edge at 1280×720.
+
+**Test:** `interface-tooltip.spec.ts` closes the journal and the emotes under a still mouse. It fails on the old code at the story’s name, and with only the new words added at the words left behind. `interface-hover.test.ts` covers the wording.
+
 ## The corner keeps up with animals that wander · 2026-12-25
 
 **Before:** With the mouse at rest on a sheep, the corner went on reading “Pet Sheep” after the sheep had walked away, though a click there would only have walked.

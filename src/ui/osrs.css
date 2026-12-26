@@ -2158,6 +2158,13 @@
     color: #ff9040;
   }
 }
+/* A wide window on the shortest desktop screens reaches up into the corner's line, whose words
+   would be written across its frame. Its own buttons say enough. */
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 679px) and (pointer: fine) {
+  :root:has(#ui .panel.wide) .interface-hint:not([hidden]) {
+    display: none;
+  }
+}
 /* A finger's 44px about a volume's groove is reach, not room: the value stands as near its groove
    as it does with a mouse, and the row as even above it as below. */
 @media (max-width: 699px) and (min-height: 541px), (pointer: coarse) and (min-height: 541px) {

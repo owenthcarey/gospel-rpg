@@ -122,8 +122,10 @@ export class InteractionFeedback {
   private resting?: ScreenClick;
   /** Waits for the view to stop before looking again under a resting mouse. */
   private again?: ReturnType<typeof setTimeout>;
-  /** Watches for an animal or a villager coming under a resting mouse, or leaving it. */
+  /** Watches for what lies under a resting mouse to be replaced, or to walk away. */
   private watch?: ReturnType<typeof setTimeout>;
+  /** The element, and the animal or villager, that the corner was last read over. */
+  private over: { target: EventTarget | null; life?: AbstractMesh } = { target: null };
   private releaseView?: () => void;
   private readonly previousCursorHandling: boolean;
   constructor(private input: InteractionOptions) {
@@ -302,15 +304,24 @@ export class InteractionFeedback {
       pointerType: 'mouse',
     });
   }
-  /** Animals and villagers move of themselves, so the words are looked at again when one does. */
-  private watchLife(under: AbstractMesh | undefined) {
+  /**
+   * Animals and villagers move of themselves, and windows come and go over the world, so the
+   * corner is read again when either changes what lies under a mouse that has not stirred.
+   */
+  private watchRest() {
     clearTimeout(this.watch);
     this.watch = setTimeout(() => {
       this.watch = undefined;
       const at = this.resting;
-      if (this.disposed || !at || (this.hint.hidden && this.walkHint.hidden)) return;
-      if (this.creatureAt(at.x, at.y)?.mesh === under) this.watchLife(under);
-      else this.hoverAtRest();
+      if (this.disposed || !at) return;
+      const target = document.elementFromPoint(at.x, at.y);
+      // While the view moves the corner is quiet, and is read when that ends.
+      const changed =
+        !this.again &&
+        (target !== this.over.target ||
+          (target === this.input.canvas && this.creatureAt(at.x, at.y)?.mesh !== this.over.life));
+      if (changed) this.hoverAtRest();
+      else this.watchRest();
     }, 250);
   }
   /** The corner text for what lies under a resting or moving mouse. */
@@ -319,6 +330,8 @@ export class InteractionFeedback {
   ) {
     clearTimeout(this.trailing);
     this.trailing = undefined;
+    this.over = { target: e.target };
+    if (this.resting) this.watchRest();
     if (this.input.paused() || e.buttons || !this.menu.hidden || e.pointerType === 'touch') {
       this.clearHover();
       return;
@@ -336,6 +349,7 @@ export class InteractionFeedback {
       return;
     }
     this.lastPick = performance.now();
+    if (!label) this.over.life = this.creatureAt(e.clientX, e.clientY)?.mesh;
     const hit = label ? undefined : this.pick(e.clientX, e.clientY);
     const picked = hit?.pickedMesh?.metadata;
     const id = label?.dataset.value ?? picked?.interactionId;
@@ -355,7 +369,6 @@ export class InteractionFeedback {
         this.hint.dataset.more = String(looks.length + (picked?.ground ? 1 : 0));
         this.hint.hidden = false;
         this.position(this.hint, e.clientX + 16, e.clientY + 18);
-        this.watchLife(this.creatureAt(e.clientX, e.clientY)?.mesh);
         return;
       }
       if (picked?.ground) {
@@ -363,7 +376,6 @@ export class InteractionFeedback {
         this.walkHint.textContent = this.input.movementLabel ?? 'Walk here';
         this.walkHint.hidden = false;
         this.examineAtRest();
-        this.watchLife(this.creatureAt(e.clientX, e.clientY)?.mesh);
       }
       return;
     }
