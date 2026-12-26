@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Choosing what is already open keeps it open · 2026-12-25
+
+**Before:** With a piece of work open beside the world, clicking that same thing closed its panel, brought back the story card, the radar and every name, and opened the same panel again a moment later: a flash of the whole screen for nothing.
+
+**After:** The panel stays as it is, and the click is still marked like any other on a thing.
+
+**Seen:** On the development server at 1440×900, on the roadside farm: a second click on the resting supplies used to show all eight names for 46 and 76 milliseconds in two runs. Now the panel never leaves the page.
+
+**Test:** `work-messages.spec.ts` finds the supplies with the mouse, clicks them with their panel open, and expects the click’s mark and no moment without the panel. It fails on the old code, and also with the mark left out.
+
 ## A name stays at the feet it stands under · 2026-12-25
 
 **Before:** With no room over a person’s head, their name stands under their feet, and it holds a new place for a moment so that it does not flicker. That place was measured from the head. As the view drew back from a talk on a phone the figure shrank, but the name kept the tall figure’s distance and drifted down into the grass before hopping up again.

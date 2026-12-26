@@ -1513,6 +1513,10 @@ export class World {
     this.showRoute();
     return true;
   }
+  /** A click on what the traveler is already busy with is heard, though it leads nowhere new. */
+  attend(id: string): void {
+    this.interactionFeedback?.completeNavigate(id, true);
+  }
   navigate(id: string): void {
     if (this.paused) {
       this.interactionFeedback?.completeNavigate(id, false);

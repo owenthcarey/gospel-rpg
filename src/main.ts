@@ -605,6 +605,12 @@ function resumeRoute(): void {
 async function navigateTo(target: string): Promise<void> {
   // With Neri beside the traveler at a doorway, the stop is met: the way on is through it.
   if (target === 'neri-meeting') target = companyDoorway(snapshot())?.id ?? target;
+  // Chosen again while its own work is open, it is reached already: closing that to open it
+  // afresh would flash the whole of the world's lettering up between the two.
+  if (ui.panel === 'work' && working?.target === target) {
+    world?.attend(target);
+    return;
+  }
   if (ui.panel === 'work') {
     clearWorking();
     ui.close();

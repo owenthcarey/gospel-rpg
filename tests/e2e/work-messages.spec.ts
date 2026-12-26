@@ -327,3 +327,55 @@ test('an arrival card steps clear of the work panel in a short window', async ({
       .toBe(false);
   }
 });
+
+/** What a test saw after a click: how often the panel was gone, and the click marked. */
+type Clicked = { panelGone: number; marked: number };
+test('choosing the thing already being looked at keeps its panel open', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The corner that names what is under the mouse belongs to a mouse.');
+  test.setTimeout(120_000);
+  const save = await readFile('tests/fixtures/saves/v10-return-visits.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await visit(page, 'rest-supplies');
+  const panel = page.locator('.work-panel');
+  await expect(panel.getByRole('heading', { name: 'The resting supplies' })).toBeVisible();
+  // Move over the world until the corner names the supplies, as a player would.
+  const hint = page.locator('.world-action-hint:not([hidden])');
+  const canvas = (await page.locator('#game-canvas').boundingBox())!;
+  let at: { x: number; y: number } | undefined;
+  await expect(async () => {
+    for (let down = 0.3; down < 0.75 && !at; down += 0.05)
+      for (let across = 0.25; across < 0.65 && !at; across += 0.03) {
+        const spot = { x: canvas.width * across, y: canvas.height * down };
+        await page.mouse.move(spot.x, spot.y);
+        await page.waitForTimeout(30);
+        if (/Resting supplies/.test((await hint.allTextContents()).join())) at = spot;
+      }
+    expect(at).toBeDefined();
+  }).toPass({ timeout: 60_000 });
+  await page.evaluate(() => {
+    const seen = window as unknown as Clicked;
+    seen.panelGone = 0;
+    seen.marked = 0;
+    new MutationObserver(() => {
+      if (!document.querySelector('.work-panel')) seen.panelGone++;
+    }).observe(document.querySelector('#overlay')!, { childList: true, subtree: true });
+    const mark = document.querySelector<HTMLElement>('.world-click-feedback')!;
+    new MutationObserver(() => {
+      if (!mark.hidden && mark.dataset.kind === 'object') seen.marked++;
+    }).observe(mark, { attributes: true });
+  });
+  await page.mouse.click(at!.x, at!.y);
+  // The click is heard, with the mark any other thing chosen in the world is given.
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as Clicked).marked))
+    .toBeGreaterThan(0);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as unknown as Clicked).panelGone)).toBe(0);
+  await expect(panel.getByRole('heading', { name: 'The resting supplies' })).toBeVisible();
+  // It is left the usual way.
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});

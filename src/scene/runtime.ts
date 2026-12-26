@@ -295,6 +295,9 @@ export class GameRuntime {
   navigate(id: string): void {
     if (isExplorationView(this.view)) this.view.navigate(id);
   }
+  attend(id: string): void {
+    if (this.view instanceof World) this.view.attend(id);
+  }
   walkTo(point: Point): boolean {
     if (this.paused || !(this.view instanceof World)) return false;
     this.callbacks.manualMove?.();
