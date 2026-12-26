@@ -107,6 +107,8 @@ export class InteractionFeedback {
   private hold?: { id: number; click: ScreenClick; target: HTMLElement; view?: HoldView };
   private holdTimer?: ReturnType<typeof setTimeout>;
   private hoverView?: HoldView;
+  /** The view that a resting mouse is waiting on, until it moves by more than a hair. */
+  private stillView?: HoldView;
   private disposed = false;
   private lastPick = 0;
   private returnFocus?: HTMLElement;
@@ -465,6 +467,12 @@ export class InteractionFeedback {
     // Synchronize before assigning a hold or hover: observers cannot reject its new baseline.
     camera.getViewMatrix();
     camera.getProjectionMatrix();
+    return this.presentView();
+  }
+  /** The view as last computed, which is all a view observer may ask for. */
+  private presentView() {
+    const camera = this.input.scene.activeCamera;
+    if (!(camera instanceof TargetCamera)) return undefined;
     const rect = this.input.canvas.getBoundingClientRect();
     return HoldView.capture(
       camera.getTransformationMatrix(),
@@ -490,9 +498,13 @@ export class InteractionFeedback {
   }
   private viewChanged = () => {
     if (this.hold && this.changedView(this.hold.view)) this.rejectTouches();
-    if ((!this.hint.hidden || !this.walkHint.hidden) && this.changedView(this.hoverView))
-      this.clearHover();
-    this.lookAgain();
+    const gone = (!this.hint.hidden || !this.walkHint.hidden) && this.changedView(this.hoverView);
+    if (gone) this.clearHover();
+    // A camera easing to rest goes on by hair's breadths for seconds: that is still enough.
+    if (this.resting && (gone || this.changedView(this.stillView))) {
+      this.stillView = this.presentView();
+      this.lookAgain();
+    }
   };
   /** Scenery is unpickable for speed; a right-click alone looks for something to examine. */
   private scenery(

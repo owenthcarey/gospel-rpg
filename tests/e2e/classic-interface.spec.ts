@@ -273,6 +273,12 @@ test('the corner speaks again once the view is still, though the mouse has not m
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(corner).toHaveCount(1);
+  // A conversation gives the view back, easing the last of the way by less than a pixel. The
+  // words must not wait for the end of that, which took some seconds.
+  await visit(page, 'simon');
+  await page.getByRole('button', { name: 'Leave conversation' }).click();
+  await expect(page.locator('#game-canvas')).not.toHaveAttribute('data-conversation', 'simon');
+  await expect(corner).toHaveCount(1);
   // The traveler walks where the mouse was pressed, and arrives.
   await page.mouse.click(ground.x, ground.y);
   await settled(page);

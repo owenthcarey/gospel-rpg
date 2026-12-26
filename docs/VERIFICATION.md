@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The corner does not wait for the camera’s last hair’s breadth · 2026-12-25
+
+**Before:** After a talk the camera eases back, and goes on easing for more than four seconds by less than a pixel. Each of those steps counted as the view moving, so the corner stayed blank all that while.
+
+**After:** The corner reads the ground again once the view has kept within two pixels for a moment, the same allowance a held finger already had.
+
+**Seen:** Leaving Simon at 1440×900 with the mouse still, the corner was blank for over four seconds before. Now “Walk here” is there within a second and a half, soon after the camera looks still.
+
+**Test:** `interaction-hold.test.ts` turns the camera, then lets it creep, and expects the words while it creeps. It fails on the old code. `classic-interface.spec.ts` now leaves a conversation too.
+
 ## The corner names a window’s controls, and forgets them with it · 2026-12-25
 
 **Before:** The corner named the tabs, the orbs and the satchel’s things, but not a window’s cross or the journal’s stories. Words read over a window also outlived it: close one with Escape while the mouse lay on an entry and the entry’s words stayed. Since the corner began to look again by itself, “Walk here” was then written over them.

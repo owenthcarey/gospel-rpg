@@ -237,6 +237,11 @@ function studio(
     navigate,
     walk,
     pointer,
+    /** Time goes by for the timers and for the clock between picks alike. */
+    pass: (ms: number) => {
+      now += ms;
+      vi.advanceTimersByTime(ms);
+    },
     pause: () => {
       paused = true;
       feedback!.setPaused(true);
@@ -696,7 +701,7 @@ describe('feedback hover camera guard and lifetime', () => {
     expect(pick).toHaveBeenCalledTimes(1);
   });
 
-  it('clears cumulative small pan, stays clear on return, and picks again only on a fresh mousemove', () => {
+  it('clears cumulative small pan, stays clear on return, and picks again at once on a fresh mousemove', () => {
     const { camera, hover, hint, canvas, pick } = studio('mouse');
     const original = camera.target.clone();
     hover();
@@ -736,6 +741,36 @@ describe('feedback hover camera guard and lifetime', () => {
       expect(canvas.style.cursor).toBe('');
       expect(pick).toHaveBeenCalledTimes(1);
     });
+
+  it('reads the corner again under a resting mouse while the camera still eases by a hair', () => {
+    const { camera, hover, hint, canvas, pass } = studio('mouse');
+    hover();
+    // The view turns for a while, as it does when a conversation gives it back.
+    for (let frame = 0; frame < 20; frame++) {
+      camera.alpha += 0.01;
+      camera.getViewMatrix();
+      pass(16);
+      expect(hint.hidden).toBe(true);
+    }
+    // Then it creeps to rest: a notice every frame, and nothing an eye could see.
+    for (let frame = 0; frame < 30; frame++) {
+      camera.target.x += 0.0001;
+      camera.getViewMatrix();
+      pass(16);
+    }
+    expect(hint.hidden).toBe(false);
+    expect(canvas.style.cursor).toBe('pointer');
+  });
+
+  it('leaves the corner quiet once the mouse has gone to another app', () => {
+    const { camera, hover, hint, window, pass } = studio('mouse');
+    hover();
+    window.dispatchEvent(new Event('blur'));
+    camera.alpha += 0.08;
+    camera.getViewMatrix();
+    pass(1000);
+    expect(hint.hidden).toBe(true);
+  });
 
   it('clears an actual bounds change even when the accompanying camera notification is tiny', () => {
     const { camera, hover, hint, canvas, pick } = studio('mouse');
