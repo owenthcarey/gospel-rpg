@@ -89,6 +89,10 @@ function studio() {
     paused: false,
     reducedMotion: false,
     pendingRotation: 0,
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
+    cameraAspectScale: 1,
     time: 0,
     lastRender: now,
     lastFrame: Infinity,
@@ -330,6 +334,65 @@ describe('command camera timing', () => {
     for (let i = 0; i < 5; i++) normal.render();
     expect(normal.camera.alpha).toBeCloseTo(alpha, 12);
     expect(normal.fixture.pendingRotation).toBeCloseTo(pending, 12);
+  });
+
+  it('glides nearer for the zoom button, counts each press, and ends exactly there', () => {
+    const { camera, world, render } = studio();
+    const radius = camera.radius;
+    world.zoom(-1, true);
+    expect(camera.radius).toBe(radius);
+    render(16);
+    // The first frame is a small part of the way, not the three meters at once.
+    expect(radius - camera.radius).toBeGreaterThan(0);
+    expect(radius - camera.radius).toBeLessThan(0.6);
+    world.zoom(-1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    expect(camera.radius).toBeCloseTo(radius - 6, 10);
+    // Past the nearest view there is nothing left to give, so the way out starts at once.
+    for (let i = 0; i < 40; i++) world.zoom(-1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    const nearest = camera.radius;
+    world.zoom(1, true);
+    for (let i = 0; i < 90; i++) render(16);
+    expect(camera.radius).toBeCloseTo(nearest + 3, 10);
+  });
+
+  it('glides back to the place’s own view, and is seen through when a window opens', () => {
+    const own = studio();
+    own.world.resetCamera();
+    const { alpha, beta, radius } = own.pose();
+    for (const interrupted of [false, true]) {
+      const { camera, world, render } = studio();
+      camera.alpha = alpha + 1;
+      camera.beta = beta - 0.2;
+      camera.radius = radius - 6;
+      world.resetCamera(true);
+      render(16);
+      expect(Math.abs(camera.alpha - alpha)).toBeGreaterThan(0.8);
+      expect(Math.abs(camera.radius - radius)).toBeGreaterThan(4.5);
+      if (interrupted) world.setPaused(true);
+      else for (let i = 0; i < 90; i++) render(16);
+      expect(camera.alpha).toBeCloseTo(alpha, 10);
+      expect(camera.beta).toBeCloseTo(beta, 10);
+      expect(camera.radius).toBeCloseTo(radius, 10);
+      // A turn asked for afterwards is no part of the reset: a window stops it where it is.
+      world.setPaused(false);
+      world.rotate(1);
+      render(16);
+      const turned = camera.alpha;
+      world.setPaused(true);
+      expect(camera.alpha).toBe(turned);
+    }
+  });
+
+  it('jumps to a zoom or a reset where motion is reduced', () => {
+    const { camera, fixture, world } = studio();
+    fixture.reducedMotion = true;
+    const radius = camera.radius;
+    world.zoom(-1, true);
+    expect(camera.radius).toBe(radius - 3);
+    world.resetCamera(true);
+    expect(camera.alpha).toBe(-Math.PI / 2 - 0.45);
   });
 
   it('finishes a conversation camera return after its visible 700ms duration', () => {

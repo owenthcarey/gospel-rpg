@@ -324,11 +324,11 @@ export class GameRuntime {
   rotate(direction: number): void {
     if (isExplorationView(this.view)) this.view.rotate(direction);
   }
-  zoom(direction: number): void {
-    if (isExplorationView(this.view)) this.view.zoom(direction);
+  zoom(direction: number, glide = false): void {
+    if (isExplorationView(this.view)) this.view.zoom(direction, glide);
   }
-  resetCamera(): void {
-    if (isExplorationView(this.view)) this.view.resetCamera();
+  resetCamera(glide = false): void {
+    if (isExplorationView(this.view)) this.view.resetCamera(glide);
   }
   performInteraction(
     motion?: import('../content/campaign/actions').ActionMotion,

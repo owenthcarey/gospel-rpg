@@ -354,6 +354,11 @@ export class World {
   private figures: AbstractMesh[] = [];
   private figureCount = -1;
   private pendingRotation = 0;
+  /** What a zoom or reset button has still to give the camera, beside any turn. */
+  private pendingTilt = 0;
+  private pendingZoom = 0;
+  /** The turn still to come belongs to a reset, which is always seen through. */
+  private resetting = false;
   private dataCache = new Map<string, string>();
   private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
   private lastPace = 1;
@@ -426,7 +431,9 @@ export class World {
       enabled: () => this.active && !this.paused,
       manual: () => {
         this.finishCameraTransition();
-        this.pendingRotation = 0;
+        // The hand has the camera now, wherever a button's glide had brought it.
+        this.pendingRotation = this.pendingTilt = this.pendingZoom = 0;
+        this.resetting = false;
       },
     });
     const region = initial.region;
@@ -1338,7 +1345,7 @@ export class World {
         return !!living;
       },
       nearest: () => this.nearest()?.id,
-      resetCamera: () => this.resetCamera(),
+      resetCamera: () => this.resetCamera(true),
       notice: this.callbacks.notice,
     });
     this.cleanup.push(() => this.explorationInput?.dispose());
@@ -1908,6 +1915,7 @@ export class World {
     if (Math.abs(scale - this.cameraAspectScale) < 0.001) return;
     const ratio = scale / this.cameraAspectScale;
     this.camera.radius *= ratio;
+    this.pendingZoom *= ratio;
     // Resize the same return path, without restarting its visible duration.
     if (this.cameraReturn) {
       this.cameraReturn.from.radius *= ratio;
@@ -1960,18 +1968,42 @@ export class World {
         : 0;
     offset.y = lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
   }
-  resetCamera(): void {
+  /** Back to the place's own view: at once, or gliding there as the other camera buttons do. */
+  resetCamera(glide = false): void {
     if (this.workView?.active) {
       this.frameWork();
       return;
     }
     this.finishCameraTransition();
     this.stopCameraMotion();
-    this.camera.alpha = -Math.PI / 2 - 0.45;
-    this.camera.beta = this.layout?.camera.beta ?? 0.78;
-    this.camera.radius = (this.layout?.camera.radius ?? 33) * this.cameraAspectScale;
+    const alpha = -Math.PI / 2 - 0.45;
+    const beta = this.layout?.camera.beta ?? 0.78;
+    const radius = (this.layout?.camera.radius ?? 33) * this.cameraAspectScale;
+    if (glide && !this.reducedMotion) {
+      const turn = alpha - this.camera.alpha;
+      this.pendingRotation = Math.atan2(Math.sin(turn), Math.cos(turn));
+      this.pendingTilt = beta - this.camera.beta;
+      this.pendingZoom = radius - this.camera.radius;
+      this.resetting = true;
+      return;
+    }
+    this.camera.alpha = alpha;
+    this.camera.beta = beta;
+    this.camera.radius = radius;
+  }
+  /** Give the camera at once what a zoom or a reset had still to give it. */
+  private finishCameraGlide(): void {
+    if (this.resetting) {
+      this.camera.alpha += this.pendingRotation;
+      this.pendingRotation = 0;
+      this.resetting = false;
+    }
+    this.camera.beta += this.pendingTilt;
+    this.camera.radius += this.pendingZoom;
+    this.pendingTilt = this.pendingZoom = 0;
   }
   private stopCameraMotion(): void {
+    this.finishCameraGlide();
     this.camera.inertialAlphaOffset = 0;
     this.camera.inertialBetaOffset = 0;
     this.camera.inertialRadiusOffset = 0;
@@ -1984,6 +2016,7 @@ export class World {
   look(direction: CompassPoint): void {
     if (this.workView?.active) return;
     this.finishCameraTransition();
+    this.resetting = false;
     this.camera.inertialAlphaOffset = 0;
     const alpha = COMPASS_ALPHA[direction];
     const turn = Math.atan2(
@@ -2016,12 +2049,21 @@ export class World {
     if (this.reducedMotion) this.camera.alpha += direction * 0.3;
     else this.pendingRotation += direction * 0.3;
   }
-  zoom(direction: number): void {
+  /** Nearer or farther: at once under fingers that pinch, or gliding there for a button. */
+  zoom(direction: number, glide = false): void {
     this.finishCameraTransition();
-    this.camera.radius = Math.max(
+    const radius = Math.max(
       this.camera.lowerRadiusLimit ?? 16,
-      Math.min(this.camera.upperRadiusLimit ?? 46, this.camera.radius + direction * 3),
+      Math.min(
+        this.camera.upperRadiusLimit ?? 46,
+        this.camera.radius + this.pendingZoom + direction * 3,
+      ),
     );
+    if (glide && !this.reducedMotion) this.pendingZoom = radius - this.camera.radius;
+    else {
+      this.pendingZoom = 0;
+      this.camera.radius = radius;
+    }
   }
   applySettings(settings: Settings): void {
     this.guidance = settings.guidance ?? 'full';
@@ -2236,6 +2278,7 @@ export class World {
     if (this.active && !this.paused && elapsed > 0 && this.keys.has('q')) {
       this.finishCameraTransition();
       this.pendingRotation = 0;
+      this.resetting = false;
     }
     if (!this.paused) this.tickArrival(Math.min(elapsed, 0.1));
     // Camera commands keep their visible duration on slow frames. Foreground refreshes
@@ -2254,6 +2297,23 @@ export class World {
       const step = this.pendingRotation * (1 - Math.exp(-elapsed * 10));
       this.camera.alpha += step;
       this.pendingRotation -= step;
+    } else if (this.resetting) {
+      this.camera.alpha += this.pendingRotation;
+      this.pendingRotation = 0;
+      this.resetting = false;
+    }
+    if (this.pendingTilt || this.pendingZoom) {
+      // The last hair's breadth is given whole, so a glide ends exactly where a jump would.
+      const share =
+        Math.abs(this.pendingTilt) < 0.0005 && Math.abs(this.pendingZoom) < 0.005
+          ? 1
+          : 1 - Math.exp(-elapsed * 10);
+      const tilt = this.pendingTilt * share;
+      const zoom = this.pendingZoom * share;
+      this.camera.beta += tilt;
+      this.camera.radius += zoom;
+      this.pendingTilt = share === 1 ? 0 : this.pendingTilt - tilt;
+      this.pendingZoom = share === 1 ? 0 : this.pendingZoom - zoom;
     }
     if (this.active) this.conversationView?.tick(Math.min(elapsed, 0.1), this.reducedMotion);
     // Consume slow frames in collision-safe steps; discard only long suspension gaps.
@@ -2811,6 +2871,7 @@ export class World {
       return;
     }
     this.cameraReturn = undefined;
+    this.finishCameraGlide();
     const actor =
       id === 'neri'
         ? this.road?.conversationActor

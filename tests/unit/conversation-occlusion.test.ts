@@ -79,6 +79,9 @@ function fixture(reduced: boolean) {
     state = newGame();
   state.position = { x: nav.position.x, z: nav.position.z };
   const world = Object.assign(Object.create(World.prototype), {
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     scene,
     library,
     camera,

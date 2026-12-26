@@ -945,13 +945,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       world.rotate(-0.9);
       break;
     case 'zoom-in':
-      world.zoom(-1);
+      world.zoom(-1, true);
       break;
     case 'zoom-out':
-      world.zoom(1);
+      world.zoom(1, true);
       break;
     case 'reset-camera':
-      world.resetCamera();
+      world.resetCamera(true);
       break;
     case 'face-north':
       world.faceNorth();

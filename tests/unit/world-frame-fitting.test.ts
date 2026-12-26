@@ -33,6 +33,9 @@ function pausedFrame() {
   const render = vi.fn();
   // Exercise actual World.renderFrame and fitCamera without unrelated asset loading or GPU work.
   const world: World = Object.assign(Object.create(World.prototype), {
+    pendingTilt: 0,
+    pendingZoom: 0,
+    resetting: false,
     canvas,
     camera,
     cameraAspectScale: 1,

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The zoom and reset buttons glide · 2026-12-25
+
+**Before:** Turning, looking north and the wheel all moved the camera smoothly, but each press of “Zoom in” or “Zoom out” threw it three meters in a single frame, and “Reset camera” cut straight to the new view.
+
+**After:** They glide as a turn does, in about half a second. Presses add up, a drag or the wheel takes over at once, and a window or a talk that opens meanwhile sees the zoom or the reset through. With reduced motion they jump as before, and a pinch still follows the fingers.
+
+**Seen:** Recorded frame by frame on the development server, the largest step of a zoom fell from 3.0 to under 0.6 meters, and of a reset from 0.84 to 0.12 radians, with no step backward.
+
+**Test:** `camera-keyboard.test.ts` covers the glide, added presses, the nearest view, an interruption, and reduced motion. Its zoom and reset glides did not exist in the old code. `camera-pause.spec.ts` caught a fault while this was made (a turn after a reset ran on behind a window), which the unit test now covers too.
+
 ## The corner does not wait for the camera’s last hair’s breadth · 2026-12-25
 
 **Before:** After a talk the camera eases back, and goes on easing for more than four seconds by less than a pixel. Each of those steps counted as the view moving, so the corner stayed blank all that while.
