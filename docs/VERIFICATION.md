@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The congratulations scroll hangs beside the work it praises · 2026-12-28
+
+**Before:** A story finished at a piece of work, such as the spring, brought the scroll down across the work panel’s words, although the world stood clear beside them. If the place had only just been reached, its plaque lay over “Congratulations!” as well.
+
+**After:** The scroll hangs in the middle of the world still in sight. Where the work fills the foot of a small phone, it hangs as high as the menus allow. The plaque is put away when the scroll comes.
+
+**Seen:** The spring was finished in the running game at 320×568, 390×844, 844×390, 1024×640 and 1440×900, and each was photographed before and after.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` finishes the spring at 1024×640 and 844×390 in both browser projects. All four cases fail on the old code.
+
 ## The congratulations scroll cuts no words through · 2026-12-28
 
 **Before:** On a small phone the scroll that marks a finished story began partway down the story card and cut its heading through. There, and on a phone held sideways, it also lay half across the notice of the same news, so that one line stuck out from beneath the roll.

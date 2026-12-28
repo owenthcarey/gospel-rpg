@@ -446,6 +446,8 @@ async function apply(event: GameEvent): Promise<void> {
     ui.gains(memories, items);
   }
   if (completed) {
+    // The plaque naming a place just reached would lie over the scroll's own heading.
+    chapterCard.hide();
     ui.storyComplete(
       chapters[completed].title,
       STORY_TRACKS.filter((id) => storyStatus(state, id) === 'complete').length,

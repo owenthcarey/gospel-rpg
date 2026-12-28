@@ -2804,23 +2804,34 @@ export class Interface {
   /**
    * The completion scroll has the space to itself. On a phone it hangs from the head of the story
    * card, where it cut the card's heading through; and a notice it would lie half across waits
-   * out of sight, since the scroll says the same and the words are kept in Messages.
+   * out of sight, since the scroll says the same and the words are kept in Messages. Beside a
+   * piece of work it hangs in the middle of the world still in sight, not over the work's words.
    */
   private layScroll(): void {
     const scroll = this.root.querySelector<HTMLElement>('.story-scroll');
     if (!scroll) return;
+    const host = this.root.getBoundingClientRect();
+    const work = this.overlay.querySelector('.work-panel')?.getBoundingClientRect();
+    const beside = !!work && work.left - host.left >= scroll.offsetWidth + 16;
+    const middle = beside ? `${Math.round((work.left - host.left) / 2)}px` : '';
+    if (scroll.style.left !== middle) scroll.style.left = middle;
     const left = scroll.offsetLeft - scroll.offsetWidth / 2,
       right = left + scroll.offsetWidth;
-    const host = this.root.getBoundingClientRect();
     const across = (rect: DOMRect) =>
       rect.left - host.left < right && rect.right - host.left > left;
     const card = this.quest.getBoundingClientRect();
     const usual = this.root.clientHeight * 0.16;
     const spans = card.height > 0 && card.width > scroll.offsetWidth * 0.9 && across(card);
+    // Over work that fills the foot of a phone it hangs as high as it must to clear the work's
+    // title, or as high as the menus let it.
+    const bar = this.root.querySelector('.topbar')?.getBoundingClientRect();
+    const room = work && !beside ? work.top - host.top - scroll.offsetHeight - 8 : Infinity;
     const top =
       spans && card.top - host.top < usual && card.bottom - host.top > usual
         ? `${Math.round(card.top - host.top)}px`
-        : '';
+        : room < usual
+          ? `${Math.round(Math.max(room, (bar ? bar.bottom - host.top : 0) + 8))}px`
+          : '';
     if (scroll.style.top !== top) scroll.style.top = top;
     const notice = this.toastNode.getBoundingClientRect();
     const from = scroll.offsetTop,

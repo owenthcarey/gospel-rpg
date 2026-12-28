@@ -229,3 +229,48 @@ test('the congratulations scroll gives way to a warning it would cover', async (
   expect(seen.leftInItsOwnTime).toBe(false);
   expect(Number(seen.opacity)).toBeGreaterThan(0);
 });
+
+/** Over a piece of work the scroll lay across its words, and a place's plaque across the scroll. */
+for (const [width, height] of [
+  [1024, 640],
+  [844, 390],
+] as const)
+  test(`the congratulations scroll hangs beside the work at ${width} by ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const state = importSave(
+      await readFile('tests/fixtures/saves/v8-channel-prepared.json', 'utf8'),
+    ).state;
+    // The channel already carries water to the north basin; only the test and a memory are left.
+    Object.assign(state.galilee.spring.turns, { entry: 1, turn: 3, north: 1 });
+    await ready(page, state);
+    await visit(page, 'spring-source');
+    await page.locator('#overlay [data-value="spring-test"]').click();
+    const finish = page.locator('#overlay [data-value="spring-finish-patience"]');
+    await expect(finish).toBeVisible();
+    await settled(page);
+    const seen = await page.evaluate(
+      () =>
+        new Promise<{ scrollRight: number; workLeft: number; plaque: boolean }>((done) => {
+          let frames = 0;
+          const look = () => {
+            const scroll = document.querySelector<HTMLElement>('.story-scroll');
+            const work = document.querySelector('#overlay .work-panel');
+            if (scroll && work && frames++ > 5)
+              return done({
+                scrollRight: scroll.getBoundingClientRect().right,
+                workLeft: work.getBoundingClientRect().left,
+                plaque: !!document.querySelector('.chapter-card'),
+              });
+            return requestAnimationFrame(look);
+          };
+          document
+            .querySelector<HTMLElement>('#overlay [data-value="spring-finish-patience"]')!
+            .click();
+          look();
+        }),
+    );
+    expect(seen.scrollRight).toBeLessThanOrEqual(seen.workLeft);
+    expect(seen.plaque).toBe(false);
+  });
