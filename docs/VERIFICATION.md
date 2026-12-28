@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Examine says what the models show · 2026-12-28
+
+**Before:** Seven Examine lines described something other than what is drawn. The lanes’ passage ran “between the houses” where only low walls stand. A plastered house was called a stone house, hanging nets were “spread out”, a slatted crate had its lid “pegged down”, a board with loaves and dough held only crumbs, a wall with bare stone at its foot was “whitewashed”, and the rope wound about a post was only a coil.
+
+**After:** Each line names what can be seen.
+
+**Seen:** Ninety-five models were rendered in Blender, on three sheets, and read against their lines. The passage was photographed in the running game.
+
+**Test:** `tests/unit/scenery-examine.test.ts` holds the seven lines to what their models show.
+
 ## The rooms show the beams their roofs were laid on · 2026-12-28
 
 **Before:** The gathering house tells of roof beams crossing overhead, laid with branches and packed earth, and named them over a patch of bare floor. The room is looked into from above, so its roof was put away the moment it opened and no beam was ever seen.

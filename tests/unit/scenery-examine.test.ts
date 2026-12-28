@@ -34,6 +34,24 @@ describe('scenery examine', () => {
     expect(BUTTERFLY_EXAMINE.living).toBe(true);
   });
 
+  it('says of a thing what its model shows', () => {
+    // The nets hang from a pole, the crate has slats and no pegs, the board holds loaves and
+    // dough, a room's wall is bare stone below, and the lanes' passage runs between low walls.
+    const shown: [string, RegExp, RegExp][] = [
+      [sceneryExaminations.house!.text, /plaster/, /stone house/],
+      [sceneryExaminations.nets!.text, /hung/, /spread/],
+      [sceneryExaminations.crate!.text, /slatted/, /pegged/],
+      [sceneryExaminations.bread_board!.text, /loaves.*dough/, /crumbs/],
+      [sceneryExaminations.room_wall!.text, /stones below/, /whitewash/],
+      [sceneryExaminations.mooring!.text, /post/, /^$/],
+      [examinations.passage!, /between the walls/, /houses/],
+    ];
+    for (const [text, says, never] of shown) {
+      expect(text).toMatch(says);
+      expect(text).not.toMatch(never);
+    }
+  });
+
   it('gives each thing its own line, not a near copy of another thing’s', () => {
     // Hannah's oven and a plain oven elsewhere both said their fire was kept low and steady for
     // bread, one word apart.
