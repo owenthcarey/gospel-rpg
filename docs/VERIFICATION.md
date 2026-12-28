@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The boats leave a shore behind in _Peace, be still_ · 2026-12-28
+
+**Before:** The scene’s own words have “the boats leave shore”, “the shore recedes behind them” and “the last strip of shore” in the distance, and Mark has them “leaving the multitude”. The boats lay on open water with three rocks beyond them, and no land or people in either scene.
+
+**After:** They put out from a shore like the cove’s, where the traveler stays: turf, a worn path, a shelter, a driftwood fire, a fish rack, reeds, olives and cypresses, with twelve people along the water, six at low quality, looking after his boat. It draws slowly back through the first scene, falls well behind as the other boats join, and is gone from sight as the squall rises. The first two views look back a little farther so that the people are seen on a phone too. The rocks and the headland belong to that shore now; from the storm on there is only open water.
+
+**Seen:** The first three changes of scene filmed at 1280×720, all seven scenes at that size at the high setting, and the first four at 390×844. The opening draws 103–108 calls at high and 48–53 at low.
+
+**Test:** `departure-shore.test.ts` steps through the scenes: the shore starts behind the following boats, never comes nearer or jumps, is still there when they join and gone before the storm is up; with reduced motion it stands still; and on a desktop window and a phone eight or more of the people are in clear view. All four cases fail on the old scene.
+
 ## The lake account opens on Capernaum’s kind of shore, and on a multitude · 2026-12-28
 
 **Before:** _Into the deep_ begins “Now while the multitude pressed on him”, and eight people stood about Jesus, four at low quality. Behind them three houses stood on bare sand that ran back from the water for thirty metres, though the traveler watches from Capernaum’s narrow beach with the village’s green behind it. As the boats came back, the crowd stood in two even files. On a phone the line naming a quotation could end on “Luke”, with “5:1–2” alone beneath it.

@@ -1,0 +1,164 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { compositionArea } from '../../src/game/presence';
+import { STORM_SCENES, type StormScene } from '../../src/game/lake/types';
+import { transition } from '../../src/game/quest';
+import { DEFAULT_SETTINGS } from '../../src/game/types';
+import { StormRegion } from '../../src/scene/regions/storm';
+import { stormStart } from '../helpers/lake';
+
+vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
+  const actual = await original<typeof import('@babylonjs/core/Loading/sceneLoader')>();
+  return {
+    ...actual,
+    LoadAssetContainerAsync: (
+      source: string,
+      scene: import('@babylonjs/core/scene').Scene,
+      options?: import('@babylonjs/core/Loading/sceneLoader').LoadAssetContainerOptions,
+    ) =>
+      actual.LoadAssetContainerAsync(
+        new Uint8Array(readFileSync('public/assets/models/' + source.split('/').at(-1))),
+        scene,
+        { ...options, pluginExtension: '.glb' },
+      ),
+  };
+});
+
+let engine: NullEngine, region: StormRegion, now: number;
+let state = stormStart();
+const settings = { ...DEFAULT_SETTINGS, quality: 'high' as const };
+/** Play the scene on for `seconds`, as its frames would. */
+const play = (seconds: number, each?: () => void) => {
+  for (let k = 0; k < seconds * 10; k++) {
+    now += 100;
+    region.renderFrame();
+    each?.();
+  }
+};
+const on = (checkpoint: StormScene) => {
+  state = transition(state, { type: 'storm-next', checkpoint });
+  region.update(state);
+};
+const shore = () => region.scene.getTransformNodeByName('departure-shore')!;
+const crowd = () =>
+  region.scene.transformNodes.filter(
+    (n) => /^departure-neighbor-\d+$/.test(n.name) && n.isEnabled(),
+  );
+const setup = async (
+  width: number,
+  height: number,
+  panel: Parameters<typeof compositionArea>[2],
+) => {
+  engine = new NullEngine({
+    renderWidth: width,
+    renderHeight: height,
+    textureSize: 512,
+    deterministicLockstep: false,
+    lockstepMaxSteps: 1,
+  });
+  engine.getCaps().maxVertexUniformVectors = 1024;
+  const canvas = { clientWidth: width, clientHeight: height, dataset: {} };
+  engine.getRenderingCanvas = () => canvas as unknown as HTMLCanvasElement;
+  state = stormStart();
+  region = new StormRegion(engine, state);
+  region.setReadingBounds(panel);
+  await region.load(() => {});
+  region.applySettings({ ...settings, reducedMotion: false });
+  region.setPaused(false);
+};
+beforeEach(() => {
+  now = 1000;
+  vi.stubGlobal('document', { hidden: false, addEventListener() {}, removeEventListener() {} });
+  vi.stubGlobal('performance', { now: () => now });
+});
+afterEach(() => {
+  region.dispose();
+  engine.dispose();
+  vi.unstubAllGlobals();
+});
+const DESKTOP = { left: 700, right: 1254, top: 90, bottom: 672 };
+
+/**
+ * The scene's text has the boats leave the shore, the shore recede and its last strip lie in the
+ * distance, and Mark has them leave the multitude; the boats lay on open water with three rocks.
+ */
+describe('The shore the boats leave in Peace, be still', () => {
+  it('falls back behind them without a jump, and is gone before the storm is up', async () => {
+    await setup(1280, 720, DESKTOP);
+    play(1);
+    const evening = shore().position.z;
+    expect(shore().isEnabled()).toBe(true);
+    // Behind the sterns of the boats that follow, and close by.
+    for (const i of [0, 1]) {
+      const boat = region.scene.getTransformNodeByName('other-small-boat-' + i)!;
+      expect(evening).toBeGreaterThan(boat.position.z + 2);
+    }
+    expect(evening).toBeLessThan(16);
+    let last = evening;
+    const watch = () => {
+      const z = shore().position.z;
+      expect(z).toBeGreaterThanOrEqual(last);
+      if (shore().isEnabled()) expect(z - last).toBeLessThan(2.5);
+      last = z;
+    };
+    on('evening');
+    play(6, watch);
+    expect(last).toBeGreaterThan(evening + 8);
+    expect(shore().isEnabled()).toBe(true);
+    on('boats');
+    play(6, watch);
+    expect(shore().isEnabled()).toBe(false);
+    for (const id of STORM_SCENES.slice(2, -1)) {
+      on(id);
+      play(1);
+      expect(shore().isEnabled(), id).toBe(false);
+    }
+  });
+
+  it('is there at once with motion reduced, and holds still', async () => {
+    await setup(1280, 720, DESKTOP);
+    region.applySettings({ ...settings, reducedMotion: true });
+    on('evening');
+    play(0.1);
+    const at = shore().position.z;
+    play(3);
+    expect(shore().position.z).toBe(at);
+    on('boats');
+    play(0.1);
+    expect(shore().isEnabled()).toBe(false);
+  });
+
+  // Mark 4:36: "Leaving the multitude, they took him with them".
+  it.each([
+    ['a desktop window', 1280, 720, DESKTOP],
+    ['a phone', 390, 844, { left: 10, right: 380, top: 386, bottom: 850 }],
+  ] as const)('shows the multitude on it in %s, apart from each other', async (_, w, h, panel) => {
+    await setup(w, h, panel);
+    region.applySettings({ ...settings, reducedMotion: true });
+    for (const id of ['evening', 'boats'] as const) {
+      if (id === 'boats') on('evening');
+      play(0.2);
+      const people = crowd();
+      expect(people.length).toBeGreaterThanOrEqual(12);
+      const at = people.map((n) => n.computeWorldMatrix(true) && n.getAbsolutePosition().clone());
+      for (const [i, a] of at.entries())
+        for (const b of at.slice(i + 1)) expect(Vector3.Distance(a, b)).toBeGreaterThan(0.6);
+      const seen = at.filter((p) => {
+        const [head, foot] = [1.7, 0].map((y) =>
+          Vector3.Project(
+            p.add(new Vector3(0, y, 0)),
+            Matrix.Identity(),
+            region.scene.getTransformMatrix(),
+            region.scene.activeCamera!.viewport.toGlobal(w, h),
+          ),
+        );
+        // Below a phone's bar and above its text, or left of the text on a desktop.
+        const clear = w < 480 ? foot!.y < panel.top : head!.x < panel.left;
+        return clear && head!.y > (w < 480 ? 74 : 0) && head!.x > 0 && head!.x < w;
+      });
+      expect(seen.length, `${id}: heads in view`).toBeGreaterThanOrEqual(8);
+    }
+  });
+});

@@ -2,7 +2,7 @@ import type { ScreenRect } from '../../game/presence';
 import { STORM_TIMING } from '../../content/lake/storm-timing';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector, turnsBack } from '../presentation/shots';
-import { STORM_SCENES } from '../../game/lake/types';
+import { STORM_SCENES, type StormScene } from '../../game/lake/types';
 import { WaterPresentation } from '../presentation/water';
 import { StageEnvironment } from '../environment/stage';
 import { environmentFor, stormProfile } from '../../content/environment';
@@ -21,6 +21,7 @@ import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { boatSupport } from '../actors/boat';
 import { fitOar, handGrip } from '../presentation/attachments';
+import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
@@ -33,10 +34,19 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'john',
   'rock',
   'cove_headland',
-  'villager',
+  ...DEPARTURE_ASSETS,
 ];
 /** Seconds Jesus takes to rise from the cushion as he speaks the command. */
 const RISE = STORM_TIMING.rise;
+/**
+ * Mark 4:36: the shore they put out from. Its water's edge lies just behind the boats as evening
+ * comes and far behind them once the others join; past the third scene they are out of its sight.
+ */
+const SHORE_LIES: Partial<Record<StormScene, number>> = { evening: 13, boats: 24.5 };
+const OUT_OF_SIGHT = 70;
+/** Seconds the shore takes to fall back between scenes, and meters it goes on receding in one. */
+const FALLS_BACK = 4;
+const RECEDES = 3;
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
   readonly scene: Scene;
@@ -51,6 +61,10 @@ export class StormRegion implements RegionView {
   private crews: { actor: Actor; boat: TransformNode; oars: TransformNode[] }[] = [];
   private water: WaterPresentation;
   private flood: Mesh;
+  private shore: DepartureShore;
+  /** Where the shore's edge lies, and where it lay as this scene began, moved on from another. */
+  private shoreAt = OUT_OF_SIGHT;
+  private shoreFrom?: number;
   private sea: StandardMaterial;
   private time = 0;
   /** Whether the squall is rising, moved on from the evening crossing rather than restored. */
@@ -88,7 +102,7 @@ export class StormRegion implements RegionView {
       quality,
       sky: 140,
       horizon: { center: { x: 0, z: 10 }, radius: 62, seed: 23 },
-      ground: () => -0.2,
+      ground: (x, z) => (z > this.shoreAt + departureEdge(x) ? 0 : -0.2),
       shadowCenter: new Vector3(0, 0, 0),
     });
     this.library = new AssetLibrary(this.scene, this.stage.shadow);
@@ -101,6 +115,7 @@ export class StormRegion implements RegionView {
       storm: true,
     });
     this.stage.attachWater(this.water);
+    this.shore = new DepartureShore(this.scene, (name, hex) => this.material(name, hex));
     this.flood = CreateGround('water-inside-hull', { width: 0.85, height: 2.2 }, this.scene);
     this.flood.material = this.sea;
     this.flood.isPickable = false;
@@ -161,14 +176,7 @@ export class StormRegion implements RegionView {
       });
       this.crews.push({ actor, boat: boat.root, oars });
     }
-    for (let i = 0; i < 4; i++) {
-      const rock = this.library.instantiate(
-        i === 2 ? 'cove_headland' : 'rock',
-        'distant-storm-shore-' + i,
-      ).root;
-      rock.position.set(-25 + i * 15, -0.1, 28);
-      rock.scaling.setAll(2);
-    }
+    this.shore.build(this.library, this.stage.contact);
     this.compose();
     await this.scene.whenReadyAsync();
   }
@@ -250,6 +258,18 @@ export class StormRegion implements RegionView {
               ((this.time - (id === 'command' && i === 0 ? RISE : 0)) % 2) / 2,
       );
     });
+    const lies = SHORE_LIES[id] ?? OUT_OF_SIGHT;
+    const back = this.reduced ? 1 : Math.min(this.time / FALLS_BACK, 1);
+    const fallen = back * back * (3 - 2 * back);
+    const from = this.shoreFrom ?? lies;
+    this.shoreAt = from + (lies - from) * fallen;
+    if (!this.reduced) this.shoreAt += RECEDES * (1 - Math.exp(-this.time / 12));
+    this.shore.place(
+      this.shoreAt < OUT_OF_SIGHT ? this.shoreAt : undefined,
+      this.time,
+      this.reduced,
+      this.low,
+    );
     this.water.setStorm(rough);
     this.water.quality(this.low);
     this.water.tick(this.time, this.reduced);
@@ -293,9 +313,19 @@ export class StormRegion implements RegionView {
     const alpha = id === 'waking' ? -1.5 : -1.05,
       beta = 0.9;
     const canvas = this.engine.getRenderingCanvas()!;
-    const extent = id === 'waking' ? 2.45 : id === 'command' ? 3 : id === 'question' ? 5 : 4.2;
+    const extent =
+      id === 'waking'
+        ? 2.45
+        : id === 'command'
+          ? 3
+          : id === 'question'
+            ? 5
+            : id === 'evening'
+              ? 5.6
+              : 4.2;
     // "Other small boats" draws back to take in the company that follows (Mark 4:36), and the
-    // calm shows them again; elsewhere the shot keeps to the main boat.
+    // calm shows them again; elsewhere the shot keeps to the main boat. The first two look back
+    // a little to the multitude on the shore they leave.
     const company = id === 'boats' || id === 'calm';
     // Checkpoints ease between framed shots; a first or restored composition is immediate.
     this.shots.shot(
@@ -304,8 +334,10 @@ export class StormRegion implements RegionView {
         this.camera,
         canvas.clientWidth,
         canvas.clientHeight,
-        company ? new Vector3(-0.5, 0.7, 5) : new Vector3(0, 0.7, 0),
-        company ? 7.5 : extent,
+        company
+          ? new Vector3(-0.5, 0.7, id === 'boats' ? 6 : 5)
+          : new Vector3(0, 0.7, id === 'evening' ? 2.6 : 0),
+        id === 'boats' ? 8 : company ? 7.5 : extent,
         alpha,
         beta,
         this.readingBounds,
@@ -326,7 +358,9 @@ export class StormRegion implements RegionView {
     if (from !== to) {
       this.time = 0;
       this.squall = from === 'boats' && to === 'storm';
-      if (turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening')) this.composed = false;
+      const back = turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
+      if (back) this.composed = false;
+      this.shoreFrom = back || !this.composed ? undefined : this.shoreAt;
     }
     this.state = structuredClone(state);
     this.compose();
@@ -385,6 +419,7 @@ export class StormRegion implements RegionView {
   }
   dispose(): void {
     this.water.dispose();
+    this.shore.dispose();
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();
