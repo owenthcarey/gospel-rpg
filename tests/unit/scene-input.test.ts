@@ -152,7 +152,7 @@ class ControlBoundary extends EventTarget {
   }
   closest(selector: string) {
     if (selector === 'button,a,summary') return this.interactive ? this : null;
-    if (selector === '#hud') return this.hud ? this : null;
+    if (selector === '#hud, .beside-world') return this.hud ? this : null;
     return null;
   }
 }

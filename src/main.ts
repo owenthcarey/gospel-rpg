@@ -141,15 +141,9 @@ const ui = new Interface(document.querySelector('#ui')!, {
   },
   workLayout: (rect) => world?.setWorkBounds(rect),
   readingLayout: (rect) => world?.setReadingBounds(rect),
+  worldLayout: () => syncPause(),
   walk: (point) => {
-    if (
-      world &&
-      started &&
-      !regionLoading &&
-      !graphicsLost &&
-      !cinematic &&
-      (!ui.panel || ui.panel === 'work')
-    ) {
+    if (world && started && !regionLoading && !graphicsLost && !cinematic && !ui.reading) {
       audio.unlock();
       world.walkTo(point);
       canvas.focus({ preventScroll: true });
@@ -328,10 +322,10 @@ function pause(): void {
   if (started && !regionLoading) void enqueueSave();
 }
 function syncPause(): void {
-  audio.duck(ui.panel !== null && ui.panel !== 'work');
+  audio.duck(ui.reading);
   const paused =
     !started ||
-    (ui.panel !== null && ui.panel !== 'work') ||
+    ui.reading ||
     document.hidden ||
     regionLoading ||
     graphicsLost ||
@@ -868,7 +862,11 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         await close(true);
         break;
       }
-      pause();
+      // The satchel beside the world stops nothing.
+      if (name === 'inventory' && ui.satchelDocks) {
+        clearWorking();
+        inspectionWork = undefined;
+      } else pause();
       menuRequest++;
       conversation = null;
       audio.play('click');
@@ -881,7 +879,10 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         else ui.journal(snapshot());
       }
       if (name === 'transcript') ui.transcript(state, value);
-      if (name === 'inventory') ui.inventory(snapshot());
+      if (name === 'inventory') {
+        ui.inventory(snapshot());
+        syncPause();
+      }
       if (name === 'map') ui.map(snapshot());
       if (name === 'help') ui.help();
       if (name === 'messages') ui.messages();
@@ -931,13 +932,13 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       else canvas.focus();
       break;
     case 'navigate':
-      if (started && (!ui.panel || ui.panel === 'work') && value) await navigateTo(value);
+      if (started && !ui.reading && value) await navigateTo(value);
       break;
     case 'travel':
       inspectionWork = undefined;
       if (value) {
         if (isPresenting(state)) await apply(leavePresentationEvent(state));
-        await close();
+        if (!ui.satchelBeside) await close();
         await navigateTo(value);
       }
       break;
@@ -1067,7 +1068,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       }
       break;
     case 'quick-action': {
-      if (ui.panel && ui.panel !== 'work') break;
+      if (ui.reading) break;
       const action = practicalActions(snapshot()).find((a) => a.id === value);
       if (!action || action.blocker) {
         ui.toast(action?.blocker ?? 'This action is no longer available.');
@@ -1360,7 +1361,7 @@ const keydown = (event: KeyboardEvent) => {
   if (!started || ui.panel === 'welcome' || ui.panel === 'dialogue') return;
   if (
     key === 'enter' &&
-    !ui.panel &&
+    ui.atLarge &&
     (event.target === canvas || event.target === document.body) &&
     !isPresenting(state) &&
     ui.focusChat()
@@ -1449,7 +1450,7 @@ async function boot(): Promise<void> {
           !regionLoading &&
           !graphicsLost &&
           !document.hidden &&
-          (!ui.panel || ui.panel === 'work') &&
+          !ui.reading &&
           !isPresenting(state),
       );
       state.position = { ...position };
@@ -1493,7 +1494,7 @@ async function boot(): Promise<void> {
       !started ||
       journey.lost ||
       document.hidden ||
-      (ui.panel && ui.panel !== 'work') ||
+      ui.reading ||
       regionLoading ||
       graphicsLost ||
       (isPresenting(state) && scenePaused)

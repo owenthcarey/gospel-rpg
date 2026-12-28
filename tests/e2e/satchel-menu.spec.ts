@@ -175,12 +175,96 @@ test('a tab opens in one click while another window is open', async ({ page, isM
   await press('emotes');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('#emote-panel')).toBeVisible();
-  // The docked satchel closes on a click on the world, as its tab would close it.
+  // And the satchel in Emotes' place again, until its own tab closes it.
   await press('inventory');
   await expect(title).toHaveText('Your satchel');
-  const canvas = (await page.locator('canvas').first().boundingBox())!;
-  await page.mouse.click(canvas.x + canvas.width * 0.4, canvas.y + canvas.height * 0.45);
+  await expect(page.locator('#emote-panel')).toBeHidden();
+  await press('inventory');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+/**
+ * The docked satchel looked like the side tabs beside it and was a window: the world stopped, the
+ * walking keys did nothing and a click on the ground only closed it. The classic inventory is
+ * the tab a player walks about with.
+ */
+test('the traveler walks about with the docked satchel open, and it says what is in hand', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  test.setTimeout(90_000);
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, state);
+  await dismiss(page);
+  const satchel = page.getByRole('dialog', { name: 'Your satchel' });
+  const player = page.locator('#minimap-player');
+  const canvas = page.locator('#game-canvas');
+  const moves = async (act: () => Promise<void>, after?: () => Promise<void>) => {
+    const from = await player.getAttribute('transform');
+    await act();
+    try {
+      await expect(player).not.toHaveAttribute('transform', from!);
+    } finally {
+      await after?.();
+    }
+    await expect(satchel).toBeVisible();
+  };
+  // Opened by its key it leaves the keyboard with the world, arrows and all.
+  await canvas.focus();
+  await page.keyboard.press('i');
+  await expect(satchel).toBeVisible();
+  await expect(satchel).toHaveAttribute('aria-modal', 'false');
+  await expect(canvas).toBeFocused();
+  await moves(
+    () => page.keyboard.down('ArrowDown'),
+    () => page.keyboard.up('ArrowDown'),
+  );
+  // Tab goes to it, the letters still walk from there, and Shift+Tab comes out at its tab.
+  await page.keyboard.press('Tab');
+  const close = satchel.getByRole('button', { name: 'Close menu' });
+  await expect(close).toBeFocused();
+  await moves(
+    () => page.keyboard.down('w'),
+    () => page.keyboard.up('w'),
+  );
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.toolbar [data-action="inventory"]')).toBeFocused();
+  // A click on the ground is a step, and Escape then leaves the keyboard there.
+  await moves(() => page.mouse.click(480, 430));
+  await expect(canvas).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(satchel).toBeHidden();
+  await expect(canvas).toBeFocused();
+  // What is done in the world is told in the open satchel.
+  await page.locator('.quest-card').getByRole('button', { name: 'Follow the path' }).click();
+  const table = page.getByRole('dialog', { name: 'Courtyard table' });
+  await expect(table).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await expect(table).toBeHidden();
+  await page.keyboard.press('i');
+  await expect(satchel).toContainText('Filled jug');
+  await page
+    .locator('#action-tray')
+    .getByRole('button', { name: /Set the filled jug/ })
+    .click();
+  await expect(satchel).toBeVisible();
+  await expect(satchel).not.toContainText('Filled jug');
+  // Where the frame has no room for side tabs it is a window over the world, which stops.
+  await page.setViewportSize({ width: 900, height: 720 });
+  await expect(satchel).toHaveAttribute('aria-modal', 'true');
+  const still = await player.getAttribute('transform');
+  await page.keyboard.press('s', { delay: 400 });
+  await expect(player).toHaveAttribute('transform', still!);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(satchel).toHaveAttribute('aria-modal', 'false');
+  await moves(
+    () => page.keyboard.down('s'),
+    () => page.keyboard.up('s'),
+  );
 });
 
 /**
@@ -231,6 +315,32 @@ test('the side tabs share one frame over the tab bar', async ({ page }, info) =>
     expect([seen.frame[0], seen.frame[2]]).toEqual([seen.bar[0], seen.bar[1]]);
     expect(Math.abs(seen.bar[2]!)).toBeLessThanOrEqual(2);
   }
-  // The nearby action stays in sight above an open tab (the docked satchel makes it inert).
-  expect(frames.slice(0, 3).map((seen) => seen.clear)).toEqual([true, true, true]);
+  // The nearby action stays in sight, and in reach, above an open tab.
+  expect(frames.map((seen) => seen.clear)).toEqual([true, true, true, true]);
+});
+
+/** The docked satchel has no footer, and its "More below" hung across the tabs under it. */
+test('the docked satchel says there is more below without covering the tabs', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const cue = page.locator('#overlay .panel > .reading-more');
+  await expect(cue).toBeVisible();
+  const [plate, panel, tabs] = await cue.evaluate((node) =>
+    [node, node.closest('.panel')!, document.querySelector('.toolbar')!].map((each) => {
+      const { top, bottom } = each.getBoundingClientRect();
+      return { top, bottom };
+    }),
+  );
+  expect(plate!.bottom).toBeLessThanOrEqual(tabs!.top);
+  expect(plate!.bottom).toBeLessThan(panel!.bottom);
+  expect(plate!.bottom).toBeGreaterThan(panel!.bottom - 8);
 });

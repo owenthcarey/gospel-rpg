@@ -1503,7 +1503,16 @@
 
 /* On the desktop frame the satchel is the classic inventory tab: a stone-edged panel docked
    above the tabs beside the world, as Emotes and Music are, rather than a window over a dimmed
-   world. A click on the world still closes it. */
+   world. The world goes on beside it, and takes the clicks that fall on it (.beside-world). */
+:root #ui #overlay.beside-world {
+  pointer-events: none;
+}
+:root #ui #overlay.beside-world > .panel-backdrop {
+  display: none;
+}
+:root #ui #overlay.beside-world > .panel {
+  pointer-events: auto;
+}
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui #overlay:has(.satchel-surface) {
     padding: 0;
@@ -3810,7 +3819,7 @@
 
 /* The docked satchel is dressed as the side tabs beside it: stone, with its name in their
    orange, and without a window's title bar and footer. A small stone cross still closes it, as
-   do its tab, Esc and a click on the world. */
+   do its tab and Esc. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui #overlay:has(.satchel-surface) > .panel {
     padding: 6px;

@@ -199,6 +199,8 @@ export interface UIActions {
   workLayout?: (rect?: WorkRect) => void;
   presentationLayout?: (id?: string, rect?: WorkRect, paused?: boolean) => void;
   readingLayout?: (rect?: ReadingRect) => void;
+  /** An open window has come to stand over the world, or beside it, as the frame changed. */
+  worldLayout?: () => void;
 }
 
 /** One animal's word and where to draw it; `level` is how near it is, from 0 to 1. */
@@ -442,6 +444,8 @@ export class Interface {
   private focusBefore?: HTMLElement;
   /** Set from a window's opening until its first frame, when it takes the keyboard. */
   private focusOwed = false;
+  /** What the open satchel says, so that it is drawn again only when that changes. */
+  private satchelShown = '';
   private labelNodes = new Map<string, HTMLElement>();
   private pointed = new PointedName();
   private steps = new NameSteps();
@@ -570,6 +574,7 @@ export class Interface {
     this.cameraCommands = this.hud.querySelector('.camera-command-buttons')!;
     this.cameraToggle = this.hud.querySelector('.camera-disclosure')!;
     this.shortLandscape.addEventListener('change', this.onNoticeLayout);
+    this.classicFrame.addEventListener('change', this.onFrameChange);
     window.addEventListener('resize', this.onMenuResize);
     this.sideCovered = [
       ...this.hud.querySelectorAll<HTMLElement>(
@@ -826,19 +831,19 @@ export class Interface {
         this.toggleSide(side, false, true);
         return;
       }
-      if (this.panel && this.panel !== 'work') {
+      if (this.reading) {
         this.stepAnswers(e);
         trapFocus(e, this.overlay);
         if (e.key === 'Tab') this.revealReadingFocus();
       } else if (
-        side &&
+        (side || this.satchelBeside) &&
         e.key === 'Tab' &&
         !e.ctrlKey &&
         !e.altKey &&
         !e.metaKey &&
         !this.root.inert
       )
-        this.tabThroughSide(e, side);
+        this.tabThroughSide(e, side ?? 'satchel');
     };
     this.onPointer = () => this.completeReveal();
     // A neighbor's speech leaves the world in sight and the camera in reach, so a press beside
@@ -849,8 +854,7 @@ export class Interface {
     this.onWorldPress = (e) => {
       const held = document.activeElement;
       this.heldThroughPress =
-        this.panel &&
-        this.panel !== 'work' &&
+        this.reading &&
         e.target instanceof Element &&
         e.target.id === 'game-canvas' &&
         held instanceof HTMLElement &&
@@ -863,8 +867,7 @@ export class Interface {
       this.heldThroughPress = undefined;
       if (
         held?.isConnected &&
-        this.panel &&
-        this.panel !== 'work' &&
+        this.reading &&
         e.target instanceof Element &&
         e.target.id === 'game-canvas'
       )
@@ -946,6 +949,7 @@ export class Interface {
     if (sceneBegins) this.closeSidePanels();
     else if (this.musicOpen) this.renderMusic();
     else if (this.logoutOpen) this.renderRest();
+    else if (this.satchelBeside) this.inventory(state, true);
     this.renderCameraDisclosure();
     this.placeNotice();
     this.sceneControls.hidden = !inScene || !this.active;
@@ -1025,7 +1029,7 @@ export class Interface {
       } else this.questPlace = undefined;
     }
     this.pendingQuestReveal =
-      trackingRefresh && this.objectiveExpanded && !this.panel
+      trackingRefresh && this.objectiveExpanded && this.atLarge
         ? (this.quest.querySelector<HTMLElement>('.village-shortcut') ?? undefined)
         : undefined;
     this.root.querySelector('.time-of-day span')!.textContent =
@@ -1109,7 +1113,7 @@ export class Interface {
     if (
       !compact &&
       active === this.cameraToggle &&
-      !this.panel &&
+      this.atLarge &&
       !this.worldPaused &&
       !this.graphicsPaused &&
       !this.root.inert
@@ -1286,7 +1290,7 @@ export class Interface {
     if (
       ownedFocus &&
       button.hidden &&
-      !this.panel &&
+      this.atLarge &&
       !this.worldPaused &&
       !this.graphicsPaused &&
       !this.hud.inert &&
@@ -1604,7 +1608,7 @@ export class Interface {
     toast.hidden = true;
     void toast.offsetWidth;
     // Reading menus retain their full space; returning to the world reveals the condition.
-    toast.hidden = held && this.panel !== null && this.panel !== 'work';
+    toast.hidden = held && this.reading;
     if (!toast.hidden) takeNoticeRoom(this.overlay.querySelector<HTMLElement>('.notice-room'));
     this.placeNotice(true);
     if (!toast.hidden) this.refitSpeech();
@@ -1690,7 +1694,7 @@ export class Interface {
   private placeNoticeAtHome(refresh: boolean): void {
     // A window keeps its notices above its footer. The satchel docked as a desktop side tab is
     // no window over the world, and in its fixed frame a notice hid the item's Examine pane.
-    const docked = this.classicFrame.matches && !!this.overlay.querySelector('.satchel-surface');
+    const docked = this.panel === 'inventory' && this.classicFrame.matches;
     const footer =
       this.panel && !docked
         ? this.overlay.querySelector<HTMLElement>('.panel > .panel-footer')
@@ -1714,7 +1718,7 @@ export class Interface {
       (moved || refresh) &&
       parent === this.root &&
       this.active &&
-      !this.panel &&
+      this.atLarge &&
       !this.root.classList.contains('scene-mode')
     ) {
       this.setNoticeClearance(
@@ -1727,7 +1731,7 @@ export class Interface {
     if (
       parent !== this.root ||
       !this.active ||
-      (this.panel && !this.storyDialogue()) ||
+      (!this.atLarge && !this.storyDialogue()) ||
       this.shortLandscape.matches ||
       this.root.classList.contains('scene-mode')
     )
@@ -1819,7 +1823,7 @@ export class Interface {
       !this.hud.hidden &&
       !this.shortLandscape.matches &&
       !this.root.classList.contains('scene-mode');
-    const open = shown && !this.panel && !this.hud.inert && !this.root.inert;
+    const open = shown && this.atLarge && !this.hud.inert && !this.root.inert;
     // A story's own dialogue box leaves the card in sight above it, with the notice standing
     // between them: on a phone the notice lay over the card's foot, "Choose a story" and "Show
     // steps" under it. The card gives way to both, as it does to the foot column.
@@ -2341,7 +2345,7 @@ export class Interface {
   private placeSpeech(head?: { x: number; y: number }): void {
     const speech = this.root.querySelector<HTMLElement>('.traveler-speech');
     if (!speech) return;
-    const show = !!head && performance.now() < this.speechUntil && !this.panel;
+    const show = !!head && performance.now() < this.speechUntil && this.atLarge;
     speech.hidden = !show;
     if (show) speech.style.transform = `translate(${head!.x}px,${head!.y}px) translate(-50%,-100%)`;
   }
@@ -2459,7 +2463,7 @@ export class Interface {
   private get exploring(): boolean {
     return (
       this.active &&
-      !this.panel &&
+      this.atLarge &&
       !this.worldPaused &&
       !this.graphicsPaused &&
       !this.root.classList.contains('scene-mode') &&
@@ -2571,12 +2575,24 @@ export class Interface {
     rest: { panel: '#logout-panel', tab: 'logout-panel' },
   } as const;
   /** Tab reads an open side panel as standing straight after its tab (see sideTabStop). */
-  private tabThroughSide(e: KeyboardEvent, name: keyof typeof Interface.SIDE_PANELS): void {
-    const { panel: selector, tab: action } = Interface.SIDE_PANELS[name];
+  private tabThroughSide(
+    e: KeyboardEvent,
+    name: keyof typeof Interface.SIDE_PANELS | 'satchel',
+  ): void {
+    const { panel: selector, tab: action } =
+      name === 'satchel'
+        ? { panel: '#overlay > .panel', tab: 'inventory' }
+        : Interface.SIDE_PANELS[name];
     const panel = this.root.querySelector<HTMLElement>(selector);
     const tab = this.root.querySelector<HTMLElement>(`.toolbar [data-action="${action}"]`);
     const active = document.activeElement;
     if (!panel || !tab || !(active instanceof HTMLElement)) return;
+    // Opened by its key, the satchel leaves the keyboard with the world, and Tab goes to it.
+    if (name === 'satchel' && !e.shiftKey && active.id === 'game-canvas') {
+      e.preventDefault();
+      focusableElements(panel)[0]?.focus();
+      return;
+    }
     const next = sideTabStop(
       focusableElements(document.body).filter((stop) => stop.tabIndex >= 0),
       tab,
@@ -2601,6 +2617,8 @@ export class Interface {
     const tab = this.root.querySelector<HTMLElement>(`.toolbar [data-action="${action}"]`);
     if (!panel || !tab) return;
     if (open) {
+      // The satchel stands in the same place.
+      if (this.satchelBeside) this.close();
       for (const other of Object.keys(
         Interface.SIDE_PANELS,
       ) as (keyof typeof Interface.SIDE_PANELS)[])
@@ -2660,7 +2678,9 @@ export class Interface {
     // the reader has scrolled away from is left where it is.
     if (inSight && !this.wholeWithin(row!, open!))
       row!.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-    const box = open?.getBoundingClientRect();
+    const box = (
+      open ?? (this.satchelBeside ? this.overlay.querySelector('.panel') : undefined)
+    )?.getBoundingClientRect();
     // A task's panel and a scene's reading leave the frame in use, so a side panel can open
     // with them, and from the tabs of a desktop frame it opens in the very place they stand.
     const work = this.overlay.querySelector<HTMLElement>('.work-panel');
@@ -2682,10 +2702,40 @@ export class Interface {
     }
     return true;
   }
-  /** Whether a window is open that takes the whole reading; a task's panel leaves the world by. */
-  private get reading(): boolean {
-    return this.panel !== null && this.panel !== 'work';
+  /**
+   * On the desktop frame the satchel is a side tab, as Emotes and Music are, and the world goes
+   * on beside it: the traveler walks about with it open. A scene's reading still stops for it.
+   */
+  get satchelBeside(): boolean {
+    return this.panel === 'inventory' && this.satchelDocks;
   }
+  /** Whether a window is open that takes the whole reading; a task's panel leaves the world by. */
+  get reading(): boolean {
+    return this.panel !== null && this.panel !== 'work' && !this.satchelBeside;
+  }
+  /** Whether a satchel opened now would stand beside the world. */
+  get satchelDocks(): boolean {
+    return this.classicFrame.matches && !this.root.classList.contains('scene-mode');
+  }
+  /** Whether no window is open but a satchel standing beside the world. */
+  get atLarge(): boolean {
+    return !this.panel || this.satchelBeside;
+  }
+  /** The satchel's window leaves the world by where the frame has room for it, or stands over it. */
+  private readonly standSatchel = (): void => {
+    if (this.panel !== 'inventory') return;
+    const beside = this.satchelBeside;
+    this.hud.inert = !beside;
+    this.overlay.classList.toggle('beside-world', beside);
+    this.overlay.querySelector('.panel')?.setAttribute('aria-modal', String(!beside));
+  };
+  private readonly onFrameChange = (): void => {
+    if (this.panel !== 'inventory') return;
+    this.standSatchel();
+    this.syncUnderSide();
+    this.placeNotice(true);
+    this.actions.worldLayout?.();
+  };
   private get openSidePanel(): HTMLElement | undefined {
     const name = this.openSide;
     return name
@@ -2964,7 +3014,7 @@ export class Interface {
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
     this.panel = panel;
     this.syncBack();
-    if (panel !== 'work' && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
+    if (this.reading && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
     this.menuSelection(panel);
     this.root.classList.remove('conversing');
     if (panel !== 'dialogue' && panel !== 'context') {
@@ -2972,7 +3022,7 @@ export class Interface {
       this.conversationPaused = false;
     }
     this.root.classList.toggle('working', panel === 'work');
-    this.hud.inert = panel !== 'work';
+    this.hud.inert = this.reading;
     this.sceneControls.inert = true;
     const previousWork = this.overlay.querySelector<HTMLElement>(
       '.work-panel,[data-conversation-person]',
@@ -2995,6 +3045,7 @@ export class Interface {
             ? 'welcome-overlay'
             : 'panel-overlay';
     this.overlay.classList.toggle('overlay-redrawn', redraw);
+    this.standSatchel();
     if (
       panel === 'work' ||
       panel === 'inventory' ||
@@ -3053,6 +3104,9 @@ export class Interface {
     return answer && at && body && at.bottom <= body.bottom + 1 ? answer : undefined;
   }
   close(): void {
+    const active = document.activeElement;
+    // The player may have gone on in the world beside the satchel, and stays there.
+    const away = this.satchelBeside && active !== document.body && !this.overlay.contains(active);
     this.actions.presentationLayout?.();
     this.root.classList.remove('conversing');
     this.conversationPaused = false;
@@ -3078,7 +3132,7 @@ export class Interface {
       this.focusScene();
       return;
     }
-    if (!this.active) return;
+    if (!this.active || away) return;
     this.focusBefore?.focus();
     // What opened the window may have gone with the work done in it: the world takes the keys.
     if (!this.focusBefore || focusLost())
@@ -3088,7 +3142,6 @@ export class Interface {
    * The tabs stay in reach while a window is open, as the classic side tabs do: a click on one
    * opens it in the window's place, or closes the window it opened. The open window makes the
    * tabs inert, so the click lands on its backdrop and is matched to the tab beneath it here.
-   * On the desktop frame the satchel is docked as a side tab, so a click on the world closes it.
    */
   private backdropClick(e: MouseEvent): void {
     const tab = [...this.hud.querySelectorAll<HTMLElement>('.toolbar [data-action]')].find(
@@ -3108,10 +3161,7 @@ export class Interface {
       // Emotes, Music and Rest open beside the world, so the window closes first.
       if (name === this.panel || !tab.hasAttribute('aria-haspopup')) this.actions.action('close');
       if (name !== this.panel) this.actions.action(name, tab.dataset.value);
-      return;
     }
-    if (this.classicFrame.matches && this.overlay.querySelector('.satchel-surface'))
-      this.actions.action('close');
   }
   private menuSelection(panel: Panel): void {
     for (const button of this.hud.querySelectorAll<HTMLElement>('[aria-haspopup="dialog"]'))
@@ -3288,8 +3338,8 @@ export class Interface {
     const reading = mode === 'hint' ? target.closest('.crossing-hints')! : target;
     reading.scrollIntoView({ block: mode === 'review' ? 'start' : 'nearest' });
   }
-  inventory(state: GameState): void {
-    this.flashTab('inventory', false);
+  /** `refresh` draws an open satchel again only if what it says has changed. */
+  inventory(state: GameState, refresh = false): void {
     const inspected = state.inventory[0];
     const carrying = state.campaign.carrying || state.episode.carrying;
     const carriedOnly = !inspected && !!carrying;
@@ -3301,14 +3351,24 @@ export class Interface {
         ? `<article class="satchel-slot" role="listitem"><button class="satchel-slot-button" data-inventory-item="${id}" aria-label="Examine ${esc(items[id].name)}" aria-pressed="${id === inspected}" aria-controls="satchel-inspection" title="${esc(items[id].name)}">${itemArtwork(id, items[id].icon)}<span class="satchel-quantity" aria-hidden="true">1</span></button><h3>${esc(items[id].name)}</h3></article>`
         : `<div class="satchel-slot satchel-slot-empty" role="listitem" aria-label="Empty satchel space"><span class="satchel-empty-mark" aria-hidden="true">${icon('bag')}</span><span>Empty</span></div>`;
     }).join('');
-    this.show(
-      'inventory',
-      this.panelShell(
-        'Your satchel',
-        'A FEW THINGS FOR THE ROAD',
-        `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small things you carry'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection${inspected ? '' : ' satchel-inspection-empty'}" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>${state.quest === 'not-started' || state.quest === 'gathering' ? 'The people of Capernaum may have something for you to carry.' : state.region === 'capernaum' && state.episode.stage === 'not-started' ? 'The supplies reached Simon’s boats. Nothing else needs carrying for now.' : 'Nothing needs carrying for now.'}</p></div>`}</section>`}${satchelReturn(state)}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
-      ),
+    const content = this.panelShell(
+      'Your satchel',
+      'A FEW THINGS FOR THE ROAD',
+      `<section class="satchel-surface${carriedOnly ? ' satchel-carried-only' : ''}" aria-label="Satchel contents"><div class="satchel-capacity">${icon('bag')}<span>${state.inventory.length} / 4 spaces used</span><span class="satchel-help">${inspected ? 'Select an item to examine it' : carrying ? 'Carried supplies appear below' : 'Four spaces for small things you carry'}</span></div><div class="satchel-slots" role="list" aria-label="Satchel spaces">${slots}</div>${carriedOnly ? '' : `<section id="satchel-inspection" class="satchel-inspection${inspected ? '' : ' satchel-inspection-empty'}" aria-label="Item inspection" aria-live="polite">${inspected ? inspection(inspected) : `<div class="satchel-inspection-art">${icon('bag')}</div><div><strong>Your satchel is light.</strong><p>${state.quest === 'not-started' || state.quest === 'gathering' ? 'The people of Capernaum may have something for you to carry.' : state.region === 'capernaum' && state.episode.stage === 'not-started' ? 'The supplies reached Simon’s boats. Nothing else needs carrying for now.' : 'Nothing needs carrying for now.'}</p></div>`}</section>`}${satchelReturn(state)}<div class="satchel-carried">${carriedView(state)}</div>${state.episode.carrying ? `<article class="satchel-carried carried-object"><span class="item-art">${itemArtwork('empty-basket')}</span><div><span class="eyebrow">IN YOUR HANDS</span><h3>Empty basket</h3><p>Carry it to the landing beside Simon’s boats. It does not use a satchel space.</p><button class="secondary-button" data-action="travel" data-value="landing">Walk to the landing</button></div></article>` : ''}</section>`,
     );
+    if (refresh && content === this.satchelShown) return;
+    this.satchelShown = content;
+    this.flashTab('inventory', false);
+    const active = document.activeElement;
+    const held =
+      refresh && active instanceof HTMLElement && this.overlay.contains(active)
+        ? (active.closest<HTMLElement>('[data-action]') ?? active)
+        : undefined;
+    // Beside the world the satchel leaves the keyboard where the player has it, so that they
+    // walk on; from its tab, or over the world, the keyboard goes to what has opened.
+    const walking = active === document.body || active?.id === 'game-canvas';
+    this.show('inventory', content, !refresh && !(walking && this.satchelDocks));
+    if (held) restoreFocus(this.overlay, held.dataset.action, held.dataset.value);
     // Inspecting supplies changes this reading surface only; it never dispatches a game event.
     const buttons = [...this.overlay.querySelectorAll<HTMLButtonElement>('[data-inventory-item]')];
     const examine = (button: HTMLButtonElement): void => {
@@ -3650,6 +3710,11 @@ export class Interface {
       return;
     }
     if (!below) return;
+    // The docked satchel stands on the tabs, and its cue inside its foot rather than across them.
+    if (this.satchelBeside) {
+      cue.style.top = `${panel.clientHeight - cue.offsetHeight - 1}px`;
+      return;
+    }
     const answers = [
       ...body.querySelectorAll<HTMLElement>(
         ':scope > .context-actions, :scope > * > .context-actions',
@@ -4423,6 +4488,7 @@ export class Interface {
     for (const release of [...this.holds.splice(0), ...this.itemHolds.splice(0)]) release();
     this.clearQuestNoticeSpace();
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);
+    this.classicFrame.removeEventListener('change', this.onFrameChange);
     window.removeEventListener('resize', this.onMenuResize);
     this.noticeActions.removeEventListener('scroll', this.onActionScroll);
     this.hud.querySelector('#action-tray')?.removeEventListener('scroll', this.onTrayScroll);

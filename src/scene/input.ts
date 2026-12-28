@@ -64,7 +64,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
         : null;
     // A focused control keeps the arrows, and nothing on the frame answers a letter: after a
     // window is closed the player walks on, though its tab still holds the focus.
-    if (control && (key.startsWith('arrow') || !control.closest('#hud'))) return;
+    if (control && (key.startsWith('arrow') || !control.closest('#hud, .beside-world'))) return;
     event.preventDefault();
     if (movementKeys.has(key)) input.manualMove?.();
     keys.add(key);
