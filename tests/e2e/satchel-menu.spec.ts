@@ -356,6 +356,39 @@ test('an open satchel is there again after a talk, and on the far side of a door
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+/** A talk put Emotes, Music and Rest away for good as well. */
+test('the side tab open before a talk is open again after it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, state);
+  await dismiss(page);
+  const music = page.locator('#music-panel');
+  await page.locator('.toolbar [data-action="music"]').click();
+  await expect(music).toBeVisible();
+  await page.locator('.world-label[data-value="amos"]').click();
+  const amos = page.getByRole('dialog', { name: 'Amos' });
+  await expect(amos).toBeVisible({ timeout: 30_000 });
+  await expect(music).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(amos).toBeHidden();
+  await expect(music).toBeVisible();
+  await expect(page.locator('.toolbar [data-action="music"]')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  // Put away by the player, it stays away.
+  await page.keyboard.press('Escape');
+  await expect(music).toBeHidden();
+  await page.locator('.world-label[data-value="amos"]').click();
+  await expect(amos).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await expect(amos).toBeHidden();
+  await expect(music).toBeHidden();
+});
+
 /** The docked satchel has no footer, and its "More below" hung across the tabs under it. */
 test('the docked satchel says there is more below without covering the tabs', async ({
   page,

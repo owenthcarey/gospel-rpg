@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The open side tab is there again after a talk · 2026-12-28
+
+**Before:** On the desktop frame, talking to someone or stopping at a place put Emotes, Music or Rest away for good.
+
+**After:** The tab that stood open comes back when the talk, the place or the work ends, as the satchel does. A window the player opens in its place, such as the journal, still takes it away.
+
+**Seen:** In Chromium at 1280×720, Music closed for a talk with Amos and stood open again after it. Put away with Escape, it stayed away through a second talk.
+
+**Test:** `tests/e2e/satchel-menu.spec.ts` does both, and fails on the old code when the first talk ends.
+
 ## The traveler walks about with the satchel open · 2026-12-28
 
 **Before:** On the desktop frame the satchel looked like the side tabs beside it and was still a window. The world stopped while it was open, the walking keys did nothing, and a click on the ground only closed it. Emotes, Music and Rest left the world running.

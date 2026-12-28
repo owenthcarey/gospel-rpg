@@ -446,8 +446,8 @@ export class Interface {
   private focusOwed = false;
   /** What the open satchel says, so that it is drawn again only when that changes. */
   private satchelShown = '';
-  /** The satchel stood open beside the world when a talk or a piece of work took its place. */
-  private satchelWaits = false;
+  /** The tab that stood open beside the world when a talk or a piece of work took its place. */
+  private tabWaits?: 'satchel' | keyof typeof Interface.SIDE_PANELS;
   private satchelReturns = false;
   private labelNodes = new Map<string, HTMLElement>();
   private pointed = new PointedName();
@@ -3007,11 +3007,14 @@ export class Interface {
     const owed = redraw && this.focusOwed;
     initialFocus ||= owed;
     this.focusOwed = initialFocus;
+    // What a walk leads to gives the open tab back when it is done with; a window the player
+    // opened in its place does not.
+    const tab = this.satchelBeside ? 'satchel' : panel === 'work' ? undefined : this.openSide;
+    this.tabWaits =
+      OPENED_BY_WALK.has(panel) && this.active && this.satchelDocks
+        ? (tab ?? this.tabWaits)
+        : undefined;
     if (panel !== 'work') this.closeSidePanels();
-    // What a walk leads to gives the open satchel back when it is done with; a window the
-    // player opened in its place does not.
-    this.satchelWaits =
-      OPENED_BY_WALK.has(panel) && (this.satchelWaits || (this.satchelBeside && !!this.active));
     // A window opened over the completion scroll puts it away. The talk or the work that
     // completed the story may still go on beneath it.
     if (
@@ -3115,10 +3118,12 @@ export class Interface {
     return answer && at && body && at.bottom <= body.bottom + 1 ? answer : undefined;
   }
   close(): void {
-    const waited = this.satchelWaits;
-    this.satchelWaits = false;
+    const waited = this.tabWaits;
+    this.tabWaits = undefined;
     this.closeWindow();
-    if (!waited || !this.active || !this.currentState || !this.satchelDocks) return;
+    if (!waited || !this.active || !this.currentState || !this.satchelDocks || this.openSide)
+      return;
+    if (waited !== 'satchel') return this.toggleSide(waited, true);
     this.satchelReturns = true;
     this.inventory(this.currentState);
     this.satchelReturns = false;
