@@ -1930,6 +1930,7 @@ export class Interface {
       if (inBar) this.root.style.setProperty('--bar-notice-width', room + 'px');
     }
     this.root.classList.toggle('notice-in-bar', inBar);
+    this.layScroll();
   }
   /**
    * On a phone held upright the list of what is within reach scrolls inside its own frame, with
@@ -2798,6 +2799,40 @@ export class Interface {
     clearTimeout(this.storyScrollTimer);
     // Test doubles may build an interface without its markup.
     this.root?.querySelector('.story-scroll')?.remove();
+    this.toastNode?.classList.remove('behind-scroll');
+  }
+  /**
+   * The completion scroll has the space to itself. On a phone it hangs from the head of the story
+   * card, where it cut the card's heading through; and a notice it would lie half across waits
+   * out of sight, since the scroll says the same and the words are kept in Messages.
+   */
+  private layScroll(): void {
+    const scroll = this.root.querySelector<HTMLElement>('.story-scroll');
+    if (!scroll) return;
+    const left = scroll.offsetLeft - scroll.offsetWidth / 2,
+      right = left + scroll.offsetWidth;
+    const host = this.root.getBoundingClientRect();
+    const across = (rect: DOMRect) =>
+      rect.left - host.left < right && rect.right - host.left > left;
+    const card = this.quest.getBoundingClientRect();
+    const usual = this.root.clientHeight * 0.16;
+    const spans = card.height > 0 && card.width > scroll.offsetWidth * 0.9 && across(card);
+    const top =
+      spans && card.top - host.top < usual && card.bottom - host.top > usual
+        ? `${Math.round(card.top - host.top)}px`
+        : '';
+    if (scroll.style.top !== top) scroll.style.top = top;
+    const notice = this.toastNode.getBoundingClientRect();
+    const from = scroll.offsetTop,
+      to = from + scroll.offsetHeight;
+    const covered =
+      notice.height > 0 &&
+      across(notice) &&
+      notice.top - host.top < to &&
+      notice.bottom - host.top > from;
+    // A warning is never kept waiting: the scroll gives way to it.
+    if (covered && this.toastNode.dataset.kind === 'warning') this.putScrollAway();
+    else this.toastNode.classList.toggle('behind-scroll', covered);
   }
   /** The classic completion scroll: a passing celebration that never takes focus or input. */
   storyComplete(title: string, points: number): void {
@@ -2810,9 +2845,10 @@ export class Interface {
     scroll.setAttribute('aria-hidden', 'true');
     scroll.innerHTML = `<div class="story-scroll-roll"></div><div class="story-scroll-sheet"><h2>Congratulations!</h2><p class="story-scroll-lead">You have completed <b>${esc(title)}</b>!</p><div class="story-scroll-body"><span class="story-scroll-art">${pixelIcon('scroll')}</span><div><p>You are awarded:</p><ul><li>A memory kept in your journal</li><li>1 Story point</li></ul></div></div><p class="story-scroll-points">Story points: ${points}</p></div><div class="story-scroll-roll"></div>`;
     this.root.append(scroll);
+    this.layScroll();
     this.storyScrollTimer = setTimeout(() => {
       scroll.classList.add('leaving');
-      this.storyScrollTimer = setTimeout(() => scroll.remove(), 400);
+      this.storyScrollTimer = setTimeout(() => this.putScrollAway(), 400);
     }, 6400);
   }
   /** The chatbox mirrors recent feedback; Messages keeps the readable, announced history. */

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The congratulations scroll cuts no words through · 2026-12-28
+
+**Before:** On a small phone the scroll that marks a finished story began partway down the story card and cut its heading through. There, and on a phone held sideways, it also lay half across the notice of the same news, so that one line stuck out from beneath the roll.
+
+**After:** On an upright phone the scroll hangs from the head of the story card and covers it. A notice the scroll would lie across waits out of sight; its words are kept in Messages. A warning is never hidden: the scroll gives way to it.
+
+**Seen:** A story was finished in the running game at 320×568, 390×844, 844×390, 768×1024, 1024×640 and 1440×900, and each was photographed.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` finishes a story at 320×568 and 844×390 in both browser projects. Both cases fail on the old code. Another marks the hidden notice as a warning and sees the scroll give way at once.
+
 ## Neri’s sheltered bend is sheltered by its fig tree · 2026-12-28
 
 **Before:** On the shaded way to Nain, Neri’s third stop said that a low terrace wall sheltered the bend. No wall stands there. The entry for the two pale stones said that an exposed path continued east up the ridge, where there is only grass.

@@ -952,6 +952,10 @@
 :root .story-scroll.leaving {
   animation: scroll-leave 400ms ease-in both;
 }
+:root #ui #toast.behind-scroll {
+  opacity: 0;
+  pointer-events: none;
+}
 :root .story-scroll-roll {
   position: relative;
   z-index: 1;

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { importSave } from '../../src/persistence/schema';
 import { pixelIcon } from '../../src/ui/pixel-icons';
@@ -125,4 +125,107 @@ test('a window opened over the congratulations scroll puts it away', async ({ pa
   );
   await expect(page.locator('#overlay .journal-reading')).toBeVisible();
   expect(left).toBe(false);
+});
+
+/** Ezra's story, one answer from complete. */
+async function lastQuestion(page: Page): Promise<void> {
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v3-complete-village.json', 'utf8'),
+  ).state;
+  state.villageStory = 'exploring';
+  state.villageMemory = null;
+  state.journal = state.journal.filter((id) => id !== 'ezra-memory');
+  await ready(page, state);
+  await visit(page, 'ezra');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /The voices at the well/ }).click();
+  await settled(page);
+  await dialog.getByRole('button', { name: /Sit with Ezra a little longer/ }).click();
+  await expect(dialog.getByRole('button', { name: /Remember this morning/ })).toBeVisible();
+  await settled(page);
+}
+
+/**
+ * On a phone the scroll cut the story card's heading through and lay half across the notice of
+ * the same news, so that one line of it stuck out from beneath the roll.
+ */
+for (const [width, height] of [
+  [320, 568],
+  [844, 390],
+] as const)
+  test(`the congratulations scroll cuts no words through at ${width} by ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await lastQuestion(page);
+    // Read in the page, frame by frame: the scroll and the notice both leave on their own.
+    const seen = await page.evaluate(
+      () =>
+        new Promise<{ cardTop: number; top: number; overNotice: boolean; opacity: string }>(
+          (done) => {
+            const look = () => {
+              const scroll = document.querySelector<HTMLElement>('.story-scroll');
+              const notice = document.querySelector<HTMLElement>('#toast')!;
+              const card = document.querySelector<HTMLElement>('.quest-card')!;
+              const over =
+                !!scroll &&
+                !notice.hidden &&
+                notice.getBoundingClientRect().top < scroll.offsetTop + scroll.offsetHeight;
+              // The talk leaves first; then the card and the notice stand where they will.
+              if (over && !document.querySelector('#overlay')!.firstElementChild && frames++ > 5)
+                return done({
+                  cardTop: Math.round(card.getBoundingClientRect().top),
+                  top: scroll!.offsetTop,
+                  overNotice: over,
+                  opacity: getComputedStyle(notice).opacity,
+                });
+              return requestAnimationFrame(look);
+            };
+            let frames = 0;
+            document
+              .querySelector<HTMLElement>('.dialogue-choices button[data-action="choice"]')!
+              .click();
+            look();
+          },
+        ),
+    );
+    expect(seen.overNotice).toBe(true);
+    expect(seen.opacity).toBe('0');
+    if (width < 480) expect(seen.top).toBe(seen.cardTop);
+    // The notice is not lost: its words are in Messages.
+    await expect(page.locator('.story-scroll')).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.locator('#toast')).not.toHaveClass(/behind-scroll/);
+    await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
+    await expect(page.locator('.message-list')).toContainText('Village story complete');
+  });
+
+/** The scroll hides a notice of its own news, never a warning. */
+test('the congratulations scroll gives way to a warning it would cover', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await lastQuestion(page);
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ leftInItsOwnTime: boolean; opacity: string }>((done) => {
+        const notice = document.querySelector<HTMLElement>('#toast')!;
+        let warned = false,
+          leaving = false;
+        const look = () => {
+          const scroll = document.querySelector<HTMLElement>('.story-scroll');
+          // A scroll whose time is up fades first; one that gives way is gone at once.
+          leaving ||= !!scroll?.classList.contains('leaving');
+          if (!warned && notice.classList.contains('behind-scroll')) {
+            notice.dataset.kind = 'warning';
+            warned = true;
+          } else if (warned && !scroll)
+            return done({ leftInItsOwnTime: leaving, opacity: getComputedStyle(notice).opacity });
+          return requestAnimationFrame(look);
+        };
+        document
+          .querySelector<HTMLElement>('.dialogue-choices button[data-action="choice"]')!
+          .click();
+        look();
+      }),
+  );
+  expect(seen.leftInItsOwnTime).toBe(false);
+  expect(Number(seen.opacity)).toBeGreaterThan(0);
 });
