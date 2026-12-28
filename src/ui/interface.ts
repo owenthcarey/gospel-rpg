@@ -1294,7 +1294,7 @@ export class Interface {
       document.querySelector<HTMLElement>('#game-canvas')?.focus({ preventScroll: true });
     if (nearest !== this.lastNearest) {
       this.lastNearest = nearest;
-      // Named as the world labels it now: a shelf whose handle has gone is the handle shelf.
+      // Named as the world labels it now: a wall whose handle has gone is the handle's place.
       const name =
         (this.currentState &&
           activeInteractables(this.currentState).find((p) => p.id === nearest)?.name) ??

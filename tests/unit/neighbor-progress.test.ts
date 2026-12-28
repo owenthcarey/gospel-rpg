@@ -67,10 +67,10 @@ describe('the shelves and tables follow the bread and water', () => {
       'A woven basket holds fresh bread.',
     );
     expect(neighborhoodText('bread-shelf', table([], 'bread-basket'))).toContain(
-      'The shelf is bare while you carry its basket of bread.',
+      'There is a gap on the shelf while you carry its basket of bread.',
     );
     expect(neighborhoodText('bread-shelf', table(['bread']))).toBe(
-      'The shelf is bare. Its basket of bread is on the courtyard table.',
+      'There is a gap on the shelf. Its basket of bread is on the courtyard table.',
     );
   });
   it('describe the jug shelf by where its jug is', () => {
@@ -96,12 +96,14 @@ describe('the shelves and tables follow the bread and water', () => {
   });
 });
 
-describe('the tool shelf follows the handcart handle', () => {
+describe('the handle’s place follows the handcart handle', () => {
   it('is bare while the handle is carried and settled once the passage is open', () => {
     const s = district();
     expect(neighborhoodText('tool-shelf', s)).toContain('The removable handle fits the handcart');
     s.campaign.carrying = 'cart-handle';
-    expect(neighborhoodText('tool-shelf', s)).toContain('The shelf is bare while you carry');
+    expect(neighborhoodText('tool-shelf', s)).toContain(
+      'The place by the wall is bare while you carry',
+    );
     expect(neighborhoodText('passage', s)).toContain(
       'The handle in your hands fits the iron sockets at its front',
     );

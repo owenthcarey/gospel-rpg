@@ -25,7 +25,7 @@ export function neighborhoodText(id: string, s: GameState): string {
         ? '“The passage is clear now,” Amos says. “We can take that way when you are ready.” The handcart stands beside the wall.'
         : c.carrying === 'cart-handle'
           ? '“You have the handle,” Amos says. “Fit it to the cart and we can move it aside without rushing anyone.”'
-          : '“The passage is shorter,” Amos says, “but that handcart is across it. Hannah keeps its removable handle on the tool shelf. We can move it aside without rushing anyone.”';
+          : '“The passage is shorter,” Amos says, “but that handcart is across it. Hannah keeps its removable handle in the bakehouse, against the wall. We can move it aside without rushing anyone.”';
     if (c.walk.route === 'outer')
       return '“The outer lane is a little longer. There is room for two to walk there.” Amos waits until you are ready.';
     if (c.walk.stage === 'invited')
@@ -136,28 +136,28 @@ export function neighborhoodText(id: string, s: GameState): string {
   }
   if (id === 'bread-shelf')
     return c.table.delivered.includes('bread')
-      ? `The shelf is bare. Its basket of bread is on the ${c.table.location} table.`
+      ? `There is a gap on the shelf. Its basket of bread is on the ${c.table.location} table.`
       : c.carrying === 'bread-basket'
-        ? 'The shelf is bare while you carry its basket of bread.'
+        ? 'There is a gap on the shelf while you carry its basket of bread.'
         : 'A woven basket holds fresh bread.';
   if (id === 'jug-shelf')
     return c.table.delivered.includes('water')
-      ? `The shelf is bare. Its jug, filled with water, is on the ${c.table.location} table.`
+      ? `There is a gap on the shelf. Its jug, filled with water, is on the ${c.table.location} table.`
       : c.carrying === 'empty-jug' || c.carrying === 'water-jug'
-        ? `The shelf is bare while you carry its jug${c.carrying === 'water-jug' ? ', now filled' : ''}. ${c.carrying === 'water-jug' ? 'Bring it to your chosen table.' : 'Fill it at the water point in the lanes.'}`
+        ? `There is a gap on the shelf while you carry its jug${c.carrying === 'water-jug' ? ', now filled' : ''}. ${c.carrying === 'water-jug' ? 'Bring it to your chosen table.' : 'Fill it at the water point in the lanes.'}`
         : c.table.location
           ? 'An earthenware jug stands ready for water. Take it to the water point in the lanes, then bring it to your chosen table.'
           : 'An earthenware jug stands ready for water. Once a table is chosen with Hannah, fill it at the water point in the lanes and bring it there.';
   if (id === 'tool-shelf' && c.carrying === 'cart-handle')
-    return 'The shelf is bare while you carry the handcart handle. Use it on the cart in the passage, or return it here to free your hands.';
+    return 'The place by the wall is bare while you carry the handcart handle. Use it on the cart in the passage, or return it here to free your hands.';
   if (id === 'tool-shelf' && c.walk.gateOpen)
-    return 'The shelf is bare. Its handle lies in the bed of the handcart, drawn aside to the wall in the lanes, and the passage stays open.';
+    return 'The place by the wall is bare. Its handle lies in the bed of the handcart, drawn aside to the wall in the lanes, and the passage stays open.';
   if (
     id === 'tool-shelf' &&
     c.walk.route === 'outer' &&
     ['walking', 'arrived', 'complete'].includes(c.walk.stage)
   )
-    return 'The handle of the handcart outside leans against its shelf. You took the outer lane with Amos, so the cart can stay where it is.';
+    return 'The handle of the handcart outside leans against the wall. You took the outer lane with Amos, so the cart can stay where it is.';
   if (id === 'tool-shelf')
     return 'The removable handle fits the handcart outside. Borrow it after choosing the passage with Amos, then use it at the cart.';
   return NOTICED[id] ?? 'You stop for a moment and look around.';

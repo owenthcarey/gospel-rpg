@@ -391,14 +391,14 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
                 : 'Its jug is in your hands · Fill at the water point',
           };
         if (p.id === 'tool-shelf' && carrying === 'cart-handle')
-          return { ...p, name: 'The handle shelf', role: 'Its handle is in your hands' };
+          return { ...p, name: 'The handle’s place', role: 'Its handle is in your hands' };
         if (p.id === 'tool-shelf' && walk.gateOpen)
-          return { ...p, name: 'The handle shelf', role: 'Its handle is with the handcart now' };
+          return { ...p, name: 'The handle’s place', role: 'Its handle is with the handcart now' };
         if (
           p.id === 'tool-shelf' &&
           (walk.route === 'outer' || ['arrived', 'complete'].includes(walk.stage))
         )
-          return { ...p, role: 'Resting on its shelf' };
+          return { ...p, role: 'Leaning against the wall' };
         if (p.id === 'hannah' && table.stage === 'complete')
           return { ...p, role: 'Bread and water shared · Keeper of the bakehouse' };
         if (table.stage === 'complete' && p.id === table.location + '-table')

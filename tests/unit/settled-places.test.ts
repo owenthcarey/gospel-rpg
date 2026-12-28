@@ -547,18 +547,18 @@ describe('Hannah’s shelves once their things are taken', () => {
     s.campaign.walk.gateOpen = false;
     s.campaign.carrying = 'cart-handle';
     expect(place('tool-shelf')).toMatchObject({
-      name: 'The handle shelf',
+      name: 'The handle’s place',
       role: 'Its handle is in your hands',
     });
     s.campaign.carrying = null;
     s.campaign.walk.gateOpen = true;
     expect(place('tool-shelf')).toMatchObject({
-      name: 'The handle shelf',
+      name: 'The handle’s place',
       role: 'Its handle is with the handcart now',
     });
     s.campaign.walk.gateOpen = false;
     s.campaign.walk.route = 'outer';
-    expect(place('tool-shelf')?.role).toBe('Resting on its shelf');
+    expect(place('tool-shelf')?.role).toBe('Leaning against the wall');
     s.campaign.walk.route = null;
     s.campaign.walk.stage = 'not-started';
     expect(place('tool-shelf')?.role).toBe('Borrow · Clear the passage');

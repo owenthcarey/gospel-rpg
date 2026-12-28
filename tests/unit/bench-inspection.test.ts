@@ -105,7 +105,7 @@ for (const [method, source, item, otherSource] of [
       const body = contextView(source, local)!.body;
       expect(body).not.toContain(preparation);
       expect(body).toContain(
-        'To free your hands, return the handcart handle to its shelf in the bakehouse.',
+        'To free your hands, return the handcart handle to its place in the bakehouse.',
       );
       const bench = contextView('landing-bench', at(local, 'landing-bench'))!.body;
       expect(bench).not.toContain('Choose how to mend the bench.');

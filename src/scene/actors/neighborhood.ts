@@ -106,7 +106,7 @@ export class NeighborhoodActivity {
         !['empty-jug', 'water-jug'].includes(state.campaign.carrying ?? '') &&
           !state.campaign.table.delivered.includes('water'),
       );
-    // Once fitted to the cart in the lanes, the handle stays there and its shelf stands bare.
+    // Once fitted to the cart in the lanes, the handle stays there and its place by the wall stands bare.
     this.shelves
       .get('handle')
       ?.root.setEnabled(state.campaign.carrying !== 'cart-handle' && !state.campaign.walk.gateOpen);

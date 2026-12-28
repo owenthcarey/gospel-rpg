@@ -2,6 +2,7 @@ import type { GameState, Settings } from '../../game/types';
 import type { ExplorationRegion } from '../../game/campaign/types';
 import { heldAssets, lifePresentation } from '../../content/life/presentation';
 import type { AssetId } from '../../content/assets';
+import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
 
@@ -61,8 +62,13 @@ export class LifeActivity {
       prop('thread', 'thread_clue', -9, 0.03, -2, 'thread-clue');
     }
     if (region === 'bakehouse') {
-      prop('cloth', 'mending_cloth', -2, 0.07, -2, 'cloth-clue');
-      prop('brace', 'wood_brace', 2, 0.08, -3, 'brace-shelf');
+      // Each lies along its own low shelf, where every account of them says it is kept.
+      const [west, east] = LOW_SHELVES;
+      const cloth = prop('cloth', 'mending_cloth', west.x, LOW_SHELF_TOP, west.z, 'cloth-clue');
+      cloth.root.scaling.setAll(0.8);
+      cloth.root.rotation.y = -Math.PI / 2;
+      const brace = prop('brace', 'wood_brace', east.x, LOW_SHELF_TOP, east.z, 'brace-shelf');
+      brace.root.rotation.y = Math.PI / 2 + 0.08;
     }
     if (region === 'capernaum-lanes' || region === 'bakehouse') {
       for (let i = 0; i < 2; i++) {

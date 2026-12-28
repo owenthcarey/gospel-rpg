@@ -273,7 +273,7 @@ export const worldActions: readonly WorldAction[] = [
     target: 'tool-shelf',
     verb: 'Place',
     label: 'Return the borrowed handle',
-    notice: 'You lean the handle back against its shelf.',
+    notice: 'You lean the handle back against the wall.',
     available: (s) => s.campaign.carrying === 'cart-handle',
     requirement: 'While carrying the handcart handle.',
     done: () => true,

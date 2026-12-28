@@ -82,14 +82,14 @@ it('examines the shelves, rack and plank as they are now', () => {
   s.campaign.table = { stage: 'preparing', location: 'courtyard', delivered: ['bread'] };
   s.campaign.carrying = 'empty-jug';
   expect(examineText(place('bread-shelf'), s)).toBe(
-    'An empty shelf. The bread is on your chosen table.',
+    'A gap on the shelf. The bread is on your chosen table.',
   );
   expect(examineText(place('jug-shelf'), s)).toBe(
-    'An empty shelf. The jug is in your hands, waiting to be filled.',
+    'A gap on the shelf. The jug is in your hands, waiting to be filled.',
   );
   s.campaign.carrying = 'cart-handle';
   expect(examineText(place('tool-shelf'), s)).toBe(
-    'An empty shelf. The handcart handle is in your hands.',
+    'A bare stretch of wall. The handcart handle is in your hands.',
   );
   s.galilee.shelter = { ...s.galilee.shelter, placed: ['mat', 'water'] };
   s.campaign.carrying = 'rest-screen';
@@ -249,7 +249,7 @@ it('lets Tamar’s observation follow her once her resting place is found', () =
   );
 });
 
-it('asks nothing more of the passage or the handle shelf once the cart is moved', async () => {
+it('asks nothing more of the passage or the handle’s place once the cart is moved', async () => {
   const { contextView } = await import('../../src/ui/views/campaign');
   const s = district();
   s.campaign.walk = { ...s.campaign.walk, stage: 'invited', route: 'passage', gateOpen: true };

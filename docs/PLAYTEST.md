@@ -16,7 +16,7 @@ For a focused Chapter II review, choose **Saves & settings → Import** and sele
 ## A way together
 
 1. Offer Amos your company near the water point. Choose the narrow passage or the outer lane.
-2. For the passage, enter the bakehouse, borrow the handcart handle from the tool shelf, return to the cart, and move it aside. The passage stays open. For the outer lane, no tool is needed.
+2. For the passage, enter the bakehouse, borrow the handcart handle leaning against the wall, return to the cart, and move it aside. The passage stays open. For the outer lane, no tool is needed.
 3. Return to Amos and begin the walk. Select **Walk with Amos** on the map for each meeting point. The automatic approach uses a shared walking pace.
 4. Pause in a menu or visit another region. Amos waits. If you move far ahead manually, return toward him; the map shows his current position. There is no countdown.
 5. At the courtyard, speak with him to remember the walk. The chosen route and his final position persist.

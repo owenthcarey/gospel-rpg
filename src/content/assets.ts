@@ -120,6 +120,7 @@ export const PROP_ASSETS = [
   'bench',
   'stool',
   'shelf',
+  'low_shelf',
   'jug',
   'bread_basket',
   'handcart',

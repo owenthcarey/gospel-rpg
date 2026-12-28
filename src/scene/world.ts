@@ -240,9 +240,17 @@ function inStonework(region: string, p: Point): boolean {
   ].some((s) => Math.abs(p.x - s.x) < s.half && Math.abs(p.z - s.z) < s.half);
 }
 
-/** The square each outdoor region keeps as its own ground; the backdrop's hills rise beyond it. */
+/** How far from the spot a place is reached from its own thing can stand, in meters. */
+const LABEL_REACH = 2.2;
+/** The middle of a named thing and the height of its top. */
+interface LabelSpot {
+  x: number;
+  z: number;
+  top: number;
+}
 /** How near a greeting is given, in meters, and how long its answer stays overhead. */
 const GREETING = { reach: 1.7, lasts: 4000 } as const;
+/** The square each outdoor region keeps as its own ground; the backdrop's hills rise beyond it. */
 const REGION_RESERVE = { minX: -24, maxX: 24, minZ: -24, maxZ: 24 };
 /** The village's own ground; the backdrop's hills rise beyond it. */
 const VILLAGE_RESERVE = { minX: -42, maxX: 12, minZ: -36, maxZ: 42 };
@@ -281,7 +289,7 @@ export class World {
   /** Open-work scenery given a box that answers Examine across its frame. */
   private openWork: { asset: string; node: TransformNode; corners?: Vector3[] }[] = [];
   private dormant: AbstractMesh[] = [];
-  private landmarkTops = new Map<string, { x: number; z: number; top: number }>();
+  private landmarkTops = new Map<string, LabelSpot>();
   readonly engine: Engine;
   readonly scene: Scene;
   readonly camera: ArcRotateCamera;
@@ -1656,9 +1664,13 @@ export class World {
     this.keys.clear();
   }
   /** Each place's own pickable meshes, found once and looked for again a second later. */
-  private labelMeshes = new Map<string, { meshes: AbstractMesh[]; at: number }>();
-  /** The top of the thing a place's name stands for, where it stands at the place itself. */
-  private labelTop(p: Point & { id: string }): number | undefined {
+  private labelMeshes = new Map<string, { meshes: AbstractMesh[]; at: number; spot?: LabelSpot }>();
+  /**
+   * Where the thing a place's name stands for is, and how high it reaches. What lies on a shelf
+   * against a wall is reached from a stride or two into the room, and its name hangs over the
+   * thing itself, not over the floor where the visitor stands.
+   */
+  private labelSpot(p: Point & { id: string }): LabelSpot | undefined {
     const now = performance.now();
     let found = this.labelMeshes.get(p.id);
     if (
@@ -1672,18 +1684,24 @@ export class World {
       };
       this.labelMeshes.set(p.id, found);
     }
-    let top: number | undefined;
-    for (const mesh of found.meshes) {
-      if (!mesh.isEnabled() || !mesh.isVisible) continue;
-      const box = mesh.getBoundingInfo().boundingBox;
-      // Only the thing at its own place: not a carried or stowed one gone elsewhere.
-      if (Math.hypot(box.centerWorld.x - p.x, box.centerWorld.z - p.z) > 1.5) continue;
-      top = Math.max(top ?? -Infinity, box.maximumWorld.y);
-    }
-    return top;
+    const spot = (meshes: AbstractMesh[]): LabelSpot | undefined => {
+      let low: Vector3 | undefined, high: Vector3 | undefined;
+      for (const mesh of meshes) {
+        const box = mesh.getBoundingInfo().boundingBox;
+        // Only the thing at its own place: not a carried or stowed one gone elsewhere.
+        if (Math.hypot(box.centerWorld.x - p.x, box.centerWorld.z - p.z) > LABEL_REACH) continue;
+        low = low ? Vector3.Minimize(low, box.minimumWorld) : box.minimumWorld.clone();
+        high = high ? Vector3.Maximize(high, box.maximumWorld) : box.maximumWorld.clone();
+      }
+      return low && high && { x: (low.x + high.x) / 2, z: (low.z + high.z) / 2, top: high.y };
+    };
+    const shown = spot(found.meshes.filter((m) => m.isEnabled() && m.isVisible));
+    // Once a thing is taken up, its shelf keeps the name where the thing lay.
+    if (shown) found.spot = shown;
+    return found.spot;
   }
   /** Where a place's own layout model stands and how high it reaches; it never moves. */
-  private landmarkTop(id: string): { x: number; z: number; top: number } | undefined {
+  private landmarkTop(id: string): LabelSpot | undefined {
     const known = this.landmarkTops.get(id);
     if (known) return known;
     const node = this.landmarks.get(id);
@@ -2458,16 +2476,16 @@ export class World {
         this.road?.conversationActor.root.isEnabled()
           ? this.road.conversationActor.model.socket('head').getAbsolutePosition()
           : undefined;
-      // A landmark reached by boat, a reed bank or a rock, has its name over itself, not over
-      // the water where the boat stops for it.
+      // A thing has its name over itself, not over the spot it is reached from: a basket on its
+      // shelf, or a reed bank the boat stops short of.
       const landmark =
-        !seatedHead && !hull && p.kind !== 'person' && this.labelTop(p) === undefined
-          ? this.landmarkTop(p.id)
+        !seatedHead && !hull && p.kind !== 'person'
+          ? (this.labelSpot(p) ?? this.landmarkTop(p.id))
           : undefined;
       const anchor = seatedHead ?? hull;
       const ground = groundHeight(this.state.region, landmark ?? p);
       // A thing lying low, a cloth or a brace on the floor, carries its name just over itself.
-      const low = landmark?.top ?? (!anchor && p.kind !== 'person' ? this.labelTop(p) : undefined);
+      const low = landmark?.top;
       const project = (y: number) =>
         Vector3.Project(
           new Vector3(anchor?.x ?? landmark?.x ?? p.x, y, anchor?.z ?? landmark?.z ?? p.z),

@@ -244,7 +244,7 @@ EXPORTS = ('wheat', 'sheaf', 'vine', 'straw_heap', 'grain_heap', 'threshing_sled
            'mat_rolled', 'net_cast', 'net_full', 'nets', 'net_workbench', 'reed_screen', 'harbor_bollard', 'supply_rack', 'channel_scoop', 'oar',
            'landing_pier', 'procession_frame', 'boat_cushion',
            'thread_clue', 'wood_brace', 'cart_handle', 'handcart', 'mat_flat',
-           'resting_mat')
+           'resting_mat', 'low_shelf')
 # The mat is as long and as wide as the first one, so the places laid for it still fit.
 MAT_LENGTH = 1.45
 MAT_WIDTH = 1.05
@@ -1422,6 +1422,43 @@ def shelf():
         z = top + i * .05
         open_box('shelf_cloth', (-.7 + i * .02, -.16 + i * .015, z), (-.7 + i * .02 + w, .14 - i * .015, z + h),
                  'cloth_blue' if i == 0 else 'cloth')
+
+
+# The low shelf stands against a wall at knee height; what is laid on it lies at LOW_SHELF_TOP.
+LOW_SHELF_HALF_X = .66
+LOW_SHELF_HALF_Y = .24
+LOW_SHELF_TOP = .52
+
+
+def low_shelf():
+    """A low shelf against a wall: two boards on four pole legs, the upper one left clear for
+    what is being kept, and under it a pair of bowls at one end and a folded sack at the other."""
+    rng = random.Random(5209)
+    post = LOW_SHELF_HALF_X - .07
+    reach = LOW_SHELF_HALF_Y - .045
+    lower = .2
+    for x in (-post, post):
+        for y in (-reach, reach):
+            tube('low_shelf_leg', (x, y, 0), (x + rng.uniform(-.012, .012), y, LOW_SHELF_TOP - .03), .044, .038, 5,
+                 'frame', turn=rng.uniform(0, 1))
+        # A rail ties each pair of legs under either board.
+        for z in (lower, LOW_SHELF_TOP):
+            open_box('low_shelf_rail', (x - .028, -LOW_SHELF_HALF_Y + .02, z - .1),
+                     (x + .028, LOW_SHELF_HALF_Y - .02, z - .045), 'frame')
+    for k, z in enumerate((lower, LOW_SHELF_TOP)):
+        for j, (y0, y1) in enumerate(((-LOW_SHELF_HALF_Y, -.008), (.008, LOW_SHELF_HALF_Y))):
+            open_box('low_shelf_board', (-LOW_SHELF_HALF_X - rng.uniform(0, .035), y0, z - .05),
+                     (LOW_SHELF_HALF_X + rng.uniform(0, .035), y1, z), 'plank_light' if (j + k) % 2 else 'plank')
+    for i in range(2):
+        r = .115 - i * .01
+        lathe('low_shelf_bowl', [(lower + i * .035 + dz, r * f, r * f) for dz, f in ((0, .5), (.05, 1), (.065, .96))],
+              'ware_pale' if i else 'ware', 7, smooth=False, cap_top=not i, cap_bottom=False).location = (-.34, -.05, 0)
+    lathe('low_shelf_bowl_hollow', [(lower + .08, .095, .095)], 'ware_dark', 7, smooth=False,
+          cap_bottom=False).location = (-.34, -.05, 0)
+    for i, (h, w) in enumerate(((.05, .32), (.045, .27))):
+        z = lower + i * .05
+        open_box('low_shelf_sack', (.16 + i * .02, -.16 + i * .015, z), (.16 + i * .02 + w, .13 - i * .015, z + h),
+                 'sack_shade' if i == 0 else 'cloth')
 
 
 # Ruth's mending keeps the first one's tray footprint, 0.78 m by 0.6 m.
@@ -3061,6 +3098,8 @@ def build():
         kit_common.export_static('mat_flat', str(OUT), report=shaded, strength=.3)
         resting_mat()
         kit_common.export_static('resting_mat', str(OUT), report=shaded, strength=.3)
+        low_shelf()
+        kit_common.export_static('low_shelf', str(OUT), report=shaded, strength=.36)
         bpy.data.libraries.write(str(ROOT / 'assets/source/crops-kit.blend'), {scene},
                                  fake_user=True, compress=True)
         report = {

@@ -255,6 +255,13 @@ export const houseLayout: ExplorationLayout = {
   paths: [],
   camera: { radius: 23, min: 16, max: 28, beta: 0.72, targetOffset: 0 },
 };
+/** Where the bakehouse's two low shelves stand, Ruth's mending on the first and the brace on the other. */
+export const LOW_SHELVES = [
+  { x: -5.5, z: -2.4 },
+  { x: 5.5, z: -3.9 },
+] as const;
+/** How high things lie on them. */
+export const LOW_SHELF_TOP = 0.52;
 export const bakehouseLayout: ExplorationLayout = {
   bounds: { min: -8, max: 8 },
   inside: true,
@@ -274,6 +281,14 @@ export const bakehouseLayout: ExplorationLayout = {
     { asset: 'bench', x: 0, z: 0.6 },
     { asset: 'shelf', x: -4.7, z: 0, rotation: Math.PI / 2 },
     { asset: 'shelf', x: 4.7, z: 1, rotation: -Math.PI / 2 },
+    // Low shelves against either wall, for what Hannah keeps for others: Ruth's mending on the
+    // west one and the spare brace on the east one (`LifeActivity`).
+    ...LOW_SHELVES.map((s) => ({
+      asset: 'low_shelf' as const,
+      ...s,
+      rotation: (Math.PI / 2) * -Math.sign(s.x),
+      blocks: { width: 0.6, depth: 1.3 },
+    })),
     { asset: 'flour_sack', x: -4.7, z: 3, blocks: { width: 0.3, depth: 0.3 } },
     // A second sack fills the nook between the oven and the wall, which would otherwise be
     // two cells shut in behind the first.

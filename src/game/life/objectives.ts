@@ -51,7 +51,7 @@ export const heldItems: Record<
   'cart-handle': {
     name: 'handcart handle',
     target: 'tool-shelf',
-    place: 'its shelf in the bakehouse',
+    place: 'its place in the bakehouse',
     story: 'neighbors',
   },
   'sewing-pouch': {

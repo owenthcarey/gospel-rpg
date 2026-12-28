@@ -289,6 +289,38 @@ test('a landmark reached by boat carries its name over itself', async ({ page, i
   await expect(page.locator('.world-action-hint')).toContainText('Study Reed bank');
 });
 
+/**
+ * What lies on a shelf is reached from a stride or two into the room, and its name hung over that
+ * spot: "Ruth’s mending cloth" stood over the bread, and pointing under it found a bare flagstone.
+ */
+test('a thing on a shelf by the wall carries its name over itself', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v10-way-home-complete.json', 'utf8'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, {
+    ...parseSave(saved).state,
+    region: 'bakehouse',
+    position: { x: 0, z: -2 },
+  });
+  await dismiss(page);
+  await settled(page);
+  const hint = page.locator('.world-action-hint:not([hidden])');
+  for (const name of ['Ruth’s mending cloth', 'Spare wooden brace', 'Bread basket']) {
+    const label = page.locator('.world-label', { hasText: name });
+    await expect(label).toBeVisible();
+    // Straight down from the middle of the name, the thing is met within its own height.
+    await expect(async () => {
+      const box = (await label.boundingBox())!;
+      for (const under of [10, 18, 26, 34, 42]) {
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height + under);
+        await page.waitForTimeout(150);
+        if ((await hint.count()) && (await hint.innerText()).includes(name)) return;
+      }
+      throw new Error(`Nothing named ${name} under its name`);
+    }).toPass({ timeout: 20000 });
+  }
+});
+
 /** "Room on the road" is where Leah stands, and its name was written across her. */
 test('a place is named beside the neighbor who stands there', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A phone keeps its names where they stand');

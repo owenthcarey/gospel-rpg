@@ -80,7 +80,7 @@ export const examinations: Readonly<Record<string, string>> = {
   hannah: 'Hannah keeps the bakehouse warm and the table full.',
   'bread-shelf': 'A basket of loaves cooling on the shelf. They smell wonderful.',
   'jug-shelf': 'An empty jug. It would be more use with water in it.',
-  'tool-shelf': 'The handle of a handcart, leaning against the shelf.',
+  'tool-shelf': 'The handle of a handcart, leaning against the wall.',
   'oven-note': 'A clay oven, its fire kept low and steady for the day’s bread.',
   tamar: 'A traveler who once rested somewhere along this road.',
   'lake-view': 'Far off, the lake shines between the hills.',
@@ -189,16 +189,16 @@ export function examineText(place: Interactable, state?: GameState): string {
       : 'A drying rack with a gap where the mended net hung. Simon has the net now.';
   } else if (place.id === 'bread-shelf' && state) {
     if (state.campaign.table.delivered.includes('bread'))
-      observation = 'An empty shelf. The bread is on your chosen table.';
+      observation = 'A gap on the shelf. The bread is on your chosen table.';
     else if (state.campaign.carrying === 'bread-basket')
-      observation = 'An empty shelf. The basket of bread is in your hands.';
+      observation = 'A gap on the shelf. The basket of bread is in your hands.';
   } else if (place.id === 'jug-shelf' && state) {
     if (state.campaign.table.delivered.includes('water'))
-      observation = 'An empty shelf. The jug is on your chosen table, full of water.';
+      observation = 'A gap on the shelf. The jug is on your chosen table, full of water.';
     else if (state.campaign.carrying === 'water-jug')
-      observation = 'An empty shelf. The jug is in your hands, full of water.';
+      observation = 'A gap on the shelf. The jug is in your hands, full of water.';
     else if (state.campaign.carrying === 'empty-jug')
-      observation = 'An empty shelf. The jug is in your hands, waiting to be filled.';
+      observation = 'A gap on the shelf. The jug is in your hands, waiting to be filled.';
   } else if (
     (place.id === 'courtyard-table' || place.id === 'bakehouse-table') &&
     state &&
@@ -214,9 +214,10 @@ export function examineText(place: Interactable, state?: GameState): string {
           ? 'A basket of bread waits here, with room beside it for water.'
           : 'A jug of water waits here, with room beside it for bread.';
   } else if (place.id === 'tool-shelf' && state?.campaign.carrying === 'cart-handle') {
-    observation = 'An empty shelf. The handcart handle is in your hands.';
+    observation = 'A bare stretch of wall. The handcart handle is in your hands.';
   } else if (place.id === 'tool-shelf' && state?.campaign.walk.gateOpen) {
-    observation = 'An empty shelf. Its handle lies in the handcart in the lanes now.';
+    observation =
+      'A bare stretch of wall. The handle that leaned here lies in the handcart in the lanes now.';
   } else if (place.id === 'rest-supplies' && state) {
     const waiting = suppliesOnRack(state);
     if (!waiting.length)

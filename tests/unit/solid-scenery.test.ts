@@ -100,8 +100,12 @@ describe('Scenery is solid', () => {
     );
     // Two sacks fill the wall beside the oven, so no nook is left shut in behind one.
     // The hand mill fills the corner by the door, four cells that lead nowhere.
+    // The two low shelves close the wall behind what lies on them.
     expect(closed('bakehouse')).toEqual(
-      ['-5,3', '-5,4', '-5,5', '-5,-4', '-5,-5', '-4,-4', '-4,-5'].sort(),
+      [
+        ...['-5,3', '-5,4', '-5,5', '-5,-4', '-5,-5', '-4,-4', '-4,-5'],
+        ...['-5,-2', '-5,-3', '-6,-2', '-6,-3', '5,-3', '5,-4', '6,-3', '6,-4'],
+      ].sort(),
     );
     // The lamp on its stand was closed already; the stool and the jar are new.
     expect(closed('gathering-house')).toEqual(['2,5', '2,6', '3,5', '3,6', '0,5', '-5,5'].sort());

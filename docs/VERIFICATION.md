@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What Hannah keeps is on shelves, and names hang over their things · 2026-12-28
+
+**Before:** Every account of the spare wooden brace has it on a shelf (“Hannah’s spare wooden brace stays on its shelf”, “The place on the shelf is empty”), and it lay on the flagstones in the middle of the bakehouse floor, with Ruth’s mending on its tray a few steps off, both where anyone crossing the room would tread. The names of things kept against the walls hung over the spot a visitor stands on, up to a stride and a half out in the room, so “Handcart handle” stood over the jug’s shelves. With the bread or the jug away, Examine called shelves still holding jars, bowls and cloth “an empty shelf”, and it had the handcart’s handle leaning against a shelf when it leans on the wall.
+
+**After:** Two low shelves, a new model, stand against the side walls, with the mending on one and the brace on the other, and the middle of the floor is clear. A thing’s name hangs over the thing: in the bakehouse, and at the road’s spring, where the channels, the spring and the scoop’s rack had the same slip. When something is taken from its shelf the name stays where it lay. The shelves with something away have “a gap on the shelf”, and the handle leans against the wall and has “the handle’s place” there, in the world, Examine, the journal’s advice and Amos’s directions alike.
+
+**Seen:** The bakehouse at 1440×900 and 1280×720 and on a phone, with the old and the new names side by side; Capernaum’s shore and lanes and the road’s spring at 1440×900, where only the spring’s names moved.
+
+**Test:** `tests/unit/low-shelf.test.ts` checks the shelves’ place, height and length against what lies on them. `labels.spec.ts` points straight down from each name on the shelves and must meet the thing named; on the old code pointing under “Ruth’s mending cloth” finds nothing by that name. `solid-scenery.test.ts` lists the cells the shelves close.
+
 ## The boats leave a shore behind in _Peace, be still_ · 2026-12-28
 
 **Before:** The scene’s own words have “the boats leave shore”, “the shore recedes behind them” and “the last strip of shore” in the distance, and Mark has them “leaving the multitude”. The boats lay on open water with three rocks beyond them, and no land or people in either scene.
