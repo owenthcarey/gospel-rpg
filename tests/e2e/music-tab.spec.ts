@@ -158,9 +158,9 @@ test('the score just played stays in sight as more comes within reach', async ({
   await expect(last).toBeFocused();
   const height = () => page.locator('.music-panel').evaluate((panel) => panel.clientHeight);
   const before = await height();
-  // The saved route's bar stands already; the shore's own actions join it a few steps on.
+  // The saved route's bar stands already; the shore's own actions join it down on the beach.
   await expect(async () => {
-    await page.keyboard.press('d', { delay: 200 });
+    for (const key of ['d', 'd', 'd', 's']) await page.keyboard.press(key, { delay: 200 });
     await expect(page.locator('#action-tray')).toBeVisible({ timeout: 250 });
   }).toPass({ timeout: 15_000 });
   await expect.poll(height).toBeLessThan(before - 20);
