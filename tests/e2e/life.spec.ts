@@ -185,9 +185,10 @@ test('the landing bench supports both material routes, visible repair, pause, sa
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-carrying', '');
   await practical(page, 'life-test-bench');
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-action-motion', 'SitDown');
-  await page.locator('.toolbar [data-action="inventory"]').click();
+  // A window stops the world, and the traveler half way to the seat.
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page.getByRole('heading', { name: 'A traveler’s journal', exact: true }).waitFor();
   const paused = await page.locator('#game-canvas').getAttribute('data-actor-frame');
-  await page.getByRole('heading', { name: 'Your satchel', exact: true }).waitFor();
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-actor-frame', paused!);
   await close(page);
   await expect(page.locator('#game-canvas')).toHaveAttribute('data-action-motion', '');
@@ -232,6 +233,7 @@ test('the landing bench supports both material routes, visible repair, pause, sa
 
 test('a carried pouch has a usable return route while journal travel preserves a roof checkpoint', async ({
   page,
+  isMobile,
 }) => {
   // The hosted desktop run left only six seconds under the old three-minute limit.
   test.setTimeout(process.env.CI ? 300_000 : 180_000);
@@ -276,6 +278,11 @@ test('a carried pouch has a usable return route while journal travel preserves a
       .getByRole('heading', { name: 'The pouch’s resting place', exact: true }),
   ).toBeVisible();
   await close(page);
+  // On the desktop frame the satchel that led here is open again beside the world.
+  if (!isMobile) {
+    await expect(page.getByRole('dialog', { name: 'Your satchel' })).toBeVisible();
+    await close(page);
+  }
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await practical(page, 'life-set-pouch');
   const save = await exported(page);

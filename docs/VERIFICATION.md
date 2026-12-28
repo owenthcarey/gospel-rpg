@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** On the desktop frame the satchel looked like the side tabs beside it and was still a window. The world stopped while it was open, the walking keys did nothing, and a click on the ground only closed it. Emotes, Music and Rest left the world running.
 
-**After:** The docked satchel leaves the world running too. The keys and clicks walk, the minimap, the camera, the chat and what is within reach all answer, and “Find the next stop” sets out with it still open. It changes as things are picked up and set down. Opened with I while walking, it leaves the keyboard with the world, and Tab goes to it. Its tab, its cross, Escape and another tab close it. On phones, on small windows and during a Gospel account it is a window over the world, as before. Its “More below” stands inside its foot; it hung across the tabs.
+**After:** The docked satchel leaves the world running too. The keys and clicks walk, the minimap, the camera, the chat and what is within reach all answer, and “Find the next stop” sets out with it still open. It changes as things are picked up and set down. Opened with I while walking, it leaves the keyboard with the world, and Tab goes to it. Its tab, its cross, Escape and another tab close it. A talk or a place still takes its room, and gives it back when it ends; a doorway leaves it open. On phones, on small windows and during a Gospel account it is a window over the world, as before. Its “More below” stands inside its foot; it hung across the tabs.
 
 **Seen:** In Chromium at 1280×720, 1440×900 and 1024×600 a filled jug was carried to its table with the satchel open, and set down from the tray above it. The satchel then said that nothing needed carrying. Narrowed to 900px, the open satchel became a window and the world stopped; widened again, it went on.
 
-**Test:** `tests/e2e/satchel-menu.spec.ts` walks by key and by click with it open, sets the jug down, and changes the window’s size. The side tabs’ shared case now also finds the nearby action in reach above it.
+**Test:** `tests/e2e/satchel-menu.spec.ts` walks by key and by click with it open, sets the jug down, and changes the window’s size. Another talks to Amos and goes through the bakehouse door with it open. The side tabs’ shared case now also finds the nearby action in reach above it.
 
 ## The walking letters answer once a menu is closed · 2026-12-28
 

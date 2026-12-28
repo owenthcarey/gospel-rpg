@@ -319,6 +319,43 @@ test('the side tabs share one frame over the tab bar', async ({ page }, info) =>
   expect(frames.map((seen) => seen.clear)).toEqual([true, true, true, true]);
 });
 
+/** A talk or a place took the open satchel away for good, and so did every doorway. */
+test('an open satchel is there again after a talk, and on the far side of a doorway', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  test.setTimeout(90_000);
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, state);
+  await dismiss(page);
+  const satchel = page.getByRole('dialog', { name: 'Your satchel' });
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await expect(satchel).toBeVisible();
+  await page.locator('.world-label[data-value="amos"]').click();
+  const amos = page.getByRole('dialog', { name: 'Amos' });
+  await expect(amos).toBeVisible({ timeout: 30_000 });
+  await expect(satchel).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(amos).toBeHidden();
+  await expect(satchel).toBeVisible();
+  // It leads back to the jug's shelf, through the bakehouse door, and is open there too.
+  await satchel.getByRole('button', { name: 'Find the return point' }).click();
+  const shelf = page.getByRole('dialog', { name: 'The jug shelf' });
+  await expect(shelf).toBeVisible({ timeout: 45_000 });
+  await page.keyboard.press('Escape');
+  await expect(shelf).toBeHidden();
+  await expect(satchel).toBeVisible();
+  // A window the player opens in its place takes it away, as another tab does.
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect(page.getByRole('dialog', { name: 'A traveler’s journal' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 /** The docked satchel has no footer, and its "More below" hung across the tabs under it. */
 test('the docked satchel says there is more below without covering the tabs', async ({
   page,

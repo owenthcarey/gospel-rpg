@@ -511,6 +511,11 @@ async function close(restoreOpener = false): Promise<void> {
   if (isPresenting(state)) ui.focusScene();
   else if (!restoreOpener || focusLost()) canvas.focus();
 }
+/** Closes what is being read, for the traveler to go on; a satchel beside the world stays open. */
+async function leaveReading(): Promise<void> {
+  if (!ui.satchelBeside) await close();
+  else if (focusLost()) canvas.focus({ preventScroll: true });
+}
 /**
  * After an answer: the window is drawn again with what is left to say or do there. A place with
  * nothing new to say and nothing more to offer gives the traveler back the world instead.
@@ -938,7 +943,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       inspectionWork = undefined;
       if (value) {
         if (isPresenting(state)) await apply(leavePresentationEvent(state));
-        if (!ui.satchelBeside) await close();
+        await leaveReading();
         await navigateTo(value);
       }
       break;
@@ -1063,7 +1068,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       if (value) {
         const before = state.region;
         await apply({ type: 'journey', gateway: value });
-        await close();
+        await leaveReading();
         if (state.region !== before) resumeRoute();
       }
       break;
@@ -1077,7 +1082,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const before = displayRegion(state);
       await apply(action.event);
       if (displayRegion(state) !== before) {
-        await close();
+        await leaveReading();
         if (action.event.type === 'journey') resumeRoute();
       }
       break;

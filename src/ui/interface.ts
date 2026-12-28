@@ -446,6 +446,9 @@ export class Interface {
   private focusOwed = false;
   /** What the open satchel says, so that it is drawn again only when that changes. */
   private satchelShown = '';
+  /** The satchel stood open beside the world when a talk or a piece of work took its place. */
+  private satchelWaits = false;
+  private satchelReturns = false;
   private labelNodes = new Map<string, HTMLElement>();
   private pointed = new PointedName();
   private steps = new NameSteps();
@@ -3005,9 +3008,17 @@ export class Interface {
     initialFocus ||= owed;
     this.focusOwed = initialFocus;
     if (panel !== 'work') this.closeSidePanels();
+    // What a walk leads to gives the open satchel back when it is done with; a window the
+    // player opened in its place does not.
+    this.satchelWaits =
+      OPENED_BY_WALK.has(panel) && (this.satchelWaits || (this.satchelBeside && !!this.active));
     // A window opened over the completion scroll puts it away. The talk or the work that
     // completed the story may still go on beneath it.
-    if (!redraw && (!this.panel || !/^(work|context|dialogue)$/.test(panel ?? '')))
+    if (
+      !redraw &&
+      !this.satchelReturns &&
+      (!this.panel || !/^(work|context|dialogue)$/.test(panel ?? ''))
+    )
       this.putScrollAway();
     if (!this.panel)
       this.focusBefore =
@@ -3104,6 +3115,15 @@ export class Interface {
     return answer && at && body && at.bottom <= body.bottom + 1 ? answer : undefined;
   }
   close(): void {
+    const waited = this.satchelWaits;
+    this.satchelWaits = false;
+    this.closeWindow();
+    if (!waited || !this.active || !this.currentState || !this.satchelDocks) return;
+    this.satchelReturns = true;
+    this.inventory(this.currentState);
+    this.satchelReturns = false;
+  }
+  private closeWindow(): void {
     const active = document.activeElement;
     // The player may have gone on in the world beside the satchel, and stays there.
     const away = this.satchelBeside && active !== document.body && !this.overlay.contains(active);
@@ -3367,7 +3387,11 @@ export class Interface {
     // Beside the world the satchel leaves the keyboard where the player has it, so that they
     // walk on; from its tab, or over the world, the keyboard goes to what has opened.
     const walking = active === document.body || active?.id === 'game-canvas';
-    this.show('inventory', content, !refresh && !(walking && this.satchelDocks));
+    this.show(
+      'inventory',
+      content,
+      !refresh && !this.satchelReturns && !(walking && this.satchelDocks),
+    );
     if (held) restoreFocus(this.overlay, held.dataset.action, held.dataset.value);
     // Inspecting supplies changes this reading surface only; it never dispatches a game event.
     const buttons = [...this.overlay.querySelectorAll<HTMLButtonElement>('[data-inventory-item]')];
