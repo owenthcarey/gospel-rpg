@@ -48,6 +48,8 @@ const WALKED = [
   'town_gate',
   'roof_opening',
   'roof_panel',
+  // Bedded in the tops of a room's walls, three metres up.
+  'roof_edge',
   'door_awning',
 ];
 

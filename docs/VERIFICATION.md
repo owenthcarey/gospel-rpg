@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The rooms show the beams their roofs were laid on · 2026-12-28
+
+**Before:** The gathering house tells of roof beams crossing overhead, laid with branches and packed earth, and named them over a patch of bare floor. The room is looked into from above, so its roof was put away the moment it opened and no beam was ever seen.
+
+**After:** Along the two walls the beams run between, the gathering house and the bakehouse keep what a lifted roof leaves: beam ends bedded in the wall’s top, brushwood across them and packed mud broken off over that. A wall cut down to look in over takes its edge with it. “Roof beams” is named under them and is read from below them. The two whole roofs that were loaded for each room and never shown are no longer loaded there.
+
+**Seen:** Both rooms at 1440×900, and the gathering house turned through three views at 1280×720: the edges stand on the far walls and go with the near ones.
+
+**Test:** `tests/unit/cutaways.test.ts` puts a cut wall’s edge away and brings it back only once the wall stands, and holds the beams over the place that tells of them.
+
 ## Each of the spring’s sections is named over itself · 2026-12-28
 
 **Before:** The spring’s four sections stand two metres apart and their names are wider than that, so they pushed one another about: “Bending channel” lay on the south section, “South channel” on the bending one and “Entry channel” on the north one. “Distant lake” was named in the middle of the works, and its text told of a far blue glimmer where the lake lies wide just below the road.

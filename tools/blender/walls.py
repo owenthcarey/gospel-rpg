@@ -37,7 +37,8 @@ alike tiles; it is three worn limestone slabs of uneven size. `town_gate`, Nain'
 architecture kit (`architecture.py`), was plastered towers with pale bricks set on them; it is
 coursed limestone on a basalt footing round an arch of wedge stones. `wall_footing`, from the
 Capernaum kit, was eight bevelled blocks in two shades; it is basalt field stones under flat
-stones, as the houses' plinths are. Each keeps its first model's size, so everything
+stones, as the houses' plinths are. `roof_edge`, new here, is what a cut-away roof leaves along a
+room's wall: beam ends, brushwood and packed mud. Each of the rest keeps its first model's size, so everything
 stands where it stood and closes the same ground. Run through Blender MCP or `npm run assets:build:walls`. Existing user
 scenes are preserved.
 """
@@ -86,6 +87,7 @@ WALL_PALETTE = {
     'roof_mud_dark': ('roof_mud_dark', (.255, .20, .12)),
     'roof_brush': ('roof_brushwood', (.43, .33, .17)),
     'roof_beam': ('roof_beam', (.30, .20, .11)),
+    'roof_beam_end': ('roof_beam_end', (.46, .34, .20)),
     # The well: the shaft's wet dark stone, the water far down it, the rope and the vessels.
     'well_shaft': ('well_shaft', (.17, .17, .15)),
     'well_water': ('well_water', (.05, .10, .12)),
@@ -141,7 +143,7 @@ WALL_PALETTE = {
 EXPORTS = ('low_wall', 'exterior_steps', 'quay_stones', 'roof_opening', 'roof_panel', 'well', 'farm_shelter',
            'passage_marker', 'oven', 'doorway', 'terrace_wall', 'gate', 'room_wall',
            'channel_straight', 'channel_bend', 'water_basin', 'house', 'house_large',
-           'stone_threshold', 'town_gate', 'wall_footing')
+           'stone_threshold', 'town_gate', 'wall_footing', 'roof_edge')
 # The first wall: three metres long, .42 thick and .96 high to the top of its coping.
 HALF_LENGTH = 1.5
 HALF_THICK = .19
@@ -989,6 +991,61 @@ def room_wall():
     top.data.update()
 
 
+def roof_edge():
+    """What a cut-away roof leaves along one wall of a room: three pole beams bedded in the wall's
+    top and sawn off short, brushwood laid across them, and the packed mud over that, broken off
+    raggedly toward the room, which lies at -Y. It stands on the floor as the wall does."""
+    rng = random.Random(8117)
+    base = ROOM_HEIGHT - .02
+    r = .085
+    for x in (-1.02, .0, .98):
+        x += rng.uniform(-.04, .04)
+        end = -.62 - rng.uniform(0, .09)
+        kit_common.beam('edge_beam', (x, ROOM_THICK - .02, base + r), (x + rng.uniform(-.03, .03), end, base + r - .015),
+                        r, 'roof_beam', 7, .92)
+        # The sawn end, pale, facing the room.
+        ring = [Vector((x + math.cos(k * math.tau / 7) * r * .8, end - .006, base + r - .015 + math.sin(k * math.tau / 7) * r * .8))
+                for k in range(7)]
+        faces_mesh('edge_beam_end', [(ring, 'roof_beam_end')])
+    bed = base + r * 2
+    # Brushwood across the beams, the outermost sticks showing past the mud.
+    for i, y in enumerate((-.5, -.43, -.35, -.28)):
+        for x0, x1 in ((-ROOM_HALF, -.05 + rng.uniform(-.2, .2)), (.02, ROOM_HALF)):
+            z = bed + .02 + rng.uniform(0, .012)
+            kit_common.beam('edge_brush', (x0, y + rng.uniform(-.03, .03), z), (x1, y + rng.uniform(-.03, .03), z),
+                            .024, 'roof_brush', 4, .8)
+    # The mud over it: an uneven top, its edge toward the room broken.
+    cols = 9
+    under, top = bed + .015, bed + .125
+    xs = [-ROOM_HALF + 2 * ROOM_HALF * k / cols for k in range(cols + 1)]
+    lip = [-.27 + (rng.uniform(-.1, .1) if 0 < k < cols else 0) for k in range(cols + 1)]
+    mid = [-.05 + (rng.uniform(-.04, .04) if 0 < k < cols else 0) for k in range(cols + 1)]
+    back = ROOM_THICK + .02
+    polys = []
+    shades = ('roof_mud', 'roof_mud', 'roof_mud_pale', 'roof_mud_dark')
+
+    def lift(k):
+        return top + (rng.uniform(-.012, .012) if 0 < k < cols else 0)
+
+    tops = [(lift(k) - .03, lift(k), top) for k in range(cols + 1)]
+    for k in range(cols):
+        a, b = k, k + 1
+        polys.append(([Vector((xs[a], lip[a], tops[a][0])), Vector((xs[b], lip[b], tops[b][0])),
+                       Vector((xs[b], mid[b], tops[b][1])), Vector((xs[a], mid[a], tops[a][1]))], rng.choice(shades)))
+        polys.append(([Vector((xs[a], mid[a], tops[a][1])), Vector((xs[b], mid[b], tops[b][1])),
+                       Vector((xs[b], back, top)), Vector((xs[a], back, top))], rng.choice(shades)))
+        # Broken through, toward the room, and flush with the wall behind.
+        polys.append(([Vector((xs[a], lip[a], under)), Vector((xs[b], lip[b], under)),
+                       Vector((xs[b], lip[b], tops[b][0])), Vector((xs[a], lip[a], tops[a][0]))], 'roof_mud_dark'))
+        polys.append(([Vector((xs[b], back, base)), Vector((xs[a], back, base)),
+                       Vector((xs[a], back, top)), Vector((xs[b], back, top))], 'roof_mud_dark'))
+    for k, x in ((0, -ROOM_HALF), (cols, ROOM_HALF)):
+        side = [Vector((x, back, under)), Vector((x, lip[k], under)), Vector((x, lip[k], tops[k][0])),
+                Vector((x, mid[k], tops[k][1])), Vector((x, back, top))]
+        polys.append((side if k == 0 else side[::-1], 'roof_mud_dark'))
+    faces_mesh('edge_mud', polys)
+
+
 # The spring's channels and basins: dressed limestone, the bed a darker, damp stone, the foot of
 # each inner face stained where water runs, and the ochre band laid on the bed at an open end.
 CHANNEL_STONE = ('chan_stone', 'chan_stone', 'chan_stone_light', 'chan_stone_dark', 'chan_stone_worn')
@@ -1555,6 +1612,8 @@ def build():
         kit_common.export_static('gate', str(OUT), report=shaded)
         room_wall()
         kit_common.export_static('room_wall', str(OUT), report=shaded)
+        roof_edge()
+        kit_common.export_static('roof_edge', str(OUT), report=shaded)
         for shape in ('straight', 'bend'):
             channel(shape)
             kit_common.export_static('channel_' + shape, str(OUT), report=shaded)

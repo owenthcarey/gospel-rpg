@@ -15,7 +15,7 @@ export interface Decor extends Point {
   rotation?: number;
   scale?: number;
   scaleX?: number;
-  cutaway?: 'roof' | 'wall';
+  cutaway?: 'wall' | 'edge';
   /** What it is part of, when that says more than its model does: it answers Examine so. */
   examine?: NamedScenery;
   /**
@@ -79,7 +79,8 @@ const wall = (x: number, z: number, width: number, depth: number): Obstacle => (
   width,
   depth,
 });
-const roomDecor = (): Decor[] => [
+/** A room's walls and roof; `beams` when its beams have a line of their own to look up at. */
+const roomDecor = (beams = false): Decor[] => [
   ...[-6, 6].flatMap((x) =>
     [-4.5, -1.5, 1.5, 4.5].map((z) => ({
       asset: 'room_wall' as const,
@@ -104,8 +105,19 @@ const roomDecor = (): Decor[] => [
     cutaway: 'wall' as const,
   })),
   { asset: 'doorway', x: 0, z: -6, cutaway: 'wall' },
-  { asset: 'roof_opening', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
-  { asset: 'roof_panel', x: 0, z: 0, y: 3.25, cutaway: 'roof' },
+  // Looked into from above, the rooms show where their roofs were laid: the beams run from the
+  // door's wall to the far one, and their ends stay in the walls' tops with a little of the
+  // brushwood and earth they carry.
+  ...[-6, 6].flatMap((z) =>
+    [-4.5, -1.5, 1.5, 4.5].map((x) => ({
+      asset: 'roof_edge' as const,
+      x,
+      z,
+      rotation: z > 0 ? Math.PI : 0,
+      cutaway: 'edge' as const,
+      ...(beams && z > 0 && x === -1.5 ? { interactionId: 'beam-note' } : {}),
+    })),
+  ),
 ];
 /** The rooms' floor, to the outer faces of `roomObstacles`. */
 const ROOM_FLOOR = wall(0, 0, 12.3, 12.3);
@@ -236,9 +248,8 @@ export const houseLayout: ExplorationLayout = {
   terrain: (p) => Math.abs(p.x) < 6 && p.z > -7 && p.z < 6,
   obstacles: [...roomObstacles, wall(-4, 2, 0.7, 3), wall(4, 2, 0.7, 3)],
   decor: [
-    ...roomDecor(),
-    // A lamp on its stand by the far wall, its nozzle turned to the room. In the far corner
-    // it stood behind the roof-beams marker, which hangs high and took its clicks.
+    ...roomDecor(true),
+    // A lamp on its stand by the far wall, its nozzle turned to the room.
     {
       asset: 'lampstand',
       x: 2.6,

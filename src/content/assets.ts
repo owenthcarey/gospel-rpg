@@ -113,6 +113,7 @@ export const PROP_ASSETS = [
   'doorway',
   'roof_opening',
   'roof_panel',
+  'roof_edge',
   'gate',
   'exterior_steps',
   'oven',

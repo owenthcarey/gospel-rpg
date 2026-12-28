@@ -284,9 +284,12 @@ describe('ordinary village activity and budgets', () => {
         ).toEqual([...old.assets, ...cover, ...wildlifeAssets(id as ExplorationRegion)]);
       } else
         expect(explorationAssets(id as ExplorationRegion)).toEqual(
-          // The lanes' passage gate was retired: the story's barrier is the handcart alone.
+          // The lanes' passage gate was retired: the story's barrier is the handcart alone. The
+          // rooms' whole roofs, put away as each room opened, gave way to their broken edges.
           expect.arrayContaining(
-            old.assets.filter((asset) => !(id === 'capernaum-lanes' && asset === 'gate')),
+            old.assets
+              .filter((asset) => !(id === 'capernaum-lanes' && asset === 'gate'))
+              .map((asset) => (/^roof_(opening|panel)$/.test(asset) ? 'roof_edge' : asset)),
           ),
         );
     }

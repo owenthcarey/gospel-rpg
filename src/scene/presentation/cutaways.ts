@@ -1,10 +1,13 @@
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 
-/** A part of a room that gives way so the camera can look in: a roof, or a wall it stands behind. */
+/**
+ * A part of a room that gives way so the camera can look in: a wall it stands behind, or the
+ * broken edge of the roof bedded in that wall's top.
+ */
 export interface Cutaway {
   node: TransformNode;
-  kind: 'roof' | 'wall';
+  kind: 'wall' | 'edge';
   /** A doorway's lintel and the walling over it. */
   head?: AbstractMesh;
   /** The share of its height it keeps when it is cut down. */
@@ -21,17 +24,13 @@ export function cutaway(node: TransformNode, kind: Cutaway['kind']): Cutaway {
   return { node, kind, head, low: head ? (CUT * 3) / 2.5 : CUT };
 }
 
-/** Puts roofs away and cuts down the walls toward the camera, retaining a readable outline. */
+/** Cuts down the walls toward the camera, retaining a readable outline. */
 export function standCutaway(
   { node, kind, head, low }: Cutaway,
   alpha: number,
   elapsed: number,
   reducedMotion: boolean,
 ): void {
-  if (kind === 'roof') {
-    node.setEnabled(false);
-    return;
-  }
   const towardCamera = node.position.x * Math.cos(alpha) + node.position.z * Math.sin(alpha) > 1;
   const target = towardCamera ? low : 1;
   node.scaling.y = reducedMotion
@@ -40,4 +39,6 @@ export function standCutaway(
   // The lintel goes as its wall comes down: at knee height it lay across the way out, which
   // read as unbroken wall.
   head?.setEnabled(node.scaling.y > 0.75);
+  // Beam ends squashed to knee height would lie across the cut wall: they go with the first of it.
+  if (kind === 'edge') node.setEnabled(node.scaling.y > 0.97);
 }

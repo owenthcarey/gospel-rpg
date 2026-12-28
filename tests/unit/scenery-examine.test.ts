@@ -85,7 +85,6 @@ describe('scenery examine', () => {
     const silent = pieces.filter(
       (d) =>
         !d.interactionId &&
-        d.cutaway !== 'roof' &&
         !(GROUND_COVER as readonly string[]).includes(d.asset) &&
         !d.examine &&
         !sceneryExamine(d.asset),

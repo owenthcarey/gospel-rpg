@@ -141,6 +141,10 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   },
   stone_threshold: { name: 'Threshold', text: 'A stone step, hollowed by many feet.' },
   wall_footing: { name: 'Wall', text: 'The stone footing of a wall.' },
+  roof_edge: {
+    name: 'Roof beams',
+    text: 'Beams bedded in the wall, under branches and packed earth.',
+  },
   room_wall: { name: 'Wall', text: 'A plastered wall, whitewashed fresh this spring.' },
   doorway: { name: 'Doorway', text: 'A low doorway. Mind your head.' },
   exterior_steps: { name: 'Steps', text: 'Stone steps up to the roof.' },

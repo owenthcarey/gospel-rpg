@@ -185,8 +185,9 @@ export const neighborhoodPlaces: Record<
       role: 'Look up · Branches and packed earth',
       kind: 'place',
       verb: 'Look-at',
-      x: 3,
-      z: 3,
+      // Under the ends of them, bedded in the far wall's top.
+      x: -1.5,
+      z: 4,
     },
   ],
   bakehouse: [
