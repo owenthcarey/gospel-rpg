@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A three-legged stool with three legs · 2026-12-28
+
+**Before:** Examine calls the gathering house’s stool “A three-legged stool. It never wobbles”, and the model was a little planked table on four. The jug was described “with a chip out of the lip” that it has never had.
+
+**After:** The stool is a new model: a round sawn from a trunk, hollowed by sitting, on three splayed legs whose ends show in the seat, as high as the first. The jug’s text names what is drawn, the dark band painted round its shoulder.
+
+**Seen:** Both models rendered in Blender beside the old stool. The other texts for scenery were read against their recipes and hold.
+
+**Test:** `tests/unit/furniture.test.ts` finds the stool’s three feet a third of a turn apart; on the old model it finds four.
+
 ## The lake’s landings and banks have beaches · 2026-12-28
 
 **Before:** At the sheltered cove “Inward landing” is examined as “A narrow beach curving inward”, and both landings’ maps draw sand all round the land. On the ground, grass ran down to the foam with a smudge a metre wide between, there and along both banks of the crossing and the split rock’s islet, and the landing’s name hung over grass six metres from the water.

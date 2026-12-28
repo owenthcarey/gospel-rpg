@@ -12,7 +12,7 @@ household's pair of grinding stones, `loom` is an upright loom leaned on a wall,
 held taut by clay weights, `flour_sack` is a full sack of flour tied at the neck, `shrub`
 is a low bush of the hillside, which the game scatters with the grass, `landing_mat` is a
 mat of split reed to sit on, `olive` is an old olive tree and `cypress` a Mediterranean cypress,
-`worktable`, `bench` and `stool` are a household's furniture, planked on a frame, `crate` is
+`worktable` and `bench` are a household's furniture, planked on a frame, `stool` a round on three legs, `crate` is
 a slatted crate, `palm` a date palm, `market` a market stall with the day's goods on it and
 `courtyard_planter` a stone trough of herbs and
 `door_awning` a striped cloth over a doorway, laid on two poles, and `shelf` the household's
@@ -2793,11 +2793,11 @@ def courtyard_planter():
 
 
 # The first furniture: (name, width, depth, height of the top's middle, planks across the top).
-FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2), ('stool', .55, .55, .5, 2))
+FURNITURE = (('worktable', 2, 1.2, .85, 4), ('bench', 2.4, .55, .5, 2))
 
 
 def furniture(width, depth, height, planks, rng):
-    """A table, bench or stool of planks laid side by side on a frame, as a joiner made them."""
+    """A table or bench of planks laid side by side on a frame, as a joiner made them."""
     top = height + .06
     thick = .07
     gap = .016
@@ -2812,16 +2812,41 @@ def furniture(width, depth, height, planks, rng):
     legs = [(x, y) for x in (-width * .37, width * .37) for y in (-depth * .32, depth * .32)]
     for x, y in legs:
         box('leg', (x, y, (top - thick) / 2), (.1, .1, top - thick), 'frame')
-    if width > 1:
-        # A rail under the top along each side, and a stretcher low down between the legs at
-        # each end, so it stands as a frame and not as a board on four posts.
-        for y in (-depth * .32, depth * .32):
-            box('rail', (0, y, top - thick - .045), (width * .74 - .1, .06, .09), 'frame')
-        for x in (-width * .37, width * .37):
-            box('stretcher', (x, 0, .16), (.06, depth * .64 - .1, .06), 'frame')
-    else:
-        for y in (-depth * .32, depth * .32):
-            box('stretcher', (0, y, .16), (width * .74 - .1, .05, .05), 'frame')
+    # A rail under the top along each side, and a stretcher low down between the legs at each
+    # end, so it stands as a frame and not as a board on four posts.
+    for y in (-depth * .32, depth * .32):
+        box('rail', (0, y, top - thick - .045), (width * .74 - .1, .06, .09), 'frame')
+    for x in (-width * .37, width * .37):
+        box('stretcher', (x, 0, .16), (.06, depth * .64 - .1, .06), 'frame')
+
+
+def stool():
+    """A three-legged stool: a round of wood sawn from a trunk, its edge worn, on three legs
+    splayed out and driven up through it, the end of each showing in the seat."""
+    rng = random.Random(1907)
+    top, thick, sides = .56, .08, 10
+    rim = [.262 * (1 + rng.uniform(-.03, .03)) for _ in range(sides)]
+
+    def ring(scale, z):
+        return [Vector((math.cos(k * math.tau / sides) * r * scale, math.sin(k * math.tau / sides) * r * scale, z))
+                for k, r in enumerate(rim)]
+
+    low, waist, edge, seat = ring(.9, top - thick), ring(1, top - thick * .7), ring(1, top - .018), ring(.92, top)
+    for name, (a, b), material in (('stool_edge', (low, waist), 'frame'), ('stool_edge', (waist, edge), 'plank'),
+                                   ('stool_edge', (edge, seat), 'plank_light')):
+        mesh(name, a + b, [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)], material)
+    # The seat is hollowed a little by sitting, paler in the middle.
+    inner = [Vector((p.x * .5, p.y * .5, top - .006)) for p in seat]
+    mesh('stool_seat', seat + inner, [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)],
+         'plank')
+    mesh('stool_seat', inner, [tuple(range(sides))], 'plank_light')
+    for n in range(3):
+        turn = math.pi / 2 + n * math.tau / 3
+        out = Vector((math.cos(turn), math.sin(turn), 0))
+        tube('stool_leg', out * .245, out * .15 + Vector((0, 0, top - thick + .01)), .034, .043, 6, 'frame', turn=.3 * n)
+        peg = [out * .15 + Vector((math.cos(k * math.tau / 6) * .034, math.sin(k * math.tau / 6) * .034, top + .001))
+               for k in range(6)]
+        mesh('stool_leg_end', peg, [tuple(range(6))], 'brace_end')
 
 
 # The crate keeps inside the footprint the walking grid gives it (.82 by .74), .72 high.
@@ -3027,6 +3052,8 @@ def build():
         for name, width, depth, height, planks in FURNITURE:
             furniture(width, depth, height, planks, rng)
             kit_common.export_static(name, str(OUT), report=shaded, strength=.36)
+        stool()
+        kit_common.export_static('stool', str(OUT), report=shaded, strength=.36)
         crate()
         kit_common.export_static('crate', str(OUT), report=shaded, strength=.36)
         palm()

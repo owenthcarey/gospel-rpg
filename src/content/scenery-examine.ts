@@ -117,7 +117,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   stool: { name: 'Stool', text: 'A three-legged stool. It never wobbles.' },
   shelf: { name: 'Shelves', text: 'Shelves for jars and bowls, each in its place.' },
   low_shelf: { name: 'Low shelf', text: 'A low shelf for things Hannah is keeping for someone.' },
-  jug: { name: 'Jug', text: 'A clay jug, with a chip out of the lip.' },
+  jug: { name: 'Jug', text: 'A clay jug, a dark band painted round its shoulder.' },
   bread_basket: { name: 'Bread basket', text: 'A basket of fresh loaves. It smells wonderful.' },
   flour_sack: { name: 'Flour sack', text: 'A sack of flour, ready for tomorrow’s baking.' },
   handcart: { name: 'Handcart', text: 'A small cart for loads along the road. One wheel squeaks.' },
