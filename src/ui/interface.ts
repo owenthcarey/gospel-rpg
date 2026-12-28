@@ -2531,8 +2531,13 @@ export class Interface {
    */
   private drop(icon: PixelIconName, text: string): void {
     // Test doubles may build an interface without its markup.
-    const layer = this.root?.querySelector('.gain-drops');
+    const layer = this.root?.querySelector<HTMLElement>('.gain-drops');
     if (!layer) return;
+    // Most gains are made at a piece of work, whose panel covers the orbs: they rise beside it.
+    const work = this.overlay.querySelector('.work-panel')?.getBoundingClientRect();
+    layer.style.right = work?.width
+      ? `${Math.round(this.root.getBoundingClientRect().right - work.left + 12)}px`
+      : '';
     const node = document.createElement('span');
     node.className = 'gain-drop';
     node.innerHTML = `${pixelIcon(icon)}<span>${esc(text)}</span>`;

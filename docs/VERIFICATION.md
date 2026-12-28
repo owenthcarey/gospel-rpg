@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is gained at a piece of work is seen to rise · 2026-12-28
+
+**Before:** On the desktop frame “+1 Item” and “+1 Memory” rise beside the orbs. A work panel covers that place while it is open, and most gains are made at a piece of work, so those rose behind the panel, unseen.
+
+**After:** With a work panel open, gains rise just beside it.
+
+**Seen:** The spring was finished in the running game at 1440×900 and 1024×640. Both gains rose beside the panel, clear of the congratulations scroll.
+
+**Test:** `tests/e2e/story-scroll.spec.ts` borrows the scoop at the spring and finds “+1 Item” wholly outside the panel.
+
 ## The congratulations scroll hangs beside the work it praises · 2026-12-28
 
 **Before:** A story finished at a piece of work, such as the spring, brought the scroll down across the work panel’s words, although the world stood clear beside them. If the place had only just been reached, its plaque lay over “Congratulations!” as well.

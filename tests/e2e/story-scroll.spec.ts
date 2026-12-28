@@ -274,3 +274,37 @@ for (const [width, height] of [
     expect(seen.scrollRight).toBeLessThanOrEqual(seen.workLeft);
     expect(seen.plaque).toBe(false);
   });
+
+/** What was gained at a piece of work rose behind the panel that covers the orbs, unseen. */
+test('a gain made at a piece of work rises beside its panel', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Gains rise only in the classic frame.');
+  await page.setViewportSize({ width: 1024, height: 640 });
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v8-channel-prepared.json', 'utf8'),
+  ).state;
+  // The silt still lies in the channel, so the scoop is there to be borrowed.
+  state.galilee.spring.cleared = [];
+  state.journal = state.journal.filter((id) => !id.startsWith('galilee-spring-clear-'));
+  await ready(page, state);
+  await visit(page, 'spring-tools');
+  await settled(page);
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ text: string; right: number; workLeft: number }>((done) => {
+        new MutationObserver((_records, observer) => {
+          const drop = document.querySelector('.gain-drop');
+          const work = document.querySelector('#overlay .work-panel');
+          if (!drop || !work) return;
+          observer.disconnect();
+          done({
+            text: drop.textContent!,
+            right: drop.getBoundingClientRect().right,
+            workLeft: work.getBoundingClientRect().left,
+          });
+        }).observe(document.querySelector('.gain-drops')!, { childList: true });
+        document.querySelector<HTMLElement>('#overlay [data-value="spring-borrow"]')!.click();
+      }),
+  );
+  expect(seen.text).toBe('+1 Item');
+  expect(seen.right).toBeLessThanOrEqual(seen.workLeft);
+});
