@@ -288,6 +288,12 @@ export const LAKE_ASSETS: readonly AssetId[] = [
   'rock',
   'palm',
   'house',
+  'house_large',
+  'olive',
+  'cypress',
+  'nets',
+  'amphora',
+  'crate',
   ...GROUND_COVER,
 ];
 export const NAIN_ASSETS: readonly AssetId[] = [

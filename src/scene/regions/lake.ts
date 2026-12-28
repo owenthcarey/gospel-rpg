@@ -4,7 +4,7 @@ import { frameSubject } from '../presentation/framing';
 import { boatSupport } from '../actors/boat';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { fitOar, handGrip } from '../presentation/attachments';
-import { backdropTerrain, groundMosaic, shorelineBank } from '../presentation/ground';
+import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { environmentFor } from '../../content/environment';
@@ -16,11 +16,12 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { GameState, Point, Settings } from '../../game/types';
-import { LAKE_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
+import { LAKE_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
+import { SAND_REACH } from '../../content/region';
+import { pathDistance } from '../../content/terrain';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { SCENE_IDS, type SceneId } from '../../game/episode/types';
@@ -68,6 +69,11 @@ const BOARDING: Record<string, readonly [number, number]> = {
 /** Disposable presentation region. No spatial player input, physics or quest rewards. */
 /** Where Jesus stands on the shore before he boards, and the crowd about him there. */
 const SHORE_TEACHER = [-12.3, 0, -2.4] as const;
+/**
+ * Luke 5:1: "the multitude pressed on him and heard the word of God." They stand close about him
+ * from the water's edge round to the net Simon is washing, and back up the sand. Every second
+ * one is left out at low quality, so either half stands on all sides of him.
+ */
 const SHORE_CROWD: readonly (readonly [number, number])[] = [
   [-13.7, -3.6],
   [-13.8, -2.4],
@@ -77,6 +83,73 @@ const SHORE_CROWD: readonly (readonly [number, number])[] = [
   [-12.9, -3.9],
   [-12.9, -0.9],
   [-16, -2.6],
+  [-14.6, -4.3],
+  [-13.4, -4.9],
+  [-16.1, -1.3],
+  [-14.9, -0.6],
+  [-15.8, -3.9],
+  [-12.5, -5.1],
+  [-17.2, -2],
+  [-14.4, -5.6],
+];
+/** Where they have stood back up the shore, in twos and threes, as the four come to land. */
+const SHORE_CLOSE: readonly (readonly [number, number])[] = [
+  [-15.4, -3.1],
+  [-16.3, -2.4],
+  [-15.6, -1.9],
+  [-15.7, 0.2],
+  [-16.8, 0.6],
+  [-16.1, 1.4],
+  [-15.6, 3.1],
+  [-16.6, 3.7],
+  [-15.5, -5.2],
+  [-16.5, -4.6],
+  [-17.4, -1.5],
+  [-15.7, 4.5],
+  [-16.7, -6.1],
+  [-15.6, -7.3],
+  [-17.6, 2.5],
+  [-17.5, -3.8],
+];
+/** The water's edge, straight along this reach of the shore. */
+const SHORE = -12;
+interface Standing {
+  asset: AssetId;
+  x: number;
+  z: number;
+  rotation?: number;
+  scale?: number;
+}
+/** The village side of the beach: homes along the shore way, and its trees, jars and net rack. */
+const SHORE_VILLAGE: readonly Standing[] = [
+  { asset: 'house', x: -20.4, z: -6.2, rotation: Math.PI },
+  { asset: 'house_large', x: -25.5, z: 1.5, rotation: -Math.PI / 2 },
+  { asset: 'house', x: -20.6, z: 11, rotation: -0.1 },
+  { asset: 'house', x: -28, z: -10.5, rotation: Math.PI },
+  { asset: 'house', x: -28.5, z: 13.5, rotation: 0.1 },
+  { asset: 'olive', x: -20.6, z: 3.6, scale: 1.1 },
+  { asset: 'olive', x: -23.5, z: 7, scale: 1.25 },
+  { asset: 'olive', x: -19.8, z: -13, scale: 1.2 },
+  { asset: 'olive', x: -30, z: 6.5, scale: 1.3 },
+  { asset: 'cypress', x: -24.6, z: -7.6 },
+  { asset: 'cypress', x: -24.8, z: 13.2, scale: 1.2 },
+  { asset: 'palm', x: -14, z: 8.6 },
+  { asset: 'palm', x: -14.6, z: -12, scale: 0.95 },
+  { asset: 'nets', x: -14.8, z: -9, rotation: 0.5 },
+  { asset: 'amphora', x: -18.3, z: -7.9 },
+  { asset: 'amphora', x: -18.1, z: -7.2, scale: 0.8 },
+  { asset: 'crate', x: -14.3, z: 1.7 },
+  { asset: 'crate', x: -14.9, z: 1.2, scale: 0.8 },
+];
+/** The way along the shore, worn along the line where sand meets green, and those up between the homes. */
+const SHORE_WAYS: [Point, Point, number][] = [
+  [{ x: -16, z: -40 }, { x: -16.2, z: -13 }, 2.2],
+  [{ x: -16.2, z: -13 }, { x: -15.8, z: -1 }, 2.2],
+  [{ x: -15.8, z: -1 }, { x: -16.3, z: 10 }, 2.2],
+  [{ x: -16.3, z: 10 }, { x: -16, z: 40 }, 2.2],
+  [{ x: -16, z: -1.6 }, { x: -22.4, z: 1.2 }, 1.6],
+  [{ x: -16.1, z: -9.4 }, { x: -29, z: -7.4 }, 1.4],
+  [{ x: -16.2, z: 7.6 }, { x: -29, z: 10 }, 1.4],
 ];
 export class LakeRegion implements RegionView {
   readonly scene: Scene;
@@ -144,7 +217,7 @@ export class LakeRegion implements RegionView {
       ground: (x) => (x < -12 ? 0 : -0.16),
     });
     this.shadow = this.stage.shadow;
-    this.library = new AssetLibrary(this.scene, this.shadow);
+    this.library = new AssetLibrary(this.scene, this.shadow, this.stage.contact);
     this.environment();
   }
   private material(name: string, hex: string, alpha = 1): StandardMaterial {
@@ -158,35 +231,23 @@ export class LakeRegion implements RegionView {
       x: 25,
       z: 5,
       y: WATER_LEVEL,
-      shore: -12,
+      shore: SHORE,
     });
     this.stage.attachWater(this.water);
-    const shore = CreateGround('distant-shore', { width: 30, height: 100 }, this.scene);
-    shore.position.set(-27, 0.01, 0);
-    shore.material = this.material('shore-sand', '#ffffff');
-    const sand = Color3.FromHexString('#c6b99b');
-    shore.setVerticesData(
-      'color',
-      Array.from({ length: shore.getTotalVertices() }, () => [sand.r, sand.g, sand.b, 1]).flat(),
-    );
-    shore.receiveShadows = true;
-    shore.isPickable = false;
-    shorelineBank(this.scene, 'lake-shore-bank', () => -12, -40, 40);
-    groundMosaic(
-      this.scene,
-      'lake-shore-earth',
-      { min: -40, max: 40 },
-      (p) => p.x < -13,
-      () => 0.01,
-      false,
-      ['#c5b89b', '#c7ba9c', '#c6b99a', '#c7b99b'],
-    );
-    backdropTerrain(this.scene, {
-      reserve: { minX: -42, maxX: 60, minZ: -40, maxZ: 40 },
-      size: 220,
-      style: 'shore',
-      water: (p) => p.x > -13,
+    // Sand along the water and the village's green inland of it, as at Capernaum's landing.
+    const reserve = { minX: -42, maxX: 60, minZ: -40, maxZ: 40 };
+    const shore = { edge: () => SHORE, beach: SAND_REACH };
+    const land = shoreGround(this.scene, 'lake-shore', {
+      reserve: { ...reserve, maxX: SHORE },
+      style: 'village',
+      shoreline: shore.edge,
+      beach: shore.beach,
     });
+    land.material = this.material('lake-shore-earth', '#ffffff');
+    land.isPickable = false;
+    shorelineBank(this.scene, 'lake-shore-bank', shore.edge, -110, 110);
+    wornPaths(this.scene, 'lake-shore-ways', SHORE_WAYS);
+    backdropTerrain(this.scene, { reserve, size: 220, style: 'village', shore });
   }
   async load(progress: (message: string) => void): Promise<void> {
     await this.library.load(LAKE_ASSETS, (loaded, total) =>
@@ -267,13 +328,11 @@ export class LakeRegion implements RegionView {
       net.root.position.set(x!, 0.03, z!);
       this.shoreNets.push(net);
     }
-    for (let i = 0; i < 8; i++) {
+    for (const [i, [x, z]] of SHORE_CROWD.entries()) {
       const actor = new Actor(
         this.library.instantiate(i % 3 === 0 ? 'miriam' : 'villager', 'shore-listener-' + i),
       );
-      actor.root.position.set(-12.4 - (i % 2) * 1.1, 0, -3.4 + Math.floor(i / 2) * 1.55);
-      actor.root.rotation.y = Math.PI / 2;
-      this.stage.contact.add(actor.root, 0.4);
+      actor.root.position.set(x, 0, z);
       this.extras.push(actor);
     }
     for (let i = 0; i < 8; i++) {
@@ -281,19 +340,26 @@ export class LakeRegion implements RegionView {
       rock.root.position.set(-11.7, 0, -10 + i * 3);
       rock.root.scaling.setAll(0.55);
     }
-    for (let i = 0; i < 3; i++) {
-      const house = this.library.instantiate('house', 'shore-house-' + i);
-      house.root.position.set(-18 - (i % 2) * 4, 0, -5 + i * 8);
-      house.root.rotation.y = Math.PI;
+    const village = new Map<AssetId, Model[]>();
+    for (const p of SHORE_VILLAGE) {
+      const model = this.library.instantiate(p.asset, 'shore-village:' + p.asset);
+      model.root.position.set(p.x, 0, p.z);
+      model.root.rotation.y = p.rotation ?? 0;
+      model.root.scaling.setAll(p.scale ?? 1);
+      village.set(p.asset, [...(village.get(p.asset) ?? []), model]);
     }
-    const palm = this.library.instantiate('palm', 'shore-palm');
-    palm.root.position.set(-14, 0, 7);
+    for (const [asset, models] of village) this.library.batch(asset, models);
     this.cover = new GroundCover(this.library, {
       center: { x: -27, z: 2 },
       radius: 15,
       seed: 9,
       height: () => 0,
-      allowed: (p) => p.x < -14.6 && !(p.x > -24.5 && p.x < -15.5 && p.z > -8 && p.z < 13),
+      pathDistance: (p) => pathDistance(p, SHORE_WAYS),
+      allowed: (p) =>
+        p.x < SHORE - SAND_REACH - 0.3 &&
+        !SHORE_VILLAGE.some(
+          ({ asset, x, z }) => asset.startsWith('house') && Math.hypot(p.x - x, p.z - z) < 3.4,
+        ),
     });
     await this.scene.whenReadyAsync();
   }
@@ -662,10 +728,7 @@ export class LakeRegion implements RegionView {
       }
       // The crowd stays where it pressed about him, turned to the water he teaches from; at
       // the close it stands back up the shore, where the four leave it to follow him.
-      const [x, z] =
-        this.checkpoint === 'return'
-          ? [-15.5 - (i % 2) * 1.1, -3.4 + Math.floor(i / 2) * 1.55]
-          : SHORE_CROWD[i]!;
+      const [x, z] = this.checkpoint === 'return' ? SHORE_CLOSE[i]! : SHORE_CROWD[i]!;
       actor.root.position.set(x, 0, z);
       // Luke 5:3: they listen to him teaching from the boat, and watch him to the end, rather
       // than standing with their backs to the water.
@@ -717,7 +780,9 @@ export class LakeRegion implements RegionView {
       this.coverQuality = quality;
       this.cover.build(quality);
     }
-    this.extras.forEach((actor, i) => actor.root.setEnabled(settings.quality === 'high' || i < 4));
+    this.extras.forEach((actor, i) =>
+      actor.root.setEnabled(settings.quality === 'high' || i % 2 === 0),
+    );
     if (this.reduced) {
       this.boardFrom = undefined;
       this.entrance = ENTRANCE + ASHORE;

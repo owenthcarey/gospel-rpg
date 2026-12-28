@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake account opens on Capernaum’s kind of shore, and on a multitude · 2026-12-28
+
+**Before:** _Into the deep_ begins “Now while the multitude pressed on him”, and eight people stood about Jesus, four at low quality. Behind them three houses stood on bare sand that ran back from the water for thirty metres, though the traveler watches from Capernaum’s narrow beach with the village’s green behind it. As the boats came back, the crowd stood in two even files. On a phone the line naming a quotation could end on “Luke”, with “5:1–2” alone beneath it.
+
+**After:** The scene’s beach is as deep as Capernaum’s, and behind it lie the village’s turf, a shore road worn where sand meets green, ways up between five homes, olives, cypresses, palms, jars, crates and a net rack. Sixteen people press about Jesus from the water’s edge to the net Simon is washing, eight at low quality and still on every landward side; they turn to hear him from the boat, and stand in twos and threes up the shore as the four come to land. The names over quotations keep book, chapter and verse on one line, in all four accounts.
+
+**Seen:** All ten scenes at 1280×720 at the high setting and at 390×844. The four fishermen’s places, boarding and coming ashore are as they were. The opening draws 77–78 calls at high and 33–34 at low.
+
+**Test:** `lake-shore.test.ts` checks that the ground is sand as far as Capernaum’s beach reaches and green beyond; that sixteen or more people stand on the shore in the three scenes that show it, none within 0.6 m of another or inside a wall, crate or jar; and that low quality keeps people on each side. `references.test.ts` checks the line over a quotation. All four cases fail on the old code.
+
 ## The account at the gate happens in the town the traveler walked up to · 2026-12-28
 
 **Before:** The traveler walks up to Nain past its threshing floor to a gate with a well, striped awnings, cypresses and olives behind it, and _At the gate_ then opened at the same gate with four houses on an empty lawn. Luke says “many of his disciples, along with a great multitude, went with him”, and “many people of the city were with her”; five people stood with each. And six seconds into every scene the whole cast stopped dead, mid-breath and all in the same pose, however long it was read.

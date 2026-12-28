@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { keepReferences, keepWhole } from '../../src/ui/references';
+import { gospelControls } from '../../src/ui/views/gospel';
 
 /** The title's chapter list broke "Mark 4:35–41" after its dash, leaving "41." on a new line. */
 describe('Scripture references in running text', () => {
@@ -20,6 +21,28 @@ describe('Scripture references in running text', () => {
       'Witness <span class="scripture-ref">Mark 4:35-41</span> and <span class="scripture-ref">1 John 4:7</span>',
     );
     expect(keepReferences('No reference at 4:35 here.')).toBe('No reference at 4:35 here.');
+  });
+
+  // On a phone a scene's source ended its line on "Luke", with "5:1–2" alone beneath.
+  it('are kept whole over the Scripture a Gospel scene quotes', () => {
+    const label = 'The Gospel according to Luke · Scripture · WEB · Luke 5:1–2';
+    const html = gospelControls(
+      {
+        id: 'gathering',
+        chapter: 'Into the deep',
+        title: 'A shore full of expectation',
+        index: 0,
+        total: 10,
+        captions: [{ label, text: 'Now while the multitude', scripture: true }],
+        observation: 'Two boats stand by the lake.',
+        continueLabel: 'Look toward Simon’s boat',
+        nextAction: 'scene-next',
+        returnLabel: 'Return to the shore',
+      },
+      false,
+    );
+    expect(html).toContain(`<span>${keepWhole(label)}</span>`);
+    expect(html).toContain('<span class="scripture-ref">Luke 5:1–2</span>');
   });
 
   it('are kept whole on the title and in the quest tracker’s objective', () => {
