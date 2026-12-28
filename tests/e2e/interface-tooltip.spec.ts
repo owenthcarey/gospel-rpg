@@ -93,3 +93,22 @@ test('the corner names a window’s controls and forgets them with the window', 
   await expect(hint).toBeHidden();
   await expect(ground.filter({ visible: true })).toHaveCount(1);
 });
+
+/** Safari's engine never says a control was entered when it comes back under a still mouse. */
+test('the corner names a control as soon as the mouse stirs over it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Hover belongs to the desktop pointer');
+  await ready(page);
+  await settled(page);
+  await dismiss(page);
+  await page.evaluate(() =>
+    window.addEventListener('pointerover', (event) => event.stopImmediatePropagation(), true),
+  );
+  const map = (await page.locator('.toolbar [data-action="map"]').boundingBox())!;
+  await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
+  await page.mouse.move(map.x + map.width / 2 + 2, map.y + map.height / 2);
+  await expect(page.locator('.interface-hint')).toHaveText('Map');
+  await expect(page.locator('.interface-hint')).toBeVisible();
+});

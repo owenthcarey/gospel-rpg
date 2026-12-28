@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Menus and the corner follow the mouse in Safari’s engine · 2026-12-28
+
+**Before:** After an arrow key, a menu’s light goes back to the mouse once the mouse has moved. The game took the browser’s own report of that movement, and Safari’s engine reported every move as none, so the light stayed with the keys. The corner’s words had a like fault: a control that came back under a still mouse was not named until the mouse had left it and returned.
+
+**After:** The mouse’s place is compared with where it last was. The corner names a control as soon as the mouse stirs over it.
+
+**Seen:** The menu, tooltip and interface specs were run in Playwright’s WebKit. The two that failed for these reasons now pass. Safari itself was not tried.
+
+**Test:** `tests/unit/leads-menu.test.ts` and `tests/e2e/interface-tooltip.spec.ts` cover both, and fail on the old code.
+
 ## Ezra’s story is called by its name when it ends · 2026-12-28
 
 **Before:** Every story’s last notice begins with its title, as in “Through the roof complete”. Ezra’s said “Village story complete · A place among neighbors”, while the scroll beneath it congratulated the traveler on “An ordinary morning”.

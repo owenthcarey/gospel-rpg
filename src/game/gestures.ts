@@ -41,10 +41,25 @@ export class TapGesture {
   }
 }
 
+type MousePlace = Pick<PointerEvent, 'pointerType' | 'clientX' | 'clientY'> &
+  Partial<Pick<PointerEvent, 'movementX' | 'movementY'>>;
+/** Where the mouse last was, and whether the event that said so had moved it. */
+let mouse: { event: MousePlace; moved: boolean } | undefined;
 /** Whether an open menu's light should follow the mouse again after an arrow key took it: only
- * for a mouse that has really moved, as a browser reports one at rest when a menu opens there. */
-export function leadsMenu(e: Pick<PointerEvent, 'pointerType' | 'movementX' | 'movementY'>) {
-  return e.pointerType === 'mouse' && (e.movementX !== 0 || e.movementY !== 0);
+ * for a mouse that has really moved, as a browser reports one at rest when a menu opens there.
+ * Its place is compared with the last, since Safari's engine can report every move as none; the
+ * answer for one event is the same however many listeners ask. */
+export function leadsMenu(event: MousePlace): boolean {
+  if (event.pointerType !== 'mouse') return false;
+  if (mouse?.event !== event) {
+    const last = mouse?.event;
+    const moved =
+      !!event.movementX ||
+      !!event.movementY ||
+      (!!last && (last.clientX !== event.clientX || last.clientY !== event.clientY));
+    mouse = { event, moved };
+  }
+  return mouse.moved;
 }
 
 const STEPS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];

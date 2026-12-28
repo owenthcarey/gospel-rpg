@@ -2231,6 +2231,10 @@ export class Interface {
   private onPointed = (e: PointerEvent): void => {
     this.pointed.move(e);
     this.hoverAt = { x: e.clientX, y: e.clientY };
+    // A control that came back under a still mouse may never be announced as entered; the
+    // corner names it as soon as the mouse stirs there.
+    if (e.pointerType === 'mouse' && !this.interfaceHintKey && e.target instanceof Element)
+      if (!e.target.matches('canvas')) this.describeHover(e.target, true);
   };
   private onInterfaceHover = (e: PointerEvent): void => {
     this.hoverAt = { x: e.clientX, y: e.clientY };
