@@ -17,7 +17,7 @@ export const trailEvidence: Record<
   terrace: {
     title: 'Two pale stones',
     detail:
-      'Two pale stones stand side by side at the terrace turn. A branching mark on the nearer stone points back toward the western farm. The exposed path continues east up the ridge.',
+      'Two pale stones stand side by side at the terrace turn. A branching mark on the nearer stone points back toward the western farm. To the east lies only the open ridge.',
     observation:
       'The paired stones match Tamar’s recollection. Their branch mark leads toward the farm, away from the exposed ridge.',
   },

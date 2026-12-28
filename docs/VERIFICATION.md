@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neri’s sheltered bend is sheltered by its fig tree · 2026-12-28
+
+**Before:** On the shaded way to Nain, Neri’s third stop said that a low terrace wall sheltered the bend. No wall stands there. The entry for the two pale stones said that an exposed path continued east up the ridge, where there is only grass.
+
+**After:** It names the broad fig tree beside the bend. East of the stones lies only the open ridge.
+
+**Seen:** The stops at the olive shade, the sheltered bend, the terrace view and the upper bend were photographed in the running game. Every compass direction found in the objectives, journals and talks was read against the places’ coordinates, and none was wrong.
+
+**Test:** `tests/unit/road.test.ts` finds the fig tree by the bend, the olives by the olive shade, and the climb the terrace way describes.
+
 ## Examine says what the models show · 2026-12-28
 
 **Before:** Seven Examine lines described something other than what is drawn. The lanes’ passage ran “between the houses” where only low walls stand. A plastered house was called a stone house, hanging nets were “spread out”, a slatted crate had its lid “pegged down”, a board with loaves and dough held only crumbs, a wall with bare stone at its foot was “whitewashed”, and the rope wound about a post was only a coil.

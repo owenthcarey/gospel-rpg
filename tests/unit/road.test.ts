@@ -13,7 +13,7 @@ import {
 import { COMPANY_PATHS, companyMeeting } from '../../src/content/road/routes';
 import { nainBeats } from '../../src/content/road/scenes';
 import { nainVerses } from '../../src/content/road/scripture';
-import { roadJournal } from '../../src/content/road/journal';
+import { roadJournal, trailEvidence } from '../../src/content/road/journal';
 import { companyDoorway, roadJournalIds } from '../../src/game/road/progress';
 import { roadStart, roadAction, roadAt, completedRoof } from '../helpers/road';
 import { gateway, district } from '../helpers/campaign';
@@ -324,6 +324,28 @@ describe('Road save validation and terrain', () => {
 });
 
 describe('Company on the road', () => {
+  it('says of each meeting place what stands there', () => {
+    // The sheltered bend named a terrace wall; what shelters it is the broad fig tree.
+    const road = [...COMPANY_PATHS.shade, ...COMPANY_PATHS.terrace];
+    const at = (name: string) => road.find((p) => p.name === name)!;
+    const near = (p: { x: number; z: number }, asset: string) =>
+      roadLayouts['galilean-road'].decor.some((d) => d.asset === asset && distance(d, p) < 4.5);
+    const bend = at('The sheltered bend');
+    expect(bend.description).toMatch(/fig tree/);
+    expect(bend.description).not.toMatch(/wall/);
+    expect(near(bend, 'fig_tree')).toBe(true);
+    expect(near(at('Olive shade'), 'olive')).toBe(true);
+    // No path leaves the paired stones eastward, over the grass of the ridge.
+    expect(trailEvidence.terrace.detail).toMatch(/only the open ridge/);
+    expect(trailEvidence.terrace.detail).not.toMatch(/path/);
+    // The terrace way climbs, as its description says.
+    const heights = ['The open crossing', 'The terrace view', 'The upper bend'].map((name) =>
+      groundHeight('galilean-road', at(name)),
+    );
+    expect(heights[1]! - heights[0]!).toBeGreaterThan(0.3);
+    expect(heights[2]! - heights[1]!).toBeGreaterThan(0.3);
+  });
+
   it('names the place Neri waits as part of the sentence', () => {
     // The card once read “Neri is waiting in The roadside farm.”
     const save = readFileSync('tests/fixtures/saves/v7-companion-waiting.json', 'utf8');
