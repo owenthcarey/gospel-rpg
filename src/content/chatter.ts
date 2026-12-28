@@ -4,7 +4,11 @@ import type { GameState } from '../game/types';
  * is nearby. Gospel figures never receive invented ambient speech.
  */
 export const CHATTER: Readonly<Record<string, readonly string[]>> = {
-  miriam: ['Bread, warm from the oven!', 'Barley loaves this morning.', 'Mind the oven, it’s hot.'],
+  miriam: [
+    'Bread, warm from the oven!',
+    'Barley loaves this morning.',
+    'Mind your fingers, it’s hot.',
+  ],
   ezra: [
     'The olives are heavy this year.',
     'Sit a while, if your feet are tired.',

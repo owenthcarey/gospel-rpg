@@ -6,6 +6,9 @@ import { layBeach, paintGround } from '../../src/scene/presentation/ground';
 import { LAKE_BEACH, coastDistance } from '../../src/content/lake/coast';
 import { lakePlaces } from '../../src/content/lake/places';
 import { coastCell } from '../../src/ui/layout-map';
+import { lakeLayouts } from '../../src/content/lake/layouts';
+import { waterPosition } from '../../src/game/lake/navigation';
+import { modelVertices } from '../helpers/glb';
 
 const engine = new NullEngine(),
   scene = new Scene(engine);
@@ -83,5 +86,24 @@ describe('The lake’s shores have a beach', () => {
     expect(out).toBeGreaterThan(-LAKE_BEACH - 1);
     // The map's sand is as wide as the ground's.
     expect(coastCell('sheltered-cove', { x: place.x, z: place.z - 1 })).toBe('sand');
+  });
+
+  /** The cove's headland rose straight out of deep water: no shallows, foam or strand about it. */
+  it('stands the crossing’s rocks on land of their own, which no boat rows over', () => {
+    for (const asset of ['split_rock', 'cove_headland'] as const) {
+      const rock = lakeLayouts['galilee-water'].decor.find((d) => d.asset === asset)!;
+      expect(rock.rotation ?? 0).toBe(0);
+      const scale = rock.scale ?? 1;
+      const feet = modelVertices(asset).filter((v) => v.y * scale < 0.2);
+      expect(feet.length).toBeGreaterThan(8);
+      for (const v of feet) {
+        const at = { x: rock.x + v.x * scale, z: rock.z + v.z * scale };
+        expect(coastDistance('galilee-water', at), `${asset} ${at.x},${at.z}`).toBeLessThan(0.1);
+      }
+    }
+    for (let x = -18; x <= 18; x++)
+      for (let z = -21; z <= 21; z++)
+        if (waterPosition({ x, z }) && Math.abs(x) < 16)
+          expect(coastDistance('galilee-water', { x, z }), `${x},${z}`).toBeGreaterThan(0);
   });
 });

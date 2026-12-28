@@ -41,12 +41,13 @@ describe('The local maps of the lake', () => {
       expect(sand).toBeGreaterThan(5);
       expect(coastLayer(region, frameOf(region))).toContain('class="map-water"');
     }
-    // Afloat, both banks and the islet are land; the water between them is lake.
+    // Afloat, both banks, the islet and the headland are land; the water between them is lake.
     expect(coastCell('galilee-water', { x: 0, z: 0 })).toBe('water');
     expect(coastCell('galilee-water', { x: -5, z: 3 })).toBeUndefined();
     expect(coastCell('galilee-water', { x: -24.5, z: 0 })).toBeUndefined();
     expect(coastCell('galilee-water', { x: 24.5, z: 0 })).toBeUndefined();
-    expect(CROSSING_LAND).toHaveLength(3);
+    expect(coastCell('galilee-water', { x: 11, z: 7 })).toBe('sand');
+    expect(CROSSING_LAND).toHaveLength(4);
     // Other places have no lake.
     expect(coastDistance('roadside-farm', { x: 0, z: 0 })).toBeUndefined();
     expect(coastLayer('roadside-farm', frameOf('roadside-farm'))).toBe('');

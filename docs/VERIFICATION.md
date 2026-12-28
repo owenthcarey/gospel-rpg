@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The cove’s headland stands in shallows of its own · 2026-12-28
+
+**Before:** In the crossing, the split rock had an islet with sand, foam and shallows, and the headland that shelters the cove rose straight out of the deepest blue with nothing about it. Miriam called “Mind the oven, it’s hot” at a stall with no oven; hers is indoors, where its smoke rises from the roof.
+
+**After:** The headland stands on a strand of its own in the crossing’s coast, so the ground, the water’s foam and bands, and both maps draw it. Boats already kept clear of it. Miriam says to mind your fingers.
+
+**Seen:** The crossing at 1440×900 pulled back: both rocks ringed by sand, foam and shallows, and the headland’s strand on the radar.
+
+**Test:** `tests/unit/lake-beach.test.ts` holds both rocks’ feet to land and every cell a boat may enter to water; the headland fails it on the old coast.
+
 ## A three-legged stool with three legs · 2026-12-28
 
 **Before:** Examine calls the gathering house’s stool “A three-legged stool. It never wobbles”, and the model was a little planked table on four. The jug was described “with a chip out of the lip” that it has never had.
@@ -418,7 +428,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** Both models rendered in Blender beside the old stool. The other texts for scenery were read against their recipes and hold.
 
-**Test:** `tests/unit/furniture.test.ts` finds the stool’s three feet a third of a turn apart; on the old model it finds four.
+**Test:** `tests/unit/furniture.test.ts` finds the stool’s three feet a third of a turn apart and keeps the seat round; the old model’s square corners fail it.
 
 ## The lake’s landings and banks have beaches · 2026-12-28
 

@@ -894,7 +894,8 @@ export class World {
     });
     this.stage.attachWater(this.water);
     if (afloat) {
-      // Banks and the islet share the water shader's irregular coast, so foam meets real land.
+      // The banks, the islet and the headland's strand share the water shader's irregular
+      // coast, so foam meets real land.
       const coast = (p: Point) => coastDistance('galilee-water', p)!;
       for (const [x, z, width, depth] of [
         // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
@@ -902,6 +903,7 @@ export class World {
         [-55, 0, 74, 110],
         [55, 0, 74, 110],
         [-5, 3, 12, 11],
+        [10.7, 7, 10, 16],
       ] as const) {
         const bank = CreateGround(
           'crossing-bank',
