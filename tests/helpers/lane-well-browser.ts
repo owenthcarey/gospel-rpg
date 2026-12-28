@@ -631,7 +631,13 @@ async function wellFaces(
       placement,
       triangleCount: triangles.length,
       projectedLabel: (() => {
-        const at = project(new Vector3(placement.x, 1.9, placement.z));
+        // The name hangs over the middle of the model, winch and all, not over the map's point.
+        const boxes = meshes.map((mesh) => mesh.getBoundingInfo().boundingBox);
+        const low = boxes.map((b) => b.minimumWorld).reduce((x, y) => Vector3.Minimize(x, y));
+        const high = boxes.map((b) => b.maximumWorld).reduce((x, y) => Vector3.Maximize(x, y));
+        const at = project(
+          new Vector3((low.x + high.x) / 2, Math.min(1.9, high.y + 0.3), (low.z + high.z) / 2),
+        );
         return { x: Math.max(95, Math.min(width - 95, at.x)), y: at.y, z: at.z };
       })(),
       camera: {
