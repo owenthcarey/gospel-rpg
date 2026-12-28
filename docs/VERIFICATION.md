@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The walking letters answer once a menu is closed · 2026-12-28
+
+**Before:** A window opened from its tab gives the focus back to that tab when it closes. From there W, A, S and D did nothing, nor did Q, E and R, until the ground was clicked. They did answer from the camera’s buttons, the names and the gestures.
+
+**After:** The letters reach the world from every control on the frame. The arrow keys still belong to whichever control has the focus.
+
+**Seen:** In Chromium, W and S walked after the journal, satchel, map, emotes, music and settings were each opened from the tab and closed with Escape. Arrow keys still did not walk from there.
+
+**Test:** `tests/e2e/camera-keyboard.spec.ts` opens and closes all six. On the old code it fails after the first.
+
 ## Menus and the corner follow the mouse in Safari’s engine · 2026-12-28
 
 **Before:** After an arrow key, a menu’s light goes back to the mouse once the mouse has moved. The game took the browser’s own report of that movement, and Safari’s engine reported every move as none, so the light stayed with the keys. The corner’s words had a like fault: a control that came back under a still mouse was not named until the mouse had left it and returned.

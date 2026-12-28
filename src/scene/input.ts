@@ -2,7 +2,6 @@ import { TapGesture } from '../game/gestures';
 import { PointerEventTypes } from '@babylonjs/core/Events/pointerEvents';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../game/types';
-import { requiresWorldView } from '../game/commands';
 import { gameKey } from '../game/keys';
 export interface ScreenClick {
   x: number;
@@ -63,20 +62,9 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
       event.target instanceof HTMLElement
         ? event.target.closest<HTMLElement>('button,a,summary')
         : null;
-    const physicalHudControl =
-      control?.closest('#hud') &&
-      (requiresWorldView(control.dataset.action ?? '', control.dataset.value) ||
-        control.dataset.action === 'cancel-navigation');
-    // World controls retain accessible button focus. Letter shortcuts
-    // should still control the world there; arrows remain available to the control.
-    if (
-      control &&
-      ((!control.closest('.camera-controls,.minimap-wrap,.world-label') &&
-        !control.closest('.emote-panel') &&
-        !physicalHudControl) ||
-        key.startsWith('arrow'))
-    )
-      return;
+    // A focused control keeps the arrows, and nothing on the frame answers a letter: after a
+    // window is closed the player walks on, though its tab still holds the focus.
+    if (control && (key.startsWith('arrow') || !control.closest('#hud'))) return;
     event.preventDefault();
     if (movementKeys.has(key)) input.manualMove?.();
     keys.add(key);

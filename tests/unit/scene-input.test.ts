@@ -145,8 +145,6 @@ it('offers a tap to whatever living thing is under it before walking, and never 
 class ControlBoundary extends EventTarget {
   constructor(
     private interactive = false,
-    private world = false,
-    private label = false,
     private hud = false,
     readonly dataset: { action?: string; value?: string } = {},
   ) {
@@ -154,8 +152,6 @@ class ControlBoundary extends EventTarget {
   }
   closest(selector: string) {
     if (selector === 'button,a,summary') return this.interactive ? this : null;
-    if (selector === '.camera-controls,.minimap-wrap,.world-label')
-      return this.world || this.label ? this : null;
     if (selector === '#hud') return this.hud ? this : null;
     return null;
   }
@@ -215,38 +211,21 @@ function keyboardStudio(paused = false) {
   return { keys, manualMove, navigate, resetCamera, send, dispose };
 }
 
-it.each(['camera', 'label'] as const)(
-  'keeps world letter controls available on a focused %s button',
-  (scope) => {
-    const { keys, manualMove, navigate, resetCamera, send, dispose } = keyboardStudio();
-    const control = new ControlBoundary(true, scope === 'camera', scope === 'label');
-    try {
-      expect(send('w', control).defaultPrevented).toBe(true);
-      expect(keys).toEqual(new Set(['w']));
-      expect(manualMove).toHaveBeenCalledTimes(1);
-      send('w', control, { type: 'keyup' });
-      expect(keys.size).toBe(0);
-      send('q', control);
-      expect(keys).toEqual(new Set(['q']));
-      send('r', control);
-      expect(resetCamera).toHaveBeenCalledTimes(1);
-      send('e', control);
-      expect(navigate).toHaveBeenCalledExactlyOnceWith('simon');
-      expect(send('ArrowDown', control).defaultPrevented).toBe(false);
-      expect(keys.has('arrowdown')).toBe(false);
-      expect(send('Enter', control).defaultPrevented).toBe(false);
-      expect(send(' ', control).defaultPrevented).toBe(false);
-    } finally {
-      dispose();
-    }
-  },
-);
-
-it.each(['navigate', 'follow-story', 'route-resume', 'quick-action', 'cancel-navigation'])(
-  'keeps physical HUD letter controls available after %s without taking native button keys',
+it.each([
+  'rotate-left',
+  'navigate',
+  'follow-story',
+  'route-resume',
+  'quick-action',
+  'cancel-navigation',
+  // A closed window gives the focus back to its tab, and the player walks on from there.
+  'journal',
+  'objective-toggle',
+])(
+  'keeps the letter controls available on the frame’s %s button without taking its own keys',
   (action) => {
     const { keys, manualMove, navigate, resetCamera, send, dispose } = keyboardStudio();
-    const control = new ControlBoundary(true, false, false, true, { action });
+    const control = new ControlBoundary(true, true, { action });
     try {
       for (const key of ['w', 'a', 's', 'd', 'q', 'e', 'r'])
         expect(send(key, control).defaultPrevented).toBe(true);
@@ -257,6 +236,8 @@ it.each(['navigate', 'follow-story', 'route-resume', 'quick-action', 'cancel-nav
       for (const key of ['ArrowUp', 'Enter', ' '])
         expect(send(key, control).defaultPrevented).toBe(false);
       expect(keys.has('arrowup')).toBe(false);
+      send('w', control, { type: 'keyup' });
+      expect(keys.has('w')).toBe(false);
     } finally {
       dispose();
     }
@@ -268,13 +249,12 @@ it('leaves physical commands inside reading overlays and paused HUD controls wit
     const { keys, manualMove, navigate, resetCamera, send, dispose } = keyboardStudio(paused);
     try {
       const controls = [
-        new ControlBoundary(true, false, false, false, { action: 'navigate' }),
-        new ControlBoundary(true, false, false, false, { action: 'quick-action' }),
-        new ControlBoundary(true, false, false, true, { action: 'journal' }),
-        new ControlBoundary(true, false, false, true, { action: 'objective-toggle' }),
+        new ControlBoundary(true, false, { action: 'navigate' }),
+        new ControlBoundary(true, false, { action: 'quick-action' }),
       ];
       if (paused)
-        controls.push(new ControlBoundary(true, false, false, true, { action: 'route-resume' }));
+        for (const action of ['journal', 'objective-toggle', 'route-resume'])
+          controls.push(new ControlBoundary(true, true, { action }));
       for (const control of controls)
         for (const key of ['w', 'q', 'r', 'e', 'ArrowUp'])
           expect(send(key, control).defaultPrevented).toBe(false);

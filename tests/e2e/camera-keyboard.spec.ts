@@ -105,6 +105,31 @@ test('world letter controls keep working from focused camera buttons without cla
   expect(saved.episode.stage).toBe('not-started');
 });
 
+test('the walking letters answer once a menu is closed, though its tab still holds the focus', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A keyboard beside a mouse');
+  await ready(page);
+  const player = page.locator('#minimap-player');
+  let key = 'w';
+  for (const menu of ['journal', 'inventory', 'map', 'emotes', 'music', 'settings']) {
+    const tab = page.locator(`.toolbar [data-action="${menu}"]`);
+    await tab.click();
+    await page.keyboard.press('Escape');
+    await expect(tab).toBeFocused();
+    const position = await player.getAttribute('transform');
+    await page.keyboard.down(key);
+    try {
+      await expect(player, `after ${menu}`).not.toHaveAttribute('transform', position!);
+    } finally {
+      await page.keyboard.up(key);
+    }
+    // To and fro, so that nothing in the way ends the walk.
+    key = key === 'w' ? 's' : 'w';
+  }
+});
+
 test('held Q takes over a conversation camera return and stays quiet behind the journal', async ({
   page,
 }) => {
