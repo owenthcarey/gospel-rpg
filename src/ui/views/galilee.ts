@@ -11,6 +11,7 @@ import {
   ports,
   SPRING_HINTS,
   channelName,
+  sectionName,
   traceWater,
 } from '../../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../../game/galilee/arrangement';
@@ -39,11 +40,6 @@ export function channelPlan(s: GameState): string {
   const p = s.galilee.spring,
     flow = traceWater(p.turns);
   const wet = new Set(p.tested ? flow.path : []);
-  // Each section is named as it is in the world and on its button: the bending channel is Bending.
-  const label = (id: ChannelId) => {
-    const name = channelName(id).replace(/^The | channel$/g, '');
-    return name[0]!.toUpperCase() + name.slice(1);
-  };
   // Laid out in even numbers, so its lines lie on whole pixels at one, one and a half and two.
   const tile = 52,
     trough = (d: string, water: boolean) =>
@@ -62,7 +58,7 @@ export function channelPlan(s: GameState): string {
         [x - tile / 2, y],
       ][d]!.join(' '),
     );
-    return `<g data-channel="${id}"><rect class="slab" x="${x - 25}" y="${y - 25}" width="50" height="50"/>${trough(`M${from}L${x} ${y}L${to}`, wet.has(id))}<text x="${x}" y="${y + 39}" text-anchor="middle">${label(id)}</text></g>`;
+    return `<g data-channel="${id}"><rect class="slab" x="${x - 25}" y="${y - 25}" width="50" height="50"/>${trough(`M${from}L${x} ${y}L${to}`, wet.has(id))}<text x="${x}" y="${y + 39}" text-anchor="middle">${sectionName(id)}</text></g>`;
   };
   const basin = (id: 'north' | 'south') => {
     const y = id === 'north' ? 30 : 178,
@@ -71,7 +67,7 @@ export function channelPlan(s: GameState): string {
   };
   return `<figure class="channel-plan"><svg viewBox="0 0 228 224" style="--plan-wide:228" role="img" aria-label="Channel plan. Source west of entry; the bending section east of entry; north and south branches each lead east to a basin."><text x="2" y="90">Source</text>${trough('M2 104H40', true)}${CHANNEL_IDS.map(cell).join('')}${basin('north')}${basin('south')}<text x="2" y="14">North ↑</text></svg><figcaption>Open ends must meet. Blue marks the water from your latest test.</figcaption></figure><ul class="channel-directions">${CHANNEL_IDS.map(
     (id) =>
-      `<li><span><strong>${label(id)}</strong>: ${ports(id, p.turns[id])
+      `<li><span><strong>${sectionName(id)}</strong>: ${ports(id, p.turns[id])
         .map((d) => DIRECTIONS[d])
         .join(
           ' / ',

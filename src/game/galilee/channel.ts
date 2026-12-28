@@ -19,6 +19,11 @@ export function channelPosition(id: ChannelId) {
 export function channelName(id: ChannelId): string {
   return `The ${id === 'turn' ? 'bending' : id} channel`;
 }
+/** Its short name, on the plan, on its button there and over the section itself. */
+export function sectionName(id: ChannelId): string {
+  const name = channelName(id).replace(/^The | channel$/g, '');
+  return name[0]!.toUpperCase() + name.slice(1);
+}
 export function ports(id: ChannelId, rotation: Direction): Direction[] {
   return (CHANNEL_CELLS[id].shape === 'straight' ? [0, 2] : [0, 1]).map(
     (d) => ((d + rotation) % 4) as Direction,

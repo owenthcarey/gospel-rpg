@@ -1,7 +1,7 @@
 import type { Interactable } from '../region';
 import type { GameState } from '../../game/types';
 import { CHANNEL_IDS, REST_SITES } from '../../game/galilee/types';
-import { channelName, channelPosition } from '../../game/galilee/channel';
+import { channelName, channelPosition, sectionName } from '../../game/galilee/channel';
 import { REST_LAYOUTS, suppliesOnRack } from '../../game/galilee/arrangement';
 import { listed, sentenceStart } from '../../game/sentence';
 
@@ -12,6 +12,7 @@ export const galileePlaces = {
     {
       id: 'spring-source',
       name: 'The spring channel',
+      label: 'Spring',
       role: 'A spring for travelers · Inspect and test',
       kind: 'object',
       x: 2,
@@ -20,6 +21,7 @@ export const galileePlaces = {
     {
       id: 'spring-basins',
       name: 'The receiving basins',
+      label: 'Basins',
       role: 'Notice where the water can go',
       kind: 'object',
       x: 9,
@@ -36,6 +38,7 @@ export const galileePlaces = {
     ...CHANNEL_IDS.map((id) => ({
       id: 'channel-' + id,
       name: channelName(id),
+      label: sectionName(id),
       role: 'Turn a section · Follow its open ends',
       kind: 'object' as const,
       ...channelPosition(id),

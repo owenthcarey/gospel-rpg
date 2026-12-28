@@ -321,6 +321,47 @@ test('a thing on a shelf by the wall carries its name over itself', async ({ pag
   }
 });
 
+/**
+ * The spring's works stand two metres apart, and their whole names pushed one another about:
+ * "Bending channel" lay on the south section and "South channel" on the bending one.
+ */
+test('each section of the spring’s channel is named over itself', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  const saved = JSON.parse(readFileSync('tests/fixtures/saves/v8-channel-prepared.json', 'utf8'));
+  const state = parseSave(saved).state;
+  const position = { x: 2, z: -9.5 };
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, {
+    ...state,
+    position,
+    road: { ...state.road, visited: { ...state.road.visited, 'galilean-road': position } },
+  });
+  await dismiss(page);
+  await settled(page);
+  const hint = page.locator('.world-action-hint:not([hidden])');
+  for (const [id, short, whole] of [
+    ['channel-entry', 'Entry', 'Entry channel'],
+    ['channel-turn', 'Bending', 'Bending channel'],
+    ['channel-north', 'North', 'North channel'],
+    ['channel-south', 'South', 'South channel'],
+  ] as const) {
+    const label = page.locator(`.world-label[data-value="${id}"]`);
+    await expect(label.locator('.label-name')).toHaveText(short);
+    // Its button still says the whole of it.
+    await expect(label).toHaveAttribute('aria-label', new RegExp(`${whole}$`));
+    await expect(label).toBeVisible();
+    await expect(async () => {
+      const box = (await label.boundingBox())!;
+      for (const under of [6, 12, 18, 24]) {
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height + under);
+        await page.waitForTimeout(150);
+        if ((await hint.count()) && (await hint.innerText()).includes(whole)) return;
+      }
+      throw new Error(`${whole} is not under its name`);
+    }).toPass({ timeout: 20000 });
+  }
+});
+
 /** "Room on the road" is where Leah stands, and its name was written across her. */
 test('a place is named beside the neighbor who stands there', async ({ page, isMobile }) => {
   test.skip(isMobile, 'A phone keeps its names where they stand');

@@ -83,7 +83,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'tool-shelf': 'The handle of a handcart, leaning against the wall.',
   'oven-note': 'A clay oven, its fire kept low and steady for the day’s bread.',
   tamar: 'A traveler who once rested somewhere along this road.',
-  'lake-view': 'Far off, the lake shines between the hills.',
+  'lake-view': 'The lake lies below the road, blue to the hills beyond.',
   'farm-landmark':
     'A field shelter beside an old olive split down the middle, and two pale stones.',
   neri: 'A traveler bound for Nain, glad of company on the road.',

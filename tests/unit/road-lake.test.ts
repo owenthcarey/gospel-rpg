@@ -4,6 +4,8 @@ import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts
 import { backdropHeight, roadLakeRise } from '../../src/scene/presentation/ground';
 import { regionRim } from '../../src/scene/environment/horizon';
 import { ROAD_LAKE, boxDistance, smoothUnion } from '../../src/content/lake/coast';
+import { roadPlaces } from '../../src/content/road/places';
+import { galileePlaces } from '../../src/content/galilee/places';
 
 /**
  * East of the Galilean road the ground falls to the lake. The lake was a flat pale plane, its
@@ -81,5 +83,16 @@ describe('The lake below the Galilean road', () => {
     expect(world).toContain("name: 'distant-galilee'");
     expect(world).toContain('land: ROAD_LAKE.land');
     expect(world).not.toContain('distant-lake-blue');
+  });
+
+  /** The view of it was named in the middle of the spring's channels, as far off and glimmering. */
+  it('is looked out on from the edge of the slope, clear of the spring’s works', () => {
+    const view = roadPlaces['galilean-road'].find((p) => p.id === 'lake-view')!;
+    for (const place of galileePlaces['galilean-road'])
+      expect(Math.hypot(place.x - view.x, place.z - view.z), place.id).toBeGreaterThan(3);
+    const [here, below] = [0, 6].map((on) =>
+      groundHeight('galilean-road', { x: view.x + on, z: view.z }),
+    );
+    expect(here! - below!).toBeGreaterThan(0.5);
   });
 });

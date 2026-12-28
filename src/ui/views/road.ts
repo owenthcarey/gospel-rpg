@@ -97,7 +97,7 @@ function roadProse(id: string, s: GameState): string {
   if (id === 'farm-landmark')
     return `The shelter stands on dry ground. An olive trunk divides into two branches beside it. Two pale stones mark the approach.${t.stage === 'not-started' ? '' : ' These are the details Tamar remembers.'}`;
   if (id === 'lake-view')
-    return 'The low land opens behind the road. A distant blue glimmer recalls the lake, and Capernaum somewhere along its shore.';
+    return 'The land falls away from the road here, down to the lake. The water lies blue as far as the hills beyond it, and Capernaum is somewhere back along its shore.';
   if (id === 'adina')
     return ['aftermath', 'complete'].includes(s.road.chapter.stage)
       ? 'Adina makes room for you beside the well. “You may stay a while. There is no need to have words ready.” She asks nothing of what you saw at the gate, and says nothing of it herself.'

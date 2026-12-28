@@ -325,7 +325,7 @@ function nameLabel(button: HTMLElement, p: Interactable): void {
   // terrace marker; a name that is its own action is written whole.
   button.querySelector('.label-name')!.textContent = namesAction(p.name)
     ? p.name
-    : menuName(p.name);
+    : (p.label ?? menuName(p.name));
 }
 export class Interface {
   panel: Panel = null;

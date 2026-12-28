@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Each of the spring’s sections is named over itself · 2026-12-28
+
+**Before:** The spring’s four sections stand two metres apart and their names are wider than that, so they pushed one another about: “Bending channel” lay on the south section, “South channel” on the bending one and “Entry channel” on the north one. “Distant lake” was named in the middle of the works, and its text told of a far blue glimmer where the lake lies wide just below the road.
+
+**After:** Over the world the works carry the short names their plan gives them, Spring, Entry, Bending, North, South and Basins; menus, the prompt and each name’s button keep the whole. The lake view stands at the edge of the slope, with a worn way to it from the basins, and says what is seen there. A name keeping off a neighbor’s figure may go a little further, so “Room on the road” is not written across Leah now that the supplies’ name hangs over their rack.
+
+**Seen:** At 1440×900 from three places by the spring, each name over its own section, and the farm with Leah’s figure clear.
+
+**Test:** `tests/e2e/labels.spec.ts` points just under each section’s name and reads that section’s own action, which fails on the old names. `tests/unit/road-lake.test.ts` keeps the view clear of the works.
+
 ## The cove’s headland stands in shallows of its own · 2026-12-28
 
 **Before:** In the crossing, the split rock had an islet with sand, foam and shallows, and the headland that shelters the cove rose straight out of the deepest blue with nothing about it. Miriam called “Mind the oven, it’s hot” at a stall with no oven; hers is indoors, where its smoke rises from the roof.

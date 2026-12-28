@@ -20,6 +20,11 @@ export interface Interactable extends Point {
   role: string;
   kind: 'person' | 'object' | 'place';
   asset?: string;
+  /**
+   * What is written over it, where the whole name would lie across its neighbors: the spring's
+   * works stand two metres apart. Its menus and its button say the whole name.
+   */
+  label?: string;
   /** The classic first option, such as Look-at, where Visit says too little. */
   verb?: string;
 }

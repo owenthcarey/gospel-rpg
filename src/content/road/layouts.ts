@@ -163,6 +163,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       [{ x: 0, z: -15 }, { x: 0, z: 14 }, 2.5],
       [{ x: 0, z: -7 }, { x: 9, z: -7 }, 1.5],
       [{ x: 4, z: -11 }, { x: 4, z: -7 }, 1.2],
+      // On past the basins to where the lake is looked out on.
+      [{ x: 9, z: -7 }, { x: 12, z: -9 }, 1.2],
       [{ x: -14, z: 0 }, { x: 0, z: 0 }, 2.1],
       [{ x: -11, z: 0 }, { x: -8, z: 3 }, 1.2],
       [{ x: -8, z: 3 }, { x: -5, z: 9 }, 1.2],

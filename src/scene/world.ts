@@ -242,7 +242,7 @@ function inStonework(region: string, p: Point): boolean {
 }
 
 /** How far from the spot a place is reached from its own thing can stand, in meters. */
-const LABEL_REACH = 2.2;
+const LABEL_REACH = 2.3;
 /** The middle of a named thing and the height of its top. */
 interface LabelSpot {
   x: number;

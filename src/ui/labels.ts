@@ -164,6 +164,7 @@ export function arrangeLabels(
     let placement: ScreenLabel = { ...label, visible: false };
     if (label.visible) {
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
+      const others = figures.filter(({ owner }) => owner !== label.id);
       const fit = (avoid: readonly LabelBox[]): boolean => {
         const blocked = [...occupied, ...avoid];
         const place = (y: number, below = false): boolean => {
@@ -186,12 +187,14 @@ export function arrangeLabels(
           return true;
         // Preserve the usual placements before fitting a measured gap between occupied edges.
         if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
+        // A name keeping off a neighbor's figure may go a little further, over their own name.
+        const reach = label.focused ? 84 : others.length && avoid.includes(others[0]!) ? 70 : 56;
         const edges = blocked
           .filter((r) => x - label.width / 2 < r.right + 5 && x + label.width / 2 > r.left - 5)
           .flatMap((r) => [r.bottom + label.height + 5, r.top - 5])
           // A new notice can cover the label just restored by Examine. Give only
           // its real focus owner one extra 28px step before hiding it loses focus.
-          .filter((y) => Math.abs(y - label.y) <= (label.focused ? 84 : 56));
+          .filter((y) => Math.abs(y - label.y) <= reach);
         for (const y of [...new Set(edges)].sort(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
@@ -226,7 +229,6 @@ export function arrangeLabels(
       const lines = giveWay.filter(({ owner }) => owner !== label.id),
         kept = label.focused ? [] : lines,
         preferred = [...body, ...(label.focused ? [...preferClear, ...lines] : preferClear)];
-      const others = figures.filter(({ owner }) => owner !== label.id);
       // Over the head of someone standing behind them, a person's name reads as that other's.
       // The air above such a figure is kept from it too, which leaves the ground at their feet.
       const clear = [...preferred, ...others],
