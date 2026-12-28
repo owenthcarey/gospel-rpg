@@ -424,11 +424,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** The spring’s four sections stand two metres apart and their names are wider than that, so they pushed one another about: “Bending channel” lay on the south section, “South channel” on the bending one and “Entry channel” on the north one. “Distant lake” was named in the middle of the works, and its text told of a far blue glimmer where the lake lies wide just below the road.
 
-**After:** Over the world the works carry the short names their plan gives them, Spring, Entry, Bending, North, South and Basins; menus, the prompt and each name’s button keep the whole. The lake view stands at the edge of the slope, with a worn way to it from the basins, and says what is seen there. A name keeping off a neighbor’s figure may go a little further, so “Room on the road” is not written across Leah now that the supplies’ name hangs over their rack.
+**After:** Over the world the works carry the short names their plan gives them, Spring, Entry, Bending, North, South and Basins; menus, the prompt and each name’s button keep the whole. The lake view stands at the edge of the slope, with a worn way to it from the basins, and says what is seen there. On a phone, where markers are drawn as large as a fingertip, a section with no room for its marker waits unmarked instead of being marked over the next one. A name keeping off a neighbor’s figure may go a little further, so “Room on the road” is not written across Leah now that the supplies’ name hangs over their rack.
 
 **Seen:** At 1440×900 from three places by the spring, each name over its own section, and the farm with Leah’s figure clear.
 
-**Test:** `tests/e2e/labels.spec.ts` points just under each section’s name and reads that section’s own action, which fails on the old names. `tests/unit/road-lake.test.ts` keeps the view clear of the works.
+**Test:** `tests/e2e/labels.spec.ts` points just under each section’s name and reads that section’s own action, which fails on the old names. `tests/unit/labels.test.ts` holds a close work’s name to its own place. `tests/unit/road-lake.test.ts` keeps the view clear of the works.
 
 ## The cove’s headland stands in shallows of its own · 2026-12-28
 

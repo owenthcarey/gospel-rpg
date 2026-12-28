@@ -310,6 +310,8 @@ export function slotProgress(state: GameState): string {
   return '';
 }
 
+/** Things set so close together that each has a short name to stand over itself alone. */
+const CLOSE_WORKS = new Set(allInteractables.filter((p) => p.label).map((p) => p.id));
 /** A world label's visible name and the words the E prompt and Choose Option menu use for it. */
 function nameLabel(button: HTMLElement, p: Interactable): void {
   button.dataset.name = p.name;
@@ -1374,6 +1376,7 @@ export class Interface {
           ...label,
           priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
           focused: s?.focused ?? false,
+          close: CLOSE_WORKS.has(label.id),
           held: this.steps.held(label.id, now),
         };
       }),

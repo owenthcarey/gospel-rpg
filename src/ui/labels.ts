@@ -9,6 +9,8 @@ export interface LabelCandidate extends ScreenLabel {
   priority: number;
   /** The actual focus owner may use one additional nearby placement step. */
   focused?: boolean;
+  /** One of several alike set close together: moved a whole line off, it would name another. */
+  close?: boolean;
   /** The step it has only just taken from its place, kept for a moment while it still fits. */
   held?: NameStep;
 }
@@ -186,9 +188,17 @@ export function arrangeLabels(
         )
           return true;
         // Preserve the usual placements before fitting a measured gap between occupied edges.
-        if ([0, -28, 28, -56, 56].some((offset) => place(label.y + offset))) return true;
+        const tight = !!label.close && !label.focused;
+        if ((tight ? [0] : [0, -28, 28, -56, 56]).some((offset) => place(label.y + offset)))
+          return true;
         // A name keeping off a neighbor's figure may go a little further, over their own name.
-        const reach = label.focused ? 84 : others.length && avoid.includes(others[0]!) ? 70 : 56;
+        const reach = label.focused
+          ? 84
+          : tight
+            ? 20
+            : others.length && avoid.includes(others[0]!)
+              ? 70
+              : 56;
         const edges = blocked
           .filter((r) => x - label.width / 2 < r.right + 5 && x + label.width / 2 > r.left - 5)
           .flatMap((r) => [r.bottom + label.height + 5, r.top - 5])
@@ -201,7 +211,7 @@ export function arrangeLabels(
           if (place(y)) return true;
         // A name kept off the traveler, with no room over the head, stands under the feet,
         // pointing up at the spot where the traveler stands, rather than across the body.
-        for (const r of preferClear)
+        for (const r of tight ? [] : preferClear)
           if (
             avoid.includes(r) &&
             x - label.width / 2 < r.right + 5 &&

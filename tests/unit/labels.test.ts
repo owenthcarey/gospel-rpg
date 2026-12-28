@@ -42,6 +42,33 @@ it('keeps nearby labels readable without overlapping one another or the HUD', ()
   expect(input[0]!.y).toBe(260);
 });
 
+/** On a phone "Entry" was pushed up a line and its pin marked the north section of the channel. */
+it('lets one of several close works wait unnamed rather than be named over another', () => {
+  const touch = { width: 44, height: 44, close: true };
+  const works = [
+    { ...label('spring', 200, 400, 3), ...touch },
+    { ...label('entry', 235, 402), ...touch },
+    { ...label('north', 260, 330), ...touch },
+  ];
+  const [spring, entry, north] = arrangeLabels(works, [], 390, 844);
+  expect(spring).toMatchObject({ visible: true, y: 400 });
+  expect(north).toMatchObject({ visible: true, y: 330 });
+  expect(entry!.visible).toBe(false);
+  // Keyboard focus never loses its name, and a thing standing alone may still step aside.
+  expect(
+    arrangeLabels([works[0]!, { ...works[1]!, focused: true }], [], 390, 844)[1],
+  ).toMatchObject({ visible: true });
+  expect(arrangeLabels([works[0]!, { ...works[1]!, close: false }], [], 390, 844)[1]).toMatchObject(
+    { visible: true },
+  );
+  // A nudge short enough to leave it over its own piece is still taken.
+  const below = { ...label('south', 200, 455), ...touch };
+  expect(arrangeLabels([works[0]!, { ...below, y: 445 }], [], 390, 844)[1]).toMatchObject({
+    visible: true,
+    y: 449,
+  });
+});
+
 /**
  * A portrait phone's quest card once pushed Simon's name 56 px down from over his head, so its
  * arrow lay across his body. With no room over the head, the name stands under the feet.
