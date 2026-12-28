@@ -4,6 +4,10 @@ import { ShotDirector, turnsBack } from '../presentation/shots';
 import { backdropTerrain, paintGround, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
+import { ThreshingFloor } from '../environment/floor';
+import type { Decor } from '../../content/campaign/layouts';
+import { roadLayouts } from '../../content/road/layouts';
+import { pathDistance } from '../../content/terrain';
 import { environmentFor } from '../../content/environment';
 import { Scene } from '@babylonjs/core/scene';
 import type { Engine } from '@babylonjs/core/Engines/engine';
@@ -11,7 +15,7 @@ import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { GameState, Point, Settings } from '../../game/types';
-import { NAIN_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
+import { NAIN_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
 import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
@@ -33,8 +37,60 @@ const compositions: Record<NainSceneId, Composition> = {
   restored: { alpha: -1.15, beta: 0.9, radius: 15, target: [-0.5, 1, 0] },
   wonder: { alpha: -1.1, beta: 0.82, radius: 20, target: [0, 1, 0] },
 };
+/**
+ * This is the gate the traveler walks up to at Nain, so the town within its walls and the
+ * threshing floor without are that place's own, moved to where the scene's gate stands and
+ * laid on level ground.
+ */
+const TOWN = roadLayouts['nain-gate'];
+const GATE = 6;
+const NORTH = GATE - TOWN.decor.find((p) => p.asset === 'town_gate')!.z;
+/** The fig outside the gate would stand between the shots and the widow. */
+const TOWN_SCENERY: readonly Decor[] = TOWN.decor
+  .filter((p) => p.asset !== 'fig_tree')
+  .map((p) => ({ ...p, z: p.z + NORTH }));
+/** The town's own ways, but for the road up to the gate: here it is wide enough for two crowds. */
+const TOWN_WAYS: [Point, Point, number][] = [
+  [{ x: 0, z: -20 }, { x: 0, z: GATE }, 4.2],
+  ...TOWN.paths.map(([a, b, width]): [Point, Point, number] => [
+    { x: a.x, z: Math.max(a.z + NORTH, GATE) },
+    { x: b.x, z: b.z + NORTH },
+    width,
+  ]),
+];
+/**
+ * Luke 7:12: "Many people of the city were with her." Beyond those about the bier, more follow
+ * her out through the gate and stand on her side of the road.
+ */
+const MOURNERS: readonly (readonly [number, number])[] = [
+  [-0.6, 5.9],
+  [-4.1, 3.5],
+  [0.6, 6.9],
+  [-5.2, 2.7],
+  [-0.5, 8.1],
+  [-5.4, 4.2],
+  [0.7, 9.2],
+];
+/**
+ * Luke 7:11: "Many of his disciples, along with a great multitude, went with him." They come up
+ * the road behind the rest, and gather at its west side once he has stopped at the bier.
+ */
+const MULTITUDE: readonly {
+  road: readonly [number, number];
+  by: readonly [number, number];
+}[] = [
+  { road: [-0.6, -8.4], by: [-3.7, -3.3] },
+  { road: [0.8, -8.7], by: [-4.8, -2.3] },
+  { road: [-1.7, -9.4], by: [-5, -4] },
+  { road: [1.9, -9.6], by: [-6.1, -3] },
+  { road: [0.1, -10], by: [-6, -1.3] },
+  { road: [-0.9, -11.1], by: [-7.2, -2] },
+  { road: [1.1, -11.2], by: [-3.9, -5] },
+];
 /** Seconds the cast takes to walk from one tableau's places to the next. */
 const WALK = 3;
+/** Seconds after which a tableau has played out. */
+const SETTLED = 6;
 /** Metres one walk cycle covers, as the traveler's own stride does. */
 const STRIDE = BENCH_WALK_SPEED * (24 / 30);
 /** Each checkpoint owns a complete tableau. Motion illustrates text and never awards progress. */
@@ -46,6 +102,8 @@ export class NainRegion implements RegionView {
   private frame!: Model;
   private state: GameState;
   private time = 0;
+  /** Seconds the cast has stood here, unlike `time` never held still at the tableau's end. */
+  private breathing = 0;
   private readingBounds?: ScreenRect;
   private last = 0;
   private cadence = new PausedCadence();
@@ -63,6 +121,7 @@ export class NainRegion implements RegionView {
   private phase?: string;
   private phaseStart = 0;
   private cover?: GroundCover;
+  private floors: ThreshingFloor[] = [];
   private coverQuality?: 'high' | 'low';
   constructor(
     private engine: Engine,
@@ -99,12 +158,9 @@ export class NainRegion implements RegionView {
     paintGround(floor, 'dry');
     floor.receiveShadows = true;
     floor.isPickable = false;
-    wornPaths(this.scene, 'gate-road', [
-      [{ x: 0, z: -20 }, { x: 0, z: 6 }, 4.2],
-      [{ x: 0, z: 6 }, { x: 0.8, z: 22 }, 3],
-    ]);
+    wornPaths(this.scene, 'gate-road', TOWN_WAYS);
     backdropTerrain(this.scene, {
-      reserve: { minX: -20, maxX: 20, minZ: -20, maxZ: 22 },
+      reserve: { minX: -30, maxX: 30, minZ: -20, maxZ: 28 },
       size: 200,
       style: 'dry',
     });
@@ -113,32 +169,20 @@ export class NainRegion implements RegionView {
     await this.library.load(NAIN_ASSETS, (n, total) =>
       progress(`Preparing At the gate · ${n} of ${total}`),
     );
-    this.library.instantiate('town_gate', 'nain-gate').root.position.set(0, 0, 6);
-    // The town wall runs from the gate to its corners and back along both flanks, so no view of
-    // the gate shows it stopping in the open grass.
-    for (const x of [-18, -15, -12, -9, -6, 6, 9, 12, 15, 18])
-      this.library.instantiate('low_wall', 'town-wall').root.position.set(x, 0, 6);
-    for (const x of [-19.5, 19.5])
-      for (const z of [7.5, 10.5, 13.5, 16.5, 19.5]) {
-        const flank = this.library.instantiate('low_wall', 'town-wall').root;
-        flank.position.set(x, 0, z);
-        flank.rotation.y = Math.PI / 2;
-      }
-    for (const [x, z] of [
-      [-7, 11],
-      [7, 12],
-      [-4, 17],
-      [5, 18],
-    ]) {
-      const house = this.library.instantiate('house', 'town-house');
-      house.root.position.set(x!, 0, z!);
-      house.root.rotation.y = Math.PI;
+    const town = new Map<AssetId, Model[]>();
+    for (const p of TOWN_SCENERY) {
+      const model = this.library.instantiate(p.asset, 'nain-town:' + p.asset);
+      model.root.position.set(p.x, 0, p.z);
+      model.root.rotation.y = p.rotation ?? 0;
+      model.root.scaling.setAll(p.scale ?? 1);
+      model.root.scaling.x *= p.scaleX ?? 1;
+      town.set(p.asset, [...(town.get(p.asset) ?? []), model]);
     }
-    for (const [x, z] of [
-      [-9, -3],
-      [10, 3],
-    ])
-      this.library.instantiate('olive', 'gate-olive').root.position.set(x!, 0, z!);
+    for (const [asset, models] of town) this.library.batch(asset, models);
+    for (const floor of TOWN.floors ?? [])
+      this.floors.push(new ThreshingFloor(this.library, { ...floor, z: floor.z + NORTH }, () => 0));
+    for (const smoke of TOWN.smoke ?? [])
+      this.stage.atmosphere.addSmoke(new Vector3(smoke.x, smoke.y, smoke.z + NORTH), smoke.scale);
     this.frame = this.library.instantiate('procession_frame', 'procession-frame');
     this.stage.contact.add(this.frame.root, 0.75, 1.8);
     const make = (id: string, asset: ActorAsset) => {
@@ -150,12 +194,20 @@ export class NainRegion implements RegionView {
     make('son', 'young_man');
     for (let i = 0; i < 4; i++) make('bearer-' + i, 'bearer');
     for (let i = 0; i < 10; i++) make('neighbor-' + i, i % 3 ? 'villager' : 'hannah');
+    for (const i of MOURNERS.keys())
+      make('city-neighbor-' + i, i % 3 === 1 ? 'hannah' : 'villager');
+    for (const i of MULTITUDE.keys())
+      make('road-neighbor-' + i, i % 3 === 1 ? 'hannah' : 'villager');
     this.cover = new GroundCover(this.library, {
       radius: 20,
       seed: 13,
       height: () => 0,
-      pathDistance: (p) => Math.abs(p.x) - 2.2,
-      allowed: (p) => p.z < 4.8 || Math.abs(p.x) > 13.5,
+      pathDistance: (p) => pathDistance(p, TOWN_WAYS),
+      allowed: (p) =>
+        p.z < 4.8 &&
+        !this.floors.some(
+          ({ floor }) => Math.hypot(p.x - floor.x, p.z - floor.z) < floor.radius + 0.6,
+        ),
     });
     this.compose();
     await this.scene.whenReadyAsync();
@@ -247,6 +299,7 @@ export class NainRegion implements RegionView {
     // Carried to its new place at the bearers' height, and set down only as they arrive.
     if (this.walk('frame', this.frame.root.position, walked))
       this.frame.root.position.y = Math.max(lowered, this.departures.get('frame')!.y);
+    let breath = 0;
     for (const [name, actor] of this.actors) {
       let clip: ActorClip = 'Idle';
       actor.root.setEnabled(true);
@@ -309,6 +362,15 @@ export class NainRegion implements RegionView {
         );
         this.face(actor, { x: restored ? 3.4 : 0, z: actor.root.position.z });
         clip = restored ? 'Idle' : 'FrameCarry';
+      } else if (name.startsWith('city-neighbor-') || name.startsWith('road-neighbor-')) {
+        const i = Number(name.split('-').at(-1));
+        const [x, z] = name.startsWith('city-neighbor-')
+          ? MOURNERS[i]!
+          : MULTITUDE[i]![approaching ? 'road' : 'by'];
+        actor.root.setEnabled(!this.low || i % 2 === 0);
+        actor.root.position.set(x, 0, z);
+        this.face(actor, approaching && z < 0 ? { x: 0, z: 0 } : { x: -0.8, z: 0 });
+        clip = id === 'wonder' && i % 2 === 0 ? 'Gesture' : 'Idle';
       } else {
         const i = Number(name.split('-')[1]),
           town = i < 5;
@@ -340,13 +402,14 @@ export class NainRegion implements RegionView {
           continue;
         }
       }
-      // Idle gestures are sampled from the same bounded clock, including paused/reloaded tableaux.
-      actor.sampleAt(
-        clip,
-        this.reduced || clip === 'FrameCarry' || clip === 'TouchFrame' || clip === 'Recline'
-          ? 0
-          : (this.time % 2) / 2,
-      );
+      // A gesture runs its course within the tableau; those standing go on breathing after it
+      // for as long as it is read, each at a moment of their own.
+      if (clip === 'Gesture' && this.time >= SETTLED) clip = 'Idle';
+      const held = ['FrameCarry', 'TouchFrame', 'Recline'].includes(clip);
+      const phase = clip === 'Idle' ? breath++ * 0.7 : 0;
+      const clock = clip === 'Idle' ? this.breathing + phase : this.time;
+      const length = clip === 'Idle' ? actor.clipDuration('Idle') : 2;
+      actor.sampleAt(clip, this.reduced || held ? 0 : (clock % length) / length);
     }
     this.scene.metadata = {
       ...this.scene.metadata,
@@ -369,7 +432,10 @@ export class NainRegion implements RegionView {
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0;
     this.last = now;
     this.cadence.rendered(now);
-    if (!this.paused && !this.reduced) this.time = Math.min(6, this.time + dt);
+    if (!this.paused && !this.reduced) {
+      this.time = Math.min(SETTLED, this.time + dt);
+      this.breathing += dt;
+    }
     this.compose();
     this.engine.getRenderingCanvas()!.dataset.nainTime =
       this.state.road.chapter.checkpoint + ':' + this.time.toFixed(2);
@@ -408,6 +474,7 @@ export class NainRegion implements RegionView {
   }
   dispose(): void {
     this.cover?.dispose();
+    for (const floor of this.floors) floor.dispose();
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();

@@ -1,3 +1,4 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
@@ -184,25 +185,33 @@ describe('Nain imported-geometry staging', () => {
       ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
     region = new NainRegion(engine, roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter'));
     await region.load(() => {});
-    const walls = region.scene.transformNodes
-      .filter((node) => node.name === 'town-wall')
-      .map(({ position }) => position);
+    // The wall is one merged mesh: read where its stones stand.
+    const wall = region.scene.getMeshByName('scenery-batch:low_wall')!;
+    const at = wall.getVerticesData(VertexBuffer.PositionKind)!;
+    const stones = Array.from({ length: at.length / 3 }, (_, i) => ({
+      x: at[i * 3]!,
+      z: at[i * 3 + 2]!,
+    }));
+    /** The widest gap between stones along one run of the wall, from one end to the other. */
+    const gap = (along: number[], from: number, to: number) =>
+      [from, ...along.filter((v) => v > from && v < to), to]
+        .sort((a, b) => a - b)
+        .reduce((widest, v, i, all) => Math.max(widest, i ? v - all[i - 1]! : 0), 0);
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
+    const corner = Math.max(...stones.map((p) => p.x)),
+      back = Math.max(...stones.map((p) => p.z));
     for (const side of [-1, 1]) {
-      const front = walls
-        .filter((p) => Math.abs(p.z - 6) < 0.01 && Math.sign(p.x) === side)
-        .map((p) => Math.abs(p.x))
-        .sort((a, b) => a - b);
-      // Lengths of three metres, end to end from the gate's tower to the corner.
-      expect(front.map((x, i) => x - i * 3)).toEqual(front.map(() => 6));
-      const corner = front.at(-1)! + 1.5;
-      const flank = walls
-        .filter((p) => Math.abs(p.x - side * corner) < 0.01)
-        .map((p) => p.z)
-        .sort((a, b) => a - b);
-      expect(flank.length).toBeGreaterThan(3);
-      expect(flank.map((z, i) => z - i * 3)).toEqual(flank.map(() => 7.5));
-      // Past the farthest house behind the gate.
-      expect(flank.at(-1)! + 1.5).toBeGreaterThanOrEqual(20);
+      const own = stones.filter((p) => Math.sign(p.x) === side);
+      // End to end from the gate's tower to the corner, and back along the flank.
+      const front = own.filter((p) => near(p.z, 6)).map((p) => Math.abs(p.x));
+      expect(gap(front, 4.6, corner)).toBeLessThan(1);
+      const flank = own.filter((p) => near(Math.abs(p.x), corner)).map((p) => p.z);
+      expect(gap(flank, 6, back)).toBeLessThan(1);
+      // Behind the far houses it closes, corner to corner.
+      const rear = own.filter((p) => near(p.z, back)).map((p) => Math.abs(p.x));
+      expect(gap(rear, 0, corner)).toBeLessThan(1);
     }
+    // Past the farthest house behind the gate.
+    expect(back).toBeGreaterThan(23 + 2.5);
   });
 });
