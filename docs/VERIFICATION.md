@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Ezra’s story is called by its name when it ends · 2026-12-28
+
+**Before:** Every story’s last notice begins with its title, as in “Through the roof complete”. Ezra’s said “Village story complete · A place among neighbors”, while the scroll beneath it congratulated the traveler on “An ordinary morning”.
+
+**After:** It says “An ordinary morning complete · Your memory is in the journal.”
+
+**Seen:** The two were read together in photographs of the finished story at six window sizes.
+
+**Test:** `tests/unit/notice-stops.test.ts` checks the title in every such notice against the journal’s stories, and fails on the old words.
+
 ## What is gained at a piece of work is seen to rise · 2026-12-28
 
 **Before:** On the desktop frame “+1 Item” and “+1 Memory” rise beside the orbs. A work panel covers that place while it is open, and most gains are made at a piece of work, so those rose behind the panel, unseen.

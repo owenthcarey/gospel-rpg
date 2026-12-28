@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { chapters } from '../../src/content/campaign/chapters';
 import { noticeFor } from '../../src/content/notices';
 import { transition } from '../../src/game/quest';
 import { newGame, type GameEvent } from '../../src/game/types';
@@ -37,4 +39,29 @@ it('lets each Gospel account open with its title card alone', () => {
     { type: 'lake-action', id: 'enter' },
   ];
   for (const event of opening) expect(noticeFor(event, s, s), event.type).toBeUndefined();
+});
+
+it('names the story a completion notice speaks of, as the congratulations scroll does', () => {
+  // Ezra's said “Village story complete” over a scroll that called it “An ordinary morning”.
+  const files = [
+    'notices',
+    'campaign/actions',
+    'galilee/actions',
+    'harbor/actions',
+    'life/actions',
+  ];
+  const titles = new Set([
+    // The first errand comes before the stories the journal lists.
+    'A place by the water',
+    ...Object.values(chapters).map((chapter) => chapter.title),
+  ]);
+  const named = files.flatMap((file) =>
+    [
+      ...readFileSync(`src/content/${file}.ts`, 'utf8').matchAll(
+        /['`]“?([A-Z][^'`]*?)”? complete ·/g,
+      ),
+    ].map((match) => match[1]!),
+  );
+  expect(named.length).toBeGreaterThan(12);
+  for (const title of named) expect(titles).toContain(title);
 });

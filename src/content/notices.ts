@@ -164,7 +164,7 @@ export function noticeFor(
     case 'accept-village-story':
       return 'Village story begun · An ordinary morning. Find your next stop in the journal.';
     case 'finish-village-story':
-      return 'Village story complete · A place among neighbors. A new memory is in your journal.';
+      return 'An ordinary morning complete · Your memory is in the journal.';
   }
   return undefined;
 }

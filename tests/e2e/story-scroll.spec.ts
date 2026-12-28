@@ -196,7 +196,7 @@ for (const [width, height] of [
     await expect(page.locator('.story-scroll')).toHaveCount(0, { timeout: 10_000 });
     await expect(page.locator('#toast')).not.toHaveClass(/behind-scroll/);
     await page.getByRole('button', { name: 'Recent game messages', exact: true }).click();
-    await expect(page.locator('.message-list')).toContainText('Village story complete');
+    await expect(page.locator('.message-list')).toContainText('An ordinary morning complete');
   });
 
 /** The scroll hides a notice of its own news, never a warning. */

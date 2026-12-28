@@ -300,7 +300,7 @@ test('Ezra remembers earlier discoveries and the village story survives a reload
   await choice(page, 'The quiet beneath the olives');
   await choice(page, 'Sit with Ezra');
   await choice(page, 'Remember this morning');
-  await expect(page.locator('#toast')).toContainText('Village story complete');
+  await expect(page.locator('#toast')).toContainText('An ordinary morning complete');
   await expect(page.locator('#quest-card')).toContainText('0 / 5');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Stories', exact: true }).click();
