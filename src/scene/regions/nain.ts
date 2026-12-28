@@ -89,7 +89,7 @@ export class NainRegion implements RegionView {
       horizon: { center: { x: 0, z: 6 }, radius: 60, seed: 31 },
       shadowCenter: new Vector3(0, 0, 2),
     });
-    this.library = new AssetLibrary(this.scene, this.stage.shadow);
+    this.library = new AssetLibrary(this.scene, this.stage.shadow, this.stage.contact);
     const floor = CreateGround(
       'nain-earth',
       { width: 70, height: 70, subdivisions: 70 },
@@ -140,6 +140,7 @@ export class NainRegion implements RegionView {
     ])
       this.library.instantiate('olive', 'gate-olive').root.position.set(x!, 0, z!);
     this.frame = this.library.instantiate('procession_frame', 'procession-frame');
+    this.stage.contact.add(this.frame.root, 0.75, 1.8);
     const make = (id: string, asset: ActorAsset) => {
       const actor = new Actor(this.library.instantiate(asset, id));
       this.actors.set(id, actor);
@@ -280,6 +281,7 @@ export class NainRegion implements RegionView {
         this.face(actor, { x: restored ? -2.3 : -1.35, z: restored ? -0.35 : -0.25 });
       } else if (name === 'son') {
         actor.root.rotation.y = 0;
+        this.stage.contact.upright(actor.root, restored);
         if (restored) {
           actor.root.position.set(-2.3, 0, -0.35);
           this.face(actor, { x: -3.4, z: -0.1 });

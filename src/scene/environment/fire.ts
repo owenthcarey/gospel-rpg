@@ -220,3 +220,14 @@ export class Fire {
     }
   }
 }
+
+/** The flame on a clay lamp's stand, whose foot is at height `y`. */
+export function lampFire(scene: Scene, lamp: Turned, y: number): Fire {
+  return new Fire(scene, lampWick(lamp), y + 1.03, {
+    size: 0.22,
+    reach: 1.45,
+    floor: y,
+    facing: lamp.rotation ?? 0,
+    thrown: 0.9,
+  });
+}

@@ -259,6 +259,16 @@ export const ROOF_ASSETS: readonly AssetId[] = [
   'mat_flat',
   'mat_rolled',
   'bench',
+  // The gathering house's own furnishings, and the lanes round it.
+  'stone_threshold',
+  'shelf',
+  'jug',
+  'basket_empty',
+  'amphora',
+  'lampstand',
+  'house',
+  'house_large',
+  'olive',
   ...GROUND_COVER,
 ];
 export const LAKE_ASSETS: readonly AssetId[] = [

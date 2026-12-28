@@ -60,7 +60,7 @@ import { CropField, inField } from './environment/field';
 import { ThreshingFloor } from './environment/floor';
 import { onFloor } from '../content/floors';
 import { Bees } from './environment/bees';
-import { Fire, lampWick, ovenMouth } from './environment/fire';
+import { Fire, lampFire, ovenMouth } from './environment/fire';
 import { environmentFor } from '../content/environment';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { cutaway, standCutaway, type Cutaway } from './presentation/cutaways';
@@ -644,15 +644,7 @@ export class World {
           );
         }
         if (p.asset === 'lampstand')
-          (this.fires ??= []).push(
-            new Fire(this.scene, lampWick(p), node.position.y + 1.03, {
-              size: 0.22,
-              reach: 1.45,
-              floor: node.position.y,
-              facing: p.rotation ?? 0,
-              thrown: 0.9,
-            }),
-          );
+          (this.fires ??= []).push(lampFire(this.scene, p, node.position.y));
         if (p.asset === 'beehive')
           (this.bees ??= []).push(new Bees(this.scene, p, node.position.y));
         if (p.asset === 'campfire') {

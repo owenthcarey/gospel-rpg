@@ -1,9 +1,13 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector, turnsBack } from '../presentation/shots';
-import { backdropTerrain, paintGround } from '../presentation/ground';
+import { backdropTerrain, flagstoneFloor, paintGround, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
+import { lampFire, type Fire } from '../environment/fire';
+import { dressVillage } from '../harbor';
+import { houseLayout, type Decor } from '../../content/campaign/layouts';
+import { pathDistance } from '../../content/terrain';
 import { environmentFor } from '../../content/environment';
 import { Scene } from '@babylonjs/core/scene';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
@@ -43,6 +47,33 @@ const DOORWAY_CROWD: readonly (readonly [number, number])[] = [
   [0.6, -7],
   [1.6, -6.9],
 ];
+/**
+ * Those down on the floor between the walls and the teacher. Four sit in the very middle, and
+ * by the time the roof is open over them they have drawn back to the sides, to the second
+ * place given, leaving the floor the mat comes down to.
+ */
+const FLOOR_CROWD: readonly {
+  at: readonly [number, number];
+  back?: readonly [number, number];
+}[] = [
+  { at: [-2.3, 1.7] },
+  { at: [2.4, 1.6] },
+  { at: [2.3, -0.3] },
+  { at: [-2.2, -0.2] },
+  { at: [-2.3, -2.7] },
+  { at: [2.4, -2.3] },
+  { at: [0.7, 0.2], back: [4.7, 0.6] },
+  { at: [0.8, -1.7], back: [4.8, -1.4] },
+  { at: [-0.7, -0.9], back: [-4.9, 0.4] },
+  { at: [-0.4, -2.9], back: [-3.6, -3.4] },
+  { at: [1.6, 4.4] },
+  { at: [-1.7, 4.4] },
+];
+/**
+ * How far one of them is let down into the floor. Sitting on the heels, the robe pools round the
+ * knees and hides the legs, and the paving hides what is under it.
+ */
+const SEATED = 0.5;
 /** Seconds the doorway crowd takes to step aside as the man rises. */
 const PARTING = 1.5;
 /**
@@ -65,6 +96,32 @@ const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
   [2.2, -4.2],
   [1.4, -7.2],
   [2.3, -6.8],
+];
+/** What stands about the gathering house of its own, its walls, roof and seats aside. */
+const HOUSE_STORES = houseLayout.decor.filter(
+  (p) => p.asset === 'lampstand' || p.asset === 'amphora',
+);
+/** The street before the door, the lane the four come up, and the ways round to the neighbors. */
+const HOUSE_LANES: [Point, Point, number][] = [
+  [{ x: 0, z: -6.4 }, { x: 0, z: -8.8 }, 2.6],
+  [{ x: -21, z: -8.9 }, { x: 21, z: -8.9 }, 3.4],
+  [{ x: -2, z: -8.9 }, { x: -2, z: -24 }, 2.6],
+  [{ x: -9.2, z: -8.9 }, { x: -9.2, z: 10.2 }, 1.8],
+  [{ x: 9.2, z: -8.9 }, { x: 9.2, z: 10.2 }, 1.8],
+  [{ x: -17, z: 10.2 }, { x: 17, z: 10.2 }, 2],
+];
+/**
+ * Capernaum stands close round the house, as it does round the one the traveler walks up to:
+ * homes behind it and down either side, all north of the street, where no shot looks through one.
+ */
+const NEIGHBOR_HOMES: readonly Decor[] = [
+  { asset: 'house', x: -8, z: 14, rotation: Math.PI },
+  { asset: 'house_large', x: 0.5, z: 14.6, rotation: Math.PI },
+  { asset: 'house', x: 9, z: 14, rotation: Math.PI },
+  { asset: 'house', x: -13.6, z: 3.6, rotation: Math.PI / 2 },
+  { asset: 'house_large', x: 14, z: 2.6, rotation: -Math.PI / 2 },
+  { asset: 'olive', x: -14, z: 13.6, scale: 1.3 },
+  { asset: 'olive', x: 14.6, z: 9, scale: 1.3 },
 ];
 const compositions: Record<RoofSceneId, RoofComposition> = {
   house: {
@@ -145,6 +202,7 @@ export class RoofRegion implements RegionView {
   private shots!: ShotDirector;
   private composed = false;
   private cover?: GroundCover;
+  private lamps: Fire[] = [];
   private coverQuality?: 'high' | 'low';
   constructor(
     private engine: Engine,
@@ -171,7 +229,7 @@ export class RoofRegion implements RegionView {
       horizon: { center: { x: 0, z: 0 }, radius: 48, seed: 17 },
       shadowCenter: new Vector3(0, 0, 0),
     });
-    this.library = new AssetLibrary(this.scene, this.stage.shadow);
+    this.library = new AssetLibrary(this.scene, this.stage.shadow, this.stage.contact);
     const lane = CreateGround(
       'house-surroundings',
       { width: 60, height: 60, subdivisions: 60 },
@@ -187,19 +245,20 @@ export class RoofRegion implements RegionView {
       size: 150,
       style: 'village',
     });
-    const floor = CreateGround(
-      'house-floor',
-      { width: 16, height: 20, subdivisions: 8 },
+    wornPaths(this.scene, 'lanes-by-the-house', HOUSE_LANES);
+    // Packed earth under the whole house, so no grass shows between its paving and its walls.
+    const bed = CreateGround('house-bed', { width: 12.2, height: 12.2 }, this.scene);
+    bed.material = this.stage.material('house-bed-earth', '#7d725d');
+    bed.receiveShadows = true;
+    bed.isPickable = false;
+    // The room the traveler came in by, and goes back to, has this floor of laid stones.
+    flagstoneFloor(
       this.scene,
+      'house-floor',
+      { min: -5.8, max: 5.8 },
+      () => true,
+      () => 0,
     );
-    const material = new StandardMaterial('earthen-floor', this.scene);
-    material.diffuseColor = Color3.White();
-    material.specularColor = Color3.Black();
-    floor.material = material;
-    // Quiet earth variation on this one flat floor, without an added paint mesh.
-    paintGround(floor, 'lane');
-    floor.receiveShadows = true;
-    floor.isPickable = false;
     const ropeMaterial = new StandardMaterial('lowering-cords', this.scene);
     ropeMaterial.diffuseColor = Color3.FromHexString('#927c4f');
     for (const x of [-0.5, 0.5])
@@ -243,6 +302,7 @@ export class RoofRegion implements RegionView {
     this.roof = this.library.instantiate('roof_opening', 'opened-roof');
     this.roof.root.position.y = 3.4;
     this.mat = this.library.instantiate('mat_flat', 'lowered-mat');
+    this.stage.contact.add(this.mat.root, 0.6, 2);
     this.rolled = this.library.instantiate('mat_rolled', 'carried-mat');
     const make = (id: string, asset: ActorAsset, x: number, z: number) => {
       const actor = new Actor(this.library.instantiate(asset, id));
@@ -269,12 +329,27 @@ export class RoofRegion implements RegionView {
     }
     for (let i = 0; i < DOORWAY_CROWD.length; i++)
       make('doorway-listener-' + i, 'villager', ...DOORWAY_CROWD[i]!);
+    // The room is furnished as it is when the traveler stands in it.
+    dressVillage(this.scene, this.library, 'gathering-house');
+    for (const p of [...HOUSE_STORES, ...NEIGHBOR_HOMES]) {
+      const model = this.library.instantiate(p.asset, 'house-scenery:' + p.asset);
+      model.root.position.set(p.x, 0, p.z);
+      model.root.rotation.y = p.rotation ?? 0;
+      model.root.scaling.setAll(p.scale ?? 1);
+      if (p.asset === 'lampstand') this.lamps.push(lampFire(this.scene, p, 0));
+    }
+    // Each begins the pose at a moment of their own, so the room does not nod as one.
+    for (const [i, { at }] of FLOOR_CROWD.entries())
+      make('floor-listener-' + i, 'villager', ...at).sample('Listen', i * 0.83);
     this.cover = new GroundCover(this.library, {
       radius: 17,
       seed: 17,
       height: () => 0,
       density: 0.7,
-      allowed: (p) => Math.abs(p.x) > 6.8 || Math.abs(p.z) > 6.8,
+      pathDistance: (p) => pathDistance(p, HOUSE_LANES),
+      allowed: (p) =>
+        (Math.abs(p.x) > 6.8 || Math.abs(p.z) > 6.8) &&
+        !NEIGHBOR_HOMES.some((home) => Math.hypot(p.x - home.x, p.z - home.z) < 3.2),
     });
     this.actors.get('patient')!.attach(this.rolled);
     this.update(this.state);
@@ -368,6 +443,7 @@ export class RoofRegion implements RegionView {
           before ? OUTSIDE.z - behind : leaving ? -out : 0,
         );
         actor.root.rotation.y = leaving ? Math.PI : 0;
+        this.stage.contact.upright(actor.root, rising || leaving);
         clip = leaving ? 'MatCarry' : rising && stoop >= 0 ? 'PickUp' : c.patient;
         // From the lowest point of his stoop the rolled mat rises in his hands, rather than
         // waiting at chest height while he reaches for the floor.
@@ -421,6 +497,15 @@ export class RoofRegion implements RegionView {
           clip = 'Walk';
         }
       }
+      if (name.startsWith('floor-listener-')) {
+        const i = Number(name.split('-').at(-1));
+        const { at, back = at } = FLOOR_CROWD[i]!;
+        const [x, z] = before ? at : back;
+        actor.root.setEnabled(!this.low || i % 2 === 0);
+        actor.root.position.set(x, -SEATED, z);
+        actor.face({ x: 0, z: 3 });
+        clip = id === 'amazement' && i % 3 === 0 ? 'Gesture' : 'Listen';
+      }
       if (name.startsWith('neighbor-')) {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
         clip = Number(name.at(-1)) < 2 ? 'BenchSit' : id === 'amazement' ? 'Gesture' : 'Idle';
@@ -450,6 +535,7 @@ export class RoofRegion implements RegionView {
     this.shots.tick(dt, { running: !this.paused, reduced: this.reduced });
     this.stage.setView(this.camera.target);
     this.stage.tick(dt, !this.paused);
+    for (const lamp of this.lamps) lamp.tick(this.time, this.reduced);
     this.scene.render();
   }
   getPosition(): Point {
@@ -482,6 +568,7 @@ export class RoofRegion implements RegionView {
   }
   dispose(): void {
     this.cover?.dispose();
+    for (const lamp of this.lamps) lamp.dispose();
     this.library.dispose();
     this.stage.dispose();
     this.scene.dispose();
