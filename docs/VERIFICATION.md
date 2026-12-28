@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake’s landings and banks have beaches · 2026-12-28
+
+**Before:** At the sheltered cove “Inward landing” is examined as “A narrow beach curving inward”, and both landings’ maps draw sand all round the land. On the ground, grass ran down to the foam with a smudge a metre wide between, there and along both banks of the crossing and the split rock’s islet, and the landing’s name hung over grass six metres from the water.
+
+**After:** A strand of sand 1.8 m wide follows the water at the reed landing, the cove, the crossing’s banks and the islet, cut to a clean edge as Capernaum’s is, and darkens as it goes under. Nothing grows on it. The maps draw the same width. “Inward landing” is on the beach beside the berth. Laying it showed a patch of ground in the middle of the landings, where two pieces of land meet, that counted as near the water; the landing’s land now runs on under what lies behind it.
+
+**Seen:** The cove, the reed landing and the crossing at 1440×900, drawn back as far as the view goes.
+
+**Test:** `tests/unit/lake-beach.test.ts` lays each region’s beach and checks that it covers the same ground, facing up, with sand along the whole of the water and none inland; that no point behind the landings counts as near the water; and that the inward landing is at the beach. The last two fail on the old code, and the function the first reads did not exist.
+
 ## What Hannah keeps is on shelves, and names hang over their things · 2026-12-28
 
 **Before:** Every account of the spare wooden brace has it on a shelf (“Hannah’s spare wooden brace stays on its shelf”, “The place on the shelf is empty”), and it lay on the flagstones in the middle of the bakehouse floor, with Ruth’s mending on its tray a few steps off, both where anyone crossing the room would tread. The names of things kept against the walls hung over the spot a visitor stands on, up to a stride and a half out in the room, so “Handcart handle” stood over the jug’s shelves. With the bread or the jug away, Examine called shelves still holding jars, bowls and cloth “an empty shelf”, and it had the handcart’s handle leaning against a shelf when it leans on the wall.

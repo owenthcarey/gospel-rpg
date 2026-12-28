@@ -970,7 +970,7 @@ describe('scene-owned presence', () => {
     const source = [...floor.getVerticesData('position')!];
     const indices = [...floor.getIndices()!];
     const count = scene.meshes.length;
-    paintGround(floor, 'dry', undefined, {
+    paintGround(floor, 'dry', {
       reserve: { minX: -24, maxX: 24, minZ: -24, maxZ: 24 },
     });
     // The paint is the floor's own: no layer is laid over it.

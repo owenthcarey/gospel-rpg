@@ -35,9 +35,12 @@ export function coastMargin(p: Point): number {
   );
 }
 
-/** The lake shores' land: the landing itself, and everything north of it. */
+/**
+ * The lake shores' land: the landing itself, and everything north of it. The landing's box runs
+ * well on under the land behind it, so that no point far from the water counts as near an edge.
+ */
 export const SHORE_LAND: readonly LandBox[] = [
-  { x: 0, z: 3, halfX: 14, halfZ: 11 },
+  { x: 0, z: 13, halfX: 14, halfZ: 21 },
   { x: 0, z: 513, halfX: 1000, halfZ: 500 },
 ];
 /** Meters over which the landing's land rounds into the far shore's. */
@@ -66,6 +69,8 @@ export function coastDistance(region: string, p: Point): number | undefined {
   return undefined;
 }
 
+/** Meters of sand along the water at the landing, the cove and the crossing's banks. */
+export const LAKE_BEACH = 1.8;
 /** The water's level at the landing and the cove. */
 export const SHORE_WATER = -0.12;
 /** Metres inland over which the shores' land falls to the water's level at the coast. */

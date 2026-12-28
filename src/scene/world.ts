@@ -10,6 +10,7 @@ import { shoreDetails } from '../content/shore-details';
 import {
   CROSSING_LAND,
   ROAD_LAKE,
+  LAKE_BEACH,
   SHORE_BLEND,
   SHORE_LAND,
   SHORE_WATER,
@@ -20,12 +21,12 @@ import {
   flagstoneFloor,
   shorelineBank,
   shoreGround,
+  layBeach,
   paintGround,
   backdropTerrain,
   crossingBankHeight,
   roadLakeRise,
   wayHeight,
-  floorHeight,
   type GroundStyle,
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
@@ -488,14 +489,9 @@ export class World {
             1,
           ]).flat(),
         );
-      } else
-        paintGround(
-          floor,
-          groundStyle(initial.region),
-          // Land is what stands above the water, sloping shore and all.
-          shore ? (p) => floorHeight(floor, p) > SHORE_WATER : undefined,
-          { reserve: REGION_RESERVE },
-        );
+      } else paintGround(floor, groundStyle(initial.region), { reserve: REGION_RESERVE });
+      if (shore)
+        layBeach(floor, (p) => coastDistance(initial.region, p)!, LAKE_BEACH, REGION_RESERVE);
       if (this.layout.paths.length)
         wornPaths(this.scene, 'worn-regional-paths', regionWays(initial.region), (p) =>
           inside
@@ -866,7 +862,7 @@ export class World {
       density: region === 'capernaum-lanes' ? 0.6 : 1,
       pathDistance: (p) => pathDistance(p, paths),
       allowed: (p) => {
-        if (shore && this.floor && floorHeight(this.floor, p) < -0.01) return false;
+        if (shore && coastDistance(region, p)! > -LAKE_BEACH) return false;
         if (shore && layout.terrain(p) && Math.abs(p.x) < 14 && p.z < -5) return false;
         // Nothing grows on the trodden, scorched ground round a fire.
         if (hearths.some((fire) => Math.hypot(p.x - fire.x, p.z - fire.z) < 1.8)) return false;
@@ -899,7 +895,7 @@ export class World {
     this.stage.attachWater(this.water);
     if (afloat) {
       // Banks and the islet share the water shader's irregular coast, so foam meets real land.
-      const land = (p: Point) => coastDistance('galilee-water', p)! < 0;
+      const coast = (p: Point) => coastDistance('galilee-water', p)!;
       for (const [x, z, width, depth] of [
         // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
         // Their far sides reach under the first of the hills.
@@ -923,7 +919,8 @@ export class World {
         bank.setVerticesData(VertexBuffer.PositionKind, positions);
         bank.setVerticesData(VertexBuffer.NormalKind, normals);
         bank.material = this.material('crossing-bank-earth', '#ffffff');
-        paintGround(bank, 'shore', land);
+        paintGround(bank, 'shore');
+        layBeach(bank, coast, LAKE_BEACH);
         bank.receiveShadows = true;
         bank.isPickable = false;
       }

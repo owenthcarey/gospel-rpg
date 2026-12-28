@@ -4,7 +4,7 @@
  * as the dark walled blocks that mark buildings and furniture.
  */
 import { groundHeight, type Decor } from '../content/campaign/layouts';
-import { ROAD_LAKE, coastDistance } from '../content/lake/coast';
+import { LAKE_BEACH, ROAD_LAKE, coastDistance } from '../content/lake/coast';
 import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
 import { houseMark, treeMark } from './map-scenery';
@@ -19,8 +19,6 @@ export interface MapFrame {
 /** Map colours, shared with Capernaum's map. */
 export const MAP_WATER = '#4f7f9a';
 export const MAP_SAND = '#d6c895';
-/** Metres of sand drawn along the water's edge. */
-export const SAND_WIDTH = 0.9;
 /** Cells along each side of the map the coast is sampled in. */
 const COAST_CELLS = 96;
 /**
@@ -58,7 +56,7 @@ function offshore(region: string, p: Point): number | undefined {
   return coastDistance(region, p);
 }
 /** The road's bank is grass to the water; the crossing's shores have sand along them. */
-const sandAlong = (region: string) => (region === 'galilean-road' ? 0 : SAND_WIDTH);
+const sandAlong = (region: string) => (region === 'galilean-road' ? 0 : LAKE_BEACH);
 
 /** What the map shows at a point of a lake region: water, its sandy edge, or neither. */
 export function coastCell(region: string, p: Point): 'water' | 'sand' | undefined {

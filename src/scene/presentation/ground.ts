@@ -668,25 +668,91 @@ export function cornerColor(p: Point, style: GroundStyle, reserve?: GroundReserv
 export function paintGround(
   mesh: Mesh,
   style: GroundStyle,
-  land?: (p: Point) => boolean,
   options: { reserve?: GroundReserve } = {},
 ): void {
   const positions = mesh.getVerticesData('position')!;
   const world = mesh.computeWorldMatrix(true).asArray();
   const colors: number[] = [];
-  const sand = Color3.FromHexString('#c2ad7d'),
-    wet = Color3.FromHexString('#8a8768');
   for (let i = 0; i < positions.length; i += 3) {
     const x = positions[i]! + world[12]!,
       z = positions[i + 2]! + world[14]!;
-    let c = cornerColor({ x, z }, style, options.reserve);
-    // A pale strand at the water's edge, darkening where the bank slopes under.
-    if (land && !land({ x, z })) c = Color3.Lerp(sand, wet, Math.min(1, -positions[i + 1]! * 2.2));
-    else if (land && [1, -1].some((d) => !land({ x: x + d, z }) || !land({ x, z: z + d })))
-      c = Color3.Lerp(c, sand, 0.6);
+    const c = cornerColor({ x, z }, style, options.reserve);
     colors.push(c.r, c.g, c.b, 1);
   }
   mesh.setVerticesData('color', colors);
+}
+
+/**
+ * Lay a strand of sand along a painted floor's water: every tile the sand's inland edge crosses
+ * is cut along it, so the beach follows the coast in a clean band as Capernaum's does. `coast`
+ * is the signed distance from the water's edge, negative on land; the sand reaches `beach`
+ * metres inland of it, and darkens where the bank slopes under the water.
+ */
+export function layBeach(
+  mesh: Mesh,
+  coast: (p: Point) => number,
+  beach: number,
+  reserve?: GroundReserve,
+): void {
+  const positions = [...mesh.getVerticesData(VertexBuffer.PositionKind)!],
+    normals = [...mesh.getVerticesData(VertexBuffer.NormalKind)!],
+    colors = [...mesh.getVerticesData(VertexBuffer.ColorKind)!],
+    source = mesh.getIndices()!;
+  const world = mesh.computeWorldMatrix(true).asArray();
+  const wet = Color3.FromHexString('#8a8768');
+  const spot = (i: number) => ({
+    x: positions[i * 3]! + world[12]!,
+    z: positions[i * 3 + 2]! + world[14]!,
+  });
+  // Meters past the sand's inland edge, positive on the sand.
+  const past = Array.from({ length: positions.length / 3 }, (_, i) => coast(spot(i)) + beach);
+  const indices: number[] = [];
+  const made = new Map<string, number>();
+  /** A corner between `a` and `b`, or `a` itself, as the turf's or as the sand's. */
+  const corner = (a: number, b: number, sandy: boolean): number => {
+    if (a === b && !sandy) return a;
+    const [i, j] = a < b ? [a, b] : [b, a];
+    const key = `${i} ${j} ${sandy}`;
+    let index = made.get(key);
+    if (index !== undefined) return index;
+    index = positions.length / 3;
+    made.set(key, index);
+    const t = i === j ? 0 : past[i]! / (past[i]! - past[j]!);
+    const mix = (from: number[], size: number, k: number) =>
+      from[i * size + k]! + (from[j * size + k]! - from[i * size + k]!) * t;
+    positions.push(mix(positions, 3, 0), mix(positions, 3, 1), mix(positions, 3, 2));
+    normals.push(mix(normals, 3, 0), mix(normals, 3, 1), mix(normals, 3, 2));
+    if (sandy) {
+      const p = spot(index),
+        deep = Math.max(0, coast(p)) / 1.5;
+      const c = Color3.Lerp(
+        BACKDROP_SAND.scale(1 + tileShade(p.x, p.z) * 0.5 * cornerFade(p, reserve)),
+        wet,
+        Math.min(1, deep),
+      );
+      colors.push(c.r, c.g, c.b, 1);
+    } else colors.push(mix(colors, 4, 0), mix(colors, 4, 1), mix(colors, 4, 2), 1);
+    return index;
+  };
+  for (let t = 0; t < source.length; t += 3) {
+    const tile = [source[t]!, source[t + 1]!, source[t + 2]!];
+    for (const sandy of [false, true]) {
+      const kept = (i: number) => past[i]! >= 0 === sandy;
+      const piece: number[] = [];
+      tile.forEach((a, k) => {
+        const b = tile[(k + 1) % 3]!;
+        if (kept(a)) piece.push(corner(a, a, sandy));
+        if (kept(a) !== kept(b)) piece.push(corner(a, b, sandy));
+      });
+      for (let k = 1; k < piece.length - 1; k++) indices.push(piece[0]!, piece[k]!, piece[k + 1]!);
+    }
+  }
+  const data = new VertexData();
+  data.positions = positions;
+  data.normals = normals;
+  data.colors = colors;
+  data.indices = indices;
+  data.applyToMesh(mesh);
 }
 
 /**

@@ -73,8 +73,9 @@ export const lakePlaces: Record<LakeRegion, readonly Interactable[]> = {
       name: 'The inward landing',
       role: 'Notice the inward landing',
       kind: 'place',
-      x: 4,
-      z: -3,
+      // On the strip of beach beside the berth, where the headland and the way in are both seen.
+      x: 5,
+      z: -7,
     },
     {
       id: 'storm-viewpoint',
