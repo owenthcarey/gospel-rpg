@@ -40,10 +40,11 @@ export const STORM_ASSETS: readonly AssetId[] = [
 const RISE = STORM_TIMING.rise;
 /**
  * Mark 4:36: the shore they put out from. Its water's edge lies just behind the boats as evening
- * comes and far behind them once the others join; past the third scene they are out of its sight.
+ * comes and well behind them once the others join; from the storm on it is a strip far off, past
+ * the edge of the close views and seen again when the sea is calm.
  */
 const SHORE_LIES: Partial<Record<StormScene, number>> = { evening: 13, boats: 24.5 };
-const OUT_OF_SIGHT = 70;
+const FAR_OFF = 36;
 /** Seconds the shore takes to fall back between scenes, and meters it goes on receding in one. */
 const FALLS_BACK = 4;
 const RECEDES = 3;
@@ -63,7 +64,7 @@ export class StormRegion implements RegionView {
   private flood: Mesh;
   private shore: DepartureShore;
   /** Where the shore's edge lies, and where it lay as this scene began, moved on from another. */
-  private shoreAt = OUT_OF_SIGHT;
+  private shoreAt = FAR_OFF;
   private shoreFrom?: number;
   private sea: StandardMaterial;
   private time = 0;
@@ -258,18 +259,13 @@ export class StormRegion implements RegionView {
               ((this.time - (id === 'command' && i === 0 ? RISE : 0)) % 2) / 2,
       );
     });
-    const lies = SHORE_LIES[id] ?? OUT_OF_SIGHT;
-    const back = this.reduced ? 1 : Math.min(this.time / FALLS_BACK, 1);
-    const fallen = back * back * (3 - 2 * back);
+    const lies = SHORE_LIES[id] ?? FAR_OFF;
+    const gone = this.reduced ? 1 : Math.min(this.time / FALLS_BACK, 1);
+    const fallen = gone * gone * (3 - 2 * gone);
     const from = this.shoreFrom ?? lies;
     this.shoreAt = from + (lies - from) * fallen;
-    if (!this.reduced) this.shoreAt += RECEDES * (1 - Math.exp(-this.time / 12));
-    this.shore.place(
-      this.shoreAt < OUT_OF_SIGHT ? this.shoreAt : undefined,
-      this.time,
-      this.reduced,
-      this.low,
-    );
+    if (!this.reduced && lies < FAR_OFF) this.shoreAt += RECEDES * (1 - Math.exp(-this.time / 12));
+    this.shore.place(this.shoreAt, this.time, this.reduced, this.low);
     this.water.setStorm(rough);
     this.water.quality(this.low);
     this.water.tick(this.time, this.reduced);
@@ -319,14 +315,15 @@ export class StormRegion implements RegionView {
         : id === 'command'
           ? 3
           : id === 'question'
-            ? 5
+            ? 6
             : id === 'evening'
               ? 5.6
               : 4.2;
     // "Other small boats" draws back to take in the company that follows (Mark 4:36), and the
-    // calm shows them again; elsewhere the shot keeps to the main boat. The first two look back
-    // a little to the multitude on the shore they leave.
+    // calm shows them again; elsewhere the shot keeps to the main boat. The first and last look
+    // back a little toward the shore, its people as the boats leave and its edge at the close.
     const company = id === 'boats' || id === 'calm';
+    const back = id === 'evening' ? 2.6 : id === 'question' ? 2.4 : 0;
     // Checkpoints ease between framed shots; a first or restored composition is immediate.
     this.shots.shot(
       id,
@@ -334,10 +331,8 @@ export class StormRegion implements RegionView {
         this.camera,
         canvas.clientWidth,
         canvas.clientHeight,
-        company
-          ? new Vector3(-0.5, 0.7, id === 'boats' ? 6 : 5)
-          : new Vector3(0, 0.7, id === 'evening' ? 2.6 : 0),
-        id === 'boats' ? 8 : company ? 7.5 : extent,
+        company ? new Vector3(-0.5, 0.7, 6) : new Vector3(0, 0.7, back),
+        company ? 8 : extent,
         alpha,
         beta,
         this.readingBounds,

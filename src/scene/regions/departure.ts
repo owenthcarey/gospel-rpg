@@ -124,10 +124,8 @@ export class DepartureShore {
       this.people.push(actor);
     }
   }
-  /** `z` is where the water's edge lies; undefined once the shore is out of sight. */
-  place(z: number | undefined, time: number, reduced: boolean, low: boolean): void {
-    this.root.setEnabled(z !== undefined);
-    if (z === undefined) return;
+  /** `z` is where the water's edge lies. */
+  place(z: number, time: number, reduced: boolean, low: boolean): void {
     this.root.position.z = z;
     this.fire?.tick(time, reduced);
     this.people.forEach((actor, i) => {

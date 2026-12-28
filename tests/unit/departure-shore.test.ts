@@ -6,6 +6,7 @@ import { compositionArea } from '../../src/game/presence';
 import { STORM_SCENES, type StormScene } from '../../src/game/lake/types';
 import { transition } from '../../src/game/quest';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
+import { departureEdge } from '../../src/scene/regions/departure';
 import { StormRegion } from '../../src/scene/regions/storm';
 import { stormStart } from '../helpers/lake';
 
@@ -85,7 +86,7 @@ const DESKTOP = { left: 700, right: 1254, top: 90, bottom: 672 };
  * distance, and Mark has them leave the multitude; the boats lay on open water with three rocks.
  */
 describe('The shore the boats leave in Peace, be still', () => {
-  it('falls back behind them without a jump, and is gone before the storm is up', async () => {
+  it('falls back behind them without a jump, and lies far off from the storm on', async () => {
     await setup(1280, 720, DESKTOP);
     play(1);
     const evening = shore().position.z;
@@ -100,20 +101,20 @@ describe('The shore the boats leave in Peace, be still', () => {
     const watch = () => {
       const z = shore().position.z;
       expect(z).toBeGreaterThanOrEqual(last);
-      if (shore().isEnabled()) expect(z - last).toBeLessThan(2.5);
+      expect(z - last).toBeLessThan(0.7);
       last = z;
     };
     on('evening');
     play(6, watch);
     expect(last).toBeGreaterThan(evening + 8);
-    expect(shore().isEnabled()).toBe(true);
     on('boats');
     play(6, watch);
-    expect(shore().isEnabled()).toBe(false);
+    const far = last;
+    expect(far).toBeGreaterThan(evening + 20);
     for (const id of STORM_SCENES.slice(2, -1)) {
       on(id);
-      play(1);
-      expect(shore().isEnabled(), id).toBe(false);
+      play(1, watch);
+      expect(last, id).toBe(far);
     }
   });
 
@@ -127,7 +128,35 @@ describe('The shore the boats leave in Peace, be still', () => {
     expect(shore().position.z).toBe(at);
     on('boats');
     play(0.1);
-    expect(shore().isEnabled()).toBe(false);
+    const far = shore().position.z;
+    expect(far).toBeGreaterThan(at + 8);
+    play(3);
+    expect(shore().position.z).toBe(far);
+  });
+
+  // "The distant boats and a faint shoreline are visible again", and the cove's colors "return at
+  // the edge of the frame": the text describes both to those who cannot see the picture.
+  it('comes back into view with the calm, as the scenes describe', async () => {
+    await setup(1280, 720, DESKTOP);
+    region.applySettings({ ...settings, reducedMotion: true });
+    /** Whether the water's edge, over the breadth clear of the text, shows below the top. */
+    const seen = () => {
+      const z = shore().position.z;
+      return Array.from({ length: 61 }, (_, i) => i - 40).some((x) => {
+        const p = Vector3.Project(
+          new Vector3(x, 0, z + departureEdge(x)),
+          Matrix.Identity(),
+          region.scene.getTransformMatrix(),
+          region.scene.activeCamera!.viewport.toGlobal(1280, 720),
+        );
+        return p.x > 0 && p.x < 1280 && p.y > 8 && p.y < DESKTOP.top;
+      });
+    };
+    for (const id of STORM_SCENES) {
+      play(0.2);
+      expect(seen(), id).toBe(['evening', 'boats', 'calm', 'question'].includes(id));
+      on(id);
+    }
   });
 
   // Mark 4:36: "Leaving the multitude, they took him with them".
