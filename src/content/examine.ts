@@ -71,7 +71,7 @@ export const examinations: Readonly<Record<string, string>> = {
   'bakehouse-exit': 'The door back out to the lanes. The smell of bread follows you.',
   ruth: 'A neighbor taking her ease in the courtyard.',
   amos: 'An unhurried neighbor who knows every turn of these lanes.',
-  passage: 'A narrow passage between the houses.',
+  passage: 'A narrow passage between the walls.',
   'lane-note': 'The long way around. Slower, but it gets there.',
   'amos-waypoint': 'The next turn in the lane.',
   'house-viewpoint': 'A place in the house to stand and listen.',
@@ -228,8 +228,8 @@ export function examineText(place: Interactable, state?: GameState): string {
       observation = `The farm’s rack. It still holds ${supplyList(waiting)}.`;
   } else if (place.id === 'passage' && state) {
     observation = state.campaign.walk.gateOpen
-      ? 'A narrow passage between the houses. The handcart stands aside now, its handle in the bed.'
-      : 'A narrow passage between the houses. A handcart stands across it, missing its handle.';
+      ? 'A narrow passage between the walls. The handcart stands aside now, its handle in the bed.'
+      : 'A narrow passage between the walls. A handcart stands across it, missing its handle.';
   } else if (place.id === 'house-viewpoint' && state?.campaign.roof.stage === 'complete') {
     observation = 'A place in the house to remember the man lowered through the roof.';
   } else if (place.id === 'nain-viewpoint' && state?.road.chapter.stage === 'complete') {
