@@ -130,9 +130,8 @@ test('native pointer story tracking keeps the scrolled row after leaving a prefe
 test('native pointer tracking reveals a row at the reading boundary after a save notice', async ({
   page,
   isMobile,
-  browserName,
 }, info) => {
-  await trackingAtReadingBoundary(page, isMobile, browserName, info);
+  await trackingAtReadingBoundary(page, isMobile, info);
 });
 
 test('tracking and story status refreshes respect a later filter choice before the next paint', async ({

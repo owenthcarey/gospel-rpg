@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A pressed button has the keyboard in Safari too · 2026-12-29
+
+**Before:** Safari gives no button the keyboard when it is pressed, and takes it from whatever had it. What the game does for the control in use was done for none. In a short window a score just played was drawn 34 pixels below its list’s edge, out of sight. “Replace?” on a saved journey stayed up after a press elsewhere, until its four seconds ran out, so one more press in that time replaced the journey.
+
+**After:** a press its browser gave to no one is given to its control, without the keyboard’s ring. Other browsers do this themselves, and nothing is done there.
+
+**Seen:** in Safari’s engine, on a desktop and a phone, the control pressed has the keyboard and no ring, as in Chromium, also just after a key was used. The score stays in sight, a press elsewhere takes the question back, and a second press on it answers. Safari itself was not tried.
+
+**Test:** `press-focus.spec.ts` has Chromium withhold the keyboard as Safari does. The compatibility checks expected it to be with no one after a tap; they now expect it on the control.
+
 ## A piece of work’s name is whole in large text · 2026-12-29
 
 **Before:** at the large reading size a work panel’s name was set at 30px, two and a half screen pixels to one of the face’s, the last line on a desktop between its sizes.

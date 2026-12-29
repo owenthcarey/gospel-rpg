@@ -71,6 +71,7 @@ import { bindThroughNames } from './scene/through-names';
 import { SCENE_IDS } from './game/episode/types';
 import { Interface } from './ui/interface';
 import { focusLost } from './ui/focus';
+import { focusPressed } from './ui/press-focus';
 import { JOURNAL_CATEGORIES, type JournalCategory, type JournalFilter } from './ui/views/journal';
 import { escapeHtml } from './ui/icons';
 import { ColdOpen, ChapterCard, Veil } from './ui/cinematic';
@@ -1402,6 +1403,7 @@ const visibility = () => {
     void enqueueSave();
   } else audio.resume();
 };
+const releasePresses = focusPressed();
 const unlockAudio = () => {
   if (started) audio.unlock();
 };
@@ -1544,6 +1546,7 @@ if (import.meta.hot)
     awake.dispose();
     offline.dispose();
     clearTimeout(fillTimer);
+    releasePresses();
     window.removeEventListener('pointerdown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', unlockAudio, { capture: true });
     window.removeEventListener('keydown', keydown);

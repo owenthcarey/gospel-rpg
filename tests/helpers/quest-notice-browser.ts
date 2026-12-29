@@ -190,14 +190,9 @@ export async function keyboardQuestNotice(page: Page, info: TestInfo) {
   );
 }
 
-export async function pointerQuestNotice(
-  page: Page,
-  touch: boolean,
-  browserName: string,
-  info: TestInfo,
-) {
+export async function pointerQuestNotice(page: Page, touch: boolean, info: TestInfo) {
   const journey = await expandedQuest(page, 548, true);
-  // Native WebKit tap blurs this persistent control to BODY; don't pre-focus the shortcut.
+  // WebKit gives a tapped control no focus of its own, so the shortcut is not focused first.
   await page.locator('.toolbar [data-action="map"]').focus();
   await page.locator(shortcut).scrollIntoViewIfNeeded();
   const before = await questNoticePosition(page);
@@ -211,16 +206,14 @@ export async function pointerQuestNotice(
     info.outputPath('quest-notice-pointer-position.json'),
     JSON.stringify({ before, after }),
   );
-  if (browserName === 'webkit') expect(after.activeTag).toBe('BODY');
-  else await expect(page.locator(shortcut)).toBeFocused();
+  await expect(page.locator(shortcut)).toBeFocused();
   clearNotice(after);
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   await painted(page);
   const expired = await questNoticePosition(page);
   expect(expired.visible).toBe(true);
   expect(Math.abs(expired.card.height - before.card.height)).toBeLessThanOrEqual(1);
-  if (browserName === 'webkit') expect(expired.activeTag).toBe('BODY');
-  else await expect(page.locator(shortcut)).toBeFocused();
+  await expect(page.locator(shortcut)).toBeFocused();
   await page.screenshot({
     path: info.outputPath('quest-notice-pointer-expired.png'),
     scale: 'css',
@@ -234,12 +227,7 @@ export async function pointerQuestNotice(
   );
 }
 
-export async function graphicsQuestNotice(
-  page: Page,
-  info: TestInfo,
-  touch = false,
-  browserName = '',
-) {
+export async function graphicsQuestNotice(page: Page, info: TestInfo, touch = false) {
   const journey = await expandedQuest(page, 568, true);
   await page.locator(shortcut).focus();
   const before = await questNoticePosition(page);
@@ -294,8 +282,7 @@ export async function graphicsQuestNotice(
     );
     await expect(page.locator(shortcut)).toHaveAttribute('data-value', 'main');
     expect(tracking.noticeHeld).toBe('false');
-    if (touch && browserName === 'webkit') expect(tracking.activeTag).toBe('BODY');
-    else await expect(page.locator(shortcut)).toBeFocused();
+    await expect(page.locator(shortcut)).toBeFocused();
     clearNotice(tracking);
     positions.push(tracking);
     await page.screenshot({

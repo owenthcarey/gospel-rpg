@@ -55,12 +55,7 @@ export async function storyRegister(page: Page, isMobile: boolean) {
 }
 
 /** A real pointer action at a visible reading boundary must survive notice reflow. */
-export async function trackingAtReadingBoundary(
-  page: Page,
-  isMobile: boolean,
-  browserName: string,
-  info: TestInfo,
-) {
+export async function trackingAtReadingBoundary(page: Page, isMobile: boolean, info: TestInfo) {
   // Low enough that the row waits below the fold until the page is scrolled.
   if (!isMobile) await page.setViewportSize({ width: 1280, height: 600 });
   const journey = await storyRegister(page, isMobile);
@@ -106,7 +101,8 @@ export async function trackingAtReadingBoundary(
       Math.max(before.scrollPaddingBottom, after.scrollPaddingBottom) +
       1,
   );
-  if (browserName === 'webkit') expect(after.activeTag).toBe('BODY');
+  // WebKit gives a pressed control no focus of its own: the game does.
+  await expect(page.locator(track)).toBeFocused();
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('neighbors');
