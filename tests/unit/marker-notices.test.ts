@@ -46,5 +46,9 @@ describe('recording a marker says what is left', () => {
     expect(both.notice).toBe(
       'Both landmarks found. Compare your clues in A sheltered way in the journal.',
     );
+    // The arrow leads to Joel, who hears the answer too, and the card named the journal alone.
+    const goal = lakeGoal({ ...both.next, tracking: 'crossing' })!;
+    expect(goal.target).toBe('joel');
+    expect(goal.text).toBe('Compare the two landmarks in the journal or with Joel.');
   });
 });
