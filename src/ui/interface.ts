@@ -466,6 +466,8 @@ export class Interface {
   private walked = false;
   /** What was within reach last frame, whatever the journey's state has done since. */
   private within: string | null = null;
+  /** The region it was within reach in. */
+  private withinRegion?: string;
   private lastTray = '';
   private trayTargets = new Set<string>();
   private journalCategory: JournalCategory = 'overview';
@@ -1277,8 +1279,13 @@ export class Interface {
     if (nearest !== this.within) {
       this.within = nearest;
       // Where frames are few, one of them comes within reach and ends the walk together.
-      this.passing = nearest && (walking || this.walked) && !ownedFocus ? {} : undefined;
+      // Through a doorway the walk goes on a moment after the place beyond it is drawn: until
+      // then the door just come through is passed as well, not somewhere the traveler stopped.
+      const onward =
+        this.currentState?.region !== this.withinRegion && !!this.currentState?.connection.route;
+      this.passing = nearest && (walking || this.walked || onward) && !ownedFocus ? {} : undefined;
     }
+    this.withinRegion = this.currentState?.region;
     this.walked = walking;
     if (this.passing) {
       // Beside the window it opened, the prompt would offer the same thing again.

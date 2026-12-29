@@ -638,6 +638,43 @@ test('a walk ends in what it leads to without its prompt flashing up first', asy
   await expect(page.locator('#nearby-action')).toContainText('Miriam');
 });
 
+// On a walk that goes on through a door, the way back out was offered for most of a second just
+// inside it: the room was drawn a moment before the walk was taken up again.
+test('a walk through a doorway does not offer the way back out in passing', async ({ page }) => {
+  test.setTimeout(90_000);
+  await ready(
+    page,
+    parseSave(JSON.parse(await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  const offered = page.evaluate(
+    () =>
+      new Promise<string[]>((done) => {
+        const seen = new Set<string>();
+        const tick = () => {
+          const room = document.querySelector('#game-canvas')!.getAttribute('data-region');
+          const prompt = document.querySelector<HTMLElement>('#nearby-action')!;
+          if (room === 'bakehouse' && prompt.offsetHeight)
+            seen.add(prompt.querySelector('.nearby-name')!.textContent!);
+          // The satchel is open beside the world all the while; the walk ends in the shelf's own window.
+          if (
+            document.querySelector('#panel-title, .dialogue-box h2')?.textContent ===
+            'The jug shelf'
+          )
+            done([...seen]);
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await page.getByRole('button', { name: 'Find the return point' }).click();
+  const shelf = page.getByRole('dialog', { name: 'The jug shelf' });
+  await expect(shelf).toBeVisible({ timeout: 60_000 });
+  expect(await offered).toEqual([]);
+});
+
 // A walk's line made a third row at the foot of a low window, and lifted what is within reach over
 // the corner of the quest card.
 test('in a low window a walk leaves what is within reach clear of the quest card', async ({

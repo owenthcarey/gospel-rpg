@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A walk through a door does not offer the way back out · 2026-12-28
+
+**Before:** Prompts stay down for what is passed on a chosen walk, but not just inside a door the walk went through: the room is drawn a moment before the walk is taken up again. “Return to the lanes” came up in the bakehouse for about 0.7 seconds on the way to the jug shelf, and lifted the foot of the page with it.
+
+**After:** With a walk still to be taken up, the door just come through counts as passed. If the walk is not taken up, the prompt comes up a fifth of a second later.
+
+**Seen:** On the development build in Chromium at 1280×720 and 390×844, frame by frame, no prompt showed between the bakehouse door and the shelf.
+
+**Test:** `tests/e2e/nearby-actions.spec.ts` watches every frame of that walk inside the room, and failed on the old code.
+
 ## Names keep out from under the open satchel · 2026-12-28
 
 **Before:** With the satchel open beside the world, the names of people and places ran on under it, and one lying across its edge was cut off: “Fishing net” read “Fishi”. Under Emotes, Music and Rest, which stand in the same place, they stepped aside.
