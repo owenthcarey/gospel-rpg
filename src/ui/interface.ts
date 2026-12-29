@@ -424,6 +424,13 @@ export class Interface {
     }
     this.revealReadingFocus();
   };
+  /**
+   * Safari and Firefox bring a held query up to date only after the window's resize has been
+   * told: laid out then alone, a phone turned upright kept the frame it had on its side.
+   */
+  private get layoutQueries(): MediaQueryList[] {
+    return [this.shortLandscape, this.shortPortrait, this.classicFrame, this.narrowFrame];
+  }
   private labels: HTMLElement;
   private quest: HTMLElement;
   /**
@@ -581,6 +588,7 @@ export class Interface {
     this.shortLandscape.addEventListener('change', this.onNoticeLayout);
     this.classicFrame.addEventListener('change', this.onFrameChange);
     window.addEventListener('resize', this.onMenuResize);
+    for (const query of this.layoutQueries) query.addEventListener('change', this.onMenuResize);
     this.sideCovered = [
       ...this.hud.querySelectorAll<HTMLElement>(
         '.quest-card, .minimap-wrap, #nearby-action, #action-tray, #travel-status',
@@ -4543,6 +4551,7 @@ export class Interface {
     this.shortLandscape.removeEventListener('change', this.onNoticeLayout);
     this.classicFrame.removeEventListener('change', this.onFrameChange);
     window.removeEventListener('resize', this.onMenuResize);
+    for (const query of this.layoutQueries) query.removeEventListener('change', this.onMenuResize);
     this.noticeActions.removeEventListener('scroll', this.onActionScroll);
     this.hud.querySelector('#action-tray')?.removeEventListener('scroll', this.onTrayScroll);
     this.routeGuidance.removeEventListener('scroll', this.onRouteScroll);

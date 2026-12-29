@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A window turned keeps nothing of the frame it had · 2026-12-29
+
+**Before:** in Safari’s and Firefox’s engines a page hears that its window has changed before the media queries it holds have the new answer. Parts of the frame were laid out from the old one and nothing asked again: a small phone turned from its side to upright kept the camera’s five buttons open over the world where one should stand for them, and a notice lay over the last row of gestures.
+
+**After:** those parts are laid out again when each query changes its answer.
+
+**Seen:** in both engines, sixteen changes of window among nine sizes, with the world, the gestures, the satchel, a talk, the journal, a work panel and a scene open, left nothing standing where a second look would move it, but for a portrait caught in its own nod. A real phone was not turned.
+
+**Test:** `turned-window.spec.ts` has Chromium answer as late as the others do; the old code keeps the five buttons.
+
 ## The chat waits for a word to be composed · 2026-12-29
 
 **Before:** Japanese, Chinese and Korean are typed by composing a word and pressing Enter to choose it. The world’s own keys already waited for that, but the chat’s line did not: the Enter that chose a word said the line half written, and an Escape meant to let a word go closed the chat.
