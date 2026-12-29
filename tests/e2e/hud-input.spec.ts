@@ -216,3 +216,37 @@ test('a repeatable nearby action keeps native keyboard activation and yields to 
   expect(saved.harbor.stage).toBe('working');
   expect(saved.campaign.carrying).toBeNull();
 });
+
+/** Safari's engine takes a Backspace that erases nothing for Back, which left the game. */
+test('Backspace erases what is typed and never leaves the game', async ({ page, isMobile }) => {
+  await ready(page);
+  await dismiss(page);
+  await page.evaluate(() => {
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Backspace')
+        document.body.dataset.backspace = String(event.defaultPrevented);
+    });
+  });
+  const press = async (where: import('@playwright/test').Locator) => {
+    await page.evaluate(() => delete document.body.dataset.backspace);
+    await where.focus();
+    await page.keyboard.press('Backspace');
+    return page.evaluate(() => document.body.dataset.backspace);
+  };
+  expect(await press(page.locator('#game-canvas'))).toBe('true');
+  // The keys go on coming while it is held, as when a word in the chat is erased too eagerly.
+  await page.keyboard.down('Backspace');
+  await page.keyboard.down('Backspace');
+  await page.keyboard.up('Backspace');
+  expect(await page.evaluate(() => document.body.dataset.backspace)).toBe('true');
+  if (!isMobile) {
+    const chat = page.getByRole('textbox', { name: 'Say something aloud' });
+    await chat.fill('Peace');
+    expect(await press(chat)).toBe('false');
+    await expect(chat).toHaveValue('Peac');
+    await chat.fill('');
+  }
+  await page.getByRole('button', { name: 'Settings and saves' }).click();
+  expect(await press(page.locator('#overlay input[type="range"]').first())).toBe('true');
+  await expect(page.locator('#overlay .panel')).toBeVisible();
+});

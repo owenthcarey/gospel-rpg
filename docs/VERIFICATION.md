@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Backspace never leaves the game · 2026-12-28
+
+**Before:** Safari’s engine, as the test browser runs it, takes a Backspace that erases nothing for Back. With no window open that left the game for the page before it, so one press too many while correcting a word in the chat, or the key pressed out in the world, lost the player their place.
+
+**After:** Backspace erases in the chat’s line and does nothing anywhere else. The browser’s own Back, and a phone’s, still close an open window and then leave.
+
+**Seen:** in WebKit, Backspace over the world left a blank page before and leaves the game as it was now. Two seeds of random play that had ended on that blank page run to their end. Safari itself was not tried.
+
+**Test:** `hud-input.spec.ts` presses it, and holds it, over the world, in the chat and on a volume slider; it fails on the old code on both projects.
+
 ## What Tamar remembers is the traveler’s to find · 2026-12-28
 
 **Before:** Tamar’s story is a search. Its card gives a clue, “Look along the road for the other; water may lead you to it”, and three hints each say a little more, the last being “The path now leads to the marker you have not found yet.” The yellow arrow stood over that marker from the start, both maps ringed it as the next stop, and the journal’s overview named it under the clue with “Follow the path”. Noting the first marker brought a notice saying where the second was. A hint had nothing left to tell. With both markers found the card asked the traveler to tell Tamar, but its button still opened the clues.

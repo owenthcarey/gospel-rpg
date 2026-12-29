@@ -1301,6 +1301,14 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
 }
 
 const keydown = (event: KeyboardEvent) => {
+  // Safari's engine takes a Backspace that erases nothing for Back, which left the game: one
+  // pressed too many, or held on after the chat had closed, lost the player their place.
+  if (event.key === 'Backspace' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const at = event.target;
+    if (!(at instanceof Element && at.matches('textarea, input:not([type]), input[type="text"]')))
+      event.preventDefault();
+    return;
+  }
   if (
     event.defaultPrevented ||
     event.isComposing ||
