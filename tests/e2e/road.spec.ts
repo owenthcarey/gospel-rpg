@@ -529,3 +529,41 @@ test('advice about a doorway is not carried through it', async ({ page }) => {
   await expect(page.locator('#ui')).toHaveAttribute('data-action-pending', 'false');
   await expect(toast).toBeHidden({ timeout: 250 });
 });
+
+/**
+ * Tamar's markers are found by her clues, and "The path now leads to the marker" is the third
+ * hint. The arrow stood over the marker and the maps ringed it before a hint was asked for.
+ */
+test('the arrow and the maps leave Tamar’s marker to be found until the last hint', async ({
+  page,
+}) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8')),
+  ).state;
+  await ready(page, state);
+  await close(page);
+  const card = page.locator('.quest-card');
+  await expect(card).toContainText('Look along the road for the other');
+  const marked = page.locator('.world-label.quest-target');
+  const ringed = page.locator('#hud .map-target');
+  await expect(marked).toHaveCount(0);
+  await expect(ringed).toHaveCount(0);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const spring = page.locator('.map-destinations [data-value="road-spring"]');
+  await expect(spring).toBeVisible();
+  await expect(spring).not.toContainText('Next stop');
+  await close(page);
+  await card.getByRole('button', { name: 'Review the clues' }).click();
+  const plainer = page.getByRole('button', { name: 'Show a more specific hint' });
+  for (let hint = 1; hint <= 3; hint++) {
+    await expect(marked).toHaveCount(0);
+    await plainer.click();
+    await expect(page.locator('.road-hint')).toContainText(`Hint ${hint} of 3`);
+  }
+  await expect(page.locator('.road-hint')).toContainText('The path now leads to the marker');
+  await close(page);
+  await expect(marked).toHaveCount(1);
+  await expect(ringed).toHaveCount(1);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(spring).toContainText('Next stop');
+});

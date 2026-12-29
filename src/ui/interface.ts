@@ -99,7 +99,7 @@ import {
 import {
   discoveryOrder,
   objective,
-  objectiveTarget,
+  markedTarget,
   villageObjective,
   villageTarget,
 } from '../game/quest';
@@ -251,7 +251,7 @@ export function destinationMarker(
   state: GameState,
   starts: ReadonlySet<string>,
 ): string {
-  const target = p.id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+  const target = p.id === markedTarget(state) && !trackedChapter(state).complete(state);
   const mark = target ? ' target' : starts.has(p.id) ? ' quest' : '';
   return `<i class="destination-marker ${p.kind === 'person' ? 'person' : 'place'}${mark}" aria-hidden="true"></i>`;
 }
@@ -1077,7 +1077,7 @@ export class Interface {
       if (!place) node.hidden = true;
       // A place renamed by what has happened there, such as the pouch's empty resting place.
       else if (node.dataset.name !== place.name) nameLabel(node, place);
-      node.classList.toggle('quest-target', id === objectiveTarget(state) && !finished);
+      node.classList.toggle('quest-target', id === markedTarget(state) && !finished);
       node.classList.toggle(
         'remembered',
         state.discoveries.some((place) => place === id),
@@ -1097,7 +1097,7 @@ export class Interface {
         'map-remembered',
         state.discoveries.some((place) => place === id),
       );
-      const target = id === objectiveTarget(state) && !finished;
+      const target = id === markedTarget(state) && !finished;
       marker.classList.toggle('map-target', target);
       marker.classList.toggle('map-quest-start', !target && !!id && starts.has(id));
     }
@@ -3500,7 +3500,7 @@ export class Interface {
     }
     const starts = storyStarts(state);
     const nextStop = (id: string) =>
-      id === objectiveTarget(state) && !trackedChapter(state).complete(state);
+      id === markedTarget(state) && !trackedChapter(state).complete(state);
     // The pale ring is keyed only while this place holds the tracked story's next stop.
     const nextHere = activeInteractables(state).some((p) => nextStop(p.id));
     showMap(
@@ -4530,7 +4530,7 @@ export class Interface {
       )
       .join(
         '',
-      )}${(state ? activeInteractables(state) : allInteractables).map((p) => `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${state?.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${state && p.id === objectiveTarget(state) && !trackedChapter(state).complete(state) ? 'map-target' : ''}" cx="${(p.x + 24) * 4}" cy="${(24 - p.z) * 4}" r="${large ? 2.6 : 2}" fill="#f2dfaa" stroke="#665d43" stroke-width="1"/>`).join('')}<g id="${id}" transform="translate(${((position?.x ?? -1) + 24) * 4},${(24 - (position?.z ?? -3)) * 4})"><circle r="5" fill="#233b36" stroke="#e8d390" stroke-width="1.5"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
+      )}${(state ? activeInteractables(state) : allInteractables).map((p) => `<circle data-map-place="${p.id}" data-map-kind="${p.kind}" class="${state?.discoveries.some((id) => id === p.id) ? 'map-remembered' : ''} ${state && p.id === markedTarget(state) && !trackedChapter(state).complete(state) ? 'map-target' : ''}" cx="${(p.x + 24) * 4}" cy="${(24 - p.z) * 4}" r="${large ? 2.6 : 2}" fill="#f2dfaa" stroke="#665d43" stroke-width="1"/>`).join('')}<g id="${id}" transform="translate(${((position?.x ?? -1) + 24) * 4},${(24 - (position?.z ?? -3)) * 4})"><circle r="5" fill="#233b36" stroke="#e8d390" stroke-width="1.5"/><path d="m0-3 2 5-2-1-2 1z" fill="#fff1c4"/></g></svg>`;
   }
   dispose(): void {
     this.back.dispose();

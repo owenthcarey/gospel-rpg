@@ -10,6 +10,7 @@ import { transitionEpisode } from './episode/progress';
 import { mainObjective, mainTarget } from './episode/objectives';
 import type { DiscoveryId, GameEvent, GameState } from './types';
 import { transitionRoad } from './road/progress';
+import { trailSought } from './road/objectives';
 import { listed } from './sentence';
 
 export const discoveryOrder: readonly DiscoveryId[] = ['well', 'olive', 'shore'];
@@ -110,6 +111,19 @@ export function objectiveTarget(state: GameState): string {
     campaignGoal(state)?.target ??
     localTarget(state, state.tracking === 'village' ? villageTarget(state) : mainTarget(state))
   );
+}
+
+/**
+ * The place the frame and the maps mark as the story's next stop. A place looked for by its clues
+ * is not marked where it is looked for; from farther off, the way back to that road still is.
+ */
+export function markedTarget(state: GameState): string | undefined {
+  const near =
+    state.region === 'galilean-road' ||
+    (state.road.trail.stage === 'interpreted' && state.region === 'roadside-farm');
+  return state.tracking === 'trail' && near && trailSought(state)
+    ? undefined
+    : objectiveTarget(state);
 }
 
 export function hasMemories(state: GameState): boolean {

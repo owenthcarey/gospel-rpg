@@ -25,8 +25,15 @@ describe('The local map’s destinations', () => {
     // The story waiting at the spring channel, and the next stop ringed.
     expect(storyStarts(state).has('spring-source')).toBe(true);
     expect(marker('spring-source', 'place')).toContain('destination-marker place quest');
-    expect(objectiveTarget(state)).not.toBe('spring-source');
-    expect(marker(objectiveTarget(state), 'place')).toContain('destination-marker place target');
+    const next = objectiveTarget(state);
+    expect(next).not.toBe('spring-source');
+    // What the traveler is looking for is ringed only once the last hint has told where it is.
+    expect(marker(next, 'place')).not.toContain('target');
+    const told = structuredClone(state);
+    told.road.trail.hint = 3;
+    expect(destinationMarker({ id: next, kind: 'place' }, told, storyStarts(told))).toContain(
+      'destination-marker place target',
+    );
   });
 
   it('are drawn in the map’s own colours, without the old badge', () => {

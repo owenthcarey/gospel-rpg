@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What Tamar remembers is the traveler’s to find · 2026-12-28
+
+**Before:** Tamar’s story is a search. Its card gives a clue, “Look along the road for the other; water may lead you to it”, and three hints each say a little more, the last being “The path now leads to the marker you have not found yet.” The yellow arrow stood over that marker from the start, both maps ringed it as the next stop, and the journal’s overview named it under the clue with “Follow the path”. Noting the first marker brought a notice saying where the second was. A hint had nothing left to tell.
+
+**After:** while a marker or the resting place is still to be found, no arrow, ring, “Next stop” or next passage points at it until the third hint. The journal names only the Galilean road and offers “Review the clues”, as the card does, and the journey map says that the story is a search. The first marker’s notice says where the other is only once the hints have gone that far. From another region the way back to that road is still marked, and so is Tamar when there is something to tell her. Every place stays in the local map’s list, to be walked to from there. Joel’s landmarks on the lake are named by his own story, and keep their arrow.
+
+**Seen:** at 1280×720 and on a phone, with one marker found, the road showed no arrow and the radar no ring. The journal and the journey map carried the new words.
+
+**Test:** `trail-sought.test.ts` covers each stage, region and hint. `road.spec.ts` asks for the three hints in turn and looks for the arrow, the ring and “Next stop” before and after the last; with the old marking it fails on both projects.
+
 ## A walk through a door does not offer the way back out · 2026-12-28
 
 **Before:** Prompts stay down for what is passed on a chosen walk, but not just inside a door the walk went through: the room is drawn a moment before the walk is taken up again. “Return to the lanes” came up in the bakehouse for about 0.7 seconds on the way to the jug shelf, and lifted the foot of the page with it. While the room loaded, the route’s line turned to “Next: Enter Hannah’s bakehouse. Cross when you are ready.” with a button to resume, though the traveler was crossing already.

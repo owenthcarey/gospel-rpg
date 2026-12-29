@@ -18,6 +18,16 @@ export function trailTarget(s: GameState): string {
   if (t.stage !== 'exploring' || t.evidence.length === 2) return 'tamar';
   return t.evidence.includes('spring') ? 'road-terrace' : 'road-spring';
 }
+/**
+ * Whether what Tamar remembers is still the traveler's to find by its clues. Only the last of the
+ * three hints says where it is; until then nothing on the frame or the maps may point there.
+ */
+export function trailSought(s: GameState): boolean {
+  const t = s.road.trail;
+  return (
+    t.hint < 3 && (t.stage === 'interpreted' || (t.stage === 'exploring' && t.evidence.length < 2))
+  );
+}
 export function trailHint(s: GameState): string {
   const t = s.road.trail;
   if (t.stage === 'complete')

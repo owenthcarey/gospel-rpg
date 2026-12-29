@@ -5,6 +5,7 @@ import { campaignGoal } from '../../game/campaign/objectives';
 import { mainObjective, mainTarget, mainTitle } from '../../game/episode/objectives';
 import { villageObjective, villageTarget } from '../../game/quest';
 import { routeDestination, routePlan } from '../../game/connection/routes';
+import { trailSought } from '../../game/road/objectives';
 import { heldReturn } from '../../game/life/objectives';
 import { regions } from '../regions';
 import { accounts } from '../../game/connection/accounts';
@@ -15,7 +16,8 @@ export interface StorySuggestion {
   label: string;
   text: string;
   target: string;
-  destination: string;
+  /** Left out while the story is a search: naming the place would end it. */
+  destination?: string;
   region: string;
   available: boolean;
   status: 'available' | 'in-progress';
@@ -43,6 +45,8 @@ export function suggestStory(s: GameState, id: StoryTrack): StorySuggestion | un
     (id === 'village' ? villageTarget(view) : mainTarget(view));
   const route = routePlan(s, target);
   const destination = routeDestination(s, target);
+  const sought = id === 'trail' && trailSought(s);
+  const region = sought ? 'galilean-road' : (destination?.region ?? chapters[id].region);
   const here =
     regions[s.region].returnRegion && regions[s.region].mode === 'presentation'
       ? regions[s.region].returnRegion
@@ -53,11 +57,11 @@ export function suggestStory(s: GameState, id: StoryTrack): StorySuggestion | un
     label: chapters[id].label,
     text: goal?.text ?? (id === 'village' ? villageObjective(view) : mainText(view)),
     target,
-    destination: route?.title ?? chapters[id].title,
-    region: destination?.region ?? chapters[id].region,
+    destination: sought ? undefined : (route?.title ?? chapters[id].title),
+    region,
     available: !!route?.available,
     status,
-    local: (destination?.region ?? chapters[id].region) === here,
+    local: region === here,
   };
 }
 

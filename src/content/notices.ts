@@ -102,7 +102,10 @@ export function noticeFor(
     case 'road-evidence':
       return state.road.trail.evidence.length >= 2
         ? 'Both markers found. Return to Tamar to compare them.'
-        : `You note the marker. One remains: ${state.road.trail.evidence.includes('spring') ? 'the paired stones on the eastern rise' : 'the spring west of the fork'}.`;
+        : // It says where the other is only to a traveler whose hints have come to that already.
+          state.road.trail.hint < 2
+          ? 'You note the marker. One more remains along the road.'
+          : `You note the marker. One remains: ${state.road.trail.evidence.includes('spring') ? 'the paired stones on the eastern rise' : 'the spring west of the fork'}.`;
     case 'road-step':
       return state.road.company.stage === 'arrived'
         ? 'You have arrived together. Speak with Neri beside the bench.'
