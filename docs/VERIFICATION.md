@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every line of lettering stands on whole pixels · 2026-12-29
+
+**Before:** A line of the pixel face that starts between two pixels is smeared across both. Three kinds were never brought onto the grid. Names over people and places, and words said overhead, stood at whatever fraction the world gave them. A place’s “Visited” on the journey map, and “Return to your journey” before its key, had no box of their own to be moved by. In Firefox a line that was moved by a translation was still drawn at its old fraction, so each volume’s value and the small print beneath them were blurred.
+
+**After:** Names and remarks stand on whole pixels of the screen, as the classic game drew them. Loose words are moved with the box that holds them, and what else it holds is moved back by as much. A block is laid out where it should be drawn, not translated there.
+
+**Seen:** At 1366×768, 1111×700, 820×1180, 390×844 and 853×480 in Chromium, every line in sight in the HUD, the menus and two talks started within a tenth of a pixel. Names started on whole pixels in Chromium, Firefox and WebKit at 1280×720 and 390×844. Before, “70%” in Firefox was drawn half a pixel across; after, it was sharp.
+
+**Test:** `tests/e2e/pixel-grid.spec.ts` measures the names, the statuses and the way back; `tests/compat/pixel-lines.spec.ts` reads the drawn letters in Firefox and WebKit. Each failed on the old code, the last in Firefox alone.
+
+## Volumes fill as far as their knob in every browser · 2026-12-29
+
+**Before:** Only Firefox filled a volume’s groove in bronze up to its knob. Chrome and Safari have no part for it and showed the groove empty at any volume. Firefox’s own groove was flat, where the others’ was sunken.
+
+**After:** The fill is drawn to the knob’s middle in every browser and follows it. Every groove is sunken. High-contrast themes keep the plain outline.
+
+**Seen:** The four volumes side by side in Chromium, Firefox and WebKit, and in Chromium with forced colors.
+
+**Test:** `tests/e2e/audio.spec.ts` reads the groove’s colors on either side of the knob at four volumes. It failed on the old code in Chromium.
+
 ## A click walks after a right-click in Firefox · 2026-12-29
 
 **Before:** in Firefox one right-click in the world ended clicking there. The menu opened and answered, and no left click on the ground walked after it. As the menu takes the keyboard, Babylon lets the mouse button go with an event of its own making, which names the mouse pointer 1. Firefox names it 0, so its button was held for good.

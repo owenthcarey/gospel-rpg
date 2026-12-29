@@ -393,3 +393,50 @@ test('a window at rest has its lines set once and then left alone', async ({ pag
   ).toBeAttached();
   await expect.poll(reset, { timeout: 15_000 }).toBe(0);
 });
+
+/** Names stood at whatever fraction the world gave them, each smeared by a different amount. */
+test('names in the world are drawn on whole pixels', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  const pixels = await page.evaluate(() => devicePixelRatio);
+  // The words of every name that is open, read together.
+  const starts = () =>
+    page.locator('#world-labels .world-label:visible').evaluateAll((names) =>
+      names.flatMap((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const box = name.getBoundingClientRect();
+        return range.getBoundingClientRect().width ? [box.left, box.top] : [];
+      }),
+    );
+  await expect.poll(async () => (await starts()).length).toBeGreaterThan(3);
+  for (const start of await starts())
+    expect(Math.abs(start * pixels - Math.round(start * pixels))).toBeLessThan(0.05);
+});
+
+/** Words set loose under a heading, or before a key, had no box of their own to be moved by. */
+test('a place’s status and the way back are drawn on whole pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones set these at whole pixels already');
+  await page.setViewportSize({ width: 1111, height: 700 });
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  await page.getByRole('button', { name: 'Journey map' }).click();
+  const places = page.locator('.journey-destination header > div');
+  await expect(places.first()).toBeVisible();
+  for (const place of await places.all()) {
+    await expect.poll(() => offGrid(place.locator('h3'))).toBeLessThan(0.1);
+    await expect
+      .poll(() => offGrid(place.locator('.journey-destination-status')))
+      .toBeLessThan(0.1);
+  }
+  await dismiss(page);
+  await page.locator('#hud [data-action="help"]').first().click();
+  const back = page.locator('.panel-footer .text-button');
+  await expect(back).toBeVisible();
+  await expect.poll(() => offGrid(back)).toBeLessThan(0.1);
+  await expect.poll(() => offGrid(back.locator('kbd'))).toBeLessThan(0.1);
+});

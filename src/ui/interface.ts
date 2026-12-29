@@ -82,6 +82,7 @@ import {
   NameSteps,
   remarksCross,
   remarkPlace,
+  standAt,
   travelerClearance,
   type LabelBox,
   callPlace,
@@ -1461,7 +1462,7 @@ export class Interface {
     for (const label of placed) {
       const node = this.labelNodes.get(label.id);
       if (!node) continue;
-      node.style.transform = `translate(${label.x}px,${label.y}px) translate(-50%,-100%)`;
+      node.style.transform = standAt(label);
       node.classList.toggle('label-below', !!label.below);
       node.hidden = !label.visible;
     }
@@ -1520,8 +1521,8 @@ export class Interface {
     const level = volumePercent(input.valueAsNumber);
     output.value = level;
     input.setAttribute('aria-valuetext', level);
-  }
     input.style.setProperty('--level', input.value);
+  }
   /**
    * Show a journal ribbon. `kind` picks its icon and accent; when omitted it is inferred from
    * the text (warnings, saves, memories, items, places, otherwise story).
@@ -2381,7 +2382,7 @@ export class Interface {
     if (!speech) return;
     const show = !!head && performance.now() < this.speechUntil && this.atLarge;
     speech.hidden = !show;
-    if (show) speech.style.transform = `translate(${head!.x}px,${head!.y}px) translate(-50%,-100%)`;
+    if (show) speech.style.transform = standAt(head!);
   }
   /** What the traveler is saying overhead, which names step clear of as they do the traveler. */
   private spokenBounds(): LabelBox[] {
@@ -2482,7 +2483,7 @@ export class Interface {
       if (!place) continue;
       const { x, y, size } = place;
       node.classList.toggle('overhead-folded', size.folded);
-      node.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+      node.style.transform = standAt(place);
       const box = {
         left: x - size.width / 2,
         right: x + size.width / 2,
@@ -2545,8 +2546,7 @@ export class Interface {
         this.root.clientWidth,
       );
       node.hidden = !place;
-      if (place)
-        node.style.transform = `translate(${place.x}px,${place.y}px) translate(-50%,-100%)`;
+      if (place) node.style.transform = standAt(place);
     }
   }
   /**

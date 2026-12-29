@@ -31,6 +31,19 @@ export interface SizedLabel extends LabelCandidate {
   height: number;
 }
 export type LabelMeasureNode = Pick<HTMLElement, 'hidden' | 'offsetWidth' | 'offsetHeight'>;
+const drawsRounded =
+  typeof CSS !== 'undefined' && !!CSS.supports?.('transform', 'translate(round(-50%, 1px), 0)');
+/**
+ * Stands a name, or words said overhead, on a place in the world: centered on it, its foot there.
+ * The letters are drawn on whole pixels, as the classic game set them; between two they smear, and
+ * one name was sharp beside another that was not.
+ */
+export function standAt({ x, y }: { x: number; y: number }): string {
+  const pixels = globalThis.devicePixelRatio || 1;
+  const whole = (at: number) => Math.round(at * pixels) / pixels;
+  const back = (part: string) => (drawsRounded ? `round(${part}, ${1 / pixels}px)` : part);
+  return `translate(${whole(x)}px,${whole(y)}px) translate(${back('-50%')},${back('-100%')})`;
+}
 export const overlaps = (a: LabelBox, b: LabelBox) =>
   a.left < b.right + 5 && a.right > b.left - 5 && a.top < b.bottom + 5 && a.bottom > b.top - 5;
 

@@ -149,6 +149,9 @@ function setHairs(block: HTMLElement, starts: number[], shift: number): void {
   }
 }
 
+/** Whether a box is placed by one it stands in, rather than set where it falls. */
+const placed = (node: Element) => /absolute|fixed|sticky/.test(getComputedStyle(node).position);
+
 /** Whether a block lays out what stands in it as boxes in a row or a grid, not as running text. */
 const setsBoxes = (block: HTMLElement) => /flex|grid/.test(getComputedStyle(block).display);
 
@@ -177,9 +180,65 @@ function setIndent(block: HTMLElement, starts: number[], shift: number): void {
   block.toggleAttribute(INDENTED, !!had);
 }
 
+/**
+ * Moves a block whole, by less than a pixel. It is laid out there rather than translated: Firefox
+ * still draws a translated line at the fraction it was laid out at, and every volume's value was
+ * smeared. A box with a place of its own keeps it, and is translated.
+ */
+function moveWhole(blocks: { block: HTMLElement; shift: number }[]): void {
+  const moves = blocks.map(({ block, shift }) => {
+    const { position, left } = getComputedStyle(block);
+    const flows = position === 'static' || position === 'relative';
+    return { block, shift, flows, from: (position === 'relative' && parseFloat(left)) || 0 };
+  });
+  for (const { block, shift, flows, from } of moves) {
+    if (flows) {
+      block.style.position = 'relative';
+      block.style.left = `${from + shift}px`;
+    } else block.style.translate = `${shift}px 0`;
+    block.setAttribute(SHIFTED, flows ? 'laid' : 'drawn');
+  }
+}
+
+function putBack(block: HTMLElement): void {
+  if (block.getAttribute(SHIFTED) === 'laid') {
+    block.style.position = '';
+    block.style.left = '';
+  } else block.style.translate = '';
+  block.removeAttribute(SHIFTED);
+}
+
 interface Line {
   block: HTMLElement;
   texts: Text[];
+}
+
+/**
+ * Words set loose beside a block with words of its own, as a place's "Visited" is under its name
+ * and "Return to your journey" before its key, have no box to move but the one that holds both.
+ * It is moved for them, and each block in it is moved that much less.
+ */
+function carry(
+  block: HTMLElement,
+  texts: Text[],
+  lines: Line[],
+  shifts: { block: HTMLElement; shift: number }[],
+): void {
+  if (!texts.length || movable(block)) return;
+  const starts = lineStarts(texts);
+  const by = -offGrid(starts[0] ?? 0);
+  if (Math.abs(by) < ON_GRID || !starts.every((start) => onGrid(start + by))) return;
+  const within = lines.filter((line) => line.block !== block && block.contains(line.block));
+  // One held in another would be moved for both, and one placed by a farther box would lose it.
+  if (within.some((line) => !movable(line.block))) return;
+  if (getComputedStyle(block).position === 'static')
+    if ([...block.querySelectorAll('*')].some((node) => placed(node))) return;
+  shifts.push({ block, shift: by });
+  for (const { block: held } of within) {
+    const own = shifts.find((moved) => moved.block === held);
+    if (own) own.shift -= by;
+    else shifts.push({ block: held, shift: -by });
+  }
 }
 
 function candidates(surfaces: Iterable<Element>): Line[] {
@@ -208,10 +267,7 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       }
   for (const surface of shown)
     for (const block of [surface, ...surface.querySelectorAll(`[${SHIFTED}]`)])
-      if (block instanceof HTMLElement && block.hasAttribute(SHIFTED)) {
-        block.style.translate = '';
-        block.removeAttribute(SHIFTED);
-      }
+      if (block instanceof HTMLElement && block.hasAttribute(SHIFTED)) putBack(block);
   for (const surface of shown)
     for (const hair of surface.querySelectorAll(`[${HAIR}]`)) removeHair(hair);
   const lines = candidates(shown);
@@ -267,15 +323,16 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
   // Taking those indents back can move lines that had reached the grid, as entries in a row do
   // when one before them narrows, and a block of several lines has no indent to take. So every
   // block is measured once more as it now stands, and any still off the grid is moved whole by
-  // its fraction: a translation, which lays nothing out again, all measured before any is moved.
+  // its fraction, which moves nothing around it, all measured before any is moved.
   const shifts: { block: HTMLElement; shift: number }[] = lines.flatMap((line) => {
     if (centered.has(line.block)) return [];
     const start = blockStart(line.block, line.texts);
-    return start === undefined || Math.abs(offGrid(start)) < ON_GRID
+    return start === undefined || onGrid(start)
       ? []
       : [{ block: line.block, shift: -offGrid(start) }];
   });
   for (const { block, shift } of paragraphs) if (shift) shifts.push({ block, shift });
+  for (const { block, texts } of lines) carry(block, texts, lines, shifts);
   // A drop-down draws its choice itself, out of a range's reach, a whole number of pixels within
   // its frame. So its frame is brought onto the grid, and the choice with it.
   for (const surface of shown)
@@ -284,10 +341,7 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       if (width && Math.abs(offGrid(left)) >= ON_GRID)
         shifts.push({ block, shift: -offGrid(left) });
     }
-  for (const { block, shift } of shifts) {
-    block.style.translate = `${shift}px 0`;
-    block.setAttribute(SHIFTED, '');
-  }
+  moveWhole(shifts);
 }
 
 /** Whether a movement carries words with it, rather than a picture alone. */
