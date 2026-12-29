@@ -3304,7 +3304,7 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(780px, calc(100vw - 48px));
-    --speech-height: min(52dvh, 460px);
+    --speech-height: clamp(316px, 52dvh, 460px);
     max-height: var(--speech-height);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
@@ -4695,6 +4695,20 @@
 }
 :root #ui .work-footer > .reading-more {
   top: -8px;
+}
+
+/* In large text the margins round a scene's description give way to its words, which on a laptop
+   ran past the reading's foot by less than a line. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root[data-text-size='large'] #ui .scene-reading {
+    padding-bottom: 6px;
+  }
+  :root[data-text-size='large'] #ui .scene-observation {
+    margin-block: 8px 0;
+  }
+  :root[data-text-size='large'] #ui .scene-footer {
+    padding-block: 8px;
+  }
 }
 
 /* One stone scrollbar with an arrow at each end, as every classic list has: down the chat, the

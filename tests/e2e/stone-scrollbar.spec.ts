@@ -1,5 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { dismiss, ready, settled } from '../helpers/connection-browser';
+import { readFile } from 'node:fs/promises';
+import { parseSave } from '../../src/persistence/schema';
+import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
 
 /**
  * The stone scrollbar was drawn with an arrow at each end that no browser showed, and windows had
@@ -46,4 +48,33 @@ test('windows and lists scroll on one stone bar, by the arrows at its ends', asy
   await page.locator('.toolbar [data-action="map"]').click();
   const places = page.locator('.map-destinations');
   expect(await pressed(places), 'a list of places').toEqual({ width: 16, line: true });
+});
+
+/** Each stood behind a scrollbar as long as itself, for the sake of less than a line. */
+test('a short talk and a short scene are read without scrolling', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone reads both on its own fold');
+  const open = async (name: string) =>
+    ready(
+      page,
+      parseSave(JSON.parse(await readFile(`tests/fixtures/saves/${name}.json`, 'utf8'))).state,
+    );
+  const past = (reading: Locator) =>
+    expect.poll(() => reading.evaluate((node) => node.scrollHeight - node.clientHeight));
+  await page.setViewportSize({ width: 1001, height: 560 });
+  await open('v8-living-galilee-complete');
+  await dismiss(page);
+  await settled(page);
+  await visit(page, 'neri');
+  for (const [width, height] of [
+    [1001, 560],
+    [1024, 600],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await past(page.locator('.conversation-context .panel-body')).toBe(0);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open('v5-interrupted-roof');
+  await settled(page);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await past(page.locator('.scene-reading')).toBe(0);
 });

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A short talk and a short scene fit without scrolling · 2026-12-29
+
+**Before:** in windows about 560 to 600 pixels tall a neighbor’s first words stood behind a full scrollbar, for the sake of the 28 pixels of their source note. In large text several Gospel scenes on a laptop did the same for between five and twenty.
+
+**After:** a talk may stand 344 pixels tall however low the window is. In large text the margins under a scene’s description, and round its buttons, give those pixels to the reading. Longer passages still scroll.
+
+**Seen:** Neri’s greeting at 1001×560 and 1024×600, and the opened roof in large text at 1280×720, each whole and with no bar. Every scene of the four chapters was measured at eight window sizes: in large text many of the longer ones still scroll, a few of them by six to fifteen pixels, and at the usual size two do.
+
+**Test:** `stone-scrollbar.spec.ts` asks for both. `scene-fold.spec.ts` now sets the low box its tinted card needs, since no window makes one that low; it still fails without the rule it guards.
+
 ## Every window scrolls on the stone bar, by its arrows · 2026-12-29
 
 **Before:** the chat, the music, the emotes and the map’s places were given a stone scrollbar with an arrow at each end, as classic lists have, and no browser drew the arrows. A Mac has none by the name they were asked for, and neither Chromium nor Safari’s engine finds “:root” above one part of a scrollbar. Windows had a flat strip twelve pixels wide. The story card asked for a “thin” bar and was given the system’s own: none on this Mac, and on the hosted Linux machine one wide enough to run the card’s two links together at 320 pixels and break one at 568.
