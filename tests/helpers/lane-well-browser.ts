@@ -180,6 +180,8 @@ export async function visibleLaneWell(
       ),
     geometry = await wellFaces(standing, rect.width, rect.height, bearing, zoomClicks, touch);
   const label = page.locator(`.world-label[data-value="${well.id}"]`);
+  // A name stands on whole pixels of the screen, up to half of one from its place each way.
+  const rounding = 0.5 / (await page.evaluate(() => devicePixelRatio));
   let previous: string | undefined;
   let labelReading:
     | {
@@ -271,7 +273,7 @@ export async function visibleLaneWell(
         const stable = previous === observed.transform;
         labelReading = { ...observed, error, stable, placement };
         previous = observed.transform;
-        return { converged: error < 0.2, stable };
+        return { converged: error < 0.2 + rounding, stable };
       },
       { message: 'Post-scene label projection must converge to the selected native camera' },
     )
