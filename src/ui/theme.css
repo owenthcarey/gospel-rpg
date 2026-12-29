@@ -1039,12 +1039,14 @@
   display: block;
   transform: none;
 }
-/* A volume is a sunken groove with a small stone knob. Each engine's parts get their own rule:
-   a list naming the other engine's pseudo-element is dropped whole. */
+/* A volume is a sunken groove with a small stone knob, filled in bronze as far as the knob. Each
+   engine's parts get their own rule: a list naming the other engine's pseudo-element is dropped
+   whole. Only Firefox has a part for the fill; elsewhere it is drawn to the knob's middle. */
 :root .setting-row input[type='range']::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 0;
-  background: #2b2216;
+  background: linear-gradient(#7d6438, #7d6438) no-repeat 0 0 /
+    calc(5px + (100% - 10px) * var(--level, 0)) 100% #2b2216;
   box-shadow:
     inset 1px 1px #17110a,
     inset -1px -1px #8a7048;
@@ -1053,11 +1055,17 @@
   height: 6px;
   border-radius: 0;
   background: #2b2216;
+  box-shadow:
+    inset 1px 1px #17110a,
+    inset -1px -1px #8a7048;
 }
 :root .setting-row input[type='range']::-moz-range-progress {
   height: 6px;
   border-radius: 0;
   background: #7d6438;
+  box-shadow:
+    inset 1px 1px #17110a,
+    inset 0 -1px #8a7048;
 }
 :root .setting-row input[type='range']::-webkit-slider-thumb {
   width: 10px;

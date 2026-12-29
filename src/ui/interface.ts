@@ -1521,6 +1521,7 @@ export class Interface {
     output.value = level;
     input.setAttribute('aria-valuetext', level);
   }
+    input.style.setProperty('--level', input.value);
   /**
    * Show a journal ribbon. `kind` picks its icon and accent; when omitted it is inferred from
    * the text (warnings, saves, memories, items, places, otherwise story).

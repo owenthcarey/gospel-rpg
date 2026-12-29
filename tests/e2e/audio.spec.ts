@@ -426,3 +426,37 @@ test('a volume’s value stands by its groove, in a row as even on a phone', asy
     if (coarse) expect(row.reach).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('a volume’s groove is filled as far as its knob, and follows it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Saves & settings', exact: true }).click();
+  const control = page.getByRole('slider', { name: 'Music volume', exact: true });
+  /** How bright the groove is at each tenth of its length, the knob's own tenths included. */
+  const groove = async () => {
+    const png = (await control.screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const picture = new Image();
+      picture.src = `data:image/png;base64,${data}`;
+      await picture.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = picture.width;
+      canvas.height = picture.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(picture, 0, 0);
+      return Array.from({ length: 10 }, (_, tenth) => {
+        const at = Math.round(((tenth + 0.5) / 10) * picture.width);
+        const [red, green, blue] = context.getImageData(at, picture.height / 2, 1, 1).data;
+        return red! + green! + blue!;
+      });
+    }, png);
+  };
+  for (const level of [0.5, 0.8, 0.2, 0]) {
+    await slider(page, 'Music volume', level);
+    const seen = await groove();
+    // The tenths on either side of the knob are left out: its own stone may cover them.
+    const played = seen.filter((_, tenth) => tenth + 1 < level * 10 - 0.5);
+    const rest = seen.filter((_, tenth) => tenth > level * 10 + 0.5);
+    for (const bright of played) expect(bright).toBeGreaterThan(200);
+    for (const bright of rest) expect(bright).toBeLessThan(150);
+  }
+});

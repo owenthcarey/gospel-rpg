@@ -73,7 +73,7 @@ export function audioSettings(
     ${sliders
       .map(([key, title, detail]) => {
         const level = volumePercent(settings[key]);
-        return `<label class="setting-row"><span>${title}<small>${detail}</small></span><span class="audio-control"><output for="audio-${key}" aria-hidden="true">${level}</output><input id="audio-${key}" type="range" min="0" max="1" step="0.05" value="${settings[key]}" data-setting="${key}" aria-label="${title}" aria-valuetext="${level}"></span></label>`;
+        return `<label class="setting-row"><span>${title}<small>${detail}</small></span><span class="audio-control"><output for="audio-${key}" aria-hidden="true">${level}</output><input id="audio-${key}" type="range" min="0" max="1" step="0.05" value="${settings[key]}" data-setting="${key}" style="--level:${settings[key]}" aria-label="${title}" aria-valuetext="${level}"></span></label>`;
       })
       .join('')}
     <div class="soundtrack-note"><span class="eyebrow">${chosen && heard.has(chosen) ? 'NOW PLAYING · CHOSEN' : 'MUSIC FOR THIS PLACE'}</span><strong>${escapeHtml(track.title)}</strong><p>${escapeHtml(track.description)}</p><small>Nine original compositions follow your journey. Music softens while you read. Set any channel to zero to silence it.</small><ul class="music-list" aria-label="Music unlocked on your journey">${list}</ul>${musicTally(state, heard)}${areaButton}</div>

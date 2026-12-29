@@ -102,6 +102,7 @@
 
   /* A volume's groove was a dark fill with a bevel; drawn as a line it shows the knob's run. */
   :root:root .setting-row input[type='range']::-webkit-slider-runnable-track {
+    background-image: none;
     border: 1px solid CanvasText;
   }
   :root:root .setting-row input[type='range']::-moz-range-track {
