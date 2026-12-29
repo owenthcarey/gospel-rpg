@@ -1512,6 +1512,9 @@
 }
 :root #ui #overlay.beside-world > .panel {
   pointer-events: auto;
+  /* A double-click on the frame's face paints no words, as on the rest of it. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
   :root #ui #overlay:has(.satchel-surface) {

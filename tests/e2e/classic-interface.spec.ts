@@ -859,6 +859,16 @@ test('the heads-up frame selects no words, while a window’s text still can', a
     await page.mouse.dblclick(box.x + Math.min(30, box.width / 2), box.y + box.height / 2);
     expect(await selected(), selector).toBe('');
   }
+  // Nor does the satchel that stands beside the world as a part of it.
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  for (const selector of ['#panel-title', '.satchel-inspection p']) {
+    const box = (await page.locator(`#overlay ${selector}`).boundingBox())!;
+    await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+    expect(await selected(), selector).toBe('');
+  }
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await expect(page.locator('#overlay .panel')).toHaveCount(0);
+  await page.locator('#game-canvas').focus();
   // The chat's typed line is still the reader's to select.
   await page.keyboard.press('Enter');
   await page.keyboard.type('Peace be with you');
