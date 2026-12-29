@@ -86,7 +86,7 @@
   font:
     600 12px/1.3334 var(--font-display),
     serif;
-  letter-spacing: 0.3em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--gold-300);
 }
@@ -220,7 +220,7 @@
   font:
     600 12px/1.3 var(--font-display),
     serif;
-  letter-spacing: 0.32em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--gold-300);
   text-shadow: 0 1px 10px rgba(5, 9, 7, 0.9);
@@ -311,7 +311,7 @@
   font:
     600 12px/1.3 var(--font-display),
     serif;
-  letter-spacing: 0.3em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--gold-300);
 }
@@ -414,7 +414,7 @@
 .chapter-card-eyebrow,
 .veil-eyebrow {
   font-family: var(--font-sans);
-  letter-spacing: 0.06em;
+  letter-spacing: 1px;
   font-size: 12px;
 }
 .cold-open-text {

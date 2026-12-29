@@ -252,7 +252,7 @@
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--fg-2);
   margin: 0 0 8px;
   line-height: 1.3334;
@@ -559,7 +559,7 @@
   }
   :root .quest-card .quest-eyebrow {
     font-size: 12px;
-    letter-spacing: 0.05em;
+    letter-spacing: 0;
   }
   :root .quest-card .quest-count {
     font-size: 12px;
@@ -732,7 +732,7 @@
   .scene-heading .eyebrow {
     font-size: 12px;
     line-height: 1.5;
-    letter-spacing: 0.03em;
+    letter-spacing: 0;
   }
   /* On one line at the face's own 12px, leaving the scene's title its room beside it. */
   .scene-pause {

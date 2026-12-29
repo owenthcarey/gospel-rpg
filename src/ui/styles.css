@@ -217,7 +217,7 @@ h3,
 h4 {
   font-family: var(--font-serif);
   font-weight: 500;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 strong {
   font-weight: 700;
@@ -312,7 +312,7 @@ a {
   font-family: var(--font-display);
   font-size: 12px;
   line-height: 1.5;
-  letter-spacing: 0.18em;
+  letter-spacing: 0;
   font-weight: 600;
   text-transform: uppercase;
   color: var(--accent);
@@ -388,7 +388,7 @@ kbd {
   font:
     600 24px/1 var(--font-display),
     serif;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--gold-100);
   text-shadow: 0 1px 12px rgba(8, 14, 10, 0.55);
 }
@@ -396,7 +396,7 @@ kbd {
   font:
     500 12px/1.1667 var(--font-display),
     serif;
-  letter-spacing: 0.26em;
+  letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--text-cream-2);
 }
@@ -448,7 +448,7 @@ kbd {
   font:
     600 12px/1.1667 var(--font-display),
     serif;
-  letter-spacing: 0.24em;
+  letter-spacing: 1px;
   color: var(--gold-100);
   text-shadow: 0 1px 10px rgba(8, 14, 10, 0.6);
   white-space: nowrap;
@@ -458,7 +458,7 @@ kbd {
   font:
     italic 400 14px/1.1667 var(--font-serif),
     serif;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--text-cream-2);
   margin-top: 5px;
 }
@@ -499,7 +499,7 @@ kbd {
   background: transparent;
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: var(--text-cream);
 }
 .toolbar button:hover {
@@ -572,7 +572,7 @@ kbd {
   font:
     600 12px/1.3 var(--font-display),
     serif;
-  letter-spacing: 0.18em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--gold-300);
 }
@@ -590,7 +590,7 @@ kbd {
   font:
     600 12px/1 var(--font-sans),
     sans-serif;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--text-cream-3);
 }
 .quest-card h1 {
@@ -740,7 +740,7 @@ kbd {
   color: var(--text-cream);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   padding: 4px 10px 5px;
   border-radius: 999px;
   border: 1px solid rgba(224, 194, 131, 0.3);
@@ -870,7 +870,7 @@ kbd {
 }
 .traveler-card .eyebrow {
   font-size: 12px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0;
   color: var(--gold-300);
 }
 .traveler-card p {
@@ -1064,7 +1064,7 @@ kbd {
   font:
     600 12px/1 var(--font-display),
     serif;
-  letter-spacing: 0.18em;
+  letter-spacing: 0;
   padding: 16px 0 14px;
   color: var(--gold-100);
   z-index: 1;
@@ -1232,7 +1232,7 @@ kbd {
   align-items: center;
   gap: 12px;
   font-size: 12px;
-  letter-spacing: 0.26em;
+  letter-spacing: 1px;
   margin-bottom: 14px;
   color: var(--gold-300);
 }
@@ -1247,7 +1247,7 @@ kbd {
   font-weight: 500;
   font-size: 48px;
   line-height: 1.02;
-  letter-spacing: -0.012em;
+  letter-spacing: 0;
   color: var(--gold-100);
   max-width: 420px;
   text-shadow: 0 2px 24px rgba(8, 14, 10, 0.55);
@@ -1274,7 +1274,7 @@ kbd {
   padding: 14px 20px;
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -1384,7 +1384,7 @@ kbd {
   font:
     600 12px/1.1667 var(--font-display),
     serif;
-  letter-spacing: 0.26em;
+  letter-spacing: 0;
   color: var(--gold-100);
   text-shadow: 0 2px 12px rgba(8, 14, 10, 0.8);
   animation: fade-in 1400ms 300ms var(--ease-soft) both;
@@ -1396,7 +1396,7 @@ kbd {
 }
 .welcome-location small {
   display: block;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   font:
     italic 19px/1.1667 var(--font-serif),
     serif;
@@ -1591,7 +1591,7 @@ kbd {
   font:
     700 12px/1.1667 var(--font-sans),
     sans-serif;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   text-transform: uppercase;
   border: 1px solid var(--line-strong);
   color: var(--accent);
@@ -1611,7 +1611,7 @@ kbd {
     600 12px/28px var(--font-display),
     serif;
   color: var(--accent);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   min-width: 26px;
 }
 .journal-entry h3 {
@@ -1733,7 +1733,7 @@ kbd {
      running along the map's top edge, and a room's dark surround alike. */
   color: #fff1c4;
   text-shadow: 1px 1px 0 #000;
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1760,7 +1760,7 @@ kbd {
   color: #2f5754;
   text-align: center;
   transform: rotate(-8deg);
-  letter-spacing: 0.04em;
+  letter-spacing: 1px;
 }
 /* Each line is its own block, so each can be set on whole pixels (see crisp.ts). */
 .lake-label > span {
@@ -2386,14 +2386,14 @@ kbd {
 }
 #loading .eyebrow {
   font-size: 12px;
-  letter-spacing: 0.3em;
+  letter-spacing: 1px;
   color: var(--gold-300);
 }
 #loading h1 {
   font:
     600 48px/1 var(--font-display),
     serif;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--gold-100);
   margin: 10px 0 18px;
 }

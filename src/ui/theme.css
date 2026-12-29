@@ -12,7 +12,7 @@
 :root .eyebrow,
 :root .quest-eyebrow {
   font-family: var(--font-sans);
-  letter-spacing: 0.045em;
+  letter-spacing: 0;
   font-weight: 700;
 }
 :root button,
@@ -62,7 +62,7 @@
 }
 :root .logo-tag {
   font-family: var(--font-sans);
-  letter-spacing: 0.08em;
+  letter-spacing: 1px;
   font-size: 12px;
   color: #c4b797;
 }
@@ -70,7 +70,7 @@
   gap: 10px;
   font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.07em;
+  letter-spacing: 1px;
   color: var(--gold-200);
   text-shadow: 1px 1px #111;
 }
@@ -433,7 +433,7 @@
 :root .minimap-name {
   font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.025em;
+  letter-spacing: 0;
   padding: 16px 0 12px;
   background: linear-gradient(transparent, #292216 45%);
   color: #eedfba;
@@ -472,7 +472,7 @@
 }
 :root .traveler-card .eyebrow {
   font-size: 12px;
-  letter-spacing: 0.045em;
+  letter-spacing: 0;
 }
 :root .traveler-seal {
   width: 30px;
@@ -595,7 +595,7 @@
 :root .panel-header .eyebrow {
   color: #c8b28b;
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 :root .panel-body,
 :root .conversation-context .panel-body {
@@ -949,7 +949,7 @@
 }
 :root .status-pill {
   color: var(--text-ink);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   padding: 5px 8px;
   font-size: 12px;
 }
@@ -1427,7 +1427,7 @@
 :root .welcome-card > .eyebrow {
   font-size: 12px;
   margin-bottom: 10px;
-  letter-spacing: 0.06em;
+  letter-spacing: 1px;
 }
 :root .welcome-card > .eyebrow::after {
   display: none;
@@ -1512,7 +1512,7 @@
   box-shadow: var(--bevel-raised);
   font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 :root .welcome-location small {
   font-family: var(--font-sans);

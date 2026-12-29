@@ -294,7 +294,7 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1.3334;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   box-shadow: none;
 }
 :root .story-register [data-story-status='available'] h3,

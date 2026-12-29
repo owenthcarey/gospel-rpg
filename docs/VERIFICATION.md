@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Letters stand a whole number of pixels apart · 2026-12-29
+
+**Before:** the story card’s heading, every window’s, the toolbar’s names, a scene’s buttons and the title card set their letters a part of a pixel further apart than the face does. On a desktop the parts were rounded letter by letter: in “OPTIONAL STORY” the O and the P stood one pixel apart and the P and the T two.
+
+**After:** headings and buttons keep the face’s own spacing. The lines meant to be airy, on the title card, an arriving place’s card and the way between places, are one whole pixel wider.
+
+**Seen:** enlarged nine times at 1280×720, every gap in the story card’s heading and the map’s is alike. The world, a scene, a piece of work, the road’s investigation and nine windows on a desktop and a phone hold no line set by a part of a pixel.
+
+**Test:** `type-sizes.spec.ts` asks it of every line it already measures; the old styles fail on the title, the story card and the toolbar.
+
 ## A window turned keeps nothing of the frame it had · 2026-12-29
 
 **Before:** in Safari’s and Firefox’s engines a page hears that its window has changed before the media queries it holds have the new answer. Parts of the frame were laid out from the old one and nothing asked again: a small phone turned from its side to upright kept the camera’s five buttons open over the world where one should stand for them, and a notice lay over the last row of gestures.

@@ -57,6 +57,8 @@ const fractional = (page: Page) =>
         (node) =>
           node.getClientRects().length &&
           getComputedStyle(node).visibility !== 'hidden' &&
+          // An arriving place's title is set in the book face, which draws at any size.
+          getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
           [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
       )
       .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
@@ -86,6 +88,8 @@ test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
  * Way Pixel draws crisply only at 12, 18, 24, 30 and 36px, and on a desktop each CSS pixel is a
  * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
  * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
+ * Letters set a part of a pixel further apart stood unevenly, one gap of one pixel and the next
+ * of two, in the story card's heading, every window's and a scene's buttons.
  */
 const offGrid = (page: Page, phone = false) =>
   page.evaluate(
@@ -99,16 +103,20 @@ const offGrid = (page: Page, phone = false) =>
             getComputedStyle(node).fontFamily.startsWith('"Way Pixel"') &&
             [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent?.trim()),
         )
-        .map((node) => [node, parseFloat(getComputedStyle(node).fontSize)] as const)
+        .map((node) => {
+          const style = getComputedStyle(node);
+          return [node, parseFloat(style.fontSize), parseFloat(style.letterSpacing) || 0] as const;
+        })
         // A 0px label is text hidden behind an icon.
         .filter(
-          ([, size]) =>
+          ([, size, apart]) =>
             size > 0 &&
-            // A phone draws each CSS pixel as two or three of its own, so its sizes need only
-            // be whole pixels of the face at one of those: a multiple of 6 or of 4.
-            (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 30, 36].includes(size)),
+            (!Number.isInteger(apart) ||
+              // A phone draws each CSS pixel as two or three of its own, so its sizes need only
+              // be whole pixels of the face at one of those: a multiple of 6 or of 4.
+              (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 30, 36].includes(size))),
         )
-        .map(([node, size]) => `${node.tagName}.${node.className} ${size}px`),
+        .map(([node, size, apart]) => `${node.tagName}.${node.className} ${size}px +${apart}`),
     phone,
   );
 const open = async (page: Page, fixture: string) => {
@@ -120,6 +128,9 @@ const open = async (page: Page, fixture: string) => {
 
 test('desktop pixel text keeps to the sizes its face draws', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'Phones draw two or three screen pixels a point');
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeVisible();
+  expect(await offGrid(page), 'title').toEqual([]);
   await open(page, 'v6-interrupted-repair');
   await expect(page.locator('.nearby-choices small').first()).toBeVisible();
   expect(await offGrid(page), 'tray').toEqual([]);

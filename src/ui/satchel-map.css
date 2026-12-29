@@ -148,7 +148,7 @@
   display: block;
   margin-bottom: 5px;
   font-size: 12px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   color: var(--text-ink);
 }
 :root .satchel-inspection strong {
@@ -310,7 +310,7 @@
 :root .journey-chart-title > span:first-child {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 1px;
 }
 :root .journey-chart .journey-map {
   --journey-map-size: calc(var(--journey-map-units) * 1px);
