@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Firefox on a Mac draws the pixel face without a gray edge · 2026-12-29
+
+**Before:** the page asked for lettering without smoothing in words that Chrome and Safari know. Firefox on a Mac does not, and drew every stroke of the pixel face with a gray edge.
+
+**After:** Firefox is asked in its own words, here and on the page for a missing address.
+
+**Seen:** in Firefox at one screen pixel to one, 12px and 24px lines enlarged six times have the gray edge without its setting and none with it.
+
+**Test:** `pixel-face.test.ts` looks for both settings together.
+
 ## Letters stand a whole number of pixels apart · 2026-12-29
 
 **Before:** the story card’s heading, every window’s, the toolbar’s names, a scene’s buttons and the title card set their letters a part of a pixel further apart than the face does. On a desktop the parts were rounded letter by letter: in “OPTIONAL STORY” the O and the P stood one pixel apart and the P and the T two.

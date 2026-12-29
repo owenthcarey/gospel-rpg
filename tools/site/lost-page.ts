@@ -44,7 +44,7 @@ export function lostPage({ regular, bold, crest }: LostPageParts): string {
         box-sizing: border-box; min-height: 100%; margin: 0; padding: 24px;
         display: grid; place-items: center;
         font: 12px/18px 'Way Pixel', 'Trebuchet MS', Tahoma, Arial, sans-serif;
-        color: #fff; -webkit-font-smoothing: none; text-align: center;
+        color: #fff; -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; text-align: center;
       }
       main { width: min(100%, 450px); }
       .brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 18px; }
@@ -55,7 +55,7 @@ export function lostPage({ regular, bold, crest }: LostPageParts): string {
         padding: 18px 24px 22px; background: #05080a; border: 2px solid #3d3326; border-radius: 2px;
         box-shadow: inset 0 0 0 1px #8c7448, 0 0 0 1px #000, 3px 4px 0 rgba(0, 0, 0, 0.47);
       }
-      .eyebrow { margin: 0 0 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ff981f; }
+      .eyebrow { margin: 0 0 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #ff981f; }
       h1 { margin: 0 0 12px; font: 700 24px/32px 'Way Pixel', 'Trebuchet MS', Tahoma, Arial, sans-serif; color: #ff0; text-shadow: 2px 2px 0 #000; }
       .card p { margin: 0 0 18px; }
       a {

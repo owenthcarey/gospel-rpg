@@ -55,3 +55,10 @@ describe('the pixel face', () => {
     expect([...missing].map(([character, where]) => `${character} at ${where}`)).toEqual([]);
   });
 });
+
+it('Firefox is asked in its own words to leave the pixel face unsmoothed', () => {
+  for (const file of ['src/ui/styles.css', 'tools/site/lost-page.ts'])
+    expect(readFileSync(file, 'utf8'), file).toMatch(
+      /-webkit-font-smoothing: none;\s*-moz-osx-font-smoothing: grayscale;/,
+    );
+});

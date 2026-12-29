@@ -88,8 +88,10 @@
   color-scheme: dark;
   /* Nearly everything is set in the pixel face, whose strokes are whole pixels already. Smoothed,
      every centered line of an odd width was smeared across two columns on a 1x Mac screen. The
-     serif faces take their smoothing back where they are set. */
+     serif faces take their smoothing back where they are set. Firefox knows no such word: there
+     its own one leaves a stroke of whole pixels without the gray edge it had all round it. */
   -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
