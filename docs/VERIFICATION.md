@@ -434,9 +434,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** A window opened from its tab gives the focus back to that tab when it closes. From there W, A, S and D did nothing, nor did Q, E and R, until the ground was clicked. They did answer from the camera’s buttons, the names and the gestures.
 
-**After:** The letters reach the world from every control on the frame. The arrow keys still belong to whichever control has the focus.
+**After:** The letters reach the world from every control on the frame. The arrow keys walk from a menu’s tab too when the mouse left the focus there. Reached with Tab, a tab keeps its arrows, as the frame’s other controls do.
 
-**Seen:** In Chromium, W and S walked after the journal, satchel, map, emotes, music and settings were each opened from the tab and closed with Escape. Arrow keys still did not walk from there.
+**Seen:** In Chromium, W and S walked after the journal, satchel, map, emotes, music and settings were each opened from the tab and closed with Escape. So did the up and down arrows, until Tab had been pressed.
 
 **Test:** `tests/e2e/camera-keyboard.spec.ts` opens and closes all six. On the old code it fails after the first.
 

@@ -42,7 +42,11 @@ const explorationKeys = new Set([...movementKeys, 'q', 'e', 'r']);
 export function bindExplorationInput(input: ExplorationInput): ExplorationInputBinding {
   const { keys, canvas, scene } = input;
   const gesture = new TapGesture();
+  /** Whether the player has gone from control to control with Tab since the mouse was last used. */
+  let tabbing = false;
+  const byMouse = () => (tabbing = false);
   const down = (event: KeyboardEvent) => {
+    if (event.key === 'Tab') tabbing = true;
     // Walking answers to where a key sits, so it is the same on every keyboard.
     const key = gameKey(event);
     if (
@@ -62,9 +66,15 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
       event.target instanceof HTMLElement
         ? event.target.closest<HTMLElement>('button,a,summary')
         : null;
-    // A focused control keeps the arrows, and nothing on the frame answers a letter: after a
-    // window is closed the player walks on, though its tab still holds the focus.
-    if (control && (key.startsWith('arrow') || !control.closest('#hud, .beside-world'))) return;
+    // Nothing on the frame answers a letter: after a window is closed the player walks on,
+    // though its tab still holds the focus. A focused control keeps the arrows, but for a menu's
+    // tab, or the satchel beside the world, that the mouse has left the focus on.
+    const arrows = !tabbing && !!control?.closest('.toolbar, .beside-world');
+    if (
+      control &&
+      ((key.startsWith('arrow') && !arrows) || !control.closest('#hud, .beside-world'))
+    )
+      return;
     event.preventDefault();
     if (movementKeys.has(key)) input.manualMove?.();
     keys.add(key);
@@ -87,6 +97,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', clear);
+  window.addEventListener('pointerdown', byMouse, true);
   canvas.addEventListener('contextmenu', context);
   const pointerDown = (e: PointerEvent) => {
     // Keep the scroll button available for orbiting instead of browser autoscroll.
@@ -126,6 +137,7 @@ export function bindExplorationInput(input: ExplorationInput): ExplorationInputB
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('blur', clear);
+    window.removeEventListener('pointerdown', byMouse, true);
     canvas.removeEventListener('contextmenu', context);
     canvas.removeEventListener('pointerdown', pointerDown, true);
     window.removeEventListener('pointermove', pointerMove, true);

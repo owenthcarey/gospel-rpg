@@ -105,7 +105,7 @@ test('world letter controls keep working from focused camera buttons without cla
   expect(saved.episode.stage).toBe('not-started');
 });
 
-test('the walking letters answer once a menu is closed, though its tab still holds the focus', async ({
+test('the walking keys answer once a menu is closed, though its tab still holds the focus', async ({
   page,
   isMobile,
 }) => {
@@ -126,8 +126,14 @@ test('the walking letters answer once a menu is closed, though its tab still hol
       await page.keyboard.up(key);
     }
     // To and fro, so that nothing in the way ends the walk.
-    key = key === 'w' ? 's' : 'w';
+    key = { w: 'ArrowDown', ArrowDown: 'ArrowUp', ArrowUp: 's', s: 'w' }[key]!;
   }
+  // A tab reached with the keyboard keeps its arrows.
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.toolbar button:focus')).toHaveCount(1);
+  const position = await player.getAttribute('transform');
+  await page.keyboard.press('ArrowUp', { delay: 400 });
+  await expect(player).toHaveAttribute('transform', position!);
 });
 
 test('held Q takes over a conversation camera return and stays quiet behind the journal', async ({

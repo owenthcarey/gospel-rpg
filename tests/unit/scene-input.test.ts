@@ -153,6 +153,8 @@ class ControlBoundary extends EventTarget {
   closest(selector: string) {
     if (selector === 'button,a,summary') return this.interactive ? this : null;
     if (selector === '#hud, .beside-world') return this.hud ? this : null;
+    if (selector === '.toolbar, .beside-world')
+      return this.dataset.action === 'journal' ? this : null;
     return null;
   }
 }
@@ -233,6 +235,10 @@ it.each([
       expect(manualMove).toHaveBeenCalledTimes(4);
       expect(navigate).toHaveBeenCalledExactlyOnceWith('simon');
       expect(resetCamera).toHaveBeenCalledTimes(1);
+      // A menu's tab has no use for the arrows until the player goes about the frame with Tab.
+      expect(send('ArrowUp', control).defaultPrevented).toBe(action === 'journal');
+      expect(keys.delete('arrowup')).toBe(action === 'journal');
+      send('Tab', control);
       for (const key of ['ArrowUp', 'Enter', ' '])
         expect(send(key, control).defaultPrevented).toBe(false);
       expect(keys.has('arrowup')).toBe(false);
