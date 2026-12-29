@@ -152,7 +152,8 @@
   box-shadow:
     var(--shadow-panel),
     0 0 0 1px rgba(60, 44, 16, 0.35);
-  animation: panel-in var(--dur-slow) var(--ease-out) both;
+  animation: panel-in var(--dur-slow) var(--ease-out) backwards;
+  isolation: isolate;
 }
 .scene-controls[hidden] {
   display: none;

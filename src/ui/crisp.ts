@@ -183,29 +183,67 @@ function setIndent(block: HTMLElement, starts: number[], shift: number): void {
 /**
  * Moves a block whole, by less than a pixel. It is laid out there rather than translated: Firefox
  * still draws a translated line at the fraction it was laid out at, and every volume's value was
- * smeared. A box with a place of its own keeps it, and is translated.
+ * smeared. A box with a place of its own is moved by the margin on the side it is placed from.
  */
 function moveWhole(blocks: { block: HTMLElement; shift: number }[]): void {
   const moves = blocks.map(({ block, shift }) => {
-    const { position, left } = getComputedStyle(block);
+    const { position, left, marginLeft, marginRight } = getComputedStyle(block);
     const flows = position === 'static' || position === 'relative';
-    return { block, shift, flows, from: (position === 'relative' && parseFloat(left)) || 0 };
+    const from = (position === 'relative' && parseFloat(left)) || 0;
+    return { block, shift, flows, from, marginLeft, marginRight };
   });
-  for (const { block, shift, flows, from } of moves) {
+  for (const { block, shift, flows, from, marginLeft, marginRight } of moves) {
+    block.setAttribute(SHIFTED, '');
     if (flows) {
       block.style.position = 'relative';
       block.style.left = `${from + shift}px`;
-    } else block.style.translate = `${shift}px 0`;
-    block.setAttribute(SHIFTED, flows ? 'laid' : 'drawn');
+      continue;
+    }
+    const stood = block.getBoundingClientRect().left;
+    const moved = () => Math.abs(block.getBoundingClientRect().left - stood - shift) < ON_GRID;
+    block.style.marginLeft = `${parseFloat(marginLeft) + shift}px`;
+    if (moved()) continue;
+    block.style.marginLeft = '';
+    block.style.marginRight = `${parseFloat(marginRight) - shift}px`;
+    if (moved()) continue;
+    block.style.marginRight = '';
+    block.style.translate = `${shift}px 0`;
   }
 }
 
 function putBack(block: HTMLElement): void {
-  if (block.getAttribute(SHIFTED) === 'laid') {
-    block.style.position = '';
-    block.style.left = '';
-  } else block.style.translate = '';
+  for (const part of ['position', 'left', 'margin-left', 'margin-right', 'translate'])
+    block.style.removeProperty(part);
   block.removeAttribute(SHIFTED);
+}
+
+/** The boxes stood on whole pixels as they are drawn, which may hold a surface themselves. */
+const framed = new Set<HTMLElement>();
+
+/**
+ * Stands each box that is drawn through a transform on whole pixels, as one centered on a screen
+ * of odd width is not: both where it is laid out and how far it is drawn from there. Firefox sets
+ * the lines in such a box by the first alone, so a line brought onto the grid was drawn off it.
+ */
+function standFrames(lines: Line[]): void {
+  const looked = new Set<Element>();
+  const frames: HTMLElement[] = [];
+  for (const { block } of lines)
+    for (let box: HTMLElement | null = block; box && !looked.has(box); box = box.parentElement) {
+      looked.add(box);
+      const { transform } = getComputedStyle(box);
+      if (transform.startsWith('matrix(1, 0, 0, 1,')) frames.push(box);
+    }
+  // The outer before the inner, which moves with it.
+  frames.sort((a, b) => (a.contains(b) ? -1 : b.contains(a) ? 1 : 0));
+  for (const frame of frames) {
+    const drawn = Number(getComputedStyle(frame).transform.split(',')[4]);
+    const laid = frame.getBoundingClientRect().left - drawn;
+    if (onGrid(laid) && onGrid(drawn)) continue;
+    framed.add(frame);
+    if (!onGrid(laid)) moveWhole([{ block: frame, shift: -offGrid(laid) }]);
+    if (!onGrid(drawn)) frame.style.translate = `${-offGrid(drawn)}px 0`;
+  }
 }
 
 interface Line {
@@ -270,7 +308,10 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       if (block instanceof HTMLElement && block.hasAttribute(SHIFTED)) putBack(block);
   for (const surface of shown)
     for (const hair of surface.querySelectorAll(`[${HAIR}]`)) removeHair(hair);
+  framed.forEach(putBack);
+  framed.clear();
   const lines = candidates(shown);
+  standFrames(lines);
   // How far an indent moves a line depends on how the line is set: a centered line moves half of
   // it, one in a centered flex box less again, as its box grows too. So each off-grid line is
   // measured after a first guess and its indent solved from how far that moved it, a few times

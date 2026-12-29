@@ -781,7 +781,7 @@ kbd {
 .world-label.expanded .label-name,
 .world-label:focus-visible .label-name {
   display: inline-flex;
-  animation: label-open var(--dur) var(--ease-out) both;
+  animation: label-open var(--dur) var(--ease-out) backwards;
 }
 .world-label.place .label-name {
   font-size: 12px;
@@ -973,7 +973,8 @@ kbd {
   box-shadow:
     0 10px 26px -8px rgba(12, 18, 12, 0.7),
     inset 0 1px rgba(255, 255, 255, 0.6);
-  animation: rise-in var(--dur) var(--ease-out) both;
+  animation: rise-in var(--dur) var(--ease-out) backwards;
+  isolation: isolate;
 }
 .nearby-action:hover {
   background-image: linear-gradient(180deg, #fff3d0, var(--gold-200));
@@ -1201,7 +1202,7 @@ kbd {
   color: var(--text-cream);
 }
 .welcome-card > * {
-  animation: rise-in 700ms var(--ease-out) both;
+  animation: rise-in 700ms var(--ease-out) backwards;
 }
 .welcome-card > :nth-child(2) {
   animation-delay: 80ms;
@@ -1472,7 +1473,8 @@ kbd {
   box-shadow:
     var(--shadow-panel),
     0 0 0 1px rgba(60, 44, 16, 0.35);
-  animation: panel-in var(--dur) var(--ease-out) both;
+  animation: panel-in var(--dur) var(--ease-out) backwards;
+  isolation: isolate;
 }
 .panel.wide {
   width: 900px;
@@ -2197,7 +2199,8 @@ kbd {
   box-shadow:
     var(--shadow-panel),
     0 0 0 1px rgba(60, 44, 16, 0.35);
-  animation: dialogue-in var(--dur) var(--ease-out) both;
+  animation: dialogue-in var(--dur) var(--ease-out) backwards;
+  isolation: isolate;
 }
 .dialogue-portrait {
   flex-shrink: 0;
@@ -2355,7 +2358,7 @@ kbd {
 
 /* Gentle text reveal: fade and rise per paragraph; any key or tap completes it. */
 .reveal {
-  animation: reveal-rise 620ms var(--ease-out) both;
+  animation: reveal-rise 620ms var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 160ms + 60ms);
 }
 .reveal-done .reveal,
@@ -2467,6 +2470,9 @@ kbd {
     opacity: 0;
   }
 }
+/* An entrance ends where its box rests, so it is held only backwards. Held forwards too, it left a
+   transform on the box for good, and Firefox set every line in it by the box's own fraction of a
+   pixel: in a window of odd width all the words were smeared. */
 @keyframes rise-in {
   from {
     opacity: 0;

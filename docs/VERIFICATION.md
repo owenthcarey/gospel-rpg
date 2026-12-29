@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Windows of odd width are sharp in Firefox · 2026-12-29
+
+**Before:** What is centered on a screen of odd width stands on half a pixel. Firefox sets the lines in a box drawn through a transform by the box’s own corner. Windows kept the transform of their entrance for good, and the bar at the foot is centered by one, so at 853×480 “Click to walk” and most lines of the satchel were smeared, though each had been brought onto the grid.
+
+**After:** An entrance leaves no transform behind. A box that keeps one is itself stood on whole pixels before its lines are set. A box with a place of its own, as “More below” beside the map’s list, is moved by its margin.
+
+**Seen:** In Firefox at 1365×767, 853×480 and 391×845, the drawn letters of the HUD, seven windows and two talks: every whole line in sight was sharp. A pass took as long as before, 0.5 ms with nothing open and 4.5 ms in the journal’s stories.
+
+**Test:** `tests/compat/pixel-lines.spec.ts`, “words are sharp in what is centered on a screen of odd width”. On the old code a tenth of the letters’ ink was solid in Firefox.
+
 ## Every line of lettering stands on whole pixels · 2026-12-29
 
 **Before:** A line of the pixel face that starts between two pixels is smeared across both. Three kinds were never brought onto the grid. Names over people and places, and words said overhead, stood at whatever fraction the world gave them. A place’s “Visited” on the journey map, and “Return to your journey” before its key, had no box of their own to be moved by. In Firefox a line that was moved by a translation was still drawn at its old fraction, so each volume’s value and the small print beneath them were blurred.
