@@ -1158,3 +1158,38 @@ test('what the traveler said is read at one size with its heading', async ({ pag
   await expect(page.locator('.saved-reflection p')).toBeAttached();
   expect(await sizes(page, '.saved-reflection > *')).toEqual(['18px']);
 });
+
+/** A phone draws the face whole at 18px as it is; a desktop has a drawing made for that size. */
+test('a desktop spaces 18px letters evenly, and a phone is sent nothing for it', async ({
+  page,
+  isMobile,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('way-pixel-desktop')) asked.push(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('.welcome-card .primary-button')).toBeVisible();
+  const widths = await page.evaluate(async () => {
+    await document.fonts.load('400 18px "Way Pixel"');
+    await document.fonts.load('700 18px "Way Pixel"');
+    const line = document.createElement('p');
+    line.style.cssText = 'position: absolute; font: 18px/24px "Way Pixel"; letter-spacing: 0';
+    document.body.append(line);
+    const letters = [...'Bring the clay jug back: is it full?'].filter((letter) => letter !== ' ');
+    const measured = [400, 700].map((weight) => {
+      line.style.fontWeight = `${weight}`;
+      return letters.map((letter) => {
+        // Ten of each, so that a part of a pixel is not lost in the rounding of one.
+        line.textContent = letter.repeat(10);
+        return line.getBoundingClientRect().width / 10;
+      });
+    });
+    line.remove();
+    return measured;
+  });
+  const whole = widths.map((weight) => weight.every((width) => Math.abs(width % 1) < 0.01));
+  expect(whole).toEqual(isMobile ? [false, false] : [true, true]);
+  // Asked for once each, with the page and not again by the styles.
+  expect(asked).toHaveLength(isMobile ? 0 : 2);
+});

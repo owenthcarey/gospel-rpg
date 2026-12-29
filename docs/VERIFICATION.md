@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The pixel face has a drawing for 18px · 2026-12-29
+
+**Before:** the face is drawn twelve pixels to the em, and every talk on a desktop is read at 18px, where one of its pixels is one and a half of the screen’s. Each stroke was rounded for itself: an “s” or a “w” closed into a block, the dot of an “i” leaned, quotation marks ran together, and gaps of one pixel stood beside gaps of two.
+
+**After:** as bitmap faces always had, there is a second drawing of all 115 characters, in both weights, on an eighteen-pixel grid. A browser changes to it at 18px by itself. Only screens with one pixel to the CSS pixel are sent it, since a phone’s two or three draw the first whole. The face is now built with nothing to install.
+
+**Seen:** in Chromium, Firefox and Safari’s engine both weights change at 18px and at no other size tried. A talk, a scene’s button and the title card at 1280×720 were looked over, and talk lines enlarged. The first drawing, built again, matched the old files pixel for pixel in all three engines at six sizes and three screen densities, but for 18px at three pixels to one, where faint seams between the old one’s rows are gone.
+
+**Test:** `pixel-face.test.ts` reads the built files: every character has its second drawing, on whole pixels, with a whole advance. `type-sizes.spec.ts` measures letters at 18px on a desktop and finds that a phone asks for no second file.
+
 ## Firefox on a Mac draws the pixel face without a gray edge · 2026-12-29
 
 **Before:** the page asked for lettering without smoothing in words that Chrome and Safari know. Firefox on a Mac does not, and drew every stroke of the pixel face with a gray edge.
