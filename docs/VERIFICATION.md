@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Windows are laid out with their scrollbars in them · 2026-12-29
+
+**Before:** the browser the tests run in hides every scrollbar, so no window had been checked with the twelve pixels one takes on a desktop. On a screen 768 pixels wide the journey map was three pixels short of its size and was drawn at 0.99 to one, its pixels uneven. At 320 the button to the next passage broke onto two lines. In Safari’s engine a rounding of one pixel stood a second bar along the foot of a low talk, which cut a line of the speech above its answers.
+
+**After:** the map gives up half its margin before it is reduced, the button’s sides are closer, and a window never scrolls sideways. The desktop tests now run with scrollbars showing.
+
+**Seen:** the map at 768×1024 is drawn at one to one, and Miriam’s talk at 1001×560 in Safari’s engine has one bar and whole lines.
+
+**Test:** `pixel-icons.spec.ts` and `campaign-map.spec.ts` find the map and the button once scrollbars show; `talk-window.spec.ts` in the compatibility checks finds the bar.
+
 ## A pressed button has the keyboard in Safari too · 2026-12-29
 
 **Before:** Safari gives no button the keyboard when it is pressed, and takes it from whatever had it. What the game does for the control in use was done for none. In a short window a score just played was drawn 34 pixels below its list’s edge, out of sight. “Replace?” on a saved journey stayed up after a press elsewhere, until its four seconds ran out, so one more press in that time replaced the journey.

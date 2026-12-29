@@ -1,6 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const ci = Boolean(process.env.CI);
+const launchOptions = {
+  args: [
+    '--enable-unsafe-swiftshader',
+    // Reproduce GitHub's software WebGL renderer on a GPU-equipped host.
+    ...(process.env.PLAYWRIGHT_SWIFTSHADER === '1' ? ['--use-angle=swiftshader'] : []),
+  ],
+};
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -28,18 +35,18 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     actionTimeout: ci ? 60_000 : 20_000,
     navigationTimeout: 60_000,
-    launchOptions: {
-      args: [
-        '--enable-unsafe-swiftshader',
-        // Reproduce GitHub's software WebGL renderer on a GPU-equipped host.
-        ...(process.env.PLAYWRIGHT_SWIFTSHADER === '1' ? ['--use-angle=swiftshader'] : []),
-      ],
-    },
+    launchOptions,
   },
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        // Playwright hides every scrollbar. The game's own take twelve pixels from a window on a
+        // desktop, which is room its layout has to do without.
+        launchOptions: { ...launchOptions, ignoreDefaultArgs: ['--hide-scrollbars'] },
+      },
     },
     {
       name: 'mobile-chromium',

@@ -1515,7 +1515,8 @@ kbd {
 }
 .panel-body {
   padding: 24px 34px 28px;
-  overflow: auto;
+  /* Never sideways: a pixel of rounding stood a bar along the foot of a low talk in Safari. */
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #b9a57a transparent;

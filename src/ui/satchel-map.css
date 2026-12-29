@@ -315,9 +315,10 @@
 :root .journey-chart .journey-map {
   --journey-map-size: calc(var(--journey-map-units) * 1px);
   /* The map is drawn in pixels: as wide as it says, or twice that where the chart has room,
-     and only reduced where the chart is narrower than the map. */
+     and only reduced where the chart is narrower than the map. A chart a little narrow, as it
+     is on a tablet beside a scrollbar, gives up half its margin first. */
   --journey-map-wide: min(
-    100% - 16px,
+    100% - 8px,
     var(--journey-map-most) * var(--journey-map-size),
     max(var(--journey-map-size), round(down, 100% - 16px, var(--journey-map-size)))
   );
@@ -596,7 +597,9 @@
     padding: 11px;
   }
   :root .journey-guidance > button {
+    gap: 6px;
     width: 100%;
+    padding: 8px 6px;
   }
   :root .journey-atlas {
     grid-template-columns: minmax(0, 1fr);
