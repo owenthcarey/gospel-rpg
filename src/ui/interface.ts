@@ -1348,8 +1348,14 @@ export class Interface {
       arrival && getComputedStyle(arrival).visibility !== 'hidden'
         ? arrival.querySelector('.chapter-card-inner')?.getBoundingClientRect()
         : undefined;
+    // A satchel open beside the world is a window, not one of the HUD's own pieces, and names
+    // keep out from under it as they do from under the other side tabs.
+    const satchelBounds = this.satchelBeside
+      ? this.overlay.querySelector('.panel')?.getBoundingClientRect()
+      : undefined;
     const reserved = [
       ...hudBounds.map(({ rect }) => rect),
+      ...(satchelBounds ? [satchelBounds] : []),
       ...(noticeBounds ? [noticeBounds] : []),
       ...(arrivalBounds ? [arrivalBounds] : []),
     ];
@@ -1440,6 +1446,7 @@ export class Interface {
       ...hudBounds
         .filter(({ node }) => !node.matches('.bottom-center,.hud-actions'))
         .map(({ rect }) => rect),
+      ...(satchelBounds ? [satchelBounds] : []),
       ...this.footPieces(),
       ...(noticeBounds ? [noticeBounds] : []),
       ...(arrivalBounds ? [arrivalBounds] : []),

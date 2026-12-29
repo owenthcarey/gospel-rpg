@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Names keep out from under the open satchel · 2026-12-28
+
+**Before:** With the satchel open beside the world, the names of people and places ran on under it, and one lying across its edge was cut off: “Fishing net” read “Fishi”. Under Emotes, Music and Rest, which stand in the same place, they stepped aside.
+
+**After:** They step aside for the satchel as well, as do speech overhead and the animals’ calls.
+
+**Seen:** On the development build in Chromium at 1280×720, from three spots in the village, up to three names lay under the satchel before; after it none did, and every name stood just where it stands with the other three tabs open.
+
+**Test:** `tests/e2e/satchel-menu.spec.ts` looks for any name under the open satchel, and failed on the old code.
+
 ## A neighbor who steps aside is still met · 2026-12-28
 
 **Before:** A walk to someone stops up to 2.25m from them, and they are spoken to from within 2.4m. One who had moved more than half a meter by then was followed; one who had moved less, yet out of reach, was neither met nor followed. The traveler stood there, and the route bar went back to “Resume route” with nothing said. Whether it happened hung on the pace of the frames, so a slower computer met it more often: the hosted run’s satchel test failed twice in a row on Amos.

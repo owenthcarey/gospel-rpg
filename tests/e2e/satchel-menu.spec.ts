@@ -414,3 +414,34 @@ test('the docked satchel says there is more below without covering the tabs', as
   expect(plate!.bottom).toBeLessThan(panel!.bottom);
   expect(plate!.bottom).toBeGreaterThan(panel!.bottom - 8);
 });
+
+/** Names kept out from under Emotes, Music and Rest ran on under the satchel, cut in half. */
+test('the world’s names keep out from under the open satchel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v3-carrying-bread.json', 'utf8'),
+  ).state;
+  // West of the lanes' crossing, the drying rack's name falls across the satchel's top corner.
+  state.position = { x: -3, z: -3 };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  await expect(page.getByRole('dialog', { name: 'Your satchel' })).toBeVisible();
+  const names = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector('#overlay .panel')!.getBoundingClientRect();
+      const shown = [...document.querySelectorAll<HTMLElement>('.world-label')].filter((node) =>
+        node.checkVisibility({ visibilityProperty: true }),
+      );
+      const under = shown.filter((node) => {
+        const box = node.getBoundingClientRect();
+        return (
+          Math.min(box.right, panel.right) - Math.max(box.left, panel.left) > 1 &&
+          Math.min(box.bottom, panel.bottom) - Math.max(box.top, panel.top) > 1
+        );
+      });
+      return { some: shown.length > 3, under: under.map((node) => node.dataset.value) };
+    });
+  await expect.poll(names).toEqual({ some: true, under: [] });
+});
