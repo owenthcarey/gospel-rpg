@@ -35,11 +35,18 @@ test('reading pauses stop an unfinished camera button turn at the last rendered 
       if (ui.dataset.actionPending === 'true') busy = true;
       else if (busy) {
         observer.disconnect();
-        const map = document.querySelector<HTMLElement>('.minimap-wrap')!;
-        ui.dataset.cameraPauseStart = JSON.stringify({
-          time: performance.now(),
-          bearing: parseFloat(map.style.getPropertyValue('--map-bearing')),
+        // The pause brings the minimap up to the frame last drawn, which on a slow machine it had
+        // yet to show; this runs as the journal opens, before another frame could be drawn.
+        const opening = new MutationObserver(() => {
+          if (!document.querySelector('[role="dialog"]')) return;
+          opening.disconnect();
+          const map = document.querySelector<HTMLElement>('.minimap-wrap')!;
+          ui.dataset.cameraPauseStart = JSON.stringify({
+            time: performance.now(),
+            bearing: parseFloat(map.style.getPropertyValue('--map-bearing')),
+          });
         });
+        opening.observe(document.body, { childList: true, subtree: true });
         // Open at the real command checkpoint, before the pending turn gets another frame.
         document.querySelector<HTMLButtonElement>('.toolbar [data-action="journal"]')!.click();
       }
