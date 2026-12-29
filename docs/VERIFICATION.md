@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A piece of work’s name is whole in large text · 2026-12-29
+
+**Before:** at the large reading size a work panel’s name was set at 30px, two and a half screen pixels to one of the face’s, the last line on a desktop between its sizes.
+
+**After:** it is 24px, as lower windows already had it, over words of 18.
+
+**Seen:** the spring channel’s panel at 1280×720 in large text.
+
+**Test:** `type-sizes.spec.ts` no longer allows 30px on a desktop, and measures a work panel in large text.
+
 ## The pixel face has a drawing for 18px · 2026-12-29
 
 **Before:** the face is drawn twelve pixels to the em, and every talk on a desktop is read at 18px, where one of its pixels is one and a half of the screen’s. Each stroke was rounded for itself: an “s” or a “w” closed into a block, the dot of an “i” leaned, quotation marks ran together, and gaps of one pixel stood beside gaps of two.

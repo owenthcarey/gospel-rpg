@@ -85,7 +85,7 @@ test('interface text sits at whole pixel sizes', async ({ page, isMobile }) => {
 });
 
 /**
- * Way Pixel draws crisply only at 12, 18, 24, 30 and 36px, and on a desktop each CSS pixel is a
+ * Way Pixel draws crisply only at 12, 18, 24 and 36px, and on a desktop each CSS pixel is a
  * screen pixel. The tray's subtitle sat at 10px, a scene's description and save note at 16 and
  * 13, the journal's story filter and Elsewhere heading at 16 and a memory's source tag at 13.5.
  * Letters set a part of a pixel further apart stood unevenly, one gap of one pixel and the next
@@ -114,7 +114,7 @@ const offGrid = (page: Page, phone = false) =>
             (!Number.isInteger(apart) ||
               // A phone draws each CSS pixel as two or three of its own, so its sizes need only
               // be whole pixels of the face at one of those: a multiple of 6 or of 4.
-              (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 30, 36].includes(size))),
+              (phone ? size % 6 !== 0 && size % 4 !== 0 : ![12, 18, 24, 36].includes(size))),
         )
         .map(([node, size, apart]) => `${node.tagName}.${node.className} ${size}px +${apart}`),
     phone,
@@ -134,6 +134,11 @@ test('desktop pixel text keeps to the sizes its face draws', async ({ page }, in
   await open(page, 'v6-interrupted-repair');
   await expect(page.locator('.nearby-choices small').first()).toBeVisible();
   expect(await offGrid(page), 'tray').toEqual([]);
+  // A piece of work's name was 30px at the large reading size: two and a half to a pixel.
+  await open(page, 'v8-channel-prepared');
+  await visit(page, 'spring-source');
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  expect(await offGrid(page), 'work in large text').toEqual([]);
   await open(page, 'v9-storm-waking');
   await page.locator('.scene-observation summary').click();
   await expect(page.locator('.scene-observation p').first()).toBeVisible();
