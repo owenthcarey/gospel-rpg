@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Show steps shows the step to do on a quick screen · 2026-12-29
+
+**Before:** a crowded phone’s story card opens on the step to do, once it knows that it is crowded. It looked for that in the three frames after the press, and the crowding is worked out with the world’s names, every 45 milliseconds or so. A 120 Hz screen has shown three frames in 25. The card then opened on its title, with no step in sight. Firefox did the same here at 60 frames a second, about every other time.
+
+**After:** the card looks for 300 milliseconds, however many frames that is, and stops as soon as the reader moves it.
+
+**Seen:** the card at 390×400 in Firefox and Chromium. No 120 Hz screen was tried.
+
+**Test:** `quest-focus.spec.ts` gives the card frames as fast as the page can make them and opens it three times; without the fix it stays on its title. The story card’s specs also pass in Firefox.
+
 ## A short talk and a short scene fit without scrolling · 2026-12-29
 
 **Before:** in windows about 560 to 600 pixels tall a neighbor’s first words stood behind a full scrollbar, for the sake of the 28 pixels of their source note. In large text several Gospel scenes on a laptop did the same for between five and twenty.

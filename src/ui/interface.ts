@@ -3989,15 +3989,17 @@ export class Interface {
   /**
    * An opened card reads from its title, but under a notice on a small phone the title and the
    * objective were all it had room for, and Show steps showed no step. There it opens on them,
-   * on the current one if the first ones fill it. What crowds the card settles over the next
-   * frames; a card the reader has moved since is left alone.
+   * on the current one if the first ones fill it. What crowds the card is measured with the
+   * world's names, on a clock of its own, and three frames of a quick screen passed before it;
+   * a card the reader has moved since is left alone.
    */
-  private leadWithSteps(frames = 3): void {
+  private leadWithSteps(frames = 3, until = performance.now() + 300): void {
     const card = this.quest;
     const steps = card.querySelector<HTMLElement>('.quest-steps');
     const links = card.querySelector<HTMLElement>('.objective-toggle');
     if (!this.objectiveExpanded || card.scrollTop > 0 || !steps?.firstElementChild || !links)
       return;
+    if (this.questRead) return;
     const fold = links.getBoundingClientRect().top + 6;
     const squeezed = this.root.style.getPropertyValue('--quest-notice-max-height') !== '';
     if (squeezed && steps.firstElementChild.getBoundingClientRect().bottom > fold) {
@@ -4007,7 +4009,8 @@ export class Interface {
       card.scrollTop = current && current.bottom - list > fold ? current.top - top : list;
       this.questLead = card.scrollTop;
       this.updateQuestMore();
-    } else if (frames > 0) requestAnimationFrame(() => this.leadWithSteps(frames - 1));
+    } else if (frames > 0 || performance.now() < until)
+      requestAnimationFrame(() => this.leadWithSteps(frames - 1, until));
   }
   /** The opened card's two links, which stand at its foot however it is scrolled. */
   private pinnedInQuest(control: Element): boolean {

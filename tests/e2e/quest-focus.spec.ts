@@ -505,6 +505,46 @@ test('opening a story under a notice on a small phone shows the step to do', asy
 });
 
 /**
+ * What crowds the card is worked out every 45 milliseconds or so. The card looked for it in the
+ * next three frames, and a screen of 120 or more a second had shown them before it came: the
+ * story opened on its title and the step to do lay out of sight. Firefox did so at 60.
+ */
+test('a story opened on a quick screen shows the step to do', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The phone’s story card');
+  const save = await readFile('tests/fixtures/saves/v7-road-investigation.json', 'utf8');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await settled(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.setViewportSize({ width: 390, height: 400 });
+  // The interface's own frames come as fast as the page can give them; the world keeps its pace.
+  await page.evaluate(() => {
+    const paced = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (then) =>
+      /leadWithSteps/.test(then.toString())
+        ? window.setTimeout(() => then(performance.now()), 1)
+        : paced(then);
+  });
+  const toggle = page.locator('.objective-toggle');
+  for (let turn = 0; turn < 3; turn++) {
+    await toggle.click();
+    await expect(toggle).toHaveText(/Hide steps/);
+    await expect
+      .poll(() =>
+        page.locator('.quest-card').evaluate((card) => {
+          const step = card.querySelector('.quest-steps .current')!.getBoundingClientRect();
+          const foot = card.querySelector('.objective-toggle')!.getBoundingClientRect().top;
+          return step.top >= card.getBoundingClientRect().top && step.top < foot;
+        }),
+      )
+      .toBe(true);
+    await toggle.click();
+    await expect(toggle).toHaveText(/Show steps/);
+  }
+});
+
+/**
  * A page at four times its size leaves about 320 by 320. The minimap stood over the foot of the
  * quest card there, with "Show steps" under it, and three of the gestures lay off the left edge.
  */
