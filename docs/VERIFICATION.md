@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every window scrolls on the stone bar, by its arrows · 2026-12-29
+
+**Before:** the chat, the music, the emotes and the map’s places were given a stone scrollbar with an arrow at each end, as classic lists have, and no browser drew the arrows. A Mac has none by the name they were asked for, and neither Chromium nor Safari’s engine finds “:root” above one part of a scrollbar. Windows had a flat strip twelve pixels wide. The story card asked for a “thin” bar and was given the system’s own: none on this Mac, and on the hosted Linux machine one wide enough to run the card’s two links together at 320 pixels and break one at 568.
+
+**After:** where there is a mouse, windows, scenes, work and lists share the one stone bar, sixteen pixels wide with both arrows. The story card, the walking notice and a low talk have six pixels of the same stone on every system, and the card has none in the smallest windows, where “More below” already says that it goes on. Firefox keeps its own bar, in these colors. Touch screens are unchanged.
+
+**Seen:** settings, the maps, the journal and the music at 1280×720. A press on an arrow moves a window forty pixels, and holding it goes on, in Chromium and Safari’s engine. Windows and Linux themselves were not looked at.
+
+**Test:** `stone-scrollbar.spec.ts` presses the arrows of a window and a list. `quest-focus.spec.ts` failed on the hosted machine for the card, and failed the same way here once its bar was the same everywhere.
+
 ## Windows are laid out with their scrollbars in them · 2026-12-29
 
 **Before:** the browser the tests run in hides every scrollbar, so no window had been checked with the twelve pixels one takes on a desktop. On a screen 768 pixels wide the journey map was three pixels short of its size and was drawn at 0.99 to one, its pixels uneven. At 320 the button to the next passage broke onto two lines. In Safari’s engine a rounding of one pixel stood a second bar along the foot of a low talk, which cut a line of the speech above its answers, and a list of what is within reach ran twelve pixels under its own scrollbar.

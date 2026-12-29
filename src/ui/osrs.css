@@ -203,91 +203,6 @@
     font: 12px/14px var(--font-sans);
     color: #000;
   }
-  /* Once the lines outrun the box, the classic chat's stone scrollbar stands at its right with
-     an arrow at each end, rather than a system bar that hides until it is scrolled. The music
-     list, the emotes on a short screen, a long list of local destinations and of what is within
-     reach scroll on the same stone, as every classic list does, so the places below its edge
-     are not mistaken for none. */
-  @supports selector(::-webkit-scrollbar) {
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      ) {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      )::-webkit-scrollbar {
-      width: 16px;
-    }
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      )::-webkit-scrollbar-track {
-      background: #4a3f30;
-      box-shadow:
-        inset 1px 0 #2a2219,
-        inset -1px 0 #2a2219;
-    }
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      )::-webkit-scrollbar-thumb {
-      min-height: 16px;
-      background: #6b5a42;
-      border: 1px solid #2a2219;
-      box-shadow:
-        inset 1px 1px #8f7b5a,
-        inset -1px -1px #4a3d2c;
-    }
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      )::-webkit-scrollbar-button:single-button {
-      display: block;
-      width: 16px;
-      height: 16px;
-      background: var(--chat-scroll-up) center / 16px 16px no-repeat;
-    }
-    :root
-      #ui
-      :is(
-        .chat-log,
-        .music-panel .music-list,
-        .emote-panel,
-        .map-destinations,
-        .bottom-center .action-tray
-      )::-webkit-scrollbar-button:single-button:vertical:increment {
-      background-image: var(--chat-scroll-down);
-    }
-  }
   /* Few lines rest at the bottom of the box, as in the classic chat. */
   :root #ui .chat-log li:first-child {
     margin-top: auto;
@@ -4780,4 +4695,159 @@
 }
 :root #ui .work-footer > .reading-more {
   top: -8px;
+}
+
+/* One stone scrollbar with an arrow at each end, as every classic list has: down the chat, the
+   music, the emotes on a short screen, a long list of places or of what is within reach, and every
+   window. It stands wherever there is a mouse to press it, rather than a system bar that hides
+   until it is scrolled, so what lies past an edge is not mistaken for nothing. The arrows are asked
+   for by where they stand, since a Mac has none for ":single-button", and without ":root", which
+   no browser finds above a part of a scrollbar once it is asked which part. */
+@media (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      ) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      )::-webkit-scrollbar {
+      width: 16px;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      )::-webkit-scrollbar-track {
+      background: #4a3f30;
+      box-shadow:
+        inset 1px 0 #2a2219,
+        inset -1px 0 #2a2219;
+    }
+    :root
+      #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      )::-webkit-scrollbar-thumb {
+      min-height: 16px;
+      background: #6b5a42;
+      border: 1px solid #2a2219;
+      box-shadow:
+        inset 1px 1px #8f7b5a,
+        inset -1px -1px #4a3d2c;
+    }
+    #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      )::-webkit-scrollbar-button:vertical:start:decrement {
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--chat-scroll-up) center / 16px 16px no-repeat;
+    }
+    #ui
+      :is(
+        .chat-log,
+        .music-panel .music-list,
+        .emote-panel,
+        .map-destinations,
+        .action-tray,
+        .panel-body,
+        .scene-reading,
+        .work-body,
+        .welcome-card
+      )::-webkit-scrollbar-button:vertical:end:increment {
+      display: block;
+      width: 16px;
+      height: 16px;
+      background: var(--chat-scroll-down) center / 16px 16px no-repeat;
+    }
+  }
+  /* What is too small for it, the story card and the few lines of a notice or a low talk, has six
+     pixels of the same stone. Asked for as "thin", the system's own bar came instead: nothing on
+     most Macs, and on Windows eleven pixels that ran the card's two links together. */
+  @supports selector(::-webkit-scrollbar) {
+    :root
+      #ui
+      :is(
+        .quest-card,
+        .travel-status .travel-guidance,
+        .dialogue-overlay .dialogue-text,
+        .conversation-overlay .dialogue-text
+      ) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    :root
+      #ui
+      :is(
+        .quest-card,
+        .travel-status .travel-guidance,
+        .dialogue-overlay .dialogue-text,
+        .conversation-overlay .dialogue-text
+      )::-webkit-scrollbar {
+      width: 6px;
+    }
+    :root #ui :is(.quest-card, .travel-status .travel-guidance)::-webkit-scrollbar-track {
+      background: #2a2218;
+    }
+    :root #ui :is(.quest-card, .travel-status .travel-guidance)::-webkit-scrollbar-thumb {
+      background: #7a6242;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+}
+/* In the smallest windows the card's links need those six pixels, and "More below" at its foot
+   already says that it goes on. */
+@media (pointer: fine) and (max-width: 479px), (pointer: fine) and (max-height: 420px) {
+  :root #ui .quest-card::-webkit-scrollbar {
+    display: none;
+  }
 }
