@@ -4861,6 +4861,9 @@
 /* In the smallest windows the card's links need those six pixels, and "More below" at its foot
    already says that it goes on. */
 @media (pointer: fine) and (max-width: 479px), (pointer: fine) and (max-height: 420px) {
+  :root #ui .quest-card {
+    scrollbar-width: none;
+  }
   :root #ui .quest-card::-webkit-scrollbar {
     display: none;
   }
