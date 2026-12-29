@@ -116,6 +116,7 @@ import {
   clearancePosition,
   smoothPath,
   slideStep,
+  walkEnd,
 } from '../game/navigation';
 import '@babylonjs/core/Culling/ray';
 import {
@@ -2182,14 +2183,11 @@ export class World {
           const id = this.destination;
           this.destination = undefined;
           const target = this.destinations.find((p) => p.id === id);
-          if (target && distance(this.position, target) < 2.4) {
+          const end = target && walkEnd(this.position, target, this.destinationAt);
+          if (target && end === 'met') {
             this.face(target);
             this.callbacks.interact(target.id);
-          } else if (
-            target?.kind === 'person' &&
-            this.destinationAt &&
-            distance(target, this.destinationAt) > 0.5
-          )
+          } else if (target && end === 'follow')
             // Someone who walked on while the traveler came is followed to where they stand
             // now, as a moving neighbour is in the classic game, rather than left behind.
             this.navigate(target.id);

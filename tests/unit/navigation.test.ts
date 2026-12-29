@@ -5,6 +5,7 @@ import {
   smoothPath,
   stepPath,
   slideStep,
+  walkEnd,
 } from '../../src/game/navigation';
 import { WalkGrid, distance, findPath } from '../../src/game/pathfinding';
 it('consumes remaining travel time across cells without frame-dependent slowdown', () => {
@@ -107,5 +108,24 @@ describe('manual movement beside scenery', () => {
     const from = { x: 0.4, z: 0.4 };
     expect(slideStep(corner, from, { x: 0.2, z: 0.2 })).toEqual(from);
     expect(slideStep(corner, { x: 0, z: 0 }, { x: 2, z: 0 })).toEqual({ x: 0, z: 0 });
+  });
+});
+
+describe('the end of a walk to someone', () => {
+  const amos = (x: number) => ({ x, z: 0, kind: 'person' });
+  const at = { x: 0, z: 0 };
+  it('meets whoever is within reach, though they have moved', () => {
+    expect(walkEnd(at, amos(2.2), { x: 2.2, z: 0 })).toBe('met');
+    expect(walkEnd(at, amos(2.3), { x: 1.2, z: 0 })).toBe('met');
+  });
+  it('follows whoever stepped out of reach, by however little', () => {
+    // A walk stops up to 2.25m short of them: 20 to 50cm on, they were neither met nor followed.
+    for (const step of [0.2, 0.35, 0.5, 0.8, 3])
+      expect(walkEnd(at, amos(2.24 + step), { x: 2.24, z: 0 }), `${step}m`).toBe('follow');
+  });
+  it('is over beside someone out of reach who has not moved, and at a place', () => {
+    expect(walkEnd(at, amos(2.6), { x: 2.6, z: 0 })).toBe('over');
+    expect(walkEnd(at, amos(2.6))).toBe('over');
+    expect(walkEnd(at, { x: 3, z: 0, kind: 'place' }, { x: 2.4, z: 0 })).toBe('over');
   });
 });

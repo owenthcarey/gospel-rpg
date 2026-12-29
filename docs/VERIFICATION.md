@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbor who steps aside is still met · 2026-12-28
+
+**Before:** A walk to someone stops up to 2.25m from them, and they are spoken to from within 2.4m. One who had moved more than half a meter by then was followed; one who had moved less, yet out of reach, was neither met nor followed. The traveler stood there, and the route bar went back to “Resume route” with nothing said. Whether it happened hung on the pace of the frames, so a slower computer met it more often: the hosted run’s satchel test failed twice in a row on Amos.
+
+**After:** Whoever has moved at all from where the walk was aimed is followed to where they stand now.
+
+**Seen:** On a production build in Chromium, the walk to Amos failed at a quarter and an eighth of this computer’s speed before the change, and succeeded at nine speeds from a half to a twelfth after it, those two among them.
+
+**Test:** `tests/unit/navigation.test.ts` ends a walk beside someone who has moved by 20cm to 3m, and failed on the old half meter; `tests/e2e/satchel-menu.spec.ts` is the browser test that caught it.
+
+## The map window holds still between its two views · 2026-12-28
+
+**Before:** The map’s window was drawn to the length of whichever view it showed. Pressing “Journey map” carried the tabs up from under the pointer: 81px at 1920×1080 and 133px on a 768×1024 tablet with the first journey’s places, and 275px at 1024×1366. On a phone narrower than about 400px the longer title, “Your journey through Galilee”, took a second line and pushed the tabs down 23px. The journal kept one size on the desktop, but not on a tablet.
+
+**After:** Both windows keep one size from page to page on every screen, and the list of places runs further down where the window has the room. The connected map’s title is “Journey map”, as its own tab calls it, which takes one line on every phone.
+
+**Seen:** On the development build in Chromium, the window and its tabs stayed on the same pixels between the two map views and across the journal’s pages at 2560×1440, 1920×1080, 1280×720, 1024×1366, 768×1024 and 390×844. A short place leaves up to about 340px of bare parchment under its key on the tallest of these.
+
+**Test:** `tests/e2e/map-focus.spec.ts` presses each tab of both windows at three sizes and compares the frame’s and the tabs’ edges; it failed on the old styles at 1920×1080 on both projects.
+
 ## The open side tab is there again after a talk · 2026-12-28
 
 **Before:** On the desktop frame, talking to someone or stopping at a place put Emotes, Music or Rest away for good.

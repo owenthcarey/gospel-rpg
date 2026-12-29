@@ -27,6 +27,23 @@ export function approachPath(
   paths.sort((a, b) => Number(a.avoided) - Number(b.avoided) || length(a.path) - length(b.path));
   return paths[0]?.path ?? [];
 }
+/** How near the traveler has to stand to speak to someone or use something. */
+const REACH = 2.4;
+/**
+ * What the end of a walk comes to: whoever or whatever it led to is met, or, someone having
+ * moved from the spot it was aimed at, they are followed to where they stand now. Anyone who
+ * has moved at all is followed: a step of 20cm can take them out of reach as surely as a long
+ * one, and the walk would end beside them with nothing said.
+ */
+export function walkEnd(
+  position: Point,
+  target: Point & { kind: string },
+  aimedAt?: Point,
+): 'met' | 'follow' | 'over' {
+  if (distance(position, target) < REACH) return 'met';
+  const moved = !!aimedAt && distance(target, aimedAt) > 0.01;
+  return target.kind === 'person' && moved ? 'follow' : 'over';
+}
 export interface NavigationStep {
   position: Point;
   path: Point[];
