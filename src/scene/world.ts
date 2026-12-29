@@ -1434,6 +1434,7 @@ export class World {
     this.path = path;
     this.destination = undefined;
     this.greeting = mesh;
+    this.destinationAt = { x: at.x, z: at.z };
     const end = path.at(-1)!;
     this.marker.position.set(end.x, groundHeight(this.state.region, end) + 0.045, end.z);
     this.marker.setEnabled(true);
@@ -1443,8 +1444,11 @@ export class World {
   private finishGreeting(mesh: AbstractMesh): void {
     if (!this.bystander(mesh)) return;
     const at = this.standing(mesh);
-    if (distance(this.position, at) > GREETING.reach + 1.4) {
-      (this.callbacks.examined ?? this.callbacks.notice)('They have walked on.');
+    // One who paced on while the traveler came is followed to where they stand now, as anyone
+    // with a name is.
+    const near = GREETING.reach + 1.4;
+    if (walkEnd(this.position, { ...at, kind: 'person' }, this.destinationAt, near) === 'follow') {
+      this.talkTo(mesh);
       return;
     }
     this.face(at);

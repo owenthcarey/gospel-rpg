@@ -414,9 +414,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** A walk to someone stops up to 2.25m from them, and they are spoken to from within 2.4m. One who had moved more than half a meter by then was followed; one who had moved less, yet out of reach, was neither met nor followed. The traveler stood there, and the route bar went back to “Resume route” with nothing said. Whether it happened hung on the pace of the frames, so a slower computer met it more often: the hosted run’s satchel test failed twice in a row on Amos.
 
-**After:** Whoever has moved at all from where the walk was aimed is followed to where they stand now.
+**After:** Whoever has moved at all from where the walk was aimed is followed to where they stand now. So is an unnamed neighbor on their beat who has paced out of hearing while the traveler came to greet them; the walk used to end there with “They have walked on.”
 
-**Seen:** On a production build in Chromium, the walk to Amos failed at a quarter and an eighth of this computer’s speed before the change, and succeeded at nine speeds from a half to a twelfth after it, those two among them.
+**Seen:** On a production build in Chromium, the walk to Amos failed at a quarter and an eighth of this computer’s speed before the change, and succeeded at nine speeds from a half to a twelfth after it, those two among them. The water tender by the lanes’ well was greeted mid-walk and answered as before; an unnamed neighbor pacing out of hearing was not caught in the browser, only in the unit test.
 
 **Test:** `tests/unit/navigation.test.ts` ends a walk beside someone who has moved by 20cm to 3m, and failed on the old half meter; `tests/e2e/satchel-menu.spec.ts` is the browser test that caught it.
 

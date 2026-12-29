@@ -123,6 +123,10 @@ describe('the end of a walk to someone', () => {
     for (const step of [0.2, 0.35, 0.5, 0.8, 3])
       expect(walkEnd(at, amos(2.24 + step), { x: 2.24, z: 0 }), `${step}m`).toBe('follow');
   });
+  it('hears a greeting from further off, and follows whoever has paced beyond it', () => {
+    expect(walkEnd(at, amos(3), { x: 1.6, z: 0 }, 3.1)).toBe('met');
+    expect(walkEnd(at, amos(3.2), { x: 1.6, z: 0 }, 3.1)).toBe('follow');
+  });
   it('is over beside someone out of reach who has not moved, and at a place', () => {
     expect(walkEnd(at, amos(2.6), { x: 2.6, z: 0 })).toBe('over');
     expect(walkEnd(at, amos(2.6))).toBe('over');

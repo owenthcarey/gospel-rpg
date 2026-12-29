@@ -39,8 +39,9 @@ export function walkEnd(
   position: Point,
   target: Point & { kind: string },
   aimedAt?: Point,
+  reach = REACH,
 ): 'met' | 'follow' | 'over' {
-  if (distance(position, target) < REACH) return 'met';
+  if (distance(position, target) < reach) return 'met';
   const moved = !!aimedAt && distance(target, aimedAt) > 0.01;
   return target.kind === 'person' && moved ? 'follow' : 'over';
 }
