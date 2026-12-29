@@ -1161,10 +1161,15 @@ export class Interface {
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
     // A route is chosen a few frames before its walk begins and outlasts it by a few more. Said
     // at once, "Resume route" flashed up at the start of every walk chosen on the map.
+    if (this.handover && plan && !selected && !walking) {
+      // A door on the way holds the world while the next place loads. The walk goes on beyond
+      // it by itself, so the bar keeps its words rather than saying "Cross when you are ready."
+      this.routeLeft = undefined;
+      return;
+    }
     if (!plan || selected || walking || this.worldPaused || this.graphicsPaused)
       this.routeLeft = undefined;
     else {
-      if (this.handover) this.routeLeft = undefined;
       this.routeLeft ??= performance.now();
       if (performance.now() - this.routeLeft < ROUTE_LEFT) return;
     }

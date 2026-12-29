@@ -639,8 +639,11 @@ test('a walk ends in what it leads to without its prompt flashing up first', asy
 });
 
 // On a walk that goes on through a door, the way back out was offered for most of a second just
-// inside it: the room was drawn a moment before the walk was taken up again.
-test('a walk through a doorway does not offer the way back out in passing', async ({ page }) => {
+// inside it: the room was drawn a moment before the walk was taken up again. While it loaded, the
+// route's line said "Cross when you are ready." and offered to resume a walk that was going on.
+test('a walk through a doorway goes on without a prompt or a route left waiting', async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   await ready(
     page,
@@ -657,6 +660,8 @@ test('a walk through a doorway does not offer the way back out in passing', asyn
           const prompt = document.querySelector<HTMLElement>('#nearby-action')!;
           if (room === 'bakehouse' && prompt.offsetHeight)
             seen.add(prompt.querySelector('.nearby-name')!.textContent!);
+          const resume = document.querySelector<HTMLElement>('[data-action="route-resume"]')!;
+          if (resume.offsetHeight) seen.add(resume.textContent!);
           // The satchel is open beside the world all the while; the walk ends in the shelf's own window.
           if (
             document.querySelector('#panel-title, .dialogue-box h2')?.textContent ===

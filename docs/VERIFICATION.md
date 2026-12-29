@@ -412,11 +412,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## A walk through a door does not offer the way back out · 2026-12-28
 
-**Before:** Prompts stay down for what is passed on a chosen walk, but not just inside a door the walk went through: the room is drawn a moment before the walk is taken up again. “Return to the lanes” came up in the bakehouse for about 0.7 seconds on the way to the jug shelf, and lifted the foot of the page with it.
+**Before:** Prompts stay down for what is passed on a chosen walk, but not just inside a door the walk went through: the room is drawn a moment before the walk is taken up again. “Return to the lanes” came up in the bakehouse for about 0.7 seconds on the way to the jug shelf, and lifted the foot of the page with it. While the room loaded, the route’s line turned to “Next: Enter Hannah’s bakehouse. Cross when you are ready.” with a button to resume, though the traveler was crossing already.
 
-**After:** With a walk still to be taken up, the door just come through counts as passed. If the walk is not taken up, the prompt comes up a fifth of a second later.
+**After:** With a walk still to be taken up, the door just come through counts as passed. If the walk is not taken up, the prompt comes up a fifth of a second later. The route’s line keeps its words until the walk goes on beyond the door.
 
-**Seen:** On the development build in Chromium at 1280×720 and 390×844, frame by frame, no prompt showed between the bakehouse door and the shelf.
+**Seen:** On the development build in Chromium at 1280×720 and 390×844, frame by frame, no prompt showed between the bakehouse door and the shelf. A walk chosen on the journey map from Capernaum to the gate of Nain went through three borders at 1280×720 with its line never leaving “Approaching”.
 
 **Test:** `tests/e2e/nearby-actions.spec.ts` watches every frame of that walk inside the room, and failed on the old code.
 
