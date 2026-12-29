@@ -636,6 +636,9 @@ export class Interface {
     this.interfaceHint.setAttribute('aria-hidden', 'true');
     const chat = root.querySelector<HTMLInputElement>('.chat-input')!;
     chat.addEventListener('keydown', (event) => {
+      // While a word is being composed, as Japanese and Chinese are typed, Enter chooses it and
+      // Escape lets it go. Safari reports the Enter that ends one only by the code 229.
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Enter') {
         event.preventDefault();
         this.say(chat.value);

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The chat waits for a word to be composed · 2026-12-29
+
+**Before:** Japanese, Chinese and Korean are typed by composing a word and pressing Enter to choose it. The world’s own keys already waited for that, but the chat’s line did not: the Enter that chose a word said the line half written, and an Escape meant to let a word go closed the chat.
+
+**After:** while a word is being composed both keys are left to the browser. The next Enter says the line.
+
+**Seen:** at 1280×720 a line in Japanese stayed in the chat through three such keys and was said by a plain Enter. The keys were sent as a browser reports them; a real input method was not tried.
+
+**Test:** `hud-input.spec.ts` sends them; the first is taken by the old code.
+
 ## Backspace never leaves the game · 2026-12-28
 
 **Before:** Safari’s engine, as the test browser runs it, takes a Backspace that erases nothing for Back. With no window open that left the game for the page before it, so one press too many while correcting a word in the chat, or the key pressed out in the world, lost the player their place.

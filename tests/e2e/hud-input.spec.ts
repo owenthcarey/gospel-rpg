@@ -250,3 +250,32 @@ test('Backspace erases what is typed and never leaves the game', async ({ page, 
   expect(await press(page.locator('#overlay input[type="range"]').first())).toBe('true');
   await expect(page.locator('#overlay .panel')).toBeVisible();
 });
+
+/** The Enter that chooses a word as it is composed sent the line half written. */
+test('the chat waits for a word to be composed before Enter says it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The chat stands in the desktop frame');
+  await ready(page);
+  await dismiss(page);
+  const chat = page.getByRole('textbox', { name: 'Say something aloud' });
+  const composing = (key: string, how: { isComposing?: boolean; keyCode?: number }) =>
+    chat.evaluate(
+      (node, [key, how]) =>
+        node.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...how }),
+        ),
+      [key, how] as const,
+    );
+  await chat.fill('シャローム');
+  // Left to the browser, which chooses the word; Safari says only by the code that it was one.
+  expect(await composing('Enter', { isComposing: true })).toBe(true);
+  expect(await composing('Enter', { keyCode: 229 })).toBe(true);
+  expect(await composing('Escape', { isComposing: true })).toBe(true);
+  await expect(chat).toHaveValue('シャローム');
+  await expect(chat).toBeFocused();
+  await chat.press('Enter');
+  await expect(chat).toHaveValue('');
+  await expect(page.locator('.chat-log')).toContainText('シャローム');
+});
