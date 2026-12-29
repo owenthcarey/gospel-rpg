@@ -165,6 +165,13 @@
   padding: 12px;
   text-align: left;
   pointer-events: auto;
+  /* As a column its rows give way to the scrollbar. As a block Safari kept them at the width
+     they had without one, their right edges beneath it. */
+  display: flex;
+  flex-direction: column;
+}
+.action-tray > * {
+  flex: none;
 }
 #hud[inert] .action-tray {
   display: none;
@@ -250,7 +257,7 @@
 @media (min-width: 701px) and (min-height: 541px) and (max-width: 1000px) {
   .action-tray {
     max-height: var(--tray-room, none);
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   .action-tray::-webkit-scrollbar {
     width: 12px;
@@ -271,7 +278,7 @@
   .action-tray {
     width: min(360px, calc(100vw - 145px));
     max-height: min(30dvh, var(--tray-room, 30dvh));
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   .action-tray > .eyebrow {
     display: none;
@@ -287,7 +294,7 @@
   .action-tray {
     width: min(280px, 33vw);
     max-height: min(31dvh, var(--tray-room, 31dvh));
-    overflow-y: auto;
+    overflow: hidden auto;
     padding: 6px;
   }
   .action-tray > .eyebrow,

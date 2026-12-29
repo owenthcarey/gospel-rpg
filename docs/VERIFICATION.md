@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Windows are laid out with their scrollbars in them · 2026-12-29
 
-**Before:** the browser the tests run in hides every scrollbar, so no window had been checked with the twelve pixels one takes on a desktop. On a screen 768 pixels wide the journey map was three pixels short of its size and was drawn at 0.99 to one, its pixels uneven. At 320 the button to the next passage broke onto two lines. In Safari’s engine a rounding of one pixel stood a second bar along the foot of a low talk, which cut a line of the speech above its answers.
+**Before:** the browser the tests run in hides every scrollbar, so no window had been checked with the twelve pixels one takes on a desktop. On a screen 768 pixels wide the journey map was three pixels short of its size and was drawn at 0.99 to one, its pixels uneven. At 320 the button to the next passage broke onto two lines. In Safari’s engine a rounding of one pixel stood a second bar along the foot of a low talk, which cut a line of the speech above its answers, and a list of what is within reach ran twelve pixels under its own scrollbar.
 
-**After:** the map gives up half its margin before it is reduced, the button’s sides are closer, and a window never scrolls sideways. The desktop tests now run with scrollbars showing.
+**After:** the map gives up half its margin before it is reduced, the button’s sides are closer, nothing that scrolls down scrolls sideways, and the list gives way to its bar. The desktop tests now run with scrollbars showing.
 
-**Seen:** the map at 768×1024 is drawn at one to one, and Miriam’s talk at 1001×560 in Safari’s engine has one bar and whole lines.
+**Seen:** the map at 768×1024 is drawn at one to one, and Miriam’s talk at 1001×560 in Safari’s engine has one bar and whole lines. The list beside the olive shade at 760×560 measures the same there as in Chromium.
 
-**Test:** `pixel-icons.spec.ts` and `campaign-map.spec.ts` find the map and the button once scrollbars show; `talk-window.spec.ts` in the compatibility checks finds the bar.
+**Test:** `pixel-icons.spec.ts` and `campaign-map.spec.ts` find the map and the button once scrollbars show; `scrollbars.spec.ts` in the compatibility checks finds the bar and the list.
 
 ## A pressed button has the keyboard in Safari too · 2026-12-29
 

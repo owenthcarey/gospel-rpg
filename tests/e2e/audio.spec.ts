@@ -291,7 +291,8 @@ test('walking produces effects with music and ambience silenced', async ({ page 
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
   await page.locator('#game-canvas').focus();
   await expect(page.locator('#game-canvas')).toBeFocused();
-  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  // Well under what the peak below may be, which is of a shorter moment of the last fade.
+  await expect.poll(() => level(page)).toBeLessThan(0.00003);
   const peak = await capturePeak(page);
   try {
     expect(await peak.read()).toBeLessThan(0.0001);
@@ -329,7 +330,8 @@ test("an animal's word is heard as well as seen, with music and ambience silence
   const call = page.locator('.overhead-chat .animal-call');
   // Begin listening between two of its calls, so the whole of one is caught.
   await expect(call).toHaveCount(0, { timeout: 10_000 });
-  await expect.poll(() => level(page)).toBeLessThan(0.0001);
+  // Well under what the peak below may be, which is of a shorter moment of the last fade.
+  await expect.poll(() => level(page)).toBeLessThan(0.00003);
   const peak = await capturePeak(page);
   try {
     expect(await peak.read()).toBeLessThan(0.0001);

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready } from '../helpers/connection-browser';
+import { dismiss, ready, settled } from '../helpers/connection-browser';
 
 // The pixel too many that brought the bar is a rounding of a plain screen's.
 test.use({ deviceScaleFactor: 1 });
@@ -33,4 +33,24 @@ test('a low talk has no bar along its foot', async ({ page }) => {
       }),
     )
     .toEqual({ scrolls: true, bar: 0 });
+});
+
+/** A list of what is within reach kept the width it had without its scrollbar, and ran under it. */
+test('a scrolling list of what is within reach gives way to its scrollbar', async ({ page }) => {
+  await page.setViewportSize({ width: 760, height: 560 });
+  const save = await readFile('tests/fixtures/saves/v8-resting-place-unfinished.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await dismiss(page);
+  await settled(page);
+  const tray = page.locator('#action-tray');
+  await expect(tray.locator('button').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      tray.evaluate((list) => ({
+        scrolls: list.scrollHeight > list.clientHeight,
+        under: list.scrollWidth - list.clientWidth,
+      })),
+    )
+    .toEqual({ scrolls: true, under: 0 });
 });

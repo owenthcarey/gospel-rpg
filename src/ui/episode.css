@@ -12,7 +12,7 @@
 }
 :root .quest-card {
   max-height: calc(100dvh - 230px);
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
 }
 :root .quest-steps {
@@ -231,7 +231,7 @@
   position: relative;
   z-index: 1;
   padding: 6px 26px 14px;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #b9a57a transparent;
@@ -493,7 +493,7 @@
 }
 :root .map-destinations {
   max-height: 460px;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 @media (min-width: 1100px) {
   .scene-controls {
@@ -643,7 +643,7 @@
   }
   :root .dialogue-box {
     max-height: 66dvh;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   :root .dialogue-text {
     font-size: 16px;

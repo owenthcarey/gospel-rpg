@@ -27,7 +27,7 @@
 }
 .quest-card.objective-expanded {
   max-height: calc(100dvh - 205px);
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 .quest-card.objective-expanded .quest-details {
   display: block;
@@ -198,7 +198,7 @@
   position: relative;
   z-index: 1;
   padding: 0 20px 14px;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
@@ -487,6 +487,6 @@ html[data-text-size='large'] .work-header h2 {
 /* A returning traveler can always scroll from the brand to Saves on short desktops too. */
 .welcome-overlay .welcome-card {
   max-height: calc(100dvh - 32px);
-  overflow-y: auto;
+  overflow: hidden auto;
   padding: 4px 6px 4px 0;
 }

@@ -118,8 +118,10 @@ test('carried supplies keep their own next stop when another story is selected',
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
     ).toBe(false);
-    const bounds = (await next.boundingBox())!;
-    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    // Its own height: the window may still be easing up to its full size.
+    expect(
+      await next.evaluate((button: HTMLElement) => button.offsetHeight),
+    ).toBeGreaterThanOrEqual(44);
   }
   await readableContrast(page, '.carried-next-step p');
   await page.screenshot({ path: info.outputPath('satchel-item-next-stop.png'), scale: 'css' });

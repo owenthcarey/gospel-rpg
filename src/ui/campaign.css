@@ -96,7 +96,7 @@
 }
 [data-text-size='large'] .scene-controls {
   max-height: 78dvh;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 /* Beside the scene, larger words have at least the height the ordinary ones do. */
 @media (min-width: 901px) {

@@ -235,7 +235,7 @@
 @media (max-width: 700px) {
   .welcome-card:has(.welcome-recap) {
     max-height: calc(100dvh - 24px);
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   .welcome-card:has(.welcome-recap) .welcome-copy.secondary {
     display: none;
@@ -264,7 +264,7 @@
 @media (max-height: 500px) {
   .welcome-card:has(.welcome-recap) {
     max-height: calc(100dvh - 12px);
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   #travel-status {
     max-width: 350px;

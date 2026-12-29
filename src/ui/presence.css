@@ -447,7 +447,7 @@
   :root #ui .conversation-context > .panel-body {
     grid-row: 2;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     padding-block: 4px;
   }
 
@@ -501,7 +501,7 @@
   :root[data-text-size='large'] #ui .conversation-context > .panel-body {
     grid-row: 2;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
 
   :root[data-text-size='large'] #ui .conversation-context > .toast {

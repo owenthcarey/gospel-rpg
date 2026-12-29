@@ -196,8 +196,7 @@
     margin: 0 -6px 0 0;
     padding: 0 6px 0 0;
     list-style: none;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: #5c4d37 #a8946a;
@@ -425,7 +424,7 @@
   }
   :root #ui .bottom-center .action-tray {
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     scrollbar-color: #7a6242 #2a2218;
     scrollbar-width: thin;
   }
@@ -447,7 +446,7 @@
     width: 100%;
     min-height: 0;
     margin: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   /* A notice stands at the foot between the traveler's card and that column. Centered on the
      screen it met the list's edge and was lifted over the middle of the world. */
@@ -2828,7 +2827,7 @@
      leaf scrolls instead, the words first. */
   :root #ui .scene-controls {
     display: block;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scroll-padding-block: 8px;
   }
@@ -3442,7 +3441,7 @@
     grid-column: 2 / -1;
     grid-row: 2;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     padding: 6px 0 14px;
   }
   :root #ui .conversation-context > .panel-body .eyebrow {
@@ -3692,7 +3691,7 @@
 :root #ui .music-panel .music-list {
   max-height: 228px;
   margin: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 @supports not selector(::-webkit-scrollbar) {
   :root #ui .music-panel .music-list {
@@ -3773,7 +3772,7 @@
 /* Fourteen gestures stay reachable on short screens: the grid scrolls inside its panel. */
 :root #ui .emote-panel {
   max-height: calc(100% - 82px);
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: #5c4d37 #1d1812;
 }

@@ -617,7 +617,7 @@
   :root .conversation-overlay .dialogue-compact-reading .dialogue-text {
     max-height: var(--dialogue-question-height, none);
     margin: 4px 0;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     touch-action: pan-y;
     scrollbar-width: thin;

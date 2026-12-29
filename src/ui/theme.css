@@ -1764,7 +1764,7 @@
     grid-column: 1 / -1;
     min-width: 0;
     max-height: 3lh;
-    overflow-y: auto;
+    overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     touch-action: pan-y;
@@ -2308,7 +2308,7 @@
     width: 100%;
     max-width: 100%;
     max-height: min(calc(100dvh - 220px), var(--hud-action-notice-height, calc(100dvh - 220px)));
-    overflow-y: auto;
+    overflow: hidden auto;
     align-items: flex-start;
     pointer-events: auto;
     gap: 0;
@@ -2333,7 +2333,7 @@
   :root .quest-card,
   :root .quest-card:not(.objective-expanded) {
     max-height: calc(100dvh - 92px);
-    overflow-y: auto;
+    overflow: hidden auto;
   }
   :root .quest-card:not(.objective-expanded) h1 {
     white-space: nowrap;
@@ -2364,7 +2364,7 @@
     gap: 6px;
     /* Keep borders inside the scrollport when intrinsic widths fall between pixels. */
     padding: 2px;
-    overflow-y: auto;
+    overflow: hidden auto;
     pointer-events: auto;
   }
   :root .hud-actions:not(:has(> :not([hidden]))) {
