@@ -3,7 +3,7 @@ import { suggestStory } from '../../src/content/exploration/suggestions';
 import { noticeFor } from '../../src/content/notices';
 import { markedTarget, transition } from '../../src/game/quest';
 import type { GameEvent, GameState } from '../../src/game/types';
-import { neighborhoodMap } from '../../src/ui/views/campaign';
+import { campaignQuest, neighborhoodMap } from '../../src/ui/views/campaign';
 import { journeyOverview } from '../../src/ui/views/exploration';
 import { journeyMap } from '../../src/ui/views/journey';
 import { roadAction, roadAt, roadStart } from '../helpers/road';
@@ -44,7 +44,12 @@ describe('What Tamar remembers is the traveler’s to find', () => {
   it('is marked again as soon as there is someone to go back to', () => {
     const one = noted(searching(), 'terrace');
     expect(markedTarget(one)).toBeUndefined();
-    expect(markedTarget(noted(one, 'spring'))).toBe('tamar');
+    const both = noted(one, 'spring');
+    expect(markedTarget(both)).toBe('tamar');
+    // Asked to tell Tamar, the card went on offering the clues instead of the walk to her.
+    expect(campaignQuest(one)).toContain('Review the clues');
+    expect(campaignQuest(both)).toContain('Tell Tamar');
+    expect(campaignQuest(both)).toContain('Follow the path');
   });
 
   it('keeps the way back to that road marked from elsewhere', () => {

@@ -10,6 +10,7 @@ import { trackedChapter } from '../../content/campaign/chapters';
 import { chapters, neighborhoodChapters, storyStatus } from '../../content/campaign/chapters';
 import type { GameState, Point } from '../../game/types';
 import { campaignGoal } from '../../game/campaign/objectives';
+import { trailSought } from '../../game/road/objectives';
 import { markedTarget } from '../../game/quest';
 import { ROOF_SCENES, ROOF_REFLECTIONS } from '../../game/campaign/types';
 import { roofReadyReflection } from '../../game/campaign/progress';
@@ -52,10 +53,7 @@ export function campaignQuest(s: GameState): string | undefined {
   const goal = campaignGoal(s);
   if (!goal) return;
   const chapter = trackedChapter(s);
-  const discovering =
-    s.tracking === 'trail' &&
-    ['exploring', 'interpreted'].includes(s.road.trail.stage) &&
-    s.road.trail.hint < 3;
+  const discovering = s.tracking === 'trail' && trailSought(s);
   const comparing =
     s.tracking === 'crossing' &&
     s.lake.trail.stage === 'exploring' &&
