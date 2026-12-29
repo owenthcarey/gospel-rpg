@@ -1347,6 +1347,7 @@ kbd {
 /* So does a notice or hint that wraps on a phone: "Speak with Simon by the boats to begin."
    rather than "begin." alone, and "Tap a name" over "to speak." */
 #ui .toast-text,
+#ui .settings-note,
 #ui .control-hints > span {
   text-wrap: balance;
 }
