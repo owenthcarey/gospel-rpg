@@ -165,7 +165,7 @@ test('the run orb and map orb answer a right-click with their own action', async
   await expect(menu.getByRole('menuitem')).toHaveText(['Local Map', 'World Map', 'Cancel']);
   await menu.getByRole('menuitem', { name: 'World Map' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toContainText('Your journey through Galilee');
+  await expect(dialog.locator('#panel-title')).toHaveText('Journey map');
   await expect(dialog.locator('[data-action="journey-map"]')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -264,7 +264,7 @@ test('a finger held on the compass or an orb opens its menu', async ({
   await page.waitForTimeout(400);
   await expect(dialog).toHaveCount(0);
   await menu.getByRole('menuitem', { name: 'World Map' }).tap();
-  await expect(dialog).toContainText('Your journey through Galilee');
+  await expect(dialog.locator('#panel-title')).toHaveText('Journey map');
   await dismiss(page);
 
   // The run orb's hold does not turn it, and its one option does.

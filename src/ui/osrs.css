@@ -4155,14 +4155,15 @@
    panel's fold, so the dots and rings on it went unexplained. Beside its list, the map and the
    list take the height the window has, and the key stays in view under them. The
    window is nine tenths of the screen: counted from the whole of it, the key's foot was cut.
-   On a tall tablet or monitor the list goes on past the map, short of a notice's height. */
+   On a tall tablet or monitor the list goes on past the map, short of a notice's height, as
+   far as the window's own 1,000px allow. */
 @media (min-width: 641px) {
   :root #ui .map-layout .large-map {
     width: min(100%, max(240px, calc(90dvh - 350px)));
     justify-self: center;
   }
   :root #ui .map-layout .map-destinations {
-    max-height: max(min(460px, max(240px, calc(90dvh - 350px))), min(760px, calc(90dvh - 420px)));
+    max-height: max(min(460px, max(240px, calc(90dvh - 350px))), calc(min(90dvh, 1000px) - 410px));
   }
   /* An entry whose note takes two lines was squeezed to the height of the rest, and ran into the
      entries above and below. Each keeps the height of its own words. */
@@ -4611,18 +4612,18 @@
 }
 
 /*
- * The journal keeps one size from tab to tab, as a classic interface window does: a short
- * page leaves room below it rather than drawing the frame in, and a long one scrolls inside.
+ * The journal keeps one size from tab to tab, and the map between its two views, as a classic
+ * interface window does: a short page leaves room below it rather than drawing the frame in,
+ * and a long one scrolls inside. Drawn to each page's own length, the window carried its tabs
+ * up or down from under the pointer that had just pressed one. Each layout's own greatest
+ * height still holds; on a tall monitor nine tenths of the screen is a column half of bare
+ * parchment (1,296px at 1440p, under a first page of 1,000), so the window stops there.
  */
-@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  /* On a tall monitor nine tenths of the screen is a column half of bare parchment (1,296px
-     at 1440p, under a first page of 1,000), so the window stops growing there. */
-  :root #ui #overlay > .panel:has(> .panel-body.journal-reading) {
-    height: min(90dvh, 1000px);
-  }
-  :root #ui #overlay > .panel > .panel-body.journal-reading {
-    flex: 1 1 auto;
-  }
+:root #ui #overlay > .panel:has(> :is(.journal-reading, .map-reading)) {
+  height: 1000px;
+}
+:root #ui #overlay > .panel > .panel-body:is(.journal-reading, .map-reading) {
+  flex: 1 1 auto;
 }
 
 /* Way Pixel draws crisply only where its 12-pixel em lands on whole pixels. The route bar sat at

@@ -3460,10 +3460,11 @@ export class Interface {
     if (regional) {
       showMap(
         this.panelShell(
-          'Your journey through Galilee',
+          'Journey map',
           'CONNECTED PLACES',
           `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="false">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="true">Journey map</button></nav>${journeyMap(state)}`,
           true,
+          'map-reading',
         ),
       );
       return;
@@ -3503,6 +3504,7 @@ export class Interface {
             '',
           )}<span>${state.region === 'capernaum' && state.villageStory === 'exploring' ? state.discoveries.length + ' / 3 places remembered' : ''}</span></div>`,
         true,
+        'map-reading',
       ),
     );
     this.markMaps(state);
