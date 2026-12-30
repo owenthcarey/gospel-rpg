@@ -12,7 +12,7 @@ from shading import bake_vertex_shading
 CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
-    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60,
+    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60, "Signal": 48,
     "SitUp": 60, "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
@@ -383,6 +383,18 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             p["forearm_left"].rotation_euler.x = -.10*out
             p["body"].rotation_euler.y = .10*out
             p["head"].rotation_euler.x = -.05*out
+        if clip == "Signal":
+            # Luke 5:7: the net held in one hand, he beckons over his shoulder with the other.
+            swing = math.sin(phase*math.tau*2)
+            p["body"].rotation_euler.x = -.10
+            p["body"].rotation_euler.y = .30
+            p["head"].rotation_euler.y = .55
+            p["head"].rotation_euler.x = -.08
+            p["arm_left"].rotation_euler.x = -.95 + .07*math.sin(phase*math.tau)
+            p["forearm_left"].rotation_euler.x = -.8
+            p["arm_right"].rotation_euler.z = -2.35
+            p["arm_right"].rotation_euler.x = -.15
+            p["forearm_right"].rotation_euler.z = -.25 + .42*swing
         if clip == "Kneel":
             p["root"].location.y = -.38
             p["robe"].scale.y = .68
@@ -475,7 +487,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
 
     scene.render.fps = 30
     for clip, duration in CLIPS.items():
-        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus"}
+        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon"}
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue

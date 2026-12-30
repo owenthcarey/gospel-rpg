@@ -39,7 +39,8 @@ export type ActorClip =
   | 'SitUp'
   | 'FrameCarry'
   | 'TouchFrame'
-  | 'Command';
+  | 'Command'
+  | 'Signal';
 export const ACTOR_ASSETS = [
   'traveler',
   'simon',
@@ -196,6 +197,7 @@ export const assets: readonly AssetDefinition[] = [
       ...ANIMATION_CLIPS.filter((clip) => clip !== 'SitDown' || !FOUND_SEATED.includes(id)),
       ...(id === 'traveler' || id === 'villager' || id === 'amos' ? ['BenchSit' as const] : []),
       ...(['simon', 'james', 'john'].includes(id) ? ['Wash' as const] : []),
+      ...(id === 'simon' ? ['Signal' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
       ...(id === 'young_man'
         ? ['SitUp' as const]

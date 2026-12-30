@@ -94,7 +94,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     extent: 4.1,
     alpha: -0.8,
     beta: 0.83,
-    simon: 'Haul',
+    // One hand at the cords and the other raised to them.
+    simon: 'Signal',
     jesus: 'Sit',
     partners: 'Gesture',
     net: 'full',

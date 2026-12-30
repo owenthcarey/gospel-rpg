@@ -365,7 +365,10 @@ describe('scene-owned presence', () => {
         (['left', 'right'] as const).map((side) =>
           Vector3.TransformCoordinates(
             new Vector3(0, 0.2, 0),
-            simon.model.socket('forearm_' + side).computeWorldMatrix(true),
+            // Beckoning, he holds both in the left.
+            simon.model
+              .socket('forearm_' + (simon.playback.clip === 'Signal' ? 'left' : side))
+              .computeWorldMatrix(true),
           ),
         );
       const localGrips = () => {
@@ -409,6 +412,30 @@ describe('scene-owned presence', () => {
           const out = Vector3.TransformCoordinates(point(2), Matrix.Invert(boatWorld));
           expect(out.x, id).toBeGreaterThan(net.position.x);
           expect(Math.sign(out.z - net.position.z), id).toBe(side ? 1 : -1);
+        }
+        // Luke 5:7: "they beckoned to their partners." No one did. Simon's free hand is up, above
+        // his head, on the partners' side, and they look across to him.
+        if (id === 'abundance') {
+          const up = posedVertices(simon.root, 'forearm_right'),
+            head = posedVertices(simon.root, 'head');
+          expect(Math.max(...up.map((v) => v.y))).toBeGreaterThan(
+            Math.max(...head.map((v) => v.y)) - 0.1,
+          );
+          const middle = (points: Vector3[]) =>
+            points.reduce((sum, v) => sum.add(v), Vector3.Zero()).scale(1 / points.length);
+          expect(middle(up).z).toBeGreaterThan(middle(head).z + 0.15);
+          for (const who of ['james', 'john']) {
+            const partner = actors.get(who)!.root;
+            const facing = Vector3.TransformNormal(
+              new Vector3(0, 0, -1),
+              partner.computeWorldMatrix(true),
+            ).normalize();
+            const toSimon = simon.root
+              .getAbsolutePosition()
+              .subtract(partner.getAbsolutePosition());
+            toSimon.y = 0;
+            expect(Vector3.Dot(facing, toSimon.normalize()), who).toBeGreaterThan(0.85);
+          }
         }
         // Luke 5:7: alongside, James and John haul too, turned to the net with a line in both
         // hands; they pulled at the air, one to the bow and one to the stern. Until they come,
@@ -470,7 +497,7 @@ describe('scene-owned presence', () => {
           expect(cords.isEnabled(), id).toBe(false);
         } else {
           observed.push(id);
-          expect(simon.playback.clip).toBe('Haul');
+          expect(simon.playback.clip).toBe(id === 'abundance' ? 'Signal' : 'Haul');
           let previous = localGrips();
           for (const milliseconds of [50, 70, 250]) {
             const clock = simon.snapshotPose().elapsed,

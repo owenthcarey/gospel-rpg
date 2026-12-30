@@ -574,6 +574,7 @@ export class LakeRegion implements RegionView {
     if (working && net) {
       // Each cord is tied to the headrope, a third of the way round it from the farthest point.
       const { x, y, z } = net.root.position;
+      const simon = this.actors.get('simon')!;
       const reach = HEADROPE[this.current.net as 'cast' | 'full'] * net.root.scaling.x;
       const over = reach * Math.sin(Math.PI / 3);
       CreateLineSystem(
@@ -581,7 +582,12 @@ export class LakeRegion implements RegionView {
         {
           lines: [
             ...(['left', 'right'] as const).map((side, i) => [
-              handGrip(this.actors.get('simon')!, side, this.boats[0]!.root),
+              // Beckoning, he has both cords in the one hand.
+              handGrip(
+                simon,
+                simon.playback.clip === 'Signal' ? 'left' : side,
+                this.boats[0]!.root,
+              ),
               new Vector3(0.86, 0.66, i ? 0.65 : -0.25),
               new Vector3(
                 x + reach / 2,
@@ -746,6 +752,15 @@ export class LakeRegion implements RegionView {
           actor.root.position.x = -0.12;
           actor.root.position.z = front ? 0.5 : -0.35;
           actor.root.rotation.y = Math.PI / 2;
+        }
+        // Beckoned to, they look across to Simon.
+        if (boatIndex === 1 && this.checkpoint === 'abundance') {
+          const { x, z } = this.boats[1]!.root.position;
+          const { x: simonX, z: simonZ } = this.boats[0]!.root.position;
+          actor.face({
+            x: actor.root.position.x + simonX - x,
+            z: actor.root.position.z + simonZ - z,
+          });
         }
         // Answering, he stands a step to port and turned to the teacher, not squarely in
         // front of him from the shore's side.

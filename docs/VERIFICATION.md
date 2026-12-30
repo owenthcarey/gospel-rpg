@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Simon beckons to the partners · 2026-12-30
+
+**Before:** With the catch the narration says the partners “see the signal for help,” as Luke 5:7 has them beckoned to. Simon hauled with both hands, nobody signaled, and James and John looked away, one to the bow and one to the stern.
+
+**After:** Simon holds both cords in one hand and waves with the other, looking round at the partners’ boat, and the two of them look across to him. When they have come alongside he hauls with both hands again.
+
+**Seen:** The catch at 1280×800 in Chromium on the development server, before his holding hand was given a slight strain. The other people’s models rebuilt byte for byte the same.
+
+**Test:** `presence.test.ts` checks that his free hand is raised on the partners’ side, that both cords meet the other hand, and that James and John face him.
+
 ## The lake scenes show everyone they speak of · 2026-12-30
 
 **Before:** “The crowd remains near the shore while Jesus sits in the boat” showed two of them at the picture’s edge, and “Look toward the partners’ boat” pointed at a boat nearly out of sight at the top. In the first scene the last of the crowd was cut by the left edge.
