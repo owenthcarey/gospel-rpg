@@ -218,8 +218,12 @@ export interface ScreenLabel {
   visible: boolean;
   /** A standing person's feet on the page, below `y`, their head-high point. */
   feet?: number;
+  /** The foot on the page of a small thing lying low, which a name can stand under as well. */
+  foot?: number;
   /** Placed under the feet, its name below and its arrow pointing up at them. */
   below?: boolean;
+  /** How far aside the name stands from its thing, which its arrow stays over. */
+  lean?: number;
 }
 
 function groundStyle(region: string): GroundStyle {
@@ -244,11 +248,15 @@ function inStonework(region: string, p: Point): boolean {
 
 /** How far from the spot a place is reached from its own thing can stand, in meters. */
 const LABEL_REACH = 2.3;
+/** The longest side, in meters, of a thing a name set under it leaves in plain sight. */
+const SMALL_THING = 1;
 /** The middle of a named thing and the height of its top. */
 interface LabelSpot {
   x: number;
   z: number;
   top: number;
+  /** The height of its foot, for a thing small enough to have its name under it. */
+  foot?: number;
 }
 /** How near a greeting is given, in meters, and how long its answer stays overhead. */
 const GREETING = { reach: 1.7, lasts: 4000 } as const;
@@ -1701,7 +1709,14 @@ export class World {
         low = low ? Vector3.Minimize(low, box.minimumWorld) : box.minimumWorld.clone();
         high = high ? Vector3.Maximize(high, box.maximumWorld) : box.maximumWorld.clone();
       }
-      return low && high && { x: (low.x + high.x) / 2, z: (low.z + high.z) / 2, top: high.y };
+      if (!low || !high) return undefined;
+      const small = Math.max(high.x - low.x, high.y - low.y, high.z - low.z) < SMALL_THING;
+      return {
+        x: (low.x + high.x) / 2,
+        z: (low.z + high.z) / 2,
+        top: high.y,
+        ...(small ? { foot: low.y } : {}),
+      };
     };
     const shown = spot(found.meshes.filter((m) => m.isEnabled() && m.isVisible));
     // Once a thing is taken up, its shelf keeps the name where the thing lay.
@@ -2538,6 +2553,7 @@ export class World {
         );
       // A person standing on the ground: where the feet are, for a name with no room above.
       const feet = p.kind === 'person' && !anchor ? project(ground) : undefined;
+      const foot = landmark?.foot === undefined ? undefined : project(landmark.foot);
       const v = project(
         low !== undefined
           ? Math.min(ground + 1.9, low + 0.3)
@@ -2550,6 +2566,7 @@ export class World {
           : (v.x / width) * rect.width,
         y: (v.y / height) * rect.height,
         ...(feet && feet.z > 0 && feet.z < 1 ? { feet: (feet.y / height) * rect.height } : {}),
+        ...(foot && foot.z > 0 && foot.z < 1 ? { foot: (foot.y / height) * rect.height } : {}),
         visible:
           v.z > 0 &&
           v.z < 1 &&

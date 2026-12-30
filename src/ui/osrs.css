@@ -2206,6 +2206,11 @@
   }
 }
 
+/* The name may lean aside to clear someone; its arrow stays over the thing itself. */
+:root #ui .world-label.quest-target .label-symbol {
+  translate: calc(-1 * var(--lean, 0px)) 0;
+}
+
 /* A name with no room over its person's head stands under the feet, its arrow turned to point
    up at them, rather than lying across the figure it names. */
 :root #ui .world-label.label-below .label-symbol {

@@ -11,6 +11,8 @@ export interface LabelCandidate extends ScreenLabel {
   focused?: boolean;
   /** One of several alike set close together: moved a whole line off, it would name another. */
   close?: boolean;
+  /** It carries the story's gold arrow, which is no use far from what it points at. */
+  marked?: boolean;
   /** The step it has only just taken from its place, kept for a moment while it still fits. */
   held?: NameStep;
 }
@@ -25,7 +27,7 @@ export interface NameStep {
  * hanging in the grass the tall figure's height below them.
  */
 const stepBase = (label: ScreenLabel, below: boolean): number =>
-  below ? (label.feet ?? label.y) : label.y;
+  below ? (label.feet ?? label.foot ?? label.y) : label.y;
 export interface SizedLabel extends LabelCandidate {
   width: number;
   height: number;
@@ -150,6 +152,9 @@ export function remarksCross(
   });
 }
 
+/** How far aside a name with the story's arrow leans, its arrow staying over its own thing. */
+const LEAN = 24;
+
 /** Keep names near their projection; blocked names remain available on the map. */
 export function arrangeLabels(
   labels: readonly SizedLabel[],
@@ -182,16 +187,23 @@ export function arrangeLabels(
       const others = figures.filter(({ owner }) => owner !== label.id);
       const fit = (avoid: readonly LabelBox[]): boolean => {
         const blocked = [...occupied, ...avoid];
-        const place = (y: number, below = false): boolean => {
+        const place = (y: number, below = false, at = x): boolean => {
           const box = {
-            left: x - label.width / 2,
-            right: x + label.width / 2,
+            left: at - label.width / 2,
+            right: at + label.width / 2,
             top: y - label.height,
             bottom: y,
           };
           if (box.top < 8 || box.bottom > height - 8 || blocked.some((r) => overlaps(r, box)))
             return false;
-          placement = { id: label.id, x, y, visible: true, ...(below ? { below } : {}) };
+          placement = {
+            id: label.id,
+            x: at,
+            y,
+            visible: true,
+            ...(below ? { below } : {}),
+            ...(at === x ? {} : { lean: at - x }),
+          };
           occupied.push(box);
           return true;
         };
@@ -202,6 +214,24 @@ export function arrangeLabels(
           return true;
         // Preserve the usual placements before fitting a measured gap between occupied edges.
         const tight = !!label.close && !label.focused;
+        if (label.marked && !tight) {
+          if (place(label.y)) return true;
+          // The arrow keeps to its thing: a little to one side of whatever is in the way, then
+          // a step up, and then from under a small thing, turned to point up at it.
+          const leans = blocked
+            .flatMap((r) => [r.right + 5 + label.width / 2 - x, r.left - 5 - label.width / 2 - x])
+            .map((lean) => Math.sign(lean) * Math.ceil(Math.abs(lean)))
+            .filter(
+              (lean) =>
+                Math.abs(lean) <= LEAN &&
+                x + lean >= label.width / 2 + 8 &&
+                x + lean <= width - label.width / 2 - 8,
+            )
+            .sort((a, b) => Math.abs(a) - Math.abs(b));
+          for (const lean of leans) if (place(label.y, false, x + lean)) return true;
+          if (place(label.y - 28)) return true;
+          if (label.foot !== undefined && place(label.foot + 6 + label.height, true)) return true;
+        }
         if ((tight ? [0] : [0, -28, 28, -56, 56]).some((offset) => place(label.y + offset)))
           return true;
         // A name keeping off a neighbor's figure may go a little further, over their own name.

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The story’s arrow stands over its own thing · 2026-12-30
+
+**Before:** With Ruth’s pouch waiting on the sand beside the traveler, its name brushed the traveler’s shoulder and gave way to the nearer name of the net racks. It leapt well above the pouch and took the gold arrow with it, so the arrow pointed at the racks behind.
+
+**After:** The story’s own name is placed before the names around it. Where something is in its way it leans aside by up to 24px while its arrow stays over the thing itself, then tries one step up, and then stands under a small thing with its arrow turned to point up at it.
+
+**Seen:** In Chromium at 1280×720 the arrow stands just above the pouch, with the pouch’s name leaning clear of the traveler and the names of the net racks, the fishing net and Eliab all in view.
+
+**Test:** `labels.spec.ts` finds the pouch straight on from the arrow’s point; the older placement met nothing there. `traveler-label-clearance.test.ts` and `interface-hud.test.ts` cover the lean, the place under a small thing and the order.
+
 ## Ruth’s pouch asks only for what is left · 2026-12-30
 
 **Before:** The pouch’s window on the shore told the traveler to go and remember the thread and the cloth even when one or both were already remembered. Once compared, the pouch was still named “A pouch by the shore” and still marked to be compared.

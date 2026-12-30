@@ -1416,6 +1416,7 @@ export class Interface {
           priority: s ? labelPlacementPriority(s, !!personSharesPoint) : 0,
           focused: s?.focused ?? false,
           close: CLOSE_WORKS.has(label.id),
+          marked: s?.target ?? false,
           held: this.steps.held(label.id, now),
         };
       }),
@@ -1466,6 +1467,7 @@ export class Interface {
       if (!node) continue;
       node.style.transform = standAt(label);
       node.classList.toggle('label-below', !!label.below);
+      node.style.setProperty('--lean', `${label.lean ?? 0}px`);
       node.hidden = !label.visible;
     }
     this.voiceAnimals(nameBoxes(placed, sized), () => [

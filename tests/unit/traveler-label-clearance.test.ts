@@ -252,3 +252,43 @@ it('sets a name at its own person’s feet before it hangs over someone behind t
   // Someone in front of her, whose head is lower than her name, does not move it.
   expect(at([{ left: 540, right: 558, top: 350, bottom: 400 }])).toMatchObject({ y: 335 });
 });
+
+describe('the name with the story’s arrow', () => {
+  // The pouch on the sand beside the traveler, its name wide enough to brush their shoulder.
+  const head = { x: 640, y: 400, feet: 520 };
+  const pouch: SizedLabel = {
+    id: 'sewing-rest',
+    x: 712,
+    y: 495,
+    foot: 516,
+    visible: true,
+    priority: 4.5,
+    width: 125,
+    height: 48,
+    marked: true,
+  };
+  const place = (label: SizedLabel) =>
+    arrangeLabels([label], [], 1280, 800, travelerClearance(head))[0]!;
+  it('leans aside at its own height rather than leaping up away from its thing', () => {
+    const [body] = travelerClearance(head);
+    const placed = place(pouch);
+    expect(placed).toMatchObject({ visible: true, y: pouch.y });
+    expect(placed.lean).toBeGreaterThan(0);
+    expect(placed.lean).toBeLessThanOrEqual(24);
+    // The name moves; what it leaned is told, so that the arrow can stay over the thing.
+    expect(placed.x - placed.lean!).toBe(pouch.x);
+    expect(placed.x - pouch.width / 2).toBeGreaterThanOrEqual(body!.right + 5);
+    // A name without the arrow keeps its own middle, and steps up.
+    const plain = place({ ...pouch, marked: false });
+    expect(plain.x).toBe(pouch.x);
+    expect(plain.y).not.toBe(pouch.y);
+  });
+  it('stands under a small thing, pointing up at it, before going far above it', () => {
+    const window = { left: 600, right: 900, top: 380, bottom: 500 };
+    const [under] = arrangeLabels([pouch], [window], 1280, 800);
+    expect(under).toMatchObject({ visible: true, below: true, y: 516 + 6 + 48 });
+    // A large thing has no foot to stand under: its name goes where any other would.
+    const [large] = arrangeLabels([{ ...pouch, foot: undefined }], [window], 1280, 800);
+    expect(large!.below).toBeUndefined();
+  });
+});

@@ -47,12 +47,16 @@ export class PointedName {
     return false;
   }
 }
-/** Placement priority: interaction first, then guidance, then proximity. */
+/**
+ * Placement priority: interaction first, then guidance, then proximity. The story's own place
+ * goes before the nearest: its name carries the gold arrow, which pushed aside by a name half a
+ * step nearer hung over some other thing and pointed at that.
+ */
 export function labelPriority(s: LabelState): number {
   if (s.hovered || s.focused) return 5;
+  if (s.target) return 4.5;
   if (s.nearest) return 4;
   if (s.selected) return 3.5;
-  if (s.target) return 3;
   if (labelExpanded(s)) return 2;
   return s.kind === 'person' ? 1 : 0;
 }
@@ -72,15 +76,12 @@ export function sharesSpot(a: { x: number; z: number }, b: { x: number; z: numbe
  * person's name stays over the head and the place's name finds room beside it.
  */
 export function labelPlacementPriority(s: LabelState, nearbyPersonSharesPoint: boolean): number {
-  if (
-    s.kind === 'place' &&
-    nearbyPersonSharesPoint &&
-    !s.hovered &&
-    !s.focused &&
-    !s.selected &&
-    !s.target
-  )
-    return Math.min(labelPriority(s), 1.5);
+  if (s.kind === 'place' && nearbyPersonSharesPoint && !s.hovered && !s.focused) {
+    // The story's place still goes before the names around it, but not before the one being
+    // spoken with there.
+    if (s.target) return s.selected ? 3.5 : 3;
+    if (!s.selected) return Math.min(labelPriority(s), 1.5);
+  }
   return labelPriority(s);
 }
 

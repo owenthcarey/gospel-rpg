@@ -84,9 +84,9 @@ describe('world label hierarchy', () => {
   it('places interaction first, then guidance, then proximity', () => {
     const order = [
       label({ focused: true }),
+      label({ target: true }),
       label({ nearest: true }),
       label({ selected: true }),
-      label({ target: true }),
       label({ distance: 2 }),
       label(),
       label({ kind: 'place' }),
@@ -287,6 +287,10 @@ describe('A person beside a place of the same spot', () => {
     expect(labelPlacementPriority(beside, true)).toBeLessThan(
       labelPriority(label({ distance: 2 })),
     );
+    // The story's place goes before other names, but not over the neighbor being spoken with there.
+    const goal = labelPlacementPriority(label({ kind: 'place', target: true }), true);
+    expect(goal).toBeGreaterThan(labelPriority(label({ distance: 2 })));
+    expect(goal).toBeLessThan(labelPriority(label({ nearest: true })));
     // And a place that has receded keeps its low place in the order.
     expect(labelPlacementPriority(label({ kind: 'place', distance: 20 }), true)).toBe(0);
     expect(readFileSync('src/ui/interface.ts', 'utf8')).toContain(

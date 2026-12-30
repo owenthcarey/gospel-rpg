@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import { newGame } from '../../src/game/types';
 import { readFileSync } from 'node:fs';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, importState, ready, settled } from '../helpers/connection-browser';
+import { action, district } from '../helpers/campaign';
+import { dismiss, importState, ready, settled, visit } from '../helpers/connection-browser';
 
 interface NoticeFrame {
   noticeVisible: boolean;
@@ -319,6 +320,36 @@ test('a thing on a shelf by the wall carries its name over itself', async ({ pag
       throw new Error(`Nothing named ${name} under its name`);
     }).toPass({ timeout: 20000 });
   }
+});
+
+test('the story’s arrow stands over its own thing, whatever is beside it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  let s = action(district(), 'life-thread-accept');
+  for (const id of ['life-clue-water', 'life-clue-cloth', 'life-identify']) s = action(s, id);
+  s = { ...s, region: 'capernaum', position: { x: 2, z: -5 } };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await ready(page, s);
+  await dismiss(page);
+  await settled(page);
+  // Come to beside it, the net racks' name is the nearer, and the traveler stands close by.
+  await visit(page, 'sewing-rest');
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('.world-label.quest-target')).toContainText('Ruth’s sewing pouch');
+  await settled(page);
+  const box = (await page.locator('.world-label.quest-target .label-symbol').boundingBox())!;
+  const hint = page.locator('.world-action-hint:not([hidden])');
+  // Straight on from the arrow's point, the thing itself is the next that is met.
+  const met: string[] = [];
+  for (const under of [8, 14, 20, 26]) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + under);
+    await page.waitForTimeout(400);
+    if (await hint.count()) met.push(await hint.innerText());
+  }
+  expect(met.join('\n')).toContain('Ruth’s sewing pouch');
 });
 
 /**
