@@ -71,7 +71,13 @@ describe('A familiar thread', () => {
           expect(contextView('sewing-rest', s)!.body).toContain('both');
         }
         s = step(s, 'life-identify');
+        // Compared, it is no longer to be compared: it is to be brought, and once held, returned.
+        expect(threadEvidence(s)).toContain('Both match the pouch on the shore.');
+        expect(threadEvidence(s)).toContain('data-value="sewing-rest">Find the shore');
         s = step(s, 'life-take-pouch');
+        expect(threadEvidence(s)).toContain('Both match the pouch in your hands.');
+        expect(threadEvidence(s)).toContain('data-value="ruth">Return to Ruth</button>');
+        expect(threadEvidence(s)).not.toContain('before claiming');
         expect(lifePresentation(s).pouchAtShore).toBe(false);
         const earlier = structuredClone(s);
         s = step(s, 'life-set-pouch');

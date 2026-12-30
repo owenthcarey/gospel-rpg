@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal knows the pouch is found · 2026-12-30
+
+**Before:** With Ruth’s pouch in the traveler’s hands, the journal’s page of evidence still said “Compare both details before claiming the pouch” and offered the way to the shore, where it no longer lay.
+
+**After:** Once compared, the page says that both details match, and to bring the pouch. Once it is in hand, it says to return it, and its button leads to Ruth.
+
+**Seen:** In desktop Chromium at 1280×631, on the way back to Ruth with the pouch, the page read “Both match the pouch in your hands” over a button “Return to Ruth”.
+
+**Test:** `life.test.ts` reads the page before the comparison, after it, and with the pouch in hand.
+
 ## A wall right behind the camera leaves no dots · 2026-12-30
 
 **Before:** A house between the camera and the traveler fades to a faint trace of dots, so that one can tell it stands there. With the camera brought low and close, right up against the house, there was no shape to see. The dots covered most of the picture, sky and faces with it.
