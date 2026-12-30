@@ -1804,6 +1804,25 @@
   :root #ui .panel:not(.conversation-context) > .panel-footer {
     padding-block: 4px;
   }
+  /* And the satchel is drawn in, so an empty one has nothing to scroll for. */
+  :root #ui #overlay:has(.satchel-surface) .panel-body {
+    padding-block: 8px;
+  }
+  :root #ui .satchel-capacity {
+    margin-bottom: 8px;
+  }
+  :root #ui .satchel-slots {
+    margin-bottom: 10px;
+    padding-block: 6px;
+  }
+  :root #ui .satchel-inspection-empty {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-block: 8px;
+  }
+  :root #ui .satchel-inspection-empty .satchel-inspection-art {
+    display: none;
+  }
 }
 
 /* Music list: green for scores unlocked on this device or this journey, red for those still ahead. */
@@ -2473,7 +2492,7 @@
 /* A phone held wide is too short for five rows of three: the last gestures lay under the
    panel's foot, a scroll away. There the gestures stand four to a row, and five on the
    shortest screens, so all fourteen are in sight at once. */
-@media (max-height: 420px) {
+@media (max-height: 428px) {
   :root #ui #emote-panel {
     width: 300px;
   }
@@ -4347,8 +4366,8 @@
 }
 /* On a phone held wide the opened story ran a few pixels past its room, and its own button stood
    half behind the pinned links with blank stone left under them. Drawn in a little, it is seen
-   whole. */
-@media (min-width: 700px) and (max-height: 420px) {
+   whole. A laptop's page drawn larger is as short. */
+@media (min-width: 700px) and (max-height: 600px) {
   :root:not([data-text-size='large']) #ui .quest-card.objective-expanded {
     padding-top: 8px;
   }
@@ -4362,6 +4381,13 @@
     gap: 5px;
     margin-top: 8px;
     padding-block: 8px;
+  }
+}
+@media (min-width: 700px) and (max-height: 428px) {
+  :root:not([data-text-size='large']) #ui .quest-card.objective-expanded .quest-steps {
+    gap: 4px;
+    margin-top: 6px;
+    padding-block: 5px;
   }
 }
 /* Over the frame whose edge it sits on, and whatever stands close beneath. */

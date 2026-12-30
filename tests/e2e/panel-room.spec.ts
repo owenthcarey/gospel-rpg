@@ -808,3 +808,25 @@ test('in a low window the small line stands after the title, and the page has th
     await dismiss(page);
   }
 });
+
+/** An empty satchel scrolled for 39 pixels there, and Emotes for 5 at 853 × 421. */
+test('a low window shows an empty satchel and every emote whole', async ({ page }) => {
+  await page.setViewportSize({ width: 915, height: 412 });
+  await ready(page);
+  await dismiss(page);
+  // A notice in the window takes a row of its page.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const hidden = (part: string) =>
+    page.locator(part).evaluate((node) => node.scrollHeight - node.clientHeight);
+  await page.locator('#hud [data-action="inventory"]:visible').click();
+  const words = page.locator('.satchel-inspection-empty');
+  await expect(words).toBeVisible();
+  await expect.poll(() => hidden('#overlay .panel-body')).toBeLessThanOrEqual(1);
+  // Its two lines run the width of their leaf.
+  expect(await words.evaluate((node: HTMLElement) => node.offsetHeight)).toBeLessThan(80);
+  await dismiss(page);
+  await page.setViewportSize({ width: 853, height: 421 });
+  await page.locator('#hud [data-action="emotes"]:visible').click();
+  await expect(page.locator('#emote-panel')).toBeVisible();
+  await expect.poll(() => hidden('#emote-panel')).toBeLessThanOrEqual(1);
+});

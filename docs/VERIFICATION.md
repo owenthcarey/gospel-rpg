@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## A low window keeps its room for the page · 2026-12-29
 
-**Before:** On a phone held sideways, 844×340, a window’s title and foot took 123 of its 306 pixels. In a laptop’s browser zoomed to 150%, 853×421, they took 143 of 379.
+**Before:** On a phone held sideways, 844×340, a window’s title and foot took 123 of its 306 pixels. In a laptop’s browser zoomed to 150%, 853×421, they took 143 of 379. An empty satchel scrolled for 39 pixels on a sideways phone of 915×412, the Emotes for 5 at 853×421, and an opened story for 9 to 39 at several such sizes.
 
-**After:** In a low window the small line stands after the title instead of above it, and the title and the foot are slimmer. They take 109 pixels at every such size. The buttons keep theirs.
+**After:** In a low window the small line stands after the title instead of above it, and the title and the foot are slimmer. They take 109 pixels at every such size. The buttons keep theirs. An empty satchel leaves out its picture there, and the Emotes and the opened story are drawn in a little.
 
-**Seen:** In desktop Chromium the journal, the satchel, the map and the settings each had a one-line title at 1024×505, 853×421, 844×340 and 667×331.
+**Seen:** In desktop Chromium the journal, the satchel, the map and the settings each had a one-line title at 1024×505, 853×421, 844×340 and 667×331. The empty satchel was whole at nine of ten low sizes, running 18 pixels past at 844×340. The first story’s steps still scroll at 853×421 and 740×360.
 
-**Test:** `panel-room.spec.ts` opens three of those windows at the four sizes, and measures the title’s line, the close button and the two bars.
+**Test:** `panel-room.spec.ts` opens three of those windows at the four sizes, and measures the title’s line, the close button and the two bars. A second test reads the empty satchel and the Emotes whole.
 
 ## The last scene at the gate is read whole · 2026-12-29
 
