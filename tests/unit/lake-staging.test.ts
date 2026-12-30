@@ -222,13 +222,35 @@ describe('actual imported lake geometry', () => {
         sky: region.scene.lights.reduce((sum, light) => sum + light.intensity, 0),
       };
     };
-    // Well after the squall has built: once dark, then at the height of a flash.
-    const dark = at(14),
-      flash = at(19.3);
+    // Well after the squall has built: at its darkest, and at the height of a flash.
+    const seen = Array.from({ length: 200 }, (_, i) => at(4 + i * 0.1)).sort(
+      (a, b) => a.sky - b.sky,
+    );
+    const dark = seen[0]!,
+      flash = seen.at(-1)!;
     expect(flash.sky).toBeGreaterThan(dark.sky * 1.1);
     expect(flash.sea).toBeGreaterThan(dark.sea * 1.25);
-    expect(at(24).sea).toBeCloseTo(dark.sea, 5);
+    // Dark for most of the time between.
+    expect(seen[150]!.sea).toBeCloseTo(dark.sea, 5);
+    at(20);
+    // It keeps its own time: reading on, or opening the storm anew, does not set it off.
+    state = transition(state, { type: 'storm-next', checkpoint: 'storm' });
+    region.update(state);
+    const opened = [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((time) => at(time).sky);
+    for (const sky of opened) expect(sky).toBeCloseTo(dark.sky, 5);
     region.dispose();
+    engine!.dispose();
+    const anew = new StormRegion(setup(), state);
+    scene = anew.scene;
+    await anew.load(() => {});
+    const fresh = anew as unknown as { time: number; compose(): void };
+    for (const time of [0, 0.3]) {
+      fresh.time = time;
+      fresh.compose();
+      const sky = anew.scene.lights.reduce((sum, light) => sum + light.intensity, 0);
+      expect(sky).toBeCloseTo(dark.sky, 5);
+    }
+    anew.dispose();
   });
   /**
    * "Several disciples aboard" were two, and at the waking John knelt on the floorboards with a

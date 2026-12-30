@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** At Nain a hand was found some thirty-six centimeters away from one frame to the next as Jesus opened his hand to the widow, as he gave her son back, and as the people glorified God and grew still again. The bearers’ hands jumped thirty as they set the bier down. In the storm the crews of the other boats had their hands on the oars in one frame and in their laps in the next. There and on the lake the swell, the strokes, and the drifting view began again from nothing at every scene.
 
-**After:** Each comes to what he does next over about half a second. The swell runs on from one scene into the next. Reduced motion, a restored scene and turning back still show everyone in place at once.
+**After:** Each comes to what he does next over about half a second. The swell runs on from one scene into the next, and lightning, which had lit the first moment of every scene in the storm, comes at its own times. Reduced motion, a restored scene and turning back still show everyone in place at once.
 
-**Seen:** The son restored to his mother at Nain, thirty-four pictures at a desktop size in Chromium on the development server. The other boats were measured, not looked at.
+**Seen:** The son restored to his mother at Nain, thirty-four pictures at a desktop size in Chromium on the development server. The storm from the other boats to the close, six pictures of each scene. The rowers’ hands are small there and were measured.
 
-**Test:** `nain-staging.test.ts` follows both hands of everyone there through the whole account, and `lake-staging.test.ts` the hands of the other crews through the storm, and the ride of all three boats from scene to scene. All three fail on the earlier code.
+**Test:** `nain-staging.test.ts` follows both hands of everyone there through the whole account, and `lake-staging.test.ts` the hands of the other crews through the storm, and the ride of all three boats from scene to scene. Its lightning test now opens scenes too. All four fail on the earlier code.
 
 ## A hand held out is lowered · 2026-12-30
 
