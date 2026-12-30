@@ -91,6 +91,14 @@ const MULTITUDE: readonly {
 const WALK = 3;
 /** Seconds after which a tableau has played out. */
 const SETTLED = 6;
+/** How the four go with the bier: each step in and out of the walk, and the setting of it down. */
+const STEP_OFF = 0.3,
+  CARRY_ASIDE = 2.4,
+  SET_DOWN = 0.5;
+/** The bier's height at the hands of four who stand, how far walking hands lift it, and laid down. */
+const BORNE = 0.84,
+  LIFT = 0.07,
+  LAID = 0.08;
 /** Metres one walk cycle covers, as the traveler's own stride does. */
 const STRIDE = BENCH_WALK_SPEED * (24 / 30);
 /** Each checkpoint owns a complete tableau. Motion illustrates text and never awards progress. */
@@ -245,6 +253,37 @@ export class NainRegion implements RegionView {
     Vector3.LerpToRef(turn, to, (along - first) / Vector3.Distance(turn, to), place);
     return to;
   }
+  /**
+   * Places the bier: out from the gate along the road, still while Jesus meets the widow, then
+   * empty to the roadside and down. Says how the four go with it, how near a full walk, how far
+   * they have come, and how far through stooping to set it down.
+   */
+  private carry(id: NainSceneId, approaching: boolean, restored: boolean) {
+    const at = this.frame.root.position,
+      from = this.departures.get('frame'),
+      since = this.time - this.phaseStart;
+    const start = from ?? new Vector3(0, BORNE, id === 'procession' && !this.reduced ? 1.5 : 0);
+    const to = restored ? { x: 3.4, z: 2 } : { x: 0, z: approaching ? 3 : 0 };
+    const moves = !this.reduced && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
+    const walks = moves && !(restored && !from) && !approaching;
+    const span = !walks ? 0 : restored ? CARRY_ASIDE : WALK;
+    const share = span ? Math.min(since / span, 1) : 1;
+    at.x = walks ? start.x + (to.x - start.x) * share : to.x;
+    at.z = walks ? start.z + (to.z - start.z) * share : to.z;
+    const pace = walks ? Math.max(Math.min(since / STEP_OFF, (span - since) / STEP_OFF, 1), 0) : 0;
+    // Already lying by the road, it stays there.
+    const borne = !restored || (from !== undefined && from.y > LAID + 0.01);
+    const lowered = !restored ? 0 : borne ? Math.max(since - span, 0) / SET_DOWN : 2;
+    const down = Math.min(lowered, 1);
+    at.y = (restored && from ? Math.min(from.y, BORNE) : BORNE) + LIFT * pace;
+    if (restored) at.y += (LAID - at.y) * down * down * (3 - 2 * down);
+    return {
+      going: restored ? ('aside' as const) : ('ahead' as const),
+      pace,
+      covered: Math.hypot(at.x - start.x, at.z - start.z),
+      stoop: lowered / 2,
+    };
+  }
   private face(actor: Actor, target: Point): void {
     actor.face(target);
   }
@@ -289,16 +328,8 @@ export class NainRegion implements RegionView {
     // Motion reduced mid-walk sets everyone in place at once.
     if (this.reduced) this.departures.clear();
     const walked = Math.min((this.time - this.phaseStart) / WALK, 1);
-    const z = approaching
-      ? 3
-      : id === 'procession' && !this.reduced
-        ? 1.5 * (1 - Math.min(this.time / 3, 1))
-        : 0;
-    this.frame.root.position.set(restored ? 3.4 : 0, restored ? 0.08 : 0.84, restored ? 2 : z);
-    const lowered = this.frame.root.position.y;
-    // Carried to its new place at the bearers' height, and set down only as they arrive.
-    if (this.walk('frame', this.frame.root.position, walked))
-      this.frame.root.position.y = Math.max(lowered, this.departures.get('frame')!.y);
+    const bier = this.carry(id, approaching, restored);
+    const z = this.frame.root.position.z;
     let breath = 0;
     for (const [name, actor] of this.actors) {
       let clip: ActorClip = 'Idle';
@@ -343,25 +374,38 @@ export class NainRegion implements RegionView {
           const eased = progress * progress * (3 - 2 * progress);
           actor.root.position.set(
             0,
-            0.84 + 0.12 * eased - 0.85 * Math.sin((Math.PI / 2) * eased),
+            BORNE + 0.12 * eased - 0.85 * Math.sin((Math.PI / 2) * eased),
             -0.8 + 0.85 * (1 - Math.cos((Math.PI / 2) * eased)),
           );
           actor.sampleAt('SitUp', progress);
           continue;
         } else {
-          actor.root.position.set(0, 0.84, z - 0.8);
+          actor.root.position.set(0, this.frame.root.position.y, z - 0.8);
           clip = 'Recline';
         }
       } else if (name.startsWith('bearer-')) {
         const i = Number(name.split('-')[1]),
-          x = i % 2 ? 0.93 : -0.93;
+          side = i % 2 ? 1 : -1,
+          { x: middle, z: along } = this.frame.root.position,
+          ahead = bier.going === 'ahead' ? bier.pace : 0;
         actor.root.position.set(
-          restored ? 3.4 + x : x,
+          middle + side * (0.93 - 0.06 * ahead),
           0,
-          (i < 2 ? -0.8 : 0.8) + (restored ? 2 : z),
+          along + (i < 2 ? -0.8 : 0.8),
         );
-        this.face(actor, { x: restored ? 3.4 : 0, z: actor.root.position.z });
-        clip = restored ? 'Idle' : 'FrameCarry';
+        // Turned in to the pole; going ahead with it, to the road before them.
+        actor.root.rotation.y = side * (Math.PI / 2) * (1 - ahead);
+        if (bier.pace > 0) {
+          // Borne aside, two go forward with it and two give back before them.
+          const cycle = (bier.covered / STRIDE) % 1;
+          actor.sampleAt('Carry', bier.going === 'aside' && side > 0 ? (1 - cycle) % 1 : cycle);
+          continue;
+        }
+        if (bier.stoop > 0 && bier.stoop < 1) {
+          actor.sampleAt('PickUp', bier.stoop);
+          continue;
+        }
+        clip = bier.stoop >= 1 ? 'Idle' : 'FrameCarry';
       } else if (name.startsWith('city-neighbor-') || name.startsWith('road-neighbor-')) {
         const i = Number(name.split('-').at(-1));
         const [x, z] = name.startsWith('city-neighbor-')
@@ -387,20 +431,16 @@ export class NainRegion implements RegionView {
       }
       // To the bier's near corner he comes round by the south, clear of the front bearer.
       const via = name === 'jesus' && id === 'command' ? { x: -1.75, z: -1.4 } : undefined;
-      const heading = this.walk(name, actor.root.position, walked, via);
+      // Lying on the bier, the son goes where it goes.
+      const heading =
+        clip === 'Recline' ? undefined : this.walk(name, actor.root.position, walked, via);
       if (heading) {
-        if (name.startsWith('bearer-')) clip = 'FrameCarry';
-        else if (clip !== 'Recline') {
-          // Facing the way they go, legs keeping pace with the ground they cover.
-          this.face(actor, heading);
-          const from = this.departures.get(name)!;
-          const covered = Math.hypot(
-            actor.root.position.x - from.x,
-            actor.root.position.z - from.z,
-          );
-          actor.sampleAt('Walk', (covered / STRIDE) % 1);
-          continue;
-        }
+        // Facing the way they go, legs keeping pace with the ground they cover.
+        this.face(actor, heading);
+        const from = this.departures.get(name)!;
+        const covered = Math.hypot(actor.root.position.x - from.x, actor.root.position.z - from.z);
+        actor.sampleAt('Walk', (covered / STRIDE) % 1);
+        continue;
       }
       // A gesture runs its course within the tableau; those standing go on breathing after it
       // for as long as it is read, each at a moment of their own.

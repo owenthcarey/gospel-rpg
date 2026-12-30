@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import type { Actor } from '../../src/scene/actors/actor';
+import { handGrip } from '../../src/scene/presentation/attachments';
 import { NainRegion } from '../../src/scene/regions/nain';
 import { roadStart, roadAction } from '../helpers/road';
 import { gateway } from '../helpers/campaign';
@@ -176,6 +178,64 @@ describe('Nain imported-geometry staging', () => {
         last = now;
       }
     }
+  });
+
+  /**
+   * The four glided sideways out of the gate and off to the roadside with their legs still, and
+   * the bier dropped from their hands to the grass between one frame and the next.
+   */
+  it('has the four walk with the bier in their hands, and set it down', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    region = new NainRegion(engine, state);
+    await region.load(() => {});
+    const staged = region as unknown as {
+      time: number;
+      compose(): void;
+      actors: Map<string, Actor>;
+      frame: { root: TransformNode };
+    };
+    const bier = staged.frame.root.position;
+    const space = new TransformNode('test-space', region.scene);
+    let walked = 0,
+      stooped = 0;
+    for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'nain-next', checkpoint });
+      region.update(state);
+      let last = bier.clone();
+      const strides = new Map<string, number>();
+      for (let t = 0; t <= 6; t += 0.05) {
+        staged.time = t;
+        staged.compose();
+        const when = `${state.road.chapter.checkpoint} at ${t.toFixed(2)}s`;
+        const step = Math.hypot(bier.x - last.x, bier.z - last.z);
+        expect(Math.abs(bier.y - last.y), when).toBeLessThan(0.13);
+        for (const i of [0, 1, 2, 3]) {
+          const bearer = staged.actors.get('bearer-' + i)!,
+            { clip, frame } = bearer.playback;
+          if (step > 0.001) {
+            walked++;
+            expect(clip, when).toBe('Carry');
+            expect(frame, when).not.toBe(strides.get(bearer.root.name));
+          }
+          if (clip === 'PickUp') stooped++;
+          strides.set(bearer.root.name, frame);
+          if (clip !== 'Carry') continue;
+          const reach = (['left', 'right'] as const).map((side) => {
+            const hand = handGrip(bearer, side, space);
+            return Math.hypot(Math.abs(hand.x - bier.x) - 0.6, hand.y - bier.y);
+          });
+          expect(Math.min(...reach), when).toBeLessThan(0.17);
+        }
+        last = bier.clone();
+      }
+    }
+    expect(walked).toBeGreaterThan(100);
+    expect(stooped).toBeGreaterThan(20);
+    expect(bier.y).toBeCloseTo(0.08, 5);
   });
 
   it('runs the town wall from the gate to its corners and back, with no loose end in view', async () => {

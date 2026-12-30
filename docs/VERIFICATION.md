@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The four walk with the bier at Nain · 2026-12-30
+
+**Before:** The four who carry the bier glided sideways out of the gate with their legs still, and glided so again as they bore it aside. It then dropped from their hands to the grass from one frame to the next.
+
+**After:** They walk out beside it, facing the road, a hand on each pole, and turn in to it where they stop. Borne aside, two walk forward with it and two step back before them, and all four stoop to set it down. The son lying on it goes where it goes.
+
+**Seen:** The replayed account from the approach to the restoring, at half-second steps, in Chromium on the development server at 1280 × 800. The Nain picture test passes there.
+
+**Test:** `nain-staging.test.ts` plays every tableau in twentieths of a second. While the bier moves, each bearer must be walking with a hand at a pole, and the bier may never drop more than thirteen centimeters in a step. It fails on the earlier staging. A survey of all four Gospel accounts in the same steps found no one else who slides, treads in place or walks backwards, beyond a single step’s change of pose.
+
 ## The mat is carried, let down and lain on · 2026-12-30
 
 **Before:** In the account of Mark 2 the paralysed man lay from the middle of his mat on, his head and shoulders past its end and the foot half of it bare. Let down, the mat stopped seventeen centimeters over the floor. The four who carried him held their hands out a forearm short of its poles, and on the roof the ropes came up at their feet and into nobody’s hands. Healed, he stooped with his back to the mat, went out of the house backwards, and trod in place outside the door.
