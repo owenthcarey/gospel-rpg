@@ -245,7 +245,7 @@ describe('shipped fabric canopy fading', () => {
       expect(scene.metadata.assetInventory).toEqual(inventory);
       expect(sceneAssets(scene).door_awning?.placed).toBe(2);
       expect(scene.getMeshByName('scenery-batch:door_awning')).toBeNull();
-      for (const asset of ['stone_threshold', 'harbor_bollard']) {
+      for (const asset of ['harbor_bollard']) {
         expect(scene.getMeshByName('scenery-batch:' + asset)).not.toBeNull();
         expect(sceneAssets(scene)[asset]?.placed).toBe(1);
       }

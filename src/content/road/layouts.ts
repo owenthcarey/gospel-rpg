@@ -282,7 +282,7 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'house', x: 7, z: 9, rotation: Math.PI },
       { asset: 'bench', x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1 },
       { asset: 'olive', x: -10, z: -5, scale: 1.2 },
-      { asset: 'amphora', x: -6, z: 7 },
+      { asset: 'amphora', x: -5.72, z: 7 },
       // The town wall runs on out of sight either side of the gate, past the edge of the walkable
       // land, so it never ends loose in the grass.
       ...[-27, -24, -21, -18, -15, -12, -9, -6, 6, 9, 12, 15, 18, 21, 24, 27].map((x) => ({

@@ -73,7 +73,8 @@ export const isLand = (p: Point): boolean =>
 
 // Each stands beside the roads it is reached by, clear of their worn earth.
 export const buildings: Placement[] = [
-  { asset: 'house', x: -8, z: 5, rotation: 0 },
+  // Its door is on the lane to its north: the market stall stands against its back.
+  { asset: 'house', x: -8, z: 5, rotation: Math.PI },
   { asset: 'house_large', x: -13, z: -5.05, rotation: -Math.PI / 2 },
   { asset: 'house', x: -7.3, z: -11, rotation: Math.PI },
   { asset: 'house_large', x: -5.9, z: 13, rotation: 0.08 },

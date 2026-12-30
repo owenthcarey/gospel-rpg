@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The market stands on nobody’s doorstep · 2026-12-30
+
+**Before:** Capernaum’s market stall was set up hard against the door of the house behind it. A corner post stood on the doorstep and went up through the awning, and there was no way in. At Nain, a jar was sunk into the side of the house it stands beside.
+
+**After:** The house is turned round. Its door, with the awning over it, opens onto the lane to its north, and the stall stands against its plain back wall. Nothing a traveler walks on has changed. Nain’s jar stands against its wall.
+
+**Seen:** The market and the house from eight sides, at 1280×720 in Chromium on the development server.
+
+**Test:** `village-paths.test.ts` now asks for a way to every door, without an exception for this one, and for nothing on the ground before any. `scenery-clearance.test.ts` looks for jars, crates, troughs, benches, baskets and sacks sunk into houses in five regions. The old places fail both.
+
 ## No grass shows beside a house door · 2026-12-30
 
 **Before:** On every house the stone base stopped 3.5 cm short of the dark doorway on each side, and nothing closed the wall there. A thin green line of grass showed through the house beside each door.

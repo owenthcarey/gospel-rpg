@@ -16,12 +16,21 @@ const door = (b: (typeof buildings)[number]): Point => {
 };
 
 describe('Capernaum’s footpaths', () => {
-  it('lead to every house door but the one the market stall stands before', () => {
+  it('lead to every house door', () => {
+    for (const b of buildings)
+      expect(pathDistance(door(b), VILLAGE_PATHS), JSON.stringify(b)).toBeLessThan(0.7);
+  });
+
+  it('leave every door clear', () => {
+    // The market stall stood on a doorstep, its corner post up through the awning there.
+    const others = obstacles.filter((o) => !buildings.some((b) => b.x === o.x && b.z === o.z));
     for (const b of buildings) {
       const at = door(b);
-      // Miriam’s stall is set up in the street before her own door, on its dry patch.
-      if (b.x === -8 && b.z === 5) continue;
-      expect(pathDistance(at, VILLAGE_PATHS), JSON.stringify(b)).toBeLessThan(0.7);
+      for (const o of others)
+        expect(
+          Math.abs(at.x - o.x) < o.width / 2 && Math.abs(at.z - o.z) < o.depth / 2,
+          `${b.x},${b.z} behind ${o.x},${o.z}`,
+        ).toBe(false);
     }
   });
 

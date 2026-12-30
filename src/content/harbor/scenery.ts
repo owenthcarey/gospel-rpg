@@ -9,8 +9,7 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
   capernaum: [
     { asset: 'net_workbench', x: 0.1, z: -9.05 },
     // An awning's struts meet the wall of the house it shades.
-    { asset: 'door_awning', x: -8, z: 3.24, rotation: Math.PI },
-    { asset: 'stone_threshold', x: -8, z: 2.75 },
+    { asset: 'door_awning', x: -8, z: 6.76 },
     { asset: 'door_awning', x: -7.3, z: -9.24 },
     { asset: 'stone_threshold', x: -7.3, z: -8.75 },
     { asset: 'harbor_bollard', x: 6.3, z: -11.8 },
