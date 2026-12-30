@@ -157,10 +157,12 @@ test('held Q takes over a conversation camera return and stays quiet behind the 
   await page.getByRole('button', { name: 'Reset camera', exact: true }).click();
   await page.waitForTimeout(150);
   await visit(page, 'simon');
+  const talking = await bearing(page);
   const returningFirst = (await holdQ(page, initial, true))!;
-  // A held Q must start at the exploration bookmark on its first frame, without easing back.
-  expect(returningFirst).toBeGreaterThan(0);
-  expect(returningFirst).toBeLessThan(12);
+  // A held Q is added to the way home from where the talk was seen: thrown the rest of the way
+  // on its first frame, the view used to leap. It ends a whole turn from home either way.
+  expect(turn(talking, initial + returningFirst)).toBeGreaterThan(0);
+  expect(turn(talking, initial + returningFirst)).toBeLessThan(12);
   const returned = await bearing(page);
   expect(turn(initial, returned) / ordinaryTurn).toBeGreaterThan(0.85);
   expect(turn(initial, returned) / ordinaryTurn).toBeLessThan(1.15);
