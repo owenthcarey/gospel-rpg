@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Carried things are in the hands that carry them · 2026-12-30
+
+**Before:** The coil of cord, the folded mat, the wood brace and the cart’s handle hung as much as thirteen centimeters below the traveler’s hands, the handle’s ends inside the robe. The spring’s scoop floated by itself before the belt. The jug, the pouch and the reed screen stood ten centimeters out from the fingers.
+
+**After:** Each is gripped at the height of the hands, the handle clear of the robe, and the scoop is held by its handle in one hand.
+
+**Seen:** Each of the nine carried shapes from two sides in Capernaum, before and after, in Chromium on the development server, shown by hand on one save.
+
+**Test:** `held-things.test.ts` poses the traveler with each of the eleven things and measures from both hands to its surface. Ten of the eleven fail on the earlier places.
+
 ## The four walk with the bier at Nain · 2026-12-30
 
 **Before:** The four who carry the bier glided sideways out of the gate with their legs still, and glided so again as they bore it aside. It then dropped from their hands to the grass from one frame to the next.

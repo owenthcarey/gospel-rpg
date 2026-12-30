@@ -46,7 +46,7 @@ function vertices(root: TransformNode): Vector3[] {
   });
 }
 describe('Living Galilee shipped geometry', () => {
-  it('keeps both hands within reach of each carried practical prop', async () => {
+  it('keeps the hands within reach of each carried practical prop', async () => {
     engine = new NullEngine();
     engine.getCaps().maxVertexUniformVectors = 1024;
     const scene = new Scene(engine),
@@ -77,7 +77,9 @@ describe('Living Galilee shipped geometry', () => {
           ]),
         ),
       };
-      for (const joint of ['forearm_left', 'forearm_right']) {
+      // A scoop is held by its handle, in one hand.
+      const hands = id === 'channel-scoop' ? ['forearm_right'] : ['forearm_left', 'forearm_right'];
+      for (const joint of hands) {
         const distances: number[] = [];
         for (const mesh of player.root.getChildMeshes().filter((m) => m.skeleton)) {
           for (const n of player.root.getChildTransformNodes()) n.computeWorldMatrix(true);

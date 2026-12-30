@@ -2,9 +2,29 @@ import type { GameState, Settings } from '../../game/types';
 import type { ExplorationRegion } from '../../game/campaign/types';
 import { heldAssets, lifePresentation } from '../../content/life/presentation';
 import type { AssetId } from '../../content/assets';
+import type { HeldItem } from '../../game/campaign/types';
 import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
+
+type Hold = { scale?: number; x?: number; y?: number; z?: number; tilt?: number };
+const IN_BOTH_HANDS: Hold = { scale: 0.88, z: -0.05 };
+/**
+ * How each carried thing sits, from the point under both hands where a basket's foot goes. Flat
+ * things are gripped at the height of the hands, not hung beneath them, and a scoop by its handle.
+ */
+const HOLDS: Partial<Record<HeldItem, Hold>> = {
+  'sewing-pouch': { scale: 1, z: -0.07 },
+  'empty-jug': IN_BOTH_HANDS,
+  'water-jug': IN_BOTH_HANDS,
+  'rest-water': IN_BOTH_HANDS,
+  'rest-screen': { scale: 0.42, y: -0.25, z: -0.07 },
+  'rest-mat': { scale: 0.42, y: 0.13 },
+  'lashing-cord': { y: 0.1 },
+  'wood-brace': { y: 0.08 },
+  'cart-handle': { y: 0.14, z: 0.24 },
+  'channel-scoop': { x: 0.25, y: 0.14, z: 0.33, tilt: -0.25 },
+};
 
 /** Saved story state determines every prop; ambient company never replaces Amos. */
 export class LifeActivity {
@@ -21,14 +41,10 @@ export class LifeActivity {
     for (const [id, asset] of Object.entries(heldAssets)) {
       const model = library.instantiate(asset, 'held-' + id);
       player.attach(model);
-      model.root.scaling.setAll(
-        id === 'sewing-pouch' ? 1 : id === 'rest-screen' || id === 'rest-mat' ? 0.42 : 0.8,
-      );
-      if (id === 'rest-screen') model.root.position.y = -0.25;
-      if (id === 'channel-scoop') {
-        model.root.rotation.x = -0.25;
-        model.root.position.z = 0.12;
-      }
+      const { scale = 0.8, x = 0, y = 0, z = 0, tilt = 0 } = HOLDS[id as HeldItem] ?? {};
+      model.root.scaling.setAll(scale);
+      model.root.position.set(x, y, z);
+      model.root.rotation.x = tilt;
       if (region === 'galilee-water') {
         // Ownership remains in the same one-item slot; rowing hands stay free.
         model.root.parent = player.root.parent;
