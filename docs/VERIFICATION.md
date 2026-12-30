@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## The journal and the map are read whole on common screens · 2026-12-29
 
-**Before:** In the room a browser leaves on common screens, a page scrolled for less than a line of it. The journal’s first page had 22 pixels left at 1920×945, its places 12 at 1440×789, and the map 6 at 1280×631.
+**Before:** In the room a browser leaves on common screens, a page scrolled for little more than a line of it, or less. The journal’s first page had 22 pixels left at 1920×945, its places 12 at 1440×789, and the map 6 at 1280×631. There Tamar’s account had 9, and the road’s markers 6 and 34.
 
-**After:** On a screen over 720 pixels tall the journal’s and the map’s window stands 24 from the top and 48 from the foot, as it does at 720. The map’s picture and list may be 8 pixels shorter, and the note at the journal’s foot stands 16 below the page instead of 22.
+**After:** On a screen over 720 pixels tall the journal’s and the map’s window stands 24 from the top and 48 from the foot, as it does at 720. The map’s picture and list may be 8 pixels shorter, and the note at the journal’s foot stands 16 below the page instead of 22. A talk may be 12 pixels taller, and a road marker’s picture gives way to the words beneath it.
 
 **Seen:** In desktop Chromium those three pages did not scroll, and the window stood clear of the menu row. Four saves’ windows were measured at five sizes; what else scrolled by 40 pixels or less was the emotes, by 33 at 1280×631.
 
-**Test:** `panel-room.spec.ts` measures each of the three pages at its size, and the window’s place above the menu row. On the old code the journal had 21 pixels left past the one allowed.
+**Test:** `panel-room.spec.ts` measures each of the three pages at its size, and the window’s place above the menu row. On the old code the journal had 21 pixels left past the one allowed. A second test does so for Tamar and the two markers at 1280×631, and checks the shape of the markers’ pictures.
 
 ## A phone shows a story’s steps whole · 2026-12-29
 

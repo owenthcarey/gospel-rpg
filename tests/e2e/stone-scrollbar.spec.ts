@@ -88,7 +88,8 @@ test('the tabs of the journal and the map stand still as their pages turn', asyn
   isMobile,
 }) => {
   test.skip(isMobile, 'A touch screen’s bars take no room');
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // Tall enough for the local map and too short for the journey map.
+  await page.setViewportSize({ width: 1280, height: 720 });
   await ready(page);
   await dismiss(page);
   await settled(page);

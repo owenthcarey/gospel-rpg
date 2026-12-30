@@ -739,3 +739,34 @@ test('the journal and the map are read whole on common screens', async ({ page, 
   await expect(page.locator('#overlay .map-legend')).toBeVisible();
   await expect.poll(left, 'the map at 1280 × 631').toBe(0);
 });
+
+/** Tamar's account scrolled for 9 pixels there, and the markers on her road for 6 and 34. */
+test('a talk and a marker on the road are read whole on a small laptop', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone reads them on its own fold');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v7-companion-waiting.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  await settled(page);
+  // A notice in the window takes a row of its page.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  for (const place of ['tamar', 'road-spring', 'road-terrace']) {
+    await visit(page, place);
+    const body = page.locator('#overlay .panel-body');
+    await expect
+      .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), place)
+      .toBeLessThanOrEqual(1);
+    if (place === 'tamar') continue;
+    // The picture keeps its shape as it gives way.
+    const shape = await body
+      .locator('.marker-picture img')
+      .evaluate((node: HTMLImageElement) => node.width / node.height);
+    expect(shape, place).toBeCloseTo(440 / 208, 1);
+  }
+});

@@ -3304,7 +3304,9 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(780px, calc(100vw - 48px));
-    --speech-height: clamp(316px, 52dvh, 460px);
+    /* Just over half the screen. Without the last twelve pixels Tamar's account scrolled for the
+       half of a line on a small laptop. */
+    --speech-height: clamp(316px, calc(52dvh + 12px), 460px);
     max-height: var(--speech-height);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
@@ -4569,6 +4571,11 @@
    journal note beneath at the size of the description it follows, rather than 12.8 and 16px.
    What the traveler holds reads at the speech's size beside it, not the default 16px. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* On a small laptop the marker is drawn as tall as leaves its words in sight beneath it. */
+  :root #ui .marker-picture img {
+    width: auto;
+    height: clamp(150px, calc(90dvh - 393px), 208px);
+  }
   :root #ui .marker-study figcaption {
     font-size: 12px;
   }
