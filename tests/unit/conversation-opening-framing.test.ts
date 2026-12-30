@@ -426,6 +426,7 @@ function returningDialogue(reduced = false) {
   f.camera.upperRadiusLimit = houseLayout.camera.max;
   f.camera.target.setAll(0);
   const world = Object.assign(Object.create(World.prototype), {
+    lookLift: 0,
     pendingTilt: 0,
     pendingZoom: 0,
     resetting: false,

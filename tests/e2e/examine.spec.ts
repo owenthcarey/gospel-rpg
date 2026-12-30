@@ -191,3 +191,33 @@ test('a story prop standing by before its story is walked to and examined like s
   await page.mouse.click(x!, y!);
   await expect(player).not.toHaveAttribute('transform', position!, { timeout: 15_000 });
 });
+
+/** On a small laptop the window of a close look covered the middle of the view, where the
+    traveler stands: they and the boat they were reading about were both behind it. */
+test('a close look leaves the thing it describes in sight, and gives the view back', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 631 });
+  const save = JSON.parse(await readFile('tests/fixtures/saves/v9-ready-to-cross.json', 'utf8'));
+  await ready(page, parseSave(save).state);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('#hud [data-action="map"]:visible').first().click();
+  await page.locator('.map-destinations [data-value="boat-study"]').click();
+  const look = page.locator('#overlay > .dialogue-box');
+  await expect(look).toBeVisible({ timeout: 30_000 });
+  // How far the boat's name stands above the window's top.
+  const above = () =>
+    page.evaluate(() => {
+      const name = document.querySelector('.world-label[data-value="boat-study"]')!;
+      const top = document.querySelector('#overlay > .dialogue-box')!.getBoundingClientRect().top;
+      return top - name.getBoundingClientRect().bottom;
+    });
+  await expect.poll(above).toBeGreaterThan(0);
+  const name = page.locator('.world-label[data-value="boat-study"]');
+  const raised = (await name.boundingBox())!.y;
+  await page.keyboard.press('Escape');
+  await expect(look).toHaveCount(0);
+  await expect.poll(async () => (await name.boundingBox())!.y - raised).toBeGreaterThan(40);
+});

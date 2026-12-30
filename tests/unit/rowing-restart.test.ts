@@ -236,6 +236,7 @@ function wakeStudio() {
   vi.stubGlobal('HTMLTextAreaElement', WakeFormControl);
   const camera = new ArcRotateCamera('wake-camera', 0, 0.78, 44, Vector3.Zero(), scene);
   const world = Object.assign(Object.create(World.prototype), {
+    lookLift: 0,
     state,
     layout,
     camera,

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A close look leaves its subject in sight · 2026-12-30
+
+**Before:** On a small laptop, 1280×631, the window of a close look covered the middle of the view, where the traveler stands. They and the boat they were reading about were both behind it, the boat’s name 115 pixels below the window’s top.
+
+**After:** When such a window covers the traveler or the place, the view slides up just far enough to clear them, and slides back when it closes. It does not turn or come nearer. An upright phone stays as it was, for its story card fills the space above, and so does a phone held sideways, which has none.
+
+**Seen:** In desktop Chromium at 1280×631 the traveler stood in sight above the window beside the beached boat, the landing and the net racks. At 1024×600, 1366×768 and 820×1106 they did beside the boat, the nets and the shoreline viewpoint.
+
+**Test:** `close-look.test.ts` measures how far the view rises for a traveler and a place. `examine.spec.ts` reads about the boat at 1280×631, finds its name above the window, and sees the view come back.
+
 ## A low window keeps its room for the page · 2026-12-29
 
 **Before:** On a phone held sideways, 844×340, a window’s title and foot took 123 of its 306 pixels. In a laptop’s browser zoomed to 150%, 853×421, they took 143 of 379. An empty satchel scrolled for 39 pixels on a sideways phone of 915×412, the Emotes for 5 at 853×421, and an opened story for 9 to 39 at several such sizes.

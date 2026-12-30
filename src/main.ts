@@ -101,6 +101,8 @@ let graphicsLost = false;
 let started = false;
 let conversation: Dialogue | null = null;
 let contextId: string | null = null;
+/** The place last opened in a close look, which the view keeps in sight. */
+let lookingAt: string | undefined;
 let working: { target: string; feedback: string; preview?: ScreenPreview } | undefined;
 let inspectionWork: string | undefined;
 let saveQueue: Promise<unknown> = Promise.resolve();
@@ -151,6 +153,7 @@ const ui = new Interface(document.querySelector('#ui')!, {
     }
   },
   presentationLayout: (id, rect, paused) => world?.setConversation(id, rect, paused),
+  lookLayout: (rect) => world?.setCloseLook(lookingAt, rect),
   voice: (text, level, across) => audio.voice(text, level, across),
   importFile: (file) => {
     if (journey.lost) return;
@@ -483,6 +486,7 @@ function openDialogue(id: string): void {
   }
   contextId = null;
   conversation = dialogueFor(id, current);
+  lookingAt = id;
   ui.dialogue(conversation);
   if (target) ui.addWorkEntry(id);
 }

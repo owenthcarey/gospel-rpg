@@ -199,6 +199,8 @@ export interface UIActions {
   voice?: (text: string, level: number, across: number) => void;
   workLayout?: (rect?: WorkRect) => void;
   presentationLayout?: (id?: string, rect?: WorkRect, paused?: boolean) => void;
+  /** Where a close look at a place stands over the world, or none when it has closed. */
+  lookLayout?: (rect?: WorkRect) => void;
   readingLayout?: (rect?: ReadingRect) => void;
   /** An open window has come to stand over the world, or beside it, as the frame changed. */
   worldLayout?: () => void;
@@ -3068,6 +3070,7 @@ export class Interface {
     if (this.reading && this.toastNode.dataset.held === 'true') this.toastNode.hidden = true;
     this.menuSelection(panel);
     this.root.classList.remove('conversing');
+    if (panel !== 'dialogue') this.actions.lookLayout?.();
     if (panel !== 'dialogue' && panel !== 'context') {
       this.actions.presentationLayout?.();
       this.conversationPaused = false;
@@ -3170,6 +3173,7 @@ export class Interface {
     // The player may have gone on in the world beside the satchel, and stays there.
     const away = this.satchelBeside && active !== document.body && !this.overlay.contains(active);
     this.actions.presentationLayout?.();
+    this.actions.lookLayout?.();
     this.root.classList.remove('conversing');
     this.conversationPaused = false;
     this.root.classList.remove('working');
@@ -3923,6 +3927,12 @@ export class Interface {
         this.conversationPaused,
       );
     } else this.actions.presentationLayout?.();
+    const look = this.overlay
+      .querySelector<HTMLElement>(':scope > .dialogue-box:not([data-conversation-person])')
+      ?.getBoundingClientRect();
+    this.actions.lookLayout?.(
+      look && { left: look.left, top: look.top, right: look.right, bottom: look.bottom },
+    );
   }
   /**
    * A neighbor's words say where they come from on the line under them, as Simon's do in the

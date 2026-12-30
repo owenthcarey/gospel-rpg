@@ -283,6 +283,9 @@ export class GameRuntime {
   frameWork(): void {
     if (isExplorationView(this.view)) this.view.frameWork();
   }
+  setCloseLook(id?: string, rect?: import('../game/presence').ScreenRect): void {
+    if (this.view instanceof World) this.view.setCloseLook(id, rect);
+  }
   setConversation(id?: string, rect?: import('../game/presence').ScreenRect, paused = false): void {
     if (this.view instanceof World) this.view.setConversation(id, rect, paused);
   }

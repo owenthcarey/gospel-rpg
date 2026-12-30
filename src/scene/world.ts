@@ -30,7 +30,7 @@ import {
   type GroundStyle,
 } from './presentation/ground';
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
-import { applyCameraPose, cameraPose, type CameraPose } from './presentation/framing';
+import { applyCameraPose, cameraPose, liftClear, type CameraPose } from './presentation/framing';
 import { angleDelta, turnToward, type ScreenRect } from '../game/presence';
 import { comeAbout, headway } from '../game/lake/steering';
 import { HarborPresentation, dressVillage } from './harbor';
@@ -269,6 +269,10 @@ export class World {
   private workView?: WorkPresentation;
   private actionFeedback?: ActionFeedback;
   private conversationView?: ConversationPresentation;
+  /** The window of a close look at a place, how far the view has risen for it, and if it still is. */
+  private closeLook?: { id?: string; rect: ScreenRect };
+  private lookLift = 0;
+  private lookMoving = false;
   private active = false;
   private travelerBoat?: TravelerBoat;
   /** Someone spoken to, going back to how they stood: where to, and where they were last left. */
@@ -1973,9 +1977,13 @@ export class World {
    * screen centres its traveler above the chatbox. Work and conversation views frame their own,
    * and work holds this same offset for as long as it is open.
    */
-  private frameAboveHud(): void {
+  private frameAboveHud(dt: number): void {
     const offset = this.camera.targetScreenOffset;
-    if (!offset || this.workView?.active) return;
+    if (!offset) return;
+    if (this.workView?.active) {
+      this.lookLift = 0;
+      return;
+    }
     this.shortLandscape ??= globalThis.matchMedia?.('(min-width: 480px) and (max-height: 420px)');
     const lift =
       this.shortLandscape?.matches &&
@@ -1984,7 +1992,35 @@ export class World {
       !this.conversationView?.active
         ? 0.09
         : 0;
-    offset.y = lift * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
+    const raise = this.lookRaise(lift);
+    this.lookLift =
+      this.reducedMotion || Math.abs(raise - this.lookLift) < 0.0005
+        ? raise
+        : this.lookLift + (raise - this.lookLift) * (1 - Math.exp(-dt * 7));
+    this.lookMoving = this.lookLift !== raise;
+    offset.y = (lift + this.lookLift) * 2 * this.camera.radius * Math.tan(this.camera.fov / 2);
+  }
+  /** How much more the view rises so that a close look's own window leaves its subject in sight. */
+  private lookRaise(lift: number): number {
+    const look = this.closeLook;
+    if (!look || this.conversationView?.active || this.travelerBoat) return 0;
+    // On an upright phone the story's card fills the gap above, and would hide them as well.
+    if (this.canvas.clientWidth < 700) return 0;
+    const place = this.destinations.find((p) => p.id === look.id);
+    const spot = place && (this.labelSpot(place) ?? this.landmarkTop(place.id) ?? place);
+    const near = spot && distance(this.position, spot) < 5 ? spot : undefined;
+    const stands = (at: Point): Vector3 =>
+      new Vector3(at.x, groundHeight(this.state.region, at), at.z);
+    const needed = liftClear(
+      this.camera,
+      this.camera.fov,
+      Math.max(1, this.canvas.clientWidth),
+      Math.max(1, this.canvas.clientHeight),
+      { foot: stands(this.position), tall: 1.75 },
+      near && { foot: stands(near), tall: 0.6 },
+      look.rect,
+    );
+    return Math.max(0, needed - lift);
   }
   /** Back to the place's own view: at once, or gliding there as the other camera buttons do. */
   resetCamera(glide = false): void {
@@ -2282,6 +2318,7 @@ export class World {
         // A turn not yet finished, a hull's or the traveler's, would go on in jerks.
         this.bow === undefined &&
         this.turning === undefined &&
+        !this.lookMoving &&
         !this.cadence.due(now))
     )
       return;
@@ -2338,7 +2375,7 @@ export class World {
       this.simulate(step);
       remaining -= step;
     }
-    this.frameAboveHud();
+    this.frameAboveHud(Math.min(elapsed, 0.1));
     if (!this.reducedMotion && !document.hidden) {
       this.boats.forEach((boat, i) => {
         boat.position.y = -0.25 + Math.sin(this.time * 1.1 + i) * 0.025;
@@ -2867,6 +2904,11 @@ export class World {
   }
   setWorkBounds(rect?: WorkRect): void {
     this.workView?.setBounds(rect);
+  }
+  /** A close look at a place opened, laid itself out again, or closed. */
+  setCloseLook(id?: string, rect?: ScreenRect): void {
+    this.closeLook = rect && { id, rect };
+    this.lookMoving = true;
   }
   setConversation(id?: string, rect?: ScreenRect, paused = false): void {
     if (!id || this.travelerBoat) {
