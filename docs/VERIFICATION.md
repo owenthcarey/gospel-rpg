@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A save slot’s buttons stay under the finger · 2026-12-29
+
+**Before:** A slot that holds a journey asks before it is written over or loaded, and wants a second press. The buttons stood centered beside the slot’s words, so the warning pushed them down: on a phone 390 wide, by 37 pixels for “Replace?” and 55 for “Load?”. A second tap in the same spot fell on nothing. At 320 wide the warning ran a word or two to a line, and “Replace?” lay over the date.
+
+**After:** The buttons stand beside the slot’s name. What is kept there and the warning run beneath them, the width of the row. Phones narrower than 380 pixels go without the slot’s mark, which leaves room for its name.
+
+**Seen:** In desktop Chromium at 1280×720, 853×480, 390×844 and 320×568, in both text sizes, neither button moved up or down as it asked. The warnings took one to three lines, and nothing lay over the date.
+
+**Test:** `slot-confirm.spec.ts` presses both buttons at three widths and compares their height on the page, and checks that the date is clear of the button. On the old code “Replace?” moved from 1052 to 1089 pixels at 390 wide.
+
 ## Tabs stand still as their pages turn · 2026-12-29
 
 **Before:** With a mouse, a page of the journal or the map that scrolls is narrower by its scrollbar than one that does not. Turning between the two moved the tabs across, by up to 13 pixels, out from under the pointer that had just pressed them.

@@ -127,3 +127,50 @@ test('from the title screen, a slot that would replace the autosave asks first',
   await again(page, load(page, 2));
   await expect(page.locator('#toast')).toContainText('Journey 2 has been restored.');
 });
+
+/**
+ * The buttons stood centered beside a slot's words, so the warning a first press brought up pushed
+ * them down, by 37 pixels on a phone for "Replace?" and 55 for "Load?": a second press where the
+ * first had been fell on nothing. On the narrowest phones "Replace?" lay over the slot's date too.
+ */
+test('a slot’s buttons stay under the finger as they ask, on narrow screens too', async ({
+  page,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="settings"]').click();
+  await save(page, 1).click();
+  await expect(load(page, 1)).toBeEnabled();
+  const when = row(page, 1).locator('.slot-time');
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [button, question] of [
+      [save(page, 1), 'Replace?'],
+      [load(page, 1), 'Load?'],
+    ] as const) {
+      const place = `${question} at ${width}`;
+      await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+      const top = () => button.evaluate((node: HTMLElement) => node.offsetTop);
+      const before = await top();
+      await button.click();
+      await expect(button).toHaveText(question);
+      await expect(row(page, 1).locator('.slot-confirm')).toBeVisible();
+      expect(await top(), place).toBe(before);
+      // The slot's words are clear of the button that asks.
+      const [time, asks] = await Promise.all([when.boundingBox(), button.boundingBox()]);
+      const apart =
+        time!.y >= asks!.y + asks!.height - 1 ||
+        time!.y + time!.height <= asks!.y + 1 ||
+        time!.x + time!.width <= asks!.x + 1;
+      expect(apart, `the date beside ${place}`).toBe(true);
+      // Turning to another control withdraws the question.
+      await page.locator('#overlay [data-action="export"]').focus();
+      await expect(button).not.toHaveText(question);
+    }
+  }
+});

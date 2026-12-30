@@ -2039,10 +2039,14 @@ kbd {
   line-height: 1.5;
   margin-bottom: 12px;
 }
+/* The buttons stand beside the slot's name, and what is kept there and the warning run beneath the
+   whole row. Centered beside all of it, "Replace?" moved down as its own warning came up, out from
+   under the finger that was to press it again. */
 .save-slot {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -2060,17 +2064,34 @@ kbd {
   width: 16px;
   height: 16px;
 }
+.save-slot > .slot-icon {
+  grid-row: 1 / span 2;
+}
 .save-slot > div {
-  flex: 1;
-  min-width: 0;
+  display: contents;
+}
+.save-slot > .small-button {
+  grid-row: 1;
+  grid-column: 3;
+}
+.save-slot > .small-button[data-action='load-slot'] {
+  grid-column: 4;
+}
+/* The narrowest phones have room for the name or the mark, not both. */
+@media (max-width: 379px) {
+  .save-slot > .slot-icon {
+    display: none;
+  }
 }
 .save-slot strong {
+  grid-column: 2;
   font:
     500 18px var(--font-serif),
     serif;
   color: var(--fg);
 }
 .save-slot small {
+  grid-column: 2 / -1;
   font-size: 12px;
   color: var(--fg-2);
   display: block;
