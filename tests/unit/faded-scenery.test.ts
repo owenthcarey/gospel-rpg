@@ -105,6 +105,7 @@ describe('what the world counts as faded', () => {
       fadedMeshes: new Set(),
       scenerySightline: {
         blocks: (of: unknown) => hiding.some((o) => o.meshes === of),
+        trace: () => 1,
       },
       reducedMotion: false,
     }) as unknown as { updateOcclusion(elapsed: number): void; fadedMeshes: Set<unknown> };

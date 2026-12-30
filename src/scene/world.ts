@@ -2295,7 +2295,12 @@ export class World {
       // a sparse screen of dots over the speakers' faces reads as grime on the lens. Out of a
       // conversation architecture keeps its faint trace, so the traveler can tell it stands
       // there. Geometry, shadows and collision remain in place throughout the transition.
-      const target = blocks ? (participants ? 0 : o.kind === 'solid' ? 0.18 : 0.3) : 1;
+      const target = !blocks
+        ? 1
+        : participants
+          ? 0
+          : (o.kind === 'solid' ? 0.18 : 0.3) *
+            this.scenerySightline.trace(o.meshes, cameraPoint, o.kind);
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));

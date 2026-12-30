@@ -69,6 +69,18 @@ describe('house sightlines', () => {
     expect(sightline.blocks([box], camera, person, SEEN_WHOLE)).toBe(false);
   });
 
+  it('lets a trace go as the camera comes near, a wall before a crown', () => {
+    const scene = studio();
+    const box = CreateBox('wall', { width: 4, depth: 2, height: 3 }, scene);
+    box.computeWorldMatrix(true);
+    const sightline = new ScenerySightline();
+    const at = (z: number, kind: 'solid' | 'foliage') =>
+      sightline.trace([box], new Vector3(0, 0, z), kind);
+    // Its near face stands a meter from its middle.
+    expect([-30, -11, -8.5, -6, -1].map((z) => at(z, 'solid'))).toEqual([1, 1, 0.5, 0, 0]);
+    expect([-30, -7, -5.5, -4, -1].map((z) => at(z, 'foliage'))).toEqual([1, 1, 0.5, 0, 0]);
+  });
+
   it('ignores a rotated bounding-box corner and geometry beyond the traveler', () => {
     const scene = studio();
     const box = CreateBox('diagonal wall', { width: 8, depth: 0.3, height: 3 }, scene);
@@ -239,6 +251,10 @@ describe('shipped exterior house fading', () => {
         fixture.camera.position.set(-23.095, 23.46, -18.898);
         fixture.updateOcclusion(0);
         expect(stylePlugin(mesh.material!).fade).toBe(0.18);
+        // Right behind its wall the trace would only be dots over all that lies beyond.
+        fixture.camera.position.set(-13, 3, -9);
+        fixture.updateOcclusion(0);
+        expect(stylePlugin(mesh.material!).fade).toBe(0);
       }
       library.dispose();
     },

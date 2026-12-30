@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A wall right behind the camera leaves no dots · 2026-12-30
+
+**Before:** A house between the camera and the traveler fades to a faint trace of dots, so that one can tell it stands there. With the camera brought low and close, right up against the house, there was no shape to see. The dots covered most of the picture, sky and faces with it.
+
+**After:** The trace thins as the camera nears, and is gone at five meters from a wall and three from a crown. From ten meters off a wall keeps it whole, as it does at the usual height.
+
+**Seen:** In desktop Chromium at 1440×789, beside Miriam’s table, the view through a house close behind the camera was clear. A tree farther off kept its trace.
+
+**Test:** `house-occlusion.test.ts` measures the trace at five distances, and stands the camera right behind a house.
+
 ## A close look leaves its subject in sight · 2026-12-30
 
 **Before:** On a small laptop, 1280×631, the window of a close look covered the middle of the view, where the traveler stands. They and the boat they were reading about were both behind it, the boat’s name 115 pixels below the window’s top.
