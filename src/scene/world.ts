@@ -146,7 +146,7 @@ import {
   type Interactable,
   type Placement,
 } from '../content/region';
-import { distance, findPath, WalkGrid } from '../game/pathfinding';
+import { distance, findPath, WalkGrid, type Obstacle } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
 import { FollowCadence, PausedCadence } from './presentation/cadence';
 import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
@@ -161,7 +161,7 @@ import {
 } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
-import { CREATURE_TOUCH, waters } from '../content/wildlife';
+import { CREATURE_TOUCH, standingJars, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
 import { BYSTANDER_GREETINGS, greets, ownGreeting } from '../content/chatter';
 import {
@@ -376,6 +376,8 @@ export class World {
   private fields: CropField[] = [];
   private floors: ThreshingFloor[] = [];
   private wildlife?: WildlifeActivity;
+  /** What closes the ground here, as it stands now; the walk grid is made from it. */
+  private solids: readonly Obstacle[] = [];
   /** Whether each calling animal was last found in view, and when that was looked at. */
   private callSight = new Map<string, { at: number; clear: boolean }>();
   /** The animal the traveler is walking over to pet. */
@@ -429,14 +431,17 @@ export class World {
     this.run = callbacks.runState?.() ?? FRESH_RUN;
     this.state = structuredClone(initial);
     this.layout = campaignLayout(initial.region);
+    this.solids = this.layout
+      ? layoutObstacles(initial)
+      : [...obstacles, ...storedJarObstacles(initial)];
     this.grid = this.layout
       ? new WalkGrid(
-          layoutObstacles(initial),
+          this.solids,
           this.layout.terrain,
           this.layout.bounds.min,
           this.layout.bounds.max,
         )
-      : new WalkGrid([...obstacles, ...storedJarObstacles(initial)], isLand);
+      : new WalkGrid(this.solids, isLand);
     this.engine = engine;
     this.scene = new Scene(this.engine);
     // Pointerdown still focuses the world; releasing into Choose Option keeps its menu focus.
@@ -753,6 +758,7 @@ export class World {
     if (this.state.region === 'capernaum')
       this.harbor = new HarborPresentation(this.scene, this.library);
     this.everyday = new EverydayActivity(this.library, this.actors, this.state, this.actorGround);
+    const jars = standingJars(this.layout?.decor ?? props);
     this.wildlife = new WildlifeActivity(
       this.library,
       this.state.region as ExplorationRegion,
@@ -761,6 +767,8 @@ export class World {
       (root, radius, length) => this.stage.contact.add(root, radius, length),
       waters[this.state.region as ExplorationRegion],
       (from, to) => smoothPath(this.grid, from, findPath(this.grid, from, to)),
+      () => [...this.solids, ...jars],
+      () => this.figures.filter((mesh) => mesh.isEnabled()).map((mesh) => this.standing(mesh)),
     );
     this.workView = new WorkPresentation(this.scene, this.camera, this.canvas);
     this.player = new TransformNode('player', this.scene);
@@ -2916,18 +2924,18 @@ export class World {
     this.destinations = activeInteractables(state);
     this.activity?.update(state);
     this.restDormant();
+    this.solids = [
+      ...(this.layout ? layoutObstacles(state) : [...obstacles, ...storedJarObstacles(state)]),
+      ...passageObstacles(state),
+    ];
     if (this.layout)
       this.grid = new WalkGrid(
-        [...layoutObstacles(state), ...passageObstacles(state)],
+        this.solids,
         this.layout.terrain,
         this.layout.bounds.min,
         this.layout.bounds.max,
       );
-    if (!this.layout)
-      this.grid = new WalkGrid(
-        [...obstacles, ...storedJarObstacles(state), ...passageObstacles(state)],
-        isLand,
-      );
+    if (!this.layout) this.grid = new WalkGrid(this.solids, isLand);
     for (const activity of this.activities())
       if (activity !== this.activity) activity.update?.(state);
     this.people.get('joel')?.setEnabled(state.road.chapter.stage === 'complete');

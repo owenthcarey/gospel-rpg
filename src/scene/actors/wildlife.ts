@@ -12,14 +12,17 @@ import {
   type Water,
 } from '../../content/wildlife';
 import type { ExplorationRegion } from '../../game/campaign/types';
+import type { Obstacle } from '../../game/pathfinding';
 import type { Point, Settings } from '../../game/types';
 import {
   CALL,
   callAt,
   callLevel,
   clearWalk,
+  GIVE,
   keepApart,
   roundAbout,
+  standOff,
   newCompanion,
   newCreature,
   newFlight,
@@ -59,6 +62,8 @@ interface Creature {
   /** Every other animal on the ground: where it is now and how near it may be come. */
   neighbours: () => (Point & { gap: number })[];
   ground: (x: number, z: number) => number;
+  /** How far it is drawn from its place, to keep its nose and tail out of the walls. */
+  off: Point;
   /** Seconds it will still stand quietly for the traveler's hand. */
   calm: number;
   /** A dog's interest in the traveler. */
@@ -84,6 +89,8 @@ let visits = 0;
 /** How much ground an animal's body takes up, as a radius. */
 const room = (c: Pick<Creature, 'placement'>): number =>
   CREATURE_KINDS[c.placement.asset].shadow[0] * (c.placement.scale ?? 1) * 1.3;
+/** Meters across a standing person, robe and all. */
+const PERSON = 0.8;
 
 /**
  * The most of the view's shorter side a bird in flight may span. A gull at the usual distance
@@ -109,6 +116,10 @@ export class WildlifeActivity {
   private framing?: { scene: Scene; observer: Observer<Scene> };
   /** Seconds the animals have been about, which times their calls. */
   private clock = 0;
+  /** Where people are standing as this step is taken. */
+  private people: readonly Point[] = [];
+  /** Everything an animal must not have its head in, people included, as this step is taken. */
+  private things: readonly Obstacle[] = [];
   private readonly visit = ++visits;
   constructor(
     library: AssetLibrary,
@@ -119,7 +130,12 @@ export class WildlifeActivity {
     water?: Water,
     /** A way round obstacles for an animal that follows; empty when there is none. */
     private route: (from: Point, to: Point) => Point[] = () => [],
+    /** The solid things about the region, as they stand now. */
+    private solids: () => readonly Obstacle[] = () => [],
+    /** Everyone about but the traveler, wherever they are now. */
+    private folk: () => readonly Point[] = () => [],
   ) {
+    this.lookRound();
     for (const placement of regionWildlife(region)) {
       const kind = CREATURE_KINDS[placement.asset];
       if (kind.swims && !water) continue;
@@ -161,6 +177,7 @@ export class WildlifeActivity {
         open: walkable,
         neighbours: () => [],
         ground: kind.swims ? () => water!.level : ground,
+        off: { x: 0, z: 0 },
         calm: 0,
         frights: 0,
         span: span * scale,
@@ -170,7 +187,7 @@ export class WildlifeActivity {
       if (creature.flight) creature.ground = () => creature.flight!.height;
       // Asked many times a frame, so the list is made once and reads where each one is now.
       let neighbours: (Point & { gap: number })[] | undefined;
-      creature.neighbours = () =>
+      const animals = () =>
         (neighbours ??= this.creatures
           // A bird overhead is in nobody's way.
           .filter((other) => other !== creature && !other.flight)
@@ -183,6 +200,7 @@ export class WildlifeActivity {
             },
             gap: room(creature) + room(other),
           })));
+      creature.neighbours = () => [...animals(), ...this.peopleRound(creature)];
       creature.open = kind.swims ? water!.open : walkable;
       creature.walkable = keepApart(creature.open, () => creature.state, creature.neighbours);
       // Each animal starts somewhere different in its idle loop.
@@ -226,6 +244,17 @@ export class WildlifeActivity {
       );
     }
   }
+  private lookRound(): void {
+    this.people = this.folk();
+    this.things = [
+      ...this.solids(),
+      ...this.people.map(({ x, z }) => ({ x, z, width: PERSON, depth: PERSON })),
+    ];
+  }
+  /** Everyone standing about, and how near this animal's middle may come to them. */
+  private peopleRound(c: Creature): (Point & { gap: number })[] {
+    return this.people.map(({ x, z }) => ({ x, z, gap: room(c) + PERSON / 2 }));
+  }
   get count(): number {
     return this.creatures.length;
   }
@@ -244,7 +273,8 @@ export class WildlifeActivity {
           (other.placement.roam === 0 ||
             Math.hypot(other.state.x - from.x, other.state.z - from.z) < NEARBY),
       )
-      .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }));
+      .map((other) => ({ x: other.state.x, z: other.state.z, gap: room(c) + room(other) }))
+      .concat(this.peopleRound(c));
     // Checked along the line alone, and as finely as a step is taken: the way past a
     // tethered animal may be no wider than a dog, and a coarser look would miss a wall's corner.
     return standing.length
@@ -411,6 +441,7 @@ export class WildlifeActivity {
     // A held animal still gives voice: a word over its head is not motion.
     if (dt > 0) this.clock += dt;
     if (this.still) return;
+    this.lookRound();
     for (const c of this.creatures) {
       const before = c.state;
       c.calm = Math.max(0, c.calm - dt);
@@ -442,9 +473,33 @@ export class WildlifeActivity {
       this.pose(c, dt, moved);
     }
   }
+  /**
+   * Ease an animal off whatever it would otherwise have its head or tail in. One that never
+   * leaves its place was put there with care, its nose over a trough or its back to an oven.
+   */
+  private giveRoom(c: Creature, dt: number): void {
+    const { body } = CREATURE_KINDS[c.placement.asset];
+    if (!body || c.placement.roam === 0) return;
+    const scale = c.placement.scale ?? 1;
+    const wanted = standOff(
+      c.state,
+      c.state.heading,
+      { front: body.front * scale, back: body.back * scale, side: body.side * scale },
+      this.things,
+    );
+    const dx = wanted.x - c.off.x,
+      dz = wanted.z - c.off.z;
+    const far = Math.hypot(dx, dz);
+    // Set out, or held still, it stands clear at once.
+    const share = dt > 0 && far > GIVE * dt ? (GIVE * dt) / far : 1;
+    c.off = { x: c.off.x + dx * share, z: c.off.z + dz * share };
+  }
   private pose(c: Creature, dt: number, moved = 0): void {
     const { state, model } = c;
-    model.root.position.set(state.x, c.ground(state.x, state.z), state.z);
+    this.giveRoom(c, dt);
+    const x = state.x + c.off.x,
+      z = state.z + c.off.z;
+    model.root.position.set(x, c.ground(x, z), z);
     // As Actor.face: the imported models look toward -Z at rest.
     model.root.rotation.y = Math.PI + state.heading;
     if (c.flight) model.root.rotation.z = c.flight.bank;

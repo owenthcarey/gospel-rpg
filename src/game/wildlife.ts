@@ -1,3 +1,4 @@
+import type { Obstacle } from './pathfinding';
 import type { Point } from './types';
 import { angleDelta } from './presence';
 
@@ -65,6 +66,67 @@ export function newCreature(id: string, traits: CreatureTraits, at: Point = trai
   } satisfies CreatureState as CreatureState;
 }
 
+/** How far an animal reaches from its middle: ahead, behind and to either side. */
+export interface Body {
+  front: number;
+  back: number;
+  side: number;
+}
+/** How fast a body gives way to a wall, in meters per second: as fast as the quickest trot. */
+export const GIVE = 3.2;
+/**
+ * How far to stand an animal off the solid things round it so that no part of it is inside
+ * one. Its way is found for its middle alone, and a dog's nose is half a meter ahead of that:
+ * one that stopped facing a house had its muzzle through the wall. A thing pushes it straight
+ * back, off whichever side asks less, and never through to the far side.
+ */
+export function standOff(
+  at: Point,
+  heading: number,
+  body: Body,
+  solids: readonly Obstacle[],
+): Point {
+  const fx = Math.sin(heading),
+    fz = Math.cos(heading);
+  const side = body.side + CLEARANCE;
+  const from = side - body.back - CLEARANCE,
+    to = body.front + CLEARANCE - side;
+  const count = Math.max(1, Math.ceil((to - from) / 0.1));
+  let x = 0,
+    z = 0;
+  // A second look settles a corner between two walls.
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (const o of solids) {
+      const dx = at.x + x - o.x,
+        dz = at.z + z - o.z;
+      const halfX = o.width / 2 + side,
+        halfZ = o.depth / 2 + side;
+      if (Math.abs(dx) > halfX + body.front || Math.abs(dz) > halfZ + body.front) continue;
+      const sx = Math.sign(dx) || 1,
+        sz = Math.sign(dz) || 1;
+      let pushX = 0,
+        pushZ = 0;
+      for (let i = 0; i <= count; i++) {
+        const t = from + ((to - from) * i) / count;
+        const px = dx + fx * t,
+          pz = dz + fz * t;
+        if (Math.abs(px) >= halfX || Math.abs(pz) >= halfZ) continue;
+        pushX = Math.max(pushX, halfX - sx * px);
+        pushZ = Math.max(pushZ, halfZ - sz * pz);
+      }
+      if (Math.max(pushX, pushZ) < 1e-6) continue;
+      moved = true;
+      if (pushX <= pushZ) x += sx * pushX;
+      else z += sz * pushZ;
+    }
+    if (!moved) break;
+  }
+  return { x, z };
+}
+
+/** Meters kept between an animal and a solid thing, whose stones may stand out a little from it. */
+export const CLEARANCE = 0.08;
 const STEP = 0.35;
 /** Every sampled point of the straight walk must be open ground. */
 export function clearWalk(

@@ -410,13 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No animal has its nose in a wall · 2026-12-30
+
+**Before:** A wandering animal’s way was found for its middle alone, and a dog’s nose is more than half a meter ahead of that. The market dog stopped facing a house with its muzzle through the wall, and stood by Miriam with it inside her robe. Hens, sheep and goats did the same with walls, trees and people.
+
+**After:** Each wandering animal is stood off whatever its head or tail would be in, easing back as it turns or arrives. It keeps its distance from people as it does from other animals, and goes round them. Tethered animals stay exactly where they were placed.
+
+**Seen:** The market dog for most of a minute from above, by a house and beside Miriam, in Chromium on the development server.
+
+**Test:** `wildlife-scene.test.ts` watches the animals of four regions for six minutes each, with somebody standing near every one. No resting animal’s nose, neck or tail may be inside a solid thing or a person, and none may leap. It fails without the change.
+
 ## Standing stones and seats rise out of the ground · 2026-12-30
 
 **Before:** The split rock and the stone seats each stood on a turfed mound with a flat rim. Where the land fell away, the mound lay on it like a lid, with a black slit under its edge.
 
 **After:** The rim is under the ground, and the turf comes up only round the stones’ feet. The stones have not moved, and nothing a traveler or a boat goes round has changed.
 
-**Seen:** The stones and a seat at the reed landing, and the stones on the lake’s islet, at 1280×720 in Chromium on the development server. The reed landing was seen before its stones’ rim was sunk a little further.
+**Seen:** The stones and a seat at the reed landing, and the stones on the lake’s islet, in Chromium on the development server.
 
 **Test:** `stone-seat.test.ts` asks that both mounds’ rims lie below the ground. The old models fail it.
 

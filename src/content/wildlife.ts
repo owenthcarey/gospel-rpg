@@ -1,5 +1,6 @@
+import type { Obstacle } from '../game/pathfinding';
 import type { Point } from '../game/types';
-import type { CreatureTraits } from '../game/wildlife';
+import type { Body, CreatureTraits } from '../game/wildlife';
 import type { CreatureAsset } from './assets';
 import type { ExplorationRegion } from '../game/campaign/types';
 import { shoreline } from './region';
@@ -21,6 +22,17 @@ export interface CreaturePlacement extends Point {
   heading?: number;
 }
 
+/**
+ * The jars standing about, as solid things of their own size. One against a house closes no
+ * ground beyond the house's own to the traveler, and a hen could stand with its head in it.
+ */
+export const standingJars = (
+  pieces: readonly { asset: string; x: number; z: number; y?: number; scale?: number }[],
+): Obstacle[] =>
+  pieces
+    .filter((piece) => piece.asset === 'amphora' && !piece.y)
+    .map(({ x, z, scale = 1 }) => ({ x, z, width: 0.62 * scale, depth: 0.62 * scale }));
+
 /** How each kind moves and how it sits on the ground. */
 export const CREATURE_KINDS: Readonly<
   Record<
@@ -32,6 +44,8 @@ export const CREATURE_KINDS: Readonly<
       shadow: readonly [radius: number, length: number];
       /** Meters from the ground to the middle of the body at full size. */
       middle: number;
+      /** Meters from its middle to its nose at the furthest, to its tail, and to its flank. */
+      body?: Body;
       /** Lives on open water rather than on the walk grid, and casts no ground shadow. */
       swims?: true;
       /** Takes to the traveler and trots along behind for a while. */
@@ -46,10 +60,34 @@ export const CREATURE_KINDS: Readonly<
     }
   >
 > = {
-  goat: { speed: 0.75, shy: 0.9, appetite: 0.4, stride: 0.72, shadow: [0.3, 1.5], middle: 0.45 },
-  sheep: { speed: 0.6, shy: 0.9, appetite: 0.55, stride: 0.62, shadow: [0.34, 1.4], middle: 0.45 },
+  goat: {
+    speed: 0.75,
+    shy: 0.9,
+    appetite: 0.4,
+    stride: 0.72,
+    shadow: [0.3, 1.5],
+    middle: 0.45,
+    body: { front: 0.7, back: 0.4, side: 0.18 },
+  },
+  sheep: {
+    speed: 0.6,
+    shy: 0.9,
+    appetite: 0.55,
+    stride: 0.62,
+    shadow: [0.34, 1.4],
+    middle: 0.45,
+    body: { front: 0.64, back: 0.45, side: 0.19 },
+  },
   donkey: { speed: 0.6, shy: 0, appetite: 0.45, stride: 0.95, shadow: [0.44, 1.7], middle: 0.7 },
-  hen: { speed: 0.55, shy: 0.8, appetite: 0.6, stride: 0.2, shadow: [0.17, 1.2], middle: 0.16 },
+  hen: {
+    speed: 0.55,
+    shy: 0.8,
+    appetite: 0.6,
+    stride: 0.2,
+    shadow: [0.17, 1.2],
+    middle: 0.16,
+    body: { front: 0.3, back: 0.24, side: 0.1 },
+  },
   duck: {
     speed: 0.45,
     shy: 0,
@@ -66,6 +104,7 @@ export const CREATURE_KINDS: Readonly<
     stride: 0.55,
     shadow: [0.27, 1.6],
     middle: 0.34,
+    body: { front: 0.6, back: 0.4, side: 0.13 },
     follows: true,
   },
   gull: {
@@ -86,6 +125,7 @@ export const CREATURE_KINDS: Readonly<
     stride: 0.34,
     shadow: [0.2, 1.7],
     middle: 0.24,
+    body: { front: 0.4, back: 0.39, side: 0.14 },
     settle: 0.5,
   },
 };
