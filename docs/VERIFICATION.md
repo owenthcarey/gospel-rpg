@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The map’s list stays put when a notice leaves · 2026-12-29
+
+**Before:** The map just fits its window. While a notice stood in the window, its row gave the page a scrollbar, and as it left, the bar went and the list of places moved across from under the pointer. A hosted run failed twice on it: a press meant for the list’s up arrow never reached it.
+
+**After:** A page that would fit but for the notice goes without the bar while the notice stands, and can still be scrolled. A page with more to read than its window holds keeps its bar throughout.
+
+**Seen:** In desktop Chromium with scrollbars shown, the map had no page bar beside a notice at 1280×720, 1366×768, 1440×900, 1024×768 and 820×1180, on a fresh journey and a finished one. The journey map and Settings kept theirs, and so did the journal wherever it had more than the notice’s row to scroll.
+
+**Test:** `notice-rest.spec.ts` opens the map with a notice held, puts the notice away, and compares the list’s place and width. On the old code the page widened from 876 to 892 pixels and the list from 403 to 411.
+
 ## Windows of odd width are sharp in Firefox · 2026-12-29
 
 **Before:** What is centered on a screen of odd width stands on half a pixel. Firefox sets the lines in a box drawn through a transform by the box’s own corner. Windows kept the transform of their entrance for good, and the bar at the foot is centered by one, so at 853×480 “Click to walk” and most lines of the satchel were smeared, though each had been brought onto the grid.

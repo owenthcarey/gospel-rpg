@@ -4711,6 +4711,11 @@
   }
 }
 
+/* A page that fits its window but for the notice standing in it: see src/ui/notice-rest.ts. */
+:root:root #ui .notice-spares-bar:has(> #toast:not([hidden])) > .panel-body {
+  scrollbar-width: none;
+}
+
 /* One stone scrollbar with an arrow at each end, as every classic list has: down the chat, the
    music, the emotes on a short screen, a long list of places or of what is within reach, and every
    window. It stands wherever there is a mouse to press it, rather than a system bar that hides

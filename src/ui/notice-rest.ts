@@ -76,6 +76,25 @@ export function takeNoticeRoom(panel: HTMLElement | null | undefined): void {
   if (body && padded.delete(body)) body.style.paddingBottom = '';
 }
 
+/** Marks a window whose page would be read whole but for the notice in it. */
+const SPARED = 'notice-spares-bar';
+
+/**
+ * A notice takes its row from the page, and a page that only just fitted grew a scrollbar for as
+ * long as the notice stood. As it left, the bar went and everything beside it moved across by its
+ * width, out from under the pointer. Such a page goes without its bar; it still scrolls.
+ */
+export function spareBar(panel: HTMLElement, notice: HTMLElement): void {
+  const body = panel.querySelector<HTMLElement>(':scope > .panel-body');
+  panel.classList.remove(SPARED);
+  if (!body || notice.hidden || body.scrollHeight <= body.clientHeight) return;
+  const { marginTop, marginBottom } = getComputedStyle(notice);
+  const row = notice.offsetHeight + parseFloat(marginTop) + parseFloat(marginBottom);
+  // Measured as wide as the page is without a bar.
+  panel.classList.add(SPARED);
+  if (body.scrollHeight > body.clientHeight + row) panel.classList.remove(SPARED);
+}
+
 function apply(
   body: HTMLElement,
   held: { inline: string; padding: number; rest: number; close: () => void },

@@ -159,7 +159,7 @@ import { EMOTES } from '../content/emotes';
 import { liesOver, sideGive, sideTabStop } from './under-side';
 import { interfaceHover } from './interface-hover';
 import { touchHold } from './touch-hold';
-import { keepNoticeRoom, restAtFoot, takeNoticeRoom } from './notice-rest';
+import { keepNoticeRoom, restAtFoot, spareBar, takeNoticeRoom } from './notice-rest';
 import { CHATTER_RANGE, chatterLines } from '../content/chatter';
 import './messages.css';
 
@@ -1748,6 +1748,7 @@ export class Interface {
       parent.insertBefore(this.toastNode, footer);
       if (parent === this.noticeActions && !this.toastNode.hidden) parent.scrollTop = 0;
     }
+    if (footer && (moved || refresh)) spareBar(parent, this.toastNode);
     if (moved || refresh) this.updateActionScrollCue();
     if (
       (moved || refresh) &&

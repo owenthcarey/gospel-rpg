@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, ready, settled, visit } from '../helpers/connection-browser';
+import { dismiss, holdNotices, ready, settled, visit } from '../helpers/connection-browser';
 
 /**
  * A notice in a window stands above its footer and takes its room from the page. When it left a
@@ -164,4 +164,50 @@ test('a button pressed without taking the focus stays in sight above its notice'
   const { above, below } = await place();
   expect(above, 'the song is not above the page').toBeGreaterThanOrEqual(-1);
   expect(below, 'the song is not under its notice').toBeGreaterThanOrEqual(-1);
+});
+
+/**
+ * The map just fits its window. A notice's row gave the page a scrollbar for as long as it stood,
+ * and as it left, the list of places moved across by the bar's width, out from under the pointer.
+ * A hosted run met it as a press on the list's own arrow that fell beside it.
+ */
+test('a list beside the map does not move across when the window’s notice leaves', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A touch screen’s bars take no room');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await holdNotices(page);
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const toast = page.locator('#overlay .panel > #toast');
+  await expect(toast).toBeVisible();
+  const measured = () =>
+    page.evaluate(() => {
+      const list = document.querySelector<HTMLElement>('#overlay .map-destinations')!;
+      const body = list.closest<HTMLElement>('.panel-body')!;
+      return {
+        left: list.offsetLeft,
+        width: list.offsetWidth,
+        page: body.clientWidth,
+        over: body.scrollHeight > body.clientHeight,
+      };
+    });
+  const { over, ...beside } = await measured();
+  expect(over, 'the notice takes room the page needs').toBe(true);
+  // What lies behind the notice can still be scrolled to.
+  const body = page.locator('#overlay .panel > .panel-body');
+  await body.evaluate((node) => (node.scrollTop = node.scrollHeight));
+  expect(await body.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+  await body.evaluate((node) => (node.scrollTop = 0));
+  await toast.click();
+  await expect(toast).toBeHidden();
+  expect(await measured()).toEqual({ ...beside, over: false });
+  // A window with more to read than it holds has its bar with a notice or without one.
+  await page.getByRole('button', { name: 'Journey map' }).click();
+  await expect
+    .poll(() => body.evaluate((node: HTMLElement) => node.offsetWidth - node.clientWidth))
+    .toBe(16);
 });
