@@ -43,8 +43,12 @@ describe('The two boats on the lake keep clear of each other', () => {
         let most = 0;
         for (let k = 1; k <= 200; k++) {
           const [was, now] = [berth(way, i, (k - 1) / 200), berth(way, i, k / 200)];
-          // A four-second crossing: no more than a hundred and fifty-five degrees in one.
-          expect(Math.abs(now.yaw - was.yaw), `${a} to ${b} at ${k / 200}`).toBeLessThan(0.055);
+          // A crossing of four seconds, or of its length at a rower's pace: no more than a
+          // hundred and fifty-five degrees in one of them.
+          const seconds = Math.max(4, ...way.lengths.map((l) => l / 2.9));
+          expect(Math.abs(now.yaw - was.yaw), `${a} to ${b} at ${k / 200}`).toBeLessThan(
+            (0.055 * seconds) / 4,
+          );
           if (Math.abs(now.yaw) > Math.abs(most)) most = now.yaw;
         }
         if (far)

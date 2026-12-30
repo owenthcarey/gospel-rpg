@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Out into the deep, and nobody found in a new place · 2026-12-30
+
+**Before:** “Put out into the deep” lay a dozen steps off the beach, which stayed in the picture through the catch. In the boats each of the four was found in his next place between one frame and the next: Simon from his oars to his feet, and from the net to Jesus’ knees. The oars vanished from the hands to the floor.
+
+**After:** The boats go five meters farther out, at a rower’s pace however far it is, and the shore is out of the picture once they are there. Each of the four stands, sits, turns or kneels over about a second, and the oars are shipped and taken up as he does.
+
+**Seen:** Every scene of the account from the teaching to the landing, seven pictures of each, at a desktop size in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows the head and body of each through every change in the boats and measures how far out they lie. It fails on the earlier staging. `courses.test.ts` now allows a turn by the second, since longer crossings take longer.
+
 ## John climbs to his knees, and the disciples turn to one another · 2026-12-30
 
 **Before:** At the waking the three disciples spun half round on their seats in one frame, and John was on his knees where he had been sitting. When Jesus rose, John was as suddenly seated again. At “Who then is this?”, which they “said to one another”, nobody turned to anyone.

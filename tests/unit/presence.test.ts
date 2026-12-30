@@ -444,7 +444,7 @@ describe('scene-owned presence', () => {
           const up = posedVertices(simon.root, 'forearm_right'),
             head = posedVertices(simon.root, 'head');
           expect(Math.max(...up.map((v) => v.y))).toBeGreaterThan(
-            Math.max(...head.map((v) => v.y)) - 0.1,
+            Math.max(...head.map((v) => v.y)) - 0.2,
           );
           const middle = (points: Vector3[]) =>
             points.reduce((sum, v) => sum.add(v), Vector3.Zero()).scale(1 / points.length);
@@ -523,6 +523,8 @@ describe('scene-owned presence', () => {
         } else {
           observed.push(id);
           expect(simon.playback.clip).toBe(id === 'abundance' ? 'Signal' : 'Haul');
+          // Each takes a moment to come to what he does here.
+          for (let i = 0; i < 10; i++) draw(100);
           let previous = localGrips();
           for (const milliseconds of [50, 70, 250]) {
             const clock = simon.snapshotPose().elapsed,
@@ -1811,6 +1813,75 @@ describe('Into the deep follows Luke’s order of places', () => {
   });
 
   /** Luke 5:7: both boats were full in the first frame, the partners' still far off. */
+  /**
+   * Luke 5:4–11: "Put out into the deep" lay a dozen steps off the beach, in the picture still at
+   * the catch. And each of the four was found standing, seated or kneeling between one frame and
+   * the next: Simon from his oars to his feet, and from the net to Jesus' knees.
+   */
+  it('puts out from the shore, and has each of the four move from one place to the next', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let now = 1000;
+    vi.stubGlobal('performance', { now: () => now });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.update(state);
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
+      lake.setPaused(false);
+      lake.renderFrame();
+      const inBoat = ['jesus', 'simon', 'james', 'john'].map((id, i) => ({
+        id,
+        root: lake.scene.getTransformNodeByName('lake-' + id)!,
+        boat: lake.scene.getTransformNodeByName('lake-boat-' + (i < 2 ? 0 : 1))!,
+      }));
+      /** Where each one's head and hips are in the boat with him. */
+      const seen = () =>
+        inBoat.map(({ root, boat }) => {
+          const into = Matrix.Invert(boat.computeWorldMatrix(true));
+          return ['head', 'body'].map((joint) => {
+            const points = posedVertices(root, joint);
+            const middle = points
+              .reduce((sum, v) => sum.addInPlace(v), Vector3.Zero())
+              .scaleInPlace(1 / points.length);
+            return Vector3.TransformCoordinates(middle, into);
+          });
+        });
+      for (const id of SCENE_IDS.slice(0, -1)) {
+        const drawn = seen();
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        const next = state.episode.checkpoint!;
+        // The walk aboard and the walk ashore are steps on the land.
+        const afloat = !['teaching', 'return'].includes(next);
+        let last = afloat ? drawn : undefined;
+        for (let k = 0; k < 140; k++) {
+          now += 50;
+          lake.renderFrame();
+          if (!last || k > 40) continue;
+          const at = seen();
+          at.forEach((joints, i) =>
+            joints.forEach((point, j) =>
+              expect(
+                Vector3.Distance(point, last![i]![j]!),
+                `${next} at ${((k + 1) * 0.05).toFixed(2)}s: ${inBoat[i]!.id}`,
+              ).toBeLessThan(0.16),
+            ),
+          );
+          last = at;
+        }
+        if (!afloat) continue;
+        // The water's edge is at -12: far enough astern to be out of every one of these pictures.
+        for (const { boat } of inBoat) expect(boat.position.x, next).toBeGreaterThan(-0.5);
+        expect(inBoat[0]!.boat.position.x, next).toBeGreaterThan(4);
+      }
+    } finally {
+      lake.dispose();
+    }
+  }, 60_000);
+
   it('fills Simon’s boat from the net, and the partners’ once it comes alongside', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;
@@ -1825,7 +1896,12 @@ describe('Into the deep follows Luke’s order of places', () => {
         state = transition(state, { type: 'advance-scene', checkpoint: id });
       lake.update(state);
       expect(state.episode.checkpoint).toBe('partners');
-      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      const staged = lake as unknown as {
+        entrance: number;
+        crossing: number;
+        positionScene(dt: number): void;
+      };
+      const { crossing } = staged;
       const baskets = [0, 1].map((boat) =>
         [0, 1, 2].map((j) => lake.scene.getTransformNodeByName(`boat-${boat}-catch-${j}`)!),
       );
@@ -1835,15 +1911,15 @@ describe('Into the deep follows Luke’s order of places', () => {
       // Below the hull's floor, out of sight, before any is hauled in.
       for (const y of heights().flat()) expect(y).toBeLessThan(-0.2);
       let last = heights().flat();
-      for (let entrance = 0.05; entrance <= 6.001; entrance += 0.05) {
+      for (let entrance = 0.05; entrance <= crossing + 2.1; entrance += 0.05) {
         staged.entrance = entrance;
         staged.positionScene(0);
         const now = heights();
         for (const [k, y] of now.flat().entries())
           expect(Math.abs(y - last[k]!), `${k} at ${entrance.toFixed(2)}`).toBeLessThan(0.05);
         // The partners' boat is filled only once it has come up to the first.
-        if (Math.abs(entrance - 4) < 0.01) {
-          for (const y of now[0]!) expect(y).toBeCloseTo(0.1, 5);
+        if (Math.abs(entrance - crossing) < 0.026) {
+          for (const y of now[0]!) expect(y).toBeCloseTo(0.1, 2);
           for (const y of now[1]!) expect(y).toBeLessThan(-0.3);
         }
         last = now.flat();

@@ -21,6 +21,8 @@ import {
 import { LocomotionClearance, type ActorGround } from './locomotion-clearance';
 import { requireSupportedFootPair, footSide } from './foot-geometry';
 
+/** Seconds one clip gives way to another in ordinary movement. */
+const BLEND = 0.16;
 /** A single dialogue owns these samples; unrelated Actor samples revoke retained blends. */
 export interface ConversationPoseScope {
   readonly active: boolean;
@@ -59,6 +61,8 @@ export class Actor {
   private oneShot?: { name: ActorClip; time: number };
   private sampledFrame = 0;
   private blendTime = 0;
+  /** Seconds a change of clip takes, for one opted in to blending: a step, or a whole movement. */
+  transition = BLEND;
   private strideRate = 1;
   private lookTarget: Vector3 | null = null;
   private lookYaw = 0;
@@ -233,7 +237,10 @@ export class Actor {
       return;
     }
     this.blendTime += dt;
-    const t = Math.min(1, this.blendTime / 0.16);
+    // Setting off on foot is always brisk; sitting, standing and kneeling take their own time.
+    const over = this.currentName === 'Walk' ? BLEND : this.transition;
+    const passed = Math.min(1, this.blendTime / over);
+    const t = over === BLEND ? passed : passed * passed * (3 - 2 * passed);
     for (const p of this.previousPose) {
       Vector3.LerpToRef(p.position, p.target.position, t, p.target.position);
       Vector3.LerpToRef(p.scaling, p.target.scaling, t, p.target.scaling);
@@ -245,7 +252,11 @@ export class Actor {
           p.target.rotationQuaternion,
         );
     }
-    if (t === 1) this.previousPose = [];
+    if (passed === 1) this.previousPose = [];
+  }
+  /** Takes up the present clip whole, with nothing left of the one before it. */
+  settle(): void {
+    this.previousPose = [];
   }
   playOnce(name: ActorClip): void {
     this.releaseRetainedConversationPose();
@@ -437,7 +448,7 @@ export class Actor {
       !this.performing &&
       !this.hasFootSupport &&
       this.previousPose.length > 0 &&
-      this.blendTime < 0.16 &&
+      this.blendTime < BLEND &&
       this.current?.isStarted &&
       !this.current.isPlaying &&
       !root.isDisposed() &&
