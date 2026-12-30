@@ -261,6 +261,44 @@ it('sets a name at its own person’s feet before it hangs over someone behind t
   expect(at([{ left: 540, right: 558, top: 350, bottom: 400 }])).toMatchObject({ y: 335 });
 });
 
+describe('a place where a neighbor stands', () => {
+  // Leah at the farm as the page measured her: her name and line over her, two names nearby.
+  const leah = { left: 567.6, right: 579.9, top: 392.6, bottom: 435.1, owner: 'leah' };
+  const line = { left: 465.7, right: 681.7, top: 343.9, bottom: 355.9, owner: 'leah' };
+  const name = (id: string, x: number, y: number, priority: number, width: number) => ({
+    ...{ id, x, y, priority, width, height: 26, visible: true },
+  });
+  const room = name('home-farm', 588.7, 415.6, 1.5, 126);
+  const around: SizedLabel[] = [
+    { ...name('leah', 573.7, 383.9, 2, 47), feet: 435.1 },
+    name('rest-supplies', 610.5, 327.7, 2, 117),
+    name('rest-shade', 622, 495.6, 2, 87),
+  ];
+
+  it('is named at their feet, not across their face, between the names around it', () => {
+    const [placed] = arrangeLabels([room, ...around], [], 1280, 720, [], [line], [leah]);
+    expect(placed!.visible).toBe(true);
+    // The letters stand inside a 26 px box, 5 px of it air over them.
+    expect(placed!.y - 26).toBeGreaterThanOrEqual(leah.bottom - 0.01);
+    expect(placed!.y).toBeLessThan(495.6 - 26);
+  });
+
+  it('is named at their feet close to, where they are drawn far taller', () => {
+    const tall = { ...leah, bottom: 520 };
+    const [placed] = arrangeLabels(
+      [room, { ...around[0]!, feet: 520 }],
+      [],
+      1280,
+      720,
+      [],
+      [line],
+      [tall],
+    );
+    expect(placed!.visible).toBe(true);
+    expect(placed!.y - 26).toBeGreaterThanOrEqual(tall.bottom - 0.01);
+  });
+});
+
 describe('the name with the story’s arrow', () => {
   // The pouch on the sand beside the traveler, its name wide enough to brush their shoulder.
   const head = { x: 640, y: 400, feet: 520 };

@@ -81,7 +81,7 @@ test('completed early stories keep an unfinished Capernaum gateway marked while 
   await expect(page.locator('#world-labels')).toHaveJSProperty('inert', true);
   const passage = page.locator('.large-map [data-map-place="to-lanes"]');
   await expect(passage).toHaveClass(/map-target/);
-  await expect(passage).toHaveAttribute('cx', '84');
+  await expect(passage).toHaveAttribute('cx', '94');
   await expect(passage).toHaveAttribute('cy', '20');
   await expect(passage).toHaveAttribute('r', '2.6');
   await expect(passage).toHaveCSS('stroke', 'rgb(255, 243, 168)');

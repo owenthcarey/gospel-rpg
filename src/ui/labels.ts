@@ -184,7 +184,10 @@ export function arrangeLabels(
     let placement: ScreenLabel = { ...label, visible: false };
     if (label.visible) {
       const x = Math.max(label.width / 2 + 8, Math.min(width - label.width / 2 - 8, label.x));
-      const others = figures.filter(({ owner }) => owner !== label.id);
+      // A name's box has air of its own over the letters, so it may stand close under the feet.
+      const others = figures
+        .filter(({ owner }) => owner !== label.id)
+        .map((figure) => ({ ...figure, bottom: figure.bottom - 5 }));
       const fit = (avoid: readonly LabelBox[]): boolean => {
         const blocked = [...occupied, ...avoid];
         const place = (y: number, below = false, at = x): boolean => {
@@ -252,6 +255,18 @@ export function arrangeLabels(
           (a, b) => Math.abs(a - label.y) - Math.abs(b - label.y) || a - b,
         ))
           if (place(y)) return true;
+        // A place where a neighbor stands is named at their feet, however tall they are drawn,
+        // rather than across their face once their own name and line have filled the air above.
+        for (const r of tight ? [] : others)
+          if (
+            avoid.includes(r) &&
+            label.y > r.top &&
+            label.y - label.height < r.bottom &&
+            x - label.width / 2 < r.right &&
+            x + label.width / 2 > r.left &&
+            place(r.bottom + 5 + label.height)
+          )
+            return true;
         // A name kept off the traveler, with no room over the head, stands under the feet,
         // pointing up at the spot where the traveler stands, rather than across the body. One
         // whose own place is elsewhere, kept from it by a window, would point at nothing there.

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A place is not named across a neighbor’s face · 2026-12-30
+
+**Before:** At the farm, with the way home finished, “Room on the road” was written across Leah’s face and shoulders. Her own name and her line filled the air over her, and the gap between her feet and “Olive shade” was a pixel or two short of the margins asked for.
+
+**After:** The name stands at her feet. A name’s box has air of its own above the letters, so it may stand close under a neighbor’s feet, and one that finds no room nearby goes to the feet however tall the neighbor is drawn.
+
+**Seen:** The farm at 1280×720 in Chromium on the development server, before and after: her face is clear, and the names around her stand where they did.
+
+**Test:** `traveler-label-clearance.test.ts` places the names the page measured there, and the same with Leah drawn far taller. Both fail on the old placement, 45 and 130 pixels above her feet.
+
 ## The landings are named over their piers · 2026-12-30
 
 **Before:** From the boat, a landing’s name and the story’s arrow hung over the open water where the boat stops, a few meters short of the pier, and the pier itself answered as bare scenery.
