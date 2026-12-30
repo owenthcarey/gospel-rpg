@@ -14,6 +14,7 @@ import { storyStatus } from '../../content/campaign/chapters';
 import { escapeHtml as esc } from '../icons';
 import { statusPill, trackButton } from './story-parts';
 import { storySteps } from './steps';
+import { ownWords } from '../speech';
 import type { JournalFilter } from './journal';
 const button = (label: string, action: string, value = '', disabled = false) =>
   `<button class="secondary-button" data-action="${action}" data-value="${esc(value)}" ${disabled ? 'disabled' : ''}>${esc(label)}</button>`;
@@ -87,7 +88,7 @@ export function harborContext(
     .join('');
   return {
     title: p.name,
-    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(harborText(id, s))}</p><div class="context-actions">${actionList}</div>${
+    body: `<section class="harbor-inspection"><p class="eyebrow">ORIGINAL ${id === 'eliab' ? 'DIALOGUE' : 'NARRATION'} · A CLEAR WAY TO THE WATER</p><p class="panel-lead">${esc(ownWords(harborText(id, s)))}</p><div class="context-actions">${actionList}</div>${
       settled
         ? ''
         : `${harborPlan(s)}${harborHints(s)}<details class="work-targets"><summary>Places around the landing</summary><div class="work-target-list">${targets}</div></details>`

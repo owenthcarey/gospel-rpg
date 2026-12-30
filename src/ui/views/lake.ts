@@ -26,6 +26,7 @@ import { STORM_SOURCE, stormVerses } from '../../content/lake/scripture';
 import { gospelControls } from './gospel';
 import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
+import { ownWords } from '../speech';
 import { escapeHtml as esc, icon } from '../icons';
 import { statusPill, trackButton, transcriptButton } from './story-parts';
 
@@ -117,7 +118,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
         ? '“Welcome back. There is room beside the shelter if you would like to rest. I am glad you found your way here.”'
         : '“The landing is tucked behind the stone. Boats find a quiet place here. The path to the lookout stays open.”',
   };
-  let body = `<p class="caption-source">${p.kind === 'person' ? 'Original dialogue' : 'Original narration'} · An imagined shore</p><p class="panel-lead">${esc(text[id] ?? 'A place along the crossing.')}</p>`;
+  let body = `<p class="caption-source">${p.kind === 'person' ? 'Original dialogue' : 'Original narration'} · An imagined shore</p><p class="panel-lead">${esc(ownWords(text[id] ?? 'A place along the crossing.'))}</p>`;
   body += `<div class="context-actions">${lakePracticalActions(s)
     .filter((a) => a.target === id)
     .map(

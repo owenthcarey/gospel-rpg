@@ -47,6 +47,7 @@ import { wayLayer } from '../map-scenery';
 import { regionWays } from '../../content/ways';
 import { heldItemStatus } from './item-status';
 import { storySteps } from './steps';
+import { ownWords } from '../speech';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 export function campaignQuest(s: GameState): string | undefined {
@@ -173,7 +174,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
           );
   return {
     title: place.name,
-    body: `<p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p><p class="panel-lead">${esc(prose)}${asking ? '' : ' ' + esc(galileeAcknowledgement(id, s))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available.map((a) => button(a.label, 'campaign-action', a.id, true)).join('')}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}`,
+    body: `<p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p><p class="panel-lead">${esc(ownWords(prose + (asking ? '' : ' ' + galileeAcknowledgement(id, s))))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available.map((a) => button(a.label, 'campaign-action', a.id, true)).join('')}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}`,
   };
 }
 export function roofControls(s: GameState, paused: boolean): string {

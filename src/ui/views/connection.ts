@@ -75,7 +75,7 @@ export function homeContext(id: string, s: GameState): { title: string; body: st
       : '';
   // The neighbor speaks, asks, and is answered; the answers, which keep to the window's foot,
   // stood over the question while what the traveler remembers was told between them.
-  const speech = `“${conversation.said}${remembered ? '' : ' ' + conversation.asks}”`;
+  const speech = `${conversation.said}${remembered ? '' : ' ' + conversation.asks}`;
   // Named for who speaks, as every conversation is; the stop's own name ends its source line.
   return {
     title: conversation.speaker,

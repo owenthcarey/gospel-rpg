@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neighbors speak plainly in their own windows · 2026-12-30
+
+**Before:** Miriam, Ezra and the others of the first chapter spoke plainly, while Eliab, Joel, Dalia, Tamar and Neri, and all three return visits, put the same kind of line in quotation marks, though each window already names who is speaking.
+
+**After:** A line that is all a neighbor’s own words has no quotation marks. They are kept where the telling shares the line, as in “Here we are,” Amos says. Scripture is as it was.
+
+**Seen:** Eliab, Joel, Miriam and Miriam’s return visit at the shore, in Chromium at desktop and phone sizes on the development server.
+
+**Test:** `own-words.test.ts` reads every neighbor in every region from every saved journey and finds no line that is one quotation. It fails on the earlier code.
+
 ## Eyes lie on the face, and pictures are clean to their outline · 2026-12-30
 
 **Before:** Eyes and brows were set square to the front of the face, just past where it slants away, so in profile they stood out beside it like pegs. Portraits were first saved with loss: flat skin and cloth had pink and green smudges, and the eyes were soft. Putting the black outline on then brightened every edge pixel, so a rim of light specks ran round each portrait and item. The items had a second, older outline behind them that came through the side of a jug, the sewing pouch and the wooden brace as black patches.

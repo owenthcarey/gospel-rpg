@@ -20,7 +20,7 @@ describe('The world speaks to the traveler', () => {
       const { state } = parseSave(JSON.parse(readFileSync(saves + file, 'utf8')));
       for (const region of EXPLORATION_REGIONS) {
         const s = { ...structuredClone(state), region };
-        for (const { id } of activeInteractables(s)) {
+        for (const { id, kind, name } of activeInteractables(s)) {
           const view = homeContext(id, s) ?? contextView(id, s);
           const talk = view ? undefined : dialogueFor(id, s);
           if (talk?.provenance === 'Original dialogue') continue;
@@ -28,6 +28,9 @@ describe('The world speaks to the traveler', () => {
           const text = view
             ? [...view.body.matchAll(/<p class="panel-lead">([\s\S]*?)<\/p>/g)].join(' ')
             : talk!.text;
+          // A line that is all a neighbor's own words is theirs to say “I” in.
+          const spoken = kind === 'person' || !!homeContext(id, s);
+          if (spoken && !/“/.test(text) && !text.includes(name)) continue;
           if (/\b(I|my|me)\b/.test(told(text))) own.push(`${id}: ${told(text).trim()}`);
         }
       }

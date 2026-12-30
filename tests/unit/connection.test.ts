@@ -256,7 +256,7 @@ describe('The way home', () => {
       const asked = homeContext(id, before)!.body;
       // The answers were pinned over the question, with the traveler's memories told between.
       expect(asked).toMatch(
-        new RegExp(`${asks.replace('?', '\\?')}”</p><div class="context-actions">`),
+        new RegExp(`${asks.replace('?', '\\?')}</p><div class="context-actions">`),
       );
       expect(asked.indexOf(around[0]!)).toBeGreaterThan(asked.indexOf('context-actions'));
       const choice = HOME_CHOICES[visit][0]!;

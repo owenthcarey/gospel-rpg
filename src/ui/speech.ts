@@ -61,3 +61,13 @@ export function spokenEffect(text: string): Speech {
   const line = spokenLine(rest);
   return line ? { line, colour, motion } : { line: spokenLine(text), colour: 'yellow' };
 }
+
+/**
+ * A neighbor's words as their own conversation shows them. The window already names who is
+ * speaking, so a line that is all speech needs no quotation marks; they are kept where the
+ * telling shares the line, as in “Here we are,” Amos says.
+ */
+export function ownWords(text: string): string {
+  const line = text.trim();
+  return /^(?:“[^“”]*”\s*)+$/.test(line) ? line.replace(/[“”]/g, '') : line;
+}
