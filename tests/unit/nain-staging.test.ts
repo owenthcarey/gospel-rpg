@@ -181,6 +181,63 @@ describe('Nain imported-geometry staging', () => {
   });
 
   /**
+   * Hands jumped as each gesture began and ended, as Jesus touched the bier, and as anyone set off
+   * or stopped walking.
+   */
+  it('moves every hand from one thing to the next, never finding it there', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    region = new NainRegion(engine, state);
+    await region.load(() => {});
+    const staged = region as unknown as {
+      time: number;
+      compose(): void;
+      actors: Map<string, Actor>;
+    };
+    // Each hand's place against the body it belongs to, however that body walks or turns.
+    const hands = () =>
+      [...staged.actors].map(([name, actor]) => {
+        const into = actor.root.computeWorldMatrix(true).clone().invert();
+        return {
+          name,
+          at: (['left', 'right'] as const).map((side) =>
+            Vector3.TransformCoordinates(
+              Vector3.TransformCoordinates(
+                new Vector3(0, 0.2, 0),
+                actor.model.socket('forearm_' + side).computeWorldMatrix(true),
+              ),
+              into,
+            ),
+          ),
+        };
+      });
+    let last = hands();
+    for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'nain-next', checkpoint });
+      region.update(state);
+      const next = state.road.chapter.checkpoint!;
+      for (let t = 0; t <= 8.4; t += 0.05) {
+        staged.time = Math.min(t, 8);
+        (staged as unknown as { breathing: number }).breathing += 0.05;
+        staged.compose();
+        const now = hands();
+        now.forEach(({ name, at }, i) =>
+          at.forEach((hand, side) =>
+            expect(
+              Vector3.Distance(hand, last[i]!.at[side]!),
+              `${next} at ${t.toFixed(2)}s: ${name}`,
+            ).toBeLessThan(0.14),
+          ),
+        );
+        last = now;
+      }
+    }
+  }, 30_000);
+
+  /**
    * The four glided sideways out of the gate and off to the roadside with their legs still, and
    * the bier dropped from their hands to the grass between one frame and the next.
    */

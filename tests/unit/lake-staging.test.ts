@@ -5,6 +5,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { StormRegion } from '../../src/scene/regions/storm';
+import { handGrip } from '../../src/scene/presentation/attachments';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Scene } from '@babylonjs/core/scene';
 import { AssetLibrary } from '../../src/scene/assets';
@@ -594,6 +595,65 @@ describe('actual imported lake geometry', () => {
       }
     },
   );
+  /** The swell and the rowers' strokes began again from nothing at each scene, all at a jerk. */
+  it('rides the same swell from one scene into the next', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    const timed = region as unknown as { time: number; compose(): void };
+    const hulls = ['gospel-storm-boat', 'other-small-boat-0', 'other-small-boat-1'].map((name) =>
+      region.scene.getTransformNodeByName(name)!,
+    );
+    const ride = () => hulls.map((hull) => ({ y: hull.position.y, roll: hull.rotation.z }));
+    for (const next of STORM_SCENES.slice(0, -1)) {
+      // Read on at the crest, where starting over shows the most.
+      timed.time = 7.4;
+      timed.compose();
+      const last = ride();
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+      ride().forEach(({ y, roll }, i) => {
+        expect(Math.abs(y - last[i]!.y), `after ${next}: ${i}`).toBeLessThan(0.01);
+        expect(Math.abs(roll - last[i]!.roll), `after ${next}: ${i}`).toBeLessThan(0.01);
+      });
+    }
+    region.dispose();
+  });
+  /** The crews' hands were on the oars in one picture and in their laps in the next, and back. */
+  it('has the other crews let go their oars in the squall, and reach for them in the calm', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    const timed = region as unknown as {
+      time: number;
+      compose(): void;
+      crews: { actor: Actor; boat: TransformNode }[];
+    };
+    const hands = () =>
+      timed.crews.flatMap(({ actor, boat }) =>
+        (['left', 'right'] as const).map((side) => handGrip(actor, side, boat)),
+      );
+    let last = hands();
+    for (const next of STORM_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+      for (let k = 0; k <= 100; k++) {
+        timed.time = k * 0.05;
+        timed.compose();
+        const now = hands();
+        now.forEach((hand, i) =>
+          expect(
+            Vector3.Distance(hand, last[i]!),
+            `after ${next} at ${timed.time.toFixed(2)}: ${i}`,
+          ).toBeLessThan(0.1),
+        );
+        last = now;
+      }
+    }
+    region.dispose();
+  });
   /** As the wind drops, the crews nearby put their oars out again rather than having them pop out. */
   it('swings the other crews’ oars out over the gunwales as the calm comes', async () => {
     let state = stormStart();

@@ -277,7 +277,7 @@ export class Actor {
     this.oneShot = undefined;
   }
   /** A bounded presentation pose, reconstructed directly from its local scene clock. */
-  sampleAt(name: ActorClip, progress: number): void {
+  sampleAt(name: ActorClip, progress: number, dt?: number): void {
     this.releaseRetainedConversationPose();
     this.ordinarySample = false;
     this.locomotionClearance?.reset();
@@ -288,7 +288,9 @@ export class Actor {
       this.current!.from +
       Math.max(0, Math.min(1, progress)) * (this.current!.to - this.current!.from);
     this.current!.goToFrame(this.sampledFrame);
-    this.previousPose = [];
+    // Given the time that has passed, it is come to from the clip before; otherwise it is exact.
+    if (dt === undefined) this.previousPose = [];
+    else this.blendPose(dt, false);
   }
   /** An exact finite pose driven by the cosmetic bench clock, without a second animation clock. */
   sampleActionAt(name: ActorClip, progress: number): void {

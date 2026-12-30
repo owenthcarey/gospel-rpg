@@ -107,6 +107,12 @@ export class StormRegion implements RegionView {
   private stage: StageEnvironment;
   private shots!: ShotDirector;
   private composed = false;
+  private composedAt = 0;
+  /** Seconds of the scenes before this one: swell, strokes and drift run on from one to the next. */
+  private before = 0;
+  private get tide(): number {
+    return this.before + this.time;
+  }
   private rough = 0;
   constructor(
     private engine: Engine,
@@ -194,7 +200,8 @@ export class StormRegion implements RegionView {
       boat.root.scaling.set(1.35, 1, 1.25);
       boatSupport(boat.root, 'other-boat-seat-' + i, 1.15, 0.25, THWART, -0.15);
       this.others.push(boat);
-      const actor = new Actor(this.library.instantiate('villager', 'other-boat-rower-' + i));
+      const actor = new Actor(this.library.instantiate('villager', 'other-boat-rower-' + i), true);
+      actor.transition = 0.4;
       actor.root.parent = boat.root;
       actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
       actor.root.position.set(0, ON_THWART, -0.15);
@@ -242,10 +249,10 @@ export class StormRegion implements RegionView {
     );
     this.boat.root.position.set(
       0,
-      -0.12 + (this.reduced ? 0 : Math.sin(this.time * 1.5) * 0.045 * rough),
+      -0.12 + (this.reduced ? 0 : Math.sin(this.tide * 1.5) * 0.045 * rough),
       0,
     );
-    this.boat.root.rotation.z = this.reduced ? 0 : Math.sin(this.time * 1.5) * 0.045 * rough;
+    this.boat.root.rotation.z = this.reduced ? 0 : Math.sin(this.tide * 1.5) * 0.045 * rough;
     // Mark 4:37: the waves beat into the boat, so that it was already filled. The water in
     // the hull rises with the squall from just over the floorboards, and drains with the calm.
     this.flood.setEnabled(rough > 0.01);
@@ -318,7 +325,7 @@ export class StormRegion implements RegionView {
               ? climbing
               : this.reduced || sleeping || clip === 'Sit'
                 ? 0
-                : (this.time % 2) / 2,
+                : (this.tide % 2) / 2,
       );
       if (i > 0) {
         const look = this.stance.looks[i - 1]!;
@@ -331,14 +338,14 @@ export class StormRegion implements RegionView {
     const from = this.shoreFrom ?? lies;
     this.shoreAt = from + (lies - from) * fallen;
     if (!this.reduced && lies < FAR_OFF) this.shoreAt += RECEDES * (1 - Math.exp(-this.time / 12));
-    this.shore.place(this.shoreAt, this.time, this.reduced, this.low);
+    this.shore.place(this.shoreAt, this.tide, this.reduced, this.low);
     this.water.setStorm(rough);
     this.water.quality(this.low);
-    this.water.tick(this.time, this.reduced);
+    this.water.tick(this.tide, this.reduced);
     this.water.setRipples([{ x: 0, z: 0, radius: 2.2, strength: 0.4 + rough * 0.5 }]);
     this.others.forEach((b, i) => {
       // They ride the same swell, a beat apart from the teacher's boat and each other.
-      const sway = this.reduced ? 0 : Math.sin(this.time * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
+      const sway = this.reduced ? 0 : Math.sin(this.tide * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
       b.root.position.y = -0.12 + sway;
       b.root.rotation.z = sway;
     });
@@ -351,7 +358,9 @@ export class StormRegion implements RegionView {
       const swing = out * out * (3 - 2 * out);
       actor.sampleAt(
         rowing ? 'Row' : 'Sit',
-        this.reduced || !rowing ? 0 : ((this.time + i * 0.7) % 2) / 2,
+        this.reduced || !rowing ? 0 : ((this.tide + i * 0.7) % 2) / 2,
+        // His hands go to the oars and leave them; found so, they are there.
+        this.composed && !this.reduced ? this.tide - this.composedAt : undefined,
       );
       oars.forEach((oar, side) => {
         const sign = side ? 1 : -1;
@@ -363,7 +372,7 @@ export class StormRegion implements RegionView {
           oar,
           handGrip(actor, side ? 'right' : 'left', boat),
           sign *
-            (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.time + i * 0.7) * Math.PI) * 0.16)),
+            (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.tide + i * 0.7) * Math.PI) * 0.16)),
           0.3,
         );
         if (swing < 1) {
@@ -408,6 +417,7 @@ export class StormRegion implements RegionView {
       },
     );
     this.composed = true;
+    this.composedAt = this.tide;
     this.scene.metadata = {
       ...this.scene.metadata,
       storm: { checkpoint: id, rough, time: this.time },
@@ -417,10 +427,12 @@ export class StormRegion implements RegionView {
     const from = this.state.lake.chapter.checkpoint,
       to = state.lake.chapter.checkpoint;
     if (from !== to) {
+      this.before += this.time;
       this.time = 0;
       this.squall = from === 'boats' && to === 'storm';
       const back = turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
       if (back) this.composed = false;
+      if (!this.composed) this.before = 0;
       this.shoreFrom = back || !this.composed ? undefined : this.shoreAt;
       this.stood = back || !this.composed ? undefined : this.stance;
     }

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Hands that jumped at Nain and in the storm · 2026-12-30
+
+**Before:** At Nain a hand was found some thirty-six centimeters away from one frame to the next as Jesus opened his hand to the widow, as he gave her son back, and as the people glorified God and grew still again. The bearers’ hands jumped thirty as they set the bier down. In the storm the crews of the other boats had their hands on the oars in one frame and in their laps in the next. There and on the lake the swell, the strokes, and the drifting view began again from nothing at every scene.
+
+**After:** Each comes to what he does next over about half a second. The swell runs on from one scene into the next. Reduced motion, a restored scene and turning back still show everyone in place at once.
+
+**Seen:** The son restored to his mother at Nain, thirty-four pictures at a desktop size in Chromium on the development server. The other boats were measured, not looked at.
+
+**Test:** `nain-staging.test.ts` follows both hands of everyone there through the whole account, and `lake-staging.test.ts` the hands of the other crews through the storm, and the ride of all three boats from scene to scene. All three fail on the earlier code.
+
 ## A hand held out is lowered · 2026-12-30
 
 **Before:** In the account of the man let down through the roof, hands jumped some eighteen centimeters as a gesture began, and again if the next scene came before it had ended.

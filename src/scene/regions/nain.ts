@@ -94,6 +94,8 @@ const WALK = 3;
 const SETTLED = 8;
 /** Seconds over which someone turns to a new heading. */
 const TURN = 0.4;
+/** Seconds a hand takes to rise or fall between one thing and the next. */
+const MOVES = 0.4;
 /** How the four go with the bier: each step in and out of the walk, and the setting of it down. */
 const STEP_OFF = 0.3,
   SET_DOWN = 0.8;
@@ -121,6 +123,8 @@ export class NainRegion implements RegionView {
   private state: GameState;
   private time = 0;
   /** Seconds the cast has stood here, unlike `time` never held still at the tableau's end. */
+  /** The scene's clock and the breathing one when it was last composed. */
+  private composedAt: [number, number] = [0, 0];
   private breathing = 0;
   private readingBounds?: ScreenRect;
   private last = 0;
@@ -206,7 +210,8 @@ export class NainRegion implements RegionView {
     this.frame = this.library.instantiate('procession_frame', 'procession-frame');
     this.stage.contact.add(this.frame.root, 0.75, 1.8);
     const make = (id: string, asset: ActorAsset) => {
-      const actor = new Actor(this.library.instantiate(asset, id));
+      const actor = new Actor(this.library.instantiate(asset, id), true);
+      actor.transition = MOVES;
       this.actors.set(id, actor);
     };
     make('jesus', 'jesus');
@@ -338,6 +343,7 @@ export class NainRegion implements RegionView {
         instant: !this.composed || this.reduced,
       },
     );
+    const found = !this.composed;
     this.composed = true;
     const approaching = id === 'approach',
       restored = id === 'wonder' || (id === 'restored' && (this.reduced || this.time >= GIVEN));
@@ -365,6 +371,12 @@ export class NainRegion implements RegionView {
     const walked = Math.min((this.time - this.phaseStart) / WALK, 1);
     const bier = this.carry(id, approaching);
     const z = this.frame.root.position.z;
+    // Between one thing done and the next, hands move; found so, or in reduced motion, they are there.
+    const dt =
+      found || this.reduced
+        ? undefined
+        : Math.max(this.time - this.composedAt[0], this.breathing - this.composedAt[1], 0);
+    this.composedAt = [this.time, this.breathing];
     let breath = 0;
     for (const [name, actor] of this.actors) {
       let clip: ActorClip = 'Idle';
@@ -434,11 +446,11 @@ export class NainRegion implements RegionView {
         // Turned in to the pole; going ahead with it, to the road before them.
         actor.root.rotation.y = side * (Math.PI / 2) * (1 - ahead);
         if (bier.pace > 0) {
-          actor.sampleAt('Carry', (bier.covered / STRIDE) % 1);
+          actor.sampleAt('Carry', (bier.covered / STRIDE) % 1, dt);
           continue;
         }
         if (bier.stoop > 0 && bier.stoop < 1) {
-          actor.sampleAt('PickUp', bier.stoop);
+          actor.sampleAt('PickUp', bier.stoop, dt);
           continue;
         }
         clip = bier.stoop >= 1 ? 'Idle' : 'FrameCarry';
@@ -478,7 +490,7 @@ export class NainRegion implements RegionView {
         this.turn(name, actor, arrived, 1 - ((1 - walked) * WALK) / TURN);
         const from = this.departures.get(name)!;
         const covered = Math.hypot(actor.root.position.x - from.x, actor.root.position.z - from.z);
-        actor.sampleAt('Walk', (covered / STRIDE) % 1);
+        actor.sampleAt('Walk', (covered / STRIDE) % 1, dt);
         continue;
       }
       if (clip !== 'Recline') this.turn(name, actor);
@@ -488,7 +500,7 @@ export class NainRegion implements RegionView {
       const held = ['FrameCarry', 'TouchFrame', 'Recline'].includes(clip);
       const clock = clip === 'Idle' ? this.breathing + breath : this.time - this.phaseStart;
       const length = clip === 'Idle' ? actor.clipDuration('Idle') : 2;
-      actor.sampleAt(clip, this.reduced || held ? 0 : (clock % length) / length);
+      actor.sampleAt(clip, this.reduced || held ? 0 : (clock % length) / length, dt);
     }
     this.scene.metadata = {
       ...this.scene.metadata,

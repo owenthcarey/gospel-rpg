@@ -215,6 +215,11 @@ export class LakeRegion implements RegionView {
   /** The boats' way to this scene's places from the last one's, if they came from one. */
   private voyage?: Voyage;
   private rowed: [boolean, boolean] = [false, false];
+  /** Seconds of the scenes before this one: swell, strokes and drift run on from one to the next. */
+  private before = 0;
+  private get tide(): number {
+    return this.before + this.time;
+  }
   /** Seconds this view has run, and how each of the four, and each oar, last changed its place. */
   private clock = 0;
   private moves = new Map<string, { doing: string; from?: Placing; since: number; now: Placing }>();
@@ -429,12 +434,14 @@ export class LakeRegion implements RegionView {
       alpha: this.camera.alpha,
       beta: this.camera.beta,
     };
+    this.before += this.time;
     this.time = 0;
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
     for (const cargo of this.cargo) cargo.root.setEnabled(this.current.cargo);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
     const found = !this.last || this.reduced || back;
     if (found) {
+      this.before = 0;
       this.boardFrom = undefined;
       this.entrance = SETTLED;
       this.voyage = undefined;
@@ -499,8 +506,8 @@ export class LakeRegion implements RegionView {
               ? t
               : 1;
       if (!this.reduced) {
-        model.root.position.y += Math.sin(this.time * 1.1 + i) * 0.022 * swell;
-        model.root.rotation.z = Math.sin(this.time * 0.65 + i) * 0.012 * swell;
+        model.root.position.y += Math.sin(this.tide * 1.1 + i) * 0.022 * swell;
+        model.root.rotation.z = Math.sin(this.tide * 0.65 + i) * 0.012 * swell;
       } else model.root.rotation.z = 0;
     });
     const canvas = this.engine.getRenderingCanvas()!;
@@ -525,9 +532,9 @@ export class LakeRegion implements RegionView {
       // Held compositions breathe very slightly, like the other Gospel accounts' shots.
       const drift = this.reduced ? 0 : 0.012;
       this.camera.target.copyFrom(cameraTarget);
-      this.camera.radius = radius * (1 + Math.sin(this.time * 0.13) * drift * 0.6);
-      this.camera.alpha = c.alpha + Math.sin(this.time * 0.21) * drift;
-      this.camera.beta = c.beta + Math.sin(this.time * 0.17 + 1.3) * drift * 0.5;
+      this.camera.radius = radius * (1 + Math.sin(this.tide * 0.13) * drift * 0.6);
+      this.camera.alpha = c.alpha + Math.sin(this.tide * 0.21) * drift;
+      this.camera.beta = c.beta + Math.sin(this.tide * 0.17 + 1.3) * drift * 0.5;
     }
     // At the oars until the boat has come to its place, and then to his part in the scene.
     ([0, 1] as const).forEach((boat) => {
@@ -553,7 +560,7 @@ export class LakeRegion implements RegionView {
         // roll, its headrope went under and left the corks strung on nothing.
         const { position, rotation } = this.boats[0]!.root;
         const rise =
-          WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.time * 1.2) * 0.015);
+          WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.tide * 1.2) * 0.015);
         net.root.position.set(
           out,
           (rise - position.y - out * Math.sin(rotation.z)) / Math.cos(rotation.z),
@@ -565,7 +572,7 @@ export class LakeRegion implements RegionView {
         // At the lake's surface, however deep the hull beside it comes to ride.
         net.root.position.y =
           WATER_LEVEL - this.boats[0]!.root.position.y - 0.5 + (FULL_NET + 0.5) * settled;
-        if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
+        if (!this.reduced) net.root.position.y += Math.sin(this.tide * 1.2) * 0.08 * settled;
       }
     }
     // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the
@@ -576,7 +583,7 @@ export class LakeRegion implements RegionView {
     });
     this.stageNetCords();
     this.stageOars();
-    this.water.tick(this.time, this.reduced);
+    this.water.tick(this.tide, this.reduced);
     this.water.setRipples(
       this.boats.map((b) => ({
         x: b.root.position.x,
@@ -716,7 +723,7 @@ export class LakeRegion implements RegionView {
           sign *
             (Math.PI / 2 +
               trail +
-              (this.reduced || !rowing ? 0 : Math.sin(this.time * 2.4) * 0.16)),
+              (this.reduced || !rowing ? 0 : Math.sin(this.tide * 2.4) * 0.16)),
           0.3,
         );
       else {
