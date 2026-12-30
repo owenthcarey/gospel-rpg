@@ -672,22 +672,31 @@ def farm_shelter():
         polys.append(([a, b, b + lift, a + lift], 'wall_joint'))
     palette = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
     courses = (0, .4, .78, height - .06)
-    # Only its face to the shade is laid in stones; its back is to the farm's edge, and the core
-    # shows there as a plain dry wall.
-    for side in (1,):
+    # Both faces are laid in stones: a turned camera sees the back as plainly as the shade side.
+    # The back and the ends draw from their own seed, so the rest of the shelter keeps its shape.
+    back = random.Random(6402)
+    for side, draw in ((1, rng), (-1, back)):
         for c in range(len(courses) - 1):
             x = -half
-            first = rng.uniform(.2, .4) if c % 2 else rng.uniform(.45, .7)
+            first = draw.uniform(.2, .4) if c % 2 else draw.uniform(.45, .7)
             while x < half - .01:
-                end = min(x + (first if x == -half else rng.uniform(.5, .9)), half)
+                end = min(x + (first if x == -half else draw.uniform(.5, .9)), half)
                 if half - end < .3:
                     end = half
-                yy = y0 + side * (thick + rng.uniform(.012, .026))
+                yy = y0 + side * (thick + draw.uniform(.012, .026))
                 x0, x1 = x + (.012 if x > -half else 0), end - (.012 if end < half else 0)
-                z0, z1 = courses[c] + .012, courses[c + 1] - .012 + rng.uniform(-.015, .008)
+                z0, z1 = courses[c] + .012, courses[c + 1] - .012 + draw.uniform(-.015, .008)
                 face = [Vector((x0, yy, z0)), Vector((x1, yy, z0)), Vector((x1, yy, z1)), Vector((x0, yy, z1))]
-                polys.append((face if side < 0 else face[::-1], rng.choice(palette)))
+                polys.append((face if side < 0 else face[::-1], draw.choice(palette)))
                 x = end
+    # One stone to a course at each end, through the wall's thickness.
+    for side in (1, -1):
+        for c in range(len(courses) - 1):
+            xx = side * (half + back.uniform(.008, .016))
+            z0, z1 = courses[c] + .012, courses[c + 1] - .012
+            face = [Vector((xx, y0 - thick, z0)), Vector((xx, y0 + thick, z0)),
+                    Vector((xx, y0 + thick, z1)), Vector((xx, y0 - thick, z1))]
+            polys.append((face if side > 0 else face[::-1], back.choice(palette)))
     for k in range(4):
         x0, x1 = -half + k * half / 2 + .01, -half + (k + 1) * half / 2 - .01
         top = height + rng.uniform(-.01, .02)

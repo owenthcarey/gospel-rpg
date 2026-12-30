@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The field shelter’s wall is stone all round · 2026-12-30
+
+**Before:** To save bytes the shelter’s back wall had been left as a bare slab. With the camera turned at the farm or the cove it stood up as one flat black rectangle, beside walls that keep their stones in shade.
+
+**After:** The back is laid in the same coursed basalt as the front, and each end has a stone to a course. The model is 3,484 bytes larger, and the farm keeps 24,784 bytes of its allowance.
+
+**Seen:** The farm by day and the cove at evening, from four sides each, at 1280×720 in Chromium on the development server.
+
+**Test:** `shelter.test.ts` finds three courses of stones in at least three shades on both faces and three stones at each end. The old model has no stones on its back.
+
 ## A house is cleared whole · 2026-12-30
 
 **Before:** A house between the camera and the traveler is cleared away, but its awning was judged by itself. Seen from behind the corner house in Capernaum, the house was gone and its striped awning hung over the lane on two poles. In the lanes the stone door frames of the bakehouse and the big house, and the big house’s outside stair, were never cleared at all, and stood in the grass like a ruin.
