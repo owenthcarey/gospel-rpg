@@ -358,7 +358,9 @@ export class RoofRegion implements RegionView {
     this.stage.contact.add(this.mat.root, 0.6, 2);
     this.rolled = this.library.instantiate('mat_rolled', 'carried-mat');
     const make = (id: string, asset: ActorAsset, x: number, z: number) => {
-      const actor = new Actor(this.library.instantiate(asset, id));
+      const actor = new Actor(this.library.instantiate(asset, id), true);
+      // Seconds a hand takes to rise or fall between one thing and the next.
+      actor.transition = 0.4;
       actor.root.position.set(x, 0, z);
       actor.face({ x: 0, z: 0 });
       this.actors.set(id, actor);
@@ -443,6 +445,8 @@ export class RoofRegion implements RegionView {
         instant: !this.composed || this.reduced || this.cut,
       },
     );
+    // Found so, or the shot having cut, everyone is whole in what he does there.
+    const found = !this.composed || this.cut;
     this.composed = true;
     this.cut = false;
     this.roof?.root.setEnabled(c.roof);
@@ -570,6 +574,10 @@ export class RoofRegion implements RegionView {
       if (name.startsWith('neighbor-')) {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
         clip = Number(name.at(-1)) < 2 ? 'BenchSit' : id === 'amazement' ? 'Gesture' : 'Idle';
+      }
+      if (found) {
+        actor.setClip(clip);
+        actor.settle();
       }
       if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt, this.reduced);

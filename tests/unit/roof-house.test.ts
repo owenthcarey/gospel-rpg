@@ -285,6 +285,45 @@ describe('The house the roof is dug through', () => {
     expect(last).toBeLessThan(2.6);
   });
 
+  /** Read on while Jesus held out his hand, and the hand was at his side in the next picture. */
+  it('raises and lowers a hand between scenes, rather than finding it up or down', async () => {
+    const roof = await open();
+    const staged = roof as unknown as {
+      actors: Map<string, Actor>;
+      time: number;
+      paused: boolean;
+      compose(dt: number): void;
+    };
+    staged.paused = false;
+    const jesus = staged.actors.get('jesus')!;
+    const hands = () => {
+      const points = posedVertices(jesus.root, 'forearm_right').concat(
+        posedVertices(jesus.root, 'forearm_left'),
+      );
+      return points.reduce((sum, p) => sum.addInPlace(p), Vector3.Zero()).scale(1 / points.length);
+    };
+    const step = () => {
+      staged.time += 0.04;
+      staged.compose(0.04);
+      return hands();
+    };
+    const rest = step();
+    let last = rest;
+    const move = (steps: number, scene: string) => {
+      for (let k = 0; k < steps; k++) {
+        const now = step();
+        expect(Vector3.Distance(now, last), `${scene} ${k}`).toBeLessThan(0.07);
+        last = now;
+      }
+    };
+    roof.update(at('forgiven'));
+    move(25, 'forgiven');
+    expect(Vector3.Distance(last, rest)).toBeGreaterThan(0.1);
+    roof.update(at('question'));
+    move(12, 'question');
+    expect(Vector3.Distance(last, rest)).toBeLessThan(0.05);
+  });
+
   /** He went out backwards, his mat held before him toward the teacher, and trod in place outside. */
   it('has him turn to his mat, take it up, and walk home facing the way he goes', async () => {
     const roof = await open();

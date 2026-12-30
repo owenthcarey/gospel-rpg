@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A hand held out is lowered · 2026-12-30
+
+**Before:** In the account of the man let down through the roof, hands jumped some eighteen centimeters as a gesture began, and again if the next scene came before it had ended.
+
+**After:** One movement gives way to the next, as it does for people in the village. Where the view cuts, everyone is found whole in what they do there.
+
+**Seen:** The man rising and taking up his mat, twelve pictures at a desktop size in Chromium on the development server. The hand itself was measured, not filmed.
+
+**Test:** `roof-house.test.ts` reads on while Jesus’ hand is out and follows it down. It fails on the earlier code.
+
 ## Out into the deep, and nobody found in a new place · 2026-12-30
 
 **Before:** “Put out into the deep” lay a dozen steps off the beach, which stayed in the picture through the catch. In the boats each of the four was found in his next place between one frame and the next: Simon from his oars to his feet, and from the net to Jesus’ knees. The oars vanished from the hands to the floor.
