@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An animal’s ears grow from its head · 2026-12-30
+
+**Before:** The ears of the goat, the sheep and the donkey touched nothing: they hung beside the head, and a grazing goat’s lay on its neck. Eyes stood off the face like blocks, plainest on the cat. The goat’s beard was widest at its tip, the hen’s wattle hung clear of her throat, and the pale belly of the donkey and the breast of the hen were loose plates with square ends.
+
+**After:** Ears are rooted in the skull. Each eye is set on the skull’s own surface and turned to lie flat there. The beard tapers down, the wattle hangs from the beak, and belly and breast run into the coat.
+
+**Seen:** All the animals but the gull enlarged from four sides, standing, walking and grazing, and in the game the goat of the cove, the farm’s cat and the market’s donkey, in Chromium on the development server.
+
+**Test:** `animal-parts.test.ts` takes each animal apart into its solids and finds none that stands clear of the rest. It fails on the earlier goat, sheep, donkey and duck.
+
 ## Neighbors speak plainly in their own windows · 2026-12-30
 
 **Before:** Miriam, Ezra and the others of the first chapter spoke plainly, while Eliab, Joel, Dalia, Tamar and Neri, and all three return visits, put the same kind of line in quotation marks, though each window already names who is speaking.
