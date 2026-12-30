@@ -12,6 +12,7 @@ import { Ray } from '@babylonjs/core/Culling/ray.js';
 import '@babylonjs/loaders/glTF/2.0/glTFLoader.js';
 import '@babylonjs/loaders/glTF/glTFFileLoader.js';
 import { campaignLayout, cameraFollow } from '../../src/content/campaign/layouts';
+import { mooredHeight } from '../../src/content/lake/hulls';
 import type { Point } from '../../src/game/types';
 import type { Berth } from '../../src/game/lake/types';
 
@@ -1217,7 +1218,7 @@ export async function hullFaces(
     for (const node of instance.rootNodes) node.parent = root;
     const placement = {
       x: berth === 'capernaum' ? 10 : 0,
-      y: -0.03,
+      y: mooredHeight(berth),
       z: berth === 'capernaum' ? -4 : -10,
     };
     root.position.set(placement.x, placement.y, placement.z);

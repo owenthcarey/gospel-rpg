@@ -17,6 +17,14 @@ import {
   coastDistance,
 } from '../content/lake/coast';
 import {
+  BOB,
+  hullRide,
+  mooredHeight,
+  OPEN_WATER,
+  ROLL,
+  VILLAGE_WATER,
+} from '../content/lake/hulls';
+import {
   wornPaths,
   flagstoneFloor,
   shorelineBank,
@@ -133,6 +141,7 @@ import {
   CAPERNAUM_SMOKE,
   shoreline,
   trees,
+  hullRest,
   underHull,
   type Interactable,
   type Placement,
@@ -271,6 +280,9 @@ const lakeRise = (p: Point) => Math.min(1, Math.max(0, (p.z - 14) / 10));
 const villageRise = (p: Point) =>
   Math.min(1, Math.max(0, (shoreline(p.z) - SAND_REACH - p.x) / 20));
 
+/** From the middle of a house to an awning over its door, with a little to spare. */
+const AWNING_REACH = 3.2;
+
 export class World {
   grid: WalkGrid;
   private layout?: ExplorationLayout;
@@ -332,6 +344,7 @@ export class World {
   private scenerySightline = new ScenerySightline();
   private occluders: {
     node: TransformNode;
+    asset: string;
     kind: 'foliage' | 'solid';
     /** Stands over people, and gives way in a conversation though it hides only their legs. */
     towers: boolean;
@@ -813,7 +826,7 @@ export class World {
       ).root;
       this.mooredBoat.position.set(
         this.state.region === 'capernaum' ? 10 : 0,
-        -0.03,
+        mooredHeight(this.state.region),
         this.state.region === 'capernaum' ? -4 : -10,
       );
       if (this.state.region === 'sheltered-cove') {
@@ -897,7 +910,7 @@ export class World {
       width: 160,
       depth: 160,
       z: afloat ? 0 : -60,
-      y: afloat ? -0.04 : SHORE_WATER,
+      y: afloat ? OPEN_WATER : SHORE_WATER,
       interactive: afloat,
       bank: !afloat,
       land: afloat ? CROSSING_LAND : SHORE_LAND,
@@ -1043,15 +1056,14 @@ export class World {
         ),
       );
     }
-    anchor.position.set(
-      p.x,
-      p.asset === 'boat' && p.x > shoreline(p.z) ? -0.25 : groundHeight(this.state.region, p),
-      p.z,
-    );
+    const ground = groundHeight(this.state.region, p),
+      hull = p.asset === 'boat' ? hullRest(p, ground) : undefined;
+    anchor.position.set(p.x, hull?.y ?? ground, p.z);
+    anchor.rotation.z = hull?.heel ?? 0;
     anchor.rotation.y =
       (p.rotation ?? 0) + (!this.layout && p.asset.startsWith('house') ? Math.PI : 0);
     anchor.scaling.setAll(p.scale ?? 1);
-    if (p.asset === 'boat' && p.x > shoreline(p.z)) {
+    if (hull?.afloat) {
       this.boats.push(anchor);
       // One riding off the shore is not drawn up on the stones as its model's line says.
       for (const mesh of anchor.getChildMeshes())
@@ -1086,6 +1098,7 @@ export class World {
         return [plugin];
       });
       this.occluders.push({
+        asset,
         kind: foliage ? 'foliage' : 'solid',
         // A neighbor stands at a stall or under a shelter, which stays though its counter
         // covers a shin.
@@ -1140,6 +1153,7 @@ export class World {
       east = 135;
     this.water = new WaterPresentation(this.scene, {
       name: 'galilee',
+      y: VILLAGE_WATER,
       width: cell * cells,
       depth: 180,
       x: east - (cell * cells) / 2,
@@ -1151,7 +1165,7 @@ export class World {
     });
     this.stage.attachWater(this.water);
     // Offshore of the landing, clear of the moored boats.
-    this.fishingSpot = new FishingSpot(this.scene, FISHING_SPOT, -0.18);
+    this.fishingSpot = new FishingSpot(this.scene, FISHING_SPOT, VILLAGE_WATER);
     this.cleanup.push(() => this.fishingSpot?.dispose());
   }
 
@@ -1923,6 +1937,12 @@ export class World {
       this.stopCameraMotion();
     }
   }
+  /** On the ground, or on the lake at the height the traveler's hull rides in the water. */
+  private travelerHeight(): number {
+    return this.travelerBoat
+      ? hullRide(OPEN_WATER) - TravelerBoat.BASE
+      : groundHeight(this.state.region, this.position);
+  }
   setPosition(p: Point, snap = false): void {
     if (this.travelerBoat && snap) {
       this.player.rotation.y = this.state.lake.boat.heading;
@@ -1930,11 +1950,7 @@ export class World {
     }
     this.position = this.grid.walkable(p) ? { ...p } : (this.grid.nearest(p) ?? { x: -1, z: -3 });
     if (this.player)
-      this.player.position.set(
-        this.position.x,
-        groundHeight(this.state.region, this.position),
-        this.position.z,
-      );
+      this.player.position.set(this.position.x, this.travelerHeight(), this.position.z);
     if (snap) this.camera.target.copyFrom(this.cameraTarget());
     this.stop();
   }
@@ -2142,7 +2158,7 @@ export class World {
     if (this.reducedMotion) {
       this.poseTraveler(false, 0);
       this.boats.forEach((boat) => {
-        boat.position.y = -0.25;
+        boat.position.y = hullRide(VILLAGE_WATER);
         boat.rotation.z = 0;
       });
       this.people.forEach((person) => {
@@ -2253,11 +2269,7 @@ export class World {
         }
       }
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;
-      this.player.position.set(
-        this.position.x,
-        groundHeight(this.state.region, this.position),
-        this.position.z,
-      );
+      this.player.position.set(this.position.x, this.travelerHeight(), this.position.z);
       const travelSpeed = dt > 0 ? distance(beforeMove, this.position) / dt : 0;
       this.setRun(
         tickRun(
@@ -2289,7 +2301,7 @@ export class World {
           ? this.conversationView?.occlusionAnchors
           : undefined;
     this.wildlife?.clearSight(cameraPoint, participants);
-    for (const o of this.occluders) {
+    const targets = this.occluders.map((o) => {
       // Leaves low across the near corners of a dialogue shot fade as well, and so does a crown
       // or a house that hides the two only from the waist down.
       const blocks = participants
@@ -2310,12 +2322,17 @@ export class World {
       // a sparse screen of dots over the speakers' faces reads as grime on the lens. Out of a
       // conversation architecture keeps its faint trace, so the traveler can tell it stands
       // there. Geometry, shadows and collision remain in place throughout the transition.
-      const target = !blocks
+      return !blocks
         ? 1
         : participants
           ? 0
           : (o.kind === 'solid' ? 0.18 : 0.3) *
             this.scenerySightline.trace(o.meshes, cameraPoint, o.kind);
+    });
+    this.occluders.forEach((o, i) => {
+      // An awning goes with the wall that holds it: left behind, it hung over the lane by itself.
+      const wall = o.asset === 'door_awning' ? this.awningWall(o.node) : -1;
+      const target = Math.min(targets[i]!, targets[wall] ?? 1);
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));
@@ -2326,7 +2343,16 @@ export class World {
         for (const mesh of o.meshes)
           if (thin) this.fadedMeshes.add(mesh);
           else this.fadedMeshes.delete(mesh);
-    }
+    });
+  }
+  /** Which of the occluders is the house an awning is fixed to, if any stands behind it. */
+  private awningWall(awning: TransformNode): number {
+    return this.occluders.findIndex(
+      ({ asset, node }) =>
+        asset.startsWith('house') &&
+        Math.hypot(node.position.x - awning.position.x, node.position.z - awning.position.z) <
+          AWNING_REACH,
+    );
   }
   private render(): void {
     const now = performance.now();
@@ -2398,8 +2424,8 @@ export class World {
     this.frameAboveHud(Math.min(elapsed, 0.1));
     if (!this.reducedMotion && !document.hidden) {
       this.boats.forEach((boat, i) => {
-        boat.position.y = -0.25 + Math.sin(this.time * 1.1 + i) * 0.025;
-        boat.rotation.z = Math.sin(this.time * 0.7 + i) * 0.018;
+        boat.position.y = hullRide(VILLAGE_WATER) + Math.sin(this.time * 1.1 + i) * BOB;
+        boat.rotation.z = Math.sin(this.time * 0.7 + i) * ROLL;
       });
     }
     this.water?.tick(this.time, this.reducedMotion);

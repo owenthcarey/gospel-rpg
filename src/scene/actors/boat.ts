@@ -25,6 +25,8 @@ export function boatSupport(
 }
 /** A hull, supported seated rower and two oars share one navigation transform. */
 export class TravelerBoat {
+  /** The hull's base under the rower's own origin. */
+  static readonly BASE = -0.03;
   readonly model: Model;
   private oars: TransformNode[] = [];
   private time = 0;
@@ -39,7 +41,7 @@ export class TravelerBoat {
     this.model = library.instantiate('boat', 'traveler-boat');
     this.model.root.parent = parent;
     this.model.root.scaling.set(1.35, 1, 1.25);
-    this.model.root.position.y = -0.03;
+    this.model.root.position.y = TravelerBoat.BASE;
     boatSupport(parent, 'rower-seat', 1.45, 0.34, 0.57, -0.45);
     actor.root.parent = parent;
     actor.root.position.set(0, 0.19, -0.45);

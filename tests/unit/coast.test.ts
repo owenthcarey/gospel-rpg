@@ -85,6 +85,6 @@ describe('The landing shores have one rounded coast', () => {
       }
     expect(near).toBeGreaterThan(10_000);
     const world = readFileSync('src/scene/world.ts', 'utf8');
-    expect(world).toMatch(/y: afloat \? -0\.04 : SHORE_WATER/);
+    expect(world).toMatch(/y: afloat \? OPEN_WATER : SHORE_WATER/);
   });
 });

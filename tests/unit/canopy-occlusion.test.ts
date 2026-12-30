@@ -15,7 +15,7 @@ import { ScenerySightline } from '../../src/scene/environment/occlusion';
 import { stylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { villageAssets } from '../../src/content/harbor/scenery';
-import { obstacles, isLand } from '../../src/content/region';
+import { buildings, obstacles, isLand } from '../../src/content/region';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
@@ -159,6 +159,44 @@ describe('shipped fabric canopy fading', () => {
         library.dispose();
       },
     );
+
+    it(`clears an awning with the house it is fixed to; reduced motion ${still}`, async () => {
+      // Seen from behind the corner house, the house went and its awning hung over the lane alone.
+      const { scene, library, fixture, update } = setup('capernaum', { x: 0.5, z: -11.5 }, still);
+      await library.load([...villageAssets('capernaum'), 'house'], () => {});
+      const house = buildings.find((b) => b.x === -7.3)!;
+      const anchor = new TransformNode('house', scene);
+      library.instantiate('house', 'corner-house').root.parent = anchor;
+      anchor.position.set(house.x, 0, house.z);
+      anchor.rotation.y = (house.rotation ?? 0) + Math.PI;
+      // As the world loads them: the houses first, then what dresses them.
+      fixture.registerOccluder('house', anchor);
+      const awnings = dressVillage(scene, library, 'capernaum');
+      for (const awning of awnings) fixture.registerOccluder('door_awning', awning);
+      const [wall, own, other] = [
+        anchor,
+        awnings.find((a) => a.position.x === -7.3)!,
+        awnings.find((a) => a.position.x === -8)!,
+      ].map((root) =>
+        stylePlugin(root.getChildMeshes().find((m) => m.getTotalVertices())!.material!)!,
+      );
+      // Low from beyond the house: its wall is in the way and its awning, by itself, is not.
+      fixture.camera.position = new Vector3(-16, 2.4, -12.2);
+      fixture.camera.getViewMatrix();
+      const cloth = fixture.occluders.find((o: { node: TransformNode }) => o.node === awnings[1]);
+      expect(
+        fixture.scenerySightline.blocks(
+          cloth.meshes,
+          fixture.camera.position,
+          fixture.player.position,
+        ),
+      ).toBe(false);
+      update();
+      expect(wall!.fade).toBeLessThan(0.2);
+      expect(own!.fade).toBeCloseTo(wall!.fade, 2);
+      expect(other!.fade).toBe(1);
+      library.dispose();
+    });
 
     it(`clears only the blocking doorway awning while retaining other dressing batches; reduced motion ${still}`, async () => {
       const { scene, library, fixture, grid, update } = setup('capernaum', { x: -7, z: -8 }, still);

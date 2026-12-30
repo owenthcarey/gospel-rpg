@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An awning goes with the wall that holds it · 2026-12-30
+
+**Before:** A house between the camera and the traveler is cleared away, but its awning was judged by itself. Seen from behind the corner house in Capernaum, the house was gone and its striped awning hung over the lane on two poles.
+
+**After:** An awning is cleared whenever its house is. It still gives way by itself when only the cloth is in the way. The stones at the wall’s foot stay, low on the ground.
+
+**Seen:** The corner house from low down behind it, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `canopy-occlusion.test.ts` stands the camera where the house is in the way and the cloth by itself is not. On the old code the awning stays whole at 1 where the house is at 0.06.
+
+## Boats sit in the water, and the beached one on the sand · 2026-12-30
+
+**Before:** The boat model’s flat floor is 10 cm over its base, and each boat had been set by its base. Capernaum’s lake boat stood 25 cm above the water, those at the reed landing and the cove 19 cm, and the traveler’s own 11 cm. The boat drawn up on the beach hung 10 cm over the sand.
+
+**After:** Every floating hull a traveler can walk up to or row sits 27 mm deep in its own lake, and stays dry inside through the bob and roll. The beached boat is settled in the sand with a slight heel. The two Gospel scenes on the lake are staged from high above with nets and waves of their own, and are as they were.
+
+**Seen:** Capernaum’s shore, the reed landing and the open lake from low down, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `moored-boats.test.ts` reads the floor and planking from the model, and finds each floor under its water and each inside over it at the furthest swing. It finds the beached floor under the sand from edge to edge.
+
 ## A place is not named across a neighbor’s face · 2026-12-30
 
 **Before:** At the farm, with the way home finished, “Room on the road” was written across Leah’s face and shoulders. Her own name and her line filled the air over her, and the gap between her feet and “Olive shade” was a pixel or two short of the margins asked for.

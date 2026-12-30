@@ -8,6 +8,7 @@ import { hasReturned } from '../game/episode/progress';
 import { villagePresentation } from '../game/episode/presentation';
 import { BENCH_FOOTPRINT } from './life/places';
 import { crateFootprints } from './crate-footprints';
+import { hullRide, VILLAGE_WATER } from './lake/hulls';
 
 export interface Placement extends Point {
   asset: string;
@@ -318,6 +319,14 @@ export const underHull = (hull: Placement, p: Point, margin = 0): boolean => {
   const along = dx * Math.sin(turn) + dz * Math.cos(turn);
   return Math.abs(across) <= HULL.breadth + margin && Math.abs(along) <= HULL.length + margin;
 };
+/**
+ * How a hull lies: riding on the swell off the shore, or drawn up and settled in the sand with a
+ * little heel. The model's flat floor is 0.1 m over its base, so one set on the ground hung in air.
+ */
+export const hullRest = (p: Point, ground: number): { afloat: boolean; y: number; heel: number } =>
+  p.x > shoreline(p.z)
+    ? { afloat: true, y: hullRide(VILLAGE_WATER), heel: 0 }
+    : { afloat: false, y: ground - 0.16, heel: 0.07 };
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
   // Moored along the jetty's south side, bow to the open water, not across its planks.
