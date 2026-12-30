@@ -404,6 +404,22 @@ it('leaves whoever is spoken to on a bench sitting there', () => {
     expect(speaker.playback.clip).toBe('BenchSit');
     expect(speaker.root.rotation.y).toBeCloseTo(Math.PI, 5);
     expect(contactWitness(surface(speaker.root), bench, benchPieces)).toBeUndefined();
+    // The visitor is off to one side: the head goes round to them, and back once they are done.
+    const turned = () => {
+      const head = speaker.model.socket('head');
+      head.computeWorldMatrix(true);
+      const body = speaker.model.socket('body');
+      body.computeWorldMatrix(true);
+      const of = (node: typeof head) => {
+        const d = node.getDirection(Vector3.Forward());
+        return Math.atan2(d.x, d.z);
+      };
+      return Math.abs(Math.atan2(Math.sin(of(head) - of(body)), Math.cos(of(head) - of(body))));
+    };
+    expect(turned()).toBeGreaterThan(0.5);
+    view.clear();
+    for (let i = 0; i < 90; i++) speaker.sample('BenchSit', 1 / 30);
+    expect(turned()).toBeLessThan(0.1);
   } finally {
     view.dispose();
     speaker.dispose();

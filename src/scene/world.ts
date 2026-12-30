@@ -2202,9 +2202,13 @@ export class World {
       this.coveCompany?.tick(dt, this.reducedMotion);
       // Nearby people glance at the traveler; conversations direct their own gaze.
       const head = new Vector3(this.position.x, this.player.position.y + 1.6, this.position.z);
-      for (const actor of this.actors.values())
-        if (!this.conversationView?.active)
-          actor.lookAt(distance(this.position, actor.root.position) < 4.5 ? head : null);
+      if (!this.conversationView?.active)
+        for (const actor of [
+          ...this.actors.values(),
+          this.road?.conversationActor,
+          this.coveCompany?.actor,
+        ])
+          actor?.lookAt(distance(this.position, actor.root.position) < 4.5 ? head : null);
       for (const [id, actor] of this.actors)
         if ((id !== 'amos' || !this.neighborhood) && !this.everyday?.owns(id))
           actor.tick(dt, this.reducedMotion);

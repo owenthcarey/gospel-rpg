@@ -299,6 +299,8 @@ export class ConversationPresentation {
           person.clip.clip,
         )
       ) {
+        // Whoever is on a bench stays facing out from it, and turns their head to the visitor.
+        if (person.clip.clip === 'BenchSit') actor.lookAt(other.add(new Vector3(0, 1.6, 0)));
         person.pose.sample(person.clip.clip, dt, reduced || person.clip.clip === 'Carry');
         continue;
       }

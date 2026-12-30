@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Whoever is on a bench looks round at a visitor · 2026-12-30
+
+**Before:** Spoken to on a bench, a person stared straight ahead for the whole talk. Neri, on the road and at Nain, and the traveler at the cove never glanced at anyone who came near, as every other neighbor does.
+
+**After:** A person seated on a bench turns their head to whoever talks with them, and back afterwards. Neri and the cove’s traveler are among those who glance at the traveler nearby.
+
+**Seen:** Neri on the bench at Nain with his face to the traveler during a talk, in Chromium on the development server. The glances outside a talk were not looked at separately.
+
+**Test:** `bench-support.test.ts` measures the turn of the head during a talk and after it. It fails on the earlier code.
+
 ## The cove’s resting traveler sits on the bench · 2026-12-30
 
 **Before:** The traveler who rests by the shelter in the sheltered cove had the boat’s seated pose too, and was sunk through the plank to the waist.
