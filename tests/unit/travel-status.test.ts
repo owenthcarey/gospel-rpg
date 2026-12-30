@@ -286,6 +286,28 @@ describe('active walk status', () => {
     expect(resume.hidden).toBe(false);
   });
 
+  it('never names a newly chosen route together with the walk it takes the place of', () => {
+    for (const [target, words] of [
+      ['landing', 'Approaching the landing'],
+      [undefined, 'Walking to chosen point'],
+    ] as const) {
+      const { ui, frame, fixture, guidance } = studio();
+      const at = { x: -7, z: -5 };
+      frame(at, target);
+      expect(guidance.textContent).toBe(words);
+      // Chosen meanwhile, the route is saved before the traveler turns to it.
+      ui.setHandover(true);
+      fixture.travelPlan = savedRoute();
+      stand(() => frame(at, target), 900);
+      expect(guidance.textContent).toBe(words);
+      frame(at, 'olive');
+      expect(guidance.textContent).toBe('Approaching Olive grove');
+      ui.setHandover(false);
+      frame(at, 'olive');
+      expect(guidance.textContent).toBe('Approaching Olive grove');
+    }
+  });
+
   it('keeps a saved destination resumable during an anonymous walk and after its interruption', () => {
     const { ui, frame, travel, resume, cancel, guidance } = studio(savedRoute());
     frame({ x: -12, z: -3 });

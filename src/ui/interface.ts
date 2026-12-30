@@ -1175,9 +1175,11 @@ export class Interface {
     const walking = !!this.activeWalkTarget && !this.worldPaused && !this.graphicsPaused;
     // A route is chosen a few frames before its walk begins and outlasts it by a few more. Said
     // at once, "Resume route" flashed up at the start of every walk chosen on the map.
-    if (this.handover && plan && !selected && !walking) {
+    if (this.handover && plan && !(selected && destination === plan.leg)) {
       // A door on the way holds the world while the next place loads. The walk goes on beyond
       // it by itself, so the bar keeps its words rather than saying "Cross when you are ready."
+      // And chosen in the middle of another walk, a route is not yet the one being walked: the
+      // two were named together, "Continue to the road · Approaching Neri", for a few frames.
       this.routeLeft = undefined;
       return;
     }

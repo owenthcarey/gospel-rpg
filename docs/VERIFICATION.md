@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## One walk at a time in the bar · 2026-12-30
+
+**Before:** With a new place chosen in the middle of a walk, the bar joined the two for a few frames, as in “Continue to the road · Approaching Neri”. On a phone the longer line pushed the button above it up and let it down again.
+
+**After:** The bar keeps its words until the traveler turns to the new place, then names that.
+
+**Seen:** In seeded random play in Chromium on the development server, at 390 × 844 with the phone project, every frame watched, that line and the hop it caused did not come again.
+
+**Test:** `travel-status.test.ts` chooses a route during a walk to a person and during a walk to a spot of ground.
+
 ## From window to window · 2026-12-30
 
 **Before:** Opening one window from another, as with J or M, took the dimming away and brought it in again from nothing. The world flashed bright between them.
