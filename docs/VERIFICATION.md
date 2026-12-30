@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tabs stand still as their pages turn · 2026-12-29
+
+**Before:** With a mouse, a page of the journal or the map that scrolls is narrower by its scrollbar than one that does not. Turning between the two moved the tabs across, by up to 13 pixels, out from under the pointer that had just pressed them.
+
+**After:** Both windows keep the bar’s room beside every page, so the tabs keep one place and one width.
+
+**Seen:** In desktop Chromium with scrollbars shown, the tabs of each window had the same place and width on every page at 1280×720, 1024×600, 1440×900, 1920×1080, 820×1180 and 853×480, on a fresh journey and a finished one. The short pages show a blank strip as wide as the bar at their right.
+
+**Test:** `stone-scrollbar.spec.ts` measures the tabs on a short page and a long one of each window. On the old code the map’s second tab went from 448 to 440 pixels across.
+
 ## The map’s list stays put when a notice leaves · 2026-12-29
 
 **Before:** The map just fits its window. While a notice stood in the window, its row gave the page a scrollbar, and as it left, the bar went and the list of places moved across from under the pointer. A hosted run failed twice on it: a press meant for the list’s up arrow never reached it.

@@ -4711,8 +4711,19 @@
   }
 }
 
+/* The journal and the map turn between long pages and short ones. The bar's room is kept beside the
+   short, or the tabs along the top moved across from under the pointer that had pressed them. */
+@media (pointer: fine) {
+  :root #ui .panel-body:has(.map-tabs, .journal-categories) {
+    scrollbar-gutter: stable;
+  }
+}
+
 /* A page that fits its window but for the notice standing in it: see src/ui/notice-rest.ts. */
-:root:root #ui .notice-spares-bar:has(> #toast:not([hidden])) > .panel-body {
+:root:root
+  #ui
+  .notice-spares-bar:has(> #toast:not([hidden]))
+  > .panel-body:not(:has(.map-tabs, .journal-categories)) {
   scrollbar-width: none;
 }
 

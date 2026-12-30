@@ -78,3 +78,57 @@ test('a short talk and a short scene are read without scrolling', async ({ page,
   await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
   await past(page.locator('.scene-reading')).toBe(0);
 });
+
+/**
+ * A page with a bar is narrower by the bar's width than one without. Turning between the two moved
+ * the journal's and the map's tabs across, out from under the pointer that had just pressed them.
+ */
+test('the tabs of the journal and the map stand still as their pages turn', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A touch screen’s bars take no room');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  // A notice in the window would take a row of the short pages.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const body = page.locator('#overlay .panel-body');
+  /** Each tab's place across the window, and whether the page under them has more to read. */
+  const measured = (tabs: string) =>
+    body.evaluate(
+      (node, tabs) => ({
+        tabs: [...node.querySelectorAll<HTMLElement>(`${tabs} button`)].map((tab) => [
+          tab.offsetLeft,
+          tab.offsetWidth,
+        ]),
+        long: node.scrollHeight > node.clientHeight,
+      }),
+      tabs,
+    );
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(page.locator('#overlay .map-destinations')).toBeVisible();
+  const local = await measured('.map-tabs');
+  await page.getByRole('button', { name: 'Journey map' }).click();
+  await expect(page.locator('#overlay .journey-atlas-surface')).toBeVisible();
+  const journey = await measured('.map-tabs');
+  expect(local.tabs).toHaveLength(2);
+  expect([local.long, journey.long], 'a short page and a long one').toEqual([false, true]);
+  expect(journey.tabs).toEqual(local.tabs);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const turned = async (name: string) => {
+    const tab = page.locator(`#overlay [data-action="journal-category"][data-value="${name}"]`);
+    await tab.first().click();
+    await expect(
+      page.locator(`#overlay .journal-categories [data-value="${name}"]`),
+    ).toHaveAttribute('aria-pressed', 'true');
+    return measured('.journal-categories');
+  };
+  const stories = await turned('stories');
+  const memories = await turned('memories');
+  expect(stories.tabs).toHaveLength(5);
+  expect([stories.long, memories.long], 'a long page and a short one').toEqual([true, false]);
+  expect(memories.tabs).toEqual(stories.tabs);
+});
