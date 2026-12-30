@@ -80,7 +80,7 @@ SPECS = [
                   beard=None, girth=.94, shoulders=.95, head=(.96, .98, 1.02))),
     ('hannah', dict(robe='cloth', mantle='red', skin='skin', hair='hair', style='bound',
                     beard=None, girth=1.06, shoulders=.94, head=(1.02, 1, .98), cover='mantle',
-                    extras=['apron'])),
+                    extras=['apron'], apron='rope')),
     ('amos', dict(robe='teal', mantle='rope', skin='skin_deep', hair='hair_grey', style='receding',
                   beard='grey', girth=1.02, shoulders=.96, head=(1, 1, .98), extras=['sash'])),
     ('ruth', dict(robe='red', mantle='teal', skin='skin_light', hair='hair_black', style='bound',
@@ -97,6 +97,44 @@ SPECS = [
                   beard=None, girth=1.0, shoulders=.93, head=(.98, .98, 1), cover='scarf',
                   extras=['apron'])),
 ]
+
+
+def outline(g, sw):
+    """The surface a person's clothes lie on, as (height, half breadth, half depth), foot to neck.
+
+    The robe is near-circular, because reclining and seated supports rest on its back, and the
+    tunic above it is flatter. The robe slopes in to meet it, so no flat lid shows at the chest.
+    """
+    return [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.9, .278 * g, .27 * g),
+            (1.135, .25 * g, .25 * g), (1.205, .247 * g * sw, .166 * g), (1.3, .235 * sw, .155),
+            (1.38, .15 * sw, .11), (1.41, .09, .07)]
+
+
+def girdle(rings, z, off=0):
+    """Half breadth and half depth of that surface at a height, stood `off` meters clear of it."""
+    for (z0, x0, y0), (z1, x1, y1) in zip(rings, rings[1:]):
+        if z <= z1:
+            t = (z - z0) / (z1 - z0)
+            return x0 + (x1 - x0) * t + off, y0 + (y1 - y0) * t + off
+    return rings[-1][1] + off, rings[-1][2] + off
+
+
+def front(rings, x, z, off=0):
+    """Where the front of the clothes is at `x` and a height: the eight-sided cloth itself."""
+    rx, ry = girdle(rings, z, off)
+    corners = [(math.cos(k * math.pi / 4) * rx, math.sin(k * math.pi / 4) * ry) for k in range(4, 9)]
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return 0
+
+
+def band(name, rings, points, radius, material, vertices, off):
+    """A strap from point to point (x, height), lying on the front of the clothes all the way."""
+    laid = [(x, front(rings, x, z, off), z) for x, z in points]
+    for a, b in zip(laid, laid[1:]):
+        beam(name, a, b, radius, material, vertices, 1)
+    return laid[-1]
 
 
 def person(spec, seed, source_roles=None):
@@ -117,16 +155,26 @@ def person(spec, seed, source_roles=None):
             source_roles.extend((name, side, obj) for name, obj in foot_parts)
     # Robe: a folded surface of revolution, flaring at the hem.
     folds = lambda a, r: (.018 * math.sin(a * 4 + seed) if r == 0 else .006 * math.sin(a * 4 + seed))
-    # Near-circular like the original robe: reclining and seated supports rest on its back.
-    lathe('robe', [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.9, .278 * g, .27 * g),
-                   (1.135, .25 * g, .25 * g)], robe, 8, False, wobble=folds)
+    cloth = outline(g, sw)
+    lathe('robe', cloth[:4] + [(1.205, .23 * g * min(1, sw), .15 * g)], robe, 8, False, False,
+          wobble=folds)
     lathe('robe_hem', [(.215, .376 * g, .361 * g), (.255, .374 * g, .359 * g)], mantle, 8, False)
-    # Broad shoulder, waist and hem planes establish a simple adult silhouette.
-    lathe('tunic', [(.88, .25 * g, .165 * g), (1.14, .255 * g * sw, .17 * g), (1.3, .235 * sw, .155),
-                    (1.38, .15 * sw, .11), (1.41, .09, .07)], robe, 8, False)
-    box('belt', (0, 0, .91), (.52 * g, .35 * g, .06), 'wood', .01)
-    box('belt_knot', (.10, -.18 * g, .91), (.06, .04, .06), mantle, .01)
-    beam('belt_tail', (.10, -.183 * g, .89), (.125, -.2 * g, .76), .011, mantle, 4, 1)
+    # Broad shoulder planes over the robe: what of the tunic is inside it is never seen, nor made.
+    lathe('tunic', [(1.15, .255 * g * sw, .17 * g), (1.3, .235 * sw, .155),
+                    (1.38, .15 * sw, .11), (1.41, .09, .07)], robe, 8, False, True, False)
+    # The belt goes right round the robe, and what is tied or slung lies on the cloth. Laid out
+    # for a flatter body, they ran inside it: the sash went in at the chest and its end came out
+    # below like a blade.
+    lathe('belt', [(z, *girdle(cloth, z, off)) for z, off in
+                   ((.872, -.004), (.884, .013), (.938, .013), (.95, -.004))],
+          'wood', 8, False, False, False)
+    # Close behind, where the back lies on a cushion or the boards of a boat.
+    for v in parts[-1].data.vertices:
+        v.co.y = min(v.co.y, girdle(cloth, max(.9, v.co.z), .004)[1])
+    parts[-1].data.update()
+    box('belt_knot', (.10, front(cloth, .10, .91, .02), .91), (.06, .04, .06), mantle, .01)
+    beam('belt_tail', (.10, front(cloth, .10, .89, .028), .89),
+         (.125, front(cloth, .125, .76, .014), .76), .011, mantle, 4, 1)
     for x in [-.31, .31]:
         side = 1 if x > 0 else -1
         ico('sleeve_shoulder', (x * .8, 0, 1.3), (.09 * sw, .085, .08), robe, 1)
@@ -214,25 +262,31 @@ def person(spec, seed, source_roles=None):
         # nape. Begun wider than the crown, it stood up round the head like a pail's rim.
         drape('head_scarf_tail', [(1.74, .15 * hx, .16 * hy), (1.6, .195, .185), (1.44, .15, .14)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
-    # Mantle over the left shoulder, hugging the chest and back down to the hip.
-    faceted(ico('shoulder_wrap', (-.17, .0, 1.31), (.14 * sw, .19 * g, .1), mantle, 1))
-    drape('draped_wrap', [(1.36, .2 * sw, .14), (1.2, .27 * g * sw, .19 * g),
-                          (.98, .27 * g, .19 * g), (.76, .3 * g, .24 * g)],
-          (math.pi + .15, math.pi + 1.05), mantle, 4, .022, False)
-    drape('draped_wrap_back', [(1.36, .2 * sw, .14), (1.2, .27 * g * sw, .19 * g),
-                               (.98, .27 * g, .19 * g), (.8, .29 * g, .23 * g)],
-          (math.pi * .55, math.pi - .1), mantle, 4, .022, False)
+    # Mantle over the left shoulder, lying on the chest and back down to the hip. Behind, it
+    # stops short of the middle, so that it reaches no further back than the robe does.
+    # Under a veil it lies closer, or a sliver of it came out through the back.
+    faceted(ico('shoulder_wrap', (-.17, -.03 if cover == 'mantle' else 0, 1.31),
+                (.14 * sw, (.15 if cover == 'mantle' else .19) * g, .1), mantle, 1))
+    for name, low, arc in (('draped_wrap', .76, (math.pi + .15, math.pi + 1.05)),
+                           ('draped_wrap_back', .8, (math.pi * .64, math.pi - .1))):
+        drape(name, [(1.36, .2 * sw, .14), (1.205, .27 * g * sw, .19 * g)] +
+              [(z, *girdle(cloth, z, .012)) for z in (1.135, low)], arc, mantle, 3, .012, False)
     extras = spec.get('extras', [])
     if 'sash' in extras:
-        beam('sash', (-.22 * sw, -.16 * g, 1.3), (.2 * g, -.2 * g, .93), .025, mantle, 6, 1)
+        band('sash', cloth, [(-.19 * sw, 1.3), (-.09 * sw, 1.205), (-.02 * g, 1.135), (.19 * g, .945)],
+             .025, mantle, 4, .008)
     if 'mantle' in extras:
         box('mantle_back', (0, .17 * g, 1.08), (.46 * g, .05, .56), mantle, .03)
     if 'apron' in extras:
-        box('apron', (0, -.205 * g, .72), (.24, .025, .3), 'cloth', .01)
+        drape('apron', [(z, *girdle(cloth, z, .008)) for z in (.89, .72, .5)],
+              (math.pi * 1.5 - .62, math.pi * 1.5 + .62), spec.get('apron', 'cloth'), 4, .012, False)
     if 'satchel' in extras:
         box('satchel', (.24, .16, .86), (.29, .19, .32), 'lightwood', .04)
         box('satchel_flap', (.24, .269, .92), (.29, .018, .15), 'wood', .015)
-        beam('satchel_strap', (-.18, -.185, 1.35), (.22, -.185, .90), .014, 'wood', 4, 1)
+        # Down across the chest and round the hip to the bag.
+        hip = band('satchel_strap', cloth, [(-.17 * sw, 1.32), (-.07 * sw, 1.205), (0, 1.135), (.2 * g, .95)],
+                   .014, 'wood', 4, .008)
+        beam('satchel_strap', hip, (.29 * g, .07, .93), .014, 'wood', 4, 1)
     return rng
 
 

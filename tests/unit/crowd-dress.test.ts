@@ -59,6 +59,20 @@ describe('The dresses of the people in a crowd', () => {
     expect(bearer.vertices.filter((v, i) => v.y > 1.45 && bearer.parts[i]).length).toBe(0);
   });
 
+  it('leave no part of a garment in its old dye', () => {
+    // A few vertices of the villager's robe were passed over, and showed as brown stains on
+    // everyone who wears another colour.
+    for (const { asset, vertices, wardrobe, parts } of models)
+      for (const [part, { from }] of Object.entries(wardrobe.parts)) {
+        const near = (c: readonly number[], k: 1 | 2) =>
+          Math.abs(c[k]! / c[0]! / (from[k] / from[0]) - 1) < 0.04;
+        const missed = vertices.filter(
+          (v, i) => !parts[i] && v.color[0] > 0.1 && near(v.color, 1) && near(v.color, 2),
+        );
+        expect(missed.length, `${asset} ${part}`).toBe(0);
+      }
+  });
+
   it('recolour only those parts, keeping each vertex’s shading', () => {
     for (const { asset, vertices, wardrobe, parts } of models) {
       const display = new Float32Array(

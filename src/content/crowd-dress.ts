@@ -27,8 +27,9 @@ const BROWN_HAIR: Rgb = [0.12, 0.09, 0.06];
 
 /**
  * A part found by its hue. Shading scales a colour, so its green and blue to red stay within a
- * little of the dye's own: the umber robe apart from the deep skin (green 0.57) and the
- * olive-wood belt and sandals (green 0.62 and more, blue 0.33), the flax from the eyes.
+ * little of the dye's own: the umber robe apart from the deep skin (green 0.57) and, by its
+ * blue alone, the olive-wood belt and sandals (blue 0.34 at most), the flax from the eyes. Told
+ * from the wood by its green, a robe kept brown smudges where the shade had moved it a hair.
  */
 interface Match {
   from: Rgb;
@@ -64,7 +65,7 @@ export const WARDROBES: Partial<Record<AssetId, Wardrobe>> = {
   villager: {
     rebuilt: true,
     parts: {
-      robe: match(UMBER, [0.585, 0.618], [0.34, 0.42]),
+      robe: match(UMBER, [0.585, 0.64], [0.343, 0.42]),
       mantle: FLAX_CLOTH,
       hair: match(GREY_HAIR, [0.93, 0.99], [0.83, 0.9]),
     },

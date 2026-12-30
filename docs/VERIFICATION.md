@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## People’s clothes lie on their robes · 2026-12-30
+
+**Before:** Belts, sashes, mantles and aprons were laid out for a flatter body and ran inside the robe. A belt showed as two stubs, a sash went in at the chest and came out below like a blade, a corner of the mantle poked through as a white fleck, and an apron could not be seen at all. Neighbors in dyed robes had brown smudges where a few points of cloth had kept their first color.
+
+**After:** The belt goes right round. The sash, the satchel’s strap, the mantle and the apron follow the robe’s surface, and the robe slopes in under the shoulders. Every point of a dyed robe takes the dye. The portraits are drawn again from the same models.
+
+**Seen:** Eliab, Joel, Leah and other neighbors from four sides, standing, walking and seated, in Chromium on the development server, and all the portraits.
+
+**Test:** `worn-clothes.test.ts` finds each person’s belt on all eight sides and the traveler’s strap outside the robe. `crowd-dress.test.ts` finds no cloth left in its old color. Both fail without the change.
+
 ## No animal has its nose in a wall · 2026-12-30
 
 **Before:** A wandering animal’s way was found for its middle alone, and a dog’s nose is more than half a meter ahead of that. The market dog stopped facing a house with its muzzle through the wall, and stood by Miriam with it inside her robe. Hens, sheep and goats did the same with walls, trees and people.

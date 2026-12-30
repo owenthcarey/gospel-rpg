@@ -3,7 +3,7 @@ import type { Model } from '../assets';
 
 export type FootSide = 'left' | 'right';
 /** The articulated villager's whole skin, as `tools/blender/villager_stance.py` pins it. */
-export const ARTICULATED_SKIN_VERTICES = 3172;
+export const ARTICULATED_SKIN_VERTICES = 3128;
 const suffix = (name: string) => name.split(':').at(-1);
 export function footSide(name: string | undefined): FootSide | undefined {
   if (name === 'leg_left' || name === 'foot_left') return 'left';

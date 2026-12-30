@@ -19,7 +19,7 @@ TOLERANCE = 3e-6
 MOVING_CLIPS = {"Walk", "Carry", "MatCarry"}
 FOOT_PARTS = {"sandals", "sandals_foot", "sandals_strap"}
 # The articulated villager's whole vertex domain: a fingerprint of the source mesh.
-VILLAGER_VERTICES = 3172
+VILLAGER_VERTICES = 3128
 WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 FORMATS = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 MOVING = MOVING_CLIPS
