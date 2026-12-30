@@ -259,6 +259,7 @@ describe('command camera timing', () => {
         expected.push(control.framed());
       }
       control.world.setWorkFocus();
+      control.world.zoom(0);
       expect(control.framed()).toEqual(ordinary);
 
       const actual = workHandoffStudio(),
@@ -269,6 +270,8 @@ describe('command camera timing', () => {
         actual.returning();
         if (delay) actual.render(delay);
         expect(actual.fixture.cameraReturn).toBeDefined();
+        // Home has gone on following the traveler meanwhile, as the ordinary view would.
+        const home = { ...ordinary, target: actual.fixture.cameraReturn.to.target.asArray() };
         actual.world.setWorkFocus(actual.target);
         for (const [i, dt] of [0, 100, 600, 100].entries()) {
           actual.render(dt);
@@ -276,7 +279,8 @@ describe('command camera timing', () => {
           expect(actual.fixture.cameraReturn).toBeUndefined();
         }
         actual.world.setWorkFocus();
-        expect(actual.framed()).toEqual(ordinary);
+        actual.world.zoom(0);
+        expect(actual.framed()).toEqual(home);
         expect(actual.fixture.state).toEqual(saved);
         expect(actual.fixture.position).toEqual(nav);
         expect(actual.fixture.player.position.equals(player)).toBe(true);
@@ -286,6 +290,48 @@ describe('command camera timing', () => {
       }
     },
   );
+
+  /**
+   * The work's own view was let go in a single frame, where a talk's is glided out of. It begins
+   * from the very picture the work was seen in, which its panel had pushed to one side.
+   */
+  it('draws back from work in one movement, from the picture it was seen in', () => {
+    const { world, camera, work, target, render, framed } = workHandoffStudio(),
+      scene = camera.getScene();
+    const picture = () => {
+      camera.getViewMatrix(true);
+      scene.updateTransformMatrix(true);
+      return [new Vector3(0, 0, 0), new Vector3(3, 1, 2), new Vector3(-2, 0, 4)].map((point) =>
+        Vector3.TransformCoordinates(point, scene.getTransformMatrix()),
+      );
+    };
+    const moved = (a: Vector3[], b: Vector3[]) =>
+      Math.max(...a.map((point, i) => Math.hypot(point.x - b[i]!.x, point.y - b[i]!.y)));
+    try {
+      const home = framed();
+      world.setWorkFocus(target);
+      render(0);
+      // Cut to whole: the aim did not follow the rest across.
+      expect(camera.target.asArray()).toEqual(work.focusPoint!.asArray());
+      render(300);
+      const seen = picture();
+      expect(camera.targetScreenOffset.x).not.toBe(0);
+      world.setWorkFocus();
+      expect(moved(picture(), seen)).toBeLessThan(0.0005);
+      let last = seen;
+      for (let k = 0; k < 34; k++) {
+        render(20);
+        const now = picture();
+        expect(moved(now, last), `${k}`).toBeLessThan(0.1);
+        last = now;
+      }
+      render(20);
+      // The aim has already begun to follow the traveler again.
+      expect({ ...framed(), target: home.target }).toEqual(home);
+    } finally {
+      work.dispose();
+    }
+  });
 
   it('preserves an ordinary return on an empty Work publication and retains reduced Work ownership', () => {
     const actual = workHandoffStudio();
@@ -307,6 +353,7 @@ describe('command camera timing', () => {
       actual.render(100);
       expect(actual.framed()).toEqual(reduced);
       actual.world.setWorkFocus();
+      actual.world.zoom(0);
       expect(actual.framed()).toEqual(ordinary);
     } finally {
       actual.work.dispose();
@@ -506,6 +553,7 @@ describe('Work camera motion ownership', () => {
             expect(actual.fixture.player.position.equals(player)).toBe(true);
           }
           actual.world.setWorkFocus();
+          actual.world.zoom(0);
           expect(actual.framed()).toEqual(ordinary);
         } finally {
           actualWork?.dispose();
@@ -536,6 +584,7 @@ describe('Work camera motion ownership', () => {
       expect(actual.fixture.pendingRotation).toBe(remaining);
       actual.world.setWorkFocus();
       expect(actual.fixture.pendingRotation).toBe(0);
+      actual.world.zoom(0);
       expect(actual.framed()).toEqual(ordinary);
 
       actual.fixture.reducedMotion = true;
@@ -615,6 +664,7 @@ describe('explicit Work camera framing', () => {
               }
               expect(actual.fixture.pendingRotation).toBe(0);
               actual.world.setWorkFocus();
+              actual.world.zoom(0);
               expect(actual.framed()).toEqual(ordinary);
             } finally {
               actualWork?.dispose();
@@ -702,6 +752,7 @@ describe('Work close camera motion ownership', () => {
           control.render(0);
           if (phase === 'coasting') control.render();
           control.world.setWorkFocus();
+          control.world.zoom(0);
           const expected: ReturnType<typeof control.framed>[] = [];
           for (const dt of [0, 100, 300, 600]) {
             control.render(dt);
@@ -735,6 +786,7 @@ describe('Work close camera motion ownership', () => {
           }
           const time = actual.fixture.time;
           actual.world.setWorkFocus();
+          actual.world.zoom(0);
           expect(actual.framed()).toEqual(ordinary);
           expect(actual.fixture.time).toBe(time);
           for (const [i, dt] of [0, 100, 300, 600].entries()) {

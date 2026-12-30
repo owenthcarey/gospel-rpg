@@ -12,6 +12,7 @@ import { REST_LAYOUTS, supplyPosition } from '../game/galilee/arrangement';
 import type { GameState } from '../game/types';
 import { checkArrangement } from '../game/galilee/arrangement';
 import { groundHeight } from '../content/campaign/layouts';
+import { cameraPose, type CameraPose } from './presentation/framing';
 
 export interface WorkRect {
   left: number;
@@ -49,6 +50,8 @@ export class WorkPresentation {
   private approachMaterial: StandardMaterial;
   private openKey = '';
   private needsFrame = false;
+  /** Opened, and not yet drawn: the first look is a cut, as at a talk, aim and all. */
+  private opening = false;
   constructor(
     private scene: Scene,
     private camera: ArcRotateCamera,
@@ -103,7 +106,8 @@ export class WorkPresentation {
       this.clear();
       return;
     }
-    if (!this.bookmark)
+    if (!this.bookmark) {
+      this.opening = true;
       this.bookmark = {
         alpha: this.camera.alpha,
         beta: this.camera.beta,
@@ -112,6 +116,7 @@ export class WorkPresentation {
         min: this.camera.lowerRadiusLimit,
         max: this.camera.upperRadiusLimit,
       };
+    }
     const changed = this.target?.id !== target.id;
     this.target = target;
     if (changed) {
@@ -172,7 +177,8 @@ export class WorkPresentation {
     });
   }
   setBounds(rect?: WorkRect): void {
-    this.bounds = rect;
+    // The panel goes a frame before the work does: nothing is framed afresh for that one.
+    if (rect || !this.target) this.bounds = rect;
   }
   frame(): void {
     this.needsFrame = true;
@@ -211,7 +217,7 @@ export class WorkPresentation {
       (open.width - 1) * this.camera.radius * slope * (w / h),
       (1 - open.height) * this.camera.radius * slope,
     );
-    if (reduced) this.camera.target.copyFrom(this.cameraGoal);
+    if (reduced || this.opening) this.camera.target.copyFrom(this.cameraGoal);
     else
       Vector3.LerpToRef(
         this.camera.target,
@@ -219,6 +225,21 @@ export class WorkPresentation {
         1 - Math.exp(-dt * 8),
         this.camera.target,
       );
+    this.opening = false;
+  }
+  /** The view as it is drawn, with its aim moved over rather than the picture moved aside. */
+  get view(): CameraPose {
+    const pose = cameraPose(this.camera),
+      { alpha, beta } = pose,
+      aside = this.camera.targetScreenOffset;
+    const right = new Vector3(-Math.sin(alpha), 0, Math.cos(alpha)),
+      up = new Vector3(
+        -Math.cos(alpha) * Math.cos(beta),
+        Math.sin(beta),
+        -Math.sin(alpha) * Math.cos(beta),
+      );
+    pose.target.subtractInPlace(right.scale(aside.x)).subtractInPlace(up.scale(aside.y));
+    return pose;
   }
   clear(): void {
     if (this.bookmark) {

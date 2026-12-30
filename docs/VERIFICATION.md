@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Drawing back from work · 2026-12-30
+
+**Before:** Closing a work bench snapped the view back in one frame, where a talk’s is glided out of. Opening one cut the angle and distance but slid the aim across after them, and shifted by about 20 pixels a frame later, when its panel was first measured. Every glide home, a talk’s too, was also tugged off its path by the pull that follows the traveler.
+
+**After:** Work opens in one cut, already beside its panel, and draws back in one movement from the very picture it was seen in. On the way home, it is home that follows the traveler.
+
+**Seen:** The spring’s entry channel opened and closed at 1440 × 900 in Chromium on the development server, in pictures and by the place of one point on the screen in every frame.
+
+**Test:** `camera-keyboard.test.ts` compares the picture before and after the bench is let go and follows it home.
+
 ## Drawing back from a talk · 2026-12-30
 
 **Before:** As a talk closed, the view leapt back ten meters in one frame, hung there for a third of a second, and only then went home: the ordinary view’s nearest distance was put back before the glide that begins inside it. Speaking to someone else on the way home also made that halfway view the one gone back to.

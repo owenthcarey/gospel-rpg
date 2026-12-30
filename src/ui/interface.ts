@@ -4089,6 +4089,8 @@ export class Interface {
     // Mount an empty live region before updating its text, so feedback is announced
     // even when an action also replaces the list of available controls.
     this.show('work', workSurface(state, target, '', preview), !wasWork);
+    // Known before the work is first drawn, or its frame would shift as soon as it was.
+    if (!wasWork) this.measureWork();
     const surface = this.overlay.firstElementChild;
     if (wasWork) {
       this.overlay.querySelectorAll<HTMLDetailsElement>('details').forEach((node) => {

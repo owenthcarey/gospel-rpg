@@ -2150,6 +2150,21 @@ export class World {
     }
     this.finishCameraReturn();
   }
+  /** From a close look, already let go, back to the ordinary view that was kept meanwhile. */
+  private glideHome(from: CameraPose): void {
+    // Reading owns its viewport fit; restore the ordinary layout at its current size.
+    this.fitCamera();
+    const { camera } = this;
+    const limits = {
+      min: camera.lowerRadiusLimit,
+      max: camera.upperRadiusLimit,
+      betaMin: camera.lowerBetaLimit,
+      betaMax: camera.upperBetaLimit,
+    };
+    this.cameraReturn = { from, to: cameraPose(camera), t: 0, limits };
+    this.reachBack();
+    applyCameraPose(camera, from);
+  }
   /**
    * A talk is seen from nearer than the ordinary view may come. Held to that at once, the view
    * leapt back ten meters as the talk closed, and hung there before it set off.
@@ -2339,8 +2354,10 @@ export class World {
       if (reached) this.finishPet(reached);
       if (met) this.finishGreeting(met);
       const target = this.cameraTarget();
+      // On its way home the view keeps to its path, and it is home that follows the traveler.
+      const following = this.cameraReturn?.to.target ?? this.camera.target;
       if (this.reducedMotion) this.camera.target.copyFrom(target);
-      else Vector3.LerpToRef(this.camera.target, target, 1 - Math.exp(-dt * 3), this.camera.target);
+      else Vector3.LerpToRef(following, target, 1 - Math.exp(-dt * 3), following);
     }
   }
   private updateOcclusion(elapsed: number): void {
@@ -3002,7 +3019,10 @@ export class World {
     // Work close restores its bookmark; a step started inside Work ends at that handoff.
     if (!target && this.workView?.active) this.stopCameraMotion();
     if (target) this.stop();
+    const leaving =
+      !target && this.workView?.active && !this.reducedMotion ? this.workView.view : undefined;
     this.workView?.select(target, this.state, preview);
+    if (leaving) this.glideHome(leaving);
     this.canvas.dataset.workTarget = target?.id ?? '';
     this.canvas.dataset.workPreview = preview ? String(preview.direction) : '';
   }
@@ -3027,18 +3047,7 @@ export class World {
           this.leaving = { actor, to: actor.root.rotation.y, at: turned };
           actor.root.rotation.y = turned;
         }
-        // Reading owns its viewport fit; restore the ordinary layout at its current size.
-        this.fitCamera();
-        const { camera } = this;
-        const limits = {
-          min: camera.lowerRadiusLimit,
-          max: camera.upperRadiusLimit,
-          betaMin: camera.lowerBetaLimit,
-          betaMax: camera.upperBetaLimit,
-        };
-        this.cameraReturn = { from, to: cameraPose(camera), t: 0, limits };
-        this.reachBack();
-        applyCameraPose(camera, from);
+        this.glideHome(from);
       } else {
         this.conversationView?.clear();
         this.fitCamera();
