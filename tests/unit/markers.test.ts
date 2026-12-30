@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { modelTriangles, modelVertices } from '../helpers/glb';
+import { modelPieces, outside, type Piece } from '../helpers/pieces';
 import { roadLayouts } from '../../src/content/road/layouts';
 import { trailEvidence } from '../../src/content/road/journal';
 import { gateways } from '../../src/content/campaign/places';
@@ -17,6 +18,19 @@ const grey = (v: Vertex) => Math.max(...v.color) - Math.min(...v.color) < 0.2;
  * pale blocks like cut sugar by the terrace and a dark one standing in a round basin at the
  * spring. They are old standing stones now, with the branch scratched on them where it was.
  */
+/** A mark lies on its stone all along, a few millimeters proud, and never past its edge. */
+function expectOnStone(asset: string, mark: readonly { x: number; y: number; z: number }[]): void {
+  const heights = (piece: Piece) => piece.points.map((p) => p[1]);
+  const stone = modelPieces(asset).reduce((tallest, piece) =>
+    Math.max(...heights(piece)) > Math.max(...heights(tallest)) ? piece : tallest,
+  );
+  for (const v of mark) {
+    const off = outside([v.x, v.y, v.z], stone);
+    expect(off).toBeGreaterThan(0.001);
+    expect(off).toBeLessThan(0.0075);
+  }
+}
+
 describe('The terrace marker is a pair of old standing stones', () => {
   const model = modelVertices('terrace_marker');
 
@@ -66,8 +80,7 @@ describe('The terrace marker is a pair of old standing stones', () => {
       const [x0, x1] = span(mark, 'x');
       expect(x0).toBeGreaterThan(0.1);
       expect(x1).toBeLessThan(0.46);
-      // Lying on the face, a few millimetres out from it.
-      for (const v of mark) expect(Math.abs(v.z)).toBeGreaterThan(0.16);
+      expectOnStone('terrace_marker', mark);
       // The stem is narrow at its tail; its two arms spread from the tip at the outer end.
       const tail = mark.filter((v) => v.x < 0.2);
       const tip = mark.filter((v) => v.x > 0.3);
@@ -115,7 +128,7 @@ describe('The spring marker is a spring in a ring of stones with a dark stone be
       const centre = -0.32;
       const mark = scratch.filter((v) => Math.sign(v.z - centre) === face);
       expect(mark.length).toBeGreaterThanOrEqual(12);
-      for (const v of mark) expect(Math.abs(v.z - centre)).toBeGreaterThan(0.12);
+      expectOnStone('spring_marker', mark);
       const tail = mark.filter((v) => v.x < -0.05);
       // The arms run back from the tip at 0.18 to about 0.05.
       const tip = mark.filter((v) => v.x > 0.03);

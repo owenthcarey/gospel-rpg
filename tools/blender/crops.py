@@ -667,6 +667,10 @@ def beehive():
                  'hive_hole')
     # Mud and straw packed between the pipes holds the stack together.
     box('hive_daub', (0, .05, .47), (.96, .56, .16), 'hive_stone')
+    # A stick at each corner of the bench holds the roof up, clear of the pipes.
+    for x in (-.6, .6):
+        for y in (-.32, .35):
+            beam('hive_post', (x, y, .18), (x * .98, y, .86), .022, 'rack_pole', 5, .85)
     # A little roof of thatch against the sun, pitched from a ridge along the stack, its
     # eaves ragged, with a stone on each slope to hold it down.
     for side in (-1, 1):
@@ -760,7 +764,7 @@ def olive_mill():
     lathe('mill_basket', [(0, .19, .19), (.05, .24, .24), (.26, .28, .28), (.28, .29, .29),
                           (.28, .27, .27), (.2, .24, .24)],
           'wicker', 10, smooth=False, cap_top=False).location = basket
-    kit_common.ico('mill_heap', basket + Vector((0, 0, .27)), (.25, .25, .09), 'olive_black')
+    kit_common.ico('mill_heap', basket + Vector((0, 0, .27)), (.285, .285, .09), 'olive_black')
     for k in range(4):
         a = k * math.tau / 4 + .4
         at = basket + Vector((math.cos(a) * .13, math.sin(a) * .13, .32))
@@ -1038,7 +1042,7 @@ def olive():
     for i in range(5):
         trunk.append(trunk[-1] + Vector((rng.uniform(-.07, .09), rng.uniform(-.06, .06), .38)))
     # The leader runs on up into the top clump, so no cut end shows under it.
-    trunk[-1] = trunk[-1] + Vector((0, 0, .5))
+    trunk[-1] = trunk[-1] + Vector((0, 0, .78))
     for i in range(5):
         tube('olive_trunk', trunk[i], trunk[i + 1], .24 - i * .03, .24 - (i + 1) * .03, 7, 'olive_bark',
              twist=.35, turn=.35 * i)
@@ -1052,7 +1056,7 @@ def olive():
             v.co += Vector((rng.uniform(-.03, .03), rng.uniform(-.03, .03), 0))
     bm.to_mesh(flare.data)
     bm.free()
-    top = trunk[-1] - Vector((0, 0, .5))
+    top = trunk[-1] - Vector((0, 0, .78))
     # Each limb ends in a clump of leaves, three with a smaller one hung out beside them lower
     # down, so the crown is many clumps and not a few great stones.
     for branch in range(5):
@@ -2233,7 +2237,8 @@ def jug():
     profile = [(0, .18), (.04, .2), (.14, .222), (.26, .23), (.31, .22), (.36, .195), (.44, .13), (.5, .085),
                (.56, .078), (.6, .1), (.625, .092)]
     thrown('jug', profile, [(0, .31, 'ware'), (.31, .36, 'ware_dark'), (.36, .625, 'ware')], 10, math.pi / 10)
-    sweep('jug_handle', [(.2, 0, .38), (.29, 0, .45), (.3, 0, .52), (.24, 0, .565), (.08, 0, .56)], .03, 'ware', 5)
+    # Both its ends are in the clay: the lower one stopped short of the shoulder.
+    sweep('jug_handle', [(.15, 0, .37), (.29, 0, .45), (.3, 0, .52), (.24, 0, .565), (.06, 0, .56)], .03, 'ware', 5)
 
 
 def amphora():
@@ -2245,7 +2250,7 @@ def amphora():
     thrown('amphora', profile, [(0, .44, 'ware'), (.44, .5, 'ware_dark'), (.5, .68, 'ware'), (.68, .74, 'ware_pale'),
                                 (.74, 1.0, 'ware')], 12)
     for side in (-1, 1):
-        sweep('amphora_handle', [(side * .245, 0, .68), (side * .275, 0, .8), (side * .235, 0, .9), (side * .13, 0, .9)],
+        sweep('amphora_handle', [(side * .225, 0, .67), (side * .275, 0, .8), (side * .235, 0, .9), (side * .1, 0, .9)],
               .035, 'ware', 5)
 
 
@@ -2957,7 +2962,7 @@ def hand_mill():
     lathe('quern_bowl', [(0, .07, .07), (.02, .1, .1), (.08, .14, .14), (.085, .13, .13), (.05, .11, .11)],
           'bowl', 10,
           smooth=False, cap_top=False).location = bowl
-    kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.12, .12, .03), 'grain')
+    kit_common.ico('quern_grain', bowl + Vector((0, 0, .07)), (.135, .135, .03), 'grain')
 
 
 def loom_plane(x, z, ahead=0.0):

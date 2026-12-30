@@ -593,6 +593,8 @@ def well():
         polys += tube_polys((x, 0, 0), (x, 0, WELL_ROLLER + .16), .065, .055, 6, 'roof_beam')
         polys.append(([p + Vector((x, 0, 0)) for p in ring(.055, WELL_ROLLER + .16, 6)], 'roof_beam'))
     polys += tube_polys((-WELL_POST - .06, 0, WELL_ROLLER), (WELL_POST + .06, 0, WELL_ROLLER), .06, .06, 6, 'roof_beam')
+    # Its axle runs on through the post to the crank, which hung beside it on nothing.
+    polys += tube_polys((WELL_POST + .05, 0, WELL_ROLLER), (WELL_POST + .115, 0, WELL_ROLLER), .03, .03, 5, 'roof_beam')
     polys += tube_polys((-.2, 0, WELL_ROLLER), (.14, 0, WELL_ROLLER), .08, .08, 8, 'well_rope')
     crank = WELL_POST + .1
     polys += tube_polys((crank, 0, WELL_ROLLER), (crank, .05, WELL_ROLLER - .26), .025, .025, 4, 'roof_beam')
@@ -600,7 +602,7 @@ def well():
                         'roof_beam')
     # The rope down from the roller to a bucket hung over the shaft.
     bucket_top = 1.36
-    polys += tube_polys((-.03, -.08, WELL_ROLLER), (0, 0, bucket_top + .12), .014, .014, 4, 'well_rope')
+    polys += tube_polys((-.03, -.07, WELL_ROLLER), (0, 0, bucket_top + .12), .014, .014, 4, 'well_rope')
     polys += tube_polys((-.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
     polys += tube_polys((.13, 0, bucket_top), (0, 0, bucket_top + .12), .012, .012, 4, 'well_rope')
     polys += tube_polys((0, 0, bucket_top - .26), (0, 0, bucket_top), .1, .14, 7, 'well_bucket')
@@ -658,11 +660,11 @@ def farm_shelter():
     for k in range(10):
         x = -2.45 + k * .545 + rng.uniform(-.06, .06)
         flip = 1 if k % 2 else -1
-        start = Vector((x + rng.uniform(-.1, .1), flip * (SHELTER_Y + .3), SHELTER_ROOF + .07))
-        end = Vector((x + rng.uniform(-.15, .15), -flip * (SHELTER_Y + .25), SHELTER_ROOF + .07))
+        start = Vector((x + rng.uniform(-.1, .1), flip * (SHELTER_Y + .3), SHELTER_ROOF + .05))
+        end = Vector((x + rng.uniform(-.15, .15), -flip * (SHELTER_Y + .25), SHELTER_ROOF + .05))
         key = rng.choice(shades)
         segments = 7
-        rib = [start.lerp(end, s / segments) + up * (.06 * math.sin(math.pi * s / segments) + rng.uniform(0, .015))
+        rib = [start.lerp(end, s / segments) + up * (.035 * math.sin(math.pi * s / segments) + rng.uniform(0, .015))
                for s in range(segments + 1)]
         for s in range(1, segments + 1):
             t = s / segments
@@ -672,8 +674,10 @@ def farm_shelter():
             length = .3 * math.sin(math.pi * (.12 + .8 * t))
             # Cut fronds lie flat, their leaflets swept close along the rib toward the tip.
             for hand in (1, -1):
-                tip = b + side * hand * length * .7 + along * length * 1.1 - up * .02
-                polys.append((up_face([a.lerp(b, .15), b, tip]), key))
+                # Their tips rest on the brushwood: the whole frond used to hover above it.
+                tip = b + side * hand * length * .7 + along * length * 1.1
+                tip.z = SHELTER_ROOF + .042
+                polys.append((up_face([a, b, tip]), key))
     # A low wall of field stones at the back, against the wind.
     half, thick, height = SHELTER_X + .1, .16, 1.15
     y0 = -SHELTER_Y
@@ -1033,7 +1037,7 @@ def roof_edge():
     # Brushwood across the beams, the outermost sticks showing past the mud.
     for i, y in enumerate((-.5, -.43, -.35, -.28)):
         for x0, x1 in ((-ROOM_HALF, -.05 + rng.uniform(-.2, .2)), (.02, ROOM_HALF)):
-            z = bed + .02 + rng.uniform(0, .012)
+            z = bed + .004 + rng.uniform(0, .008)
             kit_common.beam('edge_brush', (x0, y + rng.uniform(-.03, .03), z), (x1, y + rng.uniform(-.03, .03), z),
                             .024, 'roof_brush', 4, .8)
     # The mud over it: an uneven top, its edge toward the room broken.

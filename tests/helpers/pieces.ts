@@ -94,7 +94,7 @@ function crossings(p: Point, d: Point, piece: Piece): number {
 }
 
 /** How far `p` is outside a solid piece: 0 where it is inside. */
-function outside(p: Point, piece: Piece): number {
+export function outside(p: Point, piece: Piece): number {
   if (crossings(p, [0.123, 0.881, 0.457], piece) % 2) return 0;
   return Math.min(...piece.triangles.map((t) => toTriangle(p, t)));
 }
@@ -132,4 +132,33 @@ export function gapAround(piece: Piece, pieces: readonly Piece[]): number {
     if (gap === 0) break;
   }
   return gap;
+}
+
+const span = (piece: Piece, k: 0 | 1 | 2) => {
+  const at = piece.points.map((p) => p[k]);
+  return [Math.min(...at), Math.max(...at)] as const;
+};
+
+/**
+ * The parts of a model that nothing holds up: pieces that touch one another, within `slack`
+ * meters, are one part, and a part is held if it reaches the ground or is the largest there is.
+ * A crank whose arm and grip meet is as loose as either would be alone.
+ */
+export function unheldParts(pieces: readonly Piece[], slack = 0.003, ground = 0.03): Piece[][] {
+  const boxes = pieces.map((p) => ([0, 1, 2] as const).map((k) => span(p, k)));
+  const part = pieces.map((_, i) => i);
+  const root = (i: number): number => (part[i] === i ? i : (part[i] = root(part[i]!)));
+  for (let i = 0; i < pieces.length; i++)
+    for (let j = i + 1; j < pieces.length; j++) {
+      if (root(i) === root(j)) continue;
+      const apart = boxes[i]!.some(
+        ([low, high], k) => low > boxes[j]![k]![1] + slack || high < boxes[j]![k]![0] - slack,
+      );
+      if (!apart && gapAround(pieces[i]!, [pieces[i]!, pieces[j]!]) <= slack)
+        part[root(i)] = root(j);
+    }
+  const parts = new Map<number, Piece[]>();
+  pieces.forEach((piece, i) => parts.set(root(i), [...(parts.get(root(i)) ?? []), piece]));
+  const all = [...parts.values()].sort((a, b) => b.length - a.length);
+  return all.slice(1).filter((p) => Math.min(...p.map((piece) => span(piece, 1)[0])) > ground);
 }

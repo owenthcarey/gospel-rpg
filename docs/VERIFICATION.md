@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Everything on a model is held up by it · 2026-12-30
+
+**Before:** The roof over the farm’s beehives hung nine centimeters above them on nothing. The branches carved on the road’s two marker stones were flat signs, which stood out past the stones’ edges by up to six centimeters. The well’s crank was not joined to its roller, the handle of the jug stopped short of its shoulder, the top of the olive’s crown sat clear of its trunk, the olives floated in their basket by the mill, and the fronds hovered over the farm’s shelter.
+
+**After:** Four posts hold up the hives’ roof. Each carved branch is cut where its stone turns and lies on every face it crosses. The crank turns on the roller’s axle, both ends of every handle are in the clay, and the rest sit on what carries them. The marker studies and the jug’s two icons are drawn again.
+
+**Seen:** Each of these models enlarged, before and after, and in the game the farm’s shelter and the well in Capernaum’s lanes, in Chromium on the development server.
+
+**Test:** `held-parts.test.ts` joins the pieces of a model that touch and finds no group that hangs clear of the ground and the rest. Seven of its ten cases fail on the earlier models. `markers.test.ts` now asks that every point of a mark lies on its stone, and both cases fail on the earlier stones.
+
 ## Masonry is closed where its parts meet · 2026-12-30
 
 **Before:** From beside the outside stair its treads were thin sheets over a dark slit. The ledge under the battlements of Nain’s gate was hollow from below, and its arch stones stood two centimeters clear of the vault. Patches of plaster that met at a corner stood out by different amounts, so fine bright lines showed along the seams of the houses.
