@@ -254,29 +254,24 @@ interface Line {
 /**
  * Words set loose beside a block with words of its own, as a place's "Visited" is under its name
  * and "Return to your journey" before its key, have no box to move but the one that holds both.
- * It is moved for them, and each block in it is moved that much less.
+ * It is moved for them before anything in it is set, which mostly leaves nothing in it to set.
  */
-function carry(
-  block: HTMLElement,
-  texts: Text[],
-  lines: Line[],
-  shifts: { block: HTMLElement; shift: number }[],
-): void {
-  if (!texts.length || movable(block)) return;
-  const starts = lineStarts(texts);
-  const by = -offGrid(starts[0] ?? 0);
-  if (Math.abs(by) < ON_GRID || !starts.every((start) => onGrid(start + by))) return;
-  const within = lines.filter((line) => line.block !== block && block.contains(line.block));
-  // One held in another would be moved for both, and one placed by a farther box would lose it.
-  if (within.some((line) => !movable(line.block))) return;
-  if (getComputedStyle(block).position === 'static')
-    if ([...block.querySelectorAll('*')].some((node) => placed(node))) return;
-  shifts.push({ block, shift: by });
-  for (const { block: held } of within) {
-    const own = shifts.find((moved) => moved.block === held);
-    if (own) own.shift -= by;
-    else shifts.push({ block: held, shift: -by });
+function moveHolders(lines: Line[]): void {
+  const moves: { block: HTMLElement; shift: number }[] = [];
+  for (const { block, texts } of lines) {
+    if (movable(block)) continue;
+    const carried = moves
+      .filter((moved) => moved.block.contains(block))
+      .reduce((sum, { shift }) => sum + shift, 0);
+    const starts = lineStarts(texts).map((start) => start + carried);
+    const shift = -offGrid(starts[0] ?? 0);
+    if (Math.abs(shift) < ON_GRID || !starts.every((start) => onGrid(start + shift))) continue;
+    // Moved, a box becomes the one that anything in it is placed by.
+    if (getComputedStyle(block).position === 'static')
+      if ([...block.querySelectorAll('*')].some((node) => placed(node))) continue;
+    moves.push({ block, shift });
   }
+  moveWhole(moves);
 }
 
 function candidates(surfaces: Iterable<Element>): Line[] {
@@ -312,6 +307,7 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
   framed.clear();
   const lines = candidates(shown);
   standFrames(lines);
+  moveHolders(lines);
   // How far an indent moves a line depends on how the line is set: a centered line moves half of
   // it, one in a centered flex box less again, as its box grows too. So each off-grid line is
   // measured after a first guess and its indent solved from how far that moved it, a few times
@@ -373,7 +369,6 @@ export function snapPixelLines(surfaces: Iterable<Element>): void {
       : [{ block: line.block, shift: -offGrid(start) }];
   });
   for (const { block, shift } of paragraphs) if (shift) shifts.push({ block, shift });
-  for (const { block, texts } of lines) carry(block, texts, lines, shifts);
   // A drop-down draws its choice itself, out of a range's reach, a whole number of pixels within
   // its frame. So its frame is brought onto the grid, and the choice with it.
   for (const surface of shown)

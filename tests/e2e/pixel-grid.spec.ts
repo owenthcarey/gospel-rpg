@@ -440,3 +440,31 @@ test('a place’s status and the way back are drawn on whole pixels', async ({ p
   await expect.poll(() => offGrid(back)).toBeLessThan(0.1);
   await expect.poll(() => offGrid(back.locator('kbd'))).toBeLessThan(0.1);
 });
+
+/** Half an odd width set the second column half a pixel in, and no one move suited its lines. */
+test('places in two columns on a narrow phone are drawn on whole pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 391, height: 845 });
+  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="map"]').click();
+  const places = page.locator('.map-destinations button');
+  await expect(places.filter({ hasText: 'Resting shelter' })).toBeVisible();
+  // Every line of every place, by what its first words are.
+  const off = () =>
+    places.evaluateAll((buttons) =>
+      buttons.flatMap((button) => {
+        const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+        const found: string[] = [];
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          for (const { left, width } of range.getClientRects())
+            if (width > 0 && Math.abs(left - Math.round(left)) >= 0.1)
+              found.push(`${text.textContent!.trim()} at ${left}`);
+        }
+        return found;
+      }),
+    );
+  await expect.poll(off).toEqual([]);
+});

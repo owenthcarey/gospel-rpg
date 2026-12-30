@@ -424,11 +424,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** A line of the pixel face that starts between two pixels is smeared across both. Three kinds were never brought onto the grid. Names over people and places, and words said overhead, stood at whatever fraction the world gave them. A place’s “Visited” on the journey map, and “Return to your journey” before its key, had no box of their own to be moved by. In Firefox a line that was moved by a translation was still drawn at its old fraction, so each volume’s value and the small print beneath them were blurred.
 
-**After:** Names and remarks stand on whole pixels of the screen, as the classic game drew them. Loose words are moved with the box that holds them, and what else it holds is moved back by as much. A block is laid out where it should be drawn, not translated there.
+**After:** Names and remarks stand on whole pixels of the screen, as the classic game drew them. Loose words are moved with the box that holds them, before anything in it is set. A block is laid out where it should be drawn, not translated there.
 
-**Seen:** At 1366×768, 1111×700, 820×1180, 390×844 and 853×480 in Chromium, every line in sight in the HUD, the menus and two talks started within a tenth of a pixel. Names started on whole pixels in Chromium, Firefox and WebKit at 1280×720 and 390×844. Before, “70%” in Firefox was drawn half a pixel across; after, it was sharp.
+**Seen:** At 1366×768, 1111×700, 820×1180, 390×844 and 853×480 in Chromium, every line in sight in the HUD, the menus and two talks started within a tenth of a pixel. The same held at 1365×767, 821×1180, 391×845 and 320×568, once the map’s second column of places, half a pixel in on a phone of odd width, was moved as well. Names started on whole pixels in Chromium, Firefox and WebKit at 1280×720 and 390×844. Before, “70%” in Firefox was drawn half a pixel across; after, it was sharp.
 
-**Test:** `tests/e2e/pixel-grid.spec.ts` measures the names, the statuses and the way back; `tests/compat/pixel-lines.spec.ts` reads the drawn letters in Firefox and WebKit. Each failed on the old code, the last in Firefox alone.
+**Test:** `tests/e2e/pixel-grid.spec.ts` measures the names, the statuses, the way back and the map’s places; `tests/compat/pixel-lines.spec.ts` reads the drawn letters in Firefox and WebKit. Each failed on the old code, the last in Firefox alone.
 
 ## Volumes fill as far as their knob in every browser · 2026-12-29
 
