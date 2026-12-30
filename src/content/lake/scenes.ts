@@ -50,7 +50,7 @@ export const stormBeats: readonly StormBeat[] = [
     narration:
       'The view draws closer to the cushion at the stern. Amid the wind and water, the disciples turn toward the sleeping figure and wake him.',
     description:
-      'Jesus reclines on a cushion at the stern. One disciple kneels nearby and another remains seated. The water remains rough around the boat.',
+      'Jesus reclines on a cushion at the stern. One disciple kneels at his feet and two others remain seated. The water remains rough around the boat.',
     observation:
       'Take time with the contrast between the sleeping figure and the surrounding storm.',
     continueLabel: 'Read the command',

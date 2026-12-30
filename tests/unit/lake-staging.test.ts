@@ -1,4 +1,4 @@
-import { nearestDistance } from '../helpers/posed-geometry';
+import { nearestDistance, posedVertices } from '../helpers/posed-geometry';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
@@ -226,6 +226,54 @@ describe('actual imported lake geometry', () => {
     expect(flash.sky).toBeGreaterThan(dark.sky * 1.1);
     expect(flash.sea).toBeGreaterThan(dark.sea * 1.25);
     expect(at(24).sea).toBeCloseTo(dark.sea, 5);
+    region.dispose();
+  });
+  /**
+   * "Several disciples aboard" were two, and at the waking John knelt on the floorboards with a
+   * thwart through his body.
+   */
+  it('seats three disciples in the boat, apart from one another and from the shipped oars', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    const boat = region.scene.getTransformNodeByName('gospel-storm-boat')!;
+    const actor = (id: string) => region.scene.getTransformNodeByName('storm-' + id)!;
+    const thwart = bounds(points(region.scene.getMeshByName('storm-middle-seat')!));
+    const hull = bounds(
+      boat
+        .getChildMeshes()
+        .filter((mesh) => mesh.metadata?.assetId === 'boat')
+        .flatMap((mesh) => points(mesh)),
+    );
+    for (const next of STORM_SCENES) {
+      const id = state.lake.chapter.checkpoint ?? 'evening';
+      const [simon, james, john] = ['simon', 'james', 'john'].map((who) =>
+        bounds(vertices(actor(who), 'body')),
+      );
+      // Side by side in the bow, neither in the other, with John a pace behind them.
+      expect(simon!.min[0]! - james!.max[0]!, id).toBeGreaterThan(0.05);
+      expect(john!.min[2]! - Math.max(simon!.max[2]!, james!.max[2]!), id).toBeGreaterThan(0.5);
+      for (const side of [-1, 1]) {
+        const oar = points(region.scene.getTransformNodeByName('storm-oar-' + side)!);
+        // Under the rail, and clear of everyone.
+        expect(Math.min(...oar.map((p) => Math.abs(p.x))), id).toBeGreaterThan(0.6);
+        for (const who of ['simon', 'james', 'john', 'jesus'])
+          expect(
+            nearestDistance(oar, posedVertices(actor(who))),
+            `${id}: ${who} and an oar`,
+          ).toBeGreaterThan(0.04);
+      }
+      for (const who of ['simon', 'james', 'john']) {
+        const all = bounds(posedVertices(actor(who)));
+        expect(all.min[0]!, `${id}: ${who}`).toBeGreaterThan(hull.min[0]!);
+        expect(all.max[0]!, `${id}: ${who}`).toBeLessThan(hull.max[0]!);
+      }
+      // Bending over him, John is on the boards and not through them.
+      if (id === 'waking') expect(john!.min[1]!).toBeGreaterThan(thwart.max[1]!);
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+    }
     region.dispose();
   });
   /** The scene has him stand "with one arm extended"; both hung at his sides as he spoke. */

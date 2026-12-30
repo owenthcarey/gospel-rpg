@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Three disciples in the boat, and one bending over him · 2026-12-30
+
+**Before:** The storm account’s description has “several disciples aboard,” and two sat in the long boat. The oars, said to rest beside the gunwales, lay well inboard. At the waking John knelt on the floorboards with a thwart through his body.
+
+**After:** James sits beside Simon in the bow and John behind them; the oars lie close under the rails, clear of everyone; and at the waking John kneels on the boards at Jesus’ feet, bending over him. The description of that moment now counts the others too.
+
+**Seen:** All seven scenes at a desktop size in Chromium on the development server, and the waking close up.
+
+**Test:** `lake-staging.test.ts` measures the three apart from one another, inside the hull and clear of both oars through every scene, and John above the thwart at the waking. It fails on the earlier staging, which had no James.
+
 ## The filled boats begin to sink · 2026-12-30
 
 **Before:** Luke 5:7 says both boats were filled “so that they began to sink,” and the scene’s own note says they sit lower in the water. They sat four centimeters lower, which could not be seen, because any deeper would have put the lake through their floors.

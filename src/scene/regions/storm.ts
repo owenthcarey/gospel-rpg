@@ -32,6 +32,7 @@ export const STORM_ASSETS: readonly AssetId[] = [
   'jesus',
   'simon',
   'john',
+  'james',
   'rock',
   'cove_headland',
   ...DEPARTURE_ASSETS,
@@ -142,11 +143,11 @@ export class StormRegion implements RegionView {
     cushion.parent = this.boat.root;
     cushion.position.set(0, 0.57, 1.05);
     cushion.scaling.y = 0.4;
-    for (const [i, asset] of (['jesus', 'simon', 'john'] as const).entries()) {
+    for (const [i, asset] of (['jesus', 'simon', 'john', 'james'] as const).entries()) {
       const actor = new Actor(this.library.instantiate(asset, 'storm-' + asset));
       actor.root.parent = this.boat.root;
       actor.root.scaling.set(1 / 1.45, 1, 1 / 1.7);
-      actor.root.position.set(0, ON_THWART, i === 0 ? 1.1 : i === 1 ? -0.8 : 0.25);
+      actor.root.position.set(0, ON_THWART, i === 0 ? 1.1 : i === 2 ? 0.25 : -0.8);
       this.actors.push(actor);
     }
     // No one rows while the teacher sleeps and the wind rises: the oars lie shipped along
@@ -155,7 +156,7 @@ export class StormRegion implements RegionView {
       const oar = this.library.instantiate('oar', 'storm-oar-' + side).root;
       oar.parent = this.boat.root;
       oar.scaling.set(1 / 1.45, 1, 1 / 1.7);
-      oar.position.set(side * 0.36, 0.62, -0.35);
+      oar.position.set(side * 0.54, 0.62, -0.35);
       oar.rotation.set(0, side * 0.04, side * 0.12);
       this.oars.push(oar);
     }
@@ -248,9 +249,10 @@ export class StormRegion implements RegionView {
             ? 'Kneel'
             : 'Sit';
       a.root.position.set(
-        0,
-        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : clip === 'Sit' ? ON_THWART : 0.1,
-        i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 1 ? -1.05 : -0.2,
+        // Simon and James share the thwart in the bow.
+        i === 1 ? 0.26 : i === 3 ? -0.26 : 0,
+        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : clip === 'Sit' ? ON_THWART : THWART,
+        i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 2 ? -0.2 : -1.05,
       );
       // From the waking on, the scene text has the disciples turn to the stern and Jesus,
       // once risen, face them: everyone looks inward along the boat rather than out to sea.
