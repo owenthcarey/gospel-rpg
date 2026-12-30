@@ -290,6 +290,30 @@ test('a landmark reached by boat carries its name over itself', async ({ page, i
   await expect(page.locator('.world-action-hint')).toContainText('Study Reed bank');
 });
 
+test('a landing is named over its own pier, which answers for it from the boat', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A finger has no hover to read the corner from');
+  const save = readFileSync('tests/fixtures/saves/v9-crossing-evidence.json', 'utf8');
+  const { state } = parseSave(JSON.parse(save));
+  const position = { x: 14, z: -11 };
+  state.lake.boat.position = { ...position };
+  await ready(page, { ...state, position });
+  await dismiss(page);
+  await settled(page);
+  const name = page.locator('.world-label', { hasText: /^Reed landing$/ });
+  await expect(name).toBeVisible();
+  // The view settles after the boat; the planks are met straight under the name.
+  await expect(async () => {
+    const box = (await name.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height + 22);
+    await expect(page.locator('.world-action-hint')).toContainText('Reed landing', {
+      timeout: 1500,
+    });
+  }).toPass({ timeout: 20_000 });
+});
+
 /**
  * What lies on a shelf is reached from a stride or two into the room, and its name hung over that
  * spot: "Ruth’s mending cloth" stood over the bread, and pointing under it found a bare flagstone.

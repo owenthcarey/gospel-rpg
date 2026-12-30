@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The landings are named over their piers · 2026-12-30
+
+**Before:** From the boat, a landing’s name and the story’s arrow hung over the open water where the boat stops, a few meters short of the pier, and the pier itself answered as bare scenery.
+
+**After:** Each of the three piers on the lake carries its landing’s name and arrow, and pointing at the planks offers to visit it.
+
+**Seen:** In Chromium at 1280×720 the Capernaum landing, the reed landing and the sheltered cove were each named over their pier from a boat close by, and pointing under the last two names offered “Visit”.
+
+**Test:** `labels.spec.ts` points straight under the reed landing’s name from the boat.
+
 ## No house stands on Capernaum’s roads · 2026-12-30
 
 **Before:** The big house to the north and the house to the south each stood on half of the shore village’s main road, and the west house on part of the lane before it. The way up into the lanes was marked in the grass behind a cypress, 2.5 meters off the road it follows.
