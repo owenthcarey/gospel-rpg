@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { modelVertices, type ModelVertex } from '../helpers/glb';
+import { gapAround, modelPieces } from '../helpers/pieces';
 
 /** Olive wood: belts, straps, satchels and sandals, told by its hue whatever the shade on it. */
 const wood = ({ color: [r, g, b] }: ModelVertex) =>
@@ -55,5 +56,25 @@ describe('Eyes and brows lie on the face', () => {
         across = Math.max(0, Math.abs(x) - 0.0605);
       expect(z, `at ${x.toFixed(3)}`).toBeLessThan(flat - across * 0.85 + 0.014);
     }
+  });
+});
+
+/**
+ * A short beard's moustache hung a centimeter in front of the face, and the top corner of the
+ * mantle's hanging end came out through the fold on the shoulder as a fleck of another shade.
+ */
+describe('Everything a person wears is on them', () => {
+  it.each(PEOPLE)('%s', (person) => {
+    const pieces = modelPieces(person);
+    const loose = pieces
+      .map((piece) => ({ at: piece.points[0]!, gap: gapAround(piece, pieces) }))
+      .filter(({ gap }) => gap > 0.003);
+    expect(loose).toEqual([]);
+    const ends = pieces
+      .map(({ points }) => points.map((p) => p[1]))
+      .map((heights) => ({ low: Math.min(...heights), high: Math.max(...heights) }))
+      .filter(({ low, high }) => Math.abs(low - 0.872) < 0.004 && high > 1.2);
+    expect(ends.length).toBeGreaterThan(1);
+    for (const { high } of ends) expect(high).toBeLessThan(1.35);
   });
 });

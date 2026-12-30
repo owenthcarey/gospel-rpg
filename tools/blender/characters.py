@@ -260,7 +260,10 @@ def person(spec, seed, source_roles=None):
         colour = 'hair_grey' if beard == 'grey' else hair
         size = {'full': (.16, .13, .16), 'trim': (.145, .12, .13), 'short': (.14, .11, .1), 'grey': (.155, .13, .16)}[beard]
         faceted(ico('beard', (0, -.075, 1.5), size, colour, 1))
-        box('beard_moustache', (0, -.176 * hy, 1.565), (.09, .025, .022), colour, .006)
+        # On the lip: a short beard does not reach out as far as the others, and its moustache
+        # hung in front of the face.
+        box('beard_moustache', (0, (-.158 if beard == 'short' else -.176) * hy, 1.565), (.09, .025, .022),
+            colour, .006)
     # Head coverings fall from the crown over the shoulders, open at the face.
     cover = spec.get('cover')
     if cover == 'mantle':
@@ -292,7 +295,8 @@ def person(spec, seed, source_roles=None):
                 (.14 * sw, (.15 if cover == 'mantle' else .19) * g, .1), mantle, 1))
     for name, low, arc in (('draped_wrap', .872, (math.pi + .15, math.pi + 1.05)),
                            ('draped_wrap_back', .872, (math.pi * .64, math.pi - .1))):
-        drape(name, [(1.36, .2 * sw, .14), (1.205, .27 * g * sw, .19 * g)] +
+        # The top is well inside the fold on the shoulder, or its corner showed as a fleck there.
+        drape(name, [(1.335, .19 * sw, .13), (1.205, .27 * g * sw, .19 * g)] +
               [(z, *girdle(cloth, z, .012)) for z in (1.135, low)], arc, mantle, 3, .012, False)
     extras = spec.get('extras', [])
     if 'sash' in extras:

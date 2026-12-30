@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A moustache rests on the lip · 2026-12-30
+
+**Before:** On the two men with short beards, the bearer and the man who was healed, the moustache hung a centimeter in front of the face. On everybody’s left shoulder a corner of the mantle’s hanging end came out through the fold above it as a small fleck.
+
+**After:** The moustache lies on the lip, and the hanging end starts well inside the fold. The portraits are drawn again.
+
+**Seen:** The bearer, the healed man, Simon and Miriam enlarged from four sides, before and after.
+
+**Test:** `worn-clothes.test.ts` takes each person apart and finds nothing that stands clear of them, and no hanging end that reaches the top of the fold. It fails on all fifteen earlier models.
+
 ## Leaves and fruit hang from their plants · 2026-12-30
 
 **Before:** A single leaf and the grapes hung in the air beside each vine. A third of the rib of every palm frond was missing between its leaflets, so the ends of the fronds came apart into arrowheads. A branch of the split olive stopped short of its leaves, some of the fig’s outer leaves touched nothing, and the loom’s threads ended above their weights.
