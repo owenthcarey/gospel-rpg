@@ -1920,6 +1920,30 @@ describe('Into the deep follows Luke’s order of places', () => {
         root: lake.scene.getTransformNodeByName('lake-' + id)!,
         boat: lake.scene.getTransformNodeByName('lake-boat-' + (i < 2 ? 0 : 1))!,
       }));
+      // Each oar's blade, and the net folded in the boat, as they lie in their own hull. The oars
+      // swung aft, stopped and were shipped in a single frame, sixty centimeters at a time.
+      const things = [0, 1].flatMap((boat) =>
+        (['left', 'right'] as const).map((side) => ({
+          name: `boat-${boat}-oar-${side}`,
+          node: lake.scene.getTransformNodeByName(`boat-${boat}-oar-${side}`)!,
+          reach: 1.6,
+        })),
+      );
+      things.push({
+        name: 'folded net',
+        node: lake.scene.getTransformNodeByName('lake-net-folded')!,
+        reach: 0,
+      });
+      const lie = () =>
+        things.map(({ node, reach }) =>
+          Vector3.TransformCoordinates(
+            new Vector3(0, 0, reach),
+            node
+              .computeWorldMatrix(true)
+              .multiply(Matrix.Invert((node.parent as TransformNode).computeWorldMatrix(true))),
+          ),
+        );
+      let lay = lie();
       /** Where each one's head and hips are in the boat with him. */
       const seen = () =>
         inBoat.map(({ root, boat }) => {
@@ -1943,6 +1967,14 @@ describe('Into the deep follows Luke’s order of places', () => {
         for (let k = 0; k < 140; k++) {
           now += 50;
           lake.renderFrame();
+          const lies = lie();
+          lies.forEach((point, i) =>
+            expect(
+              Vector3.Distance(point, lay[i]!),
+              `${next} at ${((k + 1) * 0.05).toFixed(2)}s: ${things[i]!.name}`,
+            ).toBeLessThan(0.5),
+          );
+          lay = lies;
           if (!last || k > 40) continue;
           const at = seen();
           at.forEach((joints, i) =>

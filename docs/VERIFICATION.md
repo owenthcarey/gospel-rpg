@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## The net drawn in · 2026-12-30
 
-**Before:** As the catch began, the ring of corks spread on the water was gone at once, and Simon’s cords ran down to bare water until the laden net came up. As Simon fell at Jesus’ knees, the laden net was gone at once too.
+**Before:** As the catch began, the ring of corks spread on the water was gone at once, and Simon’s cords ran down to bare water until the laden net came up. As Simon fell at Jesus’ knees, the laden net was gone at once too. The nets left drying on the sand vanished while still in view. The oars swung aft from a nearby hull as much as sixty centimeters in one frame, and the partners’ lines were in their hands from nowhere.
 
-**After:** The ring is drawn in as the catch rises under it, and the laden net takes its place at the surface. Emptied into the boats, the net comes in to the gunwale before it is stowed.
+**After:** The ring is drawn in as the catch rises under it, and the laden net takes its place at the surface. Emptied into the boats, the net comes in to the gunwale before it is stowed. The nets on the sand stay there. Each oar is drawn in ahead of the other hull at a rower’s pace, the strokes build and ease, and the lines are taken up and let go.
 
-**Seen:** Both changes, picture by picture, at a desktop size in Chromium on the development server.
+**Seen:** The net’s changes, picture by picture, at a desktop size in Chromium on the development server.
 
-**Test:** `presence.test.ts` follows the ring, the nets, and the cords’ ends through both. It fails on the earlier code.
+**Test:** `presence.test.ts` follows the ring, the nets, the cords’ ends, and every oar through the account, and `courses.test.ts` the oars’ swings between any two scenes. A probe of the running game listed everything in view that appeared, vanished, or jumped between two frames: fifty-seven on the lake before and a handful after, each small or out of sight, and none but deliberate cuts in the other three accounts. The tests fail on the earlier code.
 
 ## Leaning into a run · 2026-12-30
 

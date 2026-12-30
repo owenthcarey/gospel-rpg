@@ -195,3 +195,33 @@ export function oarTrail(own: Berth, other: Berth, side: number): number {
   const room = across - half(0, 0) + past * 3 - 0.15;
   return Math.acos(Math.min(Math.max((room - OAR.hand) / OAR.length, 0.18), 1));
 }
+
+/** How fast an oar swings aft or out again, in radians a second, and how finely a voyage is read. */
+const SWEEP = 1.7;
+const READINGS = 240;
+/**
+ * How far one boat's oar trails at each point of a voyage: begun early enough, and no faster than
+ * a rower draws it in, to be clear of the other hull whenever the two come close. It starts from
+ * wherever the oar was held before.
+ */
+export function oarSwings(
+  way: Voyage,
+  boat: 0 | 1,
+  side: number,
+  seconds: number,
+  from: number,
+): readonly number[] {
+  const step = (SWEEP * seconds) / READINGS;
+  const swing = Array.from({ length: READINGS + 1 }, (_, k) =>
+    oarTrail(berth(way, boat, k / READINGS), berth(way, boat ? 0 : 1, k / READINGS), side),
+  );
+  for (let k = READINGS - 1; k >= 0; k--) swing[k] = Math.max(swing[k]!, swing[k + 1]! - step);
+  for (let k = 1; k <= READINGS; k++) swing[k] = Math.max(swing[k]!, swing[k - 1]! - step);
+  return swing.map((angle, k) => Math.min(Math.max(angle, from - step * k), from + step * k));
+}
+/** The swing at a share of the way, between the two readings it falls among. */
+export function swingAt(swings: readonly number[], share: number): number {
+  const at = Math.min(Math.max(share, 0), 1) * (swings.length - 1),
+    k = Math.min(Math.floor(at), swings.length - 2);
+  return swings[k]! + (swings[k + 1]! - swings[k]!) * (at - k);
+}

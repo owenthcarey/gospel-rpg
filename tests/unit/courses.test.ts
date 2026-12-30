@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { lakeCompositions } from '../../src/content/episode/composition';
 import type { SceneId } from '../../src/game/episode/types';
-import { berth, clearance, oarTrail, voyage } from '../../src/scene/regions/courses';
+import {
+  berth,
+  clearance,
+  oarSwings,
+  oarTrail,
+  swingAt,
+  voyage,
+} from '../../src/scene/regions/courses';
 
 const scenes = Object.keys(lakeCompositions) as SceneId[];
 const pairs = scenes.flatMap((a) => scenes.filter((b) => b !== a).map((b) => [a, b] as const));
@@ -56,6 +63,31 @@ describe('The two boats on the lake keep clear of each other', () => {
             Math.sign(places(b)[i]![0] - places(a)[i]![0]),
           );
       }
+    }
+  });
+
+  /** An oar was out to the side in one frame and swung well aft in the next. */
+  it('draws each oar in before the other hull is near it, no faster than an arm can', () => {
+    for (const [a, b] of pairs) {
+      const way = voyage(places(a), places(b));
+      if (!way) continue;
+      const seconds = Math.max(4, ...way.lengths.map((l) => l / 2.9));
+      for (const boat of [0, 1] as const)
+        for (const side of [-1, 1]) {
+          const need = (k: number) =>
+            oarTrail(berth(way, boat, k), berth(way, boat ? 0 : 1, k), side);
+          const swings = oarSwings(way, boat, side, seconds, need(0));
+          let last = swingAt(swings, 0);
+          expect(last).toBeCloseTo(need(0), 6);
+          for (let t = 1 / 60; t <= seconds; t += 1 / 60) {
+            const now = swingAt(swings, t / seconds),
+              when = `${a} to ${b}, ${boat} ${side} at ${t.toFixed(2)}s`;
+            expect(Math.abs(now - last), when).toBeLessThan(0.03);
+            // Clear of the other hull, but for one it lay beside as they set out.
+            if (t > 0.9) expect(now, when).toBeGreaterThan(need(t / seconds) - 0.06);
+            last = now;
+          }
+        }
     }
   });
 
