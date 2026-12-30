@@ -14,6 +14,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { Space } from '@babylonjs/core/Maths/math.axis';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { GameState, Point, Settings } from '../../game/types';
 import type { ActorClip, AssetId } from '../../content/assets';
@@ -45,6 +46,23 @@ const REBUKE = 2;
 const LOWERS = 1.4;
 /** How far toward the stern the platform he sleeps on lies, clear of the thwart before it. */
 const ABED = 0.14;
+/** Seconds John takes to climb to his knees on the thwart to wake him, or to sit again. */
+const KNEELS = 1.2;
+/**
+ * Where Simon, John and James look, in radians off the stern they sit facing: about them at the
+ * other boats, out at the waves on either hand, to Jesus, and at the last to one another. Each
+ * head takes `GLANCE` seconds to turn.
+ */
+const LOOKS: Record<StormScene, readonly [number, number, number]> = {
+  evening: [-0.35, 0, 0.3],
+  boats: [0.45, 0.6, -0.5],
+  storm: [0.8, -0.7, -0.75],
+  waking: [0, 0, 0],
+  command: [0, 0, 0],
+  calm: [0, 0, 0],
+  question: [-1, 1.1, 1],
+};
+const GLANCE = 0.9;
 /**
  * Mark 4:36: the shore they put out from. Its water's edge lies just behind the boats as evening
  * comes and well behind them once the others join; from the storm on it is a strip far off, past
@@ -73,6 +91,9 @@ export class StormRegion implements RegionView {
   /** Where the shore's edge lies, and where it lay as this scene began, moved on from another. */
   private shoreAt = FAR_OFF;
   private shoreFrom?: number;
+  /** How far John has climbed to his knees, and where each disciple looks, now and as it began. */
+  private stance = { knelt: 0, looks: [0, 0, 0] };
+  private stood?: { knelt: number; looks: number[] };
   private sea: StandardMaterial;
   private time = 0;
   /** Whether the squall is rising, moved on from the evening crossing rather than restored. */
@@ -230,7 +251,6 @@ export class StormRegion implements RegionView {
     this.flood.setEnabled(rough > 0.01);
     this.flood.position.y = 0.12 + 0.27 * rough;
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
-    const facesTeacher = ['waking', 'command', 'calm', 'question'].includes(id);
     // Mark 4:39: he awoke. He rises from the cushion as the command begins, rather than
     // standing at once where he lay.
     const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
@@ -240,7 +260,19 @@ export class StormRegion implements RegionView {
     const drawn = drawnIn(up);
     // His arm comes down as the calm begins, by the way it went out.
     const lowering = id === 'calm' && !this.reduced ? Math.max(0, 1 - this.time / LOWERS) : 0;
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    const passed = (seconds: number) => (this.reduced ? 1 : Math.min(this.time / seconds, 1));
+    const kneels = id === 'waking' ? 1 : 0;
+    const knelt = this.stood?.knelt ?? kneels;
+    this.stance = {
+      knelt: knelt + (kneels - knelt) * passed(KNEELS),
+      looks: LOOKS[id].map((look, n) => {
+        const was = this.stood?.looks[n] ?? look;
+        return was + (look - was) * smooth(passed(GLANCE));
+      }),
+    };
     this.actors.forEach((a, i) => {
+      const climbing = i === 2 ? this.stance.knelt : 0;
       const clip: ActorClip =
         i === 0
           ? sleeping
@@ -252,18 +284,24 @@ export class StormRegion implements RegionView {
               : lowering > 0
                 ? 'Command'
                 : 'Idle'
-          : id === 'waking' && i === 2
+          : climbing === 1
             ? 'Kneel'
-            : 'Sit';
+            : climbing > 0
+              ? 'KneelUp'
+              : 'Sit';
       a.root.position.set(
         // Simon and James share the thwart in the bow.
         i === 1 ? 0.26 : i === 3 ? -0.26 : 0,
-        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : clip === 'Sit' ? ON_THWART : THWART,
+        i === 0
+          ? sleeping
+            ? 0.7
+            : 0.7 - 0.13 * up
+          : ON_THWART + (THWART - ON_THWART) * smooth(climbing),
         i === 0 ? ABED + (sleeping ? 0.05 : 0.05 + 0.6 * drawn) : i === 2 ? -0.2 : -1.05,
       );
-      // From the waking on, the scene text has the disciples turn to the stern and Jesus,
-      // once risen, face them: everyone looks inward along the boat rather than out to sea.
-      a.root.rotation.y = i === 0 ? 0 : facesTeacher ? Math.PI : 0;
+      // As those who row do, the disciples sit facing the stern, where Jesus sleeps and, once
+      // risen, faces them.
+      a.root.rotation.y = i === 0 ? 0 : Math.PI;
       a.sampleAt(
         clip,
         // The clip stands him fully upright two-thirds of the way through.
@@ -276,10 +314,16 @@ export class StormRegion implements RegionView {
               : lowering > 0
                 ? lowering * 0.6
                 : Math.min((this.time - RISE) / REBUKE, 1)
-            : this.reduced || sleeping || clip === 'Sit'
-              ? 0
-              : (this.time % 2) / 2,
+            : clip === 'KneelUp'
+              ? climbing
+              : this.reduced || sleeping || clip === 'Sit'
+                ? 0
+                : (this.time % 2) / 2,
       );
+      if (i > 0) {
+        const look = this.stance.looks[i - 1]!;
+        if (look) a.model.socket('head').rotate(Vector3.Up(), look, Space.WORLD);
+      }
     });
     const lies = SHORE_LIES[id] ?? FAR_OFF;
     const gone = this.reduced ? 1 : Math.min(this.time / FALLS_BACK, 1);
@@ -378,6 +422,7 @@ export class StormRegion implements RegionView {
       const back = turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
       if (back) this.composed = false;
       this.shoreFrom = back || !this.composed ? undefined : this.shoreAt;
+      this.stood = back || !this.composed ? undefined : this.stance;
     }
     this.state = structuredClone(state);
     this.compose();

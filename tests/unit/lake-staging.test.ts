@@ -323,7 +323,65 @@ describe('actual imported lake geometry', () => {
     expect(hand(2).out).toBeLessThan(0.1);
     region.dispose();
   });
-  it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
+  /**
+   * Mark 4:38 and 4:41: the three spun about on their thwarts between one frame and the next, John
+   * from his seat to his knees, and said "Who then is this?" to one another without a glance.
+   */
+  it('has John climb to his knees to wake him, and the disciples turn to one another at the last', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    const stage = (scene = region.scene);
+    await region.load(() => {});
+    const timed = region as unknown as { time: number; compose(): void };
+    const middle = (name: string, joint: string) => {
+      const { min, max } = bounds(vertices(stage.getTransformNodeByName(name)!, joint));
+      return min.map((v, i) => (v + max[i]!) / 2);
+    };
+    /** Which way a head looks. */
+    const looks = (name: string) => {
+      const head = stage
+        .getTransformNodeByName(name)!
+        .getChildTransformNodes()
+        .find((node) => node.name.endsWith('head'))!;
+      head.computeWorldMatrix(true);
+      const ahead = Vector3.TransformNormal(new Vector3(0, 0, 1), head.getWorldMatrix());
+      return ahead.normalize();
+    };
+    const names = ['storm-simon', 'storm-john', 'storm-james'];
+    const seen = () => names.map((name) => ({ at: middle(name, 'head'), to: looks(name) }));
+    let last = seen();
+    for (const next of STORM_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'storm-next', checkpoint: next });
+      region.update(state);
+      const id = state.lake.chapter.checkpoint!;
+      for (let time = 0; time <= 2; time += 0.05) {
+        timed.time = time;
+        timed.compose();
+        const now = seen();
+        now.forEach(({ at, to }, i) => {
+          const when = `${names[i]} ${id} ${time.toFixed(2)}`;
+          expect(Math.hypot(...at.map((v, n) => v - last[i]!.at[n]!)), when).toBeLessThan(0.12);
+          expect(Math.acos(Math.min(1, Vector3.Dot(to, last[i]!.to))), when).toBeLessThan(0.2);
+        });
+        last = now;
+      }
+      if (id === 'waking') {
+        // Toward the stern, where Jesus lies.
+        for (const { to } of last) expect(to.z).toBeGreaterThan(0.9);
+        // Up on his knees, above the two still in their seats.
+        expect(last[1]!.at[1]! - last[0]!.at[1]!).toBeGreaterThan(0.2);
+      }
+      if (id === 'question') {
+        const [simon, , james] = last;
+        // They sit side by side, and each looks across at the other.
+        expect(Math.sign(simon!.to.x)).toBe(Math.sign(james!.at[0]! - simon!.at[0]!));
+        expect(Math.sign(james!.to.x)).toBe(Math.sign(simon!.at[0]! - james!.at[0]!));
+        expect(Math.abs(simon!.to.x)).toBeGreaterThan(0.6);
+      }
+    }
+    region.dispose();
+  });
+  it('sits the disciples facing the stern, as rowers do, with the shipped oars inside the hull', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);
     const stage = (scene = region.scene);
@@ -339,7 +397,6 @@ describe('actual imported lake geometry', () => {
       john: Math.sign(forward('storm-john')),
     });
     const evening = facing();
-    // While he sleeps, the disciples sit facing the bow, away from him.
     expect(evening.simon).toBe(evening.john);
     const boat = bounds(points(stage.getTransformNodeByName('gospel-storm-boat')!));
     for (const side of [-1, 1]) {
@@ -352,10 +409,8 @@ describe('actual imported lake geometry', () => {
       region.update(state);
       const checkpoint = state.lake.chapter.checkpoint ?? 'evening';
       const now = facing();
-      if (['waking', 'command', 'calm', 'question'].includes(checkpoint)) {
-        expect(now.simon, checkpoint).toBe(-evening.simon);
-        expect(now.john, checkpoint).toBe(-evening.john);
-      }
+      expect(now.simon, checkpoint).toBe(evening.simon);
+      expect(now.john, checkpoint).toBe(evening.john);
       // Risen, Jesus faces the disciples who face him.
       if (['command', 'calm', 'question'].includes(checkpoint))
         expect(now.jesus, checkpoint).toBe(-now.simon);

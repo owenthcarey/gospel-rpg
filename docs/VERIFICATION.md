@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## John climbs to his knees, and the disciples turn to one another · 2026-12-30
+
+**Before:** At the waking the three disciples spun half round on their seats in one frame, and John was on his knees where he had been sitting. When Jesus rose, John was as suddenly seated again. At “Who then is this?”, which they “said to one another”, nobody turned to anyone.
+
+**After:** They sit facing the stern throughout, as rowers do, and their heads follow the account: about them at the other boats, out at the waves, to Jesus, and at the last to one another. John climbs to his knees on the thwart to wake him and sits again as he rises. The last scene’s description says that they look to one another.
+
+**Seen:** John’s movement in ten steps from the side in Blender, and the crossing from the second scene to the last at a desktop size in Chromium on the development server. Their heads are small in the last, wide view, so which way they look there was measured rather than seen.
+
+**Test:** `lake-staging.test.ts` follows the three heads through every scene and checks where Simon and James look at the end. It fails on the earlier staging.
+
 ## The man let down through the roof stays in sight · 2026-12-30
 
 **Before:** The mat reached the floor in five seconds, behind the edge of the roof. Whoever read on looked at four men holding ropes into an empty hole.

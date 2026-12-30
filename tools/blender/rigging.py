@@ -12,7 +12,7 @@ from shading import bake_vertex_shading
 CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
-    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60, "Signal": 48,
+    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60, "Signal": 48, "KneelUp": 36,
     "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
@@ -517,9 +517,26 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                     Vector((0, knee_y*.45/(.42*math.sin(1.25)), .55+.35*amount+p["root"].location.y)),
                     hem.bone.matrix_local.to_quaternion(), Vector((1, 1+.3*amount, 1-.65*amount)))
 
+    def kneel_up(share):
+        """Mark 4:38: from his seat on the thwart he climbs to his knees on it."""
+        held = []
+        for clip in ("Sit", "Kneel"):
+            pose(clip, 0)
+            held.append([(b.rotation_euler.copy(), b.location.copy(), b.scale.copy()) for b in rig.pose.bones])
+        t = ease(share)
+        for bone, seated, knelt in zip(rig.pose.bones, *held):
+            for channel, a, b in zip(("rotation_euler", "location", "scale"), seated, knelt):
+                setattr(bone, channel, [x + (y-x)*t for x, y in zip(a, b)])
+        # Up off the seat as the shins fold back over it, leaning on his hands.
+        clear = math.sin(math.pi*t)
+        rig.pose.bones["root"].location.y += .30*clear
+        rig.pose.bones["body"].rotation_euler.x += .30*clear
+        for side in ("left", "right"):
+            rig.pose.bones["leg_" + side].rotation_euler.x += .35*clear
+
     scene.render.fps = 30
     for clip, duration in CLIPS.items():
-        specialist = {"FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon"}
+        specialist = {"FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon", "KneelUp": "john"}
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue
@@ -535,12 +552,15 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         for track in rig.animation_data.nla_tracks:
             track.mute = True
         steps = duration if name in ("traveler", "villager") and clip == "SitDown" \
-            else 30 if clip == "Rise" and name in RISERS else 8
+            else 30 if clip == "Rise" and name in RISERS else 18 if clip == "KneelUp" else 8
         action = None
         for step in range(steps+1):
             frame = 1 + duration*step/steps
             rig.animation_data.action = None
-            pose(clip, step/steps)
+            if clip == "KneelUp":
+                kneel_up(step/steps)
+            else:
+                pose(clip, step/steps)
             rig.animation_data.action = action
             for bone in rig.pose.bones:
                 bone.keyframe_insert("rotation_euler", frame=frame, group=bone.name)

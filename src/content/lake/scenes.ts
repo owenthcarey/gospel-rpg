@@ -84,7 +84,7 @@ export const stormBeats: readonly StormBeat[] = [
     narration:
       'Mark closes this passage with the disciples’ question. Beyond the boat lies the open water. We return now to the imagined traveler. The conversations and reflections that follow are original responses alongside the account.',
     description:
-      'The view widens over the level boat and open water. The disciples remain gathered near Jesus. The cove’s warm colors return at the edge of the frame.',
+      'The view widens over the level boat and open water. The disciples, gathered near Jesus, look to one another. The cove’s warm colors return at the edge of the frame.',
     observation:
       'When the account ends, the cove and any work you left unfinished are as you left them.',
     continueLabel: 'Return to the sheltered cove',

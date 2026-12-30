@@ -39,7 +39,8 @@ export type ActorClip =
   | 'FrameCarry'
   | 'TouchFrame'
   | 'Command'
-  | 'Signal';
+  | 'Signal'
+  | 'KneelUp';
 export const ACTOR_ASSETS = [
   'traveler',
   'simon',
@@ -197,6 +198,7 @@ export const assets: readonly AssetDefinition[] = [
       ...(id === 'traveler' || id === 'villager' || id === 'amos' ? ['BenchSit' as const] : []),
       ...(['simon', 'james', 'john'].includes(id) ? ['Wash' as const] : []),
       ...(id === 'simon' ? ['Signal' as const] : []),
+      ...(id === 'john' ? ['KneelUp' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
       ...(id === 'bearer'
         ? ['FrameCarry' as const]
