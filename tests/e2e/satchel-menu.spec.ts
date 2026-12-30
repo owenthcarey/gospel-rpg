@@ -485,6 +485,29 @@ test('the docked satchel shows what to do next with what is carried', async ({
   }
 });
 
+/** In large text a phone's satchel scrolled for 47 pixels, under an empty strip 60 tall. */
+test('a phone shows what is in hand whole in large text', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The desktop tab has its own test');
+  const state = importSave(
+    await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
+  ).state;
+  await page.setViewportSize({ width: 390, height: 664 });
+  await ready(page, state);
+  await dismiss(page);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await page.locator('#hud [data-action="inventory"]:visible').click();
+  await expect(page.locator('.satchel-carried')).toBeVisible();
+  // A notice in the window takes a row of its page.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await expect
+    .poll(() =>
+      page
+        .locator('#overlay .panel-body')
+        .evaluate((node) => node.scrollHeight - node.clientHeight),
+    )
+    .toBeLessThanOrEqual(1);
+});
+
 /** Between 560 and 599 pixels tall a wide window's side tab stood 13 pixels over the camera's
     buttons, and the minimap's whole cluster stepped away from it. */
 test('a side tab leaves the minimap and its buttons standing in a wide, low window', async ({

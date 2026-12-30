@@ -418,7 +418,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** In desktop Chromium the bread, the filled jug and the reed screen had nothing to scroll at 1280×631, 1366×641 or 1440×789, and Ruth’s sewing pouch nothing at the last two. At 1280×631 the pouch’s tab still scrolls by 23 pixels, since it gives height to a taller prompt above it. In large text the bread and the jug were whole at the two larger sizes; all four scroll at 1280×631. Emotes, Music and Rest filled the taller frame at 1280×720, under the prompt and the camera’s buttons.
 
-**Test:** `satchel-menu.spec.ts` opens the satchel with the bread, the jug and the screen at two sizes. It checks large text at 1440×789 too. On the old code the bread’s tab scrolled at 1280×631. A second test opens Emotes at 1366×580, where the old code hid the camera’s buttons.
+**Test:** `satchel-menu.spec.ts` opens the satchel with the bread, the jug and the screen at two sizes. It checks large text at 1440×789 too. On the old code the bread’s tab scrolled at 1280×631. A second test opens Emotes at 1366×580, where the old code hid the camera’s buttons. A third reads the jug in large text on a phone of 390×664, where 47 pixels lay below the fold.
 
 ## A small laptop shows every emote · 2026-12-29
 
