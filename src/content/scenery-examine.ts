@@ -154,7 +154,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   },
   doorway: { name: 'Doorway', text: 'A low doorway. Mind your head.' },
   exterior_steps: { name: 'Steps', text: 'Stone steps up to the roof.' },
-  landing_mat: { name: 'Mat', text: 'A mat for sitting on by the water.' },
+  landing_mat: { name: 'Mat', text: 'A mat of split reed, for sitting on.' },
   water_basin: { name: 'Basin', text: 'A stone basin of clear water, cool to the touch.' },
   channel_straight: { name: 'Channel', text: 'A little stone channel carrying water.' },
   channel_bend: { name: 'Channel', text: 'The channel turns, and the water turns with it.' },

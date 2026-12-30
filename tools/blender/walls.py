@@ -230,8 +230,8 @@ def faces_mesh(name, polys):
 
 
 # The first stair: ten steps, each .3 up and .32 on, 1.4 wide, the first one's front at -.17.
-STEPS = 10
-RISE = .3
+STEPS = 14
+RISE = .32
 RUN = .32
 HALF_WIDTH = .7
 
@@ -239,12 +239,12 @@ HALF_WIDTH = .7
 def exterior_steps():
     """A stone stair up the side of a house: a dark stepped core, every riser faced with one or
     two stones and both sides coursed a step high, breaking joint, under a worn sandstone tread
-    on every step that overhangs its riser a little. Only faces that can be seen are drawn: the
-    stair stands against a wall on the ground."""
+    on every step that overhangs its riser a little, and a plain high end. It is as high as the
+    big house's roof, and stands along the side of it, its middle at its origin."""
     rng = random.Random(6107)
     stone = ('wall_basalt', 'wall_basalt', 'wall_basalt_light', 'wall_basalt_dark')
-    front = [i * RUN - .17 for i in range(STEPS)]
-    back = front[-1] + .34
+    front = [(i - STEPS / 2) * RUN for i in range(STEPS)]
+    back = -front[0]
     polys = []
     # The core, whose faces show only in the joints: each side's stepped outline and the risers.
     outline = [(front[0], 0)]
@@ -288,6 +288,16 @@ def exterior_steps():
                 corners = [(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)]
                 polys.append((corners if side > 0 else corners[::-1], rng.choice(stone)))
                 y = end
+    # The high end, in courses two steps deep: it is seen from behind the house.
+    for course in range(STEPS // 2):
+        z0, z1 = course * 2 * RISE - (.03 if course == 0 else 0), (course + 1) * 2 * RISE
+        cut = rng.uniform(-.35, -.1) if course % 2 else rng.uniform(.1, .35)
+        for x0, x1 in ((-HALF_WIDTH, cut - JOINT / 2), (cut + JOINT / 2, HALF_WIDTH)):
+            y = back + rng.uniform(.008, .016)
+            polys.append(([(x1, y, z0 + JOINT / 2), (x0, y, z0 + JOINT / 2), (x0, y, z1 - JOINT / 2),
+                           (x1, y, z1 - JOINT / 2)], rng.choice(stone)))
+    polys.append(([(HALF_WIDTH, back, 0), (-HALF_WIDTH, back, 0), (-HALF_WIDTH, back, STEPS * RISE),
+                   (HALF_WIDTH, back, STEPS * RISE)], 'wall_joint'))
     # The treads: a worn top a little proud of each step and the lip over its riser.
     for i in range(STEPS):
         key = 'wall_cap' if i % 3 else 'wall_cap_worn'

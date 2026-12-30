@@ -146,12 +146,13 @@ export const districtLayout: ExplorationLayout = {
     { asset: 'house_large', x: 5, z: 13, rotation: Math.PI, scale: 1.3 },
     { asset: 'doorway', x: 5, z: 10.5 },
     { asset: 'doorway', x: -9, z: 6.2 },
+    // The way up to the big house's roof, along its east wall and clear of the window in it.
     {
       asset: 'exterior_steps',
-      x: 10,
-      z: 11,
-      rotation: Math.PI / 2,
-      blocks: { width: 1, depth: 2.2 },
+      x: 8.77,
+      z: 13.34,
+      rotation: Math.PI,
+      blocks: { width: 1.4, depth: 4.4 },
     },
     ...[-12, -9, -6, -3, 4, 7].map((x) => ({ asset: 'low_wall' as const, x, z: 0 })),
     { asset: 'olive', x: -3, z: 9, scale: 1.4 },
@@ -207,11 +208,11 @@ export const districtLayout: ExplorationLayout = {
         [14, -19],
       ] as const
     ).map(([x, z]) => ({ asset: 'olive' as const, x, z, scale: 1.3 })),
-    // Mats laid out along the house front, one each side of the door and one each side of
-    // the loom.
-    ...[-4.5, 1.5, 4.5].map((x) => ({
+    // Mats laid out along the house front: one between the loom and the door, and one past
+    // the planter.
+    ...[3.72, 7.45].map((x) => ({
       asset: 'landing_mat' as const,
-      x: x + 5,
+      x,
       z: 9.8,
       scale: 0.5,
     })),

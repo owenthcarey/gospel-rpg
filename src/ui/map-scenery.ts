@@ -36,7 +36,7 @@ export function wayLayer(
 
 function houseGlyph(house: Placement): string {
   const point = mapPoint(house, bounds);
-  return houseMark(house.asset, point.x, point.y, house.rotation ?? 0, scale);
+  return houseMark(house.asset, point.x, point.y, house.rotation ?? 0, scale * (house.scale ?? 1));
 }
 
 /** A house seen from above at a map point, turned as it stands: its parapet and its roof. */

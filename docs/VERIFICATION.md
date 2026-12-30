@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The big house’s stair goes up to its roof · 2026-12-30
+
+**Before:** In the lanes the big house’s outside stair ran into the house front from the side. It hid half of a window and stopped in the middle of the wall, a meter and a half short of the roof, though Examine calls it “Stone steps up to the roof”. One straw mat lay out in the street, one under the planter and one alone in the grass, and a buried run of footing stuck out past both corners. On the map the house was drawn at three quarters of its size.
+
+**After:** The stair stands along the house’s east side in fourteen steps that reach the roof, passes just under the side window, and is walled at its high end. The mats lie along the house front, and the footing is gone. A house on a map is as large as it stands. A mat’s Examine text no longer says it is by the water.
+
+**Seen:** The house from the front, the street, the side and behind, and the minimap, at 1280×720 in Chromium on the development server.
+
+**Test:** `walls.test.ts` places the real models and measures the stair against the wall, the roof and the window. `solid-scenery.test.ts` holds the ground it closes, and `layout-map.test.ts` measures each house’s mark. The old stair, layout and map fail them.
+
 ## The field shelter’s wall is stone all round · 2026-12-30
 
 **Before:** To save bytes the shelter’s back wall had been left as a bare slab. With the camera turned at the farm or the cove it stood up as one flat black rectangle, beside walls that keep their stones in shade.

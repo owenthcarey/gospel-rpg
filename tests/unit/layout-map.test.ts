@@ -276,6 +276,25 @@ describe('Houses and walls past the walkable ground', () => {
     expect(map.indexOf('class="map-built"')).toBeGreaterThan(map.indexOf('class="map-built-edge"'));
   });
 
+  it('are drawn as large as they stand', () => {
+    // The lanes' big house is set at 1.3, and its map mark left a gap between it and its stair.
+    const lanes = campaignLayout('capernaum-lanes')!;
+    const frame = frameOf('capernaum-lanes');
+    const houses = lanes.decor.filter((d) => /^house/.test(d.asset));
+    const drawn = [
+      ...sceneryLayer(lanes.decor, frame).matchAll(
+        /class="map-house".*?<rect [^>]*? width="([^"]+)"/g,
+      ),
+    ].map(([, width]) => Number(width));
+    expect(drawn).toHaveLength(houses.length);
+    houses.forEach((house, i) =>
+      expect(drawn[i]! / frame.scale).toBeCloseTo(
+        (house.asset === 'house_large' ? 4.7 : 3.7) * (house.scale ?? 1),
+        1,
+      ),
+    );
+  });
+
   it('are on the maps: the lanes’ outer row, each house drawn once and turned as it stands', () => {
     const lanes = campaignLayout('capernaum-lanes')!;
     const houses = lanes.decor.filter((d) => /^house/.test(d.asset));

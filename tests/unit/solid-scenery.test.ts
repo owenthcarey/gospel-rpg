@@ -92,13 +92,15 @@ describe('Scenery is solid', () => {
               cells.push(`${x},${z}`);
       return cells.sort();
     };
-    // The steps up the side of the large house are three cells long, and the olive mill
+    // The steps stand along the side of the large house, two cells by five, some of them ground
+    // the house itself closes, and the olive mill
     // with its beam and basket stands on three cells by three. The loom stands on two cells
     // against the house front.
     const mill = [4, 5, 6].flatMap((x) => [-13, -12, -11].map((z) => `${x},${z}`));
     const loom = ['2,10', '3,10'];
+    const steps = [8, 9].flatMap((x) => [11, 12, 13, 14, 15].map((z) => `${x},${z}`));
     expect(closed('capernaum-lanes')).toEqual(
-      ['10,10', '10,11', '10,12', '13,11', '-13,-10', '13,-10', ...mill, ...loom].sort(),
+      ['13,11', '-13,-10', '13,-10', ...steps, ...mill, ...loom].sort(),
     );
     // Two sacks fill the wall beside the oven, so no nook is left shut in behind one.
     // The hand mill fills the corner by the door, four cells that lead nowhere.

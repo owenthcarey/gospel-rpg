@@ -181,7 +181,7 @@ export function sceneryLayer(all: readonly Decor[], frame: MapFrame): string {
     .map((d) => treeMark(d.asset, x(d.x), y(d.z), ((d.scale ?? 1) * frame.scale) / 4));
   const houses = decor
     .filter((d) => HOUSES.has(d.asset))
-    .map((d) => houseMark(d.asset, x(d.x), y(d.z), d.rotation ?? 0, frame.scale));
+    .map((d) => houseMark(d.asset, x(d.x), y(d.z), d.rotation ?? 0, frame.scale * (d.scale ?? 1)));
   return piers.join('') + rocks.join('') + trees.join('') + houses.join('');
 }
 

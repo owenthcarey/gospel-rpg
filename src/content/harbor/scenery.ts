@@ -26,10 +26,9 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     { asset: 'stone_threshold', x: -9, z: 5.95 },
     { asset: 'stone_threshold', x: 5, z: 10.2 },
     { asset: 'courtyard_planter', x: -11.5, z: 6.25 },
-    // Beside the big house's door, between its threshold and the foot of the outside stair.
+    // Beside the big house's door, between its threshold and the corner with the outside stair.
     { asset: 'courtyard_planter', x: 6.4, z: 9.75 },
     ...course([-11, -7], 6.45),
-    ...course([2, 3.5, 6.5, 8], 10.9),
   ],
   'gathering-house': [
     // A threshold at the door only: the benches stand on their rugs, where doorsteps laid
