@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An arm stretched out over the water · 2026-12-30
+
+**Before:** At “Peace! Be still!” the scene’s description has Jesus standing near the stern with one arm extended. He stood with a teacher’s small gesture that hardly showed from the camera, as if speaking in a room.
+
+**After:** Risen, he stretches out his arm over the water, holds it while the wind and the waves give way, and lowers it as the calm begins. With reduced motion the arm is already out.
+
+**Seen:** The command with his arm out against the lake at a desktop size, in Chromium on the development server, and the model from four sides in Blender. The lowering was measured, not watched.
+
+**Test:** `lake-staging.test.ts` checks that the hand is held out at the height of the shoulder until the scene moves on, and comes down in the calm without a jump. It fails on the earlier staging.
+
 ## The fishermen wash their nets, and people sit in the boats · 2026-12-30
 
 **Before:** As Luke 5 opens, the three fishermen stood upright pulling at the air, their nets lying apart on dry sand. In every boat, in Luke 5, in the storm and on the traveler’s own crossings, a seated person’s robe stuck straight out from the lap like a plank.

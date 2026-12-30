@@ -38,7 +38,8 @@ export type ActorClip =
   | 'Wash'
   | 'SitUp'
   | 'FrameCarry'
-  | 'TouchFrame';
+  | 'TouchFrame'
+  | 'Command';
 export const ACTOR_ASSETS = [
   'traveler',
   'simon',
@@ -201,7 +202,7 @@ export const assets: readonly AssetDefinition[] = [
         : id === 'bearer'
           ? ['FrameCarry' as const]
           : id === 'jesus'
-            ? ['TouchFrame' as const]
+            ? (['TouchFrame', 'Command'] as const)
             : []),
     ],
     attachments: ['carry_socket'],

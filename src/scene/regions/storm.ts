@@ -38,6 +38,9 @@ export const STORM_ASSETS: readonly AssetId[] = [
 ];
 /** Seconds Jesus takes to rise from the cushion as he speaks the command. */
 const RISE = STORM_TIMING.rise;
+/** Then the clip that stretches out his arm, which is out by its middle and held. */
+const REBUKE = 2;
+const LOWERS = 1.4;
 /**
  * Mark 4:36: the shore they put out from. Its water's edge lies just behind the boats as evening
  * comes and well behind them once the others join; from the storm on it is a strip far off, past
@@ -227,6 +230,8 @@ export class StormRegion implements RegionView {
     // standing at once where he lay.
     const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
     const up = rising * rising * (3 - 2 * rising);
+    // His arm comes down as the calm begins, by the way it went out.
+    const lowering = id === 'calm' && !this.reduced ? Math.max(0, 1 - this.time / LOWERS) : 0;
     this.actors.forEach((a, i) => {
       const clip: ActorClip =
         i === 0
@@ -235,8 +240,10 @@ export class StormRegion implements RegionView {
             : id === 'command'
               ? rising < 1
                 ? 'Rise'
-                : 'Gesture'
-              : 'Idle'
+                : 'Command'
+              : lowering > 0
+                ? 'Command'
+                : 'Idle'
           : id === 'waking' && i === 2
             ? 'Kneel'
             : 'Sit';
@@ -253,10 +260,16 @@ export class StormRegion implements RegionView {
         // The clip stands him fully upright two-thirds of the way through.
         clip === 'Rise'
           ? up * 0.67
-          : this.reduced || sleeping || clip === 'Sit'
-            ? 0
-            : // Risen, his rebuke begins from the start of its loop.
-              ((this.time - (id === 'command' && i === 0 ? RISE : 0)) % 2) / 2,
+          : clip === 'Command'
+            ? // Risen, his arm goes out over the water as he speaks, and stays out.
+              this.reduced
+              ? 1
+              : lowering > 0
+                ? lowering * 0.6
+                : Math.min((this.time - RISE) / REBUKE, 1)
+            : this.reduced || sleeping || clip === 'Sit'
+              ? 0
+              : (this.time % 2) / 2,
       );
     });
     const lies = SHORE_LIES[id] ?? FAR_OFF;

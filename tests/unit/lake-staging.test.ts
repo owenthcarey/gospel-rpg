@@ -228,6 +228,46 @@ describe('actual imported lake geometry', () => {
     expect(at(24).sea).toBeCloseTo(dark.sea, 5);
     region.dispose();
   });
+  /** The scene has him stand "with one arm extended"; both hung at his sides as he spoke. */
+  it('stretches out his arm over the water at the command, and lowers it in the calm', async () => {
+    let state = stormStart();
+    const region = new StormRegion(setup(), state);
+    scene = region.scene;
+    await region.load(() => {});
+    const go = (checkpoint: string) => {
+      while (state.lake.chapter.checkpoint !== checkpoint) {
+        const next = state.lake.chapter.checkpoint ?? 'evening';
+        state = transition(state, { type: 'storm-next', checkpoint: next });
+        region.update(state);
+      }
+    };
+    const timed = region as unknown as { time: number; compose(): void };
+    const jesus = region.scene.getTransformNodeByName('storm-jesus')!;
+    /** How far his hand is held out from his shoulder, and how far below it, in meters. */
+    const hand = (time: number) => {
+      timed.time = time;
+      timed.compose();
+      const low = bounds(vertices(jesus, 'forearm_left')),
+        body = bounds(vertices(jesus, 'body'));
+      return { out: body.min[2]! - low.min[2]!, height: low.max[1]! - body.max[1]!, low };
+    };
+    go('command');
+    const spoken = hand(6);
+    expect(spoken.out).toBeGreaterThan(0.25);
+    expect(spoken.height).toBeGreaterThan(-0.3);
+    expect(hand(30).low).toEqual(spoken.low);
+    go('calm');
+    // From where it was held, down to his side with no jump between frames.
+    let last = hand(0).low.min;
+    expect(Math.abs(last[2]! - spoken.low.min[2]!)).toBeLessThan(0.03);
+    for (let time = 0.05; time < 2; time += 0.05) {
+      const now = hand(time).low.min;
+      expect(Math.hypot(...now.map((v, i) => v - last[i]!)), time.toFixed(2)).toBeLessThan(0.12);
+      last = now;
+    }
+    expect(hand(2).out).toBeLessThan(0.1);
+    region.dispose();
+  });
   it('turns the disciples to the stern from the waking on and keeps the shipped oars inside the hull', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);

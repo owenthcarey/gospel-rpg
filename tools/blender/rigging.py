@@ -12,7 +12,7 @@ from shading import bake_vertex_shading
 CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
-    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60,
+    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60,
     "SitUp": 60, "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
@@ -373,6 +373,16 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             for side in (("left", "right") if clip == "FrameCarry" else ("right",)):
                 p["arm_" + side].rotation_euler.x = -.45
                 p["forearm_" + side].rotation_euler.x = -.40
+        if clip == "Command":
+            # Mark 4:39: his arm goes out over the water and stays there as the wind ceases.
+            out = min(phase/.6, 1)
+            out = out*out*(3-2*out)
+            p["arm_left"].rotation_euler.x = -1.62*out
+            # Forward first, then a turn about the vertical takes it over the side.
+            p["arm_left"].rotation_euler.y = .45*out
+            p["forearm_left"].rotation_euler.x = -.10*out
+            p["body"].rotation_euler.y = .10*out
+            p["head"].rotation_euler.x = -.05*out
         if clip == "Kneel":
             p["root"].location.y = -.38
             p["robe"].scale.y = .68
@@ -465,7 +475,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
 
     scene.render.fps = 30
     for clip, duration in CLIPS.items():
-        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus"}
+        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus"}
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue
