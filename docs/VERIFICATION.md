@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The man let down through the roof stays in sight · 2026-12-30
+
+**Before:** The mat reached the floor in five seconds, behind the edge of the roof. Whoever read on looked at four men holding ropes into an empty hole.
+
+**After:** The four let him down more and more gently and he stays in view through the opening. The next scene cuts, as before, to the mat on the floor. The view looks down a little more steeply.
+
+**Seen:** The scene for ten seconds and the one after it, at a desktop size in Chromium on the development server.
+
+**Test:** `roof-house.test.ts` looks from the camera to his head and body past the roof, for up to a minute. It fails on the earlier staging.
+
 ## The young man is let down, stands, and goes to his mother · 2026-12-30
 
 **Before:** At Nain the young man sat up on the bier at the bearers’ waists. A moment later he stood on the ground inside its frame and walked out through the pole. The four then carried the empty bier to the roadside. People also snapped round to a new heading as they set off and as they arrived.

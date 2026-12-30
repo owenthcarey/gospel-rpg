@@ -7,6 +7,7 @@ import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { ROOF_SCENES, type RoofSceneId } from '../../src/game/campaign/types';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
+import { Ray } from '@babylonjs/core/Culling/ray';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -244,6 +245,44 @@ describe('The house the roof is dug through', () => {
       const foot = Math.min(...cord.map((p) => p.y));
       expect(Math.abs(foot - mat.root.position.y - 0.06)).toBeLessThan(0.05);
     }
+  });
+
+  /**
+   * Mark 2:4: five seconds on, the man let down through the roof had sunk from sight behind its
+   * edge, and whoever read on looked at four men holding ropes into an empty hole.
+   */
+  it('keeps the man in sight through the opening for as long as the scene is read', async () => {
+    const roof = await open();
+    const staged = roof as unknown as {
+      actors: Map<string, Actor>;
+      roof: { root: TransformNode };
+      time: number;
+      compose(dt: number): void;
+    };
+    roof.update(at('roof'));
+    const { root } = staged.actors.get('patient')!;
+    const planes = staged.roof.root.getChildMeshes().filter((m) => m.getTotalVertices() > 0);
+    let last = Infinity;
+    for (const time of [0, 1, 2, 4, 6, 10, 60]) {
+      staged.time = time;
+      staged.compose(0);
+      const camera = roof.scene.activeCamera!;
+      camera.computeWorldMatrix();
+      for (const mesh of planes) mesh.computeWorldMatrix(true);
+      for (const joint of ['head', 'body']) {
+        const points = posedVertices(root, joint);
+        const hidden = points.filter((p) => {
+          const toward = camera.globalPosition.subtract(p);
+          const ray = new Ray(p, toward.normalizeToNew(), toward.length());
+          return planes.some((mesh) => ray.intersectsMesh(mesh as Mesh).hit);
+        });
+        expect(hidden.length / points.length, `${joint} at ${time}s`).toBeLessThan(0.1);
+      }
+      // Lower at each look, until he is well beneath the roof.
+      expect(root.position.y).toBeLessThanOrEqual(last);
+      last = root.position.y;
+    }
+    expect(last).toBeLessThan(2.6);
   });
 
   /** He went out backwards, his mat held before him toward the teacher, and trod in place outside. */

@@ -92,6 +92,12 @@ const ROOF_TOP = 3.5;
 const CARRIED = 0.86;
 /** Where the mat rests on the floor: its poles' undersides are .017 above its own origin. */
 const LAID = -0.015;
+/**
+ * Mark 2:4: they let down the mat. They are still letting it down, more and more gently, for as
+ * long as the scene is read: any lower, and the roof they stand on would hide the man.
+ */
+const LET_DOWN = 2.35,
+  LETTING = 7;
 /** He is modeled from the feet up, so lying down he is set back to lie along the mat's middle. */
 const LYING = { above: 0.07, along: -0.94 };
 /**
@@ -175,7 +181,14 @@ const compositions: Record<RoofSceneId, RoofComposition> = {
     roof: false,
     patient: 'Recline',
   },
-  roof: { alpha: -0.9, beta: 0.6, radius: 15, target: [0, 2, 0], roof: true, patient: 'Recline' },
+  roof: {
+    alpha: -0.9,
+    beta: 0.46,
+    radius: 15,
+    target: [0, 2.2, 0],
+    roof: true,
+    patient: 'Recline',
+  },
   forgiven: {
     alpha: -1.25,
     beta: 0.95,
@@ -446,8 +459,8 @@ export class RoofRegion implements RegionView {
     const walking = coming < 1;
     const height = lowering
       ? this.reduced
-        ? LAID
-        : 3.45 - Math.min(this.time / 5, 1) * (3.45 - LAID)
+        ? LET_DOWN
+        : LET_DOWN + (3.45 - LET_DOWN) * (1 - Math.min(this.time / LETTING, 1)) ** 2
       : before
         ? CARRIED
         : LAID;
