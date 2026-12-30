@@ -841,8 +841,10 @@ describe('Work close camera motion ownership', () => {
       try {
         control.fixture.reducedMotion = reduced;
         control.world.rotate(0.9);
-        control.render(100);
-        const expected = control.framed();
+        // The step and the way home are taken together, so they are compared once both are done.
+        for (let k = 0; k < 20; k++) control.render(100);
+        const expected = control.pose(),
+          { limits } = control.context();
 
         const actual = workHandoffStudio();
         actualWork = actual.work;
@@ -852,9 +854,16 @@ describe('Work close camera motion ownership', () => {
         actual.world.rotate(0.9);
         actual.world.setWorkFocus(actual.target);
         actual.world.setWorkFocus();
+        const before = actual.camera.radius;
         actual.world.rotate(0.9);
-        actual.render(100);
-        expect(actual.framed()).toEqual(expected);
+        actual.render(20);
+        if (!reduced) expect(Math.abs(actual.camera.radius - before)).toBeLessThan(1);
+        for (let k = 0; k < 20; k++) actual.render(100);
+        const { alpha, beta, radius } = actual.pose();
+        expect(alpha).toBeCloseTo(expected.alpha, 3);
+        expect(beta).toBeCloseTo(expected.beta, 10);
+        expect(radius).toBeCloseTo(expected.radius, 10);
+        expect(actual.context().limits).toEqual(limits);
       } finally {
         actualWork?.dispose();
         control.work.dispose();
@@ -943,34 +952,77 @@ describe('keyboard camera ownership', () => {
     expect(context()).toEqual(originalContext);
   });
 
-  it('takes over a returning camera like the existing public camera controls', () => {
-    const actual = studio();
-    const originalContext = actual.context();
-    actual.returning();
-    actual.key('keydown');
-    actual.render();
-    const actualFirst = actual.pose();
-    expect(actual.fixture.cameraReturn).toBeUndefined();
-    expect(actual.context()).toEqual(originalContext);
-    actual.render();
-    const actualSecond = actual.pose();
-    actual.key('keyup');
-    actual.render();
-    expect(actual.pose()).toEqual(actualSecond);
-    expect(actual.context()).toEqual(originalContext);
+  /**
+   * Turned, tilted or drawn by hand on its way home, the view was thrown the rest of the way at
+   * once: twenty meters, for a wheel rolled just after a talk.
+   */
+  it.each([
+    ['a held key', 'key', { alpha: 0.24, beta: 0, radius: 0 }],
+    ['the wheel or a drag', 'hand', { alpha: 0.1, beta: 0.06, radius: 4 }],
+    ['the buttons', 'buttons', { alpha: 0.3, beta: 0, radius: 3 }],
+  ] as const)('adds %s to a way home, and leaps nowhere', (_, how, given) => {
+    const { camera, fixture, world, key, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    const away = { ...home, alpha: home.alpha + 0.4, beta: 1.12, radius: 9 };
+    (world as unknown as { glideHome(from: typeof away & { target: Vector3 }): void }).glideHome({
+      ...away,
+      target: new Vector3(3, 1, -2),
+    });
+    let last = pose();
+    const smooth = (most: number) => {
+      const now = pose();
+      expect(Math.abs(now.radius - last.radius)).toBeLessThan(most);
+      expect(Math.abs(now.alpha - last.alpha)).toBeLessThan(0.12);
+      expect(Math.abs(now.beta - last.beta)).toBeLessThan(0.08);
+      last = now;
+    };
+    for (let k = 0; k < 10; k++) {
+      render(20);
+      smooth(1);
+    }
+    if (how === 'key') key('keydown');
+    if (how === 'buttons') {
+      world.rotate(1);
+      world.zoom(1, true);
+    }
+    for (let k = 0; k < 3; k++) {
+      if (how === 'hand') {
+        camera.alpha += given.alpha / 3;
+        camera.beta += given.beta / 3;
+        camera.radius += given.radius / 3;
+        last = pose();
+      }
+      render(100);
+      smooth(5);
+    }
+    if (how === 'key') key('keyup');
+    expect(fixture.cameraReturn).toBeDefined();
+    for (let k = 0; k < 15; k++) render(100);
+    expect(fixture.cameraReturn).toBeUndefined();
+    expect(camera.alpha).toBeCloseTo(home.alpha + given.alpha, 3);
+    expect(camera.beta).toBeCloseTo(home.beta + given.beta, 10);
+    expect(camera.radius).toBeCloseTo(home.radius + given.radius, 2);
+    expect(context().limits).toEqual(limits);
+  });
 
-    // The shipped rotate button already invokes the actual transition finisher.
-    // Compare identical Q events/render frames, without duplicating the easing formula.
-    const control = studio();
-    control.returning();
-    control.world.rotate(0);
-    control.key('keydown');
-    control.render();
-    const controlFirst = control.pose();
-    control.render();
-    expect(actualFirst).toEqual(controlFirst);
-    expect(actualSecond).toEqual(control.pose());
-    expect(control.context()).toEqual(originalContext);
+  it('keeps a view drawn too far on its way home within the ordinary limits', () => {
+    const { camera, world, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    (world as unknown as { glideHome(from: typeof home & { target: Vector3 }): void }).glideHome({
+      ...home,
+      radius: 9,
+      target: new Vector3(3, 1, -2),
+    });
+    for (let k = 0; k < 40; k++) {
+      const before = camera.radius;
+      render(20);
+      expect(camera.radius - before).toBeLessThan(6);
+      if (k > 4 && k < 20) camera.radius = Math.min(camera.radius + 4, 54);
+    }
+    expect(camera.radius).toBeCloseTo(54, 10);
+    expect(context().limits).toEqual(limits);
   });
 
   it('cancels an unfinished button rotation before the first Q frame', () => {
@@ -993,15 +1045,19 @@ describe('keyboard camera ownership', () => {
     expect(control.context()).toEqual(originalContext);
   });
 
-  it('waits for an elapsed simulation frame before Q claims a return', () => {
+  it('turns a returning view under held Q only as time passes', () => {
     const { fixture, key, render, returning } = studio();
     returning();
-    const bookmark = fixture.cameraReturn;
+    const bookmark = fixture.cameraReturn,
+      home = bookmark.to.alpha;
     key('keydown');
     render(0);
     expect(fixture.cameraReturn).toBe(bookmark);
+    expect(bookmark.to.alpha).toBe(home);
     render();
-    expect(fixture.cameraReturn).toBeUndefined();
+    render(0);
+    expect(fixture.cameraReturn).toBe(bookmark);
+    expect(bookmark.to.alpha).toBeCloseTo(home + 0.08, 10);
   });
 
   it('lets a return and button rotation continue without held Q', () => {

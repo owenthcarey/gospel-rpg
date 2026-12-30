@@ -400,11 +400,15 @@ export class World {
   /** The turn still to come belongs to a reset, which is always seen through. */
   private resetting = false;
   private dataCache = new Map<string, string>();
-  /** `limits` are the ordinary view's, held off while it comes back from nearer than they let it. */
+  /**
+   * `limits` are the ordinary view's, held off while it comes back from nearer than they let it.
+   * `at` is where the glide last put it: anything since is the player's own hand on the camera.
+   */
   private cameraReturn?: {
     from: CameraPose;
     to: CameraPose;
     t: number;
+    at?: { alpha: number; beta: number; radius: number };
     limits?: {
       min: number | null;
       max: number | null;
@@ -484,7 +488,7 @@ export class World {
     installClassicCameraInput(this.camera, {
       enabled: () => this.active && !this.paused,
       manual: () => {
-        this.finishCameraTransition();
+        this.yieldCamera();
         // The hand has the camera now, wherever a button's glide had brought it.
         this.pendingRotation = this.pendingTilt = this.pendingZoom = 0;
         this.resetting = false;
@@ -1014,13 +1018,12 @@ export class World {
     this.camera.alpha = a.from.alpha + (a.to.alpha - a.from.alpha) * e;
     this.camera.beta = a.from.beta + (a.to.beta - a.from.beta) * e;
     this.camera.radius = a.from.radius + (a.to.radius - a.from.radius) * e;
-    if (k >= 1 || interrupted || this.reducedMotion) {
-      const from = cameraPose(this.camera);
+    // Off already, before it was down: the view hurries home rather than being there at once.
+    if (k < 1 && interrupted && !this.reducedMotion) this.leaveArrival();
+    else if (k >= 1 || this.reducedMotion) {
       Object.assign(this.camera, a.to);
       [this.camera.upperRadiusLimit, this.camera.upperBetaLimit] = a.limits;
       this.arrival = undefined;
-      // Off already, before it was down: the view hurries home rather than being there at once.
-      if (k < 1 && !this.reducedMotion) this.glideHome(from);
     }
   }
   /** Test-facing canvas attributes, written only when their value changes. */
@@ -1998,6 +2001,7 @@ export class World {
     if (this.cameraReturn) {
       this.cameraReturn.from.radius *= ratio;
       this.cameraReturn.to.radius *= ratio;
+      if (this.cameraReturn.at) this.cameraReturn.at.radius *= ratio;
     }
     const min = this.layout.camera.min * scale,
       max = this.layout.camera.max * scale;
@@ -2092,16 +2096,19 @@ export class World {
       this.frameWork();
       return;
     }
-    this.finishCameraTransition();
+    const gliding = glide && !this.reducedMotion;
+    if (gliding) this.yieldCamera();
+    else this.finishCameraTransition();
     this.stopCameraMotion();
     const alpha = -Math.PI / 2 - 0.45;
     const beta = this.layout?.camera.beta ?? 0.78;
     const radius = (this.layout?.camera.radius ?? 33) * this.cameraAspectScale;
-    if (glide && !this.reducedMotion) {
-      const turn = alpha - this.camera.alpha;
+    if (gliding) {
+      const home = this.cameraHome();
+      const turn = alpha - home.alpha;
       this.pendingRotation = Math.atan2(Math.sin(turn), Math.cos(turn));
-      this.pendingTilt = beta - this.camera.beta;
-      this.pendingZoom = radius - this.camera.radius;
+      this.pendingTilt = beta - home.beta;
+      this.pendingZoom = radius - home.radius;
       this.resetting = true;
       return;
     }
@@ -2133,14 +2140,12 @@ export class World {
   /** Turn the camera to look toward a compass point, as the classic compass menu does. */
   look(direction: CompassPoint): void {
     if (this.workView?.active) return;
-    this.finishCameraTransition();
+    this.yieldCamera();
     this.resetting = false;
     this.camera.inertialAlphaOffset = 0;
     const alpha = COMPASS_ALPHA[direction];
-    const turn = Math.atan2(
-      Math.sin(alpha - this.camera.alpha),
-      Math.cos(alpha - this.camera.alpha),
-    );
+    const from = this.cameraHome().alpha;
+    const turn = Math.atan2(Math.sin(alpha - from), Math.cos(alpha - from));
     if (this.reducedMotion) {
       this.pendingRotation = 0;
       this.camera.alpha += turn;
@@ -2153,6 +2158,50 @@ export class World {
       this.arrival = undefined;
     }
     this.finishCameraReturn();
+  }
+  /**
+   * The player's hand on the camera while it is still on its way somewhere: it goes on, and the
+   * hand turns or draws the whole of its way. Ended there and then, it would leap.
+   */
+  private yieldCamera(): void {
+    if (this.reducedMotion) this.finishCameraTransition();
+    else if (this.arrival) this.leaveArrival();
+    this.takeHand();
+  }
+  /** The opening view, broken off on its way down. */
+  private leaveArrival(): void {
+    const from = cameraPose(this.camera);
+    const { to, limits } = this.arrival!;
+    this.arrival = undefined;
+    Object.assign(this.camera, to);
+    [this.camera.upperRadiusLimit, this.camera.upperBetaLimit] = limits;
+    this.glideHome(from);
+  }
+  /** Where the camera is, or is on its way to. */
+  private cameraHome(): { alpha: number; beta: number; radius: number } {
+    this.takeHand();
+    return this.cameraReturn?.to ?? this.camera;
+  }
+  /** What the hand has done since the glide last moved the view becomes part of the glide. */
+  private takeHand(): void {
+    const { cameraReturn: way, camera } = this;
+    if (!way?.at) return;
+    const { from, to, at, limits } = way,
+      e = this.returned;
+    const least = { alpha: -Infinity, beta: limits?.betaMin ?? 0, radius: limits?.min ?? 0 },
+      most = {
+        alpha: Infinity,
+        beta: limits?.betaMax ?? Math.PI,
+        radius: limits?.max ?? Infinity,
+      };
+    for (const key of ['alpha', 'beta', 'radius'] as const) {
+      const now = camera[key];
+      if (now === at[key]) continue;
+      to[key] = Math.min(Math.max(to[key] + now - at[key], least[key]), most[key]);
+      // From wherever it must have come to be here now, so that nothing moves at this moment.
+      if (e < 1) from[key] = (now - to[key] * e) / (1 - e);
+      at[key] = now;
+    }
   }
   /** How far home the view is, 0 to 1: all the way, unless it is on its way back there. */
   private get returned(): number {
@@ -2170,7 +2219,14 @@ export class World {
       betaMin: camera.lowerBetaLimit,
       betaMax: camera.upperBetaLimit,
     };
-    this.cameraReturn = { from, to: cameraPose(camera), t: 0, limits };
+    const { alpha, beta, radius } = from;
+    this.cameraReturn = {
+      from,
+      to: cameraPose(camera),
+      t: 0,
+      at: { alpha, beta, radius },
+      limits,
+    };
     this.reachBack();
     applyCameraPose(camera, from);
   }
@@ -2189,6 +2245,7 @@ export class World {
   /** Where the view was going back to after a talk, and within its ordinary limits again. */
   private finishCameraReturn(): void {
     if (!this.cameraReturn) return;
+    this.takeHand();
     const { to, limits } = this.cameraReturn;
     this.cameraReturn = undefined;
     if (limits) {
@@ -2201,21 +2258,24 @@ export class World {
   }
   /** Rotation buttons ease through a quarter of a turn step instead of jumping. */
   rotate(direction: number): void {
-    this.finishCameraTransition();
+    this.yieldCamera();
     if (this.reducedMotion) this.camera.alpha += direction * 0.3;
     else this.pendingRotation += direction * 0.3;
   }
   /** Nearer or farther: at once under fingers that pinch, or gliding there for a button. */
   zoom(direction: number, glide = false): void {
-    this.finishCameraTransition();
+    if (glide) this.yieldCamera();
+    else this.finishCameraTransition();
+    const home = this.cameraHome().radius;
+    const limits = this.cameraReturn?.limits;
     const radius = Math.max(
-      this.camera.lowerRadiusLimit ?? 16,
+      (limits ? limits.min : this.camera.lowerRadiusLimit) ?? 16,
       Math.min(
-        this.camera.upperRadiusLimit ?? 46,
-        this.camera.radius + this.pendingZoom + direction * 3,
+        (limits ? limits.max : this.camera.upperRadiusLimit) ?? 46,
+        home + this.pendingZoom + direction * 3,
       ),
     );
-    if (glide && !this.reducedMotion) this.pendingZoom = radius - this.camera.radius;
+    if (glide && !this.reducedMotion) this.pendingZoom = radius - home;
     else {
       this.pendingZoom = 0;
       this.camera.radius = radius;
@@ -2459,7 +2519,7 @@ export class World {
     this.cadence.rendered(now);
     this.workView?.tick(this.reducedMotion, Math.min(elapsed, 0.1));
     if (this.active && !this.paused && elapsed > 0 && this.keys.has('q')) {
-      this.finishCameraTransition();
+      this.yieldCamera();
       this.pendingRotation = 0;
       this.resetting = false;
     }
@@ -2467,6 +2527,7 @@ export class World {
     // Camera commands keep their visible duration on slow frames. Foreground refreshes
     // already discard suspension time; collision-safe simulation retains its own cap below.
     if (this.cameraReturn) {
+      this.takeHand();
       const r = this.cameraReturn;
       r.t = Math.min(1, r.t + elapsed / 0.7);
       const e = this.returned;
@@ -2474,6 +2535,8 @@ export class World {
       this.camera.beta = r.from.beta + (r.to.beta - r.from.beta) * e;
       this.camera.radius = r.from.radius + (r.to.radius - r.from.radius) * e;
       Vector3.LerpToRef(r.from.target, r.to.target, e, this.camera.target);
+      const { alpha, beta, radius } = this.camera;
+      r.at = { alpha, beta, radius };
       if (r.t >= 1) this.finishCameraReturn();
     }
     if (Math.abs(this.pendingRotation) > 0.0005) {

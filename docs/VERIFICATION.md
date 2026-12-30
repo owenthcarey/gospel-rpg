@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A hand on a moving view · 2026-12-30
+
+**Before:** Turned, tilted or zoomed while still on its way home from a talk, or on its way down at the opening, the view was thrown the rest of the way in one frame: twenty meters, for a click and a turn just after a talk.
+
+**After:** The view keeps to its way, and the hand is added to it. It ends where the player has put it, within the ordinary limits.
+
+**Seen:** In Chromium on the development server, the wheel and a right drag just after a talk with Ruth, and during the opening view. The longest step in any frame was under two meters.
+
+**Test:** `camera-keyboard.test.ts` adds a held key, a drag and the camera buttons to a way home, and draws one too far.
+
 ## The first step of a journey · 2026-12-30
 
 **Before:** A new journey opens on a wide view over the shore that comes down to the traveler in four seconds. The first step taken meanwhile threw the view the rest of the way in one frame: 15 meters in the case measured.
