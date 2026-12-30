@@ -307,6 +307,9 @@ def exterior_steps():
         z = [top + rng.uniform(-.01, .008) for _ in range(4)]
         polys.append(([(-x, y0, z[0]), (x, y0, z[1]), (x, y1, z[2]), (-x, y1, z[3])], key))
         polys.append(([(-x, y0, top - .045), (x, y0, top - .045), (x, y0, z[1]), (-x, y0, z[0])], key))
+        # Its two ends, or from beside the stair it is a sheet with a dark slit beneath it.
+        polys.append(([(x, y0, top - .045), (x, y1, top - .045), (x, y1, z[2]), (x, y0, z[1])], key))
+        polys.append(([(-x, y1, top - .045), (-x, y0, top - .045), (-x, y0, z[0]), (-x, y1, z[3])], key))
     faces_mesh('stone_stair', polys)
 
 
@@ -1079,10 +1082,11 @@ def outward(corners, centre):
     return corners if normal.dot(middle - Vector(centre)) >= 0 else corners[::-1]
 
 
-def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.02, chamfer=CHANNEL_CHAMFER):
+def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.02, chamfer=CHANNEL_CHAMFER,
+                  under=False):
     """A dressed stone: its top drawn in from each edge by a chamfer, its sides down into the
-    ground, no underside. `inner` names the side ('-x', '+x', '-y', '+y') that faces the water,
-    whose foot is stained dark up to `damp`."""
+    ground, and an underside only where it is laid overhead (`under`). `inner` names the side
+    ('-x', '+x', '-y', '+y') that faces the water, whose foot is stained dark up to `damp`."""
     c = min(chamfer, (x1 - x0) / 3, (y1 - y0) / 3)
     centre = ((x0 + x1) / 2, (y0 + y1) / 2, (foot + top) / 2)
     edge = top - c
@@ -1090,6 +1094,8 @@ def dressed_block(polys, x0, x1, y0, y1, top, key, inner=None, damp=0.0, foot=-.
                            (x0 + c, y1 - c, top)], centre), key))
     outer = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     inset = [(x0 + c, y0 + c), (x1 - c, y0 + c), (x1 - c, y1 - c), (x0 + c, y1 - c)]
+    if under:
+        polys.append((outward([(x, y, foot) for x, y in outer], centre), key))
     names = ('-y', '+x', '+y', '-x')
     for i in range(4):
         (ax, ay), (bx, by) = outer[i], outer[(i + 1) % 4]
@@ -1261,11 +1267,17 @@ def plaster(polys, rng, box, face, z0, z1, holes=()):
     zs = [z0 + k * (z1 - z0) / rows for k in range(rows + 1)]
     grid = [[(u + (rng.uniform(-.09, .09) if 0 < i < cols else 0), z + (rng.uniform(-.08, .08) if 0 < j < rows else 0))
              for j, z in enumerate(zs)] for i, u in enumerate(us)]
+    # Patches that meet at a corner share how far it stands out, and at the wall's own edges
+    # none does: each with its own, the seams between them opened as fine bright lines.
+    proud = {}
     for i in range(cols):
         for j in range(rows):
-            corners = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+            corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
             key = rng.choice(('room_plaster', 'room_plaster', 'room_plaster_pale', 'room_plaster_dark'))
-            pts = [box.at(face, u, z, rng.uniform(0, .004)) for u, z in corners]
+            for corner in corners:
+                out = rng.uniform(0, .004)
+                proud.setdefault(corner, out if 0 < corner[0] < cols and 0 < corner[1] < rows else 0)
+            pts = [box.at(face, *grid[a][b], proud[(a, b)]) for a, b in corners]
             polys.append((outward(pts, (box.cx, box.cy, (z0 + z1) / 2)), key))
 
 
@@ -1515,7 +1527,8 @@ def town_gate():
             dressed_block(polys, b.cx - b.hw, b.cx + b.hw, -b.hd, b.hd, top, 'wall_basalt_dark', foot=top - .04,
                           chamfer=.05)
         # The string course, a little proud all round, and the parapet's walk inside it.
-        dressed_block(polys, x - 1.95, x + 1.95, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+        dressed_block(polys, x - 1.95, x + 1.95, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04,
+                      under=True)
         for i in range(5):
             mx = x - 1.5 + i * .75
             for y in (-.88, .88):
@@ -1542,10 +1555,14 @@ def town_gate():
         if i == count // 2:
             key = 'chan_stone_worn'
         for y in (-depth - .02, depth + .02):
-            quad = [Vector((p.x, y, p.z)) for p in (inner[0], inner[1], outer[1], outer[0])]
+            # Proud at the opening, where the soffit comes out to it, and flush with the stone over
+            # it: standing out all round, it left a slit behind both its edges.
+            flush = math.copysign(depth, y)
+            quad = [Vector((p.x, y, p.z)) for p in inner] + [Vector((p.x, flush, p.z)) for p in outer[::-1]]
             polys.append((outward(quad, (sum(p.x for p in quad) / 4, 0, sum(p.z for p in quad) / 4)), key))
-        soffit = [Vector((inner[0].x, -depth, inner[0].z)), Vector((inner[1].x, -depth, inner[1].z)),
-                  Vector((inner[1].x, depth, inner[1].z)), Vector((inner[0].x, depth, inner[0].z))]
+        reach = depth + .02
+        soffit = [Vector((inner[0].x, -reach, inner[0].z)), Vector((inner[1].x, -reach, inner[1].z)),
+                  Vector((inner[1].x, reach, inner[1].z)), Vector((inner[0].x, reach, inner[0].z))]
         polys.append((outward(soffit, (0, 0, 10)), 'chan_stone_dark'))
         # The stone over this wedge, up to the arch's top, faced on both sides of the gate.
         for y in (-depth, depth):
@@ -1556,7 +1573,7 @@ def town_gate():
     # The keystone, standing proud above the arch.
     dressed_block(polys, -.17, .17, -depth - .04, depth + .04, spring + rise + ring + .06, 'chan_stone_light',
                   foot=spring + rise - .04, chamfer=.03)
-    dressed_block(polys, -1.55, 1.55, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04)
+    dressed_block(polys, -1.55, 1.55, -1.05, 1.05, 3.6, 'chan_stone_light', foot=3.38, chamfer=.04, under=True)
     polys.append(([(-1.55, -.9, 3.62), (1.55, -.9, 3.62), (1.55, .9, 3.62), (-1.55, .9, 3.62)], 'roof_mud'))
     for y in (-.88, .88):
         for i in range(3):

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Masonry is closed where its parts meet · 2026-12-30
+
+**Before:** From beside the outside stair its treads were thin sheets over a dark slit. The ledge under the battlements of Nain’s gate was hollow from below, and its arch stones stood two centimeters clear of the vault. Patches of plaster that met at a corner stood out by different amounts, so fine bright lines showed along the seams of the houses.
+
+**After:** Each tread is a slab with two ends, the ledge has an underside, the vault comes out to the arch stones, and patches share their corners. The houses weigh what they did; the stair is 3 kB larger and the gate less than one.
+
+**Seen:** The stair, the gate from two sides and a house wall enlarged, before and after.
+
+**Test:** `closed-masonry.test.ts` finds two ends on all fourteen treads, the whole underside of the ledge, the vault’s edges at the arch stones, and one place for every shared corner of the plaster. All five cases fail on the earlier models.
+
 ## A moustache rests on the lip · 2026-12-30
 
 **Before:** On the two men with short beards, the bearer and the man who was healed, the moustache hung a centimeter in front of the face. On everybody’s left shoulder a corner of the mantle’s hanging end came out through the fold above it as a small fleck.
