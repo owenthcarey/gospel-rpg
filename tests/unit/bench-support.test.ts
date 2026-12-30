@@ -4,6 +4,8 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
+import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
+import { ConversationPresentation } from '../../src/scene/presentation/conversation';
 import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { LifeActivity } from '../../src/scene/actors/life';
@@ -291,6 +293,7 @@ beforeAll(async () => {
     [
       'traveler',
       'villager',
+      'amos',
       'bench_lashed',
       'bench',
       'worktable',
@@ -310,7 +313,7 @@ afterAll(() => {
   engine.dispose();
 });
 
-function seatedActor(id: 'traveler' | 'villager', x: number) {
+function seatedActor(id: 'traveler' | 'villager' | 'amos', x: number) {
   const actor = new Actor(library.instantiate(id, 'bench-support-' + id));
   actor.root.rotation.y = Math.PI;
   actor.root.position.set(x, 0.14, 0);
@@ -339,7 +342,7 @@ it('detects the known folded garment crossing when legacy Sit is placed on this 
   }
 });
 
-it.each(['traveler', 'villager'] as const)(
+it.each(['traveler', 'villager', 'amos'] as const)(
   'grounds %s BenchSit feet and keeps the complete skin outside the actual bench',
   (id) => {
     const actor = seatedActor(id, id === 'traveler' ? -0.45 : 0.45);
@@ -364,6 +367,32 @@ it.each(['traveler', 'villager'] as const)(
     }
   },
 );
+
+/** A conversation stood its speaker up through the bench they were resting on. */
+it('leaves whoever is spoken to on a bench sitting there', () => {
+  vi.stubGlobal('document', { hidden: false });
+  const speaker = seatedActor('amos', 0.45),
+    listener = new Actor(library.instantiate('traveler', 'bench-visitor')),
+    camera = new ArcRotateCamera('bench-talk', -0.8, 1, 12, Vector3.Zero(), scene),
+    canvas = { clientWidth: 1280, clientHeight: 720, dataset: {} } as HTMLCanvasElement,
+    view = new ConversationPresentation(camera, canvas);
+  listener.root.position.set(1.5, 0, 1.4);
+  try {
+    speaker.sample('BenchSit', 0);
+    listener.sample('Idle', 0);
+    view.select('neri', speaker, listener);
+    for (let i = 0; i < 90; i++) view.tick(1 / 30, false);
+    expect(speaker.playback.clip).toBe('BenchSit');
+    expect(speaker.root.rotation.y).toBeCloseTo(Math.PI, 5);
+    expect(contactWitness(surface(speaker.root), bench, benchPieces)).toBeUndefined();
+  } finally {
+    view.dispose();
+    speaker.dispose();
+    listener.dispose();
+    camera.dispose();
+    vi.unstubAllGlobals();
+  }
+});
 
 /**
  * The waist of the robe folded away with the skirt, and left the belt standing out behind

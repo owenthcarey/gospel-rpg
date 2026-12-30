@@ -656,7 +656,7 @@ it.each(
     scene.incrementRenderId();
     activities.forEach((c) => c.tick(1 / 30, state.position));
     capture(p!, ground!.height, stats(), false);
-    expect(p!.actor.playback.clip).toBe('Sit');
+    expect(p!.actor.playback.clip).toBe('BenchSit');
     for (const [name, s] of records) {
       expect(s.rawMinimum).toBeLessThan(-0.08);
       expect(s.maxLift).toBeLessThan(0.102);
@@ -1064,7 +1064,7 @@ it('clears every exact/finite/reset sampling path, effective ancestor disable, a
   articulatedCollectors(articulated.actor);
   capture(articulated, () => 0, stats());
   dispose(articulated);
-  // Amos has no BenchSit; exercise that exclusion on the real articulated villager.
+  // Exercise the bench pose's exclusion on the real articulated villager.
   // A raised plane supplies positive clearance pressure without restoring the old buried gait.
   const benchGround = () => 0.1,
     bench = pair('villager', benchGround);

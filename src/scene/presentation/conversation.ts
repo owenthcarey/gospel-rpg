@@ -294,7 +294,11 @@ export class ConversationPresentation {
         continue;
       }
       // Seated/working characters retain their supported base pose while acknowledging a visitor.
-      if (['Sit', 'Row', 'Recline', 'Kneel', 'Carry', 'MatCarry'].includes(person.clip.clip)) {
+      if (
+        ['Sit', 'BenchSit', 'Row', 'Recline', 'Kneel', 'Carry', 'MatCarry'].includes(
+          person.clip.clip,
+        )
+      ) {
         person.pose.sample(person.clip.clip, dt, reduced || person.clip.clip === 'Carry');
         continue;
       }

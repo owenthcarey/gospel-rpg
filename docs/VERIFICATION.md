@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neri sits on the bench at Nain · 2026-12-30
+
+**Before:** Resting in the courtyard at the end of the road, Neri was sunk through the bench to the waist, his robe swung out stiff before it and no legs beneath. His model had only the boat’s seated pose, which is made for a low thwart. The journal said he rested by the bench.
+
+**After:** His model has the pose the other neighbors sit on benches in. He sits on the plank with his feet on the ground and his robe over his knees, stays seated while spoken to, and the journal and his story say he rests on the bench.
+
+**Seen:** Neri at the gate of Nain from three sides, and seated while talking with the traveler, in Chromium on the development server.
+
+**Test:** `bench-support.test.ts` checks that his feet meet the ground and no part of him enters the bench, and that whoever is spoken to on a bench stays sitting. The second fails on the earlier code, where a talk stood the speaker up; the first could not be posed there at all.
+
 ## Carried things are in the hands that carry them · 2026-12-30
 
 **Before:** The coil of cord, the folded mat, the wood brace and the cart’s handle hung as much as thirteen centimeters below the traveler’s hands, the handle’s ends inside the robe. The spring’s scoop floated by itself before the belt. The jug, the pouch and the reed screen stood ten centimeters out from the fingers.

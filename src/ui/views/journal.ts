@@ -95,7 +95,7 @@ function rememberedWith(id: string, s: GameState): string | undefined {
     ],
     neri: [
       s.road.company.stage === 'complete',
-      'He rests by the courtyard bench at Nain, where you arrived together.',
+      'He rests on the courtyard bench at Nain, where you arrived together.',
     ],
     leah: [
       s.galilee.shelter.stage === 'complete',

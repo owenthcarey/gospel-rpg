@@ -107,7 +107,7 @@ export function roadGoal(s: GameState): StoryGoal | undefined {
             ? 'Begin the walk with Neri at the farm.'
             : 'Choose shade or the open terraces with Neri. Both routes reach Nain.'
           : c.stage === 'complete'
-            ? 'Neri rests by the courtyard bench at Nain, where you arrived together.'
+            ? 'Neri rests on the courtyard bench at Nain, where you arrived together.'
             : c.stage === 'arrived'
               ? 'Share a final moment with Neri beside the courtyard bench.'
               : c.region !== s.region

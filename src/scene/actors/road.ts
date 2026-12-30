@@ -58,11 +58,12 @@ export class RoadActivity {
         c.position.z,
       );
       if (c.stage === 'complete') {
-        // The Sit clip places the pelvis at the bench's seat height.
+        // On the bench behind the place he was walked to, as every neighbor on one sits.
+        this.actor.root.position.y += 0.14;
         this.actor.root.position.z = c.position.z + 1;
         this.actor.root.rotation.y = 0;
       }
-      this.actor.sample(c.stage === 'complete' ? 'Sit' : 'Idle', 0, true);
+      this.actor.sample(c.stage === 'complete' ? 'BenchSit' : 'Idle', 0, true);
     }
   }
   position(): Point | undefined {
@@ -112,7 +113,11 @@ export class RoadActivity {
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,
     );
-    this.actor.sample(c.stage === 'complete' ? 'Sit' : moving ? 'Walk' : 'Idle', dt, this.still);
+    this.actor.sample(
+      c.stage === 'complete' ? 'BenchSit' : moving ? 'Walk' : 'Idle',
+      dt,
+      this.still,
+    );
     if (target && distance(player, target) > 2.6) this.requested = -1;
     if (
       target &&

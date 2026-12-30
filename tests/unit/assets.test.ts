@@ -107,7 +107,8 @@ describe('the complete original asset manifest', () => {
       expect(gltf.skins).toHaveLength(1);
       expect(gltf.skins![0]!.joints.length).toBeGreaterThanOrEqual(10);
       expect(gltf.animations!.map((clip) => clip.name).sort()).toEqual([...asset.clips].sort());
-      expect(asset.clips).toEqual(expect.arrayContaining([...ANIMATION_CLIPS]));
+      const spared = asset.id === 'amos' ? ['SitDown'] : [];
+      expect(ANIMATION_CLIPS.filter((clip) => !asset.clips.includes(clip))).toEqual(spared);
       expect(gltf.meshes).toHaveLength(1);
       expect(primitives).toHaveLength(1);
       expect(primitives[0]!.attributes.COLOR_0).toBeDefined();

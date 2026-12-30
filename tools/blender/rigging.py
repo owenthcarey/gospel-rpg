@@ -22,7 +22,8 @@ CLIPS = {
 EMOTE_CLIPS = ("Wave", "Bow", "Cheer", "Clap", "Think", "Shrug", "Beckon", "Yes", "No")
 
 def export_character(name, parts, scene, output, grid_index, export_file=True, source_report=None):
-    bench_actor = name in ("traveler", "villager")
+    # Those who sit on a bench: the model that is Amos is Neri too, who rests on one at Nain.
+    bench_actor = name in ("traveler", "villager", "amos")
     bpy.ops.object.select_all(action="DESELECT")
     arm_data = bpy.data.armatures.new(name + "_skeleton")
     rig = bpy.data.objects.new(name + "_rig", arm_data)
@@ -450,11 +451,14 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             continue
         if clip == "BenchSit" and not bench_actor:
             continue
+        # Neri is found seated; only the traveler is ever seen to sit down.
+        if clip == "SitDown" and name == "amos":
+            continue
         rig.animation_data_create()
         rig.animation_data.action = None
         for track in rig.animation_data.nla_tracks:
             track.mute = True
-        steps = duration if bench_actor and clip == "SitDown" else 8
+        steps = duration if name in ("traveler", "villager") and clip == "SitDown" else 8
         action = None
         for step in range(steps+1):
             frame = 1 + duration*step/steps

@@ -189,8 +189,9 @@ export const assets: readonly AssetDefinition[] = [
     kind: 'actor' as const,
     maxTriangles: 5000,
     clips: [
-      ...ANIMATION_CLIPS,
-      ...(id === 'traveler' || id === 'villager' ? ['BenchSit' as const] : []),
+      // Neri, who is Amos's model, is found seated on his bench and never seen to sit down.
+      ...ANIMATION_CLIPS.filter((clip) => id !== 'amos' || clip !== 'SitDown'),
+      ...(id === 'traveler' || id === 'villager' || id === 'amos' ? ['BenchSit' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
       ...(id === 'young_man'
         ? ['SitUp' as const]
