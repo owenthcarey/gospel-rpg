@@ -20,15 +20,16 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     // Luke 5:2: two boats standing by the lake, the fishermen out of them washing their nets.
     // Both are drawn up along the waterline, as at the close, not riding five metres out.
     boat: [-10.4, 0],
-    partner: [-10.4, 5.7],
+    // The gap between them is where the nets are washed.
+    partner: [-10.4, 7],
     // Between the teacher with the crowd about him on the shore and the two empty boats.
     target: [-10.6, 0.5, 0],
     extent: 6,
     alpha: -1.1,
     beta: 0.85,
-    simon: 'Haul',
+    simon: 'Wash',
     jesus: 'Gesture',
-    partners: 'Haul',
+    partners: 'Wash',
     net: 'folded',
     cargo: false,
   },

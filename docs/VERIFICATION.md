@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The fishermen wash their nets, and people sit in the boats · 2026-12-30
+
+**Before:** As Luke 5 opens, the three fishermen stood upright pulling at the air, their nets lying apart on dry sand. In every boat, in Luke 5, in the storm and on the traveler’s own crossings, a seated person’s robe stuck straight out from the lap like a plank.
+
+**After:** The three kneel on the wet sand between the two boats with their hands in the nets, Simon at his own and James and John at one they share, and go aboard from there. In the boats everyone sits on the thwart with their feet on the boards and the robe hanging from the knees, and a rower’s lap stays level as his back leans to the stroke.
+
+**Seen:** The washing and the boarding, four later scenes of Luke 5 and six of the storm at a desktop size, and the traveler rowing on the open lake, in Chromium on the development server. The models were also looked at from four sides in Blender.
+
+**Test:** `presence.test.ts` checks that each fisherman washes with both hands at a net, and, in every scene of Luke 5, that those seated have their feet on the boards and their hems hanging. It fails on the earlier staging and models.
+
 ## Whoever is on a bench looks round at a visitor · 2026-12-30
 
 **Before:** Spoken to on a bench, a person stared straight ahead for the whole talk. Neri, on the road and at Nain, and the traveler at the cove never glanced at anyone who came near, as every other neighbor does.

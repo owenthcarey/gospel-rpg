@@ -353,7 +353,7 @@ it('draws no ring under a hull, where only an arc of it showed beside the planks
     for (let step = 0; step < 12; step++) {
       world.poseTraveler(true, 0.05, 3.25);
       expect(actor.playback.clip).toBe('Row');
-      expect(actor.root.position.asArray()).toEqual([0, 0.19, -0.45]);
+      expect(actor.root.position.asArray()).toEqual([0, 0.21, -0.45]);
       expect(ring.isEnabled()).toBe(false);
       expect(snapshot()).toEqual(before);
     }

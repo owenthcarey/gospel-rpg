@@ -19,7 +19,7 @@ import type { GameState, Point, Settings } from '../../game/types';
 import type { ActorClip, AssetId } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
-import { boatSupport } from '../actors/boat';
+import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { fitOar, handGrip } from '../presentation/attachments';
 import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
 import type { RegionView } from './types';
@@ -131,8 +131,8 @@ export class StormRegion implements RegionView {
     this.boat = this.library.instantiate('boat', 'gospel-storm-boat');
     this.boat.root.scaling.set(1.45, 1, 1.7);
     boatSupport(this.boat.root, 'stern-platform', 0.65, 1.35, 0.53, 0.6);
-    boatSupport(this.boat.root, 'storm-forward-seat', 1.15, 0.25, 0.58, -1.05);
-    boatSupport(this.boat.root, 'storm-middle-seat', 1.15, 0.25, 0.58, -0.2);
+    boatSupport(this.boat.root, 'storm-forward-seat', 1.15, 0.25, THWART, -1.05);
+    boatSupport(this.boat.root, 'storm-middle-seat', 1.15, 0.25, THWART, -0.2);
     this.flood.parent = this.boat.root;
     this.flood.position.y = 0.39;
     const cushion = this.library.instantiate('boat_cushion', 'stern-cushion').root;
@@ -143,7 +143,7 @@ export class StormRegion implements RegionView {
       const actor = new Actor(this.library.instantiate(asset, 'storm-' + asset));
       actor.root.parent = this.boat.root;
       actor.root.scaling.set(1 / 1.45, 1, 1 / 1.7);
-      actor.root.position.set(0, 0.2, i === 0 ? 1.1 : i === 1 ? -0.8 : 0.25);
+      actor.root.position.set(0, ON_THWART, i === 0 ? 1.1 : i === 1 ? -0.8 : 0.25);
       this.actors.push(actor);
     }
     // No one rows while the teacher sleeps and the wind rises: the oars lie shipped along
@@ -163,12 +163,12 @@ export class StormRegion implements RegionView {
       boat.root.position.set(i ? 7 : -8, -0.12, 8 + i * 2);
       boat.root.rotation.y = -0.2;
       boat.root.scaling.set(1.35, 1, 1.25);
-      boatSupport(boat.root, 'other-boat-seat-' + i, 1.15, 0.25, 0.59, -0.15);
+      boatSupport(boat.root, 'other-boat-seat-' + i, 1.15, 0.25, THWART, -0.15);
       this.others.push(boat);
       const actor = new Actor(this.library.instantiate('villager', 'other-boat-rower-' + i));
       actor.root.parent = boat.root;
       actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
-      actor.root.position.set(0, 0.22, -0.15);
+      actor.root.position.set(0, ON_THWART, -0.15);
       actor.root.rotation.y = Math.PI;
       const oars = (['left', 'right'] as const).map((side) => {
         const oar = this.library.instantiate('oar', `other-boat-${i}-oar-${side}`).root;
@@ -242,7 +242,7 @@ export class StormRegion implements RegionView {
             : 'Sit';
       a.root.position.set(
         0,
-        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : 0.2,
+        i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : clip === 'Sit' ? ON_THWART : 0.1,
         i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 1 ? -1.05 : -0.2,
       );
       // From the waking on, the scene text has the disciples turn to the stern and Jesus,

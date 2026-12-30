@@ -12,7 +12,7 @@ from shading import bake_vertex_shading
 CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
-    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72,
+    "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60,
     "SitUp": 60, "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
@@ -21,9 +21,15 @@ CLIPS = {
 }
 EMOTE_CLIPS = ("Wave", "Bow", "Cheer", "Clap", "Think", "Shrug", "Beckon", "Yes", "No")
 
+# Those who sit on a bench: the model that is Amos is Neri too, who rests on one at Nain.
+BENCH_ACTORS = ("traveler", "villager", "amos")
+# Those who sit on a boat's thwart in the Gospel accounts, as high over its floor as a bench.
+BOATMEN = ("jesus", "simon", "james", "john")
+FISHERMEN = ("simon", "james", "john")
+
 def export_character(name, parts, scene, output, grid_index, export_file=True, source_report=None):
-    # Those who sit on a bench: the model that is Amos is Neri too, who rests on one at Nain.
-    bench_actor = name in ("traveler", "villager", "amos")
+    # A robe that folds over the lap and hangs from the knees, for whoever is seen seated.
+    folds = name in BENCH_ACTORS + BOATMEN
     bpy.ops.object.select_all(action="DESELECT")
     arm_data = bpy.data.armatures.new(name + "_skeleton")
     rig = bpy.data.objects.new(name + "_rig", arm_data)
@@ -45,7 +51,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             ("thigh_" + side, (x, 0, .85), (x, 0, .43), "root"),
             ("leg_" + side, (x, 0, .43), (x, -.03, .08), "thigh_" + side),
         ])
-    if bench_actor:
+    if folds:
         # Rigid cloth panels retain the standing silhouette, then fold across the
         # lap and hang over the knees. Siblings avoid scaled-parent cloth shear.
         bones.extend([
@@ -80,7 +86,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                            if ((obj.matrix_world @ v.co).z >= 1.42) == (group_name == "head")]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
-        elif bench_actor and obj.name.startswith(("satchel", "belt_tail")):
+        elif folds and obj.name.startswith(("satchel", "belt_tail")):
             for group_name in ("body", "seat_satchel"):
                 def accessory_group(vertex):
                     height = (obj.matrix_world @ vertex.co).z
@@ -96,12 +102,12 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             # The hem folds from the waist, keeping the upper tunic attached to the torso. The
             # waist itself, under the belt, is the torso's: turned with the hem, it sank behind whoever
             # sat, and left their belt standing out like a shelf.
-            for group_name in (("body", "robe", "seat_hem") if bench_actor else ("body", "robe")):
+            for group_name in (("body", "robe", "seat_hem") if folds else ("body", "robe")):
                 def cloth_group(vertex):
                     height = (obj.matrix_world @ vertex.co).z
                     if height >= .86:
                         return "body"
-                    return "seat_hem" if bench_actor and height < .60 else "robe"
+                    return "seat_hem" if folds and height < .60 else "robe"
                 indices = [v.index for v in obj.data.vertices if cloth_group(v) == group_name]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
@@ -375,6 +381,17 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 p["thigh_" + side].rotation_euler.x = -.15
                 p["leg_" + side].rotation_euler.x = 1.70
                 p["arm_" + side].rotation_euler.x = -.25
+        if clip == "Wash":
+            # Knelt at the water's edge, drawing the net to and fro through it in both hands.
+            p["root"].location.y = -.38
+            p["robe"].scale.y = .68
+            p["body"].rotation_euler.x = .98 + .05*wave
+            p["head"].rotation_euler.x = -.25
+            for side, sign in [("left", 1), ("right", -1)]:
+                p["thigh_" + side].rotation_euler.x = -.15
+                p["leg_" + side].rotation_euler.x = 1.70
+                p["arm_" + side].rotation_euler.x = -1.12 + sign*wave*.24
+                p["forearm_" + side].rotation_euler.x = -.15 - sign*wave*.2
         # Finite practical gestures. All settle at the neutral pose; Carry is
         # sampled separately after pickup, so a stationary traveler never steps.
         if clip in ("PickUp", "PutDown", "Repair"):
@@ -405,29 +422,32 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 p["thigh_" + side].rotation_euler.x = -1.25 * amount
                 p["leg_" + side].rotation_euler.x = 1.2 * amount
                 p["forearm_" + side].rotation_euler.x = -.45 * amount
-        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair", "Haul", "Use", "Kneel"):
+        if clip in ("Bow", "Greet", "PickUp", "PutDown", "Repair", "Haul", "Use", "Kneel", "Wash"):
             # The skirt hangs from the waist as the torso bends or leans back. Carried with it
             # like a plank, its hem swung out behind a bow and bared the legs in front, and
             # rose off the sandals as a hauler leaned back on a rope.
             p["robe"].rotation_euler.x = -.8 * p["body"].rotation_euler.x
-        if bench_actor:
-            if clip not in ("SitDown", "BenchSit"):
-                # Preserve every legacy clip, including Sit/Row, on the same mesh.
+        if folds:
+            if clip not in ("SitDown", "BenchSit", "Sit", "Row"):
                 follow_robe()
             else:
-                amount = 1 if clip == "BenchSit" else min(phase/.25, 1, (1-phase)/.25)
+                # Seated from first to last, on a bench or a thwart, or easing down to one.
+                held = clip != "SitDown"
+                amount = 1 if held else min(phase/.25, 1, (1-phase)/.25)
                 amount = amount*amount*(3-2*amount)
-                fold = 1 if clip == "BenchSit" else min(phase/.20, 1, (1-phase)/.20)
+                fold = 1 if held else min(phase/.20, 1, (1-phase)/.20)
                 fold = fold*fold*(3-2*fold)
-                p["root"].location.y = (-.43 if clip == "BenchSit" else -.35) * amount
-                p["robe"].rotation_euler.x = -math.pi/2 * fold
+                p["root"].location.y = (-.43 if held else -.35) * amount
+                # The lap stays level on the thighs while a rower's back leans to and fro.
+                p["robe"].rotation_euler.x = -math.pi/2 * fold - p["body"].rotation_euler.x
                 p["robe"].scale.y = 1-.15*amount
                 p["robe"].scale.z = 1-.84*fold
                 for side in ("left", "right"):
                     p["thigh_" + side].rotation_euler.x = -1.25*amount
                     p["leg_" + side].rotation_euler.x = 1.2*amount
-                    p["arm_" + side].rotation_euler.x = -.45*amount
-                    p["forearm_" + side].rotation_euler.x = -.45*amount
+                    if clip != "Row":
+                        p["arm_" + side].rotation_euler.x = -.45*amount
+                        p["forearm_" + side].rotation_euler.x = -.45*amount
                 p["seat_satchel"].location.y = .16*amount
                 bpy.context.view_layer.update()
                 if clip == "SitDown":
@@ -449,10 +469,12 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue
-        if clip == "BenchSit" and not bench_actor:
+        if clip == "BenchSit" and name not in BENCH_ACTORS:
             continue
-        # Neri is found seated; only the traveler is ever seen to sit down.
-        if clip == "SitDown" and name == "amos":
+        if clip == "Wash" and name not in FISHERMEN:
+            continue
+        # These are found seated; only the traveler is ever seen to sit down.
+        if clip == "SitDown" and name in ("amos",) + BOATMEN:
             continue
         rig.animation_data_create()
         rig.animation_data.action = None

@@ -5,6 +5,12 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import type { AssetLibrary, Model } from '../assets';
 import type { Actor } from './actor';
+/**
+ * Over a hull's base: the middle of a thwart for someone seated on it with their feet on the
+ * boards, and the origin of whoever sits there.
+ */
+export const THWART = 0.61;
+export const ON_THWART = 0.24;
 /** A fitted seat/support in the ordinary or Gospel hull; earlier boats are unchanged. */
 export function boatSupport(
   parent: TransformNode,
@@ -42,9 +48,9 @@ export class TravelerBoat {
     this.model.root.parent = parent;
     this.model.root.scaling.set(1.35, 1, 1.25);
     this.model.root.position.y = TravelerBoat.BASE;
-    boatSupport(parent, 'rower-seat', 1.45, 0.34, 0.57, -0.45);
+    boatSupport(parent, 'rower-seat', 1.45, 0.34, TravelerBoat.BASE + THWART, -0.45);
     actor.root.parent = parent;
-    actor.root.position.set(0, 0.19, -0.45);
+    actor.root.position.set(0, TravelerBoat.BASE + ON_THWART, -0.45);
     for (const side of [-1, 1]) {
       const oar = library.instantiate('oar', 'traveler-oar-' + side).root;
       oar.parent = parent;
@@ -57,7 +63,7 @@ export class TravelerBoat {
     if (!moving || still) this.time = 0;
     else this.time += dt;
     const phase = still || !moving ? 0 : (this.time % 1.2) / 1.2;
-    this.actor.root.position.set(0, 0.19, -0.45);
+    this.actor.root.position.set(0, TravelerBoat.BASE + ON_THWART, -0.45);
     this.actor.root.rotation.set(0, 0, 0);
     this.actor.sampleAt('Row', phase);
     const parent = this.model.root.parent as TransformNode;

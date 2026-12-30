@@ -1,7 +1,7 @@
 import { lakeCompositions, type LakeComposition } from '../../content/episode/composition';
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
-import { boatSupport } from '../actors/boat';
+import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { fitOar, handGrip } from '../presentation/attachments';
 import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
@@ -65,6 +65,15 @@ const BOARDING: Record<string, readonly [number, number]> = {
   james: [0, 0.6],
   simon: [0.4, 1],
   john: [0.4, 1],
+};
+/**
+ * Luke 5:2: out of the boats and washing their nets, on the wet sand between the two hulls, Simon
+ * at his own and the brothers at one they share.
+ */
+const WASHING: Record<string, { x: number; z: number; net: Point }> = {
+  simon: { x: -12, z: 2.8, net: { x: -11.52, z: 2.8 } },
+  john: { x: -12, z: 4.05, net: { x: -11.52, z: 4.25 } },
+  james: { x: -12, z: 4.95, net: { x: -11.52, z: 4.65 } },
 };
 /** Disposable presentation region. No spatial player input, physics or quest rewards. */
 /** Where Jesus stands on the shore before he boards, and the crowd about him there. */
@@ -256,8 +265,8 @@ export class LakeRegion implements RegionView {
     for (let i = 0; i < 2; i++) {
       const boat = this.library.instantiate('boat', 'lake-boat-' + i);
       boat.root.scaling.set(1.35, 1, 1.25);
-      boatSupport(boat.root, 'lake-forward-seat-' + i, 1.15, 0.25, 0.59, 1.05);
-      boatSupport(boat.root, 'lake-rear-seat-' + i, 1.15, 0.25, 0.59, -0.65);
+      boatSupport(boat.root, 'lake-forward-seat-' + i, 1.15, 0.25, THWART, 1.05);
+      boatSupport(boat.root, 'lake-rear-seat-' + i, 1.15, 0.25, THWART, -0.65);
       this.boats.push(boat);
       for (const [side, x] of [
         ['left', -1],
@@ -281,7 +290,7 @@ export class LakeRegion implements RegionView {
     const person = (id: ActorAsset, boatIndex: number, z: number, yaw: number) => {
       const actor = new Actor(this.library.instantiate(id, 'lake-' + id));
       actor.root.parent = this.boats[boatIndex]!.root;
-      actor.root.position.set(0, 0.22, z);
+      actor.root.position.set(0, ON_THWART, z);
       // Compensate boat scaling to retain the same human proportions.
       actor.root.scaling.set(1 / 1.35, 1, 1 / 1.25);
       actor.root.rotation.y = yaw;
@@ -321,11 +330,13 @@ export class LakeRegion implements RegionView {
     this.netCords.isPickable = false;
     this.netCords.parent = this.boats[0]!.root;
     for (const [x, z] of [
-      [-12.3, 0],
-      [-12.3, 4],
+      [-11.52, 2.8],
+      [-11.52, 4.45],
     ]) {
       const net = this.library.instantiate('net_folded', 'shore-washing-net');
       net.root.position.set(x!, 0.03, z!);
+      // Heaped up wet, to the hands of those washing it.
+      net.root.scaling.y = 2;
       this.shoreNets.push(net);
     }
     for (const [i, [x, z]] of SHORE_CROWD.entries()) {
@@ -337,7 +348,8 @@ export class LakeRegion implements RegionView {
     }
     for (let i = 0; i < 8; i++) {
       const rock = this.library.instantiate(i % 3 ? 'rock' : 'reeds', 'lake-edge-' + i);
-      rock.root.position.set(-11.7, 0, -10 + i * 3);
+      // One stands beyond the boats, off the sand where the nets are washed.
+      rock.root.position.set(-11.7, 0, i === 5 ? 14 : -10 + i * 3);
       rock.root.scaling.setAll(0.55);
     }
     const village = new Map<AssetId, Model[]>();
@@ -661,12 +673,8 @@ export class LakeRegion implements RegionView {
       } else if (this.checkpoint === 'gathering' && id !== 'jesus') {
         actor.root.parent = null;
         actor.root.scaling.setAll(1);
-        actor.root.position.set(
-          id === 'john' ? -14.1 : -13.1,
-          0,
-          id === 'simon' ? 0 : id === 'james' ? 3.7 : 4.8,
-        );
-        actor.face({ x: -11, z: id === 'simon' ? 0 : 4 });
+        actor.root.position.set(WASHING[id]!.x, 0, WASHING[id]!.z);
+        actor.face(WASHING[id]!.net);
       } else if (returning) {
         // He steps out of his place in the hull, lying at the waterline, onto the sand beside
         // it, rather than standing there all at once while the boats are still afloat.
@@ -691,7 +699,7 @@ export class LakeRegion implements RegionView {
         const seated = ['Sit', 'Row'].includes(actor.playback.clip);
         actor.root.position.set(
           id === 'simon' && work ? 0.12 : 0,
-          seated ? 0.22 : 0.1,
+          seated ? ON_THWART : 0.1,
           seated ? (front ? 1.05 : -0.65) : front ? 1.3 : -0.1,
         );
         actor.root.rotation.y = front ? 0 : Math.PI;

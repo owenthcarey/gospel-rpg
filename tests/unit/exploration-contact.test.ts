@@ -141,7 +141,7 @@ it('keeps water rowers and cinematic libraries free of automatic land shadows', 
   const library = new AssetLibrary(scene);
   await library.load(['traveler'], () => {});
   const rower = new Actor(library.instantiate('traveler', 'water-rower'));
-  rower.root.position.y = 0.19;
+  rower.root.position.y = 0.21;
   rower.sampleAt('Row', 0.3);
   contact.update();
   expect(contact.mesh.thinInstanceCount).toBe(0);

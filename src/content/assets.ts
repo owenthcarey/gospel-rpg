@@ -35,6 +35,7 @@ export type ActorClip =
   | (typeof ANIMATION_CLIPS)[number]
   | (typeof EMOTE_CLIPS)[number]
   | 'BenchSit'
+  | 'Wash'
   | 'SitUp'
   | 'FrameCarry'
   | 'TouchFrame';
@@ -183,15 +184,17 @@ export interface AssetDefinition {
   clips: readonly (ActorClip | CreatureClip)[];
   attachments: readonly string[];
 }
+/** Neri, who is Amos's model, on his bench and four in their boats: never seen to sit down. */
+const FOUND_SEATED: readonly string[] = ['amos', 'jesus', 'simon', 'james', 'john'];
 export const assets: readonly AssetDefinition[] = [
   ...ACTOR_ASSETS.map((id) => ({
     id,
     kind: 'actor' as const,
     maxTriangles: 5000,
     clips: [
-      // Neri, who is Amos's model, is found seated on his bench and never seen to sit down.
-      ...ANIMATION_CLIPS.filter((clip) => id !== 'amos' || clip !== 'SitDown'),
+      ...ANIMATION_CLIPS.filter((clip) => clip !== 'SitDown' || !FOUND_SEATED.includes(id)),
       ...(id === 'traveler' || id === 'villager' || id === 'amos' ? ['BenchSit' as const] : []),
+      ...(['simon', 'james', 'john'].includes(id) ? ['Wash' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
       ...(id === 'young_man'
         ? ['SitUp' as const]

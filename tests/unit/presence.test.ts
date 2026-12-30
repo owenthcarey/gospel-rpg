@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
@@ -238,7 +239,39 @@ describe('scene-owned presence', () => {
           }
         }
       }
-      if (id === 'gathering' || id === 'return') {
+      // In a boat they sit on the thwart with their feet on the boards and the robe hanging from
+      // the knees; it stuck straight out from the lap like a plank, and their feet hung below.
+      const cast = (lake as unknown as { actors: Map<string, Actor> }).actors;
+      for (const [who, actor] of cast) {
+        if (!['Sit', 'Row'].includes(actor.playback.clip)) continue;
+        const floor = actor.root.parent as TransformNode;
+        const low = (joint: string) =>
+          Math.min(...posedVertices(actor.root, joint).map((v) => v.y)) -
+          floor.getAbsolutePosition().y;
+        for (const side of ['left', 'right'])
+          expect(Math.abs(low('leg_' + side) - 0.1), `${id}: ${who}'s feet`).toBeLessThan(0.04);
+        expect(low('seat_hem'), `${id}: ${who}'s hem`).toBeLessThan(0.35);
+      }
+      if (id === 'gathering') {
+        // Luke 5:2: washing their nets, on their knees at the water's edge with the net in hand.
+        const nets = lake.scene.transformNodes
+          .filter((n) => n.name === 'shore-washing-net')
+          .map((n) => posedVertices(n));
+        expect(nets).toHaveLength(2);
+        for (const who of ['simon', 'james', 'john']) {
+          expect(cast.get(who)!.playback.clip).toBe('Wash');
+          for (const side of ['left', 'right']) {
+            const hand = posedVertices(cast.get(who)!.root, 'forearm_' + side);
+            const reach = Math.min(
+              ...nets.flatMap((net) =>
+                net.map((p) => Math.min(...hand.map((v) => Vector3.Distance(v, p)))),
+              ),
+            );
+            expect(reach, `${who}'s ${side} hand`).toBeLessThan(0.12);
+          }
+        }
+      }
+      if (id === 'return') {
         expect(simon.parent).toBeNull();
         const feet = posedVertices(simon, 'leg_left');
         expect(Math.abs(Math.min(...feet.map((v) => v.y)))).toBeLessThan(0.05);

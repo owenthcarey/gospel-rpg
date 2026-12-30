@@ -333,10 +333,11 @@ it('checks the original finite plank, legs and lashings rather than an infinite 
   expect(bench.triangles.length).toBeGreaterThan(seat.faces.length);
 });
 
-it('detects the known folded garment crossing when legacy Sit is placed on this bench', () => {
+it('detects the known crossing of someone placed on this bench as if on the ground', () => {
   const actor = seatedActor('traveler', -0.45);
   try {
-    actor.sampleAt('Sit', 0.5);
+    actor.root.position.y = 0;
+    actor.sampleAt('BenchSit', 0.5);
     expect(contactWitness(surface(actor.root), bench, benchPieces)).toBeDefined();
   } finally {
     actor.dispose();

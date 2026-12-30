@@ -107,7 +107,9 @@ describe('the complete original asset manifest', () => {
       expect(gltf.skins).toHaveLength(1);
       expect(gltf.skins![0]!.joints.length).toBeGreaterThanOrEqual(10);
       expect(gltf.animations!.map((clip) => clip.name).sort()).toEqual([...asset.clips].sort());
-      const spared = asset.id === 'amos' ? ['SitDown'] : [];
+      // Found seated already, on a bench or in a boat.
+      const seated = ['amos', 'jesus', 'simon', 'james', 'john'].includes(asset.id);
+      const spared = seated ? ['SitDown'] : [];
       expect(ANIMATION_CLIPS.filter((clip) => !asset.clips.includes(clip))).toEqual(spared);
       expect(gltf.meshes).toHaveLength(1);
       expect(primitives).toHaveLength(1);
