@@ -2050,7 +2050,8 @@ export class World {
       this.layout &&
       !this.layout.inside &&
       !this.conversationView?.active
-        ? 0.09
+        ? // Neither a talk nor work is raised so: it comes back as the view does, not all at once.
+          0.09 * this.returned
         : 0;
     const raise = this.lookRaise(lift);
     this.lookLift =
@@ -2149,6 +2150,11 @@ export class World {
       this.arrival = undefined;
     }
     this.finishCameraReturn();
+  }
+  /** How far home the view is, 0 to 1: all the way, unless it is on its way back there. */
+  private get returned(): number {
+    const t = this.cameraReturn?.t ?? 1;
+    return t * t * (3 - 2 * t);
   }
   /** From a close look, already let go, back to the ordinary view that was kept meanwhile. */
   private glideHome(from: CameraPose): void {
@@ -2460,7 +2466,7 @@ export class World {
     if (this.cameraReturn) {
       const r = this.cameraReturn;
       r.t = Math.min(1, r.t + elapsed / 0.7);
-      const e = r.t * r.t * (3 - 2 * r.t);
+      const e = this.returned;
       this.camera.alpha = r.from.alpha + (r.to.alpha - r.from.alpha) * e;
       this.camera.beta = r.from.beta + (r.to.beta - r.from.beta) * e;
       this.camera.radius = r.from.radius + (r.to.radius - r.from.radius) * e;

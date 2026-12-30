@@ -7,7 +7,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { World } from '../../src/scene/world';
 import { WorkPresentation } from '../../src/scene/work';
 import { workTarget } from '../../src/content/exploration/work';
-import { groundHeight } from '../../src/content/campaign/layouts';
+import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { at } from '../helpers/campaign';
 import { preparedSpring } from '../helpers/galilee';
 import { bindExplorationInput } from '../../src/scene/input';
@@ -295,9 +295,15 @@ describe('command camera timing', () => {
    * The work's own view was let go in a single frame, where a talk's is glided out of. It begins
    * from the very picture the work was seen in, which its panel had pushed to one side.
    */
-  it('draws back from work in one movement, from the picture it was seen in', () => {
-    const { world, camera, work, target, render, framed } = workHandoffStudio(),
+  it.each([
+    ['a window', false],
+    // Where the ordinary view is raised above the prompts, and the work's own is not.
+    ['a phone held sideways', true],
+  ])('draws back from work in one movement, from the picture it was seen in: %s', (_, low) => {
+    const { world, camera, fixture, work, target, render, framed } = workHandoffStudio(),
       scene = camera.getScene();
+    fixture.shortLandscape = { matches: low };
+    if (low) fixture.layout = campaignLayout(fixture.state.region);
     const picture = () => {
       camera.getViewMatrix(true);
       scene.updateTransformMatrix(true);
@@ -326,6 +332,7 @@ describe('command camera timing', () => {
         last = now;
       }
       render(20);
+      if (low) expect(camera.targetScreenOffset.y).toBeGreaterThan(0);
       // The aim has already begun to follow the traveler again.
       expect({ ...framed(), target: home.target }).toEqual(home);
     } finally {

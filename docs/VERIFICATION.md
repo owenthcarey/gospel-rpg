@@ -414,9 +414,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Closing a work bench snapped the view back in one frame, where a talk’s is glided out of. Opening one cut the angle and distance but slid the aim across after them, and shifted by about 20 pixels a frame later, when its panel was first measured. Every glide home, a talk’s too, was also tugged off its path by the pull that follows the traveler.
 
-**After:** Work opens in one cut, already beside its panel, and draws back in one movement from the very picture it was seen in. On the way home, it is home that follows the traveler.
+**After:** Work opens in one cut, already beside its panel, and draws back in one movement from the very picture it was seen in. On the way home, it is home that follows the traveler. On a phone held sideways, where the ordinary view is raised above the prompts, it is raised as it comes back and not all at once.
 
-**Seen:** The spring’s entry channel opened and closed at 1440 × 900 in Chromium on the development server, in pictures and by the place of one point on the screen in every frame.
+**Seen:** The spring’s entry channel opened and closed at 1440 × 900, 390 × 844 and 844 × 390 in Chromium on the development server, in pictures and by the place of one point on the screen in every frame.
 
 **Test:** `camera-keyboard.test.ts` compares the picture before and after the bench is let go and follows it home.
 
