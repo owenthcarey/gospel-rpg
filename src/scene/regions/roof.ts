@@ -10,13 +10,13 @@ import { houseLayout, type Decor } from '../../content/campaign/layouts';
 import { pathDistance } from '../../content/terrain';
 import { environmentFor } from '../../content/environment';
 import { Scene } from '@babylonjs/core/scene';
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Engine } from '@babylonjs/core/Engines/engine';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
-import { Vector3, Quaternion } from '@babylonjs/core/Maths/math.vector';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
+import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { GameState, Point, Settings } from '../../game/types';
@@ -24,6 +24,7 @@ import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/asse
 import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
+import { handGrip } from '../presentation/attachments';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
@@ -77,10 +78,6 @@ const SEATED = 0.5;
 /** Seconds the doorway crowd takes to step aside as the man rises. */
 const PARTING = 1.5;
 /**
- * Mark 2:12: he arose, and immediately took up the mat. Standing by 1.4 s, he stoops for it
- * over the 1.2 s pick-up, rolled up in his hands from its lowest point, and goes out after.
- */
-/**
  * Mark 2:3–4: four came carrying him, and could not come near for the crowd. They stand with
  * the mat in the lane before the door, clear of the house's front wall at z = -6, having come
  * up it over the first seconds of the scene.
@@ -88,8 +85,44 @@ const PARTING = 1.5;
 const OUTSIDE = { x: -2, z: -8.8 },
   APPROACH = 2.5,
   ARRIVE = 3.2;
+/** The top of the roof the four stand on. */
+const ROOF_TOP = 3.5;
+/** The height the mat's own origin is carried at, its poles at the bearers' hands. */
+const CARRIED = 0.86;
+/** Where the mat rests on the floor: its poles' undersides are .017 above its own origin. */
+const LAID = -0.015;
+/** He is modeled from the feet up, so lying down he is set back to lie along the mat's middle. */
+const LYING = { above: 0.07, along: -0.94 };
+/**
+ * Mark 2:12: he arose, and immediately took up the mat. Standing by 1.4 s, he stoops for it
+ * over the 1.2 s pick-up, rolled up in his hands from its lowest point, and goes out after.
+ * He turns about to the mat behind him as he stoops, and to the door again before he goes.
+ */
 const STOOP = 1.4,
-  STOOPED = 1.2;
+  STOOPED = 1.2,
+  TURN = 0.4,
+  GOING = 1.3;
+/** Out at the door, across the street and home down the lane the four came up. */
+const WAY_HOME: readonly Point[] = [
+  { x: 0, z: -7.5 },
+  { x: 0, z: -8.9 },
+  { x: -2, z: -9.4 },
+  { x: -2, z: -20 },
+];
+/** How far along a way of straight stretches, and the point last headed for. */
+function along(way: readonly Point[], covered: number): { at: Point; to: Point; done: boolean } {
+  for (const [i, to] of way.slice(1).entries()) {
+    const from = way[i]!,
+      length = Math.hypot(to.x - from.x, to.z - from.z);
+    if (covered < length) {
+      const t = covered / length;
+      const at = { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t };
+      return { at, to, done: false };
+    }
+    covered -= length;
+  }
+  return { at: way.at(-1)!, to: way.at(-1)!, done: true };
+}
 const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
   [1.4, -5.2],
   [-1.4, -4.4],
@@ -190,6 +223,8 @@ export class RoofRegion implements RegionView {
   private arriving = false;
   private roof!: Model;
   private ropes: Mesh[] = [];
+  /** Where nothing is moved or turned: hands are measured in the room's own meters. */
+  private space: TransformNode;
   private state: GameState;
   private time = 0;
   private readingBounds?: ScreenRect;
@@ -259,20 +294,24 @@ export class RoofRegion implements RegionView {
       () => true,
       () => 0,
     );
+    this.space = new TransformNode('roof-space', this.scene);
     const ropeMaterial = new StandardMaterial('lowering-cords', this.scene);
     ropeMaterial.diffuseColor = Color3.FromHexString('#927c4f');
-    for (const x of [-0.5, 0.5])
-      for (const z of [-1, 1]) {
-        const rope = CreateCylinder(
-          'lowering-rope',
-          { diameter: 0.035, height: 1, tessellation: 6 },
-          this.scene,
-        );
-        rope.material = ropeMaterial;
-        rope.position.set(x, 2, z);
-        rope.isPickable = false;
-        this.ropes.push(rope);
-      }
+    for (let i = 0; i < 4; i++) {
+      const rope = CreateTube(
+        'lowering-rope',
+        {
+          path: Array.from({ length: 5 }, (_, n) => new Vector3(0, n, 0)),
+          radius: 0.0175,
+          tessellation: 6,
+          updatable: true,
+        },
+        this.scene,
+      );
+      rope.material = ropeMaterial;
+      rope.isPickable = false;
+      this.ropes.push(rope);
+    }
   }
   async load(progress: (message: string) => void): Promise<void> {
     await this.library.load(ROOF_ASSETS, (n, total) =>
@@ -406,44 +445,47 @@ export class RoofRegion implements RegionView {
     const walking = coming < 1;
     const height = lowering
       ? this.reduced
-        ? 0.16
-        : 3.45 - Math.min(this.time / 5, 1) * 3.29
+        ? LAID
+        : 3.45 - Math.min(this.time / 5, 1) * (3.45 - LAID)
       : before
-        ? 0.83
-        : 0.16;
+        ? CARRIED
+        : LAID;
     this.mat?.root.position.set(before ? OUTSIDE.x : 0, height, before ? OUTSIDE.z - behind : 0);
     this.mat?.root.setEnabled(id !== 'house' && !gathered);
     this.rolled?.root.setEnabled(gathered);
-    for (const rope of this.ropes) {
-      rope.setEnabled(lowering);
-      const x = rope.position.x < 0 ? -0.5 : 0.5,
-        z = rope.position.z < 0 ? -1 : 1;
-      const bottom = new Vector3(x, height, z),
-        top = new Vector3(x * 2.2, 4.3, z * 1.3);
-      const delta = top.subtract(bottom);
-      const direction = delta.normalizeToNew();
-      rope.scaling.y = delta.length();
-      rope.position.copyFrom(top.add(bottom).scale(0.5));
-      rope.rotationQuaternion = Quaternion.RotationAxis(
-        Vector3.Cross(Vector3.Up(), direction).normalize(),
-        Math.acos(Vector3.Dot(Vector3.Up(), direction)),
-      );
-    }
     for (const [name, actor] of this.actors) {
       let clip: ActorClip = 'Idle';
       if (name === 'jesus')
         clip = ['forgiven', 'authority', 'rise'].includes(id) ? 'Gesture' : 'Idle';
       if (name === 'patient') {
         actor.root.setEnabled(id !== 'house');
-        const out =
-          id === 'amazement' ? 7.5 : Math.min(Math.max(this.time - STOOP - STOOPED, 0) * 0.9, 7.5);
-        actor.root.position.set(
-          before ? OUTSIDE.x : 0,
-          rising || id === 'amazement' ? 0 : height,
-          before ? OUTSIDE.z - behind : leaving ? -out : 0,
+        const upright = rising && !this.reduced ? Math.min(this.time / STOOP, 1) : 1;
+        // From where he lay to the door as he rises, and home from it as they are amazed.
+        const gone = Math.max(rising ? this.time - STOOP - STOOPED - TURN : this.time, 0) * GOING;
+        const way = along(
+          rising ? [{ x: 0, z: LYING.along }, WAY_HOME[0]!] : WAY_HOME,
+          leaving ? gone : 0,
         );
-        actor.root.rotation.y = leaving ? Math.PI : 0;
+        if (rising || leaving)
+          actor.root.position.set(way.at.x, (LAID + LYING.above) * (1 - upright), way.at.z);
+        else
+          actor.root.position.set(
+            before ? OUTSIDE.x : 0,
+            height + LYING.above,
+            (before ? OUTSIDE.z - behind : 0) + LYING.along,
+          );
+        // Lying, his feet are to the door, and so is his face as he stands.
+        if (!leaving || rising) actor.root.rotation.y = 0;
+        if (rising && !this.reduced) {
+          const about = (from: number) => Math.min(Math.max((this.time - from) / TURN, 0), 1);
+          actor.root.rotation.y = Math.PI * (about(STOOP) + about(STOOP + STOOPED));
+        } else if (leaving && !way.done)
+          // Rounding a corner of the street over a moment, as he walks.
+          if (dt > 0 && gone > 0 && !this.reduced) actor.turnTo(way.to, dt, 6);
+          else actor.face(gone > 0 ? way.to : { x: way.at.x, z: way.at.z - 1 });
         this.stage.contact.upright(actor.root, rising || leaving);
+        // Stopped at the door, or gone home, he stands rather than treading in place.
+        actor.setStrideSpeed(leaving && way.done ? 0 : GOING);
         clip = leaving ? 'MatCarry' : rising && stoop >= 0 ? 'PickUp' : c.patient;
         // From the lowest point of his stoop the rolled mat rises in his hands, rather than
         // waiting at chest height while he reaches for the floor.
@@ -459,19 +501,24 @@ export class RoofRegion implements RegionView {
       if (name.startsWith('bearer-')) {
         actor.root.setEnabled(id !== 'house');
         const i = Number(name.at(-1));
-        actor.root.position.set(
-          (i % 2 ? 1.25 : -1.25) + (before ? OUTSIDE.x : 0),
-          lowering ? 3.5 : 0,
-          (i < 2 ? -1.3 : 1.3) + (before ? OUTSIDE.z - behind : 0),
-        );
-        // Up the lane they face the way they go.
+        const side = i % 2 ? 1 : -1,
+          end = i < 2 ? -1 : 1;
+        if (before)
+          // Beside the poles, two before and two behind, the near hand on the pole's knotted end.
+          actor.root.position.set(
+            OUTSIDE.x + side * 0.79,
+            0,
+            OUTSIDE.z - behind + (end < 0 ? -1.4 : 0.6),
+          );
+        else if (lowering) actor.root.position.set(side * 1.32, ROOF_TOP, end * 1.4);
+        else actor.root.position.set(side * 1.25, 0, end * 1.3);
+        // They face the way they go, and stand so before the crowd at the door.
+        if (before) actor.face({ x: actor.root.position.x, z: actor.root.position.z + 1 });
         if (walking) {
-          actor.face({ x: actor.root.position.x, z: actor.root.position.z + 1 });
           // The stride keeps pace with the eased approach, from a standstill to a standstill.
           actor.setStrideSpeed(((APPROACH * 6) / ARRIVE) * coming * (1 - coming));
         } else {
-          // Each holds a corner, turned in to the mat between them.
-          actor.face(before ? { x: OUTSIDE.x, z: OUTSIDE.z } : { x: 0, z: 0 });
+          if (!before) actor.face({ x: 0, z: 0 });
           // Come to a stop, they stand under the mat rather than treading in place.
           actor.setStrideSpeed(before ? 0 : 3.25);
           if (before) actor.resetStoppedCarryPhase('Carry');
@@ -513,6 +560,40 @@ export class RoofRegion implements RegionView {
       if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt, this.reduced);
     }
+    this.ropes.forEach((rope, i) => {
+      rope.setEnabled(lowering);
+      if (lowering) this.payOut(rope, i, height);
+    });
+  }
+  /** From the knot on the mat up through both of a bearer's hands, its slack beside him. */
+  private payOut(rope: Mesh, i: number, height: number): void {
+    const bearer = this.actors.get('bearer-' + i)!,
+      [left, right] = (['left', 'right'] as const).map((side) =>
+        handGrip(bearer, side, this.space),
+      ) as [Vector3, Vector3];
+    const aside = right.subtract(left);
+    aside.y = 0;
+    aside.normalize();
+    const back = bearer.root.position.subtract(left.add(right).scale(0.5));
+    back.y = 0;
+    back.normalize();
+    const slack = bearer.root.position.add(aside.scale(0.52));
+    slack.y = ROOF_TOP + 0.02;
+    CreateTube(
+      'lowering-rope',
+      {
+        path: [
+          new Vector3(i % 2 ? 0.5 : -0.5, height + 0.06, i < 2 ? -1 : 1),
+          left,
+          right,
+          slack,
+          slack.add(back.scale(0.6)),
+        ],
+        radius: 0.0175,
+        instance: rope,
+      },
+      this.scene,
+    );
   }
   get atmosphere(): string {
     return this.stage.label;

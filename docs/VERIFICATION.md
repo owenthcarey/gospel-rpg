@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The mat is carried, let down and lain on · 2026-12-30
+
+**Before:** In the account of Mark 2 the paralysed man lay from the middle of his mat on, his head and shoulders past its end and the foot half of it bare. Let down, the mat stopped seventeen centimeters over the floor. The four who carried him held their hands out a forearm short of its poles, and on the roof the ropes came up at their feet and into nobody’s hands. Healed, he stooped with his back to the mat, went out of the house backwards, and trod in place outside the door.
+
+**After:** He lies along the mat, and rises from where he lay. The mat comes down to the floor. The four walk at its poles, two before and two behind, the near hand of each on a pole. Each rope runs from its knot on the mat through both hands of the man who lets it down, its slack on the roof beside him. Healed, the man turns to his mat, takes it up, turns to the door and walks out facing it, then across the street and home down the lane.
+
+**Seen:** The replayed account from the house to his going out at the door, before and after, in Chromium on the development server at 1280 × 800.
+
+**Test:** `roof-house.test.ts` measures the man against his mat, the mat against the floor, and the hands against the poles and ropes, and follows the man home, facing the way he goes. All three new cases fail on the earlier staging. In `presence.test.ts` the expected places in this account follow the new staging.
+
 ## Things rest on what carries them · 2026-12-30
 
 **Before:** On the bakehouse’s shelf the empty jug stood inside a rolled mat, and a basket stood inside the shelf’s own jars. The bread, the jug and the bread board hovered three centimeters over their tables and shelves, the folded net fifteen over the path by the drying rack, the lost pouch five or six over the ground, and the harbor’s nets and jars three over the landing stones.

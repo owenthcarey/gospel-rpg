@@ -665,7 +665,8 @@ describe('scene-owned presence', () => {
         });
         draw(0);
         expect(patient.playback.clip).toBe('Rise');
-        expect(patient.root.position.asArray()).toEqual([0, 0, 0]);
+        // Lying along his mat, his feet to the door.
+        expect(patient.root.position.asArray()).toEqual([0, expect.closeTo(0.055, 6), -0.94]);
         expect(view.mat.root.isEnabled()).toBe(true);
         expect(view.rolled.root.isEnabled()).toBe(false);
         expect(view.rolled.root.parent).toBe(patient.model.socket('carry_socket'));
@@ -681,7 +682,7 @@ describe('scene-owned presence', () => {
           expect(view.time).toBeLessThan(2);
           // Mark 2:12: he stoops to take up the mat where it lies.
           expect(patient.playback.clip).toBe('PickUp');
-          expect(patient.root.position.z).toBe(0);
+          expect(patient.root.position.z).toBe(-0.94);
           expect(view.mat.root.isEnabled()).toBe(true);
           expect(view.rolled.root.isEnabled()).toBe(false);
           for (let frame = 0; frame < 6; frame++) draw(100);
@@ -689,7 +690,7 @@ describe('scene-owned presence', () => {
           expect(view.time).toBeLessThan(2.6);
           // Rolled up in his hands from the lowest point, below the carrying height.
           expect(patient.playback.clip).toBe('PickUp');
-          expect(patient.root.position.z).toBe(0);
+          expect(patient.root.position.z).toBe(-0.94);
           expect(view.mat.root.isEnabled()).toBe(false);
           expect(view.rolled.root.isEnabled()).toBe(true);
           const socket = patient.model.socket('carry_socket');
@@ -704,7 +705,11 @@ describe('scene-owned presence', () => {
           );
           expect(patient.playback.clip).toBe('MatCarry');
           expect(patient.playback.frame).toBeGreaterThan(0);
-          expect(patient.root.position.z).toBeLessThan(0);
+          // He turns about to the door before he goes, and goes out facing it.
+          expect(patient.root.position.z).toBe(-0.94);
+          for (let frame = 0; frame < 6; frame++) draw(100);
+          expect(patient.root.position.z).toBeLessThan(-0.94);
+          expect(Math.cos(patient.root.rotation.y)).toBeCloseTo(1, 5);
           const moving = held();
           draw(500);
           expect(view.time - moving.time).toBeCloseTo(0.1, 12);
@@ -736,6 +741,8 @@ describe('scene-owned presence', () => {
         roof.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
         draw(0);
         expect(view.time).toBe(clock);
+        // He stands where he had got to; only the height he lay at settles to the floor.
+        placement.y = 0;
         expect(Vector3.Distance(patient.root.position, placement)).toBe(0);
         expect(patient.playback.clip).toBe('MatCarry');
         expect(patient.playback.frame).toBe(0);
@@ -1237,18 +1244,13 @@ describe('the roof account’s doorway', () => {
         }
         last = now;
       }
-      // Come to a stop, each stands at a corner of the mat, turned in to it.
+      // Come to a stop, each stands at his end of a pole, faced to the crowd at the door.
       const actors = (roof as unknown as { actors: Map<string, Actor> }).actors;
-      for (const i of [0, 1, 2, 3]) {
-        const root = actors.get('bearer-' + i)!.root;
-        const toward =
-          Math.PI + Math.atan2(mat.position.x - root.position.x, mat.position.z - root.position.z);
-        const off = Math.atan2(
-          Math.sin(root.rotation.y - toward),
-          Math.cos(root.rotation.y - toward),
+      for (const i of [0, 1, 2, 3])
+        expect(Math.cos(actors.get('bearer-' + i)!.root.rotation.y), 'bearer-' + i).toBeCloseTo(
+          -1,
+          5,
         );
-        expect(Math.abs(off), 'bearer-' + i).toBeLessThan(0.05);
-      }
     } finally {
       roof.dispose();
     }

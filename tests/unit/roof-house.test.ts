@@ -7,9 +7,15 @@ import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { ROOF_SCENES, type RoofSceneId } from '../../src/game/campaign/types';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
 import { parseSave } from '../../src/persistence/schema';
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import type { Scene } from '@babylonjs/core/scene';
 import type { Actor } from '../../src/scene/actors/actor';
+import { handGrip } from '../../src/scene/presentation/attachments';
 import { NainRegion } from '../../src/scene/regions/nain';
 import { RoofRegion } from '../../src/scene/regions/roof';
+import { posedVertices } from '../helpers/posed-geometry';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
   const actual = await original<typeof import('@babylonjs/core/Loading/sceneLoader')>();
@@ -168,6 +174,116 @@ describe('The house the roof is dug through', () => {
     const xs = seated.map(([, a]) => a.root.position.x);
     expect(xs.filter((x) => x < 0).length).toBeGreaterThanOrEqual(2);
     expect(xs.filter((x) => x > 0).length).toBeGreaterThanOrEqual(2);
+  });
+
+  /**
+   * The mat stopped a hand's breadth over the floor, and he lay from its middle on, his head and
+   * shoulders past its end with the foot half of it bare.
+   */
+  it('lets the mat down onto the floor, with the man lying along it', async () => {
+    const roof = await open();
+    const { actors, mat } = roof as unknown as {
+      actors: Map<string, Actor>;
+      mat: { root: Actor['root'] };
+    };
+    const man = actors.get('patient')!.root;
+    const span = (points: { x: number; y: number; z: number }[], k: 'x' | 'y' | 'z') =>
+      [Math.min(...points.map((p) => p[k])), Math.max(...points.map((p) => p[k]))] as const;
+    for (const id of ['bearers', 'forgiven', 'question', 'authority'] as const) {
+      roof.update(at(id));
+      const bed = posedVertices(mat.root),
+        lying = ['head', 'leg_left'].flatMap((joint) => posedVertices(man, joint));
+      const [foot, head] = span(lying, 'z'),
+        [near, far] = span(bed, 'z');
+      expect(foot, id).toBeGreaterThan(near);
+      expect(head, id).toBeLessThan(far);
+      expect(Math.abs(foot - near - (far - head)), id).toBeLessThan(0.05);
+      // His heels are on the reed, not over it or sunk through it.
+      const heels = span(posedVertices(man, 'leg_left'), 'y')[0] - mat.root.position.y;
+      expect(heels, id).toBeGreaterThan(0.06);
+      expect(heels, id).toBeLessThan(0.1);
+      if (id !== 'bearers') expect(Math.abs(span(bed, 'y')[0]), id).toBeLessThan(0.01);
+    }
+    // He gets up from the place he lay in.
+    const lay = man.position.clone();
+    roof.update(at('rise'));
+    expect(man.position.subtract(lay).length()).toBeLessThan(0.05);
+  });
+
+  /** They held their hands out to a mat a forearm away, and the ropes came up at their feet. */
+  it('puts the mat’s poles and its ropes in the four bearers’ hands', async () => {
+    const roof = await open();
+    const { actors, mat, ropes, scene } = roof as unknown as {
+      actors: Map<string, Actor>;
+      mat: { root: TransformNode };
+      ropes: Mesh[];
+      scene: Scene;
+    };
+    const space = new TransformNode('test-space', scene);
+    const hands = (i: number) =>
+      (['left', 'right'] as const).map((side) => handGrip(actors.get('bearer-' + i)!, side, space));
+    roof.update(at('bearers'));
+    const { x, y, z } = mat.root.position;
+    for (let i = 0; i < 4; i++) {
+      const near = hands(i).map((hand) => {
+        // The poles run the mat's length, half a meter either side of its middle.
+        const beyond = Math.max(Math.abs(hand.z - z) - 1.1, 0);
+        return Math.hypot(Math.abs(hand.x - x) - 0.5, hand.y - y - 0.06, beyond);
+      });
+      expect(Math.min(...near), 'bearer ' + i).toBeLessThan(0.07);
+    }
+    roof.update(at('roof'));
+    for (let i = 0; i < 4; i++) {
+      const data = ropes[i]!.getVerticesData('position')!;
+      const cord = Array.from({ length: data.length / 3 }, (_, n) =>
+        Vector3.FromArray(data, n * 3),
+      );
+      for (const hand of hands(i))
+        expect(Math.min(...cord.map((p) => p.subtract(hand).length()))).toBeLessThan(0.03);
+      // Its other end is at the mat's own corner.
+      const foot = Math.min(...cord.map((p) => p.y));
+      expect(Math.abs(foot - mat.root.position.y - 0.06)).toBeLessThan(0.05);
+    }
+  });
+
+  /** He went out backwards, his mat held before him toward the teacher, and trod in place outside. */
+  it('has him turn to his mat, take it up, and walk home facing the way he goes', async () => {
+    const roof = await open();
+    const staged = roof as unknown as {
+      actors: Map<string, Actor>;
+      time: number;
+      compose(dt: number): void;
+    };
+    const { root } = staged.actors.get('patient')!;
+    /** The way he faces, as the way he would go by it. */
+    const facing = () => ({ x: -Math.sin(root.rotation.y), z: -Math.cos(root.rotation.y) });
+    let last = root.position.clone();
+    const play = (from: number, to: number, seen: (time: number, moved: Vector3) => void) => {
+      for (let time = from; time < to; time += 0.05) {
+        staged.time = time;
+        staged.compose(0.05);
+        seen(time, root.position.subtract(last));
+        last = root.position.clone();
+      }
+    };
+    roof.update(at('rise'));
+    roof.setPaused(false);
+    last = root.position.clone();
+    play(0, 9, (time, moved) => {
+      expect(moved.length(), time.toFixed(2)).toBeLessThan(0.1);
+      // Stooping, he faces the mat that lies toward the teacher.
+      if (time > 1.85 && time < 2.55) expect(facing().z).toBeGreaterThan(0.95);
+      if (moved.z < -0.01) expect(facing().z).toBeLessThan(-0.95);
+    });
+    expect(root.position.z).toBeCloseTo(-7.5, 5);
+    roof.update(at('amazement'));
+    play(0, 14, (time, moved) => {
+      expect(moved.length(), time.toFixed(2)).toBeLessThan(0.1);
+      const { x, z } = facing(),
+        ahead = (x * moved.x + z * moved.z) / (Math.hypot(moved.x, moved.z) || 1);
+      if (time > 0.1 && time < 10.5) expect(ahead, time.toFixed(2)).toBeGreaterThan(0.1);
+    });
+    expect(root.position.z).toBeCloseTo(-20, 5);
   });
 
   it('puts a shadow under everyone standing, and one the mat’s length under the man on it', async () => {
