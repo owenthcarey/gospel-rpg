@@ -103,6 +103,14 @@ describe('a name standing where the traveler speaks', () => {
     expect(overlaps(box, speech)).toBe(false);
     expect(box.top).toBeGreaterThanOrEqual(head.feet);
   });
+  it('is for a name whose own place is there, not one far behind that a window covers', () => {
+    // The road out of the village, up the page behind the title card: under the traveler's feet
+    // its arrow pointed at a roof.
+    const far = { ...shore, id: 'to-lanes', y: 230, height: 48, marked: true };
+    const card = { left: 540, right: 740, top: 150, bottom: 380 };
+    const [placed] = arrangeLabels([far], [card], 1280, 800, travelerClearance(head));
+    expect(placed!.visible).toBe(false);
+  });
 });
 
 describe('a name beneath a line said aloud', () => {

@@ -24,7 +24,7 @@ test('village animals wander as yellow dots, answer Examine and Pet and leave th
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   // Beside the donkey tethered behind the market, which stays where it is put.
-  await ready(page, { ...newGame(), position: { x: -7, z: -9.5 } });
+  await ready(page, { ...newGame(), position: { x: -7, z: -8 } });
   await dismiss(page);
   await settled(page);
   const before = await exported(page);

@@ -12,10 +12,12 @@ export const VILLAGE_PATHS = [
   [{ x: 4.4, z: 11.6 }, { x: 2.85, z: 14.3 }, 1.3],
   // A lane west off the shore road, past the awning door and the cypress, round to the door of
   // the corner house, which otherwise stood in the grass with no way to it.
-  [{ x: -3.6, z: -7.8 }, { x: -13, z: -7.8 }, 1.3],
-  [{ x: -13, z: -7.8 }, { x: -16, z: -10.4 }, 1.3],
+  [{ x: -3.6, z: -8.3 }, { x: -13, z: -8.3 }, 1.3],
+  [{ x: -13, z: -8.3 }, { x: -16, z: -10.4 }, 1.3],
   // From the big house's door, which faces the olive, out to the road.
-  [{ x: -9.8, z: -4.1 }, { x: -8.9, z: -1.5 }, 1.3],
+  [{ x: -9.8, z: -5.1 }, { x: -8.9, z: -1.5 }, 1.3],
+  // And from the north house's, beside the main road, down to the lane before it.
+  [{ x: -6.1, z: 10.05 }, { x: -6, z: 8.2 }, 1.3],
 ] as const satisfies readonly (readonly [Point, Point, number])[];
 
 /** Distance from a point to the nearest path edge (negative on the path). */

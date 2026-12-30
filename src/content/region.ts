@@ -70,13 +70,14 @@ export const SAND_REACH = 3;
 export const isLand = (p: Point): boolean =>
   p.x < shoreline(p.z) - 0.8 && p.z > -20 && p.z < 21 && p.x > -22;
 
+// Each stands beside the roads it is reached by, clear of their worn earth.
 export const buildings: Placement[] = [
   { asset: 'house', x: -8, z: 5, rotation: 0 },
-  { asset: 'house_large', x: -13, z: -4, rotation: -Math.PI / 2 },
-  { asset: 'house', x: -5, z: -11, rotation: Math.PI },
-  { asset: 'house_large', x: -3, z: 13, rotation: 0.08 },
+  { asset: 'house_large', x: -13, z: -5.05, rotation: -Math.PI / 2 },
+  { asset: 'house', x: -7.3, z: -11, rotation: Math.PI },
+  { asset: 'house_large', x: -5.9, z: 13, rotation: 0.08 },
   { asset: 'house', x: -15, z: 12, rotation: -0.15 },
-  { asset: 'house', x: 3, z: 17, rotation: 0.1 },
+  { asset: 'house', x: 3.2, z: 17, rotation: 0.1 },
   { asset: 'house', x: -16, z: -13, rotation: Math.PI },
 ];
 export const trees: Placement[] = [
@@ -85,13 +86,13 @@ export const trees: Placement[] = [
   { asset: 'olive', x: -17, z: 2, scale: 1.3 },
   { asset: 'olive', x: -19, z: 7 },
   { asset: 'olive', x: -19, z: 17, scale: 1.3 },
-  { asset: 'olive', x: -9, z: 15, scale: 0.9 },
+  { asset: 'olive', x: -10.9, z: 16.3, scale: 0.9 },
   // South-west of the working landing, its crown clear of the landing in the north-facing view.
   { asset: 'olive', x: -1.5, z: -17.5 },
   { asset: 'olive', x: -11, z: -17, scale: 1.1 },
   { asset: 'cypress', x: -11, z: 10 },
   { asset: 'cypress', x: -5, z: 17, scale: 1.25 },
-  { asset: 'cypress', x: -12, z: -9 },
+  { asset: 'cypress', x: -11.5, z: -10.3 },
   { asset: 'palm', x: 6, z: 12 },
   { asset: 'palm', x: 7, z: -11, scale: 0.95 },
   // Beyond the north edge of the village, where the way up to the lanes leaves the shore, the

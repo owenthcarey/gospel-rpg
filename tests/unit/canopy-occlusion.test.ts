@@ -161,13 +161,13 @@ describe('shipped fabric canopy fading', () => {
     );
 
     it(`clears only the blocking doorway awning while retaining other dressing batches; reduced motion ${still}`, async () => {
-      const { scene, library, fixture, grid, update } = setup('capernaum', { x: -5, z: -8 }, still);
+      const { scene, library, fixture, grid, update } = setup('capernaum', { x: -7, z: -8 }, still);
       await library.load(villageAssets('capernaum'), () => {});
       const inventory = [...scene.metadata.assetInventory],
         awnings = dressVillage(scene, library, 'capernaum');
       expect(awnings).toHaveLength(2);
       for (const awning of awnings) fixture.registerOccluder('door_awning', awning);
-      const blocked = awnings.find((a) => a.position.x === -5)!,
+      const blocked = awnings.find((a) => a.position.x === -7.3)!,
         other = awnings.find((a) => a.position.x === -8)!,
         mesh = blocked.getChildMeshes().find((m) => m.getTotalVertices())!,
         untouched = other.getChildMeshes().find((m) => m.getTotalVertices())!,
@@ -191,7 +191,7 @@ describe('shipped fabric canopy fading', () => {
       expect(grid.walkable({ x: -1, z: -8 })).toBe(true);
       update();
       expect(plugin.fade).toBeCloseTo(1, 2);
-      fixture.player.position.x = -5;
+      fixture.player.position.x = -7;
       update();
       expect(plugin.fade).toBeCloseTo(0.18, 2);
       fixture.camera.alpha += Math.PI;

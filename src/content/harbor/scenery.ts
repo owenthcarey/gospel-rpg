@@ -10,10 +10,10 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     { asset: 'net_workbench', x: 0.1, z: -9.05 },
     { asset: 'door_awning', x: -8, z: 2.95, rotation: Math.PI },
     { asset: 'stone_threshold', x: -8, z: 2.75 },
-    { asset: 'door_awning', x: -5, z: -8.95 },
-    { asset: 'stone_threshold', x: -5, z: -8.75 },
+    { asset: 'door_awning', x: -7.3, z: -8.95 },
+    { asset: 'stone_threshold', x: -7.3, z: -8.75 },
     ...course([-9.5, -6.5], 2.92),
-    ...course([-6.5, -3.5], -8.92),
+    ...course([-8.8, -5.8], -8.92),
     { asset: 'harbor_bollard', x: 6.3, z: -11.8 },
     { asset: 'harbor_bollard', x: 6.3, z: -14.5 },
     // The shoreline viewpoint is a seat of field stones facing the water, as at the reed
@@ -99,7 +99,7 @@ export const villageObstacles: Record<string, readonly Obstacle[]> = {
 export const villagePatches: Record<string, readonly [number, number, number, number][]> = {
   capernaum: [
     [-8, 1.9, 4, 1.6],
-    [-5, -8.1, 4, 1.2],
+    [-7.3, -8.1, 4, 1.2],
     [0, -9, 3, 2],
     [4, -13.1, 6, 5],
     [-2, 5, 4, 3],

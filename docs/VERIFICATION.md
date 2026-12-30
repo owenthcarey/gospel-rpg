@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No house stands on Capernaum’s roads · 2026-12-30
+
+**Before:** The big house to the north and the house to the south each stood on half of the shore village’s main road, and the west house on part of the lane before it. The way up into the lanes was marked in the grass behind a cypress, 2.5 meters off the road it follows.
+
+**After:** The three houses stand beside their roads with their awning, step and door paths, and three trees make room for them. The way up to the lanes, and where the traveler comes back down, are on the road itself. A name whose own place is far off no longer drops under the traveler’s feet to point at whatever is there.
+
+**Seen:** In Chromium at 1280×720 the main road runs unbroken past all of them from the north, south and west, and the local map shows the same.
+
+**Test:** `village-paths.test.ts` measures every wall of every shore house against the paths and both ends of the way up; `traveler-label-clearance.test.ts` covers the far name.
+
 ## The story’s arrow stands over its own thing · 2026-12-30
 
 **Before:** With Ruth’s pouch waiting on the sand beside the traveler, its name brushed the traveler’s shoulder and gave way to the nearer name of the net racks. It leapt well above the pouch and took the gold arrow with it, so the arrow pointed at the racks behind.

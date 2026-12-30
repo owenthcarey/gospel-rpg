@@ -34,7 +34,8 @@ export const gateways: readonly Gateway[] = [
     name: 'Continue to the lanes',
     role: 'Chapter II · Through the roof',
     kind: 'place',
-    x: -3,
+    // On the road up out of the village, not in the grass beside it.
+    x: -0.5,
     z: 19,
     from: 'capernaum',
     to: 'capernaum-lanes',
@@ -49,7 +50,7 @@ export const gateways: readonly Gateway[] = [
     z: -13,
     from: 'capernaum-lanes',
     to: 'capernaum',
-    arrival: { x: -3, z: 18 },
+    arrival: { x: -0.6, z: 18 },
   },
   {
     id: 'to-house',

@@ -253,10 +253,13 @@ export function arrangeLabels(
         ))
           if (place(y)) return true;
         // A name kept off the traveler, with no room over the head, stands under the feet,
-        // pointing up at the spot where the traveler stands, rather than across the body.
+        // pointing up at the spot where the traveler stands, rather than across the body. One
+        // whose own place is elsewhere, kept from it by a window, would point at nothing there.
         for (const r of tight ? [] : preferClear)
           if (
             avoid.includes(r) &&
+            label.y > r.top - label.height &&
+            label.y - label.height < r.bottom + 5 &&
             x - label.width / 2 < r.right + 5 &&
             x + label.width / 2 > r.left - 5 &&
             place(r.bottom + 6 + label.height, true)

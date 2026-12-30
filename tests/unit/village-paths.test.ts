@@ -5,6 +5,7 @@ import { footingAt } from '../../src/content/audio/footing';
 import { regionWays } from '../../src/content/ways';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { districtLayout } from '../../src/content/campaign/layouts';
+import { gateways } from '../../src/content/campaign/places';
 import type { Point } from '../../src/game/types';
 
 // A house's door is in the middle of its front, which faces its local −z.
@@ -22,6 +23,32 @@ describe('Capernaum’s footpaths', () => {
       if (b.x === -8 && b.z === 5) continue;
       expect(pathDistance(at, VILLAGE_PATHS), JSON.stringify(b)).toBeLessThan(0.7);
     }
+  });
+
+  // The big house to the north and the one to the south each stood on half the main road, and
+  // the west house on the lane before it.
+  it('pass every house by', () => {
+    for (const house of buildings) {
+      const [w, d] = house.asset === 'house_large' ? [2.35, 2] : [1.85, 1.6],
+        turn = house.rotation ?? 0;
+      const at = (across: number, out: number): Point => ({
+        x: house.x + across * Math.cos(turn) + out * Math.sin(turn),
+        z: house.z + out * Math.cos(turn) - across * Math.sin(turn),
+      });
+      for (let t = -1; t <= 1.001; t += 0.2)
+        for (const p of [at(w! * t, d!), at(w! * t, -d!), at(w!, d! * t), at(-w!, d! * t)])
+          expect(
+            pathDistance(p, VILLAGE_PATHS),
+            `${house.x},${house.z} ${JSON.stringify(p)}`,
+          ).toBeGreaterThan(0);
+    }
+  });
+
+  it('come to the way up into the lanes, and take up from it again', () => {
+    const up = gateways.find((g) => g.id === 'to-lanes')!,
+      down = gateways.find((g) => g.id === 'to-shore')!;
+    expect(pathDistance(up, VILLAGE_PATHS)).toBeLessThan(-1);
+    expect(pathDistance(down.arrival, VILLAGE_PATHS)).toBeLessThan(-1);
   });
 
   it('bend round the palm to the house behind it, and run on to the corner house', () => {
