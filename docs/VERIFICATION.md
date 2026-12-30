@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Each page of a talk is as tall as its words, and the view made room for every one afresh. In a low window it swung up and down with each answer, more than a meter in the first frame.
 
-**After:** Once the view has made room for a page it keeps it, for as long as the two talk in the same window.
+**After:** Once the view has made room for a page it keeps it, for as long as the two talk in the same window. The cut that opens a talk is also whole now: it used to land some 15 degrees short and drift round for half a second.
 
 **Seen:** Eight pages with Miriam, the camera measured in every frame, in Chromium on the development server at 1280 × 800 and 800 × 600. At the first nothing moved. At the second the view made room once.
 
-**Test:** `conversation-opening-framing.test.ts` turns to taller and shorter pages, to another kind of window and to another talk.
+**Test:** `conversation-opening-framing.test.ts` turns to taller and shorter pages, to another kind of window and to another talk, and opens talks from four sides.
 
 ## A hand on a moving view · 2026-12-30
 

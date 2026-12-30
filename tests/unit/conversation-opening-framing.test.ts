@@ -722,3 +722,21 @@ it('holds the view still from page to page once it has made room for the tallest
     f.dispose();
   }
 });
+
+it('cuts to a talk whole, and does not go on turning to it afterwards', async () => {
+  await scene.whenReadyAsync();
+  for (const alpha of [-3, -2.4, -1.2, -0.4]) {
+    const f = fixture();
+    try {
+      f.camera.alpha = alpha;
+      f.view.select('miriam', f.speaker, f.listener, panel);
+      render(f, 1 / 60);
+      const first = cameraState(f);
+      for (let k = 0; k < 60; k++) render(f, 1 / 60);
+      expect(cameraState(f).alpha, `${alpha}`).toBeCloseTo(first.alpha, 4);
+      expect(cameraState(f).radius, `${alpha}`).toBeCloseTo(first.radius, 1);
+    } finally {
+      f.dispose();
+    }
+  }
+});

@@ -292,7 +292,8 @@ export class ConversationPresentation {
     const cut = this.layoutChanged && this.shown < LAYING_OUT;
     this.shown += dt;
     const amount = reduced || this.paused || cut ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 6);
-    this.camera.alpha = turnToward(this.camera.alpha, pose.alpha, reduced ? 10 : dt, 6);
+    // A cut is whole: turned to its place afterwards, the shot drifted on for half a second.
+    this.camera.alpha = turnToward(this.camera.alpha, pose.alpha, amount === 1 ? 10 : dt, 6);
     this.camera.beta += (pose.beta - this.camera.beta) * amount;
     this.camera.radius += (pose.radius - this.camera.radius) * amount;
     Vector3.LerpToRef(this.camera.target, pose.target, amount, this.camera.target);
