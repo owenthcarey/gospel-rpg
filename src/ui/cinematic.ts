@@ -35,7 +35,13 @@ export function coldOpenCardTime(text: string): number {
     words = text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(t.card, t.fadeIn + words * t.perWord + t.fadeOut);
 }
-export const CHAPTER_CARD_TIMING = { fadeIn: 700, hold: 3000, fadeOut: 900 };
+export const CHAPTER_CARD_TIMING = {
+  fadeIn: 700,
+  hold: 3000,
+  fadeOut: 900,
+  /** Uncovered by a closing window with less than this left to stand, it does not come back. */
+  least: 1000,
+};
 export const VEIL_TIMING = { cover: 350, reveal: 450, reduced: 60 };
 
 export interface ColdOpenState {
@@ -227,6 +233,7 @@ export class ChapterCard {
   private layoutObserver?: ResizeObserver;
   private noticeObserver?: MutationObserver;
   private workObserver?: MutationObserver;
+  private windowObserver?: MutationObserver;
   private onResize = () => this.place();
 
   constructor(private host: HTMLElement = appHost()) {
@@ -263,6 +270,15 @@ export class ChapterCard {
     window.addEventListener('resize', this.onResize);
     this.place();
     const t = CHAPTER_CARD_TIMING;
+    const stands = performance.now() + (opts.reduced ? 0 : t.fadeIn) + t.hold;
+    // Its time runs on behind a window. Uncovered at the last of it, it flashed and was gone.
+    const hud = this.host.querySelector<HTMLElement>('#hud');
+    if (hud) {
+      this.windowObserver = new MutationObserver(() => {
+        if (!hud.inert && performance.now() > stands - t.least) this.hide();
+      });
+      this.windowObserver.observe(hud, { attributes: true, attributeFilter: ['inert'] });
+    }
     requestAnimationFrame(() => el.classList.add('is-in'));
     this.timers.push(
       setTimeout(
@@ -283,6 +299,8 @@ export class ChapterCard {
     this.noticeObserver = undefined;
     this.workObserver?.disconnect();
     this.workObserver = undefined;
+    this.windowObserver?.disconnect();
+    this.windowObserver = undefined;
     window.removeEventListener('resize', this.onResize);
     this.timers.forEach(clearTimeout);
     this.timers = [];

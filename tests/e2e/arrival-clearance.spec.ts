@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { act, dismiss, library, ready } from '../helpers/connection-browser';
 import { completedJourney } from '../helpers/connection';
+import { newGame } from '../../src/game/types';
 
 for (const size of [
   { width: 1440, height: 900 },
@@ -214,4 +215,54 @@ test('the veil’s words are gone before the arrival’s plaque can be read', as
   );
   expect(seen.frames).toBeGreaterThan(0);
   expect(seen.both).toBeLessThan(0.1);
+});
+
+/**
+ * The plaque's time runs on behind a window. Closed in the last of that time, the window
+ * uncovered it for a frame or two before it was taken away.
+ */
+test('a closing window brings the arrival plaque back only with time left to read it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    new MutationObserver((records) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof HTMLElement && node.matches('.chapter-card'))
+            (window as unknown as { plaqueAt: number }).plaqueAt = performance.now();
+    }).observe(document, { childList: true, subtree: true });
+  });
+  /** Opens the journal over the plaque and closes it when the plaque is so old. */
+  const uncovered = async (age: number) => {
+    await ready(page, newGame());
+    await expect(page.locator('.chapter-card')).toHaveCount(1);
+    return page.evaluate(async (age) => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      const since = () => performance.now() - (window as unknown as { plaqueAt: number }).plaqueAt;
+      const seen = () =>
+        !!document
+          .querySelector('.chapter-card')
+          ?.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      document.querySelector<HTMLElement>('.toolbar [data-action="journal"]')!.click();
+      while (!document.querySelector('#overlay .panel')) await frame();
+      const under = seen();
+      while (since() < age) await frame();
+      const at = since();
+      document.querySelector<HTMLElement>('#overlay [data-action="close"]')!.click();
+      while (document.querySelector('#overlay .panel')) await frame();
+      const after = [];
+      for (let k = 0; k < 8; k++) {
+        after.push(seen());
+        await frame();
+      }
+      return { under, at, after };
+    }, age);
+  };
+  const late = await uncovered(3300);
+  expect(late.under).toBe(false);
+  expect(late.after).not.toContain(true);
+  const early = await uncovered(800);
+  expect(early.under).toBe(false);
+  // A slow machine may take its whole time to open the journal and close it again.
+  if (early.at < 2000) expect(early.after).toContain(true);
 });

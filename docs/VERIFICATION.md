@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A plaque with no time left · 2026-12-30
+
+**Before:** The plaque naming a place went on with its time behind an open window. Closing the window at the end of that time uncovered it for a frame or two.
+
+**After:** Uncovered with less than a second left to stand, the plaque does not come back. With longer left it does.
+
+**Seen:** In Chromium on the development server, in the desktop and phone projects, the journal was opened over a new journey’s plaque and closed late and early.
+
+**Test:** `arrival-clearance.spec.ts` watches eight frames after each.
+
 ## One walk at a time in the bar · 2026-12-30
 
 **Before:** With a new place chosen in the middle of a walk, the bar joined the two for a few frames, as in “Continue to the road · Approaching Neri”. On a phone the longer line pushed the button above it up and let it down again.
