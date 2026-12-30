@@ -291,3 +291,45 @@ test('in a short window a walk’s line stands clear of the story card', async (
     await expect(page.locator('#travel-status')).toBeHidden();
   }
 });
+
+/**
+ * The opened card was held to half the screen, and on most phones the first story of all said
+ * "More below" for four to sixty pixels, with the ground clear beneath it down to the map.
+ */
+test('an upright phone shows the first story’s steps whole, clear of the map', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  // A card gives way to a notice standing under it.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.quest-card .objective-toggle').click();
+  await expect(page.locator('.quest-card .quest-steps')).toBeVisible();
+  const measured = () =>
+    page.evaluate(() => {
+      const card = document.querySelector<HTMLElement>('.quest-card')!;
+      const cue = document.querySelector<HTMLElement>('.tray-more');
+      const foot = Math.max(
+        card.getBoundingClientRect().bottom,
+        cue?.checkVisibility() ? cue.getBoundingClientRect().bottom : 0,
+      );
+      const map = document.querySelector('.minimap-wrap')!.getBoundingClientRect().top;
+      return { hidden: card.scrollHeight - card.clientHeight, clear: map - foot };
+    });
+  for (const [width, height, whole] of [
+    [390, 844, true],
+    [393, 852, true],
+    [375, 812, true],
+    [360, 740, true],
+    // Too short for all of it: the card scrolls, and its cue keeps off the map's rim.
+    [375, 667, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(async () => {
+      const { hidden, clear } = await measured();
+      if (whole) expect(hidden).toBeLessThanOrEqual(1);
+      else expect(hidden).toBeGreaterThan(24);
+      expect(clear).toBeGreaterThanOrEqual(0);
+    }, `${width} × ${height}`).toPass();
+  }
+});

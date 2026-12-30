@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A phone shows a story’s steps whole · 2026-12-29
+
+**Before:** On an upright phone the opened story card was held to half the screen. “Show steps” on the first story of all said “More below” for the sake of 8 pixels on a phone of 390×844 and 60 on one of 360×740, with the ground clear beneath it.
+
+**After:** The card may reach down to just above the little map, and never has less room than it had. On phones up to 760 pixels tall the steps stand a little closer. It still gives way to a notice, to what is within reach and to a walk’s status.
+
+**Seen:** In mobile Chromium, with the notices gone, six saves’ stories were shown whole at 390×844, 393×852, 412×915, 430×932, 375×812 and 360×740. At 375×667 and 390×664 the longest three still scroll, by 43 pixels or more, with “More below” clear of the map.
+
+**Test:** `quest-card.spec.ts` opens the first story’s steps at five sizes and measures what is left to scroll and the space above the map. On the old code 8 pixels were left at 390×844.
+
 ## A save slot’s buttons stay under the finger · 2026-12-29
 
 **Before:** A slot that holds a journey asks before it is written over or loaded, and wants a second press. The buttons stood centered beside the slot’s words, so the warning pushed them down: on a phone 390 wide, by 37 pixels for “Replace?” and 55 for “Load?”. A second tap in the same spot fell on nothing. At 320 wide the warning ran a word or two to a line, and “Replace?” lay over the date.

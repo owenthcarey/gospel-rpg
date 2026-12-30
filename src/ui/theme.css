@@ -1720,8 +1720,12 @@
     font-size: 16px;
     line-height: 1.5;
   }
+  /* Down to the map, which starts 234px above the foot, with room between for "More below". Held
+     to half the screen, the first story scrolled for its last few pixels on most phones, with the
+     ground clear beneath it. */
   :root .quest-card.objective-expanded {
-    max-height: min(50dvh, var(--quest-notice-max-height, 50dvh));
+    --quest-room: max(50dvh, 100dvh - 74px - 248px);
+    max-height: min(var(--quest-room), var(--quest-notice-max-height, var(--quest-room)));
   }
   :root .time-of-day {
     display: none;
@@ -2205,6 +2209,15 @@
 @media (max-width: 699px) and (min-height: 641px) and (orientation: portrait) {
   :root #ui:not(.scene-mode):not(.working) .quest-card.objective-expanded > .quest-story-selector {
     min-height: 44px;
+  }
+}
+/* A shorter phone's opened story ran a few pixels past its room. They come from the air
+   about its steps. */
+@media (max-width: 699px) and (min-height: 641px) and (max-height: 760px) and (orientation: portrait) {
+  :root #ui .quest-card.objective-expanded .quest-steps {
+    gap: 8px;
+    margin-top: 8px;
+    padding-block: 8px;
   }
 }
 /* Short portrait exploration keeps one row of quest actions above the world. In the lowest of
