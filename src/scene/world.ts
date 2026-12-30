@@ -2116,6 +2116,14 @@ export class World {
     this.camera.beta = beta;
     this.camera.radius = radius;
   }
+  /** So many meters farther off, and as many at both ends of any way the view is on. */
+  private drawBack(meters: number): void {
+    this.takeHand();
+    this.camera.radius += meters;
+    if (!this.cameraReturn?.at) return;
+    for (const place of [this.cameraReturn.from, this.cameraReturn.to, this.cameraReturn.at])
+      place.radius += meters;
+  }
   /** Give the camera at once what a zoom or a reset had still to give it. */
   private finishCameraGlide(): void {
     if (this.resetting) {
@@ -2124,7 +2132,7 @@ export class World {
       this.resetting = false;
     }
     this.camera.beta += this.pendingTilt;
-    this.camera.radius += this.pendingZoom;
+    this.drawBack(this.pendingZoom);
     this.pendingTilt = this.pendingZoom = 0;
   }
   private stopCameraMotion(): void {
@@ -2197,7 +2205,10 @@ export class World {
     for (const key of ['alpha', 'beta', 'radius'] as const) {
       const now = camera[key];
       if (now === at[key]) continue;
-      to[key] = Math.min(Math.max(to[key] + now - at[key], least[key]), most[key]);
+      // A wheel or a pinch draws the view by a share of its distance, not by so many meters:
+      // from close to a face it would count for next to nothing back in the open.
+      const given = key === 'radius' ? (to[key] * now) / at[key] : to[key] + now - at[key];
+      to[key] = Math.min(Math.max(given, least[key]), most[key]);
       // From wherever it must have come to be here now, so that nothing moves at this moment.
       if (e < 1) from[key] = (now - to[key] * e) / (1 - e);
       at[key] = now;
@@ -2237,10 +2248,15 @@ export class World {
   private reachBack(): void {
     if (!this.cameraReturn?.limits) return;
     const { from, limits } = this.cameraReturn;
-    this.camera.lowerRadiusLimit = Math.min(limits.min ?? 0, from.radius);
-    this.camera.upperRadiusLimit = Math.max(limits.max ?? Infinity, from.radius);
-    this.camera.lowerBetaLimit = Math.min(limits.betaMin ?? 0, from.beta);
-    this.camera.upperBetaLimit = Math.max(limits.betaMax ?? Math.PI, from.beta);
+    // With room besides for a hand that draws it nearer or farther on the way. Where the way ends
+    // is always within the ordinary limits.
+    this.camera.lowerRadiusLimit = Math.min(limits.min ?? 0, from.radius) / 2;
+    this.camera.upperRadiusLimit = Math.max(limits.max ?? Infinity, from.radius) * 1.5;
+    this.camera.lowerBetaLimit = Math.min(limits.betaMin ?? 0, from.beta) * 0.7;
+    this.camera.upperBetaLimit = Math.min(
+      Math.max(limits.betaMax ?? Math.PI, from.beta) + 0.15,
+      Math.max(from.beta, 1.5),
+    );
   }
   /** Where the view was going back to after a talk, and within its ordinary limits again. */
   private finishCameraReturn(): void {
@@ -2557,7 +2573,7 @@ export class World {
       const tilt = this.pendingTilt * share;
       const zoom = this.pendingZoom * share;
       this.camera.beta += tilt;
-      this.camera.radius += zoom;
+      this.drawBack(zoom);
       this.pendingTilt = share === 1 ? 0 : this.pendingTilt - tilt;
       this.pendingZoom = share === 1 ? 0 : this.pendingZoom - zoom;
     }

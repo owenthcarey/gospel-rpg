@@ -424,11 +424,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Turned, tilted or zoomed while still on its way home from a talk, or on its way down at the opening, the view was thrown the rest of the way in one frame: twenty meters, for a click and a turn just after a talk.
 
-**After:** The view keeps to its way, and the hand is added to it. It ends where the player has put it, within the ordinary limits.
+**After:** The view keeps to its way, and the hand is added to it. It ends where the player has put it, within the ordinary limits. The wheel counts for its usual share of the distance, however near the talk was seen from.
 
 **Seen:** In Chromium on the development server, the wheel and a right drag just after a talk with Ruth, and during the opening view. The longest step in any frame was under two meters.
 
-**Test:** `camera-keyboard.test.ts` adds a held key, a drag and the camera buttons to a way home, and draws one too far.
+**Test:** `camera-keyboard.test.ts` adds a held key, a drag and the camera buttons to a way home, draws one nearer from its first moment, and draws one too far. `classic-interface.spec.ts` rolls the wheel as a talk closes.
 
 ## The first step of a journey · 2026-12-30
 

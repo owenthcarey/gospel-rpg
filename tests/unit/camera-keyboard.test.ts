@@ -958,7 +958,7 @@ describe('keyboard camera ownership', () => {
    */
   it.each([
     ['a held key', 'key', { alpha: 0.24, beta: 0, radius: 0 }],
-    ['the wheel or a drag', 'hand', { alpha: 0.1, beta: 0.06, radius: 4 }],
+    ['the wheel or a drag', 'hand', { alpha: 0.1, beta: 0.06, radius: 24 * 0.2 }],
     ['the buttons', 'buttons', { alpha: 0.3, beta: 0, radius: 3 }],
   ] as const)('adds %s to a way home, and leaps nowhere', (_, how, given) => {
     const { camera, fixture, world, key, render, pose, context } = studio(),
@@ -990,7 +990,8 @@ describe('keyboard camera ownership', () => {
       if (how === 'hand') {
         camera.alpha += given.alpha / 3;
         camera.beta += given.beta / 3;
-        camera.radius += given.radius / 3;
+        // The wheel's own step is a share of the distance, however near it is given.
+        camera.radius *= 1.2 ** (1 / 3);
         last = pose();
       }
       render(100);
@@ -1004,6 +1005,20 @@ describe('keyboard camera ownership', () => {
     expect(camera.beta).toBeCloseTo(home.beta + given.beta, 10);
     expect(camera.radius).toBeCloseTo(home.radius + given.radius, 2);
     expect(context().limits).toEqual(limits);
+  });
+
+  it('draws a view nearer from the first moment of its way home', () => {
+    const { camera, world, render, pose } = studio(),
+      home = pose();
+    (world as unknown as { glideHome(from: typeof home & { target: Vector3 }): void }).glideHome({
+      ...home,
+      radius: 9,
+      target: new Vector3(3, 1, -2),
+    });
+    // As the camera does with what the wheel asks of it: within whatever limits stand then.
+    camera.radius = Math.max(9 * 0.8, camera.lowerRadiusLimit!);
+    for (let k = 0; k < 10; k++) render(100);
+    expect(camera.radius).toBeCloseTo(home.radius * 0.8, 10);
   });
 
   it('keeps a view drawn too far on its way home within the ordinary limits', () => {
