@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## On from where it stood · 2026-12-30
+
+**Before:** Each time a window closed in the open world, the view skipped up to 19 cm in one frame, and a traveler set walking at that moment skipped with it. Behind a window the world is drawn only now and then, and the time since it last was drawn was spent all at once.
+
+**After:** The world’s clock starts afresh as play goes on, as it already did in the story scenes.
+
+**Seen:** The camera measured frame by frame in Chromium on the development server, at the bakehouse, the road, the lake and the opening village, before and after. The skip as the window closed was there before and gone after.
+
+**Test:** `rowing-restart.test.ts` opens a window for four lengths of time and closes it. It fails on the earlier code.
+
 ## One view into the next · 2026-12-30
 
 **Before:** In the roof, Nain and storm accounts the picture hopped as each scene gave way to the next, by up to 29 cm in the storm: the held view’s drift and shake were added a second time. A panel that grew during the move also gave the view a small jerk.

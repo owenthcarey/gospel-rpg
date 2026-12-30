@@ -689,3 +689,27 @@ it('leaves the hull lying as it is when a course is given up, or its landing is 
     f.dispose();
   }
 });
+
+/**
+ * Behind a window the world is drawn about ten times a second. All the time since the last of
+ * those was spent in the first frame after it closed, so the view and the hull skipped ahead.
+ */
+it('goes on from where it stood when a window closes', () => {
+  const f = wakeStudio();
+  try {
+    for (const open of [90, 150, 230, 340]) {
+      f.world.setPaused(true);
+      for (let shown = 0; shown < open; shown += 10) f.render(10);
+      const time = f.world.time,
+        from = f.world.getPosition();
+      f.world.setPaused(false);
+      f.send('w');
+      f.render(16);
+      expect(f.world.time - time, `${open} ms`).toBeCloseTo(0.016, 6);
+      expect(distance(f.world.getPosition(), from), `${open} ms`).toBeLessThan(0.1);
+      f.send('w', 'keyup');
+    }
+  } finally {
+    f.dispose();
+  }
+});

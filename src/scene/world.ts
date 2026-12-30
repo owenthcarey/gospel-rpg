@@ -1937,6 +1937,9 @@ export class World {
     return this.run?.on && !this.runHeld ? RUN_SPEED : 1;
   }
   setPaused(value: boolean): void {
+    // Behind a window the world is drawn only now and then. The time since it last was is not
+    // time spent walking: counted, the traveler and the view skipped ahead as it closed.
+    if (this.paused && !value) this.lastRender = performance.now();
     this.paused = value;
     this.interactionFeedback?.setPaused(value);
     if (value) {
