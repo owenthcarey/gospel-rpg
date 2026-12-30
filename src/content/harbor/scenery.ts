@@ -8,12 +8,11 @@ const course = (xs: number[], z: number): Decor[] =>
 export const capernaumScenery: Record<string, readonly Decor[]> = {
   capernaum: [
     { asset: 'net_workbench', x: 0.1, z: -9.05 },
-    { asset: 'door_awning', x: -8, z: 2.95, rotation: Math.PI },
+    // An awning's struts meet the wall of the house it shades.
+    { asset: 'door_awning', x: -8, z: 3.24, rotation: Math.PI },
     { asset: 'stone_threshold', x: -8, z: 2.75 },
-    { asset: 'door_awning', x: -7.3, z: -8.95 },
+    { asset: 'door_awning', x: -7.3, z: -9.24 },
     { asset: 'stone_threshold', x: -7.3, z: -8.75 },
-    ...course([-9.5, -6.5], 2.92),
-    ...course([-8.8, -5.8], -8.92),
     { asset: 'harbor_bollard', x: 6.3, z: -11.8 },
     { asset: 'harbor_bollard', x: 6.3, z: -14.5 },
     // The shoreline viewpoint is a seat of field stones facing the water, as at the reed
@@ -21,14 +20,15 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     { asset: 'stone_seat', x: 7.2, z: 5.2, rotation: Math.PI / 2 },
   ],
   'capernaum-lanes': [
-    { asset: 'door_awning', x: -9, z: 6.1, rotation: Math.PI },
-    { asset: 'door_awning', x: 5, z: 10.4, rotation: Math.PI },
-    { asset: 'stone_threshold', x: -9, z: 5.95 },
+    // Both are fixed to the stone frame of the door.
+    { asset: 'door_awning', x: -9, z: 6.76, rotation: Math.PI },
+    { asset: 'door_awning', x: 5, z: 10.16, rotation: Math.PI },
+    { asset: 'stone_threshold', x: -9, z: 6.8 },
     { asset: 'stone_threshold', x: 5, z: 10.2 },
-    { asset: 'courtyard_planter', x: -11.5, z: 6.25 },
+    // Under the bakehouse's window.
+    { asset: 'courtyard_planter', x: -10.6, z: 6.56 },
     // Beside the big house's door, between its threshold and the corner with the outside stair.
     { asset: 'courtyard_planter', x: 6.4, z: 9.75 },
-    ...course([-11, -7], 6.45),
   ],
   'gathering-house': [
     // A threshold at the door only: the benches stand on their rugs, where doorsteps laid
@@ -78,7 +78,7 @@ export const villageObstacles: Record<string, readonly Obstacle[]> = {
   'capernaum-lanes': [
     // The original upright lane amphora is solid; thresholds and low clutter stay traversable.
     { x: -6, z: 6, width: 0.64, depth: 0.64 },
-    { x: -11.5, z: 6.25, width: 1, depth: 0.8 },
+    { x: -10.6, z: 6.56, width: 1, depth: 0.8 },
     { x: 6.4, z: 9.75, width: 1, depth: 0.8 },
   ],
   'gathering-house': [

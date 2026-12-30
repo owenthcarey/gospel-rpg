@@ -319,8 +319,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       ).map(([asset, x, turn]) => ({ asset, x, z: 17, rotation: Math.PI + turn })),
       // Inside the gate it is a town: shade over the two near doors, the quiet courtyard
       // closed by a wall and an olive, and trees standing where the lanes leave room.
-      { asset: 'door_awning', x: -8, z: 5.95, rotation: Math.PI },
-      { asset: 'door_awning', x: 7, z: 6.95, rotation: Math.PI },
+      { asset: 'door_awning', x: -8, z: 6.24, rotation: Math.PI },
+      { asset: 'door_awning', x: 7, z: 7.24, rotation: Math.PI },
       {
         asset: 'low_wall',
         x: 12,

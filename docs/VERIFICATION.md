@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Doors and awnings are built onto their houses · 2026-12-30
+
+**Before:** Awnings and door frames had been set for thicker houses than the ones now built. Four awnings in Capernaum and Nain hung 26 cm clear of their walls. The bakehouse’s stone door frame stood 59 cm in front of its house, on its own. Loose runs of footing lay 37 cm out from walls that have a stone base already.
+
+**After:** Each awning’s struts meet the wall, or the door frame where there is one. The bakehouse’s frame is let into its wall and stands between its two front windows, with the planter under one of them. The loose footings are gone.
+
+**Seen:** The bakehouse, two houses in Capernaum and one in Nain, from four sides each, at 1280×720 in Chromium on the development server, before and after.
+
+**Test:** `awning.test.ts` measures the back of each frame and awning against its own wall, from the models. The old places fail in all three regions.
+
 ## The big house’s stair goes up to its roof · 2026-12-30
 
 **Before:** In the lanes the big house’s outside stair ran into the house front from the side. It hid half of a window and stopped in the middle of the wall, a meter and a half short of the roof, though Examine calls it “Stone steps up to the roof”. One straw mat lay out in the street, one under the planter and one alone in the grass, and a buried run of footing stuck out past both corners. On the map the house was drawn at three quarters of its size.

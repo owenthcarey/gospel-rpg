@@ -48,8 +48,8 @@ describe('Inside its gate Nain is a town', () => {
     for (const house of houses) {
       const awning = awnings.find((a) => a.x === house.x)!;
       expect(awning, JSON.stringify(house)).toBeDefined();
-      // A hand's breadth proud of the wall the door is in, turned to face the street.
-      expect(awning.z).toBeCloseTo(house.z - house.depth / 2 - 0.05, 6);
+      // On the wall the door is in, turned to face the street.
+      expect(awning.z).toBeCloseTo(house.z - 1.76, 6);
       expect(awning.rotation).toBe(Math.PI);
       // It hangs overhead and closes no ground.
       expect(awning.blocks).toBeUndefined();

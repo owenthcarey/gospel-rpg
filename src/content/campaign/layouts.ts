@@ -145,7 +145,8 @@ export const districtLayout: ExplorationLayout = {
     { asset: 'house_large', x: -9, z: 9, rotation: Math.PI },
     { asset: 'house_large', x: 5, z: 13, rotation: Math.PI, scale: 1.3 },
     { asset: 'doorway', x: 5, z: 10.5 },
-    { asset: 'doorway', x: -9, z: 6.2 },
+    // The bakehouse is the smaller, and its frame stands between its two front windows.
+    { asset: 'doorway', x: -9, z: 7.1, scaleX: 0.8 },
     // The way up to the big house's roof, along its east wall and clear of the window in it.
     {
       asset: 'exterior_steps',

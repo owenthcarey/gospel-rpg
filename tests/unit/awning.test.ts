@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { capernaumScenery } from '../../src/content/harbor/scenery';
+import { buildings } from '../../src/content/region';
 import { modelVertices } from '../helpers/glb';
 
 const awning = modelVertices('door_awning');
@@ -41,5 +44,44 @@ describe('The door awning is striped cloth laid over two poles', () => {
       /'--crops': \[[^\]]*'door_awning'/,
     );
     expect(readFileSync('tools/blender/crops.py', 'utf8')).toMatch(/^def door_awning\(\):/m);
+  });
+});
+
+/** They had been hung for thicker houses, and stood off the walls by a hand and a half. */
+describe('What is built onto a house touches it', () => {
+  const inside = 0.03;
+  it.each(['capernaum', 'capernaum-lanes', 'nain-gate'] as const)('in %s', (region) => {
+    const placed = [
+      ...(campaignLayout(region)?.decor ?? buildings),
+      ...(capernaumScenery[region] ?? []),
+    ];
+    const frames = placed.filter((p) => p.asset === 'doorway');
+    const built = [...frames, ...placed.filter((p) => p.asset === 'door_awning')];
+    expect(built.length).toBeGreaterThanOrEqual(2);
+    for (const piece of built) {
+      const house = placed.find(
+        (p) =>
+          p.asset.startsWith('house') &&
+          Math.abs(p.x - piece.x) < 0.5 &&
+          Math.abs(p.z - piece.z) < 3.5,
+      )!;
+      const size = house.scale ?? 1,
+        out = Math.sign(piece.z - house.z);
+      // Distances out from the house's middle, on the side the door is.
+      const wall = (house.asset === 'house_large' ? 2 : 1.6) * size;
+      const frame = piece.asset === 'door_awning' && frames.find((f) => f.x === piece.x);
+      const face = frame ? Math.abs(frame.z - house.z) + 0.19 : wall;
+      const back = Math.min(...modelVertices(piece.asset).map((v) => v.z));
+      const from = Math.abs(piece.z - house.z) + back;
+      expect(from, `${piece.asset} ${piece.x},${piece.z}`).toBeLessThan(face + inside);
+      // An awning's rail lies on the wall rather than in it; a frame is let into it by half.
+      if (piece.asset === 'door_awning') expect(from).toBeGreaterThan(face - 0.12);
+      else expect(out * (piece.z - house.z) + 0.19).toBeGreaterThan(wall);
+      // A door frame stands between the windows either side of the door.
+      if (piece.asset === 'doorway')
+        expect(1.52 * ((piece as { scaleX?: number }).scaleX ?? 1)).toBeLessThan(
+          (4.7 * 0.32 - 0.24) * size,
+        );
+    }
   });
 });
