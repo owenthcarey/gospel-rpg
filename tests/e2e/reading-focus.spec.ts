@@ -215,7 +215,7 @@ test('a place opens on its first answer, and on Close where the answer is out of
   await expect(close).toBeFocused();
   await page.keyboard.press('Escape');
 
-  await page.setViewportSize({ width: 844, height: 390 });
+  await page.setViewportSize({ width: 844, height: 320 });
   await ready(page, lakeAt(stormAftermath(), 'cove-shore'));
   await dismiss(page);
   await settled(page);

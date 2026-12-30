@@ -1782,6 +1782,30 @@
   color: #d1c3a2;
 }
 
+/* A low window, a phone held wide or a laptop's page at half as large again, gave two fifths of its
+   height to its title and its foot. The small line stands after the title, not over it. */
+@media (min-width: 480px) and (max-height: 420px), (min-width: 700px) and (max-height: 540px) {
+  :root #ui .panel:not(.conversation-context) > .panel-header {
+    padding-block: 4px;
+  }
+  :root #ui .panel:not(.conversation-context) > .panel-header > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 14px;
+  }
+  :root #ui .panel:not(.conversation-context) > .panel-header h2 {
+    margin: 0;
+  }
+  :root #ui .panel:not(.conversation-context) > .panel-header .eyebrow {
+    order: 1;
+    margin: 0;
+  }
+  :root #ui .panel:not(.conversation-context) > .panel-footer {
+    padding-block: 4px;
+  }
+}
+
 /* Music list: green for scores unlocked on this device or this journey, red for those still ahead. */
 :root .music-list {
   /* Contains its visually hidden states inside the scrolling settings body. */

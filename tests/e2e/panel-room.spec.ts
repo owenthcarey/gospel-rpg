@@ -770,3 +770,41 @@ test('a talk and a marker on the road are read whole on a small laptop', async (
     expect(shape, place).toBeCloseTo(440 / 208, 1);
   }
 });
+
+/** A phone held wide gave a window's title and foot 123 of its 306 pixels, and a laptop's page at
+    half as large again 143 of 379. */
+test('in a low window the small line stands after the title, and the page has the room', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 340 });
+  await ready(page);
+  await dismiss(page);
+  for (const tab of ['journal', 'map', 'settings']) {
+    await page.locator(`#hud [data-action="${tab}"]:visible`).first().click();
+    for (const [width, height] of [
+      [844, 340],
+      [853, 421],
+      [1024, 505],
+      [667, 331],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const seen = await page.locator('#overlay > .panel').evaluate((panel) => {
+        const box = (part: string) => panel.querySelector(part)!.getBoundingClientRect();
+        const title = box('.panel-header h2'),
+          small = box('.panel-header .eyebrow'),
+          close = box('.panel-header .icon-button');
+        return {
+          after: small.left > title.right && small.top > title.top && small.bottom <= title.bottom,
+          clear: small.right < close.left,
+          reach: Math.min(close.width, close.height),
+          bars: box('.panel-header').height + box('.panel-footer').height,
+        };
+      });
+      const where = `${tab} at ${width} × ${height}`;
+      expect(seen, where).toMatchObject({ after: true, clear: true });
+      expect(seen.reach, where).toBeGreaterThanOrEqual(34);
+      expect(seen.bars, where).toBeLessThanOrEqual(112);
+    }
+    await dismiss(page);
+  }
+});

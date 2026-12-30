@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A low window keeps its room for the page · 2026-12-29
+
+**Before:** On a phone held sideways, 844×340, a window’s title and foot took 123 of its 306 pixels. In a laptop’s browser zoomed to 150%, 853×421, they took 143 of 379.
+
+**After:** In a low window the small line stands after the title instead of above it, and the title and the foot are slimmer. They take 109 pixels at every such size. The buttons keep theirs.
+
+**Seen:** In desktop Chromium the journal, the satchel, the map and the settings each had a one-line title at 1024×505, 853×421, 844×340 and 667×331.
+
+**Test:** `panel-room.spec.ts` opens three of those windows at the four sizes, and measures the title’s line, the close button and the two bars.
+
 ## The last scene at the gate is read whole · 2026-12-29
 
 **Before:** On a small laptop, 1280×631, the last of the scenes at Nain’s gate ran 5 pixels past its frame, and 43 when it was read again from the journal. A scrollbar stood beside words that were nearly all in sight.
