@@ -119,7 +119,8 @@ function surface(root: TransformNode, deform = true): Surface {
           .replace(/\.\d+$/, '');
       if (footIds ? footIds.has(index) : bone && /^leg_(left|right)$/.test(bone))
         footVertices.push(point);
-      if (bone === 'robe' || bone === 'seat_hem') clothVertices.push(point);
+      // The robe's waist is the torso's, and it is what comes to rest on a seat.
+      if (bone === 'robe' || bone === 'seat_hem' || bone === 'body') clothVertices.push(point);
       return point;
     });
     vertices.push(...points);
@@ -363,6 +364,42 @@ it.each(['traveler', 'villager'] as const)(
     }
   },
 );
+
+/**
+ * The waist of the robe folded away with the skirt, and left the belt standing out behind
+ * whoever sat like a shelf. What the belt goes round now sits as the belt does.
+ */
+it.each([
+  ['traveler', 'BenchSit'],
+  ['villager', 'BenchSit'],
+  ['traveler', 'Row'],
+] as const)('keeps the waist of %s’s robe inside the belt in %s', (id, clip) => {
+  const actor = seatedActor(id, 0);
+  try {
+    const standing = surface(actor.root, false).vertices;
+    actor.sampleAt(clip, 0.5);
+    const seated = surface(actor.root).vertices;
+    // Away from the satchel, which is lifted to clear the seat, and inside the sleeves.
+    const at = (low: number, high: number) =>
+      standing.flatMap((v, i) => {
+        const height = v.y - 0.14;
+        return height > low && height < high && v.x > 0 && v.x < 0.2 && Math.hypot(v.x, v.z) > 0.2
+          ? i
+          : [];
+      });
+    const waist = at(0.86, 0.905),
+      belt = at(0.93, 0.955);
+    expect(waist.length).toBeGreaterThan(8);
+    expect(belt.length).toBeGreaterThan(3);
+    for (const i of waist) {
+      const apart = (points: Vector3[], j: number) => Vector3.Distance(points[i]!, points[j]!);
+      const near = belt.reduce((a, b) => (apart(standing, b) < apart(standing, a) ? b : a));
+      expect(Math.abs(apart(seated, near) - apart(standing, near))).toBeLessThan(0.01);
+    }
+  } finally {
+    actor.dispose();
+  }
+});
 
 it('grounds the full SitDown transition while clearing the finite bench and its seated neighbor', () => {
   const actor = seatedActor('traveler', -0.45);

@@ -118,6 +118,19 @@ describe('A woman veiled by her mantle', () => {
  */
 describe('A scarf tied over the crown', () => {
   for (const asset of ['ruth', 'leah']) {
+    it(`${asset}'s hair runs up under her scarf, with no brow bare above it`, () => {
+      // A strip of hair lay across the middle of the forehead like one long eyebrow.
+      const front = seen(modelTriangles(asset), 0, 0).filter((hit) => hit.at.z > 0);
+      const cheek = front
+        .filter((hit) => hit.at.y > 1.58 && hit.at.y < 1.6)
+        .map((hit) => hit.tint[0]!)
+        .sort((a, b) => a - b);
+      const skin = cheek[cheek.length >> 1]!;
+      const brow = front.filter((hit) => hit.at.y > 1.75 && hit.at.y < 1.8);
+      expect(brow.length).toBeGreaterThan(300);
+      expect(brow.filter((hit) => hit.tint[0]! > skin * 0.75).length).toBe(0);
+    });
+
     it(`${asset}'s scarf stands no wider than her crown above the brow`, () => {
       const vertices = modelVertices(asset);
       const top = vertices.reduce((high, v) => (v.y > high.y ? v : high));

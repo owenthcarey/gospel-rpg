@@ -91,12 +91,16 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
                 indices = [v.index for v in obj.data.vertices if accessory_group(v) == group_name]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")
-        elif obj.name.startswith(("robe", "draped_wrap", "apron", "mantle_back")):
-            # The hem folds from the waist, keeping the upper tunic attached to the torso.
+        elif obj.name.startswith(("robe", "apron", "mantle_back")):
+            # The hem folds from the waist, keeping the upper tunic attached to the torso. The
+            # waist itself, under the belt, is the torso's: turned with the hem, it sank behind whoever
+            # sat, and left their belt standing out like a shelf.
             for group_name in (("body", "robe", "seat_hem") if bench_actor else ("body", "robe")):
                 def cloth_group(vertex):
                     height = (obj.matrix_world @ vertex.co).z
-                    return "body" if height >= .9 else "seat_hem" if bench_actor and height < .60 else "robe"
+                    if height >= .86:
+                        return "body"
+                    return "seat_hem" if bench_actor and height < .60 else "robe"
                 indices = [v.index for v in obj.data.vertices if cloth_group(v) == group_name]
                 if indices:
                     obj.vertex_groups.new(name=group_name).add(indices, 1, "REPLACE")

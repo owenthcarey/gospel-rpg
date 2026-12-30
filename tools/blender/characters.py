@@ -105,7 +105,7 @@ def outline(g, sw):
     The robe is near-circular, because reclining and seated supports rest on its back, and the
     tunic above it is flatter. The robe slopes in to meet it, so no flat lid shows at the chest.
     """
-    return [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.9, .278 * g, .27 * g),
+    return [(.225, .37 * g, .355 * g), (.55, .32 * g, .31 * g), (.868, .282 * g, .27 * g),
             (1.135, .25 * g, .25 * g), (1.205, .247 * g * sw, .166 * g), (1.3, .235 * sw, .155),
             (1.38, .15 * sw, .11), (1.41, .09, .07)]
 
@@ -257,18 +257,23 @@ def person(spec, seed, source_roles=None):
         # Wrapped close over the whole crown and down behind the ears, the hair cap inside it;
         # the face is left open from the brow, where a fringe of hair shows beneath its edge.
         faceted(ico('head_scarf', (0, .035, 1.755), (.19 * hx, .185 * hy, .14), mantle, 1))
-        faceted(ico('hair_fringe', (0, -.122 * hy, 1.742), (.1 * hx, .036, .021), hair, 1))
+        # It lies on the brow facet for facet, up under the scarf. As a lump of its own it left
+        # skin showing above it, and read as one long eyebrow.
+        fringe = drape('hair_fringe', [(1.8, .12 * hx, .11 * hy), (1.742, .152 * hx, .138 * hy)],
+                       (math.pi * 1.125, math.pi * 1.875), hair, 3, .006, False)
+        fringe.location.y = -.012
         # Its tail starts inside the crown and falls from beneath it past the cheeks to the
         # nape. Begun wider than the crown, it stood up round the head like a pail's rim.
         drape('head_scarf_tail', [(1.74, .15 * hx, .16 * hy), (1.6, .195, .185), (1.44, .15, .14)],
               (-.1, math.pi + .1), mantle, 8, .018, False)
     # Mantle over the left shoulder, lying on the chest and back down to the hip. Behind, it
-    # stops short of the middle, so that it reaches no further back than the robe does.
+    # stops short of the middle, so that it reaches no further back than the robe does. Its ends
+    # hang above a seat, not into it.
     # Under a veil it lies closer, or a sliver of it came out through the back.
     faceted(ico('shoulder_wrap', (-.17, -.03 if cover == 'mantle' else 0, 1.31),
                 (.14 * sw, (.15 if cover == 'mantle' else .19) * g, .1), mantle, 1))
-    for name, low, arc in (('draped_wrap', .76, (math.pi + .15, math.pi + 1.05)),
-                           ('draped_wrap_back', .8, (math.pi * .64, math.pi - .1))):
+    for name, low, arc in (('draped_wrap', .872, (math.pi + .15, math.pi + 1.05)),
+                           ('draped_wrap_back', .872, (math.pi * .64, math.pi - .1))):
         drape(name, [(1.36, .2 * sw, .14), (1.205, .27 * g * sw, .19 * g)] +
               [(z, *girdle(cloth, z, .012)) for z in (1.135, low)], arc, mantle, 3, .012, False)
     extras = spec.get('extras', [])
@@ -278,7 +283,8 @@ def person(spec, seed, source_roles=None):
     if 'mantle' in extras:
         box('mantle_back', (0, .17 * g, 1.08), (.46 * g, .05, .56), mantle, .03)
     if 'apron' in extras:
-        drape('apron', [(z, *girdle(cloth, z, .008)) for z in (.89, .72, .5)],
+        # Cut at the skirt's own fold, so that it lies on a lap and does not stand off it.
+        drape('apron', [(z, *girdle(cloth, z, .01)) for z in (.89, .55, .5)],
               (math.pi * 1.5 - .62, math.pi * 1.5 + .62), spec.get('apron', 'cloth'), 4, .012, False)
     if 'satchel' in extras:
         box('satchel', (.24, .16, .86), (.29, .19, .32), 'lightwood', .04)

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A belt stays on when its wearer sits · 2026-12-30
+
+**Before:** The waist of every robe folded away with the skirt when somebody sat or rowed, so the back of the robe sank and the belt stood out behind like a shelf. Leah, Ruth and Tamar had a strip of hair across the middle of the forehead, with skin above and below, that read as one long eyebrow.
+
+**After:** The waist belongs to the body and rests on the seat, inside the belt. A mantle hangs to the belt, clear of the bench. The three women’s hair runs up under their scarves.
+
+**Seen:** The guest on the gathering house’s bench and the traveler rowing, from four sides, in Chromium on the development server; and all the portraits.
+
+**Test:** `bench-support.test.ts` holds the robe’s waist to the belt, seated and rowing. `veiled-heads.test.ts` allows no bare brow above the hair. Both fail without the change.
+
 ## People’s clothes lie on their robes · 2026-12-30
 
 **Before:** Belts, sashes, mantles and aprons were laid out for a flatter body and ran inside the robe. A belt showed as two stubs, a sash went in at the chest and came out below like a blade, a corner of the mantle poked through as a white fleck, and an apron could not be seen at all. Neighbors in dyed robes had brown smudges where a few points of cloth had kept their first color.
