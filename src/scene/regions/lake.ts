@@ -286,7 +286,11 @@ export class LakeRegion implements RegionView {
         const cargo = this.library.instantiate('basket_fish', 'boat-' + i + '-catch-' + j);
         cargo.root.parent = boat.root;
         // Bow/stern wells and the spare side leave the actors' feet and knees clear.
-        cargo.root.position.set(j === 1 ? -0.42 : 0, 0.1, [-1.45, 0.05, 1.72][j]!);
+        cargo.root.position.set(
+          j === 1 ? (i ? -0.46 : -0.42) : 0,
+          0.1,
+          [-1.45, i ? 0.38 : 0.05, 1.72][j]!,
+        );
         cargo.root.scaling.setAll(j === 2 ? 0.45 : 0.55);
         this.cargo.push(cargo);
       }
@@ -747,19 +751,24 @@ export class LakeRegion implements RegionView {
           actor.root.position.z = -0.05;
           actor.root.rotation.y = -Math.PI / 2;
         }
-        // The partners stand side by side at the gunwale the net lies under, and turn to it.
-        if (boatIndex === 1 && actor.playback.clip === 'Haul') {
-          actor.root.position.x = -0.12;
-          actor.root.position.z = front ? 0.5 : -0.35;
-          actor.root.rotation.y = Math.PI / 2;
+        // Standing, the partners keep to the floor between the thwarts, one a step behind the
+        // other; and hauling, they turn to the gunwale the net lies under.
+        if (boatIndex === 1 && !seated) {
+          actor.root.position.x = front ? 0.14 : -0.06;
+          actor.root.position.z = front ? 0.43 : -0.07;
+          if (actor.playback.clip === 'Haul') actor.root.rotation.y = Math.PI / 2;
         }
-        // Beckoned to, they look across to Simon.
-        if (boatIndex === 1 && this.checkpoint === 'abundance') {
+        // Beckoned to, they look across to Simon; and to the teacher, amazed at the catch with him
+        // (Luke 5:7, 9–10).
+        if (boatIndex === 1 && ['abundance', 'astonishment', 'calling'].includes(this.checkpoint)) {
           const { x, z } = this.boats[1]!.root.position;
-          const { x: simonX, z: simonZ } = this.boats[0]!.root.position;
+          const { x: overX, z: overZ } = this.boats[0]!.root.position;
+          const seat = this.checkpoint === 'abundance' ? 0 : 1.05 * this.boats[0]!.root.scaling.z;
+          // Measured in meters from his own place, whatever the hull's scale.
+          const hull = this.boats[1]!.root.scaling;
           actor.face({
-            x: actor.root.position.x + simonX - x,
-            z: actor.root.position.z + simonZ - z,
+            x: actor.root.position.x + overX - x - actor.root.position.x * hull.x,
+            z: actor.root.position.z + overZ + seat - z - actor.root.position.z * hull.z,
           });
         }
         // Answering, he stands a step to port and turned to the teacher, not squarely in

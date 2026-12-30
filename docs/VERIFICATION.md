@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## James and John look on, and stand clear of the thwarts · 2026-12-30
+
+**Before:** Luke 5:9–10 has James and John amazed with Simon. As he fell at Jesus’ knees John stood with his back to them. Whoever stood in a boat’s stern, James in three scenes and Jesus at the calling, stood through the thwart there.
+
+**After:** The brothers stand side by side on the open floor between the thwarts, turned to Jesus and Simon, and haul from the same places. At the calling Jesus stays seated, with Simon at his knees.
+
+**Seen:** The catch, the partners, Simon’s answer and the calling at 1280×800 in Chromium on the development server.
+
+**Test:** `presence.test.ts` checks which way each of them faces, and that he is between the thwarts. It fails on the earlier staging.
+
 ## Simon beckons to the partners · 2026-12-30
 
 **Before:** With the catch the narration says the partners “see the signal for help,” as Luke 5:7 has them beckoned to. Simon hauled with both hands, nobody signaled, and James and John looked away, one to the bow and one to the stern.

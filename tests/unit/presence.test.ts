@@ -131,6 +131,31 @@ describe('scene-owned presence', () => {
               .filter((name) => /^shore-listener-\d+$/.test(name))
           : [];
         if (id === 'teaching') expect(crowd.length).toBeGreaterThan(8);
+        // Luke 5:9–10: James and John are amazed too. John stood with his back to them.
+        if (['astonishment', 'calling'].includes(id))
+          for (const who of ['james', 'john']) {
+            const partner = lake.scene.getTransformNodeByName('lake-' + who)!;
+            const facing = Vector3.TransformNormal(
+              new Vector3(0, 0, -1),
+              partner.computeWorldMatrix(true),
+            ).normalize();
+            const across = lake.scene
+              .getTransformNodeByName('lake-jesus')!
+              .getAbsolutePosition()
+              .subtract(partner.getAbsolutePosition());
+            across.y = 0;
+            expect(Vector3.Dot(facing, across.normalize()), `${id}: ${who}`).toBeGreaterThan(0.95);
+            // On the floor between the thwarts; James stood through the one in the stern.
+            const hull = Matrix.Invert(
+              lake.scene.getTransformNodeByName('lake-boat-1')!.computeWorldMatrix(true),
+            );
+            const along = posedVertices(partner)
+              .map((v) => Vector3.TransformCoordinates(v, hull))
+              .filter((v) => v.y < 0.7)
+              .map((v) => v.z);
+            expect(Math.min(...along), `${id}: ${who}`).toBeGreaterThan(-0.36);
+            expect(Math.max(...along), `${id}: ${who}`).toBeLessThan(0.76);
+          }
         for (const who of [
           'lake-jesus',
           'lake-simon',

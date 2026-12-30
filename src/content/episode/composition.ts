@@ -136,7 +136,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     alpha: -0.95,
     beta: 0.9,
     simon: 'Kneel',
-    jesus: 'Gesture',
+    jesus: 'Sit',
     partners: 'Idle',
     net: 'folded',
     cargo: true,
