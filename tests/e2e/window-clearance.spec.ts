@@ -37,8 +37,9 @@ test('windows keep clear of the minimap and its orbs in the desktop frame', asyn
 });
 
 /**
- * The journal keeps one size from tab to tab, nine tenths of the screen's height. On a 1440p
- * monitor that was a column 1,296px tall, its first page ending 300px above the foot.
+ * The journal keeps one size from tab to tab: the screen's height less 72px, and 1,000px at most.
+ * At nine tenths of a 1440p monitor it was a column 1,296px tall, its first page ending 300px
+ * above the foot.
  */
 test('the journal keeps one size from tab to tab and stops growing on a tall monitor', async ({
   page,
@@ -48,8 +49,8 @@ test('the journal keeps one size from tab to tab and stops growing on a tall mon
   await ready(page);
   await dismiss(page);
   for (const [width, height, tall] of [
-    [1440, 900, 810],
-    [1920, 1080, 972],
+    [1440, 900, 828],
+    [1920, 1080, 1000],
     [2560, 1440, 1000],
     [3440, 1440, 1000],
   ] as const) {
