@@ -3975,6 +3975,22 @@
     max-width: calc(100vw - min(560px, 43vw) - 60px);
   }
 }
+/* A small laptop's browser leaves the longest scenes a few pixels short, and a replay's note beneath
+   its ways on took a line more. The frame about the words is drawn a little closer there. */
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 700px) and (pointer: fine) {
+  :root #ui .scene-heading {
+    padding-block: 10px 8px;
+  }
+  :root #ui .scene-reading {
+    padding-block: 4px 6px;
+  }
+  :root #ui .scene-observation {
+    margin-top: 10px;
+  }
+  :root #ui .scene-footer {
+    padding-block: 8px;
+  }
+}
 /* On the smallest phones held wide the scene panel rises to just under the top bar and widens
    so its title keeps one line; the progress bar already counts the scenes, so the small line
    above the title stands aside for the words. */

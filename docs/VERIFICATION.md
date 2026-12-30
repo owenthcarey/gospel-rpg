@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The last scene at the gate is read whole · 2026-12-29
+
+**Before:** On a small laptop, 1280×631, the last of the scenes at Nain’s gate ran 5 pixels past its frame, and 43 when it was read again from the journal. A scrollbar stood beside words that were nearly all in sight.
+
+**After:** In desktop windows up to 700 pixels tall, the title, the words and the ways on stand a little closer to the frame. The words keep their size.
+
+**Seen:** In desktop Chromium those two and every scene of the lake and the storm were whole, or ran on by more than 45 pixels, at six sizes from 1024×676 to 1440×789. One scene in the house at Capernaum still runs 44 pixels past at 1366×641.
+
+**Test:** `scene-fold.spec.ts` reads on to the last scene at 1280×631, on the first visit and in the replay. On the old code 5 pixels were left on the first.
+
 ## A talk is seen from as near as it can be · 2026-12-29
 
 **Before:** On a desktop the camera framed two people talking in whichever clear part of the screen had the most square pixels. For Miriam’s first words that was the long, low strip above the talk, so she and the traveler stood far off behind a neighbor’s roof. For Simon’s longer words it was the ground beside the talk, about twice as near. A talk with a short page and a long one could move from one to the other.

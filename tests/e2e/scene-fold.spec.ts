@@ -607,3 +607,26 @@ test('the smallest windows leave room for an account’s words and for the work'
   // At least one whole button of the work, under what it is for.
   await expect.poll(async () => (await work.boundingBox())!.height).toBeGreaterThan(90);
 });
+
+/** Nain's last scene ran 5 pixels past its frame there, and 43 when it was read again. */
+test('a small laptop reads the last scene at the gate whole', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  for (const save of ['v7-nain-checkpoint', 'v10-interrupted-replay']) {
+    await ready(
+      page,
+      parseSave(JSON.parse(await readFile(`tests/fixtures/saves/${save}.json`, 'utf8'))).state,
+    );
+    const reading = page.locator('#scene-controls .scene-reading');
+    const title = page.locator('#scene-title');
+    for (const scene of ['He gave him to his mother', 'God has visited his people']) {
+      await page.locator('#scene-controls .scene-continue').click();
+      await expect(title).toHaveText(scene);
+    }
+    await expect
+      .poll(() => reading.evaluate((node) => node.scrollHeight - node.clientHeight), save)
+      .toBeLessThanOrEqual(1);
+    // The words keep their size: only the frame about them is closer.
+    await expect(page.locator('#scene-controls .scene-continue')).toBeInViewport({ ratio: 1 });
+  }
+});
