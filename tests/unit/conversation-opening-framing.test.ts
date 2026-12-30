@@ -683,3 +683,42 @@ it('restores the current portrait layout immediately after reduced dialogue with
     s.dispose();
   }
 });
+
+/**
+ * Each page of a talk is as tall as its words. The view made room for every one afresh, and so
+ * swung nearer and farther with each answer.
+ */
+it('holds the view still from page to page once it has made room for the tallest', async () => {
+  await scene.whenReadyAsync();
+  const f = fixture();
+  try {
+    const page = (top: number, left = panel.left) =>
+      f.view.select('miriam', f.speaker, f.listener, { ...panel, top, left });
+    const settle = () => {
+      for (let k = 0; k < 90; k++) render(f, 1 / 30);
+      return { ...cameraState(f), alpha: 0 };
+    };
+    const near = (a: ReturnType<typeof settle>, b: ReturnType<typeof settle>) =>
+      Math.max(
+        Math.abs(a.radius - b.radius),
+        ...a.target.map((v, i) => Math.abs(v - b.target[i]!)),
+      );
+    page(400);
+    const short = settle();
+    page(300);
+    const tall = settle();
+    expect(near(short, tall)).toBeGreaterThan(0.1);
+    for (const top of [400, 350, 300, 420]) {
+      page(top);
+      expect(near(settle(), tall), `${top}`).toBeLessThan(0.001);
+    }
+    // Another kind of window is another matter, and so is another talk.
+    page(400, 60);
+    expect(near(settle(), tall)).toBeGreaterThan(0.1);
+    f.view.clear();
+    page(400);
+    expect(near(settle(), short)).toBeLessThan(0.001);
+  } finally {
+    f.dispose();
+  }
+});

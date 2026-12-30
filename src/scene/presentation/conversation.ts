@@ -183,9 +183,11 @@ export class ConversationPresentation {
     rect?: ScreenRect,
     headings: { facing?: number; stood?: number } = {},
   ): void {
+    const same = this.targetId === id && this.speaker?.actor === speaker;
+    if (same) rect = this.roomFor(rect);
     if (JSON.stringify(this.panel) !== JSON.stringify(rect)) this.layoutChanged = true;
     this.panel = rect;
-    if (this.targetId === id && this.speaker?.actor === speaker) return;
+    if (same) return;
     this.clear();
     this.panel = rect;
     this.targetId = id;
@@ -229,6 +231,21 @@ export class ConversationPresentation {
     this.layoutChanged = true;
     this.shown = 0;
   }
+  /**
+   * Each page of a talk is as tall as its words, and the view went up and down with every one.
+   * Once it has made room for a page it keeps it, for as long as they talk in the same window.
+   */
+  private roomFor(rect?: ScreenRect): ScreenRect | undefined {
+    const was = this.panel;
+    if (!rect || !was || this.shown < LAYING_OUT || this.view !== this.size) return rect;
+    const same = (['left', 'right', 'bottom'] as const).every(
+      (side) => Math.abs(rect[side] - was[side]) < 2,
+    );
+    return same ? { ...rect, top: Math.min(rect.top, was.top) } : rect;
+  }
+  private get size(): string {
+    return this.canvas.clientWidth + 'x' + this.canvas.clientHeight;
+  }
   setPaused(value: boolean): void {
     this.paused = value;
   }
@@ -268,9 +285,8 @@ export class ConversationPresentation {
     if (this.layoutChanged || this.clearOrbit?.from !== from)
       this.clearOrbit = { from, alpha: this.pastBystanders(from, a, b, frame) };
     const pose = frame(this.clearOrbit.alpha);
-    const view = this.canvas.clientWidth + 'x' + this.canvas.clientHeight;
-    if (view !== this.view) this.shown = 0;
-    this.view = view;
+    if (this.size !== this.view) this.shown = 0;
+    this.view = this.size;
     // A longer answer, or a notice come and gone, moves the panel's edge under a shot already
     // being watched: the camera glides to make room, where a cut would be a jolt.
     const cut = this.layoutChanged && this.shown < LAYING_OUT;

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Still while they talk · 2026-12-30
+
+**Before:** Each page of a talk is as tall as its words, and the view made room for every one afresh. In a low window it swung up and down with each answer, more than a meter in the first frame.
+
+**After:** Once the view has made room for a page it keeps it, for as long as the two talk in the same window.
+
+**Seen:** Eight pages with Miriam, the camera measured in every frame, in Chromium on the development server at 1280 × 800 and 800 × 600. At the first nothing moved. At the second the view made room once.
+
+**Test:** `conversation-opening-framing.test.ts` turns to taller and shorter pages, to another kind of window and to another talk.
+
 ## A hand on a moving view · 2026-12-30
 
 **Before:** Turned, tilted or zoomed while still on its way home from a talk, or on its way down at the opening, the view was thrown the rest of the way in one frame: twenty meters, for a click and a turn just after a talk.
