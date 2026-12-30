@@ -280,8 +280,10 @@ const lakeRise = (p: Point) => Math.min(1, Math.max(0, (p.z - 14) / 10));
 const villageRise = (p: Point) =>
   Math.min(1, Math.max(0, (shoreline(p.z) - SAND_REACH - p.x) / 20));
 
-/** From the middle of a house to an awning over its door, with a little to spare. */
-const AWNING_REACH = 3.2;
+/** What is built onto a house, and is cleared from the view along with it. */
+const ON_A_HOUSE = ['door_awning', 'doorway', 'exterior_steps'];
+/** From the middle of the largest house to the stair at its side, with a little to spare. */
+const HOUSE_REACH = 5.6;
 
 export class World {
   grid: WalkGrid;
@@ -1078,7 +1080,9 @@ export class World {
       foliage ||
       // Nain's gate towers stand as tall as a house, and the courtyard and well lie just
       // behind them from the usual view.
-      ['house', 'house_large', 'market', 'farm_shelter', 'door_awning', 'town_gate'].includes(asset)
+      ['house', 'house_large', 'market', 'farm_shelter', 'town_gate'].includes(asset) ||
+      // A room's own doorway is part of its cutaway walls instead.
+      (ON_A_HOUSE.includes(asset) && !this.layout?.inside)
     ) {
       // Each view-blocking placement owns a material so other scenery remains opaque.
       const meshes = anchor.getChildMeshes();
@@ -1102,7 +1106,7 @@ export class World {
         kind: foliage ? 'foliage' : 'solid',
         // A neighbor stands at a stall or under a shelter, which stays though its counter
         // covers a shin.
-        towers: foliage || !['market', 'farm_shelter', 'door_awning'].includes(asset),
+        towers: foliage || !['market', 'farm_shelter', ...ON_A_HOUSE].includes(asset),
         node: anchor,
         meshes,
         fade,
@@ -2330,9 +2334,10 @@ export class World {
             this.scenerySightline.trace(o.meshes, cameraPoint, o.kind);
     });
     this.occluders.forEach((o, i) => {
-      // An awning goes with the wall that holds it: left behind, it hung over the lane by itself.
-      const wall = o.asset === 'door_awning' ? this.awningWall(o.node) : -1;
-      const target = Math.min(targets[i]!, targets[wall] ?? 1);
+      // What is built onto a house goes with it: left behind, an awning hung over the lane by
+      // itself, and a door frame and an outside stair stood in the grass like a ruin.
+      const house = ON_A_HOUSE.includes(o.asset) ? this.houseBehind(o.node) : -1;
+      const target = Math.min(targets[i]!, targets[house] ?? 1);
       o.amount = this.reducedMotion
         ? target
         : o.amount + (target - o.amount) * (1 - Math.exp(-Math.min(elapsed, 0.1) * 8));
@@ -2345,14 +2350,20 @@ export class World {
           else this.fadedMeshes.delete(mesh);
     });
   }
-  /** Which of the occluders is the house an awning is fixed to, if any stands behind it. */
-  private awningWall(awning: TransformNode): number {
-    return this.occluders.findIndex(
-      ({ asset, node }) =>
-        asset.startsWith('house') &&
-        Math.hypot(node.position.x - awning.position.x, node.position.z - awning.position.z) <
-          AWNING_REACH,
-    );
+  /** Which of the occluders is the house a door frame, an awning or a stair is built onto. */
+  private houseBehind(piece: TransformNode): number {
+    let nearest = -1,
+      reach = HOUSE_REACH;
+    this.occluders.forEach(({ asset, node }, i) => {
+      const away = Math.hypot(
+        node.position.x - piece.position.x,
+        node.position.z - piece.position.z,
+      );
+      if (!asset.startsWith('house') || away >= reach) return;
+      nearest = i;
+      reach = away;
+    });
+    return nearest;
   }
   private render(): void {
     const now = performance.now();

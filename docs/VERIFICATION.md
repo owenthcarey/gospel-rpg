@@ -410,15 +410,15 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
-## An awning goes with the wall that holds it · 2026-12-30
+## A house is cleared whole · 2026-12-30
 
-**Before:** A house between the camera and the traveler is cleared away, but its awning was judged by itself. Seen from behind the corner house in Capernaum, the house was gone and its striped awning hung over the lane on two poles.
+**Before:** A house between the camera and the traveler is cleared away, but its awning was judged by itself. Seen from behind the corner house in Capernaum, the house was gone and its striped awning hung over the lane on two poles. In the lanes the stone door frames of the bakehouse and the big house, and the big house’s outside stair, were never cleared at all, and stood in the grass like a ruin.
 
-**After:** An awning is cleared whenever its house is. It still gives way by itself when only the cloth is in the way. The stones at the wall’s foot stay, low on the ground.
+**After:** An awning, a door frame and a stair are cleared whenever their house is. Each still gives way by itself when it alone is in the way. The stones at the wall’s foot stay, low on the ground.
 
-**Seen:** The corner house from low down behind it, at 1280×720 in Chromium on the development server, before and after.
+**Seen:** The corner house from low down behind it, and both houses in the lanes from behind, at 1280×720 in Chromium on the development server, before and after.
 
-**Test:** `canopy-occlusion.test.ts` stands the camera where the house is in the way and the cloth by itself is not. On the old code the awning stays whole at 1 where the house is at 0.06.
+**Test:** `canopy-occlusion.test.ts` stands the camera where the house is in the way and the cloth by itself is not. On the old code the awning stays whole at 1 where the house is at 0.06. It also finds the house behind every such piece in Capernaum, the lanes and Nain.
 
 ## Boats sit in the water, and the beached one on the sand · 2026-12-30
 

@@ -14,7 +14,7 @@ import { World } from '../../src/scene/world';
 import { ScenerySightline } from '../../src/scene/environment/occlusion';
 import { stylePlugin, WIND_SHAPES } from '../../src/scene/environment/matte';
 import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
-import { villageAssets } from '../../src/content/harbor/scenery';
+import { capernaumScenery, villageAssets } from '../../src/content/harbor/scenery';
 import { buildings, obstacles, isLand } from '../../src/content/region';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame, type Point } from '../../src/game/types';
@@ -249,4 +249,40 @@ describe('shipped fabric canopy fading', () => {
       library.dispose();
     });
   }
+});
+
+/**
+ * The lanes' door frames and outside stair were not cleared at all, and stood in the grass like a
+ * ruin whenever their house was.
+ */
+describe('what is built onto a house', () => {
+  const pieces = ['door_awning', 'doorway', 'exterior_steps'];
+  it.each(['capernaum', 'capernaum-lanes', 'nain-gate'] as const)(
+    'finds the house behind it in %s',
+    (region) => {
+      const placed = [
+        ...(campaignLayout(region)?.decor ?? buildings),
+        ...(capernaumScenery[region] ?? []),
+      ];
+      const occluders = placed
+        .filter((p) => p.asset.startsWith('house') || pieces.includes(p.asset))
+        .map((p) => ({ asset: p.asset, node: { position: { x: p.x, z: p.z } } }));
+      const world = Object.assign(Object.create(World.prototype), { occluders });
+      const fixed = occluders.filter(({ asset }) => pieces.includes(asset));
+      expect(fixed).toHaveLength(region === 'capernaum-lanes' ? 5 : 2);
+      for (const { asset, node } of fixed) {
+        const house = occluders[world.houseBehind(node)]!;
+        expect(house, `${asset} ${node.position.x},${node.position.z}`).toBeDefined();
+        // A door is in front of its own house and not of the neighbor's.
+        if (asset !== 'exterior_steps')
+          expect(Math.abs(house.node.position.x - node.position.x)).toBeLessThan(0.5);
+      }
+    },
+  );
+
+  it('is all given a fading material outdoors, and none in a room', () => {
+    const source = readFileSync('src/scene/world.ts', 'utf8');
+    for (const piece of pieces) expect(source).toMatch(new RegExp(`ON_A_HOUSE = .*'${piece}'`));
+    expect(source).toContain('ON_A_HOUSE.includes(asset) && !this.layout?.inside');
+  });
 });
