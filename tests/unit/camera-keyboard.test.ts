@@ -449,6 +449,29 @@ describe('command camera timing', () => {
     expect(camera.alpha).toBe(-Math.PI / 2 - 0.45);
   });
 
+  /**
+   * A first journey opens on a wide view that comes down to the traveler. The first step taken
+   * meanwhile threw it the rest of the way, up to thirty meters, in a single frame.
+   */
+  it.each([200, 1600, 3000])('hurries down to a traveler who sets off after %s ms', (after) => {
+    const { camera, fixture, world, render, pose, context } = studio(),
+      home = pose(),
+      { limits } = context();
+    // Walking itself is not what is looked at here, only that they have set off.
+    fixture.grid = { walkable: () => false, nearest: () => undefined };
+    world.playArrival();
+    for (let shown = 0; shown < after; shown += 20) render(20);
+    fixture.keys.add('w');
+    let last = camera.radius;
+    for (let shown = 0; shown < 760; shown += 20) {
+      render(20);
+      expect(Math.abs(camera.radius - last), `${shown} ms`).toBeLessThan(1.7);
+      last = camera.radius;
+    }
+    expect(pose()).toEqual(home);
+    expect(context().limits).toEqual(limits);
+  });
+
   it('finishes a conversation camera return after its visible 700ms duration', () => {
     const { camera, fixture, render, returning } = studio();
     returning();

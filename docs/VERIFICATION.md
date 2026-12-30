@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The first step of a journey · 2026-12-30
+
+**Before:** A new journey opens on a wide view over the shore that comes down to the traveler in four seconds. The first step taken meanwhile threw the view the rest of the way in one frame: 15 meters in the case measured.
+
+**After:** The view hurries down in seven tenths of a second, along one path.
+
+**Seen:** A new journey at 1440 × 900 in Chromium on the development server, setting off 1.6 seconds in, frame by frame, before and after. Automated browsers skip this view, so the test page was made to look like an ordinary one.
+
+**Test:** `camera-keyboard.test.ts` sets off at three moments of the descent.
+
 ## Drawing back from work · 2026-12-30
 
 **Before:** Closing a work bench snapped the view back in one frame, where a talk’s is glided out of. Opening one cut the angle and distance but slid the aim across after them, and shifted by about 20 pixels a frame later, when its panel was first measured. Every glide home, a talk’s too, was also tugged off its path by the pull that follows the traveler.

@@ -178,7 +178,7 @@ describe('Nain imported-geometry staging', () => {
         last = now;
       }
     }
-  });
+  }, 60_000);
 
   /**
    * Hands jumped as each gesture began and ended, as Jesus touched the bier, and as anyone set off

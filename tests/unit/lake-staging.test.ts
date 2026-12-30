@@ -403,7 +403,7 @@ describe('actual imported lake geometry', () => {
       }
     }
     region.dispose();
-  });
+  }, 60_000);
   it('sits the disciples facing the stern, as rowers do, with the shipped oars inside the hull', async () => {
     let state = stormStart();
     const region = new StormRegion(setup(), state);

@@ -1015,9 +1015,12 @@ export class World {
     this.camera.beta = a.from.beta + (a.to.beta - a.from.beta) * e;
     this.camera.radius = a.from.radius + (a.to.radius - a.from.radius) * e;
     if (k >= 1 || interrupted || this.reducedMotion) {
+      const from = cameraPose(this.camera);
       Object.assign(this.camera, a.to);
       [this.camera.upperRadiusLimit, this.camera.upperBetaLimit] = a.limits;
       this.arrival = undefined;
+      // Off already, before it was down: the view hurries home rather than being there at once.
+      if (k < 1 && !this.reducedMotion) this.glideHome(from);
     }
   }
   /** Test-facing canvas attributes, written only when their value changes. */

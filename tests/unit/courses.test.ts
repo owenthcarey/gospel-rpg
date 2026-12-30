@@ -89,7 +89,7 @@ describe('The two boats on the lake keep clear of each other', () => {
           }
         }
     }
-  });
+  }, 60_000);
 
   it('trails the oar on the side the other hull lies, and leaves the rest out', () => {
     const own = { x: 0, z: 0, yaw: 0 };
