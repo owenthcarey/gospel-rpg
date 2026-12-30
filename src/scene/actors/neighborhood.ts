@@ -1,5 +1,6 @@
 import type { GameState, Point, Settings } from '../../game/types';
 import { WALK_ROUTES } from '../../content/campaign/places';
+import { SHELF_BOARDS, TABLE_TOP } from '../../content/surfaces';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
 import type { ActorClip } from '../../content/assets';
@@ -45,7 +46,7 @@ export class NeighborhoodActivity {
         ['handle', 'cart_handle', 4, -2, 'tool-shelf'],
       ] as const) {
         const model = library.instantiate(asset, 'shelf-' + id, target);
-        model.root.position.set(x, 1.53, z);
+        model.root.position.set(x, SHELF_BOARDS[2], z);
         model.root.scaling.setAll(0.72);
         if (id === 'handle') {
           // Stood on end against the wall beside the shelf, as its examine text has it: laid flat
@@ -115,8 +116,8 @@ export class NeighborhoodActivity {
       (table.location === 'courtyard' && state.region === 'capernaum-lanes') ||
       (table.location === 'bakehouse' && state.region === 'bakehouse');
     const x = table.location === 'courtyard' ? 6 : 0;
-    this.bread.root.position.set(x - 0.45, 0.94, table.location === 'courtyard' ? 3 : 2);
-    this.jug.root.position.set(x + 0.5, 0.94, table.location === 'courtyard' ? 3 : 2);
+    this.bread.root.position.set(x - 0.45, TABLE_TOP, table.location === 'courtyard' ? 3 : 2);
+    this.jug.root.position.set(x + 0.5, TABLE_TOP, table.location === 'courtyard' ? 3 : 2);
     this.bread.root.setEnabled(here && table.delivered.includes('bread'));
     this.jug.root.setEnabled(here && table.delivered.includes('water'));
     const walk = state.campaign.walk;

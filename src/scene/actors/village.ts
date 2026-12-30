@@ -84,9 +84,9 @@ export class VillageActivity {
     prop('landing-full', 'basket_fish', 6.3, -1, 0, 'landing');
     prop('carried', 'basket_empty', 0, 0);
     this.player.attach(this.props.get('carried')!);
-    prop('delivered-bread', 'bread_bundle', 6.2, 0.2, 0.74);
-    prop('delivered-net', 'net_folded', 7.2, 0.5, 0.59);
-    prop('rack-net', 'net_folded', 4, -6.5, 0.15, 'nets');
+    prop('delivered-bread', 'bread_bundle', 6.45, 0.2, 0.72);
+    prop('delivered-net', 'net_folded', 7.2, 0.5, 0.576);
+    prop('rack-net', 'net_folded', 4, -6.5, 0.01, 'nets');
     prop('rope-coil', 'mooring', 7, 3, 0, 'mooring');
     prop('place-mat', 'landing_mat', 3, 9, 0.02, 'gathering');
     for (let i = 0; i < 4; i++) {
@@ -99,10 +99,10 @@ export class VillageActivity {
       'loose-rope',
       {
         path: [
-          new Vector3(7, 0.06, 3),
-          new Vector3(6.1, 0.06, 2.5),
-          new Vector3(5.4, 0.06, 3.2),
-          new Vector3(5, 0.06, 2.7),
+          new Vector3(7, 0.025, 3),
+          new Vector3(6.1, 0.025, 2.5),
+          new Vector3(5.4, 0.025, 3.2),
+          new Vector3(5, 0.025, 2.7),
         ],
         radius: 0.025,
         tessellation: 5,

@@ -10,6 +10,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AssetId } from '../content/assets';
 import { capernaumScenery, villagePatches } from '../content/harbor/scenery';
+import { LANDING_STONES } from '../content/surfaces';
 import {
   HARBOR_CELLS,
   harborPosition,
@@ -160,12 +161,12 @@ export class HarborPresentation {
       j = cargoPosition(h, 'jars');
     this.plank.root.position.set(p.x, 0.08, p.z);
     this.plank.root.rotation.y = (h.turn * Math.PI) / 2;
-    this.nets.root.position.set(n.x, h.cargo.nets ? 0.02 : 0.12, n.z);
+    this.nets.root.position.set(n.x, h.cargo.nets ? 0.02 : LANDING_STONES, n.z);
     // Left on the stones it is heaped deep enough to read as a load in the way; stowed in
     // its bay it lies spread flat, low enough to step past.
     if (h.cargo.nets) this.nets.root.scaling.setAll(0.75);
     else this.nets.root.scaling.set(0.9, 2.6, 0.9);
-    this.jars.root.position.set(j.x, h.cargo.jars ? 0 : 0.12, j.z);
+    this.jars.root.position.set(j.x, h.cargo.jars ? 0 : LANDING_STONES, j.z);
     this.rope.setEnabled(!h.cleared);
     this.route.dispose();
     const trace = traceHarbor(h);

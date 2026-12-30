@@ -1,6 +1,7 @@
 import type { Point } from '../../game/types';
 import { NERI_DESTINATION, type RoadRegion } from '../../game/road/types';
 import type { Decor, ExplorationLayout } from '../campaign/layouts';
+import { TABLE_TOP } from '../surfaces';
 const ramp = (n: number) => {
   const t = Math.max(0, Math.min(1, n));
   return t * t * (3 - 2 * t);
@@ -212,8 +213,8 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
       { asset: 'terrace_marker', x: 3.7, z: 4.2, scale: 0.6, interactionId: 'farm-landmark' },
       { asset: 'worktable', x: 6, z: 0 },
       // The farm's table is in use: a jug of water and the day's bread set out on it.
-      { asset: 'jug', x: 5.4, z: -0.15, y: 0.91, scale: 0.65, rotation: 0.4 },
-      { asset: 'bread_basket', x: 6.4, z: 0.05, y: 0.91, scale: 0.6 },
+      { asset: 'jug', x: 5.4, z: -0.15, y: TABLE_TOP, scale: 0.65, rotation: 0.4 },
+      { asset: 'bread_basket', x: 6.4, z: 0.05, y: TABLE_TOP, scale: 0.6 },
       { asset: 'bench', x: -4, z: 4 },
       { asset: 'olive', x: -9, z: 0 },
       { asset: 'olive', x: -8, z: -6 },

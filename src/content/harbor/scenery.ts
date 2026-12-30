@@ -1,7 +1,9 @@
 import type { AssetId } from '../assets';
 import type { Decor } from '../campaign/layouts';
 import type { Obstacle } from '../../game/pathfinding';
+import { SHELF_BOARDS, TABLE_TOP } from '../surfaces';
 
+const [LOW, MIDDLE, HIGH] = SHELF_BOARDS;
 // All tall additions stay against architecture; their small floor footprints are explicit.
 const course = (xs: number[], z: number): Decor[] =>
   xs.map((x) => ({ asset: 'wall_footing', x, z }));
@@ -34,10 +36,10 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
     // under them read as stray steps.
     { asset: 'stone_threshold', x: 0, z: -5.9 },
     { asset: 'shelf', x: -2.7, z: 5.4 },
-    { asset: 'jug', x: -3.2, z: 5.4, y: 0.4, scale: 0.65 },
-    { asset: 'jug', x: -2.2, z: 5.4, y: 0.4, scale: 0.65, rotation: Math.PI },
-    { asset: 'jug', x: -2.7, z: 5.4, y: 0.95, scale: 0.65 },
-    { asset: 'mat_rolled', x: -2.7, z: 5.4, y: 1.63, scale: 0.7 },
+    { asset: 'jug', x: -3.2, z: 5.4, y: LOW, scale: 0.65 },
+    { asset: 'jug', x: -2.2, z: 5.4, y: LOW, scale: 0.65, rotation: Math.PI },
+    { asset: 'jug', x: -2.7, z: 5.4, y: MIDDLE, scale: 0.65 },
+    { asset: 'mat_rolled', x: -2.7, z: 5.4, y: HIGH + 0.13, scale: 0.7 },
     { asset: 'basket_empty', x: -4.9, z: -3.3, scale: 0.9 },
     { asset: 'mat_rolled', x: -4.9, z: -4.3, y: 0.15, scale: 0.8 },
     // Stores in the bare north-east corner, where a household keeps its oil, grain and water;
@@ -51,12 +53,14 @@ export const capernaumScenery: Record<string, readonly Decor[]> = {
   bakehouse: [
     { asset: 'stone_threshold', x: 0, z: -5.9 },
     { asset: 'worktable', x: 2.8, z: 4.5 },
-    { asset: 'bread_board', x: 2.8, z: 4.25, y: 0.94 },
+    { asset: 'bread_board', x: 2.8, z: 4.25, y: TABLE_TOP },
     { asset: 'courtyard_planter', x: 4.9, z: 4.8 },
-    { asset: 'jug', x: -4.7, z: -0.5, y: 0.4, scale: 0.65, rotation: Math.PI / 2 },
-    { asset: 'jug', x: -4.7, z: 0.5, y: 0.4, scale: 0.65, rotation: Math.PI / 2 },
-    { asset: 'basket_empty', x: 4.7, z: 1.3, y: 0.95, scale: 0.6 },
-    { asset: 'mat_rolled', x: 4.7, z: 1, y: 1.63, scale: 0.7, rotation: Math.PI / 2 },
+    { asset: 'jug', x: -4.7, z: -0.5, y: LOW, scale: 0.65, rotation: Math.PI / 2 },
+    { asset: 'jug', x: -4.7, z: 0.5, y: LOW, scale: 0.65, rotation: Math.PI / 2 },
+    // Between the bowls and the jars that stand on that board, and beside the bowl on the
+    // lowest: the top board's middle is the jug's, which stood in the mat when both were there.
+    { asset: 'basket_empty', x: 4.7, z: 0.98, y: MIDDLE, scale: 0.6 },
+    { asset: 'mat_rolled', x: 4.7, z: 1.44, y: LOW + 0.11, scale: 0.6, rotation: Math.PI / 2 },
     ...course([-4.2, -2.6, -1], 5.7),
   ],
 };

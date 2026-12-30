@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Things rest on what carries them · 2026-12-30
+
+**Before:** On the bakehouse’s shelf the empty jug stood inside a rolled mat, and a basket stood inside the shelf’s own jars. The bread, the jug and the bread board hovered three centimeters over their tables and shelves, the folded net fifteen over the path by the drying rack, the lost pouch five or six over the ground, and the harbor’s nets and jars three over the landing stones.
+
+**After:** The jug has the middle of the top board to itself, the basket stands between the bowls and the jars, and the mat lies on the lowest board. Everything rests on its table, shelf, stones or ground. The heights of tables and shelves are written once, in `surfaces.ts`.
+
+**Seen:** The bakehouse shelves and the net by the rack from four sides, before and after, in Chromium on the development server. The bakehouse prop and scene picture tests pass there.
+
+**Test:** `things-rest.test.ts` sets out the real models where the rooms and the stories’ own code put them. Nothing raised may stand clear of what is under it or share its space. Three of its five cases fail on the earlier places.
+
 ## Everything on a model is held up by it · 2026-12-30
 
 **Before:** The roof over the farm’s beehives hung nine centimeters above them on nothing. The branches carved on the road’s two marker stones were flat signs, which stood out past the stones’ edges by up to six centimeters. The well’s crank was not joined to its roller, the handle of the jug stopped short of its shoulder, the top of the olive’s crown sat clear of its trunk, the olives floated in their basket by the mill, and the fronds hovered over the farm’s shelter.

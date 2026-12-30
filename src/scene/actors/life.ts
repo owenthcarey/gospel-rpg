@@ -45,7 +45,7 @@ export class LifeActivity {
       return model;
     };
     if (region === 'capernaum') {
-      prop('pouch', 'sewing_pouch', 4, 0.05, -10, 'sewing-rest');
+      prop('pouch', 'sewing_pouch', 4, 0, -10, 'sewing-rest');
       for (const asset of ['bench_loose', 'bench_lashed', 'bench_braced'] as const)
         prop(asset, asset, 3, 0, 7, 'landing-bench');
       prop('pieces', 'bench_pieces', 3, 0.02, 7);
@@ -58,7 +58,7 @@ export class LifeActivity {
       this.resting.sampleAt('BenchSit', 0);
     }
     if (region === 'capernaum-lanes') {
-      prop('pouch', 'sewing_pouch', 6.75, 0.06, 5.3);
+      prop('pouch', 'sewing_pouch', 6.75, 0, 5.3);
       prop('thread', 'thread_clue', -9, 0.03, -2, 'thread-clue');
     }
     if (region === 'bakehouse') {
