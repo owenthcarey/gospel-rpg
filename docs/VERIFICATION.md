@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## One view into the next · 2026-12-30
+
+**Before:** In the roof, Nain and storm accounts the picture hopped as each scene gave way to the next, by up to 29 cm in the storm: the held view’s drift and shake were added a second time. A panel that grew during the move also gave the view a small jerk.
+
+**After:** The next view starts from exactly the picture that was held, and a destination that changes on the way is made up smoothly.
+
+**Seen:** The camera of all four accounts, measured frame by frame on the development server in Chromium at one desktop size. The only jumps left are the roof account’s two deliberate cuts.
+
+**Test:** `shots.test.ts` reads on at twelve moments of the drift, calm and in the storm, and moves the destination midway. All three cases fail on the earlier code.
+
 ## The partners in view all the way · 2026-12-30
 
 **Before:** Rowing round Simon’s bow to help him, the partners went out of the picture behind the words for about a second. At the end of every crossing the view’s slow drift was added in one frame.
