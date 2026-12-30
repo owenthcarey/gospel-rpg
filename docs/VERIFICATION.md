@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The partners in view all the way · 2026-12-30
+
+**Before:** Rowing round Simon’s bow to help him, the partners went out of the picture behind the words for about a second. At the end of every crossing the view’s slow drift was added in one frame.
+
+**After:** The view goes out with the partners and comes in with them as they draw alongside. The drift is part of what the view comes to.
+
+**Seen:** The crossing, seven pictures at 1280 × 800 in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows all four on the screen at a desktop size and on a phone held either way, and the turn of the view. It fails on the earlier code at each size.
+
 ## The net drawn in · 2026-12-30
 
 **Before:** As the catch began, the ring of corks spread on the water was gone at once, and Simon’s cords ran down to bare water until the laden net came up. As Simon fell at Jesus’ knees, the laden net was gone at once too. The nets left drying on the sand vanished while still in view. The oars swung aft from a nearby hull as much as sixty centimeters in one frame, and the partners’ lines were in their hands from nowhere.

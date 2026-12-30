@@ -1836,6 +1836,94 @@ describe('Into the deep follows Luke’s order of places', () => {
     }
   }, 15_000);
 
+  /**
+   * Luke 5:7: "They came." Rowing round Simon's bow, the partners went out of the picture behind
+   * the words. The view's slow drift was also added all at once as each crossing ended.
+   */
+  it.each([
+    [1280, 800],
+    [390, 844],
+    [844, 390],
+  ] as const)('keeps the partners in view all the way to him at %i×%i', async (width, height) => {
+    const { canvas } = studio(width, height);
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    const panel =
+      height < 500
+        ? { left: 326, right: width - 12, top: 76, bottom: height - 10 }
+        : width > 700
+          ? { left: width * 0.66, right: width - 12, top: 200, bottom: height - 12 }
+          : { left: 10, right: width - 10, top: height * 0.48, bottom: height - 10 };
+    lake.setReadingBounds(panel);
+    const area = compositionArea(width, height, panel);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
+      lake.renderFrame();
+      const staged = lake as unknown as {
+        entrance: number;
+        time: number;
+        positionScene(dt: number): void;
+      };
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('partners'))) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        staged.entrance = 60;
+        // Long enough into the scene for the drift to be at its widest.
+        staged.time = 7.5;
+        staged.positionScene(0);
+      }
+      expect(state.episode.checkpoint).toBe('partners');
+      const turn = () => [lake.camera.alpha, lake.camera.beta, lake.camera.radius / 20];
+      staged.entrance = 0;
+      staged.time = 0;
+      staged.positionScene(0);
+      let last = turn();
+      for (let entrance = 0; entrance <= 6; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.time = entrance;
+        staged.positionScene(0);
+        lake.camera.getViewMatrix(true);
+        lake.scene.updateTransformMatrix(true);
+        const now = turn();
+        now.forEach((value, i) =>
+          expect(Math.abs(value - last[i]!), `${i} at ${entrance.toFixed(2)}`).toBeLessThan(0.02),
+        );
+        // Nothing to come to at the end: the last of the way is as gentle as the rest.
+        if (entrance > 4)
+          now
+            .slice(0, 2)
+            .forEach((value, i) =>
+              expect(Math.abs(value - last[i]!), `${i} at ${entrance.toFixed(2)}`).toBeLessThan(
+                0.002,
+              ),
+            );
+        last = now;
+        for (const who of ['jesus', 'simon', 'james', 'john']) {
+          const node = lake.scene.getTransformNodeByName('lake-' + who)!;
+          for (const boat of [0, 1])
+            lake.scene.getTransformNodeByName('lake-boat-' + boat)!.computeWorldMatrix(true);
+          node.computeWorldMatrix(true);
+          const point = Vector3.Project(
+            node.getAbsolutePosition().add(new Vector3(0, 1.2, 0)),
+            Matrix.Identity(),
+            lake.scene.getTransformMatrix(),
+            lake.camera.viewport.toGlobal(width, height),
+          );
+          const label = `${who} at ${entrance.toFixed(2)}`;
+          expect(point.x, label).toBeGreaterThan(area.left);
+          expect(point.x, label).toBeLessThan(area.right);
+          expect(point.y, label).toBeGreaterThan(area.top);
+          expect(point.y, label).toBeLessThan(area.bottom);
+        }
+      }
+    } finally {
+      lake.dispose();
+    }
+  });
+
   /** Luke 5:7: the partners come alongside the laden net, not over it. */
   /** Luke 5:6–7: the laden net rides between the hulls, never through either boat's floor. */
   it('keeps the laden net outside both hulls as it is hauled and the partners come alongside', async () => {

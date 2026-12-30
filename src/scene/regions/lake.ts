@@ -44,6 +44,8 @@ const ENTRANCE = 4,
 const MOVES = 0.9;
 /** Seconds a rower takes to come to his full stroke, and to ease off it. */
 const STROKE = 0.8;
+/** Meters the partners row, Simon lying still, that take them round his boat rather than across. */
+const AROUND = 8;
 /** Longer than any scene takes to come to rest, for one found already there. */
 const SETTLED = 60;
 /**
@@ -250,7 +252,14 @@ export class LakeRegion implements RegionView {
   private moves = new Map<string, { doing: string; from?: Placing; since: number; now: Placing }>();
   /** Where the four stood on the shore, when they walk from there aboard the beached boats. */
   private boardFrom?: Map<string, Vector3>;
-  private startCamera?: { target: Vector3; radius: number; alpha: number; beta: number };
+  private startCamera?: {
+    /** The middle of what it was framing. */
+    subject: readonly [number, number, number];
+    target: Vector3;
+    radius: number;
+    alpha: number;
+    beta: number;
+  };
   constructor(
     private engine: Engine,
     state: GameState,
@@ -459,6 +468,7 @@ export class LakeRegion implements RegionView {
       this.current?.net === 'cast' && lakeCompositions[state.episode.checkpoint].net === 'full';
     this.filling =
       !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
+    const subject = (this.current ?? lakeCompositions[state.episode.checkpoint]).target;
     this.current = lakeCompositions[state.episode.checkpoint];
     this.entrance = this.reduced ? SETTLED : 0;
     this.startingBoatHeights = this.boats.map((boat) => boat.root.position.y);
@@ -474,6 +484,7 @@ export class LakeRegion implements RegionView {
         oarSwings(way, i < 2 ? 0 : 1, i % 2 ? 1 : -1, this.crossing, this.trails[i]!),
       );
     this.startCamera = {
+      subject,
       target: this.camera.target.clone(),
       radius: this.camera.radius,
       alpha: this.camera.alpha,
@@ -575,20 +586,44 @@ export class LakeRegion implements RegionView {
       c.beta,
       this.readingBounds,
     );
-    const cameraTarget = framed.target,
-      radius = framed.radius;
-    if (this.startCamera && t < 1) {
-      Vector3.LerpToRef(this.startCamera.target, cameraTarget, t, this.camera.target);
-      this.camera.radius = this.startCamera.radius + (radius - this.startCamera.radius) * t;
-      this.camera.alpha = this.startCamera.alpha + (c.alpha - this.startCamera.alpha) * t;
-      this.camera.beta = this.startCamera.beta + (c.beta - this.startCamera.beta) * t;
+    // Held compositions breathe very slightly, like the other Gospel accounts' shots. The breath
+    // is part of what the view comes to, not added all at once when it arrives.
+    const drift = this.reduced ? 0 : 0.012;
+    const view = {
+      radius: framed.radius * (1 + Math.sin(this.tide * 0.13) * drift * 0.6),
+      alpha: c.alpha + Math.sin(this.tide * 0.21) * drift,
+      beta: c.beta + Math.sin(this.tide * 0.17 + 1.3) * drift * 0.5,
+    };
+    const from = this.startCamera;
+    if (from && t < 1) {
+      // The partners' way round Simon's bow takes them wide of either picture: the view goes
+      // out with them and draws back a little, and in again as they come alongside.
+      const lengths = this.voyage?.lengths;
+      const round = lengths && lengths[0] < ROWED && lengths[1] > AROUND;
+      const wide = round ? Math.sin(Math.PI * linear) ** 2 : 0;
+      Vector3.LerpToRef(from.target, framed.target, t, this.camera.target);
+      // It aims to one side of its subject, by more from farther off, to keep it clear of the
+      // words: so it is the subject that moves with them, and the aim with the subject.
+      const back = 1 + 0.2 * wide;
+      const [simon, partners] = this.boats.map((boat) => boat.root.position);
+      for (const [axis, i] of [
+        ['x', 0],
+        ['y', 1],
+        ['z', 2],
+      ] as const) {
+        const subject = from.subject[i] + (c.target[i] - from.subject[i]) * t;
+        const middle = axis === 'y' ? subject : simon![axis] * 0.4 + partners![axis] * 0.6;
+        const aside = this.camera.target[axis] - subject;
+        this.camera.target[axis] = subject + (middle - subject) * wide * 0.8 + aside * back;
+      }
+      this.camera.radius = (from.radius + (view.radius - from.radius) * t) * back;
+      this.camera.alpha = from.alpha + (view.alpha - from.alpha) * t;
+      this.camera.beta = from.beta + (view.beta - from.beta) * t;
     } else {
-      // Held compositions breathe very slightly, like the other Gospel accounts' shots.
-      const drift = this.reduced ? 0 : 0.012;
-      this.camera.target.copyFrom(cameraTarget);
-      this.camera.radius = radius * (1 + Math.sin(this.tide * 0.13) * drift * 0.6);
-      this.camera.alpha = c.alpha + Math.sin(this.tide * 0.21) * drift;
-      this.camera.beta = c.beta + Math.sin(this.tide * 0.17 + 1.3) * drift * 0.5;
+      this.camera.target.copyFrom(framed.target);
+      this.camera.radius = view.radius;
+      this.camera.alpha = view.alpha;
+      this.camera.beta = view.beta;
     }
     // At the oars until the boat has come to its place, and then to his part in the scene.
     ([0, 1] as const).forEach((boat) => {
