@@ -329,7 +329,7 @@ test('At the gate supports every scene, pause, transcript, leave, reload and a f
       await page.locator('[data-action="scene-pause"]').click();
       await page.screenshot({ path: info.outputPath('nain-sitting-up.png') });
       await page.locator('[data-action="scene-pause"]').click();
-      await expect.poll(time, { timeout: 60_000 }).toBeGreaterThanOrEqual(2.6);
+      await expect.poll(time, { timeout: 60_000 }).toBeGreaterThanOrEqual(7.5);
     }
     if (id === 'restored' || id === 'wonder')
       await page.screenshot({ path: info.outputPath('nain-' + id + '.png') });

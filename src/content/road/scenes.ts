@@ -70,7 +70,7 @@ export const nainBeats: readonly NainBeat[] = [
       'The young man sits up and begins to speak. Luke does not record his words, so this presentation supplies none. The scene then shows him beside his mother, following the account’s final sentence.',
     observation: 'A relationship returns to the center of the scene: the son and his mother.',
     description:
-      'The young man sits upright on the supported frame, then stands beside his mother. Jesus is close by. The bearers lower the empty frame. With reduced motion, the mother and son are already standing together.',
+      'The young man sits upright on the supported frame. The bearers lower it, and he stands and goes to his mother, as Jesus holds out an open hand toward them. With reduced motion, the mother and son are already standing together.',
     continueLabel: 'Hear the people’s response',
   },
   {

@@ -150,7 +150,7 @@ describe('Nain imported-geometry staging', () => {
       region.update(state);
       const next = state.road.chapter.checkpoint!;
       let last = before;
-      for (let t = 0; t <= 6; t += 0.05) {
+      for (let t = 0; t <= 8; t += 0.05) {
         staged.time = t;
         staged.compose();
         const now = Object.fromEntries(cast.map((n) => [n, at(n)]));
@@ -207,7 +207,7 @@ describe('Nain imported-geometry staging', () => {
       region.update(state);
       let last = bier.clone();
       const strides = new Map<string, number>();
-      for (let t = 0; t <= 6; t += 0.05) {
+      for (let t = 0; t <= 8; t += 0.05) {
         staged.time = t;
         staged.compose();
         const when = `${state.road.chapter.checkpoint} at ${t.toFixed(2)}s`;
@@ -236,6 +236,91 @@ describe('Nain imported-geometry staging', () => {
     expect(walked).toBeGreaterThan(100);
     expect(stooped).toBeGreaterThan(20);
     expect(bier.y).toBeCloseTo(0.08, 5);
+  });
+
+  /**
+   * Luke 7:15: he sat up on the bier at the bearers' waists, and the next moment stood on the
+   * ground inside its frame and waded out through the pole. It was then borne off without him.
+   */
+  it('sets the bier down before the young man stands up from it and steps out', async () => {
+    engine = new NullEngine();
+    engine.getCaps().maxVertexUniformVectors = 1024;
+    engine.getRenderingCanvas = () =>
+      ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    region = new NainRegion(engine, state);
+    await region.load(() => {});
+    const staged = region as unknown as {
+      time: number;
+      compose(): void;
+      actors: Map<string, Actor>;
+      frame: { root: TransformNode };
+    };
+    for (const checkpoint of NAIN_SCENES.slice(0, NAIN_SCENES.indexOf('restored'))) {
+      state = transition(state, { type: 'nain-next', checkpoint });
+      region.update(state);
+      if (checkpoint === 'command') break;
+      staged.time = 8;
+      staged.compose();
+    }
+    expect(state.road.chapter.checkpoint).toBe('restored');
+    const son = staged.actors.get('son')!;
+    const bier = staged.frame.root.position;
+    const look = () => {
+      const head = vertices(son.root, 'head'),
+        hips = son.model.socket('thigh_left').getAbsolutePosition();
+      return {
+        head: head.reduce((sum, p) => sum + p.y, 0) / head.length,
+        hips: hips.y,
+        z: hips.z,
+        x: son.root.position.x,
+        facing: son.root.rotation.y,
+        bier: bier.y,
+      };
+    };
+    let last: ReturnType<typeof look> | undefined;
+    for (let t = 0; t <= 8; t += 0.05) {
+      staged.time = t;
+      staged.compose();
+      const now = look(),
+        when = `${t.toFixed(2)}s`;
+      // He is on the bier's cloth until he leaves it, never sunk through nor hung above.
+      if (Math.abs(now.x) < 0.3) expect(now.hips - now.bier, when).toBeGreaterThan(0.08);
+      // Sat up before it is lowered, and still sitting until it lies on the ground.
+      if (t > 2 && t < 2.3) {
+        expect(now.bier, when).toBeCloseTo(0.84, 5);
+        expect(now.head - now.hips, when).toBeGreaterThan(0.6);
+      }
+      if (now.bier > 0.081) expect(now.hips - now.bier, when).toBeLessThan(0.3);
+      // By the time he crosses the pole it is at his feet.
+      if (Math.abs(now.x) > 0.1) expect(now.bier, when).toBeCloseTo(0.08, 5);
+      if (last) {
+        expect(Math.hypot(now.head - last.head, now.z - last.z), when).toBeLessThan(0.16);
+        const turned = Math.abs(
+          Math.atan2(Math.sin(now.facing - last.facing), Math.cos(now.facing - last.facing)),
+        );
+        expect(turned, `${when} turning`).toBeLessThan(0.5);
+      }
+      last = now;
+    }
+    // Beside his mother, facing her, with the bier where it was set down.
+    const mother = staged.actors.get('mother')!.root.position;
+    expect(Vector3.Distance(son.root.position, mother)).toBeLessThan(1.3);
+    expect([bier.x, bier.z]).toEqual([0, 0]);
+    // Hurried on to the people's response, they finish what they were doing.
+    const early = new NainRegion(engine, state);
+    await early.load(() => {});
+    const view = early as unknown as typeof staged;
+    view.time = 2.6;
+    view.compose();
+    const held = view.frame.root.position.y;
+    expect(held).toBeGreaterThan(0.2);
+    early.update(transition(state, { type: 'nain-next', checkpoint: 'restored' }));
+    expect(Math.abs(view.frame.root.position.y - held)).toBeLessThan(0.05);
+    view.time = 2;
+    view.compose();
+    expect(view.frame.root.position.y).toBeCloseTo(0.08, 5);
+    early.dispose();
   });
 
   it('runs the town wall from the gate to its corners and back, with no loose end in view', async () => {

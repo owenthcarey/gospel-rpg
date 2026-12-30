@@ -13,7 +13,7 @@ CLIPS = {
     "Idle": 90, "Walk": 24, "Carry": 24, "Gesture": 60,
     "Sit": 60, "BenchSit": 60, "Row": 36, "Haul": 40, "Kneel": 60, "Recline": 60, "Rise": 60, "MatCarry": 24, "Use": 60,
     "PickUp": 36, "PutDown": 36, "Repair": 60, "SitDown": 72, "Wash": 60, "Command": 60, "Signal": 48,
-    "SitUp": 60, "FrameCarry": 60, "TouchFrame": 60,
+    "FrameCarry": 60, "TouchFrame": 60,
     "Greet": 42, "Listen": 96, "Respond": 72,
     # Traveler-only emotes, performed from the Emotes tab.
     "Wave": 48, "Bow": 54, "Cheer": 60, "Clap": 48,
@@ -26,8 +26,8 @@ BENCH_ACTORS = ("traveler", "villager", "amos")
 # Those who sit on a boat's thwart in the Gospel accounts, as high over its floor as a bench.
 BOATMEN = ("jesus", "simon", "james", "john")
 FISHERMEN = ("simon", "james", "john")
-# The two who are seen to get up from where they lie: Mark 4:39 and Mark 2:12.
-RISERS = ("jesus", "healed_man")
+# Those who are seen to get up from where they lie: Mark 4:39, Mark 2:12 and Luke 7:15.
+RISERS = ("jesus", "healed_man", "young_man")
 
 def ease(t):
     t = min(max(t, 0), 1)
@@ -399,15 +399,6 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         if clip == "Use":
             p["body"].rotation_euler.x = .12
             p["forearm_right"].rotation_euler.x += wave*.2
-        if clip == "SitUp":
-            # From the same supported reclining pose to a seated pose. The scene
-            # offsets the root so the pelvis remains above the carrying frame.
-            amount = phase * phase * (3 - 2 * phase)
-            p["root"].rotation_euler.x = -math.pi/2 * (1-amount)
-            p["root"].location.y = .12 * (1-amount)
-            p["robe"].rotation_euler.x = -math.pi/2 * amount
-            for side in ("left", "right"):
-                p["thigh_" + side].rotation_euler.x = -math.pi/2 * amount
         if clip in ("FrameCarry", "TouchFrame"):
             # The forearms extend toward -Y, the modeled actor's front. Hand
             # centers meet the 0.84 m handrails with actors 0.93 m from center.
@@ -528,7 +519,7 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
 
     scene.render.fps = 30
     for clip, duration in CLIPS.items():
-        specialist = {"SitUp": "young_man", "FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon"}
+        specialist = {"FrameCarry": "bearer", "TouchFrame": "jesus", "Command": "jesus", "Signal": "simon"}
         specialist.update({clip: "traveler" for clip in EMOTE_CLIPS})
         if clip in specialist and name != specialist[clip]:
             continue

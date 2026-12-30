@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The young man is let down, stands, and goes to his mother · 2026-12-30
+
+**Before:** At Nain the young man sat up on the bier at the bearers’ waists. A moment later he stood on the ground inside its frame and walked out through the pole. The four then carried the empty bier to the roadside. People also snapped round to a new heading as they set off and as they arrived.
+
+**After:** He sits up while they hold it, they set it down with him on it, and he stands up from it, steps over the pole and goes to his mother. The bier stays where it was set down. Jesus stays at the corner he touched and holds out an open hand toward the two of them. Mother and son stand across the view, so neither hides the other. Everyone turns over a moment. The scene’s description says the same.
+
+**Seen:** The whole tableau and the one after it, every quarter of a second, at a desktop size in Chromium on the development server.
+
+**Test:** `nain-staging.test.ts` follows the young man and the bier through the tableau, and `getting-up.test.ts` now covers his model.
+
 ## Whoever lay down gets up · 2026-12-30
 
 **Before:** Jesus rising to rebuke the wind, and the man rising from his mat, tipped upright on their heels like planks. Jesus was on his feet within about half a second. John, seated facing him, had his shins through the platform he slept on.

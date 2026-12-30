@@ -73,12 +73,12 @@ contact |= model('widow', (-2.9, -1, 0), 'Idle')
 contact |= label('Four bearers / supported frame', -2.6, -2.6)
 
 poses = set()
-for i, phase in enumerate([0, .5, 1]):
+for i, share in enumerate([0, .5, 1]):
+    # From lying to sat upright is the first .42 of getting up, and that the first 2/3 of Rise.
     x = -4 + i*4
     poses |= model('procession_frame', (x, 0, .84))
-    eased = phase*phase*(3-2*phase)
-    poses |= model('young_man', (x, .8-.85*(1-math.cos(math.pi/2*eased)), .84+.12*eased-.85*math.sin(math.pi/2*eased)), 'SitUp', phase)
-    poses |= label('SitUp ' + str(phase), x-1, -2.1)
+    poses |= model('young_man', (x, .8, .84), 'Rise', .42*share*2/3)
+    poses |= label('Rise ' + str(share), x-1, -2.1)
 
 bpy.ops.mesh.primitive_plane_add(size=200)
 floor = bpy.context.object

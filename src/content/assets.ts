@@ -36,7 +36,6 @@ export type ActorClip =
   | (typeof EMOTE_CLIPS)[number]
   | 'BenchSit'
   | 'Wash'
-  | 'SitUp'
   | 'FrameCarry'
   | 'TouchFrame'
   | 'Command'
@@ -199,13 +198,11 @@ export const assets: readonly AssetDefinition[] = [
       ...(['simon', 'james', 'john'].includes(id) ? ['Wash' as const] : []),
       ...(id === 'simon' ? ['Signal' as const] : []),
       ...(id === 'traveler' ? EMOTE_CLIPS : []),
-      ...(id === 'young_man'
-        ? ['SitUp' as const]
-        : id === 'bearer'
-          ? ['FrameCarry' as const]
-          : id === 'jesus'
-            ? (['TouchFrame', 'Command'] as const)
-            : []),
+      ...(id === 'bearer'
+        ? ['FrameCarry' as const]
+        : id === 'jesus'
+          ? (['TouchFrame', 'Command'] as const)
+          : []),
     ],
     attachments: ['carry_socket'],
   })),

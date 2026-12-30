@@ -21,6 +21,7 @@ import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
+import { SAT_UP, drawnIn, risePhase } from '../presentation/getting-up';
 import { BENCH_WALK_SPEED } from '../bench-motion';
 
 interface Composition {
@@ -90,11 +91,20 @@ const MULTITUDE: readonly {
 /** Seconds the cast takes to walk from one tableau's places to the next. */
 const WALK = 3;
 /** Seconds after which a tableau has played out. */
-const SETTLED = 6;
+const SETTLED = 8;
+/** Seconds over which someone turns to a new heading. */
+const TURN = 0.4;
 /** How the four go with the bier: each step in and out of the walk, and the setting of it down. */
 const STEP_OFF = 0.3,
-  CARRY_ASIDE = 2.4,
-  SET_DOWN = 0.5;
+  SET_DOWN = 0.8;
+/**
+ * Luke 7:15, in seconds: he sits up on the bier as it is held, the four set it down with him, he
+ * stands up from it, and then he goes to his mother.
+ */
+const SITS = 2,
+  LOWERS = 2.3,
+  RISES = LOWERS + SET_DOWN,
+  GIVEN = RISES + 1.3;
 /** The bier's height at the hands of four who stand, how far walking hands lift it, and laid down. */
 const BORNE = 0.84,
   LIFT = 0.07,
@@ -126,6 +136,8 @@ export class NainRegion implements RegionView {
    * between shots, and the cast walks to their new places with it rather than jumping there.
    */
   private departures = new Map<string, Vector3>();
+  /** Which way each figure faced then, to turn from rather than snap round. */
+  private headings = new Map<string, number>();
   private phase?: string;
   private phaseStart = 0;
   private cover?: GroundCover;
@@ -255,34 +267,51 @@ export class NainRegion implements RegionView {
   }
   /**
    * Places the bier: out from the gate along the road, still while Jesus meets the widow, then
-   * empty to the roadside and down. Says how the four go with it, how near a full walk, how far
+   * down once her son has sat up on it. Says how near a full walk the four with it go, how far
    * they have come, and how far through stooping to set it down.
    */
-  private carry(id: NainSceneId, approaching: boolean, restored: boolean) {
+  private carry(id: NainSceneId, approaching: boolean) {
     const at = this.frame.root.position,
       from = this.departures.get('frame'),
       since = this.time - this.phaseStart;
     const start = from ?? new Vector3(0, BORNE, id === 'procession' && !this.reduced ? 1.5 : 0);
-    const to = restored ? { x: 3.4, z: 2 } : { x: 0, z: approaching ? 3 : 0 };
-    const moves = !this.reduced && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
-    const walks = moves && !(restored && !from) && !approaching;
-    const span = !walks ? 0 : restored ? CARRY_ASIDE : WALK;
-    const share = span ? Math.min(since / span, 1) : 1;
+    const to = { x: 0, z: approaching ? 3 : 0 };
+    const walks =
+      !this.reduced && !approaching && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
+    const share = walks ? Math.min(since / WALK, 1) : 1;
     at.x = walks ? start.x + (to.x - start.x) * share : to.x;
     at.z = walks ? start.z + (to.z - start.z) * share : to.z;
-    const pace = walks ? Math.max(Math.min(since / STEP_OFF, (span - since) / STEP_OFF, 1), 0) : 0;
-    // Already lying by the road, it stays there.
-    const borne = !restored || (from !== undefined && from.y > LAID + 0.01);
-    const lowered = !restored ? 0 : borne ? Math.max(since - span, 0) / SET_DOWN : 2;
+    const pace = walks ? Math.max(Math.min(since / STEP_OFF, (WALK - since) / STEP_OFF, 1), 0) : 0;
+    // Hurried on to the people's response, they finish setting it down; already down, it stays.
+    const held = id === 'wonder' && from !== undefined && from.y > LAID + 0.01;
+    const lowered =
+      id === 'restored' && !this.reduced
+        ? Math.max(this.time - LOWERS, 0) / SET_DOWN
+        : held
+          ? since / SET_DOWN
+          : id === 'restored' || id === 'wonder'
+            ? 2
+            : 0;
     const down = Math.min(lowered, 1);
-    at.y = (restored && from ? Math.min(from.y, BORNE) : BORNE) + LIFT * pace;
-    if (restored) at.y += (LAID - at.y) * down * down * (3 - 2 * down);
+    at.y = (held ? Math.min(from.y, BORNE) : BORNE) + LIFT * pace;
+    at.y += (LAID - at.y) * down * down * (3 - 2 * down);
     return {
-      going: restored ? ('aside' as const) : ('ahead' as const),
       pace,
       covered: Math.hypot(at.x - start.x, at.z - start.z),
       stoop: lowered / 2,
     };
+  }
+  /**
+   * Turns a figure from the way it faced when the tableau changed to the way it faces now, and
+   * by `last` of the way on from there to its facing on arrival.
+   */
+  private turn(name: string, actor: Actor, arrived = 0, last = 0): void {
+    const from = this.headings.get(name);
+    if (from === undefined) return;
+    const toward = (a: number, b: number, share: number) =>
+      a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * Math.min(Math.max(share, 0), 1);
+    const facing = toward(from, actor.root.rotation.y, (this.time - this.phaseStart) / TURN);
+    actor.root.rotation.y = toward(facing, arrived, last);
   }
   private face(actor: Actor, target: Point): void {
     actor.face(target);
@@ -311,41 +340,47 @@ export class NainRegion implements RegionView {
     );
     this.composed = true;
     const approaching = id === 'approach',
-      restored = id === 'wonder' || (id === 'restored' && (this.reduced || this.time >= 2.5));
+      restored = id === 'wonder' || (id === 'restored' && (this.reduced || this.time >= GIVEN));
     // A tableau changes at each checkpoint, and again as the son is given to his mother.
     const phase = id + (restored ? ':restored' : '');
     if (phase !== this.phase) {
       this.departures.clear();
+      this.headings.clear();
       // A first or reduced-motion composition is immediate.
       if (this.phase !== undefined && !this.reduced) {
         this.departures.set('frame', this.frame.root.position.clone());
-        for (const [name, actor] of this.actors)
+        for (const [name, actor] of this.actors) {
           this.departures.set(name, actor.root.position.clone());
+          this.headings.set(name, actor.root.rotation.y);
+        }
       }
       this.phase = phase;
       this.phaseStart = this.time;
     }
     // Motion reduced mid-walk sets everyone in place at once.
-    if (this.reduced) this.departures.clear();
+    if (this.reduced) {
+      this.departures.clear();
+      this.headings.clear();
+    }
     const walked = Math.min((this.time - this.phaseStart) / WALK, 1);
-    const bier = this.carry(id, approaching, restored);
+    const bier = this.carry(id, approaching);
     const z = this.frame.root.position.z;
     let breath = 0;
     for (const [name, actor] of this.actors) {
       let clip: ActorClip = 'Idle';
+      breath += 0.7;
       actor.root.setEnabled(true);
       if (name === 'jesus') {
-        // At the command he touches the bier's near corner, before the front bearer rather than
-        // between the two on that side, where the nearer stood across him.
-        // Before the command he stands out toward the widow, clear of the bearers' line.
-        const meeting = id === 'procession' || id === 'compassion';
-        // He stays at the corner he touched while the young man sits up.
-        const touching = id === 'command' || (id === 'restored' && !restored);
+        // He stands out toward the widow, clear of the bearers' line, and at the command touches
+        // the bier's near corner, before the front bearer rather than between the two on that
+        // side, where the nearer stood across him.
+        // He stays at the corner he touched as the young man sits up and goes to his mother, and
+        // so stands across from the two of them and hides neither.
+        const touching = ['command', 'restored', 'wonder'].includes(id);
         actor.root.position.set(
-          approaching ? -1.3 : touching ? -0.98 : meeting ? -1.9 : -1.35,
+          approaching ? -1.3 : touching ? -0.98 : -1.9,
           0,
-          // Having raised him, he stands a step south of the way the son walks to his mother.
-          approaching ? -5 : touching ? -1.45 : meeting ? -0.45 : -1,
+          approaching ? -5 : touching ? -1.45 : -0.45,
         );
         this.face(
           actor,
@@ -353,31 +388,34 @@ export class NainRegion implements RegionView {
             ? { x: -2.9, z: 1 }
             : // Having given him back, he looks to the son and his mother, not the empty bier.
               restored
-              ? { x: -2.85, z: -0.2 }
+              ? { x: -3.2, z: -0.2 }
               : { x: 0, z: id === 'command' ? actor.root.position.z : z },
         );
-        clip = id === 'command' ? 'TouchFrame' : id === 'compassion' ? 'Gesture' : 'Idle';
+        // He opens his hand to her as he speaks, and again as he gives her son back to her.
+        const gives = id === 'restored' && restored && this.time < GIVEN + 2;
+        clip = id === 'command' ? 'TouchFrame' : id === 'compassion' || gives ? 'Gesture' : 'Idle';
       } else if (name === 'mother') {
-        // Given back her son, she stands across the view from Jesus with him between them, so
-        // the three do not stand one behind another.
-        if (restored) actor.root.position.set(-3.4, 0, -0.1);
+        // Given back her son, she stands across the view from him, so that neither hides
+        // the other.
+        if (restored) actor.root.position.set(-3.65, 0, -0.45);
         else actor.root.position.set(-2.9, 0, approaching ? 2 : 1);
-        this.face(actor, { x: restored ? -2.3 : -1.35, z: restored ? -0.35 : -0.25 });
+        this.face(actor, restored ? { x: -2.75, z: 0.05 } : { x: -1.35, z: -0.25 });
       } else if (name === 'son') {
         actor.root.rotation.y = 0;
-        this.stage.contact.upright(actor.root, restored);
+        this.stage.contact.upright(
+          actor.root,
+          restored || (id === 'restored' && this.time >= RISES),
+        );
         if (restored) {
-          actor.root.position.set(-2.3, 0, -0.35);
-          this.face(actor, { x: -3.4, z: -0.1 });
+          actor.root.position.set(-2.75, 0, 0.05);
+          this.face(actor, { x: -3.65, z: -0.45 });
         } else if (id === 'restored') {
-          const progress = Math.min(this.time / 2, 1);
-          const eased = progress * progress * (3 - 2 * progress);
-          actor.root.position.set(
-            0,
-            BORNE + 0.12 * eased - 0.85 * Math.sin((Math.PI / 2) * eased),
-            -0.8 + 0.85 * (1 - Math.cos((Math.PI / 2) * eased)),
-          );
-          actor.sampleAt('SitUp', progress);
+          const share =
+            SAT_UP * Math.min(this.time / SITS, 1) +
+            (1 - SAT_UP) * Math.min(Math.max((this.time - RISES) / (GIVEN - RISES), 0), 1);
+          // He stands up where he sat, at the bier's middle, clear of the two before him.
+          actor.root.position.set(0, this.frame.root.position.y, z - 0.8 + 0.75 * drawnIn(share));
+          actor.sampleAt('Rise', risePhase(share));
           continue;
         } else {
           actor.root.position.set(0, this.frame.root.position.y, z - 0.8);
@@ -387,7 +425,7 @@ export class NainRegion implements RegionView {
         const i = Number(name.split('-')[1]),
           side = i % 2 ? 1 : -1,
           { x: middle, z: along } = this.frame.root.position,
-          ahead = bier.going === 'ahead' ? bier.pace : 0;
+          ahead = bier.pace;
         actor.root.position.set(
           middle + side * (0.93 - 0.06 * ahead),
           0,
@@ -396,9 +434,7 @@ export class NainRegion implements RegionView {
         // Turned in to the pole; going ahead with it, to the road before them.
         actor.root.rotation.y = side * (Math.PI / 2) * (1 - ahead);
         if (bier.pace > 0) {
-          // Borne aside, two go forward with it and two give back before them.
-          const cycle = (bier.covered / STRIDE) % 1;
-          actor.sampleAt('Carry', bier.going === 'aside' && side > 0 ? (1 - cycle) % 1 : cycle);
+          actor.sampleAt('Carry', (bier.covered / STRIDE) % 1);
           continue;
         }
         if (bier.stoop > 0 && bier.stoop < 1) {
@@ -435,19 +471,22 @@ export class NainRegion implements RegionView {
       const heading =
         clip === 'Recline' ? undefined : this.walk(name, actor.root.position, walked, via);
       if (heading) {
-        // Facing the way they go, legs keeping pace with the ground they cover.
+        // Facing the way they go, legs keeping pace with the ground they cover, and turning at
+        // the last to whomever they have come to.
+        const arrived = actor.root.rotation.y;
         this.face(actor, heading);
+        this.turn(name, actor, arrived, 1 - ((1 - walked) * WALK) / TURN);
         const from = this.departures.get(name)!;
         const covered = Math.hypot(actor.root.position.x - from.x, actor.root.position.z - from.z);
         actor.sampleAt('Walk', (covered / STRIDE) % 1);
         continue;
       }
+      if (clip !== 'Recline') this.turn(name, actor);
       // A gesture runs its course within the tableau; those standing go on breathing after it
       // for as long as it is read, each at a moment of their own.
       if (clip === 'Gesture' && this.time >= SETTLED) clip = 'Idle';
       const held = ['FrameCarry', 'TouchFrame', 'Recline'].includes(clip);
-      const phase = clip === 'Idle' ? breath++ * 0.7 : 0;
-      const clock = clip === 'Idle' ? this.breathing + phase : this.time;
+      const clock = clip === 'Idle' ? this.breathing + breath : this.time - this.phaseStart;
       const length = clip === 'Idle' ? actor.clipDuration('Idle') : 2;
       actor.sampleAt(clip, this.reduced || held ? 0 : (clock % length) / length);
     }

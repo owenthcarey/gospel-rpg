@@ -24,6 +24,7 @@ import { fitOar, handGrip } from '../presentation/attachments';
 import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
+import { drawnIn } from '../presentation/getting-up';
 
 export const STORM_ASSETS: readonly AssetId[] = [
   'boat',
@@ -236,8 +237,7 @@ export class StormRegion implements RegionView {
     const up = rising * rising * (3 - 2 * rising);
     // Having sat up, he stands where he sat: his feet are drawn in under him, by the same curve
     // the clip brings his hips forward over them.
-    const gather = Math.min(Math.max((up - 0.42) / 0.58 / 0.72, 0), 1);
-    const drawn = gather * gather * (3 - 2 * gather);
+    const drawn = drawnIn(up);
     // His arm comes down as the calm begins, by the way it went out.
     const lowering = id === 'calm' && !this.reduced ? Math.max(0, 1 - this.time / LOWERS) : 0;
     this.actors.forEach((a, i) => {
