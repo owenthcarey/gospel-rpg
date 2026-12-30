@@ -60,6 +60,10 @@ const ASHORE_AT: Record<string, readonly [number, number]> = {
  * the partners' when they come alongside.
  */
 const FULL_NET = 0.3;
+/** How far out from the middle of Simon's boat the laden net hangs. */
+const FULL_OUT = 1.33;
+/** Seconds the emptied net takes to come aboard. */
+const STOWS = 1;
 /** The lake's surface, and how far the cast net's headrope floats above it. */
 const WATER_LEVEL = -0.16;
 /** How low a hull rides with its catch aboard, a forearm of freeboard left. */
@@ -191,6 +195,11 @@ export class LakeRegion implements RegionView {
   private nets = new Map<string, Model>();
   /** Whether this scene's net is newly let down or drawn up, rather than already there. */
   private netChanged = false;
+  /** The net let down is being drawn in, from its ring of corks spread on the water. */
+  private hauling = false;
+  /** Both boats filled, the last of the laden net is being drawn in to be stowed. */
+  private stowing = false;
+  private heaps?: number[];
   /** Whether this scene fills the boats with the catch, rather than finding them full. */
   private filling = false;
   private netCords?: LinesMesh;
@@ -340,7 +349,7 @@ export class LakeRegion implements RegionView {
       const model = this.library.instantiate(asset, 'lake-net-' + id);
       model.root.parent = this.boats[0]!.root;
       model.root.position.set(
-        id === 'folded' ? 0.25 : id === 'full' ? 1.33 : 1.15,
+        id === 'folded' ? 0.25 : id === 'full' ? FULL_OUT : 1.15,
         id === 'cast' ? 0.05 : id === 'full' ? FULL_NET : 0.55,
         0.25,
       );
@@ -418,6 +427,13 @@ export class LakeRegion implements RegionView {
     this.dirty = true;
     const back = turnsBack(SCENE_IDS, was, state.episode.checkpoint);
     this.netChanged = this.current?.net !== lakeCompositions[state.episode.checkpoint].net;
+    // How high each boat's catch is heaped as the scene changes, if it had begun to be.
+    this.heaps =
+      this.current?.cargo && !back ? this.cargo.map((cargo) => cargo.root.position.y) : undefined;
+    this.stowing =
+      this.current?.net === 'full' && lakeCompositions[state.episode.checkpoint].net === 'folded';
+    this.hauling =
+      this.current?.net === 'cast' && lakeCompositions[state.episode.checkpoint].net === 'full';
     this.filling =
       !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
     this.current = lakeCompositions[state.episode.checkpoint];
@@ -437,6 +453,10 @@ export class LakeRegion implements RegionView {
     this.before += this.time;
     this.time = 0;
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
+    // Whole and in its place again, whether or not it had all been drawn in.
+    const full = this.nets.get('full')!.root;
+    full.position.x = FULL_OUT;
+    full.scaling.setAll(NET_SCALE);
     for (const cargo of this.cargo) cargo.root.setEnabled(this.current.cargo);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
     const found = !this.last || this.reduced || back;
@@ -555,31 +575,42 @@ export class LakeRegion implements RegionView {
       const p = this.netChanged ? Math.min(linear / 0.6, 1) : 1;
       const settled = p * p * (3 - 2 * p);
       if (c.net === 'cast') {
-        const out = 0.85 + 0.3 * settled;
-        // It floats on the lake, not on the hull that carries it: following the hull's rise and
-        // roll, its headrope went under and left the corks strung on nothing.
-        const { position, rotation } = this.boats[0]!.root;
-        const rise =
-          WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.tide * 1.2) * 0.015);
-        net.root.position.set(
-          out,
-          (rise - position.y - out * Math.sin(rotation.z)) / Math.cos(rotation.z),
-          0.25,
-        );
-        net.root.rotation.z = -rotation.z;
-        net.root.scaling.set(0.12 + 0.88 * settled, 1, 0.12 + 0.88 * settled);
+        this.floatCast(0.85 + 0.3 * settled, 0.12 + 0.88 * settled);
       } else {
         // At the lake's surface, however deep the hull beside it comes to ride.
         net.root.position.y =
           WATER_LEVEL - this.boats[0]!.root.position.y - 0.5 + (FULL_NET + 0.5) * settled;
         if (!this.reduced) net.root.position.y += Math.sin(this.tide * 1.2) * 0.08 * settled;
+        // Until its headrope breaks the surface, the ring of corks is drawn in to where it will.
+        const surfaced = (0.5 + CAST_NET) / (FULL_NET + 0.5);
+        const drawn = this.hauling ? Math.min(settled / surfaced, 1) : 1;
+        this.nets.get('cast')!.root.setEnabled(drawn < 1);
+        if (drawn < 1) {
+          const small = (HEADROPE.full * NET_SCALE) / HEADROPE.cast;
+          this.floatCast(1.15 + (FULL_OUT - 1.15) * drawn, 1 + (small - 1) * drawn);
+        }
       }
+    }
+    // Emptied into the boats, the net comes in to the gunwale and is stowed, not gone in a moment.
+    const stowed = this.stowing && !this.reduced ? Math.min(this.entrance / STOWS, 1) : 1;
+    if (this.stowing) {
+      const full = this.nets.get('full')!.root;
+      const come = stowed * stowed * (3 - 2 * stowed);
+      full.setEnabled(stowed < 1);
+      this.nets.get('folded')!.root.setEnabled(stowed === 1);
+      full.position.x = FULL_OUT + (0.95 - FULL_OUT) * come;
+      full.scaling.setAll(NET_SCALE * (1 - 0.7 * come));
+      if (stowed === 1) this.stowing = false;
     }
     // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the
     // net alongside, and in the partners' once they have come up to it.
     this.cargo.forEach((cargo, k) => {
       const fill = this.filling ? this.filled(k < 3 ? 0 : 1, linear, lead) : 1;
-      cargo.root.position.y = 0.1 - 0.45 * (1 - fill);
+      const heaped = 0.1 - 0.45 * (1 - fill);
+      // Read on before they were full, they go on filling from where they were.
+      const from = this.heaps?.[k] ?? heaped;
+      const on = Math.min(this.entrance / ASHORE, 1);
+      cargo.root.position.y = this.reduced ? heaped : from + (heaped - from) * on;
     });
     this.stageNetCords();
     this.stageOars();
@@ -598,6 +629,22 @@ export class LakeRegion implements RegionView {
     };
     canvas.dataset.lakeTime = this.checkpoint + ':' + this.time.toFixed(2);
   }
+  /**
+   * The net let down floats on the lake, not on the hull that carries it: following the hull's
+   * rise and roll, its headrope went under and left the corks strung on nothing.
+   */
+  private floatCast(out: number, spread: number): void {
+    const { position, rotation } = this.boats[0]!.root;
+    const net = this.nets.get('cast')!.root;
+    const rise = WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.tide * 1.2) * 0.015);
+    net.position.set(
+      out,
+      (rise - position.y - out * Math.sin(rotation.z)) / Math.cos(rotation.z),
+      0.25,
+    );
+    net.rotation.z = -rotation.z;
+    net.scaling.set(spread, 1, spread);
+  }
   /** How full a boat is: Simon's from the net alongside, the partners' once they have come up. */
   private filled(boat: number, linear: number, lead: number): number {
     const fill = boat
@@ -607,14 +654,16 @@ export class LakeRegion implements RegionView {
   }
   private stageNetCords(): void {
     if (!this.current || !this.netCords) return;
-    const working = this.current.net === 'cast' || this.current.net === 'full',
-      net = this.nets.get(this.current.net);
+    const working = this.current.net === 'cast' || this.current.net === 'full' || this.stowing,
+      // The cords are tied to the ring of corks until the laden net has come up in its place.
+      shown = this.nets.get('cast')!.root.isEnabled() ? 'cast' : 'full',
+      net = this.nets.get(shown);
     this.netCords.setEnabled(working);
     if (working && net) {
       // Each cord is tied to the headrope, a third of the way round it from the farthest point.
       const { x, y, z } = net.root.position;
       const simon = this.actors.get('simon')!;
-      const reach = HEADROPE[this.current.net as 'cast' | 'full'] * net.root.scaling.x;
+      const reach = HEADROPE[shown] * net.root.scaling.x;
       const over = reach * Math.sin(Math.PI / 3);
       CreateLineSystem(
         'net-working-cords',

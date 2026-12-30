@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The net drawn in · 2026-12-30
+
+**Before:** As the catch began, the ring of corks spread on the water was gone at once, and Simon’s cords ran down to bare water until the laden net came up. As Simon fell at Jesus’ knees, the laden net was gone at once too.
+
+**After:** The ring is drawn in as the catch rises under it, and the laden net takes its place at the surface. Emptied into the boats, the net comes in to the gunwale before it is stowed.
+
+**Seen:** Both changes, picture by picture, at a desktop size in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows the ring, the nets, and the cords’ ends through both. It fails on the earlier code.
+
 ## Leaning into a run · 2026-12-30
 
 **Before:** Setting off at a run, the traveler was tipped forward into the lean in one frame, before the legs had moved, and the head went some fifteen centimeters with it.

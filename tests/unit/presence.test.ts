@@ -411,7 +411,11 @@ describe('scene-owned presence', () => {
         const cordWorld = cords.computeWorldMatrix(true),
           boatWorld = boat.computeWorldMatrix(true),
           hand = grips(),
-          net = lake.scene.getTransformNodeByName('lake-net-' + lakeCompositions[id].net)!;
+          // The ring of corks, until the laden net has come up in its place.
+          shown = lake.scene.getTransformNodeByName('lake-net-cast')!.isEnabled()
+            ? 'cast'
+            : lakeCompositions[id].net,
+          net = lake.scene.getTransformNodeByName('lake-net-' + shown)!;
         for (const side of [0, 1]) {
           const point = (n: number) =>
             Vector3.TransformCoordinates(Vector3.FromArray(data, (side * 3 + n) * 3), cordWorld);
@@ -431,7 +435,7 @@ describe('scene-owned presence', () => {
             point(2),
             Matrix.Invert(net.computeWorldMatrix(true)),
           );
-          const headrope = lakeCompositions[id].net === 'cast' ? 1.05 : 0.56;
+          const headrope = shown === 'cast' ? 1.05 : 0.56;
           expect(Math.hypot(tied.x, tied.z), id).toBeCloseTo(headrope, 1);
           expect(Math.abs(tied.y), id).toBeLessThan(0.06);
           const out = Vector3.TransformCoordinates(point(2), Matrix.Invert(boatWorld));
@@ -518,6 +522,8 @@ describe('scene-owned presence', () => {
         lake.update(state);
         lake.setPaused(false);
         draw(0);
+        // The net is drawn aboard as Simon falls down at Jesus' knees.
+        if (id === 'astonishment') for (let i = 0; i < 11; i++) draw(100);
         if (!['lowering', 'abundance', 'partners'].includes(id)) {
           expect(cords.isEnabled(), id).toBe(false);
         } else {
@@ -1753,6 +1759,83 @@ describe('Into the deep follows Luke’s order of places', () => {
     }
   }, 15_000);
 
+  /**
+   * The ring of corks was gone as the catch began, and Simon's cords ran down to bare water until
+   * the laden net came up: drawn in now, it meets the net rising under it.
+   */
+  it('draws in the net that was let down until the laden one has come up in its place', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
+      lake.renderFrame();
+      const staged = lake as unknown as { entrance: number; positionScene(dt: number): void };
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('abundance'))) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        staged.entrance = 60;
+        staged.positionScene(0);
+      }
+      expect(state.episode.checkpoint).toBe('abundance');
+      const [cast, full] = ['cast', 'full'].map((id) =>
+        lake.scene.getTransformNodeByName('lake-net-' + id)!,
+      );
+      const boat = lake.scene.getTransformNodeByName('lake-boat-0')!;
+      const cords = lake.scene.getMeshByName('net-working-cords')!;
+      let last: Vector3 | undefined,
+        drawn = 0;
+      for (let entrance = 0; entrance <= 4.001; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const when = entrance.toFixed(2);
+        const surface = Vector3.TransformCoordinates(
+          full!.position,
+          boat.computeWorldMatrix(true),
+        ).y;
+        // One or the other is always there to see: the ring, or the net's own rim above water.
+        if (cast!.isEnabled()) drawn++;
+        else expect(surface, when).toBeGreaterThan(-0.16);
+        // Where the cord to Simon's left hand is tied.
+        const data = cords.getVerticesData('position')!;
+        const tied = Vector3.FromArray(data, 6);
+        if (last) expect(Vector3.Distance(tied, last), when).toBeLessThan(0.12);
+        last = tied;
+      }
+      expect(drawn).toBeGreaterThan(10);
+      expect(cast!.isEnabled()).toBe(false);
+      // Nor is there a ring left over as the partners come.
+      state = transition(state, { type: 'advance-scene', checkpoint: 'abundance' });
+      lake.update(state);
+      expect(cast!.isEnabled()).toBe(false);
+      staged.entrance = 60;
+      staged.positionScene(0);
+      // Emptied into both boats, the laden net comes in to the gunwale before it is stowed.
+      const folded = lake.scene.getTransformNodeByName('lake-net-folded')!;
+      state = transition(state, { type: 'advance-scene', checkpoint: 'partners' });
+      lake.update(state);
+      const hung = full!.position.x;
+      let size = full!.scaling.x;
+      for (let entrance = 0; entrance < 0.96; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        expect([full!.isEnabled(), folded.isEnabled()], entrance.toFixed(2)).toEqual([true, false]);
+        expect(size - full!.scaling.x).toBeLessThan(0.08);
+        size = full!.scaling.x;
+      }
+      expect(size).toBeLessThan(0.4);
+      expect(full!.position.x).toBeLessThan(hung - 0.3);
+      staged.entrance = 1.05;
+      staged.positionScene(0);
+      expect([full!.isEnabled(), folded.isEnabled()]).toEqual([false, true]);
+    } finally {
+      lake.dispose();
+    }
+  }, 15_000);
+
   /** Luke 5:7: the partners come alongside the laden net, not over it. */
   /** Luke 5:6–7: the laden net rides between the hulls, never through either boat's floor. */
   it('keeps the laden net outside both hulls as it is hauled and the partners come alongside', async () => {
@@ -1925,6 +2008,26 @@ describe('Into the deep follows Luke’s order of places', () => {
         last = now.flat();
       }
       for (const y of last) expect(y).toBeCloseTo(0.1, 5);
+      // Read on before the partners' boat is full, and it goes on filling.
+      staged.entrance = crossing + 0.4;
+      staged.positionScene(0);
+      const part = heights();
+      expect(part[1]![0]).toBeLessThan(0);
+      const early = transition(state, { type: 'advance-scene', checkpoint: 'partners' });
+      lake.update(early);
+      last = part.flat();
+      for (let entrance = 0; entrance <= 2.5; entrance += 0.05) {
+        staged.entrance = entrance;
+        staged.positionScene(0);
+        const now = heights().flat();
+        for (const [k, y] of now.entries())
+          expect(Math.abs(y - last[k]!), `read on, ${k} at ${entrance.toFixed(2)}`).toBeLessThan(
+            0.05,
+          );
+        last = now;
+      }
+      for (const y of last) expect(y).toBeCloseTo(0.1, 5);
+      lake.update(state);
       // Scenes after it find both boats already full.
       state = transition(state, { type: 'advance-scene', checkpoint: 'partners' });
       lake.update(state);
