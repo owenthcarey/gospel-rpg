@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The filled boats begin to sink · 2026-12-30
+
+**Before:** Luke 5:7 says both boats were filled “so that they began to sink,” and the scene’s own note says they sit lower in the water. They sat four centimeters lower, which could not be seen, because any deeper would have put the lake through their floors.
+
+**After:** Each boat goes down as its own baskets fill, until its rail stands about a forearm above the water, and stays so until they come to land. An unseen lid at the rail keeps the lake out of the hull. The net floats at the lake’s surface beside them, and the partners’ boat lies a little farther off so that it is clear of both hulls.
+
+**Seen:** The catch, the partners, Simon’s answer, the calling and the landing at a desktop size in Chromium on the development server; the partners again with High quality asked for in Chromium, Firefox and WebKit.
+
+**Test:** `presence.test.ts` checks that a laden floor lies well under the surface while the rail stays above the highest wave, that the lid is drawn between what is aboard and the water, and that the net is outside both hulls. It fails on the earlier staging.
+
 ## James and John haul on the net they came to help with · 2026-12-30
 
 **Before:** Luke 5:7 has the partners come and help. Alongside Simon’s boat, James and John pulled at the air, one facing the bow and the other the stern, while Simon alone had lines to the net.

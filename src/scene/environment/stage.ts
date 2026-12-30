@@ -15,6 +15,7 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { blendProfiles, type EnvironmentProfile } from '../../content/environment';
 import type { Settings } from '../../game/types';
+import { drawAt, drawnAt, DRAWN } from '../presentation/hold';
 import { SkyDome } from './sky';
 import { horizonRings, type HorizonOptions } from './horizon';
 import { ContactShadows } from './contact';
@@ -102,13 +103,13 @@ export class StageEnvironment {
     this.shadow.transparencyShadow = false;
     if (options.sky && !profile.interior) {
       const sky = (this.sky = new SkyDome(scene, options.sky));
+      drawAt(sky.mesh, DRAWN.sky);
       // Opaque meshes draw in material order, which would put the early sky first and shade
       // every pixel. Drawn last, the far-plane dome fills only what nothing else covers.
       scene.setRenderingOrder(
         0,
         (a, b) =>
-          Number(a.getMesh() === sky.mesh) - Number(b.getMesh() === sky.mesh) ||
-          RenderingGroup.PainterSortCompare(a, b),
+          drawnAt(a.getMesh()) - drawnAt(b.getMesh()) || RenderingGroup.PainterSortCompare(a, b),
       );
       this.skyCull = scene.onBeforeCameraRenderObservable.add((camera) => sky.cull(camera));
     }

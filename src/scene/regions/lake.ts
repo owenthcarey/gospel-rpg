@@ -2,6 +2,7 @@ import { lakeCompositions, type LakeComposition } from '../../content/episode/co
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
+import { dryHold } from '../presentation/hold';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { fitOar, handGrip } from '../presentation/attachments';
 import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
@@ -53,6 +54,8 @@ const ASHORE_AT: Record<string, readonly [number, number]> = {
 const FULL_NET = 0.3;
 /** The lake's surface, and how far the cast net's headrope floats above it. */
 const WATER_LEVEL = -0.16;
+/** How low a hull rides with its catch aboard, a forearm of freeboard left. */
+const LADEN = -0.58;
 const CAST_NET = 0.045;
 /** The radius of each net's headrope, as modeled. */
 const HEADROPE = { cast: 1.05, full: 0.56 };
@@ -267,6 +270,7 @@ export class LakeRegion implements RegionView {
       boat.root.scaling.set(1.35, 1, 1.25);
       boatSupport(boat.root, 'lake-forward-seat-' + i, 1.15, 0.25, THWART, 1.05);
       boatSupport(boat.root, 'lake-rear-seat-' + i, 1.15, 0.25, THWART, -0.65);
+      dryHold(boat.root, this.scene.getMeshByName('open-water')!);
       this.boats.push(boat);
       for (const [side, x] of [
         ['left', -1],
@@ -308,7 +312,7 @@ export class LakeRegion implements RegionView {
       const model = this.library.instantiate(asset, 'lake-net-' + id);
       model.root.parent = this.boats[0]!.root;
       model.root.position.set(
-        id === 'folded' ? 0.25 : id === 'full' ? 1.25 : 1.15,
+        id === 'folded' ? 0.25 : id === 'full' ? 1.33 : 1.15,
         id === 'cast' ? 0.05 : id === 'full' ? FULL_NET : 0.55,
         0.25,
       );
@@ -443,14 +447,14 @@ export class LakeRegion implements RegionView {
     const t = linear * linear * (3 - 2 * linear);
     const destinations = [c.boat, c.partner];
     this.boats.forEach((model, i) => {
-      // The loaded hull settles, while its actual +0.10 m interior floor stays
-      // above the maximum wave even at the low point of the cosmetic bob/roll.
-      const height = c.cargo ? -0.2 : -0.16,
-        from = this.startingBoatHeights[i] ?? height;
+      // Luke 5:7: filled, "they began to sink." Each goes down as its own baskets fill.
+      const height = c.cargo ? (this.checkpoint === 'return' ? -0.2 : LADEN) : WATER_LEVEL,
+        from = this.startingBoatHeights[i] ?? height,
+        settled = this.filling ? this.filled(i, linear, lead) : t;
       const lies = this.voyage
         ? berth(this.voyage, i as 0 | 1, linear)
         : { x: destinations[i]![0], z: destinations[i]![1], yaw: 0 };
-      model.root.position.set(lies.x, from + (height - from) * t, lies.z);
+      model.root.position.set(lies.x, from + (height - from) * settled, lies.z);
       model.root.rotation.y = lies.yaw;
       // A hull run in to the land settles in the shallows and stops riding the swell.
       // A hull drawn up at the waterline lies still until it is put out.
@@ -526,19 +530,17 @@ export class LakeRegion implements RegionView {
         net.root.rotation.z = -rotation.z;
         net.root.scaling.set(0.12 + 0.88 * settled, 1, 0.12 + 0.88 * settled);
       } else {
-        net.root.position.y = -0.5 + (FULL_NET + 0.5) * settled;
+        // At the lake's surface, however deep the hull beside it comes to ride.
+        net.root.position.y =
+          WATER_LEVEL - this.boats[0]!.root.position.y - 0.5 + (FULL_NET + 0.5) * settled;
         if (!this.reduced) net.root.position.y += Math.sin(this.time * 1.2) * 0.08 * settled;
       }
     }
     // Luke 5:7: they came and filled both boats. The catch heaps up in Simon's boat from the
     // net alongside, and in the partners' once they have come up to it.
     this.cargo.forEach((cargo, k) => {
-      const fill = !this.filling
-        ? 1
-        : k < 3
-          ? Math.min(linear / 0.6, 1)
-          : Math.min(Math.max(this.entrance - lead - ENTRANCE, 0) / ASHORE, 1);
-      cargo.root.position.y = 0.1 - 0.45 * (1 - fill * fill * (3 - 2 * fill));
+      const fill = this.filling ? this.filled(k < 3 ? 0 : 1, linear, lead) : 1;
+      cargo.root.position.y = 0.1 - 0.45 * (1 - fill);
     });
     this.stageNetCords();
     this.stageOars();
@@ -556,6 +558,13 @@ export class LakeRegion implements RegionView {
       lake: { checkpoint: this.checkpoint, time: this.time, entrance: t, extent: c.extent },
     };
     canvas.dataset.lakeTime = this.checkpoint + ':' + this.time.toFixed(2);
+  }
+  /** How full a boat is: Simon's from the net alongside, the partners' once they have come up. */
+  private filled(boat: number, linear: number, lead: number): number {
+    const fill = boat
+      ? Math.min(Math.max(this.entrance - lead - ENTRANCE, 0) / ASHORE, 1)
+      : Math.min(linear / 0.6, 1);
+    return fill * fill * (3 - 2 * fill);
   }
   private stageNetCords(): void {
     if (!this.current || !this.netCords) return;

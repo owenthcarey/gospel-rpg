@@ -37,6 +37,7 @@ import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { posedVertices } from '../helpers/posed-geometry';
 import { clearance } from '../../src/scene/regions/courses';
 import { LakeRegion } from '../../src/scene/regions/lake';
+import { drawnAt } from '../../src/scene/presentation/hold';
 import { RoofRegion } from '../../src/scene/regions/roof';
 import { onLake } from '../helpers/journey';
 import { action, district } from '../helpers/campaign';
@@ -166,11 +167,34 @@ describe('scene-owned presence', () => {
           })
           .filter((v) => Math.abs(Vector3.TransformCoordinates(v, inverse).y - 0.1) < 0.002);
         expect(floors.length).toBeGreaterThan(4);
-        const water = lake.scene.getMeshByName('open-water')!;
-        // Imported interior floor clears the maximum wave, downward bob and roll together.
-        expect(Math.min(...floors.map((v) => v.y)), id + ' dry hull').toBeGreaterThan(
-          water.position.y + 0.018 + 0.022 + 0.014,
-        );
+        const water = lake.scene.getMeshByName('open-water')!,
+          lid = lake.scene.getMeshByName(boat.name + '-hold')!,
+          floor = Math.min(...floors.map((v) => v.y)),
+          edge = lid.getPositionData()!,
+          rail = Math.min(
+            ...Array.from(
+              { length: edge.length / 3 },
+              (_, i) =>
+                Vector3.TransformCoordinates(
+                  Vector3.FromArray(edge, i * 3),
+                  lid.computeWorldMatrix(true),
+                ).y,
+            ),
+          ),
+          // The highest wave, the lowest bob and the farthest roll together.
+          wash = water.position.y + 0.018 + 0.022 + 0.014;
+        // Luke 5:7: filled, they began to sink: down past the floor, never to the rail. They
+        // went down by four centimeters, which no one could see.
+        const laden = ['partners', 'astonishment', 'calling'].includes(id);
+        if (laden) expect(floor, id + ' laden').toBeLessThan(water.position.y - 0.3);
+        else expect(floor, id + ' dry hull').toBeGreaterThan(wash);
+        expect(rail, id + ' rail').toBeGreaterThan(wash + 0.1);
+        // The lake is kept out of the hull by a lid that shows nothing, drawn after everything
+        // aboard and before the water.
+        expect(lid.isEnabled(), id).toBe(true);
+        expect(lid.material!.disableColorWrite, id).toBe(true);
+        expect(drawnAt(lid), id).toBeGreaterThan(drawnAt(boat.getChildMeshes()[0]!));
+        expect(drawnAt(water), id).toBeGreaterThan(drawnAt(lid));
       }
       if (['answer', 'astonishment', 'calling'].includes(id)) {
         for (const [a, b] of [
