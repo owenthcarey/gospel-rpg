@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The journal and the map are read whole on common screens · 2026-12-29
+
+**Before:** In the room a browser leaves on common screens, a page scrolled for less than a line of it. The journal’s first page had 22 pixels left at 1920×945, its places 12 at 1440×789, and the map 6 at 1280×631.
+
+**After:** On a screen over 720 pixels tall the journal’s and the map’s window stands 24 from the top and 48 from the foot, as it does at 720. The map’s picture and list may be 8 pixels shorter, and the note at the journal’s foot stands 16 below the page instead of 22.
+
+**Seen:** In desktop Chromium those three pages did not scroll, and the window stood clear of the menu row. Four saves’ windows were measured at five sizes; what else scrolled by 40 pixels or less was the emotes, by 33 at 1280×631.
+
+**Test:** `panel-room.spec.ts` measures each of the three pages at its size, and the window’s place above the menu row. On the old code the journal had 21 pixels left past the one allowed.
+
 ## A phone shows a story’s steps whole · 2026-12-29
 
 **Before:** On an upright phone the opened story card was held to half the screen. “Show steps” on the first story of all said “More below” for the sake of 8 pixels on a phone of 390×844 and 60 on one of 360×740, with the ground clear beneath it.

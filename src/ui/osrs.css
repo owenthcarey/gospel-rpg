@@ -4069,15 +4069,16 @@
    panel's fold, so the dots and rings on it went unexplained. Beside its list, the map and the
    list take the height the window has, and the key stays in view under them. The
    window is nine tenths of the screen: counted from the whole of it, the key's foot was cut.
+   Neither goes under 232px, the most that a small laptop's browser leaves them beside the key.
    On a tall tablet or monitor the list goes on past the map, short of a notice's height, as
    far as the window's own 1,000px allow. */
 @media (min-width: 641px) {
   :root #ui .map-layout .large-map {
-    width: min(100%, max(240px, calc(90dvh - 350px)));
+    width: min(100%, max(232px, calc(90dvh - 350px)));
     justify-self: center;
   }
   :root #ui .map-layout .map-destinations {
-    max-height: max(min(460px, max(240px, calc(90dvh - 350px))), calc(min(90dvh, 1000px) - 410px));
+    max-height: max(min(460px, max(232px, calc(90dvh - 350px))), calc(min(90dvh, 1000px) - 410px));
   }
   /* An entry whose note takes two lines was squeezed to the height of the rest, and ran into the
      entries above and below. Each keeps the height of its own words. */
@@ -4535,6 +4536,16 @@
  */
 :root #ui #overlay > .panel:has(> :is(.journal-reading, .map-reading)) {
   height: 1000px;
+}
+/* On a taller screen nine tenths left more bare ground about the window than the menu row under it
+   needs, and the journal's first page scrolled for its last line. */
+@media (min-width: 1001px) and (min-height: 721px) and (pointer: fine) {
+  :root #ui #overlay > .panel:has(> :is(.journal-reading, .map-reading)) {
+    max-height: calc(100dvh - 72px);
+  }
+}
+:root #ui .journal-reading > .content-note {
+  margin-top: 16px;
 }
 :root #ui #overlay > .panel > .panel-body:is(.journal-reading, .map-reading) {
   flex: 1 1 auto;

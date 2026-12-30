@@ -696,3 +696,46 @@ test('the smallest windows give most of a page to what is read', async ({ page }
     await dismiss(page);
   }
 });
+
+/**
+ * In the room a browser leaves on common screens, a page scrolled for less than a line of it: the
+ * journal's first for 22 pixels on a full HD monitor, its places for 12 and the map for 6 on
+ * laptops, each under "More below".
+ */
+test('the journal and the map are read whole on common screens', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone reads them on its own fold');
+  await page.setViewportSize({ width: 1920, height: 945 });
+  await ready(
+    page,
+    parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v6-living-capernaum.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  await settled(page);
+  // A notice in the window takes a row of its page.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  const left = () =>
+    page
+      .locator('#overlay .panel-body')
+      .evaluate((node) => Math.max(0, node.scrollHeight - node.clientHeight - 1));
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await expect.poll(left, 'the journal at 1920 × 945').toBe(0);
+  // The window still stands clear of the menu row under it.
+  const [frame, menus] = await Promise.all([
+    page.locator('#overlay .panel').evaluate((node: HTMLElement) => {
+      const { top } = node.getBoundingClientRect();
+      return { top, bottom: top + node.offsetHeight };
+    }),
+    page.locator('.toolbar').boundingBox(),
+  ]);
+  expect(frame.top).toBeGreaterThan(8);
+  expect(frame.bottom).toBeLessThanOrEqual(menus!.y);
+  await page.setViewportSize({ width: 1440, height: 789 });
+  await page.locator('#overlay .journal-categories [data-value="places"]').click();
+  await expect.poll(left, 'its places at 1440 × 789').toBe(0);
+  await dismiss(page);
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await page.locator('.toolbar [data-action="map"]').click();
+  await expect(page.locator('#overlay .map-legend')).toBeVisible();
+  await expect.poll(left, 'the map at 1280 × 631').toBe(0);
+});
