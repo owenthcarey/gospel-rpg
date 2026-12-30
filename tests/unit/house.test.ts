@@ -54,6 +54,19 @@ describe.each(HOUSES)(
       for (const v of step) expect(v.y).toBeLessThan(0.15);
     });
 
+    it('leaves no gap between the door and the plinth either side of it', () => {
+      // The plinth stops 45 cm from the middle and the opening 41, and the grass showed between.
+      for (const side of [-1, 1]) {
+        const jamb = house.filter(
+          (v) => isDark(v) && Math.abs(v.z - front - 0.008) < 0.003 && v.x * side > 0.452,
+        );
+        expect(Math.min(...jamb.map((v) => v.y))).toBeLessThan(0.01);
+        expect(Math.max(...jamb.filter((v) => v.x * side < 0.47).map((v) => v.y))).toBeGreaterThan(
+          0.49,
+        );
+      }
+    });
+
     it('stands on a plinth of basalt all round', () => {
       const plinth = house.filter((v) => isBasalt(v) && v.y < 0.52);
       for (const inFace of [

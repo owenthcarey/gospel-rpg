@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## No grass shows beside a house door · 2026-12-30
+
+**Before:** On every house the stone base stopped 3.5 cm short of the dark doorway on each side, and nothing closed the wall there. A thin green line of grass showed through the house beside each door.
+
+**After:** The doorway’s dark jambs run out to the stones.
+
+**Seen:** The large house’s door from three sides in Blender, before and after. Rays cast at all four walls of both houses, about 1.5 cm apart, passed through 114 and 116 times before and not once after.
+
+**Test:** `house.test.ts` finds the jambs in both models. The old models have none.
+
 ## Doors and awnings are built onto their houses · 2026-12-30
 
 **Before:** Awnings and door frames had been set for thicker houses than the ones now built. Four awnings in Capernaum and Nain hung 26 cm clear of their walls. The bakehouse’s stone door frame stood 59 cm in front of its house, on its own. Loose runs of footing lay 37 cm out from walls that have a stone base already.

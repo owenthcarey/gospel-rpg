@@ -1372,6 +1372,9 @@ def door(polys, rng, box, d):
     """The door: a dark opening, a door of three planks standing a little open, a heavy lintel and
     a worn threshold stone before it."""
     box.quad(polys, '-y', -.415, .415, 0, 1.55, .008, 'wall_joint')
+    # The plinth stops a little short of it on each side, and nothing else closes the wall there.
+    for a, b in ((-.46, -.415), (.415, .46)):
+        box.quad(polys, '-y', a, b, 0, HOUSE_PLINTH, .008, 'wall_joint')
     planks = (-.11, .045, .2, .355)
     for k, (a, b) in enumerate(zip(planks, planks[1:])):
         box.block(polys, '-y', a + .004, b - .004, .05, 1.42 - k * .012, .045, .035,
