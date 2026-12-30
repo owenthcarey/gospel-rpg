@@ -140,7 +140,8 @@ jobs:
   compatibility:
     needs: build
     runs-on: macos-latest
-    timeout-minutes: 15
+    # Seven to eleven minutes as a rule; a slow machine once ran out of fifteen with one test to go.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
