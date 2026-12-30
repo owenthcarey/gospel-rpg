@@ -1,6 +1,8 @@
 import type { Point } from '../game/types';
 import { distance } from '../game/pathfinding';
 
+/** How high above the ground a person is placed for the bench pose to rest on the plank. */
+export const ON_BENCH = 0.14;
 export const BENCH_WALK_SPEED = 3.25;
 export const BENCH_TURN_TIME = 0.16;
 export const BENCH_FRONT_CLEARANCE = 0.75;

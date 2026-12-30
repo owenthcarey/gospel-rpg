@@ -9,7 +9,8 @@ import { ConversationPresentation } from '../../src/scene/presentation/conversat
 import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { LifeActivity } from '../../src/scene/actors/life';
-import { campaignLayout } from '../../src/content/campaign/layouts';
+import { CoveCompany } from '../../src/scene/actors/cove';
+import { campaignLayout, groundHeight } from '../../src/content/campaign/layouts';
 import { heldAssets } from '../../src/content/life/presentation';
 import { DEFAULT_SETTINGS, newGame } from '../../src/game/types';
 import { authoredFootMembership } from '../helpers/posed-geometry';
@@ -367,6 +368,24 @@ it.each(['traveler', 'villager', 'amos'] as const)(
     }
   },
 );
+
+/** The cove's resting traveler sat through the plank in the pose made for a boat's low thwart. */
+it('seats the traveler resting at the cove on the bench placed there', () => {
+  const placed = campaignLayout('sheltered-cove')!.decor.filter((d) => d.asset === 'bench'),
+    { actor } = new CoveCompany(library);
+  try {
+    const at = placed.find((d) => d.x === actor.root.position.x && d.z === actor.root.position.z);
+    expect(at).toBeDefined();
+    expect(actor.playback.clip).toBe('BenchSit');
+    // Brought to the bench this file measures, at the height it was given over its own ground.
+    actor.root.position.set(0, actor.root.position.y - groundHeight('sheltered-cove', at!), 0);
+    const skin = surface(actor.root);
+    expect(contactWitness(skin, bench, benchPieces)).toBeUndefined();
+    expect(clothSupportGap(skin, seat)).toBeLessThan(0.025);
+  } finally {
+    actor.dispose();
+  }
+});
 
 /** A conversation stood its speaker up through the bench they were resting on. */
 it('leaves whoever is spoken to on a bench sitting there', () => {

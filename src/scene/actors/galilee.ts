@@ -13,6 +13,7 @@ import { CHANNEL_IDS, REST_SITES, REST_SUPPLIES } from '../../game/galilee/types
 import { channelPosition, ports, traceWater } from '../../game/galilee/channel';
 import { REST_LAYOUTS, supplyPosition } from '../../game/galilee/arrangement';
 import { Actor } from './actor';
+import { ON_BENCH } from '../bench-motion';
 
 /** Saved geometry arrangements and decorative company are rebuilt at every checkpoint. */
 export class GalileeActivity {
@@ -219,7 +220,7 @@ export class GalileeActivity {
           for (const [n, actor] of this.company.entries()) {
             const point = { x: p.x + (n ? 0.4 : -0.4), z: p.z + 0.9 };
             // Seated on the bench as every neighbor on one is: skirt over the lap, not jutting.
-            actor.root.position.set(point.x, groundHeight(this.region, point) + 0.14, point.z);
+            actor.root.position.set(point.x, groundHeight(this.region, point) + ON_BENCH, point.z);
             actor.root.rotation.y = 0;
           }
       }

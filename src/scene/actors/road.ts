@@ -6,6 +6,7 @@ import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
+import { ON_BENCH } from '../bench-motion';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Actual position is snapshotted by the runtime; only the reducer crosses a gateway. */
@@ -59,7 +60,7 @@ export class RoadActivity {
       );
       if (c.stage === 'complete') {
         // On the bench behind the place he was walked to, as every neighbor on one sits.
-        this.actor.root.position.y += 0.14;
+        this.actor.root.position.y += ON_BENCH;
         this.actor.root.position.z = c.position.z + 1;
         this.actor.root.rotation.y = 0;
       }

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The cove’s resting traveler sits on the bench · 2026-12-30
+
+**Before:** The traveler who rests by the shelter in the sheltered cove had the boat’s seated pose too, and was sunk through the plank to the waist.
+
+**After:** The traveler sits on it as every neighbor on a bench does, feet on the ground.
+
+**Seen:** The bench at the cove from three sides, before and after, in Chromium on the development server.
+
+**Test:** `bench-support.test.ts` places the cove’s traveler at the bench laid out there and checks the pose, that nothing enters the plank, and that the robe rests on it. It fails with the earlier pose and height.
+
 ## Neri sits on the bench at Nain · 2026-12-30
 
 **Before:** Resting in the courtyard at the end of the road, Neri was sunk through the bench to the waist, his robe swung out stiff before it and no legs beneath. His model had only the boat’s seated pose, which is made for a low thwart. The journal said he rested by the bench.

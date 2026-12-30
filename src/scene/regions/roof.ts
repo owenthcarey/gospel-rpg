@@ -24,6 +24,7 @@ import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/asse
 import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
+import { ON_BENCH } from '../bench-motion';
 import { handGrip } from '../presentation/attachments';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
@@ -363,7 +364,7 @@ export class RoofRegion implements RegionView {
     bench.root.rotation.y = Math.PI / 2;
     for (const i of [0, 1]) {
       const sitter = this.actors.get('neighbor-' + i)!;
-      sitter.root.position.y = 0.14;
+      sitter.root.position.y = ON_BENCH;
       sitter.face({ x: 0, z: sitter.root.position.z });
     }
     for (let i = 0; i < DOORWAY_CROWD.length; i++)

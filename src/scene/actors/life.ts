@@ -6,6 +6,7 @@ import type { HeldItem } from '../../game/campaign/types';
 import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
+import { ON_BENCH } from '../bench-motion';
 
 type Hold = { scale?: number; x?: number; y?: number; z?: number; tilt?: number };
 const IN_BOTH_HANDS: Hold = { scale: 0.88, z: -0.05 };
@@ -68,7 +69,7 @@ export class LifeActivity {
       prop('cord-basket', 'basket_empty', 1, 0, 3, 'cord-basket').root.scaling.setAll(0.7);
       prop('cord', 'lashing_cord', 1, 0.32, 3, 'cord-basket');
       this.resting = new Actor(library.instantiate('villager', 'life-resting-neighbor'), true);
-      this.resting.root.position.set(3.45, 0.14, 7);
+      this.resting.root.position.set(3.45, ON_BENCH, 7);
       this.resting.root.rotation.y = Math.PI;
       this.resting.pose('BenchSit');
       this.resting.sampleAt('BenchSit', 0);
@@ -90,7 +91,11 @@ export class LifeActivity {
       for (let i = 0; i < 2; i++) {
         const actor = new Actor(library.instantiate('villager', 'life-table-neighbor-' + i), true);
         const outdoor = region === 'capernaum-lanes';
-        actor.root.position.set((outdoor ? 6 : 0) + (i ? 0.5 : -0.5), 0.14, outdoor ? 1.7 : 0.6);
+        actor.root.position.set(
+          (outdoor ? 6 : 0) + (i ? 0.5 : -0.5),
+          ON_BENCH,
+          outdoor ? 1.7 : 0.6,
+        );
         actor.face({ x: actor.root.position.x, z: outdoor ? 3 : 2 });
         actor.pose('BenchSit');
         actor.sampleAt('BenchSit', 0);

@@ -43,6 +43,7 @@ import { angleDelta, turnToward, type ScreenRect } from '../game/presence';
 import { comeAbout, headway } from '../game/lake/steering';
 import { HarborPresentation, dressVillage } from './harbor';
 import { storedJarObstacles } from '../game/harbor/arrangement';
+import { CoveCompany } from './actors/cove';
 import { EverydayActivity } from './actors/everyday';
 import { WorkPresentation, type WorkRect } from './work';
 import type { WorkTarget, ScreenPreview } from '../content/exploration/work';
@@ -305,7 +306,7 @@ export class World {
   private bow?: number;
   private boatMoving = false;
   private mooredBoat?: TransformNode;
-  private lakeCompany?: Actor;
+  private coveCompany?: CoveCompany;
   private neighborhood?: NeighborhoodActivity;
   private road?: RoadActivity;
   private life!: LifeActivity;
@@ -840,12 +841,7 @@ export class World {
         this.state.region === 'capernaum' ? -4 : -10,
       );
       if (this.state.region === 'sheltered-cove') {
-        this.lakeCompany = new Actor(
-          this.library.instantiate('villager', 'cove-resting-company'),
-          true,
-        );
-        this.lakeCompany.root.position.set(-5, 0.08, 7);
-        this.lakeCompany.root.rotation.y = Math.PI;
+        this.coveCompany = new CoveCompany(this.library);
       }
     }
     this.update(this.state);
@@ -2203,7 +2199,7 @@ export class World {
       this.life?.tick(dt);
       this.connection?.tick(dt);
       this.galilee?.tick(dt);
-      this.lakeCompany?.sample('Sit', dt, this.reducedMotion);
+      this.coveCompany?.tick(dt, this.reducedMotion);
       // Nearby people glance at the traveler; conversations direct their own gaze.
       const head = new Vector3(this.position.x, this.player.position.y + 1.6, this.position.z);
       for (const actor of this.actors.values())
@@ -2942,7 +2938,7 @@ export class World {
     this.mooredBoat?.setEnabled(
       state.road.chapter.stage === 'complete' && state.lake.boat.berth === state.region,
     );
-    this.lakeCompany?.root.setEnabled(
+    this.coveCompany?.actor.root.setEnabled(
       state.lake.trail.stage === 'complete' || state.lake.chapter.stage === 'complete',
     );
     // Newly placed furniture may cover an old standing point; keep an escape route.

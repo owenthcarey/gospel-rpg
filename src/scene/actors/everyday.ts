@@ -8,6 +8,7 @@ import {
 import { distance } from '../../game/pathfinding';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
+import { ON_BENCH } from '../bench-motion';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Owns only ambient actors. Named quest actors keep their positions and interaction targets. */
@@ -109,7 +110,7 @@ export class EverydayActivity {
       if (s.owned)
         s.actor.root.position.set(
           pose.position.x,
-          pose.clip === 'BenchSit' ? 0.14 : 0,
+          pose.clip === 'BenchSit' ? ON_BENCH : 0,
           pose.position.z,
         );
       const clip = s.active ? pose.clip : 'Idle';
