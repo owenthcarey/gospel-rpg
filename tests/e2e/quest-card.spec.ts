@@ -333,3 +333,19 @@ test('an upright phone shows the first story’s steps whole, clear of the map',
     }, `${width} × ${height}`).toPass();
   }
 });
+
+/** In large text the same few pixels were left on a small laptop, and on a phone of 412 × 785. */
+test('large text shows the first story’s steps whole too', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 412, height: 785 } : { width: 1280, height: 631 });
+  await ready(page);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  await dismiss(page);
+  await settled(page);
+  // A card gives way to a notice standing under it.
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.quest-card .objective-toggle').click();
+  await expect(page.locator('.quest-card .quest-steps')).toBeVisible();
+  const hidden = () =>
+    page.locator('.quest-card').evaluate((card) => card.scrollHeight - card.clientHeight);
+  await expect.poll(hidden).toBeLessThanOrEqual(1);
+});

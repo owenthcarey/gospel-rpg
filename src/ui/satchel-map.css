@@ -523,7 +523,7 @@
   margin-top: 17px;
 }
 :root .journey-atlas-surface > .content-note {
-  margin-top: 17px;
+  margin-top: 10px;
 }
 :root[data-text-size='large'] .satchel-slot h3,
 :root[data-text-size='large'] .satchel-slot-empty,

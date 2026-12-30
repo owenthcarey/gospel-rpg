@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A small laptop shows every emote · 2026-12-29
+
+**Before:** At 1280×631 the Emotes panel was 33 pixels shorter than its five rows. “Yes” and “No” lay a scroll away, with only their heads in sight.
+
+**After:** Where the frame is shorter than five rows, the gestures stand four to a row, and five in the lowest windows, as they do on a phone held wide. The frame and the buttons keep their height.
+
+**Seen:** In desktop Chromium the panel had nothing to scroll at sixteen sizes 560 to 680 pixels tall, in both text sizes.
+
+**Test:** `emotes.spec.ts` counts the gestures in a row on either side of each change, and checks that none is hidden. On the old code the panel scrolled at the first size.
+
+## Large text fits the story card and the maps too · 2026-12-29
+
+**Before:** In large text the opened story card scrolled for 36 pixels at 1280×631 and 15 at 412×785, the local map for 10 at 1280×631, and the journey map for 7 at 1920×945.
+
+**After:** On small laptops and most upright phones the card’s lines stand a little closer in large text. The local map’s picture gives way to the taller lines about it, and the note under the journey map stands 10 pixels below it instead of 17.
+
+**Seen:** In desktop and mobile Chromium those four no longer scrolled. A longer story’s card still did at 1366×641, by 31 pixels.
+
+**Test:** `quest-card.spec.ts` opens the first story’s steps in large text at both sizes. On the old code 36 pixels were left on the laptop and 15 on the phone.
+
 ## The journal and the map are read whole on common screens · 2026-12-29
 
 **Before:** In the room a browser leaves on common screens, a page scrolled for little more than a line of it, or less. The journal’s first page had 22 pixels left at 1920×945, its places 12 at 1440×789, and the map 6 at 1280×631. There Tamar’s account had 9, and the road’s markers 6 and 34.

@@ -765,3 +765,39 @@ test('in a low window a notice keeps off the menus beside the Emotes panel', asy
     )
     .toEqual({ shown: true, underTheMenus: true, besideOrWithin: true });
 });
+
+/** Five rows were 33 pixels taller than the frame at 1280 × 631, and "Yes" and "No" lay below it. */
+test('a small laptop’s Emotes panel shows every gesture', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone has rows of its own');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(page);
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  const panel = page.locator('#emote-panel');
+  for (const [width, height, columns] of [
+    [1280, 560, 5],
+    [1280, 605, 5],
+    [1280, 606, 4],
+    [1280, 631, 4],
+    [1280, 665, 4],
+    [1280, 666, 3],
+    [1366, 585, 4],
+    [1366, 586, 3],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          panel.evaluate((node) => {
+            const buttons = [...node.querySelectorAll<HTMLElement>('.emote-grid button')];
+            return {
+              hidden: Math.max(0, node.scrollHeight - node.clientHeight),
+              columns: buttons.filter((button) => button.offsetTop === buttons[0]!.offsetTop)
+                .length,
+              least: Math.min(...buttons.map((button) => button.offsetHeight)) >= 44,
+            };
+          }),
+        `${width} × ${height}`,
+      )
+      .toEqual({ hidden: 0, columns, least: true });
+  }
+});

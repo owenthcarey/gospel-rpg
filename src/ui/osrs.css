@@ -3736,6 +3736,20 @@
   }
 }
 
+/* The frame is shorter than five rows of gestures on a small laptop: "Yes" and "No" lay a scroll
+   away. They stand four to a row there, and five in the lowest windows, as on a phone held wide. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 665px) and (pointer: fine),
+  (min-width: 1321px) and (min-height: 560px) and (max-height: 585px) and (pointer: fine) {
+  :root #ui #emote-panel .emote-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 605px) and (pointer: fine) {
+  :root #ui #emote-panel .emote-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 /* The docked satchel is dressed as the side tabs beside it: stone, with its name in their
    orange, and without a window's title bar and footer. A small stone cross still closes it, as
    do its tab and Esc. */
@@ -4081,6 +4095,10 @@
   }
   :root #ui .map-layout .map-destinations {
     max-height: max(min(460px, max(232px, calc(90dvh - 350px))), calc(min(90dvh, 1000px) - 410px));
+  }
+  /* The key and the line above the map are taller in large text. */
+  :root[data-text-size='large'] #ui .map-layout .large-map {
+    width: min(100%, max(220px, calc(90dvh - 360px)));
   }
   /* An entry whose note takes two lines was squeezed to the height of the rest, and ran into the
      entries above and below. Each keeps the height of its own words. */
