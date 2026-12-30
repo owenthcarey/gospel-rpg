@@ -3041,6 +3041,11 @@ export class Interface {
     this.overlay.classList.add('reveal-done');
     this.sceneControls.classList.add('reveal-done');
   }
+  /** Whether the open window dims the world: a talk, a work panel and the docked satchel do not. */
+  private get dims(): boolean {
+    const backdrop = this.overlay.querySelector('.panel-backdrop');
+    return !!backdrop && getComputedStyle(backdrop).backgroundColor !== 'rgba(0, 0, 0, 0)';
+  }
   private show(panel: Panel, content: string, initialFocus = true): void {
     // A window already open redraws in place; only opening it plays its entrance.
     const redraw = this.panel === panel && !!this.overlay.firstElementChild;
@@ -3084,6 +3089,7 @@ export class Interface {
       '.work-panel,[data-conversation-person]',
     );
     if (previousWork) this.workObserver?.unobserve(previousWork);
+    const dimmed = this.dims;
     this.overlay.innerHTML = content;
     keepReferencesIn(this.overlay);
     this.placeNotice();
@@ -3100,7 +3106,11 @@ export class Interface {
           : panel === 'welcome'
             ? 'welcome-overlay'
             : 'panel-overlay';
-    this.overlay.classList.toggle('overlay-redrawn', redraw);
+    // One window put in another's place changes there too: the world behind them stays dim.
+    this.overlay.classList.toggle(
+      'overlay-redrawn',
+      redraw || (dimmed && panel !== 'context' && this.dims),
+    );
     this.standSatchel();
     if (
       panel === 'work' ||

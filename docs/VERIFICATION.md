@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## From window to window · 2026-12-30
+
+**Before:** Opening one window from another, as with J or M, took the dimming away and brought it in again from nothing. The world flashed bright between them.
+
+**After:** The new window takes the old one’s place at once, and the world behind stays dim. A window opened over the bright world still comes in as before.
+
+**Seen:** In seeded random play in Chromium on the development server at 1280 × 800, with every part of the interface watched in every frame, the dimming no longer dropped out.
+
+**Test:** `window-redraw.spec.ts` goes from the journal to the map, and from the docked satchel to the journal.
+
 ## Still while they talk · 2026-12-30
 
 **Before:** Each page of a talk is as tall as its words, and the view made room for every one afresh. In a low window it swung up and down with each answer, more than a meter in the first frame.
