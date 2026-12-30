@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Drawing back from a talk · 2026-12-30
+
+**Before:** As a talk closed, the view leapt back ten meters in one frame, hung there for a third of a second, and only then went home: the ordinary view’s nearest distance was put back before the glide that begins inside it. Speaking to someone else on the way home also made that halfway view the one gone back to.
+
+**After:** The ordinary limits wait until the view is home, so it draws back in one movement. A second talk on the way still ends at the view from before the first.
+
+**Seen:** Leaving Ruth in the lanes at 800 × 600 in Chromium on the development server, frame by frame and in pictures, before and after.
+
+**Test:** `conversation-opening-framing.test.ts` follows the view out of a talk and into a second one. It fails on the earlier code.
+
 ## On from where it stood · 2026-12-30
 
 **Before:** Each time a window closed in the open world, the view skipped up to 19 cm in one frame, and a traveler set walking at that moment skipped with it. Behind a window the world is drawn only now and then, and the time since it last was drawn was spent all at once.

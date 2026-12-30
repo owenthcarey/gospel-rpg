@@ -400,7 +400,18 @@ export class World {
   /** The turn still to come belongs to a reset, which is always seen through. */
   private resetting = false;
   private dataCache = new Map<string, string>();
-  private cameraReturn?: { from: CameraPose; to: CameraPose; t: number };
+  /** `limits` are the ordinary view's, held off while it comes back from nearer than they let it. */
+  private cameraReturn?: {
+    from: CameraPose;
+    to: CameraPose;
+    t: number;
+    limits?: {
+      min: number | null;
+      max: number | null;
+      betaMin: number | null;
+      betaMax: number | null;
+    };
+  };
   private lastPace = 1;
   private path: Point[] = [];
   private destination?: string;
@@ -1985,8 +1996,15 @@ export class World {
       this.cameraReturn.from.radius *= ratio;
       this.cameraReturn.to.radius *= ratio;
     }
-    this.camera.lowerRadiusLimit = this.layout.camera.min * scale;
-    this.camera.upperRadiusLimit = this.layout.camera.max * scale;
+    const min = this.layout.camera.min * scale,
+      max = this.layout.camera.max * scale;
+    if (this.cameraReturn?.limits) {
+      Object.assign(this.cameraReturn.limits, { min, max });
+      this.reachBack();
+    } else {
+      this.camera.lowerRadiusLimit = min;
+      this.camera.upperRadiusLimit = max;
+    }
     this.cameraAspectScale = scale;
   }
   private cameraTarget(): Vector3 {
@@ -2130,14 +2148,32 @@ export class World {
       [this.camera.upperRadiusLimit, this.camera.upperBetaLimit] = this.arrival.limits;
       this.arrival = undefined;
     }
-    if (this.cameraReturn) {
-      const to = this.cameraReturn.to;
-      this.camera.alpha = to.alpha;
-      this.camera.beta = to.beta;
-      this.camera.radius = to.radius;
-      this.camera.target.copyFrom(to.target);
-      this.cameraReturn = undefined;
+    this.finishCameraReturn();
+  }
+  /**
+   * A talk is seen from nearer than the ordinary view may come. Held to that at once, the view
+   * leapt back ten meters as the talk closed, and hung there before it set off.
+   */
+  private reachBack(): void {
+    if (!this.cameraReturn?.limits) return;
+    const { from, limits } = this.cameraReturn;
+    this.camera.lowerRadiusLimit = Math.min(limits.min ?? 0, from.radius);
+    this.camera.upperRadiusLimit = Math.max(limits.max ?? Infinity, from.radius);
+    this.camera.lowerBetaLimit = Math.min(limits.betaMin ?? 0, from.beta);
+    this.camera.upperBetaLimit = Math.max(limits.betaMax ?? Math.PI, from.beta);
+  }
+  /** Where the view was going back to after a talk, and within its ordinary limits again. */
+  private finishCameraReturn(): void {
+    if (!this.cameraReturn) return;
+    const { to, limits } = this.cameraReturn;
+    this.cameraReturn = undefined;
+    if (limits) {
+      this.camera.lowerRadiusLimit = limits.min;
+      this.camera.upperRadiusLimit = limits.max;
+      this.camera.lowerBetaLimit = limits.betaMin;
+      this.camera.upperBetaLimit = limits.betaMax;
     }
+    applyCameraPose(this.camera, to);
   }
   /** Rotation buttons ease through a quarter of a turn step instead of jumping. */
   rotate(direction: number): void {
@@ -2386,6 +2422,7 @@ export class World {
         // A turn not yet finished, a hull's or the traveler's, would go on in jerks.
         this.bow === undefined &&
         this.turning === undefined &&
+        !this.cameraReturn &&
         !this.lookMoving &&
         !this.cadence.due(now))
     )
@@ -2411,7 +2448,7 @@ export class World {
       this.camera.beta = r.from.beta + (r.to.beta - r.from.beta) * e;
       this.camera.radius = r.from.radius + (r.to.radius - r.from.radius) * e;
       Vector3.LerpToRef(r.from.target, r.to.target, e, this.camera.target);
-      if (r.t >= 1) this.cameraReturn = undefined;
+      if (r.t >= 1) this.finishCameraReturn();
     }
     if (Math.abs(this.pendingRotation) > 0.0005) {
       const step = this.pendingRotation * (1 - Math.exp(-elapsed * 10));
@@ -2958,11 +2995,8 @@ export class World {
   }
   setWorkFocus(target?: WorkTarget, preview?: ScreenPreview): void {
     if (target) this.conversationView?.clear();
-    if (target && this.cameraReturn) {
-      // Work owns the next frame; retain the ordinary destination for its bookmark.
-      applyCameraPose(this.camera, this.cameraReturn.to);
-      this.cameraReturn = undefined;
-    }
+    // Work owns the next frame; retain the ordinary destination for its bookmark.
+    if (target) this.finishCameraReturn();
     // A new Work frame replaces old camera motion; live same-target updates retain input.
     if (target && target.id !== this.workView?.id) this.stopCameraMotion();
     // Work close restores its bookmark; a step started inside Work ends at that handoff.
@@ -2995,15 +3029,25 @@ export class World {
         }
         // Reading owns its viewport fit; restore the ordinary layout at its current size.
         this.fitCamera();
-        this.cameraReturn = { from, to: cameraPose(this.camera), t: 0 };
-        applyCameraPose(this.camera, from);
+        const { camera } = this;
+        const limits = {
+          min: camera.lowerRadiusLimit,
+          max: camera.upperRadiusLimit,
+          betaMin: camera.lowerBetaLimit,
+          betaMax: camera.upperBetaLimit,
+        };
+        this.cameraReturn = { from, to: cameraPose(camera), t: 0, limits };
+        this.reachBack();
+        applyCameraPose(camera, from);
       } else {
         this.conversationView?.clear();
         this.fitCamera();
       }
       return;
     }
-    this.cameraReturn = undefined;
+    // Someone else spoken to on the way back: the view still goes home afterwards to where it was
+    // before the first, not to wherever along the way it was then.
+    this.finishCameraReturn();
     this.finishCameraGlide();
     const actor =
       id === 'neri'

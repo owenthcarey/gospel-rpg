@@ -470,6 +470,7 @@ function returningDialogue(reduced = false) {
       from: CameraPose;
       to: CameraPose;
       t: number;
+      limits?: { min: number | null; max: number | null };
     };
     time: number;
   };
@@ -549,12 +550,15 @@ it('returns to the resized layout after a portrait dialogue while preserving rea
     // The reading source was already fitted to portrait; closing must not scale it twice.
     expect(s.internal.cameraReturn?.from.radius).toBe(readingCamera.radius);
     expect(s.internal.cameraReturn?.to.radius).toBeCloseTo(23 * 1.5975, 12);
-    expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
-    expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
+    // The ordinary limits, resized, wait until it is back from nearer than they let it come.
+    expect(s.internal.cameraReturn?.limits?.min).toBeCloseTo(16 * 1.5975, 12);
+    expect(s.internal.cameraReturn?.limits?.max).toBeCloseTo(28 * 1.5975, 12);
     s.draw(699);
     expect(s.internal.cameraReturn).toBeDefined();
     s.draw(1);
     expect(s.internal.cameraReturn).toBeUndefined();
+    expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
+    expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
     expect(s.f.camera.radius).toBeCloseTo(23 * 1.5975, 12);
     expect(s.f.camera.beta).toBe(houseLayout.camera.beta);
     expect(s.f.camera.target).toEqual(Vector3.Zero());
@@ -593,8 +597,11 @@ it.each([100, 350])(
         expect(r.to.radius).toBeCloseTo(original.to.radius * scale, 12);
         expect({ ...r.from, radius: original.from.radius }).toEqual(original.from);
         expect({ ...r.to, radius: original.to.radius }).toEqual(original.to);
-        expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * scale, 12);
-        expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * scale, 12);
+        expect(r.limits?.min).toBeCloseTo(16 * scale, 12);
+        expect(r.limits?.max).toBeCloseTo(28 * scale, 12);
+        // Wherever along the way it is, nothing holds it off its course.
+        expect(s.f.camera.lowerRadiusLimit).toBeLessThanOrEqual(r.from.radius);
+        expect(s.f.camera.upperRadiusLimit).toBeGreaterThanOrEqual(r.from.radius);
         expect(navigation(s.f)).toEqual(nav);
         expect(s.state).toEqual(state);
       }
@@ -603,6 +610,8 @@ it.each([100, 350])(
       s.draw(1);
       expect(s.internal.cameraReturn).toBeUndefined();
       expect(s.f.camera.radius).toBeCloseTo(23 * 1.5975, 12);
+      expect(s.f.camera.lowerRadiusLimit).toBeCloseTo(16 * 1.5975, 12);
+      expect(s.f.camera.upperRadiusLimit).toBeCloseTo(28 * 1.5975, 12);
       expect(s.f.camera.beta).toBe(houseLayout.camera.beta);
       expect(s.f.camera.target).toEqual(Vector3.Zero());
       expect(navigation(s.f)).toEqual(nav);
@@ -612,6 +621,42 @@ it.each([100, 350])(
     }
   },
 );
+
+/**
+ * A talk is seen from nearer than the ordinary view may come. As it closed the view leapt back
+ * to the nearest that view allows, ten meters in one frame, and hung there.
+ */
+it('leaves a talk without a leap, and goes home even when another begins on the way', async () => {
+  await scene.whenReadyAsync();
+  const s = returningDialogue();
+  try {
+    s.reading();
+    s.draw();
+    const home = { ...houseLayout.camera };
+    s.close();
+    const from = s.f.camera.radius;
+    expect(from).toBeLessThan(home.min);
+    let last = from;
+    for (let shown = 0; shown < 340; shown += 20) {
+      s.draw(20);
+      expect(s.f.camera.radius - last, `${shown} ms`).toBeLessThan(1);
+      expect(s.f.camera.radius).toBeGreaterThanOrEqual(last);
+      last = s.f.camera.radius;
+    }
+    expect(s.internal.cameraReturn).toBeDefined();
+    s.reading();
+    s.draw(20);
+    s.close();
+    expect(s.internal.cameraReturn?.to.radius).toBeCloseTo(home.radius, 12);
+    expect(s.internal.cameraReturn?.to.beta).toBeCloseTo(home.beta, 12);
+    s.draw(700);
+    expect(s.f.camera.radius).toBeCloseTo(home.radius, 12);
+    expect(s.f.camera.lowerRadiusLimit).toBe(home.min);
+    expect(s.f.camera.upperRadiusLimit).toBe(home.max);
+  } finally {
+    s.dispose();
+  }
+});
 
 it('restores the current portrait layout immediately after reduced dialogue without a return', async () => {
   await scene.whenReadyAsync();
