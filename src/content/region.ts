@@ -103,7 +103,7 @@ export const trees: Placement[] = [
   { asset: 'olive', x: 4, z: 28, scale: 1.2 },
   { asset: 'olive', x: -4, z: 29, scale: 1.4 },
   // And to the south, past the working landing, the shore runs on under a few more trees.
-  { asset: 'olive', x: -3, z: -24.5, scale: 1.2 },
+  { asset: 'olive', x: -7, z: -26, scale: 1.2 },
   { asset: 'olive', x: 4, z: -26, scale: 1.1 },
   { asset: 'cypress', x: -9.5, z: -23 },
   { asset: 'olive', x: -15, z: -26, scale: 1.3 },

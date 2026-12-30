@@ -44,6 +44,15 @@ describe('Capernaum’s footpaths', () => {
     }
   });
 
+  it('pass every tree by, the ones beyond the village too', () => {
+    // The main road is drawn on past its last corner: an olive stood in the middle of it there.
+    for (const tree of trees)
+      expect(
+        pathDistance(tree, VILLAGE_PATHS),
+        `${tree.asset} ${tree.x},${tree.z}`,
+      ).toBeGreaterThan(0.2);
+  });
+
   it('come to the way up into the lanes, and take up from it again', () => {
     const up = gateways.find((g) => g.id === 'to-lanes')!,
       down = gateways.find((g) => g.id === 'to-shore')!;
