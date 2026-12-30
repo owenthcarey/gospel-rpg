@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Leaves and fruit hang from their plants · 2026-12-30
+
+**Before:** A single leaf and the grapes hung in the air beside each vine. A third of the rib of every palm frond was missing between its leaflets, so the ends of the fronds came apart into arrowheads. A branch of the split olive stopped short of its leaves, some of the fig’s outer leaves touched nothing, and the loom’s threads ended above their weights.
+
+**After:** Leaves start inside the bank they grow from, and the grapes hang out of it. A frond’s rib is whole from the crown to its tip. The olive’s branch runs into its leaves, and the threads reach their weights. No model is larger than before.
+
+**Seen:** The palm, vine, olive and loom enlarged from four sides, and in the game the shore’s palms, the road’s vineyard and fig tree, in Chromium on the development server.
+
+**Test:** `plant-parts.test.ts` takes the vine, palm, fig, split olive and loom apart and finds nothing off the ground that stands clear of the rest. It fails on all five earlier models.
+
 ## An animal’s ears grow from its head · 2026-12-30
 
 **Before:** The ears of the goat, the sheep and the donkey touched nothing: they hung beside the head, and a grazing goat’s lay on its neck. Eyes stood off the face like blocks, plainest on the cat. The goat’s beard was widest at its tip, the hen’s wattle hung clear of her throat, and the pale belly of the donkey and the breast of the hen were loose plates with square ends.

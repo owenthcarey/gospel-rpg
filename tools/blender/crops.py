@@ -393,8 +393,10 @@ def vine():
     # The leaves: one long low bank of lumps lying along the arms, no taller than a man's belt.
     lumps = [(-.55, .66, .15), (-.4, .72, .19), (-.22, .76, .2), (-.03, .79, .21), (.16, .77, .2),
              (.34, .73, .19), (.52, .67, .16)]
+    middles = []
     for i, (x, z, r) in enumerate(lumps):
         y = rng.uniform(-.05, .05)
+        middles.append(y)
         leaf_mass('vine_leaves', (x, y, z), (r * 1.15, r * rng.uniform(1.05, 1.2), r * .62),
                   'vine_leaf' if i % 2 else 'vine_leaf_pale', rng)
     # Single leaves hanging off the bank all round, so the outline is leaves and not stones.
@@ -403,7 +405,14 @@ def vine():
         side = 1 if i % 2 else -1
         z = rng.uniform(.66, .8)
         out = (rng.uniform(-.5, .5), side, rng.uniform(-.25, .2))
-        vine_leaf('vine_leaf', (x, side * rng.uniform(.12, .18), z), out, rng.uniform(.19, .25),
+        # Its stalk starts inside the nearest lump: past the bank's end, or above where it falls
+        # away, a leaf set by its place along the row hung in the air by itself.
+        near = min(range(len(lumps)), key=lambda k: abs(x - lumps[k][0]))
+        lx, lz, r = lumps[near]
+        across, up = max(-.5, min(.5, (x - lx) / (r * 1.15))), max(-.5, min(.5, (z - lz) / (r * .62)))
+        deep = r * .75 * math.sqrt(1 - across * across - up * up)
+        stem = (lx + across * r * 1.15, side * min(rng.uniform(.12, .18), deep) + middles[near], lz + up * r * .62)
+        vine_leaf('vine_leaf', stem, out, rng.uniform(.19, .25),
                   'vine_leaf_pale' if i % 3 == 0 else 'vine_leaf')
     # This year's shoots reaching up out of the top.
     for i in range(4):
@@ -412,12 +421,13 @@ def vine():
         tip = foot + Vector((rng.uniform(-.12, .12), rng.uniform(-.08, .08), rng.uniform(.14, .24)))
         ribbon('vine_shoot', [foot, foot.lerp(tip, .55) + Vector((.02, 0, 0)), tip], [.02, .014, .002],
                (0, 1, 0), 'vine_leaf_pale')
-        vine_leaf('vine_shoot_leaf', foot.lerp(tip, .5), (rng.uniform(-1, 1), rng.uniform(-1, 1), .3),
+        vine_leaf('vine_shoot_leaf', foot.lerp(tip, .55) + Vector((.02, 0, 0)), (rng.uniform(-1, 1), rng.uniform(-1, 1), .3),
                   .13, 'vine_leaf_pale')
     # The fruit is set but small: tight green bunches hanging under the arms.
     for x, y in ((-.34, .11), (-.12, -.12), (.2, .12), (.4, -.1)):
-        top = Vector((x + rng.uniform(-.03, .03), y, .58))
-        ear('vine_bunch', top, top - Vector((0, 0, rng.uniform(.15, .19))), .048, 'vine_fruit')
+        # Each from inside the leaves: with its top level with the arms it hung from nothing.
+        top = Vector((x + rng.uniform(-.03, .03), y, .66))
+        ear('vine_bunch', top, top - Vector((0, 0, rng.uniform(.18, .22))), .048, 'vine_fruit')
 
 
 def mound(name, rings, material, segments, rng, rough=.12):
@@ -614,7 +624,7 @@ def fig_tree():
             foot = elbow.lerp(end, .3 + k * .26)
             side = Matrix.Rotation(rng.uniform(0, math.tau), 3, (end - elbow).normalized()) @ Vector((0, 0, 1))
             side.z = abs(side.z)
-            ear('fig', foot + side * .25, foot + side * .04, .08, 'fig_fruit')
+            ear('fig', foot + side * .25, foot, .08, 'fig_fruit')
         banks.append((end + out * .18 + Vector((0, 0, .3)), rng.uniform(.78, .9)))
     # The top closes over the fork, lower than an olive's and flatter.
     banks.append((fork + Vector((.06, -.04, 1.44)), .98))
@@ -627,8 +637,10 @@ def fig_tree():
             # Only where the bank faces away from the tree: inside, they would be lost in leaves.
             if (at + out * r - fork).xy.length < (at - fork).xy.length + r * .1 and i < 4:
                 continue
-            stem = at + out * r * .78 + Vector((0, 0, rng.uniform(-.2, .12) * r))
-            fig_leaf('fig_leaf', stem, out + Vector((0, 0, rng.uniform(-.15, .25))), rng.uniform(.5, .64),
+            # From well inside: a lump's flat sides fall short of its reach, and a stalk begun
+            # near the edge of it touched nothing.
+            stem = at + out * r * .64 + Vector((0, 0, rng.uniform(-.2, .12) * r))
+            fig_leaf('fig_leaf', stem, out + Vector((0, 0, rng.uniform(-.15, .25))), rng.uniform(.58, .72),
                      'fig_leaf' if (i + k) % 3 else 'fig_leaf_pale')
     leaf_mass('fig_leaves', fork + Vector((-.1, .12, 1.06)), (.76, .72, .4), 'fig_leaf_pale', rng)
 
@@ -1090,7 +1102,8 @@ def split_olive():
             jitter_lump(ico_lump('split_leaves', clump, size, material, rng), rng, .08)
         # A low limb from the half's shoulder, its clump hung out under the crown, clear of the split.
         low = Vector((sign * .62, -.32, 1.82))
-        tube('split_limb', half[1], low, .08, .05, 5, 'olive_bark')
+        # On into the middle of its clump, which once stood clear of the end of it.
+        tube('split_limb', half[1], low + Vector((sign * .06, -.03, .14)), .08, .05, 5, 'olive_bark')
         jitter_lump(ico_lump('split_leaves', low + Vector((sign * .12, -.06, .24)), (.42, .38, .3),
                              'olive_crown_deep' if sign < 0 else 'olive_crown_silver', rng), rng, .07)
     # The split: the root closes over where the halves part.
@@ -1198,9 +1211,10 @@ def palm():
             for hand in (1, -1):
                 across = side * hand * math.cos(bend) + lift * math.sin(bend)
                 tip = b + across * length + along * length * .5
-                # Each leaflet springs from the outer part of its length of rib, so they stand
-                # apart as a feather's barbs and not as one serrated blade.
-                tris[material].append(facing_up(a.lerp(b, .3), b, tip))
+                # Each leaflet springs from its whole length of rib, a little into the one before.
+                # From the outer part alone the rib was broken between every pair, and a frond
+                # seen from below came apart into arrowheads. Their tips stand well apart.
+                tris[material].append(facing_up(a.lerp(b, -.08 if s > 1 else 0), b, tip))
 
     tris.update({'palm_leaf': [], 'palm_leaf_deep': [], 'palm_dead': []})
     # The young fronds stand up out of the crown; the grown ones arch out and down past it.
@@ -2988,7 +3002,7 @@ def loom():
         weight_at = Vector((x + rng.uniform(-.02, .02), bend.y, .26 + rng.uniform(-.02, .03)))
         if front:
             weight_at.y -= .03
-        for a, b in ((start, bend), (bend, weight_at + Vector((0, 0, .1)))):
+        for a, b in ((start, bend), (bend, weight_at + Vector((0, 0, .07)))):
             along = b - a
             strip = box('loom_warp', (a + b) / 2, (.045, .01, along.length), 'warp')
             strip.rotation_euler = (math.atan2(-along.y, along.z), 0, 0)
