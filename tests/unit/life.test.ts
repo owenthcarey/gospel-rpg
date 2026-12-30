@@ -63,12 +63,30 @@ describe('A familiar thread', () => {
           'data-action="travel" data-value="sewing-rest">Find the shore resting place</button>',
         );
         expect(s).toEqual(searchingBefore);
+        const clueLeft = {
+          water: 'thread by the water point too',
+          cloth: 'cloth in the bakehouse too',
+        };
+        const reason = {
+          water: 'Remember the thread at the water point first.',
+          cloth: 'Remember the stitching on the bakehouse cloth first.',
+        };
         for (const clue of order) {
           const before = at(s, 'sewing-rest');
           expect(transition(before, { type: 'campaign-action', id: 'life-identify' })).toBe(before);
           expect(action(s, 'life-take-pouch').campaign.carrying).toBeNull();
           s = step(s, 'life-clue-' + clue);
-          expect(contextView('sewing-rest', s)!.body).toContain('both');
+          const window = contextView('sewing-rest', s)!.body;
+          expect(window).toContain('both');
+          // Its window asks only for the clue still to be remembered.
+          const left = (['water', 'cloth'] as const).filter(
+            (c) => !s.life.thread.clues.includes(c),
+          );
+          for (const c of ['water', 'cloth'] as const) {
+            expect(window.includes(clueLeft[c])).toBe(left.includes(c));
+            expect(window.includes(reason[c])).toBe(left.includes(c));
+          }
+          expect(window.includes('Before taking')).toBe(left.length > 0);
         }
         s = step(s, 'life-identify');
         // Compared, it is no longer to be compared: it is to be brought, and once held, returned.

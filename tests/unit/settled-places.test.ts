@@ -228,7 +228,10 @@ describe('Ruth’s pouch’s place on the shore', () => {
     expect(contextView('sewing-rest', carrying)?.title).toBe('The pouch’s resting place');
     const waiting = structuredClone(carrying);
     waiting.campaign.carrying = null;
+    // Compared, it is known for hers and waits to be carried home.
     waiting.life.thread.stage = 'identified';
+    expect(name(waiting)).toBe('Ruth’s sewing pouch');
+    waiting.life.thread.stage = 'searching';
     expect(name(waiting)).toBe('A pouch by the shore');
   });
 });

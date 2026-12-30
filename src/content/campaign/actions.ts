@@ -357,6 +357,11 @@ export function actionRequirement(action: WorldAction, s: GameState): string {
   // The pouch's clues belong to a search that begins with Ruth.
   if (action.id === 'life-identify' && s.life.thread.stage === 'not-started')
     return 'First speak with Ruth about her missing sewing pouch.';
+  // Only the clue still to be found is asked for.
+  if (action.id === 'life-identify' && s.life.thread.clues.length === 1)
+    return s.life.thread.clues.includes('water')
+      ? 'Remember the stitching on the bakehouse cloth first.'
+      : 'Remember the thread at the water point first.';
   // Nor is the pouch known to lie on the shore while its clues are still to be found.
   if (action.id === 'life-return-pouch' && s.life.thread.stage === 'searching')
     return 'Look by the water point and in Hannah’s bakehouse, in either order.';

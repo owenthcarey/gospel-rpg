@@ -41,7 +41,17 @@ export function lifeText(id: string, s: GameState): string | undefined {
         return 'The pouch’s deep blue edging matches the water-point thread. The seam carries the same paired stitches as Ruth’s cloth. You have compared both details and can carry it back to her.';
       if (thread.stage === 'not-started')
         return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. Someone in the village may be missing it.';
-      return 'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. It may be the pouch Ruth misplaced. Before taking it, remember the thread by the water point and the cloth in the bakehouse, then compare both details here.';
+      return (
+        'A small cloth pouch rests above the damp sand. Its edging is blue, with an unusual seam. It may be the pouch Ruth misplaced. ' +
+        // Only what is still to be remembered is asked for.
+        (thread.clues.length === 2
+          ? 'You remember the thread by the water point and the stitching on her cloth. Compare both details here.'
+          : thread.clues.includes('water')
+            ? 'You remember the thread by the water point. Before taking the pouch, remember the cloth in the bakehouse too, then compare both details here.'
+            : thread.clues.includes('cloth')
+              ? 'You remember the stitching on her cloth in the bakehouse. Before taking the pouch, remember the thread by the water point too, then compare both details here.'
+              : 'Before taking it, remember the thread by the water point and the cloth in the bakehouse, then compare both details here.')
+      );
     case 'landing-bench':
       if (bench.stage === 'complete')
         return (

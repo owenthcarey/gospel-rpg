@@ -284,6 +284,9 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
     if (state.campaign.carrying === 'sewing-pouch')
       return { ...p, name: rest, role: 'Where it rested · Set it back to free your hands' };
     if (found) return { ...p, name: rest, role: 'Where it rested · Back with Ruth' };
+    // Once both clues match, it is known for hers and waits only to be carried home.
+    if (state.life.thread.stage === 'identified')
+      return { ...p, name: 'Ruth’s sewing pouch', role: 'Carry · Bring it back to Ruth' };
   }
   // Before Ruth has asked for help, neither the thread nor the pouch gives her story away.
   const unasked = state.life.thread.stage === 'not-started';

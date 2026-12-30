@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Ruth’s pouch asks only for what is left · 2026-12-30
+
+**Before:** The pouch’s window on the shore told the traveler to go and remember the thread and the cloth even when one or both were already remembered. Once compared, the pouch was still named “A pouch by the shore” and still marked to be compared.
+
+**After:** Its window says which clue is remembered and asks only for the other, or for the comparison once both are. Once compared it is named “Ruth’s sewing pouch” and marked to be carried back to her.
+
+**Seen:** In Chromium at 1280×720, with one clue remembered, with both, and once compared, the window’s words and heading fitted the state.
+
+**Test:** `life.test.ts` reads the window after each clue in both orders; `settled-places.test.ts` and `map-destinations.test.ts` read the name and the role.
+
 ## The journal knows the pouch is found · 2026-12-30
 
 **Before:** With Ruth’s pouch in the traveler’s hands, the journal’s page of evidence still said “Compare both details before claiming the pouch” and offered the way to the shore, where it no longer lay.

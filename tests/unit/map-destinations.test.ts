@@ -81,6 +81,8 @@ describe('Ruth’s pouch’s resting place', () => {
     expect(rest(returned)).toBe('Where it rested · Back with Ruth');
     const waiting = structuredClone(carrying);
     waiting.campaign.carrying = null;
+    expect(rest(waiting)).toBe('Carry · Bring it back to Ruth');
+    waiting.life.thread.stage = 'searching';
     expect(rest(waiting)).toBe('Compare · A familiar thread');
   });
 });
