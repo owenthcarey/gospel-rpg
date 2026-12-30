@@ -50,15 +50,17 @@ export function sideTabStop<T>(
  * How much height an open side panel gives up so that what rises above it stands clear of the
  * minimap's cluster (osrs.css, the classic frame under 1320px). The frame allows for a nearby
  * action of one line; the taller list of what is within reach overran it into the camera's
- * buttons. The panel keeps at least `least`, however much is asked of it.
+ * buttons. `frame` is the height the panel would have (osrs.css, --side-frame), and it keeps at
+ * least `least`, however much is asked of it.
  */
 export function sideGive(
   viewport: number,
   clusterBottom: number,
   raised: number,
+  frame = 346,
   least = 170,
 ): number {
-  const panel = Math.min(346, viewport - 320);
+  const panel = Math.min(frame, viewport - 320);
   // What has risen stands 54px plus the panel's height above the screen's foot (8px over the
   // panel), and keeps 8px under the cluster.
   const room = viewport - 54 - raised - clusterBottom - 8;

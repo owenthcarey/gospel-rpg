@@ -79,6 +79,8 @@ describe('the height an open side panel gives up for what rises above it', () =>
     // One thing within reach, under its heading: 94px, 29 more than there is room for.
     expect(sideGive(680, 207, 94)).toBe(29);
     expect(sideGive(680, 207, 144)).toBe(79);
+    // In large text the panel would be 392 tall, but this window holds it to 360.
+    expect(sideGive(680, 207, 94, 392)).toBe(43);
   });
   it('keeps the panel a least height however much is asked', () => {
     expect(sideGive(680, 207, 400)).toBe(346 - 170);

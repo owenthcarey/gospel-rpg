@@ -780,8 +780,8 @@ test('a small laptop’s Emotes panel shows every gesture', async ({ page, isMob
     [1280, 631, 4],
     [1280, 665, 4],
     [1280, 666, 3],
-    [1366, 585, 4],
-    [1366, 586, 3],
+    [1366, 599, 4],
+    [1366, 600, 3],
   ] as const) {
     await page.setViewportSize({ width, height });
     await expect

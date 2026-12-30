@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The docked satchel shows what to do next · 2026-12-29
+
+**Before:** With something in the traveler’s hands, the satchel’s tab scrolled for 4 pixels at 1440×789, all of it margin under the last button. At 1280×631 it scrolled for 39, and with the barley loaves examined for 17, which cut “Find the net” in two. The rule that slims the empty tray above had been overridden by a later one. Large text scrolled everywhere. In a window over 1320 pixels wide and under 600 tall, any open side tab stood 13 pixels over the camera’s buttons, and they vanished.
+
+**After:** The empty tray is slim again, and gives up its place where the frame is short. The spaces, the item and its examining stand a little closer there too. In large text the side tabs’ shared frame is 392 pixels tall instead of 346 where the window has the room, and it always stops short of the camera’s buttons.
+
+**Seen:** In desktop Chromium the bread, the filled jug and the reed screen had nothing to scroll at 1280×631, 1366×641 or 1440×789, and Ruth’s sewing pouch nothing at the last two. At 1280×631 the pouch’s tab still scrolls by 23 pixels, since it gives height to a taller prompt above it. In large text the bread and the jug were whole at the two larger sizes; all four scroll at 1280×631. Emotes, Music and Rest filled the taller frame at 1280×720, under the prompt and the camera’s buttons.
+
+**Test:** `satchel-menu.spec.ts` opens the satchel with the bread, the jug and the screen at two sizes. It checks large text at 1440×789 too. On the old code the bread’s tab scrolled at 1280×631. A second test opens Emotes at 1366×580, where the old code hid the camera’s buttons.
+
 ## A small laptop shows every emote · 2026-12-29
 
 **Before:** At 1280×631 the Emotes panel was 33 pixels shorter than its five rows. “Yes” and “No” lay a scroll away, with only their heads in sight.

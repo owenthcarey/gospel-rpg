@@ -3696,13 +3696,19 @@
 
 /* The side tabs share one frame, as the classic tabs do: as wide as the tab bar above which
    they stand and of one height, so changing tab changes the contents and not the frame. Emotes,
-   Music and Rest stood 347, 236 and 139px tall at 236px wide, and the satchel at 340 by 342. */
+   Music and Rest stood 347, 236 and 139px tall at 236px wide, and the satchel at 340 by 342.
+   The room kept above it is the minimap's and its camera buttons', which stepped away whole when
+   the frame stood over their foot. */
 @media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  /* --side-frame: read by Interface.syncUnderSide as well. */
+  :root[data-text-size='large'] {
+    --side-frame: 392px;
+  }
   :root #ui .emote-panel,
   :root #ui #overlay:has(.satchel-surface) > .panel {
     box-sizing: border-box;
     width: 330px;
-    height: min(346px, calc(100dvh - 240px));
+    height: min(var(--side-frame, 346px), calc(100dvh - 254px));
     max-height: none;
   }
   :root #ui .music-panel:not([hidden]) {
@@ -3729,17 +3735,19 @@
      (Interface.syncUnderSide). */
   :root #ui .emote-panel,
   :root #ui #overlay:has(.satchel-surface) > .panel {
-    height: calc(min(346px, calc(100dvh - 320px)) - var(--side-give, 0px));
+    height: calc(min(var(--side-frame, 346px), calc(100dvh - 320px)) - var(--side-give, 0px));
   }
   :root #ui:has(.emote-panel:not([hidden]), #overlay .satchel-surface) .bottom-center {
-    bottom: calc(54px + min(346px, calc(100dvh - 320px)) - var(--side-give, 0px));
+    bottom: calc(
+      54px + min(var(--side-frame, 346px), calc(100dvh - 320px)) - var(--side-give, 0px)
+    );
   }
 }
 
 /* The frame is shorter than five rows of gestures on a small laptop: "Yes" and "No" lay a scroll
    away. They stand four to a row there, and five in the lowest windows, as on a phone held wide. */
 @media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 665px) and (pointer: fine),
-  (min-width: 1321px) and (min-height: 560px) and (max-height: 585px) and (pointer: fine) {
+  (min-width: 1321px) and (min-height: 560px) and (max-height: 599px) and (pointer: fine) {
   :root #ui #emote-panel .emote-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -3822,6 +3830,40 @@
   :root #ui .satchel-surface .satchel-return p {
     color: #ff981f;
     text-shadow: 1px 1px 0 #000;
+  }
+  /* The strip an empty well steps back to: at the well's own padding the tab scrolled for the
+     last button's margin. */
+  :root #ui .satchel-carried-only .satchel-slots {
+    flex: none;
+    padding: 3px 6px;
+  }
+}
+/* Larger words need the strip's room in any window. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root[data-text-size='large'] #ui .satchel-carried-only .satchel-slots {
+    display: none;
+  }
+  :root[data-text-size='large'] #ui .satchel-carried-only .satchel-capacity {
+    margin-bottom: 4px;
+  }
+}
+/* The shorter frame of a small laptop: "0 / 4 spaces used" says enough without the empty strip,
+   and an item stands closer to its examining, so what to do next is in sight below. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 665px) and (pointer: fine),
+  (min-width: 1321px) and (min-height: 560px) and (max-height: 599px) and (pointer: fine) {
+  :root #ui .satchel-carried-only .satchel-slots {
+    display: none;
+  }
+  :root #ui .satchel-surface .satchel-slots {
+    padding-block: 4px;
+    margin-bottom: 8px;
+  }
+  :root #ui .satchel-surface :is(.satchel-slot-button, .satchel-empty-mark) {
+    height: 66px;
+    padding-block: 0;
+  }
+  :root #ui .satchel-surface .satchel-inspection {
+    padding-block: 8px;
   }
 }
 

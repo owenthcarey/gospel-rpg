@@ -2702,7 +2702,12 @@ export class Interface {
     const raised = this.hud.querySelector<HTMLElement>('.bottom-center')?.offsetHeight ?? 0;
     const give =
       cluster.length && raised > 0
-        ? sideGive(innerHeight, Math.max(...cluster.map((rect) => rect.bottom)), raised)
+        ? sideGive(
+            innerHeight,
+            Math.max(...cluster.map((rect) => rect.bottom)),
+            raised,
+            parseFloat(getComputedStyle(this.root).getPropertyValue('--side-frame')) || undefined,
+          )
         : 0;
     const active = document.activeElement,
       row = open && active instanceof HTMLElement && open.contains(active) ? active : undefined,

@@ -445,3 +445,71 @@ test('the world’s names keep out from under the open satchel', async ({ page, 
     });
   await expect.poll(names).toEqual({ some: true, under: [] });
 });
+
+/** The tab scrolled for its last button's margin at 1440 × 789, and cut the button in two at
+    1280 × 631. */
+test('the docked satchel shows what to do next with what is carried', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone opens a window for its satchel');
+  for (const save of ['v3-carrying-bread', 'v5-carrying-water', 'v8-supply-on-the-road']) {
+    const state = importSave(await readFile(`tests/fixtures/saves/${save}.json`, 'utf8')).state;
+    await ready(page, state);
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="inventory"]').click();
+    const item = page.locator('.satchel-slot-button');
+    if (await item.count()) await item.first().click();
+    const body = page.locator('#overlay .panel-body');
+    for (const [width, height] of [
+      [1440, 789],
+      [1280, 631],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () => body.evaluate((node) => node.scrollHeight - node.clientHeight),
+          `${save} at ${width} × ${height}`,
+        )
+        .toBeLessThanOrEqual(1);
+    }
+    // Larger words have a taller frame, wherever the window has the room.
+    await page.setViewportSize({ width: 1440, height: 789 });
+    await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+    await expect
+      .poll(
+        () => body.evaluate((node) => node.scrollHeight - node.clientHeight),
+        `${save} in large text`,
+      )
+      .toBeLessThanOrEqual(1);
+  }
+});
+
+/** Between 560 and 599 pixels tall a wide window's side tab stood 13 pixels over the camera's
+    buttons, and the minimap's whole cluster stepped away from it. */
+test('a side tab leaves the minimap and its buttons standing in a wide, low window', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The desktop frame');
+  await page.setViewportSize({ width: 1366, height: 580 });
+  await ready(page);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect(page.locator('#emote-panel')).toBeVisible();
+  for (const size of ['normal', 'large']) {
+    await page.evaluate((text) => (document.documentElement.dataset.textSize = text), size);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const panel = document.querySelector('#emote-panel')!.getBoundingClientRect();
+          const camera = document.querySelector<HTMLElement>('.camera-controls')!;
+          return {
+            shown: getComputedStyle(camera).visibility,
+            clear: panel.top >= camera.getBoundingClientRect().bottom,
+          };
+        }),
+      )
+      .toEqual({ shown: 'visible', clear: true });
+  }
+});
