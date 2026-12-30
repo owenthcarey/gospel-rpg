@@ -6,7 +6,7 @@ export const STORM_TIMING = {
   /** The squall builds as the crossing moves on into it. */
   squall: 3,
   /** Jesus rises from the stern cushion before he rebukes the wind. */
-  rise: 1.2,
+  rise: 2,
   /** At his word the wind ceases and the sea settles. */
   calm: 3,
 } as const;

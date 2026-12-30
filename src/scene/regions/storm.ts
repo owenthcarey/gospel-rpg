@@ -42,6 +42,8 @@ const RISE = STORM_TIMING.rise;
 /** Then the clip that stretches out his arm, which is out by its middle and held. */
 const REBUKE = 2;
 const LOWERS = 1.4;
+/** How far toward the stern the platform he sleeps on lies, clear of the thwart before it. */
+const ABED = 0.14;
 /**
  * Mark 4:36: the shore they put out from. Its water's edge lies just behind the boats as evening
  * comes and well behind them once the others join; from the storm on it is a strip far off, past
@@ -134,14 +136,15 @@ export class StormRegion implements RegionView {
     );
     this.boat = this.library.instantiate('boat', 'gospel-storm-boat');
     this.boat.root.scaling.set(1.45, 1, 1.7);
-    boatSupport(this.boat.root, 'stern-platform', 0.65, 1.35, 0.53, 0.6);
+    // It leaves a well before the middle thwart for the feet of whoever sits there facing it.
+    boatSupport(this.boat.root, 'stern-platform', 0.65, 1.22, 0.53, 0.8);
     boatSupport(this.boat.root, 'storm-forward-seat', 1.15, 0.25, THWART, -1.05);
     boatSupport(this.boat.root, 'storm-middle-seat', 1.15, 0.25, THWART, -0.2);
     this.flood.parent = this.boat.root;
     this.flood.position.y = 0.39;
     const cushion = this.library.instantiate('boat_cushion', 'stern-cushion').root;
     cushion.parent = this.boat.root;
-    cushion.position.set(0, 0.57, 1.05);
+    cushion.position.set(0, 0.57, 1.05 + ABED);
     cushion.scaling.y = 0.4;
     for (const [i, asset] of (['jesus', 'simon', 'john', 'james'] as const).entries()) {
       const actor = new Actor(this.library.instantiate(asset, 'storm-' + asset));
@@ -231,6 +234,10 @@ export class StormRegion implements RegionView {
     // standing at once where he lay.
     const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
     const up = rising * rising * (3 - 2 * rising);
+    // Having sat up, he stands where he sat: his feet are drawn in under him, by the same curve
+    // the clip brings his hips forward over them.
+    const gather = Math.min(Math.max((up - 0.42) / 0.58 / 0.72, 0), 1);
+    const drawn = gather * gather * (3 - 2 * gather);
     // His arm comes down as the calm begins, by the way it went out.
     const lowering = id === 'calm' && !this.reduced ? Math.max(0, 1 - this.time / LOWERS) : 0;
     this.actors.forEach((a, i) => {
@@ -252,7 +259,7 @@ export class StormRegion implements RegionView {
         // Simon and James share the thwart in the bow.
         i === 1 ? 0.26 : i === 3 ? -0.26 : 0,
         i === 0 ? (sleeping ? 0.7 : 0.7 - 0.13 * up) : clip === 'Sit' ? ON_THWART : THWART,
-        i === 0 ? (sleeping ? 0.05 : 0.05 + 0.65 * up) : i === 2 ? -0.2 : -1.05,
+        i === 0 ? ABED + (sleeping ? 0.05 : 0.05 + 0.6 * drawn) : i === 2 ? -0.2 : -1.05,
       );
       // From the waking on, the scene text has the disciples turn to the stern and Jesus,
       // once risen, face them: everyone looks inward along the boat rather than out to sea.

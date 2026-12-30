@@ -26,6 +26,45 @@ BENCH_ACTORS = ("traveler", "villager", "amos")
 # Those who sit on a boat's thwart in the Gospel accounts, as high over its floor as a bench.
 BOATMEN = ("jesus", "simon", "james", "john")
 FISHERMEN = ("simon", "james", "john")
+# The two who are seen to get up from where they lie: Mark 4:39 and Mark 2:12.
+RISERS = ("jesus", "healed_man")
+
+def ease(t):
+    t = min(max(t, 0), 1)
+    return t*t*(3-2*t)
+
+def rise(p, share):
+    """Up from lying on the back: he sits up, then comes forward and up over his planted feet."""
+    sits, stands = ease(share/.42), min(max((share-.42)/.58, 0), 1)
+    turn = -math.pi/2 * (1-sits)
+    # Where the hips are: how far behind the feet, and how high.
+    behind = .85 * (1-ease(stands/.72))
+    height = .12 + .02*sits + .71*ease((stands-.22)/.78)
+    p["root"].rotation_euler.x = turn
+    p["root"].location.y = height - .85*math.cos(turn)
+    p["root"].location.z = .85*math.sin(-turn) - behind
+    # The thigh and the shin reach from there to the ankles, with the knees up between.
+    thigh, shin = .42, .35
+    ahead, drop = behind - .08*(1-ease(stands)), height - .08
+    reach = min(math.hypot(ahead, drop), thigh+shin-.0005)
+    line = math.atan2(ahead, drop)
+    hip = math.acos((thigh**2 + reach**2 - shin**2) / (2*thigh*reach))
+    knee = math.acos((shin**2 + reach**2 - thigh**2) / (2*shin*reach))
+    # Lying, the legs are straight on from the body.
+    bent = ease(share/.12)
+    gathered = 1 - reach/(thigh+shin)
+    lean = .30*math.sin(math.pi*sits)*(1-ease(stands/.2)) + .62*math.sin(math.pi*ease(stands))
+    for side in ("left", "right"):
+        p["thigh_" + side].rotation_euler.x = (-(line+hip) - turn)*bent
+        p["leg_" + side].rotation_euler.x = (hip+knee)*bent
+        # He pushes himself up from beside his hips, and reaches forward as he stands.
+        p["arm_" + side].rotation_euler.x = .55*math.sin(math.pi*min(share/.55, 1)) \
+            - .75*math.sin(math.pi*ease(stands))
+        p["forearm_" + side].rotation_euler.x = -.25*math.sin(math.pi*share)
+    p["body"].rotation_euler.x = lean
+    p["head"].rotation_euler.x = -.35*lean
+    p["robe"].rotation_euler.x = (-min(line + hip*.55, 1.75) - turn)*bent - lean
+    p["robe"].scale.y = 1 - .75*gathered
 
 def export_character(name, parts, scene, output, grid_index, export_file=True, source_report=None):
     # A robe that folds over the lap and hangs from the knees, for whoever is seen seated.
@@ -355,6 +394,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
             amount = 1 if clip == "Recline" else 1 - min(phase*1.5, 1)
             p["root"].rotation_euler.x = -math.pi/2 * amount
             p["root"].location.y = .12*amount
+            if clip == "Rise" and name in RISERS:
+                rise(p, 1-amount)
         if clip == "Use":
             p["body"].rotation_euler.x = .12
             p["forearm_right"].rotation_euler.x += wave*.2
@@ -502,7 +543,8 @@ def export_character(name, parts, scene, output, grid_index, export_file=True, s
         rig.animation_data.action = None
         for track in rig.animation_data.nla_tracks:
             track.mute = True
-        steps = duration if name in ("traveler", "villager") and clip == "SitDown" else 8
+        steps = duration if name in ("traveler", "villager") and clip == "SitDown" \
+            else 30 if clip == "Rise" and name in RISERS else 8
         action = None
         for step in range(steps+1):
             frame = 1 + duration*step/steps

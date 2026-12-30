@@ -12,6 +12,7 @@ import { Actor } from '../../src/scene/actors/actor';
 import { TravelerBoat } from '../../src/scene/actors/boat';
 import { stormStart } from '../helpers/lake';
 import { STORM_SCENES } from '../../src/game/lake/types';
+import { STORM_TIMING } from '../../src/content/lake/storm-timing';
 import { transition } from '../../src/game/quest';
 import { compositionArea } from '../../src/game/presence';
 import { Matrix } from '@babylonjs/core/Maths/math.vector';
@@ -271,6 +272,12 @@ describe('actual imported lake geometry', () => {
       }
       // Bending over him, John is on the boards and not through them.
       if (id === 'waking') expect(john!.min[1]!).toBeGreaterThan(thwart.max[1]!);
+      // Seated and turned to the stern, his feet are before the platform, not through it.
+      else {
+        const legs = ['leg_left', 'leg_right'].flatMap((leg) => vertices(actor('john'), leg));
+        const platform = bounds(points(region.scene.getMeshByName('stern-platform')!));
+        expect(Math.max(...legs.map((p) => p.z)), id).toBeLessThan(platform.min[2]!);
+      }
       state = transition(state, { type: 'storm-next', checkpoint: next });
       region.update(state);
     }
@@ -374,7 +381,7 @@ describe('actual imported lake geometry', () => {
     const head = () => bounds(vertices(jesus, 'head'));
     const cushion = bounds(points(stage.getTransformNodeByName('stern-cushion')!));
     // Still at the cushion as the command begins.
-    expect(jesus.position.z).toBeLessThan(0.1);
+    expect(jesus.position.z).toBeLessThan(0.2);
     expect(head().min[1]! - cushion.max[1]!).toBeLessThan(0.3);
     let last = jesus.position.clone();
     let lastHead = head().max[1]!;
@@ -389,7 +396,7 @@ describe('actual imported lake geometry', () => {
       lastHead = top;
     }
     // Then standing at the stern, well clear of the cushion, to speak.
-    expect(jesus.position.z).toBeCloseTo(0.7, 5);
+    expect(jesus.position.z).toBeCloseTo(0.79, 5);
     expect(head().min[1]! - cushion.max[1]!).toBeGreaterThan(0.8);
     region.dispose();
   });
@@ -411,16 +418,17 @@ describe('actual imported lake geometry', () => {
       timed.compose();
       return timed.rough;
     };
-    // Still the full storm while he rises from the cushion (1.2 s).
-    for (const time of [0, 0.4, 0.8, 1.2]) expect(rough(time), `${time}`).toBe(1);
+    // Still the full storm while he rises from the cushion.
+    const { rise, calm } = STORM_TIMING;
+    for (const share of [0, 0.3, 0.7, 1]) expect(rough(share * rise), `${share}`).toBe(1);
     let last = 1;
-    for (let time = 1.25; time <= 4.5; time += 0.05) {
+    for (let time = rise + 0.05; time <= rise + calm + 0.3; time += 0.05) {
       const now = rough(time);
       expect(now, `${time.toFixed(2)}`).toBeLessThanOrEqual(last);
       expect(last - now, `${time.toFixed(2)}`).toBeLessThan(0.03);
       last = now;
     }
-    expect(rough(4.3)).toBe(0);
+    expect(rough(rise + calm + 0.1)).toBe(0);
     region.dispose();
   });
   it('builds the squall over seconds when the crossing moves on into it, and restores it whole', async () => {

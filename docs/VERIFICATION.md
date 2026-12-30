@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Whoever lay down gets up · 2026-12-30
+
+**Before:** Jesus rising to rebuke the wind, and the man rising from his mat, tipped upright on their heels like planks. Jesus was on his feet within about half a second. John, seated facing him, had his shins through the platform he slept on.
+
+**After:** Each sits up with his hips where they lay, draws himself forward over his feet and stands. Jesus takes two seconds over it, and the wind’s ceasing, seen and heard, waits for him as before. The platform and cushion lie a little nearer the stern, which leaves room for John’s feet.
+
+**Seen:** Both movements in ten steps from the side in Blender, and both scenes every quarter of a second at a desktop size in Chromium on the development server.
+
+**Test:** `getting-up.test.ts` follows hips, head and feet through the clip in both models, and `lake-staging.test.ts` keeps John’s legs in front of the platform. Both models fail it on the earlier clip.
+
 ## James and John look on, and stand clear of the thwarts · 2026-12-30
 
 **Before:** Luke 5:9–10 has James and John amazed with Simon. As he fell at Jesus’ knees John stood with his back to them. Whoever stood in a boat’s stern, James in three scenes and Jesus at the calling, stood through the thwart there.
