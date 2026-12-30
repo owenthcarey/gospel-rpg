@@ -416,7 +416,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** The three kneel on the wet sand between the two boats with their hands in the nets, Simon at his own and James and John at one they share, and go aboard from there. In the boats everyone sits on the thwart with their feet on the boards and the robe hanging from the knees, and a rower’s lap stays level as his back leans to the stroke.
 
-**Seen:** The washing and the boarding, four later scenes of Luke 5 and six of the storm at a desktop size, and the traveler rowing on the open lake, in Chromium on the development server. The models were also looked at from four sides in Blender.
+**Seen:** The washing and the boarding, four later scenes of Luke 5 and six of the storm at a desktop size, and the traveler rowing on the open lake; and the opening at 390×844, 844×390 and 1366×641, where the crowd, the nets and both boats are in view; in Chromium on the development server. The models were also looked at from four sides in Blender.
 
 **Test:** `presence.test.ts` checks that each fisherman washes with both hands at a net, and, in every scene of Luke 5, that those seated have their feet on the boards and their hems hanging. It fails on the earlier staging and models.
 

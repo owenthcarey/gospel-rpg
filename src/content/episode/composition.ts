@@ -22,8 +22,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     boat: [-10.4, 0],
     // The gap between them is where the nets are washed.
     partner: [-10.4, 7],
-    // Between the teacher with the crowd about him on the shore and the two empty boats.
-    target: [-10.6, 0.5, 0],
+    // Midway from the crowd about the teacher to the far one of the two empty boats.
+    target: [-10.9, 0.5, 1.2],
     extent: 6,
     alpha: -1.1,
     beta: 0.85,
