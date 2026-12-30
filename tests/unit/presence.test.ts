@@ -334,7 +334,7 @@ describe('scene-owned presence', () => {
         expect(lake.scene.meshes.length).toBe(meshCount);
         expect(Array.from(cords.getIndices()!)).toEqual(originalIndices);
         const data = cords.getVerticesData('position')!;
-        expect(data.length).toBe(18);
+        expect(data.length).toBe(42);
         const cordWorld = cords.computeWorldMatrix(true),
           boatWorld = boat.computeWorldMatrix(true),
           hand = grips(),
@@ -364,6 +364,35 @@ describe('scene-owned presence', () => {
           const out = Vector3.TransformCoordinates(point(2), Matrix.Invert(boatWorld));
           expect(out.x, id).toBeGreaterThan(net.position.x);
           expect(Math.sign(out.z - net.position.z), id).toBe(side ? 1 : -1);
+        }
+        // Luke 5:7: alongside, James and John haul too, turned to the net with a line in both
+        // hands; they pulled at the air, one to the bow and one to the stern. Until they come,
+        // their lines lie out of sight at the net.
+        for (const [i, who] of (['john', 'james'] as const).entries()) {
+          const partner = actors.get(who)!;
+          const point = (n: number) =>
+            Vector3.TransformCoordinates(Vector3.FromArray(data, (6 + i * 4 + n) * 3), cordWorld);
+          const tied = Vector3.TransformCoordinates(
+            point(3),
+            Matrix.Invert(net.computeWorldMatrix(true)),
+          );
+          expect(Math.abs(tied.y), `${id}: ${who}`).toBeLessThan(0.06);
+          if (partner.playback.clip !== 'Haul') {
+            expect(Vector3.Distance(point(0), point(3)), `${id}: ${who}`).toBe(0);
+            continue;
+          }
+          for (const [n, side] of (['left', 'right'] as const).entries()) {
+            const tip = Vector3.TransformCoordinates(
+              new Vector3(0, 0.2, 0),
+              partner.model.socket('forearm_' + side).computeWorldMatrix(true),
+            );
+            expect(Vector3.Distance(point(n), tip), `${id}: ${who}`).toBeLessThan(0.00001);
+          }
+          const world = partner.root.computeWorldMatrix(true);
+          const facing = Vector3.TransformNormal(new Vector3(0, 0, -1), world).normalize();
+          const toNet = net.getAbsolutePosition().subtract(partner.root.getAbsolutePosition());
+          toNet.y = 0;
+          expect(Vector3.Dot(facing, toNet.normalize()), `${id}: ${who}`).toBeGreaterThan(0.7);
         }
       };
       const held = () => ({

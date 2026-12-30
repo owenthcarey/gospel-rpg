@@ -12,7 +12,7 @@ import { WaterPresentation } from '../presentation/water';
 import { Scene } from '@babylonjs/core/scene';
 import type { Engine } from '@babylonjs/core/Engines/engine';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
 import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
@@ -318,10 +318,8 @@ export class LakeRegion implements RegionView {
     this.netCords = CreateLineSystem(
       'net-working-cords',
       {
-        lines: [
-          [new Vector3(), new Vector3(), new Vector3()],
-          [new Vector3(), new Vector3(), new Vector3()],
-        ],
+        // Simon's two, and one for each of the partners.
+        lines: [3, 3, 4, 4].map((points) => Array.from({ length: points }, () => new Vector3())),
         updatable: true,
       },
       this.scene,
@@ -572,20 +570,44 @@ export class LakeRegion implements RegionView {
       CreateLineSystem(
         'net-working-cords',
         {
-          lines: (['left', 'right'] as const).map((side, i) => [
-            handGrip(this.actors.get('simon')!, side, this.boats[0]!.root),
-            new Vector3(0.86, 0.66, i ? 0.65 : -0.25),
-            new Vector3(
-              x + reach / 2,
-              y + reach * 0.5 * Math.sin(net.root.rotation.z) + 0.03,
-              z + (i ? over : -over),
+          lines: [
+            ...(['left', 'right'] as const).map((side, i) => [
+              handGrip(this.actors.get('simon')!, side, this.boats[0]!.root),
+              new Vector3(0.86, 0.66, i ? 0.65 : -0.25),
+              new Vector3(
+                x + reach / 2,
+                y + reach * 0.5 * Math.sin(net.root.rotation.z) + 0.03,
+                z + (i ? over : -over),
+              ),
+            ]),
+            ...(['john', 'james'] as const).map((id, i) =>
+              this.partnerLine(id, new Vector3(x + over, y + 0.03, z + (i ? reach : -reach) / 2)),
             ),
-          ]),
+          ],
           instance: this.netCords,
         },
         this.scene,
       );
     }
+  }
+  /**
+   * Luke 5:7: the partners came to help them. Alongside, each hauls on a line of his own, through
+   * both hands and over his gunwale to the near side of the net; until then it lies at the net.
+   */
+  private partnerLine(id: 'john' | 'james', tied: Vector3): Vector3[] {
+    const actor = this.actors.get(id)!;
+    if (actor.playback.clip !== 'Haul' || !actor.root.parent) return [tied, tied, tied, tied];
+    const [own, space] = [this.boats[1]!.root, this.boats[0]!.root];
+    const rail = Vector3.TransformCoordinates(
+      new Vector3(-0.86, 0.66, actor.root.position.z),
+      own.computeWorldMatrix(true),
+    );
+    return [
+      handGrip(actor, 'left', space),
+      handGrip(actor, 'right', space),
+      Vector3.TransformCoordinates(rail, Matrix.Invert(space.computeWorldMatrix(true))),
+      tied,
+    ];
   }
   private stageOars(): void {
     this.oars.forEach((oar, i) => {
@@ -709,6 +731,12 @@ export class LakeRegion implements RegionView {
           // Beside the net and clear of the teacher's knees on the thwart before him.
           actor.root.position.z = -0.05;
           actor.root.rotation.y = -Math.PI / 2;
+        }
+        // The partners stand side by side at the gunwale the net lies under, and turn to it.
+        if (boatIndex === 1 && actor.playback.clip === 'Haul') {
+          actor.root.position.x = -0.12;
+          actor.root.position.z = front ? 0.5 : -0.35;
+          actor.root.rotation.y = Math.PI / 2;
         }
         // Answering, he stands a step to port and turned to the teacher, not squarely in
         // front of him from the shore's side.

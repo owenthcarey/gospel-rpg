@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## James and John haul on the net they came to help with · 2026-12-30
+
+**Before:** Luke 5:7 has the partners come and help. Alongside Simon’s boat, James and John pulled at the air, one facing the bow and the other the stern, while Simon alone had lines to the net.
+
+**After:** They stand side by side at the gunwale the net lies under, turned to it, each with a line through both hands, over the rail and down to the net’s near edge.
+
+**Seen:** The scene at rest at a desktop size, before and after, in Chromium on the development server.
+
+**Test:** `presence.test.ts` follows each partner’s line from the hands as drawn to the net through every scene with a working net, and checks which way he faces. It fails on the earlier staging, which had no such lines.
+
 ## An arm stretched out over the water · 2026-12-30
 
 **Before:** At “Peace! Be still!” the scene’s description has Jesus standing near the stern with one arm extended. He stood with a teacher’s small gesture that hardly showed from the camera, as if speaking in a room.
