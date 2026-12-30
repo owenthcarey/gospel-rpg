@@ -64,6 +64,7 @@ export class Actor {
   /** Seconds a change of clip takes, for one opted in to blending: a step, or a whole movement. */
   transition = BLEND;
   private strideRate = 1;
+  private lean = 0;
   private lookTarget: Vector3 | null = null;
   private lookYaw = 0;
   private head?: TransformNode | null;
@@ -179,7 +180,7 @@ export class Actor {
     this.current.goToFrame(this.sampledFrame);
     this.blendPose(dt, still);
     this.applyLook(dt, still);
-    this.applyRunLean(name, still);
+    this.applyRunLean(name, dt, still);
     this.locomotionClearance?.apply(this.currentName ?? 'Idle', still, this.performing);
     this.ordinarySample = !still && !this.conversationPose && ['Idle', 'Walk'].includes(name);
   }
@@ -216,10 +217,17 @@ export class Actor {
    * Running leans the upper body into the stride. Walking pace and slower never lean; the
    * clip rewrites the body each sample, so the lean never accumulates.
    */
-  private applyRunLean(name: ActorClip, still: boolean): void {
-    if (still || (name !== 'Walk' && name !== 'Carry')) return;
-    const lean = Math.max(0, Math.min(1, (this.strideRate - 1.15) / 0.45)) * RUN_LEAN;
-    if (lean < 0.001) return;
+  private applyRunLean(name: ActorClip, dt: number, still: boolean): void {
+    if (still || (name !== 'Walk' && name !== 'Carry')) {
+      // Coming to rest from a run, the blend of the whole pose brings the body upright.
+      this.lean = 0;
+      return;
+    }
+    const full = Math.max(0, Math.min(1, (this.strideRate - 1.15) / 0.45)) * RUN_LEAN;
+    // Leaning in and easing up over the time a clip takes to change, not all in one frame.
+    const most = (RUN_LEAN * dt) / BLEND;
+    this.lean += Math.max(-most, Math.min(most, full - this.lean));
+    if (this.lean < 0.001) return;
     if (this.body === undefined) {
       try {
         this.body = this.model.socket('body');
@@ -227,7 +235,7 @@ export class Actor {
         this.body = null;
       }
     }
-    this.body?.rotate(Vector3.Right(), lean, Space.LOCAL);
+    this.body?.rotate(Vector3.Right(), this.lean, Space.LOCAL);
   }
   /** Simulation-time transition; exact presentation poses bypass this opt-in exploration blend. */
   private blendPose(dt: number, still: boolean): void {
@@ -464,6 +472,7 @@ export class Actor {
           pose: this.snapshotPose(),
           blendTime: this.blendTime,
           strideRate: this.strideRate,
+          lean: this.lean,
           lookTarget: this.lookTarget?.clone() ?? null,
           lookYaw: this.lookYaw,
           locals: [...targets].map((target) => ({
@@ -568,6 +577,7 @@ export class Actor {
         actor.sampledFrame = source.pose.frame;
         actor.blendTime = source.blendTime;
         actor.strideRate = source.strideRate;
+        actor.lean = source.lean;
         actor.lookTarget = source.lookTarget;
         actor.lookYaw = source.lookYaw;
         actor.previousPose = source.previous;

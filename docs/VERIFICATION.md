@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Leaning into a run · 2026-12-30
+
+**Before:** Setting off at a run, the traveler was tipped forward into the lean in one frame, before the legs had moved, and the head went some fifteen centimeters with it.
+
+**After:** The lean comes in as the legs take up the run.
+
+**Seen:** Measured in eight places on the development server in Chromium, a minute in each: apart from the traveler’s own turns, nobody’s limbs moved more than ten centimeters between two frames.
+
+**Test:** `run-lean.test.ts` follows the head from standing to a run and back. It fails on the earlier code.
+
 ## Hands that jumped at Nain and in the storm · 2026-12-30
 
 **Before:** At Nain a hand was found some thirty-six centimeters away from one frame to the next as Jesus opened his hand to the widow, as he gave her son back, and as the people glorified God and grew still again. The bearers’ hands jumped thirty as they set the bier down. In the storm the crews of the other boats had their hands on the oars in one frame and in their laps in the next. There and on the lake the swell, the strokes, and the drifting view began again from nothing at every scene.
