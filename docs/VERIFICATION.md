@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Standing stones and seats rise out of the ground · 2026-12-30
+
+**Before:** The split rock and the stone seats each stood on a turfed mound with a flat rim. Where the land fell away, the mound lay on it like a lid, with a black slit under its edge.
+
+**After:** The rim is under the ground, and the turf comes up only round the stones’ feet. The stones have not moved, and nothing a traveler or a boat goes round has changed.
+
+**Seen:** The stones and a seat at the reed landing, and the stones on the lake’s islet, at 1280×720 in Chromium on the development server. The reed landing was seen before its stones’ rim was sunk a little further.
+
+**Test:** `stone-seat.test.ts` asks that both mounds’ rims lie below the ground. The old models fail it.
+
 ## The market stands on nobody’s doorstep · 2026-12-30
 
 **Before:** Capernaum’s market stall was set up hard against the door of the house behind it. A corner post stood on the doorstep and went up through the awning, and there was no way in. At Nain, a jar was sunk into the side of the house it stands beside.

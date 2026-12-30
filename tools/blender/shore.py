@@ -194,6 +194,15 @@ def cove_headland():
              'head_scrub_pale', 3, .2)
 
 
+def rooted(base, height, rim):
+    """Set a mound's widest ring `rim` below its middle and keep its top, so that it rises out of
+    the ground and has no edge of its own. Lying on the ground like a lid, a mound showed a black
+    slit under that edge wherever the land fell away."""
+    for v in base.data.vertices:
+        v.co.z = -rim + max(v.co.z, 0) * (height + rim) / height if v.co.z > -.001 else -rim - .02
+    base.data.update()
+
+
 def split_rock():
     """The two pale faces of the split rock on the low island, with the gap between them that
     the lake's clue turns on. They were two bare twenty-face spheres in linen and sandstone,
@@ -231,7 +240,7 @@ def split_rock():
     for v in base.data.vertices:
         if v.co.z > -.1:
             v.co.z *= rng.uniform(.6, 1.15)
-    base.data.update()
+    rooted(base, .18, .45)
     for o in shards:
         for key in ('split_lime_light', 'split_lime_worn', 'split_lichen'):
             o.data.materials.append(kit_common.M[key])
@@ -332,7 +341,7 @@ def stone_seat():
     for v in base.data.vertices:
         if v.co.z > -.03:
             v.co.z *= rng.uniform(.5, 1.2)
-    base.data.update()
+    rooted(base, .07, .16)
 
 
 def build():

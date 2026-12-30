@@ -91,3 +91,20 @@ describe('A seat at the cove lookout', () => {
     });
   });
 });
+
+/** Each lay on a turfed mound with a flat rim, which showed a black slit where the land fell away. */
+describe('Standing stones and seats rise out of the ground', () => {
+  it.each([
+    ['split_rock', 0.95, 0.09],
+    ['stone_seat', 0.7, 0.065],
+  ] as const)('%s has its mound’s rim buried', (asset, far, deep) => {
+    const turf = modelVertices(asset).filter(
+      (v) => v.color[1] > v.color[0] * 1.15 && v.color[1] > v.color[2] * 1.5,
+    );
+    const rim = turf.filter((v) => Math.abs(v.x) > far);
+    expect(rim.length).toBeGreaterThan(3);
+    for (const v of rim) expect(v.y).toBeLessThan(-deep);
+    // It still comes up round their feet.
+    expect(Math.max(...turf.map((v) => v.y))).toBeGreaterThan(-0.02);
+  });
+});
