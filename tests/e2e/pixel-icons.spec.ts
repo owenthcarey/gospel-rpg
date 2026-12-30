@@ -306,3 +306,68 @@ test('Eliab’s plan of the landing is seen whole beneath his words', async ({ p
       .toEqual({ drawn: 1, cut: 0 });
   }
 });
+
+/**
+ * Portraits and item icons are drawn small, inside a black outline. Their edge pixels were
+ * brightened as the outline was put on, so a rim of light specks ran round every one, and an
+ * older outline behind the icons came through a jug's side as black patches.
+ */
+test('portraits and item icons are clean up to their outline', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'the pictures are the same files everywhere');
+  await page.goto('/');
+  const found = await page.evaluate(
+    async (files) => {
+      const report: { file: string; specks: number; edge: number; patches: number }[] = [];
+      for (const file of files) {
+        const image = new Image();
+        image.src = 'assets/' + file + '.webp';
+        await image.decode();
+        const { naturalWidth: w, naturalHeight: h } = image;
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = [w, h];
+        const context = canvas.getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const { data } = context.getImageData(0, 0, w, h);
+        const at = (x: number, y: number) => {
+          const i = (y * w + x) * 4;
+          return { light: data[i]! + data[i + 1]! + data[i + 2]!, solid: data[i + 3]! > 0 };
+        };
+        let specks = 0,
+          edge = 0,
+          patches = 0;
+        for (let y = 3; y < h - 3; y++)
+          for (let x = 3; x < w - 3; x++) {
+            const here = at(x, y);
+            if (!here.solid) continue;
+            // An outline one pixel wide has no black block three pixels across.
+            const block = [-1, 0, 1].every((i) =>
+              [-1, 0, 1].every((j) => at(x + i, y + j).solid && at(x + i, y + j).light < 150),
+            );
+            if (block) patches++;
+            // From the outline inward along the row: the first pixel against the two after it.
+            for (const d of [-1, 1]) {
+              if (at(x - d, y).light || here.light < 24) continue;
+              const next = (at(x + d, y).light + at(x + 2 * d, y).light) / 2;
+              // Past the shadow, or a part too thin to have an inside.
+              if (at(x + d, y).light < 110 || at(x + 2 * d, y).light < 110) continue;
+              edge++;
+              if (here.light > next * 1.2 + 30) specks++;
+            }
+          }
+        report.push({ file, specks, edge, patches });
+      }
+      return report;
+    },
+    [
+      ...['traveler', 'miriam', 'villager', 'leah', 'joel'].map((n) => 'portraits/' + n),
+      ...['jug', 'water-jug', 'sewing-pouch', 'empty-basket', 'wood-brace'].map(
+        (n) => 'items/' + n,
+      ),
+    ],
+  );
+  for (const { file, specks, edge, patches } of found) {
+    expect(edge, file).toBeGreaterThan(40);
+    expect(specks / edge, file + ' has a rim of light specks').toBeLessThan(0.09);
+    expect(patches, file + ' has black patches').toBeLessThan(2);
+  }
+});

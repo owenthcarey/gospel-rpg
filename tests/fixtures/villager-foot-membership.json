@@ -2,7 +2,7 @@
   "asset": "villager",
   "artifact": {
     "bytes": 327264,
-    "sha256": "1a391c5fcaa1b1471c98b1d93ea48796acfad620e9b919dea0fcf9f2e77c06e2"
+    "sha256": "9549cf5c7ee0f1d5f8403dcb6018b4eab2228334131bf0b27165d8fcc1c29935"
   },
   "sourceMembership": {
     "path": "artifacts/reviews/authored-gait-audit/ankle-prototype/runtime-membership-resolver-source-only-02/attempts/membership-02/source-membership.json",

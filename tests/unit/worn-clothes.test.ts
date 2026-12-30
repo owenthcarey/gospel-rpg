@@ -4,6 +4,7 @@ import { modelVertices, type ModelVertex } from '../helpers/glb';
 /** Olive wood: belts, straps, satchels and sandals, told by its hue whatever the shade on it. */
 const wood = ({ color: [r, g, b] }: ModelVertex) =>
   r > 0.1 && g / r > 0.605 && g / r < 0.66 && b / r > 0.32 && b / r < 0.342;
+const dark = ({ color: [r] }: ModelVertex) => r < 0.075;
 const PEOPLE = [
   ...['traveler', 'simon', 'miriam', 'jesus', 'villager', 'james', 'john', 'hannah'],
   ...['amos', 'ruth', 'bearer', 'healed_man', 'widow', 'young_man', 'leah'],
@@ -34,5 +35,25 @@ describe('What people wear lies on their clothes', () => {
     );
     expect(strap.length).toBeGreaterThan(6);
     for (const v of strap) expect(Math.hypot(v.x, v.z)).toBeGreaterThan(0.215);
+  });
+});
+
+/**
+ * Eyes and brows were set square to the flat of the face but past its edge, where it slants
+ * away, so in profile they stood out from it like pegs.
+ */
+describe('Eyes and brows lie on the face', () => {
+  it.each(PEOPLE)('%s’s do not stand out beside it', (person) => {
+    const marks = modelVertices(person).filter(
+      // Darker than any skin, and in the two rows where eyes and brows are.
+      (v) => v.y > 1.655 && v.y < 1.71 && v.z > 0.05 && Math.abs(v.x) < 0.115 && dark(v),
+    );
+    expect(marks.length).toBeGreaterThan(8);
+    for (const { x, z } of marks) {
+      // The face, eight-sided: flat to 6 cm either side, then slanting back to the temples.
+      const flat = 0.146,
+        across = Math.max(0, Math.abs(x) - 0.0605);
+      expect(z, `at ${x.toFixed(3)}`).toBeLessThan(flat - across * 0.85 + 0.014);
+    }
   });
 });

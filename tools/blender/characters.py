@@ -62,6 +62,16 @@ def skull(hx, hy, hz, skin):
     STATE['scene'].collection.objects.link(obj)
     return finish(obj, 'head', skin)
 
+
+def temple(hx, hy, x):
+    """Where the slanted plane beside the face's flat front lies at `x`, and which way it turns."""
+    rx, ry = .158 * hx, .145 * hy
+    x *= hx
+    near, far = (.3827 * rx, -.9239 * ry), (.9239 * rx, -.3827 * ry)
+    slope = (far[1] - near[1]) / (far[0] - near[0])
+    return x, near[1] + (x - near[0]) * slope - .012, math.atan(slope)
+
+
 # name: garment, mantle, skin, hair colour, hair style, beard, build, cover, extras
 SPECS = [
     ('traveler', dict(robe='teal', mantle='cloth', skin='skin', hair='hair', style='short',
@@ -188,9 +198,17 @@ def person(spec, seed, source_roles=None):
     nose = box('nose', (0, -.16 * hy, 1.615), (.035, .05, .07), skin)
     nose.rotation_euler.x = -.18
     for x in [-.075, .075]:
-        box('head_eye', (x * hx, -.149 * hy, 1.665), (.024, .008, .012), 'eye')
-        brow = box('head_brow', (x * hx, -.149 * hy, 1.695), (.046, .01, .01), 'brow' if hair != 'hair_grey' else 'hair_grey')
-        brow.rotation_euler.y = .12 if x < 0 else -.12
+        # Eyes and brows lie on the slant of the face, just past its flat front. Set square to
+        # the front there, they stood out beside it like pegs.
+        for part, height, size, tint in (
+                ('head_eye', 1.665, (.032, .01, .012), 'eye'),
+                ('head_brow', 1.695, (.05, .01, .01), 'brow' if hair != 'hair_grey' else 'hair_grey')):
+            across, back, turn = temple(hx, hy, .08)
+            mark = box(part, (math.copysign(across, x), back, height), size, tint)
+            mark.rotation_euler.z = math.copysign(turn, x)
+            if part == 'head_brow':
+                # All but level: a brow that comes down toward the nose reads as a scowl.
+                mark.rotation_euler.y = -.05 if x < 0 else .05
         ico('head_ear', (math.copysign(.151 * hx, x), .008, 1.62), (.024, .025, .046), skin, 1)
     if not spec['beard']:
         box('head_lip', (0, -.129 * hy, 1.54), (.039, .01, .009), 'lip')
@@ -364,7 +382,9 @@ def portraits(names=None):
         review.render.film_transparent = True
         review.render.image_settings.file_format = 'WEBP'
         review.render.image_settings.color_mode = 'RGBA'
-        review.render.image_settings.quality = 82
+        # Lossless: at 82 the picture came back with pink and green smudged over flat skin and
+        # cloth, and soft eyes, and the outline step then kept them all exactly.
+        review.render.image_settings.quality = 100
         review.view_settings.view_transform = 'Standard'
         camera_data = bpy.data.cameras.new('Portrait camera')
         camera = bpy.data.objects.new('Portrait camera', camera_data)
