@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake scenes show everyone they speak of · 2026-12-30
+
+**Before:** “The crowd remains near the shore while Jesus sits in the boat” showed two of them at the picture’s edge, and “Look toward the partners’ boat” pointed at a boat nearly out of sight at the top. In the first scene the last of the crowd was cut by the left edge.
+
+**After:** In the teaching the boats lie nearer the shore, “a little from the land,” framed from the crowd to both boats; the catch is framed from the net to the partners’ boat, and the shore scene a little wider.
+
+**Seen:** The teaching and the catch at 390×844, 844×390, 1366×641 and 1280×800, and the shore scene at the first three, in Chromium on the development server. The shore scene was widened a little further afterwards and measured only.
+
+**Test:** `presence.test.ts` projects the crowd and the partners, as well as Jesus and Simon, into the picture beside the reading panel at three sizes. It fails on the earlier framing.
+
 ## Three disciples in the boat, and one bending over him · 2026-12-30
 
 **Before:** The storm account’s description has “several disciples aboard,” and two sat in the long boat. The oars, said to rest beside the gunwales, lay well inboard. At the waking John knelt on the floorboards with a thwart through his body.

@@ -84,8 +84,8 @@ function studio(width = 1440, height = 900) {
 
 describe('scene-owned presence', () => {
   /**
-   * Jesus and Simon are framed beside the reading panel in every scene, and the partners too once
-   * their boat has come alongside (Luke 5:7–10). James once stood under the desktop panel as
+   * Jesus and Simon are framed beside the reading panel in every scene, and so is everyone else
+   * the scene speaks of. James once stood under the desktop panel as
    * Simon fell at Jesus' knees.
    */
   it.each([
@@ -115,9 +115,29 @@ describe('scene-owned presence', () => {
       for (const id of SCENE_IDS) {
         lake.update(state);
         lake.renderFrame();
-        const alongside = ['partners', 'astonishment', 'calling'].includes(id);
-        for (const who of ['jesus', 'simon', ...(alongside ? ['james', 'john'] : [])]) {
-          const node = lake.scene.getTransformNodeByName('lake-' + who)!;
+        // The crowd he teaches from the boat (Luke 5:3), and the partners beckoned to (5:7),
+        // were past the picture's edge.
+        const partners = [
+          'gathering',
+          'teaching',
+          'abundance',
+          'partners',
+          'astonishment',
+          'calling',
+        ].includes(id);
+        const crowd = ['gathering', 'teaching'].includes(id)
+          ? lake.scene.transformNodes
+              .map((node) => node.name)
+              .filter((name) => /^shore-listener-\d+$/.test(name))
+          : [];
+        if (id === 'teaching') expect(crowd.length).toBeGreaterThan(8);
+        for (const who of [
+          'lake-jesus',
+          'lake-simon',
+          ...(partners ? ['lake-james', 'lake-john'] : []),
+          ...crowd,
+        ]) {
+          const node = lake.scene.getTransformNodeByName(who)!;
           for (const rise of [0, 1.6]) {
             const p = Vector3.Project(
               node.getAbsolutePosition().add(new Vector3(0, rise, 0)),
@@ -126,7 +146,8 @@ describe('scene-owned presence', () => {
               lake.camera.viewport.toGlobal(width, height),
             );
             const label = `${id}: ${who} at ${rise} m`;
-            expect(p.x, label).toBeGreaterThan(area.left);
+            // The crowd may stand up to the picture's edge.
+            expect(p.x, label).toBeGreaterThan(crowd.includes(who) ? 0 : area.left);
             expect(p.x, label).toBeLessThan(area.right);
             expect(p.y, label).toBeGreaterThan(area.top);
             expect(p.y, label).toBeLessThan(area.bottom);

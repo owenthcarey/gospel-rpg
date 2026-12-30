@@ -23,8 +23,8 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     // The gap between them is where the nets are washed.
     partner: [-10.4, 7],
     // Midway from the crowd about the teacher to the far one of the two empty boats.
-    target: [-10.9, 0.5, 1.2],
-    extent: 6,
+    target: [-11.5, 0.5, 0.9],
+    extent: 6.4,
     alpha: -1.1,
     beta: 0.85,
     simon: 'Wash',
@@ -34,10 +34,11 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     cargo: false,
   },
   teaching: {
-    boat: [-5, 0],
-    partner: [-6, 6],
-    target: [-6, 0.8, 1],
-    extent: 5,
+    boat: [-6.6, 0],
+    partner: [-7.4, 6],
+    // Luke 5:3: he taught the multitudes from the boat, so both are in the picture.
+    target: [-10.6, 0.8, 0.6],
+    extent: 6.8,
     alpha: -1.05,
     beta: 0.9,
     simon: 'Sit',
@@ -88,8 +89,9 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
   abundance: {
     boat: [1, 1],
     partner: [-2.7, 5.3],
-    target: [1.4, 0.5, 1],
-    extent: 3.3,
+    // Luke 5:7: they beckon to the partners, who are in sight with them.
+    target: [-0.4, 0.5, 2.7],
+    extent: 4.1,
     alpha: -0.8,
     beta: 0.83,
     simon: 'Haul',
@@ -144,7 +146,7 @@ export const lakeCompositions: Record<SceneId, LakeComposition> = {
     boat: [-10.4, 0],
     partner: [-10.4, 5.7],
     target: [-10, 0.7, 1.5],
-    extent: 6.3,
+    extent: 6.4,
     alpha: -1.05,
     beta: 0.88,
     simon: 'Row',
