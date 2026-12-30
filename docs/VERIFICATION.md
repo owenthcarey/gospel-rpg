@@ -424,11 +424,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** With a mouse, a page of the journal or the map that scrolls is narrower by its scrollbar than one that does not. Turning between the two moved the tabs across, by up to 13 pixels, out from under the pointer that had just pressed them.
 
-**After:** Both windows keep the bar’s room beside every page, so the tabs keep one place and one width.
+**After:** Both windows keep the bar’s room beside every page, so the tabs keep one place and one width. Safari’s engine leaves no such room beside a bar the page draws itself, so there and in Chromium the bar always stands, and is blank while there is nothing to scroll.
 
-**Seen:** In desktop Chromium with scrollbars shown, the tabs of each window had the same place and width on every page at 1280×720, 1024×600, 1440×900, 1920×1080, 820×1180 and 853×480, on a fresh journey and a finished one. The short pages show a blank strip as wide as the bar at their right.
+**Seen:** In desktop Chromium with scrollbars shown, the tabs of each window had the same place and width on every page at 1280×720, 1024×600, 1440×900, 1920×1080, 820×1180 and 853×480, on a fresh journey and a finished one. The short pages show a blank strip as wide as the bar at their right. In Safari’s engine at 1440×900 the journal looked the same on its long page and its short one.
 
-**Test:** `stone-scrollbar.spec.ts` measures the tabs on a short page and a long one of each window. On the old code the map’s second tab went from 448 to 440 pixels across.
+**Test:** `stone-scrollbar.spec.ts` measures the tabs on a short page and a long one of each window. On the old code the map’s second tab went from 448 to 440 pixels across. `tests/compat/scrollbars.spec.ts` does so for the journal in Firefox and Safari’s engine, and reads the strip’s darkest pixel; headless Firefox shows no bars.
 
 ## The map’s list stays put when a notice leaves · 2026-12-29
 

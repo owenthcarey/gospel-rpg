@@ -54,3 +54,53 @@ test('a scrolling list of what is within reach gives way to its scrollbar', asyn
     )
     .toEqual({ scrolls: true, under: 0 });
 });
+
+/** Safari keeps no room beside a short page for the bar of a long one, so the tabs moved across. */
+test('the journal’s tabs stand still, and a page with nothing to scroll shows no bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  await dismiss(page);
+  await settled(page);
+  // A notice in the window would take a row of the short page.
+  await expect(page.locator('#toast')).toBeHidden();
+  await page.locator('.toolbar [data-action="journal"]').click();
+  const body = page.locator('#overlay .panel-body');
+  const turned = async (name: string) => {
+    const tab = page.locator(`#overlay .journal-categories [data-value="${name}"]`);
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-pressed', 'true');
+    const window = await body.evaluate((node) => {
+      const { right, top, height } = node.getBoundingClientRect();
+      return {
+        tabs: [...node.querySelectorAll<HTMLElement>('.journal-categories button')].map((tab) => [
+          tab.offsetLeft,
+          tab.offsetWidth,
+        ]),
+        long: node.scrollHeight > node.clientHeight,
+        strip: { x: right - 14, y: top + 1, width: 12, height: height - 2 },
+      };
+    });
+    /** The darkest there is where the bar stands. */
+    const png = (await page.screenshot({ clip: window.strip })).toString('base64');
+    const darkest = await page.evaluate(async (data) => {
+      const picture = new Image();
+      picture.src = `data:image/png;base64,${data}`;
+      await picture.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = picture.width;
+      canvas.height = picture.height;
+      const context = canvas.getContext('2d')!;
+      context.drawImage(picture, 0, 0);
+      const { data: drawn } = context.getImageData(0, 0, canvas.width, canvas.height);
+      return drawn.reduce((least, part, at) => (at % 4 === 0 ? Math.min(least, part) : least), 255);
+    }, png);
+    return { ...window, darkest };
+  };
+  const stories = await turned('stories');
+  const places = await turned('places');
+  expect([stories.long, places.long], 'a long page and a short one').toEqual([true, false]);
+  expect(places.tabs).toEqual(stories.tabs);
+  expect(places.darkest, 'bare parchment beside the short page').toBeGreaterThan(130);
+});

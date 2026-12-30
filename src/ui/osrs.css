@@ -4717,6 +4717,22 @@
   :root #ui .panel-body:has(.map-tabs, .journal-categories) {
     scrollbar-gutter: stable;
   }
+  /* Safari keeps no such room beside a bar that is drawn here. There the bar always stands, and is
+     blank while there is nothing to scroll. Its parts are asked for without ":root", as below. */
+  @supports selector(::-webkit-scrollbar) {
+    :root #ui .panel-body:has(.map-tabs, .journal-categories) {
+      overflow-y: scroll;
+    }
+    #ui #overlay .panel-body::-webkit-scrollbar-track:disabled,
+    #ui #overlay .panel-body::-webkit-scrollbar-button:vertical:start:decrement:disabled,
+    #ui #overlay .panel-body::-webkit-scrollbar-button:vertical:end:increment:disabled {
+      background: none;
+      box-shadow: none;
+    }
+    #ui #overlay .panel-body::-webkit-scrollbar-thumb:disabled {
+      display: none;
+    }
+  }
 }
 
 /* A page that fits its window but for the notice standing in it: see src/ui/notice-rest.ts. */
