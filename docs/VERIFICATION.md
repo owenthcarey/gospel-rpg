@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A talk is seen from as near as it can be · 2026-12-29
+
+**Before:** On a desktop the camera framed two people talking in whichever clear part of the screen had the most square pixels. For Miriam’s first words that was the long, low strip above the talk, so she and the traveler stood far off behind a neighbor’s roof. For Simon’s longer words it was the ground beside the talk, about twice as near. A talk with a short page and a long one could move from one to the other.
+
+**After:** The camera takes the part whose shorter side is longest, since two people need as much height as width. On common desktop screens that is always the ground beside the talk.
+
+**Seen:** In desktop Chromium at 1280×631 and 1280×720, Miriam, Simon, Ezra, Eliab, Joel, Ruth, Amos, Tamar, Neri and Leah each stood beside their words with the traveler, at one distance.
+
+**Test:** `presence.test.ts` measures the space given to a talk of five heights at five screen sizes, and on a phone. On the old code the space changed with the height.
+
 ## The docked satchel shows what to do next · 2026-12-29
 
 **Before:** With something in the traveler’s hands, the satchel’s tab scrolled for 4 pixels at 1440×789, all of it margin under the last button. At 1280×631 it scrolled for 39, and with the barley loaves examined for 17, which cut “Find the net” in two. The rule that slims the empty tray above had been overridden by a later one. Large text scrolled everywhere. In a window over 1320 pixels wide and under 600 tall, any open side tab stood 13 pixels over the camera’s buttons, and they vanished.

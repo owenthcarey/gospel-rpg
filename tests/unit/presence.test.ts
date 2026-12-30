@@ -843,6 +843,29 @@ describe('scene-owned presence', () => {
       }
     });
   }
+  it('frames two people in one place beside a talk, however long its page is', () => {
+    // The strip over a short answer had more square pixels than the ground beside it, so the
+    // pair stood there half as tall, and a longer answer swung the shot round to the side.
+    for (const [width, height] of [
+      [1280, 631],
+      [1280, 720],
+      [1366, 641],
+      [1440, 789],
+      [1920, 945],
+    ] as const) {
+      const right = Math.min(780, width - 340);
+      const areas = [220, 260, 300, 340, 400].map((tall) =>
+        compositionArea(width, height, { left: 0, top: height - tall, right, bottom: height }),
+      );
+      for (const area of areas) {
+        expect(area, `${width} × ${height}`).toEqual(areas[0]);
+        expect(area.left, `${width} × ${height}`).toBeGreaterThan(right);
+      }
+    }
+    // A panel across the whole foot, as on a phone, still leaves them the room above it.
+    const phone = compositionArea(390, 664, { left: 0, top: 380, right: 390, bottom: 664 });
+    expect(phone.bottom).toBeLessThan(380);
+  });
   it('keeps a scene subject above the desktop chatbox and ignores a chatbox off to one side', () => {
     // The storm's nearest disciple once stood behind the chatbox at the frame's lower left.
     const chatbox = { left: 0, top: 588, right: 519, bottom: 720 };

@@ -37,10 +37,14 @@ export function compositionArea(width: number, height: number, panel?: ReadingRe
     { ...full, bottom: Math.min(full.bottom, panel.top - margin) },
     { ...full, left: Math.max(full.left, panel.right + margin) },
   ].filter((r) => r.right - r.left > 80 && r.bottom - r.top > 80);
+  // What is framed is as tall as it is wide, so the shorter side says how near the camera comes.
+  // By its square pixels the long strip over a talk won, and two people stood half as tall there.
+  const wide = (r: ScreenRect) => r.right - r.left,
+    tall = (r: ScreenRect) => r.bottom - r.top,
+    room = (r: ScreenRect) => Math.min(wide(r), tall(r));
   const area =
-    candidates.sort(
-      (a, b) => (b.right - b.left) * (b.bottom - b.top) - (a.right - a.left) * (a.bottom - a.top),
-    )[0] ?? full;
+    candidates.sort((a, b) => room(b) - room(a) || wide(b) * tall(b) - wide(a) * tall(a))[0] ??
+    full;
   // A chatbox across most of the area's foot crops whatever stands in front, so the subject
   // sits above it while that still leaves a fair share of the screen.
   const chat = panel.chatbox;
