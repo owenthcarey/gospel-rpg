@@ -7,6 +7,7 @@ import { roadActions } from './road/actions';
 import { actionFor } from './episode/interactions';
 import { channelName, DIRECTIONS, ports, traceWater } from '../game/galilee/channel';
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
+import { mainTitle } from '../game/episode/objectives';
 import { trackedChapter } from './campaign/chapters';
 
 /** The visible physical motion an accepted event plays, if any. Cosmetic only. */
@@ -143,7 +144,9 @@ export function noticeFor(
     case 'track-story': {
       // Name what the chapter card now follows: the main story goes on to its next chapter.
       // A side story's title stands after the mark too, where one led a sentence of its own.
-      const title = trackedChapter(state).title;
+      // The opening errand goes by its own name, as it does on the card beside this.
+      const chapter = trackedChapter(state),
+        title = chapter.id === 'main' ? mainTitle(state) : chapter.title;
       return `${event.story === 'main' ? 'Main story' : 'Story'} tracked · ${title}.`;
     }
     case 'collect':

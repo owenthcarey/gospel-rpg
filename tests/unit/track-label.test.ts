@@ -8,7 +8,8 @@ import {
   trackedChapter,
   trackLabel,
 } from '../../src/content/campaign/chapters';
-import type { GameState } from '../../src/game/types';
+import { mainTitle } from '../../src/game/episode/objectives';
+import { newGame, type GameState } from '../../src/game/types';
 import { campaignSummary } from '../../src/ui/views/campaign';
 import { homeSummary, recap, statusStories } from '../../src/ui/views/connection';
 import { episodeSummary } from '../../src/ui/views/episode';
@@ -119,5 +120,13 @@ describe('the notice that names the story now tracked', () => {
     // A title that led a sentence of its own ("A way together is now tracked.") read as a phrase.
     expect(say(side)).toBe(`Story tracked · ${chapters[side].title}.`);
     expect(say('main')).toMatch(/^Main story tracked · .+\.$/);
+    // Before the opening errand is done the card is headed by it, not by the chapter's name.
+    const tracking = { type: 'track-story', story: 'main' } as const;
+    for (const quest of ['not-started', 'complete'] as const) {
+      const before = { ...newGame(), quest, tracking: 'harbor' as const };
+      const after = transition(before, tracking);
+      expect(noticeFor(tracking, before, after)).toBe(`Main story tracked · ${mainTitle(after)}.`);
+    }
+    expect(mainTitle(newGame())).toBe('A place by the water');
   });
 });

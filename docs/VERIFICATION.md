@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The notice names the errand the card names · 2026-12-31
+
+**Before:** Going back to the main story before the first errand was done said “Main story tracked · Into the deep”, beside a card headed “A place by the water”.
+
+**After:** The notice says “A place by the water” until that errand is done, as the card does.
+
+**Seen:** The two names side by side in a new journey, before.
+
+**Test:** `track-label.test.ts` compares the notice with the card’s heading before and after the errand.
+
 ## The shore’s things lie there from the first day · 2026-12-31
 
 **Before:** A basket of spare cord by the well and a sewing pouch by the nets appeared together in the frame the first chapter was completed in, a few steps from the traveler.
