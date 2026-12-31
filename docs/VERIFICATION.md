@@ -418,7 +418,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Seen:** On the dev server, the crossing and all the scenes of both accounts in which boats move.
 
-**Test:** `wake.test.ts` rows, drifts, turns and goes astern; `rowing-restart.test.ts` finds the traveler’s hull on the swell, and level with motion paused.
+**Test:** `wake.test.ts` rows, drifts, turns and goes astern; `departure-shore.test.ts` finds the storm account’s wakes left behind with the shore, and gone once the wind rises; `rowing-restart.test.ts` finds the traveler’s hull on the swell, and level with motion paused.
 
 ## The traveler’s boat gathers way and runs on · 2026-12-31
 

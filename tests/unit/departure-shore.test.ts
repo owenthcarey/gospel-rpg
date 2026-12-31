@@ -8,6 +8,7 @@ import { transition } from '../../src/game/quest';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
 import { departureEdge } from '../../src/scene/regions/departure';
 import { StormRegion } from '../../src/scene/regions/storm';
+import type { Wake } from '../../src/scene/environment/wake';
 import { stormStart } from '../helpers/lake';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
@@ -86,6 +87,32 @@ const DESKTOP = { left: 700, right: 1254, top: 90, bottom: 672 };
  * distance, and Mark has them leave the multitude; the boats lay on open water with three rocks.
  */
 describe('The shore the boats leave in Peace, be still', () => {
+  it('leaves the boats’ wakes behind with it, until the wind rises', async () => {
+    await setup(1280, 720, DESKTOP);
+    const { wakes } = region as unknown as { wakes: Wake[] };
+    const lying = () => wakes.map(({ mesh }) => mesh.thinInstanceCount);
+    on('evening');
+    play(2);
+    // His boat and both of the others, each with strokes to either side.
+    for (const strokes of lying()) expect(strokes).toBeGreaterThan(4);
+    // They keep their place on the lake, and so go with the shore while the boats stay in view.
+    for (const { mesh } of wakes) expect(mesh.position.z).toBeCloseTo(shore().position.z, 5);
+    // The shore all but stands once it has fallen back, and the water closes.
+    play(8);
+    expect(lying()).toEqual([0, 0, 0]);
+    on('boats');
+    play(2.5);
+    expect(lying()).toEqual([0, 0, 0]);
+  });
+  it('shows no wake with motion paused', async () => {
+    await setup(1280, 720, DESKTOP);
+    on('evening');
+    play(2);
+    region.applySettings({ ...settings, reducedMotion: true });
+    play(1);
+    for (const { mesh } of (region as unknown as { wakes: Wake[] }).wakes)
+      expect(mesh.isEnabled()).toBe(false);
+  });
   it('falls back behind them without a jump, and lies far off from the storm on', async () => {
     await setup(1280, 720, DESKTOP);
     play(1);
