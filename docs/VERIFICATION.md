@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Two scenes described as they are drawn · 2026-12-31
+
+**Before:** “Describe this scene” is all that some readers have of a picture. In “Other small boats” it said that oars rest beside the gunwales, while a rower was pulling each of the small boats. In “Words before the waiting room” it looked down through an opened roof that is no longer drawn by then, and left out the four who carried the man, who stand around him.
+
+**After:** Both tell what is there.
+
+**Seen:** All twenty-one scenes of the storm, the roof and Nain, replayed at 1440×900 and read against their descriptions. The other nineteen agreed.
+
+**Test:** `words-keep-up.test.ts` holds both. It fails on the old words.
+
 ## Greetings that suit the place · 2026-12-31
 
 **Before:** Neighbors with no name share a few common greetings, said in turn wherever they are. So someone at the bakehouse table could tell the traveler “There is fresh bread at the bakehouse”, or warn of goats indoors; and a wayfarer by the fire at the cove, which is reached by water and lies in evening light, asked whether the road was dry and was “glad of the shade”. The travelers at Leah’s open patch, which has none, were glad of it too.

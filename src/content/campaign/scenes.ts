@@ -61,7 +61,7 @@ export const roofBeats: readonly RoofBeat[] = [
     observation:
       'There is no task for you to complete here. Take time with the words of the account.',
     description:
-      'The man lies on the mat in the middle of the room. Jesus faces him. The listeners remain nearby, and the view looks down through the opened roof.',
+      'The man lies on the mat in the middle of the room, and the four who carried him stand around it. Jesus faces him. The listeners remain nearby, and the view looks down over the walls.',
     continueLabel: 'Hear the question in the room',
   },
   {

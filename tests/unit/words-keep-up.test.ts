@@ -13,6 +13,8 @@ import { roadContext } from '../../src/ui/views/road';
 import { contextView } from '../../src/ui/views/campaign';
 import { lakeContext } from '../../src/ui/views/lake';
 import { neighborhoodText } from '../../src/content/campaign/conversations';
+import { roofBeat, roofBeats } from '../../src/content/campaign/scenes';
+import { stormBeat } from '../../src/content/lake/scenes';
 import { lifeText } from '../../src/content/life/conversations';
 import { action, at, district, gateway, witnessed } from '../helpers/campaign';
 import { coveStart, lakeAt, lakeStart, sail, stormAftermath, stormStart } from '../helpers/lake';
@@ -83,6 +85,17 @@ describe('Words that keep up with the work', () => {
     s.life.thread.clues = ['cloth'];
     expect(lifeText('cloth-clue', s)).toContain('You have remembered the pattern.');
     expect(lifeText('cloth-clue', s)).not.toContain('once you have looked');
+  });
+  it('the accounts’ descriptions tell what their scenes draw', () => {
+    // A rower pulls each of the small boats that follow; only the main boat's oars are drawn in.
+    expect(stormBeat('boats').description).toMatch(
+      /its oars drawn in.*a rower at the oars of each/,
+    );
+    // The roof is drawn only while the man is let down through it. After that the view is from
+    // above the walls, with the four beside the mat.
+    expect(roofBeat('forgiven').description).toMatch(/the four who carried him stand around/);
+    for (const beat of roofBeats.filter(({ id }) => id !== 'roof'))
+      expect(beat.description, beat.id).not.toMatch(/roof/);
   });
   it('the split olive is not called Tamar’s before the traveler has worked it out', () => {
     const farm = (stage: GameState['road']['trail']['stage']) => {

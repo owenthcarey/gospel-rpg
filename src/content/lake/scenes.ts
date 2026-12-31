@@ -28,7 +28,7 @@ export const stormBeats: readonly StormBeat[] = [
     narration:
       'Other small boats accompany the crossing. Behind them, the shore grows distant and the evening light spreads across the water.',
     description:
-      'The main boat moves across blue water. Two smaller boats appear behind it. Oars rest beside the gunwales; the last strip of shore lies in the distance.',
+      'The main boat crosses blue water with its oars drawn in. Two smaller boats follow, a rower at the oars of each. The last strip of shore lies in the distance.',
     observation: 'Notice the company on the water before the change in weather.',
     continueLabel: 'Read of the storm',
   },
