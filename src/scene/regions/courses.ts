@@ -85,6 +85,8 @@ const HASTE = 16;
 const WATER_BETWEEN = 0.25;
 /** A voyage is planned at this many moments, and its turns are smoothed over this many. */
 const MOMENTS = 120;
+/** The share of a voyage in which a bow still turned from the one before comes round. */
+const COMES_ROUND = 0.5;
 const STEADY = 12;
 
 /** Both boats at every moment of the way from one scene's places to the next's. */
@@ -96,9 +98,14 @@ export interface Voyage {
 /**
  * Simon's boat keeps a straight course. The partners' goes round his bow where a straight one
  * would take it through his hull, and each points its bow where it is going, the more the
- * faster it goes, but never so far that the hulls touch.
+ * faster it goes, but never so far that the hulls touch. Set out on in the middle of another,
+ * it begins with each bow where that had swung it, `lies`.
  */
-export function voyage(from: readonly Point[], to: readonly Point[]): Voyage {
+export function voyage(
+  from: readonly Point[],
+  to: readonly Point[],
+  lies: readonly number[] = [0, 0],
+): Voyage {
   const way = around(
     [from[1]![0] - from[0]![0], from[1]![1] - from[0]![1]],
     [to[1]![0] - to[0]![0], to[1]![1] - to[0]![1]],
@@ -128,8 +135,14 @@ export function voyage(from: readonly Point[], to: readonly Point[]): Voyage {
     const window = near(pointed, k, Math.min(STEADY, k, MOMENTS - k));
     return [0, 1].map((i) => window.reduce((sum, yaw) => sum + yaw[i]!, 0) / window.length);
   });
-  const lying = (k: number, part: number) =>
-    places[k]!.map(([x, z], i): Berth => ({ x, z, yaw: swung[k]![i]! * part })) as [Berth, Berth];
+  const lying = (k: number, part: number) => {
+    const still = 1 - ease(k / MOMENTS / COMES_ROUND);
+    return places[k]!.map(([x, z], i): Berth => ({
+      x,
+      z,
+      yaw: swung[k]![i]! * part + lies[i]! * still,
+    })) as [Berth, Berth];
+  };
   const parts = places.map((_, k) => {
     const room = Math.min(WATER_BETWEEN, clearance(...lying(k, 0)));
     let part = 1;

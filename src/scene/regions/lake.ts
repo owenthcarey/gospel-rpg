@@ -1,5 +1,5 @@
 import { lakeCompositions, type LakeComposition } from '../../content/episode/composition';
-import type { ScreenRect } from '../../game/presence';
+import { turnToward, type ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { dryHold } from '../presentation/hold';
@@ -78,6 +78,8 @@ const HEADROPE = { cast: 1.05, full: 0.56 };
 const NET_SCALE = 0.85;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
 const BOARD = 3;
+/** How quickly someone on the shore turns to a new way: most of it in a third of a second. */
+const TURNS = 7;
 /** Each boards in his turn, the teacher before Simon and James before John, so none crosses another. */
 const BOARDING: Record<string, readonly [number, number]> = {
   jesus: [0, 0.6],
@@ -184,6 +186,15 @@ interface Placing {
   position: Vector3;
   rotation: Vector3;
 }
+/** What someone or something is doing, and the way he or it came to be there. */
+interface Move {
+  doing: string;
+  from?: Placing;
+  since: number;
+  now: Placing;
+  /** How far round, and which way, he is turning from where he was. */
+  turn?: { x: number; y: number; z: number };
+}
 export class LakeRegion implements RegionView {
   readonly scene: Scene;
   readonly camera: ArcRotateCamera;
@@ -197,15 +208,19 @@ export class LakeRegion implements RegionView {
   private extras: Actor[] = [];
   private oars: TransformNode[] = [];
   private nets = new Map<string, Model>();
-  /** Whether this scene's net is newly let down or drawn up, rather than already there. */
-  private netChanged = false;
-  /** The net let down is being drawn in, from its ring of corks spread on the water. */
+  /** How far this scene's net has been let down or drawn up, and had been as the scene changed. */
+  private settled = 1;
+  private settledFrom = 1;
+  /** The net let down is being drawn in, from where its ring of corks lay on the water. */
   private hauling = false;
+  private corks = { out: 1.15, spread: 1 };
   /** Both boats filled, the last of the laden net is being drawn in to be stowed. */
   private stowing = false;
+  private stowed = 0;
+  private stowedFrom = 0;
   private heaps?: number[];
-  /** The net is being let down, from the folds it lay in aboard. */
-  private paying = false;
+  /** The net is being let down, from as much of its folds as still lay aboard. */
+  private paying = 0;
   /** How far each of the four oars trails, and its swings over the voyage to this scene. */
   private trails = [0, 0, 0, 0];
   private swings?: (readonly number[])[];
@@ -249,7 +264,7 @@ export class LakeRegion implements RegionView {
   }
   /** Seconds this view has run, and how each of the four, and each oar, last changed its place. */
   private clock = 0;
-  private moves = new Map<string, { doing: string; from?: Placing; since: number; now: Placing }>();
+  private moves = new Map<string, Move>();
   /** Where the four stood on the shore, when they walk from there aboard the beached boats. */
   private boardFrom?: Map<string, Vector3>;
   private startCamera?: {
@@ -450,22 +465,25 @@ export class LakeRegion implements RegionView {
     this.checkpoint = state.episode.checkpoint;
     this.dirty = true;
     const back = turnsBack(SCENE_IDS, was, state.episode.checkpoint);
-    this.netChanged = this.current?.net !== lakeCompositions[state.episode.checkpoint].net;
+    const net = lakeCompositions[state.episode.checkpoint].net;
+    // Read on before a net is down, or up, or stowed, it goes on from where it was.
+    const [folds, ring] = (['folded', 'cast'] as const).map((id) => this.nets.get(id)!.root);
+    this.settledFrom = this.current?.net === net ? this.settled : 0;
+    this.corks = { out: ring!.position.x, spread: ring!.scaling.x };
+    this.hauling = !!this.current && net === 'full' && ring!.isEnabled();
+    this.paying =
+      this.current && !back && (net === 'cast' || net === 'full') && folds!.isEnabled()
+        ? folds!.scaling.x
+        : 0;
+    this.stowedFrom = this.stowing ? this.stowed : 0;
+    this.stowing = net === 'folded' && (this.stowing || this.current?.net === 'full');
     // How high each boat's catch is heaped as the scene changes, if it had begun to be.
     this.heaps =
       this.current?.cargo && !back ? this.cargo.map((cargo) => cargo.root.position.y) : undefined;
-    this.paying =
-      this.current?.net === 'folded' &&
-      lakeCompositions[state.episode.checkpoint].net === 'cast' &&
-      !back;
     this.beatsFrom = [...this.beats];
     // Only in taking up or letting go a cord beside the one he holds is there a change to see.
     this.cordFrom = this.current && this.current.net !== 'folded' ? this.cord : 1;
     this.lined = this.current?.partners === 'Haul' && !this.underWay(1);
-    this.stowing =
-      this.current?.net === 'full' && lakeCompositions[state.episode.checkpoint].net === 'folded';
-    this.hauling =
-      this.current?.net === 'cast' && lakeCompositions[state.episode.checkpoint].net === 'full';
     this.filling =
       !!this.current && !this.current.cargo && lakeCompositions[state.episode.checkpoint].cargo;
     const subject = (this.current ?? lakeCompositions[state.episode.checkpoint]).target;
@@ -475,6 +493,7 @@ export class LakeRegion implements RegionView {
     this.voyage = voyage(
       this.boats.map(({ root }) => [root.position.x, root.position.z] as const),
       [this.current.boat, this.current.partner],
+      this.boats.map(({ root }) => root.rotation.y),
     );
     this.crossing = Math.max(ENTRANCE, ...(this.voyage?.lengths ?? []).map((l) => l / ROWING));
     const way = this.voyage;
@@ -507,10 +526,13 @@ export class LakeRegion implements RegionView {
       this.entrance = SETTLED;
       this.voyage = undefined;
       this.swings = undefined;
-      this.paying = this.lined = false;
+      this.paying = 0;
+      this.lined = false;
       this.moves.clear();
     }
     for (const [id, actor] of this.actors) {
+      // One who waits at his nets goes on washing them, rather than beginning over.
+      if (this.boardFrom && BOARDING[id]![0] > 0) continue;
       actor.pose(this.clip(id));
       if (found) actor.settle();
     }
@@ -636,38 +658,45 @@ export class LakeRegion implements RegionView {
     this.stagePeople(
       this.reduced ? 1 : Math.max(0, this.entrance - lead - this.crossing) / ASHORE,
       lead ? Math.min(this.entrance / BOARD, 1) : 1,
+      dt,
     );
     const net = this.nets.get(c.net);
     if (net && c.net !== 'folded') {
       // Luke 5:4–6: the net is let down from the side and spreads on the water; laden, it is
       // drawn up from under it. Both take the first 2.4 s rather than being there at once.
-      const p = this.netChanged ? Math.min(linear / 0.6, 1) : 1;
-      const settled = p * p * (3 - 2 * p);
-      if (c.net === 'cast') {
-        this.floatCast(0.85 + 0.3 * settled, 0.12 + 0.88 * settled);
-        if (this.paying) {
-          // Paid out over the side from the folds it lay in.
-          const left = this.nets.get('folded')!.root;
-          left.setEnabled(settled < 0.98);
-          left.scaling.setAll(Math.max(1 - settled, 0.02));
-        }
-      } else {
+      const p = Math.min(linear / 0.6, 1),
+        come = p * p * (3 - 2 * p);
+      const settled = this.settledFrom + (1 - this.settledFrom) * come;
+      this.settled = settled;
+      if (this.paying) {
+        // Paid out over the side from the folds it lay in.
+        const left = this.nets.get('folded')!.root;
+        left.setEnabled(come < 0.98);
+        left.scaling.setAll(Math.max(this.paying * (1 - come), 0.02));
+      }
+      if (c.net === 'cast') this.floatCast(0.85 + 0.3 * settled, 0.12 + 0.88 * settled);
+      else {
         // At the lake's surface, however deep the hull beside it comes to ride.
         net.root.position.y =
           WATER_LEVEL - this.boats[0]!.root.position.y - 0.5 + (FULL_NET + 0.5) * settled;
         if (!this.reduced) net.root.position.y += Math.sin(this.tide * 1.2) * 0.08 * settled;
         // Until its headrope breaks the surface, the ring of corks is drawn in to where it will.
         const surfaced = (0.5 + CAST_NET) / (FULL_NET + 0.5);
-        const drawn = this.hauling ? Math.min(settled / surfaced, 1) : 1;
+        const drawn = this.hauling
+          ? Math.min((settled - this.settledFrom) / Math.max(surfaced - this.settledFrom, 0.01), 1)
+          : 1;
         this.nets.get('cast')!.root.setEnabled(drawn < 1);
         if (drawn < 1) {
           const small = (HEADROPE.full * NET_SCALE) / HEADROPE.cast;
-          this.floatCast(1.15 + (FULL_OUT - 1.15) * drawn, 1 + (small - 1) * drawn);
+          const { out, spread } = this.corks;
+          this.floatCast(out + (FULL_OUT - out) * drawn, spread + (small - spread) * drawn);
         }
       }
     }
     // Emptied into the boats, the net comes in to the gunwale and is stowed, not gone in a moment.
-    const stowed = this.stowing && !this.reduced ? Math.min(this.entrance / STOWS, 1) : 1;
+    const stowed =
+      this.stowing && !this.reduced ? Math.min(this.stowedFrom + this.entrance / STOWS, 1) : 1;
+    this.stowed = stowed;
     if (this.stowing) {
       const full = this.nets.get('full')!.root;
       const come = stowed * stowed * (3 - 2 * stowed);
@@ -815,19 +844,33 @@ export class LakeRegion implements RegionView {
     if (move.from && passed < 1) {
       const t = passed * passed * (3 - 2 * passed);
       Vector3.LerpToRef(move.from.position, node.position, t, node.position);
+      const turn = { x: 0, y: 0, z: 0 };
       for (const axis of ['x', 'y', 'z'] as const) {
         const a = move.from.rotation[axis],
-          b = node.rotation[axis];
-        node.rotation[axis] = a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+          b = node.rotation[axis],
+          near = Math.atan2(Math.sin(b - a), Math.cos(b - a)),
+          was = move.turn?.[axis] ?? near;
+        // What he turns to may pass behind him meanwhile: he goes on round the way he began.
+        turn[axis] = near + Math.round((was - near) / (2 * Math.PI)) * 2 * Math.PI;
+        node.rotation[axis] = a + turn[axis] * t;
       }
+      move.turn = turn;
     }
     move.now = this.placing(node);
   }
   private placing(node: TransformNode): Placing {
     return { position: node.position.clone(), rotation: node.rotation.clone() };
   }
-  /** Remembers where someone is on the shore, to come aboard from. */
-  private note(id: string, node: TransformNode): void {
+  /**
+   * Brings someone on the shore round to where he now faces, from the way he last did there or in
+   * the hull he has stepped out of. Remembers him there, to come aboard from.
+   */
+  private turnAshore(id: string, node: TransformNode, boat: 0 | 1, dt: number): void {
+    const last = this.moves.get(id);
+    if (last && !this.reduced) {
+      const was = last.now.rotation.y + (last.doing ? this.boats[boat]!.root.rotation.y : 0);
+      node.rotation.y = turnToward(was, node.rotation.y, dt, TURNS);
+    }
     this.moves.set(id, { doing: '', since: this.clock, now: this.placing(node) });
   }
   /** How full a boat's stroke is: built up as he begins to row, and eased as he comes in. */
@@ -877,7 +920,7 @@ export class LakeRegion implements RegionView {
    * `ashore` runs from 0, as the boats come to land, to 1 once the four stand on the sand;
    * `aboard` from 0 on the shore to 1 once all four have taken their places in the boats.
    */
-  private stagePeople(ashore: number, aboard: number): void {
+  private stagePeople(ashore: number, aboard: number, dt: number): void {
     const work = ['lowering', 'abundance', 'partners'].includes(this.checkpoint);
     for (const [id, actor] of this.actors) {
       const boatIndex = id === 'jesus' || id === 'simon' ? 0 : 1;
@@ -914,7 +957,7 @@ export class LakeRegion implements RegionView {
                   : gathering.partners,
             );
           }
-          this.note(id, actor.root);
+          this.turnAshore(id, actor.root, boatIndex, dt);
           continue;
         }
         // Aboard, he takes the scene's own place and pose in the hull.
@@ -1002,7 +1045,7 @@ export class LakeRegion implements RegionView {
         );
         continue;
       }
-      this.note(id, actor.root);
+      this.turnAshore(id, actor.root, boatIndex, dt);
     }
     // While Simon kneels before the teacher, the folded net lies stowed behind him.
     const folded = this.nets.get('folded')!.root,

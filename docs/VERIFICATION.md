@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Reading on before a move is done · 2026-12-30
+
+**Before:** “Into the deep” moved smoothly for a reader who waited. Read on in the middle of a move, a boat halfway round was turned straight ahead in one frame, a net half let down lay spread at once, and Simon and John began their washing over. As the boats were boarded, Jesus and the brothers were found facing the water, turned right round in a frame.
+
+**After:** Boats, nets and people go on from where they were. On the shore each turns as he sets off, and at the oars he keeps turning the way he began.
+
+**Seen:** In Chromium on the development server at 1280 × 800, the account was read on every 0.9, 1.9 and 2.6 seconds, with every part’s place compared from frame to frame. Moves of over 20 cm in a frame fell from 887 to 1, the first step of James rising to walk.
+
+**Test:** `presence.test.ts` reads the account on every 0.7, 1.5 and 2.3 seconds. `courses.test.ts` begins each voyage from six points of the one before, with the hulls clear.
+
 ## A plaque with no time left · 2026-12-30
 
 **Before:** The plaque naming a place went on with its time behind an open window. Closing the window at the end of that time uncovered it for a frame or two.

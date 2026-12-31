@@ -2085,6 +2085,88 @@ describe('Into the deep follows Luke’s order of places', () => {
     }
   }, 60_000);
 
+  /**
+   * Each move was made whole for a reader who waits for it. Read on in the middle of one, the
+   * boats were turned straight ahead in a frame, a net half let down lay spread, Simon and John
+   * began their washing over, and the four on the shore were found facing where they went.
+   */
+  it('leaves nobody and nothing out of place when the account is read on early', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let now = 1000;
+    vi.stubGlobal('performance', { now: () => now });
+    for (const wait of [700, 1500, 2300]) {
+      let state = onLake();
+      const lake = new LakeRegion(engine, state);
+      try {
+        await lake.load(() => {});
+        lake.update(state);
+        lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
+        lake.setPaused(false);
+        const node = (name: string) => lake.scene.getTransformNodeByName(name)!;
+        const four = ['jesus', 'simon', 'james', 'john'];
+        const boats = [node('lake-boat-0'), node('lake-boat-1')];
+        const nets = ['folded', 'cast', 'full'].map((id) => node('lake-net-' + id));
+        const heading = (of: TransformNode) => {
+          const ahead = Vector3.TransformNormal(Vector3.Forward(), of.computeWorldMatrix(true));
+          return Math.atan2(ahead.x, ahead.z);
+        };
+        const seen = () => ({
+          turned: [...boats, ...four.map((id) => node('lake-' + id))].map(heading),
+          heads: four.map((id) => {
+            const head = node(`lake-${id}:head`);
+            head.computeWorldMatrix(true);
+            return head.getAbsolutePosition().clone();
+          }),
+          nets: nets.map((net) => ({
+            shown: net.isEnabled(),
+            at: net.position.clone(),
+            size: net.scaling.x,
+          })),
+        });
+        for (let k = 0; k < 40; k++) {
+          now += 25;
+          lake.renderFrame();
+        }
+        let last = seen();
+        for (const id of SCENE_IDS.slice(0, -1)) {
+          state = transition(state, { type: 'advance-scene', checkpoint: id });
+          lake.update(state);
+          const next = state.episode.checkpoint!;
+          for (let at = 25; at <= wait; at += 25) {
+            now += 25;
+            lake.renderFrame();
+            const what = `${next} at ${at} ms, read on every ${wait}`;
+            const drawn = seen();
+            drawn.turned.forEach((turn, i) =>
+              expect(
+                Math.abs(
+                  Math.atan2(Math.sin(turn - last.turned[i]!), Math.cos(turn - last.turned[i]!)),
+                ),
+                `${what}: ${i < 2 ? 'boat ' + i : four[i - 2]}`,
+              ).toBeLessThan(i < 2 ? 0.07 : 0.6),
+            );
+            drawn.heads.forEach((head, i) =>
+              expect(Vector3.Distance(head, last.heads[i]!), `${what}: ${four[i]}`).toBeLessThan(
+                0.24,
+              ),
+            );
+            drawn.nets.forEach((net, i) => {
+              const was = last.nets[i]!;
+              if (!net.shown || !was.shown) return;
+              expect(Vector3.Distance(net.at, was.at), `${what}: net ${i}`).toBeLessThan(0.12);
+              expect(Math.abs(net.size - was.size), `${what}: net ${i}`).toBeLessThan(0.12);
+            });
+            last = drawn;
+          }
+        }
+      } finally {
+        lake.dispose();
+      }
+    }
+  }, 60_000);
+
   it('fills Simon’s boat from the net, and the partners’ once it comes alongside', async () => {
     const { canvas } = studio();
     engine.getRenderingCanvas = () => canvas;

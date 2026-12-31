@@ -66,6 +66,42 @@ describe('The two boats on the lake keep clear of each other', () => {
     }
   });
 
+  /**
+   * Read on in the middle of a voyage, the next began with both bows straight ahead: a boat
+   * halfway round was turned back in one frame, and all aboard it with it.
+   */
+  it('sets out in the middle of another voyage with each bow as that left it', () => {
+    for (let n = 0; n + 2 < scenes.length; n++) {
+      const [a, b, c] = [scenes[n]!, scenes[n + 1]!, scenes[n + 2]!];
+      const first = voyage(places(a), places(b));
+      for (const share of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) {
+        const left = [berth(first, 0, share), berth(first, 1, share)] as const;
+        const way = voyage(
+          left.map(({ x, z }) => [x, z] as const),
+          places(c),
+          left.map(({ yaw }) => yaw),
+        );
+        const what = `${a} to ${b}, left at ${share} for ${c}`;
+        const seconds = Math.max(4, ...way.lengths.map((l) => l / 2.9));
+        for (const i of [0, 1] as const) {
+          expect(berth(way, i, 0).yaw, what).toBeCloseTo(left[i].yaw, 6);
+          expect(berth(way, i, 1).yaw, what).toBeCloseTo(0, 6);
+        }
+        for (let k = 1; k <= 200; k++) {
+          for (const i of [0, 1] as const)
+            expect(
+              Math.abs(berth(way, i, k / 200).yaw - berth(way, i, (k - 1) / 200).yaw),
+              `${what} at ${k / 200}`,
+            ).toBeLessThan((0.055 * seconds) / 4);
+          expect(
+            clearance(berth(way, 0, k / 200), berth(way, 1, k / 200)),
+            `${what} at ${k / 200}`,
+          ).toBeGreaterThan(-0.02);
+        }
+      }
+    }
+  }, 60_000);
+
   /** An oar was out to the side in one frame and swung well aft in the next. */
   it('draws each oar in before the other hull is near it, no faster than an arm can', () => {
     for (const [a, b] of pairs) {
