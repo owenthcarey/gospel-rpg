@@ -239,7 +239,7 @@ A 30–45 minute focused review of RFC-011. Play in a normal browser (automation
 5. Walk the shore, lanes, road, farm and Nain gate at High, then Low. Note any place where light, fog or colour makes people, labels or paths hard to read, or where ground cover hides something you needed to see.
 6. Walk around trees and buildings. Do dissolving trees and lowering walls keep the traveler visible without feeling glitchy?
 7. Approach two or three villagers. Do their glances feel natural or distracting? Open and close a conversation: is the camera's return comfortable?
-8. Row across the lake. Do foam, reflections and ripples help you judge the shore and your heading?
+8. Row across the lake. Does the boat feel like a boat, gathering way and running on? Do its wake, the foam and the bands of blue help you judge the shore and your heading?
 
 **Gospel accounts**
 
