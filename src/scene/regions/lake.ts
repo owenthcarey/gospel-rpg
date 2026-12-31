@@ -24,7 +24,7 @@ import { LAKE_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../.
 import { SAND_REACH } from '../../content/region';
 import { pathDistance } from '../../content/terrain';
 import { AssetLibrary, type Model } from '../assets';
-import { Actor, ownMoment } from '../actors/actor';
+import { Actor, ON_FOOT, ownMoment } from '../actors/actor';
 import { SCENE_IDS, type SceneId } from '../../game/episode/types';
 import { turnsBack } from '../presentation/shots';
 import { berth, oarSwings, oarTrail, swingAt, voyage, type Voyage } from './courses';
@@ -933,11 +933,15 @@ export class LakeRegion implements RegionView {
    * Brings someone on the shore round to where he now faces, from the way he last did there or in
    * the hull he has stepped out of. Remembers him there, to come aboard from.
    */
-  private turnAshore(id: string, node: TransformNode, boat: 0 | 1, dt: number): void {
-    const last = this.moves.get(id);
+  private turnAshore(id: string, actor: Actor, boat: 0 | 1, dt: number): void {
+    const last = this.moves.get(id),
+      node = actor.root;
     if (last && !this.reduced) {
       const was = last.now.rotation.y + (last.doing ? this.boats[boat]!.root.rotation.y : 0);
-      node.rotation.y = turnToward(was, node.rotation.y, dt, TURNS);
+      const to = node.rotation.y;
+      node.rotation.y = was;
+      if (ON_FOOT.has(actor.playback.clip)) node.rotation.y = turnToward(was, to, dt, TURNS);
+      else actor.comeRound(to, dt, TURNS);
     }
     this.moves.set(id, { doing: '', since: this.clock, now: this.placing(node) });
   }
@@ -1027,7 +1031,7 @@ export class LakeRegion implements RegionView {
                     : gathering.partners,
             );
           }
-          this.turnAshore(id, actor.root, boatIndex, dt);
+          this.turnAshore(id, actor, boatIndex, dt);
           continue;
         }
         // Aboard, he takes the scene's own place and pose in the hull.
@@ -1116,7 +1120,7 @@ export class LakeRegion implements RegionView {
         );
         continue;
       }
-      this.turnAshore(id, actor.root, boatIndex, dt);
+      this.turnAshore(id, actor, boatIndex, dt);
     }
     // While Simon kneels before the teacher, the folded net lies stowed behind him.
     const folded = this.nets.get('folded')!.root,

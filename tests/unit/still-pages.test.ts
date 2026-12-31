@@ -4,6 +4,7 @@ import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Scene } from '@babylonjs/core/scene';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROOF_SCENES } from '../../src/game/campaign/types';
+import { angleDelta } from '../../src/game/presence';
 import { transition } from '../../src/game/quest';
 import { SCENE_IDS } from '../../src/game/episode/types';
 import { DEFAULT_SETTINGS, type GameState } from '../../src/game/types';
@@ -297,6 +298,9 @@ describe('A company in an account', () => {
     state = transition(state, { type: 'advance-scene', checkpoint: 'calling' });
     lake.update(state);
     let was = four.map(head);
+    const ways = () => four.map(({ root }) => root.absoluteRotationQuaternion.toEulerAngles().y);
+    let faced = ways(),
+      turned = four.map(() => 0);
     const stepped: number[] = [],
       stood: number[] = [];
     for (let k = 0; k < 400; k++) {
@@ -305,6 +309,14 @@ describe('A company in an account', () => {
         if (playback.clip === 'Walk') stepped[i] ??= was[i]!;
         else if (playback.clip === 'Listen') stood[i] ??= head(four[i]!);
       was = four.map(head);
+      // Turning to the sand as they stand, they gather pace rather than start at their fastest.
+      const now = ways(),
+        turns = now.map((y, i) => Math.abs(angleDelta(faced[i]!, y)));
+      for (const [i, { playback }] of four.entries())
+        if (playback.clip === 'Idle')
+          expect(turns[i]! - turned[i]!, `the ${i}th at ${k * 25} ms`).toBeLessThan(0.08);
+      faced = now;
+      turned = turns;
     }
     expect(Object.keys(stepped)).toHaveLength(4);
     expect(Object.keys(stood)).toHaveLength(4);
