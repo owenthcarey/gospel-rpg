@@ -416,6 +416,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** They stop, turn to the traveler and give a neighbor’s greeting, and then turn back and set off again. What they have to say of the place is kept until they are there.
 
+**Seen:** One of the two on their way to Hannah’s table greeted just inside the door, at 1280×800: she stopped and answered, and then went on to the table and stood by the bench.
+
 **Test:** `work-brings-people.test.ts` greets each of them two seconds in, and holds them standing and turned to the traveler, and still brings them where they were going; `talk-to.test.ts` holds what is said on the way and after.
 
 ## Finished work brings people to it on foot · 2026-12-31
