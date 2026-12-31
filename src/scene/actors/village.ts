@@ -5,13 +5,18 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Scene } from '@babylonjs/core/scene';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
-import { episodePlaces } from '../../content/region';
+import { episodePlaces, interactables } from '../../content/region';
 import type { ActorAsset } from '../../content/assets';
 import type { GameState, Settings } from '../../game/types';
 import { findPath, type WalkGrid } from '../../game/pathfinding';
 import { villagePresentation } from '../../game/episode/presentation';
 import type { AssetLibrary, Model } from '../assets';
-import { Actor } from './actor';
+import { Actor, ownMoment } from './actor';
+
+/** Where Jesus stands by the water, whom the neighbors come to hear. */
+const TEACHER = interactables.find((place) => place.id === 'jesus')!;
+/** Seconds from one of them setting off to the next. */
+const FOLLOWS = 0.23;
 
 export class VillageActivity {
   conversationActor(id: string): Actor | undefined {
@@ -43,26 +48,30 @@ export class VillageActivity {
         library.instantiate(person.asset as ActorAsset, person.id, person.id),
         true,
       );
+      actor.begins = ownMoment(this.actors.size);
       actor.root.position.set(person.x, 0, person.z);
       actor.face({ x: 8, z: 2 });
       this.actors.set(person.id, actor);
     }
+    // About the bench and the mat, none of them on ground the bench takes up, and dealt so that
+    // no one crosses another's way in coming up.
     const crowdSpots = [
+      { x: 1, z: 6 },
+      { x: 4, z: 5 },
+      { x: 1, z: 11 },
       { x: 1, z: 8 },
       { x: 2, z: 10 },
-      { x: 3, z: 7 },
       { x: 4, z: 10 },
-      { x: 1, z: 11 },
-      { x: 4, z: 6 },
     ];
     for (let i = 0; i < crowdSpots.length; i++) {
       const actor = new Actor(
         library.instantiate(i % 3 === 0 ? 'miriam' : 'villager', 'neighbor-' + i),
         true,
       );
+      actor.begins = ownMoment(i);
       actor.root.position.set(crowdSpots[i]!.x, 0, crowdSpots[i]!.z);
       actor.root.scaling.setAll(0.93 + (i % 3) * 0.035);
-      actor.face({ x: 9, z: 7 });
+      actor.face(TEACHER);
       this.crowdOrigins.push(actor.root.position.clone());
       this.crowd.push(actor);
     }
@@ -116,6 +125,7 @@ export class VillageActivity {
     const p = villagePresentation(state);
     const key = JSON.stringify(p);
     if (key === this.lastState) return;
+    const found = !this.lastState;
     this.lastState = key;
     const enabled = (id: string, value: boolean) => this.props.get(id)!.root.setEnabled(value);
     enabled('market-basket', p.episodeStarted && !p.basketPlaced && !p.carrying);
@@ -133,13 +143,15 @@ export class VillageActivity {
     for (const actor of this.actors.values())
       actor.root.setEnabled(p.episodeStarted && !p.returned);
     this.returned = p.returned;
-    if (p.gathering && !this.gathered) {
+    // Found gathered already, on coming back to the shore, they are there and not walking up again.
+    if (p.gathering && !this.gathered && !found) {
       // Short authored routes use the same collision grid as the traveler.
       this.crowd.forEach((actor, i) => {
         const to = this.crowdOrigins[i]!;
         const from = this.grid.nearest({ x: -3 + (i % 2), z: i - 1 }) ?? to;
         actor.root.position.set(from.x, 0, from.z);
-        actor.walk(findPath(this.grid, from, to));
+        // The foremost set off first, rather than all in step like a squad.
+        actor.walk(findPath(this.grid, from, to), TEACHER, (this.crowd.length - 1 - i) * FOLLOWS);
       });
     }
     this.gathered = p.gathering;

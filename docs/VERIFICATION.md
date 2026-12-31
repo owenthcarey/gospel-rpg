@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Neighbors who come to listen · 2026-12-31
+
+**Before:** Making room in the gathering brings neighbors down to the water. They walked up in step like a squad, started and stopped in one frame, and two of them went through each other. Once there they stood looking the way their last step had pointed rather than at Jesus. Two had been given ground the bench stands on, and every return to the shore made them walk up from the well again.
+
+**After:** They set off one after another, the foremost first, and gently, with none crossing another’s way, and turn to Jesus as they arrive. All of them have open ground about the bench and the mat. Come back to, they are there already.
+
+**Seen:** Watched in the game at low quality, where three of the six come, from the choice to their places and again after a reload. All six were followed every 25 milliseconds on the shore’s own ground.
+
+**Test:** tests/unit/shore-gathering.test.ts, two tests; both fail on the old code.
+
 ## Setting off and coming to a stand · 2026-12-31
 
 **Before:** In the lake account the four went aboard and ashore at up to 2.2 meters a second from a standstill, and stopped as suddenly, while their legs went at the pace of a stroll whatever their speed, so their feet slid over the sand. In the house at Capernaum the healed man set off and stopped in the same way, and then stood at the door in the middle of a stride for as long as the page was read.

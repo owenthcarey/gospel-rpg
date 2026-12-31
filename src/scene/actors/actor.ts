@@ -54,6 +54,8 @@ const TURNS = { pace: 6, gathers: 0.2 };
 const STEPS = { each: 0.9, full: 2, settles: 0.15, thigh: 0.45, shin: 0.48 };
 /** Meters a second at which those who walk a way of their own go. */
 const STROLLS = 1.35;
+/** Seconds in which someone comes to that, and in which he slows to a stand. */
+const STEP_OFF = 0.3;
 /** The walks with something in the hands, stood still in at their first frame. */
 const LADEN: ReadonlySet<string> = new Set(['Carry', 'MatCarry']);
 /** The clips in which someone goes from place to place. */
@@ -83,6 +85,10 @@ export class Actor {
   private ordinarySample = false;
   private conversationPose?: { group?: AnimationGroup; release: () => void };
   private route: Point[] = [];
+  /** Whom he has come to hear, if anyone, and how fast he is going on his way there. */
+  private hears?: Point;
+  private going = 0;
+  private waits = 0;
   private idle: ActorClip = 'Idle';
   private moving = false;
   private oneShot?: { name: ActorClip; time: number };
@@ -780,10 +786,17 @@ export class Actor {
     this.idlePace = pace;
     this.setClip(name);
   }
-  walk(path: readonly Point[]): void {
+  /**
+   * Come to hear someone, he sets off `after` so many seconds, and gently, and stops so, and
+   * turns to him at the end of the way.
+   */
+  walk(path: readonly Point[], hears?: Point, after = 0): void {
     this.releaseRetainedConversationPose();
     this.ordinarySample = false;
     this.route = path.map((point) => ({ ...point }));
+    this.hears = hears;
+    this.waits = after;
+    this.going = 0;
   }
   tick(dt: number, still: boolean): void {
     this.moving = false;
@@ -793,7 +806,19 @@ export class Actor {
       this.root.position.z = end.z;
       this.route = [];
     }
-    let remaining = dt * STROLLS,
+    if (this.hears) {
+      let from: Point = this.root.position,
+        left = 0;
+      for (const point of this.route) {
+        left += distance(from, point);
+        from = point;
+      }
+      const gains = STROLLS / STEP_OFF;
+      const on = Math.max(dt - this.waits, 0);
+      this.waits = Math.max(this.waits - dt, 0);
+      this.going = Math.min(STROLLS, this.going + gains * on, Math.sqrt(2 * gains * left));
+    } else this.going = STROLLS;
+    let remaining = dt * this.going,
       traveled = 0;
     while (this.route.length && remaining > 0) {
       const point = this.route[0]!;
@@ -823,8 +848,11 @@ export class Actor {
       }
     }
     this.setStrideSpeed(
-      !this.moving ? this.idlePace : dt > 0 && remaining > 0 ? traveled / dt : STROLLS,
+      !this.moving ? this.idlePace : dt > 0 && remaining > 0 ? traveled / dt : this.going,
     );
+    if (this.hears && !this.route.length && !this.moving)
+      if (still) this.face(this.hears);
+      else this.turnTo(this.hears, dt);
     this.sample(this.moving ? 'Walk' : this.idle, dt, still);
   }
   face(point: Point): void {
