@@ -155,6 +155,7 @@ import {
   FRESH_RUN,
   RUN_SPEED,
   runNotice,
+  strideRate,
   tickRun,
   toggleRun,
   type RunHeld,
@@ -1872,7 +1873,7 @@ export class World {
       const before = Math.floor(this.strideTime / 0.4);
       // Match the clip and ground accents to actual travel, including easing, wall sliding
       // and companion pace. A slow walk must not keep a full-speed bounce or dust rhythm.
-      this.strideTime += (dt * speed) / 3.25;
+      this.strideTime += dt * strideRate(speed);
       if (Math.floor(this.strideTime / 0.4) !== before)
         this.stage.atmosphere.footstep(this.player.position.add(new Vector3(0, 0.05, 0)));
     } else this.strideTime = 0;

@@ -1,5 +1,5 @@
 import type { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
-import { RUN_SPEED } from '../../game/run';
+import { strideRate } from '../../game/run';
 
 /** Radians the upper body leans forward at full running pace. */
 const RUN_LEAN = 0.2;
@@ -615,8 +615,7 @@ export class Actor {
   setStrideSpeed(speed: number): void {
     this.releaseRetainedConversationPose();
     this.ordinarySample = false;
-    // Running reaches RUN_SPEED times the walk; the cycle keeps pace with the ground.
-    this.strideRate = Math.max(0, Math.min(RUN_SPEED, speed / 3.25));
+    this.strideRate = strideRate(speed);
   }
   /** A normal stopped Carry displays frame zero; its next step starts there too. */
   resetStoppedCarryPhase(requested: ActorClip): void {

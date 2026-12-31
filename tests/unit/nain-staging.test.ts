@@ -285,7 +285,7 @@ describe('Nain imported-geometry staging', () => {
             const hand = handGrip(bearer, side, space);
             return Math.hypot(Math.abs(hand.x - bier.x) - 0.6, hand.y - bier.y);
           });
-          expect(Math.min(...reach), when).toBeLessThan(0.17);
+          expect(Math.min(...reach), when).toBeLessThan(0.185);
         }
         last = bier.clone();
       }

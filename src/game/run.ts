@@ -3,6 +3,25 @@
  * empties while running and refills while walking or standing. Session-only; never saved.
  */
 export const RUN_SPEED = 1.7;
+/** Meters a second at which the walk, as it was drawn, is played at its own pace. */
+const DRAWN_FOR = 3.25;
+/**
+ * Meters gone in one round of the walk: at the traveler's pace a springing 2.7, the feet leaving
+ * the ground, and at a stroll the 1.35 that two steps of these legs reach.
+ */
+const SPRINGING = 2.7,
+  STROLLING = 1.35;
+/** As fast as anyone goes who is only strolling, in meters a second. */
+const STROLL = 1.35;
+/**
+ * How fast to play the walk at a speed over the ground, 1 being as it was drawn. Played in plain
+ * proportion, slow walkers moved in slow motion: a stride in four seconds, the feet sliding.
+ */
+export function strideRate(speed: number): number {
+  const brisk = Math.max(0, Math.min(1, (speed - STROLL) / (DRAWN_FOR - STROLL)));
+  const covers = STROLLING + (SPRINGING - STROLLING) * brisk;
+  return Math.max(0, Math.min(RUN_SPEED, (speed / DRAWN_FOR) * (SPRINGING / covers)));
+}
 /** Energy spent per meter run; a full store covers about 165 meters. */
 const DRAIN_PER_METER = 0.6;
 /** Energy recovered per second when not running; a full refill takes about 110 seconds. */

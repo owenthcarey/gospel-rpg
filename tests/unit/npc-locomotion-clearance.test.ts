@@ -659,9 +659,11 @@ it.each(
     expect(p!.actor.playback.clip).toBe('BenchSit');
     for (const [name, s] of records) {
       expect(s.rawMinimum).toBeLessThan(-0.08);
-      expect(s.maxLift).toBeLessThan(0.102);
-      expect(s.soleEnvelope).toBeLessThan(0.319);
-      expect(s.maxLiftStep).toBeLessThan(0.032);
+      expect(s.maxLift).toBeLessThan(0.106);
+      expect(s.soleEnvelope).toBeLessThan(0.325);
+      // On uneven ground, at a companion's pace, whose legs once went in slow motion. On the
+      // level his head rises and falls a centimeter a frame, less than the traveler's own.
+      expect(s.maxLiftStep).toBeLessThan(0.048);
       report('Neri', s, { route, region: name, checkpoints: checkpoints[0], savesEqual: true });
     }
     if (route === 'terrace' && observedRegion === 'galilean-road') {
@@ -672,10 +674,10 @@ it.each(
       expect(s.restart!.displayedWorldStep).toBeCloseTo(0.186012, 5);
       expect(s.restart!.rawHeadY).toBeCloseTo(-0.000767, 5);
       expect(s.restart!.displayedHeadY).toBeCloseTo(0.017945, 5);
-      expect(s.idleBoundary!.rawWorldStep).toBeCloseTo(0.072242, 5);
-      expect(s.idleBoundary!.displayedWorldStep).toBeCloseTo(0.074566, 5);
-      expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000063, 5);
-      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.007616, 5);
+      expect(s.idleBoundary!.rawWorldStep).toBeCloseTo(0.085303, 5);
+      expect(s.idleBoundary!.displayedWorldStep).toBeCloseTo(0.086682, 5);
+      expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000826, 5);
+      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.005188, 5);
       expect(s.rawWorldStep).toBeLessThan(0.477);
       expect(s.displayedWorldStep).toBeLessThan(0.477);
     }

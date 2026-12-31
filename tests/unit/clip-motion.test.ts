@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
@@ -64,7 +64,49 @@ function trace(actor: Actor, clip: ActorClip, steps = 12) {
 }
 const range = (values: number[]) => Math.max(...values) - Math.min(...values);
 
-it('keeps walking and carrying cadence proportional to actual movement', () => {
+/**
+ * The walk was played in plain proportion to the traveler's own brisk pace, so a neighbor out for
+ * a stroll took four seconds over a stride, legs in slow motion and feet sliding under them.
+ */
+it('takes strides that match the ground at a stroll, and springs from step to step at a run', () => {
+  for (const name of ['villager', 'hannah', 'simon', 'jesus', 'traveler'] as const) {
+    const actor = new Actor(library.instantiate(name, 'stroll-' + name));
+    const facing = Matrix.Invert(actor.root.computeWorldMatrix(true));
+    /** Meters walked in one round of the clip, from how long that takes at this speed. */
+    const covers = (speed: number) => {
+      actor.setStrideSpeed(speed);
+      actor.setClip('Idle');
+      actor.sample('Walk', 0);
+      const { from, to } = actor.model.animations.find((g) => /Walk$/.test(g.name))!;
+      const first = actor.playback.frame;
+      actor.sample('Walk', 0.02);
+      const rounds = (actor.playback.frame - first) / (to - from);
+      return (speed * 0.02) / rounds;
+    };
+    // How far one foot reaches from its foremost to its hindmost, along the way he goes.
+    const reach = range(
+      Array.from({ length: 24 }, (_, i) => {
+        actor.sampleAt('Walk', i / 24);
+        const foot = posedLowerVertices(actor.root).filter(
+          (p) => Vector3.TransformCoordinates(p, facing).x > 0,
+        );
+        return centre(foot.map((p) => Vector3.TransformCoordinates(p, facing))).z;
+      }),
+    );
+    expect(reach, name).toBeGreaterThan(0.4);
+    for (const speed of [0.4, 0.66, 1, 1.3]) {
+      expect(covers(speed), `${name} at ${speed}`).toBeGreaterThan(reach * 1.6);
+      expect(covers(speed), `${name} at ${speed}`).toBeLessThan(reach * 2.6);
+    }
+    // The traveler's own pace is as it was drawn, and nobody hurrying takes slower strides.
+    expect(covers(3.25), name).toBeCloseTo(2.7, 1);
+    const rates = [0.5, 1, 1.35, 1.65, 2, 2.6, 3.25, 5].map((speed) => speed / covers(speed));
+    for (let i = 1; i < rates.length; i++) expect(rates[i]!).toBeGreaterThan(rates[i - 1]!);
+    actor.dispose();
+  }
+});
+
+it('keeps walking and carrying at a pace set by actual movement', () => {
   for (const clip of ['Walk', 'Carry', 'MatCarry'] as const) {
     const actor = new Actor(library.instantiate('traveler', 'pace-' + clip));
     actor.setStrideSpeed(3.25);
@@ -72,10 +114,12 @@ it('keeps walking and carrying cadence proportional to actual movement', () => {
     const first = actor.playback.frame;
     actor.sample(clip, 0.1);
     const full = actor.playback.frame - first;
+    // At half the speed, more than half as many strides: they are shorter ones.
     actor.setStrideSpeed(1.625);
     actor.sample(clip, 0.1);
     const half = actor.playback.frame - first - full;
-    expect(half).toBeCloseTo(full / 2, 5);
+    expect(half).toBeGreaterThan(full / 2);
+    expect(half).toBeLessThan(full);
     actor.setStrideSpeed(0);
     const stopped = actor.playback.frame;
     actor.sample(clip, 0.1);

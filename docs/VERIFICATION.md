@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Strides that match the ground · 2026-12-30
+
+**Before:** The walk was drawn for the traveler’s brisk pace, and played slower for anyone slower. A neighbor strolling in the lanes took four seconds over one round of it, legs in slow motion and feet sliding: 2.7 meters went by for the 1.35 that two of their steps reach. So did companions on the road, the four who come ashore, the bearers and mourners at Nain, and the healed man on his way home.
+
+**After:** Up to a stroll the feet keep to the ground they cover. From there to the traveler’s own pace the strides lengthen into the spring they were drawn with, which is as it was, and so is running.
+
+**Seen:** The head of a villager walking at a companion’s pace rises and falls four centimeters, by one centimeter at most in a thirtieth of a second, less than the traveler’s does.
+
+**Test:** `clip-motion.test.ts` measures how far a foot reaches on five of the models and holds the meters gone in a round of the walk to it at four strolling speeds. The tests that held the walk to a plain proportion of speed now hold it to this rule.
+
 ## Standing at the landing · 2026-12-30
 
 **Before:** On the last page of “Into the deep” Jesus and the three fishermen came ashore, reached their places and went on walking on the spot for as long as the page lay open. The last of the way was worked out by a sum that came to a hair under the whole, so they had never quite arrived.

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Actor } from '../../src/scene/actors/actor';
+import { strideRate } from '../../src/game/run';
 import { EverydayActivity } from '../../src/scene/actors/everyday';
 import { NeighborhoodActivity } from '../../src/scene/actors/neighborhood';
 import { RoadActivity } from '../../src/scene/actors/road';
@@ -46,20 +47,23 @@ afterAll(() => {
   engine.dispose();
 });
 
-/** Measure the shipped clip rather than assuming an animation's frame rate or duration. */
-function framePerMetre(): number {
+/**
+ * How many frames of the walk go with so many meters in `dt` seconds. The shipped clip is measured
+ * at the traveler's pace, rather than assuming its frame rate or duration.
+ */
+function walkFrames(): (meters: number, dt: number) => number {
   const reference = new Actor(library.instantiate('amos', 'stride-reference'));
   reference.setStrideSpeed(3.25);
   reference.sample('Walk', 0.1);
   const start = reference.playback.frame;
   reference.sample('Walk', 0.1);
-  const rate = (reference.playback.frame - start) / 0.325;
+  const second = (reference.playback.frame - start) / 0.1;
   reference.dispose();
-  return rate;
+  return (meters, dt) => second * dt * strideRate(meters / dt);
 }
 
 it('matches Amos and Neri foot cadence to their slower companion movement', () => {
-  const rate = framePerMetre();
+  const frames = walkFrames();
   const grid = new WalkGrid();
   const state = newGame();
   state.region = 'capernaum-lanes';
@@ -79,7 +83,7 @@ it('matches Amos and Neri foot cadence to their slower companion movement', () =
   const amosPosition = amos.root.position.clone();
   neighborhood.tick(0.1, amosPosition);
   expect(amos.playback.frame - amosFrame).toBeCloseTo(
-    distance(amosPosition, amos.root.position) * rate,
+    frames(distance(amosPosition, amos.root.position), 0.1),
     5,
   );
 
@@ -99,7 +103,7 @@ it('matches Amos and Neri foot cadence to their slower companion movement', () =
   const neriPosition = neri.root.position.clone();
   road.tick(0.1, neriPosition);
   expect(neri.playback.frame - neriFrame).toBeCloseTo(
-    distance(neriPosition, neri.root.position) * rate,
+    frames(distance(neriPosition, neri.root.position), 0.1),
     5,
   );
 
@@ -117,7 +121,7 @@ it('matches Amos and Neri foot cadence to their slower companion movement', () =
 });
 
 it('keeps lane neighbors and the water tender strides at their actual unhurried pace', () => {
-  const rate = framePerMetre();
+  const frames = walkFrames();
   const state = newGame();
   state.region = 'capernaum-lanes';
   const neighborhood = new NeighborhoodActivity(
@@ -137,7 +141,7 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   neighborhood.tick(0.1, state.position);
   for (const [i, { actor }] of crowd.crowd.entries())
     expect(actor.playback.frame - before[i]!.frame).toBeCloseTo(
-      distance(before[i]!.position, actor.root.position) * rate,
+      frames(distance(before[i]!.position, actor.root.position), 0.1),
       5,
     );
 
@@ -149,7 +153,7 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   const start = { frame: tender.playback.frame, position: tender.root.position.clone() };
   everyday.tick(0.1, state.position);
   expect(tender.playback.frame - start.frame).toBeCloseTo(
-    distance(start.position, tender.root.position) * rate,
+    frames(distance(start.position, tender.root.position), 0.1),
     5,
   );
   everyday.dispose();
@@ -219,7 +223,7 @@ it.each([
   ['outbound', 20, 1],
   ['return', 80, -1],
 ] as const)('resumes the %s lane patrol from its reduced-motion hold', (_leg, steps, direction) => {
-  const rate = framePerMetre(),
+  const frames = walkFrames(),
     state = newGame(),
     saved = structuredClone(state),
     dt = 0.05;
@@ -313,7 +317,7 @@ it.each([
       const moved = distance(started[i]!.position, actor.root.position);
       expect(moved).toBeGreaterThan(0);
       expect(moved).toBeLessThan(0.05);
-      expect(actor.playback.frame - started[i]!.frame).toBeCloseTo(moved * rate, 5);
+      expect(actor.playback.frame - started[i]!.frame).toBeCloseTo(frames(moved, dt), 5);
     }
     expect(state).toEqual(saved);
   } finally {
