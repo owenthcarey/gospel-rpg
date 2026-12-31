@@ -515,6 +515,50 @@ test('on an upright phone a list longer than its frame says there is more', asyn
 });
 
 /**
+ * On a phone what is within reach lay on a reading menu's parchment, a pale slab between the
+ * story card, the nearby action and the hints, which are all dark stone. The classic frame's
+ * list already matched them. None of its choices answered a press, as the action beneath does.
+ */
+test('what is within reach is the same dark stone as the action beside it', async ({
+  page,
+  isMobile,
+}) => {
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  const choice = '#action-tray .nearby-choices button';
+  await expect(page.locator(choice).first()).toBeVisible();
+  await expect(page.locator('#nearby-action')).toBeVisible();
+  const lightness = (selector: string) =>
+    page.locator(selector).evaluateAll((found) => {
+      const [r, g, b] = getComputedStyle(found[0]!)
+        .backgroundColor.match(/[\d.]+/g)!
+        .map(Number);
+      return (r! + g! + b!) / 3;
+    });
+  // Measured: the card is 44, the hints 40, the list 52; its parchment was 169.
+  expect(await lightness('#action-tray')).toBeLessThan(80);
+  expect(Math.abs((await lightness(choice)) - (await lightness('#nearby-action')))).toBeLessThan(
+    12,
+  );
+  expect(await readableContrast(page, choice)).toBeGreaterThanOrEqual(4.5);
+  expect(await readableContrast(page, `${choice} small`)).toBeGreaterThanOrEqual(4.5);
+  const still = (await page.locator(choice).first().boundingBox())!;
+  await page.mouse.move(still.x + still.width / 2, still.y + still.height / 2);
+  await page.mouse.down();
+  await expect
+    .poll(() => page.locator(choice).evaluateAll((found) => getComputedStyle(found[0]!).transform))
+    .toBe('matrix(1, 0, 0, 1, 0, 1)');
+  // Letting go elsewhere chooses nothing.
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+});
+
+/**
  * On a window between a phone and the classic frame, the opened story card gave way to a full
  * list within reach until "Show steps" left its title and nothing under it. The two share the
  * height, each scrolls, and each says so; so does the classic frame's list where it is capped.

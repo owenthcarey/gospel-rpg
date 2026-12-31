@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is within reach is dark stone on a phone too · 2026-12-31
+
+**Before:** On a phone, a tablet and a sideways phone the list of what is within reach lay on a reading menu’s parchment, a pale slab between the story card, the nearby action and the hints, which are dark stone. The classic frame’s list already matched them. In every frame a pressed choice gave no sign, though the action beneath it sinks a pixel.
+
+**After:** The list wears the same stone, orange heading, yellow choices and cyan things everywhere, its cut edge on a sideways phone matches its new border, and a pressed choice sinks a pixel.
+
+**Seen:** Pictures at 390×844, 320×568, 844×390 and 820×1180 in the bakehouse and at the landing, in Chromium’s phone emulation. The list’s ground went from rgb(196, 176, 135) to rgb(62, 53, 41), beside a story card of rgb(52, 45, 35).
+
+**Test:** `nearby-actions.spec.ts`, “what is within reach is the same dark stone as the action beside it”, on both projects; both fail on the old styles.
+
 ## Work at the landing is seen whole on a small laptop · 2026-12-31
 
 **Before:** At 1280×631 the pages of work beside the landing ran past the panel: the wet stone’s by 26px and the cargo’s by 52px, for two folded headings at their foot, and the crossing plank’s by 158px, with the end of the plan among what was hidden.

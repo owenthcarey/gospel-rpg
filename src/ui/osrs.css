@@ -4229,42 +4229,48 @@
 }
 
 /* What is within reach is offered on the same dark stone as the nearby action beside it, in
-   the classic frame's own orange and yellow, rather than on a reading menu's parchment. */
-@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
-  :root #ui .action-tray {
-    padding: 6px 8px 8px;
-    background: var(--stone-grain), #3e3529;
-    border: 2px solid #1c160d;
-    box-shadow:
-      var(--bevel-raised),
-      1px 2px #17120b;
-  }
-  :root #ui .action-tray > .eyebrow {
-    color: #ff981f;
-    text-shadow: 1px 1px 0 #000;
-  }
-  :root #ui .nearby-choices button {
-    background: var(--stone-grain), #695234;
-    border: 2px solid #1c160d;
-    box-shadow: var(--bevel-raised);
-    color: #ffdf73;
-    text-shadow: 1px 1px #21170b;
-  }
+   the frame's own orange and yellow, rather than on a reading menu's parchment: on a phone too,
+   where it lay as a pale slab among the stone. */
+:root #ui .action-tray {
+  background: var(--stone-grain), #3e3529;
+  border: 2px solid #1c160d;
+  box-shadow:
+    var(--bevel-raised),
+    1px 2px #17120b;
+}
+:root #ui .action-tray > .eyebrow,
+:root #ui .nearby-choices p {
+  color: #ff981f;
+  text-shadow: 1px 1px 0 #000;
+}
+:root #ui .nearby-choices button {
+  background: var(--stone-grain), #695234;
+  border: 2px solid #1c160d;
+  box-shadow: var(--bevel-raised);
+  color: #ffdf73;
+  text-shadow: 1px 1px #21170b;
+}
+/* Pressed, a choice sinks a pixel, as the single action beneath it does. */
+:root #ui .nearby-choices button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+:root #ui .nearby-choices button small {
+  color: #00ffff;
+  opacity: 1;
+}
+:root #ui .action-tray .nearby-more-actions .text-button {
+  color: #ffdf73;
+  text-shadow: 1px 1px #21170b;
+}
+@media (hover: hover) {
   :root #ui .nearby-choices button:hover:not(:disabled) {
     background: var(--stone-grain), #725a38;
     box-shadow: var(--bevel-raised);
   }
-  :root #ui .nearby-choices button small {
-    color: #00ffff;
-    opacity: 1;
-  }
-  :root #ui .nearby-choices p {
-    color: #ff981f;
-    text-shadow: 1px 1px 0 #000;
-  }
-  :root #ui .action-tray .nearby-more-actions .text-button {
-    color: #ffdf73;
-    text-shadow: 1px 1px #21170b;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui .action-tray {
+    padding: 6px 8px 8px;
   }
 }
 
@@ -4448,21 +4454,19 @@
     position: sticky;
     z-index: 1;
     box-sizing: border-box;
-    flex: 0 0 4px;
+    flex: 0 0 2px;
     align-self: stretch;
-    background: #473623;
+    background: #1c160d;
     pointer-events: none;
   }
   /* Neither takes room of its own: its height and the row's gap are given back. */
   :root #ui .hud-actions::before {
     top: -2px;
-    margin-bottom: -10px;
-    border-top: 1px solid #17120b;
+    margin-bottom: -8px;
   }
   :root #ui .hud-actions::after {
     bottom: -2px;
-    margin-top: -10px;
-    border-bottom: 1px solid #17120b;
+    margin-top: -8px;
   }
 }
 /* The list within reach and the opened story wear their cue on the frame's foot, by the right
