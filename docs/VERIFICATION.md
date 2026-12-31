@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbor on the way stops to answer · 2026-12-31
+
+**Before:** Greeted on their way to a bench or a table, a neighbor walked on without a look, saying that the bench they had not reached was a good one.
+
+**After:** They stop, turn to the traveler and give a neighbor’s greeting, and then turn back and set off again. What they have to say of the place is kept until they are there.
+
+**Test:** `work-brings-people.test.ts` greets each of them two seconds in, and holds them standing and turned to the traveler, and still brings them where they were going; `talk-to.test.ts` holds what is said on the way and after.
+
 ## Finished work brings people to it on foot · 2026-12-31
 
 **Before:** The neighbors for whom a piece of work is done were there in the frame it was finished in. One was suddenly on the mended landing bench beside the traveler sitting on it to try it; two were at Hannah’s table, two at Leah’s resting place, one kneeling at the spring, two at the door on the way home, and one on the bench of the gathering house as the account there was reflected on.

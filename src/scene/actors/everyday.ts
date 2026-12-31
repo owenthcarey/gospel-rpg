@@ -85,6 +85,10 @@ export class EverydayActivity {
     }
     this.tick(0, state.position);
   }
+  /** Whoever goes by that name, if they are still on their way here. */
+  coming(name: string | undefined): TakesPlace | undefined {
+    return this.stations.find((s) => s.seat?.going && s.actor.root.name === name)?.seat;
+  }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
     this.low = s.quality === 'low';

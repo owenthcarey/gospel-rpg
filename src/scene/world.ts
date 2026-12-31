@@ -1517,14 +1517,25 @@ export class World {
     this.emote('Greet');
     // Whoever can turn to the traveler does, and a neighbor out walking stops to answer.
     const placement = (mesh.metadata as { placement?: string }).placement;
-    this.neighborhood?.attend(placement, GREETING.lasts / 1000);
-    this.everyday?.attend(placement, GREETING.lasts / 1000);
-    this.connection?.attend(placement, this.position, GREETING.lasts / 1000);
+    const seconds = GREETING.lasts / 1000;
+    const coming =
+      this.life?.coming(placement) ??
+      this.galilee?.coming(placement) ??
+      this.connection?.coming(placement) ??
+      this.everyday?.coming(placement);
+    if (coming) coming.answers(this.position, seconds);
+    else {
+      this.neighborhood?.attend(placement, seconds);
+      this.everyday?.attend(placement, seconds);
+      this.connection?.attend(placement, this.position, seconds);
+    }
     const wayfarer = isTravelerPlacement(placement);
     const lines = commonGreetings(wayfarer ? 'traveler' : 'villager', this.state.region);
-    // Their own word first, once; then the common greetings, taken in turn among them all.
-    const own = placement && !this.greeted.has(placement) ? ownGreeting(placement) : undefined;
-    if (placement) this.greeted.add(placement);
+    // Their own word first, once; then the common greetings, taken in turn among them all. It is
+    // of the place they have come to, so it waits until they are there.
+    const own =
+      placement && !coming && !this.greeted.has(placement) ? ownGreeting(placement) : undefined;
+    if (placement && !coming) this.greeted.add(placement);
     const text = own ?? lines[this.greetings++ % lines.length]!;
     this.reply = {
       mesh,

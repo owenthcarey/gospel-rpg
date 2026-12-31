@@ -13,7 +13,7 @@ import { CHANNEL_IDS, REST_SITES, REST_SUPPLIES } from '../../game/galilee/types
 import { channelPosition, ports, traceWater } from '../../game/galilee/channel';
 import { REST_LAYOUTS, supplyPosition } from '../../game/galilee/arrangement';
 import { Actor, ownMoment } from './actor';
-import { TakesPlace, type Place } from './takes-place';
+import { TakesPlace, coming, type Place } from './takes-place';
 
 /** To the spring's basins from the north, by the road and round behind them. */
 const DOWN_THE_ROAD = [
@@ -269,6 +269,10 @@ export class GalileeActivity {
     }
     this.finished = finished;
     for (const actor of this.company) actor.root.setEnabled(finished);
+  }
+  /** Whoever goes by that name, if they are still on their way here. */
+  coming(name: string | undefined): TakesPlace | undefined {
+    return coming(this.company, this.places, name);
   }
   settings(s: Settings): void {
     this.still = s.reducedMotion;

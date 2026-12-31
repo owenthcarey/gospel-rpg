@@ -16,6 +16,14 @@ const PACE = 1.35;
 const EASES = 0.3;
 const SETTLES = 0.7;
 
+/** The one of a company by that name who is still on his way, if he is. */
+export const coming = (
+  company: readonly Actor[],
+  places: readonly TakesPlace[],
+  name: string | undefined,
+): TakesPlace | undefined =>
+  places.find((place, i) => place.going && company[i]?.root.name === name);
+
 /**
  * Whoever a finished piece of work brings to a place, and whoever has been walked to one, goes to
  * it on his feet and sits, kneels or stands there. They were put there in one frame, beside the
@@ -25,9 +33,13 @@ const SETTLES = 0.7;
 export class TakesPlace {
   /** The way there while he is on it, and its length to each point of it. */
   private way?: { points: Point[]; far: number[] };
+  /** The leg of it he is on. */
+  private leg = 0;
   private waits = 0;
   private since = 0;
   private settling = 0;
+  /** Whom he has stopped on his way for, and the seconds left of it. */
+  private answering?: { at: Point; left: number };
   constructor(
     private actor: Actor,
     private place: Place,
@@ -37,6 +49,12 @@ export class TakesPlace {
   /** Whether he is still on his way. */
   get going(): boolean {
     return !!this.way;
+  }
+  /** Greeted on his way, he stops and turns to the traveler, and then sets off again. */
+  answers(at: Point, seconds: number): void {
+    if (!this.way || this.settling) return;
+    this.answering = { at: { ...at }, left: seconds };
+    if (this.since) this.goes(this.way.points.slice(this.leg + 1, -1), this.waits);
   }
   /** So far out before the place he takes. */
   private out(by: number): Point {
@@ -56,7 +74,7 @@ export class TakesPlace {
   /** Already there, with nothing of how he came; `place` where that has moved. */
   settled(place = this.place): void {
     this.place = place;
-    this.way = undefined;
+    this.way = this.answering = undefined;
     this.stand(place, this.lift);
     this.actor.root.rotation.y = place.rotation;
     this.actor.sample(this.clip, 0, true);
@@ -70,7 +88,7 @@ export class TakesPlace {
       far.push(far[i - 1]! + distance(points[i - 1]!, points[i]!));
     this.way = { points, far };
     this.waits = after;
-    this.since = this.settling = 0;
+    this.since = this.settling = this.leg = 0;
   }
   /** Comes to it from the first of the points, along the rest. */
   comes([from, ...by]: readonly Point[], after = 0, place = this.place): void {
@@ -100,6 +118,13 @@ export class TakesPlace {
       actor.sample(this.clip, dt, still);
       return;
     }
+    if (this.answering) {
+      actor.turnTo(this.answering.at, dt, 7);
+      actor.setStrideSpeed(0);
+      actor.sample('Idle', dt);
+      if ((this.answering.left -= dt) <= 0) this.answering = undefined;
+      return;
+    }
     if (this.waits > 0) {
       this.waits -= dt;
       actor.setStrideSpeed(0);
@@ -112,7 +137,7 @@ export class TakesPlace {
     if (whole > 0.1 && now.left > 0) {
       if (!this.since && !this.faces(this.heading(0), dt, 0.8)) return;
       this.since += dt;
-      const leg = Math.max(way.far.findIndex((far) => far > now.covered) - 1, 0),
+      const leg = (this.leg = Math.max(way.far.findIndex((far) => far > now.covered) - 1, 0)),
         [a, b] = [way.points[leg]!, way.points[leg + 1]!],
         share = (now.covered - way.far[leg]!) / (way.far[leg + 1]! - way.far[leg]!);
       this.stand({ x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share });

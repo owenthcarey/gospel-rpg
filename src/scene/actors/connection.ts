@@ -3,7 +3,7 @@ import { passageMarkers, HOME_COMPANY } from '../../content/connection/presentat
 import { groundHeight } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor, ownMoment } from './actor';
-import { TakesPlace } from './takes-place';
+import { TakesPlace, coming } from './takes-place';
 
 /** The company at the door come in from the west end of the lane, one behind the other. */
 const FROM_THE_LANE = [
@@ -52,6 +52,10 @@ export class ConnectionActivity {
       this.places.forEach((place, i) => place.comes(FROM_THE_LANE[i]!));
     this.complete = complete;
     this.visibility();
+  }
+  /** Whoever goes by that name, if they are still on their way here. */
+  coming(name: string | undefined): TakesPlace | undefined {
+    return coming(this.company, this.places, name);
   }
   settings(s: Settings): void {
     this.settingsValue = s;

@@ -111,6 +111,28 @@ describe('Talk-to with an unnamed neighbor', () => {
     expect(log.at(-1)).toBe('notice Wayfarer: ' + BYSTANDER_GREETINGS.traveler[0]);
   });
 
+  it('keeps a word of the bench until the neighbor on the way to it is there', () => {
+    const { world, log, walk } = traveler({ x: 0, z: 0 });
+    let there = false;
+    const answers = vi.fn();
+    Object.assign(world, {
+      life: {
+        tick() {},
+        coming: (name: string) => (there || !name.startsWith('life-') ? undefined : { answers }),
+      },
+    });
+    const them = neighbor('life-resting-neighbor', { x: 3, z: 0 });
+    world.talkTo(them);
+    walk();
+    // Stopped on the path, they have only a neighbor's greeting to give.
+    expect(answers).toHaveBeenCalledOnce();
+    expect(log.at(-1)).toBe('notice Villager: ' + BYSTANDER_GREETINGS.villager[0]);
+    there = true;
+    world.talkTo(them);
+    expect(answers).toHaveBeenCalledOnce();
+    expect(log.at(-1)).toBe('notice Villager: A good bench, this. It holds.');
+  });
+
   it('has each neighbor at a place or a task say a word of it first, once', () => {
     const { world, log, walk } = traveler({ x: 0, z: 0 });
     const bench = neighbor('life-resting-neighbor', { x: 3, z: 0 });

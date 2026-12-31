@@ -51,6 +51,7 @@ const lanes = () =>
 type Activity = {
   update: (s: GameState) => void;
   settings: (s: typeof DEFAULT_SETTINGS) => void;
+  coming: (name: string) => { answers: (at: Point, seconds: number) => void } | undefined;
   tick: (dt: number, player: Point) => void;
 };
 const life = (library: AssetLibrary, _: Scene, region: ExplorationRegion): Activity =>
@@ -167,8 +168,20 @@ it.each(finishes)(
     activity.update(after);
     let last = people().map((p) => p.position.clone());
     last.forEach((p, i) => expect(distance(p, places[0]![i]!), f.who[i]).toBeGreaterThan(f.from));
-    for (let frame = 0; frame < 30 * 26; frame++) {
+    const [greeted] = people(),
+      aside = { x: 0, z: 0 };
+    for (let frame = 0; frame < 30 * 28; frame++) {
+      // Greeted on the way, they stop and turn to the traveler, and then set off again.
+      if (frame === 60) {
+        Object.assign(aside, { x: greeted!.position.x + 2, z: greeted!.position.z });
+        // As a drawn frame does.
+        greeted!.computeWorldMatrix(true);
+        activity.coming(f.who[0])!.answers(aside, 2);
+      }
       activity.tick(1 / 30, after.position);
+      if (frame >= 60 && frame < 119)
+        expect(distance(greeted!.position, last[0]!), `at frame ${frame}`).toBe(0);
+      if (frame === 118) expect(Math.sin(greeted!.rotation.y)).toBeLessThan(-0.95);
       people().forEach((p, i) => {
         expect(p.isEnabled()).toBe(true);
         expect(distance(p.position, last[i]!), `${f.who[i]} at frame ${frame}`).toBeLessThan(0.06);
@@ -187,6 +200,8 @@ it.each(finishes)(
       expect(distance(p, places[0]![i]!), f.who[i]).toBeLessThan(0.001);
       expect(p.y).toBeCloseTo(places[0]![i]!.y, 5);
     });
+    // Settled, nobody is still on the way.
+    for (const name of f.who) expect(activity.coming(name)).toBeUndefined();
     library.dispose();
     scene.dispose();
   },

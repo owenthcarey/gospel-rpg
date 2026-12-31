@@ -6,7 +6,7 @@ import type { HeldItem } from '../../game/campaign/types';
 import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor, ownMoment } from './actor';
-import { TakesPlace, type Place } from './takes-place';
+import { TakesPlace, coming, type Place } from './takes-place';
 
 /** To the mended landing bench, along the shore path and round the mat. */
 const TO_THE_BENCH = [
@@ -171,6 +171,12 @@ export class LifeActivity {
     this.were = are;
     this.resting?.actor.root.setEnabled(are.bench);
     for (const actor of this.company) actor.root.setEnabled(are.table);
+  }
+  /** Whoever goes by that name, if they are still on their way here. */
+  coming(name: string | undefined): TakesPlace | undefined {
+    return this.resting
+      ? coming([this.resting.actor], [this.resting.place], name)
+      : coming(this.company, this.places, name);
   }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
