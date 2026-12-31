@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
+import { stormStart } from '../helpers/lake';
 import { completedJourney, homeAt } from '../helpers/connection';
 import { accounts } from '../../src/game/connection/accounts';
 import { ACCOUNTS } from '../../src/game/connection/types';
@@ -86,6 +87,28 @@ test('a saved multi-region destination survives interruption and requires delibe
   await page.screenshot({ path: info.outputPath('route-restored.png') });
 });
 
+test('a first reading with its motion stopped shows each page its own picture, held still', async ({
+  page,
+}) => {
+  test.slow();
+  await ready(page, stormStart());
+  const canvas = page.locator('#game-canvas');
+  await expect(canvas).toHaveAttribute('data-region', 'storm-account');
+  await page.locator('[data-action="scene-pause"]').click();
+  for (const { id } of accounts.storm.scenes.slice(1, 5)) {
+    await page.locator('.scene-continue').click();
+    await expect(canvas).toHaveAttribute('data-checkpoint', id);
+    await settled(page);
+    await expect(page.locator('[data-action="scene-pause"]')).toHaveText('Resume motion');
+    // Played out as the page opens, and no further on a while later.
+    await expect(canvas).toHaveAttribute('data-storm-time', id + ':12.00');
+    await page.waitForTimeout(600);
+    await expect(canvas).toHaveAttribute('data-storm-time', id + ':12.00');
+  }
+  await page.locator('[data-action="scene-pause"]').click();
+  await expect(canvas).not.toHaveAttribute('data-storm-time', /:12\.00$/);
+});
+
 test('all four replay accounts keep the journey intact through transcripts, previous scenes, reload and return', async ({
   page,
 }, info) => {
@@ -121,8 +144,11 @@ test('all four replay accounts keep the journey intact through transcripts, prev
       accounts[account].scenes[0]!.id,
     );
     await expect(page.locator('[data-action="replay-previous"]')).toBeDisabled();
+    // The motion stays as the reader left it from page to page.
+    await expect(page.locator('[data-action="scene-pause"]')).toHaveText('Resume motion');
     await page.locator('.scene-continue').click();
     await settled(page);
+    await expect(page.locator('[data-action="scene-pause"]')).toHaveText('Resume motion');
     await page.reload();
     await expect(page.locator('.welcome-recap')).toContainText('Replay:');
     await page.getByRole('button', { name: 'Continue your journey' }).click();

@@ -44,6 +44,8 @@ const RISE = STORM_TIMING.rise;
 /** Then the clip that stretches out his arm, which is out by its middle and held. */
 const REBUKE = 2;
 const LOWERS = 1.4;
+/** Seconds after which every tableau has played out, between two flashes of the lightning. */
+const HELD = 12;
 /** How far through that clip his arm is out. */
 const ARM_OUT = 0.6;
 /** How far toward the stern the platform he sleeps on lies, clear of the thwart before it. */
@@ -114,6 +116,7 @@ export class StormRegion implements RegionView {
   private cadence = new PausedCadence();
   private paused = true;
   private reduced = false;
+  private still = false;
   private low = false;
   private stage: StageEnvironment;
   private shots!: ShotDirector;
@@ -447,8 +450,8 @@ export class StormRegion implements RegionView {
       to = state.lake.chapter.checkpoint;
     if (from !== to) {
       this.before += this.time;
-      this.time = 0;
-      const back = turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
+      this.time = this.still ? HELD : 0;
+      const back = this.still || turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
       if (back) this.composed = false;
       if (!this.composed) this.before = 0;
       this.shoreFrom = back || !this.composed ? undefined : this.shoreAt;
@@ -498,6 +501,9 @@ export class StormRegion implements RegionView {
     this.low = s.quality === 'low';
     this.stage.applySettings(s);
     this.compose();
+  }
+  setStill(still: boolean): void {
+    this.still = still;
   }
   setPaused(v: boolean): void {
     this.paused = v;

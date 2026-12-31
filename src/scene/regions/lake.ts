@@ -48,6 +48,8 @@ const STROKE = 0.8;
 const AROUND = 8;
 /** Longer than any scene takes to come to rest, for one found already there. */
 const SETTLED = 60;
+/** How far into what they do there the people of a page turned to with the motion stopped are. */
+const HOLDS = 1;
 /**
  * Luke 5:11: brought to land, they leave everything. Each steps out of his own boat and stands
  * on the sand beside it, the teacher and Simon by the first and the partners by the second.
@@ -241,6 +243,7 @@ export class LakeRegion implements RegionView {
   private water!: WaterPresentation;
   private paused = true;
   private reduced = false;
+  private still = false;
   private current?: LakeComposition;
   private readingBounds?: ScreenRect;
   private checkpoint = '';
@@ -519,7 +522,7 @@ export class LakeRegion implements RegionView {
     this.nets.get('folded')!.root.scaling.setAll(1);
     for (const cargo of this.cargo) cargo.root.setEnabled(this.current.cargo);
     // Every restored checkpoint establishes a complete composition, never an in-between pose.
-    const found = !this.last || this.reduced || back;
+    const found = !this.last || this.reduced || this.still || back;
     if (found) {
       this.before = 0;
       this.boardFrom = undefined;
@@ -539,6 +542,9 @@ export class LakeRegion implements RegionView {
     this.rowed = [this.underWay(0), this.underWay(1)];
     this.rowedHere = [this.clip('simon') === 'Row', this.clip('john') === 'Row'];
     this.positionScene(0);
+    if (this.still)
+      for (const actor of [...this.actors.values(), ...this.extras])
+        actor.tick(HOLDS, this.reduced);
   }
   /** Whether a boat has yet to come to this scene's place from somewhere well away from it. */
   private underWay(boat: 0 | 1): boolean {
@@ -1123,6 +1129,9 @@ export class LakeRegion implements RegionView {
       this.positionScene(0);
       for (const actor of this.actors.values()) actor.tick(0, true);
     }
+  }
+  setStill(still: boolean): void {
+    this.still = still;
   }
   setPaused(paused: boolean): void {
     this.paused = paused;

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A page turned with the motion stopped · 2026-12-30
+
+**Before:** “Pause motion” in a first reading stopped the picture for good. The words went on page after page over the scene where it was pressed: “He arose” over the man still lying on his mat, “The waves beat into the boat” over calm blue water, and “Boats brought to land” far out on the lake. In a replay the motion began again with every page, and had to be stopped each time.
+
+**After:** The motion stays stopped, from page to page, until the reader lets it go on or leaves the account. Each page then shows its own picture at once, played out and held still. The healed man is caught on his way out with his mat. “Resume motion” goes on from what is shown.
+
+**Seen:** In Chromium on the development server at 1280 × 800, four to six pages of each of the four accounts in a first reading, before and after the change, with the motion stopped on the first.
+
+**Test:** `still-pages.test.ts` turns the pages of all four accounts with the motion stopped, and finds the view and everyone in it changed at once and then unmoving. `connection.spec.ts` reads the storm so in the browser, and the replays keep their button.
+
 ## Reading on before a move is done · 2026-12-30
 
 **Before:** The four accounts moved smoothly for a reader who waited. Read on in the middle of a move, they did not. In “Into the deep” a boat halfway round was turned straight ahead in one frame, a net half let down lay spread at once, and Simon and John began their washing over. In “Through the roof” the man still getting up was found at the door, over six meters off. At Nain the four with the bier were turned to it from the road and stepped off again. In the storm the wind was at once at its height or gone, the other crews’ oars out or shipped. And as the boats were boarded, Jesus and the brothers were found facing the water, turned right round in a frame.

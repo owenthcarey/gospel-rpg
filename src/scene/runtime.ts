@@ -289,6 +289,10 @@ export class GameRuntime {
   setConversation(id?: string, rect?: import('../game/presence').ScreenRect, paused = false): void {
     if (this.view instanceof World) this.view.setConversation(id, rect, paused);
   }
+  /** The reader stops an account's motion, or lets it go on. */
+  setStill(still: boolean): void {
+    this.view?.setStill?.(still);
+  }
   setReadingBounds(rect?: import('../game/presence').ReadingRect): void {
     this.view?.setReadingBounds?.(rect);
   }

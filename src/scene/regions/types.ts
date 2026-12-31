@@ -11,6 +11,11 @@ export interface RegionView {
   update(state: GameState): void;
   applySettings(settings: Settings): void;
   setPaused(paused: boolean): void;
+  /**
+   * Whether the reader has stopped an account's motion. Each page turned to is then shown played
+   * out: the picture still belongs to the words, and nothing in it moves.
+   */
+  setStill?(still: boolean): void;
   setReadingBounds?(rect?: import('../../game/presence').ReadingRect): void;
   getPosition(): Point;
   dispose(): void;

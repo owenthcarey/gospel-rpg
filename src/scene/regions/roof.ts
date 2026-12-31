@@ -119,6 +119,12 @@ const WAY_HOME: readonly Point[] = [
 /** When he sets out for the door, counted from when he began to rise, and when he comes to it. */
 const SETS_OUT = STOOP + STOOPED + TURN,
   AT_DOOR = SETS_OUT + (LYING.along - WAY_HOME[0]!.z) / GOING;
+/**
+ * How many seconds on a page turned to with the motion stopped is shown: played out, but with the
+ * man still in sight on his way out. Each is by then so far into what he is doing.
+ */
+const heldAt = (id: RoofSceneId) => (id === 'rise' ? SETS_OUT + 1 : id === 'amazement' ? 0 : 12),
+  HOLDS = 1;
 /** How far along a way of straight stretches, and the point last headed for. */
 function along(way: readonly Point[], covered: number): { at: Point; to: Point; done: boolean } {
   for (const [i, to] of way.slice(1).entries()) {
@@ -251,6 +257,7 @@ export class RoofRegion implements RegionView {
   private cadence = new PausedCadence();
   private paused = true;
   private reduced = false;
+  private still = false;
   private low = false;
   private stage: StageEnvironment;
   private shots!: ShotDirector;
@@ -423,14 +430,17 @@ export class RoofRegion implements RegionView {
     // than easing across while the opened roof and the bearers on it appear or vanish.
     this.cut =
       changed &&
-      (compositions[from].roof !== compositions[to].roof || turnsBack(ROOF_SCENES, from, to));
+      (this.still ||
+        compositions[from].roof !== compositions[to].roof ||
+        turnsBack(ROOF_SCENES, from, to));
     if (changed) {
-      this.arriving = from === 'house' && to === 'bearers';
+      this.arriving = from === 'house' && to === 'bearers' && !this.still;
       // Read on before he is at the door, he goes on rising, takes up the mat and follows.
-      this.since = from === 'rise' && this.composed ? Math.min(this.time, AT_DOOR) : AT_DOOR;
+      this.since =
+        from === 'rise' && this.composed && !this.still ? Math.min(this.time, AT_DOOR) : AT_DOOR;
     }
     this.state = structuredClone(state);
-    if (changed) this.time = 0;
+    if (changed) this.time = this.still ? heldAt(to) : 0;
     this.compose(0);
   }
   private compose(dt: number): void {
@@ -591,7 +601,8 @@ export class RoofRegion implements RegionView {
         actor.setClip(clip);
         actor.settle();
       }
-      if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
+      if (found && this.still) actor.sample(clip, HOLDS, this.reduced);
+      else if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt, this.reduced);
     }
     this.ropes.forEach((rope, i) => {
@@ -670,6 +681,9 @@ export class RoofRegion implements RegionView {
       this.cover.build(quality);
     }
     this.compose(0);
+  }
+  setStill(still: boolean): void {
+    this.still = still;
   }
   setPaused(value: boolean): void {
     this.paused = value;

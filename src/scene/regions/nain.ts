@@ -92,6 +92,8 @@ const MULTITUDE: readonly {
 const WALK = 3;
 /** Seconds after which a tableau has played out. */
 const SETTLED = 8;
+/** Then too, for a page turned to with the motion stopped, but with hands still raised. */
+const HELD = 7;
 /** Seconds over which someone turns to a new heading. */
 const TURN = 0.4;
 /** How far along his way, in meters, a walker looks as he turns a corner in it. */
@@ -152,6 +154,7 @@ export class NainRegion implements RegionView {
   private paceFrom = 0;
   private phase?: string;
   private phaseStart = 0;
+  private still = false;
   private cover?: GroundCover;
   private floors: ThreshingFloor[] = [];
   private coverQuality?: 'high' | 'low';
@@ -248,8 +251,9 @@ export class NainRegion implements RegionView {
   update(state: GameState): void {
     const from = this.state.road.chapter.checkpoint ?? 'approach',
       to = state.road.chapter.checkpoint ?? 'approach';
-    if (from !== to) this.time = 0;
-    if (turnsBack(NAIN_SCENES, from, to)) {
+    const still = this.still && from !== to;
+    if (from !== to) this.time = still ? HELD : 0;
+    if (still || turnsBack(NAIN_SCENES, from, to)) {
       this.phase = undefined;
       this.composed = false;
     }
@@ -397,8 +401,9 @@ export class NainRegion implements RegionView {
           this.headings.set(name, actor.root.rotation.y);
         }
       }
+      // Found so, it has been so since the scene began.
+      this.phaseStart = this.phase === undefined ? 0 : this.time;
       this.phase = phase;
-      this.phaseStart = this.time;
     }
     // Motion reduced mid-walk sets everyone in place at once.
     if (this.reduced) {
@@ -589,6 +594,9 @@ export class NainRegion implements RegionView {
       this.cover.build(quality);
     }
     this.compose();
+  }
+  setStill(still: boolean): void {
+    this.still = still;
   }
   setPaused(value: boolean): void {
     this.paused = value;

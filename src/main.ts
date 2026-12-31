@@ -222,6 +222,7 @@ async function changeRegion(next: GameState, opening = false): Promise<void> {
     await world.load(next, (message) => {
       loadingMessage.textContent = message;
     });
+    pauseScene(false);
   } catch (error) {
     // A failed transactional replacement keeps the old region usable, including
     // the focused controls that requested boarding. Temporary proposals are discarded.
@@ -324,6 +325,12 @@ function pause(): void {
   // The HUD otherwise waits for the slow paused cadence to show where the traveler stopped.
   world?.flushFrame();
   if (started && !regionLoading) void enqueueSave();
+}
+/** An account's motion, stopped or let go on; it stays as the reader set it from page to page. */
+function pauseScene(paused: boolean): void {
+  scenePaused = paused;
+  ui.setScenePaused(paused);
+  world?.setStill(paused);
 }
 function syncPause(): void {
   audio.duck(ui.reading);
@@ -544,8 +551,7 @@ async function begin(saved?: GameState): Promise<void> {
   state.position = state.connection.replay
     ? state.position
     : (world?.getPosition() ?? state.position);
-  scenePaused = false;
-  ui.setScenePaused(false);
+  pauseScene(false);
   started = true;
   awake.play(true);
   fillTimer ??= setTimeout(() => void offline.fill(), FILL_AFTER);
@@ -805,8 +811,6 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       const [account, checkpoint] = (value ?? '').split(':');
       if (!ACCOUNTS.includes(account as AccountId) || !checkpoint) break;
       await apply({ type: name, account: account as AccountId, checkpoint });
-      scenePaused = false;
-      ui.setScenePaused(false);
       await close();
       break;
     }
@@ -1259,8 +1263,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       }
       break;
     case 'scene-pause':
-      scenePaused = !scenePaused;
-      ui.setScenePaused(scenePaused);
+      pauseScene(!scenePaused);
       syncPause();
       break;
     case 'diagnostics': {
