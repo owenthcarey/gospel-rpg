@@ -287,11 +287,16 @@ export function activeInteractables(state: GameState): Interactable[] {
         return true;
       })
       // Once witnessed, the shore's viewpoint keeps the traveler's reflection, not the account.
-      .map((p) =>
-        p.id === 'viewpoint' && state.episode.stage === 'complete'
-          ? { ...p, role: 'Luke 5:1–11 witnessed · A place to remember' }
-          : p,
-      ),
+      .map((p) => {
+        if (p.id === 'viewpoint' && returned)
+          return { ...p, role: 'Luke 5:1–11 witnessed · A place to remember' };
+        // What has been put in order on the shore stops asking for it.
+        if (p.id === 'mooring' && state.episode.preparations.includes('mooring'))
+          return { ...p, role: 'Coiled beside its post · The path is clear' };
+        if (p.id === 'gathering' && state.episode.preparations.includes('gathering'))
+          return { ...p, role: 'Room made · A place to listen' };
+        return p;
+      }),
   ];
 }
 

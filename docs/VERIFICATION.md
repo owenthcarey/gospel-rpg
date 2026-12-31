@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Places that say what has been seen there · 2026-12-31
+
+**Before:** On the map and at a look, each of the four viewpoints still offered its account to be witnessed after it had been, until the whole chapter was closed. The mooring rope asked for the path to be cleared once it lay coiled, and the gathering for room that had been made.
+
+**After:** A viewpoint is a place to remember from as soon as its account has been witnessed. The rope and the gathering say that they have been seen to.
+
+**Seen:** The names and descriptions of every place in ten regions were printed at twelve points of the journey and read through. They were not looked at in the drawn game.
+
+**Test:** tests/unit/words-keep-up.test.ts, two cases, both failing on the old words.
+
 ## A place kept in Mark’s accounts · 2026-12-31
 
 **Before:** Left halfway, the accounts in the gathering house and over the lake were offered at their viewpoints as if they were new, the house’s button included. The lake’s was still an invitation after it had all been witnessed. The house asked what the traveler would carry away before there was anything to choose. The lake’s buttons had no arrow where the same buttons elsewhere have one.

@@ -332,7 +332,7 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
           return { ...g, role: 'The lanes, house and bakehouse' };
         if (g.id === 'to-bakehouse' && state.campaign.table.stage === 'complete')
           return { ...g, role: 'A warm oven and a shared table' };
-        if (g.id === 'to-house' && state.campaign.roof.stage === 'complete')
+        if (g.id === 'to-house' && ['aftermath', 'complete'].includes(state.campaign.roof.stage))
           return { ...g, role: 'Through the roof · A place to remember' };
         // Once Luke 7:11–17 is witnessed, the road out is the way back to the places along it.
         if (g.id === 'to-road' && state.road.chapter.stage === 'complete')
@@ -366,7 +366,10 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
         // Once witnessed, the room is a place to remember the account rather than to begin it.
-        if (p.id === 'house-viewpoint' && state.campaign.roof.stage === 'complete')
+        if (
+          p.id === 'house-viewpoint' &&
+          ['aftermath', 'complete'].includes(state.campaign.roof.stage)
+        )
           return { ...p, role: 'Mark 2:1–12 witnessed · A place to remember' };
         // With the jug filled and the walk done, the water point is simply a place to draw water.
         if (p.id === 'water-point' && state.campaign.table.stage === 'complete')

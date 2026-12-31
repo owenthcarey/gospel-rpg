@@ -109,6 +109,9 @@ export const examinations: Readonly<Record<string, string>> = {
   dalia: 'A neighbor who lives by the cove.',
 };
 
+/** Whether a chapter's account has been witnessed, whatever is still to be visited after it. */
+const seen = ({ stage }: { stage: string }): boolean => ['aftermath', 'complete'].includes(stage);
+
 export function examineText(place: Interactable, state?: GameState): string {
   let observation = examinations[place.id];
   if (place.id === 'sewing-rest' && state) {
@@ -234,13 +237,13 @@ export function examineText(place: Interactable, state?: GameState): string {
     observation = state.campaign.walk.gateOpen
       ? 'A narrow passage between the walls. The handcart stands aside now, its handle in the bed.'
       : 'A narrow passage between the walls. A handcart stands across it, missing its handle.';
-  } else if (place.id === 'house-viewpoint' && state?.campaign.roof.stage === 'complete') {
+  } else if (place.id === 'house-viewpoint' && state && seen(state.campaign.roof)) {
     observation = 'A place in the house to remember the man lowered through the roof.';
-  } else if (place.id === 'nain-viewpoint' && state?.road.chapter.stage === 'complete') {
+  } else if (place.id === 'nain-viewpoint' && state && seen(state.road.chapter)) {
     observation = 'A place by the gate to remember the widow’s son given back to her.';
-  } else if (place.id === 'storm-viewpoint' && state?.lake.chapter.stage === 'complete') {
+  } else if (place.id === 'storm-viewpoint' && state && seen(state.lake.chapter)) {
     observation = 'A place to look out over the lake and remember the great calm.';
-  } else if (place.id === 'viewpoint' && state?.episode.stage === 'complete') {
+  } else if (place.id === 'viewpoint' && state && seen(state.episode)) {
     observation = 'A place to look out over the water and remember the catch and the calling.';
   } else if (place.id === 'harbor-plank' && state && state.harbor.plank !== 'rack') {
     observation = 'A broad wooden plank laid at the crossing. Useful for keeping your sandals dry.';

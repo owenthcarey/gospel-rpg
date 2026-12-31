@@ -117,7 +117,10 @@ export function localLakePlaces(s: GameState): Interactable[] {
     : isLakeRegion(s.region)
       ? lakePlaces[s.region].map((p) => {
           // Once witnessed, the cove's view is a place to remember the account, not begin it.
-          if (p.id === 'storm-viewpoint' && s.lake.chapter.stage === 'complete')
+          if (
+            p.id === 'storm-viewpoint' &&
+            ['aftermath', 'complete'].includes(s.lake.chapter.stage)
+          )
             return { ...p, role: 'Mark 4:35–41 witnessed · A place to remember' };
           // A landmark you have studied no longer asks to be studied.
           if (p.id === 'lake-reeds' && t.evidence.includes('reeds'))

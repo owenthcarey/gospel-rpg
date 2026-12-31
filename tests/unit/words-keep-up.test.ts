@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { activeInteractables } from '../../src/content/region';
+import { completedPrelude, episodeAction, returnedShore } from '../helpers/journey';
 import { examineText } from '../../src/content/examine';
 import { allGalileePlaces } from '../../src/content/galilee/places';
 import { galileeText } from '../../src/content/galilee/conversations';
@@ -95,6 +97,30 @@ describe('Words that keep up with the work', () => {
     expect(says(s)).toContain('Visit the quiet lookout. Then choose');
     s.lake.chapter.aftermath = ['landing', 'lookout', 'neighbor'];
     expect(says(s)).not.toMatch(/Visit|narrated view/);
+  });
+  it('a viewpoint is a place to remember from as soon as its account is witnessed', () => {
+    let nain = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    for (const checkpoint of NAIN_SCENES)
+      nain = transition(nain, { type: 'nain-next', checkpoint });
+    for (const [id, s] of [
+      ['viewpoint', returnedShore()],
+      ['house-viewpoint', { ...witnessed(), region: 'gathering-house' }],
+      ['nain-viewpoint', nain],
+      ['storm-viewpoint', stormAftermath()],
+    ] as [string, GameState][]) {
+      const place = activeInteractables(s).find((p) => p.id === id)!;
+      expect(place.role, id).toMatch(/witnessed · A place to remember$/);
+      expect(examineText(place, s), id).toMatch(/to remember|and remember/);
+    }
+  });
+  it('the shore stops asking for the rope and the room once they are seen to', () => {
+    const role = (s: GameState, id: string) =>
+      activeInteractables(s).find((p) => p.id === id)?.role;
+    const begun = transition(completedPrelude(), { type: 'start-episode' });
+    expect(role(begun, 'mooring')).toBe('Make the path clear');
+    expect(role(begun, 'gathering')).toBe('Make room for a neighbor');
+    expect(role(episodeAction(begun, 'secure-mooring'), 'mooring')).toContain('Coiled');
+    expect(role(episodeAction(begun, 'join-gathering'), 'gathering')).toContain('Room made');
   });
   it('the gathering house keeps a place in the account, and asks once it has answers', () => {
     const says = (s: GameState) => neighborhoodText('house-viewpoint', s);
