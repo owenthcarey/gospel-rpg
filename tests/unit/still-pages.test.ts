@@ -208,6 +208,16 @@ describe('Pages turned to with the motion stopped', () => {
  * A crowd raised its hands as one every two seconds, for as long as the page lay open, and three
  * men washed their nets stroke for stroke.
  */
+/** How far two readings rise and fall together: 1 in step, -1 opposite, 0 apart. */
+function alike(a: number[], b: number[]): number {
+  const from = (of: number[]) => {
+    const middle = of.reduce((sum, v) => sum + v, 0) / of.length;
+    return of.map((v) => v - middle);
+  };
+  const [x, y] = [from(a), from(b)];
+  const by = (p: number[], q: number[]) => p.reduce((sum, v, k) => sum + v * q[k]!, 0);
+  return by(x, y) / Math.sqrt(by(x, x) * by(y, y));
+}
 describe('A company in an account', () => {
   const people = (view: RegionView) => (view as unknown as { actors: Map<string, Actor> }).actors;
   /** How high each one's hands are over his own feet, every 50 ms. */
@@ -238,6 +248,80 @@ describe('A company in an account', () => {
       }),
     );
   }
+
+  /**
+   * On the lake the oars kept a clock of their own, one swing to the arms' two. In both accounts
+   * each hand held the oar of the other side, their looms crossed through the rower, and the
+   * blades slid down through the water and back up it, never coming out to go forward.
+   */
+  it('has the rowers and their oars pull together, the blades going round', async () => {
+    const pulls = (
+      view: RegionView,
+      rower: Actor,
+      hull: string,
+      oars: (side: string) => string,
+      goes: 1 | -1,
+    ) => {
+      const boat = view.scene.getTransformNodeByName(hull)!;
+      const pair = (['left', 'right'] as const).map((name) => ({
+        name: oars(name),
+        side: name === 'left' ? -1 : 1,
+        oar: view.scene.getTransformNodeByName(oars(name))!,
+        hands: [] as number[],
+        along: [] as number[],
+        level: [] as number[],
+      }));
+      for (let k = 0; k < 50; k++) {
+        frames(view, 25);
+        const into = Matrix.Invert(boat.computeWorldMatrix(true));
+        const grips = (['left', 'right'] as const).map((hand) => handGrip(rower, hand, boat));
+        for (const { name, side, oar, hands, along, level } of pair) {
+          const lies = (reach: number) =>
+            Vector3.TransformCoordinates(
+              Vector3.TransformCoordinates(new Vector3(0, 0, reach), oar.computeWorldMatrix(true)),
+              into,
+            );
+          const [near, far] = [...grips].sort((p, q) => (q.x - p.x) * side);
+          expect(Vector3.Distance(lies(-1.05), near!), `${name} is held`).toBeLessThan(0.02);
+          expect(near!.x * side, `${name}: by the hand on its side`).toBeGreaterThan(0.05);
+          expect(far!.x * side).toBeLessThan(-0.05);
+          const blade = lies(1.6);
+          expect(blade.x * side).toBeGreaterThan(0.5);
+          hands.push(near!.z);
+          along.push(blade.z);
+          level.push(blade.y);
+        }
+      }
+      expect(rower.playback.clip).toBe('Row');
+      for (const { name, hands, along, level } of pair) {
+        // A lever over the gunwale: the blade goes one way as his hands go the other (and swings aft
+        // besides, where the other boat lies close).
+        expect(alike(hands, along), `${name}: in time`).toBeLessThan(-0.8);
+        // Lower while it is drawn astern than while it comes forward again.
+        const mean = (way: number) => {
+          const those = level.filter((_, k) => k && Math.sign(along[k]! - along[k - 1]!) === way);
+          return those.reduce((sum, y) => sum + y, 0) / those.length;
+        };
+        expect(mean(goes) - mean(-goes), `${name}: goes round`).toBeGreaterThan(0.08);
+      }
+    };
+    let state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    state.episode.checkpoint = 'calling';
+    const lake = await open(LakeRegion, state);
+    frames(lake, 3_000);
+    state = transition(state, { type: 'advance-scene', checkpoint: 'calling' });
+    lake.update(state);
+    frames(lake, 1_700);
+    pulls(lake, people(lake).get('simon')!, 'lake-boat-0', (side) => `boat-0-oar-${side}`, 1);
+    lake.dispose();
+    const storm = await open(StormRegion, stormStart());
+    frames(storm, 3_000);
+    const [crew] = (storm as unknown as { crews: { actor: Actor; boat: { name: string } }[] })
+      .crews;
+    pulls(storm, crew!.actor, crew!.boat.name, (side) => `other-boat-0-oar-${side}`, -1);
+  }, 60_000);
 
   it('is amazed each in his own time, and then stands', async () => {
     let state = action(gateway(district(), 'to-house'), 'roof-enter');

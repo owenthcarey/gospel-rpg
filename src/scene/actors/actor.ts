@@ -441,6 +441,11 @@ export class Actor {
   get performing(): boolean {
     return Boolean(this.oneShot);
   }
+  /** How far through the clip now shown he is, 0 to 1. */
+  get round(): number {
+    const clip = this.current;
+    return clip ? (this.sampledFrame - clip.from) / Math.max(clip.to - clip.from, 1) : 0;
+  }
   get playback() {
     return {
       clip: this.currentName ?? 'Idle',

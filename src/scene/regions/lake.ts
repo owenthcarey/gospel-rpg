@@ -4,7 +4,7 @@ import { frameSubject } from '../presentation/framing';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { dryHold } from '../presentation/hold';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
-import { fitOar, handGrip } from '../presentation/attachments';
+import { handGrip, pullOar } from '../presentation/attachments';
 import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
@@ -41,7 +41,8 @@ const ENTRANCE = 4,
   ROWING = 2.9,
   ASHORE = 2;
 /** Seconds each takes to stand, sit, turn or kneel in the boats, and to ship or take up the oars. */
-const MOVES = 0.9;
+const MOVES = 0.9,
+  SHIPS = 1.5;
 /** Seconds a rower takes to come to his full stroke, and to ease off it. */
 const STROKE = 0.8;
 /** Meters the partners row, Simon lying still, that take them round his boat rather than across. */
@@ -275,6 +276,7 @@ export class LakeRegion implements RegionView {
   /** The boats' way to this scene's places from the last one's, if they came from one. */
   private voyage?: Voyage;
   private rowed: [boolean, boolean] = [false, false];
+  private rounds = new Map<Actor, number>();
   /** Seconds of the scenes before this one: swell, strokes and drift run on from one to the next. */
   private before = 0;
   private get tide(): number {
@@ -880,7 +882,13 @@ export class LakeRegion implements RegionView {
    * Brings one of the four, or an oar, to its new place in a boat over a moment as what it is
    * doing changes, from wherever it last was: he stands, sits or kneels, rather than being found so.
    */
-  private ease(id: string, node: TransformNode, doing: string, boat: TransformNode): void {
+  private ease(
+    id: string,
+    node: TransformNode,
+    doing: string,
+    boat: TransformNode,
+    takes = MOVES,
+  ): void {
     const last = this.moves.get(id);
     if (last?.doing !== doing) {
       let from = last?.now;
@@ -895,7 +903,7 @@ export class LakeRegion implements RegionView {
       this.moves.set(id, { doing, from, since: this.clock, now: this.placing(node) });
     }
     const move = this.moves.get(id)!;
-    const passed = this.reduced ? 1 : Math.min((this.clock - move.since) / MOVES, 1);
+    const passed = this.reduced ? 1 : Math.min((this.clock - move.since) / takes, 1);
     if (move.from && passed < 1) {
       const t = passed * passed * (3 - 2 * passed);
       Vector3.LerpToRef(move.from.position, node.position, t, node.position);
@@ -939,12 +947,16 @@ export class LakeRegion implements RegionView {
     if (this.clip(id) !== 'Row') return Math.max(this.rowedHere[boat] ? 0 : from - since, 0);
     return Math.min(from + since, 1, (this.crossing * 0.97) / STROKE - since);
   }
+  /** How far round their stroke a rower's arms are; he leaves off with the oars where they are. */
+  private round(rower: Actor): number {
+    if (rower.playback.clip === 'Row') this.rounds.set(rower, rower.round);
+    return this.rounds.get(rower) ?? 0;
+  }
   private stageOars(): void {
     this.oars.forEach((oar, i) => {
       const boat = this.boats[Math.floor(i / 2)]!.root,
         actor = this.actors.get(i < 2 ? 'simon' : 'john')!;
-      const side = i % 2 ? 'right' : 'left',
-        sign = i % 2 ? 1 : -1;
+      const sign = i % 2 ? 1 : -1;
       const rowing = actor.playback.clip === 'Row',
         seated = actor.playback.clip === 'Sit';
       // Where the other hull lies close on this side, the oar trails aft alongside his own.
@@ -958,17 +970,13 @@ export class LakeRegion implements RegionView {
       this.trails[i] = trail;
       const beat = (this.beats[i < 2 ? 0 : 1] = this.beat(i < 2 ? 0 : 1));
       if (rowing || seated)
-        fitOar(
-          oar,
-          handGrip(actor, side, boat),
-          sign * (Math.PI / 2 + trail + Math.sin(this.tide * 2.4) * 0.16 * beat),
-          0.3,
-        );
+        // Facing the bow, and the teacher in it, he pushes at the oars.
+        pullOar(oar, actor, boat, sign, this.round(actor), { faces: 1, goes: 1, beat, trail });
       else {
         oar.rotation.set(0, 0, 0);
         oar.position.set(sign * 0.48, 0.22, 0);
       }
-      this.ease('oar-' + i, oar, rowing || seated ? 'held' : 'shipped', boat);
+      this.ease('oar-' + i, oar, rowing || seated ? 'held' : 'shipped', boat, SHIPS);
     });
   }
   /**

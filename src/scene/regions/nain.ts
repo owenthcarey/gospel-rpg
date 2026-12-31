@@ -16,7 +16,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { GameState, Point, Settings } from '../../game/types';
 import { NAIN_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
-import { strideRate } from '../../game/run';
+import { WALK_ROUND, strideRate } from '../../game/run';
 import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor, ownMoment } from '../actors/actor';
@@ -118,7 +118,7 @@ const BORNE = 0.84,
   LIFT = 0.07,
   LAID = 0.08;
 /** Seconds in one round of the walk, played as it was drawn. */
-const STRIDE = 25 / 30;
+const STRIDE = WALK_ROUND;
 /** Each checkpoint owns a complete tableau. Motion illustrates text and never awards progress. */
 export class NainRegion implements RegionView {
   readonly scene: Scene;

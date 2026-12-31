@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Oars pulled by the hands that hold them · 2026-12-30
+
+**Before:** Simon, John and the rowers of the other small boats held the left oar in the right hand and the right in the left, the looms crossed through their laps. In Luke 5 the oars also swung on a clock of their own, one round to more than two of the arms’. In every boat, the traveler’s included, the blade slid down one slope through the water and back up it, dragging forward.
+
+**After:** One stroke serves all three. Each hand holds the oar on its own side, the blade answers it as a lever does whichever way the rower faces, and it goes round: into the water, astern through it, out, and ahead through the air. The oars in Luke 5 take a second and a half to be taken up or shipped instead of under one.
+
+**Seen:** Close pictures of Simon and of a rower in the storm account at four points of a stroke, before and after: the looms crossed before and do not now. By measurement, in the first boat of Luke 5 the middle of each blade passes both above and below the water.
+
+**Test:** tests/unit/still-pages.test.ts, tests/unit/lake-staging.test.ts and tests/unit/presence.test.ts; they fail on the old code.
+
+## Steps heard as the feet land · 2026-12-30
+
+**Before:** Footsteps were sounded every 1.3 meters, whatever the feet did, and none within .28 of a second of the last. In twenty seconds of running the feet landed 82 times and 42 steps were heard; strolling with a companion, 40 and 20. The dust kept a third time. The oars’ splash came by distance too, anywhere in the stroke.
+
+**After:** The walk itself says when a foot lands, and the sound and the dust follow it. The splash comes as the blades go into the water.
+
+**Seen:** The counts above, from the game’s own sound code at 60 frames a second. They now agree at 30, 60 and 120. Nobody has listened to it through a speaker.
+
+**Test:** tests/unit/clip-motion.test.ts holds each sounded step to the legs’ widest reach, strolling, walking and running; tests/unit/movement-audio.test.ts counts what is heard; tests/unit/footing.test.ts keeps each ground’s own sound.
+
 ## Those who sit breathe too · 2026-12-30
 
 **Before:** People standing breathed, shifted their weight and glanced about. Anyone seated or kneeling was one held pose, as still as the bench: the company at the courtyard table, travelers resting by the road, the scribes, and all who sat in the boats, scene after scene.

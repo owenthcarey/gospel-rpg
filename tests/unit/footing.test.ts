@@ -43,21 +43,23 @@ describe('footsteps sound like what they land on', () => {
     expect(loudest(soundEffects['step-grass'])).toBeLessThan(loudest(soundEffects.step));
   });
 
-  it('are chosen by the ground under each stride, keeping one cadence', () => {
+  it('are chosen by the ground under each foot', () => {
     const audio = new GameAudio();
     const play = vi.spyOn(audio, 'play').mockImplementation(() => {});
     // Along Capernaum's cross path and out onto the beach above the water.
-    audio.movement({ x: 0, z: -1 }, true);
-    for (let i = 1; i <= 80; i++) audio.movement({ x: (9 * i) / 80, z: -1 }, true);
-    const heard = play.mock.calls.map(([effect]) => effect);
-    expect(heard).toHaveLength(6);
-    expect(heard.slice(0, 4)).toEqual(Array(4).fill('step'));
-    expect(heard.at(-1)).toBe('step-sand');
-    // Indoors every stride is on stone.
-    play.mockClear();
+    for (const x of [1.3, 2.6, 3.9, 9]) audio.step({ x, z: -1 });
+    // Indoors every foot falls on stone, and out on the lake the oars take the water.
     audio.update({ ...newGame(), region: 'bakehouse' });
-    audio.movement({ x: -2, z: 0 }, false);
-    for (let i = 1; i <= 40; i++) audio.movement({ x: -2 + (4 * i) / 40, z: 0 }, true);
-    expect(play.mock.calls.map(([effect]) => effect)).toEqual(Array(3).fill('step-stone'));
+    audio.step({ x: -1, z: 0 });
+    audio.update({ ...newGame(), region: 'galilee-water' });
+    audio.step({ x: 0, z: 0 });
+    expect(play.mock.calls.map(([effect]) => effect)).toEqual([
+      'step',
+      'step',
+      'step',
+      'step-sand',
+      'step-stone',
+      'oar',
+    ]);
   });
 });

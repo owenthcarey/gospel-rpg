@@ -21,7 +21,7 @@ import type { ActorClip, AssetId } from '../../content/assets';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor } from '../actors/actor';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
-import { fitOar, handGrip } from '../presentation/attachments';
+import { pullOar } from '../presentation/attachments';
 import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
@@ -378,11 +378,12 @@ export class StormRegion implements RegionView {
       const rowing = rough < 0.5;
       // As the wind drops they take the oars up again, swinging them out over the gunwales
       // rather than having them appear in the rowlocks between one frame and the next.
-      const out = Math.min(Math.max((0.5 - rough) / 0.45, 0), 1);
+      const out = Math.min(Math.max((0.5 - rough) / 0.5, 0), 1);
       const swing = out * out * (3 - 2 * out);
+      const round = this.reduced || !rowing ? 0 : ((this.tide + i * 0.7) % 2) / 2;
       actor.sampleAt(
         rowing ? 'Row' : 'Sit',
-        this.reduced || !rowing ? 0 : ((this.tide + i * 0.7) % 2) / 2,
+        round,
         // His hands go to the oars and leave them; found so, they are there.
         this.composed && !this.reduced ? this.tide - this.composedAt : undefined,
       );
@@ -392,13 +393,8 @@ export class StormRegion implements RegionView {
         oar.position.set(sign * 0.36, 0.62, 0.3);
         if (!rowing) return;
         const shipped = { position: oar.position.clone(), rotation: oar.rotation.clone() };
-        fitOar(
-          oar,
-          handGrip(actor, side ? 'right' : 'left', boat),
-          sign *
-            (Math.PI / 2 + (this.reduced ? 0 : Math.sin((this.tide + i * 0.7) * Math.PI) * 0.16)),
-          0.3,
-        );
+        // Facing the stern, as rowers do, and into their stroke as the oars go out.
+        pullOar(oar, actor, boat, sign, round, { faces: 1, goes: -1, beat: swing });
         if (swing < 1) {
           oar.position = Vector3.Lerp(shipped.position, oar.position, swing);
           oar.rotation = Vector3.Lerp(shipped.rotation, oar.rotation, swing);

@@ -44,8 +44,6 @@ export class GameAudio {
   private reading = false;
   private lastEffect = new Map<SoundEffect, number>();
   private lastVoice = new Map<string, number>();
-  private lastPosition?: Point;
-  private walked = 0;
   private region = 'capernaum';
   /** Birds heard since arriving in this soundscape, when the next sings, and whose they are. */
   private birdsHeard = 0;
@@ -114,10 +112,6 @@ export class GameAudio {
   }
   update(state: GameState): void {
     const next = cueForState(state);
-    if (this.region !== state.region) {
-      this.lastPosition = undefined;
-      this.walked = 0;
-    }
     this.region = state.region;
     this.presenting = isPresenting(state);
     // A Gospel scene times its sound to its picture; with reduced motion the picture is settled
@@ -193,9 +187,9 @@ export class GameAudio {
     )
       return;
     const now = context.currentTime;
-    // Every kind of footstep keeps the one stride between them.
+    // Every kind of footstep keeps the one stride between them; a runner's come four a second.
     const key: SoundEffect = effect.startsWith('step') ? 'step' : effect;
-    const cooldown = key === 'step' ? 0.28 : effect === 'oar' ? 0.85 : 0.12;
+    const cooldown = key === 'step' ? 0.2 : effect === 'oar' ? 0.85 : 0.12;
     if (now - (this.lastEffect.get(key) ?? -Infinity) < cooldown) return;
     this.lastEffect.set(key, now);
     for (const note of soundEffects[effect])
@@ -242,26 +236,9 @@ export class GameAudio {
         )[motion],
       );
   }
-  movement(position: Point, enabled: boolean): void {
-    const previous = this.lastPosition;
-    this.lastPosition = { ...position };
-    if (!enabled || !previous) {
-      this.walked = 0;
-      return;
-    }
-    const distance = Math.hypot(position.x - previous.x, position.z - previous.z);
-    if (distance > 2) {
-      this.walked = 0;
-      return;
-    } // Teleports/load corrections are silent.
-    this.walked += distance;
-    const afloat = this.region === 'galilee-water';
-    const stride = afloat ? 2.4 : 1.3;
-    if (this.walked >= stride) {
-      // Preserve the remainder so the same walk has the same cadence at every frame rate.
-      this.walked %= stride;
-      this.play(afloat ? 'oar' : FOOTSTEPS[footingAt(this.region, position)]);
-    }
+  /** A foot lands here, or on the open lake the oars take the water. */
+  step(at: Point): void {
+    this.play(this.region === 'galilee-water' ? 'oar' : FOOTSTEPS[footingAt(this.region, at)]);
   }
   private suspend(): void {
     clearInterval(this.timer);

@@ -259,7 +259,10 @@ describe('scene-owned presence', () => {
       if (id === 'invitation') {
         for (const side of ['left', 'right']) {
           const hand = posedVertices(simon, 'forearm_' + side);
-          const oar = lake.scene.getTransformNodeByName('boat-0-oar-' + side)!;
+          // He looks toward the bow, his left hand to the hull's right.
+          const oar = lake.scene.getTransformNodeByName(
+            'boat-0-oar-' + (side === 'left' ? 'right' : 'left'),
+          )!;
           const handle = Vector3.TransformCoordinates(
             new Vector3(0, 0, -1.05),
             oar.computeWorldMatrix(true),
@@ -2130,7 +2133,7 @@ describe('Into the deep follows Luke’s order of places', () => {
             expect(
               Vector3.Distance(point, lay[i]!),
               `${next} at ${((k + 1) * 0.05).toFixed(2)}s: ${things[i]!.name}`,
-            ).toBeLessThan(0.5),
+            ).toBeLessThan(0.45),
           );
           lay = lies;
           if (!last || k > 40) continue;

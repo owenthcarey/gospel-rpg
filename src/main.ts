@@ -1457,6 +1457,17 @@ async function boot(): Promise<void> {
     roadCheckpoint: (step) => runAction(() => apply({ type: 'road-step', step })),
     notice: (message) => ui.toast(message),
     examined: (message) => ui.examine(message),
+    stepped: (at) => {
+      if (
+        started &&
+        !regionLoading &&
+        !graphicsLost &&
+        !document.hidden &&
+        !ui.reading &&
+        !isPresenting(state)
+      )
+        audio.step(at);
+    },
     run: (run) => {
       lastRun = run;
       ui.setRun(run.on, run.energy);
@@ -1466,15 +1477,6 @@ async function boot(): Promise<void> {
     people: (points) => ui.setPeople(points),
     calls: (lines) => ui.setCalls(lines),
     frame: (position, labels, heading, nearest, destination, walkTarget, head) => {
-      audio.movement(
-        position,
-        started &&
-          !regionLoading &&
-          !graphicsLost &&
-          !document.hidden &&
-          !ui.reading &&
-          !isPresenting(state),
-      );
       state.position = { ...position };
       ui.frame(position, labels, heading, nearest, destination, walkTarget, head);
     },

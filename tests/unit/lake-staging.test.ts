@@ -12,6 +12,7 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { TravelerBoat } from '../../src/scene/actors/boat';
 import { stormStart } from '../helpers/lake';
+import { OPEN_WATER } from '../../src/content/lake/hulls';
 import { STORM_SCENES } from '../../src/game/lake/types';
 import { STORM_TIMING } from '../../src/content/lake/storm-timing';
 import { transition } from '../../src/game/quest';
@@ -170,6 +171,31 @@ describe('actual imported lake geometry', () => {
           0.05,
         );
     }
+    // Each blade goes round: into the water ahead, aft through it, and forward through the air.
+    // It only slid down one slope and up it again, dragging forward through the water.
+    const blade = () => {
+      const oar = scene!.getTransformNodeByName('traveler-oar--1')!;
+      return Vector3.TransformCoordinates(new Vector3(0, 0, 1.6), oar.computeWorldMatrix(true));
+    };
+    boat.pose(false, 0, false);
+    boat.pose(true, 0, false);
+    let last = blade();
+    const taken: number[] = [];
+    for (let k = 1; k <= 48; k++) {
+      const took = boat.pose(true, 0.05, false),
+        now = blade();
+      if (took) {
+        taken.push(k);
+        // The boat goes toward +z: the blades are taken as far that way as they reach.
+        expect(now.z).toBeGreaterThan(last.z - 0.001);
+      }
+      const gone = now.z - last.z;
+      if (gone < -0.05) expect(now.y, `drawn aft at ${k}`).toBeLessThan(OPEN_WATER + 0.03);
+      if (gone > 0.05) expect(now.y, `brought forward at ${k}`).toBeGreaterThan(OPEN_WATER);
+      last = now;
+    }
+    // Once in each stroke of 1.2 seconds, at three quarters of the way round.
+    expect(taken).toEqual([18, 42]);
     expect(Math.min(...bladeHeights)).toBeLessThan(0);
     expect(Math.max(...bladeHeights)).toBeGreaterThan(0);
     review.oarBladeHeights = bladeHeights;

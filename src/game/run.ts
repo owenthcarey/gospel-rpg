@@ -22,6 +22,12 @@ export function strideRate(speed: number): number {
   const covers = STROLLING + (SPRINGING - STROLLING) * brisk;
   return Math.max(0, Math.min(RUN_SPEED, (speed / DRAWN_FOR) * (SPRINGING / covers)));
 }
+/** Seconds in one round of the walk as it was drawn, a step of each foot. */
+export const WALK_ROUND = 25 / 30;
+/** How many times a foot has landed, this long into a walk: at each widest reach of the legs. */
+export function footfalls(walked: number): number {
+  return Math.floor((walked / WALK_ROUND) * 2 + 0.5);
+}
 /** Energy spent per meter run; a full store covers about 165 meters. */
 const DRAIN_PER_METER = 0.6;
 /** Energy recovered per second when not running; a full refill takes about 110 seconds. */

@@ -9,6 +9,7 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { World } from '../../src/scene/world';
 import { WalkGrid } from '../../src/game/pathfinding';
+import { RUN_SPEED, WALK_ROUND } from '../../src/game/run';
 import { newGame } from '../../src/game/types';
 import { ACTOR_ASSETS } from '../../src/content/assets';
 import type { ActorClip } from '../../src/content/assets';
@@ -125,6 +126,54 @@ it('keeps walking and carrying at a pace set by actual movement', () => {
     actor.sample(clip, 0.1);
     expect(actor.playback.frame).toBe(stopped);
     actor.dispose();
+  }
+});
+
+it('sounds a step as each foot lands, strolling, walking and running, moving or held still', () => {
+  const { world, actor, dispose } = actionWorld();
+  const legs = ['left', 'right'].map((side) => actor.model.socket('leg_' + side));
+  const spread = () => {
+    actor.root.computeWorldMatrix(true);
+    const [left, right] = legs.map((leg) => {
+      leg.computeWorldMatrix(true);
+      return leg.getAbsolutePosition().z;
+    });
+    return Math.abs(left! - right!);
+  };
+  try {
+    actor.cancelAction();
+    let landed = 0;
+    world.callbacks.stepped = () => landed++;
+    const counted: number[] = [];
+    for (const speed of [1.35, 3.25, 3.25 * RUN_SPEED]) {
+      world.poseTraveler(false, 1, 0);
+      const at: number[] = [];
+      let widest = 0;
+      landed = 0;
+      for (let i = 0; i < 20 * 120; i++) {
+        const before = landed;
+        world.poseTraveler(true, 1 / 120, speed);
+        const reach = spread();
+        // The first steps blend out of standing.
+        if (i > 120) widest = Math.max(widest, reach);
+        if (i > 120 && landed > before) at.push(reach);
+      }
+      for (const reach of at) expect(reach / widest, `${speed} m/s`).toBeGreaterThan(0.95);
+      counted.push(landed);
+      // With motion held still the ground is still walked, and heard to be.
+      world.reducedMotion = true;
+      world.poseTraveler(false, 1, 0);
+      landed = 0;
+      for (let i = 0; i < 20 * 120; i++) world.poseTraveler(true, 1 / 120, speed);
+      expect(landed).toBe(counted.at(-1));
+      world.reducedMotion = false;
+    }
+    // Twice in a round of the walk, however fast that goes round.
+    expect(counted).toEqual([40, 48, 82]);
+    expect(actor.clipDuration('Walk')).toBeCloseTo(WALK_ROUND, 5);
+    expect(actor.clipDuration('Carry')).toBeCloseTo(WALK_ROUND, 5);
+  } finally {
+    dispose();
   }
 });
 

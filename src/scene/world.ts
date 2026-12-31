@@ -154,6 +154,8 @@ import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
 import {
   FRESH_RUN,
   RUN_SPEED,
+  WALK_ROUND,
+  footfalls,
   runNotice,
   strideRate,
   tickRun,
@@ -190,6 +192,8 @@ export interface WorldCallbacks {
   notice: (message: string) => void;
   /** What Examine reads about a person, place or piece of scenery. */
   examined?: (message: string) => void;
+  /** A foot of the traveler's lands here, or afloat the oars take the water. */
+  stepped?: (at: Point) => void;
   /** Running or its energy changed by a whole point. */
   run?: (state: RunState) => void;
   /** The session's running state, carried into each newly loaded region. */
@@ -1813,7 +1817,8 @@ export class World {
     if (!this.playerModel) return;
     if (this.travelerBoat) {
       this.boatMoving = moving;
-      this.travelerBoat.pose(moving, dt, this.reducedMotion || this.paused);
+      if (this.travelerBoat.pose(moving, dt, this.reducedMotion || this.paused))
+        this.callbacks.stepped?.(this.position);
       return;
     }
     if (this.seatedAction && this.reducedMotion) this.clearSeatedAction();
@@ -1869,13 +1874,15 @@ export class World {
       if (seat.time < sittingEnd + approachTime) return;
       this.clearSeatedAction();
     }
-    if (moving && !this.reducedMotion) {
-      const before = Math.floor(this.strideTime / 0.4);
+    if (moving) {
+      const before = footfalls(this.strideTime);
       // Match the clip and ground accents to actual travel, including easing, wall sliding
       // and companion pace. A slow walk must not keep a full-speed bounce or dust rhythm.
       this.strideTime += dt * strideRate(speed);
-      if (Math.floor(this.strideTime / 0.4) !== before)
+      if (footfalls(this.strideTime) !== before) {
         this.stage.atmosphere.footstep(this.player.position.add(new Vector3(0, 0.05, 0)));
+        this.callbacks.stepped?.(this.position);
+      }
     } else this.strideTime = 0;
     const clip = this.state.campaign.carrying
       ? 'Carry'
@@ -1905,10 +1912,12 @@ export class World {
       grounded || this.reducedMotion
         ? 0
         : moving
-          ? Math.abs(Math.sin((this.strideTime * Math.PI * 2) / 0.8)) * 0.035
+          ? Math.abs(Math.sin((this.strideTime * Math.PI * 2) / WALK_ROUND)) * 0.035
           : Math.sin(this.time * 1.8) * 0.004;
     this.playerModel.rotation.z =
-      moving && !this.reducedMotion ? Math.sin((this.strideTime * Math.PI * 2) / 0.8) * 0.016 : 0;
+      moving && !this.reducedMotion
+        ? Math.sin((this.strideTime * Math.PI * 2) / WALK_ROUND) * 0.016
+        : 0;
     if (grounded) {
       this.floor?.computeWorldMatrix(true);
       const ground = this.floor;
