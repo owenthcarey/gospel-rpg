@@ -33,6 +33,8 @@ export interface CreatureState {
   heading: number;
   /** Radians per second it is turning at, positive toward a greater heading; none if unset. */
   spin?: number;
+  /** Meters per second it is going at; none if unset. */
+  pace?: number;
   mood: CreatureMood;
   /** Seconds left in a rest or a graze; unused while walking. */
   time: number;
@@ -160,6 +162,7 @@ function rest(s: CreatureState, traits: CreatureTraits): CreatureState {
     target: undefined,
     startled: false,
     spin: 0,
+    pace: 0,
     seed: roll.seed,
   };
 }
@@ -249,7 +252,7 @@ export function stepCreature(
   const step = advance(
     s,
     s.target,
-    traits.speed * (s.startled ? 1.9 : 1) * dt,
+    traits.speed * (s.startled ? 1.9 : 1),
     turnOf(traits) * (s.startled ? 1.8 : 1),
     dt,
     walkable,
@@ -258,29 +261,46 @@ export function stepCreature(
   return step.arrived || step.blocked ? rest(step.state, traits) : step.state;
 }
 
+/** Seconds in which an animal comes to its pace, and slows to a stand from it. */
+const GATHERS = 0.35;
 /**
  * One stride toward a point. Turn first, then go: an animal facing the wrong way shuffles
- * round before setting off, and it never steps onto closed ground.
+ * round before setting off, and it never steps onto closed ground. It comes to its pace from a
+ * stand, and slows for the last of the way: `stops` is how much of that there is, if not to the
+ * point itself.
  */
 function advance(
   s: CreatureState,
   target: Point,
-  pace: number,
+  speed: number,
   turnRate: number,
   dt: number,
   walkable: (p: Point) => boolean,
+  stops?: number,
 ): { state: CreatureState; arrived: boolean; blocked: boolean } {
   const dx = target.x - s.x,
     dz = target.z - s.z;
   const left = Math.hypot(dx, dz);
   const turn = angleDelta(s.heading, Math.atan2(dx, dz));
   const round = turned(s, s.heading + turn, turnRate, dt);
-  if (left <= pace)
-    return { state: { ...s, x: target.x, z: target.z, ...round }, arrived: true, blocked: false };
-  const facing = Math.max(0, Math.cos(turn));
-  const next = { x: s.x + (dx / left) * pace * facing, z: s.z + (dz / left) * pace * facing };
-  if (!walkable(next)) return { state: { ...s, ...round }, arrived: false, blocked: true };
-  return { state: { ...s, ...next, ...round }, arrived: false, blocked: false };
+  const going = s.pace ?? 0,
+    gains = speed / GATHERS;
+  const pace = Math.min(
+    // Asked for less than it is doing, it comes down to that as gently.
+    Math.max(speed, going - gains * dt) * Math.max(0, Math.cos(turn)),
+    going + gains * dt,
+    Math.max(Math.sqrt(2 * gains * Math.max(stops ?? left, 0)), 0.05),
+  );
+  if (left <= pace * dt)
+    return {
+      state: { ...s, x: target.x, z: target.z, ...round, pace },
+      arrived: true,
+      blocked: false,
+    };
+  const step = (pace * dt) / left;
+  const next = { x: s.x + dx * step, z: s.z + dz * step };
+  if (!walkable(next)) return { state: { ...s, ...round, pace: 0 }, arrived: false, blocked: true };
+  return { state: { ...s, ...next, ...round, pace }, arrived: false, blocked: false };
 }
 
 /**
@@ -321,6 +341,13 @@ export function newCompanion(): Companion {
 }
 
 const apart = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
+/** How far it is from a point along a way. */
+const wayTo = (from: Point, way: readonly Point[]): number =>
+  way.reduce((sum, p, i) => sum + apart(way[i - 1] ?? from, p), 0);
+/** Meters in which a dog on its way home comes to a stand. */
+const EASES_OFF = 0.3;
+/** Meters short of as far as a dog will be led at which it begins to fall behind. */
+const FLAGS = 1.5;
 /**
  * A straight run with room for a body: the line and a quarter-meter to either side of it
  * are open at every hand's breadth. Stricter than `clearWalk`, so a trot never clips a corner.
@@ -348,6 +375,7 @@ export function clearWay(from: Point, to: Point, walkable: (p: Point) => boolean
 const standing = (s: CreatureState, time: number, spin = 0): CreatureState => ({
   ...s,
   spin,
+  pace: 0,
   mood: 'idle',
   time,
   target: undefined,
@@ -396,6 +424,14 @@ export function stepCompanion(
       };
     }
     c = { ...c, interest };
+    // It flags in the last moment before it has had enough, and as they lead it off too far: this
+    // is how many meters it would then come to a stand in.
+    const keen = Math.min(
+      interest / GATHERS,
+      (traits.roam + FOLLOW.leash - apart(traveler, traits.home)) / FLAGS,
+      1,
+    );
+    const heeds = keen < 1 ? (keen ** 2 * traits.speed * FOLLOW.pace * GATHERS) / 2 : Infinity;
     if (apart(state, traveler) <= FOLLOW.near) {
       // Close enough: step round to them, and stand and look up.
       const toward = Math.atan2(traveler.x - state.x, traveler.z - state.z);
@@ -421,10 +457,15 @@ export function stepCompanion(
     const step = advance(
       { ...state, mood: 'walk', target, startled: false },
       target,
-      traits.speed * FOLLOW.pace * dt,
+      traits.speed * FOLLOW.pace,
       turnOf(traits) * 1.6,
       dt,
       walkable,
+      // It stops at their heel; the end of a way found for it is only somewhere near them.
+      Math.min(
+        (path.length > 1 ? wayTo(state, path) : apart(state, traveler)) - FOLLOW.near,
+        heeds,
+      ),
     );
     return {
       state: step.blocked ? standing(step.state, 0.5, step.state.spin) : step.state,
@@ -436,15 +477,28 @@ export function stepCompanion(
     let path = c.route;
     while (path.length && apart(state, path[0]!) < 0.05) path = path.slice(1);
     const target = path[0];
-    if (!target || apart(state, traits.home) <= traits.roam * 0.6)
-      return { state: standing(state, 1), companion: { ...c, route: [] } };
+    if (!target) return { state: standing(state, 1), companion: { ...c, route: [] } };
+    if (apart(state, traits.home) <= traits.roam * 0.6) {
+      // On its own ground again it goes a step or so further on its way, slowing to a stand.
+      const on = Math.min(EASES_OFF / apart(state, target), 1);
+      const ahead = {
+        x: state.x + (target.x - state.x) * on,
+        z: state.z + (target.z - state.z) * on,
+      };
+      const eases: CreatureState = { ...state, mood: 'walk', target: ahead, startled: false };
+      return {
+        state: stepCreature(eases, traits, dt, walkable, traveler),
+        companion: { ...c, route: [] },
+      };
+    }
     const step = advance(
       { ...state, mood: 'walk', target, startled: false },
       target,
-      traits.speed * FOLLOW.homePace * dt,
+      traits.speed * FOLLOW.homePace,
       turnOf(traits) * 1.2,
       dt,
       walkable,
+      wayTo(state, path),
     );
     if (!step.blocked) return { state: step.state, companion: { ...c, route: path, stuck: 0 } };
     // Another animal is standing in the way. It may move; if it does not, look for another

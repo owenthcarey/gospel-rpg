@@ -122,6 +122,19 @@ describe('how an animal spends its morning', () => {
       }
     });
   });
+  it('comes to its walk from a stand, and to a stand from its walk', () => {
+    // It went at its whole pace in the first frame of a walk and stopped dead in the last.
+    const t = traits();
+    let pace = 0,
+      walks = 0;
+    run(newCreature('goat-5', t), t, 300, open, undefined, (s, before) => {
+      const now = far(s, before) * 30;
+      expect(Math.abs(now - pace)).toBeLessThan((t.speed / 0.35 / 30) * 1.3 + 0.06);
+      if (now >= t.speed - 1e-6 && pace < t.speed - 1e-6) walks++;
+      pace = now;
+    });
+    expect(walks).toBeGreaterThan(5);
+  });
   it('holds a tethered animal to its place, grazing and resting only', () => {
     const t = traits({ roam: 0, shy: 0 });
     const moods = new Set<string>();
@@ -289,8 +302,74 @@ describe('a dog that takes to the traveler', () => {
     // Still indifferent although the traveler stands close by.
     const near = follow(10, () => ({ x: home.state.x + 1, z: home.state.z }), home);
     expect(near.companion.interest).toBe(0);
-    const later = follow(10, () => ({ x: near.state.x + 1, z: near.state.z }), near);
-    expect(later.companion.interest).toBeGreaterThan(0);
+    // Then it takes to them again, as soon as its head is up.
+    const rested = follow(9, () => undefined, near);
+    let again = false;
+    follow(
+      8,
+      () => ({ x: rested.state.x + 1, z: rested.state.z }),
+      rested,
+      open,
+      straight,
+      (_, c) => (again ||= c.interest > 0),
+    );
+    expect(again).toBe(true);
+  });
+  it('comes to its trot and slows from it, wherever it is going and whatever ends it', () => {
+    // It was at its whole pace in one frame, and stood dead still in the next.
+    const most = 0.65;
+    const steady = (
+      name: string,
+      seconds: number,
+      traveler: (t: number) => Point | undefined,
+      start: { state: CreatureState; companion: Companion },
+      walkable: (p: Point) => boolean = open,
+      route = straight,
+    ) => {
+      let last = start.state,
+        pace = 0,
+        fastest = 0;
+      const end = follow(seconds, traveler, start, walkable, route, (s, _, t) => {
+        const now = far(s, last) * 30;
+        expect(Math.abs(now - pace), `${name} at ${t.toFixed(2)}`).toBeLessThan(most);
+        fastest = Math.max(fastest, now);
+        [last, pace] = [s, now];
+      });
+      return { end, fastest };
+    };
+    const noticed = { ...newCompanion(), rest: 0 };
+    const at = (x: number) => ({ ...newCreature('dog-4', dog), x, z: 0 });
+    // Up to someone standing, and along behind someone slower than itself.
+    expect(
+      steady('to heel', 5, () => ({ x: 6, z: 0 }), {
+        state: at(1),
+        companion: { ...noticed, interest: 9 },
+      }).fastest,
+    ).toBeGreaterThan(2);
+    const heel = steady('behind', 7, (t) => ({ x: 3 + t * 1.2, z: 0 }), {
+      state: at(1),
+      companion: { ...noticed, interest: 14 },
+    });
+    expect(heel.end.state.x).toBeGreaterThan(8.5);
+    // Up to them by a way found for it, which ends beside them rather than at them.
+    const rail = (p: Point) => !(Math.abs(p.z - 0.3) < 0.1 && p.x > 2 && p.x < 5);
+    steady(
+      'found way',
+      5,
+      () => ({ x: 6, z: 0 }),
+      { state: at(1), companion: { ...noticed, interest: 9 } },
+      rail,
+      () => [{ x: 6.4, z: 0 }],
+    );
+    // Tired of it on the way, led off its ground, and going home.
+    steady('tired', 12, (t) => ({ x: 3 + t * 3, z: 0 }), {
+      state: at(1),
+      companion: { ...noticed, interest: 1.2 },
+    });
+    steady('led off', 14, (t) => ({ x: 4 + t * 2.8, z: 0 }), {
+      state: at(2),
+      companion: { ...noticed, interest: 14 },
+    });
   });
   it('will not be led far from its own ground', () => {
     const away = (t: number) => ({ x: 1 + t * 2.5, z: 0 });

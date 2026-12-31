@@ -336,6 +336,7 @@ export class WildlifeActivity {
       time: c.companion ? 0 : seconds,
       target: undefined,
       spin: 0,
+      pace: 0,
       startled: false,
     };
   }

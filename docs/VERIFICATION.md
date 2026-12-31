@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Animals come to their pace, and slow from it · 2026-12-31
+
+**Before:** An animal went at its whole pace in the first frame of a walk and stood dead still in the last. It showed most in the village dogs: one that took to the traveler was trotting at nearly three meters a second at once, and stopped from that in one frame at their heel, on the way home, or when it had had enough.
+
+**After:** Each comes to its pace over a third of a second and slows to a stand over as long. A dog slows toward the traveler’s heel, walks along behind someone slower than itself at their pace, and falls behind over the last of its ground rather than halting at the edge of it.
+
+**Seen:** The market dog on the shore, its speed read frame by frame: it sets off gradually. Coming round close beside a wall its body still swings a hand’s breadth, as it turns about its nose there.
+
+**Test:** `wildlife.test.ts` follows an animal through five minutes of walks, and a dog to the traveler’s heel, along behind them, by a way found for it, tired on the way and led off its ground, and allows no leap in its pace.
+
 ## Amos and Neri turn to their way before they take it · 2026-12-31
 
 **Before:** Waiting for a traveler who had fallen behind, Amos and Neri look round for them. Once the traveler caught up, each set off that instant with his back to where he was going, and came round as he went.
