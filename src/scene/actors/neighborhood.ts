@@ -3,7 +3,7 @@ import { AMOS_SEAT, WALK_ROUTES } from '../../content/campaign/places';
 import { SHELF_BOARDS, TABLE_TOP } from '../../content/surfaces';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
-import { thereAndBack } from '../../game/rounds';
+import { stopped, takesUp, thereAndBack } from '../../game/rounds';
 import type { ActorClip } from '../../content/assets';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
@@ -31,6 +31,7 @@ export class NeighborhoodActivity {
     attending: number;
     /** Seconds spent so, which their walk picks up from rather than skipping over. */
     waited: number;
+    resumes: number;
   }[] = [];
   private time = 0;
   private still = false;
@@ -82,6 +83,7 @@ export class NeighborhoodActivity {
           period: 12 + i * 4,
           attending: 0,
           waited: 0,
+          resumes: 0,
         });
       }
     }
@@ -190,20 +192,30 @@ export class NeighborhoodActivity {
       if (c.attending > 0) {
         c.attending -= dt;
         if (!this.still) c.waited += dt;
+        stopped(c);
         c.actor.turnTo(player, this.still ? 10 : dt, 7);
         c.actor.setStrideSpeed(0);
         c.actor.sample('Idle', dt, this.still);
         continue;
       }
       const before = { x: c.actor.root.position.x, z: c.actor.root.position.z };
-      const phase = ((this.time - c.waited) % c.period) / c.period;
-      const errand = !this.still && phase < ERRAND ? thereAndBack(phase / ERRAND) : undefined;
+      const now = () => {
+        const phase = ((this.time - c.waited) % c.period) / c.period;
+        return !this.still && phase < ERRAND ? thereAndBack(phase / ERRAND) : undefined;
+      };
+      const errand = now();
       const moving = Boolean(errand?.walking);
       if (errand) {
         const { x, z } = c.actor.root.position;
         // Standing at the end he goes from, he looks past the one he goes to.
         const way = { x, z: z + Math.sign(c.b.z - c.a.z) * (errand.homeward ? -9 : 9) };
-        c.actor.root.position.z = c.a.z + (c.b.z - c.a.z) * errand.far;
+        if (takesUp(c, dt, !moving || c.actor.facing(way))) {
+          c.actor.turnTo(way, dt, 7);
+          c.actor.setStrideSpeed(0);
+          c.actor.sample('Idle', dt);
+          continue;
+        }
+        c.actor.root.position.z = c.a.z + (c.b.z - c.a.z) * (now() ?? errand).far;
         if (moving) c.actor.steer(way, dt, 7);
         else c.actor.turnTo(way, dt, 7);
       }

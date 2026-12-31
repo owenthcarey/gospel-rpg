@@ -6,6 +6,7 @@ import {
   type VillageStation,
 } from '../../game/harbor/activity';
 import { distance } from '../../game/pathfinding';
+import { stopped, takesUp } from '../../game/rounds';
 import type { AssetLibrary } from '../assets';
 import { Actor, ON_FOOT } from './actor';
 import { ON_BENCH } from '../bench-motion';
@@ -25,6 +26,7 @@ export class EverydayActivity {
     attending: number;
     /** Seconds spent so, which their round picks up from rather than skipping over. */
     waited: number;
+    resumes: number;
     /** Their place on a bench, where they may be seen to come to it. */
     seat?: TakesPlace;
   }[] = [];
@@ -63,6 +65,7 @@ export class EverydayActivity {
           : undefined,
         attending: 0,
         waited: 0,
+        resumes: 0,
       });
     }
     this.update(state);
@@ -121,13 +124,22 @@ export class EverydayActivity {
       if (s.attending > 0) {
         s.attending -= dt;
         s.waited += dt;
+        stopped(s);
         s.actor.turnTo(player, this.still ? 10 : dt, 7);
         s.actor.setStrideSpeed(0);
         s.actor.sample('Idle', dt, this.still);
         continue;
       }
       const before = { x: s.actor.root.position.x, z: s.actor.root.position.z };
-      const pose = stationPose(s.definition, this.time - s.waited, this.still);
+      const now = () => stationPose(s.definition, this.time - s.waited, this.still);
+      let pose = now();
+      if (!this.still && takesUp(s, dt, !ON_FOOT.has(pose.clip) || s.actor.facing(pose.facing))) {
+        s.actor.turnTo(pose.facing, dt, 7);
+        s.actor.setStrideSpeed(0);
+        s.actor.sample('Idle', dt);
+        continue;
+      }
+      pose = now();
       if (s.owned)
         s.actor.root.position.set(
           pose.position.x,

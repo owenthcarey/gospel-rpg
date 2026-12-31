@@ -70,3 +70,28 @@ export function thereAndBack(t: number): { far: number; homeward: boolean; walki
   const home = Math.min((t - 2 * TURNS - leg) / leg, 1);
   return { far: 1 - stroll(home), homeward: true, walking: home < 1 };
 }
+
+/** Seconds in which someone who stopped on his round comes to his pace again. */
+const TAKES_UP = 0.4;
+/**
+ * Someone stopped on a round that a clock keeps: `waited` is how far behind that clock he is, and
+ * `resumes` what is left of taking the round up again.
+ */
+export interface Stopped {
+  waited: number;
+  resumes: number;
+}
+export const stopped = (who: Stopped): void => {
+  who.resumes = TAKES_UP;
+};
+/**
+ * Takes a round up again after a stop, and says whether he is only turning to it yet. Greeted
+ * from behind he went on at his whole pace from the first frame, backward until he had come round.
+ */
+export function takesUp(who: Stopped, dt: number, faces: boolean): boolean {
+  if (who.resumes <= 0) return false;
+  const turning = !faces && who.resumes === TAKES_UP;
+  who.waited += turning ? dt : dt * (who.resumes / TAKES_UP);
+  if (!turning) who.resumes = Math.max(0, who.resumes - dt);
+  return turning;
+}

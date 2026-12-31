@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Whoever was greeted turns before walking on · 2026-12-31
+
+**Before:** A greeting over, a street neighbor or the well’s tender went on at their whole pace in the first frame, whichever way they had turned to the traveler: sideways, or backward from someone behind them, until they had come round.
+
+**After:** They stand until they are turned to the way they go, and come to their pace over the first steps.
+
+**Test:** `activity-motion.test.ts` follows both on from a greeting, one of them from behind, and allows no step against the way they face and no leap in pace.
+
 ## The notice names the errand the card names · 2026-12-31
 
 **Before:** Going back to the main story before the first errand was done said “Main story tracked · Into the deep”, beside a card headed “A place by the water”.
@@ -482,7 +490,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** The neighbors for whom a piece of work is done were there in the frame it was finished in. One was suddenly on the mended landing bench beside the traveler sitting on it to try it; two were at Hannah’s table, two at Leah’s resting place, one kneeling at the spring, two at the door on the way home, and one on the bench of the gathering house as the account there was reflected on.
 
-**After:** They come. One strolls along the shore to the bench, two step in at Hannah’s door and round the bench to her table, two turn in from the road at the farm, one comes down the road and round to the basin that was filled, two walk up the lane from the west, and one steps in at the gathering house’s door. Each then sits, kneels or stands as before. Come back to later, or with motion reduced, they are there already. Leah, who said there was “company” at the place before anyone had reached it, now says that travelers have somewhere to stop.
+**After:** They come. One strolls along the shore to the bench, two step in at Hannah’s door and round the bench to her table, two turn in from the road at the farm, one comes down the road and round to the basin that was filled, two walk up the lane from the west, and one steps in at the gathering house’s door. Each then sits, kneels or stands as before. Come back to later, or with motion reduced, they are there already. Leah, who said there was “company” at the place before anyone had reached it, now says that travelers can stop there.
 
 **Seen:** All six finished in the game at 1280×800 and watched until they were settled.
 

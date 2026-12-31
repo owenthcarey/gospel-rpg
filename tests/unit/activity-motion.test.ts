@@ -186,6 +186,31 @@ it('leaves everyone turned as they are when the story moves on around them', () 
   everyday.dispose();
 });
 
+/**
+ * He turns to the way he will go before he goes it, and comes to his pace over a few frames. He
+ * went on at once at the whole of it, sideways or backward until he had come round.
+ */
+function walksOn(actor: Actor, tick: (dt: number) => void): void {
+  const from = actor.root.position.clone();
+  let last = from.clone(),
+    pace = 0,
+    frames = 0;
+  while (distance(from, last) < 0.5 && frames++ < 90) {
+    tick(1 / 30);
+    const now = actor.root.position.clone(),
+      step = now.subtract(last),
+      next = step.length() * 30;
+    expect(next - pace, `frame ${frames}`).toBeLessThan(0.35);
+    if (next > 0.01) {
+      const way = Math.PI + Math.atan2(step.x, step.z);
+      expect(Math.cos(way - actor.root.rotation.y), `frame ${frames}`).toBeGreaterThan(0.75);
+    }
+    [last, pace] = [now, next];
+  }
+  expect(actor.playback.clip).toBe('Walk');
+  expect(distance(from, last)).toBeGreaterThan(0.45);
+}
+
 it('has a greeted worker stop, turn to the traveler and go on from the same step', () => {
   const state = newGame();
   state.region = 'capernaum-lanes';
@@ -209,10 +234,7 @@ it('has a greeted worker stop, turn to the traveler and go on from the same step
   expect(Math.sin(tender.root.rotation.y - Math.PI)).toBeCloseTo(1, 2);
   for (let i = 0; i < 41; i++) everyday.tick(0.05, traveler);
   // The greeting over, the round goes on from that step, not from where the clock has run to.
-  everyday.tick(0.05, traveler);
-  expect(tender.playback.clip).toBe('Walk');
-  expect(distance(stood, tender.root.position)).toBeLessThan(0.2);
-  expect(distance(stood, tender.root.position)).toBeGreaterThan(0);
+  walksOn(tender, (dt) => everyday.tick(dt, traveler));
   // Company on a bench answers from it, and nobody else's greeting stops the tender.
   expect(everyday.attend('everyday-courtyard-company', 4)).toBe(false);
   expect(everyday.attend('street-neighbor-0', 4)).toBe(false);
@@ -463,12 +485,15 @@ it('stops a greeted lane neighbor in their walk to face the traveler, then lets 
     expect(Math.cos(first!.root.rotation.y - walkingHeading)).toBeLessThan(0.2);
     // The neighbor beside them walked on all the while.
     expect(distance(other, second!.root.position)).toBeGreaterThan(0.3);
-    // Then on from the same step, not from wherever the clock has got to.
-    for (let i = 0; i < 4; i++) neighborhood.tick(dt, traveler);
-    expect(first!.playback.clip).toBe('Walk');
-    const resumed = distance(stopped, first!.root.position);
-    expect(resumed).toBeGreaterThan(0);
-    expect(resumed).toBeLessThan(0.15);
+    // Then on from the same step, not from wherever the clock has got to; and as well from
+    // having turned right about to someone behind.
+    neighborhood.tick(dt, traveler);
+    walksOn(first!, (dt) => neighborhood.tick(dt, traveler));
+    const at = first!.root.position,
+      behind = { x: at.x, z: at.z + 1.5 * Math.cos(first!.root.rotation.y) };
+    expect(neighborhood.attend('street-neighbor-0', 4)).toBe(true);
+    for (let i = 0; i < 80; i++) neighborhood.tick(dt, behind);
+    walksOn(first!, (dt) => neighborhood.tick(dt, behind));
   } finally {
     crowd.forEach(({ actor }) => actor.dispose());
     neighborhood.dispose();

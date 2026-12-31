@@ -736,6 +736,10 @@ export class Actor {
     const at = this.root.getAbsolutePosition();
     return Math.PI + Math.atan2(point.x - at.x, point.z - at.z);
   }
+  /** Whether he is turned near enough to a point to walk to it. */
+  facing(point: Point): boolean {
+    return Math.cos(this.headingTo(point) - this.root.rotation.y) > 0.8;
+  }
   /** Comes round to face a point from where he stands. */
   turnTo(point: Point, dt: number, rate = 12): void {
     this.comeRound(this.headingTo(point), dt, rate);
