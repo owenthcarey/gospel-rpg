@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A map’s key names only the marks on it · 2026-12-31
+
+**Before:** The local map’s key always listed “People” and “Story to begin”, on the open lake and in the reeds as well, where there is neither. The journey map’s key explained “Visited” to a traveler who had been nowhere else, and “Not yet visited” to one who had been everywhere.
+
+**After:** Each key lists the marks its own map has. A blue dot stands in place of a person’s yellow one, so where every person has a story to begin, “People” is not listed.
+
+**Seen:** On the dev server, the local maps of the crossing, the farm, the gathering house, the bakehouse, the lanes and the shore, each beside its key.
+
+**Test:** `campaign-map.spec.ts` compares three local maps with their keys, and `campaign-map.test.ts` four journey maps.
+
 ## The side tabs keep their height, and the shore’s key is whole · 2026-12-31
 
 **Before:** Beside the working landing four things are within reach, a list too tall to stand over even the smallest side tab on a small laptop, so it steps away. Its height was still counted: at 1280×631 the satchel, Rest, Emotes and Music all shrank to 170px for a list out of sight, with open water above them. In the bakehouse, with a list and a nearby action both standing, the last row of gestures was cut by 47px. And once there was a next stop, the key to the shore’s map ran to a second line, which the foot of a laptop’s window cut through.

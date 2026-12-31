@@ -190,6 +190,29 @@ describe('Journey map respects the tracked story completion boundary', () => {
     }
   });
 
+  // The key explained "Not yet visited" to a traveler who had been everywhere.
+  it('keys only the marks the journey map has', () => {
+    const keyed = (name: string, everywhere = false) => {
+      const state = fixture(name);
+      if (everywhere)
+        for (const id of Object.keys(regions) as (keyof typeof regions)[])
+          Object.assign(state.campaign.visited, { [id]: true });
+      const html = journeyMap(state);
+      const drawn = new Set(
+        [...html.matchAll(/class="journey-map-place ([a-z]+)/g)].map(([, status]) => status!),
+      );
+      const key = [...html.matchAll(/class="journey-key-(here|visited|unvisited)"/g)].map(
+        ([, status]) => status!,
+      );
+      expect(new Set(key), name).toEqual(drawn);
+      return key;
+    };
+    expect(keyed('v1-arrival.json')).toEqual(['here']);
+    expect(keyed('v10-way-home-complete.json')).toEqual(['here', 'visited', 'unvisited']);
+    expect(keyed('v10-way-home-complete.json', true)).toEqual(['here', 'visited']);
+    expect(keyed('v7-road-investigation.json')).toContain('unvisited');
+  });
+
   /**
    * The journey map was boxes and lines on bare parchment, the lake's places a row along
    * its foot, though Capernaum stands on the lake and the boat crosses open water.

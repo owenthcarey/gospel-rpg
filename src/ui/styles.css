@@ -1834,7 +1834,7 @@ kbd {
   align-items: center;
   white-space: nowrap;
 }
-.map-legend span:last-child {
+.map-legend .legend-count {
   margin-left: auto;
 }
 .map-legend i {

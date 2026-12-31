@@ -310,6 +310,36 @@ test('the shore’s two-line key is read whole in a laptop’s window', async ({
   }
 });
 
+// Out on the lake there is nobody to speak with and no story to begin, but the key told of both.
+test('the local map’s key names only the marks on it', async ({ page }) => {
+  for (const [save, key] of [
+    ['v9-afloat.json', ['You are here', 'Places', 'Next stop']],
+    ['v10-return-visits.json', ['You are here', 'Places', 'Story to begin', 'Next stop']],
+    ['v11-lane-amphora-crossing-high.json', ['You are here', 'People', 'Places', 'Story to begin']],
+  ] as const) {
+    await ready(page, await fixture(save));
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="map"], .topbar [data-action="map"]').first().click();
+    const map = page.locator('#overlay .large-map');
+    await expect(map).toBeVisible();
+    // The key's own drawings aside, each entry answers to a mark on the map beside it.
+    const drawn = await map.evaluate((node) => {
+      const marks = [...node.querySelectorAll('[data-map-place]')];
+      const plain = marks.filter((n) => !n.matches('.map-quest-start'));
+      return [
+        'You are here',
+        ...(plain.some((n) => n.matches('[data-map-kind="person"]')) ? ['People'] : []),
+        ...(plain.some((n) => !n.matches('[data-map-kind="person"]')) ? ['Places'] : []),
+        ...(node.querySelector('.map-quest-start') ? ['Story to begin'] : []),
+        ...(node.querySelector('.map-target') ? ['Next stop'] : []),
+      ];
+    });
+    expect(drawn, save).toEqual(key);
+    const entries = page.locator('.map-legend > span:has(i)');
+    await expect(entries, save).toHaveText(key.map((entry) => new RegExp(entry)));
+  }
+});
+
 // On a tall screen the list stopped at the height a laptop leaves it, with half the road's places
 // out of sight above empty parchment.
 test('a tall screen’s map lists more places, with its key clear of a notice', async ({ page }) => {

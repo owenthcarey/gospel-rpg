@@ -3555,8 +3555,27 @@ export class Interface {
     const starts = storyStarts(state);
     const nextStop = (id: string) =>
       id === markedTarget(state) && !trackedChapter(state).complete(state);
-    // The pale ring is keyed only while this place holds the tracked story's next stop.
-    const nextHere = activeInteractables(state).some((p) => nextStop(p.id));
+    // The key names only the marks this map has: out on the lake there is nobody to speak with, and
+    // the pale ring stands only while this place holds the tracked story's next stop.
+    const marked = activeInteractables(state);
+    // A story's blue dot stands in place of its person's or its place's own.
+    const begins = (id: string) => starts.has(id) && !nextStop(id);
+    const own = marked.filter((p) => !begins(p.id));
+    const key = (
+      [
+        ['player', 'You are here', true],
+        ['person', 'People', own.some((p) => p.kind === 'person')],
+        ['place', 'Places', own.some((p) => p.kind !== 'person')],
+        ['quest', 'Story to begin', marked.some((p) => begins(p.id))],
+        ['target', 'Next stop', marked.some((p) => nextStop(p.id))],
+      ] as const
+    ).flatMap(([mark, label, here]) =>
+      here ? [`<span><i class="legend-${mark}" aria-hidden="true"></i> ${label}</span>`] : [],
+    );
+    const remembered =
+      state.region === 'capernaum' && state.villageStory === 'exploring'
+        ? `<span class="legend-count">${state.discoveries.length} / 3 places remembered</span>`
+        : '';
     showMap(
       this.panelShell(
         regions[state.region].title,
@@ -3570,12 +3589,10 @@ export class Interface {
           )
           .join(
             '',
-          )}</div><div class="list-more" aria-hidden="true" hidden></div></div></div><div class="map-legend"><span><i class="legend-player" aria-hidden="true"></i> You are here</span><span><i class="legend-person" aria-hidden="true"></i> People</span><span><i class="legend-place" aria-hidden="true"></i> Places</span><span><i class="legend-quest" aria-hidden="true"></i> Story to begin</span>${nextHere ? '<span><i class="legend-target" aria-hidden="true"></i> Next stop</span>' : ''}${mapIconNames
+          )}</div><div class="list-more" aria-hidden="true" hidden></div></div></div><div class="map-legend">${key.join('')}${mapIconNames
           .filter((name) => regionMapIcons(state.region).some((i) => i.name === name))
           .map((name) => `<span>${mapIconSwatch(name)} ${MAP_ICON_LABELS[name]}</span>`)
-          .join(
-            '',
-          )}<span>${state.region === 'capernaum' && state.villageStory === 'exploring' ? state.discoveries.length + ' / 3 places remembered' : ''}</span></div>`,
+          .join('')}${remembered}</div>`,
         true,
         'map-reading',
       ),

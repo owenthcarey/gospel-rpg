@@ -486,7 +486,7 @@
     flex-wrap: wrap;
     font-size: 12px;
   }
-  :root .map-legend span:last-child {
+  :root .map-legend .legend-count {
     margin-left: 0;
   }
   :root .journal-summary {
