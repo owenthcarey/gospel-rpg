@@ -1899,21 +1899,9 @@ export class World {
         this.activity?.playerClip(moving, Boolean(this.state.episode.carrying)) ??
         (moving ? 'Walk' : 'Idle'));
     this.actorPlayer.setStrideSpeed(speed);
-    if (
-      clip === 'Carry' &&
-      !moving &&
-      !this.paused &&
-      !this.reducedMotion &&
-      !this.actorPlayer.performing
-    )
-      this.actorPlayer.resetStoppedCarryPhase(clip);
-    this.actorPlayer?.sample(
-      clip,
-      dt,
-      this.reducedMotion ||
-        this.paused ||
-        (clip === 'Carry' && !moving && !this.actorPlayer.performing),
-    );
+    if (clip === 'Carry' && !moving && !this.actorPlayer.performing && !this.reducedMotion)
+      this.actorPlayer.standCarrying(dt, this.paused);
+    else this.actorPlayer.sample(clip, dt, this.reducedMotion || this.paused);
     // The displayed pose can still be a finite action while its requested base is Carry.
     // Measure after sampling/blending and roll, without moving the navigation transform.
     const grounded = ['Idle', 'Walk', 'Carry', 'MatCarry'].includes(this.actorPlayer.playback.clip);

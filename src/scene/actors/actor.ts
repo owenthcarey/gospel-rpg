@@ -83,6 +83,8 @@ export class Actor {
   /** The clip before this one had him lying down, or getting up from it. */
   private fromLying = false;
   private strideRate = 1;
+  /** Seconds he has stood with something in his hands. */
+  private stood = 0;
   private lean = 0;
   private lookTarget: Vector3 | null = null;
   private lookYaw = 0;
@@ -191,6 +193,7 @@ export class Actor {
     this.oneShot = undefined;
     this.selectClip(name);
     if (!this.current) return;
+    if (name !== 'Carry' || still || this.strideRate) this.stood = 0;
     if (!still)
       this.elapsed += dt * (['Walk', 'Carry', 'MatCarry'].includes(name) ? this.strideRate : 1);
     const fps = this.current.targetedAnimations[0]?.animation.framePerSecond ?? 60;
@@ -200,6 +203,7 @@ export class Actor {
     this.current.goToFrame(this.sampledFrame);
     if (!still && (HELD_POSES.has(name) || (name === 'Recline' && this.breathesLying)))
       this.breathe(this.elapsed);
+    if (this.stood) this.breathe(this.stood + this.begins * BREATH.seconds);
     this.blendPose(dt, still);
     this.applyLook(dt, still);
     this.applyRunLean(name, dt, still);
@@ -644,6 +648,26 @@ export class Actor {
     this.releaseRetainedConversationPose();
     this.ordinarySample = false;
     this.strideRate = strideRate(speed);
+  }
+  /**
+   * Standing with something in his hands: Carry's own first frame, come to from mid-stride as any
+   * stop is, and breathing, or with the world paused in mid-breath. A talk begun as he stops keeps
+   * his arms as they are at that moment, so told to stop in no time he is there at once.
+   */
+  standCarrying(dt: number, paused: boolean): void {
+    this.releaseRetainedConversationPose();
+    this.strideRate = 0;
+    // Paused in mid-stride he stands too, and goes on afterwards from where he was in it.
+    const striding = paused && this.elapsed > 0;
+    if (!paused) {
+      if (dt && this.elapsed && this.currentName === 'Carry' && !this.oneShot) {
+        this.stationaryFeet?.restoreSampledPose();
+        this.captureTransitionPose();
+      }
+      this.resetStoppedCarryPhase('Carry');
+      this.stood += dt;
+    }
+    this.samplePose('Carry', paused ? 0 : dt, paused ? striding : !dt);
   }
   /** A normal stopped Carry displays frame zero; its next step starts there too. */
   resetStoppedCarryPhase(requested: ActorClip): void {

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Standing with a load · 2026-12-30
+
+**Before:** In Mark 2 the four who carry the mat came to the house and went from mid-stride to standing in one frame, their feet and robes jumping 26 centimeters. Then they stood like statues, as the traveler did wherever they stopped with a jug, a basket or a tool in their hands; the traveler’s upper body also came to that stop at once, up to six centimeters.
+
+**After:** Anyone who stops with a load comes to rest over the same moment as anyone else, and stands breathing, the four each in a moment of his own. A talk opened as the traveler stops still finds the arms at rest at once, and a pause holds the breath where it is.
+
+**Seen:** The figures above, measured frame by frame on the game’s own models. The legs of the traveler already settled by themselves.
+
+**Test:** tests/unit/still-pages.test.ts for the four, tests/unit/traveler-grounding.test.ts for the traveler; both fail on the old code.
+
 ## At rest in the boat · 2026-12-30
 
 **Before:** When the traveler’s boat stopped, the oars and arms were at rest one frame after mid-stroke: a quarter second into a stroke the blade jumped 36 centimeters. At rest the traveler did not move at all, though everyone ashore breathes and looks about.

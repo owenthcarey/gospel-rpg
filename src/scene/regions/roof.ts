@@ -494,7 +494,8 @@ export class RoofRegion implements RegionView {
     this.mat?.root.setEnabled(id !== 'house' && !gathered);
     this.rolled?.root.setEnabled(gathered);
     for (const [name, actor] of this.actors) {
-      let clip: ActorClip = 'Idle';
+      let clip: ActorClip = 'Idle',
+        halted = false;
       if (name === 'jesus')
         clip = ['forgiven', 'authority', 'rise'].includes(id) ? 'Gesture' : 'Idle';
       if (name === 'patient') {
@@ -560,8 +561,8 @@ export class RoofRegion implements RegionView {
         } else {
           if (!before) actor.face({ x: 0, z: 0 });
           // Come to a stop, they stand under the mat rather than treading in place.
-          actor.setStrideSpeed(before ? 0 : 3.25);
-          if (before) actor.resetStoppedCarryPhase('Carry');
+          halted = before;
+          if (!before) actor.setStrideSpeed(3.25);
         }
         clip = lowering ? 'Haul' : before ? 'Carry' : 'Idle';
       }
@@ -613,6 +614,7 @@ export class RoofRegion implements RegionView {
       const hauls = clip === 'Haul';
       const slows = hauls ? Math.max(1 - this.time / LETTING, 0) : 1;
       if (found && this.still) actor.sample(clip, HOLDS, this.reduced);
+      else if (halted && !this.reduced) actor.standCarrying(dt, this.paused || !dt);
       else if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt * slows, this.reduced);
     }

@@ -249,6 +249,45 @@ describe('A company in an account', () => {
     );
   }
 
+  /** Come to the house, all four bearers went from mid-stride to standing in a single frame. */
+  it('brings the four who carry the mat to a halt, and has them breathe', async () => {
+    let state = action(gateway(district(), 'to-house'), 'roof-enter');
+    const roof = await open(RoofRegion, state);
+    state = transition(state, { type: 'roof-next', checkpoint: ROOF_SCENES[0]! });
+    roof.update(state);
+    const four = [0, 1, 2, 3].map((i) => people(roof).get(`bearer-${i}`)!);
+    /** Their skins as they lie about each one's own feet. */
+    const stances = () =>
+      four.map(({ root }) => {
+        const into = Matrix.Invert(root.computeWorldMatrix(true));
+        return posedVertices(root).map((v) => Vector3.TransformCoordinates(v, into));
+      });
+    const farthest = (a: Vector3[], b: Vector3[]) =>
+      Math.max(...a.map((v, i) => Vector3.Distance(v, b[i]!)));
+    const moved = () => {
+      const was = stances();
+      frames(roof, 25);
+      return stances().map((now, i) => farthest(was[i]!, now));
+    };
+    frames(roof, 2_500);
+    let strode = 0;
+    for (let k = 0; k < 40; k++)
+      for (const by of moved()) {
+        strode = Math.max(strode, by);
+        expect(by, `${2_500 + k * 25} ms`).toBeLessThan(0.1);
+      }
+    expect(strode).toBeGreaterThan(0.01);
+    // Halted, each breathes in a moment of his own.
+    const early = stances();
+    frames(roof, 700);
+    const later = stances();
+    for (const [i, { playback }] of four.entries()) {
+      expect(playback).toMatchObject({ clip: 'Carry', frame: 0 });
+      expect(farthest(early[i]!, later[i]!)).toBeGreaterThan(0.002);
+      expect(farthest(early[i]!, later[i]!)).toBeLessThan(0.05);
+    }
+  }, 60_000);
+
   /**
    * On the lake the oars kept a clock of their own, one swing to the arms' two. In both accounts
    * each hand held the oar of the other side, their looms crossed through the rower, and the
