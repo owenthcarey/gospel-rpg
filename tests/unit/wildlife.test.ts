@@ -38,6 +38,7 @@ import {
   stepCompanion,
   stepCreature,
   stepFlight,
+  strides,
   type Companion,
   type CreatureState,
   type CreatureTraits,
@@ -224,6 +225,20 @@ describe('how an animal spends its morning', () => {
       }
     expect(closest).toBeGreaterThan(0.6);
     expect(moved).toBeGreaterThan(20);
+  });
+  it('keeps its feet to the ground at a walk, and lengthens its stride past that', () => {
+    for (const [kind, { speed, stride, flies }] of Object.entries(CREATURE_KINDS)) {
+      if (flies) continue;
+      expect(strides(speed, stride), kind).toBeCloseTo(speed / stride, 10);
+      expect(strides(0, stride), kind).toBe(0);
+      let last = 0;
+      for (let v = 0.05; v < 4; v += 0.05) {
+        const now = strides(v, stride);
+        expect(now, `${kind} at ${v}`).toBeGreaterThan(last);
+        expect(now - last, `${kind} at ${v}`).toBeLessThanOrEqual(0.05 / stride + 1e-9);
+        last = now;
+      }
+    }
   });
   it('ignores a frame with no time in it', () => {
     const t = traits();

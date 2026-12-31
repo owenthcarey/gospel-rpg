@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A hurrying dog reaches out instead of blurring its legs · 2026-12-31
+
+**Before:** An animal’s legs kept strict time with the ground at every speed. A dog trotting after the traveler took nearly five strides a second, and a frightened hen as many, so that their legs whirred.
+
+**After:** At a walk the feet still keep to the ground. Past the pace a body of its size steps at, an animal covers more ground with each stride, as people here do when they run: the dog takes about three a second.
+
+**Test:** `wildlife.test.ts` holds every kind’s walk to its stride and its strides to a smooth rise with speed; `wildlife-scene.test.ts` counts a dog’s strides as it trots after a traveler.
+
 ## Animals come to their pace, and slow from it · 2026-12-31
 
 **Before:** An animal went at its whole pace in the first frame of a walk and stood dead still in the last. It showed most in the village dogs: one that took to the traveler was trotting at nearly three meters a second at once, and stopped from that in one frame at their heel, on the way home, or when it had had enough.

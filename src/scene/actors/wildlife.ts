@@ -31,6 +31,7 @@ import {
   stepCompanion,
   stepCreature,
   stepFlight,
+  strides,
   type Companion,
   type Flight,
   type CreatureState,
@@ -524,9 +525,9 @@ export class WildlifeActivity {
     const length = (group.to - group.from) / fps;
     if (this.still) c.elapsed = 0;
     else if (c.clip === 'Walk') {
-      // Legs keep time with the ground actually covered, so hooves do not skate.
+      // Legs keep time with the ground actually covered, so hooves do not skate at a walk.
       const stride = CREATURE_KINDS[c.placement.asset].stride * (c.placement.scale ?? 1);
-      c.elapsed += (moved / stride) * length;
+      if (dt > 0) c.elapsed += strides(moved / dt, stride) * dt * length;
     } else c.elapsed += dt;
     for (const other of c.clips.values()) if (other !== group && other.isStarted) other.stop();
     if (!group.isStarted) group.start(true).pause();

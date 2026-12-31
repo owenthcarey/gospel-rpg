@@ -223,9 +223,9 @@ describe('animals in the scene', () => {
     expect(gull.isEnabled()).toBe(true);
   });
 
-  /** Its legs kept time with the ground covered alone, so one turning where it stood spun. */
-  it('has a sheep step round as it turns, before it sets off', () => {
-    const legged = {
+  /** Animals of one leg each, that goes from 0 to 1 over a stride. */
+  const oneLegged = () =>
+    ({
       instantiate: (_asset: string, name: string) => {
         const root = new TransformNode(name, scene);
         const leg = new TransformNode(name + ':leg', scene);
@@ -239,7 +239,11 @@ describe('animals in the scene', () => {
         walk.addTargetedAnimation(swing, leg);
         return { root, animations: [walk], socket: () => root };
       },
-    } as unknown as AssetLibrary;
+    }) as unknown as AssetLibrary;
+
+  /** Its legs kept time with the ground covered alone, so one turning where it stood spun. */
+  it('has a sheep step round as it turns, before it sets off', () => {
+    const legged = oneLegged();
     const farm = new WildlifeActivity(legged, 'roadside-farm', everywhere, flat);
     type Animal = { placement: { id: string; asset: string }; state: CreatureState };
     const sheep = (farm as unknown as { creatures: Animal[] }).creatures.find(
@@ -329,6 +333,28 @@ describe('animals in the scene', () => {
     const dry = new WildlifeActivity(library, 'capernaum', everywhere, flat);
     expect(dry.count).toBe(placed.filter((c) => !CREATURE_KINDS[c.asset].swims).length);
   });
+  /** Hurrying after the traveler it took more than five strides a second, its legs a blur. */
+  it('has a dog reach out as it trots, rather than run its walk faster', () => {
+    const market = new WildlifeActivity(oneLegged(), 'capernaum', everywhere, flat);
+    const dog = regionWildlife('capernaum').find((c) => c.asset === 'dog')!;
+    const leg = scene.getTransformNodeByName('wildlife-' + dog.id + ':leg')!;
+    let traveler = { x: dog.x + 2.5, z: dog.z };
+    for (let i = 0; i < 60 * 8; i++) market.tick(1 / 60, traveler);
+    let steps = 0;
+    const from = market.at(dog.id)!;
+    for (let i = 0; i < 60 * 3; i++) {
+      traveler = { x: traveler.x + 2.6 / 60, z: traveler.z };
+      const was = leg.position.x;
+      market.tick(1 / 60, traveler);
+      if (i >= 60) steps += (leg.position.x - was + 1) % 1;
+    }
+    expect(market.at(dog.id)!.x - from.x).toBeGreaterThan(6);
+    // Two seconds of it.
+    expect(steps / 2).toBeLessThan(3.4);
+    expect(steps / 2).toBeGreaterThan(2);
+    market.dispose();
+  });
+
   it('holds a dog that is following, so a hand can reach it', () => {
     const market = new WildlifeActivity(
       library,

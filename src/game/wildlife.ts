@@ -261,6 +261,16 @@ export function stepCreature(
   return step.arrived || step.blocked ? rest(step.state, traits) : step.state;
 }
 
+/**
+ * Strides a second an animal takes at a speed, given what one covers at a walk. As far as a body
+ * its size goes at a walk its legs just keep up; past that it reaches out further with each, as
+ * a trot does. A dog hurrying after the traveler took more than five a second, its legs a blur.
+ */
+export function strides(speed: number, stride: number): number {
+  const wanted = speed / stride,
+    brisk = 1.8 / Math.sqrt(stride);
+  return wanted <= brisk ? wanted : brisk + (wanted - brisk) / 4;
+}
 /** Seconds in which an animal comes to its pace, and slows to a stand from it. */
 const GATHERS = 0.35;
 /**
