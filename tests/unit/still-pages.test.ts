@@ -277,7 +277,7 @@ describe('A company in an account', () => {
     outOfStep(hands(nain, crowd, 2_000), crowd, 0.005);
   }, 60_000);
 
-  it('washes its nets each at his own pace, and hears the teacher out', async () => {
+  it('washes its nets each at his own pace, while the teacher pauses and goes on', async () => {
     const state = parseSave(
       JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
     ).state;
@@ -289,6 +289,11 @@ describe('A company in an account', () => {
     frames(lake, 6_000);
     expect(people(lake).get('jesus')!.playback.clip).toBe('Idle');
     for (const id of washing) expect(people(lake).get(id)!.playback.clip).toBe('Wash');
+    // Luke 5:1: the crowd is there to hear him. He has only paused.
+    frames(lake, 4_000);
+    expect(people(lake).get('jesus')!.playback.clip).toBe('Gesture');
+    frames(lake, 8_000);
+    expect(people(lake).get('jesus')!.playback.clip).toBe('Idle');
   }, 60_000);
 
   it('has the living breathe as they lie, and the widow’s son lie still', async () => {

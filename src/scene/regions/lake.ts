@@ -50,8 +50,9 @@ const AROUND = 8;
 const SETTLED = 60;
 /** Seconds in which hands at the cords come to rest, once the net is out. */
 const EASES_OFF = 3;
-/** Seconds that anyone speaks with his hands before he stands. */
-const GESTURES = 8;
+/** Seconds that anyone speaks with his hands before he stands, and that a teacher pauses for. */
+const GESTURES = 8,
+  PAUSES = 5;
 /** How far into what they do there the people of a page turned to with the motion stopped are. */
 const HOLDS = 1;
 /**
@@ -690,10 +691,13 @@ export class LakeRegion implements RegionView {
       for (const [id, actor] of this.actors)
         if ((id === 'jesus' || id === 'simon' ? 0 : 1) === boat) actor.pose(this.clip(id));
     });
-    if (!this.rested && !this.reduced && this.time >= GESTURES) {
-      this.rested = true;
+    // Luke 5:1: teaching the crowd on the shore, he pauses and goes on. Else a thing is said once.
+    const into = this.checkpoint === 'gathering' ? this.time % (GESTURES + PAUSES) : this.time;
+    const rested = !this.reduced && into >= GESTURES;
+    if (rested !== this.rested) {
+      this.rested = rested;
       for (const [id, actor] of this.actors)
-        if (['Gesture', 'Respond'].includes(actor.playback.clip)) actor.pose(this.clip(id));
+        if (['Gesture', 'Respond'].includes(this.part(id))) actor.pose(this.clip(id));
     }
     this.stagePeople(
       this.reduced ? 1 : Math.min(Math.max(0, this.entrance - lead - this.crossing) / ASHORE, 1),
