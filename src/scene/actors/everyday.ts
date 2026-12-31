@@ -9,6 +9,7 @@ import { distance } from '../../game/pathfinding';
 import type { AssetLibrary } from '../assets';
 import { Actor, ON_FOOT } from './actor';
 import { ON_BENCH } from '../bench-motion';
+import { TakesPlace } from './takes-place';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Owns only ambient actors. Named quest actors keep their positions and interaction targets. */
@@ -24,6 +25,8 @@ export class EverydayActivity {
     attending: number;
     /** Seconds spent so, which their round picks up from rather than skipping over. */
     waited: number;
+    /** Their place on a bench, where they may be seen to come to it. */
+    seat?: TakesPlace;
   }[] = [];
   private time = 0;
   private still = false;
@@ -37,6 +40,7 @@ export class EverydayActivity {
   ) {
     this.state = state;
     for (const definition of VILLAGE_STATIONS.filter((s) => s.region === state.region)) {
+      const { origin, facing } = definition;
       const existing = definition.actorId ? actors.get(definition.actorId) : undefined;
       const actor =
         existing ??
@@ -51,6 +55,12 @@ export class EverydayActivity {
         owned: !existing,
         active: false,
         placed: false,
+        seat: definition.comes
+          ? new TakesPlace(actor, {
+              ...origin,
+              rotation: Math.PI + Math.atan2(facing.x - origin.x, facing.z - origin.z),
+            })
+          : undefined,
         attending: 0,
         waited: 0,
       });
@@ -61,12 +71,15 @@ export class EverydayActivity {
     return this.stations.some((s) => s.definition.actorId === id);
   }
   update(state: GameState): void {
+    // Built for a place as it is, or told of what has come about since.
+    const news = state !== this.state;
     this.state = state;
     for (const s of this.stations) {
       s.actor.clearLocomotionPresentation();
       const active = stationActive(s.definition, state);
       // Someone who was not there a moment ago arrives already at their work.
       if (s.owned && active && !s.active) s.placed = false;
+      if (s.seat && news && active && !s.active && !this.still) s.seat.comes(s.definition.comes!);
       s.active = active;
       s.actor.root.setEnabled(!s.owned || (s.active && (!this.low || s.definition.low)));
     }
@@ -97,6 +110,10 @@ export class EverydayActivity {
   tick(dt: number, player: Point): void {
     this.time += dt;
     for (const s of this.stations) {
+      if (s.seat?.going) {
+        s.seat.tick(dt, this.still);
+        continue;
+      }
       if (s.attending > 0) {
         s.attending -= dt;
         s.waited += dt;

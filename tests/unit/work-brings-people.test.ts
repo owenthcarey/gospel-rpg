@@ -4,6 +4,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Actor } from '../../src/scene/actors/actor';
 import { ConnectionActivity } from '../../src/scene/actors/connection';
+import { EverydayActivity } from '../../src/scene/actors/everyday';
 import { GalileeActivity } from '../../src/scene/actors/galilee';
 import { LifeActivity } from '../../src/scene/actors/life';
 import { AssetLibrary } from '../../src/scene/assets';
@@ -12,7 +13,7 @@ import { campaignLayout, layoutObstacles } from '../../src/content/campaign/layo
 import { isLand, obstacles } from '../../src/content/region';
 import type { ExplorationRegion } from '../../src/game/campaign/types';
 import { WalkGrid, distance } from '../../src/game/pathfinding';
-import { DEFAULT_SETTINGS, newGame, type GameState } from '../../src/game/types';
+import { DEFAULT_SETTINGS, newGame, type GameState, type Point } from '../../src/game/types';
 import { completedJourney } from '../helpers/connection';
 import { arrangedShelter, chosenShelter, connectSpring, preparedSpring } from '../helpers/galilee';
 import { roadStart } from '../helpers/road';
@@ -50,7 +51,7 @@ const lanes = () =>
 type Activity = {
   update: (s: GameState) => void;
   settings: (s: typeof DEFAULT_SETTINGS) => void;
-  tick: (dt: number) => void;
+  tick: (dt: number, player: Point) => void;
 };
 const life = (library: AssetLibrary, _: Scene, region: ExplorationRegion): Activity =>
   new LifeActivity(library, new Actor(library.instantiate('traveler', 'traveler')), region);
@@ -58,6 +59,9 @@ const galilee = (library: AssetLibrary, scene: Scene, region: ExplorationRegion)
   new GalileeActivity(library, scene, region);
 const home = (library: AssetLibrary, _: Scene, __: ExplorationRegion, s: GameState): Activity =>
   new ConnectionActivity(library, s);
+
+const everyday = (library: AssetLibrary, _: Scene, __: ExplorationRegion, s: GameState): Activity =>
+  new EverydayActivity(library, new Map(), s);
 
 const finishes = [
   {
@@ -98,6 +102,16 @@ const finishes = [
     from: 7,
   })),
   {
+    work: 'the account of the roof',
+    region: 'gathering-house',
+    before: () => edited(lanes(), (s) => (s.campaign.roof.stage = 'aftermath')),
+    done: (s: GameState) => (s.campaign.roof.stage = 'complete'),
+    make: everyday,
+    who: ['everyday-house-company'],
+    // In at the door of the one room.
+    from: 5,
+  },
+  {
     work: 'the way home',
     region: 'capernaum',
     before: () => edited(completedJourney(), (s) => (s.connection.home.reflection = null)),
@@ -135,7 +149,7 @@ it.each(finishes)(
       activity.settings({ ...DEFAULT_SETTINGS, quality: 'high', reducedMotion: still });
       if (still) activity.update(before);
       activity.update(after);
-      activity.tick(1 / 30);
+      activity.tick(1 / 30, after.position);
       const at = people().map((p) => p.position.clone());
       for (const p of people()) {
         expect(p.isEnabled()).toBe(true);
@@ -148,13 +162,13 @@ it.each(finishes)(
     const activity = f.make(library, scene, f.region, before);
     activity.settings({ ...DEFAULT_SETTINGS, quality: 'high' });
     activity.update(before);
-    activity.tick(1 / 30);
+    activity.tick(1 / 30, after.position);
     for (const p of people()) expect(p.isEnabled()).toBe(false);
     activity.update(after);
     let last = people().map((p) => p.position.clone());
     last.forEach((p, i) => expect(distance(p, places[0]![i]!), f.who[i]).toBeGreaterThan(f.from));
     for (let frame = 0; frame < 30 * 26; frame++) {
-      activity.tick(1 / 30);
+      activity.tick(1 / 30, after.position);
       people().forEach((p, i) => {
         expect(p.isEnabled()).toBe(true);
         expect(distance(p.position, last[i]!), `${f.who[i]} at frame ${frame}`).toBeLessThan(0.06);

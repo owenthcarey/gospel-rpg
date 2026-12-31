@@ -9,6 +9,8 @@ export interface VillageStation {
   clip: ActorClip;
   period: number;
   route?: readonly Point[];
+  /** The way someone seated comes in by, for a traveler who is there as they do. */
+  comes?: readonly Point[];
   gate: 'always' | 'harbor' | 'roof' | 'table';
   low: boolean;
   actorId?: string;
@@ -55,6 +57,11 @@ export const VILLAGE_STATIONS: readonly VillageStation[] = [
     origin: { x: -4, z: 2 },
     facing: { x: 0, z: 2 },
     clip: 'BenchSit',
+    comes: [
+      { x: 0, z: -5 },
+      { x: -2, z: -2 },
+      { x: -2.9, z: 1.2 },
+    ],
     period: 20,
     gate: 'roof',
     low: true,
