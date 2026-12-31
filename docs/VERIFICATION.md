@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A neighbor’s words are read whole on a small laptop · 2026-12-31
+
+**Before:** A neighbor’s talk was held to about half the window, though the story’s own dialogue may take 64% of a short one. At 1280×631 the line that says where Ruth’s words come from lay 28px below the fold, for the price of a scroll bar and “More below”. With the jug in hand, “In your hands: Filled jug” stood in a box of its own between her words and the answer, and pushed that line further down.
+
+**After:** Both kinds of dialogue have the same limit in a short window, and take only what they need. What is in the traveler’s hands is a small centered line, as a neighbor’s other notes are.
+
+**Seen:** On the dev server, the first words of 68 talks from the saved journeys at five sizes of window, from 1280×600. At 1280×631 only long talks of Eliab, Joel, Tamar and Neri still scrolled.
+
+**Test:** `panel-room.spec.ts` reads Ruth’s words from two saves in three windows.
+
 ## A map’s key names only the marks on it · 2026-12-31
 
 **Before:** The local map’s key always listed “People” and “Story to begin”, on the open lake and in the reeds as well, where there is neither. The journey map’s key explained “Visited” to a traveler who had been nowhere else, and “Not yet visited” to one who had been everywhere.

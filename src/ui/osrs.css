@@ -3403,9 +3403,9 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(780px, calc(100vw - 48px));
-    /* Just over half the screen. Without the last twelve pixels Tamar's account scrolled for the
-       half of a line on a small laptop. */
-    --speech-height: clamp(316px, calc(52dvh + 12px), 460px);
+    /* Just over half the screen, and on a small laptop as much as the story's own dialogue may take
+       there: the line that says where Ruth's words come from lay below a scroll of its own. */
+    --speech-height: clamp(316px, max(calc(52dvh + 12px), min(64dvh, 440px)), 460px);
     max-height: var(--speech-height);
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto;
@@ -3563,7 +3563,15 @@
     padding: 4px 40px;
     border: 0;
   }
-  :root #ui .conversation-context .content-note {
+  /* What is in the traveler's hands is such a line as well, and no box between a neighbor's words
+     and the answers. */
+  :root #ui .conversation-context .panel-body > p.held-notice {
+    font-size: 12px;
+  }
+  :root[data-text-size='large'] #ui .conversation-context .panel-body > p.held-notice {
+    font-size: 18px;
+  }
+  :root #ui .conversation-context :is(.content-note, .panel-body > p.held-notice) {
     margin: 6px 0 0;
     padding: 0;
     color: #4b3b22;
@@ -3573,7 +3581,7 @@
     text-align: center;
   }
   /* The note belongs to the speech above it, not to the answers it all but touched. */
-  :root #ui .conversation-context .content-note + .context-actions {
+  :root #ui .conversation-context :is(.content-note, p.held-notice) + .context-actions {
     margin-top: 10px;
   }
 }

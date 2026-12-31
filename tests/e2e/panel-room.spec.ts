@@ -740,6 +740,41 @@ test('the journal and the map are read whole on common screens', async ({ page, 
   await expect.poll(left, 'the map at 1280 × 631').toBe(0);
 });
 
+// Under a laptop browser's bars the line that says where Ruth's words come from lay 28px below the
+// fold, and with the jug in hand a boxed note pushed it 56px down.
+for (const [save, words] of [
+  ['v11-lane-amphora-crossing-high', 'You noticed the small things'],
+  ['v5-carrying-water', 'In your hands: Filled jug'],
+] as const)
+  test(`Ruth’s words are read whole on a small laptop (${save})`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The classic desktop frame');
+    await page.setViewportSize({ width: 1280, height: 631 });
+    await ready(
+      page,
+      parseSave(JSON.parse(readFileSync(`tests/fixtures/saves/${save}.json`, 'utf8'))).state,
+    );
+    await dismiss(page);
+    await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+    await visit(page, 'ruth');
+    const talk = page.locator('#overlay > .conversation-context');
+    await expect(talk).toContainText(words);
+    for (const [width, height] of [
+      [1280, 631],
+      [1366, 641],
+      [1280, 720],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            talk.locator('.panel-body').evaluate((node) => node.scrollHeight - node.clientHeight),
+          { message: `${width}×${height}` },
+        )
+        .toBe(0);
+      await expect(talk.locator('.conversation-source')).toBeInViewport({ ratio: 1 });
+    }
+  });
+
 /** Tamar's account scrolled for 9 pixels there, and the markers on her road for 6 and 34. */
 test('a talk and a marker on the road are read whole on a small laptop', async ({
   page,
