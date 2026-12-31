@@ -412,9 +412,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Words that keep up with the work · 2026-12-31
 
-**Before:** Eliab asked for the marks on the stone to be read after they had been, and for a plank to be laid that was already down. Leah asked for a look at both resting places when one or both had been seen. With water running into a basin, the source still said that it would only reach one if the open ends met, and each section asked to be turned and tested. At Nain, the place at the gate asked again for moments already spent.
+**Before:** Eliab asked for the marks on the stone to be read after they had been, and for a plank to be laid that was already down. Leah asked for a look at both resting places when one or both had been seen. With water running into a basin, the source still said that it would only reach one if the open ends met, and each section asked to be turned and tested; a look at either branch found water in it, the dry one too. At Nain, the place at the gate asked again for moments already spent.
 
-**After:** Each speaks of what is left. The source names the basin the water has reached, and each section says whether the water runs through it or turns aside.
+**After:** Each speaks of what is left. The source names the basin the water has reached, and each section says, spoken to or looked at, whether the water runs through it or turns aside.
 
 **Seen:** The lines written for the lanes, the farm, the road, Nain and the landing were read through in the source. Eliab, the spring and the gate were opened in the drawn game at 1280×800 and 390×844; Leah and the sections of the channel were not.
 

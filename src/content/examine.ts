@@ -1,6 +1,7 @@
 import type { Interactable } from './region';
 import type { GameState } from '../game/types';
 import { suppliesOnRack, supplyList } from '../game/galilee/arrangement';
+import { traceWater } from '../game/galilee/channel';
 import { REST_SUPPLIES } from '../game/galilee/types';
 import { villagePresentation } from '../game/episode/presentation';
 
@@ -132,13 +133,16 @@ export function examineText(place: Interactable, state?: GameState): string {
       place.id === 'spring-source' ||
       place.id === 'spring-basins')
   ) {
-    // Once the channels are turned true, the water runs where it was meant to.
+    // Once the channels are turned true, the water runs one way, and leaves the other branch dry.
+    const { path, outlet } = traceWater(state.galilee.spring.turns);
     observation =
       place.id === 'spring-source'
         ? 'A spring feeding the stone channel beside the road. The water runs clear and steady.'
         : place.id === 'spring-basins'
-          ? 'Stone basins at the end of the channel, filling with clear water.'
-          : 'A short stone channel. Water runs through it toward the basins.';
+          ? `Stone basins at the end of the channel. The ${outlet} one is filling with clear water.`
+          : path.some((section) => place.id === 'channel-' + section)
+            ? 'A short stone channel. Water runs through it toward the basins.'
+            : 'A short stone channel. The water turns aside before it, and leaves it dry.';
   } else if (
     state?.galilee.shelter.stage === 'complete' &&
     place.id === 'rest-' + state.galilee.shelter.site

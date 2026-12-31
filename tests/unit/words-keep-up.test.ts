@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { examineText } from '../../src/content/examine';
+import { allGalileePlaces } from '../../src/content/galilee/places';
 import { galileeText } from '../../src/content/galilee/conversations';
 import { harborText } from '../../src/content/harbor/conversations';
 import { CHANNEL_IDS } from '../../src/game/galilee/types';
@@ -49,6 +51,17 @@ describe('Words that keep up with the work', () => {
     for (const id of CHANNEL_IDS)
       expect(galileeText('channel-' + id, s), id).toMatch(
         ['entry', 'turn', outlet].includes(id) ? /^Water runs through/ : /stays dry/,
+      );
+    // And so does a look at each of them.
+    const seen = (id: string) =>
+      examineText(
+        allGalileePlaces.find((p) => p.id === id)!,
+        s,
+      );
+    expect(seen('spring-basins')).toContain(`The ${outlet} one is filling`);
+    for (const id of CHANNEL_IDS)
+      expect(seen('channel-' + id), id).toMatch(
+        ['entry', 'turn', outlet].includes(id) ? /Water runs through it/ : /leaves it dry/,
       );
   });
   it('the gate at Nain asks only for the moments not yet spent', () => {
