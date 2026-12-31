@@ -337,8 +337,8 @@ describe('A visit the chapter asks for', () => {
     expect(asks('landing')).toBe('Visit the quiet lookout and Dalia after the account.');
     expect(asks('landing', 'lookout')).toBe('Visit Dalia after the account.');
     expect(asks('landing', 'neighbor')).toBe('Visit the quiet lookout after the account.');
-    expect(asks('neighbor')).toBe('Visit the landing and quiet lookout after the account.');
-    expect(asks()).toBe('Visit the landing, quiet lookout and Dalia after the account.');
+    expect(asks('neighbor')).toBe('Visit the landing and the quiet lookout after the account.');
+    expect(asks()).toBe('Visit the landing, the quiet lookout and Dalia after the account.');
     const landing = () =>
       lakePracticalActions(s)
         .filter((a) => a.target === 'cove-shore')

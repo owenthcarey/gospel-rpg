@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A place kept in Mark’s accounts · 2026-12-31
+
+**Before:** Left halfway, the accounts in the gathering house and over the lake were offered at their viewpoints as if they were new, the house’s button included. The lake’s was still an invitation after it had all been witnessed. The house asked what the traveler would carry away before there was anything to choose. The lake’s buttons had no arrow where the same buttons elsewhere have one.
+
+**After:** Both say that the place is kept and offer “Resume Mark’s account”, as Nain does with Luke’s. After the account each names the visits still to make, and asks once the reflections are there to choose. The lake’s windows have their arrows.
+
+**Seen:** The house, the cove, Joel’s talk and the boarding window were opened in the drawn game at 1280×800 and 390×844.
+
+**Test:** tests/unit/words-keep-up.test.ts, two cases, both failing on the old words. The arrows are held only on the resume button.
+
 ## Words that keep up with the work · 2026-12-31
 
 **Before:** Eliab asked for the marks on the stone to be read after they had been, and for a plank to be laid that was already down. Leah asked for a look at both resting places when one or both had been seen. With water running into a basin, the source still said that it would only reach one if the open ends met, and each section asked to be turned and tested; a look at either branch found water in it, the dry one too. At Nain, the place at the gate asked again for moments already spent.

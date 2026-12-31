@@ -6,9 +6,13 @@ import { harborText } from '../../src/content/harbor/conversations';
 import { CHANNEL_IDS } from '../../src/game/galilee/types';
 import { NAIN_SCENES } from '../../src/game/road/types';
 import { transition } from '../../src/game/quest';
-import { newGame } from '../../src/game/types';
+import { newGame, type GameState } from '../../src/game/types';
 import { roadContext } from '../../src/ui/views/road';
-import { gateway } from '../helpers/campaign';
+import { contextView } from '../../src/ui/views/campaign';
+import { lakeContext } from '../../src/ui/views/lake';
+import { neighborhoodText } from '../../src/content/campaign/conversations';
+import { action, at, district, gateway, witnessed } from '../helpers/campaign';
+import { coveStart, lakeAt, stormAftermath, stormStart } from '../helpers/lake';
 import { connectSpring, galileeAction, preparedSpring } from '../helpers/galilee';
 import { harborAction, preparedHarbor } from '../helpers/harbor';
 import { roadAction, roadAt, roadStart } from '../helpers/road';
@@ -74,5 +78,36 @@ describe('Words that keep up with the work', () => {
     expect(says()).toContain('Remember the courtyard and listen to Adina.');
     s.road.chapter.aftermath = ['gate', 'courtyard', 'neighbor'];
     expect(says()).not.toMatch(/Adina|Remember the/);
+  });
+  it('the cove’s viewpoint keeps a place in the account, then asks for the visits left', () => {
+    const says = (s: GameState) =>
+      lakeContext('storm-viewpoint', lakeAt(s, 'storm-viewpoint'))!.body;
+    expect(says(coveStart())).toContain('follow a narrated view');
+    expect(says(transition(stormStart(), { type: 'storm-leave' }))).toContain(
+      'Your place in Mark’s account is kept',
+    );
+    expect(says(transition(stormStart(), { type: 'storm-leave' }))).toContain(
+      '>Resume Mark’s account <svg',
+    );
+    const s = stormAftermath();
+    expect(says(s)).toContain('Visit the landing, the quiet lookout and Dalia. Then choose');
+    s.lake.chapter.aftermath = ['landing', 'neighbor'];
+    expect(says(s)).toContain('Visit the quiet lookout. Then choose');
+    s.lake.chapter.aftermath = ['landing', 'lookout', 'neighbor'];
+    expect(says(s)).not.toMatch(/Visit|narrated view/);
+  });
+  it('the gathering house keeps a place in the account, and asks once it has answers', () => {
+    const says = (s: GameState) => neighborhoodText('house-viewpoint', s);
+    const inside = action(gateway(district(), 'to-house'), 'roof-enter');
+    expect(says(inside)).toContain('Your place in Mark’s account is kept');
+    const view = (s: GameState) => contextView('house-viewpoint', at(s, 'house-viewpoint'))!.body;
+    expect(view(gateway(district(), 'to-house'))).toContain('Witness the account in the house');
+    expect(view(transition(inside, { type: 'roof-leave' }))).toContain('>Resume Mark’s account ');
+    let s = witnessed();
+    expect(says(s)).toContain('Spend time with Ruth, Hannah and the room you remember. Then');
+    expect(says(s)).not.toContain('What will you carry');
+    for (const id of ['after-ruth', 'after-hannah']) s = action(s, id);
+    expect(says(s)).toContain('Stand a while in the room you remember. Then choose');
+    expect(says(action(s, 'after-house'))).toContain('What will you carry from this account?');
   });
 });

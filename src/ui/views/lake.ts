@@ -13,7 +13,7 @@ import {
   STORM_SCENES,
   STORM_REFLECTIONS,
 } from '../../game/lake/types';
-import { lakeGoal } from '../../game/lake/objectives';
+import { coveVisits, lakeGoal } from '../../game/lake/objectives';
 import {
   joelRecollection,
   lakeEvidence,
@@ -33,7 +33,7 @@ import { statusPill, trackButton, transcriptButton } from './story-parts';
 /** The steering keys as this keyboard prints them: WASD on an English one. */
 const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
 const button = (label: string, action: string, value = '', primary = false) =>
-  `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)}</button>`;
+  `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 
 /** Both landmarks are studied, and the landing they point to is still to be chosen. */
 const choosingLanding = ({ stage, evidence }: GameState['lake']['trail']) =>
@@ -110,7 +110,13 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     'storm-viewpoint':
       c.stage === 'complete'
         ? 'Your reflection is kept in the journal, and the whole account can be read again in its transcript.'
-        : 'From this quiet cove, follow a narrated view of Mark 4:35–41. Your traveler does not steer the Gospel boat or change the account. Storm motion is restrained, without flashing imagery; pause, reduced motion and a summary are available.',
+        : c.stage === 'witnessing'
+          ? 'Your place in Mark’s account is kept. Resume where you left off.'
+          : c.stage === 'aftermath'
+            ? c.aftermath.length === 3
+              ? 'The account is complete, and you have spent a while at the cove with it. Choose what stays with you; all three reflections are welcome.'
+              : `The account is complete. ${coveVisits(c.aftermath, '')} Then choose here what stays with you; all three reflections are welcome.`
+            : 'From this quiet cove, follow a narrated view of Mark 4:35–41. Your traveler does not steer the Gospel boat or change the account. Storm motion is restrained, without flashing imagery; pause, reduced motion and a summary are available.',
     'cove-lookout':
       'The rock headland lies below the lookout. Beyond its shelter, open water catches the light.',
     dalia:
@@ -123,7 +129,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     .filter((a) => a.target === id)
     .map(
       (a) =>
-        `<button class="primary-button" data-action="lake-action" data-value="${esc(a.id.slice(5))}" ${a.blocker ? 'disabled' : ''}>${esc(a.label)}</button>${a.blocker ? `<p class="held-notice">${esc(a.blocker)}</p>` : ''}`,
+        `<button class="primary-button" data-action="lake-action" data-value="${esc(a.id.slice(5))}" ${a.blocker ? 'disabled' : ''}>${esc(a.label)} ${icon('arrow')}</button>${a.blocker ? `<p class="held-notice">${esc(a.blocker)}</p>` : ''}`,
     )
     .join('')}</div>`;
   if (id === 'joel' && t.stage === 'arrived')

@@ -19,7 +19,10 @@ export interface StoryGoal {
   reached: number;
 }
 /** The visits still to make after the account, so the card never asks for one already made. */
-function roofVisits(made: GameState['campaign']['roof']['aftermath'], inside: boolean): string {
+export function roofVisits(
+  made: GameState['campaign']['roof']['aftermath'],
+  inside: boolean,
+): string {
   const people = (['ruth', 'hannah'] as const).filter((id) => !made.includes(id));
   if (!people.length)
     return inside

@@ -2,12 +2,15 @@ import type { GameState } from '../types';
 import type { StoryGoal } from '../campaign/objectives';
 import { listed } from '../sentence';
 /** The visits still to make at the cove, so the card never asks for one already made. */
-function coveVisits(made: GameState['lake']['chapter']['aftermath']): string {
+export function coveVisits(
+  made: GameState['lake']['chapter']['aftermath'],
+  when = ' after the account',
+): string {
   const places = (['landing', 'lookout'] as const)
     .filter((id) => !made.includes(id))
-    .map((id) => (id === 'landing' ? 'landing' : 'quiet lookout'));
+    .map((id) => (id === 'landing' ? 'the landing' : 'the quiet lookout'));
   const names = made.includes('neighbor') ? places : [...places, 'Dalia'];
-  return `Visit ${places.length ? 'the ' : ''}${listed(names)} after the account.`;
+  return `Visit ${listed(names)}${when}.`;
 }
 export function lakeGoal(s: GameState): StoryGoal | undefined {
   if (

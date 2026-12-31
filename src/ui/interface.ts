@@ -4534,7 +4534,7 @@ export class Interface {
           (work
             ? '<button class="secondary-button return-to-work" data-action="work-open" data-value="' +
               esc(id) +
-              `">${work.actions.some((a) => a.event.type === 'journey') ? 'See the landing' : 'Work in the world'}</button>`
+              `">${work.actions.some((a) => a.event.type === 'journey') ? 'See the landing ' + icon('arrow') : 'Work in the world'}</button>`
             : ''),
       ),
     );

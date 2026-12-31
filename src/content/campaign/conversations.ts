@@ -1,5 +1,6 @@
 import type { GameState } from '../../game/types';
-import { roofReturned } from '../../game/campaign/progress';
+import { roofVisits } from '../../game/campaign/objectives';
+import { roofReadyReflection, roofReturned } from '../../game/campaign/progress';
 import { roofReflections } from './journal';
 /** What the traveler sees first at a place kept for its note, which says what it may mean. */
 const NOTICED: Record<string, string> = {
@@ -104,8 +105,15 @@ export function neighborhoodText(id: string, s: GameState): string {
     return c.roof.stage === 'complete' && c.roof.reflection
       ? `The room is quiet now. You remember the words, the opened roof and a man walking away with his mat. Your reflection, “${roofReflections[c.roof.reflection].title},” is kept in your journal with the full account.`
       : roofReturned(s)
-        ? 'The room is quiet now. You remember the words, the opened roof and a man walking away with his mat. What will you carry from this account?'
-        : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and return to the same scene.';
+        ? `The room is quiet now. You remember the words, the opened roof and a man walking away with his mat. ${
+            // The question waits for its answers, which come once the visits have been made.
+            roofReadyReflection(s)
+              ? 'What will you carry from this account?'
+              : `${roofVisits(c.roof.aftermath, true)} Then choose here what stays with you.`
+          }`
+        : c.roof.stage === 'witnessing'
+          ? 'Your place in Mark’s account is kept. Resume where you left off.'
+          : 'This room opens a narrated presentation of Mark 2:1–12. Your traveler observes the account; no errand, route choice, or gift causes the healing. You may leave and return to the same scene.';
   if (id === 'passage')
     return c.walk.gateOpen
       ? 'The handcart stands beside the wall with its handle in the bed, and the way through is clear.'

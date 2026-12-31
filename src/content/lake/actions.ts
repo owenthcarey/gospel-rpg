@@ -50,7 +50,7 @@ export function lakePracticalActions(s: GameState): PracticalAction[] {
         {
           id: 'lake:' + a.id,
           target: a.target,
-          label: a.id === 'enter' && s.lake.chapter.checkpoint ? 'Resume Peace, be still' : a.label,
+          label: a.id === 'enter' && s.lake.chapter.checkpoint ? 'Resume Mark’s account' : a.label,
           blocker: distance(s.position, p) < 2.8 ? undefined : 'Come closer to do this.',
           event,
         },
