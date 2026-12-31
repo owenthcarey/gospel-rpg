@@ -3,6 +3,8 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+import { Animation } from '@babylonjs/core/Animations/animation';
+import { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Scene } from '@babylonjs/core/scene';
@@ -12,7 +14,14 @@ import { CREATURE_CALLS, CREATURE_KINDS, regionWildlife, waters } from '../../sr
 import { smoothPath, stepPath } from '../../src/game/navigation';
 import { WalkGrid, findPath } from '../../src/game/pathfinding';
 import { newGame, type Point, type Settings } from '../../src/game/types';
-import { CALL, FLIGHT, begunCalls, callAt, type Companion } from '../../src/game/wildlife';
+import {
+  CALL,
+  FLIGHT,
+  begunCalls,
+  callAt,
+  type Companion,
+  type CreatureState,
+} from '../../src/game/wildlife';
 import { FLIGHT_SPAN, WildlifeActivity } from '../../src/scene/actors/wildlife';
 import type { AssetLibrary } from '../../src/scene/assets';
 
@@ -214,6 +223,44 @@ describe('animals in the scene', () => {
     expect(gull.isEnabled()).toBe(true);
   });
 
+  /** Its legs kept time with the ground covered alone, so one turning where it stood spun. */
+  it('has a sheep step round as it turns, before it sets off', () => {
+    const legged = {
+      instantiate: (_asset: string, name: string) => {
+        const root = new TransformNode(name, scene);
+        const leg = new TransformNode(name + ':leg', scene);
+        leg.parent = root;
+        const walk = new AnimationGroup('Walk', scene);
+        const swing = new Animation('swing', 'position.x', 30, Animation.ANIMATIONTYPE_FLOAT);
+        swing.setKeys([
+          { frame: 0, value: 0 },
+          { frame: 30, value: 1 },
+        ]);
+        walk.addTargetedAnimation(swing, leg);
+        return { root, animations: [walk], socket: () => root };
+      },
+    } as unknown as AssetLibrary;
+    const farm = new WildlifeActivity(legged, 'roadside-farm', everywhere, flat);
+    type Animal = { placement: { id: string; asset: string }; state: CreatureState };
+    const sheep = (farm as unknown as { creatures: Animal[] }).creatures.find(
+      (c) => c.placement.asset === 'sheep',
+    )!;
+    const { x, z } = sheep.state;
+    sheep.state = { ...sheep.state, heading: 0, mood: 'walk', target: { x, z: z - 2 }, time: 0 };
+    const leg = scene.getTransformNodeByName('wildlife-' + sheep.placement.id + ':leg')!;
+    let steps = 0;
+    for (let i = 0; i < 30; i++) {
+      const was = leg.position.x;
+      farm.tick(1 / 60);
+      steps += (leg.position.x - was + 1) % 1;
+    }
+    // Still turning on the spot, its feet have already gone a good way through a stride.
+    expect(Math.hypot(sheep.state.x - x, sheep.state.z - z)).toBeLessThan(0.05);
+    expect(Math.abs(sheep.state.heading)).toBeGreaterThan(0.5);
+    expect(steps).toBeGreaterThan(0.25);
+    farm.dispose();
+  });
+
   it('draws a gull that passes near the camera as a small silhouette, never wing to wing', () => {
     const winged: AssetLibrary = {
       instantiate: (_asset: string, name: string) => {
@@ -402,8 +449,9 @@ describe('animals in the scene', () => {
         expect(Math.hypot(at.x - still.x, at.z - still.z)).toBeGreaterThan(0.85);
       }
       expect(followed).toBeGreaterThan(8);
-      // A walk home takes a few seconds; standing stuck took a minute and more.
-      expect(longest).toBeLessThan(15);
+      // A walk home takes a few seconds, and six more if it must wait for something in its way
+      // and try again; standing stuck took a minute and more.
+      expect(longest).toBeLessThan(20);
       // Never more than a few requests for a way in any one second.
       let busiest = 0;
       for (let i = 0, j = 0; i < asked.length; i++) {

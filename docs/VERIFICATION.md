@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Animals that turn round · 2026-12-30
+
+**Before:** Every animal turned at a hen’s pace: a sheep about to walk off spun at 290 degrees a second from its first frame, its nose going nine centimeters a frame. The legs kept time only with the ground covered, so while it spun they hardly stirred.
+
+**After:** Sheep, goats and dogs each turn at a pace of their own, set off into the turn, ease out of it, and step round with their feet as they go. A dog that stops beside the traveler steps round to look up in the same way. Hens and cats are as quick as before.
+
+**Seen:** Measured on the game’s own models over 100 seconds in every region that has animals. The dog finds its way home about as soon as before in 54 wanders of twenty minutes; in two of them something stood in its way and it waited, 15 seconds in all, so the limit in that test went from 15 to 20 seconds.
+
+**Test:** tests/unit/wildlife.test.ts for the turn, tests/unit/wildlife-scene.test.ts for the feet; both fail on the old code.
+
 ## On their feet before they walk · 2026-12-30
 
 **Before:** In “Into the deep”, called aboard, Simon and the brothers went from kneeling over their nets to a full stride in a sixth of a second. At the close, the boats brought to land, all four did the same from their seats.

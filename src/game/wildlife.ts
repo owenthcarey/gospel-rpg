@@ -23,12 +23,16 @@ export interface CreatureTraits {
   grazeTime: number;
   /** How many times longer than most it rests between walks; 1 if unset. */
   patience?: number;
+  /** Radians per second it turns at, unhurried: a hen's quick 5 if unset. */
+  turn?: number;
 }
 
 export interface CreatureState {
   x: number;
   z: number;
   heading: number;
+  /** Radians per second it is turning at, positive toward a greater heading; none if unset. */
+  spin?: number;
   mood: CreatureMood;
   /** Seconds left in a rest or a graze; unused while walking. */
   time: number;
@@ -155,9 +159,30 @@ function rest(s: CreatureState, traits: CreatureTraits): CreatureState {
     time: graze ? traits.grazeTime : (1.5 + roll.value * 4) * (traits.patience ?? 1),
     target: undefined,
     startled: false,
+    spin: 0,
     seed: roll.seed,
   };
 }
+
+/** Seconds a turn takes to come to its pace, and how sharply it slows for the last of the way. */
+const GATHERS = 0.25,
+  SLOWS = 6;
+/** An animal brought round toward a heading, setting off into the turn and easing out of it. */
+function turned(
+  s: CreatureState,
+  toward: number,
+  rate: number,
+  dt: number,
+): Required<Pick<CreatureState, 'heading' | 'spin'>> {
+  const left = angleDelta(s.heading, toward),
+    way = Math.sign(left),
+    far = Math.abs(left);
+  const was = Math.max((s.spin ?? 0) * way, 0);
+  const pace = Math.min(rate, was + (rate * dt) / GATHERS, Math.max(far * SLOWS, 0.4));
+  if (far <= pace * dt) return { heading: s.heading + left, spin: 0 };
+  return { heading: s.heading + way * pace * dt, spin: way * pace };
+}
+const turnOf = (traits: CreatureTraits) => traits.turn ?? 5;
 
 /** Somewhere new within reach of home, or nothing if every try is blocked. */
 function wander(
@@ -240,7 +265,8 @@ export function stepCreature(
     s,
     s.target,
     traits.speed * (s.startled ? 1.9 : 1) * dt,
-    dt * (s.startled ? 9 : 5),
+    turnOf(traits) * (s.startled ? 1.8 : 1),
+    dt,
     walkable,
   );
   // The ground can change under a walk (a cart moved, a screen placed): stop where it stands.
@@ -256,19 +282,20 @@ function advance(
   target: Point,
   pace: number,
   turnRate: number,
+  dt: number,
   walkable: (p: Point) => boolean,
 ): { state: CreatureState; arrived: boolean; blocked: boolean } {
   const dx = target.x - s.x,
     dz = target.z - s.z;
   const left = Math.hypot(dx, dz);
   const turn = angleDelta(s.heading, Math.atan2(dx, dz));
-  const heading = s.heading + Math.sign(turn) * Math.min(Math.abs(turn), turnRate);
+  const round = turned(s, s.heading + turn, turnRate, dt);
   if (left <= pace)
-    return { state: { ...s, x: target.x, z: target.z, heading }, arrived: true, blocked: false };
+    return { state: { ...s, x: target.x, z: target.z, ...round }, arrived: true, blocked: false };
   const facing = Math.max(0, Math.cos(turn));
   const next = { x: s.x + (dx / left) * pace * facing, z: s.z + (dz / left) * pace * facing };
-  if (!walkable(next)) return { state: { ...s, heading }, arrived: false, blocked: true };
-  return { state: { ...s, ...next, heading }, arrived: false, blocked: false };
+  if (!walkable(next)) return { state: { ...s, ...round }, arrived: false, blocked: true };
+  return { state: { ...s, ...next, ...round }, arrived: false, blocked: false };
 }
 
 /**
@@ -333,9 +360,9 @@ export function clearWay(from: Point, to: Point, walkable: (p: Point) => boolean
   }
   return true;
 }
-const standing = (s: CreatureState, time: number, heading = s.heading): CreatureState => ({
+const standing = (s: CreatureState, time: number, spin = 0): CreatureState => ({
   ...s,
-  heading,
+  spin,
   mood: 'idle',
   time,
   target: undefined,
@@ -385,13 +412,14 @@ export function stepCompanion(
     }
     c = { ...c, interest };
     if (apart(state, traveler) <= FOLLOW.near) {
-      // Close enough: stand and look up at them.
-      const turn = angleDelta(
-        state.heading,
-        Math.atan2(traveler.x - state.x, traveler.z - state.z),
-      );
-      const heading = state.heading + Math.sign(turn) * Math.min(Math.abs(turn), dt * 6);
-      return { state: standing(state, 1, heading), companion: { ...c, route: [] } };
+      // Close enough: step round to them, and stand and look up.
+      const toward = Math.atan2(traveler.x - state.x, traveler.z - state.z);
+      const round = turned(state, toward, turnOf(traits) * 1.2, dt);
+      const still = Math.abs(angleDelta(round.heading, toward)) < (state.spin ? 0.05 : 0.35);
+      return {
+        state: { ...standing(state, 1), ...round, mood: still ? 'idle' : 'walk' },
+        companion: { ...c, route: [] },
+      };
     }
     let path = c.route;
     if (clearWay(state, traveler, walkable)) path = [traveler];
@@ -409,11 +437,12 @@ export function stepCompanion(
       { ...state, mood: 'walk', target, startled: false },
       target,
       traits.speed * FOLLOW.pace * dt,
-      dt * 8,
+      turnOf(traits) * 1.6,
+      dt,
       walkable,
     );
     return {
-      state: step.blocked ? standing(step.state, 0.5) : step.state,
+      state: step.blocked ? standing(step.state, 0.5, step.state.spin) : step.state,
       companion: { ...c, route: path },
     };
   }
@@ -428,7 +457,8 @@ export function stepCompanion(
       { ...state, mood: 'walk', target, startled: false },
       target,
       traits.speed * FOLLOW.homePace * dt,
-      dt * 6,
+      turnOf(traits) * 1.2,
+      dt,
       walkable,
     );
     if (!step.blocked) return { state: step.state, companion: { ...c, route: path, stuck: 0 } };
@@ -436,10 +466,13 @@ export function stepCompanion(
     // way from here, and failing that get on with the day and try for home again later.
     const stuck = (c.stuck ?? 0) + dt;
     if (stuck < FOLLOW.patience)
-      return { state: standing(step.state, 0.5), companion: { ...c, route: path, stuck } };
+      return {
+        state: standing(step.state, 0.5, step.state.spin),
+        companion: { ...c, route: path, stuck },
+      };
     const again = c.replan <= 0 ? route(state, traits.home) : [];
     return {
-      state: standing(step.state, 0.5),
+      state: standing(step.state, 0.5, step.state.spin),
       companion: again.length
         ? { ...c, route: again, stuck: 0, replan: FOLLOW.retry }
         : { ...c, route: [], stuck: 0, replan: FOLLOW.retry },

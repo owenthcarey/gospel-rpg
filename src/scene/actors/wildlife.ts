@@ -13,6 +13,7 @@ import {
 } from '../../content/wildlife';
 import type { ExplorationRegion } from '../../game/campaign/types';
 import type { Obstacle } from '../../game/pathfinding';
+import { angleDelta } from '../../game/presence';
 import type { Point, Settings } from '../../game/types';
 import {
   CALL,
@@ -149,6 +150,7 @@ export class WildlifeActivity {
         appetite: kind.appetite,
         grazeTime: 4,
         ...(kind.patience ? { patience: kind.patience } : {}),
+        ...(kind.turn ? { turn: kind.turn } : {}),
       };
       const state = newCreature(placement.id, traits);
       if (placement.heading !== undefined) state.heading = placement.heading;
@@ -333,6 +335,7 @@ export class WildlifeActivity {
       // when it was let go: it is given none, and moves on as soon as the hold is over.
       time: c.companion ? 0 : seconds,
       target: undefined,
+      spin: 0,
       startled: false,
     };
   }
@@ -469,7 +472,12 @@ export class WildlifeActivity {
         c.companion = next.companion;
       } else c.state = stepCreature(before, c.traits, dt, c.walkable, near);
       if (c.state.startled && !before.startled) c.frights++;
-      const moved = Math.hypot(c.state.x - before.x, c.state.z - before.z);
+      // Turning where it stands, it steps round: its feet cover the ground under half its length.
+      const round = c.flight ? 0 : Math.abs(angleDelta(before.heading, c.state.heading));
+      const reach = (CREATURE_KINDS[c.placement.asset].body?.front ?? 0) / 2;
+      const moved =
+        Math.hypot(c.state.x - before.x, c.state.z - before.z) +
+        round * reach * (c.placement.scale ?? 1);
       this.pose(c, dt, moved);
     }
   }

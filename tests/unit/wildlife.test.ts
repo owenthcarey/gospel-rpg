@@ -760,6 +760,32 @@ describe("animals in one another's way", () => {
   const dog = traits({ roam: 4, speed: 1, shy: 0, appetite: 0.35 });
   const room = (p: CreaturePlacement) => CREATURE_KINDS[p.asset].shadow[0] * (p.scale ?? 1) * 1.3;
 
+  /** Every kind spun at a hen's pace, 290 degrees a second, from its first frame. */
+  it('turns a sheep about without a jerk, no faster than a sheep does', () => {
+    const { speed, turn } = CREATURE_KINDS.sheep;
+    const t = traits({ speed, turn: turn! });
+    let sheep: CreatureState = {
+      ...newCreature('meadow-sheep-1', t),
+      heading: 0,
+      mood: 'walk',
+      target: { x: 0.01, z: -2 },
+      time: 0,
+    };
+    let was = 0,
+      took = 0;
+    while (Math.cos(sheep.heading) > -0.99 && took < 5) {
+      const { heading } = sheep;
+      sheep = stepCreature(sheep, t, 1 / 60, open);
+      took += 1 / 60;
+      const rate = Math.abs(sheep.heading - heading) * 60;
+      expect(rate).toBeLessThanOrEqual(turn! + 1e-6);
+      expect(rate - was, `${took.toFixed(2)} s`).toBeLessThan(0.2);
+      was = rate;
+    }
+    expect(took).toBeGreaterThan(1);
+    expect(took).toBeLessThan(2.5);
+  });
+
   it('lets an animal turn on the spot beside a neighbour, and step away from it', () => {
     const gap = 0.88;
     const other = { x: 0, z: gap - 0.01, gap };

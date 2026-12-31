@@ -37,7 +37,7 @@ export const standingJars = (
 export const CREATURE_KINDS: Readonly<
   Record<
     CreatureAsset,
-    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite' | 'patience'> & {
+    Pick<CreatureTraits, 'speed' | 'shy' | 'appetite' | 'patience' | 'turn'> & {
       /** Meters covered by one Walk cycle at full size, so hooves do not slide. */
       stride: number;
       /** Blob shadow radius and its stretch along the body; the radius also keeps animals apart. */
@@ -62,6 +62,7 @@ export const CREATURE_KINDS: Readonly<
 > = {
   goat: {
     speed: 0.75,
+    turn: 2.8,
     shy: 0.9,
     appetite: 0.4,
     stride: 0.72,
@@ -71,6 +72,7 @@ export const CREATURE_KINDS: Readonly<
   },
   sheep: {
     speed: 0.6,
+    turn: 2.4,
     shy: 0.9,
     appetite: 0.55,
     stride: 0.62,
@@ -99,6 +101,7 @@ export const CREATURE_KINDS: Readonly<
   },
   dog: {
     speed: 1,
+    turn: 4,
     shy: 0,
     appetite: 0.35,
     stride: 0.55,
