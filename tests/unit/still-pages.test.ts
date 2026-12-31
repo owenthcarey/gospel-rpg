@@ -337,6 +337,18 @@ describe('A company in an account', () => {
     const [asleep] = (storm as unknown as { actors: Actor[] }).actors;
     expect(asleep!.playback.clip).toBe('Recline');
     expect(breathes(storm, asleep!)).toBeGreaterThan(0.004);
+    // Risen, and the lake calm, he breathes no faster than anyone who stands.
+    for (const checkpoint of ['waking', 'command'] as const) {
+      lake = transition(lake, { type: 'storm-next', checkpoint });
+      storm.update(lake);
+      frames(storm, 8_000);
+    }
+    expect(asleep!.playback.clip).toBe('Idle');
+    const from = asleep!.playback.frame;
+    frames(storm, 1_000);
+    const { from: first, to } = asleep!.model.animations.find((g) => /Idle$/.test(g.name))!;
+    const gone = (asleep!.playback.frame - from + (to - first)) % (to - first);
+    expect(gone / (to - first)).toBeCloseTo(1 / asleep!.clipDuration('Idle'), 1);
   }, 60_000);
 
   it('comes to land and stands there, rather than walking on the spot', async () => {

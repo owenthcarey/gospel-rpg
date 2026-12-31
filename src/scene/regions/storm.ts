@@ -347,7 +347,7 @@ export class StormRegion implements RegionView {
               ? climbing
               : this.reduced || sleeping || clip === 'Sit'
                 ? 0
-                : (this.tide % 2) / 2,
+                : (this.tide / a.clipDuration(clip)) % 1,
       );
       // Asleep, he breathes as they do, and does not look about.
       if (!this.reduced && (i > 0 || sleeping)) a.breathe(this.tide + i * 0.8, i > 0);
