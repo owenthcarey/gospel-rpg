@@ -571,6 +571,39 @@ test('what is within reach is the same dark stone as the action beside it', asyn
   await page.mouse.up();
 });
 
+// Under a finger the story card, the work and the list held sideways scrolled on the parchment's
+// tan bar. On dark stone the bar is stone, and on parchment it stays tan.
+test('under a finger a dark surface scrolls on a stone bar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'under a mouse every bar is stone');
+  const save = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(page, save);
+  await dismiss(page);
+  await settled(page);
+  const bar = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluate((node) =>
+        ['track', 'thumb'].map(
+          (part) => getComputedStyle(node, `::-webkit-scrollbar-${part}`).backgroundColor,
+        ),
+      );
+  const stone = ['rgb(74, 63, 48)', 'rgb(107, 90, 66)'];
+  expect(await bar('.hud-actions')).toEqual(stone);
+  expect(await bar('.quest-card')).toEqual(stone);
+  await visit(page, 'harbor-entrance');
+  await expect(page.locator('.work-body')).toBeVisible();
+  expect(await bar('.work-body')).toEqual(stone);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  expect(await bar('#overlay .panel > .panel-body')).toEqual([
+    'rgb(169, 144, 102)',
+    'rgb(88, 64, 39)',
+  ]);
+});
+
 /**
  * On a window between a phone and the classic frame, the opened story card gave way to a full
  * list within reach until "Show steps" left its title and nothing under it. The two share the

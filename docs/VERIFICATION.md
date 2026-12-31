@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Dark surfaces scroll on a stone bar under a finger · 2026-12-31
+
+**Before:** Under a mouse every bar is stone. Under a finger all of them were the parchment’s tan, so a pale strip stood beside the work on a phone, the list of actions held sideways, the opened story card and the title card.
+
+**After:** Those four scroll on the stone bar’s colors. Windows on parchment keep their tan one.
+
+**Seen:** The working landing and the list of actions at 844×390 in WebKit’s phone emulation, before and after. The story card’s and the title card’s bars were read from their styles, as neither needed one at that size. Firefox has its own rule for this and was not looked at.
+
+**Test:** `nearby-actions.spec.ts`, “under a finger a dark surface scrolls on a stone bar”; it fails on the old styles.
+
 ## A landing’s three choices share one row · 2026-12-31
 
 **Before:** Coming in to a landing by boat, “See the landing” stood on a row of its own under “Dock and step ashore” and “See connected places”, with room for it beside them. On a sideways phone the window’s fold cut it in two and the page scrolled by 33px; on an upright phone it stood 14px below the others’ 10px.

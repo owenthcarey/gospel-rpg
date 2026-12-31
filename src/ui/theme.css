@@ -653,6 +653,25 @@
     inset -1px -1px #3d2c1b;
 }
 
+/* On dark stone the bar is stone as well: under a finger a tan one stood beside the work, the
+   story card, the title card and the list of what is within reach. */
+@supports not selector(::-webkit-scrollbar) {
+  :root :is(.work-body, .welcome-card, .hud-actions, .quest-card) {
+    scrollbar-color: #7a6242 #2a2218;
+  }
+}
+:root :is(.work-body, .welcome-card, .hud-actions, .quest-card)::-webkit-scrollbar-track {
+  background: #4a3f30;
+  box-shadow: inset 1px 0 #2a2219;
+}
+:root :is(.work-body, .welcome-card, .hud-actions, .quest-card)::-webkit-scrollbar-thumb {
+  background: #6b5a42;
+  border: 1px solid #2a2219;
+  box-shadow:
+    inset 1px 1px #8f7b5a,
+    inset -1px -1px #4a3d2c;
+}
+
 /* Scroll shadows remain visible on phones whose native scrollbars fade away. The page sets how
    deep each stands as it is scrolled. */
 :root :is(.panel > .panel-body, .scene-reading, .work-body) {
@@ -676,7 +695,7 @@
 :root .quest-card,
 :root .quest-card:not(.objective-expanded) {
   scrollbar-width: thin;
-  scrollbar-color: #584027 #a99066;
+  scrollbar-color: #7a6242 #2a2218;
   --scroll-edge: #0e0b0799;
   background-image:
     radial-gradient(farthest-side at 50% 0, var(--scroll-edge), transparent),
