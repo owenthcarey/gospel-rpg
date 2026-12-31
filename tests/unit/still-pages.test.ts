@@ -290,6 +290,20 @@ describe('A company in an account', () => {
     for (const id of washing) expect(people(lake).get(id)!.playback.clip).toBe('Wash');
   }, 60_000);
 
+  it('comes to land and stands there, rather than walking on the spot', async () => {
+    const fixture = readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8');
+    let state = parseSave(JSON.parse(fixture)).state;
+    state.episode.checkpoint = 'calling';
+    const lake = await open(LakeRegion, state);
+    state = structuredClone(state);
+    state.episode.checkpoint = 'return';
+    lake.update(state);
+    frames(lake, 16_000);
+    const four = ['jesus', 'simon', 'james', 'john'];
+    for (const id of four) expect(people(lake).get(id)!.playback.clip, id).toBe('Listen');
+    outOfStep(hands(lake, four, 3_500), four, 0.002);
+  }, 60_000);
+
   it('lets the net out only until it lies spread, and strains at the full one', async () => {
     const fixture = readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8');
     let state = parseSave(JSON.parse(fixture)).state;

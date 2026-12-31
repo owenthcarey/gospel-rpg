@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Standing at the landing · 2026-12-30
+
+**Before:** On the last page of “Into the deep” Jesus and the three fishermen came ashore, reached their places and went on walking on the spot for as long as the page lay open. The last of the way was worked out by a sum that came to a hair under the whole, so they had never quite arrived.
+
+**After:** They arrive, and stand facing the crowd.
+
+**Seen:** In Chromium on the development server at 1280 × 800, all four stood in the same places in four pictures taken a third of a second apart, 16 seconds after the page opened.
+
+**Test:** `still-pages.test.ts` turns to the last page, waits sixteen seconds, and finds each of the four listening, no two of them breathing in step.
+
 ## The net beside the boat · 2026-12-30
 
 **Before:** At “The net goes down” the ring of corks was a full round whose near side lay under the boat. As the hull rose and fell a cork came up through the floor by Jesus’ feet. The ring was also levelled as if the boat were as narrow as its model, so it never lay quite flat on the water.

@@ -598,7 +598,9 @@ export class LakeRegion implements RegionView {
     const c = this.current;
     // Boarding from the shore comes first; the boats wait for it.
     const lead = this.boardFrom ? BOARD : 0;
-    this.entrance = Math.min(lead + this.crossing + ASHORE, this.entrance + dt);
+    // A little past the last of it: stopped at the very end, what was left could come to a hair
+    // under the whole, and the four walked on the spot at the landing for ever.
+    this.entrance = Math.min(lead + this.crossing + ASHORE + 0.05, this.entrance + dt);
     const linear = this.reduced
       ? 1
       : Math.min(Math.max(this.entrance - lead, 0) / this.crossing, 1);
@@ -694,7 +696,7 @@ export class LakeRegion implements RegionView {
         if (['Gesture', 'Respond'].includes(actor.playback.clip)) actor.pose(this.clip(id));
     }
     this.stagePeople(
-      this.reduced ? 1 : Math.max(0, this.entrance - lead - this.crossing) / ASHORE,
+      this.reduced ? 1 : Math.min(Math.max(0, this.entrance - lead - this.crossing) / ASHORE, 1),
       lead ? Math.min(this.entrance / BOARD, 1) : 1,
       dt,
     );
@@ -1142,7 +1144,7 @@ export class LakeRegion implements RegionView {
       // Simon lets the cords out as the net spreads. Once it lies there his hands slow and hold.
       const casts =
         this.checkpoint === 'lowering' && this.actors.get('simon')!.playback.clip === 'Haul';
-      if (casts && this.settled === 1) this.spread += dt;
+      if (casts && this.settled > 0.999) this.spread += dt;
       const pays = Math.max(1 - this.spread / EASES_OFF, 0);
       for (const [id, actor] of this.actors)
         actor.tick(id === 'simon' && casts ? dt * pays : dt, this.reduced);
