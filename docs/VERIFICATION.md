@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The traveler’s boat gathers way and runs on · 2026-12-31
+
+**Before:** On the lake the boat went as someone on foot does: at its full 3.25 meters a second in the frame a key was pressed, and dead still in the frame it was let go. It stopped as short against the bank, and its wake sprang up and dropped with it.
+
+**After:** It gathers its pace over about two thirds of a second and, once the oars rest, runs on for about a meter. It slows as it comes to its mark, which it still reaches exactly, and as it nears the land, and is carried a little wide of a corner where there is water. The wake keeps to its pace. With motion paused it goes and stops as before.
+
+**Seen:** Rowed about the open lake on the dev server, its pace rose and fell evenly with every press.
+
+**Test:** `rowing-restart.test.ts` sets off, runs on, holds a course and rows at the bank, with no leap in pace between frames.
+
 ## The healed man reaches home without turning about · 2026-12-31
 
 **Before:** Coming to the end of the lane he went home by, in Mark 2, the man with his mat stood exactly on his mark and was still asked to face it: he turned right about, to where he had come from.

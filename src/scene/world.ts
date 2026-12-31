@@ -40,7 +40,7 @@ import {
 import { ConversationPresentation, conversationAnchor } from './presentation/conversation';
 import { applyCameraPose, cameraPose, liftClear, type CameraPose } from './presentation/framing';
 import { angleDelta, turnToward, type ScreenRect } from '../game/presence';
-import { comeAbout, headway } from '../game/lake/steering';
+import { ROWS, comeAbout, headway, offTheShore, onCourse, underWay } from '../game/lake/steering';
 import { HarborPresentation, dressVillage } from './harbor';
 import { storedJarObstacles } from '../game/harbor/arrangement';
 import { CoveCompany } from './actors/cove';
@@ -124,6 +124,8 @@ import {
   approachPath,
   stepOut,
   stepPath,
+  clearLine,
+  type NavigationStep,
   clearancePosition,
   smoothPath,
   slideStep,
@@ -989,7 +991,7 @@ export class World {
     const hulls = [
       ...this.boats.map((node) => ({ node, strength: 0.35 })),
       ...(this.mooredBoat?.isEnabled() ? [{ node: this.mooredBoat, strength: 0.3 }] : []),
-      ...(this.travelerBoat ? [{ node: this.player, strength: this.boatMoving ? 0.9 : 0.4 }] : []),
+      ...(this.travelerBoat ? [{ node: this.player, strength: 0.4 + 0.5 * this.wake }] : []),
     ];
     return hulls.map(({ node, strength }) => {
       const at = node.getAbsolutePosition();
@@ -1692,6 +1694,59 @@ export class World {
       : comeAbout(this.player.rotation.y, this.bow, dt);
     if (this.player.rotation.y === this.bow) this.bow = undefined;
   }
+  /** The way on the traveler's hull, in meters per second along the lake. */
+  private way?: Point;
+  /** A hull on the water gathers way and runs on. With motion held still it only goes and stops. */
+  private get hasWay(): boolean {
+    return !!this.travelerBoat && !this.reducedMotion;
+  }
+  /** How strongly the hull parts the water, from lying still to its full pace. */
+  private get wake(): number {
+    if (!this.hasWay) return Number(this.boatMoving);
+    return Math.min(1, Math.hypot(this.way?.x ?? 0, this.way?.z ?? 0) / ROWS);
+  }
+  /** Carry the hull on, its way coming to what a step to `next` asks: the oars at rest, to nothing. */
+  private runOn(next: Point, dt: number): void {
+    if (!(dt > 0)) return;
+    const from = this.position,
+      asked = { x: (next.x - from.x) / dt, z: (next.z - from.z) / dt };
+    const way = offTheShore(underWay(this.way ?? { x: 0, z: 0 }, asked, dt), (by) =>
+      clearLine(this.grid, from, { x: from.x + by.x, z: from.z + by.z }),
+    );
+    this.position = slideStep(this.grid, from, { x: way.x * dt, z: way.z * dt });
+    // What the shore has stopped is gone.
+    this.way = { x: (this.position.x - from.x) / dt, z: (this.position.z - from.z) / dt };
+  }
+  /** A step along the course set, carried wide of a corner where there is water to be. */
+  private keepCourse(dt: number): NavigationStep {
+    const [mark] = this.path as [Point, ...Point[]];
+    const from = this.position,
+      toward = { x: mark.x - from.x, z: mark.z - from.z };
+    let left = 0,
+      at = from;
+    for (const next of this.path) {
+      left += distance(at, next);
+      at = next;
+    }
+    const { pace, aside } = onCourse(
+      this.way ?? { x: 0, z: 0 },
+      toward,
+      ROWS * this.headway,
+      left,
+      dt,
+    );
+    const wide = { x: from.x + aside.x * dt, z: from.z + aside.z * dt };
+    const clear = clearLine(this.grid, from, wide) && clearLine(this.grid, wide, mark);
+    const step = stepPath(clear ? wide : from, this.path, dt, pace);
+    const far = Math.max(Math.hypot(toward.x, toward.z), 1e-9);
+    this.way = step.arrived
+      ? undefined
+      : {
+          x: (toward.x / far) * pace + (clear ? aside.x : 0),
+          z: (toward.z / far) * pace + (clear ? aside.z : 0),
+        };
+    return step;
+  }
   private withinReach?: string;
   private get headway(): number {
     if (this.bow === undefined || this.reducedMotion) return 1;
@@ -1989,6 +2044,7 @@ export class World {
     if (value) {
       this.explorationInput?.clear();
       this.stop(false);
+      this.way = undefined;
       this.stopCameraMotion();
     }
   }
@@ -2003,6 +2059,7 @@ export class World {
       this.player.rotation.y = this.state.lake.boat.heading;
       this.bow = undefined;
     }
+    this.way = undefined;
     this.position = this.grid.walkable(p) ? { ...p } : (this.grid.nearest(p) ?? { x: -1, z: -3 });
     if (this.player)
       this.player.position.set(this.position.x, this.travelerHeight(), this.position.z);
@@ -2328,6 +2385,7 @@ export class World {
     this.guidance = settings.guidance ?? 'full';
     this.showRoute();
     this.reducedMotion = settings.reducedMotion;
+    if (this.reducedMotion) this.way = undefined;
     for (const activity of this.activities()) activity.settings?.(settings);
     if (this.reducedMotion) {
       this.poseTraveler(false, 0);
@@ -2403,25 +2461,28 @@ export class World {
           .scale(dz)
           .add(right.scale(dx))
           .normalize()
-          .scale(dt * 3.25 * runPace * this.headway);
+          .scale(dt * ROWS * runPace * this.headway);
         const next = slideStep(this.grid, this.position, { x: movement.x, z: movement.z });
         if (distance(this.position, next) > 0.00001) {
           this.face(next, dt);
-          this.position = next;
+          if (this.hasWay) this.runOn(next, dt);
+          else this.position = next;
           moving = true;
-        }
+        } else if (this.hasWay) this.runOn(this.position, dt);
       } else if (this.path.length && !this.seatedAction) {
-        let step = stepPath(
-          this.position,
-          this.path,
-          dt *
-            this.pace(dt) *
-            runPace *
-            this.headway *
-            (this.destination === 'amos-waypoint' || this.destination === 'neri-meeting'
-              ? 0.44
-              : 1),
-        );
+        let step = this.hasWay
+          ? this.keepCourse(dt)
+          : stepPath(
+              this.position,
+              this.path,
+              dt *
+                this.pace(dt) *
+                runPace *
+                this.headway *
+                (this.destination === 'amos-waypoint' || this.destination === 'neri-meeting'
+                  ? 0.44
+                  : 1),
+            );
         const who = this.greeting
           ? this.standing(this.greeting)
           : this.destinations.find((p) => p.id === this.destination && p.kind === 'person');
@@ -2450,7 +2511,7 @@ export class World {
           met = this.greeting;
           this.greeting = undefined;
         }
-      }
+      } else if (this.hasWay) this.runOn(this.position, dt);
       if (this.keys.has('q')) this.camera.alpha += dt * 0.8;
       this.player.position.set(this.position.x, this.travelerHeight(), this.position.z);
       const travelSpeed = dt > 0 ? distance(beforeMove, this.position) / dt : 0;
