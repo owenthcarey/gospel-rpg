@@ -24,7 +24,7 @@ import { LAKE_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../.
 import { SAND_REACH } from '../../content/region';
 import { pathDistance } from '../../content/terrain';
 import { AssetLibrary, type Model } from '../assets';
-import { Actor } from '../actors/actor';
+import { Actor, ownMoment } from '../actors/actor';
 import { SCENE_IDS, type SceneId } from '../../game/episode/types';
 import { turnsBack } from '../presentation/shots';
 import { berth, oarSwings, oarTrail, swingAt, voyage, type Voyage } from './courses';
@@ -48,6 +48,8 @@ const STROKE = 0.8;
 const AROUND = 8;
 /** Longer than any scene takes to come to rest, for one found already there. */
 const SETTLED = 60;
+/** Seconds that anyone speaks with his hands before he stands. */
+const GESTURES = 8;
 /** How far into what they do there the people of a page turned to with the motion stopped are. */
 const HOLDS = 1;
 /**
@@ -244,6 +246,8 @@ export class LakeRegion implements RegionView {
   private paused = true;
   private reduced = false;
   private still = false;
+  /** Whether what is said with the hands in this scene has run its course. */
+  private rested = false;
   private current?: LakeComposition;
   private readingBounds?: ScreenRect;
   private checkpoint = '';
@@ -373,6 +377,7 @@ export class LakeRegion implements RegionView {
     const person = (id: ActorAsset, boatIndex: number, z: number, yaw: number) => {
       const actor = new Actor(this.library.instantiate(id, 'lake-' + id), true);
       actor.transition = MOVES;
+      actor.begins = ownMoment(this.actors.size);
       actor.root.parent = this.boats[boatIndex]!.root;
       actor.root.position.set(0, ON_THWART, z);
       // Compensate boat scaling to retain the same human proportions.
@@ -425,6 +430,7 @@ export class LakeRegion implements RegionView {
         this.library.instantiate(i % 3 === 0 ? 'miriam' : 'villager', 'shore-listener-' + i),
       );
       actor.root.position.set(x, 0, z);
+      actor.begins = ownMoment(i);
       this.extras.push(actor);
     }
     for (let i = 0; i < 8; i++) {
@@ -514,6 +520,7 @@ export class LakeRegion implements RegionView {
     };
     this.before += this.time;
     this.time = 0;
+    this.rested = false;
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
     // Whole and in its place again, whether or not it had all been drawn in.
     const full = this.nets.get('full')!.root;
@@ -558,6 +565,11 @@ export class LakeRegion implements RegionView {
   }
   /** What each of the four does here: his part in the scene, or at the oars on the way to it. */
   private clip(id: string): ActorClip {
+    const clip = this.part(id);
+    // What he says with his hands runs its course; then he stands.
+    return this.rested && ['Gesture', 'Respond'].includes(clip) ? 'Idle' : clip;
+  }
+  private part(id: string): ActorClip {
     const c = this.current!;
     if (id === 'jesus') return c.jesus;
     // With the net over the side he stays at its cords.
@@ -661,6 +673,11 @@ export class LakeRegion implements RegionView {
       for (const [id, actor] of this.actors)
         if ((id === 'jesus' || id === 'simon' ? 0 : 1) === boat) actor.pose(this.clip(id));
     });
+    if (!this.rested && !this.reduced && this.time >= GESTURES) {
+      this.rested = true;
+      for (const [id, actor] of this.actors)
+        if (['Gesture', 'Respond'].includes(actor.playback.clip)) actor.pose(this.clip(id));
+    }
     this.stagePeople(
       this.reduced ? 1 : Math.max(0, this.entrance - lead - this.crossing) / ASHORE,
       lead ? Math.min(this.entrance / BOARD, 1) : 1,

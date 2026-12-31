@@ -23,7 +23,7 @@ import type { GameState, Point, Settings } from '../../game/types';
 import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
 import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
-import { Actor } from '../actors/actor';
+import { Actor, ownMoment } from '../actors/actor';
 import { ON_BENCH } from '../bench-motion';
 import { handGrip } from '../presentation/attachments';
 import type { RegionView } from './types';
@@ -125,6 +125,8 @@ const SETS_OUT = STOOP + STOOPED + TURN,
  */
 const heldAt = (id: RoofSceneId) => (id === 'rise' ? SETS_OUT + 1 : id === 'amazement' ? 0 : 12),
   HOLDS = 1;
+/** Seconds a gesture is repeated for, and within which the last of a crowd has begun his. */
+const GESTURES = { last: 8, within: 1.8 };
 /** How far along a way of straight stretches, and the point last headed for. */
 function along(way: readonly Point[], covered: number): { at: Point; to: Point; done: boolean } {
   for (const [i, to] of way.slice(1).entries()) {
@@ -373,6 +375,7 @@ export class RoofRegion implements RegionView {
       const actor = new Actor(this.library.instantiate(asset, id), true);
       // Seconds a hand takes to rise or fall between one thing and the next.
       actor.transition = 0.4;
+      actor.begins = ownMoment(this.actors.size);
       actor.root.position.set(x, 0, z);
       actor.face({ x: 0, z: 0 });
       this.actors.set(id, actor);
@@ -381,7 +384,7 @@ export class RoofRegion implements RegionView {
     make('jesus', 'jesus', 0, 3);
     make('patient', 'healed_man', 0, 0);
     for (let i = 0; i < 4; i++)
-      make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2);
+      make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2).begins = i / 4;
     for (let i = 0; i < 8; i++)
       make('neighbor-' + i, 'villager', i < 4 ? -3.5 : 3.5, -2 + (i % 4) * 1.5);
     // The two who sit through the account share a bench along the wall and look into the room,
@@ -405,9 +408,7 @@ export class RoofRegion implements RegionView {
       model.root.scaling.setAll(p.scale ?? 1);
       if (p.asset === 'lampstand') this.lamps.push(lampFire(this.scene, p, 0));
     }
-    // Each begins the pose at a moment of their own, so the room does not nod as one.
-    for (const [i, { at }] of FLOOR_CROWD.entries())
-      make('floor-listener-' + i, 'villager', ...at).sample('Listen', i * 0.83);
+    for (const [i, { at }] of FLOOR_CROWD.entries()) make('floor-listener-' + i, 'villager', ...at);
     this.cover = new GroundCover(this.library, {
       radius: 17,
       seed: 17,
@@ -597,13 +598,23 @@ export class RoofRegion implements RegionView {
         actor.root.setEnabled(!this.low || Number(name.at(-1)) % 4 < 2);
         clip = Number(name.at(-1)) < 2 ? 'BenchSit' : id === 'amazement' ? 'Gesture' : 'Idle';
       }
+      // A gesture runs its course, each beginning it when it comes to him, and then he stands.
+      if (clip === 'Gesture' && !this.reduced && !this.still) {
+        const since = this.time - (name === 'jesus' ? 0 : actor.begins * GESTURES.within);
+        if (since < 0 || since >= GESTURES.last)
+          clip = name.startsWith('floor-') ? 'Listen' : 'Idle';
+      }
       if (found) {
         actor.setClip(clip);
         actor.settle();
       }
+      // Each of the four lets the cord through his hands in his own time, as fast as it goes
+      // down, and holds it once the mat hangs where it will.
+      const hauls = clip === 'Haul';
+      const slows = hauls ? Math.max(1 - this.time / LETTING, 0) : 1;
       if (found && this.still) actor.sample(clip, HOLDS, this.reduced);
       else if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
-        actor.sample(clip, dt, this.reduced);
+        actor.sample(clip, dt * slows, this.reduced);
     }
     this.ropes.forEach((rope, i) => {
       rope.setEnabled(lowering);

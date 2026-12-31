@@ -285,6 +285,54 @@ describe('The house the roof is dug through', () => {
     expect(last).toBeLessThan(2.6);
   });
 
+  /**
+   * The mat was let down in seven seconds, and the four went on paying out cord above it for as
+   * long as the page lay open, every hand in step with the other three.
+   */
+  it('has the four let the cord out only while the mat goes down, each in his own time', async () => {
+    const roof = await open();
+    const { actors, mat } = roof as unknown as {
+      actors: Map<string, Actor>;
+      mat: { root: TransformNode };
+    };
+    const staged = roof as unknown as { time: number; compose(dt: number): void };
+    /** How high each one's right hand is, over his own feet. */
+    const hands = () =>
+      [0, 1, 2, 3].map((i) => {
+        const bearer = actors.get('bearer-' + i)!;
+        return handGrip(bearer, 'right', bearer.root).y;
+      });
+    roof.update(at('roof'));
+    roof.setPaused(false);
+    const play = (from: number, to: number) => {
+      const seen: number[][] = [];
+      for (let time = from; time < to; time += 0.05) {
+        staged.time = time;
+        staged.compose(0.05);
+        seen.push([...hands(), mat.root.position.y]);
+      }
+      return seen;
+    };
+    const travel = (seen: number[][], i: number) =>
+      Math.max(...seen.map((row) => row[i]!)) - Math.min(...seen.map((row) => row[i]!));
+    const lowering = play(0.05, 3);
+    for (let i = 0; i < 4; i++) expect(travel(lowering, i), `bearer ${i}`).toBeGreaterThan(0.15);
+    // No two of them move as one.
+    for (const [a, b] of [
+      [0, 1],
+      [0, 2],
+      [0, 3],
+      [1, 2],
+      [1, 3],
+      [2, 3],
+    ] as const)
+      expect(Math.max(...lowering.map((row) => Math.abs(row[a]! - row[b]!)))).toBeGreaterThan(0.04);
+    play(3, 7.5);
+    const hangs = play(7.5, 30);
+    expect(travel(hangs, 4), 'the mat').toBeLessThan(0.001);
+    for (let i = 0; i < 4; i++) expect(travel(hangs, i), `bearer ${i}`).toBeLessThan(0.001);
+  });
+
   /** Read on while Jesus held out his hand, and the hand was at his side in the next picture. */
   it('raises and lowers a hand between scenes, rather than finding it up or down', async () => {
     const roof = await open();

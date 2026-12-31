@@ -35,6 +35,11 @@ export interface ConversationPoseScope {
   release(): void;
 }
 
+/** What is stood, sat or worked at over and over, with no beginning to be seen. */
+const GOES_ROUND = new Set<ActorClip>(['Idle', 'Listen', 'Sit', 'BenchSit', 'Wash', 'Haul']);
+/** A share of a pose for the n-th of a company to begin it at, far from the few before him. */
+export const ownMoment = (n: number): number => (n * 0.618034) % 1;
+
 /** Every actor not yet disposed, so a shot can see who stands about. */
 const LIVE = new Set<Actor>();
 
@@ -63,6 +68,8 @@ export class Actor {
   private blendTime = 0;
   /** Seconds a change of clip takes, for one opted in to blending: a step, or a whole movement. */
   transition = BLEND;
+  /** How far through a pose or a task that goes round he begins it, so that no two keep step. */
+  begins = 0;
   /** The clip before this one had him lying down, or getting up from it. */
   private fromLying = false;
   private strideRate = 1;
@@ -130,7 +137,7 @@ export class Actor {
     if (!this.current) throw new Error('Character is missing animation ' + name);
     this.fromLying = this.currentName === 'Rise' || this.currentName === 'Recline';
     this.currentName = name;
-    this.elapsed = 0;
+    this.elapsed = GOES_ROUND.has(name) ? this.begins * this.clipDuration(name) : 0;
     this.current.start(true).pause();
     this.sampledFrame = this.current.from;
     this.current.goToFrame(this.sampledFrame);

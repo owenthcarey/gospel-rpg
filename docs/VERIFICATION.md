@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A company that does not keep step · 2026-12-30
+
+**Before:** People doing the same thing in an account did it as one. The whole crowd that “never saw anything like this” raised its hands together every two seconds, and went on for as long as the page lay open. At Nain every hand went up in the same frame. Three fishermen washed their nets stroke for stroke. The four on the roof paid out cord in step, and went on paying it out after the mat had stopped, seven seconds in.
+
+**After:** Each begins at a moment of his own. A gesture is made for some seconds and then he stands, as at Nain already. On the roof the hands go as fast as the cord does, slow with it, and hold it once the mat hangs still.
+
+**Seen:** In Chromium on the development server at 1280 × 800, the height of every hand was followed for four seconds on each page. In the roof account the hands that had peaked in the same frame now peak up to three seconds apart, and 16 seconds after a page opens none moves more than 3 cm. The people at Nain likewise begin apart.
+
+**Test:** `still-pages.test.ts` compares the hands of every pair in the amazed crowd, at Nain and at the nets, and finds the crowd standing afterward. `roof-house.test.ts` follows the four on the roof until the mat hangs, and on to thirty seconds.
+
 ## A page turned with the motion stopped · 2026-12-30
 
 **Before:** “Pause motion” in a first reading stopped the picture for good. The words went on page after page over the scene where it was pressed: “He arose” over the man still lying on his mat, “The waves beat into the boat” over calm blue water, and “Boats brought to land” far out on the lake. In a replay the motion began again with every page, and had to be stopped each time.

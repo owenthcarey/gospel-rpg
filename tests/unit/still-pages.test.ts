@@ -11,6 +11,7 @@ import { STORM_SCENES } from '../../src/game/lake/types';
 import { NAIN_SCENES } from '../../src/game/road/types';
 import { parseSave } from '../../src/persistence/schema';
 import type { Actor } from '../../src/scene/actors/actor';
+import { handGrip } from '../../src/scene/presentation/attachments';
 import { LakeRegion } from '../../src/scene/regions/lake';
 import { NainRegion } from '../../src/scene/regions/nain';
 import { RoofRegion } from '../../src/scene/regions/roof';
@@ -63,7 +64,10 @@ async function open<V extends RegionView>(
   view.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
   view.setPaused(false);
   frames(view, 1000);
-  // As the reader presses “Pause motion”.
+  return view;
+}
+/** As the reader presses “Pause motion”. */
+function stop<V extends RegionView>(view: V): V {
   view.setStill!(true);
   view.setPaused(true);
   return view;
@@ -107,7 +111,7 @@ function holds(view: RegionView, before: Vector3[], what: string): void {
 describe('Pages turned to with the motion stopped', () => {
   it('shows the man walking out with his mat', async () => {
     let state = action(gateway(district(), 'to-house'), 'roof-enter');
-    const roof = await open(RoofRegion, state);
+    const roof = stop(await open(RoofRegion, state));
     const patient = () =>
       (roof as unknown as { actors: Map<string, Actor> }).actors.get('patient')!;
     for (const checkpoint of ROOF_SCENES.slice(0, -1)) {
@@ -138,7 +142,7 @@ describe('Pages turned to with the motion stopped', () => {
 
   it('shows the storm, and then the calm', async () => {
     let state = stormStart();
-    const storm = await open(StormRegion, state);
+    const storm = stop(await open(StormRegion, state));
     const seen: Record<string, number> = {};
     for (const checkpoint of STORM_SCENES.slice(0, -1)) {
       const before = picture(storm.scene);
@@ -158,7 +162,7 @@ describe('Pages turned to with the motion stopped', () => {
 
   it('shows the young man given back to his mother', async () => {
     let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
-    const nain = await open(NainRegion, state);
+    const nain = stop(await open(NainRegion, state));
     const actors = (nain as unknown as { actors: Map<string, Actor> }).actors;
     for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
       const before = picture(nain.scene);
@@ -179,7 +183,7 @@ describe('Pages turned to with the motion stopped', () => {
     let state = parseSave(
       JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
     ).state;
-    const lake = await open(LakeRegion, state);
+    const lake = stop(await open(LakeRegion, state));
     const still = new Map<string, Vector3[]>();
     const from = SCENE_IDS.indexOf(state.episode.checkpoint!);
     for (const id of SCENE_IDS.slice(from, -1)) {
@@ -196,5 +200,93 @@ describe('Pages turned to with the motion stopped', () => {
     const [deep, land] = [still.get('calling')!, still.get('return')!];
     for (const i of [0, 1])
       expect(Vector3.Distance(deep[i]!, land[i]!), `boat ${i}`).toBeGreaterThan(5);
+  }, 60_000);
+});
+
+/**
+ * A crowd raised its hands as one every two seconds, for as long as the page lay open, and three
+ * men washed their nets stroke for stroke.
+ */
+describe('A company in an account', () => {
+  const people = (view: RegionView) => (view as unknown as { actors: Map<string, Actor> }).actors;
+  /** How high each one's hands are over his own feet, every 50 ms. */
+  function hands(view: RegionView, who: string[], ms: number): number[][] {
+    const seen: number[][] = who.map(() => []);
+    for (let at = 0; at < ms; at += 50) {
+      frames(view, 50);
+      who.forEach((name, i) => {
+        const actor = people(view).get(name)!;
+        seen[i]!.push(
+          handGrip(actor, 'left', actor.root).y,
+          handGrip(actor, 'right', actor.root).y,
+        );
+      });
+    }
+    return seen;
+  }
+  const travel = (seen: number[]) =>
+    [0, 1].map((side) => {
+      const one = seen.filter((_, i) => i % 2 === side);
+      return Math.max(...one) - Math.min(...one);
+    });
+  function outOfStep(seen: number[][], who: string[], by: number): void {
+    seen.forEach((a, i) =>
+      seen.slice(i + 1).forEach((b, k) => {
+        const apart = Math.max(...a.map((y, n) => Math.abs(y - b[n]!)));
+        expect(apart, `${who[i]} and ${who[i + 1 + k]}`).toBeGreaterThan(by);
+      }),
+    );
+  }
+
+  it('is amazed each in his own time, and then stands', async () => {
+    let state = action(gateway(district(), 'to-house'), 'roof-enter');
+    const roof = await open(RoofRegion, state);
+    for (const checkpoint of ROOF_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'roof-next', checkpoint });
+      roof.update(state);
+      frames(roof, 100);
+    }
+    const crowd = [...people(roof).keys()].filter((name) =>
+      /^(neighbor-[2-7]|doorway-listener-\d)$/.test(name),
+    );
+    const seen = hands(roof, crowd, 9_000);
+    seen.forEach((one, i) => expect(Math.max(...travel(one)), crowd[i]).toBeGreaterThan(0.1));
+    outOfStep(seen, crowd, 0.02);
+    frames(roof, 3_000);
+    // Breathing, and no more.
+    hands(roof, crowd, 5_000).forEach((one, i) =>
+      expect(Math.max(...travel(one)), crowd[i]).toBeLessThan(0.1),
+    );
+    for (const name of crowd) expect(people(roof).get(name)!.playback.clip).toBe('Idle');
+  }, 60_000);
+
+  it('glorifies God at Nain each in his own time', async () => {
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    const nain = await open(NainRegion, state);
+    for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
+      state = transition(state, { type: 'nain-next', checkpoint });
+      nain.update(state);
+      frames(nain, 100);
+    }
+    frames(nain, 3_500);
+    const crowd = [...people(nain)]
+      .filter(([, actor]) => actor.playback.clip === 'Gesture')
+      .map(([name]) => name);
+    expect(crowd.length).toBeGreaterThan(6);
+    outOfStep(hands(nain, crowd, 2_000), crowd, 0.005);
+  }, 60_000);
+
+  it('washes its nets each at his own pace, and hears the teacher out', async () => {
+    const state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    state.episode.checkpoint = 'gathering';
+    const lake = await open(LakeRegion, state);
+    const washing = ['simon', 'james', 'john'];
+    outOfStep(hands(lake, washing, 3_000), washing, 0.03);
+    expect(people(lake).get('jesus')!.playback.clip).toBe('Gesture');
+    frames(lake, 6_000);
+    expect(people(lake).get('jesus')!.playback.clip).toBe('Idle');
+    for (const id of washing) expect(people(lake).get(id)!.playback.clip).toBe('Wash');
   }, 60_000);
 });

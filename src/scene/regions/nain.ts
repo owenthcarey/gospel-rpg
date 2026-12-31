@@ -18,7 +18,7 @@ import type { GameState, Point, Settings } from '../../game/types';
 import { NAIN_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
 import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
-import { Actor } from '../actors/actor';
+import { Actor, ownMoment } from '../actors/actor';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 import { SAT_UP, drawnIn, risePhase } from '../presentation/getting-up';
@@ -92,6 +92,8 @@ const MULTITUDE: readonly {
 const WALK = 3;
 /** Seconds after which a tableau has played out. */
 const SETTLED = 8;
+/** Seconds in which the last of the people has begun to raise his hands. */
+const LAST_BEGINS = 1.8;
 /** Then too, for a page turned to with the motion stopped, but with hands still raised. */
 const HELD = 7;
 /** Seconds over which someone turns to a new heading. */
@@ -223,6 +225,7 @@ export class NainRegion implements RegionView {
     const make = (id: string, asset: ActorAsset) => {
       const actor = new Actor(this.library.instantiate(asset, id), true);
       actor.transition = MOVES;
+      actor.begins = ownMoment(this.actors.size);
       this.actors.set(id, actor);
     };
     make('jesus', 'jesus');
@@ -538,9 +541,15 @@ export class NainRegion implements RegionView {
       if (clip !== 'Recline') this.turn(name, actor);
       // A gesture runs its course within the tableau; those standing go on breathing after it
       // for as long as it is read, each at a moment of their own.
-      if (clip === 'Gesture' && this.time >= SETTLED) clip = 'Idle';
+      // The people begin when it comes to each, rather than every hand going up together.
+      const late =
+        clip === 'Gesture' && name !== 'jesus' && !this.still && !this.reduced
+          ? actor.begins * LAST_BEGINS
+          : 0;
+      if (clip === 'Gesture' && (this.time < late || this.time >= SETTLED - LAST_BEGINS + late))
+        if (!this.still) clip = 'Idle';
       const held = ['FrameCarry', 'TouchFrame', 'Recline'].includes(clip);
-      const clock = clip === 'Idle' ? this.breathing + breath : this.time - this.phaseStart;
+      const clock = clip === 'Idle' ? this.breathing + breath : this.time - this.phaseStart - late;
       const length = clip === 'Idle' ? actor.clipDuration('Idle') : 2;
       actor.sampleAt(clip, this.reduced || held ? 0 : (clock % length) / length, dt);
     }
