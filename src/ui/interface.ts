@@ -4573,6 +4573,10 @@ export class Interface {
             : ''),
       ),
     );
+    // At a landing it is one of that place's row of choices, not a row of its own beneath them.
+    const row = this.overlay.querySelector('.gate-actions');
+    const wayOut = row?.nextElementSibling;
+    if (wayOut?.matches('.return-to-work')) row!.append(wayOut);
     this.decorateConversation(id);
     // A person's words with nothing to answer end on the blue line that closes them, as every
     // reply in the classic chatbox does.

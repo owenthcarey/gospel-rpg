@@ -1055,14 +1055,50 @@ test('the finished village story is set and painted as the journal is', async ({
 });
 
 /** "Board the boat" stood half as big again as "See connected places" in the same row. */
-test('a landing’s two buttons are lettered alike', async ({ page }) => {
+test('a landing’s buttons are lettered alike', async ({ page }) => {
   const save = readFileSync('tests/fixtures/saves/v9-cove-berthed.json', 'utf8');
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);
   await visit(page, 'board-sheltered-cove');
-  await expect(page.locator('.gate-actions button')).toHaveCount(2);
+  await expect(page.locator('.gate-actions button')).toHaveCount(3);
   expect(await sizes(page, '.gate-actions button')).toHaveLength(1);
+});
+
+// From the boat "See the landing" stood on a row of its own under the other two, with room beside
+// them; on a sideways phone the window's fold cut it in two, and upright it stood further off.
+test('a landing seen from the boat keeps its three choices in one row', async ({
+  page,
+  isMobile,
+}) => {
+  const save = readFileSync('tests/fixtures/saves/v9-crossing-evidence.json', 'utf8');
+  await page.setViewportSize(isMobile ? { width: 844, height: 390 } : { width: 1280, height: 720 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await visit(page, 'dock-capernaum');
+  const read = () =>
+    page.locator('#overlay .panel-body').evaluate((body) => ({
+      over: Math.max(0, body.scrollHeight - body.clientHeight - 1),
+      tops: [...body.querySelectorAll('button')].map((button) =>
+        Math.round(button.getBoundingClientRect().top),
+      ),
+    }));
+  await expect
+    .poll(async () => {
+      const { over, tops } = await read();
+      return { over, choices: tops.length, rows: new Set(tops).size };
+    })
+    .toEqual({ over: 0, choices: 3, rows: 1 });
+  expect(await sizes(page, '.gate-actions button')).toHaveLength(1);
+  if (!isMobile) return;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(async () => {
+      const { tops } = await read();
+      return tops.slice(1).map((top, i) => top - tops[i]!);
+    })
+    .toEqual([54, 54]);
 });
 
 /**
