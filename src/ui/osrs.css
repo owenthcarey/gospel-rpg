@@ -3586,6 +3586,17 @@
   }
 }
 
+/* One line about what is carried is no taller than a line and a little room, and on a small laptop
+   the gap to what can be done with it closes up: the courtyard table's last button was cut in two. */
+:root #ui .panel:not(.conversation-context) > .panel-body > p.held-notice {
+  padding-block: 6px;
+}
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 665px) {
+  :root #ui .panel-body > p.held-notice + .context-actions {
+    margin-top: 10px;
+  }
+}
+
 /* Gains rise beside the orbs, as classic experience drops do; only in the desktop frame. */
 :root #ui .gain-drops {
   display: none;

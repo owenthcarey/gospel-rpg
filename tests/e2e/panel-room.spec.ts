@@ -775,6 +775,37 @@ for (const [save, words] of [
     }
   });
 
+// With the jug in hand the courtyard table's page ran 22px on, and its last button was cut in two.
+test('the courtyard table is read whole on a small laptop', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone reads it on its own fold');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v5-carrying-water.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await visit(page, 'courtyard-table');
+  const panel = page.locator('#overlay > .panel');
+  await expect(panel).toContainText('In your hands: Filled jug');
+  for (const [width, height] of [
+    [1280, 631],
+    [1366, 641],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          panel.locator('.panel-body').evaluate((node) => node.scrollHeight - node.clientHeight),
+        { message: `${width}×${height}` },
+      )
+      .toBe(0);
+    await expect(panel.locator('.return-to-work')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 /** Tamar's account scrolled for 9 pixels there, and the markers on her road for 6 and 34. */
 test('a talk and a marker on the road are read whole on a small laptop', async ({
   page,

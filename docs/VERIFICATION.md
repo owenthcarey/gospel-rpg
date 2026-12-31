@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The courtyard table is read whole on a small laptop · 2026-12-31
+
+**Before:** With the jug in hand the table’s page ran 22px past a 1280×631 window, and its last button, “Work in the world”, was cut in two.
+
+**After:** The one line about what is carried takes 12px less, and on a short window the gap under it closes up. The page is seen whole from 1280×631.
+
+**Seen:** On the dev server at 1280×631. The other places’ pages were measured there too, from twelve saved journeys: only the way home’s pages at the farm and the shore, which are long, still scrolled.
+
+**Test:** `panel-room.spec.ts` measures the table’s page in three windows.
+
 ## A neighbor’s words are read whole on a small laptop · 2026-12-31
 
 **Before:** A neighbor’s talk was held to about half the window, though the story’s own dialogue may take 64% of a short one. At 1280×631 the line that says where Ruth’s words come from lay 28px below the fold, for the price of a scroll bar and “More below”. With the jug in hand, “In your hands: Filled jug” stood in a box of its own between her words and the answer, and pushed that line further down.

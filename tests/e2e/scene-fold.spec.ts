@@ -81,12 +81,17 @@ test('a neighbour’s long speech stops between two lines above the answers', as
           { width: 568, height: 320 },
         ]
       : [{ width: 1001, height: 560 }];
-  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  // Leah's welcome fits the desktop window; what Ruth asks, with the jug in hand, does not.
+  const save = await readFile(
+    `tests/fixtures/saves/${info.project.name === 'mobile-chromium' ? 'v8-living-galilee-complete' : 'v5-carrying-water'}.json`,
+    'utf8',
+  );
   await page.setViewportSize(sizes[0]!);
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);
-  await page.locator('#nearby-action').click();
+  if (info.project.name === 'mobile-chromium') await page.locator('#nearby-action').click();
+  else await visit(page, 'ruth');
   const speech = page.locator('.conversation-context > .panel-body');
   await expect(speech).toBeVisible();
   for (const size of sizes) {
@@ -326,22 +331,22 @@ test('pausing a conversation leaves its speech where it was', async ({ page }, i
 });
 
 /**
- * In a 1024×640 window Leah's welcome overran its box by three pixels of the box's own bottom
- * padding, every line of it and its answer in view, and the footer still said "More below".
+ * In a low window a neighbor's words overran their box by a few pixels of the box's own bottom
+ * padding, every line and the answer in view, and the footer still said "More below".
  */
 test('a speech whose every line is in view says nothing waits below', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile-chromium', 'A desktop window');
-  const save = await readFile('tests/fixtures/saves/v8-living-galilee-complete.json', 'utf8');
+  const save = await readFile('tests/fixtures/saves/v11-lane-amphora-crossing-high.json', 'utf8');
   await page.setViewportSize({ width: 1024, height: 640 });
   await ready(page, parseSave(JSON.parse(save)).state);
   await dismiss(page);
   await settled(page);
-  await page.locator('#nearby-action').click();
+  await visit(page, 'ruth');
   const speech = page.locator('.conversation-context > .panel-body');
   await expect(speech).toBeVisible();
   await expect(page.locator('#toast')).toBeHidden({ timeout: 10_000 });
   // The room a notice has left in the window, its words whole, outlasts a slightly lower page.
-  await page.setViewportSize({ width: 1024, height: 620 });
+  await page.setViewportSize({ width: 1024, height: 594 });
   // The box scrolls, but only into its padding: nothing in it reaches below the fold.
   await expect
     .poll(() =>
