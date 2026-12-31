@@ -414,11 +414,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Neighbors with no name share a few common greetings, said in turn wherever they are. So someone at the bakehouse table could tell the traveler “There is fresh bread at the bakehouse”, or warn of goats indoors; and a wayfarer by the fire at the cove, which is reached by water and lies in evening light, asked whether the road was dry and was “glad of the shade”. The travelers at Leah’s open patch, which has none, were glad of it too.
 
-**After:** Each greeting is left out where it would be wrong, and the last wayfarer is glad of the company.
+Examine had slips of the same kind: goats, which keep to the road, the farm and the far shores, “would eat the nets too”; gulls watched nets where none hang; and at the cove a traveler “on the road” sat by a “field shelter” on the beach.
+
+**After:** Each greeting is left out where it would be wrong, and the last wayfarer is glad of the company. The Examine lines hold wherever they are read: the goat would eat your satchel, and the gull watches the water.
 
 **Seen:** Not looked at in the drawn game: only which of the lines are said has changed.
 
-**Test:** `chatter.test.ts` reads the greetings of each place, and `talk-to.test.ts` greets someone in the bakehouse nine times over. The second fails on the old code.
+**Test:** `chatter.test.ts` reads the greetings of each place, and the Examine line of every animal against where it lives; `talk-to.test.ts` greets someone in the bakehouse nine times over. The last two fail on the old code.
 
 ## The README names what is on the screen · 2026-12-31
 

@@ -18,12 +18,12 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
     text: 'One of the people of Capernaum, about the day’s business.',
     living: true,
   },
-  goat: { name: 'Goat', text: 'It would eat the nets too, if anyone let it.', living: true },
+  goat: { name: 'Goat', text: 'It would eat your satchel, if you let it.', living: true },
   sheep: { name: 'Sheep', text: 'A fat-tailed sheep, wearing next winter’s cloak.', living: true },
   donkey: { name: 'Donkey', text: 'Patient, sturdy and in no hurry at all.', living: true },
   hen: { name: 'Hen', text: 'She is quite sure something here is worth eating.', living: true },
   duck: { name: 'Duck', text: 'It paddles about as though the lake were its own.', living: true },
-  gull: { name: 'Gull', text: 'It hangs on the wind with one eye on the nets.', living: true },
+  gull: { name: 'Gull', text: 'It hangs on the wind with one eye on the water.', living: true },
   cat: {
     name: 'Cat',
     text: 'It keeps the mice out of the grain, when it feels like it.',
@@ -97,7 +97,7 @@ export const sceneryExaminations: Readonly<Partial<Record<AssetId, SceneryExamin
   },
   town_gate: { name: 'Town gate', text: 'The gate of Nain, open for the day.' },
   gate: { name: 'Gate', text: 'A simple wooden gate. It swings, with some encouragement.' },
-  farm_shelter: { name: 'Shelter', text: 'A field shelter of poles and branches.' },
+  farm_shelter: { name: 'Shelter', text: 'A shelter of poles and branches, open to the breeze.' },
   straw_heap: {
     name: 'Straw',
     text: 'Threshed straw, and a fork for tossing it up to the wind.',
@@ -230,7 +230,7 @@ export const THRESHING_FLOOR_EXAMINE: SceneryExamine = {
 export const TRAVELER_EXAMINE: SceneryExamine = {
   // Not "Traveler": that is the player's own name, in the chatbox and in every conversation.
   name: 'Wayfarer',
-  text: 'Another traveler on the road, dusty to the knees.',
+  text: 'Another traveler far from home, dusty to the knees.',
   living: true,
 };
 export const isTravelerPlacement = (placement: string | undefined): boolean =>

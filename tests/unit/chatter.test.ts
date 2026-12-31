@@ -7,6 +7,8 @@ import {
   commonGreetings,
   ownGreeting,
 } from '../../src/content/chatter';
+import { sceneryExaminations, TRAVELER_EXAMINE } from '../../src/content/scenery-examine';
+import { wildlife } from '../../src/content/wildlife';
 import { tamarRecollection } from '../../src/content/road/journal';
 import { joelRecollection } from '../../src/content/lake/journal';
 import { district } from '../helpers/campaign';
@@ -183,6 +185,19 @@ it('gives each neighbor remarks of their own, not a near copy of another’s', (
 it('gives the travelers at Leah’s resting place nothing to say of shade, whichever patch was chosen', () => {
   for (const n of [0, 1, 2])
     expect(ownGreeting('galilee-resting-traveler-' + n)).not.toMatch(/shade/i);
+});
+
+it('says nothing of an animal or a wayfarer that is untrue where they are', () => {
+  // The goats keep to the road, the farm and the far shores, where no nets hang; the gulls
+  // go wherever there is water; and one wayfarer sits by the fire at the cove, reached by boat.
+  const nets = Object.entries(wildlife).filter(([region]) => region !== 'capernaum');
+  const away = new Set(nets.flatMap(([, animals]) => animals.map((animal) => animal.asset)));
+  expect(away).toContain('goat');
+  expect(away).toContain('gull');
+  for (const asset of away) expect(sceneryExaminations[asset]!.text, asset).not.toMatch(/nets/);
+  expect(TRAVELER_EXAMINE.text).not.toMatch(/road/);
+  // The same model shelters the cove's beach and the farm's olives.
+  expect(sceneryExaminations.farm_shelter!.text).not.toMatch(/field|farm|beach/);
 });
 
 it('gives nobody a common greeting that is wrong where they stand', () => {
