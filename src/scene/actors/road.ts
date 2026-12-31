@@ -4,6 +4,7 @@ import { companyMeeting } from '../../content/road/routes';
 import { groundHeight } from '../../content/campaign/layouts';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
+import { TURNS_TO_GO } from '../../game/rounds';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
 import { TakesPlace } from './takes-place';
@@ -18,6 +19,8 @@ export class RoadActivity {
   private path: Point[] = [];
   private requested = -1;
   private waitingForPlayer = false;
+  /** Seconds he has yet to stand, turning to his way, before he takes it. */
+  private setsOff = 0;
   private still = false;
   constructor(
     library: AssetLibrary,
@@ -111,17 +114,27 @@ export class RoadActivity {
     ) {
       if (!this.path.length) this.path = findPath(this.grid(), position, target);
       const step = stepPath(position, this.path, dt, 1.65);
-      this.path = step.path;
+      // Turned to the traveler while he stood, he turns back to the way before he takes it.
+      if (this.setsOff > 0 && step.facing) {
+        this.setsOff -= dt;
+        if (!this.still) this.actor.turnTo(step.facing, dt, 9);
+        this.actor.setStrideSpeed(0);
+        this.actor.sample('Idle', dt, this.still);
+        return;
+      }
       moving = step.moving;
+      this.path = step.path;
       this.actor.root.position.set(
         step.position.x,
         groundHeight(this.region, step.position),
         step.position.z,
       );
       if (step.facing) this.actor.steer(step.facing, this.still ? 10 : dt, 9);
-    } else if (target?.region === this.region && !this.still)
+    } else {
+      if (dt > 0) this.setsOff = TURNS_TO_GO;
       // Waiting, he looks round for whoever he is walking with.
-      this.actor.turnTo(player, dt, 5);
+      if (target?.region === this.region && !this.still) this.actor.turnTo(player, dt, 5);
+    }
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,
     );

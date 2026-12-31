@@ -3,7 +3,7 @@ import { AMOS_SEAT, WALK_ROUTES } from '../../content/campaign/places';
 import { SHELF_BOARDS, TABLE_TOP } from '../../content/surfaces';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
-import { stopped, takesUp, thereAndBack } from '../../game/rounds';
+import { stopped, takesUp, thereAndBack, TURNS_TO_GO } from '../../game/rounds';
 import type { ActorClip } from '../../content/assets';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
@@ -37,6 +37,8 @@ export class NeighborhoodActivity {
   private still = false;
   private requested = false;
   private waitingForPlayer = false;
+  /** Seconds Amos has yet to stand, turning to his way, before he takes it. */
+  private setsOff = 0;
   private bench?: TakesPlace;
   constructor(
     library: AssetLibrary,
@@ -231,6 +233,7 @@ export class NeighborhoodActivity {
       return;
     }
     if (walk.stage !== 'walking' || !walk.route) {
+      if (dt > 0) this.setsOff = TURNS_TO_GO;
       amos.setStrideSpeed(0);
       amos.sample('Idle', dt, this.still);
       return;
@@ -249,6 +252,14 @@ export class NeighborhoodActivity {
     if (together && distance(position, target) > 0.25) {
       if (!this.path.length) this.path = findPath(this.grid(), position, target);
       const step = stepPath(position, this.path, dt * 0.52);
+      // Turned to the traveler while he stood, he turns back to the way before he takes it.
+      if (this.setsOff > 0 && step.facing) {
+        this.setsOff -= dt;
+        if (!this.still) amos.turnTo(step.facing, dt, 9);
+        amos.setStrideSpeed(0);
+        amos.sample('Idle', dt, this.still);
+        return;
+      }
       this.path = step.path;
       amos.root.position.set(step.position.x, 0, step.position.z);
       if (step.facing) amos.steer(step.facing, this.still ? 10 : dt, 9);
@@ -256,6 +267,7 @@ export class NeighborhoodActivity {
       amos.sample(step.moving ? 'Walk' : 'Idle', dt, this.still);
     } else {
       // Waiting, he looks round for whoever he is walking with.
+      if (dt > 0) this.setsOff = TURNS_TO_GO;
       if (!this.still) amos.turnTo(player, dt, 5);
       amos.setStrideSpeed(0);
       amos.sample('Idle', dt, this.still);

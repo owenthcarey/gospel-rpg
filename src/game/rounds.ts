@@ -95,3 +95,9 @@ export function takesUp(who: Stopped, dt: number, faces: boolean): boolean {
   if (!turning) who.resumes = Math.max(0, who.resumes - dt);
   return turning;
 }
+
+/**
+ * Seconds a companion who has stood takes to turn to his way before he goes on, enough for turning
+ * right about. It is the same whichever way he stood, so an escort goes as far with motion paused.
+ */
+export const TURNS_TO_GO = 0.5;

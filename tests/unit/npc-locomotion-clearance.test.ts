@@ -682,10 +682,11 @@ it.each(
       const s = records.get('galilean-road')!;
       expect(s.restart).toBeDefined();
       expect(s.idleBoundary).toBeDefined();
-      expect(s.restart!.rawWorldStep).toBeCloseTo(0.184181, 5);
-      expect(s.restart!.displayedWorldStep).toBeCloseTo(0.185891, 5);
-      expect(s.restart!.rawHeadY).toBeCloseTo(-0.000767, 5);
-      expect(s.restart!.displayedHeadY).toBeCloseTo(0.017939, 5);
+      // Turned to his way before he takes it, his first frame moves him a third as far as it did.
+      expect(s.restart!.rawWorldStep).toBeCloseTo(0.060816, 5);
+      expect(s.restart!.displayedWorldStep).toBeCloseTo(0.062747, 5);
+      expect(s.restart!.rawHeadY).toBeCloseTo(-0.00081, 5);
+      expect(s.restart!.displayedHeadY).toBeCloseTo(0.01477, 5);
       expect(s.idleBoundary!.rawWorldStep).toBeCloseTo(0.085303, 5);
       expect(s.idleBoundary!.displayedWorldStep).toBeCloseTo(0.086682, 5);
       expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000826, 5);
@@ -779,6 +780,11 @@ function neriWait(f: NeriLeash, gap = 5) {
 function neriMove(f: NeriLeash, gap: number) {
   const before = f.position();
   f.tick(f.atGap(gap));
+  // Standing the wrong way about for it, he turns to his way first, and only then takes it.
+  for (let i = 0; i < 40 && f.p.actor.playback.clip === 'Idle'; i++) {
+    expect(f.position()).toEqual(before);
+    f.tick(f.atGap(gap));
+  }
   expect(distance(before, f.position())).toBeGreaterThan(0);
   expect(f.p.actor.playback.clip).toBe('Walk');
 }
@@ -1425,11 +1431,14 @@ it('has Amos look round for a traveler he waits for, then walk on facing his way
   for (let i = 0; i < 45; i++) tick(behind);
   expect(at()).toEqual(stood);
   expect(facing(behind)).toBeGreaterThan(0.99);
-  // Caught up with, he turns to the way again as he goes.
+  // Caught up with, he turns to the way again before he goes, and never walks against it.
   let from = { ...at() };
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     from = { ...at() };
     tick(at());
+    const step = { x: at().x - from.x, z: at().z - from.z };
+    if (Math.hypot(step.x, step.z) > 0.001)
+      expect(facing({ x: at().x + step.x, z: at().z + step.z })).toBeGreaterThan(0.75);
   }
   const on = { x: at().x + (at().x - from.x) * 40, z: at().z + (at().z - from.z) * 40 };
   expect(actor.playback.clip).toBe('Walk');

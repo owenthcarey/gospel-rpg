@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Amos and Neri turn to their way before they take it · 2026-12-31
+
+**Before:** Waiting for a traveler who had fallen behind, Amos and Neri look round for them. Once the traveler caught up, each set off that instant with his back to where he was going, and came round as he went.
+
+**After:** He takes half a second to turn to his way, and then goes. It is the same half second with motion paused, so an escort still goes exactly as far either way.
+
+**Test:** `companion-leash.test.ts` and `npc-locomotion-clearance.test.ts` stand the traveler behind each of them and allow no step against the way he faces; the first also compares the walk with motion paused, step for step.
+
 ## Whoever was greeted turns before walking on · 2026-12-31
 
 **Before:** A greeting over, a street neighbor or the well’s tender went on at their whole pace in the first frame, whichever way they had turned to the traveler: sideways, or backward from someone behind them, until they had come round.
