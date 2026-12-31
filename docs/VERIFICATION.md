@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Companions who look round · 2026-12-31
+
+**Before:** When the traveler fell behind, Amos in the lanes and Neri on the road stopped where they were and stared ahead, their backs turned, for as long as it took.
+
+**After:** Waiting, each turns about on his feet and looks round for whoever he is walking with, and to the way again as he goes on. With reduced motion he stands as he did.
+
+**Seen:** In the running classes on the game’s own models: left seven meters behind, the traveler was squarely behind Amos’s back, and is now squarely before him within a second and a half. Where either companion walks and stops has not changed.
+
+**Test:** tests/unit/npc-locomotion-clearance.test.ts, one for each; both fail on the old code. Four recorded measurements of Neri setting off moved by about a tenth of a millimeter.
+
 ## There and back on foot · 2026-12-31
 
 **Before:** The street neighbors in the lanes, and the water tender on his way from the well, set off and stopped at full pace, and at the far end turned back in a single frame: the way they went flipped at once while the body took a third of a second to follow, so each slid home backwards first.

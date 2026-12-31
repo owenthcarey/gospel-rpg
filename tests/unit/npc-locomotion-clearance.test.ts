@@ -670,14 +670,14 @@ it.each(
       const s = records.get('galilean-road')!;
       expect(s.restart).toBeDefined();
       expect(s.idleBoundary).toBeDefined();
-      expect(s.restart!.rawWorldStep).toBeCloseTo(0.184302, 5);
-      expect(s.restart!.displayedWorldStep).toBeCloseTo(0.186012, 5);
+      expect(s.restart!.rawWorldStep).toBeCloseTo(0.184181, 5);
+      expect(s.restart!.displayedWorldStep).toBeCloseTo(0.185891, 5);
       expect(s.restart!.rawHeadY).toBeCloseTo(-0.000767, 5);
-      expect(s.restart!.displayedHeadY).toBeCloseTo(0.017945, 5);
+      expect(s.restart!.displayedHeadY).toBeCloseTo(0.017939, 5);
       expect(s.idleBoundary!.rawWorldStep).toBeCloseTo(0.085303, 5);
       expect(s.idleBoundary!.displayedWorldStep).toBeCloseTo(0.086682, 5);
       expect(s.idleBoundary!.rawHeadY).toBeCloseTo(0.000826, 5);
-      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.005188, 5);
+      expect(s.idleBoundary!.displayedHeadY).toBeCloseTo(0.005175, 5);
       expect(s.rawWorldStep).toBeLessThan(0.477);
       expect(s.displayedWorldStep).toBeLessThan(0.477);
     }
@@ -809,10 +809,23 @@ it.each([false, true])(
             expect(npcSkin(f.p.actor).coordinates).toEqual(reduced.coordinates);
           } else expect(f.p.actor.snapshotPose().elapsed).toBeGreaterThan(pose.elapsed);
         }
+      // Waiting, he looks round for the traveler, and to the road again as he goes on.
+      const player = f.atGap(4.5);
+      const facing = (at: { x: number; z: number }) =>
+        Math.cos(
+          f.p.actor.root.rotation.y -
+            Math.PI -
+            Math.atan2(at.x - f.position().x, at.z - f.position().z),
+        );
+      if (!reducedMotion) {
+        for (let i = 0; i < 40; i++) f.tick(player);
+        expect(facing(player)).toBeGreaterThan(0.99);
+        expect(f.p.actor.root.position.asArray()).toEqual(root);
+      }
       [4.49, 4.99].forEach((gap, i) => {
         neriMove(f, gap);
         expect(f.p.actor.root.position.asArray()).toEqual(expected[i]!.root);
-        expect(f.p.actor.root.rotation.asArray()).toEqual(expected[i]!.rotation);
+        if (reducedMotion) expect(f.p.actor.root.rotation.asArray()).toEqual(expected[i]!.rotation);
         if (reducedMotion) expect(f.p.actor.playback.frame).toBe(0);
         else expect(f.p.actor.playback.frame).toBeGreaterThan(0);
       });
@@ -1285,7 +1298,7 @@ it.each([false, true])(
         ).stations.find((v) => v.definition.id === 'water-tender')!.actor,
     );
     // Advance both authored station clocks into the real moving tender phase before grouping.
-    for (const e of everyday) e.tick(10, state.position);
+    for (const e of everyday) e.tick(11.5, state.position);
     let roadState = roadAction(gateway(roadStart(), 'to-farm'), 'company-accept');
     roadState = transition(roadState, { type: 'road-route', id: 'terrace' });
     roadState = roadAction(roadState, 'company-start');
@@ -1362,6 +1375,56 @@ it.each([false, true])(
     roadGround.mesh.dispose();
   },
 );
+
+/** He stopped with his back to whoever had fallen behind, and stared ahead for as long as it took. */
+it('has Amos look round for a traveler he waits for, then walk on facing his way', () => {
+  const state = action(action(action(district(), 'walk-accept'), 'walk-outer'), 'walk-start');
+  const actor = new Actor(library.instantiate('amos', 'waiting-' + serial++), true);
+  const walk = new NeighborhoodActivity(
+    library,
+    new Map([['amos', actor]]),
+    () => grid(state),
+    () => {},
+    state.region,
+  );
+  walk.update(state);
+  walk.settings(DEFAULT_SETTINGS);
+  const at = () => walk.position()!;
+  const tick = (player: { x: number; z: number }) => {
+    scene.incrementRenderId();
+    walk.tick(1 / 30, player);
+  };
+  const facing = (to: { x: number; z: number }) =>
+    Math.cos(actor.root.rotation.y - Math.PI - Math.atan2(to.x - at().x, to.z - at().z));
+  // Side by side, he goes along.
+  for (let i = 0; i < 30; i++) tick(at());
+  expect(actor.playback.clip).toBe('Walk');
+  const ahead = { x: at().x, z: at().z };
+  for (let i = 0; i < 10; i++) tick(at());
+  const way = { x: at().x + (at().x - ahead.x) * 20, z: at().z + (at().z - ahead.z) * 20 };
+  expect(facing(way)).toBeGreaterThan(0.9);
+  // Left well behind.
+  const far = Math.hypot(way.x - at().x, way.z - at().z);
+  const behind = {
+    x: at().x - ((way.x - at().x) / far) * 7,
+    z: at().z - ((way.z - at().z) / far) * 7,
+  };
+  const stood = { ...at() };
+  for (let i = 0; i < 45; i++) tick(behind);
+  expect(at()).toEqual(stood);
+  expect(facing(behind)).toBeGreaterThan(0.99);
+  // Caught up with, he turns to the way again as he goes.
+  let from = { ...at() };
+  for (let i = 0; i < 20; i++) {
+    from = { ...at() };
+    tick(at());
+  }
+  const on = { x: at().x + (at().x - from.x) * 40, z: at().z + (at().z - from.z) * 40 };
+  expect(actor.playback.clip).toBe('Walk');
+  expect(facing(on)).toBeGreaterThan(0.9);
+  actor.dispose();
+  walk.dispose();
+});
 
 it('keeps the exact reduced Walk grounded through paused settings and its first normal World frame', () => {
   let now = 100;

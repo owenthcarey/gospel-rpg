@@ -228,6 +228,8 @@ export class NeighborhoodActivity {
       amos.setStrideSpeed(dt > 0 ? distance(position, step.position) / dt : 0);
       amos.sample(step.moving ? 'Walk' : 'Idle', dt, this.still);
     } else {
+      // Waiting, he looks round for whoever he is walking with.
+      if (!this.still) amos.turnTo(player, dt, 5);
       amos.setStrideSpeed(0);
       amos.sample('Idle', dt, this.still);
     }

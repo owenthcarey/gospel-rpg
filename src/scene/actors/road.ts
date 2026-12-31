@@ -110,7 +110,9 @@ export class RoadActivity {
         step.position.z,
       );
       if (step.facing) this.actor.steer(step.facing, this.still ? 10 : dt, 9);
-    }
+    } else if (target?.region === this.region && !this.still)
+      // Waiting, he looks round for whoever he is walking with.
+      this.actor.turnTo(player, dt, 5);
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,
     );
