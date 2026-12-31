@@ -806,6 +806,40 @@ test('the courtyard table is read whole on a small laptop', async ({ page, isMob
   }
 });
 
+// At the landing's cargo and its wet stone the plan was in view, and the page ran 26 to 52px on for
+// two folded headings.
+test('work at the landing is seen whole on a small laptop', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone reads it on its own fold');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v11-landing-observed.json', 'utf8')))
+      .state,
+  );
+  await dismiss(page);
+  for (const place of ['harbor-water', 'harbor-nets']) {
+    await visit(page, place);
+    const work = page.locator('#overlay .work-panel');
+    await expect(work.locator('.harbor-plan')).toBeVisible();
+    for (const [width, height] of [
+      [1280, 631],
+      [1366, 641],
+      [1280, 701],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(
+          () =>
+            work.locator('.work-body').evaluate((node) => node.scrollHeight - node.clientHeight),
+          { message: `${place} ${width}×${height}` },
+        )
+        .toBe(0);
+      await expect(work.locator('.work-targets')).toBeInViewport({ ratio: 1 });
+    }
+    await page.setViewportSize({ width: 1280, height: 631 });
+  }
+});
+
 /** Tamar's account scrolled for 9 pixels there, and the markers on her road for 6 and 34. */
 test('a talk and a marker on the road are read whole on a small laptop', async ({
   page,

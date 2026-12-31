@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Work at the landing is seen whole on a small laptop · 2026-12-31
+
+**Before:** At 1280×631 the pages of work beside the landing ran past the panel: the wet stone’s by 26px and the cargo’s by 52px, for two folded headings at their foot, and the crossing plank’s by 158px, with the end of the plan among what was hidden.
+
+**After:** Under a mouse, in windows up to 700px tall, the rows of a piece of work stand closer. The wet stone’s and the cargo’s pages are seen whole, and the other two show the whole plan. Large text and touch keep their room.
+
+**Seen:** On the dev server, all five pages at 1280×631. The spring’s and the farm’s pages of work already fitted there.
+
+**Test:** `panel-room.spec.ts` measures two of the pages in three windows.
+
 ## The courtyard table is read whole on a small laptop · 2026-12-31
 
 **Before:** With the jug in hand the table’s page ran 22px past a 1280×631 window, and its last button, “Work in the world”, was cut in two.
