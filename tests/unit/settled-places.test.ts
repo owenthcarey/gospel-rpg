@@ -51,10 +51,19 @@ describe('Finished work reads as done on the map and in the menus', () => {
     expect(roles(s)['rest-supplies']).toBe('Empty · Its supplies are out');
   });
 
-  it('lets the spring’s channels say the water runs through them', () => {
+  it('lets the spring’s channels say which of them the water runs through', async () => {
+    const { connectSpring } = await import('../helpers/galilee');
     const s = fixture('v8-living-galilee-complete.json');
     s.region = 'galilean-road';
-    expect(roles(s)['channel-entry']).toBe('The water runs through it now');
+    for (const [outlet, other] of [
+      ['north', 'south'],
+      ['south', 'north'],
+    ] as const) {
+      s.galilee.spring.turns = connectSpring(undefined, outlet).galilee.spring.turns;
+      for (const wet of ['entry', 'turn', outlet])
+        expect(roles(s)['channel-' + wet], wet).toBe('The water runs through it now');
+      expect(roles(s)['channel-' + other], other).toBe('Dry · The water runs the other way');
+    }
   });
 
   it('keeps asking for the work while it is still to do', () => {
@@ -576,6 +585,22 @@ describe('Hannah’s shelves once their things are taken', () => {
     s.campaign.walk.route = null;
     s.campaign.walk.stage = 'not-started';
     expect(place('tool-shelf')?.role).toBe('Borrow · Clear the passage');
+  });
+});
+
+describe('The landing bench before it is mended', () => {
+  it('says its support is loose, then asks to be tried, then is a place to rest', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v6-living-capernaum.json');
+    s.region = 'capernaum';
+    const role = (stage: typeof s.life.bench.stage) => {
+      s.life.bench.stage = stage;
+      return localNeighborhoodPlaces(s).find((p) => p.id === 'landing-bench')?.role;
+    };
+    for (const stage of ['not-started', 'planning', 'working'] as const)
+      expect(role(stage), stage).toBe('Inspect · One support is loose');
+    expect(role('fitted')).toBe('Its support is mended · Sit and check it');
+    expect(role('complete')).toBe('A place to rest');
   });
 });
 

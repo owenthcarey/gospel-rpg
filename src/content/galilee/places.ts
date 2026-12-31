@@ -1,7 +1,7 @@
 import type { Interactable } from '../region';
 import type { GameState } from '../../game/types';
 import { CHANNEL_IDS, REST_SITES } from '../../game/galilee/types';
-import { channelName, channelPosition, sectionName } from '../../game/galilee/channel';
+import { channelName, channelPosition, sectionName, traceWater } from '../../game/galilee/channel';
 import { REST_LAYOUTS, suppliesOnRack } from '../../game/galilee/arrangement';
 import { listed, sentenceStart } from '../../game/sentence';
 
@@ -106,7 +106,11 @@ function settledRole(id: string, s: GameState): string | undefined {
     return waiting ? sentenceStart(waiting) : 'Empty · Its supplies are out';
   }
   if (spring.stage === 'complete') {
-    if (id.startsWith('channel-')) return 'The water runs through it now';
+    // The water takes one way out and leaves the other branch dry, as its examine says.
+    if (id.startsWith('channel-'))
+      return traceWater(spring.turns).path.some((section) => id === 'channel-' + section)
+        ? 'The water runs through it now'
+        : 'Dry · The water runs the other way';
     if (id === 'spring-source') return 'A spring for travelers · Flowing';
     if (id === 'spring-basins') return 'Filled from the spring';
     if (id === 'spring-tools') return 'The wooden scoop, put back on its rack';

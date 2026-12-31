@@ -302,6 +302,12 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
     return { ...p, role: 'Noted in your journal · A deep blue thread' };
   if (p.id === 'cloth-clue' && clues.includes('cloth'))
     return { ...p, role: 'Noted in your journal · Two stitches together' };
+  // It is a place to rest once it stands steady; until then the map says what is the matter.
+  if (p.id === 'landing-bench' && bench.stage !== 'complete')
+    return {
+      ...p,
+      role: mended ? 'Its support is mended · Sit and check it' : 'Inspect · One support is loose',
+    };
   if (p.id === 'cord-basket' || p.id === 'brace-shelf') {
     // Once its material is in hand or fitted, the place is named for what holds it, as its
     // examine says: the basket or the shelf is empty.

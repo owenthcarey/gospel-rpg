@@ -410,6 +410,26 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The loose bench is not called a place to rest · 2026-12-31
+
+**Before:** The map and the menus called the landing bench “A place to rest” from the first, while Examine said it rocks on a loose support and nobody could sit on it.
+
+**After:** Until it is mended it reads “Inspect · One support is loose”; once mended, “Its support is mended · Sit and check it”; and a place to rest from then on.
+
+**Seen:** Not looked at in the drawn game: one line of the place list.
+
+**Test:** `settled-places.test.ts` goes through every stage of the repair. It fails on the old words.
+
+## The dry channel says it is dry · 2026-12-31
+
+**Before:** With the spring running, the map and the menus said “The water runs through it now” of all four channels. The water takes one way out, to the north or the south, and Examine rightly said the other channel was dry.
+
+**After:** The channel the water passes by says “Dry · The water runs the other way”.
+
+**Seen:** Not looked at in the drawn game: one line of the place list.
+
+**Test:** `settled-places.test.ts` sends the water each way in turn. It fails on the old words.
+
 ## Ruth’s clues are noted once seen · 2026-12-31
 
 **Before:** The road’s markers and the lake’s landmarks each say “Noted in your journal” once studied. Ruth’s blue thread and mending cloth went on saying “Inspect” until her pouch was home.
