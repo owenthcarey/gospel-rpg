@@ -56,7 +56,8 @@ describe('butterflies', () => {
     for (let i = 0; i < BUTTERFLIES; i++) {
       let sat = 0;
       let flew = 0;
-      let before = butterflyPose(i, 0);
+      let before = butterflyPose(i, 0),
+        pace = 0;
       for (let frame = 1; frame <= 60 * 60; frame++) {
         const pose = butterflyPose(i, frame / 60);
         check(Math.hypot(pose.dx, pose.dz) < 2, i, frame, 'strays from its flower');
@@ -71,11 +72,17 @@ describe('butterflies', () => {
           frame,
           'jumps',
         );
+        // It flew sideways down to its flower, having stopped dead in the air above it.
+        const [x, z] = [pose.dx - before.dx, pose.dz - before.dz],
+          goes = Math.hypot(x, z) * 60;
+        if (frame > 1) check(Math.abs(goes - pace) < 0.16, i, frame, 'leaps in pace');
+        pace = goes;
+        if (goes > 0.2)
+          check(Math.cos(Math.atan2(x, z) - pose.heading) > 0.9, i, frame, 'flies askew');
+        check(Math.cos(pose.heading - before.heading) > 0.95, i, frame, 'snaps round');
         if (pose.settled === 1) {
           sat++;
           check(near(pose.dx, 0) && near(pose.dz, 0) && near(pose.height, 0.2), i, frame, 'sits');
-          // It keeps the heading it came down on, and only basks.
-          check(near(pose.heading, before.heading), i, frame, 'turns while sitting');
           check(pose.lift > 0.3 && pose.lift < 1.4, i, frame, 'basks');
         }
         if (pose.settled === 0) flew++;

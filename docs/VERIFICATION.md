@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Butterflies fly the way they face · 2026-12-31
+
+**Before:** A butterfly coming down to its flower stopped dead in the air, then slid sideways onto it, and left the same way. In flight it now and then came almost to a stop and was whipped round, by as much as 164° in one frame.
+
+**After:** It rounds its flower with a flutter to either side, slows as it comes down, faces the flower as it does, shuffles round while it basks and leaves the way it faces. It never turns more than 11° in a frame.
+
+**Test:** `butterflies.test.ts` follows each for a minute: no leap in pace, no snap round, and no flying askew.
+
 ## Animals edge off a wall instead of being thrown from it · 2026-12-31
 
 **Before:** An animal that turns beside a wall is moved back so that its nose stays out of it. It was moved as fast as the quickest trot, and at a corner the push changed its mind about which side to use: a sheep by Nain’s gate shot a meter sideways in a third of a second. Over four minutes in four places there were a hundred and eleven such jolts.
