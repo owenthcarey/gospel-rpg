@@ -1,7 +1,11 @@
 import type { ExplorationRegion } from '../game/campaign/types';
 import type { GameState } from '../game/types';
 import { regions } from './regions';
-/** Where each place lies on the journey map, in the pixels it is drawn at (`journeyMap`). */
+/**
+ * Where each place lies on the journey map, in the pixels it is drawn at (`journeyMap`), and a
+ * line on what is there. What Tamar and Joel ask the traveler to find, a shelter by a split olive
+ * and an inward landing, is not told: it is left to be found.
+ */
 export const journeyPlaces: Record<
   ExplorationRegion,
   { destination: string; description: string; x: number; y: number }
@@ -20,7 +24,7 @@ export const journeyPlaces: Record<
   },
   'sheltered-cove': {
     destination: 'storm-viewpoint',
-    description: 'An inward-facing landing, Dalia and Mark 4:35–41.',
+    description: 'Dalia’s fire, a quiet lookout and Mark 4:35–41.',
     x: 300,
     y: 304,
   },
@@ -57,7 +61,7 @@ export const journeyPlaces: Record<
   },
   'roadside-farm': {
     destination: 'farm-landmark',
-    description: 'A dry shelter, a split olive and company for the road.',
+    description: 'Leah’s olives, her wheat and company for the road.',
     x: 227,
     y: 40,
   },

@@ -410,15 +410,15 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
-## The two landings and the farm keep their secret · 2026-12-31
+## The cove and the farm keep their secret · 2026-12-31
 
-**Before:** Joel and Tamar each ask the traveler to work out a place from two landmarks, and nothing on the frame, the maps or the places themselves may point to it first. But anyone who walked in early was told outright: at the cove, “This is the sheltered landing Joel remembered”, and at the farm, “These are the details Tamar remembers”, while the question was still being asked.
+**Before:** Joel and Tamar each ask the traveler to work out a place from two landmarks, and nothing on the frame, the maps or the places themselves may point to it first. But anyone who walked in early was told outright: at the cove, “This is the sheltered landing Joel remembered”, and at the farm, “These are the details Tamar remembers”, while the question was still being asked. The road’s own map went further: from the first day it wrote “Tamar’s resting place” beside the way to the farm. The journey chart described the farm by “a dry shelter, a split olive” and the cove by “an inward-facing landing”, which are the clues themselves. The way to the farm also went on promising “Company for the road” to a traveler who had walked with Neri but not yet helped Tamar.
 
-**After:** Until the way is worked out, the cove and the farm say only what is there to be seen. After that they name whose place it is, as before.
+**After:** Until the way is worked out, the cove and the farm say only what is there to be seen. After that they name whose place it is, as before. The way to the farm speaks of Leah’s olives until then, and of company only while Neri still waits. The chart tells of Leah’s olives and wheat, and of Dalia’s fire and the lookout.
 
-**Seen:** Not looked at in the drawn game: a sentence is left out of two windows, and nothing else about them changes.
+**Seen:** The road’s map and the journey chart at 1280×800 and 390×844. The windows at the cove and the farm were not looked at in the drawn game: a sentence is left out of each, and nothing else changes.
 
-**Test:** `joel-progress.test.ts` and `words-keep-up.test.ts` hold both places at every stage, and fail on the old words. `road-dialogue-views.test.ts` had asked for the farm’s giveaway, and now asks that it stay away.
+**Test:** `joel-progress.test.ts` and `words-keep-up.test.ts` hold both places at every stage, `settled-places.test.ts` the way to the farm and `journey-places.test.ts` the chart. All four fail on the old words. `road-dialogue-views.test.ts` had asked for the farm’s giveaway, and now asks that it stay away.
 
 ## Smoke over Miriam’s roof, and a new shared picture · 2026-12-31
 

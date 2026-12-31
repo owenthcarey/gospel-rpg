@@ -13,4 +13,9 @@ describe('the journey map’s places', () => {
     expect(knownRegions(newGame())).toEqual(['capernaum']);
     expect(journeyPlaces.capernaum.description).not.toMatch(/memor|place beside|again|return/i);
   });
+
+  it('leaves what Tamar and Joel ask the traveler to find for them to find', () => {
+    expect(journeyPlaces['roadside-farm'].description).not.toMatch(/split|shelter|dry|Tamar/i);
+    expect(journeyPlaces['sheltered-cove'].description).not.toMatch(/inward|headland|Joel/i);
+  });
 });

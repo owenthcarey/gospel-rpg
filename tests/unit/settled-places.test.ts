@@ -481,6 +481,16 @@ describe('The way to the farm once its stories are done', () => {
     expect(role()).toBe('Tamar’s resting place · Company for the road');
     s.road.company.stage = 'complete';
     expect(role()).toBe('The olives and the resting shelter');
+    // Before Tamar's question is answered, no map writes its answer beside the way there.
+    for (const stage of ['not-started', 'exploring'] as const) {
+      s.road.trail.stage = stage;
+      s.road.company.stage = 'complete';
+      expect(role(), stage).toBe('The olives and Leah’s house');
+      s.road.company.stage = 'not-started';
+      expect(role(), stage).toBe('Leah’s olives · Company for the road');
+    }
+    s.road.trail.stage = 'interpreted';
+    expect(role()).toBe('Tamar’s resting place · Company for the road');
   });
 });
 

@@ -337,13 +337,18 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
         // Once Luke 7:11–17 is witnessed, the road out is the way back to the places along it.
         if (g.id === 'to-road' && state.road.chapter.stage === 'complete')
           return { ...g, role: 'The road, the farm and Nain' };
-        // With Tamar's place found and the walk with Neri done, the farm is simply the farm.
-        if (
-          g.id === 'to-farm' &&
-          state.road.trail.stage === 'complete' &&
-          state.road.company.stage === 'complete'
-        )
-          return { ...g, role: 'The olives and the resting shelter' };
+        if (g.id === 'to-farm') {
+          // Where Tamar rested is hers to ask and the traveler's to work out: the map had it
+          // written beside the farm before anyone had looked.
+          const found = !['not-started', 'exploring'].includes(state.road.trail.stage);
+          // With the walk with Neri done, the farm is simply the farm.
+          if (state.road.company.stage === 'complete')
+            return {
+              ...g,
+              role: found ? 'The olives and the resting shelter' : 'The olives and Leah’s house',
+            };
+          if (found) return { ...g, role: 'Tamar’s resting place · Company for the road' };
+        }
         return g;
       }),
   ];

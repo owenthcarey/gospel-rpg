@@ -29,7 +29,7 @@ export const roadGateways: readonly Gateway[] = [
   {
     id: 'to-farm',
     name: 'The roadside farm',
-    role: 'Tamar’s resting place · Company for the road',
+    role: 'Leah’s olives · Company for the road',
     kind: 'place',
     x: -12,
     z: 0,
