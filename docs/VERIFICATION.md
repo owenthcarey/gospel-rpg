@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A traveler comes down to the cove’s fire · 2026-12-31
+
+**Before:** The traveler who rests by the cove’s shelter was on the bench in the frame that the crossing or Mark’s account was finished in, a few steps from whoever finished it.
+
+**After:** They come down through the olives behind the cove, in past the end of the bench, and sit to the fire. Come back to later, or with motion reduced, they are there already.
+
+**Seen:** The account’s reflection chosen at 1280×800, and the traveler watched from the olives to the bench.
+
+**Test:** `work-brings-people.test.ts` finishes the crossing and the account and follows them down.
+
 ## Whoever the traveler is going to is met on the way · 2026-12-31
 
 **Before:** Sent to someone who was walking, the traveler went to where they had been when they were clicked. Meeting them halfway, the traveler ran past them, and came back.

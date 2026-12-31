@@ -1053,6 +1053,7 @@ export class World {
       this.connection,
       this.galilee,
       this.everyday,
+      this.coveCompany,
       this.wildlife,
       harbor && { update: (state: GameState) => harbor.update(state.harbor) },
     ];
@@ -1523,7 +1524,8 @@ export class World {
       this.life?.coming(placement) ??
       this.galilee?.coming(placement) ??
       this.connection?.coming(placement) ??
-      this.everyday?.coming(placement);
+      this.everyday?.coming(placement) ??
+      this.coveCompany?.coming(placement);
     if (coming) coming.answers(this.position, seconds);
     else {
       this.neighborhood?.attend(placement, seconds);
@@ -2364,7 +2366,7 @@ export class World {
       this.life?.tick(dt);
       this.connection?.tick(dt);
       this.galilee?.tick(dt);
-      this.coveCompany?.tick(dt, this.reducedMotion);
+      this.coveCompany?.tick(dt);
       // Nearby people glance at the traveler; conversations direct their own gaze.
       const head = new Vector3(this.position.x, this.player.position.y + 1.6, this.position.z);
       if (!this.conversationView?.active)
@@ -3125,9 +3127,6 @@ export class World {
     this.people.get('joel')?.setEnabled(state.road.chapter.stage === 'complete');
     this.mooredBoat?.setEnabled(
       state.road.chapter.stage === 'complete' && state.lake.boat.berth === state.region,
-    );
-    this.coveCompany?.actor.root.setEnabled(
-      state.lake.trail.stage === 'complete' || state.lake.chapter.stage === 'complete',
     );
     // Newly placed furniture may cover an old standing point; keep an escape route.
     if (this.player && !this.grid.walkable(this.position)) {

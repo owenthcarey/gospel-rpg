@@ -4,6 +4,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Actor } from '../../src/scene/actors/actor';
 import { ConnectionActivity } from '../../src/scene/actors/connection';
+import { CoveCompany } from '../../src/scene/actors/cove';
 import { EverydayActivity } from '../../src/scene/actors/everyday';
 import { GalileeActivity } from '../../src/scene/actors/galilee';
 import { LifeActivity } from '../../src/scene/actors/life';
@@ -16,6 +17,7 @@ import { WalkGrid, distance } from '../../src/game/pathfinding';
 import { DEFAULT_SETTINGS, newGame, type GameState, type Point } from '../../src/game/types';
 import { completedJourney } from '../helpers/connection';
 import { arrangedShelter, chosenShelter, connectSpring, preparedSpring } from '../helpers/galilee';
+import { coveStart, stormAftermath } from '../helpers/lake';
 import { roadStart } from '../helpers/road';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
@@ -61,6 +63,7 @@ const galilee = (library: AssetLibrary, scene: Scene, region: ExplorationRegion)
 const home = (library: AssetLibrary, _: Scene, __: ExplorationRegion, s: GameState): Activity =>
   new ConnectionActivity(library, s);
 
+const cove = (library: AssetLibrary): Activity => new CoveCompany(library);
 const everyday = (library: AssetLibrary, _: Scene, __: ExplorationRegion, s: GameState): Activity =>
   new EverydayActivity(library, new Map(), s);
 
@@ -111,6 +114,24 @@ const finishes = [
     who: ['everyday-house-company'],
     // In at the door of the one room.
     from: 5,
+  },
+  {
+    work: 'the crossing to the cove',
+    region: 'sheltered-cove',
+    before: () => coveStart(),
+    done: (s: GameState) => (s.lake.trail.stage = 'complete'),
+    make: cove,
+    who: ['cove-resting-company'],
+    from: 14,
+  },
+  {
+    work: 'the account of the storm',
+    region: 'sheltered-cove',
+    before: () => stormAftermath(),
+    done: (s: GameState) => (s.lake.chapter.stage = 'complete'),
+    make: cove,
+    who: ['cove-resting-company'],
+    from: 14,
   },
   {
     work: 'the way home',
@@ -185,8 +206,9 @@ it.each(finishes)(
       people().forEach((p, i) => {
         expect(p.isEnabled()).toBe(true);
         expect(distance(p.position, last[i]!), `${f.who[i]} at frame ${frame}`).toBeLessThan(0.06);
-        // Till they come to it, they are on ground anyone could walk.
-        if (distance(p.position, places[0]![i]!) > 2.2)
+        // Till they come to it, they are on ground anyone could walk; or beyond all that is,
+        // on the open land behind the cove.
+        if (distance(p.position, places[0]![i]!) > 2.2 && p.position.z < 12)
           expect(
             grid.walkable({ x: Math.round(p.position.x), z: Math.round(p.position.z) }),
             `${f.who[i]} at ${p.position.x.toFixed(1)}, ${p.position.z.toFixed(1)}`,
