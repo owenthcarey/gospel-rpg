@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The healed man reaches home without turning about · 2026-12-31
+
+**Before:** Coming to the end of the lane he went home by, in Mark 2, the man with his mat stood exactly on his mark and was still asked to face it: he turned right about, to where he had come from.
+
+**After:** Over the last of the way he keeps his heading, and stands so.
+
+**Test:** `roof-house.test.ts` follows him all the way home, however early the page is turned, and finds him facing along the lane.
+
 ## Butterflies fly the way they face · 2026-12-31
 
 **Before:** A butterfly coming down to its flower stopped dead in the air, then slid sideways onto it, and left the same way. In flight it now and then came almost to a stop and was whipped round, by as much as 164° in one frame.

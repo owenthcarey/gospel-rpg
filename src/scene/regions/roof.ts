@@ -21,6 +21,7 @@ import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { GameState, Point, Settings } from '../../game/types';
 import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
+import { distance } from '../../game/pathfinding';
 import { onTheWay, stroll, strollPace } from '../../game/rounds';
 import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
@@ -538,8 +539,9 @@ export class RoofRegion implements RegionView {
         if (raised && !this.reduced && (rising || clock < SETS_OUT)) {
           const about = (from: number) => Math.min(Math.max((clock - from) / TURN, 0), 1);
           actor.root.rotation.y = Math.PI * (about(STOOP) + about(STOOP + STOOPED));
-        } else if (leaving && !way.done)
-          // Rounding a corner of the street over a moment, as he walks.
+        } else if (leaving && !way.done && distance(way.at, way.to) > 0.05)
+          // Rounding a corner of the street over a moment, as he walks. Over the last of the
+          // way he keeps his heading: on the mark itself he turned right about.
           if (dt > 0 && gone > 0 && !this.reduced) actor.steer(way.to, dt, 6);
           else actor.face(gone > 0 ? way.to : { x: way.at.x, z: way.at.z - 1 });
         this.stage.contact.upright(actor.root, raised);

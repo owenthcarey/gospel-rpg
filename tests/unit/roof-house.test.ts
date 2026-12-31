@@ -417,7 +417,7 @@ describe('The house the roof is dug through', () => {
    * the mat in his hands, and those in the doorway turned about in a frame.
    */
   it('has him finish rising and walk out though the account is read on early', async () => {
-    for (const early of [0.3, 0.9, 1.9, 2.8, 4.5]) {
+    for (const early of [0.3, 0.9, 1.9, 2.8, 4.5, 5]) {
       region?.dispose();
       const roof = await open();
       const staged = roof as unknown as { time: number; compose(dt: number): void };
@@ -431,6 +431,8 @@ describe('The house the roof is dug through', () => {
         roof.update(at(id));
         roof.setPaused(false);
         for (let time = 0.025; time <= seconds; time += 0.025) {
+          // A frame is drawn between any two of these, and settles where everyone stands.
+          watched[0]![1].root.getScene().incrementRenderId();
           staged.time = time;
           staged.compose(0.025);
           const drawn = seen();
@@ -448,10 +450,13 @@ describe('The house the roof is dug through', () => {
       };
       play('authority', 0.5);
       play('rise', early);
-      play('amazement', 9);
+      play('amazement', 20);
       const man = watched.find(([name]) => name === 'patient')![1];
       expect(man.root.position.z, `${early}`).toBeLessThan(-7.5);
       expect(man.playback.clip).toBe('MatCarry');
+      // Come home down the lane he stands facing along it. On his mark he turned right about.
+      expect(man.root.position.z, `${early}`).toBeCloseTo(-20, 1);
+      expect(Math.cos(man.root.rotation.y), `${early}`).toBeGreaterThan(0.99);
     }
   }, 60_000);
 
