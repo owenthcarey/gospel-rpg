@@ -5,6 +5,7 @@ import {
   smoothPath,
   stepPath,
   slideStep,
+  stepOut,
   walkEnd,
 } from '../../src/game/navigation';
 import { WalkGrid, distance, findPath } from '../../src/game/pathfinding';
@@ -49,6 +50,21 @@ it('stands beside low stonework rather than in it, unless there is nowhere else'
   expect(distance(beside, target)).toBeLessThan(2.25);
   // With nothing else in reach, the channel is still a place to stand.
   expect(approachPath(grid, from, target, undefined, () => true).length).toBeGreaterThan(0);
+});
+
+it('steps out of someone walked into, to a place a pace off, and only then', () => {
+  const grid = new WalkGrid();
+  const who = { x: 0, z: 0 };
+  for (const from of [who, { x: 0.3, z: -0.2 }, { x: 0, z: 0.7 }]) {
+    const end = stepOut(grid, from, who).at(-1)!;
+    expect(distance(end, who)).toBeGreaterThanOrEqual(1);
+    expect(distance(end, who)).toBeLessThan(1.5);
+  }
+  // Beside them already, nobody moves; nor where there is no place to step to.
+  expect(stepOut(grid, { x: 1, z: 0 }, who)).toEqual([]);
+  expect(stepOut(grid, { x: 9, z: 0 }, who)).toEqual([]);
+  const shut = new WalkGrid([], (p) => p.x === 0 && p.z === 0);
+  expect(stepOut(shut, who, who)).toEqual([]);
 });
 
 describe('RFC-011 smoothed routes', () => {

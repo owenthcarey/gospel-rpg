@@ -57,8 +57,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
     'The well water is cold today.',
     'The figs are early this year.',
   ],
-  // What she remembers is a split olive and two pale stones, so that is what she wonders about.
-  tamar: ['A split olive, and two pale stones…', 'Every road has its landmarks.'],
+  tamar: ['Every road has its landmarks.', 'Roads look different going home.'],
   neri: ['A long road is shorter in company.', 'My sandals have seen better days.'],
   amos: [
     'Slow and steady gets there.',
@@ -182,7 +181,8 @@ const SETTLED: Readonly<
 
 /**
  * Remarks that stand in for the ordinary ones while a neighbor's own trouble is unresolved:
- * Ruth cannot talk of needle and thread with her sewing pouch lost.
+ * Ruth cannot talk of needle and thread with her sewing pouch lost, and Tamar wonders where her
+ * resting place was only until the way to it is worked out.
  */
 const UNSETTLED: Readonly<
   Record<string, { now: (s: GameState) => boolean; lines: readonly string[] }>
@@ -195,6 +195,11 @@ const UNSETTLED: Readonly<
       'Blue edging, and my own double stitch…',
       'The courtyard is cool in the shade.',
     ],
+  },
+  tamar: {
+    now: (s) => ['not-started', 'exploring'].includes(s.road.trail.stage),
+    // What she remembers is a split olive and two pale stones, so that is what she wonders about.
+    lines: ['A split olive, and two pale stones…', 'Every road has its landmarks.'],
   },
 };
 

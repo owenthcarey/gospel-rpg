@@ -131,6 +131,28 @@ describe('turning round on the spot', () => {
     world.simulate(1 / 60);
     expect(root.rotation.y).toBe(-1);
   });
+  // People can be walked through: a talk begun in someone's very spot drew the two as one figure.
+  it('steps out of someone they walked into before anything is said', () => {
+    const { world, interact } = standing();
+    const at = () => world.position as { x: number; z: number };
+    const simon = { id: 'simon', name: 'Simon', kind: 'person', x: 0, z: 0 };
+    world.destinations = [simon];
+    world.navigate('simon');
+    expect(interact).not.toHaveBeenCalled();
+    for (let i = 0; i < 90 && !interact.mock.calls.length; i++) world.simulate(1 / 60);
+    expect(interact).toHaveBeenCalledExactlyOnceWith('simon');
+    expect(Math.hypot(at().x, at().z)).toBeCloseTo(1, 1);
+    // Beside them now, asked again, they stay where they are.
+    const stood = { ...at() };
+    world.navigate('simon');
+    expect(interact).toHaveBeenCalledTimes(2);
+    expect(at()).toEqual(stood);
+    // A place, not a person, is used from where the traveler stands.
+    world.destinations = [{ ...simon, id: 'well', kind: 'place', ...stood }];
+    world.navigate('well');
+    expect(interact).toHaveBeenLastCalledWith('well');
+    expect(at()).toEqual(stood);
+  });
   it('remembers how someone stood though they are spoken to again before they are back', () => {
     const { world, playerModel } = standing();
     const root = new TransformNode('simon', scene);

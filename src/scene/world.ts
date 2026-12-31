@@ -122,6 +122,7 @@ import { isActorAsset, type AssetId } from '../content/assets';
 import { bindExplorationInput, type ExplorationInputBinding, type ScreenClick } from './input';
 import {
   approachPath,
+  stepOut,
   stepPath,
   clearancePosition,
   smoothPath,
@@ -1475,7 +1476,8 @@ export class World {
     if (this.paused || !this.bystander(mesh)) return false;
     this.clearSeatedAction();
     const at = this.standing(mesh);
-    if (distance(this.position, at) < GREETING.reach) {
+    const out = stepOut(this.grid, this.position, at);
+    if (distance(this.position, at) < GREETING.reach && !out.length) {
       this.stop();
       this.finishGreeting(mesh);
       return true;
@@ -1483,7 +1485,7 @@ export class World {
     const path = smoothPath(
       this.grid,
       this.position,
-      approachPath(this.grid, this.position, at, GREETING.reach),
+      out.length ? out : approachPath(this.grid, this.position, at, GREETING.reach),
     );
     if (!path.length) {
       this.callbacks.notice('There is no clear path to them.');
@@ -1592,7 +1594,8 @@ export class World {
     }
     this.clearSeatedAction();
     this.dropPet();
-    if (distance(this.position, target) < 2.35) {
+    const out = target.kind === 'person' ? stepOut(this.grid, this.position, target) : [];
+    if (distance(this.position, target) < 2.35 && !out.length) {
       this.stop();
       this.face(target);
       this.interactionFeedback?.completeNavigate(id, true);
@@ -1603,9 +1606,11 @@ export class World {
       this.grid,
       this.position,
       // Work on the spring is done from beside its stonework, not standing in a channel.
-      approachPath(this.grid, this.position, target, undefined, (p) =>
-        inStonework(this.state.region, p),
-      ),
+      out.length
+        ? out
+        : approachPath(this.grid, this.position, target, undefined, (p) =>
+            inStonework(this.state.region, p),
+          ),
     );
     if (!path.length) {
       this.interactionFeedback?.completeNavigate(id, false);

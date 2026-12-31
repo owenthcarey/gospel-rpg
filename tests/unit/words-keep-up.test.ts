@@ -37,6 +37,22 @@ describe('Words that keep up with the work', () => {
     // Where it lies badly is still the traveler's to find.
     expect(harborText('eliab', harborAction(read, 'plank-north'))).toContain('See that both');
   });
+  it('Tamar answers the way that fits, and does not ask for the place all over again', () => {
+    let s = roadAction(roadAt(roadStart(), 'tamar'), 'trail-accept');
+    for (const id of ['spring', 'terrace'] as const)
+      s = transition(roadAt(s, 'road-' + id), { type: 'road-evidence', id });
+    s = roadAt(s, 'tamar');
+    const says = (state: GameState) => roadContext('tamar', state)!.body;
+    expect(says(s)).toContain('Which way fits both markers?');
+    // A way that does not fit leaves the question standing, with its own answer beneath.
+    const ridge = transition(s, { type: 'road-interpret', id: 'ridge' });
+    expect(says(ridge)).toContain('Which way fits both markers?');
+    const agreed = transition(s, { type: 'road-interpret', id: 'shelter' });
+    expect(agreed.road.trail.stage).toBe('interpreted');
+    expect(says(agreed)).toMatch(/class="panel-lead">“The farm to the west, then/);
+    // What she remembers is still there to read again, once.
+    expect(says(agreed).split('I would like to find that place again').length).toBe(2);
+  });
   it('Leah asks for a look only at the place not yet seen', () => {
     const s = galileeAction(roadStart(), 'shelter-start');
     const shade = galileeAction(s, 'shelter-inspect-shade');

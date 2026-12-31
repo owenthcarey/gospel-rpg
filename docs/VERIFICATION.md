@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Tamar answers, and nobody talks from inside a neighbor · 2026-12-31
+
+**Before:** Choosing the way that fits both markers got no answer. Tamar asked for the place all over again, word for word, though a way that did not fit had a reply of its own; and she went on wondering aloud about a split olive and two pale stones after the place was found. People can be walked through, as in the classic games, but a talk begun while standing in someone’s spot was held there, the two drawn as one figure.
+
+**After:** Tamar takes up the western farm and sends the traveler to look for the split olive; what she remembers stays below to be read again. She wonders aloud only until the way is worked out. The traveler steps out of whoever they are standing in, a pace off, before a word is said, to a named neighbor or a passer-by. Where there is no place to step to, they talk where they are.
+
+**Seen:** Tamar’s window before and after the choice, in the drawn game at 1280×800 and 390×844; and the traveler placed in Tamar’s spot at 1280×800, stepping out on E and turning back to face Tamar. Stepping out of a passer-by was not watched.
+
+**Test:** `words-keep-up.test.ts` holds Tamar’s answer and `chatter.test.ts` what she says aloud. `navigation.test.ts` holds where the step ends, and `turning-round.test.ts` that nothing is said until it is taken. The first, second and last fail on the old code.
+
 ## Places that say what has been seen there · 2026-12-31
 
 **Before:** On the map and at a look, each of the four viewpoints still offered its account to be witnessed after it had been, until the whole chapter was closed. The mooring rope asked for the path to be cleared once it lay coiled, and the gathering for room that had been made; the button beside it offered to join what had been joined.

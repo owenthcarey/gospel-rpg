@@ -102,11 +102,20 @@ describe('overhead chatter', () => {
 // Tamar wondered aloud about a fig tree and a well, neither of which she remembers, and Joel
 // told the traveler to keep reeds on the left that lie to the right of the way out.
 it('has Tamar wonder only about what she remembers of the resting place', () => {
-  const [wonder] = CHATTER.tamar!;
+  const s = district();
+  const [wonder] = chatterLines('tamar', s)!;
   expect(tamarRecollection).toContain('split olive');
   expect(tamarRecollection).toContain('pale stones');
   expect(wonder).toMatch(/split olive.*pale stones/);
-  expect(CHATTER.tamar!.join(' ')).not.toMatch(/fig|well/i);
+  expect(chatterLines('tamar', s)!.join(' ')).not.toMatch(/fig|well/i);
+  s.road.trail.stage = 'exploring';
+  expect(chatterLines('tamar', s)).toContain(wonder);
+  // She went on wondering when the way was worked out, and when the place had been found.
+  for (const stage of ['interpreted', 'arrived', 'complete'] as const) {
+    s.road.trail.stage = stage;
+    expect(chatterLines('tamar', s), stage).not.toContain(wonder);
+    expect(chatterLines('tamar', s)!.length, stage).toBeGreaterThan(1);
+  }
 });
 it('gives Joel no steering advice his recollection does not', () => {
   expect(CHATTER.joel!.join(' ')).not.toMatch(/\b(left|right)\b/);
