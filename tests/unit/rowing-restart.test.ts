@@ -12,6 +12,7 @@ import { World } from '../../src/scene/world';
 import { bindExplorationInput } from '../../src/scene/input';
 import { PausedCadence } from '../../src/scene/presentation/cadence';
 import type { Ripple } from '../../src/scene/presentation/water';
+import { BOB, OPEN_WATER, ROLL, hullRide } from '../../src/content/lake/hulls';
 import { lakeLayouts } from '../../src/content/lake/layouts';
 import { clearLine } from '../../src/game/navigation';
 import { WalkGrid, distance } from '../../src/game/pathfinding';
@@ -670,6 +671,30 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     f.world.refreshFrame(false);
     f.render(0);
     expect(f.check('rests')).toEqual(expected.paused);
+  } finally {
+    f.dispose();
+  }
+});
+
+it('rides the swell as the boats at their moorings do, and lies level with motion paused', () => {
+  const f = wakeStudio();
+  try {
+    f.world.applySettings(DEFAULT_SETTINGS);
+    const seen = Array.from({ length: 400 }, () => {
+      f.render(33);
+      return { y: f.parent.position.y, roll: f.parent.rotation.z };
+    });
+    const spread = (of: number[]) => Math.max(...of) - Math.min(...of);
+    // Gently: a few centimeters from the bottom of the swell to the top, and a degree or so.
+    expect(spread(seen.map(({ y }) => y))).toBeCloseTo(2 * BOB, 3);
+    expect(spread(seen.map(({ roll }) => roll))).toBeGreaterThan(ROLL);
+    // Its broad boards stay above the water however it rolls.
+    const breadth = 0.5 * TravelerBoat.BEAM;
+    expect(Math.max(...seen.map(({ roll }) => Math.abs(roll))) * breadth).toBeLessThan(0.0075);
+    f.world.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+    f.render(33);
+    expect(f.parent.rotation.z).toBe(0);
+    expect(f.parent.position.y).toBeCloseTo(hullRide(OPEN_WATER) - TravelerBoat.BASE, 12);
   } finally {
     f.dispose();
   }

@@ -23,6 +23,7 @@ import { Actor } from '../actors/actor';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { pullOar } from '../presentation/attachments';
 import { DEPARTURE_ASSETS, DepartureShore, departureEdge } from './departure';
+import { Wake } from '../environment/wake';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 import { drawnIn } from '../presentation/getting-up';
@@ -74,6 +75,7 @@ const GLANCE = 0.9;
  */
 const SHORE_LIES: Partial<Record<StormScene, number>> = { evening: 13, boats: 24.5 };
 const FAR_OFF = 36;
+const WATER_LEVEL = -0.2;
 /** Seconds the shore takes to fall back between scenes, and meters it goes on receding in one. */
 const FALLS_BACK = 4;
 const RECEDES = 3;
@@ -101,6 +103,9 @@ export class StormRegion implements RegionView {
   /** A rower in each of the other small boats, and the pair of oars he pulls. */
   private crews: { actor: Actor; boat: TransformNode; oars: TransformNode[] }[] = [];
   private water: WaterPresentation;
+  /** Behind the teacher's boat and the others, and the tide they were last drawn at. */
+  private wakes: Wake[] = [];
+  private wakesAt = 0;
   private flood: Mesh;
   private shore: DepartureShore;
   /** Where the shore's edge lies, and where it lay as this scene began, moved on from another. */
@@ -160,7 +165,7 @@ export class StormRegion implements RegionView {
       name: 'storm-water',
       width: 150,
       depth: 150,
-      y: -0.2,
+      y: WATER_LEVEL,
       storm: true,
     });
     this.stage.attachWater(this.water);
@@ -227,6 +232,9 @@ export class StormRegion implements RegionView {
       });
       this.crews.push({ actor, boat: boat.root, oars });
     }
+    // His boat is the longest: the water closes farther behind it.
+    for (const stern of [{ back: 2.6, out: 0.7 }, undefined, undefined])
+      this.wakes.push(new Wake(this.scene, WATER_LEVEL + 0.03, stern));
     this.shore.build(this.library, this.stage.contact);
     this.compose();
     await this.scene.whenReadyAsync();
@@ -373,6 +381,16 @@ export class StormRegion implements RegionView {
       b.root.position.y = -0.12 + sway;
       b.root.rotation.z = sway;
     });
+    // The boats keep their places in view while the shore falls back: it is the lake that slips
+    // by, and what they leave on it goes with the shore. The storm leaves no water smooth.
+    this.wakes.forEach((wake, i) => {
+      const { position, rotation } = (i ? this.others[i - 1]! : this.boat).root;
+      const lake = { x: position.x, z: position.z - this.shoreAt };
+      wake.mesh.position.z = this.shoreAt;
+      if (this.reduced || rough > 0.2) wake.clear();
+      else wake.tick(lake, rotation.y, Math.min(this.tide - this.wakesAt, 0.25));
+    });
+    this.wakesAt = this.tide;
     this.crews.forEach(({ actor, boat, oars }, i) => {
       // They pull for the far shore on calm water; in the storm they hold on, oars shipped.
       const rowing = rough < 0.5;

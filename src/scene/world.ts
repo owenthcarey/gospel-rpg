@@ -169,6 +169,7 @@ import {
   type RunState,
 } from '../game/run';
 import { FishingSpot } from './environment/fishing-spot';
+import { Wake } from './environment/wake';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, standingJars, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
@@ -386,6 +387,8 @@ export class World {
   private walkRamp = 0;
   private run: RunState = FRESH_RUN;
   private fishingSpot?: FishingSpot;
+  /** What the traveler's boat leaves on the water behind it. */
+  private trail?: Wake;
   private fields: CropField[] = [];
   private floors: ThreshingFloor[] = [];
   private wildlife?: WildlifeActivity;
@@ -854,6 +857,8 @@ export class World {
     );
     if (this.state.region === 'galilee-water') {
       this.travelerBoat = new TravelerBoat(this.library, this.player, this.actorPlayer, ring);
+      const trail = (this.trail = new Wake(this.scene, OPEN_WATER + 0.03));
+      this.cleanup.push(() => trail.dispose());
       this.player.rotation.y = this.state.lake.boat.heading;
     } else if (isLakeRegion(this.state.region) || this.state.region === 'capernaum') {
       this.mooredBoat = this.library.instantiate(
@@ -2389,10 +2394,7 @@ export class World {
     for (const activity of this.activities()) activity.settings?.(settings);
     if (this.reducedMotion) {
       this.poseTraveler(false, 0);
-      this.boats.forEach((boat) => {
-        boat.position.y = hullRide(VILLAGE_WATER);
-        boat.rotation.z = 0;
-      });
+      this.ride(true);
       this.people.forEach((person) => {
         person.position.y = groundHeight(this.state.region, {
           x: person.position.x,
@@ -2407,6 +2409,17 @@ export class World {
       this.coverQuality = settings.quality;
       this.cover.build(settings.quality);
     }
+  }
+  /** Every hull afloat rides the swell, each in its own time; `still`, they lie level on it. */
+  private ride(still = false): void {
+    const on = (hull: TransformNode, y: number, i: number, roll = ROLL) => {
+      hull.position.y = y + (still ? 0 : Math.sin(this.time * 1.1 + i) * BOB);
+      hull.rotation.z = still ? 0 : Math.sin(this.time * 0.7 + i) * roll;
+    };
+    this.boats.forEach((boat, i) => on(boat, hullRide(VILLAGE_WATER), i));
+    if (this.mooredBoat) on(this.mooredBoat, mooredHeight(this.state.region), 3.3);
+    // The broader hull rolls less, or the water would show over its boards.
+    if (this.travelerBoat) on(this.player, this.travelerHeight(), 4.7, ROLL / TravelerBoat.BEAM);
   }
   private simulate(dt: number): void {
     // The bow swings on to its landing behind the landing's own page, which holds the world.
@@ -2679,12 +2692,10 @@ export class World {
       remaining -= step;
     }
     this.frameAboveHud(Math.min(elapsed, 0.1));
-    if (!this.reducedMotion && !document.hidden) {
-      this.boats.forEach((boat, i) => {
-        boat.position.y = hullRide(VILLAGE_WATER) + Math.sin(this.time * 1.1 + i) * BOB;
-        boat.rotation.z = Math.sin(this.time * 0.7 + i) * ROLL;
-      });
-    }
+    if (!this.reducedMotion && !document.hidden) this.ride();
+    if (this.reducedMotion) this.trail?.clear();
+    else if (!this.paused)
+      this.trail?.tick(this.position, this.player.rotation.y, Math.min(elapsed, 0.25));
     this.water?.tick(this.time, this.reducedMotion);
     this.fishingSpot?.tick(this.time, this.reducedMotion);
     this.butterflies?.tick(this.time, this.reducedMotion);

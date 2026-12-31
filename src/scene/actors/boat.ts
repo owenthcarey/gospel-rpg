@@ -41,6 +41,9 @@ const catches = (rowed: number) => Math.floor(rowed / STROKE + 0.25);
 export class TravelerBoat {
   /** The hull's base under the rower's own origin. */
   static readonly BASE = -0.03;
+  /** How much broader and longer it is than the model. */
+  static readonly BEAM = 1.35;
+  static readonly LENGTH = 1.25;
   readonly model: Model;
   private oars: TransformNode[] = [];
   private time = 0;
@@ -56,7 +59,7 @@ export class TravelerBoat {
     ring?.setEnabled(false);
     this.model = library.instantiate('boat', 'traveler-boat');
     this.model.root.parent = parent;
-    this.model.root.scaling.set(1.35, 1, 1.25);
+    this.model.root.scaling.set(TravelerBoat.BEAM, 1, TravelerBoat.LENGTH);
     this.model.root.position.y = TravelerBoat.BASE;
     boatSupport(parent, 'rower-seat', 1.45, 0.34, TravelerBoat.BASE + THWART, -0.45);
     actor.root.parent = parent;

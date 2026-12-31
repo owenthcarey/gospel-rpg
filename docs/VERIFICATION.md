@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Boats leave a wake, and all of them ride the swell · 2026-12-31
+
+**Before:** Boats off Capernaum bobbed at their moorings, but the traveler’s boat, and the one waiting at each landing, lay as still as if they were built on the lake. A boat under way left nothing behind it: the rings meant to show about the hulls are too fine to be seen, and went along with a moving boat.
+
+**After:** Every boat afloat rides the same swell in its own time, the traveler’s broad hull rolling a little less so that no water shows over its boards. A boat under way leaves short painted strokes parting from either side of its stern. They lie where it passed, bend where it came round, and fade in two seconds. So do the boats of the lake account, and those putting out in the storm account until the wind rises. With motion paused there is neither.
+
+**Seen:** On the dev server, the crossing and all the scenes of both accounts in which boats move.
+
+**Test:** `wake.test.ts` rows, drifts, turns and goes astern; `rowing-restart.test.ts` finds the traveler’s hull on the swell, and level with motion paused.
+
 ## The traveler’s boat gathers way and runs on · 2026-12-31
 
 **Before:** On the lake the boat went as someone on foot does: at its full 3.25 meters a second in the frame a key was pressed, and dead still in the frame it was let go. It stopped as short against the bank, and its wake sprang up and dropped with it.

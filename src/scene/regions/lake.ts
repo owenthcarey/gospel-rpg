@@ -9,6 +9,7 @@ import { handGrip, pullOar } from '../presentation/attachments';
 import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
+import { Wake } from '../environment/wake';
 import { environmentFor } from '../../content/environment';
 import { WaterPresentation } from '../presentation/water';
 import { Scene } from '@babylonjs/core/scene';
@@ -237,6 +238,7 @@ export class LakeRegion implements RegionView {
   private cover?: GroundCover;
   private coverQuality?: 'high' | 'low';
   private boats: Model[] = [];
+  private wakes: Wake[] = [];
   private actors = new Map<string, Actor>();
   private extras: Actor[] = [];
   private oars: TransformNode[] = [];
@@ -386,6 +388,7 @@ export class LakeRegion implements RegionView {
       boatSupport(boat.root, 'lake-rear-seat-' + i, 1.15, 0.25, THWART, -0.65);
       dryHold(boat.root, this.scene.getMeshByName('open-water')!);
       this.boats.push(boat);
+      this.wakes.push(new Wake(this.scene, WATER_LEVEL + 0.03));
       for (const [side, x] of [
         ['left', -1],
         ['right', 1],
@@ -814,6 +817,11 @@ export class LakeRegion implements RegionView {
     this.stageNetCords();
     this.stageOars();
     this.water.tick(this.tide, this.reduced);
+    this.wakes.forEach((wake, i) => {
+      const { position, rotation } = this.boats[i]!.root;
+      if (this.reduced) wake.clear();
+      else wake.tick(position, rotation.y, dt);
+    });
     this.water.setRipples(
       this.boats.map((b) => ({
         x: b.root.position.x,

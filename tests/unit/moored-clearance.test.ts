@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { modelVertices } from '../helpers/glb';
 import { LANDINGS } from '../../src/game/lake/navigation';
+import { TravelerBoat } from '../../src/scene/actors/boat';
 import { lakeLayouts } from '../../src/content/lake/layouts';
 
 /** How far a model reaches along its own length (glTF z), either way from its origin. */
@@ -13,15 +13,12 @@ const reach = (asset: string) => Math.max(...modelVertices(asset).map((v) => Mat
  */
 describe('A boat at its berth lies clear of the landing stage', () => {
   // The traveler's hull is drawn a quarter longer than the model (`TravelerBoat`).
-  const scale = /scaling\.set\([\d.]+, [\d.]+, ([\d.]+)\)/.exec(
-    readFileSync('src/scene/actors/boat.ts', 'utf8'),
-  );
-  const hull = reach('boat') * Number(scale?.[1]);
+  const hull = reach('boat') * TravelerBoat.LENGTH;
   const stage = reach('landing_pier');
   const stages = lakeLayouts['galilee-water'].decor.filter((d) => d.asset === 'landing_pier');
 
   it('reads the hull at its drawn length', () => {
-    expect(Number(scale?.[1])).toBeGreaterThan(1);
+    expect(TravelerBoat.LENGTH).toBeGreaterThan(1);
     expect(hull).toBeGreaterThan(2.4);
   });
 
