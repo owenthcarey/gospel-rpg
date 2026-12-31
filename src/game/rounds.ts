@@ -14,6 +14,34 @@ export function stroll(t: number, eases = EASES): number {
   if (t > 1 - eases) return 1 - (full * (1 - t) ** 2) / (2 * eases);
   return full * (t - eases / 2);
 }
+/** How fast that is just then, 1 being the whole way in the whole time at one pace. */
+export function strollPace(t: number, eases = EASES): number {
+  return Math.max(Math.min(t / eases, (1 - t) / eases, 1), 0) / (1 - eases);
+}
+/**
+ * How far someone has come, and how fast he goes, `since` seconds into a way of `far` meters at
+ * `pace` meters a second. He comes to that over `eases` seconds, from standing or from as fast as
+ * he was already going, and slows to a stand over as long again at the end.
+ */
+export function onTheWay(
+  since: number,
+  far: number,
+  pace: number,
+  eases: number,
+  already = 0,
+): { covered: number; pace: number } {
+  const gains = pace / eases,
+    risen = (pace - already) / gains,
+    reached = ((already + pace) / 2) * risen,
+    steady = risen + (far - reached - (pace * eases) / 2) / pace,
+    left = steady + eases - since;
+  if (since <= 0) return { covered: 0, pace: already };
+  if (left <= 0) return { covered: far, pace: 0 };
+  if (since < risen)
+    return { covered: already * since + (gains * since ** 2) / 2, pace: already + gains * since };
+  if (since > steady) return { covered: far - (gains * left ** 2) / 2, pace: gains * left };
+  return { covered: reached + pace * (since - risen), pace };
+}
 
 /**
  * A walk there and back on foot, `t` running from 0 to 1 over it: turning to the way he will go,

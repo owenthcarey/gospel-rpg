@@ -1,5 +1,6 @@
 import { lakeCompositions, type LakeComposition } from '../../content/episode/composition';
 import { turnToward, type ScreenRect } from '../../game/presence';
+import { stroll, strollPace } from '../../game/rounds';
 import { frameSubject } from '../presentation/framing';
 import { boatSupport, ON_THWART, THWART } from '../actors/boat';
 import { dryHold } from '../presentation/hold';
@@ -94,9 +95,11 @@ const NET_SCALE = 0.85;
 const BESIDE = { near: 0.74, corks: 1.13, flat: 0.8 };
 const castOut = (spread: number): number => BESIDE.near + BESIDE.corks * BESIDE.flat * spread;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
-const BOARD = 3.5;
+const BOARD = 4.8;
 /** The share of that in which a man at his nets gets up off his knees, before he sets off. */
-const GETS_UP = 0.17;
+const GETS_UP = 0.13;
+/** The seconds in which each comes to his pace on the sand, and in which he slows again. */
+const STEP_OFF = 0.3;
 /** How quickly someone on the shore turns to a new way: most of it in a third of a second. */
 const TURNS = 7;
 /** Each boards in his turn, the teacher before Simon and James before John, so none crosses another. */
@@ -1001,13 +1004,15 @@ export class LakeRegion implements RegionView {
       const from = this.boardFrom?.get(id);
       if (from) {
         const [start, end] = BOARDING[id]!;
-        const step = Math.min(Math.max((aboard - start) / (end - start), 0), 1);
-        if (step < 1) {
+        const share = Math.min(Math.max((aboard - start) / (end - start), 0), 1);
+        if (share < 1) {
           // Up the sand and over the gunwale to his place in the hull drawn up at the waterline.
           const seat = Vector3.TransformCoordinates(
             new Vector3(0, 0, front ? 1.05 : -0.65),
             this.boats[boatIndex]!.root.computeWorldMatrix(true),
           );
+          const takes = (end - start) * BOARD,
+            step = stroll(share, STEP_OFF / takes);
           actor.root.parent = null;
           actor.root.scaling.setAll(1);
           actor.root.position.set(
@@ -1015,9 +1020,13 @@ export class LakeRegion implements RegionView {
             0,
             from.z + (seat.z - from.z) * step,
           );
-          if (step > 0) {
+          if (share > 0) {
             actor.face({ x: seat.x, z: seat.z });
-            actor.pose('Walk');
+            actor.pose(
+              'Walk',
+              (Math.hypot(seat.x - from.x, seat.z - from.z) / takes) *
+                strollPace(share, STEP_OFF / takes),
+            );
           } else {
             // Still at his nets until his turn, and then on his feet.
             const gathering = lakeCompositions.gathering;
@@ -1058,11 +1067,16 @@ export class LakeRegion implements RegionView {
         const [x, z] = ASHORE_AT[id]!;
         actor.root.parent = null;
         actor.root.scaling.setAll(1);
-        const gone = Math.max((ashore - STANDS) / (1 - STANDS), 0);
+        const share = Math.max((ashore - STANDS) / (1 - STANDS), 0),
+          takes = (1 - STANDS) * ASHORE,
+          gone = stroll(share, STEP_OFF / takes);
         actor.root.position.set(seat.x + (x - seat.x) * gone, 0, seat.z + (z - seat.z) * gone);
         if (ashore < 1) {
           actor.face({ x, z });
-          actor.pose(gone > 0 ? 'Walk' : 'Idle');
+          actor.pose(
+            share > 0 ? 'Walk' : 'Idle',
+            (Math.hypot(x - seat.x, z - seat.z) / takes) * strollPace(share, STEP_OFF / takes),
+          );
         } else {
           actor.face({ x: -18, z: 3 });
           actor.pose('Listen');

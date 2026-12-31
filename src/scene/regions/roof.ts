@@ -21,6 +21,7 @@ import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { GameState, Point, Settings } from '../../game/types';
 import { ROOF_ASSETS, type ActorAsset, type ActorClip } from '../../content/assets';
+import { onTheWay, stroll, strollPace } from '../../game/rounds';
 import { ROOF_SCENES, type RoofSceneId } from '../../game/campaign/types';
 import { AssetLibrary, type Model } from '../assets';
 import { Actor, ownMoment } from '../actors/actor';
@@ -108,7 +109,8 @@ const LYING = { above: 0.07, along: -0.94 };
 const STOOP = 1.4,
   STOOPED = 1.2,
   TURN = 0.4,
-  GOING = 1.3;
+  GOING = 1.3,
+  STEP_OFF = 0.3;
 /** Out at the door, across the street and home down the lane the four came up. */
 const WAY_HOME: readonly Point[] = [
   { x: 0, z: -7.5 },
@@ -118,7 +120,8 @@ const WAY_HOME: readonly Point[] = [
 ];
 /** When he sets out for the door, counted from when he began to rise, and when he comes to it. */
 const SETS_OUT = STOOP + STOOPED + TURN,
-  AT_DOOR = SETS_OUT + (LYING.along - WAY_HOME[0]!.z) / GOING;
+  TO_DOOR = LYING.along - WAY_HOME[0]!.z,
+  AT_DOOR = SETS_OUT + TO_DOOR / GOING + STEP_OFF;
 /**
  * How many seconds on a page turned to with the motion stopped is shown: played out, but with the
  * man still in sight on his way out. Each is by then so far into what he is doing.
@@ -141,6 +144,11 @@ function along(way: readonly Point[], covered: number): { at: Point; to: Point; 
   }
   return { at: way.at(-1)!, to: way.at(-1)!, done: true };
 }
+/** The whole of his way, from where he lay. */
+const HOME = WAY_HOME.reduce(
+  ({ far, from }, to) => ({ far: far + Math.hypot(to.x - from.x, to.z - from.z), from: to }),
+  { far: 0, from: { x: 0, z: LYING.along } },
+).far;
 const DOORWAY_PARTED: readonly (readonly [number, number])[] = [
   [1.4, -5.2],
   [-1.4, -4.4],
@@ -474,7 +482,8 @@ export class RoofRegion implements RegionView {
     const before = id === 'house' || id === 'bearers';
     const rising = id === 'rise',
       raised = rising || id === 'amazement';
-    const clock = rising ? this.time : (this.reduced ? AT_DOOR : this.since) + this.time;
+    const since = this.reduced ? AT_DOOR : this.since;
+    const clock = rising ? this.time : since + this.time;
     const stoop = raised && !this.reduced ? (clock - STOOP) / STOOPED : 1;
     const gathered = raised && stoop >= 0.5;
     const leaving = raised && stoop >= 1;
@@ -502,7 +511,16 @@ export class RoofRegion implements RegionView {
         actor.root.setEnabled(id !== 'house');
         const upright = raised && !this.reduced ? Math.min(clock / STOOP, 1) : 1;
         // From where he lay to the door as he rises, and home from it as they are amazed.
-        const gone = Math.max(clock - SETS_OUT, 0) * GOING;
+        // Read on at the door he sets off afresh, and before it he goes on as he was going.
+        const toDoor = onTheWay((rising ? clock : since) - SETS_OUT, TO_DOOR, GOING, STEP_OFF);
+        const onward = onTheWay(
+          rising ? 0 : clock - Math.max(since, SETS_OUT),
+          HOME - toDoor.covered,
+          GOING,
+          STEP_OFF,
+          toDoor.pace,
+        );
+        const gone = toDoor.covered + onward.covered;
         const way = along(
           [{ x: 0, z: LYING.along }, ...(rising ? WAY_HOME.slice(0, 1) : WAY_HOME)],
           leaving ? gone : 0,
@@ -526,7 +544,10 @@ export class RoofRegion implements RegionView {
           else actor.face(gone > 0 ? way.to : { x: way.at.x, z: way.at.z - 1 });
         this.stage.contact.upright(actor.root, raised);
         // Stopped at the door, or gone home, he stands rather than treading in place.
-        actor.setStrideSpeed(leaving && way.done ? 0 : GOING);
+        halted = leaving && way.done;
+        // He steps round toward the door before he goes, rather than turning like a post.
+        const about = clock < SETS_OUT + STEP_OFF ? GOING : 0;
+        actor.setStrideSpeed(way.done ? 0 : Math.max(about, rising ? toDoor.pace : onward.pace));
         clip = leaving ? 'MatCarry' : raised ? (stoop >= 0 ? 'PickUp' : 'Rise') : c.patient;
         // From the lowest point of his stoop the rolled mat rises in his hands, rather than
         // waiting at chest height while he reaches for the floor.
@@ -573,7 +594,8 @@ export class RoofRegion implements RegionView {
           [x1, z1] = DOORWAY_PARTED[i]!;
         // They step aside for him as he rises, before he reaches the door, rather than all
         // standing elsewhere at once as the shot changes.
-        const step = !raised ? 0 : this.reduced ? 1 : Math.min(clock / PARTING, 1);
+        const aways = !raised ? 0 : this.reduced ? 1 : Math.min(clock / PARTING, 1),
+          step = stroll(aways);
         actor.root.position.set(x0 + (x1 - x0) * step, 0, z0 + (z1 - z0) * step);
         // Those outside look in toward the teacher; once parted, all watch the man go out.
         const aside = step > 0 && step < 1;
@@ -583,7 +605,7 @@ export class RoofRegion implements RegionView {
         else actor.turnTo(toward, dt, 8);
         clip = id === 'amazement' ? 'Gesture' : 'Idle';
         if (aside) {
-          actor.setStrideSpeed(Math.hypot(x1 - x0, z1 - z0) / PARTING);
+          actor.setStrideSpeed((Math.hypot(x1 - x0, z1 - z0) / PARTING) * strollPace(aways));
           clip = 'Walk';
         }
       }
@@ -615,7 +637,8 @@ export class RoofRegion implements RegionView {
       const hauls = clip === 'Haul';
       const slows = hauls ? Math.max(1 - this.time / LETTING, 0) : 1;
       if (found && this.still) actor.sample(clip, HOLDS, this.reduced);
-      else if (halted && !this.reduced) actor.standCarrying(dt, this.paused || !dt);
+      else if (halted && !this.reduced)
+        actor.standCarrying(dt, this.paused || !dt, clip === 'MatCarry' ? clip : 'Carry');
       else if (!this.paused || (dt === 0 && this.time === 0) || this.reduced)
         actor.sample(clip, dt * slows, this.reduced);
     }

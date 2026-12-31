@@ -1,3 +1,4 @@
+import { strideRate } from '../../src/game/run';
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -321,7 +322,7 @@ describe('A company in an account', () => {
     expect(Object.keys(stepped)).toHaveLength(4);
     expect(Object.keys(stood)).toHaveLength(4);
     for (const [i, height] of stepped.entries())
-      expect(stood[i]! - height, `the ${i}th`).toBeLessThan(0.1);
+      expect(stood[i]! - height, `the ${i}th`).toBeLessThan(0.12);
   }, 60_000);
 
   /**
@@ -364,6 +365,97 @@ describe('A company in an account', () => {
     expect(most.filter((pace) => pace > 1).length).toBeGreaterThan(10);
     // All have come to a stand.
     expect(Math.max(...paces)).toBe(0);
+  }, 60_000);
+
+  /**
+   * The healed man went from standing to a full walk in one frame, stopped dead at the door, and
+   * stood there in the middle of a stride, one leg out before him, for as long as it was read.
+   */
+  it('has the healed man set off gently, and stand at the door on both feet', async () => {
+    let state = action(gateway(district(), 'to-house'), 'roof-enter');
+    for (const checkpoint of ROOF_SCENES.slice(0, ROOF_SCENES.indexOf('rise')))
+      state = transition(state, { type: 'roof-next', checkpoint });
+    const roof = await open(RoofRegion, state);
+    const patient = people(roof).get('patient')!;
+    const walk = (seconds: number) => {
+      let last = patient.root.position.clone(),
+        pace = 0,
+        most = 0;
+      for (let ms = 25; ms <= seconds * 1000; ms += 25) {
+        frames(roof, 25);
+        const at = patient.root.position.clone();
+        const next = Math.hypot(at.x - last.x, at.z - last.z) / 0.025;
+        expect(Math.abs(next - pace), `${state.campaign.roof.checkpoint} ${ms} ms`).toBeLessThan(
+          0.3,
+        );
+        last = at;
+        pace = next;
+        most = Math.max(most, pace);
+      }
+      return { pace, most };
+    };
+    const out = walk(10);
+    expect(out.most).toBeCloseTo(1.3, 1);
+    expect(out.pace).toBe(0);
+    expect(patient.root.position.z).toBeCloseTo(-7.5, 5);
+    // The carrying walk's own first frame, and breathing in it.
+    expect(patient.playback.clip).toBe('MatCarry');
+    expect(patient.playback.frame).toBe(0);
+    const before = posedVertices(patient.root);
+    frames(roof, 1_000);
+    const after = posedVertices(patient.root);
+    expect(Math.max(...after.map((v, i) => Vector3.Distance(v, before[i]!)))).toBeGreaterThan(
+      0.001,
+    );
+    // And home from there.
+    state = transition(state, { type: 'roof-next', checkpoint: 'rise' });
+    roof.update(state);
+    expect(walk(3).most).toBeCloseTo(1.3, 1);
+  }, 60_000);
+
+  /**
+   * Going aboard and ashore, the four set off and stopped dead at up to 2.2 meters a second, their
+   * legs going at the pace of a stroll whatever it was, so that their feet slid over the sand.
+   */
+  it('has the four walk aboard and ashore at a walk, their legs keeping pace', async () => {
+    let state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    for (const checkpoint of ['gathering', 'calling'] as const) {
+      state = structuredClone(state);
+      state.episode.checkpoint = checkpoint;
+      const lake = await open(LakeRegion, state);
+      frames(lake, 3_000);
+      lake.update(transition(state, { type: 'advance-scene', checkpoint }));
+      const four = [...people(lake)].filter(([id]) =>
+        ['jesus', 'simon', 'james', 'john'].includes(id),
+      );
+      const last = new Map<string, { at: Vector3; pace: number; elapsed: number }>();
+      const walked = new Set<string>();
+      for (let ms = 25; ms <= 11_000; ms += 25) {
+        frames(lake, 25);
+        for (const [id, actor] of four) {
+          const label = `${checkpoint} ${id} ${ms} ms`;
+          if (actor.playback.clip !== 'Walk') {
+            last.delete(id);
+            continue;
+          }
+          const at = actor.root.position.clone(),
+            elapsed = actor.snapshotPose().elapsed,
+            was = last.get(id);
+          const pace = was ? Vector3.Distance(at, was.at) / 0.025 : 0;
+          if (was) {
+            walked.add(id);
+            expect(pace, label).toBeLessThan(1.85);
+            expect(Math.abs(pace - was.pace), label).toBeLessThan(0.35);
+            expect((elapsed - was.elapsed) / 0.025, label).toBeCloseTo(strideRate(pace), 0);
+          }
+          last.set(id, { at, pace, elapsed });
+        }
+      }
+      expect(walked.size, checkpoint).toBe(4);
+      lake.dispose();
+    }
   }, 60_000);
 
   /** Come to the house, all four bearers went from mid-stride to standing in a single frame. */

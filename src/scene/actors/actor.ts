@@ -52,6 +52,10 @@ const TURNS = { pace: 6, gathers: 0.2 };
  * to that and leave off, and how far the thigh and the shin bend.
  */
 const STEPS = { each: 0.9, full: 2, settles: 0.15, thigh: 0.45, shin: 0.48 };
+/** Meters a second at which those who walk a way of their own go. */
+const STROLLS = 1.35;
+/** The walks with something in the hands, stood still in at their first frame. */
+const LADEN: ReadonlySet<string> = new Set(['Carry', 'MatCarry']);
 /** The clips in which someone goes from place to place. */
 export const ON_FOOT: ReadonlySet<string> = new Set(['Walk', 'Carry', 'MatCarry']);
 const SEATED: ReadonlySet<string> = new Set(['Sit', 'BenchSit', 'Row', 'Kneel', 'Recline']);
@@ -93,6 +97,7 @@ export class Actor {
   /** The clip before this one had him lying down, or getting up from it. */
   private fromLying = false;
   private strideRate = 1;
+  private idlePace = STROLLS;
   /** Radians per second he is coming round at, and radians he has since he was last drawn. */
   private spin = 0;
   private cameRound = 0;
@@ -209,7 +214,7 @@ export class Actor {
     this.oneShot = undefined;
     this.selectClip(name);
     if (!this.current) return;
-    if (name !== 'Carry' || still || this.strideRate) this.stood = 0;
+    if (!LADEN.has(name) || still || this.strideRate) this.stood = 0;
     if (!still)
       this.elapsed += dt * (['Walk', 'Carry', 'MatCarry'].includes(name) ? this.strideRate : 1);
     const fps = this.current.targetedAnimations[0]?.animation.framePerSecond ?? 60;
@@ -675,28 +680,28 @@ export class Actor {
     this.strideRate = strideRate(speed);
   }
   /**
-   * Standing with something in his hands: Carry's own first frame, come to from mid-stride as any
+   * Standing with something in his hands: the carrying walk's own first frame, come to from mid-stride as any
    * stop is, and breathing, or with the world paused in mid-breath. A talk begun as he stops keeps
    * his arms as they are at that moment, so told to stop in no time he is there at once.
    */
-  standCarrying(dt: number, paused: boolean): void {
+  standCarrying(dt: number, paused: boolean, clip: 'Carry' | 'MatCarry' = 'Carry'): void {
     this.releaseRetainedConversationPose();
     this.strideRate = 0;
     // Paused in mid-stride he stands too, and goes on afterwards from where he was in it.
     const striding = paused && this.elapsed > 0;
     if (!paused) {
-      if (dt && this.elapsed && this.currentName === 'Carry' && !this.oneShot) {
+      if (dt && this.elapsed && this.currentName === clip && !this.oneShot) {
         this.stationaryFeet?.restoreSampledPose();
         this.captureTransitionPose();
       }
-      this.resetStoppedCarryPhase('Carry');
+      this.resetStoppedCarryPhase(clip);
       this.stood += dt;
     }
-    this.samplePose('Carry', paused ? 0 : dt, paused ? striding : !dt);
+    this.samplePose(clip, paused ? 0 : dt, paused ? striding : !dt);
   }
   /** A normal stopped Carry displays frame zero; its next step starts there too. */
   resetStoppedCarryPhase(requested: ActorClip): void {
-    if (requested !== 'Carry' || this.currentName !== 'Carry' || this.oneShot) return;
+    if (!LADEN.has(requested) || this.currentName !== requested || this.oneShot) return;
     this.elapsed = 0;
   }
   /** No-op for unopted actors; navigation controllers clear before relocating a sampled pose. */
@@ -769,8 +774,10 @@ export class Actor {
     );
     this.joint(`leg_${side}`)?.rotate(Vector3.Right(), STEPS.shin * Math.abs(lift), Space.LOCAL);
   }
-  pose(name: ActorClip): void {
+  /** `pace` is how fast he is being taken over the ground, for a walk whose way is set elsewhere. */
+  pose(name: ActorClip, pace = STROLLS): void {
     this.idle = name;
+    this.idlePace = pace;
     this.setClip(name);
   }
   walk(path: readonly Point[]): void {
@@ -786,7 +793,7 @@ export class Actor {
       this.root.position.z = end.z;
       this.route = [];
     }
-    let remaining = dt * 1.35,
+    let remaining = dt * STROLLS,
       traveled = 0;
     while (this.route.length && remaining > 0) {
       const point = this.route[0]!;
@@ -815,7 +822,9 @@ export class Actor {
         remaining = 0;
       }
     }
-    this.setStrideSpeed(this.moving && dt > 0 && remaining > 0 ? traveled / dt : 1.35);
+    this.setStrideSpeed(
+      !this.moving ? this.idlePace : dt > 0 && remaining > 0 ? traveled / dt : STROLLS,
+    );
     this.sample(this.moving ? 'Walk' : this.idle, dt, still);
   }
   face(point: Point): void {

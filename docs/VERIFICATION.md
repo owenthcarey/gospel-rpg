@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Setting off and coming to a stand · 2026-12-31
+
+**Before:** In the lake account the four went aboard and ashore at up to 2.2 meters a second from a standstill, and stopped as suddenly, while their legs went at the pace of a stroll whatever their speed, so their feet slid over the sand. In the house at Capernaum the healed man set off and stopped in the same way, and then stood at the door in the middle of a stride for as long as the page was read.
+
+**After:** All of them come to their pace over a third of a second and slow to a stand as gently, and those at the lake take 4.8 seconds to board rather than 3.5. Their legs keep the pace they are really going. At the door the healed man stands on both feet with his mat and breathes. Read on before he is there, he goes on without a break.
+
+**Seen:** Followed every 25 milliseconds on the game’s own models. The boarding was watched in the replay from the sand to the oars, and the healed man from the floor until the message box hid him, short of the door.
+
+**Test:** tests/unit/still-pages.test.ts, two tests; both fail on the old code.
+
 ## A crowd that walks · 2026-12-31
 
 **Before:** At the gate of Nain everyone reached his place in the same three seconds, however far it was. Those at the back of the multitude ran at up to 3.7 meters a second behind a teacher walking at 1.5, all set off and stopped dead, and one of them went straight through a disciple.
