@@ -9,6 +9,8 @@ import { campaignJournal } from './campaign/journal';
 import { lifeJournal } from './life/journal';
 import { roadJournal } from './road/journal';
 import { episodeDialogue } from './episode/dialogue';
+import { preparationsReady } from '../game/episode/progress';
+import { PREPARATIONS } from '../game/episode/types';
 import { episodeJournal } from './episode/journal';
 import { hasMemories, hasSupplies } from '../game/quest';
 import type { DiscoveryId, GameEvent, GameState, ItemId } from '../game/types';
@@ -144,6 +146,30 @@ function remainingPlaces(found: readonly DiscoveryId[]): string {
       : (places[0] ?? '');
   return text[0]!.toUpperCase() + text.slice(1);
 }
+/** Miriam at her stall: before her bread is with Simon, and after, when his basket stands there. */
+function miriamOnTheMorning({ quest, episode }: GameState): string {
+  if (quest !== 'delivered' && quest !== 'complete')
+    return 'Peace to you. The morning’s bread is cooling, and everyone seems to be going down to the water. If you are looking for Simon, you will find him by the boats.';
+  if (
+    episode.stage === 'preparing' &&
+    !episode.carrying &&
+    !episode.preparations.includes('basket')
+  )
+    return 'Peace to you again. That empty basket beside the stall is the one Simon spoke of. Take it down to the landing, and welcome.';
+  return 'So the bread is with Simon. I am glad. There will be hungry people on the shore before long, and everyone seems to be going down to the water this morning.';
+}
+/** By the water with the first errand done: what comes next, as far as the morning has gone. */
+function besideTheWater({ episode }: GameState): string {
+  if (episode.stage === 'not-started')
+    return 'The water catches the morning light. Your first errand is complete. Speak with Simon to continue into the catch and calling, or linger with the villagers.';
+  return episode.stage === 'preparing' && !preparationsReady(episode)
+    ? `People are gathering near Jesus to hear the word of God. There ${
+        episode.preparations.length === PREPARATIONS.length - 1
+          ? 'is still one small thing'
+          : 'are still a few small things'
+      } to put in order on the shore, so that there is room for them all.`
+    : 'The shore is ready, and people are gathered near Jesus to hear the word of God. The shoreline viewpoint, close by, opens the account on the lake.';
+}
 export function dialogueFor(id: string, state: GameState): Dialogue {
   const harbor = harborPlace(id);
   if (harbor)
@@ -244,9 +270,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         speaker: 'Miriam',
         subtitle: 'Village baker',
         provenance: original,
-        text:
-          galileeAcknowledgement('miriam', state) ||
-          'Peace to you. The morning’s bread is cooling, and everyone seems to be going down to the water. If you are looking for Simon, you will find him by the boats.',
+        text: galileeAcknowledgement('miriam', state) || miriamOnTheMorning(state),
         choices: [
           { label: 'Tell me about the village', say: true, next: 'miriam-village' },
           goodbye,
@@ -332,7 +356,7 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         reference: 'Luke 5:1–3',
         text:
           state.quest === 'complete'
-            ? 'The water catches the morning light. Your first errand is complete. Speak with Simon to continue into the catch and calling, or linger with the villagers.'
+            ? besideTheWater(state)
             : 'People are gathering near Jesus to hear the word of God. Simon is preparing by the boats. Perhaps you can help him make ready.',
         choices: [{ label: 'Return to the shore', close: true }],
       };

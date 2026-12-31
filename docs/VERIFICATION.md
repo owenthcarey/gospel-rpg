@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Words that keep up with the morning · 2026-12-31
+
+**Before:** All through the preparations on the shore, the page by the water still sent the traveler to Simon to begin them. Simon and the viewpoint asked for all three tasks when two were done, or for the basket already in the traveler’s hands. Miriam told someone who had just taken Simon her bread where to look for him. Back from the lake, the viewpoint asked again for visits already made.
+
+**After:** Each asks only for what is left. Miriam knows that her bread is with Simon, and that the basket beside her stall is the one he wants.
+
+**Seen:** The words of everyone on the shore were printed at seven moments of the morning and read through. The new words were not opened in a browser for this entry.
+
+**Test:** tests/unit/episode.test.ts, five cases, all failing on the old words.
+
 ## Reading on in the middle of a walk · 2026-12-31
 
 **Before:** Turning the page while people were still walking to their places at Nain, or while the boats were still crossing the lake, stopped every one of them dead for a frame, from as much as 4 meters a second, before they set off again for the next scene.
