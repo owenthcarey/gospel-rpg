@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Amos sits down in the courtyard · 2026-12-31
+
+**Before:** With their walk done, Amos “rests in the shade by the courtyard wall”, said the quest card, his journal page and he himself. He stood in the middle of the lane, in full sun, some way from any wall; and he had asked for company because he was going there to sit. Neri does sit at the end of his road, but was put on his bench in a single frame, in the close view of the talk that finishes it. Ruth called the open courtyard “cool in the shade”.
+
+**After:** Each stays standing until the talk closes, then turns, walks to the bench and sits, and is found sitting there afterwards. With motion reduced he is simply on it. Amos has the near end of the bench by the courtyard table, and his words, his journal and the map say so. What is saved of their walks is unchanged.
+
+**Seen:** Both walks finished and spoken of again at 1280×800, and Amos on his bench from four sides close to, clear of Ruth beside him.
+
+**Test:** `walked-to-a-bench.test.ts` finishes both walks and follows each man frame by frame: no step longer than a walking one, and at the end the bench under him. It fails on the old code.
+
 ## Arriving at the place that is there · 2026-12-31
 
 **Before:** The line under a place’s name as it opens promised things it does not have. The Galilean road had “a working spring”, which is choked until the traveler clears it; the lanes had “shared bread ovens”, though the only oven is Hannah’s, indoors; the cove lay “under split rock”, which stands on an island out in the lake; and the farm’s “place to rest” is what two of its stories go on to look for and to make.

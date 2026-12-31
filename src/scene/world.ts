@@ -2731,13 +2731,16 @@ export class World {
         p.id === 'board-' + this.state.region && this.mooredBoat?.isEnabled()
           ? this.mooredBoat.getAbsolutePosition()
           : undefined;
-      // Keep the standing name clearance above Neri's actual seated head attachment.
-      const seatedHead =
-        p.id === 'neri' &&
-        this.state.road.company.stage === 'complete' &&
-        this.road?.conversationActor.root.isEnabled()
-          ? this.road.conversationActor.model.socket('head').getAbsolutePosition()
-          : undefined;
+      // Keep the standing name clearance above the seated head of whoever was walked to a bench.
+      const sitter =
+        p.id === 'neri' && this.state.road.company.stage === 'complete'
+          ? this.road?.conversationActor
+          : p.id === 'amos' && this.state.campaign.walk.stage === 'complete'
+            ? this.actors.get('amos')
+            : undefined;
+      const seatedHead = sitter?.root.isEnabled()
+        ? sitter.model.socket('head').getAbsolutePosition()
+        : undefined;
       // A thing has its name over itself, not over the spot it is reached from: a basket on its
       // shelf, or a reed bank the boat stops short of.
       const landmark =

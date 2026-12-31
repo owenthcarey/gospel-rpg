@@ -16,7 +16,7 @@ export function neighborhoodText(id: string, s: GameState): string {
   const c = s.campaign;
   if (id === 'amos') {
     if (c.walk.stage === 'complete')
-      return 'Amos rests in the shade. “A familiar lane feels different with company. Stay a while, if you have nowhere else to be.”';
+      return '“A familiar lane feels different with company,” Amos says. “Stay a while, if you have nowhere else to be.”';
     if (c.walk.stage === 'arrived')
       return '“Here we are,” Amos says. He looks back along the lane. “Thank you for letting the walk take the time it needed.”';
     if (c.walk.stage === 'walking')

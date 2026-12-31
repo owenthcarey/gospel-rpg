@@ -500,9 +500,8 @@ it.each(['passage', 'outer'] as const)(
       expect(state.campaign.walk.step).toBe(step + 1);
       stateEqual(state, controlState);
     }
-    state = action(state, 'walk-finish');
-    controlState = action(controlState, 'walk-finish');
-    stateEqual(state, controlState);
+    // Arrived, he stands there until he has been thanked.
+    expect(state.campaign.walk.stage).toBe('arrived');
     activities[0]!.update(controlState);
     activities[1]!.update(state);
     scene.incrementRenderId();
@@ -514,6 +513,15 @@ it.each(['passage', 'outer'] as const)(
     scene.incrementRenderId();
     activities.forEach((c) => c.tick(1 / 30, state.position));
     captureReducedStatic(p, ground.height, stats());
+    state = action(state, 'walk-finish');
+    controlState = action(controlState, 'walk-finish');
+    stateEqual(state, controlState);
+    activities[0]!.update(controlState);
+    activities[1]!.update(state);
+    scene.incrementRenderId();
+    activities.forEach((c) => c.tick(1 / 30, state.position));
+    expect(p.actor.playback.clip).toBe('BenchSit');
+    expect(p.actor.root.position.asArray()).toEqual(p.baseline.root.position.asArray());
     report('Amos', s, { route, checkpoints: checkpoints[0], savesEqual: true });
     dispose(p);
     ground.mesh.dispose();
@@ -654,7 +662,11 @@ it.each(
     activities[0]!.update(controlState);
     activities[1]!.update(state);
     scene.incrementRenderId();
-    activities.forEach((c) => c.tick(1 / 30, state.position));
+    // He turns to the bench, steps over to it and sits: a few seconds, and both the same.
+    for (let i = 0; i < 150; i++) {
+      scene.incrementRenderId();
+      activities.forEach((c) => c.tick(1 / 30, state.position));
+    }
     capture(p!, ground!.height, stats(), false);
     expect(p!.actor.playback.clip).toBe('BenchSit');
     for (const [name, s] of records) {

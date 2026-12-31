@@ -1,17 +1,19 @@
 import type { GameState, Point, Settings } from '../../game/types';
-import type { RoadRegion } from '../../game/road/types';
+import { NERI_DESTINATION, type RoadRegion } from '../../game/road/types';
 import { companyMeeting } from '../../content/road/routes';
 import { groundHeight } from '../../content/campaign/layouts';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
-import { ON_BENCH } from '../bench-motion';
+import { TakesSeat } from './takes-seat';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Actual position is snapshotted by the runtime; only the reducer crosses a gateway. */
 export class RoadActivity {
   private actor: Actor;
+  /** The bench behind the place he is walked to. */
+  private bench: TakesSeat;
   private state?: GameState;
   private path: Point[] = [];
   private requested = -1;
@@ -28,6 +30,11 @@ export class RoadActivity {
       library.instantiate('amos', 'neri', 'neri'),
       true,
       ground ? { locomotionClearance: { ground } } : {},
+    );
+    this.bench = new TakesSeat(
+      this.actor,
+      { x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1, rotation: 0 },
+      (at) => groundHeight(region, at),
     );
     this.actor.root.setEnabled(false);
   }
@@ -52,19 +59,16 @@ export class RoadActivity {
     this.state = structuredClone(s);
     const here = c.region === this.region;
     this.actor.root.setEnabled(here);
-    if (here) {
+    if (here && c.stage === 'complete') {
+      if (old?.stage === 'arrived' && previous && !this.still) this.bench.goes();
+      else if (old?.stage !== 'complete' || !previous) this.bench.settled();
+    } else if (here) {
       this.actor.root.position.set(
         c.position.x,
         groundHeight(this.region, c.position),
         c.position.z,
       );
-      if (c.stage === 'complete') {
-        // On the bench behind the place he was walked to, as every neighbor on one sits.
-        this.actor.root.position.y += ON_BENCH;
-        this.actor.root.position.z = c.position.z + 1;
-        this.actor.root.rotation.y = 0;
-      }
-      this.actor.sample(c.stage === 'complete' ? 'BenchSit' : 'Idle', 0, true);
+      this.actor.sample('Idle', 0, true);
     }
   }
   position(): Point | undefined {
@@ -85,6 +89,10 @@ export class RoadActivity {
     const c = this.state?.road.company,
       position = this.position();
     if (!c || !position) return;
+    if (c.stage === 'complete') {
+      this.bench.tick(dt, this.still);
+      return;
+    }
     const target = companyMeeting(c);
     let moving = false;
     const gap = distance(player, position);
@@ -116,11 +124,7 @@ export class RoadActivity {
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,
     );
-    this.actor.sample(
-      c.stage === 'complete' ? 'BenchSit' : moving ? 'Walk' : 'Idle',
-      dt,
-      this.still,
-    );
+    this.actor.sample(moving ? 'Walk' : 'Idle', dt, this.still);
     if (target && distance(player, target) > 2.6) this.requested = -1;
     if (
       target &&

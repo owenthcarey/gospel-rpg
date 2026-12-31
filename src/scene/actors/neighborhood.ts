@@ -1,5 +1,5 @@
 import type { GameState, Point, Settings } from '../../game/types';
-import { WALK_ROUTES } from '../../content/campaign/places';
+import { AMOS_SEAT, WALK_ROUTES } from '../../content/campaign/places';
 import { SHELF_BOARDS, TABLE_TOP } from '../../content/surfaces';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
@@ -7,6 +7,7 @@ import { thereAndBack } from '../../game/rounds';
 import type { ActorClip } from '../../content/assets';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
+import { TakesSeat } from './takes-seat';
 import type { ActorGround } from './locomotion-clearance';
 
 /** The share of a street neighbor's round spent walking down the lane and back. */
@@ -35,6 +36,7 @@ export class NeighborhoodActivity {
   private still = false;
   private requested = false;
   private waitingForPlayer = false;
+  private bench?: TakesSeat;
   constructor(
     library: AssetLibrary,
     private actors: Map<string, Actor>,
@@ -83,6 +85,8 @@ export class NeighborhoodActivity {
         });
       }
     }
+    const amos = actors.get('amos');
+    if (amos) this.bench = new TakesSeat(amos, AMOS_SEAT);
     this.bread = library.instantiate('bread_basket', 'table-bread');
     this.jug = library.instantiate('jug', 'table-water');
     if (region === 'capernaum-lanes') {
@@ -128,7 +132,11 @@ export class NeighborhoodActivity {
     this.cart?.root.position.set(walk.gateOpen ? 2.4 : 0, 0, walk.gateOpen ? -2 : 0);
     this.handle?.root.setEnabled(walk.gateOpen);
     const amos = this.actors.get('amos');
-    if (amos) {
+    if (amos && walk.stage === 'complete') {
+      const was = old?.region === state.region ? old.campaign.walk.stage : undefined;
+      if (was === 'arrived' && !this.still) this.bench!.goes();
+      else if (was !== 'complete') this.bench!.settled();
+    } else if (amos) {
       // Ordinary reducer snapshots already contain the current visible position.
       // A restored/relocated position starts a new physical escort interval.
       if (
@@ -156,7 +164,10 @@ export class NeighborhoodActivity {
     this.crowd.forEach((c) => c.actor.setLocomotionReducedMotion(s.reducedMotion));
     this.crowd.forEach((c, i) => c.actor.root.setEnabled(i < (s.quality === 'low' ? 2 : 3)));
   }
+  /** Where Amos is on his walk. On his bench at the end of it, he is still by the place he came to. */
   position(): Point | undefined {
+    const walk = this.state?.campaign.walk;
+    if (walk?.stage === 'complete' && this.actors.has('amos')) return { ...walk.position };
     const p = this.actors.get('amos')?.root.position;
     return p ? { x: p.x, z: p.z } : undefined;
   }
@@ -203,6 +214,10 @@ export class NeighborhoodActivity {
     const walk = this.state.campaign.walk;
     const position = this.position();
     if (!amos || !position) return;
+    if (walk.stage === 'complete') {
+      this.bench!.tick(dt, this.still);
+      return;
+    }
     if (walk.stage !== 'walking' || !walk.route) {
       amos.setStrideSpeed(0);
       amos.sample('Idle', dt, this.still);

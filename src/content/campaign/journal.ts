@@ -87,11 +87,11 @@ export const campaignJournal: Record<string, JournalEntry> = {
   },
   'walk-arrived': {
     title: 'At the courtyard together',
-    text: 'Amos and I reached the courtyard together. He has found a shaded place beside the wall, and there is time to speak before I leave.',
+    text: 'Amos and I reached the courtyard together. A bench waits for him by the table, and there is time to speak before I leave.',
   },
   'walk-complete': {
     title: 'Good company on the way',
-    text: 'Amos and I sat a while in the courtyard before I went on. He stays in the shade by the wall, glad to see a familiar face.',
+    text: 'Amos and I sat a while in the courtyard before I went on. He rests on the bench there, glad to see a familiar face.',
   },
   'table-invitation': {
     title: 'A table for neighbors',

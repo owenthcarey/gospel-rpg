@@ -259,6 +259,8 @@ export const WALK_ROUTES: Record<'passage' | 'outer', readonly Point[]> = {
     { x: 4, z: 5 },
   ],
 };
+/** On the courtyard table's near bench, looking out to the lane, once Amos has been walked there. */
+export const AMOS_SEAT = { x: 5.28, z: 4.3, rotation: Math.PI } as const;
 export const allNeighborhoodPlaces: readonly Interactable[] = [
   ...homePlaces,
   ...gateways,
@@ -379,7 +381,15 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
     ...neighborhoodPlaces[state.region as keyof typeof neighborhoodPlaces]
       .filter((p) => p.id !== 'amos-waypoint' || walk.stage === 'walking')
       .map((p) => {
-        if (p.id === 'amos') return { ...p, ...walk.position };
+        if (p.id === 'amos')
+          return {
+            ...p,
+            ...walk.position,
+            // As Neri's does, his says how the walk ended.
+            ...(walk.stage === 'complete'
+              ? { role: 'Walked the lanes with you · Resting in the courtyard' }
+              : {}),
+          };
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
         // Once witnessed, the room is a place to remember the account rather than to begin it.

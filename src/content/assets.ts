@@ -186,7 +186,7 @@ export interface AssetDefinition {
   clips: readonly (ActorClip | CreatureClip)[];
   attachments: readonly string[];
 }
-/** Neri, who is Amos's model, on his bench and four in their boats: never seen to sit down. */
+/** Amos and Neri, who come to their benches from a stand, and four in their boats. */
 const FOUND_SEATED: readonly string[] = ['amos', 'jesus', 'simon', 'james', 'john'];
 export const assets: readonly AssetDefinition[] = [
   ...ACTOR_ASSETS.map((id) => ({

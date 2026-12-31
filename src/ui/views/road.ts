@@ -88,7 +88,7 @@ function roadProse(id: string, s: GameState): string {
               : `“${tamarRecollection}”`;
   if (id === 'neri')
     return c.stage === 'complete'
-      ? `“I am glad we shared the ${c.route === 'shade' ? 'shade beneath the olives' : 'view across the terraces'}.” Neri remains seated in the courtyard. “There is still room for company here.”`
+      ? `“I am glad we shared the ${c.route === 'shade' ? 'shade beneath the olives' : 'view across the terraces'},” Neri says. “There is still room for company here.”`
       : c.stage === 'arrived'
         ? '“Here we are, together.” Neri looks toward the quiet bench. “The road feels different when someone remembers it with you.”'
         : c.stage === 'walking'

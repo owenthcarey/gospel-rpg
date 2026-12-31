@@ -110,7 +110,7 @@ export function campaignGoal(s: GameState): StoryGoal | undefined {
     }
     if (w.stage === 'arrived') text = 'Share a final moment with Amos in the courtyard.';
     if (w.stage === 'complete')
-      text = 'A way together remembered. Amos rests in the shade by the courtyard wall.';
+      text = 'A way together remembered. Amos rests on the courtyard bench.';
     goal = {
       title: 'A way together',
       text,

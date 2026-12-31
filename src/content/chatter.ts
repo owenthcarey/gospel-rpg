@@ -18,7 +18,7 @@ export const CHATTER: Readonly<Record<string, readonly string[]>> = {
   ],
   ruth: [
     'Needle, thread and patience.',
-    'The courtyard is cool in the shade.',
+    'The light is good for sewing here.',
     'Blue thread is dear this season.',
     'Two spans more and the cloth is done.',
   ],
@@ -205,7 +205,7 @@ const UNSETTLED: Readonly<
     lines: [
       'Where could that pouch have gone?',
       'Blue edging, and my own double stitch…',
-      'The courtyard is cool in the shade.',
+      'The light is good for sewing here.',
     ],
   },
   tamar: {
