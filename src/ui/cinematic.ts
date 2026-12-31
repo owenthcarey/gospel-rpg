@@ -270,12 +270,15 @@ export class ChapterCard {
     window.addEventListener('resize', this.onResize);
     this.place();
     const t = CHAPTER_CARD_TIMING;
-    const stands = performance.now() + (opts.reduced ? 0 : t.fadeIn) + t.hold;
+    let ending = false;
+    this.timers.push(
+      setTimeout(() => (ending = true), (opts.reduced ? 0 : t.fadeIn) + t.hold - t.least),
+    );
     // Its time runs on behind a window. Uncovered at the last of it, it flashed and was gone.
     const hud = this.host.querySelector<HTMLElement>('#hud');
     if (hud) {
       this.windowObserver = new MutationObserver(() => {
-        if (!hud.inert && performance.now() > stands - t.least) this.hide();
+        if (!hud.inert && ending) this.hide();
       });
       this.windowObserver.observe(hud, { attributes: true, attributeFilter: ['inert'] });
     }

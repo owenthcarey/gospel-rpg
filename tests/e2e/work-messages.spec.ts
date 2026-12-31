@@ -296,7 +296,7 @@ test('an arrival card steps clear of the work panel in a short window', async ({
   await page.addInitScript(() => {
     const later = window.setTimeout.bind(window);
     window.setTimeout = ((run: TimerHandler, wait = 0, ...rest: unknown[]) =>
-      later(run, wait >= 3000 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
+      later(run, wait >= 2000 && wait < 30_000 ? 300_000 : wait, ...rest)) as typeof setTimeout;
   });
   await ready(page, preparedSpring());
   await dismiss(page);
