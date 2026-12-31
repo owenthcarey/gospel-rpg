@@ -436,7 +436,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** Each speaks of what is left. The source names the basin the water has reached, and each section says, spoken to or looked at, whether the water runs through it or turns aside.
 
-**Seen:** The lines written for the lanes, the farm, the road, Nain and the landing were read through in the source. Eliab, the spring and the gate were opened in the drawn game at 1280×800 and 390×844; Leah and the sections of the channel were not.
+**Seen:** The lines written for the lanes, the farm, the road, Nain and the landing were read through in the source. Eliab, Leah, the spring and the gate were opened in the drawn game at 1280×800 and 390×844, as were the windows of the bending and south channels. The full inspection of a section was not.
 
 **Test:** tests/unit/words-keep-up.test.ts, six cases, all failing on the old words.
 
