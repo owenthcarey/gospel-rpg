@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Arriving at the place that is there · 2026-12-31
+
+**Before:** The line under a place’s name as it opens promised things it does not have. The Galilean road had “a working spring”, which is choked until the traveler clears it; the lanes had “shared bread ovens”, though the only oven is Hannah’s, indoors; the cove lay “under split rock”, which stands on an island out in the lake; and the farm’s “place to rest” is what two of its stories go on to look for and to make.
+
+**After:** Each line tells of what stands there from the first visit to the last: a small spring, the smell of bread, the farm’s wheat and hives, the cove’s fire.
+
+**Seen:** The four arrivals at 1280×800.
+
+**Test:** `world-in-light.test.ts` holds each claim against what the place is built from. It fails on the old lines.
+
 ## The first chapter describes its scenes too · 2026-12-31
 
 **Before:** Every scene of the later chapters can be opened to “Describe this scene”, which tells what is drawn. The ten scenes of Into the deep had “Pause and notice” instead: a thought about the passage and the journal’s summary of the verse, with nothing of the picture. Whoever could not see the boats, the net or the crowd was not told of them.

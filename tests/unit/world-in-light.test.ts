@@ -18,6 +18,7 @@ import {
 import { coverPlacements } from '../../src/scene/environment/cover';
 import { GROUND_COVER } from '../../src/content/assets';
 import { regions } from '../../src/content/regions';
+import { campaignLayout } from '../../src/content/campaign/layouts';
 import { placeLines, openingCards, accountCards } from '../../src/content/opening';
 
 function studio() {
@@ -235,4 +236,21 @@ describe('RFC-011 opening content', () => {
     for (const card of openingCards) expect(card.text).not.toMatch(/[“"]/);
     for (const card of Object.values(accountCards)) expect(card!.reference).toMatch(/\d+:\d+–\d+/);
   });
+});
+
+it('promises on arrival only what a place has', () => {
+  const has = (region: string, asset: string) =>
+    campaignLayout(region)!.decor!.some((piece) => piece.asset === asset);
+  // The spring is choked until it is cleared, and the split rock is out in the lake.
+  expect(placeLines['galilean-road']).not.toMatch(/working/);
+  expect(placeLines['sheltered-cove']).not.toMatch(/split rock/);
+  expect(has('sheltered-cove', 'campfire')).toBe(true);
+  // The one oven is in the bakehouse; the lanes have only the smell of it.
+  expect(has('capernaum-lanes', 'oven')).toBe(false);
+  expect(placeLines['capernaum-lanes']).not.toMatch(/oven/);
+  // Its table stands “under the open sky”.
+  expect(placeLines['capernaum-lanes']).not.toMatch(/shade/);
+  // Where to rest at the farm is what its stories look for.
+  expect(placeLines['roadside-farm']).not.toMatch(/rest|shelter/);
+  expect(has('roadside-farm', 'beehive')).toBe(true);
 });
