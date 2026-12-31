@@ -3981,7 +3981,7 @@
     margin-top: 2px;
   }
   :root #ui .satchel-carried-only .carried-object button {
-    margin-block: 3px;
+    margin-block: 4px 3px;
   }
   :root #ui .satchel-carried-only .carried-return.carried-after {
     margin-top: 4px;
