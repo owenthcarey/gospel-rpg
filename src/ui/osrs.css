@@ -3856,6 +3856,18 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+/* With a nearby action under that list as well, there is height for three rows: five to a row,
+   whatever the window. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (pointer: fine) {
+  :root #ui #emote-panel {
+    container: emotes / size;
+  }
+  @container emotes (max-height: 244px) {
+    :root #ui #emote-panel .emote-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
 /* A list of what is within reach takes more of the frame yet, and a few pixels of the last row
    were out of sight: each gives up a little of the room about its picture. */
 @media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 719px) and (pointer: fine) {
@@ -4291,6 +4303,15 @@
   :root #ui .map-layout .map-destinations button {
     flex: none;
     padding-block: 5px 4px;
+  }
+}
+/* On a laptop's window the shore's key runs to a second line, for the places remembered, and the
+   window's foot cut that line through. It closes up a little there, and the whole key is in view. */
+@media (min-width: 641px) and (min-height: 560px) and (max-height: 780px) {
+  :root #ui .map-legend {
+    row-gap: 4px;
+    margin-top: 13px;
+    padding-top: 9px;
   }
 }
 

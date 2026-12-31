@@ -283,6 +283,33 @@ test('the local map, its list and its key fit a laptop’s or a tablet’s windo
   }
 });
 
+// The shore's key runs to a second line once there is a next stop, and the foot of a laptop's
+// window cut "1 / 3 places remembered" through.
+test('the shore’s two-line key is read whole in a laptop’s window', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a desktop window');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(page, await fixture('v3-carrying-bread.json'));
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.toolbar [data-action="map"]').click();
+  const body = page.locator('#overlay .panel-body');
+  await expect(page.locator('.map-legend')).toContainText('places remembered');
+  for (const [width, height] of [
+    [1280, 631],
+    [1366, 641],
+    [1280, 680],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), {
+        message: `${width}×${height}`,
+      })
+      .toBe(0);
+    await expect(page.locator('.map-legend')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 // On a tall screen the list stopped at the height a laptop leaves it, with half the road's places
 // out of sight above empty parchment.
 test('a tall screen’s map lists more places, with its key clear of a notice', async ({ page }) => {

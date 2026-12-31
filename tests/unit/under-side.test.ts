@@ -87,6 +87,16 @@ describe('the height an open side panel gives up for what rises above it', () =>
     // A 560px window's panel is 240 tall to begin with.
     expect(sideGive(560, 207, 300)).toBe(240 - 170);
   });
+  it('makes no room for a list too tall to stand, only for what is left under it', () => {
+    // Four things within reach and a nearby action: 341px, and the least panel leaves 241.
+    expect(sideGive(680, 207, 341, 346, 170, 42)).toBe(0);
+    // Two rows left standing under it still ask for their own height.
+    expect(sideGive(680, 207, 341, 346, 170, 94)).toBe(29);
+    // One that stands over the least panel is still given its room, to the last pixel of it.
+    expect(sideGive(680, 207, 241, 346, 170, 42)).toBe(176);
+    expect(sideGive(680, 207, 249, 346, 170, 42)).toBe(176);
+    expect(sideGive(680, 207, 250, 346, 170, 42)).toBe(0);
+  });
   it('gives nothing on a tall window, where there is room already', () => {
     expect(sideGive(900, 207, 194)).toBe(0);
   });

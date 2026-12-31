@@ -51,7 +51,8 @@ export function sideTabStop<T>(
  * minimap's cluster (osrs.css, the classic frame under 1320px). The frame allows for a nearby
  * action of one line; the taller list of what is within reach overran it into the camera's
  * buttons. `frame` is the height the panel would have (osrs.css, --side-frame), and it keeps at
- * least `least`, however much is asked of it.
+ * least `least`, however much is asked of it. A list too tall to clear the cluster even then
+ * steps away whole: the panel makes room only for the `rest` that still stands above it.
  */
 export function sideGive(
   viewport: number,
@@ -59,10 +60,12 @@ export function sideGive(
   raised: number,
   frame = 346,
   least = 170,
+  rest = raised,
 ): number {
   const panel = Math.min(frame, viewport - 320);
   // What has risen stands 54px plus the panel's height above the screen's foot (8px over the
   // panel), and keeps 8px under the cluster.
-  const room = viewport - 54 - raised - clusterBottom - 8;
+  const roomFor = (height: number) => viewport - 54 - height - clusterBottom - 8;
+  const room = roomFor(roomFor(raised) + 8 < least ? rest : raised);
   return Math.ceil(Math.max(0, Math.min(panel - least, panel - room)));
 }

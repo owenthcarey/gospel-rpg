@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The side tabs keep their height, and the shore’s key is whole · 2026-12-31
+
+**Before:** Beside the working landing four things are within reach, a list too tall to stand over even the smallest side tab on a small laptop, so it steps away. Its height was still counted: at 1280×631 the satchel, Rest, Emotes and Music all shrank to 170px for a list out of sight, with open water above them. In the bakehouse, with a list and a nearby action both standing, the last row of gestures was cut by 47px. And once there was a next stop, the key to the shore’s map ran to a second line, which the foot of a laptop’s window cut through.
+
+**After:** A side tab gives up height only for what still stands above it. Where it is that short, the gestures go five to a row, whatever the window. The map’s key closes up a little in windows up to 780px tall, and is read whole from 631px.
+
+**Seen:** On the dev server: the satchel and Rest beside the landing and Emotes in the bakehouse at 1280×631, and the shore’s map from three saves in fifteen sizes of window.
+
+**Test:** `emotes.spec.ts` measures three tabs beside the landing and the gestures in the bakehouse, `campaign-map.spec.ts` the key in four windows, and `under-side.test.ts` the height given up.
+
 ## Every gesture in view under a list of what is within reach · 2026-12-31
 
 **Before:** The Emotes panel gives up height to the list of what is within reach, as the satchel does, and with that list above it “Yes” and “No” were cut: by 13px at 1280×631 and by 6px at 1100×700.

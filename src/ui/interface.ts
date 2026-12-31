@@ -2705,7 +2705,19 @@ export class Interface {
           return node && node.offsetHeight > 0 ? [node.getBoundingClientRect()] : [];
         })
       : [];
-    const raised = this.hud.querySelector<HTMLElement>('.bottom-center')?.offsetHeight ?? 0;
+    const column = this.hud.querySelector<HTMLElement>('.bottom-center');
+    const raised = column?.offsetHeight ?? 0;
+    // What is left above the panel when the list steps away: all that stands under it.
+    const list = column?.querySelector<HTMLElement>('.action-tray');
+    const rest =
+      column && list?.offsetHeight
+        ? Math.max(
+            0,
+            Math.round(
+              column.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom,
+            ) - 8,
+          )
+        : raised;
     const give =
       cluster.length && raised > 0
         ? sideGive(
@@ -2713,6 +2725,8 @@ export class Interface {
             Math.max(...cluster.map((rect) => rect.bottom)),
             raised,
             parseFloat(getComputedStyle(this.root).getPropertyValue('--side-frame')) || undefined,
+            undefined,
+            rest,
           )
         : 0;
     const active = document.activeElement,

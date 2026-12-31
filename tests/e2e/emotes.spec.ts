@@ -838,3 +838,66 @@ test('a small laptop’s Emotes panel shows every gesture under a list of what i
       .toBeLessThanOrEqual(0);
   }
 });
+
+// Four things within reach beside the working landing: a list too tall to stand even over the
+// smallest panel steps away, and the panel had shrunk to its least for a list out of sight.
+test('a side panel keeps its height when the list above it is too tall to stand', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The classic desktop frame');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    importSave(await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8')).state,
+  );
+  await dismiss(page);
+  await expect(page.locator('#action-tray')).toBeVisible();
+  const standing = (selector: string) =>
+    page.evaluate((from) => {
+      const camera = document.querySelector('.camera-controls')!.getBoundingClientRect(),
+        nearby = document.querySelector('.nearby-action')!.getBoundingClientRect(),
+        panel = document.querySelector<HTMLElement>(from)!;
+      return {
+        list: getComputedStyle(document.querySelector('#action-tray')!).visibility,
+        height: panel.offsetHeight,
+        clear:
+          nearby.top - camera.bottom >= 8 && panel.getBoundingClientRect().top >= nearby.bottom,
+      };
+    }, selector);
+  for (const [tab, panel] of [
+    ['logout-panel', '.logout-panel'],
+    ['emotes', '#emote-panel'],
+    ['inventory', '#overlay > .panel'],
+  ] as const) {
+    await page.locator(`.toolbar [data-action="${tab}"]`).click();
+    await expect
+      .poll(() => standing(panel), tab)
+      .toEqual({ list: 'hidden', height: 311, clear: true });
+  }
+});
+
+// With a nearby action under the list as well there is height for three rows, whatever the window.
+test('the gestures stand five to a row under a list and a nearby action', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The classic desktop frame');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    importSave(await readFile('tests/fixtures/saves/v6-interrupted-repair.json', 'utf8')).state,
+  );
+  await dismiss(page);
+  await expect(page.locator('#action-tray')).toBeVisible();
+  await expect(page.locator('.nearby-action')).toBeVisible();
+  await page.locator('.toolbar [data-action="emotes"]').click();
+  await expect
+    .poll(() =>
+      page.locator('#emote-panel').evaluate((node: HTMLElement) => ({
+        hidden: Math.max(0, node.scrollHeight - node.clientHeight),
+        squeezed: node.offsetHeight < 260,
+      })),
+    )
+    .toEqual({ hidden: 0, squeezed: true });
+});
