@@ -424,7 +424,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** Footsteps were sounded every 1.3 meters, whatever the feet did, and none within .28 of a second of the last. In twenty seconds of running the feet landed 82 times and 42 steps were heard; strolling with a companion, 40 and 20. The dust kept a third time. The oars’ splash came by distance too, anywhere in the stroke.
 
-**After:** The walk itself says when a foot lands, and the sound and the dust follow it. The splash comes as the blades go into the water.
+**After:** The walk itself says when a foot lands, and the sound and the dust follow it. The splash comes as the blades go into the water. Going round to a bench, which was silent, is heard too, and the sound of sitting waits for the seat; it came at the click, before the walk.
 
 **Seen:** The counts above, from the game’s own sound code at 60 frames a second. They now agree at 30, 60 and 120. Nobody has listened to it through a speaker.
 

@@ -92,6 +92,7 @@ import {
   BENCH_FRONT_CLEARANCE,
   BENCH_TURN_TIME,
   BENCH_WALK_SPEED,
+  SEATED,
   type BenchMotion,
 } from './bench-motion';
 import { NeighborhoodActivity } from './actors/neighborhood';
@@ -194,6 +195,8 @@ export interface WorldCallbacks {
   examined?: (message: string) => void;
   /** A foot of the traveler's lands here, or afloat the oars take the water. */
   stepped?: (at: Point) => void;
+  /** The traveler, having walked round to a bench, comes down on it. */
+  seated?: () => void;
   /** Running or its energy changed by a whole point. */
   run?: (state: RunState) => void;
   /** The session's running state, carried into each newly loaded region. */
@@ -1826,6 +1829,7 @@ export class World {
       return;
     if (this.seatedAction) {
       const seat = this.seatedAction;
+      const before = seat.time;
       seat.time += dt;
       const approachTime = seat.length / BENCH_WALK_SPEED;
       const sittingStart = approachTime + BENCH_TURN_TIME;
@@ -1842,6 +1846,9 @@ export class World {
         this.playerModel.rotation.y = pose.heading;
         const phase = (traveled / (BENCH_WALK_SPEED * this.actorPlayer.clipDuration('Walk'))) % 1;
         this.actorPlayer.sampleAt('Walk', phase);
+        const set = retreating ? sittingEnd : 0;
+        if (footfalls(seat.time - set) > footfalls(Math.max(before - set, 0)))
+          this.callbacks.stepped?.({ x: this.position.x + pose.x, z: this.position.z + pose.z });
         // This check is cosmetic: ground the sandals without changing authored navigation.
         const ground = groundHeight(this.state.region, {
           x: this.position.x + pose.x,
@@ -1861,7 +1868,9 @@ export class World {
           groundHeight(this.state.region, this.position) - this.actorPlayer.soleHeight(),
         );
       } else {
-        const phase = (seat.time - sittingStart) / this.actorPlayer.clipDuration('SitDown');
+        const down = this.actorPlayer.clipDuration('SitDown');
+        const phase = (seat.time - sittingStart) / down;
+        if (phase >= SEATED && (before - sittingStart) / down < SEATED) this.callbacks.seated?.();
         this.playerModel.position.set(
           seat.bench.x - 0.45,
           0,
@@ -3201,7 +3210,8 @@ export class World {
     if (this.reducedMotion) this.poseTraveler(false, 0);
     return true;
   }
-  performInteraction(motion?: ActionMotion, target?: string): void {
+  /** Whether the traveler has first to walk to it, to be told of as `seated`. */
+  performInteraction(motion?: ActionMotion, target?: string): boolean {
     if (motion !== 'SitDown') this.clearSeatedAction();
     this.conversationView?.clear();
     if (!motion) this.activity?.perform();
@@ -3211,7 +3221,7 @@ export class World {
         this.stop();
         this.actorPlayer.cancelAction();
         this.seatedAction = benchMotion(this.position, place, this.playerModel.rotation.y);
-        return;
+        return true;
       }
       if (place) {
         this.actionFeedback?.play(
@@ -3226,6 +3236,7 @@ export class World {
       this.actorPlayer.playOnce(motion);
       if (this.reducedMotion) this.poseTraveler(false, 0);
     }
+    return false;
   }
   dispose(): void {
     this.interactionFeedback?.dispose();

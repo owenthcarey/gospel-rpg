@@ -61,7 +61,9 @@ export function benchRoutePose(motion: BenchMotion, traveled: number, retreat = 
   return { ...points[0]!, heading: motion.heading };
 }
 
+/** How far through sitting down and getting up again the traveler comes to rest on the bench. */
+export const SEATED = 0.25;
 export function benchSeatAmount(phase: number): number {
-  const amount = Math.max(0, Math.min(phase / 0.25, 1, (1 - phase) / 0.25));
+  const amount = Math.max(0, Math.min(phase / SEATED, 1, (1 - phase) / SEATED));
   return amount * amount * (3 - 2 * amount);
 }

@@ -38,7 +38,7 @@ export interface ExplorationView extends RegionView {
   performInteraction(
     motion?: import('../../content/campaign/actions').ActionMotion,
     target?: string,
-  ): void;
+  ): boolean;
   getCompanionPosition(): Point | undefined;
   getRoadCompanionPosition(): Point | undefined;
 }

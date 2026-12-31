@@ -9,7 +9,7 @@ import { AssetLibrary } from '../../src/scene/assets';
 import { Actor } from '../../src/scene/actors/actor';
 import { World } from '../../src/scene/world';
 import { WalkGrid } from '../../src/game/pathfinding';
-import { RUN_SPEED, WALK_ROUND } from '../../src/game/run';
+import { RUN_SPEED, WALK_ROUND, footfalls } from '../../src/game/run';
 import { newGame } from '../../src/game/types';
 import { ACTOR_ASSETS } from '../../src/content/assets';
 import type { ActorClip } from '../../src/content/assets';
@@ -388,6 +388,27 @@ it.each(['stationary', 'blocked', 'paused', 'seated'] as const)(
     }
   },
 );
+
+it('is heard to walk round to a bench, sit as the seat is reached, and walk back', () => {
+  const { world, actor, dispose } = actionWorld();
+  try {
+    const heard: string[] = [];
+    world.callbacks.stepped = () => heard.push(actor.playback.clip);
+    world.callbacks.seated = () => heard.push('seated');
+    world.destinations = [{ id: 'bench', x: 0.3, z: 3 }];
+    expect(world.performInteraction('Repair')).toBe(false);
+    expect(world.performInteraction('SitDown', 'bench')).toBe(true);
+    const { length } = world.seatedAction;
+    for (let i = 0; i < 60 * 20 && world.seatedAction; i++) world.simulate(1 / 60);
+    expect(world.seatedAction).toBeUndefined();
+    const steps = footfalls(length / BENCH_WALK_SPEED);
+    expect(steps).toBeGreaterThan(1);
+    const walk = Array<string>(steps).fill('Walk');
+    expect(heard).toEqual([...walk, 'seated', ...walk]);
+  } finally {
+    dispose();
+  }
+});
 
 /** Keep the same physical nose vertices as the traveler turns and the imported skin moves. */
 function trackFaceDirection(actor: Actor): () => Vector3 {

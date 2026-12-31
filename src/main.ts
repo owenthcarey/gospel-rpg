@@ -397,8 +397,7 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
   });
 }
 function performInteraction(motion?: ActionMotion, target?: string): void {
-  world?.performInteraction(motion, target);
-  audio.motion(motion);
+  if (!world?.performInteraction(motion, target)) audio.motion(motion);
 }
 const musicUnlocks = new MusicUnlocks(
   (() => {
@@ -1468,6 +1467,7 @@ async function boot(): Promise<void> {
       )
         audio.step(at);
     },
+    seated: () => audio.motion('SitDown'),
     run: (run) => {
       lastRun = run;
       ui.setRun(run.on, run.energy);

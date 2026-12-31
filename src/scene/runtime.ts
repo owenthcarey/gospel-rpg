@@ -346,8 +346,8 @@ export class GameRuntime {
   performInteraction(
     motion?: import('../content/campaign/actions').ActionMotion,
     target?: string,
-  ): void {
-    if (isExplorationView(this.view)) this.view.performInteraction(motion, target);
+  ): boolean {
+    return isExplorationView(this.view) && this.view.performInteraction(motion, target);
   }
   diagnostics(): Diagnostics {
     const scene = this.view?.scene;
