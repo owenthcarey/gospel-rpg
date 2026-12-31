@@ -20,7 +20,7 @@ import {
   callAt,
   callLevel,
   clearWalk,
-  GIVE,
+  givesWay,
   keepApart,
   roundAbout,
   standOff,
@@ -496,17 +496,21 @@ export class WildlifeActivity {
       c.state.heading,
       { front: body.front * scale, back: body.back * scale, side: body.side * scale },
       this.things,
+      c.off,
     );
     const dx = wanted.x - c.off.x,
       dz = wanted.z - c.off.z;
     const far = Math.hypot(dx, dz);
     // Set out, or held still, it stands clear at once.
-    const share = dt > 0 && far > GIVE * dt ? (GIVE * dt) / far : 1;
+    const most = givesWay(c.state, body.front * scale) * dt;
+    const share = dt > 0 && far > most ? most / far : 1;
     c.off = { x: c.off.x + dx * share, z: c.off.z + dz * share };
   }
   private pose(c: Creature, dt: number, moved = 0): void {
-    const { state, model } = c;
+    const { state, model, off } = c;
     this.giveRoom(c, dt);
+    // Edging off something, it steps.
+    moved += Math.hypot(c.off.x - off.x, c.off.z - off.z);
     const x = state.x + c.off.x,
       z = state.z + c.off.z;
     model.root.position.set(x, c.ground(x, z), z);

@@ -78,19 +78,30 @@ export interface Body {
   back: number;
   side: number;
 }
-/** How fast a body gives way to a wall, in meters per second: as fast as the quickest trot. */
-export const GIVE = 3.2;
+/** How fast a body may give way to a wall, in meters per second: as fast as the quickest trot. */
+const GIVE = 3.2;
+/**
+ * How fast it does so of itself, and the share of its own step and turn it adds to that: enough
+ * that no nose reaches the wall. All of them gave way at a run, and a sheep shot sideways.
+ */
+const EDGES = 0.4;
+const YIELDS = 0.3;
+/** The pace at which one that has come this close to a thing edges off it, in meters a second. */
+export const givesWay = (s: CreatureState, front: number): number =>
+  Math.min(GIVE, EDGES + ((s.pace ?? 0) + Math.abs(s.spin ?? 0) * front) * YIELDS);
 /**
  * How far to stand an animal off the solid things round it so that no part of it is inside
  * one. Its way is found for its middle alone, and a dog's nose is half a meter ahead of that:
  * one that stopped facing a house had its muzzle through the wall. A thing pushes it straight
- * back, off whichever side asks less, and never through to the far side.
+ * back, off whichever side asks less, and never through to the far side. Once off to one side,
+ * by `off`, it keeps to that unless another asks much less: round a corner it was thrown about.
  */
 export function standOff(
   at: Point,
   heading: number,
   body: Body,
   solids: readonly Obstacle[],
+  off: Point = { x: 0, z: 0 },
 ): Point {
   const fx = Math.sin(heading),
     fz = Math.cos(heading);
@@ -123,7 +134,9 @@ export function standOff(
       }
       if (Math.max(pushX, pushZ) < 1e-6) continue;
       moved = true;
-      if (pushX <= pushZ) x += sx * pushX;
+      const keepsX = off.x * sx > Math.abs(off.z) ? KEEPS : 0,
+        keepsZ = off.z * sz > Math.abs(off.x) ? KEEPS : 0;
+      if (pushX - keepsX <= pushZ - keepsZ) x += sx * pushX;
       else z += sz * pushZ;
     }
     if (!moved) break;
@@ -131,6 +144,8 @@ export function standOff(
   return { x, z };
 }
 
+/** Meters less that another side must ask before an animal gives way to that one instead. */
+const KEEPS = 0.3;
 /** Meters kept between an animal and a solid thing, whose stones may stand out a little from it. */
 export const CLEARANCE = 0.08;
 const STEP = 0.35;

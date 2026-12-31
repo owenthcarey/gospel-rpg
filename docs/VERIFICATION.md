@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Animals edge off a wall instead of being thrown from it · 2026-12-31
+
+**Before:** An animal that turns beside a wall is moved back so that its nose stays out of it. It was moved as fast as the quickest trot, and at a corner the push changed its mind about which side to use: a sheep by Nain’s gate shot a meter sideways in a third of a second. Over four minutes in four places there were a hundred and eleven such jolts.
+
+**After:** It keeps to the side it began on, gives way at a gentle pace, and its legs step as it goes. Three short ones are left, and no nose comes nearer a wall than before.
+
+**Test:** `wildlife-scene.test.ts` already kept noses out of walls and people in four places; it now also allows less than a second of hurried pushing in six minutes of each.
+
 ## A hurrying dog reaches out instead of blurring its legs · 2026-12-31
 
 **Before:** An animal’s legs kept strict time with the ground at every speed. A dog trotting after the traveler took nearly five strides a second, and a frightened hen as many, so that their legs whirred.

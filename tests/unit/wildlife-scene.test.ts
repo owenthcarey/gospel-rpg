@@ -671,6 +671,12 @@ describe('animals in the scene', () => {
       const dt = 1 / 20;
       const was = new Map<string, { x: number; z: number; turn: number; still: number }>();
       let stood = 0;
+      // Seconds in which any of them is thrust off something faster than people here stroll.
+      let thrust = 0;
+      const { creatures } = activity as unknown as {
+        creatures: { placement: { id: string }; off: Point }[];
+      };
+      const offs = new Map<string, Point>();
       // Somebody walking a round of the place now and then, for the dog to take to.
       const round = [...solids].slice(0, 12).map((o) => grid.nearest({ x: o.x, z: o.z })!);
       for (let i = 0; i < 20 * 360; i++) {
@@ -680,6 +686,10 @@ describe('animals in the scene', () => {
           const { x, z } = root.position;
           const turn = root.rotation.y - Math.PI;
           const last = was.get(c.id);
+          const { off } = creatures.find(({ placement }) => placement.id === c.id)!,
+            before = offs.get(c.id) ?? off;
+          if (Math.hypot(off.x - before.x, off.z - before.z) / dt > 1.35) thrust += dt;
+          offs.set(c.id, { ...off });
           const step = last ? Math.hypot(x - last.x, z - last.z) : 0;
           // It gives way as an animal steps, and never leaps.
           expect(step, `${c.id} at ${i}`).toBeLessThan(0.36);
@@ -709,6 +719,7 @@ describe('animals in the scene', () => {
         }
       }
       expect(stood).toBeGreaterThan(50);
+      expect(thrust).toBeLessThan(0.75);
     },
   );
 });
