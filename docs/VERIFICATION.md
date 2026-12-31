@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## People who turn round · 2026-12-30
+
+**Before:** A neighbor who noticed the traveler behind him went off at more than 800 degrees a second in his first frame, both feet turning under him like a figure on a stand. So did whoever was spoken to.
+
+**After:** He gathers pace over a fifth of a second, comes round at an even one and eases to a stop, lifting one foot and then the other as he goes: a little under a second for a half-turn. Those already walking steer round a corner as they go, as before.
+
+**Seen:** The water tender in the lanes, turned about beside his well and drawn from close by every 70 milliseconds: no knee comes through his robe.
+
+**Test:** tests/unit/clip-motion.test.ts, on four of the models; it fails on the old code.
+
 ## Animals that turn round · 2026-12-30
 
 **Before:** Every animal turned at a hen’s pace: a sheep about to walk off spun at 290 degrees a second from its first frame, its nose going nine centimeters a frame. The legs kept time only with the ground covered, so while it spun they hardly stirred.

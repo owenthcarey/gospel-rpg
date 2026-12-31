@@ -109,7 +109,7 @@ export class RoadActivity {
         groundHeight(this.region, step.position),
         step.position.z,
       );
-      if (step.facing) this.actor.turnTo(step.facing, this.still ? 10 : dt, 9);
+      if (step.facing) this.actor.steer(step.facing, this.still ? 10 : dt, 9);
     }
     this.actor.setStrideSpeed(
       moving && dt > 0 ? distance(position, this.actor.root.position) / dt : 0,

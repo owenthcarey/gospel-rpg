@@ -18,6 +18,37 @@ export function angleDelta(from: number, to: number): number {
 export function turnToward(from: number, to: number, dt: number, rate = 12): number {
   return from + angleDelta(from, to) * (1 - Math.exp(-Math.max(0, dt) * rate));
 }
+/** How a body brings itself round where it stands. */
+export interface Turning {
+  /** Radians per second at the most. */
+  pace: number;
+  /** Seconds it takes to come to that pace. */
+  gathers: number;
+  /** How sharply it slows for the last of the way: its pace there for each radian left. */
+  slows: number;
+}
+/**
+ * Someone standing, person or animal, brought round toward a heading: setting off into the turn
+ * and easing out of it. `spin` is what the last such step gave, in radians per second.
+ */
+export function comeRound(
+  from: number,
+  spin: number,
+  to: number,
+  dt: number,
+  { pace, gathers, slows }: Turning,
+): { heading: number; spin: number } {
+  const left = angleDelta(from, to),
+    way = Math.sign(left),
+    far = Math.abs(left);
+  const now = Math.min(
+    pace,
+    Math.max(spin * way, 0) + (pace * Math.max(dt, 0)) / gathers,
+    Math.max(far * slows, 0.4),
+  );
+  if (far <= now * dt) return { heading: from + left, spin: 0 };
+  return { heading: from + way * now * dt, spin: way * now };
+}
 export function ease(t: number): number {
   const p = Math.max(0, Math.min(1, t));
   return p * p * (3 - 2 * p);

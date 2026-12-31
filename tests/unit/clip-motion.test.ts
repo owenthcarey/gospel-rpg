@@ -129,6 +129,49 @@ it('keeps walking and carrying at a pace set by actual movement', () => {
   }
 });
 
+/**
+ * Greeted from behind, a neighbor went a tenth of the way round in his first frame, both feet
+ * turning under him like a figure on a stand.
+ */
+it('comes round to someone behind without a jerk, one foot after the other', () => {
+  for (const name of ['villager', 'hannah', 'simon', 'traveler'] as const) {
+    const actor = new Actor(library.instantiate(name, 'round-' + name), true);
+    const soles = () => {
+      const into = Matrix.Invert(actor.root.computeWorldMatrix(true));
+      const feet = posedLowerVertices(actor.root).map((p) => Vector3.TransformCoordinates(p, into));
+      return [-1, 1].map((side) =>
+        Math.min(...feet.filter((p) => p.x * side > 0.01).map((p) => p.y)),
+      );
+    };
+    actor.sample('Idle', 0.5);
+    const stood = soles();
+    const from = actor.root.rotation.y;
+    const lifted = [0, 0];
+    let was = 0,
+      took = 0;
+    for (let i = 0; i < 90; i++) {
+      const before = actor.root.rotation.y;
+      // Behind him and a little to one side.
+      actor.turnTo({ x: 0.4, z: 3 }, 1 / 60, 5);
+      actor.sample('Idle', 1 / 60);
+      const rate = Math.abs(actor.root.rotation.y - before) * 60;
+      expect(rate - was, `${name}, frame ${i}`).toBeLessThan(0.6);
+      if (rate > 0.01) took = (i + 1) / 60;
+      was = rate;
+      const up = soles().map((y, side) => y - stood[side]!);
+      up.forEach((y, side) => (lifted[side] = Math.max(lifted[side]!, y)));
+      expect(Math.min(...up), `${name} keeps a foot down, frame ${i}`).toBeLessThan(0.01);
+    }
+    expect(Math.abs(actor.root.rotation.y - from), name).toBeGreaterThan(2);
+    expect(took, name).toBeGreaterThan(0.6);
+    expect(took, name).toBeLessThan(1.4);
+    for (const y of lifted) expect(y, name).toBeGreaterThan(0.02);
+    // Come round, he stands on both as he did.
+    soles().forEach((y, side) => expect(y, name).toBeCloseTo(stood[side]!, 2));
+    actor.dispose();
+  }
+});
+
 it('sounds a step as each foot lands, strolling, walking and running, moving or held still', () => {
   const { world, actor, dispose } = actionWorld();
   const legs = ['left', 'right'].map((side) => actor.model.socket('leg_' + side));

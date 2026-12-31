@@ -1,6 +1,6 @@
 import type { Obstacle } from './pathfinding';
 import type { Point } from './types';
-import { angleDelta } from './presence';
+import { angleDelta, comeRound } from './presence';
 
 /**
  * Village animals wander the way creatures do in the classic games: stand a while, amble a
@@ -164,24 +164,9 @@ function rest(s: CreatureState, traits: CreatureTraits): CreatureState {
   };
 }
 
-/** Seconds a turn takes to come to its pace, and how sharply it slows for the last of the way. */
-const GATHERS = 0.25,
-  SLOWS = 6;
-/** An animal brought round toward a heading, setting off into the turn and easing out of it. */
-function turned(
-  s: CreatureState,
-  toward: number,
-  rate: number,
-  dt: number,
-): Required<Pick<CreatureState, 'heading' | 'spin'>> {
-  const left = angleDelta(s.heading, toward),
-    way = Math.sign(left),
-    far = Math.abs(left);
-  const was = Math.max((s.spin ?? 0) * way, 0);
-  const pace = Math.min(rate, was + (rate * dt) / GATHERS, Math.max(far * SLOWS, 0.4));
-  if (far <= pace * dt) return { heading: s.heading + left, spin: 0 };
-  return { heading: s.heading + way * pace * dt, spin: way * pace };
-}
+/** An animal brought round toward a heading, at up to so many radians per second. */
+const turned = (s: CreatureState, toward: number, pace: number, dt: number) =>
+  comeRound(s.heading, s.spin ?? 0, toward, dt, { pace, gathers: 0.25, slows: 6 });
 const turnOf = (traits: CreatureTraits) => traits.turn ?? 5;
 
 /** Somewhere new within reach of home, or nothing if every try is blocked. */

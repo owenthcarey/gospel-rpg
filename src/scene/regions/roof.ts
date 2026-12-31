@@ -522,7 +522,7 @@ export class RoofRegion implements RegionView {
           actor.root.rotation.y = Math.PI * (about(STOOP) + about(STOOP + STOOPED));
         } else if (leaving && !way.done)
           // Rounding a corner of the street over a moment, as he walks.
-          if (dt > 0 && gone > 0 && !this.reduced) actor.turnTo(way.to, dt, 6);
+          if (dt > 0 && gone > 0 && !this.reduced) actor.steer(way.to, dt, 6);
           else actor.face(gone > 0 ? way.to : { x: way.at.x, z: way.at.z - 1 });
         this.stage.contact.upright(actor.root, raised);
         // Stopped at the door, or gone home, he stands rather than treading in place.
@@ -579,6 +579,7 @@ export class RoofRegion implements RegionView {
         const aside = step > 0 && step < 1;
         const toward = aside ? { x: x1, z: z1 } : { x: 0, z: raised ? -6 : 3 };
         if (found || this.reduced) actor.face(toward);
+        else if (aside) actor.steer(toward, dt, 8);
         else actor.turnTo(toward, dt, 8);
         clip = id === 'amazement' ? 'Gesture' : 'Idle';
         if (aside) {

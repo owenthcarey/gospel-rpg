@@ -12,7 +12,7 @@ import type { ActorClip } from '../../content/assets';
 import type { Point } from '../../game/types';
 import { distance } from '../../game/pathfinding';
 import type { Model } from '../assets';
-import { turnToward } from '../../game/presence';
+import { angleDelta, comeRound, turnToward } from '../../game/presence';
 import {
   StationaryFeet,
   type FootSupportOptions,
@@ -45,6 +45,16 @@ const GOES_ROUND = new Set<ActorClip>(['Idle', 'Listen', 'Sit', 'BenchSit', 'Was
 const HELD_POSES = new Set<ActorClip>(['Sit', 'BenchSit', 'Kneel']);
 /** Seconds to a breath, and how far it moves the body and head, as in the standing pose. */
 const BREATH = { seconds: 3, body: 0.014, head: 0.012, glance: 0.035 };
+/** Coming round where he stands: radians per second at the most, and seconds to come to that. */
+const TURNS = { pace: 6, gathers: 0.2 };
+/**
+ * The steps he does it in: radians to each, radians per second for a full one, seconds to come
+ * to that and leave off, and how far the thigh and the shin bend.
+ */
+const STEPS = { each: 0.9, full: 2, settles: 0.15, thigh: 0.45, shin: 0.48 };
+/** The clips in which someone goes from place to place. */
+export const ON_FOOT: ReadonlySet<string> = new Set(['Walk', 'Carry', 'MatCarry']);
+const SEATED: ReadonlySet<string> = new Set(['Sit', 'BenchSit', 'Row', 'Kneel', 'Recline']);
 /** A share of a pose for the n-th of a company to begin it at, far from the few before him. */
 export const ownMoment = (n: number): number => (n * 0.618034) % 1;
 
@@ -83,6 +93,12 @@ export class Actor {
   /** The clip before this one had him lying down, or getting up from it. */
   private fromLying = false;
   private strideRate = 1;
+  /** Radians per second he is coming round at, and radians he has since he was last drawn. */
+  private spin = 0;
+  private cameRound = 0;
+  /** Steps he has taken in coming round, and how lively they are, 0 to 1. */
+  private steps = 0;
+  private stepping = 0;
   /** Seconds he has stood with something in his hands. */
   private stood = 0;
   private lean = 0;
@@ -205,6 +221,7 @@ export class Actor {
       this.breathe(this.elapsed);
     if (this.stood) this.breathe(this.stood + this.begins * BREATH.seconds);
     this.blendPose(dt, still);
+    this.stepRound(name, dt, still);
     this.applyLook(dt, still);
     this.applyRunLean(name, dt, still);
     this.locomotionClearance?.apply(this.currentName ?? 'Idle', still, this.performing);
@@ -267,7 +284,7 @@ export class Actor {
     if (this.body === undefined) this.body = this.joint('body');
     return this.body;
   }
-  private joint(name: 'head' | 'body'): TransformNode | null {
+  private joint(name: string): TransformNode | null {
     try {
       return this.model.socket(name);
     } catch {
@@ -476,6 +493,7 @@ export class Actor {
     this.setClip(pose.clip);
     this.elapsed = pose.elapsed;
     this.oneShot = pose.oneShot;
+    this.spin = this.cameRound = this.steps = this.stepping = 0;
     this.sampledFrame = pose.frame;
     this.current?.goToFrame(pose.frame);
     this.previousPose = [];
@@ -515,6 +533,9 @@ export class Actor {
           pose: this.snapshotPose(),
           blendTime: this.blendTime,
           strideRate: this.strideRate,
+          spin: this.spin,
+          steps: this.steps,
+          stepping: this.stepping,
           lean: this.lean,
           lookTarget: this.lookTarget?.clone() ?? null,
           lookYaw: this.lookYaw,
@@ -620,6 +641,10 @@ export class Actor {
         actor.sampledFrame = source.pose.frame;
         actor.blendTime = source.blendTime;
         actor.strideRate = source.strideRate;
+        actor.spin = source.spin;
+        actor.cameRound = 0;
+        actor.steps = source.steps;
+        actor.stepping = source.stepping;
         actor.lean = source.lean;
         actor.lookTarget = source.lookTarget;
         actor.lookYaw = source.lookYaw;
@@ -691,10 +716,56 @@ export class Actor {
   bookmarkLocomotionPresentation() {
     return this.locomotionClearance?.bookmark();
   }
-  turnTo(point: Point, dt: number, rate = 12): void {
+  /** Turns to the way he is walking, as he goes. */
+  steer(point: Point, dt: number, rate = 12): void {
+    this.root.rotation.y = turnToward(this.root.rotation.y, this.headingTo(point), dt, rate);
+    this.spin = 0;
+  }
+  private headingTo(point: Point): number {
     const at = this.root.getAbsolutePosition();
-    const heading = Math.PI + Math.atan2(point.x - at.x, point.z - at.z);
-    this.root.rotation.y = turnToward(this.root.rotation.y, heading, dt, rate);
+    return Math.PI + Math.atan2(point.x - at.x, point.z - at.z);
+  }
+  /** Comes round to face a point from where he stands. */
+  turnTo(point: Point, dt: number, rate = 12): void {
+    const heading = this.headingTo(point);
+    const from = this.root.rotation.y;
+    // Told to be there, rather than given a moment to come round in.
+    const round =
+      dt >= 1
+        ? { heading: from + angleDelta(from, heading), spin: 0 }
+        : comeRound(from, this.spin, heading, dt, { ...TURNS, slows: rate });
+    this.root.rotation.y = round.heading;
+    this.spin = round.spin;
+    if (dt < 1) this.cameRound += Math.abs(round.heading - from);
+  }
+  /**
+   * Coming round where he stands, he steps: one foot and then the other off the ground, rather
+   * than both turning under him like a figure on a stand.
+   */
+  private stepRound(name: ActorClip, dt: number, still: boolean): void {
+    const by = this.cameRound;
+    this.cameRound = 0;
+    const stands =
+      !still && dt > 0 && !SEATED.has(name) && (!ON_FOOT.has(name) || !this.strideRate);
+    const lively = stands ? Math.min(by / dt / STEPS.full, 1) : 0;
+    const most = dt / STEPS.settles;
+    this.stepping = stands
+      ? this.stepping + Math.max(-most, Math.min(most, lively - this.stepping))
+      : 0;
+    if (this.stepping < 0.001) {
+      this.stepping = 0;
+      this.steps = 0;
+      return;
+    }
+    this.steps += by / STEPS.each;
+    const lift = Math.sin(this.steps * Math.PI) * this.stepping;
+    const side = lift > 0 ? 'left' : 'right';
+    this.joint(`thigh_${side}`)?.rotate(
+      Vector3.Right(),
+      -STEPS.thigh * Math.abs(lift),
+      Space.LOCAL,
+    );
+    this.joint(`leg_${side}`)?.rotate(Vector3.Right(), STEPS.shin * Math.abs(lift), Space.LOCAL);
   }
   pose(name: ActorClip): void {
     this.idle = name;

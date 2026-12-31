@@ -7,7 +7,7 @@ import {
 } from '../../game/harbor/activity';
 import { distance } from '../../game/pathfinding';
 import type { AssetLibrary } from '../assets';
-import { Actor } from './actor';
+import { Actor, ON_FOOT } from './actor';
 import { ON_BENCH } from '../bench-motion';
 import type { ActorGround } from './locomotion-clearance';
 
@@ -118,7 +118,9 @@ export class EverydayActivity {
       // Acknowledge the traveler with an unhurried turn; reduced motion settles immediately.
       // A story's news comes with no time passed, and turns nobody: it once spun every worker
       // to the front in a single frame, whatever they were turned to.
-      s.actor.turnTo(acknowledge ? player : pose.facing, this.still || !s.placed ? 10 : dt, 5);
+      const over = this.still || !s.placed ? 10 : dt;
+      if (ON_FOOT.has(clip)) s.actor.steer(pose.facing, over, 5);
+      else s.actor.turnTo(acknowledge ? player : pose.facing, over, 5);
       s.placed = true;
       s.actor.setStrideSpeed(dt > 0 ? distance(before, s.actor.root.position) / dt : 0);
       s.actor.sample(clip, dt, this.still);

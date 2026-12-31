@@ -188,7 +188,7 @@ export class NeighborhoodActivity {
         c.actor.root.position.z = c.a.z + (c.b.z - c.a.z) * t;
         // Turn around at each end of the walk rather than flipping in place.
         const toward = phase < 0.25 ? c.b : c.a;
-        c.actor.turnTo({ x: c.actor.root.position.x, z: toward.z }, this.still ? 10 : dt, 7);
+        c.actor.steer({ x: c.actor.root.position.x, z: toward.z }, this.still ? 10 : dt, 7);
       }
       c.actor.setStrideSpeed(dt > 0 ? distance(before, c.actor.root.position) / dt : 0);
       c.actor.sample(moving ? 'Walk' : 'Idle', dt, this.still);
@@ -218,7 +218,7 @@ export class NeighborhoodActivity {
       const step = stepPath(position, this.path, dt * 0.52);
       this.path = step.path;
       amos.root.position.set(step.position.x, 0, step.position.z);
-      if (step.facing) amos.turnTo(step.facing, this.still ? 10 : dt, 9);
+      if (step.facing) amos.steer(step.facing, this.still ? 10 : dt, 9);
       amos.setStrideSpeed(dt > 0 ? distance(position, step.position) / dt : 0);
       amos.sample(step.moving ? 'Walk' : 'Idle', dt, this.still);
     } else {
