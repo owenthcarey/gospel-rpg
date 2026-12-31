@@ -21,11 +21,22 @@ export function galileeText(id: string, s: GameState): string {
           : 'Everything is there now. Check the place as a traveler would find it.';
       return `Leah glances toward ${place}, where you have begun. “${progress} Anything can still be moved if it does not suit.”`;
     }
-    return 'Leah folds a length of linen beside the farm path. “Some travelers would welcome a place to stop. There is shade west of the path and a breezier patch to the east. Look at both before choosing. The rack has a mat, a jar of water and a folding screen. You may move them again if the first arrangement does not suit.”';
+    const { inspected } = g.shelter;
+    const places =
+      inspected.length === 2
+        ? 'You have seen the shade and the open patch now. Go back to whichever you like better, and begin there.'
+        : inspected.includes('shade')
+          ? 'You have seen the shade west of the path. Look at the breezier patch to the east too before choosing.'
+          : inspected.includes('breeze')
+            ? 'You have seen the breezier patch east of the path. Look at the shade to the west too before choosing.'
+            : 'Some travelers would welcome a place to stop. There is shade west of the path and a breezier patch to the east. Look at both before choosing.';
+    return `Leah folds a length of linen beside the farm path. “${places} The rack has a mat, a jar of water and a folding screen. You may move them again if the first arrangement does not suit.”`;
   }
   if (id === 'spring-source') {
     if (g.spring.stage === 'complete')
       return 'A narrow ribbon of water follows the connected channel. The scoop rests on its rack, and the cleared stones lie beside the source. A traveler pauses at the receiving basin.';
+    if (g.spring.stage === 'flowing')
+      return `A small source enters the stone channel from the west. The inlet and the entry trough are clear, and water runs along the joined sections to the ${traceWater(g.spring.turns).outlet} basin.`;
     const clearance = g.spring.cleared.length
       ? [
           g.spring.cleared.includes('inlet')
@@ -76,6 +87,12 @@ export function galileeText(id: string, s: GameState): string {
     return REST_LAYOUTS[id === 'rest-shade' ? 'shade' : 'breeze'].description;
   if (id.startsWith('channel-') && g.spring.stage === 'complete')
     return 'This section remains in the arrangement you tested. Water reaches a roadside basin through the connected channel.';
+  if (id.startsWith('channel-') && g.spring.stage === 'flowing') {
+    const { path, outlet } = traceWater(g.spring.turns);
+    return path.some((section) => id === 'channel-' + section)
+      ? `Water runs through this section on its way to the ${outlet} basin.`
+      : `This section stays dry. The water turns aside before it, to the ${outlet} basin.`;
+  }
   return 'This section has two open ends. Turn it a quarter turn clockwise, then follow the openings on the plan. A straight section connects opposite sides; a bend connects neighboring sides. Test the route at the source.';
 }
 export function galileeAcknowledgement(id: string, s: GameState): string {

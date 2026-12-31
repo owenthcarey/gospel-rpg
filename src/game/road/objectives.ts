@@ -4,7 +4,7 @@ import { companyMeeting, COMPANY_PATHS } from '../../content/road/routes';
 import { regions } from '../../content/regions';
 import { listed } from '../sentence';
 /** The moments still to spend at Nain, so the card never asks for one already spent. */
-function nainVisits(made: GameState['road']['chapter']['aftermath']): string {
+export function nainVisits(made: GameState['road']['chapter']['aftermath']): string {
   const places = (['gate', 'courtyard'] as const).filter((id) => !made.includes(id));
   if (!places.length) return 'Listen to Adina.';
   const remember = 'Remember the ' + listed(places);

@@ -9,6 +9,7 @@ import {
 } from '../../game/episode/types';
 import { actionAvailable, actionFor } from './interactions';
 import { aftermathReady, hasReturned, preparationsReady } from '../../game/episode/progress';
+import { listed, sentenceStart } from '../../game/sentence';
 import { noteEntries, reflectionEntries } from './journal';
 
 const leave: Choice = { label: 'Return to the path', close: true };
@@ -41,10 +42,6 @@ function reflectionChoices(): Choice[] {
   }));
 }
 
-/** “This, that and the other.” */
-const series = (parts: readonly string[]): string =>
-  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
-const sentence = (text: string): string => text[0]!.toUpperCase() + text.slice(1) + '.';
 /** What Simon still asks for before the shore is ready, and not what has been done. */
 function simonAsks({ preparations, carrying }: GameState['episode']): string {
   if (!preparations.length && !carrying)
@@ -58,10 +55,10 @@ function simonAsks({ preparations, carrying }: GameState['episode']): string {
   };
   return (
     (preparations.length ? 'You have been a help already, friend. ' : '') +
-    sentence(
-      series(PREPARATIONS.filter((id) => !preparations.includes(id)).map((id) => left[id])),
+    sentenceStart(
+      listed(PREPARATIONS.filter((id) => !preparations.includes(id)).map((id) => left[id])),
     ) +
-    ' Take your time.'
+    '. Take your time.'
   );
 }
 /** The same, as it is seen from the place the account is witnessed from. */
@@ -73,7 +70,7 @@ function shoreWants({ stage, preparations, carrying }: GameState['episode']): st
   };
   return `From here, you can look toward the boats. First, ${
     stage === 'not-started' ? 'speak with Simon and ' : ''
-  }help make room on the shore. There is ${preparations.length ? 'still ' : ''}${series(
+  }help make room on the shore. There is ${preparations.length ? 'still ' : ''}${listed(
     PREPARATIONS.filter((id) => !preparations.includes(id)).map((id) => left[id]),
   )}.`;
 }
@@ -84,9 +81,9 @@ function villageWants({ aftermath }: GameState['episode']): string {
     miriam: 'visit Miriam',
     ezra: 'speak with Ezra',
   };
-  return `The boats are back, and you have returned to the village. ${sentence(
-    series(AFTERMATH.filter((id) => !aftermath.includes(id)).map((id) => left[id])),
-  )} Then return here to choose a memory of your own.`;
+  return `The boats are back, and you have returned to the village. ${sentenceStart(
+    listed(AFTERMATH.filter((id) => !aftermath.includes(id)).map((id) => left[id])),
+  )}. Then return here to choose a memory of your own.`;
 }
 
 /** Override only the episode-specific branches; legacy village conversations remain independent. */

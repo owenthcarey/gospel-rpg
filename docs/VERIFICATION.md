@@ -410,13 +410,23 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Words that keep up with the work · 2026-12-31
+
+**Before:** Eliab asked for the marks on the stone to be read after they had been, and for a plank to be laid that was already down. Leah asked for a look at both resting places when one or both had been seen. With water running into a basin, the source still said that it would only reach one if the open ends met, and each section asked to be turned and tested. At Nain, the place at the gate asked again for moments already spent.
+
+**After:** Each speaks of what is left. The source names the basin the water has reached, and each section says whether the water runs through it or turns aside.
+
+**Seen:** The lines written for the lanes, the farm, the road, Nain and the landing were read through in the source. Eliab, the spring and the gate were opened in the drawn game at 1280×800 and 390×844; Leah and the sections of the channel were not.
+
+**Test:** tests/unit/words-keep-up.test.ts, six cases, all failing on the old words.
+
 ## Words that keep up with the morning · 2026-12-31
 
 **Before:** All through the preparations on the shore, the page by the water still sent the traveler to Simon to begin them. Simon and the viewpoint asked for all three tasks when two were done, or for the basket already in the traveler’s hands. Miriam told someone who had just taken Simon her bread where to look for him. Back from the lake, the viewpoint asked again for visits already made.
 
 **After:** Each asks only for what is left. Miriam knows that her bread is with Simon, and that the basket beside her stall is the one he wants.
 
-**Seen:** The words of everyone on the shore were printed at seven moments of the morning and read through. The new words were not opened in a browser for this entry.
+**Seen:** The words of everyone on the shore were printed at seven moments of the morning and read through. Simon’s, Miriam’s and the page by the water were then opened in the drawn game at 1280×800 and 390×844, and fit.
 
 **Test:** tests/unit/episode.test.ts, five cases, all failing on the old words.
 

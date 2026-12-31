@@ -22,7 +22,7 @@ import {
 import { nainBeat, nainBeats, nainScripture } from '../../content/road/scenes';
 import { NAIN_SOURCE } from '../../content/road/scripture';
 import { chapters, roadChapters, storyStatus } from '../../content/campaign/chapters';
-import { roadGoal, trailHint, trailTarget } from '../../game/road/objectives';
+import { nainVisits, roadGoal, trailHint, trailTarget } from '../../game/road/objectives';
 import { nainReadyReflection } from '../../game/road/progress';
 import { regions } from '../../content/regions';
 import type { JournalFilter } from './journal';
@@ -111,7 +111,9 @@ function roadProse(id: string, s: GameState): string {
       : s.road.chapter.stage === 'witnessing'
         ? 'Your place in Luke’s account is kept. Resume where you left off.'
         : s.road.chapter.stage === 'aftermath'
-          ? 'The account is complete. Return to the gate, spend a moment in the courtyard and listen to Adina. Then choose what stays with you; all three reflections are welcome.'
+          ? nainReadyReflection(s)
+            ? 'The account is complete, and you have spent a while with it here and in the courtyard. Choose what stays with you; all three reflections are welcome.'
+            : `The account is complete. ${nainVisits(s.road.chapter.aftermath)} Then choose what stays with you here at the gate; all three reflections are welcome.`
           : 'At this gate, a narrated presentation follows Luke 7:11–17. You remain an observer. The scene includes a funeral procession and a mother’s grief, without graphic imagery. You may leave or read a summary at any time.';
   return '';
 }
