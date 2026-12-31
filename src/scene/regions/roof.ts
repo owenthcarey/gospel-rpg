@@ -382,7 +382,7 @@ export class RoofRegion implements RegionView {
       return actor;
     };
     make('jesus', 'jesus', 0, 3);
-    make('patient', 'healed_man', 0, 0);
+    make('patient', 'healed_man', 0, 0).breathesLying = true;
     for (let i = 0; i < 4; i++)
       make('bearer-' + i, 'bearer', i % 2 ? 1.25 : -1.25, i < 2 ? -1.2 : 1.2).begins = i / 4;
     for (let i = 0; i < 8; i++)

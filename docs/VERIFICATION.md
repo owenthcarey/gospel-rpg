@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** People standing breathed, shifted their weight and glanced about. Anyone seated or kneeling was one held pose, as still as the bench: the company at the courtyard table, travelers resting by the road, the scribes, and all who sat in the boats, scene after scene.
 
-**After:** They breathe and look slowly about as the standing do, each at a moment of his own. Those who lie are left still, for one of them lies on a bier. With reduced motion everyone holds the pose as before.
+**After:** They breathe and look slowly about as the standing do, each at a moment of his own. The man on the mat and Jesus asleep in the stern breathe as they lie. The widow’s son lies still. With reduced motion everyone holds the pose as before.
 
 **Seen:** Measured on the shipped models, a seated head moves between 4 mm and 3 cm over a breath, never more than 2 mm in a frame, and the feet stay within a centimeter of where they were.
 
-**Test:** `clip-motion.test.ts` follows a guest on a bench, Jesus seated and Simon kneeling for thirty seconds each, and finds the held pose unchanged at the end of it and the lying one unmoved.
+**Test:** `clip-motion.test.ts` follows a guest on a bench, Jesus seated and Simon kneeling for thirty seconds each, and finds the held pose unchanged at the end of it. `still-pages.test.ts` does the same for the man on the mat, for Jesus asleep and for the widow’s son.
 
 ## Strides that match the ground · 2026-12-30
 

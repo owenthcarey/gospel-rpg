@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Scene } from '@babylonjs/core/scene';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROOF_SCENES } from '../../src/game/campaign/types';
@@ -19,6 +19,7 @@ import { StormRegion } from '../../src/scene/regions/storm';
 import type { RegionView } from '../../src/scene/regions/types';
 import { action, district, gateway } from '../helpers/campaign';
 import { stormStart } from '../helpers/lake';
+import { posedVertices } from '../helpers/posed-geometry';
 import { roadAction, roadStart } from '../helpers/road';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
@@ -288,6 +289,54 @@ describe('A company in an account', () => {
     frames(lake, 6_000);
     expect(people(lake).get('jesus')!.playback.clip).toBe('Idle');
     for (const id of washing) expect(people(lake).get(id)!.playback.clip).toBe('Wash');
+  }, 60_000);
+
+  it('has the living breathe as they lie, and the widow’s son lie still', async () => {
+    /** How far a head moves over his own shoulders and mat, in three seconds. */
+    const breathes = (view: RegionView, actor: Actor) => {
+      const head = () => {
+        actor.root.computeWorldMatrix(true);
+        const own = Matrix.Invert(actor.root.getWorldMatrix());
+        const points = posedVertices(actor.root, 'head');
+        const middle = points.reduce((sum, p) => sum.add(p), Vector3.Zero());
+        return Vector3.TransformCoordinates(middle.scale(1 / points.length), own);
+      };
+      const from = head();
+      let furthest = 0;
+      for (let at = 0; at < 3_000; at += 100) {
+        frames(view, 100);
+        furthest = Math.max(furthest, Vector3.Distance(head(), from));
+      }
+      return furthest;
+    };
+    let state = action(gateway(district(), 'to-house'), 'roof-enter');
+    const roof = await open(RoofRegion, state);
+    state = transition(state, { type: 'roof-next', checkpoint: ROOF_SCENES[0]! });
+    state = transition(state, { type: 'roof-next', checkpoint: ROOF_SCENES[1]! });
+    state = transition(state, { type: 'roof-next', checkpoint: ROOF_SCENES[2]! });
+    roof.update(state);
+    frames(roof, 1_000);
+    const patient = people(roof).get('patient')!;
+    expect(patient.playback.clip).toBe('Recline');
+    expect(breathes(roof, patient)).toBeGreaterThan(0.004);
+    roof.dispose();
+
+    const nain = await open(NainRegion, roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter'));
+    const son = people(nain).get('son')!;
+    expect(son.playback.clip).toBe('Recline');
+    expect(breathes(nain, son)).toBeLessThan(1e-4);
+    nain.dispose();
+
+    let lake = stormStart();
+    const storm = await open(StormRegion, lake);
+    for (const checkpoint of STORM_SCENES.slice(0, STORM_SCENES.indexOf('waking'))) {
+      lake = transition(lake, { type: 'storm-next', checkpoint });
+      storm.update(lake);
+      frames(storm, 100);
+    }
+    const [asleep] = (storm as unknown as { actors: Actor[] }).actors;
+    expect(asleep!.playback.clip).toBe('Recline');
+    expect(breathes(storm, asleep!)).toBeGreaterThan(0.004);
   }, 60_000);
 
   it('comes to land and stands there, rather than walking on the spot', async () => {

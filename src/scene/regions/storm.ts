@@ -349,8 +349,9 @@ export class StormRegion implements RegionView {
                 ? 0
                 : (this.tide % 2) / 2,
       );
+      // Asleep, he breathes as they do, and does not look about.
+      if (!this.reduced && (i > 0 || sleeping)) a.breathe(this.tide + i * 0.8, i > 0);
       if (i > 0) {
-        if (!this.reduced) a.breathe(this.tide + i * 0.8);
         const look = this.stance.looks[i - 1]!;
         if (look) a.model.socket('head').rotate(Vector3.Up(), look, Space.WORLD);
       }

@@ -39,7 +39,8 @@ export interface ConversationPoseScope {
 const GOES_ROUND = new Set<ActorClip>(['Idle', 'Listen', 'Sit', 'BenchSit', 'Wash', 'Haul']);
 /**
  * Drawn as one held pose. Those who sat or knelt were as still as the bench, among people standing
- * who breathe and look about. Those who lie are left so: one of them lies on a bier.
+ * who breathe and look about. Those who lie are left so unless
+ * they are said to be alive: one of them lies on a bier.
  */
 const HELD_POSES = new Set<ActorClip>(['Sit', 'BenchSit', 'Kneel']);
 /** Seconds to a breath, and how far it moves the body and head, as in the standing pose. */
@@ -77,6 +78,8 @@ export class Actor {
   transition = BLEND;
   /** How far through a pose or a task that goes round he begins it, so that no two keep step. */
   begins = 0;
+  /** Whether he is seen to breathe as he lies. */
+  breathesLying = false;
   /** The clip before this one had him lying down, or getting up from it. */
   private fromLying = false;
   private strideRate = 1;
@@ -195,7 +198,8 @@ export class Actor {
     this.sampledFrame =
       this.current.from + (still ? 0 : (this.elapsed * fps) % Math.max(length, 1));
     this.current.goToFrame(this.sampledFrame);
-    if (!still && HELD_POSES.has(name)) this.breathe(this.elapsed);
+    if (!still && (HELD_POSES.has(name) || (name === 'Recline' && this.breathesLying)))
+      this.breathe(this.elapsed);
     this.blendPose(dt, still);
     this.applyLook(dt, still);
     this.applyRunLean(name, dt, still);
@@ -243,13 +247,13 @@ export class Actor {
     this.findBody()?.rotate(Vector3.Right(), this.lean, Space.LOCAL);
   }
   /** Breathing and a slow glance for a pose drawn without them, begun from the pose itself. */
-  breathe(seconds: number): void {
+  breathe(seconds: number, awake = true): void {
     const phase = (seconds / BREATH.seconds) * Math.PI * 2;
     const breath = Math.sin(phase);
     this.findBody()?.rotate(Vector3.Right(), breath * BREATH.body, Space.LOCAL);
     const head = this.findHead();
     head?.rotate(Vector3.Right(), -breath * BREATH.head, Space.LOCAL);
-    head?.rotate(Vector3.Up(), Math.sin(phase * 2) * BREATH.glance, Space.LOCAL);
+    if (awake) head?.rotate(Vector3.Up(), Math.sin(phase * 2) * BREATH.glance, Space.LOCAL);
   }
   private findHead(): TransformNode | null {
     if (this.head === undefined) this.head = this.joint('head');
