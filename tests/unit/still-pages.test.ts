@@ -324,6 +324,48 @@ describe('A company in an account', () => {
       expect(stood[i]! - height, `the ${i}th`).toBeLessThan(0.1);
   }, 60_000);
 
+  /**
+   * At Nain everyone reached his place in the same three seconds: those at the back of the crowd
+   * ran at up to 3.7 meters a second and stopped dead, and one went straight through a disciple.
+   */
+  it('has the crowd at Nain walk to its places, and nobody through another', async () => {
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    const nain = await open(NainRegion, state);
+    frames(nain, 2_000);
+    state = transition(state, { type: 'nain-next', checkpoint: NAIN_SCENES[0]! });
+    nain.update(state);
+    // The young man is carried among the four, over the bier's own ground.
+    const all = [...people(nain)].filter(([name, { root }]) => name !== 'son' && root.isEnabled());
+    const at = () =>
+      all.map(([name]) => {
+        const { x, z } = people(nain).get(name)!.root.position;
+        return new Vector3(x, 0, z);
+      });
+    let last = at(),
+      paces = all.map(() => 0);
+    const most = all.map(() => 0);
+    for (let ms = 25; ms <= 7_500; ms += 25) {
+      frames(nain, 25);
+      const now = at();
+      const next = now.map((p, i) => Vector3.Distance(p, last[i]!) / 0.025);
+      for (const [i, [name]] of all.entries()) {
+        expect(next[i]!, `${name} at ${ms} ms`).toBeLessThan(1.9);
+        expect(Math.abs(next[i]! - paces[i]!), `${name} at ${ms} ms`).toBeLessThan(0.3);
+        most[i] = Math.max(most[i]!, next[i]!);
+        for (let j = 0; j < i; j++)
+          expect(
+            Vector3.Distance(now[i]!, now[j]!),
+            `${name} and ${all[j]![0]} at ${ms} ms`,
+          ).toBeGreaterThan(0.5);
+      }
+      last = now;
+      paces = next;
+    }
+    expect(most.filter((pace) => pace > 1).length).toBeGreaterThan(10);
+    // All have come to a stand.
+    expect(Math.max(...paces)).toBe(0);
+  }, 60_000);
+
   /** Come to the house, all four bearers went from mid-stride to standing in a single frame. */
   it('brings the four who carry the mat to a halt, and has them breathe', async () => {
     let state = action(gateway(district(), 'to-house'), 'roof-enter');

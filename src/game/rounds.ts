@@ -3,12 +3,16 @@ const TURNS = 0.14;
 /** The share of each way in which someone comes to their pace, and again in which they ease off. */
 const EASES = 0.2;
 
-/** How far along a way someone is who sets off from a standstill and comes to a stop, 0–1. */
-function stroll(t: number): number {
-  const full = 1 / (1 - EASES);
-  if (t < EASES) return (full * t * t) / (2 * EASES);
-  if (t > 1 - EASES) return 1 - (full * (1 - t) ** 2) / (2 * EASES);
-  return full * (t - EASES / 2);
+/**
+ * How far along a way someone is who sets off from a standstill and comes to a stop, 0–1, `t`
+ * running from 0 to 1 over it, and `eases` the share of that he does each in.
+ */
+export function stroll(t: number, eases = EASES): number {
+  const full = 1 / (1 - eases);
+  if (t <= 0 || t >= 1) return t <= 0 ? 0 : 1;
+  if (t < eases) return (full * t * t) / (2 * eases);
+  if (t > 1 - eases) return 1 - (full * (1 - t) ** 2) / (2 * eases);
+  return full * (t - eases / 2);
 }
 
 /**

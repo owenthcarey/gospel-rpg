@@ -16,6 +16,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { GameState, Point, Settings } from '../../game/types';
 import { NAIN_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
+import { stroll } from '../../game/rounds';
 import { WALK_ROUND, strideRate } from '../../game/run';
 import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
@@ -74,22 +75,28 @@ const MOURNERS: readonly (readonly [number, number])[] = [
 ];
 /**
  * Luke 7:11: "Many of his disciples, along with a great multitude, went with him." They come up
- * the road behind the rest, and gather at its west side once he has stopped at the bier.
+ * the road behind the rest, and gather at its west side once he has stopped at the bier. Their
+ * places are dealt so that none walks through another on the way.
  */
 const MULTITUDE: readonly {
   road: readonly [number, number];
   by: readonly [number, number];
 }[] = [
-  { road: [-0.6, -8.4], by: [-3.7, -3.3] },
-  { road: [0.8, -8.7], by: [-4.8, -2.3] },
-  { road: [-1.7, -9.4], by: [-5, -4] },
-  { road: [1.9, -9.6], by: [-6.1, -3] },
-  { road: [0.1, -10], by: [-6, -1.3] },
-  { road: [-0.9, -11.1], by: [-7.2, -2] },
-  { road: [1.1, -11.2], by: [-3.9, -5] },
+  { road: [-0.6, -8.4], by: [-4.8, -2.3] },
+  { road: [0.8, -8.7], by: [-6.1, -3] },
+  { road: [-1.7, -9.4], by: [-6, -1.3] },
+  { road: [1.9, -9.6], by: [-3.9, -5] },
+  { road: [0.1, -10], by: [-7.2, -2] },
+  { road: [-0.9, -11.1], by: [-5, -4] },
+  { road: [1.1, -11.2], by: [-3.7, -3.3] },
 ];
-/** Seconds the cast takes to walk from one tableau's places to the next. */
-const WALK = 3;
+/**
+ * Seconds the cast takes to walk from one tableau's places to the next, and at the longest, for
+ * those at the back of the crowd, who go at about so many meters a second.
+ */
+const WALK = 3,
+  LONGEST = 6.6,
+  PACE = 1.35;
 /** Seconds after which a tableau has played out. */
 const SETTLED = 8;
 /** Seconds in which the last of the people has begun to raise his hands. */
@@ -265,21 +272,33 @@ export class NainRegion implements RegionView {
   }
   /**
    * Eases a figure on from where it stood toward its place in this tableau, by way of a point
-   * clear of the others if given; while it walks, returns the point it is heading for.
+   * clear of the others if given; while it walks, returns the point it is heading for, and the
+   * seconds until it is there.
    */
-  private walk(name: string, place: Vector3, walked: number, via?: Point): Point | undefined {
+  private walk(
+    name: string,
+    place: Vector3,
+    via?: Point,
+  ): { heading: Point; left: number } | undefined {
     const from = this.departures.get(name);
-    if (!from || walked >= 1) return;
-    const to = place.clone();
-    if (Math.hypot(place.x - from.x, place.z - from.z) < 0.3) {
+    if (!from) return;
+    const to = place.clone(),
+      since = this.time - this.phaseStart,
+      far = Math.hypot(place.x - from.x, place.z - from.z);
+    // Each takes the time his own way asks, rather than the hindmost running to keep up.
+    const takes = Math.min(Math.max(far / PACE, WALK), LONGEST);
+    if (since >= takes) return;
+    const walked = stroll(since / takes, STEP_OFF / takes),
+      left = takes - since;
+    if (far < 0.3) {
       // Less than a step away, he shifts there where he stands.
-      const share = Math.min((walked * WALK) / TURN, 1);
+      const share = Math.min(since / TURN, 1);
       Vector3.LerpToRef(from, to, share * share * (3 - 2 * share), place);
       return;
     }
     if (!via) {
       Vector3.LerpToRef(from, to, walked, place);
-      return to;
+      return { heading: to, left };
     }
     const turn = new Vector3(via.x, (from.y + to.y) / 2, via.z);
     const first = Vector3.Distance(from, turn),
@@ -295,7 +314,7 @@ export class NainRegion implements RegionView {
           );
     at(along, place);
     // He looks half a step ahead, and so goes round the corner rather than turning on it.
-    return at(along + LOOKS_AHEAD, new Vector3());
+    return { heading: at(along + LOOKS_AHEAD, new Vector3()), left };
   }
   /** How far through a stride a walker is, `covered` meters on, from where the last one left him. */
   private stride(name: string, covered: number): number {
@@ -320,7 +339,11 @@ export class NainRegion implements RegionView {
       !this.reduced && !approaching && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
     // The last of a step is taken as they come to a stand.
     const near = Math.min(since / TURN, 1),
-      share = walks ? Math.min(since / WALK, 1) : from ? near * near * (3 - 2 * near) : 1;
+      share = walks
+        ? stroll(since / WALK, STEP_OFF / WALK)
+        : from
+          ? near * near * (3 - 2 * near)
+          : 1;
     at.x = start.x + (to.x - start.x) * share;
     at.z = start.z + (to.z - start.z) * share;
     // Read on in the middle of their walk, they go on walking, or come to a stand.
@@ -415,7 +438,6 @@ export class NainRegion implements RegionView {
       this.departures.clear();
       this.headings.clear();
     }
-    const walked = Math.min((this.time - this.phaseStart) / WALK, 1);
     const bier = this.carry(id, approaching);
     const z = this.frame.root.position.z;
     // Between one thing done and the next, hands move; found so, or in reduced motion, they are there.
@@ -527,14 +549,13 @@ export class NainRegion implements RegionView {
       // To the bier's near corner he comes round by the south, clear of the front bearer.
       const via = name === 'jesus' && id === 'command' ? { x: -1.75, z: -1.4 } : undefined;
       // Lying on the bier, the son goes where it goes.
-      const heading =
-        clip === 'Recline' ? undefined : this.walk(name, actor.root.position, walked, via);
-      if (heading) {
+      const going = clip === 'Recline' ? undefined : this.walk(name, actor.root.position, via);
+      if (going) {
         // Facing the way they go, legs keeping pace with the ground they cover, and turning at
         // the last to whomever they have come to.
         const arrived = actor.root.rotation.y;
-        this.face(actor, heading);
-        this.turn(name, actor, arrived, 1 - ((1 - walked) * WALK) / TURN);
+        this.face(actor, going.heading);
+        this.turn(name, actor, arrived, 1 - going.left / TURN);
         const from = this.departures.get(name)!;
         const covered = Math.hypot(actor.root.position.x - from.x, actor.root.position.z - from.z);
         actor.sampleAt('Walk', this.stride(name, covered), dt);

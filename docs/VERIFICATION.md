@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A crowd that walks · 2026-12-31
+
+**Before:** At the gate of Nain everyone reached his place in the same three seconds, however far it was. Those at the back of the multitude ran at up to 3.7 meters a second behind a teacher walking at 1.5, all set off and stopped dead, and one of them went straight through a disciple.
+
+**After:** Each takes the time his own way asks, at a walk, setting off and stopping gently, and so does the bier. The places the multitude comes to are dealt so that none crosses another’s way.
+
+**Seen:** Followed every 25 milliseconds on the game’s own models: nobody goes faster than 1.8 meters a second or comes within half a meter of another. Watched in the replay at one-second intervals.
+
+**Test:** tests/unit/still-pages.test.ts; it fails on the old code.
+
 ## Companions who look round · 2026-12-31
 
 **Before:** When the traveler fell behind, Amos in the lanes and Neri on the road stopped where they were and stared ahead, their backs turned, for as long as it took.
