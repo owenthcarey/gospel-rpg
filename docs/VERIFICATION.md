@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The first chapter describes its scenes too · 2026-12-31
+
+**Before:** Every scene of the later chapters can be opened to “Describe this scene”, which tells what is drawn. The ten scenes of Into the deep had “Pause and notice” instead: a thought about the passage and the journal’s summary of the verse, with nothing of the picture. Whoever could not see the boats, the net or the crowd was not told of them.
+
+**After:** All ten are described, in the scene and in the transcript, under the same words as the other three accounts.
+
+**Seen:** The ten scenes replayed at 1440×900, ten seconds into each, and described from what stood there. The opened fold was looked at in “More than the net can hold” at 1440×900, 844×390 and 390×844.
+
+**Test:** `scene-descriptions.test.ts` opens every scene of all four accounts and both places the description is given. It fails on the old first chapter.
+
 ## Two scenes described as they are drawn · 2026-12-31
 
 **Before:** “Describe this scene” is all that some readers have of a picture. In “Other small boats” it said that oars rest beside the gunwales, while a rower was pulling each of the small boats. In “Words before the waiting room” it looked down through an opened roof that is no longer drawn by then, and left out the four who carried the man, who stand around him.

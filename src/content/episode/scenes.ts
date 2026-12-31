@@ -17,6 +17,8 @@ export interface SceneBeat {
   subtitle: string;
   staging: Staging;
   captions: readonly Caption[];
+  /** What the scene draws, for whoever would rather read it or cannot see it. */
+  description: string;
   observation: string;
   continueLabel: string;
   journal: { title: string; text: string; reference: string };
@@ -35,6 +37,8 @@ export const sceneBeats: readonly SceneBeat[] = [
       ),
       scripture('5:1', '5:2'),
     ],
+    description:
+      'Jesus stands on the shore, with a crowd gathered close about him. Two wooden boats lie empty at the water’s edge. Between them the fishermen kneel, washing their nets.',
     observation:
       'Two boats rest beside the water. The fishermen’s ordinary work frames the beginning of the account.',
     continueLabel: 'Look toward Simon’s boat',
@@ -55,6 +59,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'The boat becomes a place from which to teach. Luke does not record the words of this teaching here; this scene leaves them unspoken. On shore, there is room to be still and listen.',
       ),
     ],
+    description:
+      'Simon’s boat lies a little way out from the beach, with Jesus seated in it and Simon at the oars. The second boat waits nearby. The crowd stands along the shore, facing the water.',
     observation:
       'The crowd remains near the shore while Jesus sits in the boat. The small distance between them is part of the scene Luke describes.',
     continueLabel: 'When he has finished speaking',
@@ -73,6 +79,8 @@ export const sceneBeats: readonly SceneBeat[] = [
       scripture('5:4'),
       narration('The direction changes: away from the familiar edge and out over deeper water.'),
     ],
+    description:
+      'The two boats row out side by side, and the beach falls away behind them. In Simon’s boat Jesus sits facing him, a folded net on the boards between them.',
     observation:
       'An ordinary boat carries an unexpected invitation. The familiar shore grows distant.',
     continueLabel: 'Hear Simon’s answer',
@@ -93,6 +101,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'Simon’s answer holds both the memory of the night’s work and a willingness to lower the net again. The scene gives his words space before the work begins.',
       ),
     ],
+    description:
+      'Open water lies all around. Simon has risen from the oars and stands before Jesus, who is seated beside the folded net. The partners’ boat is close by.',
     observation: 'After a long night of work, Simon is willing to lower the net once more.',
     continueLabel: 'Watch the net being lowered',
     journal: {
@@ -111,6 +121,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'The fishermen lower the net. Cord slips over the side, and the water closes around it.',
       ),
     ],
+    description:
+      'Simon stands at the side of his boat, a cord in each hand. The cords run down to a wide ring of floats on the water, where the net has gone under. Jesus sits beside him, and the partners’ boat keeps near.',
     observation:
       'The broad net settles beneath the surface, its cords drawing away from the side of the boat.',
     continueLabel: 'See the catch',
@@ -131,6 +143,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'The weight draws everyone’s attention. Across the water, the partners see the signal for help.',
       ),
     ],
+    description:
+      'The net has come up beside the boat, round and heavy with silver fish. Simon beckons to the partners and strains at the cords. In the other boat they have risen to their feet.',
     observation: 'The strain on the net calls for more hands. Look toward the partners’ boat.',
     continueLabel: 'Follow the partners’ boat',
     journal: {
@@ -150,6 +164,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'Luke later names James and John, sons of Zebedee, among Simon’s partners. Both boats fill as they work together.',
       ),
     ],
+    description:
+      'The second boat has come alongside, with the full net held between the two. The partners haul from one side and Simon from the other. Baskets of fish stand in both boats, which ride low in the water.',
     observation: 'The two boats sit lower in the water under the weight of the catch.',
     continueLabel: 'Hear Simon’s response',
     journal: {
@@ -169,6 +185,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'The scene becomes still. Amid the full boats and the fishermen’s astonishment, Simon turns toward Jesus.',
       ),
     ],
+    description:
+      'Simon kneels at Jesus’ knees, with the net and the baskets of fish behind him. In the boat beside them the two partners stand and look on.',
     observation:
       'The focus moves from the fish to Simon and Jesus. Take as much time as you wish with the words.',
     continueLabel: 'Hear the calling',
@@ -187,6 +205,8 @@ export const sceneBeats: readonly SceneBeat[] = [
       scripture('5:10'),
       narration('Jesus’ words open a future beyond the morning’s catch.'),
     ],
+    description:
+      'Jesus is still seated, and turns to Simon, who kneels before him. The partners stand close by in the other boat. The fish and the net lie where they were left.',
     observation:
       'The boats, nets and fish remain present, but the calling gives the scene a different horizon.',
     continueLabel: 'Return with the boats',
@@ -207,6 +227,8 @@ export const sceneBeats: readonly SceneBeat[] = [
         'The Gospel account reaches its turning point: they leave everything and follow him. We now return to the imagined traveler on the shore. The village aftermath and conversations that follow are original connective fiction.',
       ),
     ],
+    description:
+      'Both boats rest against the beach, the fish and the net still in them. Jesus stands on the shore with Simon near him. James and John have come ashore from the other boat, and the crowd looks on.',
     observation:
       'The boats return, but the fishermen’s journey is beginning. The village is quiet again behind them.',
     continueLabel: 'Return to your traveler',

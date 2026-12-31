@@ -34,6 +34,7 @@ describe('Scripture references in running text', () => {
         index: 0,
         total: 10,
         captions: [{ label, text: 'Now while the multitude', scripture: true }],
+        description: 'A boat.',
         observation: 'Two boats stand by the lake.',
         continueLabel: 'Look toward Simon’s boat',
         nextAction: 'scene-next',

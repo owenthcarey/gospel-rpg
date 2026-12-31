@@ -1,4 +1,4 @@
-import { sourceLink } from './transcript';
+import { sceneDescription, sourceLink } from './transcript';
 import { campaignQuest } from './campaign';
 import { gospelControls } from './gospel';
 import { sceneBeats, beatFor } from '../../content/episode/scenes';
@@ -192,8 +192,6 @@ export function sceneControls(state: GameState, paused: boolean): string {
         text: c.text,
         scripture: c.provenance === 'Scripture · WEB',
       })),
-      description: b.journal.text,
-      noticeLabel: 'Pause and notice',
       nextAction: 'scene-next',
       returnLabel: 'Return to the shore',
     },
@@ -234,7 +232,9 @@ export function transcriptView(state: GameState): string {
             .join('') +
           '<p>' +
           esc(beat.observation) +
-          '</p></article>',
+          '</p>' +
+          sceneDescription(beat.description) +
+          '</article>',
       )
       .join('') +
     '</div>'

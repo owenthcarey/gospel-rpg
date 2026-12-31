@@ -530,7 +530,7 @@ test('a folded note opens into view, with the line that was pressed still in sig
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.locator('.panel button', { hasText: 'Replay Gospel scenes' }).first().click();
   await page.locator('.replay-library button[data-value^="lake:astonish"]').first().click();
-  const pressed = page.locator('.scene-reading summary', { hasText: 'Pause and notice' });
+  const pressed = page.locator('.scene-reading summary', { hasText: 'Describe this scene' });
   await expect(pressed).toBeVisible({ timeout: 30_000 });
   const reading = page.locator('.scene-reading');
   await reading.evaluate((node) => (node.scrollTop = 0));
