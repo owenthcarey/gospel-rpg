@@ -416,7 +416,7 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **After:** Tamar takes up the western farm and sends the traveler to look for the split olive; what she remembers stays below to be read again. She wonders aloud only until the way is worked out. The traveler steps out of whoever they are standing in, a pace off, before a word is said to a named neighbor or a passer-by, or a donkey is petted. Where there is no place to step to, they talk where they are.
 
-**Seen:** Tamar’s window before and after the choice, in the drawn game at 1280×800 and 390×844; and the traveler placed in Tamar’s spot at 1280×800, stepping out on E and turning back to face Tamar. Stepping out of a passer-by or an animal was not watched.
+**Seen:** Tamar’s window before and after the choice, in the drawn game at 1280×800 and 390×844; and the traveler placed in Tamar’s spot at 1280×800, stepping out on E and turning back to face Tamar. The same was watched with the lanes’ donkey, petted from beside its nose, and with the neighbor at the well.
 
 **Test:** `words-keep-up.test.ts` holds Tamar’s answer and `chatter.test.ts` what she says aloud. `navigation.test.ts` holds where the step ends, and `turning-round.test.ts` that nothing is said, and no donkey petted, until it is taken. The first, second and last fail on the old code.
 
