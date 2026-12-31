@@ -210,6 +210,7 @@ export const namedScenery = {
     text: 'A wooden fishing boat, riding on the water close to shore.',
   },
   // Built in code at the working landing, and plain scenery until the landing's story begins.
+  'cord-basket': { name: 'Basket', text: 'A small basket, kept here for spare cord.' },
   'loose-rope': {
     name: 'Rope',
     text: 'A length of rope lying where feet go. Mind your step.',

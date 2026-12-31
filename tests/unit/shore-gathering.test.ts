@@ -52,7 +52,6 @@ function shore(state: GameState) {
   const village = new VillageActivity(
     library,
     scene,
-    ground,
     new Actor(library.instantiate('traveler', 'traveler'), true),
     new Map(),
     [0, 1].map((i) => library.instantiate('boat', 'boat-' + i).root),
@@ -74,6 +73,8 @@ const attends = ({ root }: Actor) => {
 it('has the neighbors come up each in his own time, and turn to the teacher', () => {
   const { village, crowd } = shore(begun);
   village.update(gathered);
+  // Nor does any of them tread in the basket of cord that stands by the way.
+  const basket = new Vector3(1, 0, 3);
   let last = crowd.map(({ root }) => root.position.clone()),
     paces = crowd.map(() => 0);
   const setOff = new Set<number>(),
@@ -83,6 +84,7 @@ it('has the neighbors come up each in his own time, and turn to the teacher', ()
     const now = crowd.map(({ root }) => root.position.clone());
     const next = now.map((p, i) => Vector3.Distance(p, last[i]!) / 0.025);
     for (const [i, pace] of next.entries()) {
+      expect(Vector3.Distance(now[i]!, basket), `${i} at ${ms} ms`).toBeGreaterThan(0.6);
       expect(Math.abs(pace - paces[i]!), `the ${i}th at ${ms} ms`).toBeLessThan(0.3);
       if (pace && !began[i]) setOff.add((began[i] = ms));
       for (let j = 0; j < i; j++)

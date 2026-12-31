@@ -83,7 +83,10 @@ export class LifeActivity {
       for (const asset of ['bench_loose', 'bench_lashed', 'bench_braced'] as const)
         prop(asset, asset, 3, 0, 7, 'landing-bench');
       prop('pieces', 'bench_pieces', 3, 0.02, 7);
-      prop('cord-basket', 'basket_empty', 1, 0, 3, 'cord-basket').root.scaling.setAll(0.7);
+      const basket = prop('cord-basket', 'basket_empty', 1, 0, 3, 'cord-basket').root;
+      basket.scaling.setAll(0.7);
+      for (const mesh of basket.getChildMeshes())
+        mesh.metadata = { ...mesh.metadata, examine: 'cord-basket' };
       prop('cord', 'lashing_cord', 1, 0.32, 3, 'cord-basket');
       this.resting = this.seated(library, 'life-resting-neighbor', {
         x: 3.45,
@@ -127,9 +130,12 @@ export class LifeActivity {
   update(s: GameState): void {
     const p = lifePresentation(s);
     for (const [id, model] of this.held) model.root.setEnabled(s.campaign.carrying === id);
-    for (const model of this.props.values()) model.root.setEnabled(p.active);
+    // The shore's own lie there from the first day. They came all at once as the first chapter
+    // was completed, a few steps from whoever had completed it.
+    const lying = p.active || this.region === 'capernaum';
+    for (const model of this.props.values()) model.root.setEnabled(lying);
     if (this.region === 'capernaum') {
-      this.props.get('pouch')!.root.setEnabled(p.active && p.pouchAtShore);
+      this.props.get('pouch')!.root.setEnabled(p.pouchAtShore);
       for (const id of ['bench_loose', 'bench_lashed', 'bench_braced'])
         this.props.get(id)!.root.setEnabled(p.benchAsset === id);
       this.props.get('pieces')!.root.setEnabled(true);
@@ -139,8 +145,7 @@ export class LifeActivity {
       this.props
         .get('cord')!
         .root.setEnabled(
-          p.active &&
-            s.campaign.carrying !== 'lashing-cord' &&
+          s.campaign.carrying !== 'lashing-cord' &&
             !(
               s.life.bench.method === 'lashing' &&
               ['fitted', 'complete'].includes(s.life.bench.stage)

@@ -835,7 +835,6 @@ export class World {
       this.activity = new VillageActivity(
         this.library,
         this.scene,
-        this.grid,
         this.actorPlayer,
         this.people,
         this.boats,

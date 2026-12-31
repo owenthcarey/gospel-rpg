@@ -4,11 +4,13 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { Scene } from '@babylonjs/core/scene';
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
-import { episodePlaces, interactables } from '../../content/region';
+import { episodePlaces, interactables, isLand, obstacles } from '../../content/region';
+import { lifePlaces } from '../../content/life/places';
 import type { ActorAsset } from '../../content/assets';
 import type { GameState, Point, Settings } from '../../game/types';
 import { smoothPath } from '../../game/navigation';
-import { findPath, type WalkGrid } from '../../game/pathfinding';
+import { findPath, WalkGrid } from '../../game/pathfinding';
+import { storedJarObstacles } from '../../game/harbor/arrangement';
 import { villagePresentation } from '../../game/episode/presentation';
 import type { AssetLibrary, Model } from '../assets';
 import { looseRope } from '../loose-rope';
@@ -23,6 +25,16 @@ const PARTNERS_FROM: Readonly<Record<string, Point>> = {
   james: { x: -3, z: 14 },
   john: { x: 0, z: -14 },
 };
+/**
+ * The ground people come up over. A small basket of cord stands on it, which the traveler may step
+ * across to reach into, and nobody else has cause to walk through.
+ */
+const CORD = lifePlaces.capernaum.find((place) => place.id === 'cord-basket')!;
+const groundNow = (state: GameState) =>
+  new WalkGrid(
+    [...obstacles, ...storedJarObstacles(state), { x: CORD.x, z: CORD.z, width: 0.4, depth: 0.4 }],
+    isLand,
+  );
 /** Seconds from one of them setting off to the next. */
 const FOLLOWS = 0.23;
 
@@ -51,7 +63,6 @@ export class VillageActivity {
   constructor(
     library: AssetLibrary,
     scene: Scene,
-    private grid: WalkGrid,
     private player: Actor,
     private originalPeople: Map<string, TransformNode>,
     private boats: TransformNode[],
@@ -159,29 +170,29 @@ export class VillageActivity {
     for (const actor of this.actors.values())
       actor.root.setEnabled(p.episodeStarted && !p.returned);
     // They come to the shore as the work on it begins, and are found there afterwards.
-    if (p.episodeStarted && !this.started && !found)
+    const begins = p.episodeStarted && !this.started && !found,
+      gathers = p.gathering && !this.gathered && !found,
+      ground = begins || gathers ? groundNow(state) : undefined;
+    if (ground && begins)
       for (const { id, x, z } of episodePlaces.filter((place) => PARTNERS_FROM[place.id])) {
         const actor = this.actors.get(id)!,
-          from = this.grid.nearest(PARTNERS_FROM[id]!)!;
+          from = ground.nearest(PARTNERS_FROM[id]!)!;
         actor.root.position.set(from.x, 0, from.z);
-        const way = smoothPath(
-          this.grid,
-          from,
-          findPath(this.grid, from, this.grid.nearest({ x, z })!),
-        );
+        const way = smoothPath(ground, from, findPath(ground, from, ground.nearest({ x, z })!));
         actor.walk([...way, { x, z }], WATER);
       }
     this.started = p.episodeStarted;
     this.returned = p.returned;
     // Found gathered already, on coming back to the shore, they are there and not walking up again.
-    if (p.gathering && !this.gathered && !found) {
+    if (ground && gathers) {
       // Short authored routes use the same collision grid as the traveler.
       this.crowd.forEach((actor, i) => {
         const to = this.crowdOrigins[i]!;
-        const from = this.grid.nearest({ x: -3 + (i % 2), z: i - 1 }) ?? to;
+        const from = ground.nearest({ x: -3 + (i % 2), z: i - 1 }) ?? to;
         actor.root.position.set(from.x, 0, from.z);
         // The foremost set off first, rather than all in step like a squad.
-        actor.walk(findPath(this.grid, from, to), TEACHER, (this.crowd.length - 1 - i) * FOLLOWS);
+        const way = smoothPath(ground, from, findPath(ground, from, to));
+        actor.walk(way, TEACHER, (this.crowd.length - 1 - i) * FOLLOWS);
       });
     }
     this.gathered = p.gathering;

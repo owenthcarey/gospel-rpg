@@ -200,11 +200,9 @@ describe('Things rest on what carries them', () => {
     const boats = props.filter((p) => p.asset === 'boat');
     const things = await storyThings('capernaum', (library, scene) => {
       const player = new Actor(library.instantiate('traveler', 'player'));
-      const grid = new WalkGrid([]);
       new VillageActivity(
         library,
         scene,
-        grid,
         player,
         new Map(),
         boats.map((_, i) => library.instantiate('boat', 'boat-' + i).root),

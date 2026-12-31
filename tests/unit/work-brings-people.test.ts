@@ -229,3 +229,31 @@ it.each(finishes)(
   },
   60_000,
 );
+
+/**
+ * The cord basket, its cord and the pouch by the nets were all there at once as the first chapter
+ * was completed on the shore, in sight of whoever had completed it.
+ */
+it('has the shore’s things lying there before anyone has a use for them', async () => {
+  engine = new NullEngine();
+  engine.getCaps().maxVertexUniformVectors = 1024;
+  const scene = new Scene(engine),
+    library = new AssetLibrary(scene);
+  await library.load(explorationAssets('capernaum'), () => {});
+  const activity = new LifeActivity(
+    library,
+    new Actor(library.instantiate('traveler', 'traveler')),
+    'capernaum',
+  );
+  const lying = (state: GameState) => {
+    activity.update(state);
+    return scene.transformNodes
+      .filter((node) => /^life-(?!resting)/.test(node.name) && !node.parent && node.isEnabled())
+      .map((node) => node.name);
+  };
+  const things = ['pouch', 'bench_loose', 'pieces', 'cord-basket', 'cord'];
+  expect(lying(newGame())).toEqual(things.map((id) => 'life-' + id));
+  const complete = edited(newGame(), (s) => (s.episode.stage = 'complete'));
+  expect(lying(complete)).toEqual(lying(newGame()));
+  library.dispose();
+}, 60_000);

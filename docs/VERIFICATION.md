@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The shore’s things lie there from the first day · 2026-12-31
+
+**Before:** A basket of spare cord by the well and a sewing pouch by the nets appeared together in the frame the first chapter was completed in, a few steps from the traveler.
+
+**After:** Both are there from the start of a journey, and answer Examine as what they are until somebody has a use for them. The neighbors who come up to the gathering, one of whom would have walked through the basket, go round it, and straighter than before.
+
+**Seen:** Both from close by in a new journey at 1280×800.
+
+**Test:** `work-brings-people.test.ts` finds the same things lying on the shore in a new journey as at the end of the chapter; `shore-gathering.test.ts` keeps everyone clear of the basket.
+
 ## Loose ropes lie in loops · 2026-12-31
 
 **Before:** The rope Simon asks to have coiled was a thin zigzag in nearly the path’s own color, hard to find at any distance. The one across the entrance to Eliab’s landing was a stick with a bend in it.

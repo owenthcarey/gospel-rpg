@@ -3,9 +3,7 @@ import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
-import { isLand, obstacles } from '../../src/content/region';
 import { explorationAssets } from '../../src/content/inventories';
-import { WalkGrid } from '../../src/game/pathfinding';
 import { Actor } from '../../src/scene/actors/actor';
 import { VillageActivity } from '../../src/scene/actors/village';
 import { AssetLibrary } from '../../src/scene/assets';
@@ -41,7 +39,6 @@ it('lays the shore’s two loose ropes in loops, on the ground they lie on', asy
   new VillageActivity(
     library,
     scene,
-    new WalkGrid(obstacles, isLand),
     new Actor(library.instantiate('traveler', 'traveler')),
     new Map(),
     [0, 1].map((i) => library.instantiate('boat', 'boat-' + i).root),
