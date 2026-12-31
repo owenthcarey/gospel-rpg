@@ -317,7 +317,6 @@ export class World {
   private turning?: number;
   /** Where the traveler's bow is coming round to, until it lies there. */
   private bow?: number;
-  private boatMoving = false;
   private mooredBoat?: TransformNode;
   private coveCompany?: CoveCompany;
   private neighborhood?: NeighborhoodActivity;
@@ -991,12 +990,14 @@ export class World {
       }
     }
   }
-  /** Cosmetic rings around floating hulls; the steered boat's rings strengthen while moving. */
+  /** Cosmetic rings around floating hulls. A boat under way outruns its own and leaves a wake. */
   private hullRipples() {
     const hulls = [
       ...this.boats.map((node) => ({ node, strength: 0.35 })),
       ...(this.mooredBoat?.isEnabled() ? [{ node: this.mooredBoat, strength: 0.3 }] : []),
-      ...(this.travelerBoat ? [{ node: this.player, strength: 0.4 + 0.5 * this.wake }] : []),
+      ...(this.travelerBoat
+        ? [{ node: this.player, strength: 0.4 * (1 - (this.trail?.going ?? 0)) }]
+        : []),
     ];
     return hulls.map(({ node, strength }) => {
       const at = node.getAbsolutePosition();
@@ -1705,11 +1706,6 @@ export class World {
   private get hasWay(): boolean {
     return !!this.travelerBoat && !this.reducedMotion;
   }
-  /** How strongly the hull parts the water, from lying still to its full pace. */
-  private get wake(): number {
-    if (!this.hasWay) return Number(this.boatMoving);
-    return Math.min(1, Math.hypot(this.way?.x ?? 0, this.way?.z ?? 0) / ROWS);
-  }
   /** Carry the hull on, its way coming to what a step to `next` asks: the oars at rest, to nothing. */
   private runOn(next: Point, dt: number): void {
     if (!(dt > 0)) return;
@@ -1899,7 +1895,6 @@ export class World {
   private poseTraveler(moving: boolean, dt: number, speed = 0): void {
     if (!this.playerModel) return;
     if (this.travelerBoat) {
-      this.boatMoving = moving;
       if (this.travelerBoat.pose(moving, dt, this.reducedMotion || this.paused))
         this.callbacks.stepped?.(this.position);
       return;
@@ -2693,7 +2688,7 @@ export class World {
     }
     this.frameAboveHud(Math.min(elapsed, 0.1));
     if (!this.reducedMotion && !document.hidden) this.ride();
-    if (this.reducedMotion) this.trail?.clear();
+    if (this.reducedMotion) this.trail?.clear(this.position);
     else if (!this.paused)
       this.trail?.tick(this.position, this.player.rotation.y, Math.min(elapsed, 0.25));
     this.water?.tick(this.time, this.reducedMotion);

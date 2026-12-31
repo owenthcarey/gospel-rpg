@@ -44,6 +44,8 @@ export function strokeAt(age: number): { aside: number; width: number; length: n
  */
 export class Wake {
   readonly mesh: Mesh;
+  /** How strongly the boat goes, from 0 lying still to 1 at its full pace. */
+  going = 0;
   private strokes: Stroke[] = [];
   private last?: Point;
   private since = 0;
@@ -76,15 +78,19 @@ export class Wake {
   }
   /** Follow the boat to where it now lies. */
   tick(at: Point, heading: number, dt: number): void {
-    if (!(dt > 0)) return;
+    if (!(dt > 0)) {
+      this.last ??= { x: at.x, z: at.z };
+      return;
+    }
     const from = this.last ?? at,
       went = Math.hypot(at.x - from.x, at.z - from.z);
     this.last = { x: at.x, z: at.z };
-    if (went > SET_DOWN) return this.clear();
+    if (went > SET_DOWN) return this.clear(at);
     for (const stroke of this.strokes) stroke.age += dt;
     this.strokes = this.strokes.filter(({ age }) => age < LASTS);
     this.since += went;
     const pace = went / dt;
+    this.going = Math.min(1, pace / 3);
     // Going astern, it is the bow that leaves the strokes.
     const ahead = (at.x - from.x) * Math.sin(heading) + (at.z - from.z) * Math.cos(heading) >= 0;
     if (pace > STIRS && this.since >= APART) {
@@ -92,17 +98,18 @@ export class Wake {
       this.strokes.push({
         ...this.last,
         heading: ahead ? heading : heading + Math.PI,
-        strength: Math.min(1, pace / 3),
+        strength: this.going,
         age: 0,
       });
       if (this.strokes.length > PAIRS) this.strokes.shift();
     }
     this.draw();
   }
-  /** The water lies whole again. */
-  clear(): void {
+  /** The water lies whole again, about a boat that is here now. */
+  clear(at: Point): void {
+    this.last = { x: at.x, z: at.z };
     this.strokes = [];
-    this.since = 0;
+    this.since = this.going = 0;
     this.draw();
   }
   // Reused every frame so the wake never adds garbage.

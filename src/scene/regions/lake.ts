@@ -819,15 +819,16 @@ export class LakeRegion implements RegionView {
     this.water.tick(this.tide, this.reduced);
     this.wakes.forEach((wake, i) => {
       const { position, rotation } = this.boats[i]!.root;
-      if (this.reduced) wake.clear();
+      if (this.reduced) wake.clear(position);
       else wake.tick(position, rotation.y, dt);
     });
+    // On the move they outrun their rings, and leave a wake instead.
     this.water.setRipples(
-      this.boats.map((b) => ({
+      this.boats.map((b, i) => ({
         x: b.root.position.x,
         z: b.root.position.z,
         radius: 1.9,
-        strength: t < 1 ? 0.8 : 0.4,
+        strength: 0.4 * (1 - this.wakes[i]!.going),
       })),
     );
     this.scene.metadata = {

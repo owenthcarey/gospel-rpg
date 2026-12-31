@@ -412,9 +412,9 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Boats leave a wake, and all of them ride the swell · 2026-12-31
 
-**Before:** Boats off Capernaum bobbed at their moorings, but the traveler’s boat, and the one waiting at each landing, lay as still as if they were built on the lake. A boat under way left nothing behind it: the rings meant to show about the hulls are too fine to be seen, and went along with a moving boat.
+**Before:** Boats off Capernaum bobbed at their moorings, but the traveler’s boat, and the one waiting at each landing, lay as still as if they were built on the lake. A boat under way left nothing behind it, and at high quality carried the rings of a boat lying still along with it.
 
-**After:** Every boat afloat rides the same swell in its own time, the traveler’s broad hull rolling a little less so that no water shows over its boards. A boat under way leaves short painted strokes parting from either side of its stern. They lie where it passed, bend where it came round, and fade in two seconds. So do the boats of the lake account, and those putting out in the storm account until the wind rises. With motion paused there is neither.
+**After:** Every boat afloat rides the same swell in its own time, the traveler’s broad hull rolling a little less so that no water shows over its boards. A boat under way leaves short painted strokes parting from either side of its stern. They lie where it passed, bend where it came round, and fade in two seconds. Its rings fade as it gathers way and come back as it lies still. So do the boats of the lake account, and those putting out in the storm account until the wind rises. With motion paused there is neither.
 
 **Seen:** On the dev server, the crossing and all the scenes of both accounts in which boats move.
 

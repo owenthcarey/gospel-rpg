@@ -387,7 +387,7 @@ export class StormRegion implements RegionView {
       const { position, rotation } = (i ? this.others[i - 1]! : this.boat).root;
       const lake = { x: position.x, z: position.z - this.shoreAt };
       wake.mesh.position.z = this.shoreAt;
-      if (this.reduced || rough > 0.2) wake.clear();
+      if (this.reduced || rough > 0.2) wake.clear(lake);
       else wake.tick(lake, rotation.y, Math.min(this.tide - this.wakesAt, 0.25));
     });
     this.wakesAt = this.tide;

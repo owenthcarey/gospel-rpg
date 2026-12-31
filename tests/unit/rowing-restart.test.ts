@@ -9,6 +9,7 @@ import { TravelerBoat } from '../../src/scene/actors/boat';
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { World } from '../../src/scene/world';
+import { Wake } from '../../src/scene/environment/wake';
 import { bindExplorationInput } from '../../src/scene/input';
 import { PausedCadence } from '../../src/scene/presentation/cadence';
 import type { Ripple } from '../../src/scene/presentation/water';
@@ -267,6 +268,7 @@ function wakeStudio() {
   vi.stubGlobal('HTMLInputElement', WakeFormControl);
   vi.stubGlobal('HTMLSelectElement', WakeFormControl);
   vi.stubGlobal('HTMLTextAreaElement', WakeFormControl);
+  const trail = new Wake(scene, OPEN_WATER);
   const camera = new ArcRotateCamera('wake-camera', 0, 0.78, 44, Vector3.Zero(), scene);
   const world = Object.assign(Object.create(World.prototype), {
     lookLift: 0,
@@ -280,6 +282,7 @@ function wakeStudio() {
     playerModel: f.actor.root,
     actorPlayer: f.actor,
     travelerBoat: f.boat,
+    trail,
     water,
     grid: new WalkGrid(layout.obstacles, layout.terrain, layout.bounds.min, layout.bounds.max),
     actors: new Map(),
@@ -344,7 +347,7 @@ function wakeStudio() {
     return { ...last![0][0]! };
   };
   /** `goes`: with way on it, however little. */
-  const check = (hull: 'rests' | 'goes' | 'goes at once') => {
+  const check = (hull: 'rests' | 'goes') => {
     const ripple = packet(),
       position = world.getPosition();
     // The unparented navigation root writes translation into Babylon's Float32
@@ -358,11 +361,11 @@ function wakeStudio() {
       radius: 1.5,
       strength: expect.any(Number),
     });
-    // The water is parted as strongly as the boat goes: at rest hardly, and never more than this.
+    // The rings about it are those of a boat lying still: the more way on it, the less of them.
     if (hull === 'goes') {
-      expect(ripple.strength).toBeGreaterThan(0.4);
-      expect(ripple.strength).toBeLessThanOrEqual(0.9);
-    } else expect(ripple.strength).toBe(hull === 'rests' ? 0.4 : 0.9);
+      expect(ripple.strength).toBeLessThan(0.4);
+      expect(ripple.strength).toBeGreaterThanOrEqual(0);
+    } else expect(ripple.strength).toBe(0.4);
     expect(world.grid.walkable(position)).toBe(true);
     expect(state).toEqual(input);
     return snapshot();
@@ -390,6 +393,7 @@ function wakeStudio() {
     dispose() {
       binding.dispose();
       camera.dispose();
+      trail.dispose();
       releaseStudio(f);
       vi.unstubAllGlobals();
     },
@@ -556,7 +560,8 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     expect(f.world.time).toBe(pausedTime);
     expect(f.world.keys.size).toBe(0);
     expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
-    expect(f.check('rests')).toEqual(expected.paused);
+    // The lake holds as it was behind whatever has been opened.
+    expect(f.check('goes')).toEqual(expected.paused);
   } finally {
     f.dispose();
   }
@@ -596,7 +601,7 @@ it('uses actual route steps through final arrival and retains the last decision 
       const current = f.world.getPosition();
       expect(distance(before, current)).toBeGreaterThan(0);
       positive++;
-      expect(f.check(f.world.path.length ? 'goes' : 'rests')).toEqual(expected.steps[i]);
+      expect(f.check('goes')).toEqual(expected.steps[i]);
       expect(f.actor.playback.frame).toBeGreaterThan(0);
       if (!f.world.path.length) {
         arrived = true;
@@ -609,7 +614,7 @@ it('uses actual route steps through final arrival and retains the last decision 
     expect(f.world.marker.setEnabled).toHaveBeenLastCalledWith(false);
     const time = f.world.time;
     f.render(0);
-    expect(f.check('rests')).toEqual(expected.zero);
+    expect(f.check('goes')).toEqual(expected.zero);
     expect(f.world.time).toBe(time);
     f.render();
     expect(f.world.getPosition()).toEqual(target);
@@ -658,7 +663,7 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     const reducedAt = f.world.getPosition();
     for (let i = 0; i < 3; i++) {
       f.render();
-      expect(f.check('goes at once')).toEqual(expected.reduced[i]);
+      expect(f.check('rests')).toEqual(expected.reduced[i]);
       expect(f.actor.playback.frame).toBe(0);
     }
     expect(distance(reducedAt, f.world.getPosition())).toBeGreaterThan(0.4);
@@ -670,7 +675,8 @@ it('retains quality forwarding and reduced positive navigation with genuine stat
     f.world.setPaused(true);
     f.world.refreshFrame(false);
     f.render(0);
-    expect(f.check('rests')).toEqual(expected.paused);
+    // The lake holds as it was behind whatever has been opened.
+    expect(f.check('goes')).toEqual(expected.paused);
   } finally {
     f.dispose();
   }
