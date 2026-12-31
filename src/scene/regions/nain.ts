@@ -94,6 +94,8 @@ const WALK = 3;
 const SETTLED = 8;
 /** Seconds over which someone turns to a new heading. */
 const TURN = 0.4;
+/** How far along his way, in meters, a walker looks as he turns a corner in it. */
+const LOOKS_AHEAD = 0.6;
 /** Seconds a hand takes to rise or fall between one thing and the next. */
 const MOVES = 0.4;
 /** How the four go with the bier: each step in and out of the walk, and the setting of it down. */
@@ -142,6 +144,12 @@ export class NainRegion implements RegionView {
   private departures = new Map<string, Vector3>();
   /** Which way each figure faced then, to turn from rather than snap round. */
   private headings = new Map<string, number>();
+  /** How far each walker is through a stride, the bier's four as one, and was as the tableau changed. */
+  private strides = new Map<string, number>();
+  private stridesFrom = new Map<string, number>();
+  /** How near a full walk the bier's four go, and went as the tableau changed. */
+  private pace = 0;
+  private paceFrom = 0;
   private phase?: string;
   private phaseStart = 0;
   private cover?: GroundCover;
@@ -254,8 +262,14 @@ export class NainRegion implements RegionView {
    */
   private walk(name: string, place: Vector3, walked: number, via?: Point): Point | undefined {
     const from = this.departures.get(name);
-    if (!from || walked >= 1 || Math.hypot(place.x - from.x, place.z - from.z) < 0.3) return;
+    if (!from || walked >= 1) return;
     const to = place.clone();
+    if (Math.hypot(place.x - from.x, place.z - from.z) < 0.3) {
+      // Less than a step away, he shifts there where he stands.
+      const share = Math.min((walked * WALK) / TURN, 1);
+      Vector3.LerpToRef(from, to, share * share * (3 - 2 * share), place);
+      return;
+    }
     if (!via) {
       Vector3.LerpToRef(from, to, walked, place);
       return to;
@@ -263,12 +277,24 @@ export class NainRegion implements RegionView {
     const turn = new Vector3(via.x, (from.y + to.y) / 2, via.z);
     const first = Vector3.Distance(from, turn),
       along = walked * (first + Vector3.Distance(turn, to));
-    if (along < first) {
-      Vector3.LerpToRef(from, turn, along / first, place);
-      return turn;
-    }
-    Vector3.LerpToRef(turn, to, (along - first) / Vector3.Distance(turn, to), place);
-    return to;
+    const at = (distance: number, point: Vector3) =>
+      distance < first
+        ? Vector3.LerpToRef(from, turn, distance / first, point)
+        : Vector3.LerpToRef(
+            turn,
+            to,
+            Math.min((distance - first) / Vector3.Distance(turn, to), 1),
+            point,
+          );
+    at(along, place);
+    // He looks half a step ahead, and so goes round the corner rather than turning on it.
+    return at(along + LOOKS_AHEAD, new Vector3());
+  }
+  /** How far through a stride a walker is, `covered` meters on, from where the last one left him. */
+  private stride(name: string, covered: number): number {
+    const at = ((this.stridesFrom.get(name) ?? 0) + covered / STRIDE) % 1;
+    this.strides.set(name, at);
+    return at;
   }
   /**
    * Places the bier: out from the gate along the road, still while Jesus meets the widow, then
@@ -283,10 +309,18 @@ export class NainRegion implements RegionView {
     const to = { x: 0, z: approaching ? 3 : 0 };
     const walks =
       !this.reduced && !approaching && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
-    const share = walks ? Math.min(since / WALK, 1) : 1;
-    at.x = walks ? start.x + (to.x - start.x) * share : to.x;
-    at.z = walks ? start.z + (to.z - start.z) * share : to.z;
-    const pace = walks ? Math.max(Math.min(since / STEP_OFF, (WALK - since) / STEP_OFF, 1), 0) : 0;
+    // The last of a step is taken as they come to a stand.
+    const near = Math.min(since / TURN, 1),
+      share = walks ? Math.min(since / WALK, 1) : from ? near * near * (3 - 2 * near) : 1;
+    at.x = start.x + (to.x - start.x) * share;
+    at.z = start.z + (to.z - start.z) * share;
+    // Read on in the middle of their walk, they go on walking, or come to a stand.
+    const pace = this.reduced
+      ? 0
+      : walks
+        ? Math.max(Math.min(this.paceFrom + since / STEP_OFF, (WALK - since) / STEP_OFF, 1), 0)
+        : Math.max(this.paceFrom - since / STEP_OFF, 0);
+    this.pace = pace;
     // Hurried on to the people's response, they finish setting it down; already down, it stays.
     const held = id === 'wonder' && from !== undefined && from.y > LAID + 0.01;
     const lowered =
@@ -302,7 +336,7 @@ export class NainRegion implements RegionView {
     at.y += (LAID - at.y) * down * down * (3 - 2 * down);
     return {
       pace,
-      covered: Math.hypot(at.x - start.x, at.z - start.z),
+      stride: pace ? this.stride('frame', Math.hypot(at.x - start.x, at.z - start.z)) : 0,
       stoop: lowered / 2,
     };
   }
@@ -352,6 +386,9 @@ export class NainRegion implements RegionView {
     if (phase !== this.phase) {
       this.departures.clear();
       this.headings.clear();
+      this.stridesFrom = this.strides;
+      this.strides = new Map();
+      this.paceFrom = this.phase === undefined ? 0 : this.pace;
       // A first or reduced-motion composition is immediate.
       if (this.phase !== undefined && !this.reduced) {
         this.departures.set('frame', this.frame.root.position.clone());
@@ -446,7 +483,7 @@ export class NainRegion implements RegionView {
         // Turned in to the pole; going ahead with it, to the road before them.
         actor.root.rotation.y = side * (Math.PI / 2) * (1 - ahead);
         if (bier.pace > 0) {
-          actor.sampleAt('Carry', (bier.covered / STRIDE) % 1, dt);
+          actor.sampleAt('Carry', bier.stride, dt);
           continue;
         }
         if (bier.stoop > 0 && bier.stoop < 1) {
@@ -490,7 +527,7 @@ export class NainRegion implements RegionView {
         this.turn(name, actor, arrived, 1 - ((1 - walked) * WALK) / TURN);
         const from = this.departures.get(name)!;
         const covered = Math.hypot(actor.root.position.x - from.x, actor.root.position.z - from.z);
-        actor.sampleAt('Walk', (covered / STRIDE) % 1, dt);
+        actor.sampleAt('Walk', this.stride(name, covered), dt);
         continue;
       }
       if (clip !== 'Recline') this.turn(name, actor);

@@ -63,6 +63,8 @@ export class Actor {
   private blendTime = 0;
   /** Seconds a change of clip takes, for one opted in to blending: a step, or a whole movement. */
   transition = BLEND;
+  /** The clip before this one had him lying down, or getting up from it. */
+  private fromLying = false;
   private strideRate = 1;
   private lean = 0;
   private lookTarget: Vector3 | null = null;
@@ -126,6 +128,7 @@ export class Actor {
     if (this.current !== this.conversationPose?.group) this.current?.stop();
     this.current = this.clips.get(name);
     if (!this.current) throw new Error('Character is missing animation ' + name);
+    this.fromLying = this.currentName === 'Rise' || this.currentName === 'Recline';
     this.currentName = name;
     this.elapsed = 0;
     this.current.start(true).pause();
@@ -245,8 +248,9 @@ export class Actor {
       return;
     }
     this.blendTime += dt;
-    // Setting off on foot is always brisk; sitting, standing and kneeling take their own time.
-    const over = this.currentName === 'Walk' ? BLEND : this.transition;
+    // Setting off on foot is always brisk, but for one still getting up from where he lay;
+    // sitting, standing and kneeling take their own time.
+    const over = this.currentName === 'Walk' && !this.fromLying ? BLEND : this.transition;
     const passed = Math.min(1, this.blendTime / over);
     const t = over === BLEND ? passed : passed * passed * (3 - 2 * passed);
     for (const p of this.previousPose) {

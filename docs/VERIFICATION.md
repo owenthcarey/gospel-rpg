@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Reading on before a move is done · 2026-12-30
 
-**Before:** “Into the deep” moved smoothly for a reader who waited. Read on in the middle of a move, a boat halfway round was turned straight ahead in one frame, a net half let down lay spread at once, and Simon and John began their washing over. As the boats were boarded, Jesus and the brothers were found facing the water, turned right round in a frame.
+**Before:** The four accounts moved smoothly for a reader who waited. Read on in the middle of a move, they did not. In “Into the deep” a boat halfway round was turned straight ahead in one frame, a net half let down lay spread at once, and Simon and John began their washing over. In “Through the roof” the man still getting up was found at the door, over six meters off. At Nain the four with the bier were turned to it from the road and stepped off again. In the storm the wind was at once at its height or gone, the other crews’ oars out or shipped. And as the boats were boarded, Jesus and the brothers were found facing the water, turned right round in a frame.
 
-**After:** Boats, nets and people go on from where they were. On the shore each turns as he sets off, and at the oars he keeps turning the way he began.
+**After:** People, boats, nets, oars and wind all go on from where they were. The healed man finishes rising, takes up his mat and walks out whichever page is open. However the storm is hurried, it is at its height by the time Jesus has risen to rebuke it.
 
-**Seen:** In Chromium on the development server at 1280 × 800, the account was read on every 0.9, 1.9 and 2.6 seconds, with every part’s place compared from frame to frame. Moves of over 20 cm in a frame fell from 887 to 1, the first step of James rising to walk.
+**Seen:** In Chromium on the development server at 1280 × 800, each account was read on every 0.9, 1.9 and 2.6 seconds, with every part’s place compared from frame to frame. In “Into the deep” moves of over 20 cm in a frame fell from 887 to 1, the first step of James rising to walk. The storm and Nain had none, and nor had the roof account after its two deliberate cuts.
 
-**Test:** `presence.test.ts` reads the account on every 0.7, 1.5 and 2.3 seconds. `courses.test.ts` begins each voyage from six points of the one before, with the hulls clear.
+**Test:** `presence.test.ts`, `roof-house.test.ts`, `nain-staging.test.ts` and `lake-staging.test.ts` read each account on at several moments. `courses.test.ts` begins each voyage from six points of the one before, with the hulls clear.
 
 ## A plaque with no time left · 2026-12-30
 

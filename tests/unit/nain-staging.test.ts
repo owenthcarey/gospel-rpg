@@ -296,6 +296,61 @@ describe('Nain imported-geometry staging', () => {
   });
 
   /**
+   * Read on in the middle of the walk, the four were turned from the road to the bier in one frame
+   * and stepped off again. A last short step, the bier's or anyone's, was not walked but skipped.
+   */
+  it('goes on from where everyone was when the account is read on early', async () => {
+    for (const wait of [0.7, 0.9, 1.9, 2.6, 2.85]) {
+      region?.dispose();
+      engine?.dispose();
+      engine = new NullEngine();
+      engine.getCaps().maxVertexUniformVectors = 1024;
+      engine.getRenderingCanvas = () =>
+        ({ clientWidth: 1440, clientHeight: 900 }) as HTMLCanvasElement;
+      let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+      region = new NainRegion(engine, state);
+      await region.load(() => {});
+      const staged = region as unknown as {
+        time: number;
+        breathing: number;
+        compose(): void;
+        actors: Map<string, Actor>;
+        frame: { root: TransformNode };
+      };
+      const seen = () => [
+        { name: 'the bier', at: staged.frame.root.position.clone(), turn: 0 },
+        ...[...staged.actors]
+          .filter(([, actor]) => actor.root.isEnabled())
+          .map(([name, { root }]) => ({
+            name,
+            at: root.position.clone(),
+            turn: root.rotation.y,
+          })),
+      ];
+      let last: ReturnType<typeof seen> | undefined;
+      for (const checkpoint of NAIN_SCENES.slice(0, -1)) {
+        state = transition(state, { type: 'nain-next', checkpoint });
+        region.update(state);
+        for (let t = 0.025; t <= wait; t += 0.025) {
+          staged.time = t;
+          staged.breathing += 0.025;
+          staged.compose();
+          const drawn = seen();
+          drawn.forEach(({ name, at, turn }, i) => {
+            const was = last?.[i];
+            if (!was) return;
+            const what = `${name}, ${state.road.chapter.checkpoint} at ${t.toFixed(3)}s, read on every ${wait}s`;
+            expect(Vector3.Distance(at, was.at), what).toBeLessThan(0.12);
+            const turned = Math.atan2(Math.sin(turn - was.turn), Math.cos(turn - was.turn));
+            expect(Math.abs(turned), what).toBeLessThan(0.45);
+          });
+          last = drawn;
+        }
+      }
+    }
+  }, 60_000);
+
+  /**
    * Luke 7:15: he sat up on the bier at the bearers' waists, and the next moment stood on the
    * ground inside its frame and waded out through the pole. It was then borne off without him.
    */

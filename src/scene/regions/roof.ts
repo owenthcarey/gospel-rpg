@@ -116,6 +116,9 @@ const WAY_HOME: readonly Point[] = [
   { x: -2, z: -9.4 },
   { x: -2, z: -20 },
 ];
+/** When he sets out for the door, counted from when he began to rise, and when he comes to it. */
+const SETS_OUT = STOOP + STOOPED + TURN,
+  AT_DOOR = SETS_OUT + (LYING.along - WAY_HOME[0]!.z) / GOING;
 /** How far along a way of straight stretches, and the point last headed for. */
 function along(way: readonly Point[], covered: number): { at: Point; to: Point; done: boolean } {
   for (const [i, to] of way.slice(1).entries()) {
@@ -235,6 +238,8 @@ export class RoofRegion implements RegionView {
   private cut = false;
   /** Whether the four are coming up the lane, moved on from the house rather than restored. */
   private arriving = false;
+  /** How long the man had been rising and going as the scene of their amazement opened. */
+  private since = AT_DOOR;
   private roof!: Model;
   private ropes: Mesh[] = [];
   /** Where nothing is moved or turned: hands are measured in the room's own meters. */
@@ -419,7 +424,11 @@ export class RoofRegion implements RegionView {
     this.cut =
       changed &&
       (compositions[from].roof !== compositions[to].roof || turnsBack(ROOF_SCENES, from, to));
-    if (changed) this.arriving = from === 'house' && to === 'bearers';
+    if (changed) {
+      this.arriving = from === 'house' && to === 'bearers';
+      // Read on before he is at the door, he goes on rising, takes up the mat and follows.
+      this.since = from === 'rise' && this.composed ? Math.min(this.time, AT_DOOR) : AT_DOOR;
+    }
     this.state = structuredClone(state);
     if (changed) this.time = 0;
     this.compose(0);
@@ -452,10 +461,12 @@ export class RoofRegion implements RegionView {
     this.roof?.root.setEnabled(c.roof);
     const lowering = id === 'roof';
     const before = id === 'house' || id === 'bearers';
-    const rising = id === 'rise';
-    const stoop = rising && !this.reduced ? (this.time - STOOP) / STOOPED : 1;
-    const gathered = id === 'amazement' || (rising && stoop >= 0.5);
-    const leaving = id === 'amazement' || (rising && stoop >= 1);
+    const rising = id === 'rise',
+      raised = rising || id === 'amazement';
+    const clock = rising ? this.time : (this.reduced ? AT_DOOR : this.since) + this.time;
+    const stoop = raised && !this.reduced ? (clock - STOOP) / STOOPED : 1;
+    const gathered = raised && stoop >= 0.5;
+    const leaving = raised && stoop >= 1;
     const coming =
       id === 'bearers' && this.arriving && !this.reduced ? Math.min(this.time / ARRIVE, 1) : 1;
     // Still coming up the lane, at no more than a walk with their load.
@@ -477,14 +488,14 @@ export class RoofRegion implements RegionView {
         clip = ['forgiven', 'authority', 'rise'].includes(id) ? 'Gesture' : 'Idle';
       if (name === 'patient') {
         actor.root.setEnabled(id !== 'house');
-        const upright = rising && !this.reduced ? Math.min(this.time / STOOP, 1) : 1;
+        const upright = raised && !this.reduced ? Math.min(clock / STOOP, 1) : 1;
         // From where he lay to the door as he rises, and home from it as they are amazed.
-        const gone = Math.max(rising ? this.time - STOOP - STOOPED - TURN : this.time, 0) * GOING;
+        const gone = Math.max(clock - SETS_OUT, 0) * GOING;
         const way = along(
-          rising ? [{ x: 0, z: LYING.along }, WAY_HOME[0]!] : WAY_HOME,
+          [{ x: 0, z: LYING.along }, ...(rising ? WAY_HOME.slice(0, 1) : WAY_HOME)],
           leaving ? gone : 0,
         );
-        if (rising || leaving)
+        if (raised)
           actor.root.position.set(way.at.x, (LAID + LYING.above) * (1 - upright), way.at.z);
         else
           actor.root.position.set(
@@ -494,17 +505,17 @@ export class RoofRegion implements RegionView {
           );
         // Lying, his feet are to the door, and so is his face as he stands.
         if (!leaving || rising) actor.root.rotation.y = 0;
-        if (rising && !this.reduced) {
-          const about = (from: number) => Math.min(Math.max((this.time - from) / TURN, 0), 1);
+        if (raised && !this.reduced && (rising || clock < SETS_OUT)) {
+          const about = (from: number) => Math.min(Math.max((clock - from) / TURN, 0), 1);
           actor.root.rotation.y = Math.PI * (about(STOOP) + about(STOOP + STOOPED));
         } else if (leaving && !way.done)
           // Rounding a corner of the street over a moment, as he walks.
           if (dt > 0 && gone > 0 && !this.reduced) actor.turnTo(way.to, dt, 6);
           else actor.face(gone > 0 ? way.to : { x: way.at.x, z: way.at.z - 1 });
-        this.stage.contact.upright(actor.root, rising || leaving);
+        this.stage.contact.upright(actor.root, raised);
         // Stopped at the door, or gone home, he stands rather than treading in place.
         actor.setStrideSpeed(leaving && way.done ? 0 : GOING);
-        clip = leaving ? 'MatCarry' : rising && stoop >= 0 ? 'PickUp' : c.patient;
+        clip = leaving ? 'MatCarry' : raised ? (stoop >= 0 ? 'PickUp' : 'Rise') : c.patient;
         // From the lowest point of his stoop the rolled mat rises in his hands, rather than
         // waiting at chest height while he reaches for the floor.
         const reach = clip === 'PickUp' ? Math.sin(Math.PI * stoop) ** 2 : 0;
@@ -546,18 +557,19 @@ export class RoofRegion implements RegionView {
       if (name.startsWith('doorway-listener-')) {
         const i = Number(name.at(-1));
         actor.root.setEnabled(!this.low || i % 2 === 0);
-        const parted = rising || id === 'amazement';
         const [x0, z0] = DOORWAY_CROWD[i]!,
           [x1, z1] = DOORWAY_PARTED[i]!;
         // They step aside for him as he rises, before he reaches the door, rather than all
         // standing elsewhere at once as the shot changes.
-        const step = !parted ? 0 : rising && !this.reduced ? Math.min(this.time / PARTING, 1) : 1;
+        const step = !raised ? 0 : this.reduced ? 1 : Math.min(clock / PARTING, 1);
         actor.root.position.set(x0 + (x1 - x0) * step, 0, z0 + (z1 - z0) * step);
         // Those outside look in toward the teacher; once parted, all watch the man go out.
-        actor.face(parted ? { x: 0, z: -6 } : { x: 0, z: 3 });
+        const aside = step > 0 && step < 1;
+        const toward = aside ? { x: x1, z: z1 } : { x: 0, z: raised ? -6 : 3 };
+        if (found || this.reduced) actor.face(toward);
+        else actor.turnTo(toward, dt, 8);
         clip = id === 'amazement' ? 'Gesture' : 'Idle';
-        if (step > 0 && step < 1) {
-          actor.face({ x: x1, z: z1 });
+        if (aside) {
           actor.setStrideSpeed(Math.hypot(x1 - x0, z1 - z0) / PARTING);
           clip = 'Walk';
         }

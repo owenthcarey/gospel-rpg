@@ -44,6 +44,8 @@ const RISE = STORM_TIMING.rise;
 /** Then the clip that stretches out his arm, which is out by its middle and held. */
 const REBUKE = 2;
 const LOWERS = 1.4;
+/** How far through that clip his arm is out. */
+const ARM_OUT = 0.6;
 /** How far toward the stern the platform he sleeps on lies, clear of the thwart before it. */
 const ABED = 0.14;
 /** Seconds John takes to climb to his knees on the thwart to wake him, or to sit again. */
@@ -73,6 +75,17 @@ const FAR_OFF = 36;
 /** Seconds the shore takes to fall back between scenes, and meters it goes on receding in one. */
 const FALLS_BACK = 4;
 const RECEDES = 3;
+/** How far each lasting change had gone, for the next tableau to go on from. */
+interface Stance {
+  /** How far John has climbed to his knees, and which way the three disciples look. */
+  knelt: number;
+  looks: number[];
+  /** How far Jesus has risen, and his arm is stretched out. */
+  risen: number;
+  arm: number;
+  /** How hard the wind blows. */
+  rough: number;
+}
 /** Seven independently restorable, user-paced tableaux. No steering or progress callbacks. */
 export class StormRegion implements RegionView {
   readonly scene: Scene;
@@ -92,12 +105,10 @@ export class StormRegion implements RegionView {
   private shoreAt = FAR_OFF;
   private shoreFrom?: number;
   /** How far John has climbed to his knees, and where each disciple looks, now and as it began. */
-  private stance = { knelt: 0, looks: [0, 0, 0] };
-  private stood?: { knelt: number; looks: number[] };
+  private stance: Stance = { knelt: 0, looks: [0, 0, 0], risen: 0, arm: 0, rough: 0 };
+  private stood?: Stance;
   private sea: StandardMaterial;
   private time = 0;
-  /** Whether the squall is rising, moved on from the evening crossing rather than restored. */
-  private squall = false;
   private readingBounds?: ScreenRect;
   private last = 0;
   private cadence = new PausedCadence();
@@ -223,18 +234,20 @@ export class StormRegion implements RegionView {
     // Mark 4:37: a great windstorm arose. Moving on from the crossing, it builds over three
     // seconds. Mark 4:39: it ceases at his word, once he has risen and rebuked it, and lifts the
     // same way.
-    const building =
-      this.squall && !this.reduced ? Math.min(this.time / STORM_TIMING.squall, 1) : 1;
+    // Read on before the wind is at its height, or down, it goes on from where it was.
     const ceasing = Math.min(Math.max((this.time - RISE) / STORM_TIMING.calm, 0), 1);
-    const rough = ['storm', 'waking'].includes(id)
-      ? id === 'storm'
-        ? building * building * (3 - 2 * building)
-        : 1
+    const full = ['storm', 'waking'].includes(id) ? 1 : 0,
+      blew = this.stood?.rough ?? (id === 'command' ? 1 : full),
+      takes = Math.abs(full - blew) * (full ? STORM_TIMING.squall : STORM_TIMING.calm),
+      changed = takes ? Math.min(this.time / takes, 1) : 1;
+    // It is the whole storm he rebukes, at its height by the time he has risen.
+    const mounted = Math.min(this.time / RISE, 1),
+      height = blew + (1 - blew) * mounted * mounted * (3 - 2 * mounted);
+    const rough = this.reduced
+      ? full
       : id === 'command'
-        ? this.reduced
-          ? 0
-          : 1 - ceasing * ceasing * (3 - 2 * ceasing)
-        : 0;
+        ? height * (1 - ceasing * ceasing * (3 - 2 * ceasing))
+        : blew + (full - blew) * changed * changed * (3 - 2 * changed);
     this.rough = rough;
     this.stage.blend(stormProfile, rough);
     // Distant lightning: a slow swell and fade every several seconds, only at full storm, and at
@@ -260,14 +273,18 @@ export class StormRegion implements RegionView {
     this.flood.position.y = 0.12 + 0.27 * rough;
     const sleeping = ['evening', 'boats', 'storm', 'waking'].includes(id);
     // Mark 4:39: he awoke. He rises from the cushion as the command begins, rather than
-    // standing at once where he lay.
-    const rising = id === 'command' && !this.reduced ? Math.min(this.time / RISE, 1) : 1;
+    // standing at once where he lay, and finishes rising whatever has been read on to.
+    const lay = this.stood?.risen ?? (id === 'command' ? 0 : 1);
+    const rising = sleeping ? 0 : this.reduced ? 1 : Math.min(lay + this.time / RISE, 1);
     const up = rising * rising * (3 - 2 * rising);
     // Having sat up, he stands where he sat: his feet are drawn in under him, by the same curve
     // the clip brings his hips forward over them.
     const drawn = drawnIn(up);
-    // His arm comes down as the calm begins, by the way it went out.
-    const lowering = id === 'calm' && !this.reduced ? Math.max(0, 1 - this.time / LOWERS) : 0;
+    // His arm comes down as the calm begins, by the way it went out and from as far.
+    const held = this.stood?.arm ?? (id === 'calm' ? 1 : 0);
+    const rebuke = Math.min(Math.max((this.time - RISE) / REBUKE, 0), 1);
+    const lowering =
+      sleeping || id === 'command' || this.reduced ? 0 : Math.max(0, held - this.time / LOWERS);
     const smooth = (t: number) => t * t * (3 - 2 * t);
     const passed = (seconds: number) => (this.reduced ? 1 : Math.min(this.time / seconds, 1));
     const kneels = id === 'waking' ? 1 : 0;
@@ -278,6 +295,9 @@ export class StormRegion implements RegionView {
         const was = this.stood?.looks[n] ?? look;
         return was + (look - was) * smooth(passed(GLANCE));
       }),
+      risen: rising,
+      arm: id === 'command' ? Math.min(rebuke / ARM_OUT, 1) : lowering,
+      rough,
     };
     this.actors.forEach((a, i) => {
       const climbing = i === 2 ? this.stance.knelt : 0;
@@ -285,11 +305,9 @@ export class StormRegion implements RegionView {
         i === 0
           ? sleeping
             ? 'Recline'
-            : id === 'command'
-              ? rising < 1
-                ? 'Rise'
-                : 'Command'
-              : lowering > 0
+            : rising < 1
+              ? 'Rise'
+              : id === 'command' || lowering > 0
                 ? 'Command'
                 : 'Idle'
           : climbing === 1
@@ -320,8 +338,8 @@ export class StormRegion implements RegionView {
               this.reduced
               ? 1
               : lowering > 0
-                ? lowering * 0.6
-                : Math.min((this.time - RISE) / REBUKE, 1)
+                ? lowering * ARM_OUT
+                : rebuke
             : clip === 'KneelUp'
               ? climbing
               : this.reduced || sleeping || clip === 'Sit'
@@ -430,7 +448,6 @@ export class StormRegion implements RegionView {
     if (from !== to) {
       this.before += this.time;
       this.time = 0;
-      this.squall = from === 'boats' && to === 'storm';
       const back = turnsBack(STORM_SCENES, from ?? undefined, to ?? 'evening');
       if (back) this.composed = false;
       if (!this.composed) this.before = 0;

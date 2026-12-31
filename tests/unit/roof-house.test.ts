@@ -364,6 +364,49 @@ describe('The house the roof is dug through', () => {
     expect(root.position.z).toBeCloseTo(-20, 5);
   });
 
+  /**
+   * Read on while he was still getting up, he was found already at the door, six meters off with
+   * the mat in his hands, and those in the doorway turned about in a frame.
+   */
+  it('has him finish rising and walk out though the account is read on early', async () => {
+    for (const early of [0.3, 0.9, 1.9, 2.8, 4.5]) {
+      region?.dispose();
+      const roof = await open();
+      const staged = roof as unknown as { time: number; compose(dt: number): void };
+      roof.update(at('forgiven'));
+      const watched = shown(roof).filter(([name]) => /^(patient|doorway-listener-\d)$/.test(name));
+      expect(watched).toHaveLength(6);
+      const seen = () =>
+        watched.map(([, { root }]) => ({ at: root.position.clone(), turn: root.rotation.y }));
+      let last: ReturnType<typeof seen> | undefined;
+      const play = (id: RoofSceneId, seconds: number) => {
+        roof.update(at(id));
+        roof.setPaused(false);
+        for (let time = 0.025; time <= seconds; time += 0.025) {
+          staged.time = time;
+          staged.compose(0.025);
+          const drawn = seen();
+          drawn.forEach(({ at: now, turn }, i) => {
+            if (!last) return;
+            const what = `${watched[i]![0]}, ${id} at ${time.toFixed(3)}s, read on at ${early}s`;
+            expect(now.subtract(last[i]!.at).length(), what).toBeLessThan(0.1);
+            const turned = turn - last[i]!.turn;
+            expect(Math.abs(Math.atan2(Math.sin(turned), Math.cos(turned))), what).toBeLessThan(
+              0.6,
+            );
+          });
+          last = drawn;
+        }
+      };
+      play('authority', 0.5);
+      play('rise', early);
+      play('amazement', 9);
+      const man = watched.find(([name]) => name === 'patient')![1];
+      expect(man.root.position.z, `${early}`).toBeLessThan(-7.5);
+      expect(man.playback.clip).toBe('MatCarry');
+    }
+  }, 60_000);
+
   it('puts a shadow under everyone standing, and one the mat’s length under the man on it', async () => {
     const roof = await open('low');
     const casts = shadows(roof);

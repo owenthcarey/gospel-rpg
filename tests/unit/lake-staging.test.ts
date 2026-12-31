@@ -485,12 +485,14 @@ describe('actual imported lake geometry', () => {
     const region = new StormRegion(setup(), state);
     scene = region.scene;
     await region.load(() => {});
+    const timed = region as unknown as { time: number; rough: number; compose(): void };
     for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
       state = transition(state, { type: 'storm-next', checkpoint: next });
+      timed.time = 8;
+      timed.compose();
       region.update(state);
     }
     expect(state.lake.chapter.checkpoint).toBe('command');
-    const timed = region as unknown as { time: number; rough: number; compose(): void };
     const rough = (time: number) => {
       timed.time = time;
       timed.compose();
@@ -545,6 +547,59 @@ describe('actual imported lake geometry', () => {
     expect((restored as unknown as { rough: number }).rough).toBe(1);
     restored.dispose();
   });
+  /**
+   * Read on before a scene had played out, the wind was at once at its height or gone, the other
+   * crews' oars out or shipped, and Jesus, still getting up, found standing.
+   */
+  it('goes on from where the wind, the oars and Jesus were when the storm is read on early', async () => {
+    for (const wait of [0.3, 0.9, 1.9, 2.6]) {
+      let state = stormStart();
+      const region = new StormRegion(setup(), state);
+      scene = region.scene;
+      await region.load(() => {});
+      const timed = region as unknown as { time: number; rough: number; compose(): void };
+      const parts = scene.transformNodes.filter((node) =>
+        /^(storm-(jesus|simon|john|james)|other-boat-\d-oar-(left|right))$/.test(node.name),
+      );
+      expect(parts).toHaveLength(8);
+      const seen = () => ({
+        rough: timed.rough,
+        at: parts.map((node) => {
+          const world = node.computeWorldMatrix(true);
+          return [Vector3.Zero(), new Vector3(0, 0, 1)].map((p) =>
+            Vector3.TransformCoordinates(p, world),
+          );
+        }),
+      });
+      let last = seen(),
+        most = 0;
+      for (const checkpoint of STORM_SCENES.slice(0, -1)) {
+        state = transition(state, { type: 'storm-next', checkpoint });
+        region.update(state);
+        for (let t = 0.025; t <= wait; t += 0.025) {
+          timed.time = t;
+          timed.compose();
+          const drawn = seen(),
+            what = `${state.lake.chapter.checkpoint} at ${t.toFixed(3)}s, read on every ${wait}s`;
+          expect(Math.abs(drawn.rough - last.rough), what).toBeLessThan(0.05);
+          drawn.at.forEach((points, i) =>
+            points.forEach((point, k) =>
+              expect(
+                Vector3.Distance(point, last.at[i]![k]!),
+                `${what}: ${parts[i]!.name}`,
+              ).toBeLessThan(0.12),
+            ),
+          );
+          most = Math.max(most, drawn.rough);
+          last = drawn;
+        }
+      }
+      // However it is hurried, there is a storm to rebuke once he has had the time to rise.
+      if (wait > STORM_TIMING.rise) expect(most, `${wait}`).toBe(1);
+      region.dispose();
+    }
+  }, 60_000);
+
   /** Mark 4:36: other boats were also with him. They vanished as the view drew in to the waking. */
   it('keeps the other boats on the water through every scene', async () => {
     let state = stormStart();
@@ -682,11 +737,13 @@ describe('actual imported lake geometry', () => {
     const region = new StormRegion(setup(), state);
     const stage = (scene = region.scene);
     await region.load(() => {});
+    const timed = region as unknown as { time: number; compose(): void };
     for (const next of STORM_SCENES.slice(0, STORM_SCENES.indexOf('command'))) {
       state = transition(state, { type: 'storm-next', checkpoint: next });
+      timed.time = 8;
+      timed.compose();
       region.update(state);
     }
-    const timed = region as unknown as { time: number; compose(): void };
     const oars = [0, 1].flatMap((i) =>
       (['left', 'right'] as const).map((side) =>
         stage.getTransformNodeByName(`other-boat-${i}-oar-${side}`)!,
