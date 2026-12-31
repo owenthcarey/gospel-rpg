@@ -458,6 +458,65 @@ describe('A company in an account', () => {
     }
   }, 60_000);
 
+  /**
+   * Read on in the middle of a walk or a voyage, the crowd at Nain and both boats on the lake, one
+   * of them going at 4 meters a second, stopped dead for a frame and then set off again.
+   */
+  it('keeps the crowd and the boats going when the account is read on early', async () => {
+    const steady = (view: RegionView, moving: () => Vector3[], most: number, label: string) => {
+      let last = moving(),
+        paces: number[] | undefined;
+      return (ms: number) => {
+        let fastest = 0;
+        for (let k = 25; k <= ms; k += 25) {
+          frames(view, 25);
+          const now = moving(),
+            next = now.map((p, i) => Vector3.Distance(p, last[i]!) / 0.025);
+          for (const [i, pace] of next.entries())
+            if (paces)
+              expect(Math.abs(pace - paces[i]!), `${label}, the ${i}th, ${k} ms`).toBeLessThan(
+                most,
+              );
+          fastest = Math.max(fastest, ...next);
+          paces = next;
+          last = now;
+        }
+        return fastest;
+      };
+    };
+    let state = roadAction(gateway(roadStart(), 'to-nain'), 'nain-enter');
+    const nain = await open(NainRegion, state);
+    frames(nain, 1_000);
+    const crowd = [...people(nain)].filter(([name]) => /neighbor/.test(name));
+    const walk = steady(
+      nain,
+      () => crowd.map(([, { root }]) => root.position.clone()),
+      0.35,
+      'at Nain',
+    );
+    for (const checkpoint of NAIN_SCENES.slice(0, 3)) {
+      state = transition(state, { type: 'nain-next', checkpoint });
+      nain.update(state);
+      expect(walk(1_000), checkpoint).toBeGreaterThan(1);
+    }
+    nain.dispose();
+    state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    state.episode.checkpoint = 'teaching';
+    const lake = await open(LakeRegion, state);
+    frames(lake, 1_000);
+    const hulls = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+    const sail = steady(lake, () => hulls.map((h) => h.position.clone()), 0.8, 'on the lake');
+    let fastest = 0;
+    for (const checkpoint of ['teaching', 'invitation', 'answer', 'lowering'] as const) {
+      state = transition(state, { type: 'advance-scene', checkpoint });
+      lake.update(state);
+      fastest = Math.max(fastest, sail(2_600));
+    }
+    expect(fastest).toBeGreaterThan(3);
+  }, 60_000);
+
   /** Come to the house, all four bearers went from mid-stride to standing in a single frame. */
   it('brings the four who carry the mat to a halt, and has them breathe', async () => {
     let state = action(gateway(district(), 'to-house'), 'roof-enter');

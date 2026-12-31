@@ -16,7 +16,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import type { GameState, Point, Settings } from '../../game/types';
 import { NAIN_ASSETS, type ActorAsset, type ActorClip, type AssetId } from '../../content/assets';
-import { stroll } from '../../game/rounds';
+import { onTheWay, settles } from '../../game/rounds';
 import { WALK_ROUND, strideRate } from '../../game/run';
 import { NAIN_SCENES, type NainSceneId } from '../../game/road/types';
 import { AssetLibrary, type Model } from '../assets';
@@ -158,6 +158,9 @@ export class NainRegion implements RegionView {
   /** How far each walker is through a stride, the bier's four as one, and was as the tableau changed. */
   private strides = new Map<string, number>();
   private stridesFrom = new Map<string, number>();
+  /** How fast each walker goes, in meters a second, and went as the tableau changed. */
+  private paces = new Map<string, number>();
+  private pacesFrom = new Map<string, number>();
   /** How near a full walk the bier's four go, and went as the tableau changed. */
   private pace = 0;
   private paceFrom = 0;
@@ -283,26 +286,23 @@ export class NainRegion implements RegionView {
     const from = this.departures.get(name);
     if (!from) return;
     const to = place.clone(),
-      since = this.time - this.phaseStart,
-      far = Math.hypot(place.x - from.x, place.z - from.z);
-    // Each takes the time his own way asks, rather than the hindmost running to keep up.
-    const takes = Math.min(Math.max(far / PACE, WALK), LONGEST);
-    if (since >= takes) return;
-    const walked = stroll(since / takes, STEP_OFF / takes),
-      left = takes - since;
-    if (far < 0.3) {
-      // Less than a step away, he shifts there where he stands.
-      const share = Math.min(since / TURN, 1);
-      Vector3.LerpToRef(from, to, share * share * (3 - 2 * share), place);
+      since = this.time - this.phaseStart;
+    const near = Math.hypot(place.x - from.x, place.z - from.z);
+    if (near < 0.3) {
+      // Less than a step away, he shifts there where he stands, or in one last step.
+      const already = ((this.pacesFrom.get(name) ?? 0) * TURN) / Math.max(near, 0.001);
+      Vector3.LerpToRef(from, to, settles(since / TURN, already), place);
       return;
     }
-    if (!via) {
-      Vector3.LerpToRef(from, to, walked, place);
+    const turn = via && new Vector3(via.x, (from.y + to.y) / 2, via.z),
+      first = turn ? Vector3.Distance(from, turn) : 0;
+    const far = first + Vector3.Distance(turn ?? from, to),
+      { covered: along, left } = this.goes(name, far, since);
+    if (!left) return;
+    if (!turn) {
+      Vector3.LerpToRef(from, to, along / far, place);
       return { heading: to, left };
     }
-    const turn = new Vector3(via.x, (from.y + to.y) / 2, via.z);
-    const first = Vector3.Distance(from, turn),
-      along = walked * (first + Vector3.Distance(turn, to));
     const at = (distance: number, point: Vector3) =>
       distance < first
         ? Vector3.LerpToRef(from, turn, distance / first, point)
@@ -315,6 +315,24 @@ export class NainRegion implements RegionView {
     at(along, place);
     // He looks half a step ahead, and so goes round the corner rather than turning on it.
     return { heading: at(along + LOOKS_AHEAD, new Vector3()), left };
+  }
+  /**
+   * How a walker gets along a way of `far` meters. Each takes the time his own way asks, rather
+   * than the hindmost running to keep up; and read on in the middle of a walk, he goes on at the
+   * pace he had rather than stopping dead to set off again.
+   */
+  private goes(name: string, far: number, since: number) {
+    const takes = Math.min(Math.max(far / PACE, WALK), LONGEST),
+      already = this.pacesFrom.get(name) ?? 0;
+    const way = onTheWay(
+      since,
+      far,
+      Math.max(far / (takes - STEP_OFF), already),
+      STEP_OFF,
+      already,
+    );
+    this.paces.set(name, way.pace);
+    return way;
   }
   /** How far through a stride a walker is, `covered` meters on, from where the last one left him. */
   private stride(name: string, covered: number): number {
@@ -338,19 +356,17 @@ export class NainRegion implements RegionView {
     const walks =
       !this.reduced && !approaching && Math.hypot(to.x - start.x, to.z - start.z) >= 0.3;
     // The last of a step is taken as they come to a stand.
-    const near = Math.min(since / TURN, 1),
-      share = walks
-        ? stroll(since / WALK, STEP_OFF / WALK)
-        : from
-          ? near * near * (3 - 2 * near)
-          : 1;
+    const far = Math.hypot(to.x - start.x, to.z - start.z),
+      way = walks ? this.goes('frame', far, since) : undefined;
+    const already = ((this.pacesFrom.get('frame') ?? 0) * TURN) / Math.max(far, 0.001),
+      share = way ? way.covered / far : from ? settles(since / TURN, already) : 1;
     at.x = start.x + (to.x - start.x) * share;
     at.z = start.z + (to.z - start.z) * share;
     // Read on in the middle of their walk, they go on walking, or come to a stand.
     const pace = this.reduced
       ? 0
-      : walks
-        ? Math.max(Math.min(this.paceFrom + since / STEP_OFF, (WALK - since) / STEP_OFF, 1), 0)
+      : way
+        ? Math.max(Math.min(this.paceFrom + since / STEP_OFF, way.left / STEP_OFF, 1), 0)
         : Math.max(this.paceFrom - since / STEP_OFF, 0);
     this.pace = pace;
     // Hurried on to the people's response, they finish setting it down; already down, it stays.
@@ -420,6 +436,8 @@ export class NainRegion implements RegionView {
       this.headings.clear();
       this.stridesFrom = this.strides;
       this.strides = new Map();
+      this.pacesFrom = this.paces;
+      this.paces = new Map();
       this.paceFrom = this.phase === undefined ? 0 : this.pace;
       // A first or reduced-motion composition is immediate.
       if (this.phase !== undefined && !this.reduced) {
@@ -548,8 +566,11 @@ export class NainRegion implements RegionView {
       }
       // To the bier's near corner he comes round by the south, clear of the front bearer.
       const via = name === 'jesus' && id === 'command' ? { x: -1.75, z: -1.4 } : undefined;
-      // Lying on the bier, the son goes where it goes.
-      const going = clip === 'Recline' ? undefined : this.walk(name, actor.root.position, via);
+      // Lying on the bier, the son goes where it goes, and so do the four at its poles.
+      const going =
+        clip === 'Recline' || name.startsWith('bearer-')
+          ? undefined
+          : this.walk(name, actor.root.position, via);
       if (going) {
         // Facing the way they go, legs keeping pace with the ground they cover, and turning at
         // the last to whomever they have come to.

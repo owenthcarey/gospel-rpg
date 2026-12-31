@@ -28,7 +28,16 @@ import { AssetLibrary, type Model } from '../assets';
 import { Actor, ON_FOOT, ownMoment } from '../actors/actor';
 import { SCENE_IDS, type SceneId } from '../../game/episode/types';
 import { turnsBack } from '../presentation/shots';
-import { berth, oarSwings, oarTrail, swingAt, voyage, type Voyage } from './courses';
+import {
+  keepsClear,
+  lying,
+  oarSwings,
+  oarTrail,
+  swingAt,
+  voyage,
+  type Berth,
+  type Voyage,
+} from './courses';
 import type { RegionView } from './types';
 import { PausedCadence } from '../presentation/cadence';
 
@@ -94,6 +103,8 @@ const NET_SCALE = 0.85;
  */
 const BESIDE = { near: 0.74, corks: 1.13, flat: 0.8 };
 const castOut = (spread: number): number => BESIDE.near + BESIDE.corks * BESIDE.flat * spread;
+/** A boat with no way on it. */
+const STILL: Berth = { x: 0, z: 0, yaw: 0 };
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
 const BOARD = 4.8;
 /** The share of that in which a man at his nets gets up off his knees, before he sets off. */
@@ -246,6 +257,9 @@ export class LakeRegion implements RegionView {
   /** How far each of the four oars trails, and its swings over the voyage to this scene. */
   private trails = [0, 0, 0, 0];
   private swings?: (readonly number[])[];
+  /** The way each boat has on it, a second, and what it keeps of the last scene's. */
+  private going: [Berth, Berth] = [STILL, STILL];
+  private keeps: [Berth, Berth] = [STILL, STILL];
   private sailed = 1;
   /** How full each boat's stroke is, and was as the scene changed. */
   private beats: [number, number] = [0, 0];
@@ -531,6 +545,7 @@ export class LakeRegion implements RegionView {
     );
     this.crossing = Math.max(ENTRANCE, ...(this.voyage?.lengths ?? []).map((l) => l / ROWING));
     const way = this.voyage;
+    this.keeps = keepsClear(way, this.crossing, this.going);
     this.swings =
       way &&
       [0, 1, 2, 3].map((i) =>
@@ -562,6 +577,7 @@ export class LakeRegion implements RegionView {
       this.entrance = SETTLED;
       this.voyage = undefined;
       this.swings = undefined;
+      this.going = [STILL, STILL];
       this.paying = 0;
       this.lined = false;
       this.moves.clear();
@@ -624,10 +640,29 @@ export class LakeRegion implements RegionView {
         from = this.startingBoatHeights[i] ?? height,
         settled = this.filling ? this.filled(i, linear, lead) : t;
       const lies = this.voyage
-        ? berth(this.voyage, i as 0 | 1, linear)
+        ? lying(
+            this.voyage,
+            i as 0 | 1,
+            linear,
+            this.keeps[i as 0 | 1],
+            this.reduced ? Infinity : this.entrance - lead,
+          )
         : { x: destinations[i]![0], z: destinations[i]![1], yaw: 0 };
+      const was = {
+        x: model.root.position.x,
+        z: model.root.position.z,
+        yaw: model.root.rotation.y,
+      };
       model.root.position.set(lies.x, from + (height - from) * settled, lies.z);
       model.root.rotation.y = lies.yaw;
+      if (dt > 0) {
+        const { x, z, yaw } = was;
+        this.going[i as 0 | 1] = {
+          x: (lies.x - x) / dt,
+          z: (lies.z - z) / dt,
+          yaw: (lies.yaw - yaw) / dt,
+        };
+      }
       // A hull run in to the land settles in the shallows and stops riding the swell.
       // A hull drawn up at the waterline lies still until it is put out.
       const swell =

@@ -4,10 +4,13 @@ import type { SceneId } from '../../src/game/episode/types';
 import {
   berth,
   clearance,
+  keepsClear,
+  lying,
   oarSwings,
   oarTrail,
   swingAt,
   voyage,
+  type Berth,
 } from '../../src/scene/regions/courses';
 
 const scenes = Object.keys(lakeCompositions) as SceneId[];
@@ -129,6 +132,36 @@ describe('The two boats on the lake keep clear of each other', () => {
           }
         }
     }
+  }, 60_000);
+
+  it('running on from the way they had when a new voyage is set out on', () => {
+    for (const [a, b] of pairs)
+      for (const [x, z] of [
+        [4, 0],
+        [-4, 0],
+        [0, 4],
+        [0, -4],
+      ]) {
+        const way = voyage(places(a), places(b)),
+          seconds = Math.max(4, ...way.lengths.map((l) => l / 2.9)),
+          // The partners going hard one way as Simon's boat goes the other.
+          keeps = keepsClear(way, seconds, [
+            { x: x!, z: z!, yaw: 0.5 },
+            { x: -x!, z: -z!, yaw: -0.5 },
+          ]);
+        for (let t = 0; t <= seconds; t += 0.05) {
+          const [own, other] = ([0, 1] as const).map((i) =>
+              lying(way, i, t / seconds, keeps[i], t),
+            ) as [Berth, Berth],
+            room = clearance(berth(way, 0, t / seconds), berth(way, 1, t / seconds));
+          expect(clearance(own, other), `${a} to ${b} at ${t.toFixed(2)}s`).toBeGreaterThan(
+            Math.min(room, 0.25) - 0.02,
+          );
+        }
+        // And each still comes to its own place.
+        for (const i of [0, 1] as const)
+          expect(lying(way, i, 1, keeps[i], seconds)).toEqual(berth(way, i, 1));
+      }
   }, 60_000);
 
   it('trails the oar on the side the other hull lies, and leaves the rest out', () => {

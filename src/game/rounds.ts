@@ -19,9 +19,10 @@ export function strollPace(t: number, eases = EASES): number {
   return Math.max(Math.min(t / eases, (1 - t) / eases, 1), 0) / (1 - eases);
 }
 /**
- * How far someone has come, and how fast he goes, `since` seconds into a way of `far` meters at
- * `pace` meters a second. He comes to that over `eases` seconds, from standing or from as fast as
- * he was already going, and slows to a stand over as long again at the end.
+ * How far someone has come, how fast he goes, and in how many seconds he will be there, `since`
+ * seconds into a way of `far` meters at `pace` meters a second. He comes to that over `eases`
+ * seconds, from standing or from as fast as he was already going, and slows to a stand over as
+ * long again at the end.
  */
 export function onTheWay(
   since: number,
@@ -29,18 +30,32 @@ export function onTheWay(
   pace: number,
   eases: number,
   already = 0,
-): { covered: number; pace: number } {
+): { covered: number; pace: number; left: number } {
   const gains = pace / eases,
     risen = (pace - already) / gains,
     reached = ((already + pace) / 2) * risen,
     steady = risen + (far - reached - (pace * eases) / 2) / pace,
     left = steady + eases - since;
-  if (since <= 0) return { covered: 0, pace: already };
-  if (left <= 0) return { covered: far, pace: 0 };
+  if (since <= 0) return { covered: 0, pace: already, left };
+  if (left <= 0) return { covered: far, pace: 0, left: 0 };
   if (since < risen)
-    return { covered: already * since + (gains * since ** 2) / 2, pace: already + gains * since };
-  if (since > steady) return { covered: far - (gains * left ** 2) / 2, pace: gains * left };
-  return { covered: reached + pace * (since - risen), pace };
+    return {
+      covered: already * since + (gains * since ** 2) / 2,
+      pace: already + gains * since,
+      left,
+    };
+  if (since > steady) return { covered: far - (gains * left ** 2) / 2, pace: gains * left, left };
+  return { covered: reached + pace * (since - risen), pace, left };
+}
+
+/**
+ * How far through the last of a movement something is, 0–1, `t` running from 0 to 1 over it. It
+ * comes to rest at the end, and begins as fast as it was going: `already` times that whole way in
+ * that whole time, and no faster than leaves it short of going past.
+ */
+export function settles(t: number, already = 0): number {
+  const s = Math.min(Math.max(t, 0), 1);
+  return s * s * (3 - 2 * s) + Math.min(already, 3) * s * (1 - s) ** 2;
 }
 
 /**

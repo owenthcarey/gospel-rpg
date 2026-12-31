@@ -135,7 +135,7 @@ export function voyage(
     const window = near(pointed, k, Math.min(STEADY, k, MOMENTS - k));
     return [0, 1].map((i) => window.reduce((sum, yaw) => sum + yaw[i]!, 0) / window.length);
   });
-  const lying = (k: number, part: number) => {
+  const posed = (k: number, part: number) => {
     const still = 1 - ease(k / MOMENTS / COMES_ROUND);
     return places[k]!.map(([x, z], i): Berth => ({
       x,
@@ -144,16 +144,16 @@ export function voyage(
     })) as [Berth, Berth];
   };
   const parts = places.map((_, k) => {
-    const room = Math.min(WATER_BETWEEN, clearance(...lying(k, 0)));
+    const room = Math.min(WATER_BETWEEN, clearance(...posed(k, 0)));
     let part = 1;
-    while (part > 0 && clearance(...lying(k, part)) < room) part = Math.max(0, part - 0.02);
+    while (part > 0 && clearance(...posed(k, part)) < room) part = Math.max(0, part - 0.02);
     return part;
   });
   // Held back a little before and after it must be, for the same reason.
   const least = parts.map((_, k) => Math.min(...near(parts, k)));
   const moments = places.map((_, k) => {
     const around = near(least, k);
-    return lying(k, around.reduce((sum, part) => sum + part, 0) / around.length);
+    return posed(k, around.reduce((sum, part) => sum + part, 0) / around.length);
   });
   const lengths = [0, 1].map((i) =>
     places.slice(1).reduce((sum, p, k) => sum + span(places[k]![i]!, p[i]!), 0),
@@ -172,6 +172,50 @@ export function berth(voyage: Voyage, boat: 0 | 1, linear: number): Berth {
     z: a.z + (b.z - a.z) * f,
     yaw: a.yaw + (b.yaw - a.yaw) * f,
   };
+}
+
+/** Seconds in which a boat loses the way it had when a new voyage was set out on. */
+const RUNS_ON = 1.2;
+/**
+ * Set out on in the middle of another voyage, a boat does not stop dead to begin again: it runs on
+ * as it was going, `was` in meters and radians a second, and that way dies off as the new one
+ * gathers. How far it has run on, `since` seconds in.
+ */
+export function runsOn(was: Berth, since: number): Berth {
+  const s = Math.min(Math.max(since / RUNS_ON, 0), 1),
+    far = RUNS_ON * s * (1 - s) ** 2;
+  return { x: was.x * far, z: was.z * far, yaw: was.yaw * far };
+}
+/** Where a boat lies on the way, having run on besides. */
+export function lying(way: Voyage, boat: 0 | 1, linear: number, was: Berth, since: number): Berth {
+  const at = berth(way, boat, linear),
+    on = runsOn(was, since);
+  return { x: at.x + on.x, z: at.z + on.z, yaw: at.yaw + on.yaw };
+}
+/** As much of the way both had as they may keep and have no less water between them for it. */
+export function keepsClear(
+  way: Voyage,
+  seconds: number,
+  was: readonly [Berth, Berth],
+): [Berth, Berth] {
+  const part = (share: number) =>
+    was.map(({ x, z, yaw }) => ({ x: x * share, z: z * share, yaw: yaw * share })) as [
+      Berth,
+      Berth,
+    ];
+  const clear = (share: number) => {
+    const both = part(share);
+    for (let since = 0; since <= RUNS_ON; since += 0.05) {
+      const linear = Math.min(since / seconds, 1),
+        room = Math.min(WATER_BETWEEN, clearance(berth(way, 0, linear), berth(way, 1, linear)));
+      const [a, b] = ([0, 1] as const).map((i) => lying(way, i, linear, both[i], since));
+      if (clearance(a!, b!) < room - 0.001) return false;
+    }
+    return true;
+  };
+  let share = 1;
+  while (share > 0.05 && !clear(share)) share -= 0.1;
+  return part(share > 0.05 ? share : 0);
 }
 
 /** The room between the two hulls, negative where they overlap. */

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Reading on in the middle of a walk · 2026-12-31
+
+**Before:** Turning the page while people were still walking to their places at Nain, or while the boats were still crossing the lake, stopped every one of them dead for a frame, from as much as 4 meters a second, before they set off again for the next scene.
+
+**After:** Whoever is walking goes on at the pace he had, and takes his last step at it if he is nearly there. A boat runs on as it was going while its new course gathers, and only so far as leaves the two hulls no less water between them.
+
+**Seen:** Measured every 25 milliseconds with the page turned every 0.4, 1, 1.8, 2.6, 3.4 and 4.3 seconds. At 0.4 seconds to a page the boats still check, where they lie too close to run on.
+
+**Test:** tests/unit/still-pages.test.ts and tests/unit/courses.test.ts; the first fails on the old code of either account.
+
 ## Oars that swing aft gently · 2026-12-31
 
 **Before:** Where the two boats on the lake lie close, an oar trails aft to clear the other hull. It went from still to its fastest in one frame and stopped as suddenly, so the blade jumped to some six meters a second.
