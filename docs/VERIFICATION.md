@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The two landings and the farm keep their secret · 2026-12-31
+
+**Before:** Joel and Tamar each ask the traveler to work out a place from two landmarks, and nothing on the frame, the maps or the places themselves may point to it first. But anyone who walked in early was told outright: at the cove, “This is the sheltered landing Joel remembered”, and at the farm, “These are the details Tamar remembers”, while the question was still being asked.
+
+**After:** Until the way is worked out, the cove and the farm say only what is there to be seen. After that they name whose place it is, as before.
+
+**Seen:** Not looked at in the drawn game: a sentence is left out of two windows, and nothing else about them changes.
+
+**Test:** `joel-progress.test.ts` and `words-keep-up.test.ts` hold both places at every stage, and fail on the old words. `road-dialogue-views.test.ts` had asked for the farm’s giveaway, and now asks that it stay away.
+
 ## Smoke over Miriam’s roof, and a new shared picture · 2026-12-31
 
 **Before:** The big house beyond Miriam’s was moved some time ago, and stood behind the smoke from her oven: pale puffs before a pale wall, not to be seen in the first view a new journey has of Capernaum. The picture that a shared link shows still had the village as it was on 22 December, with the houses in their old places and everyone in their old clothes.

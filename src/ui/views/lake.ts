@@ -106,7 +106,8 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
     'lake-split-rock': lakeEvidence['split-rock'].text,
     'reed-shore':
       'Reeds stand beside an open sweep of water. The low resting bench offers a view of the crossing. This landing faces outward, with no headland in front of it.',
-    'cove-shore': `The wooden berth faces inward behind the long stone headland. The open lake is visible through its entrance.${t.stage === 'not-started' ? '' : ' This is the sheltered landing Joel remembered.'}`,
+    // Which landing it was is Joel's question, and not answered here before the traveler has.
+    'cove-shore': `The wooden berth faces inward behind the long stone headland. The open lake is visible through its entrance.${['not-started', 'exploring'].includes(t.stage) ? '' : ' This is the sheltered landing Joel remembered.'}`,
     'storm-viewpoint':
       c.stage === 'complete'
         ? 'Your reflection is kept in the journal, and the whole account can be read again in its transcript.'

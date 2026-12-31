@@ -46,7 +46,7 @@ describe('Joel follows the crossing instead of asking again', () => {
 });
 
 describe('the cove shore before and after Joel’s story', () => {
-  it('names Joel’s memory only once you have heard it', () => {
+  it('names Joel’s memory only once you have told him which landing it was', () => {
     const shore = (stage: GameState['lake']['trail']['stage']) => {
       const s = structuredClone(base);
       s.region = 'sheltered-cove';
@@ -55,6 +55,9 @@ describe('the cove shore before and after Joel’s story', () => {
     };
     expect(shore('not-started')).toContain('visible through its entrance.');
     expect(shore('not-started')).not.toContain('Joel remembered');
-    expect(shore('exploring')).toContain('This is the sheltered landing Joel remembered.');
+    // While he still asks which landing it was, standing at it does not give the answer away.
+    expect(shore('exploring')).not.toContain('Joel remembered');
+    for (const stage of ['interpreted', 'arrived', 'complete'] as const)
+      expect(shore(stage), stage).toContain('This is the sheltered landing Joel remembered.');
   });
 });

@@ -53,6 +53,19 @@ describe('Words that keep up with the work', () => {
     // What she remembers is still there to read again, once.
     expect(says(agreed).split('I would like to find that place again').length).toBe(2);
   });
+  it('the split olive is not called Tamar’s before the traveler has worked it out', () => {
+    const farm = (stage: GameState['road']['trail']['stage']) => {
+      const s = roadAt(roadStart(), 'farm-landmark');
+      s.road.trail.stage = stage;
+      return roadContext('farm-landmark', s)!.body;
+    };
+    for (const stage of ['not-started', 'exploring'] as const) {
+      expect(farm(stage), stage).toContain('An olive trunk divides into two branches');
+      expect(farm(stage), stage).not.toContain('Tamar');
+    }
+    for (const stage of ['interpreted', 'arrived', 'complete'] as const)
+      expect(farm(stage), stage).toContain('the details Tamar remembers');
+  });
   it('Leah asks for a look only at the place not yet seen', () => {
     const s = galileeAction(roadStart(), 'shelter-start');
     const shade = galileeAction(s, 'shelter-inspect-shade');
