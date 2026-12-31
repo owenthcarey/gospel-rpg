@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Smoke over Miriam’s roof, and a new shared picture · 2026-12-31
+
+**Before:** The big house beyond Miriam’s was moved some time ago, and stood behind the smoke from her oven: pale puffs before a pale wall, not to be seen in the first view a new journey has of Capernaum. The picture that a shared link shows still had the village as it was on 22 December, with the houses in their old places and everyone in their old clothes.
+
+**After:** The smoke rises from the west end of her roof, before the grass and trees. The shared picture was taken again with `tools/site/capture-share-card.ts`.
+
+**Seen:** The opening view at 1200×630 over twelve seconds, before and after, and the new picture itself.
+
+**Test:** `capernaum-smoke.test.ts` follows the puffs from the opening camera and finds no other house behind them. It fails with the smoke in its old place.
+
 ## Tamar answers, and nobody talks from inside a neighbor · 2026-12-31
 
 **Before:** Choosing the way that fits both markers got no answer. Tamar asked for the place all over again, word for word, though a way that did not fit had a reply of its own; and she went on wondering aloud about a split olive and two pale stones after the place was found. People can be walked through, as in the classic games, but a talk begun while standing in someone’s spot was held there, the two drawn as one figure.
