@@ -3964,6 +3964,27 @@
   :root #ui .satchel-surface .satchel-inspection {
     padding-block: 8px;
   }
+  /* With a list of what is within reach above it, the tab ran on by 23px and hid most of the way
+     to put the thing back. The gaps between its lines give them up. */
+  :root #ui .satchel-carried-only .satchel-capacity {
+    margin-bottom: 4px;
+  }
+  :root #ui .satchel-carried-only .carried-object p {
+    margin-top: 2px;
+  }
+  :root #ui .satchel-carried-only .carried-object button {
+    margin-block: 3px;
+  }
+  :root #ui .satchel-carried-only .carried-return.carried-after {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+}
+/* A little taller, only the empty strip has to go. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 666px) and (max-height: 719px) and (pointer: fine) {
+  :root #ui .satchel-carried-only .satchel-slots {
+    display: none;
+  }
 }
 
 /* Dialogue takes the chatbox's place at the foot of the world's left side, as in the classic

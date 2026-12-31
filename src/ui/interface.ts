@@ -2718,8 +2718,12 @@ export class Interface {
     const active = document.activeElement,
       row = open && active instanceof HTMLElement && open.contains(active) ? active : undefined,
       inSight = !!row && this.wholeWithin(row, open!);
+    const gave = this.root.style.getPropertyValue('--side-give');
     if (give) this.root.style.setProperty('--side-give', `${give}px`);
     else this.root.style.removeProperty('--side-give');
+    // A satchel grown or shrunk by it has another foot, and more or less left below that.
+    if (this.satchelBeside && this.root.style.getPropertyValue('--side-give') !== gave)
+      this.updatePanelMore();
     // The height given up comes off the panel's list: the row in use stays in sight, though one
     // the reader has scrolled away from is left where it is.
     if (inSight && !this.wholeWithin(row!, open!))

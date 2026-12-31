@@ -398,7 +398,8 @@ test('the docked satchel says there is more below without covering the tabs', as
   const state = importSave(
     await readFile('tests/fixtures/saves/v5-carrying-water.json', 'utf8'),
   ).state;
-  await page.setViewportSize({ width: 1024, height: 600 });
+  // The lowest desktop frame: any taller, all of it is in view.
+  await page.setViewportSize({ width: 1024, height: 560 });
   await ready(page, state);
   await dismiss(page);
   await page.locator('.toolbar [data-action="inventory"]').click();
@@ -416,6 +417,66 @@ test('the docked satchel says there is more below without covering the tabs', as
 });
 
 /** Names kept out from under Emotes, Music and Rest ran on under the satchel, cut in half. */
+// The tab gives up height to a list of what is within reach. As the boat left the landing and the
+// tab grew back, "More below" stayed where its foot had been, across the words of a whole page.
+test('the docked satchel says there is more below only while there is', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the satchel docks on the desktop frame');
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await ready(
+    page,
+    importSave(await readFile('tests/fixtures/saves/v9-afloat-with-supply.json', 'utf8')).state,
+  );
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const body = page.locator('#overlay .panel-body'),
+    more = page.locator('#overlay .reading-more');
+  await expect(more).toBeVisible();
+  // Rowed clear of the landing, with the satchel still open.
+  await page.keyboard.down('w');
+  await expect
+    .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), { timeout: 30_000 })
+    .toBeLessThanOrEqual(0);
+  await page.keyboard.up('w');
+  await expect(more).toBeHidden();
+});
+
+test('a laptop’s docked satchel shows both ways on with what is carried', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the satchel docks on the desktop frame');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    importSave(await readFile('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')).state,
+  );
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="inventory"]').click();
+  const body = page.locator('#overlay .panel-body');
+  // The list of what is within reach takes its height from the tab: 23px of it were out of sight.
+  await expect(page.locator('.bottom-center')).toContainText('Set the pouch back');
+  for (const [width, height] of [
+    [1280, 631],
+    [1280, 660],
+    [1100, 670],
+    [1100, 700],
+    [1366, 641],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => body.evaluate((node) => node.scrollHeight - node.clientHeight), {
+        message: `${width}×${height}`,
+      })
+      .toBeLessThanOrEqual(0);
+    for (const way of ['Find the next stop', 'Find the return point'])
+      await expect(body.getByRole('button', { name: way })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test('the world’s names keep out from under the open satchel', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop frame');
   const state = importSave(

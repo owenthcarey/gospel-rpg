@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A laptop’s docked satchel fits, and stops saying “More below” · 2026-12-31
+
+**Before:** The docked satchel gives up height to the list of what is within reach. With something in hand at 1280×631, 23px of it were out of sight, most of “Find the return point” among them, and between 666 and 719px tall it grew a scroll bar for a few pixels. As the list left and the tab grew back, “More below” stayed where its foot had been, across the words of a page shown whole.
+
+**After:** In that shorter frame the gaps between the lines close up, and the empty strip of spaces steps aside, so both ways on are in view. “More below” is looked at again whenever the tab changes height. Below about 630px tall the tab still scrolls while the list is there, and says so.
+
+**Seen:** On the dev server with five carried things in eleven sizes of window.
+
+**Test:** `satchel-menu.spec.ts` rows clear of a landing with the satchel open, and measures the tab in five windows.
+
 ## The title card stands whole in a laptop’s window · 2026-12-31
 
 **Before:** A returning traveler’s title card was a few pixels too tall for the window a laptop’s browser leaves: 21px at 1280×631, 11px at 1366×641 and up to 30px between 690 and 719 tall. It grew a scroll bar and “More below” for them, with every button already in view.
