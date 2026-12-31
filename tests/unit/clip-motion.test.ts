@@ -525,3 +525,47 @@ it('bows, greets and stoops toward what is in front, the skirt hanging from the 
   expect(Math.abs(lean('Haul', 0.25, 'seat_hem'))).toBeLessThan(0.04);
   actor.dispose();
 });
+
+/**
+ * Everyone seated or kneeling was as still as the bench: the company at the courtyard table, those
+ * resting by the road, and all four in the boats through scene after scene.
+ */
+it('has those who sit and kneel breathe and look about, and never drift from the pose', () => {
+  for (const [name, clip] of [
+    ['villager', 'BenchSit'],
+    ['jesus', 'Sit'],
+    ['simon', 'Kneel'],
+  ] as const) {
+    const actor = new Actor(library.instantiate(name, 'breathing-' + clip), true);
+    actor.setClip(clip);
+    actor.settle();
+    const at = (joint: 'head' | 'foot') =>
+      centre(joint === 'head' ? posedVertices(actor.root, 'head') : posedLowerVertices(actor.root));
+    actor.sample(clip, 0, true);
+    const drawn = at('head'),
+      feet = at('foot');
+    let furthest = 0,
+      last = drawn;
+    for (let i = 0; i < 60 * 30; i++) {
+      actor.sample(clip, 1 / 60);
+      const now = at('head');
+      furthest = Math.max(furthest, Vector3.Distance(now, drawn));
+      expect(Vector3.Distance(now, last)).toBeLessThan(0.002);
+      expect(Vector3.Distance(at('foot'), feet)).toBeLessThan(0.01);
+      last = now;
+    }
+    expect(furthest, clip).toBeGreaterThan(0.004);
+    expect(furthest, clip).toBeLessThan(0.03);
+    // With motion reduced they hold the pose itself.
+    actor.sample(clip, 0.5, true);
+    expect(Vector3.Distance(at('head'), drawn)).toBeLessThan(1e-6);
+    // Nobody is seen to breathe on his bier.
+    actor.setClip('Recline');
+    actor.settle();
+    actor.sample('Recline', 0.4);
+    const lies = at('head');
+    actor.sample('Recline', 0.4);
+    expect(Vector3.Distance(at('head'), lies)).toBeLessThan(1e-6);
+    actor.dispose();
+  }
+}, 60_000);

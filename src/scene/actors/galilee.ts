@@ -12,7 +12,7 @@ import { groundHeight } from '../../content/campaign/layouts';
 import { CHANNEL_IDS, REST_SITES, REST_SUPPLIES } from '../../game/galilee/types';
 import { channelPosition, ports, traceWater } from '../../game/galilee/channel';
 import { REST_LAYOUTS, supplyPosition } from '../../game/galilee/arrangement';
-import { Actor } from './actor';
+import { Actor, ownMoment } from './actor';
 import { ON_BENCH } from '../bench-motion';
 
 /** Saved geometry arrangements and decorative company are rebuilt at every checkpoint. */
@@ -121,6 +121,7 @@ export class GalileeActivity {
           library.instantiate('villager', 'galilee-resting-traveler-' + i),
           true,
         );
+        actor.begins = ownMoment(i);
         actor.pose('BenchSit');
         actor.root.setEnabled(false);
         this.company.push(actor);

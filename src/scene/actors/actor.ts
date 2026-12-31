@@ -37,6 +37,13 @@ export interface ConversationPoseScope {
 
 /** What is stood, sat or worked at over and over, with no beginning to be seen. */
 const GOES_ROUND = new Set<ActorClip>(['Idle', 'Listen', 'Sit', 'BenchSit', 'Wash', 'Haul']);
+/**
+ * Drawn as one held pose. Those who sat or knelt were as still as the bench, among people standing
+ * who breathe and look about. Those who lie are left so: one of them lies on a bier.
+ */
+const HELD_POSES = new Set<ActorClip>(['Sit', 'BenchSit', 'Kneel']);
+/** Seconds to a breath, and how far it moves the body and head, as in the standing pose. */
+const BREATH = { seconds: 3, body: 0.014, head: 0.012, glance: 0.035 };
 /** A share of a pose for the n-th of a company to begin it at, far from the few before him. */
 export const ownMoment = (n: number): number => (n * 0.618034) % 1;
 
@@ -188,6 +195,7 @@ export class Actor {
     this.sampledFrame =
       this.current.from + (still ? 0 : (this.elapsed * fps) % Math.max(length, 1));
     this.current.goToFrame(this.sampledFrame);
+    if (!still && HELD_POSES.has(name)) this.breathe(this.elapsed);
     this.blendPose(dt, still);
     this.applyLook(dt, still);
     this.applyRunLean(name, dt, still);
@@ -203,14 +211,8 @@ export class Actor {
   }
   private applyLook(dt: number, still: boolean): void {
     if (!this.lookTarget && Math.abs(this.lookYaw) < 0.001) return;
-    if (this.head === undefined) {
-      try {
-        this.head = this.model.socket('head');
-      } catch {
-        this.head = null;
-      }
-    }
-    if (!this.head) return;
+    const head = this.findHead();
+    if (!head) return;
     let desired = 0;
     if (this.lookTarget && !still) {
       const at = this.root.getAbsolutePosition();
@@ -221,7 +223,7 @@ export class Actor {
       desired = Math.abs(delta) < 1.6 ? Math.max(-0.7, Math.min(0.7, delta)) : 0;
     }
     this.lookYaw = still ? 0 : this.lookYaw + (desired - this.lookYaw) * (1 - Math.exp(-dt * 5));
-    if (Math.abs(this.lookYaw) >= 0.001) this.head.rotate(Vector3.Up(), this.lookYaw, Space.WORLD);
+    if (Math.abs(this.lookYaw) >= 0.001) head.rotate(Vector3.Up(), this.lookYaw, Space.WORLD);
   }
   /**
    * Running leans the upper body into the stride. Walking pace and slower never lean; the
@@ -238,14 +240,31 @@ export class Actor {
     const most = (RUN_LEAN * dt) / BLEND;
     this.lean += Math.max(-most, Math.min(most, full - this.lean));
     if (this.lean < 0.001) return;
-    if (this.body === undefined) {
-      try {
-        this.body = this.model.socket('body');
-      } catch {
-        this.body = null;
-      }
+    this.findBody()?.rotate(Vector3.Right(), this.lean, Space.LOCAL);
+  }
+  /** Breathing and a slow glance for a pose drawn without them, begun from the pose itself. */
+  breathe(seconds: number): void {
+    const phase = (seconds / BREATH.seconds) * Math.PI * 2;
+    const breath = Math.sin(phase);
+    this.findBody()?.rotate(Vector3.Right(), breath * BREATH.body, Space.LOCAL);
+    const head = this.findHead();
+    head?.rotate(Vector3.Right(), -breath * BREATH.head, Space.LOCAL);
+    head?.rotate(Vector3.Up(), Math.sin(phase * 2) * BREATH.glance, Space.LOCAL);
+  }
+  private findHead(): TransformNode | null {
+    if (this.head === undefined) this.head = this.joint('head');
+    return this.head;
+  }
+  private findBody(): TransformNode | null {
+    if (this.body === undefined) this.body = this.joint('body');
+    return this.body;
+  }
+  private joint(name: 'head' | 'body'): TransformNode | null {
+    try {
+      return this.model.socket(name);
+    } catch {
+      return null;
     }
-    this.body?.rotate(Vector3.Right(), this.lean, Space.LOCAL);
   }
   /** Simulation-time transition; exact presentation poses bypass this opt-in exploration blend. */
   private blendPose(dt: number, still: boolean): void {

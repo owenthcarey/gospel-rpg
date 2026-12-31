@@ -107,7 +107,7 @@ describe('connected-journey exported geometry', () => {
           return Math.atan2(nose.x - centre.x, nose.z - centre.z);
         };
         const forward = faceAngle();
-        expect(Math.abs(forward)).toBeLessThan(0.03);
+        expect(Math.abs(forward)).toBeLessThan(0.04);
         guest.lookAt(new Vector3(position.x + 1, 1.6, table.z));
         for (let i = 0; i < 40; i++) activity.tick(0.05);
         expect(faceAngle()).toBeGreaterThan(forward + 0.1);
@@ -115,7 +115,8 @@ describe('connected-journey exported geometry', () => {
         expect(guest.root.position.equals(position)).toBe(true);
         activity.settings({ ...DEFAULT_SETTINGS, quality, reducedMotion: true });
         activity.tick(0.05);
-        expect(faceAngle()).toBeCloseTo(forward, 2);
+        // Back to the pose as it was drawn, without the breath and slow glance he sits with.
+        expect(Math.abs(faceAngle() - forward)).toBeLessThan(0.04);
         activity.settings({ ...DEFAULT_SETTINGS, quality });
       }
       library.dispose();

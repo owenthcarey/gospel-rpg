@@ -350,6 +350,7 @@ export class StormRegion implements RegionView {
                 : (this.tide % 2) / 2,
       );
       if (i > 0) {
+        if (!this.reduced) a.breathe(this.tide + i * 0.8);
         const look = this.stance.looks[i - 1]!;
         if (look) a.model.socket('head').rotate(Vector3.Up(), look, Space.WORLD);
       }

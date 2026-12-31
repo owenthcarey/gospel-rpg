@@ -5,7 +5,7 @@ import type { AssetId } from '../../content/assets';
 import type { HeldItem } from '../../game/campaign/types';
 import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
-import { Actor } from './actor';
+import { Actor, ownMoment } from './actor';
 import { ON_BENCH } from '../bench-motion';
 
 type Hold = { scale?: number; x?: number; y?: number; z?: number; tilt?: number };
@@ -97,6 +97,7 @@ export class LifeActivity {
           outdoor ? 1.7 : 0.6,
         );
         actor.face({ x: actor.root.position.x, z: outdoor ? 3 : 2 });
+        actor.begins = ownMoment(i);
         actor.pose('BenchSit');
         actor.sampleAt('BenchSit', 0);
         this.company.push(actor);

@@ -3,7 +3,7 @@ import { turnToward } from '../../game/presence';
 import { passageMarkers, HOME_COMPANY } from '../../content/connection/presentation';
 import { groundHeight } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
-import { Actor } from './actor';
+import { Actor, ownMoment } from './actor';
 
 /** Saved completion reveals ambient neighbors; it never completes their earlier stories. */
 export class ConnectionActivity {
@@ -24,6 +24,7 @@ export class ConnectionActivity {
         const actor = new Actor(library.instantiate('villager', 'home-company-' + i), true);
         actor.root.position.set(p.x, 0, p.z);
         actor.root.rotation.y = p.rotation;
+        actor.begins = ownMoment(i);
         actor.pose('Idle');
         this.company.push(actor);
       }

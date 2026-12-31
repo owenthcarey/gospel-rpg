@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Those who sit breathe too · 2026-12-30
+
+**Before:** People standing breathed, shifted their weight and glanced about. Anyone seated or kneeling was one held pose, as still as the bench: the company at the courtyard table, travelers resting by the road, the scribes, and all who sat in the boats, scene after scene.
+
+**After:** They breathe and look slowly about as the standing do, each at a moment of his own. Those who lie are left still, for one of them lies on a bier. With reduced motion everyone holds the pose as before.
+
+**Seen:** Measured on the shipped models, a seated head moves between 4 mm and 3 cm over a breath, never more than 2 mm in a frame, and the feet stay within a centimeter of where they were.
+
+**Test:** `clip-motion.test.ts` follows a guest on a bench, Jesus seated and Simon kneeling for thirty seconds each, and finds the held pose unchanged at the end of it and the lying one unmoved.
+
 ## Strides that match the ground · 2026-12-30
 
 **Before:** The walk was drawn for the traveler’s brisk pace, and played slower for anyone slower. A neighbor strolling in the lanes took four seconds over one round of it, legs in slow motion and feet sliding: 2.7 meters went by for the 1.35 that two of their steps reach. So did companions on the road, the four who come ashore, the bearers and mourners at Nain, and the healed man on his way home.
