@@ -48,6 +48,8 @@ const STROKE = 0.8;
 const AROUND = 8;
 /** Longer than any scene takes to come to rest, for one found already there. */
 const SETTLED = 60;
+/** Seconds in which hands at the cords come to rest, once the net is out. */
+const EASES_OFF = 3;
 /** Seconds that anyone speaks with his hands before he stands. */
 const GESTURES = 8;
 /** How far into what they do there the people of a page turned to with the motion stopped are. */
@@ -248,6 +250,8 @@ export class LakeRegion implements RegionView {
   private still = false;
   /** Whether what is said with the hands in this scene has run its course. */
   private rested = false;
+  /** Seconds the net let down has lain spread. */
+  private spread = 0;
   private current?: LakeComposition;
   private readingBounds?: ScreenRect;
   private checkpoint = '';
@@ -521,6 +525,7 @@ export class LakeRegion implements RegionView {
     this.before += this.time;
     this.time = 0;
     this.rested = false;
+    this.spread = 0;
     for (const [id, net] of this.nets) net.root.setEnabled(id === this.current.net);
     // Whole and in its place again, whether or not it had all been drawn in.
     const full = this.nets.get('full')!.root;
@@ -1113,7 +1118,13 @@ export class LakeRegion implements RegionView {
     if (!this.paused) {
       if (!this.reduced) this.time += dt;
       this.positionScene(dt);
-      for (const actor of this.actors.values()) actor.tick(dt, this.reduced);
+      // Simon lets the cords out as the net spreads. Once it lies there his hands slow and hold.
+      const casts =
+        this.checkpoint === 'lowering' && this.actors.get('simon')!.playback.clip === 'Haul';
+      if (casts && this.settled === 1) this.spread += dt;
+      const pays = Math.max(1 - this.spread / EASES_OFF, 0);
+      for (const [id, actor] of this.actors)
+        actor.tick(id === 'simon' && casts ? dt * pays : dt, this.reduced);
       for (const actor of this.extras) actor.tick(dt, this.reduced);
     } else this.positionScene(0);
     // Haul advances after composition; ropes must meet the hands in the pose we draw.

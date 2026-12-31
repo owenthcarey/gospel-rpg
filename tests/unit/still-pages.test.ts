@@ -289,4 +289,24 @@ describe('A company in an account', () => {
     expect(people(lake).get('jesus')!.playback.clip).toBe('Idle');
     for (const id of washing) expect(people(lake).get(id)!.playback.clip).toBe('Wash');
   }, 60_000);
+
+  it('lets the net out only until it lies spread, and strains at the full one', async () => {
+    const fixture = readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8');
+    let state = parseSave(JSON.parse(fixture)).state;
+    state.episode.checkpoint = 'answer';
+    const lake = await open(LakeRegion, state);
+    const simon = async (checkpoint: 'lowering' | 'partners') => {
+      state = structuredClone(state);
+      state.episode.checkpoint = checkpoint;
+      lake.update(state);
+      const early = hands(lake, ['simon'], 5_000)[0]!;
+      frames(lake, 10_000);
+      return [early, hands(lake, ['simon'], 4_000)[0]!].map((seen) => Math.max(...travel(seen)));
+    };
+    const [lowers, holds] = await simon('lowering');
+    expect(lowers).toBeGreaterThan(0.1);
+    expect(holds).toBeLessThan(0.001);
+    const [, strains] = await simon('partners');
+    expect(strains).toBeGreaterThan(0.1);
+  }, 60_000);
 });

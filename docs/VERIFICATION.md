@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** People doing the same thing in an account did it as one. The whole crowd that “never saw anything like this” raised its hands together every two seconds, and went on for as long as the page lay open. At Nain every hand went up in the same frame. Three fishermen washed their nets stroke for stroke. The four on the roof paid out cord in step, and went on paying it out after the mat had stopped, seven seconds in.
 
-**After:** Each begins at a moment of his own. A gesture is made for some seconds and then he stands, as at Nain already. On the roof the hands go as fast as the cord does, slow with it, and hold it once the mat hangs still.
+**After:** Each begins at a moment of his own. A gesture is made for some seconds and then he stands, as at Nain already. On the roof the hands go as fast as the cord does, slow with it, and hold it once the mat hangs still. Simon does the same with the net at “The net goes down”, and still strains at the full one.
 
 **Seen:** In Chromium on the development server at 1280 × 800, the height of every hand was followed for four seconds on each page. In the roof account the hands that had peaked in the same frame now peak up to three seconds apart, and 16 seconds after a page opens none moves more than 3 cm. The people at Nain likewise begin apart.
 
-**Test:** `still-pages.test.ts` compares the hands of every pair in the amazed crowd, at Nain and at the nets, and finds the crowd standing afterward. `roof-house.test.ts` follows the four on the roof until the mat hangs, and on to thirty seconds.
+**Test:** `still-pages.test.ts` compares the hands of every pair in the amazed crowd, at Nain and at the nets, and finds the crowd standing afterward and Simon’s hands at rest. `roof-house.test.ts` follows the four on the roof until the mat hangs, and on to thirty seconds.
 
 ## A page turned with the motion stopped · 2026-12-30
 
