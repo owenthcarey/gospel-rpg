@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Finished work brings people to it on foot · 2026-12-31
+
+**Before:** The neighbors for whom a piece of work is done were there in the frame it was finished in. One was suddenly on the mended landing bench beside the traveler sitting on it to try it; two were at Hannah’s table, two at Leah’s resting place, one kneeling at the spring, and two at the door on the way home.
+
+**After:** They come. One strolls along the shore to the bench, two step in at Hannah’s door and round the bench to her table, two turn in from the road at the farm, one comes down the road and round to the basin that was filled, and two walk up the lane from the west. Each then sits, kneels or stands as before. Come back to later, or with motion reduced, they are there already. Leah, who said there was “company” at the place before anyone had reached it, now says that travelers have somewhere to stop.
+
+**Seen:** Each of the five finished in the game at 1280×800 and watched until they were settled.
+
+**Test:** `work-brings-people.test.ts` finishes each, with the spring let either way and the resting place on either side, and follows everyone frame by frame: in from a way off, no step longer than a walking one, over ground that can be walked, and to the very place they are found in later. All seven fail on the old code.
+
 ## Amos sits down in the courtyard · 2026-12-31
 
 **Before:** With their walk done, Amos “rests in the shade by the courtyard wall”, said the quest card, his journal page and he himself. He stood in the middle of the lane, in full sun, some way from any wall; and he had asked for company because he was going there to sit. Neri does sit at the end of his road, but was put on his bench in a single frame, in the close view of the talk that finishes it. Ruth called the open courtyard “cool in the shade”.

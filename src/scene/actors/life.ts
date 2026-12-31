@@ -6,7 +6,21 @@ import type { HeldItem } from '../../game/campaign/types';
 import { LOW_SHELF_TOP, LOW_SHELVES } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor, ownMoment } from './actor';
-import { ON_BENCH } from '../bench-motion';
+import { TakesPlace, type Place } from './takes-place';
+
+/** To the mended landing bench, along the shore path and round the mat. */
+const TO_THE_BENCH = [
+  { x: -10, z: 10.4 },
+  { x: 3, z: 10.4 },
+  { x: 4.9, z: 9 },
+  { x: 4.4, z: 7.9 },
+];
+/** In at Hannah's door, and round either end of the bench at her table. */
+const TO_THE_TABLE = [-1, 1].map((side) => [
+  { x: 0, z: side < 0 ? -4.6 : -5.8 },
+  { x: side * 1.7, z: -1 },
+  { x: side * 1.7, z: 1.05 },
+]);
 
 type Hold = { scale?: number; x?: number; y?: number; z?: number; tilt?: number };
 const IN_BOTH_HANDS: Hold = { scale: 0.88, z: -0.05 };
@@ -32,7 +46,10 @@ export class LifeActivity {
   private held = new Map<string, Model>();
   private props = new Map<string, Model>();
   private company: Actor[] = [];
-  private resting?: Actor;
+  private places: TakesPlace[] = [];
+  private resting?: { actor: Actor; place: TakesPlace };
+  /** Who was on the bench and at the table when last looked at, once that has been. */
+  private were?: { bench: boolean; table: boolean };
   private still = false;
   constructor(
     library: AssetLibrary,
@@ -68,11 +85,11 @@ export class LifeActivity {
       prop('pieces', 'bench_pieces', 3, 0.02, 7);
       prop('cord-basket', 'basket_empty', 1, 0, 3, 'cord-basket').root.scaling.setAll(0.7);
       prop('cord', 'lashing_cord', 1, 0.32, 3, 'cord-basket');
-      this.resting = new Actor(library.instantiate('villager', 'life-resting-neighbor'), true);
-      this.resting.root.position.set(3.45, ON_BENCH, 7);
-      this.resting.root.rotation.y = Math.PI;
-      this.resting.pose('BenchSit');
-      this.resting.sampleAt('BenchSit', 0);
+      this.resting = this.seated(library, 'life-resting-neighbor', {
+        x: 3.45,
+        z: 7,
+        rotation: Math.PI,
+      });
     }
     if (region === 'capernaum-lanes') {
       prop('pouch', 'sewing_pouch', 6.75, 0, 5.3);
@@ -89,20 +106,23 @@ export class LifeActivity {
     }
     if (region === 'capernaum-lanes' || region === 'bakehouse') {
       for (let i = 0; i < 2; i++) {
-        const actor = new Actor(library.instantiate('villager', 'life-table-neighbor-' + i), true);
         const outdoor = region === 'capernaum-lanes';
-        actor.root.position.set(
-          (outdoor ? 6 : 0) + (i ? 0.5 : -0.5),
-          ON_BENCH,
-          outdoor ? 1.7 : 0.6,
-        );
-        actor.face({ x: actor.root.position.x, z: outdoor ? 3 : 2 });
-        actor.begins = ownMoment(i);
-        actor.pose('BenchSit');
-        actor.sampleAt('BenchSit', 0);
-        this.company.push(actor);
+        const guest = this.seated(library, 'life-table-neighbor-' + i, {
+          x: (outdoor ? 6 : 0) + (i ? 0.5 : -0.5),
+          z: outdoor ? 1.7 : 0.6,
+          rotation: Math.PI,
+        });
+        guest.actor.begins = ownMoment(i);
+        this.company.push(guest.actor);
+        this.places.push(guest.place);
       }
     }
+  }
+  private seated(library: AssetLibrary, name: string, at: Place) {
+    const actor = new Actor(library.instantiate('villager', name), true),
+      place = new TakesPlace(actor, at);
+    place.settled();
+    return { actor, place };
   }
   update(s: GameState): void {
     const p = lifePresentation(s);
@@ -126,7 +146,6 @@ export class LifeActivity {
               ['fitted', 'complete'].includes(s.life.bench.stage)
             ),
         );
-      this.resting!.root.setEnabled(p.active && p.benchOccupied);
     }
     if (this.region === 'capernaum-lanes')
       this.props.get('pouch')!.root.setEnabled(p.pouchWithRuth);
@@ -140,14 +159,24 @@ export class LifeActivity {
               s.life.bench.method === 'brace' && ['fitted', 'complete'].includes(s.life.bench.stage)
             ),
         );
-    const here = p.tableCompany === (this.region === 'capernaum-lanes' ? 'courtyard' : 'bakehouse');
-    for (const actor of this.company) actor.root.setEnabled(here);
+    const are = {
+      bench: p.active && p.benchOccupied,
+      table: p.tableCompany === (this.region === 'capernaum-lanes' ? 'courtyard' : 'bakehouse'),
+    };
+    // Made ready while the traveler is by, a place is come to; Hannah hears of hers indoors.
+    if (are.bench && this.were?.bench === false && !this.still)
+      this.resting?.place.comes(TO_THE_BENCH);
+    if (are.table && this.were?.table === false && !this.still && this.region === 'bakehouse')
+      this.places.forEach((place, i) => place.comes(TO_THE_TABLE[i]!));
+    this.were = are;
+    this.resting?.actor.root.setEnabled(are.bench);
+    for (const actor of this.company) actor.root.setEnabled(are.table);
   }
   settings(s: Settings): void {
     this.still = s.reducedMotion;
   }
   tick(dt: number): void {
-    this.resting?.sample('BenchSit', dt, this.still);
-    for (const actor of this.company) actor.sample('BenchSit', dt, this.still);
+    this.resting?.place.tick(dt, this.still);
+    for (const place of this.places) place.tick(dt, this.still);
   }
 }

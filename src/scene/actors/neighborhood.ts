@@ -7,7 +7,7 @@ import { thereAndBack } from '../../game/rounds';
 import type { ActorClip } from '../../content/assets';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
-import { TakesSeat } from './takes-seat';
+import { TakesPlace } from './takes-place';
 import type { ActorGround } from './locomotion-clearance';
 
 /** The share of a street neighbor's round spent walking down the lane and back. */
@@ -36,7 +36,7 @@ export class NeighborhoodActivity {
   private still = false;
   private requested = false;
   private waitingForPlayer = false;
-  private bench?: TakesSeat;
+  private bench?: TakesPlace;
   constructor(
     library: AssetLibrary,
     private actors: Map<string, Actor>,
@@ -86,7 +86,7 @@ export class NeighborhoodActivity {
       }
     }
     const amos = actors.get('amos');
-    if (amos) this.bench = new TakesSeat(amos, AMOS_SEAT);
+    if (amos) this.bench = new TakesPlace(amos, AMOS_SEAT);
     this.bread = library.instantiate('bread_basket', 'table-bread');
     this.jug = library.instantiate('jug', 'table-water');
     if (region === 'capernaum-lanes') {

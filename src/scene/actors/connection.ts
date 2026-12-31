@@ -3,6 +3,19 @@ import { passageMarkers, HOME_COMPANY } from '../../content/connection/presentat
 import { groundHeight } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor, ownMoment } from './actor';
+import { TakesPlace } from './takes-place';
+
+/** The company at the door come in from the west end of the lane, one behind the other. */
+const FROM_THE_LANE = [
+  [
+    { x: -14.5, z: 0 },
+    { x: -9, z: 0 },
+  ],
+  [
+    { x: -15.5, z: -1.4 },
+    { x: -8.6, z: -2.5 },
+  ],
+];
 
 /** Saved completion reveals ambient neighbors; it never completes their earlier stories. */
 export class ConnectionActivity {
@@ -10,6 +23,7 @@ export class ConnectionActivity {
   private company: Actor[] = [];
   private attention = new Map<Actor, { at: Point; left: number }>();
   private settingsValue?: Settings;
+  private places: TakesPlace[] = [];
   private complete = false;
   constructor(library: AssetLibrary, s: GameState) {
     for (const p of passageMarkers(s)) {
@@ -21,17 +35,22 @@ export class ConnectionActivity {
     if (s.region === 'capernaum')
       for (const [i, p] of HOME_COMPANY.entries()) {
         const actor = new Actor(library.instantiate('villager', 'home-company-' + i), true);
-        actor.root.position.set(p.x, 0, p.z);
-        actor.root.rotation.y = p.rotation;
         actor.begins = ownMoment(i);
-        actor.pose('Idle');
+        const place = new TakesPlace(actor, p, 'Idle');
+        place.settled();
         this.company.push(actor);
+        this.places.push(place);
       }
+    this.complete = !!s.connection.home.reflection;
     this.update(s);
   }
   update(s: GameState): void {
     for (const p of passageMarkers(s)) this.markers.get(p.id)?.root.setEnabled(p.available);
-    this.complete = !!s.connection.home.reflection;
+    const complete = !!s.connection.home.reflection;
+    // Remembered at the door just now, the way home brings them there.
+    if (complete && !this.complete && !this.settingsValue?.reducedMotion)
+      this.places.forEach((place, i) => place.comes(FROM_THE_LANE[i]!));
+    this.complete = complete;
     this.visibility();
   }
   settings(s: Settings): void {
@@ -56,6 +75,11 @@ export class ConnectionActivity {
   tick(dt: number): void {
     const still = this.settingsValue?.reducedMotion ?? false;
     for (const [i, actor] of this.company.entries()) {
+      const place = this.places[i]!;
+      if (place.going) {
+        place.tick(dt, still);
+        continue;
+      }
       const attention = this.attention.get(actor);
       if (attention) {
         actor.turnTo(attention.at, still ? 10 : dt, 7);

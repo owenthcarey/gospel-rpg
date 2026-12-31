@@ -6,14 +6,14 @@ import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
 import type { AssetLibrary } from '../assets';
 import { Actor } from './actor';
-import { TakesSeat } from './takes-seat';
+import { TakesPlace } from './takes-place';
 import type { ActorGround } from './locomotion-clearance';
 
 /** Actual position is snapshotted by the runtime; only the reducer crosses a gateway. */
 export class RoadActivity {
   private actor: Actor;
   /** The bench behind the place he is walked to. */
-  private bench: TakesSeat;
+  private bench: TakesPlace;
   private state?: GameState;
   private path: Point[] = [];
   private requested = -1;
@@ -31,9 +31,10 @@ export class RoadActivity {
       true,
       ground ? { locomotionClearance: { ground } } : {},
     );
-    this.bench = new TakesSeat(
+    this.bench = new TakesPlace(
       this.actor,
       { x: NERI_DESTINATION.x, z: NERI_DESTINATION.z + 1, rotation: 0 },
+      'BenchSit',
       (at) => groundHeight(region, at),
     );
     this.actor.root.setEnabled(false);
