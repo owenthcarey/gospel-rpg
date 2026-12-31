@@ -296,6 +296,12 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
   if (found && p.id === 'thread-clue')
     return { ...p, role: 'A clue followed · Ruth’s pouch is found' };
   if (found && p.id === 'cloth-clue') return { ...p, role: 'Ruth’s stitch · Her pouch is found' };
+  // A clue you have remembered no longer asks to be inspected, as a landmark on the road does not.
+  const { clues } = state.life.thread;
+  if (p.id === 'thread-clue' && clues.includes('water'))
+    return { ...p, role: 'Noted in your journal · A deep blue thread' };
+  if (p.id === 'cloth-clue' && clues.includes('cloth'))
+    return { ...p, role: 'Noted in your journal · Two stitches together' };
   if (p.id === 'cord-basket' || p.id === 'brace-shelf') {
     // Once its material is in hand or fitted, the place is named for what holds it, as its
     // examine says: the basket or the shelf is empty.

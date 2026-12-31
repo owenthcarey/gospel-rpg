@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Ruth’s clues are noted once seen · 2026-12-31
+
+**Before:** The road’s markers and the lake’s landmarks each say “Noted in your journal” once studied. Ruth’s blue thread and mending cloth went on saying “Inspect” until her pouch was home.
+
+**After:** Each says it is noted as soon as it is remembered, and what was seen there: “A deep blue thread”, “Two stitches together”.
+
+**Seen:** Not looked at in the drawn game: these are two lines in the place list, of about the length of those they replace.
+
+**Test:** `settled-places.test.ts` remembers one clue at a time. It fails on the old words.
+
 ## The cove and the farm keep their secret · 2026-12-31
 
 **Before:** Joel and Tamar each ask the traveler to work out a place from two landmarks, and nothing on the frame, the maps or the places themselves may point to it first. But anyone who walked in early was told outright: at the cove, “This is the sheltered landing Joel remembered”, and at the farm, “These are the details Tamar remembers”, while the question was still being asked. The road’s own map went further: from the first day it wrote “Tamar’s resting place” beside the way to the farm. The journey chart described the farm by “a dry shelter, a split olive” and the cove by “an inward-facing landing”, which are the clues themselves. The way to the farm also went on promising “Company for the road” to a traveler who had walked with Neri but not yet helped Tamar.

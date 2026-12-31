@@ -145,6 +145,7 @@ describe('The neighbors’ errands once they are done', () => {
     // While the errands are open, the places still ask for them.
     const open = structuredClone(bakehouse);
     open.life.thread.stage = 'searching';
+    open.life.thread.clues = [];
     open.life.bench.stage = 'working';
     expect(role(open, 'brace-shelf')).toBe('Borrow · Mend the landing bench');
     expect(role(open, 'cloth-clue')).toBe('Inspect · A distinctive stitch');
@@ -575,6 +576,27 @@ describe('Hannah’s shelves once their things are taken', () => {
     s.campaign.walk.route = null;
     s.campaign.walk.stage = 'not-started';
     expect(place('tool-shelf')?.role).toBe('Borrow · Clear the passage');
+  });
+});
+
+describe('Ruth’s clues once they are remembered', () => {
+  // As the road's markers and the lake's landmarks do. Each speaks only for itself.
+  it('stop asking to be inspected', async () => {
+    const { localNeighborhoodPlaces } = await import('../../src/content/campaign/places');
+    const s = fixture('v6-living-capernaum.json');
+    s.life.thread.stage = 'searching';
+    const role = (region: typeof s.region, id: string) => {
+      s.region = region;
+      return localNeighborhoodPlaces(s).find((p) => p.id === id)?.role;
+    };
+    s.life.thread.clues = ['water'];
+    expect(role('capernaum-lanes', 'thread-clue')).toBe(
+      'Noted in your journal · A deep blue thread',
+    );
+    expect(role('bakehouse', 'cloth-clue')).toBe('Inspect · A distinctive stitch');
+    s.life.thread.clues = ['cloth'];
+    expect(role('capernaum-lanes', 'thread-clue')).toBe('Inspect · Ruth’s missing pouch');
+    expect(role('bakehouse', 'cloth-clue')).toBe('Noted in your journal · Two stitches together');
   });
 });
 
