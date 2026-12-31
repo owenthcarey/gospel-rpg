@@ -374,7 +374,6 @@ export class StormRegion implements RegionView {
     this.water.setStorm(rough);
     this.water.quality(this.low);
     this.water.tick(this.tide, this.reduced);
-    this.water.setRipples([{ x: 0, z: 0, radius: 2.2, strength: 0.4 + rough * 0.5 }]);
     this.others.forEach((b, i) => {
       // They ride the same swell, a beat apart from the teacher's boat and each other.
       const sway = this.reduced ? 0 : Math.sin(this.tide * 1.5 + 1.3 + i * 2.1) * 0.05 * rough;
@@ -391,6 +390,13 @@ export class StormRegion implements RegionView {
       else wake.tick(lake, rotation.y, Math.min(this.tide - this.wakesAt, 0.25));
     });
     this.wakesAt = this.tide;
+    // Rings lie about a boat at rest on quiet water, and the wind breaks them up.
+    this.water.setRipples(
+      this.wakes.map(({ going }, i) => {
+        const { x, z } = (i ? this.others[i - 1]! : this.boat).root.position;
+        return { x, z, radius: i ? 1.9 : 2.2, strength: 0.4 * (1 - going) * (1 - rough) };
+      }),
+    );
     this.crews.forEach(({ actor, boat, oars }, i) => {
       // They pull for the far shore on calm water; in the storm they hold on, oars shipped.
       const rowing = rough < 0.5;

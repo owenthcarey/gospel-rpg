@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS } from '../../src/game/types';
 import { departureEdge } from '../../src/scene/regions/departure';
 import { StormRegion } from '../../src/scene/regions/storm';
 import type { Wake } from '../../src/scene/environment/wake';
+import type { WaterPresentation } from '../../src/scene/presentation/water';
 import { stormStart } from '../helpers/lake';
 
 vi.mock('@babylonjs/core/Loading/sceneLoader', async (original) => {
@@ -103,6 +104,21 @@ describe('The shore the boats leave in Peace, be still', () => {
     on('boats');
     play(2.5);
     expect(lying()).toEqual([0, 0, 0]);
+  });
+  it('rings every boat at rest on calm water, and none while the wind blows', async () => {
+    await setup(1280, 720, DESKTOP);
+    const { water } = region as unknown as { water: WaterPresentation };
+    const rings = vi.spyOn(water, 'setRipples');
+    const strengths = () => rings.mock.lastCall![0].map(({ strength }) => strength);
+    for (const id of STORM_SCENES) {
+      play(12);
+      const seen = strengths();
+      expect(seen, id).toHaveLength(3);
+      for (const strength of seen)
+        if (id === 'storm' || id === 'waking') expect(strength, id).toBeLessThan(0.05);
+        else expect(strength, id).toBeGreaterThan(0.3);
+      on(id);
+    }
   });
   it('shows no wake with motion paused', async () => {
     await setup(1280, 720, DESKTOP);

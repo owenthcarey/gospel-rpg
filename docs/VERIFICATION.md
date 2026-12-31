@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The storm breaks up the rings about the boats · 2026-12-31
+
+**Before:** In “Peace, be still” the disciples’ boat sat inside smooth, evenly spaced rings at the height of the storm, drawn stronger than on calm water. The two other small boats had none, even in the great calm.
+
+**After:** All three boats have rings while they rest on quiet water, as boats do everywhere else in the game. The rings fade as the wind rises and come back with the calm.
+
+**Seen:** On the dev server at high quality, all seven scenes of the account.
+
+**Test:** `departure-shore.test.ts` reads the rings about each boat in every scene.
+
 ## Boats leave a wake, and all of them ride the swell · 2026-12-31
 
 **Before:** Boats off Capernaum bobbed at their moorings, but the traveler’s boat, and the one waiting at each landing, lay as still as if they were built on the lake. A boat under way left nothing behind it, and at high quality carried the rings of a boat lying still along with it.
