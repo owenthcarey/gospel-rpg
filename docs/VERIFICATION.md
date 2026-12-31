@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Every gesture in view under a list of what is within reach · 2026-12-31
+
+**Before:** The Emotes panel gives up height to the list of what is within reach, as the satchel does, and with that list above it “Yes” and “No” were cut: by 13px at 1280×631 and by 6px at 1100×700.
+
+**After:** On a small laptop each gesture gives up a little of the room about its picture, and the panel goes to four and five in a row a little sooner, by how short the list can make it. All fourteen are in view from 570px tall.
+
+**Seen:** On the dev server in twenty sizes of window, with the pouch’s resting place in reach. Music and Rest were measured too: Music fits from 616px tall, Rest from 569px.
+
+**Test:** `emotes.spec.ts` measures the panel under the list in seven windows.
+
 ## A laptop’s docked satchel fits, and stops saying “More below” · 2026-12-31
 
 **Before:** The docked satchel gives up height to the list of what is within reach. With something in hand at 1280×631, 23px of it were out of sight, most of “Find the return point” among them, and between 666 and 719px tall it grew a scroll bar for a few pixels. As the list left and the tab grew back, “More below” stayed where its foot had been, across the words of a page shown whole.

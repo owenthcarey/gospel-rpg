@@ -3845,15 +3845,23 @@
 
 /* The frame is shorter than five rows of gestures on a small laptop: "Yes" and "No" lay a scroll
    away. They stand four to a row there, and five in the lowest windows, as on a phone held wide. */
-@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 665px) and (pointer: fine),
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 687px) and (pointer: fine),
   (min-width: 1321px) and (min-height: 560px) and (max-height: 599px) and (pointer: fine) {
   :root #ui #emote-panel .emote-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 605px) and (pointer: fine) {
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 628px) and (pointer: fine) {
   :root #ui #emote-panel .emote-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* A list of what is within reach takes more of the frame yet, and a few pixels of the last row
+   were out of sight: each gives up a little of the room about its picture. */
+@media (min-width: 1001px) and (max-width: 1320px) and (min-height: 560px) and (max-height: 719px) and (pointer: fine) {
+  :root #ui #emote-panel .emote-grid button {
+    min-height: 0;
+    padding-block: 2px;
   }
 }
 

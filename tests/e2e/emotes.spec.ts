@@ -775,11 +775,11 @@ test('a small laptop’s Emotes panel shows every gesture', async ({ page, isMob
   const panel = page.locator('#emote-panel');
   for (const [width, height, columns] of [
     [1280, 560, 5],
-    [1280, 605, 5],
-    [1280, 606, 4],
+    [1280, 628, 5],
+    [1280, 629, 4],
     [1280, 631, 4],
-    [1280, 665, 4],
-    [1280, 666, 3],
+    [1280, 687, 4],
+    [1280, 688, 3],
     [1366, 599, 4],
     [1366, 600, 3],
   ] as const) {
@@ -799,5 +799,42 @@ test('a small laptop’s Emotes panel shows every gesture', async ({ page, isMob
         `${width} × ${height}`,
       )
       .toEqual({ hidden: 0, columns, least: true });
+  }
+});
+
+// The list of what is within reach takes its height from the frame, and "Yes" and "No" ran 13px
+// out of sight again at 1280×631.
+test('a small laptop’s Emotes panel shows every gesture under a list of what is within reach', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a desktop window');
+  await page.setViewportSize({ width: 1280, height: 631 });
+  await ready(
+    page,
+    importSave(await readFile('tests/fixtures/saves/v6-carrying-pouch.json', 'utf8')).state,
+  );
+  await dismiss(page);
+  await page
+    .locator('.toolbar')
+    .getByRole('button', { name: /^Emotes/ })
+    .click();
+  const panel = page.locator('#emote-panel');
+  await expect(page.locator('.bottom-center')).toContainText('Set the pouch back');
+  for (const [width, height] of [
+    [1280, 580],
+    [1280, 620],
+    [1280, 631],
+    [1280, 660],
+    [1100, 670],
+    [1100, 700],
+    [1280, 719],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => panel.evaluate((node) => node.scrollHeight - node.clientHeight), {
+        message: `${width}×${height}`,
+      })
+      .toBeLessThanOrEqual(0);
   }
 });
