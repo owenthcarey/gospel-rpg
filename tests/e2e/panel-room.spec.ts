@@ -775,10 +775,13 @@ for (const [save, words] of [
     }
   });
 
-// With the jug in hand the courtyard table's page ran 22px on, and its last button was cut in two.
-test('the courtyard table is read whole on a small laptop', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a phone reads it on its own fold');
-  await page.setViewportSize({ width: 1280, height: 631 });
+// With the jug in hand the courtyard table's page ran 22px on, and its last button was cut in two;
+// on a phone in its browser it ran 2px on.
+test('the courtyard table is read whole on a small laptop, and on a phone', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize(isMobile ? { width: 393, height: 660 } : { width: 1280, height: 631 });
   await ready(
     page,
     parseSave(JSON.parse(readFileSync('tests/fixtures/saves/v5-carrying-water.json', 'utf8')))
@@ -789,11 +792,16 @@ test('the courtyard table is read whole on a small laptop', async ({ page, isMob
   await visit(page, 'courtyard-table');
   const panel = page.locator('#overlay > .panel');
   await expect(panel).toContainText('In your hands: Filled jug');
-  for (const [width, height] of [
-    [1280, 631],
-    [1366, 641],
-    [1280, 720],
-  ] as const) {
+  for (const [width, height] of isMobile
+    ? ([
+        [393, 660],
+        [360, 660],
+      ] as const)
+    : ([
+        [1280, 631],
+        [1366, 641],
+        [1280, 720],
+      ] as const)) {
     await page.setViewportSize({ width, height });
     await expect
       .poll(

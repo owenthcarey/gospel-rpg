@@ -3591,8 +3591,11 @@
 :root #ui .panel:not(.conversation-context) > .panel-body > p.held-notice {
   padding-block: 6px;
 }
+:root #ui .panel:not(.conversation-context) > .panel-body > p.held-notice + .context-actions {
+  margin-top: 14px;
+}
 @media (min-width: 1001px) and (min-height: 560px) and (max-height: 665px) {
-  :root #ui .panel-body > p.held-notice + .context-actions {
+  :root #ui .panel:not(.conversation-context) > .panel-body > p.held-notice + .context-actions {
     margin-top: 10px;
   }
 }
