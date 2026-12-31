@@ -33,9 +33,9 @@ export function approachPath(
 /** Nearer than this, two people are standing in one another rather than side by side. */
 const ELBOW_ROOM = 0.8;
 /**
- * People can be walked through, so the traveler may be standing in the very one they turn to.
- * As in the classic games they step out before anything is said: to the nearest place a pace
- * off. Nowhere, if they are not in anyone, or there is no such place.
+ * People and animals can be walked through, so the traveler may be standing in the very one
+ * they turn to. As in the classic games they step out before anything is said: to the nearest
+ * place a pace off. Nowhere, if they are not in anyone, or there is no such place.
  */
 export function stepOut(grid: WalkGrid, from: Point, who: Point): Point[] {
   if (distance(from, who) >= ELBOW_ROOM) return [];

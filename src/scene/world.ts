@@ -1420,7 +1420,8 @@ export class World {
     if (this.paused || this.travelerBoat || !at) return false;
     this.clearSeatedAction();
     const reach = this.wildlife!.reach(id);
-    if (distance(this.position, at) < reach) {
+    const out = stepOut(this.grid, this.position, at);
+    if (distance(this.position, at) < reach && !out.length) {
       this.stop();
       this.finishPet(id);
       return true;
@@ -1428,7 +1429,7 @@ export class World {
     const path = smoothPath(
       this.grid,
       this.position,
-      approachPath(this.grid, this.position, at, reach),
+      out.length ? out : approachPath(this.grid, this.position, at, reach),
     );
     if (!path.length) {
       this.callbacks.notice('There is no clear path to it.');

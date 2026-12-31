@@ -153,6 +153,19 @@ describe('turning round on the spot', () => {
     expect(interact).toHaveBeenLastCalledWith('well');
     expect(at()).toEqual(stood);
   });
+  it('steps out of a donkey before reaching out to it', () => {
+    const { world } = standing();
+    const pet = world as unknown as { pet(id: string): boolean; finishPet(id: string): void };
+    const petted = vi.spyOn(pet, 'finishPet').mockImplementation(() => {});
+    const donkey = { x: 0.2, z: 0 };
+    world.wildlife = { at: () => donkey, reach: () => 1.74, hold() {}, tick() {} };
+    expect(pet.pet('donkey')).toBe(true);
+    expect(petted).not.toHaveBeenCalled();
+    for (let i = 0; i < 90 && !petted.mock.calls.length; i++) world.simulate(1 / 60);
+    expect(petted).toHaveBeenCalledExactlyOnceWith('donkey');
+    const at = world.position as { x: number; z: number };
+    expect(Math.hypot(at.x - donkey.x, at.z)).toBeGreaterThan(0.9);
+  });
   it('remembers how someone stood though they are spoken to again before they are back', () => {
     const { world, playerModel } = standing();
     const root = new TransformNode('simon', scene);
