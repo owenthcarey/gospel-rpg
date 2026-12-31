@@ -57,6 +57,8 @@ describe('What people say of the shore keeps up with it', () => {
     expect(preparationsReady(s.episode)).toBe(true);
     expect(says('simon', s)).toMatch(/Everything is in its place/);
     expect(says('jesus', s)).toMatch(/shoreline viewpoint/);
+    expect(dialogueFor('mooring', s).speaker).toBe('The mooring rope');
+    expect(says('gathering', s)).not.toMatch(/When the shore is ready/);
   });
   it('and Miriam knows her bread is with Simon, and his basket at her stall', () => {
     expect(says('miriam', newGame())).toMatch(/looking for Simon/);
@@ -64,6 +66,19 @@ describe('What people say of the shore keeps up with it', () => {
     const s = begun();
     expect(says('miriam', s)).toMatch(/empty basket beside the stall/);
     expect(says('miriam', episodeAction(s, 'take-basket'))).not.toMatch(/basket|looking for Simon/);
+  });
+  it('and Ezra sends no one to a place already remembered', () => {
+    const at = (...discoveries: GameState['discoveries']) => ({ ...newGame(), discoveries });
+    expect(says('ezra-invitation', at())).toMatch(/^Start at the well/);
+    expect(says('ezra-invitation', at('well'))).toMatch(
+      /begun already, I think\. Rest beneath the olive trees and look out over the lake\./,
+    );
+    const all = at('well', 'olive', 'shore');
+    expect(says('ezra-invitation', all)).not.toMatch(/Start|Visit|Keep a memory/);
+    // He asks for them there and then.
+    const [share] = dialogueFor('ezra-invitation', all).choices;
+    expect(share).toMatchObject({ next: 'ezra' });
+    expect(says('ezra', transition(all, share!.event!))).toMatch(/what will you carry with you/);
   });
   it('and the viewpoint asks only for the visits not yet made', () => {
     let s = returnedShore();

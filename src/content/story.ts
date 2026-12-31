@@ -461,13 +461,24 @@ export function dialogueFor(id: string, state: GameState): Dialogue {
         speaker: 'Ezra',
         subtitle: 'An ordinary morning · Optional village story',
         provenance: original,
-        text: 'Start at the well, where neighbors cross paths. Then rest in the olive grove and look out over the shore. Keep a memory of each in your journal. When you return, I would be glad to hear what stayed with you.',
+        // The traveler may have stopped at some of them before ever asking.
+        text: hasMemories(state)
+          ? 'You have stopped at the well, rested beneath the olives and looked out over the lake already. There is nothing I could add to that. I would be glad to hear what stayed with you.'
+          : state.discoveries.length
+            ? `You have begun already, I think. ${remainingPlaces(state.discoveries)}. Keep a memory of each in your journal. When you return, I would be glad to hear what stayed with you.`
+            : 'Start at the well, where neighbors cross paths. Then rest in the olive grove and look out over the shore. Keep a memory of each in your journal. When you return, I would be glad to hear what stayed with you.',
         choices: [
-          {
-            label: 'I’ll bring back a few memories',
-            event: { type: 'accept-village-story' },
-            close: true,
-          },
+          hasMemories(state)
+            ? {
+                label: 'I have a few memories to share',
+                event: { type: 'accept-village-story' },
+                next: 'ezra',
+              }
+            : {
+                label: 'I’ll bring back a few memories',
+                event: { type: 'accept-village-story' },
+                close: true,
+              },
           { label: 'Perhaps another time', close: true },
         ],
       };

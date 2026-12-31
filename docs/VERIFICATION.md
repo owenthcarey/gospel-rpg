@@ -442,13 +442,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Words that keep up with the morning · 2026-12-31
 
-**Before:** All through the preparations on the shore, the page by the water still sent the traveler to Simon to begin them. Simon and the viewpoint asked for all three tasks when two were done, or for the basket already in the traveler’s hands. Miriam told someone who had just taken Simon her bread where to look for him. Back from the lake, the viewpoint asked again for visits already made.
+**Before:** All through the preparations on the shore, the page by the water still sent the traveler to Simon to begin them. Simon and the viewpoint asked for all three tasks when two were done, or for the basket already in the traveler’s hands. Miriam told someone who had just taken Simon her bread where to look for him. Back from the lake, the viewpoint asked again for visits already made. The gathering spoke of a shore still to be made ready when it was, the coiled rope was still called loose, and Ezra sent the traveler to the well who had just come from it.
 
-**After:** Each asks only for what is left. Miriam knows that her bread is with Simon, and that the basket beside her stall is the one he wants.
+**After:** Each asks only for what is left. Miriam knows that her bread is with Simon, and that the basket beside her stall is the one he wants. Ezra names only the places not yet remembered, and with all three behind the traveler asks about them there and then.
 
 **Seen:** The words of everyone on the shore were printed at seven moments of the morning and read through. Simon’s, Miriam’s and the page by the water were then opened in the drawn game at 1280×800 and 390×844, and fit.
 
-**Test:** tests/unit/episode.test.ts, five cases, all failing on the old words.
+**Test:** tests/unit/episode.test.ts, six cases, all failing on the old words.
 
 ## Reading on in the middle of a walk · 2026-12-31
 

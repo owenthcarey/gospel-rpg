@@ -213,7 +213,7 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
       };
     case 'mooring':
       return {
-        speaker: 'A loose mooring rope',
+        speaker: e.preparations.includes('mooring') ? 'The mooring rope' : 'A loose mooring rope',
         subtitle: 'Assist · A small act of help',
         provenance: narration,
         text: e.preparations.includes('mooring')
@@ -231,7 +231,11 @@ export function episodeDialogue(id: string, s: GameState): Dialogue | null {
         subtitle: 'Assist · A place to listen',
         provenance: narration,
         text: e.preparations.includes('gathering')
-          ? 'There is room here for another neighbor. People face the water, leaving a little space between them. When the shore is ready, the viewpoint will lead into the Gospel scene.'
+          ? `There is room here for another neighbor. People face the water, leaving a little space between them. ${
+              preparationsReady(e)
+                ? 'The shore is ready, and the viewpoint leads into the Gospel scene.'
+                : 'When the shore is ready, the viewpoint will lead into the Gospel scene.'
+            }`
           : 'A few neighbors are finding their places. You step to the side, leaving room for someone else. The gathering settles, with a little space for each new arrival.',
         choices: [...action(s, 'join-gathering'), leave],
       };
