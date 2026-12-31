@@ -775,6 +775,37 @@ for (const [save, words] of [
     }
   });
 
+// On a phone what is in the traveler's hands stood in a box that ran under the answer's frame, and
+// on a large one it was that box alone that made Ruth's talk scroll.
+test('what is carried is a plain line clear of the answers on a phone', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the classic frame has its own test');
+  const save = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v5-carrying-water.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, save);
+  await dismiss(page);
+  await expect(page.locator('#toast')).toBeHidden({ timeout: 15_000 });
+  await visit(page, 'ruth');
+  const read = () =>
+    page.locator('#overlay .conversation-context .panel-body').evaluate((body) => {
+      const note = body.querySelector(':scope > p.held-notice')!;
+      const answers = note.nextElementSibling!;
+      return {
+        text: note.textContent!.trim(),
+        gap: Math.round(answers.getBoundingClientRect().top - note.getBoundingClientRect().bottom),
+        over: body.scrollHeight - body.clientHeight,
+      };
+    });
+  await expect.poll(async () => (await read()).gap).toBeGreaterThanOrEqual(8);
+  expect((await read()).text).toBe('In your hands: Filled jug');
+  await page.setViewportSize({ width: 430, height: 932 });
+  await expect.poll(async () => (await read()).over).toBeLessThanOrEqual(1);
+});
+
 // With the jug in hand the courtyard table's page ran 22px on, and its last button was cut in two;
 // on a phone in its browser it ran 2px on.
 test('the courtyard table is read whole on a small laptop, and on a phone', async ({

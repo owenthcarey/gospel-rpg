@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What is carried is a plain line in a phone’s talk · 2026-12-31
+
+**Before:** With something in the traveler’s hands, a talk on a phone put “In your hands: Filled jug” in a box between the speech and the answers. At 390×844 the answer’s frame covered its foot, and at 430×932 Ruth’s talk scrolled by 2px.
+
+**After:** It is a plain small line under the words in every frame, as the classic frame’s talk already had it.
+
+**Seen:** Ruth’s talk with the filled jug, in Chromium’s phone emulation: at 390×844 the line ends 16px above the answer, where the box ended 10px below its top; at 430×932 nothing scrolls. Also pictured at 360×740, 844×390 and 820×1180.
+
+**Test:** `panel-room.spec.ts`, “what is carried is a plain line clear of the answers on a phone”; it fails on the old styles.
+
 ## What is within reach is dark stone on a phone too · 2026-12-31
 
 **Before:** On a phone, a tablet and a sideways phone the list of what is within reach lay on a reading menu’s parchment, a pale slab between the story card, the nearby action and the hints, which are dark stone. The classic frame’s list already matched them. In every frame a pressed choice gave no sign, though the action beneath it sinks a pixel.
