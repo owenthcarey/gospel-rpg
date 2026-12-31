@@ -128,6 +128,7 @@ import {
   smoothPath,
   slideStep,
   walkEnd,
+  metOnTheWay,
 } from '../game/navigation';
 import '@babylonjs/core/Culling/ray';
 import {
@@ -2409,7 +2410,7 @@ export class World {
           moving = true;
         }
       } else if (this.path.length && !this.seatedAction) {
-        const step = stepPath(
+        let step = stepPath(
           this.position,
           this.path,
           dt *
@@ -2420,6 +2421,11 @@ export class World {
               ? 0.44
               : 1),
         );
+        const who = this.greeting
+          ? this.standing(this.greeting)
+          : this.destinations.find((p) => p.id === this.destination && p.kind === 'person');
+        if (who && metOnTheWay(this.grid, step.position, who, this.destinationAt))
+          step = { ...step, path: [], arrived: true };
         if (step.facing) this.face(step.facing, dt);
         this.position = step.position;
         this.path = step.path;
@@ -2644,6 +2650,11 @@ export class World {
       this.destinations = this.destinations.map((p) =>
         p.id === 'amos' ? { ...p, ...companion } : p,
       );
+    if (this.activity)
+      this.destinations = this.destinations.map((p) => {
+        const at = this.activity.position(p.id);
+        return at ? { ...p, ...at } : p;
+      });
     const neri = this.road?.position();
     this.setData(
       'roadCompanion',

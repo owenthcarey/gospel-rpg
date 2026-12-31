@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Scene } from '@babylonjs/core/scene';
-import { interactables, isLand, obstacles } from '../../src/content/region';
+import { episodePlaces, interactables, isLand, obstacles } from '../../src/content/region';
 import { explorationAssets } from '../../src/content/inventories';
-import { WalkGrid } from '../../src/game/pathfinding';
+import { WalkGrid, distance } from '../../src/game/pathfinding';
 import { transition } from '../../src/game/quest';
-import type { GameState } from '../../src/game/types';
+import { DEFAULT_SETTINGS, newGame, type GameState } from '../../src/game/types';
 import { Actor } from '../../src/scene/actors/actor';
 import { VillageActivity } from '../../src/scene/actors/village';
 import { AssetLibrary } from '../../src/scene/assets';
@@ -122,3 +122,62 @@ it('finds them there already on coming back to the shore', () => {
     expect(person.playback.clip).toBe('Idle');
   }
 }, 60_000);
+
+/**
+ * As Simon's talk closed on "I'll help make room", James, John, a basket and a rope were all there
+ * in one frame, the basket and rope being what he had just said were lying about.
+ */
+it('has what Simon asks to be put in order lying there before he asks', () => {
+  const props = (village: VillageActivity) => {
+    const { props, looseRope } = village as unknown as {
+      props: Map<string, { root: { isEnabled(): boolean } }>;
+      looseRope: { isEnabled(): boolean; metadata: object };
+    };
+    return {
+      basket: props.get('market-basket')!.root.isEnabled(),
+      rope: looseRope.isEnabled(),
+      post: props.get('rope-coil')!.root.isEnabled(),
+    };
+  };
+  const lying = { basket: true, rope: true, post: true };
+  for (const state of [newGame(), completedPrelude(), begun])
+    expect(props(shore(state).village)).toEqual(lying);
+  const { village } = shore(begun);
+  village.update(episodeAction(begun, 'secure-mooring'));
+  expect(props(village)).toEqual({ ...lying, rope: false });
+});
+
+it('brings James and John to the shore on foot as the work on it begins', () => {
+  const places = episodePlaces.filter((p) => p.asset);
+  expect(places.map((p) => p.id)).toEqual(['james', 'john']);
+  const at = (village: VillageActivity, id: string) => {
+    const { root } = village.conversationActor(id)!;
+    return root.isEnabled() ? { x: root.position.x, z: root.position.z } : undefined;
+  };
+  const { village } = shore(completedPrelude());
+  for (const { id } of places) expect(at(village, id)).toBeUndefined();
+  village.update(begun);
+  const last = places.map(({ id }) => at(village, id)!);
+  places.forEach((place, i) => expect(distance(last[i]!, place), place.id).toBeGreaterThan(5));
+  for (let i = 0; i < 30 * 16; i++) {
+    village.tick(1 / 30, false);
+    places.forEach((place, j) => {
+      const now = at(village, place.id)!;
+      expect(distance(now, last[j]!)).toBeLessThan(0.06);
+      if (distance(now, place) > 1.5)
+        expect(ground.walkable({ x: Math.round(now.x), z: Math.round(now.z) }), place.id).toBe(
+          true,
+        );
+      last[j] = now;
+    });
+  }
+  places.forEach((place, i) => expect(distance(last[i]!, place), place.id).toBe(0));
+  // Come back to, or with motion reduced, they are there.
+  const found = shore(begun).village;
+  const still = shore(completedPrelude()).village;
+  still.settings({ ...DEFAULT_SETTINGS, reducedMotion: true });
+  still.update(begun);
+  still.tick(1 / 30, false);
+  for (const { id, x, z } of places)
+    for (const village of [found, still]) expect(at(village, id)).toEqual({ x, z });
+});

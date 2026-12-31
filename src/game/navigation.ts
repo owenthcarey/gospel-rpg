@@ -59,6 +59,18 @@ export function walkEnd(
   const moved = !!aimedAt && distance(target, aimedAt) > 0.01;
   return target.kind === 'person' && moved ? 'follow' : 'over';
 }
+/**
+ * Whether someone who has moved from where a walk was aimed is met on the way there. The traveler
+ * ran past the very person they were going to, to where that person had been, and came back.
+ */
+export function metOnTheWay(grid: WalkGrid, position: Point, who: Point, aimedAt?: Point): boolean {
+  return (
+    !!aimedAt &&
+    distance(who, aimedAt) > 0.01 &&
+    distance(position, who) < 1.6 &&
+    clearLine(grid, position, who)
+  );
+}
 export interface NavigationStep {
   position: Point;
   path: Point[];

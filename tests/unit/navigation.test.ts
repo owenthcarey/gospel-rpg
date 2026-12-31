@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   approachPath,
   clearLine,
+  metOnTheWay,
   smoothPath,
   stepPath,
   slideStep,
@@ -147,5 +148,21 @@ describe('the end of a walk to someone', () => {
     expect(walkEnd(at, amos(2.6), { x: 2.6, z: 0 })).toBe('over');
     expect(walkEnd(at, amos(2.6))).toBe('over');
     expect(walkEnd(at, { x: 3, z: 0, kind: 'place' }, { x: 2.4, z: 0 })).toBe('over');
+  });
+});
+
+describe('someone met on the way to them', () => {
+  const open = new WalkGrid([]),
+    at = { x: 0, z: 0 };
+  it('is whoever has come up to the traveler, wherever the walk was aimed', () => {
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 }, { x: 6, z: 0 })).toBe(true);
+    expect(metOnTheWay(open, at, { x: 1.7, z: 0 }, { x: 6, z: 0 })).toBe(false);
+  });
+  it('is nobody who has stood where they were, nor anyone beyond a wall', () => {
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 }, { x: 1.5, z: 0 })).toBe(false);
+    expect(metOnTheWay(open, at, { x: 1.5, z: 0 })).toBe(false);
+    const wall = new WalkGrid([{ x: 1, z: 0, width: 0.5, depth: 6 }]);
+    expect(metOnTheWay(wall, at, { x: 2, z: 0 }, { x: 6, z: 0 })).toBe(false);
+    expect(metOnTheWay(wall, at, { x: 1.55, z: 0 }, { x: 6, z: 0 })).toBe(false);
   });
 });

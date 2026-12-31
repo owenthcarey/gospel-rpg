@@ -7,7 +7,8 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import { episodePlaces, interactables } from '../../content/region';
 import type { ActorAsset } from '../../content/assets';
-import type { GameState, Settings } from '../../game/types';
+import type { GameState, Point, Settings } from '../../game/types';
+import { smoothPath } from '../../game/navigation';
 import { findPath, type WalkGrid } from '../../game/pathfinding';
 import { villagePresentation } from '../../game/episode/presentation';
 import type { AssetLibrary, Model } from '../assets';
@@ -15,6 +16,13 @@ import { Actor, ownMoment } from './actor';
 
 /** Where Jesus stands by the water, whom the neighbors come to hear. */
 const TEACHER = interactables.find((place) => place.id === 'jesus')!;
+/** What Simon's partners look to where they stand: the boats and the water. */
+const WATER = { x: 8, z: 2 };
+/** Where each comes onto the shore from, as Simon's work there begins: either end of it. */
+const PARTNERS_FROM: Readonly<Record<string, Point>> = {
+  james: { x: -3, z: 14 },
+  john: { x: 0, z: -14 },
+};
 /** Seconds from one of them setting off to the next. */
 const FOLLOWS = 0.23;
 
@@ -22,11 +30,17 @@ export class VillageActivity {
   conversationActor(id: string): Actor | undefined {
     return this.actors.get(id);
   }
+  /** Where one of Simon's partners is, on the way to where he will stand and then there. */
+  position(id: string): Point | undefined {
+    const root = this.actors.get(id)?.root;
+    return root?.isEnabled() ? { x: root.position.x, z: root.position.z } : undefined;
+  }
   private actors = new Map<string, Actor>();
   private crowd: Actor[] = [];
   private props = new Map<string, Model>();
   private looseRope: AbstractMesh;
   private lastState = '';
+  private started = false;
   private gathered = false;
   private highQuality = true;
   private reduced = false;
@@ -50,7 +64,7 @@ export class VillageActivity {
       );
       actor.begins = ownMoment(this.actors.size);
       actor.root.position.set(person.x, 0, person.z);
-      actor.face({ x: 8, z: 2 });
+      actor.face(WATER);
       this.actors.set(person.id, actor);
     }
     // About the bench and the mat, none of them on ground the bench takes up, and dealt so that
@@ -119,7 +133,7 @@ export class VillageActivity {
       scene,
     );
     this.looseRope.material = ropeMaterial;
-    this.looseRope.metadata = { interactionId: 'mooring' };
+    this.looseRope.metadata = { interactionId: 'mooring', examine: 'loose-rope' };
   }
   update(state: GameState): void {
     const p = villagePresentation(state);
@@ -128,20 +142,35 @@ export class VillageActivity {
     const found = !this.lastState;
     this.lastState = key;
     const enabled = (id: string, value: boolean) => this.props.get(id)!.root.setEnabled(value);
-    enabled('market-basket', p.episodeStarted && !p.basketPlaced && !p.carrying);
+    // What is to be put in order lies about before Simon asks for it, as he says it does.
+    enabled('market-basket', !p.basketPlaced && !p.carrying);
     enabled('landing-basket', p.basketPlaced && !p.returned);
     enabled('landing-full', p.returned && p.basketReceived);
     enabled('carried', p.carrying);
     enabled('delivered-bread', p.delivered);
     enabled('delivered-net', p.delivered);
     enabled('rack-net', !p.tookNet);
-    enabled('rope-coil', p.episodeStarted);
+    enabled('rope-coil', true);
     enabled('place-mat', p.gathering);
-    this.looseRope.setEnabled(p.episodeStarted && !p.ropeCoiled);
+    this.looseRope.setEnabled(!p.ropeCoiled);
     for (let i = 0; i < 4; i++) enabled('catch-' + i, p.returned);
     for (const id of ['simon', 'jesus']) this.originalPeople.get(id)?.setEnabled(!p.returned);
     for (const actor of this.actors.values())
       actor.root.setEnabled(p.episodeStarted && !p.returned);
+    // They come to the shore as the work on it begins, and are found there afterwards.
+    if (p.episodeStarted && !this.started && !found)
+      for (const { id, x, z } of episodePlaces.filter((place) => PARTNERS_FROM[place.id])) {
+        const actor = this.actors.get(id)!,
+          from = this.grid.nearest(PARTNERS_FROM[id]!)!;
+        actor.root.position.set(from.x, 0, from.z);
+        const way = smoothPath(
+          this.grid,
+          from,
+          findPath(this.grid, from, this.grid.nearest({ x, z })!),
+        );
+        actor.walk([...way, { x, z }], WATER);
+      }
+    this.started = p.episodeStarted;
     this.returned = p.returned;
     // Found gathered already, on coming back to the shore, they are there and not walking up again.
     if (p.gathering && !this.gathered && !found) {

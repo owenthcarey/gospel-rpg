@@ -98,6 +98,27 @@ describe('Talk-to with an unnamed neighbor', () => {
     expect(reply()!.text).toBe(second);
   });
 
+  it('meets a neighbor walking toward the traveler, and does not run on past them', () => {
+    const { world, log, at } = traveler({ x: 0, z: 0 });
+    const spot = { x: 12, z: 0 };
+    const them = neighbor('street-neighbor-1', spot);
+    const centre = them.getBoundingInfo().boundingBox.centerWorld;
+    Object.assign(them, {
+      getBoundingInfo: () => ({ boundingBox: { centerWorld: centre, maximumWorld: centre } }),
+    });
+    expect(world.talkTo(them)).toBe(true);
+    let furthest = 0;
+    const steps = world as unknown as { path: Point[]; simulate: (dt: number) => void };
+    for (let i = 0; i < 600 && steps.path.length; i++) {
+      centre.x -= 1.35 / 60;
+      steps.simulate(1 / 60);
+      furthest = Math.max(furthest, at().x);
+    }
+    expect(furthest).toBeLessThan(centre.x);
+    expect(centre.x - at().x).toBeGreaterThan(1);
+    expect(log.at(-1)).toBe('notice Villager: ' + BYSTANDER_GREETINGS.villager[0]);
+  });
+
   it('gives a traveler resting by the road a traveler’s word', () => {
     const { world, log, walk } = traveler({ x: 0, z: 0 });
     const them = neighbor('galilee-resting-traveler-0', { x: 3, z: 3 });

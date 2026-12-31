@@ -410,6 +410,24 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Whoever the traveler is going to is met on the way · 2026-12-31
+
+**Before:** Sent to someone who was walking, the traveler went to where they had been when they were clicked. Meeting them halfway, the traveler ran past them, and came back.
+
+**After:** The walk ends where the two meet, a step and a half apart and with nothing between them.
+
+**Test:** `navigation.test.ts` for what counts as meeting; `talk-to.test.ts` has a neighbor walk toward the traveler, who used to pass them.
+
+## James and John walk onto the shore · 2026-12-31
+
+**Before:** As the talk with Simon closed on “I’ll help make room on the shore”, James, John, an empty basket and a loose rope were there in one frame. Simon had just said that the basket and the rope were lying about.
+
+**After:** The basket is by Miriam’s stall and the rope across the path from the start, and each answers Examine as what it is. James comes down the lane from the north, and John along the shore from the south, to where they stand. Their names go with them, and either can be talked to on the way. Come back to later, or with motion reduced, they are there already.
+
+**Seen:** The talk with Simon taken to its end at 1280×800, and both watched to their places; James followed and met on his way.
+
+**Test:** `shore-gathering.test.ts` has the basket and the rope lying there in a new journey, and follows James and John over ground that can be walked to the places they are found in later.
+
 ## A neighbor on the way stops to answer · 2026-12-31
 
 **Before:** Greeted on their way to a bench or a table, a neighbor walked on without a look, saying that the bench they had not reached was a good one.
