@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The net beside the boat · 2026-12-30
+
+**Before:** At “The net goes down” the ring of corks was a full round whose near side lay under the boat. As the hull rose and fell a cork came up through the floor by Jesus’ feet. The ring was also levelled as if the boat were as narrow as its model, so it never lay quite flat on the water.
+
+**After:** The net lies along the boat’s side as an oval, clear of the planks from the moment it is let down until it is drawn in round the catch, and level with the lake.
+
+**Seen:** In Chromium on the development server at 1280 × 800, 390 × 844, 820 × 1106 and 844 × 390 the whole ring shows beside the boat, above the panel or next to it.
+
+**Test:** `presence.test.ts` follows both nets through fifteen seconds of each scene they are worked in, and finds no part of either within a boat between its floor and its gunwale.
+
 ## A company that does not keep step · 2026-12-30
 
 **Before:** People doing the same thing in an account did it as one. The whole crowd that “never saw anything like this” raised its hands together every two seconds, and went on for as long as the page lay open. At Nain every hand went up in the same frame. Three fishermen washed their nets stroke for stroke. The four on the roof paid out cord in step, and went on paying it out after the mat had stopped, seven seconds in.

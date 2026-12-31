@@ -82,6 +82,12 @@ const CAST_NET = 0.045;
 /** The radius of each net's headrope, as modeled. */
 const HEADROPE = { cast: 1.05, full: 0.56 };
 const NET_SCALE = 0.85;
+/**
+ * The net let down lies along the boat's side, its corks an oval clear of the planks. As a round
+ * it reached in under the hull, and a cork came up through the floor as the boat rose and fell.
+ */
+const BESIDE = { near: 0.74, corks: 1.13, flat: 0.8 };
+const castOut = (spread: number): number => BESIDE.near + BESIDE.corks * BESIDE.flat * spread;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
 const BOARD = 3;
 /** How quickly someone on the shore turns to a new way: most of it in a third of a second. */
@@ -219,7 +225,7 @@ export class LakeRegion implements RegionView {
   private settledFrom = 1;
   /** The net let down is being drawn in, from where its ring of corks lay on the water. */
   private hauling = false;
-  private corks = { out: 1.15, spread: 1 };
+  private corks = { out: castOut(1), spread: 1, flat: BESIDE.flat };
   /** Both boats filled, the last of the laden net is being drawn in to be stowed. */
   private stowing = false;
   private stowed = 0;
@@ -401,7 +407,7 @@ export class LakeRegion implements RegionView {
       const model = this.library.instantiate(asset, 'lake-net-' + id);
       model.root.parent = this.boats[0]!.root;
       model.root.position.set(
-        id === 'folded' ? 0.25 : id === 'full' ? FULL_OUT : 1.15,
+        id === 'folded' ? 0.25 : id === 'full' ? FULL_OUT : castOut(1),
         id === 'cast' ? 0.05 : id === 'full' ? FULL_NET : 0.55,
         0.25,
       );
@@ -482,7 +488,11 @@ export class LakeRegion implements RegionView {
     // Read on before a net is down, or up, or stowed, it goes on from where it was.
     const [folds, ring] = (['folded', 'cast'] as const).map((id) => this.nets.get(id)!.root);
     this.settledFrom = this.current?.net === net ? this.settled : 0;
-    this.corks = { out: ring!.position.x, spread: ring!.scaling.x };
+    this.corks = {
+      out: ring!.position.x,
+      spread: ring!.scaling.z,
+      flat: ring!.scaling.x / ring!.scaling.z,
+    };
     this.hauling = !!this.current && net === 'full' && ring!.isEnabled();
     this.paying =
       this.current && !back && (net === 'cast' || net === 'full') && folds!.isEnabled()
@@ -702,8 +712,10 @@ export class LakeRegion implements RegionView {
         left.setEnabled(come < 0.98);
         left.scaling.setAll(Math.max(this.paying * (1 - come), 0.02));
       }
-      if (c.net === 'cast') this.floatCast(0.85 + 0.3 * settled, 0.12 + 0.88 * settled);
-      else {
+      if (c.net === 'cast') {
+        const spread = 0.12 + 0.88 * settled;
+        this.floatCast(castOut(spread), spread, BESIDE.flat);
+      } else {
         // At the lake's surface, however deep the hull beside it comes to ride.
         net.root.position.y =
           WATER_LEVEL - this.boats[0]!.root.position.y - 0.5 + (FULL_NET + 0.5) * settled;
@@ -716,8 +728,12 @@ export class LakeRegion implements RegionView {
         this.nets.get('cast')!.root.setEnabled(drawn < 1);
         if (drawn < 1) {
           const small = (HEADROPE.full * NET_SCALE) / HEADROPE.cast;
-          const { out, spread } = this.corks;
-          this.floatCast(out + (FULL_OUT - out) * drawn, spread + (small - spread) * drawn);
+          const { out, spread, flat } = this.corks;
+          this.floatCast(
+            out + (FULL_OUT - out) * drawn,
+            spread + (small - spread) * drawn,
+            flat + (1 - flat) * drawn,
+          );
         }
       }
     }
@@ -765,17 +781,18 @@ export class LakeRegion implements RegionView {
    * The net let down floats on the lake, not on the hull that carries it: following the hull's
    * rise and roll, its headrope went under and left the corks strung on nothing.
    */
-  private floatCast(out: number, spread: number): void {
-    const { position, rotation } = this.boats[0]!.root;
+  private floatCast(out: number, spread: number, flat: number): void {
+    const { position, rotation, scaling } = this.boats[0]!.root;
     const net = this.nets.get('cast')!.root;
     const rise = WATER_LEVEL + CAST_NET + (this.reduced ? 0 : Math.sin(this.tide * 1.2) * 0.015);
     net.position.set(
       out,
-      (rise - position.y - out * Math.sin(rotation.z)) / Math.cos(rotation.z),
+      (rise - position.y - scaling.x * out * Math.sin(rotation.z)) / Math.cos(rotation.z),
       0.25,
     );
-    net.rotation.z = -rotation.z;
-    net.scaling.set(spread, 1, spread);
+    // Level on the water, though the hull it is hung from is broader than it is modeled.
+    net.rotation.z = -Math.atan(scaling.x * Math.tan(rotation.z));
+    net.scaling.set(spread * flat, 1, spread);
   }
   /** How full a boat is: Simon's from the net alongside, the partners' once they have come up. */
   private filled(boat: number, linear: number, lead: number): number {
@@ -799,8 +816,9 @@ export class LakeRegion implements RegionView {
       // Each cord is tied to the headrope, a third of the way round it from the farthest point.
       const { x, y, z } = net.root.position;
       const simon = this.actors.get('simon')!;
-      const reach = HEADROPE[shown] * net.root.scaling.x;
-      const over = reach * Math.sin(Math.PI / 3);
+      const reach = HEADROPE[shown] * net.root.scaling.x,
+        along = HEADROPE[shown] * net.root.scaling.z;
+      const third = Math.sin(Math.PI / 3);
       CreateLineSystem(
         'net-working-cords',
         {
@@ -812,11 +830,14 @@ export class LakeRegion implements RegionView {
               new Vector3(
                 x + reach / 2,
                 y + reach * 0.5 * Math.sin(net.root.rotation.z) + 0.03,
-                z + (i ? over : -over),
+                z + (i ? along : -along) * third,
               ),
             ]),
             ...(['john', 'james'] as const).map((id, i) =>
-              this.partnerLine(id, new Vector3(x + over, y + 0.03, z + (i ? reach : -reach) / 2)),
+              this.partnerLine(
+                id,
+                new Vector3(x + reach * third, y + 0.03, z + (i ? along : -along) / 2),
+              ),
             ),
           ],
           instance: this.netCords,

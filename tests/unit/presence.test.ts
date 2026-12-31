@@ -40,6 +40,7 @@ import { LakeRegion } from '../../src/scene/regions/lake';
 import { drawnAt } from '../../src/scene/presentation/hold';
 import { RoofRegion } from '../../src/scene/regions/roof';
 import { onLake } from '../helpers/journey';
+import { modelVertices } from '../helpers/glb';
 import { action, district } from '../helpers/campaign';
 import { transition } from '../../src/game/quest';
 import { DEFAULT_SETTINGS } from '../../src/game/types';
@@ -1722,7 +1723,7 @@ describe('Into the deep follows Luke’s order of places', () => {
         expect(state.episode.checkpoint).toBe(id);
         const net = id === 'lowering' ? cast : full;
         // Spread as wide as the cast net lies, or as high as the laden net rides.
-        const measure = () => (id === 'lowering' ? net.scaling.x : net.position.y);
+        const measure = () => (id === 'lowering' ? net.scaling.z : net.position.y);
         staged.entrance = 0;
         staged.positionScene(0);
         if (id === 'lowering') expect(measure()).toBeLessThan(0.2);
@@ -1758,6 +1759,75 @@ describe('Into the deep follows Luke’s order of places', () => {
       lake.dispose();
     }
   }, 15_000);
+
+  /**
+   * The net let down was a round that reached in under the boat, and a cork came up through the
+   * floor by Jesus' feet each time the hull sank to it.
+   */
+  it('lets the net down beside the boat, and never up through its floor', async () => {
+    const { canvas } = studio();
+    engine.getRenderingCanvas = () => canvas;
+    vi.stubGlobal('document', { hidden: false });
+    let state = onLake();
+    const lake = new LakeRegion(engine, state);
+    try {
+      await lake.load(() => {});
+      lake.applySettings({ ...DEFAULT_SETTINGS, reducedMotion: false });
+      lake.renderFrame();
+      const staged = lake as unknown as {
+        entrance: number;
+        time: number;
+        positionScene(dt: number): void;
+      };
+      const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
+      const nets = (['cast', 'full'] as const).map((id) => ({
+        net: lake.scene.getTransformNodeByName('lake-net-' + id)!,
+        points: modelVertices(('net_' + id) as 'net_cast').map((v) => new Vector3(v.x, v.y, v.z)),
+      }));
+      const widest = Math.max(
+        ...modelVertices('boat')
+          .filter((v) => v.y > 0.05 && v.y < 0.45 && Math.abs(v.z) < 1.3)
+          .map((v) => Math.abs(v.x)),
+      );
+      expect(widest).toBeGreaterThan(0.5);
+      let looked = 0;
+      const beside = (when: string) => {
+        for (const { net, points } of nets) {
+          if (!net.isEnabled()) continue;
+          for (const boat of boats) {
+            const space = net
+              .computeWorldMatrix(true)
+              .multiply(Matrix.Invert(boat.computeWorldMatrix(true)));
+            for (const point of points) {
+              const at = Vector3.TransformCoordinates(point, space);
+              // Whatever is as high as the boat's floor, or nearly, and below its gunwale.
+              if (at.y < 0.03 || at.y > 0.6 || Math.abs(at.z) > 1.3) continue;
+              looked++;
+              if (Math.abs(at.x) < widest)
+                expect.fail(`${net.name} in ${boat.name}: ${when}, ${at}`);
+            }
+          }
+        }
+      };
+      for (const id of SCENE_IDS.slice(0, SCENE_IDS.indexOf('partners'))) {
+        state = transition(state, { type: 'advance-scene', checkpoint: id });
+        lake.update(state);
+        if (!['lowering', 'abundance', 'partners'].includes(state.episode.checkpoint!)) {
+          staged.entrance = 60;
+          staged.positionScene(0);
+          continue;
+        }
+        for (let frame = 0; frame < 150; frame++) {
+          staged.time += 0.1;
+          staged.positionScene(0.1);
+          beside(`${state.episode.checkpoint} ${(frame / 10).toFixed(1)}`);
+        }
+      }
+      expect(looked).toBeGreaterThan(1000);
+    } finally {
+      lake.dispose();
+    }
+  }, 60_000);
 
   /**
    * The ring of corks was gone as the catch began, and Simon's cords ran down to bare water until
