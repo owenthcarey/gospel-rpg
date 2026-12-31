@@ -410,6 +410,14 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The README names what is on the screen · 2026-12-31
+
+**Before:** The README and the playtest guide sent the reader to “The road into Capernaum”, “Board for the lake”, “The familiar landing” and “Finish with summary”. None of these is written anywhere in the game any longer.
+
+**After:** They name “Continue to the lanes”, the “Lake boat”, “The familiar shore” and “Finish with a summary”.
+
+**Test:** `readme-names.test.ts` looks up in the game’s own source every name the README’s walk-through and the playtest guide put in bold as something to choose. It fails on the old README and the old guide.
+
 ## What has been noted says so in its window · 2026-12-31
 
 **Before:** A road marker already recorded reads “Noted in your journal.” in its window. The lake’s two landmarks and its two shores only lost their button, and Ruth’s cloth still said its pattern would be “easy to remember once you have looked”.
