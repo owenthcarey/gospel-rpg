@@ -727,7 +727,10 @@ export class Actor {
   }
   /** Comes round to face a point from where he stands. */
   turnTo(point: Point, dt: number, rate = 12): void {
-    const heading = this.headingTo(point);
+    this.comeRound(this.headingTo(point), dt, rate);
+  }
+  /** Comes round to a way to face, from where he stands. */
+  comeRound(heading: number, dt: number, rate = 12): void {
     const from = this.root.rotation.y;
     // Told to be there, rather than given a moment to come round in.
     const round =

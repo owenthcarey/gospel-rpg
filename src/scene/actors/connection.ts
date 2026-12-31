@@ -1,5 +1,4 @@
 import type { GameState, Point, Settings } from '../../game/types';
-import { turnToward } from '../../game/presence';
 import { passageMarkers, HOME_COMPANY } from '../../content/connection/presentation';
 import { groundHeight } from '../../content/campaign/layouts';
 import type { AssetLibrary, Model } from '../assets';
@@ -62,13 +61,7 @@ export class ConnectionActivity {
         actor.turnTo(attention.at, still ? 10 : dt, 7);
         attention.left -= dt;
         if (attention.left <= 0) this.attention.delete(actor);
-      } else
-        actor.root.rotation.y = turnToward(
-          actor.root.rotation.y,
-          HOME_COMPANY[i]!.rotation,
-          still ? 10 : dt,
-          5,
-        );
+      } else actor.comeRound(HOME_COMPANY[i]!.rotation, still ? 10 : dt, 5);
       actor.sample('Idle', dt, still);
     }
   }

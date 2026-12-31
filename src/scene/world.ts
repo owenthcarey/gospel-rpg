@@ -1661,7 +1661,8 @@ export class World {
       return;
     }
     const there = this.reducedMotion || Math.abs(angleDelta(at, to)) < 0.005;
-    root.rotation.y = there ? to : turnToward(at, to, dt, 5);
+    if (there) root.rotation.y = to;
+    else actor.comeRound(to, dt, 5);
     this.leaving = there ? undefined : { actor, to, at: root.rotation.y };
   }
   /** Bring the hull round to its bearing as a boat turns, not all at once like a compass needle. */

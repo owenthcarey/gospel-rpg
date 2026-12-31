@@ -412,13 +412,13 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## People who turn round · 2026-12-30
 
-**Before:** A neighbor who noticed the traveler behind him went off at more than 800 degrees a second in his first frame, both feet turning under him like a figure on a stand. So did whoever was spoken to.
+**Before:** A neighbor who noticed the traveler behind him went off at more than 800 degrees a second in his first frame, both feet turning under him like a figure on a stand. So did whoever was spoken to, and again as he turned back to what he was doing.
 
 **After:** He gathers pace over a fifth of a second, comes round at an even one and eases to a stop, lifting one foot and then the other as he goes: a little under a second for a half-turn. Those already walking steer round a corner as they go, as before.
 
 **Seen:** The water tender in the lanes, turned about beside his well and drawn from close by every 70 milliseconds: no knee comes through his robe.
 
-**Test:** tests/unit/clip-motion.test.ts, on four of the models; it fails on the old code.
+**Test:** tests/unit/clip-motion.test.ts, on four of the models, and tests/unit/turning-round.test.ts for someone turning back after a talk; both fail on the old code.
 
 ## Animals that turn round · 2026-12-30
 

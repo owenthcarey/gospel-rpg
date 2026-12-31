@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AnimationGroup } from '@babylonjs/core/Animations/animationGroup';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine';
 import { Scene } from '@babylonjs/core/scene';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -7,6 +8,7 @@ import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import { angleDelta } from '../../src/game/presence';
 import { WalkGrid } from '../../src/game/pathfinding';
 import { newGame } from '../../src/game/types';
+import { Actor } from '../../src/scene/actors/actor';
 import { World } from '../../src/scene/world';
 
 let engine: NullEngine, scene: Scene;
@@ -59,6 +61,13 @@ function standing(heading = 0) {
   }) as Turning & Record<string, unknown>;
   return { world, playerModel, interact };
 }
+/** Someone standing about, with no body to pose. */
+const person = (root: TransformNode) =>
+  new Actor({
+    root,
+    animations: [new AnimationGroup('Idle', scene)],
+    socket: () => root,
+  } as unknown as ConstructorParameters<typeof Actor>[0]);
 /** Every heading over a second and a half, and the greatest turn made in one frame. */
 function watch(world: Turning, root: TransformNode) {
   const seen = [root.rotation.y];
@@ -94,7 +103,7 @@ describe('turning round on the spot', () => {
   it('lets someone spoken to turn back as they stood, and lets anything else turn them first', () => {
     const { world } = standing();
     const root = new TransformNode('miriam', scene);
-    const partner = { root };
+    const partner = person(root);
     const close = () => {
       root.rotation.y = 2.4;
       world.conversationView = {
@@ -110,7 +119,9 @@ describe('turning round on the spot', () => {
     close();
     const { seen, most } = watch(world, root);
     expect(seen[0]).toBe(2.4);
-    expect(most).toBeLessThan(0.3);
+    expect(most).toBeLessThan(0.11);
+    // Setting off gently into it, rather than fastest in the first frame.
+    expect(Math.abs(seen[1]! - seen[0]!)).toBeLessThan(0.02);
     expect(seen.at(-1)).toBe(0.2);
     // Set to work before they are back, they face their work and stay facing it.
     close();
@@ -124,7 +135,7 @@ describe('turning round on the spot', () => {
     const { world, playerModel } = standing();
     const root = new TransformNode('simon', scene);
     root.position.z = 1.5;
-    const actor = { root, lookAt() {}, tick() {} };
+    const actor = Object.assign(person(root), { lookAt() {}, tick() {} });
     (world.actors as Map<string, unknown>).set('simon', actor);
     root.rotation.y = 2.4;
     const select = vi.fn();
