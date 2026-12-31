@@ -1,7 +1,6 @@
 import { CreateGround } from '@babylonjs/core/Meshes/Builders/groundBuilder';
 import { CreateLines } from '@babylonjs/core/Meshes/Builders/linesBuilder';
 import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder';
-import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Color3, Vector3 } from '@babylonjs/core/Maths/math';
@@ -19,6 +18,7 @@ import {
   traceHarbor,
 } from '../game/harbor/arrangement';
 import type { HarborState } from '../game/harbor/types';
+import { looseRope } from './loose-rope';
 import type { AssetLibrary, Model } from './assets';
 import { interiorTextiles } from './presentation/interiors';
 import { wornAreas } from './presentation/ground';
@@ -97,20 +97,21 @@ export class HarborPresentation {
     this.jars = library.instantiate('amphora', 'working-jar-cargo', 'harbor-jars');
     this.jars.root.scaling.setAll(0.7);
     const entry = harborPosition({ x: 0, z: 1 });
-    this.rope = CreateTube(
+    this.rope = looseRope(
       'landing-loose-rope',
-      {
-        path: [
-          new Vector3(entry.x - 0.48, 0.12, entry.z - 0.49),
-          new Vector3(entry.x - 0.15, 0.08, entry.z),
-          new Vector3(entry.x - 0.48, 0.12, entry.z + 0.49),
-        ],
-        radius: 0.032,
-        tessellation: 6,
-      },
+      [
+        [-0.62, -0.46],
+        [-0.12, -0.36],
+        [0.3, -0.14],
+        [0.02, 0.1],
+        [-0.36, -0.04],
+        [-0.3, 0.32],
+        [0.14, 0.34],
+        [0.4, 0.62],
+      ].map(([x, z]) => new Vector3(entry.x + x!, 0.1, entry.z + z!)),
+      matte(scene, 'landing-flax', '#9f8c62'),
       scene,
     );
-    this.rope.material = matte(scene, 'landing-flax', '#ccb780');
     this.rope.isPickable = true;
     this.rope.metadata = { interactionId: 'harbor-entrance', examine: 'loose-rope' };
     // Each storage bay is marked by a reed mat laid on the ground for the cargo to stand on,

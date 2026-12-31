@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Loose ropes lie in loops · 2026-12-31
+
+**Before:** The rope Simon asks to have coiled was a thin zigzag in nearly the path’s own color, hard to find at any distance. The one across the entrance to Eliab’s landing was a stick with a bend in it.
+
+**After:** Each is as thick as a rope, darker than what it lies on, and falls in loops: one from its post across the path, the other over the landing’s first stone.
+
+**Seen:** Both from close by in a new journey at 1280×800.
+
+**Test:** `loose-rope.test.ts` has them lying flat and drawn in short lengths, with no corner in the line a rope takes.
+
 ## A traveler comes down to the cove’s fire · 2026-12-31
 
 **Before:** The traveler who rests by the cove’s shelter was on the bench in the frame that the crossing or Mark’s account was finished in, a few steps from whoever finished it.

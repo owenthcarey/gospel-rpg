@@ -1,4 +1,3 @@
-import { CreateTube } from '@babylonjs/core/Meshes/Builders/tubeBuilder';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
@@ -12,6 +11,7 @@ import { smoothPath } from '../../game/navigation';
 import { findPath, type WalkGrid } from '../../game/pathfinding';
 import { villagePresentation } from '../../game/episode/presentation';
 import type { AssetLibrary, Model } from '../assets';
+import { looseRope } from '../loose-rope';
 import { Actor, ownMoment } from './actor';
 
 /** Where Jesus stands by the water, whom the neighbors come to hear. */
@@ -116,23 +116,24 @@ export class VillageActivity {
       prop('catch-' + i, 'basket_fish', 9.8 + (i % 2) * 0.65, 1 + Math.floor(i / 2) * 0.6, 0.14);
     }
     const ropeMaterial = new StandardMaterial('loose-rope-material', scene);
-    ropeMaterial.diffuseColor = Color3.FromHexString('#ad9164');
+    ropeMaterial.diffuseColor = Color3.FromHexString('#7f6a47');
     ropeMaterial.specularColor = Color3.Black();
-    this.looseRope = CreateTube(
+    // Let fall from the post it is made fast to, and across the path.
+    this.looseRope = looseRope(
       'loose-rope',
-      {
-        path: [
-          new Vector3(7, 0.025, 3),
-          new Vector3(6.1, 0.025, 2.5),
-          new Vector3(5.4, 0.025, 3.2),
-          new Vector3(5, 0.025, 2.7),
-        ],
-        radius: 0.025,
-        tessellation: 5,
-      },
+      [
+        [6.95, 2.95],
+        [6.35, 2.45],
+        [5.75, 2.75],
+        [5.5, 3.3],
+        [5.05, 3.2],
+        [5.1, 2.6],
+        [4.6, 2.3],
+        [4.2, 2.65],
+      ].map(([x, z]) => new Vector3(x, 0.045, z)),
+      ropeMaterial,
       scene,
     );
-    this.looseRope.material = ropeMaterial;
     this.looseRope.metadata = { interactionId: 'mooring', examine: 'loose-rope' };
   }
   update(state: GameState): void {
