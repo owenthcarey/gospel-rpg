@@ -31,7 +31,11 @@ export function lifeText(id: string, s: GameState): string | undefined {
         ? 'The deep blue thread remains caught on the low stone. You have remembered its color. The journal keeps it beside the other evidence.'
         : 'A short blue thread catches on the edge of the low stone. There are many colors of cloth in the lanes. Ruth’s description gives this small trace a meaning; it is a clue to compare, not a conclusion by itself.';
     case 'cloth-clue':
-      return 'Hannah has kept Ruth’s mending cloth on a low tray. Blue thread borders the folded fabric. Along the seam are two short stitches together, then a little space, repeated carefully. The pattern is easy to remember once you have looked.';
+      return `Hannah has kept Ruth’s mending cloth on a low tray. Blue thread borders the folded fabric. Along the seam are two short stitches together, then a little space, repeated carefully. ${
+        thread.clues.includes('cloth')
+          ? 'You have remembered the pattern. The journal keeps it beside the other evidence.'
+          : 'The pattern is easy to remember once you have looked.'
+      }`;
     case 'sewing-rest':
       if (['returned', 'complete'].includes(thread.stage))
         return 'The little resting place is empty. Ruth’s pouch is safe beside her in the courtyard.';

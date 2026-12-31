@@ -126,6 +126,14 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
         : '“The landing is tucked behind the stone. Boats find a quiet place here. The path to the lookout stays open.”',
   };
   let body = `<p class="caption-source">${p.kind === 'person' ? 'Original dialogue' : 'Original narration'} · An imagined shore</p><p class="panel-lead">${esc(ownWords(text[id] ?? 'A place along the crossing.'))}</p>`;
+  // A landmark studied or a shore remembered says so, as the road's markers do, rather than only
+  // losing its button.
+  if (
+    (id === 'lake-reeds' && t.evidence.includes('reeds')) ||
+    (id === 'lake-split-rock' && t.evidence.includes('split-rock')) ||
+    s.lake.notes.some((note) => note === id)
+  )
+    body += '<p class="remembered-detail">Noted in your journal.</p>';
   body += `<div class="context-actions">${lakePracticalActions(s)
     .filter((a) => a.target === id)
     .map(

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## What has been noted says so in its window · 2026-12-31
+
+**Before:** A road marker already recorded reads “Noted in your journal.” in its window. The lake’s two landmarks and its two shores only lost their button, and Ruth’s cloth still said its pattern would be “easy to remember once you have looked”.
+
+**After:** The landmarks and the shores carry the same line, the shores’ places in the list say so too, and the cloth tells that its pattern is remembered.
+
+**Seen:** The reed bank’s window at 1280×800, 390×844 and 844×390, with the line in the road’s green. The shores and the cloth were not looked at in the drawn game.
+
+**Test:** `words-keep-up.test.ts` opens each before and after it is noted. It fails on the old words.
+
 ## The loose bench is not called a place to rest · 2026-12-31
 
 **Before:** The map and the menus called the landing bench “A place to rest” from the first, while Examine said it rocks on a loose support and nobody could sit on it.

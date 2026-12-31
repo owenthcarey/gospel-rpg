@@ -135,6 +135,11 @@ export function localLakePlaces(s: GameState): Interactable[] {
             return { ...p, role: 'The shelter confirmed · Tell Joel' };
           if (p.id === 'cove-shore' && t.stage === 'complete')
             return { ...p, role: 'The shelter Joel remembered' };
+          // A shore already remembered has been noticed, and does not ask to be again.
+          if (p.id === 'reed-shore' && s.lake.notes.includes('reed-shore'))
+            return { ...p, role: 'Noted in your journal · Reeds beside open water' };
+          if (p.id === 'cove-shore' && s.lake.notes.includes('cove-shore'))
+            return { ...p, role: 'Noted in your journal · A berth behind the stone' };
           return { ...p };
         })
       : [];

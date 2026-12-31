@@ -13,8 +13,9 @@ import { roadContext } from '../../src/ui/views/road';
 import { contextView } from '../../src/ui/views/campaign';
 import { lakeContext } from '../../src/ui/views/lake';
 import { neighborhoodText } from '../../src/content/campaign/conversations';
+import { lifeText } from '../../src/content/life/conversations';
 import { action, at, district, gateway, witnessed } from '../helpers/campaign';
-import { coveStart, lakeAt, stormAftermath, stormStart } from '../helpers/lake';
+import { coveStart, lakeAt, lakeStart, sail, stormAftermath, stormStart } from '../helpers/lake';
 import { connectSpring, galileeAction, preparedSpring } from '../helpers/galilee';
 import { harborAction, preparedHarbor } from '../helpers/harbor';
 import { roadAction, roadAt, roadStart } from '../helpers/road';
@@ -52,6 +53,36 @@ describe('Words that keep up with the work', () => {
     expect(says(agreed)).toMatch(/class="panel-lead">“The farm to the west, then/);
     // What she remembers is still there to read again, once.
     expect(says(agreed).split('I would like to find that place again').length).toBe(2);
+  });
+  it('a landmark or a clue already noted says so in its own window', () => {
+    const s = sail(lakeStart());
+    s.lake.trail.stage = 'exploring';
+    const lake = (id: string) => lakeContext(id, s)!.body;
+    s.lake.trail.evidence = ['reeds'];
+    expect(lake('lake-reeds')).toContain('Noted in your journal.');
+    expect(lake('lake-split-rock')).not.toContain('Noted in your journal.');
+    s.lake.trail.evidence = ['split-rock'];
+    expect(lake('lake-reeds')).not.toContain('Noted in your journal.');
+    expect(lake('lake-split-rock')).toContain('Noted in your journal.');
+    for (const [region, id] of [
+      ['reed-landing', 'reed-shore'],
+      ['sheltered-cove', 'cove-shore'],
+    ] as const) {
+      s.region = region;
+      s.lake.notes = [];
+      const role = () => activeInteractables(s).find((p) => p.id === id)!.role;
+      expect(role()).toMatch(/^Notice /);
+      expect(lake(id)).not.toContain('Noted in your journal.');
+      s.lake.notes = [id];
+      expect(role()).toMatch(/^Noted in your journal · /);
+      expect(lake(id)).toContain('Noted in your journal.');
+    }
+    s.life.thread.stage = 'searching';
+    s.life.thread.clues = [];
+    expect(lifeText('cloth-clue', s)).toContain('easy to remember once you have looked');
+    s.life.thread.clues = ['cloth'];
+    expect(lifeText('cloth-clue', s)).toContain('You have remembered the pattern.');
+    expect(lifeText('cloth-clue', s)).not.toContain('once you have looked');
   });
   it('the split olive is not called Tamar’s before the traveler has worked it out', () => {
     const farm = (stage: GameState['road']['trail']['stage']) => {
