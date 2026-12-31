@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## On their feet before they walk · 2026-12-30
+
+**Before:** In “Into the deep”, called aboard, Simon and the brothers went from kneeling over their nets to a full stride in a sixth of a second. At the close, the boats brought to land, all four did the same from their seats.
+
+**After:** Each gets to his feet first and then walks: about 0.6 seconds for either. Boarding takes 3.5 seconds rather than 3, and stepping ashore 2.6 rather than 2, so nobody hurries to make up for it.
+
+**Seen:** Measured on the game’s own models every 25 milliseconds: at the close, a head was 35 centimeters short of its standing height at the first step, and is now within 10.
+
+**Test:** tests/unit/still-pages.test.ts, one for each end of the account; both fail on the old code.
+
 ## Standing with a load · 2026-12-30
 
 **Before:** In Mark 2 the four who carry the mat came to the house and went from mid-stride to standing in one frame, their feet and robes jumping 26 centimeters. Then they stood like statues, as the traveler did wherever they stopped with a jug, a basket or a tool in their hands; the traveler’s upper body also came to that stop at once, up to six centimeters.

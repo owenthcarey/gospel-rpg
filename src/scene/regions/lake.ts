@@ -35,11 +35,14 @@ import { PausedCadence } from '../presentation/cadence';
 const ROWED = 3;
 /**
  * Seconds the boats take to reach a scene's places, at no more than this many meters a second, and
- * then the four to walk ashore at its close.
+ * then a catch to be taken in; and at the close, for the four to walk ashore, having stood up in
+ * the first share of it.
  */
 const ENTRANCE = 4,
   ROWING = 2.9,
-  ASHORE = 2;
+  TAKEN_IN = 2,
+  ASHORE = 2.6,
+  STANDS = 0.23;
 /** Seconds each takes to stand, sit, turn or kneel in the boats, and to ship or take up the oars. */
 const MOVES = 0.9,
   SHIPS = 1.5;
@@ -91,15 +94,17 @@ const NET_SCALE = 0.85;
 const BESIDE = { near: 0.74, corks: 1.13, flat: 0.8 };
 const castOut = (spread: number): number => BESIDE.near + BESIDE.corks * BESIDE.flat * spread;
 /** Seconds the four take to walk aboard from the shore before Simon puts out from the land. */
-const BOARD = 3;
+const BOARD = 3.5;
+/** The share of that in which a man at his nets gets up off his knees, before he sets off. */
+const GETS_UP = 0.17;
 /** How quickly someone on the shore turns to a new way: most of it in a third of a second. */
 const TURNS = 7;
 /** Each boards in his turn, the teacher before Simon and James before John, so none crosses another. */
 const BOARDING: Record<string, readonly [number, number]> = {
-  jesus: [0, 0.6],
-  james: [0, 0.6],
-  simon: [0.4, 1],
-  john: [0.4, 1],
+  jesus: [0, 0.55],
+  james: [GETS_UP, 0.68],
+  simon: [0.45, 1],
+  john: [0.45, 1],
 };
 /**
  * Luke 5:2: out of the boats and washing their nets, on the wet sand between the two hulls, Simon
@@ -765,7 +770,7 @@ export class LakeRegion implements RegionView {
       const heaped = 0.1 - 0.45 * (1 - fill);
       // Read on before they were full, they go on filling from where they were.
       const from = this.heaps?.[k] ?? heaped;
-      const on = Math.min(this.entrance / ASHORE, 1);
+      const on = Math.min(this.entrance / TAKEN_IN, 1);
       cargo.root.position.y = this.reduced ? heaped : from + (heaped - from) * on;
     });
     this.stageNetCords();
@@ -805,7 +810,7 @@ export class LakeRegion implements RegionView {
   /** How full a boat is: Simon's from the net alongside, the partners' once they have come up. */
   private filled(boat: number, linear: number, lead: number): number {
     const fill = boat
-      ? Math.min(Math.max(this.entrance - lead - this.crossing, 0) / ASHORE, 1)
+      ? Math.min(Math.max(this.entrance - lead - this.crossing, 0) / TAKEN_IN, 1)
       : Math.min(linear / 0.6, 1);
     return fill * fill * (3 - 2 * fill);
   }
@@ -1010,14 +1015,16 @@ export class LakeRegion implements RegionView {
             actor.face({ x: seat.x, z: seat.z });
             actor.pose('Walk');
           } else {
-            // Still at his nets until his turn.
+            // Still at his nets until his turn, and then on his feet.
             const gathering = lakeCompositions.gathering;
             actor.pose(
               id === 'jesus'
                 ? gathering.jesus
-                : id === 'simon'
-                  ? gathering.simon
-                  : gathering.partners,
+                : aboard > start - GETS_UP
+                  ? 'Idle'
+                  : id === 'simon'
+                    ? gathering.simon
+                    : gathering.partners,
             );
           }
           this.turnAshore(id, actor.root, boatIndex, dt);
@@ -1047,10 +1054,11 @@ export class LakeRegion implements RegionView {
         const [x, z] = ASHORE_AT[id]!;
         actor.root.parent = null;
         actor.root.scaling.setAll(1);
-        actor.root.position.set(seat.x + (x - seat.x) * ashore, 0, seat.z + (z - seat.z) * ashore);
+        const gone = Math.max((ashore - STANDS) / (1 - STANDS), 0);
+        actor.root.position.set(seat.x + (x - seat.x) * gone, 0, seat.z + (z - seat.z) * gone);
         if (ashore < 1) {
           actor.face({ x, z });
-          actor.pose('Walk');
+          actor.pose(gone > 0 ? 'Walk' : 'Idle');
         } else {
           actor.face({ x: -18, z: 3 });
           actor.pose('Listen');

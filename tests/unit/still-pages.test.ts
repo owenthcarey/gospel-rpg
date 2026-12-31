@@ -249,6 +249,69 @@ describe('A company in an account', () => {
     );
   }
 
+  /** Called aboard, the fishermen went from their knees to a full stride in a sixth of a second. */
+  it('has the fishermen get up off their knees before they walk aboard', async () => {
+    let state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    state.episode.checkpoint = 'gathering';
+    const lake = await open(LakeRegion, state);
+    frames(lake, 1_000);
+    const three = ['simon', 'james', 'john'].map((id) => people(lake).get(id)!);
+    const head = ({ root }: Actor) => {
+      const all = posedVertices(root, 'head');
+      return all.reduce((sum, v) => sum + v.y, 0) / all.length;
+    };
+    const knelt = three.map(head);
+    state = transition(state, { type: 'advance-scene', checkpoint: 'gathering' });
+    lake.update(state);
+    const upBy: number[] = [];
+    let was = three.map(head);
+    for (let k = 0; k < 90; k++) {
+      frames(lake, 25);
+      const now = three.map(head);
+      for (const [i, { playback }] of three.entries()) {
+        if (playback.clip !== 'Walk' || upBy[i] !== undefined) continue;
+        upBy[i] = was[i]! - knelt[i]!;
+      }
+      was = now;
+    }
+    // Each is most of the way to his feet as he takes his first step.
+    for (const [i, by] of upBy.entries()) expect(by, `the ${i}th`).toBeGreaterThan(0.3);
+    expect(upBy).toHaveLength(3);
+  }, 60_000);
+
+  /** Brought to land, all four went from sitting to a full stride in a sixth of a second. */
+  it('has the four stand up in the boats before they walk ashore', async () => {
+    let state = parseSave(
+      JSON.parse(readFileSync('tests/fixtures/saves/v4-interrupted-lake.json', 'utf8')),
+    ).state;
+    state.episode.checkpoint = 'calling';
+    const lake = await open(LakeRegion, state);
+    frames(lake, 1_000);
+    const four = ['jesus', 'simon', 'james', 'john'].map((id) => people(lake).get(id)!);
+    const head = ({ root }: Actor) => {
+      const all = posedVertices(root, 'head');
+      return all.reduce((sum, v) => sum + v.y, 0) / all.length;
+    };
+    state = transition(state, { type: 'advance-scene', checkpoint: 'calling' });
+    lake.update(state);
+    let was = four.map(head);
+    const stepped: number[] = [],
+      stood: number[] = [];
+    for (let k = 0; k < 400; k++) {
+      frames(lake, 25);
+      for (const [i, { playback }] of four.entries())
+        if (playback.clip === 'Walk') stepped[i] ??= was[i]!;
+        else if (playback.clip === 'Listen') stood[i] ??= head(four[i]!);
+      was = four.map(head);
+    }
+    expect(Object.keys(stepped)).toHaveLength(4);
+    expect(Object.keys(stood)).toHaveLength(4);
+    for (const [i, height] of stepped.entries())
+      expect(stood[i]! - height, `the ${i}th`).toBeLessThan(0.1);
+  }, 60_000);
+
   /** Come to the house, all four bearers went from mid-stride to standing in a single frame. */
   it('brings the four who carry the mat to a halt, and has them breathe', async () => {
     let state = action(gateway(district(), 'to-house'), 'roof-enter');

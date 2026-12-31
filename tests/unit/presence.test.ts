@@ -2374,7 +2374,7 @@ describe('Into the deep follows Luke’s order of places', () => {
       );
       const boats = [0, 1].map((i) => lake.scene.getTransformNodeByName('lake-boat-' + i)!);
       let last: Vector3[] | undefined;
-      for (let entrance = 0; entrance <= 6.001; entrance += 0.05) {
+      for (let entrance = 0; entrance <= 6.701; entrance += 0.05) {
         staged.entrance = entrance;
         staged.positionScene(0);
         for (const b of boats) b.computeWorldMatrix(true);
