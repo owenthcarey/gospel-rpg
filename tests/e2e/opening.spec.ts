@@ -512,6 +512,28 @@ test('a returning traveler’s card shows its buttons, or says that more waits b
   await expect(more).toBeHidden();
 });
 
+// In the window a laptop's browser leaves, the card was 11 to 32px too tall, and grew a scroll bar
+// and "More below" for the sake of them.
+test('a returning traveler’s card stands whole in a laptop’s window', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a desktop window');
+  const save = readFileSync('tests/fixtures/saves/v8-supply-on-the-road.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  const card = page.locator('.welcome-card');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  for (const height of [560, 600, 624, 631, 641, 653, 690, 700, 719, 720, 768]) {
+    await page.setViewportSize({ width: 1280, height });
+    await expect
+      .poll(() => card.evaluate((node) => node.scrollHeight - node.clientHeight), `${height}px`)
+      .toBeLessThanOrEqual(0);
+    await expect(page.locator('.welcome-more')).toBeHidden();
+    await expect(card.locator('.welcome-saves')).toBeInViewport({ ratio: 1 });
+  }
+});
+
 // Between a small phone's own bars the browser leaves some 550px, and "Saves & settings", the way
 // to a kept journey, waited below the card's fold.
 test('a small phone’s title card shows every way in, for a new or a returning traveler', async ({

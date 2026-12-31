@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title card stands whole in a laptop’s window · 2026-12-31
+
+**Before:** A returning traveler’s title card was a few pixels too tall for the window a laptop’s browser leaves: 21px at 1280×631, 11px at 1366×641 and up to 30px between 690 and 719 tall. It grew a scroll bar and “More below” for them, with every button already in view.
+
+**After:** Lines that a returning traveler has read before step aside one after another as the window gets lower: the opening’s words, “A quiet adventure”, then the note on the four chapters. From 560px tall, in any window wider than 700px, the card needs no scroll bar, with an interrupted replay from 590px. Opening “Where you left off” still scrolls and says so.
+
+**Seen:** On the dev server at heights from 540 to 800px and widths from 500 to 1440px, with a first traveler’s card and three saved journeys.
+
+**Test:** `opening.spec.ts` measures the card at eleven heights.
+
 ## The storm breaks up the rings about the boats · 2026-12-31
 
 **Before:** In “Peace, be still” the disciples’ boat sat inside smooth, evenly spaced rings at the height of the storm, drawn stronger than on calm water. The two other small boats had none, even in the great calm.
