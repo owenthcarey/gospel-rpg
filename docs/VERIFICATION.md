@@ -440,6 +440,8 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Test:** `nearby-actions.spec.ts`, “what is within reach is the same dark stone as the action beside it”, on both projects; both fail on the old styles.
 
+The bar this list scrolls on under a finger, between a phone’s width and the classic frame, kept the parchment’s tan at first; it is now the stone bar’s colors, seen in WebKit’s phone emulation at 820×600 and read by the same test.
+
 ## Work at the landing is seen whole on a small laptop · 2026-12-31
 
 **Before:** At 1280×631 the pages of work beside the landing ran past the panel: the wet stone’s by 26px and the cargo’s by 52px, for two folded headings at their foot, and the crossing plank’s by 158px, with the end of the plan among what was hidden.

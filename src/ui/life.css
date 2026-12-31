@@ -263,15 +263,15 @@
     width: 12px;
   }
   .action-tray::-webkit-scrollbar-track {
-    background: #a99066;
-    box-shadow: inset 1px 0 #755b38;
+    background: #4a3f30;
+    box-shadow: inset 1px 0 #2a2219;
   }
   .action-tray::-webkit-scrollbar-thumb {
-    background: #584027;
-    border: 2px solid #a99066;
+    background: #6b5a42;
+    border: 1px solid #2a2219;
     box-shadow:
-      inset 1px 1px #ad8b56,
-      inset -1px -1px #3d2c1b;
+      inset 1px 1px #8f7b5a,
+      inset -1px -1px #4a3d2c;
   }
 }
 @media (max-width: 700px) {

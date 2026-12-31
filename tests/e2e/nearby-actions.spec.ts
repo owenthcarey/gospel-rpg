@@ -547,6 +547,19 @@ test('what is within reach is the same dark stone as the action beside it', asyn
   );
   expect(await readableContrast(page, choice)).toBeGreaterThanOrEqual(4.5);
   expect(await readableContrast(page, `${choice} small`)).toBeGreaterThanOrEqual(4.5);
+  // So is the bar it scrolls on in a middling window, with a finger or a mouse.
+  await page.setViewportSize({ width: 820, height: 600 });
+  await expect
+    .poll(() =>
+      page
+        .locator('#action-tray')
+        .evaluate((list) =>
+          ['track', 'thumb'].map(
+            (part) => getComputedStyle(list, `::-webkit-scrollbar-${part}`).backgroundColor,
+          ),
+        ),
+    )
+    .toEqual(['rgb(74, 63, 48)', 'rgb(107, 90, 66)']);
   const still = (await page.locator(choice).first().boundingBox())!;
   await page.mouse.move(still.x + still.width / 2, still.y + still.height / 2);
   await page.mouse.down();
