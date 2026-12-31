@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## At rest in the boat · 2026-12-30
+
+**Before:** When the traveler’s boat stopped, the oars and arms were at rest one frame after mid-stroke: a quarter second into a stroke the blade jumped 36 centimeters. At rest the traveler did not move at all, though everyone ashore breathes and looks about.
+
+**After:** The stroke is brought to rest by the shorter way, within .6 seconds, and the resting traveler breathes and looks about. A window opening, or reduced motion, still shows the rest at once.
+
+**Seen:** The figures above, measured on the game’s own models.
+
+**Test:** tests/unit/rowing-restart.test.ts, where no blade may move more than six centimeters in a frame as the boat stops. Two of its tests fail on the old code. The wake’s contract is unchanged.
+
 ## Oars pulled by the hands that hold them · 2026-12-30
 
 **Before:** Simon, John and the rowers of the other small boats held the left oar in the right hand and the right in the left, the looms crossed through their laps. In Luke 5 the oars also swung on a clock of their own, one round to more than two of the arms’. In every boat, the traveler’s included, the blade slid down one slope through the water and back up it, dragging forward.

@@ -112,16 +112,47 @@ it('restarts actual rower and oars from the visible Row0 pose instead of hidden 
   expect(local(fresh.parent)).toEqual(fresh.navigation);
 });
 
-it('keeps Row0 on a zero-elapsed resume and repeated real rest calls', () => {
+it('keeps Row0 on a zero-elapsed resume, and only breathes through repeated real rest calls', () => {
   const actual = studio();
   actual.boat.pose(true, 0.37, false);
   actual.boat.pose(false, 0, false);
   const stopped = actual.pose();
+  const head = () => actual.actor.model.socket('head').rotationQuaternion!.asArray();
+  const held = head();
   actual.boat.pose(false, 0.4, false);
-  expect(actual.pose()).toEqual(stopped);
+  expect(actual.pose().frame).toBe(stopped.frame);
+  expect(actual.pose().hull).toEqual(stopped.hull);
+  expect(head()).not.toEqual(held);
   actual.boat.pose(true, 0, false);
   expect(actual.pose()).toEqual(stopped);
   expect(local(actual.parent)).toEqual(actual.navigation);
+});
+
+it('brings the oars to rest over the rest of the stroke, the shorter way, without a leap', () => {
+  const f = studio(),
+    handle = () =>
+      f.parent
+        .getChildTransformNodes(true)
+        .filter((node) => node.name.startsWith('traveler-oar-'))
+        .map((oar) => {
+          const world = oar.computeWorldMatrix(true);
+          return Vector3.TransformCoordinates(new Vector3(0, 0, 1.6), world);
+        });
+  for (const rowed of [0.25, 0.5, 0.75, 1.1]) {
+    f.boat.pose(false, 0, false);
+    f.boat.pose(true, rowed, false);
+    let last = handle(),
+      frames = 0;
+    do {
+      expect(f.boat.pose(false, 1 / 60, false)).toBe(false);
+      const now = handle();
+      // Rowing at its full pace the blade goes some four centimeters in a frame.
+      for (const [i, at] of now.entries())
+        expect(Vector3.Distance(at, last[i]!), `after ${rowed} s`).toBeLessThan(0.06);
+      last = now;
+      expect(++frames).toBeLessThan(37);
+    } while (f.actor.playback.frame > 0);
+  }
 });
 
 it('gives the same fresh stroke after different prior normal rowing histories', () => {
@@ -404,7 +435,7 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
         f.render();
         if (distance(before, f.world.getPosition()) === 0) break;
       }
-      return Array.from({ length: 3 }, () => {
+      return Array.from({ length: 13 }, () => {
         f.render();
         return f.snapshot();
       });
@@ -433,12 +464,13 @@ it('keeps rest wake when admitted forward input reaches the real water boundary'
     expect(distance(start, f.world.getPosition())).toBeGreaterThan(1);
     const boundary = f.world.getPosition(),
       heading = f.parent.rotation.y;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 13; i++) {
       f.render();
       expect(f.world.keys.has('w')).toBe(true);
       expect(f.world.getPosition()).toEqual(boundary);
       expect(f.parent.rotation.y).toBe(heading);
-      expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
+      // Within half a stroke he has brought the oars to rest.
+      if (i === 12) expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
       expect(f.check(0.4)).toEqual(expected[i]);
     }
   } finally {
@@ -484,7 +516,8 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     expect(f.actor.playback.frame).toBeGreaterThan(0);
     expect(f.check(0.9)).toEqual(expected.moving);
     const at = f.world.getPosition(),
-      time = f.world.time;
+      time = f.world.time,
+      rowing = f.actor.playback.frame;
     f.send('w', 'keyup');
     f.render(0);
     expect(f.world.getPosition()).toEqual(at);
@@ -492,7 +525,7 @@ it('matches actual manual rowing and settles wake on release, stop and ordinary 
     expect(f.check(0.9)).toEqual(expected.zero);
     f.render();
     expect(f.world.getPosition()).toEqual(at);
-    expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
+    expect(f.actor.playback.frame).toBeLessThan(rowing);
     expect(f.check(0.4)).toEqual(expected.rest);
     f.send('w');
     f.render();
@@ -571,8 +604,10 @@ it('uses actual route steps through final arrival and retains the last decision 
     expect(f.world.time).toBe(time);
     f.render();
     expect(f.world.getPosition()).toEqual(target);
-    expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
     expect(f.check(0.4)).toEqual(expected.rest);
+    for (let i = 0; i < 12; i++) f.render();
+    expect(f.world.getPosition()).toEqual(target);
+    expect(f.actor.playback).toEqual({ clip: 'Row', frame: 0, action: '' });
   } finally {
     f.dispose();
   }

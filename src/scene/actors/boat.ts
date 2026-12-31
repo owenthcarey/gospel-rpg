@@ -31,6 +31,9 @@ export function boatSupport(
 }
 /** Seconds in one stroke of the oars. */
 const STROKE = 1.2;
+/** The boat stopped, he brings the oars to rest by the shorter way, not from one frame to the next. */
+const finish = (part: number, dt: number) =>
+  part < STROKE / 2 ? Math.max(part - dt, 0) : part + dt < STROKE ? part + dt : 0;
 /** How many times the blades have been taken forward and set in the water, this long into a row. */
 const catches = (rowed: number) => Math.floor(rowed / STROKE + 0.25);
 
@@ -42,6 +45,7 @@ export class TravelerBoat {
   private oars: TransformNode[] = [];
   private time = 0;
   private rowed = 0;
+  private rested = 0;
   constructor(
     library: AssetLibrary,
     parent: TransformNode,
@@ -67,19 +71,22 @@ export class TravelerBoat {
   pose(moving: boolean, dt: number, still: boolean): boolean {
     // A displayed rest pose is Row0. Start its next stroke from that same
     // authored pose, rather than returning to a hidden mid-stroke accumulator.
-    if (!moving || still) this.time = 0;
-    else this.time += dt;
-    const phase = still || !moving ? 0 : (this.time % STROKE) / STROKE;
+    if (still || (!moving && !dt)) this.time = 0;
+    else this.time = moving ? this.time + dt : finish(this.time % STROKE, dt);
+    const phase = (this.time % STROKE) / STROKE;
     // With motion held still the oars rest, but the boat goes on and is heard to be rowed.
     const before = this.rowed;
-    this.rowed = !moving ? 0 : still ? before + dt : this.time;
+    this.rowed = still && moving ? before + dt : this.time;
     this.actor.root.position.set(0, TravelerBoat.BASE + ON_THWART, -0.45);
     this.actor.root.rotation.set(0, 0, 0);
     this.actor.sampleAt('Row', phase);
+    // At his ease with the oars in his hands, he breathes and looks about him.
+    this.rested = moving || still || this.time ? 0 : this.rested + dt;
+    if (this.rested) this.actor.breathe(this.rested);
     const parent = this.model.root.parent as TransformNode;
     this.oars.forEach((oar, i) => {
       pullOar(oar, this.actor, parent, i ? 1 : -1, phase, { faces: -1, goes: 1 });
     });
-    return catches(this.rowed) > catches(before);
+    return moving && catches(this.rowed) > catches(before);
   }
 }
