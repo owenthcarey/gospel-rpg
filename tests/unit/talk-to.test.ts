@@ -136,6 +136,19 @@ describe('Talk-to with an unnamed neighbor', () => {
     expect(new Set([bench, table]).size).toBe(2);
   });
 
+  it('never sends the traveler to the bakehouse from inside it', () => {
+    const { world, log, walk } = traveler({ x: 0, z: 0 });
+    (world as unknown as { state: { region: string } }).state.region = 'bakehouse';
+    const them = neighbor('life-table-neighbor-0', { x: 3, z: 0 });
+    for (let i = 0; i < 9; i++) {
+      expect(world.talkTo(them)).toBe(true);
+      walk();
+    }
+    const said = log.filter((line) => line.startsWith('notice '));
+    expect(said).toHaveLength(9);
+    for (const line of said) expect(line).not.toMatch(/at the bakehouse|goats/);
+  });
+
   it('gives no words to the crowd of a Gospel account, a named person or an animal', () => {
     const { world, log, walk, reply } = traveler({ x: 0, z: 0 });
     for (const mesh of [

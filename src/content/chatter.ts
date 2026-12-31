@@ -84,9 +84,21 @@ export const BYSTANDER_GREETINGS = {
     'Peace to you. Is the road dry ahead?',
     'Good walking weather, this.',
     'I am resting my feet a while.',
-    'Far to go yet, and glad of the shade.',
+    'Far to go yet, and glad of the company.',
   ],
 } as const;
+/** What would be odd to hear in a place: goats indoors, or a road at the end of a crossing. */
+const OUT_OF_PLACE: Partial<Record<GameState['region'], readonly string[]>> = {
+  bakehouse: ['There is fresh bread at the bakehouse.', 'Mind the goats. They eat anything.'],
+  'gathering-house': ['Mind the goats. They eat anything.'],
+  'sheltered-cove': ['Peace to you. Is the road dry ahead?'],
+};
+/** The common greetings that suit where they are said. */
+export const commonGreetings = (
+  who: keyof typeof BYSTANDER_GREETINGS,
+  region: GameState['region'],
+): readonly string[] =>
+  BYSTANDER_GREETINGS[who].filter((line) => !OUT_OF_PLACE[region]?.includes(line));
 /**
  * What some of them say of the place or the work they are at, the first time each is greeted:
  * the bench the traveler mended, the water they cleared, the shade they arranged. After that,

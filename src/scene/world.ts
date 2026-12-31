@@ -169,7 +169,7 @@ import { FishingSpot } from './environment/fishing-spot';
 import { WildlifeActivity } from './actors/wildlife';
 import { CREATURE_TOUCH, standingJars, waters } from '../content/wildlife';
 import { stackCalls } from '../game/wildlife';
-import { BYSTANDER_GREETINGS, greets, ownGreeting } from '../content/chatter';
+import { commonGreetings, greets, ownGreeting } from '../content/chatter';
 import {
   TRAVELER_EXAMINE,
   isTravelerPlacement,
@@ -1521,7 +1521,7 @@ export class World {
     this.everyday?.attend(placement, GREETING.lasts / 1000);
     this.connection?.attend(placement, this.position, GREETING.lasts / 1000);
     const wayfarer = isTravelerPlacement(placement);
-    const lines = BYSTANDER_GREETINGS[wayfarer ? 'traveler' : 'villager'];
+    const lines = commonGreetings(wayfarer ? 'traveler' : 'villager', this.state.region);
     // Their own word first, once; then the common greetings, taken in turn among them all.
     const own = placement && !this.greeted.has(placement) ? ownGreeting(placement) : undefined;
     if (placement) this.greeted.add(placement);

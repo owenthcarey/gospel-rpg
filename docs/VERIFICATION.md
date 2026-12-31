@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Greetings that suit the place · 2026-12-31
+
+**Before:** Neighbors with no name share a few common greetings, said in turn wherever they are. So someone at the bakehouse table could tell the traveler “There is fresh bread at the bakehouse”, or warn of goats indoors; and a wayfarer by the fire at the cove, which is reached by water and lies in evening light, asked whether the road was dry and was “glad of the shade”. The travelers at Leah’s open patch, which has none, were glad of it too.
+
+**After:** Each greeting is left out where it would be wrong, and the last wayfarer is glad of the company.
+
+**Seen:** Not looked at in the drawn game: only which of the lines are said has changed.
+
+**Test:** `chatter.test.ts` reads the greetings of each place, and `talk-to.test.ts` greets someone in the bakehouse nine times over. The second fails on the old code.
+
 ## The README names what is on the screen · 2026-12-31
 
 **Before:** The README and the playtest guide sent the reader to “The road into Capernaum”, “Board for the lake”, “The familiar landing” and “Finish with summary”. None of these is written anywhere in the game any longer.

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ChatterSchedule } from '../../src/ui/chatter';
-import { BYSTANDER_GREETINGS, CHATTER, chatterLines, ownGreeting } from '../../src/content/chatter';
+import {
+  BYSTANDER_GREETINGS,
+  CHATTER,
+  chatterLines,
+  commonGreetings,
+  ownGreeting,
+} from '../../src/content/chatter';
 import { tamarRecollection } from '../../src/content/road/journal';
 import { joelRecollection } from '../../src/content/lake/journal';
 import { district } from '../helpers/campaign';
@@ -177,4 +183,19 @@ it('gives each neighbor remarks of their own, not a near copy of another’s', (
 it('gives the travelers at Leah’s resting place nothing to say of shade, whichever patch was chosen', () => {
   for (const n of [0, 1, 2])
     expect(ownGreeting('galilee-resting-traveler-' + n)).not.toMatch(/shade/i);
+});
+
+it('gives nobody a common greeting that is wrong where they stand', () => {
+  // A neighbor in the bakehouse sent the traveler to the bakehouse for bread, and warned of goats.
+  const inside = commonGreetings('villager', 'bakehouse').join(' ');
+  expect(inside).not.toMatch(/at the bakehouse|goats/);
+  expect(commonGreetings('villager', 'gathering-house').join(' ')).not.toMatch(/goats/);
+  // The cove is reached by water, and its company sits by a fire toward evening.
+  expect(commonGreetings('traveler', 'sheltered-cove').join(' ')).not.toMatch(/road|shade/);
+  // Leah's open patch has a breeze and no shade.
+  expect(commonGreetings('traveler', 'roadside-farm').join(' ')).not.toMatch(/shade/);
+  // There is always something left to say, and nothing is lost out of doors.
+  expect(commonGreetings('villager', 'capernaum-lanes')).toEqual(BYSTANDER_GREETINGS.villager);
+  expect(commonGreetings('villager', 'bakehouse').length).toBeGreaterThan(2);
+  expect(commonGreetings('traveler', 'sheltered-cove').length).toBeGreaterThan(2);
 });
