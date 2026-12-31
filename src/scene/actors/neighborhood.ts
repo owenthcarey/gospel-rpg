@@ -3,10 +3,14 @@ import { WALK_ROUTES } from '../../content/campaign/places';
 import { SHELF_BOARDS, TABLE_TOP } from '../../content/surfaces';
 import { distance, findPath, type WalkGrid } from '../../game/pathfinding';
 import { stepPath } from '../../game/navigation';
+import { thereAndBack } from '../../game/rounds';
 import type { ActorClip } from '../../content/assets';
 import type { AssetLibrary, Model } from '../assets';
 import { Actor } from './actor';
 import type { ActorGround } from './locomotion-clearance';
+
+/** The share of a street neighbor's round spent walking down the lane and back. */
+const ERRAND = 0.6;
 
 /** Narrative progress stays in the reducer; this class owns only visible movement. */
 export class NeighborhoodActivity {
@@ -182,13 +186,15 @@ export class NeighborhoodActivity {
       }
       const before = { x: c.actor.root.position.x, z: c.actor.root.position.z };
       const phase = ((this.time - c.waited) % c.period) / c.period;
-      const moving = !this.still && phase < 0.5;
-      if (moving) {
-        const t = phase < 0.25 ? phase * 4 : 2 - phase * 4;
-        c.actor.root.position.z = c.a.z + (c.b.z - c.a.z) * t;
-        // Turn around at each end of the walk rather than flipping in place.
-        const toward = phase < 0.25 ? c.b : c.a;
-        c.actor.steer({ x: c.actor.root.position.x, z: toward.z }, this.still ? 10 : dt, 7);
+      const errand = !this.still && phase < ERRAND ? thereAndBack(phase / ERRAND) : undefined;
+      const moving = Boolean(errand?.walking);
+      if (errand) {
+        const { x, z } = c.actor.root.position;
+        // Standing at the end he goes from, he looks past the one he goes to.
+        const way = { x, z: z + Math.sign(c.b.z - c.a.z) * (errand.homeward ? -9 : 9) };
+        c.actor.root.position.z = c.a.z + (c.b.z - c.a.z) * errand.far;
+        if (moving) c.actor.steer(way, dt, 7);
+        else c.actor.turnTo(way, dt, 7);
       }
       c.actor.setStrideSpeed(dt > 0 ? distance(before, c.actor.root.position) / dt : 0);
       c.actor.sample(moving ? 'Walk' : 'Idle', dt, this.still);

@@ -748,19 +748,18 @@ export class Actor {
   private stepRound(name: ActorClip, dt: number, still: boolean): void {
     const by = this.cameRound;
     this.cameRound = 0;
-    const stands =
-      !still && dt > 0 && !SEATED.has(name) && (!ON_FOOT.has(name) || !this.strideRate);
-    const lively = stands ? Math.min(by / dt / STEPS.full, 1) : 0;
-    const most = dt / STEPS.settles;
-    this.stepping = stands
-      ? this.stepping + Math.max(-most, Math.min(most, lively - this.stepping))
-      : 0;
+    const stands = !SEATED.has(name) && (!ON_FOOT.has(name) || !this.strideRate);
+    if (still || !stands) this.stepping = 0;
+    else if (dt > 0) {
+      const lively = Math.min(by / dt / STEPS.full, 1),
+        most = dt / STEPS.settles;
+      this.stepping += Math.max(-most, Math.min(most, lively - this.stepping));
+      this.steps += by / STEPS.each;
+    }
     if (this.stepping < 0.001) {
-      this.stepping = 0;
-      this.steps = 0;
+      this.stepping = this.steps = 0;
       return;
     }
-    this.steps += by / STEPS.each;
     const lift = Math.sin(this.steps * Math.PI) * this.stepping;
     const side = lift > 0 ? 'left' : 'right';
     this.joint(`thigh_${side}`)?.rotate(

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## There and back on foot · 2026-12-31
+
+**Before:** The street neighbors in the lanes, and the water tender on his way from the well, set off and stopped at full pace, and at the far end turned back in a single frame: the way they went flipped at once while the body took a third of a second to follow, so each slid home backwards first.
+
+**After:** Each turns to the way he will go, strolls off, eases to a stop at the far end, turns about on his feet, and comes home. A neighbor’s walk takes three fifths of his round rather than half, so nobody hurries.
+
+**Seen:** Followed over 25 seconds at 60 frames a second: no change of pace over a tenth of a meter a second between frames, where it was 0.67 at every start, and nobody moving against the way he faces.
+
+**Test:** tests/unit/activity-motion.test.ts; it fails on the old code. The times at which its other tests look in on these walks moved with them.
+
 ## People who turn round · 2026-12-30
 
 **Before:** A neighbor who noticed the traveler behind him went off at more than 800 degrees a second in his first frame, both feet turning under him like a figure on a stand. So did whoever was spoken to, and again as he turned back to what he was doing. So did the four in “Into the deep” as they stood up to step ashore.

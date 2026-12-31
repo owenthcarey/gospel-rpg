@@ -1,5 +1,6 @@
 import type { GameState, Point } from '../types';
 import type { ActorClip } from '../../content/assets';
+import { thereAndBack } from '../rounds';
 export interface VillageStation {
   id: string;
   region: string;
@@ -90,13 +91,12 @@ export function stationPose(
   const phase = (time % station.period) / station.period;
   if (!still && station.route && phase > 0.55) {
     const a = station.route[0]!,
-      b = station.route[1]!,
-      t = (phase - 0.55) / 0.45;
-    const progress = t < 0.5 ? t * 2 : 2 - t * 2;
+      b = station.route[1]!;
+    const { far, homeward, walking } = thereAndBack((phase - 0.55) / 0.45);
     return {
-      position: { x: a.x + (b.x - a.x) * progress, z: a.z + (b.z - a.z) * progress },
-      facing: t < 0.5 ? b : a,
-      clip: 'Walk',
+      position: { x: a.x + (b.x - a.x) * far, z: a.z + (b.z - a.z) * far },
+      facing: homeward ? a : b,
+      clip: walking ? 'Walk' : 'Idle',
     };
   }
   return {

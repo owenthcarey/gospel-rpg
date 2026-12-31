@@ -133,7 +133,8 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   );
   neighborhood.update(state);
   const crowd = neighborhood as unknown as { crowd: { actor: Actor }[] };
-  neighborhood.tick(0.1, state.position);
+  // Turned about and set off, all three are out on their walks.
+  neighborhood.tick(2.2, state.position);
   const before = crowd.crowd.map(({ actor }) => ({
     frame: actor.playback.frame,
     position: actor.root.position.clone(),
@@ -148,7 +149,7 @@ it('keeps lane neighbors and the water tender strides at their actual unhurried 
   const everyday = new EverydayActivity(library, new Map(), state);
   const stations = everyday as unknown as { stations: { actor: Actor }[] };
   const tender = stations.stations[0]!.actor;
-  everyday.tick(9.6, state.position);
+  everyday.tick(11.5, state.position);
   expect(tender.playback.clip).toBe('Walk');
   const start = { frame: tender.playback.frame, position: tender.root.position.clone() };
   everyday.tick(0.1, state.position);
@@ -194,7 +195,7 @@ it('has a greeted worker stop, turn to the traveler and go on from the same step
   };
   const tender = stations.find((s) => s.definition.id === 'water-tender')!.actor;
   // Out on the walk between the water point and the lane.
-  everyday.tick(10.4, state.position);
+  everyday.tick(11.5, state.position);
   expect(tender.playback.clip).toBe('Walk');
   // The scene works out where everyone stands once a frame; no frame is drawn here.
   tender.root.computeWorldMatrix(true);
@@ -220,8 +221,8 @@ it('has a greeted worker stop, turn to the traveler and go on from the same step
 });
 
 it.each([
-  ['outbound', 20, 1],
-  ['return', 80, -1],
+  ['outbound', 40, 1],
+  ['return', 93, -1],
 ] as const)('resumes the %s lane patrol from its reduced-motion hold', (_leg, steps, direction) => {
   const frames = walkFrames(),
     state = newGame(),
@@ -365,6 +366,64 @@ it('preserves companion travel with reduced motion while holding a stable animat
   expect(neri.playback.frame).toBe(neriStart.frame);
 });
 
+/**
+ * At the far end of a walk the way they went flipped in a single frame, and the body took a third
+ * of a second to come round: each slid home backwards first, and set off and stopped at full pace.
+ */
+it('has a lane neighbor and the water tender stop to turn about, and never slide backwards', () => {
+  const state = newGame();
+  state.region = 'capernaum-lanes';
+  const neighborhood = new NeighborhoodActivity(
+    library,
+    new Map(),
+    () => new WalkGrid(),
+    () => {},
+    state.region,
+  );
+  neighborhood.update(state);
+  neighborhood.settings(DEFAULT_SETTINGS);
+  const everyday = new EverydayActivity(library, new Map(), state);
+  const { stations } = everyday as unknown as {
+    stations: { actor: Actor; definition: { id: string } }[];
+  };
+  const { crowd } = neighborhood as unknown as { crowd: { actor: Actor }[] };
+  const walkers = [
+    ...crowd.map(({ actor }) => actor),
+    stations.find((s) => s.definition.id === 'water-tender')!.actor,
+  ];
+  const dt = 1 / 60,
+    away = { x: 60, z: 60 };
+  const places = () => walkers.map(({ root }) => root.position.clone());
+  let last = places(),
+    speeds = walkers.map(() => 0);
+  const most = walkers.map(() => 0);
+  for (let i = 0; i < 25 * 60; i++) {
+    scene.incrementRenderId();
+    neighborhood.tick(dt, away);
+    everyday.tick(dt, away);
+    const now = places();
+    const next = now.map((p, k) => (p.z - last[k]!.z) / dt);
+    for (const [k, speed] of next.entries()) {
+      const at = `${walkers[k]!.root.name} at ${(i * dt).toFixed(2)} s`;
+      expect(Math.abs(speed - speeds[k]!), at).toBeLessThan(0.1);
+      // He faces -z at no turn at all.
+      if (Math.abs(speed) > 0.15)
+        expect(-Math.cos(walkers[k]!.root.rotation.y) * Math.sign(speed), at).toBeGreaterThan(0.6);
+      most[k] = Math.max(most[k]!, Math.abs(speed));
+    }
+    last = now;
+    speeds = next;
+  }
+  // All of them did walk, at no more than a stroll.
+  for (const speed of most) {
+    expect(speed).toBeGreaterThan(0.5);
+    expect(speed).toBeLessThan(1.35);
+  }
+  crowd.forEach(({ actor }) => actor.dispose());
+  neighborhood.dispose();
+  everyday.dispose();
+});
+
 it('stops a greeted lane neighbor in their walk to face the traveler, then lets them walk on', () => {
   const state = newGame();
   state.region = 'capernaum-lanes';
@@ -381,9 +440,9 @@ it('stops a greeted lane neighbor in their walk to face the traveler, then lets 
     neighborhood.settings(DEFAULT_SETTINGS);
     const [first, second] = crowd.map(({ actor }) => actor);
     const dt = 0.05;
-    // A second into the outbound leg, both are walking north.
+    // Two seconds into the round, both are walking north.
     const traveler = { x: first!.root.position.x + 1.4, z: first!.root.position.z };
-    for (let i = 0; i < 20; i++) neighborhood.tick(dt, traveler);
+    for (let i = 0; i < 40; i++) neighborhood.tick(dt, traveler);
     expect(first!.playback.clip).toBe('Walk');
     const stopped = first!.root.position.clone();
     const walkingHeading = first!.root.rotation.y;
