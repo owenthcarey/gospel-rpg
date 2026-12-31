@@ -120,7 +120,11 @@ describe('Words that keep up with the work', () => {
     expect(role(begun, 'mooring')).toBe('Make the path clear');
     expect(role(begun, 'gathering')).toBe('Make room for a neighbor');
     expect(role(episodeAction(begun, 'secure-mooring'), 'mooring')).toContain('Coiled');
-    expect(role(episodeAction(begun, 'join-gathering'), 'gathering')).toContain('Room made');
+    const joined = episodeAction(begun, 'join-gathering');
+    expect(role(joined, 'gathering')).toContain('Room made');
+    // Nor does the button beside it offer to join what has been joined.
+    const verb = (s: GameState) => activeInteractables(s).find((p) => p.id === 'gathering')?.verb;
+    expect([verb(begun), verb(joined)]).toEqual(['Join', 'Look-at']);
   });
   it('the gathering house keeps a place in the account, and asks once it has answers', () => {
     const says = (s: GameState) => neighborhoodText('house-viewpoint', s);

@@ -294,7 +294,7 @@ export function activeInteractables(state: GameState): Interactable[] {
         if (p.id === 'mooring' && state.episode.preparations.includes('mooring'))
           return { ...p, role: 'Coiled beside its post · The path is clear' };
         if (p.id === 'gathering' && state.episode.preparations.includes('gathering'))
-          return { ...p, role: 'Room made · A place to listen' };
+          return { ...p, verb: 'Look-at', role: 'Room made · A place to listen' };
         return p;
       }),
   ];

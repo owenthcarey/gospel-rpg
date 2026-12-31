@@ -412,11 +412,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 ## Places that say what has been seen there · 2026-12-31
 
-**Before:** On the map and at a look, each of the four viewpoints still offered its account to be witnessed after it had been, until the whole chapter was closed. The mooring rope asked for the path to be cleared once it lay coiled, and the gathering for room that had been made.
+**Before:** On the map and at a look, each of the four viewpoints still offered its account to be witnessed after it had been, until the whole chapter was closed. The mooring rope asked for the path to be cleared once it lay coiled, and the gathering for room that had been made; the button beside it offered to join what had been joined.
 
-**After:** A viewpoint is a place to remember from as soon as its account has been witnessed. The rope and the gathering say that they have been seen to.
+**After:** A viewpoint is a place to remember from as soon as its account has been witnessed. The rope and the gathering say that they have been seen to, and the gathering is then looked at.
 
-**Seen:** The names and descriptions of every place in ten regions were printed at twelve points of the journey and read through. They were not looked at in the drawn game.
+**Seen:** The names and descriptions of every place in ten regions were printed at twelve points of the journey and read through. The map’s lists on the shore and at the cove were opened in the drawn game at 1280×800 and 390×844; the button was not, after its change.
 
 **Test:** tests/unit/words-keep-up.test.ts, two cases, both failing on the old words.
 
