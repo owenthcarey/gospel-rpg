@@ -561,7 +561,8 @@ describe('A company in an account', () => {
     frames(lake, 3_000);
     state = transition(state, { type: 'advance-scene', checkpoint: 'calling' });
     lake.update(state);
-    frames(lake, 1_700);
+    // On open water, with neither oar swinging aft to clear the other boat.
+    frames(lake, 3_600);
     pulls(lake, people(lake).get('simon')!, 'lake-boat-0', (side) => `boat-0-oar-${side}`, 1);
     lake.dispose();
     const storm = await open(StormRegion, stormStart());

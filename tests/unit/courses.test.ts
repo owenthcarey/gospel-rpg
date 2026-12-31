@@ -113,12 +113,16 @@ describe('The two boats on the lake keep clear of each other', () => {
           const need = (k: number) =>
             oarTrail(berth(way, boat, k), berth(way, boat ? 0 : 1, k), side);
           const swings = oarSwings(way, boat, side, seconds, need(0));
-          let last = swingAt(swings, 0);
+          let last = swingAt(swings, 0),
+            pace = 0;
           expect(last).toBeCloseTo(need(0), 6);
           for (let t = 1 / 60; t <= seconds; t += 1 / 60) {
             const now = swingAt(swings, t / seconds),
               when = `${a} to ${b}, ${boat} ${side} at ${t.toFixed(2)}s`;
             expect(Math.abs(now - last), when).toBeLessThan(0.03);
+            // Gathering way and losing it, not at its fastest from one frame to the next.
+            expect(Math.abs(now - last - pace), when).toBeLessThan(0.008);
+            pace = now - last;
             // Clear of the other hull, but for one it lay beside as they set out.
             if (t > 0.9) expect(now, when).toBeGreaterThan(need(t / seconds) - 0.06);
             last = now;

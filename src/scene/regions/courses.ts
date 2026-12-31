@@ -212,6 +212,8 @@ export function oarTrail(own: Berth, other: Berth, side: number): number {
 /** How fast an oar swings aft or out again, in radians a second, and how finely a voyage is read. */
 const SWEEP = 1.7;
 const READINGS = 240;
+/** Seconds in which it comes to that, rather than swinging at its fastest from the first instant. */
+const GATHERS = 0.5;
 /**
  * How far one boat's oar trails at each point of a voyage: begun early enough, and no faster than
  * a rower draws it in, to be clear of the other hull whenever the two come close. It starts from
@@ -224,13 +226,26 @@ export function oarSwings(
   seconds: number,
   from: number,
 ): readonly number[] {
-  const step = (SWEEP * seconds) / READINGS;
-  const swing = Array.from({ length: READINGS + 1 }, (_, k) =>
+  const step = (SWEEP * seconds) / READINGS,
+    half = Math.min(Math.ceil(((GATHERS / 2) * READINGS) / Math.max(seconds, 0.01)), READINGS / 4);
+  const near = <T>(all: readonly T[], k: number, by: number) => all.slice(k - by, k + by + 1);
+  const needs = Array.from({ length: READINGS + 1 }, (_, k) =>
     oarTrail(berth(way, boat, k / READINGS), berth(way, boat ? 0 : 1, k / READINGS), side),
   );
+  // Clear a little before it must be and a little after, there is time to swing it gently.
+  const swing = needs.map((_, k) => Math.max(...needs.slice(Math.max(k - half, 0), k + half + 1)));
   for (let k = READINGS - 1; k >= 0; k--) swing[k] = Math.max(swing[k]!, swing[k + 1]! - step);
   for (let k = 1; k <= READINGS; k++) swing[k] = Math.max(swing[k]!, swing[k - 1]! - step);
-  return swing.map((angle, k) => Math.min(Math.max(angle, from - step * k), from + step * k));
+  const held = swing.map((angle, k) => {
+    const most = step * Math.max(k - half, 0);
+    return Math.min(Math.max(angle, from - most), from + most);
+  });
+  // Still swinging out as they arrive, it stays where it has come to: trailing more than it must.
+  held.fill(held[READINGS - half]!, READINGS - half);
+  return held.map((_, k) => {
+    const about = near(held, k, Math.min(half, k, READINGS - k));
+    return about.reduce((sum, angle) => sum + angle, 0) / about.length;
+  });
 }
 /** The swing at a share of the way, between the two readings it falls among. */
 export function swingAt(swings: readonly number[], share: number): number {
