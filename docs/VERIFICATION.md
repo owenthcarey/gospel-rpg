@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## “Open story” opens on the story · 2026-12-31
+
+**Before:** “Open story” went to the top of the journal’s Stories page, and the story lay below the page’s tabs and filters. On a phone held sideways those filled the window, and nothing of the story was in view; at 360×640 its name was, and not one of its steps.
+
+**After:** Where the tabs and filters take half the page and the story does not fit in the rest, the page opens at the story’s head, with the tabs a short way above. On a larger window nothing moves.
+
+**Seen:** In Chromium with “Through the roof”: from its head at 844×390, 667×375, 390×844, 360×640 and 1280×640; below the filters, as before, at 1440×900 and 768×1024.
+
+**Test:** `journal-refresh.spec.ts`, “a story opened by name is in view, with the filters above it where there is room”; it fails on the old code.
+
 ## A large talk has room on phones and tablets · 2026-12-31
 
 **Before:** With Reading size at Large, a talk’s window grew on a desktop alone. On a phone 390×844, 353px of the screen stood open above Simon’s words and two of his three answers were out of sight; on a tablet 1024×768 the last was cut.

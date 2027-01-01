@@ -25,6 +25,16 @@ async function focusedReplacementFilter(page: Page) {
   });
 }
 
+/** Where the open story begins below the top of the journal's page, and how tall that page is. */
+const storyHead = (page: Page) =>
+  page.locator('.panel-body').evaluate((body) => ({
+    head:
+      body.querySelector('.story-status-tabs')!.nextElementSibling!.getBoundingClientRect().top -
+      body.getBoundingClientRect().top,
+    room: body.clientHeight,
+    scrolled: body.scrollTop > 0,
+  }));
+
 /** Hold one native save completion while the existing Journal remains available to the reader. */
 async function heldSave(page: Page) {
   return page.evaluateHandle(() => {
@@ -89,10 +99,38 @@ test('keyboard story tracking retains its selected row while opening a story sta
   await settled(page);
   await expect(page.locator('[data-journal-filter]')).toHaveValue('neighbors');
   await expect(page.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused();
-  expect(await page.locator('.panel-body').evaluate((body) => body.scrollTop)).toBe(0);
+  // The story is read from its head, in the upper half of the page.
+  const { head, room } = await storyHead(page);
+  expect(head).toBeGreaterThanOrEqual(0);
+  expect(head).toBeLessThanOrEqual(room / 2);
   const saved = await exported(page);
   expect({ ...saved, tracking: journey.tracking, playTime: journey.playTime }).toEqual(journey);
   expect(saved.tracking).toBe('neighbors');
+});
+
+// The page's tabs and filters filled a phone held sideways, and the story asked for lay unseen.
+test('a story opened by name is in view, with the filters above it where there is room', async ({
+  page,
+  isMobile,
+}) => {
+  await storyRegister(page, isMobile);
+  const open = page.locator('.story-register [data-action="open-story"][data-value="neighbors"]');
+  const stories = page.locator('[data-action="journal-category"][data-value="stories"]');
+  for (const [width, height, scrolled] of [
+    [844, 390, true],
+    [390, 844, true],
+    [768, 1024, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.locator('[data-journal-filter]').selectOption('all');
+    await open.click();
+    await expect(page.locator('[data-journal-filter]')).toHaveValue('neighbors');
+    const place = await storyHead(page);
+    expect(place.head, `${width}×${height}`).toBeGreaterThanOrEqual(0);
+    expect(place.head, `${width}×${height}`).toBeLessThanOrEqual(place.room / 2);
+    expect(place.scrolled, `${width}×${height}`).toBe(scrolled);
+    await expect(stories).toHaveAttribute('aria-pressed', 'true');
+  }
 });
 
 test('native pointer story tracking keeps the scrolled row after leaving a preference control', async ({

@@ -3398,6 +3398,25 @@ export class Interface {
       });
     }
   }
+  /**
+   * A story opened by name is there to read. On a phone the page's tabs and filters filled the
+   * window, all of it held sideways, and the story lay out of sight below them: where they take
+   * half of it and the story does not fit in the rest, the page opens at the story's head.
+   */
+  showStory(): void {
+    if (this.panel !== 'journal') return;
+    const body = this.overlay.querySelector<HTMLElement>('.panel-body');
+    const head = body?.querySelector('.story-status-tabs')?.nextElementSibling;
+    const end = body?.querySelector('.recent-memories')?.previousElementSibling;
+    if (!body || !head || !end) return;
+    const { top } = body.getBoundingClientRect();
+    const above = head.getBoundingClientRect().top - top;
+    if (
+      above > body.clientHeight / 2 &&
+      end.getBoundingClientRect().bottom - top > body.clientHeight
+    )
+      body.scrollTop += Math.round(above) - 12;
+  }
   focusTrailHint(): void {
     if (this.panel !== 'journal' && this.panel !== 'context') return;
     const heading = this.overlay.querySelector<HTMLElement>('.road-hint h4');

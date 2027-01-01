@@ -838,6 +838,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
         menuRequest++;
         contextId = null;
         ui.journal(snapshot(), 'stories', value as (typeof STORY_TRACKS)[number], 'all');
+        ui.showStory();
       }
       break;
     case 'journal-status':
@@ -936,6 +937,7 @@ async function handleAction(name: string, value?: string, chosen?: Choice): Prom
       );
       if (name === 'lake-guide') ui.focusCrossing('review');
       if (name === 'road-guide') ui.focusTrail('review');
+      if (name === 'road-company') ui.showStory();
       break;
     case 'cancel-navigation':
       if (state.connection.replay) await apply(leavePresentationEvent(state));
