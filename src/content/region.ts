@@ -339,11 +339,13 @@ export const underHull = (hull: Placement, p: Point, margin = 0): boolean => {
 /**
  * How a hull lies: riding on the swell off the shore, or drawn up and settled in the sand with a
  * little heel. The model's flat floor is 0.1 m over its base, so one set on the ground hung in air.
+ * Its planks are 5 cm thick and the worn way that runs up to it lies 2.5 cm over the sand: heeled
+ * any further, either the sand lay inside along its low side or its high side stood clear.
  */
 export const hullRest = (p: Point, ground: number): { afloat: boolean; y: number; heel: number } =>
   p.x > shoreline(p.z)
     ? { afloat: true, y: hullRide(VILLAGE_WATER), heel: 0 }
-    : { afloat: false, y: ground - 0.16, heel: 0.07 };
+    : { afloat: false, y: ground - 0.102, heel: 0.035 };
 export const props: Placement[] = [
   { asset: 'market', x: -7, z: 2 },
   // Moored along the jetty's south side, bow to the open water, not across its planks.

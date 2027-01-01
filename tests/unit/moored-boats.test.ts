@@ -46,13 +46,18 @@ describe('Capernaum’s boats', () => {
     const ashore = hulls.filter((h) => !hullRest(h, 0).afloat);
     expect(ashore).toHaveLength(1);
     const { y, heel } = hullRest(ashore[0]!, 0);
-    // The hull's flat floor, edge to edge, once heeled: under the sand all the way, not deep in it.
-    const under = modelVertices('boat')
-      .filter((v) => v.y < floor + 0.01)
-      .map((v) => y + v.y * Math.cos(heel) + v.x * Math.sin(heel));
-    expect(under.length).toBeGreaterThan(4);
-    expect(Math.max(...under)).toBeLessThan(0);
-    expect(Math.min(...under)).toBeGreaterThan(-0.12);
+    expect(heel).toBeGreaterThan(0.02);
+    const lie = (v: { x: number; y: number }, lift = 0) =>
+      y + (v.y + lift) * Math.cos(heel) + v.x * Math.sin(heel);
+    const planks = modelVertices('boat').filter((v) => v.y < floor + 0.005);
+    expect(planks.length).toBeGreaterThan(4);
+    // The flat floor, edge to edge, once heeled: on the sand all along, no edge standing clear.
+    const under = planks.map((v) => lie(v));
+    expect(Math.min(...under)).toBeLessThan(-0.01);
+    expect(Math.max(...under)).toBeLessThan(0.02);
+    // The planks are 5 cm thick. No sand lies on them, nor the worn way that runs up to the bow:
+    // the low side of the floor was under both, and the boat looked to have none there.
+    expect(Math.min(...planks.map((v) => lie(v, 0.05)))).toBeGreaterThan(0.026);
   });
 
   it('ride in the water, dry inside, where they stood up to 25 cm over it', () => {

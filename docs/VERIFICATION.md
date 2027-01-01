@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The boat on the beach has its floor · 2027-01-01
+
+**Before:** The boat drawn up on Capernaum’s beach leaned 4° with its floor 5 cm thick and a metre across, so the low side of the floor lay under the sand: seen from above, the boat had sand for half its bottom, and the worn way ran in under the bow.
+
+**After:** It leans 2° and sits 6 cm higher, its floor whole and its hull still on the sand from end to end.
+
+**Seen:** The boat from four sides, close to, at the highest quality.
+
+**Test:** `moored-boats.test.ts` lays the model’s own planks in the sand: none of their upper face lies below the sand or the way, and no edge stands 2 cm clear.
+
 ## Every shore has its lapping edge, and reeds stand in the shallows · 2027-01-01
 
 **Before:** The landings’ water laps the sand along a pale line, but Capernaum’s own did not, nor the shore in Luke 5’s account: the shallows and foam were measured from the shore, and the bank goes under 0.8 m farther out, so the line lay hidden under the sand. The shore the boats leave in Mark 4’s account had no shallows at all: deep water met the beach. Along all three the reeds stood on dry sand.
