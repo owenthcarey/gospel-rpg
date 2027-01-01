@@ -512,10 +512,22 @@
   font-size: 12px;
 }
 :root[data-text-size='large'] .opportunity .story-actions .secondary-button,
+:root[data-text-size='large'] .replay-library li > .secondary-button,
+:root[data-text-size='large']
+  .conversation-context
+  :is(.work-target-list, .work-hints, .road-hint)
+  > .secondary-button,
 :root[data-text-size='large'] .story-register .story-actions .secondary-button,
 :root[data-text-size='large'] .dialogue-choices button,
 :root[data-text-size='large'] .conversation-overlay .dialogue-choices button {
   font-size: 18px;
+}
+/* A scene's number is as large as its name, with room for two figures and their stop. */
+:root[data-text-size='large'] .replay-library li::marker {
+  font-size: 18px;
+}
+:root[data-text-size='large'] .replay-library ol {
+  padding-left: 33px;
 }
 @media (max-width: 699px) {
   :root :is(.journal-categories, .story-status-tabs, .map-tabs) > .secondary-button {

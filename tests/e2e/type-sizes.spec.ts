@@ -1272,6 +1272,47 @@ test('the large reading size reaches a word about a thing, and its answer', asyn
   await expect.poll(() => sizes(page, words)).toEqual(['18px']);
 });
 
+/** Scenes to replay, and the places a talk lists, kept a button's 12px beside words of 18px. */
+test('the large reading size reaches the scenes and places there are to choose', async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'v10-way-home-complete');
+  await page.locator('.toolbar [data-action="settings"]').first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').first().click();
+  await page
+    .locator('.journey-tools')
+    .getByRole('button', { name: 'Replay Gospel scenes' })
+    .click();
+  const scenes = page.locator('.replay-library li > button');
+  await expect(scenes.first()).toBeVisible();
+  expect(await sizes(page, '.replay-library li > button')).toEqual(['18px']);
+  const numbers = await page
+    .locator('.replay-library li')
+    .evaluateAll((rows) => [
+      ...new Set(rows.map((row) => getComputedStyle(row, '::marker').fontSize)),
+    ]);
+  expect(numbers).toEqual(['18px']);
+  // A name that takes two lines stands in the middle of its button, as the short ones do.
+  expect(
+    await scenes.evaluateAll((rows) => [
+      ...new Set(rows.map((row) => getComputedStyle(row).textAlign)),
+    ]),
+  ).toEqual(['center']);
+  await open(page, 'v11-landing-observed');
+  await page
+    .locator('.world-label[data-value="eliab"]')
+    .first()
+    .evaluate((label) => (label as HTMLElement).click());
+  const places = '.conversation-context .work-target-list > button';
+  await expect(page.locator(places).first()).toBeAttached({ timeout: 40_000 });
+  expect(await sizes(page, places)).toEqual(['18px']);
+  expect(await sizes(page, '.conversation-context .work-hints > button')).toEqual(['18px']);
+});
+
 /** On a phone, what was told around a neighbor's words stayed at 12px beside a speech twice it. */
 test('what is told around a neighbor’s words grows with them', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 390, height: 844 });

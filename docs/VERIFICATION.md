@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large text reaches the scenes and places to choose · 2026-12-31
+
+**Before:** With Reading size at Large, the names in the Gospel scene library stayed at 12px beside headings of 18, and so did the places a neighbor’s talk lists and its “Show a more specific hint”. In a piece of work’s own window the same list was already 18px. On a phone a scene’s name on two lines was set left, with the others centered.
+
+**After:** All of them are 18px, the scene numbers too, and every scene’s name is centered.
+
+**Seen:** In Chromium with a mouse at 1366×768 and 1100×700 and by touch at 390×844 and 360×740, in the library, with Eliab and with Tamar.
+
+**Test:** `type-sizes.spec.ts`, the new test for the scenes and places there are to choose, which fails on the old styles.
+
 ## The route’s bar keeps to one line on a short screen · 2026-12-31
 
 **Before:** An earlier change on this branch evened the lines of the saved route’s bar with `text-wrap: balance`, which also undid the rule that keeps it to one line on a short screen. At 844×390 it grew from 68 to 83px, squeezed the list above it by four, and left “More below ↓” up with nothing below.

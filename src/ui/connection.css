@@ -150,7 +150,6 @@
 }
 .replay-library button {
   width: 100%;
-  text-align: left;
 }
 .journey-recap {
   color: var(--fg);
