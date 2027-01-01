@@ -340,6 +340,7 @@
 }
 .scene-continue {
   width: 100%;
+  text-align: left;
   min-height: 46px;
   justify-content: space-between;
   font-size: 18px;
@@ -546,6 +547,13 @@
   /* A short window beside another app keeps the lines a phone's leaf does. */
   .scene-controls {
     max-height: max(52dvh, min(405px, calc(100dvh - 150px)));
+  }
+}
+/* Upright and tall, a little over half the window shows most scenes whole: at half of it the
+   description's frame lost its foot, or a line, to the way on. */
+@media (min-width: 641px) and (max-width: 900px) and (min-height: 801px) and (orientation: portrait) {
+  .scene-controls {
+    max-height: 59dvh;
   }
 }
 @media (max-width: 640px) {

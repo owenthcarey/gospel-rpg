@@ -725,3 +725,79 @@ test('a scene in large text shows its description’s heading, or says that more
     await expect(more)[whole ? 'toBeHidden' : 'toBeVisible']();
   }
 });
+
+// In the narrowest panel beside a scene, an empty strip of the description's frame stood over
+// "More below", and the third of the quiet links fell under the first, the second at the far side.
+test('a narrow scene’s fold shows no empty frame, and its links stand in columns', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a desktop window');
+  await page.setViewportSize({ width: 920, height: 700 });
+  const save = await readFile('tests/fixtures/saves/v7-nain-checkpoint.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await expect(page.locator('#scene-controls .scene-more')).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const reading = document.querySelector<HTMLElement>('#scene-controls .scene-reading')!,
+          note = reading.querySelector('.scene-observation')!,
+          fold = reading.getBoundingClientRect().top + reading.clientTop + reading.clientHeight;
+        return Math.round(fold - note.getBoundingClientRect().top);
+      }),
+    )
+    .toBeLessThanOrEqual(0);
+  const lefts = await page
+    .locator('#scene-controls .scene-secondary button')
+    .evaluateAll((links) => links.map((link) => Math.round(link.getBoundingClientRect().left)));
+  expect(lefts).toHaveLength(3);
+  expect(lefts[2]).toBe(lefts[0]);
+  const box = (await page.locator('#scene-controls .scene-secondary').boundingBox())!;
+  expect(Math.abs(lefts[1]! - (box.x + box.width / 2))).toBeLessThan(12);
+});
+
+// At half of an upright window the description's frame lost its foot to the way on. Where the way
+// on took two lines, they were centred, and every other scene's begin at the left.
+test('an upright window shows a scene whole, and its way on begins at the left', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a desktop window or a tablet');
+  const replay = async (title: string) => {
+    await library(page);
+    await page
+      .locator('#overlay [data-action="replay-open"]')
+      .filter({ hasText: title })
+      .first()
+      .click();
+    await settled(page);
+  };
+  await page.setViewportSize({ width: 720, height: 900 });
+  await ready(page, completedJourney());
+  await dismiss(page);
+  await replay('When the Lord saw her');
+  for (const [width, height] of [
+    [720, 900],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#scene-controls .scene-reading')
+            .evaluate((reading) => reading.scrollHeight - reading.clientHeight),
+        { message: `${width}×${height}` },
+      )
+      .toBe(0);
+  }
+  await page.setViewportSize({ width: 960, height: 1000 });
+  await replay('He arose');
+  const starts = await page.locator('#scene-controls .scene-continue').evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    return [...range.getClientRects()].filter((line) => line.width > 20).map((line) => line.left);
+  });
+  expect(starts.length).toBeGreaterThan(1);
+  expect(Math.max(...starts) - Math.min(...starts)).toBeLessThan(2);
+});

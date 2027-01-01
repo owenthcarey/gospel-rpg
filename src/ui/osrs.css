@@ -2950,8 +2950,10 @@
 
 /* Map labels read in the light blue of classic water names. */
 :root #ui .lake-label {
-  /* Above the fishing spot's icon, in open water. */
-  top: 30%;
+  /* Below the fishing spot's icon, where the lake is widest: higher up the shore bulges out, and
+     on a small map the name began on the land. */
+  top: 62%;
+  right: calc(15.6% - 30px);
   color: #cfe6f2;
   /* Mid-blue water leaves even white under 4:1, so a navy rim gives each letter its own ground. */
   text-shadow:
@@ -2966,7 +2968,7 @@
   font-style: normal;
   transform: none;
   /* A set width, so that setting one line on whole pixels does not move the other. */
-  width: 72px;
+  width: 60px;
 }
 
 /* A tab with something new flashes, in two hard frames, until it is opened. */
@@ -5121,6 +5123,18 @@
   container-name: scene-footer;
 }
 @media (min-width: 641px) and (min-height: 541px) {
+  /* An account's three do the same in the narrowest panel, where the third fell under the first
+     while the second stood at the far side. */
+  @container scene-footer (max-width: 357px) {
+    :root #ui .scene-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    :root #ui .scene-secondary button {
+      justify-self: start;
+      text-align: left;
+    }
+  }
   @container scene-footer (max-width: 455px) {
     :root #ui .scene-secondary:has(> :nth-child(4)) {
       display: grid;

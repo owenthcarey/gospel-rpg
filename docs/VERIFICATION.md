@@ -410,6 +410,36 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## An upright window shows a scene whole · 2027-01-01
+
+**Before:** In a window 641 to 900px wide, held upright, a Gospel scene’s leaf could take 52% of the height. Most scenes needed a little more: “Describe this scene” lost the foot of its frame, or was left below the fold. A way on long enough for two lines, “Remain with the room a moment”, was centred, and every other begins at the left.
+
+**After:** In a window over 800px tall the leaf may take 59%, and it is only as tall as its words. The way on begins at the left in two lines as in one.
+
+**Seen:** Every scene of the four accounts at eleven window sizes and both reading sizes. At 641, 700 and 768px wide eighteen of them ran past by 40px or less before; five do now, four of those by blank margin alone.
+
+**Test:** `scene-fold.spec.ts` replays “When the Lord saw her” at 720×900 and 768×1024, and “He arose” at 960×1000.
+
+## The lake’s name is written in the water · 2027-01-01
+
+**Before:** On Capernaum’s map “Sea of Galilee” stood where the shore bulges furthest into the lake. On a phone’s map, or a small laptop’s, the name began on the beach, its pale letters over pale sand, and ran out over the water.
+
+**After:** It stands a little lower, under the fishing spot, where the lake is widest, and in the middle of the water there.
+
+**Seen:** At twenty-one window sizes, from 320×568 to 1440×900, and both reading sizes: none of it on land, past the map’s edge or under a mark.
+
+**Test:** `campaign-map.spec.ts` asks the map’s own shore at three sizes on a desktop and three on a phone.
+
+## A narrow scene’s foot is tidy · 2027-01-01
+
+**Before:** In a window between 901 and about 945px wide a Gospel scene’s third quiet link fell under the first while the second stood at the far side. Where the reading stopped just above “Describe this scene”, an empty strip of that note’s frame stood over “More below”.
+
+**After:** The three links stand in two columns there, as a replay’s four do. A note’s frame that would show none of its words is left below the fold, as a card’s is.
+
+**Seen:** A scene at Nain’s gate and one on the stormy lake, at eight window widths from 900 to 960px.
+
+**Test:** `scene-fold.spec.ts` opens the one at the gate at 920×700.
+
 ## The map’s list shows its next stop whole · 2027-01-01
 
 **Before:** The map’s list opens scrolled to the tracked story’s next stop. Where that lay below the fold, the scroll was worked out before the list was shortened to whole entries, and the list was shortened as though it stood at its start. Of 84 openings, 14 cut an entry at the fold, all but one in large text, and in seven of those the entry cut was the next stop itself.

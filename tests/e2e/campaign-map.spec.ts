@@ -455,3 +455,57 @@ test('the way to the next passage is one line, in the size of the buttons beside
     expect.soft(lines, `${width}×${height}`).toBe(1);
   }
 });
+
+// On a phone's or a laptop's map the lake's name began on the beach, and ran out over the water.
+test('the lake’s name is written in the water, clear of the map’s marks', async ({
+  page,
+  isMobile,
+}) => {
+  await ready(page);
+  await dismiss(page);
+  await page.locator('[data-action="map"]:visible').first().click();
+  await expect(page.locator('.lake-label')).toBeVisible();
+  const faults = () =>
+    page.evaluate(() => {
+      const map = document.querySelector('.large-map')!;
+      const [land, shore] = [...map.querySelectorAll<SVGPathElement>('.map-svg > path')];
+      const inverse = shore!.getScreenCTM()!.inverse();
+      const marks = [...map.querySelectorAll('[data-map-place], .map-icon')].map((mark) =>
+        mark.getBoundingClientRect(),
+      );
+      return [...map.querySelectorAll('.lake-label > span')].flatMap((line) => {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        const box = range.getBoundingClientRect();
+        const found: string[] = [];
+        for (let y = box.top; y <= box.bottom; y += 2) {
+          const point = new DOMPoint(box.left, y).matrixTransform(inverse);
+          if (land!.isPointInFill(point) || shore!.isPointInStroke(point)) found.push('on land');
+        }
+        if (box.right > map.getBoundingClientRect().right) found.push('past the edge');
+        for (const mark of marks)
+          if (
+            mark.left < box.right &&
+            mark.right > box.left &&
+            mark.top < box.bottom &&
+            mark.bottom > box.top
+          )
+            found.push('under a mark');
+        return [...new Set(found)].map((fault) => `${line.textContent} ${fault}`);
+      });
+    });
+  for (const [width, height] of isMobile
+    ? [
+        [390, 844],
+        [320, 568],
+        [844, 390],
+      ]
+    : [
+        [1440, 900],
+        [1366, 641],
+        [700, 900],
+      ]) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect.poll(faults, { message: `${width}×${height}` }).toEqual([]);
+  }
+});
