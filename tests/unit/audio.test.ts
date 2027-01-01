@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { musicTracks } from '../../src/content/audio/music';
 import { cueForState, regionAudio } from '../../src/content/audio/cues';
 import { REGION_IDS } from '../../src/game/campaign/types';
-import { newGame, DEFAULT_SETTINGS } from '../../src/game/types';
+import { newGame, DEFAULT_SETTINGS, type GameEvent } from '../../src/game/types';
 import { parseSettings } from '../../src/persistence/schema';
 import { arrange, midi, type Composition } from '../../src/content/audio/score';
-import { feedbackForEvent } from '../../src/content/audio/feedback';
+import { feedbackForEvent, motionSound } from '../../src/content/audio/feedback';
 import { soundEffects } from '../../src/content/audio/effects';
+import { actionMotion, worldActions } from '../../src/content/campaign/actions';
+import { galileeActions } from '../../src/content/galilee/actions';
 import { AmbiencePlayer } from '../../src/audio/ambience';
 import { STORM_TIMING } from '../../src/content/lake/storm-timing';
 
@@ -149,6 +151,64 @@ describe('music direction', () => {
     expect(feedbackForEvent({ type: 'storm-next', checkpoint: 'calm' })).toBe('page');
     expect(feedbackForEvent({ type: 'reflect', id: 'trust' })).toBe('complete');
     expect(feedbackForEvent({ type: 'track-story', story: 'main' })).toBeUndefined();
+  });
+
+  it('splashes only where there is water, and knocks where a dry thing is moved or tried', () => {
+    expect(motionSound('Use', { type: 'campaign-action', id: 'fill-jug' })).toBe('water');
+    expect(motionSound('Use', { type: 'galilee-action', id: 'spring-test' })).toBe('water');
+    for (const event of [
+      { type: 'galilee-action', id: 'shelter-check-shade' },
+      { type: 'galilee-action', id: 'shelter-check-breeze' },
+      { type: 'harbor-action', id: 'cargo-nets' },
+      { type: 'harbor-action', id: 'cargo-jars' },
+      { type: 'harbor-action', id: 'test' },
+      { type: 'episode-action', id: 'join-gathering' },
+    ] as GameEvent[])
+      expect(motionSound('Use', event), JSON.stringify(event)).toBe('place');
+    expect(motionSound('PickUp')).toBe('pickup');
+    expect(motionSound('SitDown')).toBe('place');
+    expect(motionSound('Repair')).toBe('repair');
+    // Every authored reach of the hand is one of these: a new one should choose its own sound.
+    const reaches = [
+      ...worldActions.filter((action) => actionMotion(action) === 'Use'),
+      ...galileeActions.filter((action) => action.motion === 'Use'),
+    ].map((action) => action.id);
+    expect(reaches.sort()).toEqual([
+      'fill-jug',
+      'shelter-check-breeze',
+      'shelter-check-shade',
+      'spring-test',
+    ]);
+  });
+  it('chimes for whatever is noted, in every story alike', () => {
+    const noted = [
+      ...['life-clue-water', 'life-clue-cloth', 'life-identify'],
+      ...['after-ruth', 'after-hannah', 'after-house'],
+    ].map((id) => ({ type: 'campaign-action', id }));
+    for (const event of [
+      ...noted,
+      { type: 'galilee-action', id: 'spring-note-source' },
+      { type: 'galilee-action', id: 'spring-note-basins' },
+      { type: 'harbor-action', id: 'observe-water' },
+      { type: 'road-evidence', id: 'spring' },
+      { type: 'road-action', id: 'trail-accept' },
+      { type: 'road-action', id: 'trail-arrive' },
+      { type: 'road-action', id: 'nain-after-gate' },
+      { type: 'road-action', id: 'nain-after-courtyard' },
+      { type: 'road-action', id: 'nain-after-neighbor' },
+      { type: 'lake-action', id: 'accept' },
+      { type: 'lake-action', id: 'after-landing' },
+    ] as GameEvent[])
+      expect(feedbackForEvent(event), JSON.stringify(event)).toBe('discovery');
+  });
+  it('opens each Gospel account as a page is turned', () => {
+    for (const event of [
+      { type: 'enter-scene' },
+      { type: 'campaign-action', id: 'roof-enter' },
+      { type: 'road-action', id: 'nain-enter' },
+      { type: 'lake-action', id: 'enter' },
+    ] as GameEvent[])
+      expect(feedbackForEvent(event), JSON.stringify(event)).toBe('page');
   });
 
   it('keeps the story fanfare a short jingle, longer and brighter than a memory chime', () => {

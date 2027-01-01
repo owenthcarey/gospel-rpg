@@ -396,8 +396,8 @@ function enqueueSave(slot: SlotId = 'auto', notify = false): Promise<void> {
     if (notify) throw new ToldError('The save could not be written. Try exporting a file instead.');
   });
 }
-function performInteraction(motion?: ActionMotion, target?: string): void {
-  if (!world?.performInteraction(motion, target)) audio.motion(motion);
+function performInteraction(motion: ActionMotion, target?: string, event?: GameEvent): void {
+  if (!world?.performInteraction(motion, target)) audio.motion(motion, event);
 }
 const musicUnlocks = new MusicUnlocks(
   (() => {
@@ -437,7 +437,7 @@ async function apply(event: GameEvent): Promise<void> {
   const feedback = completed ? 'fanfare' : feedbackForEvent(event);
   if (feedback) audio.play(feedback);
   const motion = motionFor(event, previous, state);
-  if (motion) performInteraction(motion.motion, motion.target);
+  if (motion) performInteraction(motion.motion, motion.target, event);
   const notice = noticeFor(event, previous, state);
   if (notice) ui.outcome(notice);
   // Drops celebrate what was actually gained, never what a notice happens to mention.

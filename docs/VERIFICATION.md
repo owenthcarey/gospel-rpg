@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Water sounds only where there is water · 2026-12-31
+
+**Before:** Every reach of the hand played the jug’s splash: looking over a resting place, moving Eliab’s nets and jars, trying his crossing and making room in the gathering. Ruth’s two clues, her pouch known by its stitching, the spring’s two observations, Tamar’s recollection and the landmark it leads to, and the visits after “Through the roof” and “At the gate” were noted in silence, where the same things on the lake, at the landing and for the two road markers ring a chime. “Peace, be still” opened with that chime, and the other three accounts with nothing.
+
+**After:** Filling the jug and testing the channel splash; the rest knock as a thing set down. Whatever is noted rings the chime. All four accounts, and a replay of any, open with the turn of a page.
+
+**Seen:** The sound chosen for every authored action of the lanes, the farm and the road, listed side by side. The sounds themselves are as they were; nobody has listened to them through a speaker since.
+
+**Test:** `audio.test.ts`, three new tests: where water is heard, what rings, and how an account opens.
+
 ## The answers to one question wear one mark · 2026-12-31
 
 **Before:** Choosing a rope lashing for the landing bench showed a place’s pin, and choosing a wooden brace the story’s scroll. Neri’s choice of routes showed the pin where Amos’s and Hannah’s showed the scroll. At Eliab’s landing a moved cargo showed the pin and a moved plank the scroll. A journey loaded again showed the scroll, where one saved or imported showed the disk.

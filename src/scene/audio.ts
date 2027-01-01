@@ -1,4 +1,4 @@
-import type { GameState, Point, Settings } from '../game/types';
+import type { GameEvent, GameState, Point, Settings } from '../game/types';
 import { DEFAULT_SETTINGS } from '../game/types';
 import type { ActionMotion } from '../content/campaign/actions';
 import { musicTracks, type TrackId } from '../content/audio/music';
@@ -6,6 +6,7 @@ import { isPresenting } from '../game/connection/accounts';
 import { cueForState, regionAudio, type AudioCue } from '../content/audio/cues';
 import { footingAt, type Footing } from '../content/audio/footing';
 import { soundEffects } from '../content/audio/effects';
+import { motionSound } from '../content/audio/feedback';
 import { voiceNotes } from '../content/audio/voices';
 import { birdsong, type HeardBird } from '../content/audio/birdsong';
 import type { SoundEffect } from '../audio/types';
@@ -222,19 +223,8 @@ export class GameAudio {
     this.lastVoice.set(text, now);
     for (const note of notes) this.synth?.note(note, now + note.beat, 1, this.effects);
   }
-  motion(motion?: ActionMotion): void {
-    if (motion)
-      this.play(
-        (
-          {
-            PickUp: 'pickup',
-            PutDown: 'place',
-            Repair: 'repair',
-            SitDown: 'place',
-            Use: 'water',
-          } as const
-        )[motion],
-      );
+  motion(motion?: ActionMotion, event?: GameEvent): void {
+    if (motion) this.play(motionSound(motion, event));
   }
   /** A foot lands here, or on the open lake the oars take the water. */
   step(at: Point): void {
