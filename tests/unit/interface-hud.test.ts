@@ -26,6 +26,8 @@ import {
 } from '../../src/ui/cinematic';
 import { openingCards } from '../../src/content/opening';
 import { chapters } from '../../src/content/campaign/chapters';
+import { noticeFor } from '../../src/content/notices';
+import { newGame, type GameEvent } from '../../src/game/types';
 import { roadActions } from '../../src/content/road/actions';
 import { examinations } from '../../src/content/examine';
 import { sceneryExaminations } from '../../src/content/scenery-examine';
@@ -201,12 +203,31 @@ describe('journal ribbons', () => {
       ['table-courtyard', 'story'],
       ['table-bakehouse', 'story'],
       ['walk-outer', 'place'],
-      ['table-finish', 'story'],
     ] as const) {
       const action = worldAction(id);
       expect(action, id).toBeDefined();
       expect(toastKind(action!.notice), id).toBe(kind);
     }
+  });
+  it('marks every finished story alike, as the page it adds to the journal', () => {
+    const finished = [
+      ...[...worldActions, ...lifeActions, ...galileeActions, ...roadActions].map((a) => a.notice),
+      ...[
+        { type: 'listen' },
+        { type: 'finish-village-story' },
+        { type: 'reflect', id: 'trust' },
+        { type: 'roof-reflect', id: 'welcome' },
+        { type: 'nain-reflect', id: 'wonder' },
+        { type: 'storm-reflect', id: 'wonder' },
+        { type: 'lake-ending', id: 'welcome' },
+        { type: 'road-ending', id: 'company' },
+        { type: 'harbor-action', id: 'remember-room' },
+      ].map((event) =>
+        noticeFor(event as GameEvent, { ...newGame(), quest: 'delivered' }, newGame()),
+      ),
+    ].filter((notice) => notice && / complete · /.test(notice)) as string[];
+    expect(new Set(finished.map((notice) => notice.split(' complete')[0])).size).toBe(16);
+    for (const notice of finished) expect(toastKind(notice), notice).toBe('memory');
   });
   it('marks the answers to one question alike', () => {
     const kind = (id: string) =>

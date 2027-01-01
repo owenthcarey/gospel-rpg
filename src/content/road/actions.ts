@@ -43,7 +43,7 @@ export const roadActions: readonly RoadAction[] = [
     id: 'company-finish',
     target: 'neri',
     label: 'Remember your walk together',
-    notice: 'You sit a while together. Neri rests in the courtyard now.',
+    notice: 'Company on the road complete · Neri rests in the courtyard now.',
     available: (s) => s.road.company.stage === 'arrived',
   },
   {

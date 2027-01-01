@@ -147,6 +147,8 @@ export function toastKind(message: string): ToastKind {
     return 'warning';
   if (/\bsaved?\b|export|import|^(?:your autosave|journey \d) has been restored/.test(text))
     return 'save';
+  // Every story ends with a page in the journal, whether or not its last line mentions one.
+  if (/^[^·.]+ complete · /.test(text)) return 'memory';
   // A story taken up is a story's notice, whatever its title speaks of: "A way remembered" showed
   // the mark of a memory written down, and the shore's second errand a place's.
   if (/^(?:(?:main |village )?story (?:tracked|begun)|chapter begun|into the deep) · /.test(text))
