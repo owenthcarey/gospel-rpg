@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large text reaches the local map’s places · 2026-12-31
+
+**Before:** With Reading size at Large, the journal’s people and places and the journey chart’s grew, but the list beside a local map stayed at 12px under a line of 18px.
+
+**After:** Its names and notes are 18px too. The maps’ keys stay small captions, as the chart’s is.
+
+**Seen:** The shore’s and the road’s maps at 1440×900, 1280×800, 1280×720, 1366×641 and 1920×1080 in Chromium, and at 320×568, 390×844, 844×390 and 820×1180 in its phone emulation. No entry runs off the side, and the desktop window itself still does not scroll.
+
+**Test:** `type-sizes.spec.ts`, “large reading reaches an empty satchel, both maps’ places and the journey map’s note”, on both projects; both fail on the old styles.
+
 ## A talk in large text is seen whole · 2026-12-31
 
 **Before:** In the classic frame a talk in large text was held to the height a small one is. Simon’s, with three answers, needs 495px and had 432 at 1440×900 and 440 at 1920×1080, so the window’s foot cut the box its answers stand in.

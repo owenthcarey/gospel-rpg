@@ -425,15 +425,21 @@ test('large reading reaches the guide to the controls', async ({ page, isMobile 
 });
 
 /** The desktop's satchel tab and the journey map's closing note held their words at 12px. */
-test('large reading reaches an empty satchel and the journey map’s note', async ({ page }) => {
+test('large reading reaches an empty satchel, both maps’ places and the journey map’s note', async ({
+  page,
+}) => {
   await open(page, 'v10-way-home-complete');
   await page.locator('.toolbar [data-action="settings"]').click();
   await page.locator('[data-setting="textSize"]').selectOption('large');
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
   await page.locator('.toolbar [data-action="map"]').click();
+  // The list beside the local map alone stayed small under a line that had grown.
+  await expect(page.locator('.map-destinations')).toBeVisible();
+  expect.soft(await sizes(page, '.map-destinations button :is(span, small)')).toEqual(['18px']);
   await page.locator('#overlay [data-action="journey-map"]').click();
   await expect(page.locator('.journey-atlas-surface > .content-note')).toBeVisible();
+  expect.soft(await sizes(page, '.journey-destination h3')).toEqual(['18px']);
   expect.soft(await sizes(page, '.journey-atlas-surface > .content-note')).toEqual(['18px']);
   await page.keyboard.press('Escape');
   await page.locator('.toolbar [data-action="inventory"]').click();

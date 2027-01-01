@@ -538,6 +538,8 @@
 :root[data-text-size='large'] .satchel-carried p,
 :root[data-text-size='large'] .journey-guidance strong,
 :root[data-text-size='large'] .journey-guidance p,
+:root[data-text-size='large'] .map-destinations button span,
+:root[data-text-size='large'] .map-destinations button small,
 :root[data-text-size='large'] .journey-destination h3,
 :root[data-text-size='large'] .journey-destination p,
 :root[data-text-size='large'] .journey-atlas-surface > .content-note {
