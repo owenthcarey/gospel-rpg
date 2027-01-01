@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A large tablet names its own gesture · 2026-12-31
+
+**Before:** On a touch screen over 1200px wide, the row at the foot said “Right-drag to look”, while Help on the same screen says “Drag with two fingers”. While that row said “Tap a name to speak.”, both hints broke over two lines.
+
+**After:** It says “Two fingers to look” by touch and “Right-drag to look” with a mouse. Its column is 448px wide there instead of 400, so each hint keeps one line, and a notice beside it still keeps clear.
+
+**Seen:** In Chromium and WebKit by touch at 1280, 1366 and 1600px wide, ashore; on the water in Chromium.
+
+**Test:** `tablet-foot.spec.ts`, the new test for a large tablet, which fails on the old code; the test that the list and the notice leave the traveler in sight now covers 1366×1024 too.
+
 ## The story filter keeps its line on a smaller phone · 2026-12-31
 
 **Before:** The journal’s story filter stands on its two buttons’ line from 700px of width. On a phone held sideways at 667×375 it took a line of its own, with half the row empty beside it, and no memory was in view below.

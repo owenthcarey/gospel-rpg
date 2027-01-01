@@ -349,10 +349,13 @@
    reach stood over the traveler and the landing they were working at. It ends clear of the
    camera buttons, 325px down, and scrolls where that is too little. */
 @media (min-width: 1001px) and (min-height: 600px) and (pointer: coarse) {
+  :root #ui {
+    --foot-column: min(400px, 34vw);
+  }
   :root #ui .bottom-center {
     left: auto;
     right: 16px;
-    width: min(400px, 34vw);
+    width: var(--foot-column);
     max-height: calc(100dvh - 16px - 337px);
     align-items: flex-end;
     transform: none;
@@ -368,10 +371,17 @@
   :root
     #ui:not(.scene-mode):not(.working):not(.conversing):not(:has(#overlay.dialogue-overlay))
     > .toast {
-    --foot-room: calc(100vw - 254px - 28px - min(400px, 34vw));
+    --foot-room: calc(100vw - 254px - 28px - var(--foot-column));
     left: calc(254px + var(--foot-room) / 2);
     bottom: 16px;
     max-width: var(--foot-room);
+  }
+}
+/* From here the row names the camera's gesture too, and beside "Tap a name to speak." each of
+   the two broke in half. */
+@media (min-width: 1201px) and (min-height: 600px) and (pointer: coarse) {
+  :root #ui {
+    --foot-column: 448px;
   }
 }
 

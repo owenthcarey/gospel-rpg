@@ -14,6 +14,7 @@ test('on a sideways tablet the list and the notice leave the traveler in sight',
   test.skip(!isMobile, 'A touch screen as wide as a desktop');
   const save = await readFile('tests/fixtures/saves/v11-landing-observed.json', 'utf8');
   for (const [width, height] of [
+    [1366, 1024],
     [1180, 820],
     [1024, 768],
   ] as const) {
@@ -179,4 +180,30 @@ test('on a sideways tablet the title card shows its last button, or says where i
   await expect(page.locator('.welcome-more')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.welcome-more')).toHaveText('More below ↓');
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+});
+
+/** A large tablet was told to right-drag, and "Tap a name to speak." beside it broke in half. */
+test('the foot of a large tablet names a gesture a finger has, each on one line', async ({
+  page,
+  isMobile,
+}) => {
+  const save = await readFile('tests/fixtures/saves/v11-landing-north.json', 'utf8');
+  // With a mouse, the row that names a gesture is a window's too short for the chatbox.
+  await page.setViewportSize(
+    isMobile ? { width: 1366, height: 1024 } : { width: 1366, height: 550 },
+  );
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  const hints = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('.control-hints > span:not(.chat-filters)')]
+        .filter((hint) => hint.offsetHeight > 0)
+        .map((hint) => ({ said: hint.innerText.trim(), oneLine: hint.offsetHeight < 20 })),
+    );
+  if (isMobile)
+    await expect.poll(hints).toEqual([
+      { said: 'Tap a name to speak.', oneLine: true },
+      { said: 'Two fingers to look', oneLine: true },
+    ]);
+  else await expect.poll(async () => (await hints()).at(-1)?.said).toBe('Right-drag to look');
 });
