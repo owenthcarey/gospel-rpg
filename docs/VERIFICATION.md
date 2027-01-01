@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A long talk’s words keep clear of its scrollbar · 2026-12-31
+
+**Before:** In the classic frame a neighbor’s talk that scrolls had its bar inside the window’s margin, with nothing between: the answer’s frame touched the bar, and Neri’s words came within a pixel of it. Every other window’s page leaves 14 to 22px.
+
+**After:** The bar stands at the window’s edge, as the journal’s does, with 20px between it and the words. No talk’s words are any narrower.
+
+**Seen:** In Chromium with Eliab and Neri at 1280×640 and 1024×600, and with Simon and Hannah, whose talks there need no bar.
+
+**Test:** `stone-scrollbar.spec.ts`, “a long talk’s words keep clear of its scrollbar”; it fails on the old styles.
+
 ## A story’s small line breaks evenly · 2026-12-31
 
 **Before:** In the journal’s Stories on a phone 390px wide, the small line over a story’s name took two lines for eight of the sixteen, with a last word such as “POUCH” alone on the second.

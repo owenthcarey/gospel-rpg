@@ -3473,7 +3473,10 @@
     grid-row: 2;
     min-height: 0;
     overflow: hidden auto;
-    padding: 6px 0 14px;
+    /* A long talk's bar stands at the window's edge, as every window's does, and the words keep
+       clear of it: inside the margin they ran up against it. */
+    margin-right: -20px;
+    padding: 6px 20px 14px 0;
   }
   :root #ui .conversation-context > .panel-body .eyebrow {
     text-align: center;

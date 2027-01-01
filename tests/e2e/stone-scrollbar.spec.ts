@@ -133,3 +133,34 @@ test('the tabs of the journal and the map stand still as their pages turn', asyn
   expect([stories.long, memories.long], 'a long page and a short one').toEqual([true, false]);
   expect(memories.tabs).toEqual(stories.tabs);
 });
+
+/** In the classic frame a long talk's words and answers ran right up against its scrollbar. */
+test('a long talk’s words keep clear of its scrollbar', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A talk docks in the classic frame');
+  const save = await readFile('tests/fixtures/saves/v10-way-home-complete.json', 'utf8');
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page
+    .locator('.world-label[data-value="eliab"]')
+    .first()
+    .evaluate((label) => (label as HTMLElement).click());
+  const talk = page.locator('#overlay .conversation-context');
+  await expect(talk).toBeVisible({ timeout: 40_000 });
+  const place = await talk.evaluate((node) => {
+    const body = node.querySelector<HTMLElement>('.panel-body')!;
+    const words = document.createRange();
+    words.selectNodeContents(body.querySelector('.panel-lead')!);
+    const answer = body.querySelector('.context-actions button')!.getBoundingClientRect();
+    const { left, right } = body.getBoundingClientRect();
+    return {
+      scrolls: body.scrollHeight > body.clientHeight,
+      beside: left + body.clientWidth - Math.max(words.getBoundingClientRect().right, answer.right),
+      fromEdge: node.getBoundingClientRect().right - right,
+    };
+  });
+  expect(place.scrolls).toBe(true);
+  expect(place.beside).toBeGreaterThanOrEqual(16);
+  // The bar stands at the window's edge, as the journal's does.
+  expect(place.fromEdge).toBeLessThanOrEqual(8);
+});
