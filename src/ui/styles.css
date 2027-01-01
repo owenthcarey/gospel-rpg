@@ -2324,7 +2324,6 @@ kbd {
   text-align: left;
   font-size: 18px;
   font-weight: 500;
-  animation: fade-in 260ms 120ms var(--ease-soft) both;
 }
 .dialogue-choices button:hover {
   background: var(--parch-0);

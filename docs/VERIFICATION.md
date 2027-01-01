@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story’s answers come with their heading · 2026-12-31
+
+**Before:** In the story’s own talks “Select an Option” stood over an empty box while the answers faded in, over 0.26s after a wait of 0.12s. A neighbor’s answers came at once.
+
+**After:** The story’s do too.
+
+**Seen:** The beached boat’s observation at 1024×768 in Chromium: both answers were at no opacity when the box appeared, and are at full opacity in the first reading now.
+
+**Test:** `panel-room.spec.ts`, “a story’s answers stand under their heading from the first”, on both projects; both fail on the old styles.
+
 ## A map speaks of people only where there are some · 2026-12-31
 
 **Before:** Every local map was headed “Local people and places” and asked the traveler to “Choose a person or place”. Out on the lake and at the reed landing there are only places.

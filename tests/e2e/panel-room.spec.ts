@@ -775,6 +775,22 @@ for (const [save, words] of [
     }
   });
 
+// "Select an Option" stood over an empty box for a third of a second while the story's answers
+// faded in. A neighbor's came at once.
+test('a story’s answers stand under their heading from the first', async ({ page }) => {
+  const save = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v9-across-the-lake-complete.json', 'utf8')),
+  ).state;
+  await ready(page, save);
+  await dismiss(page);
+  await visit(page, 'boat-study');
+  const answers = page.locator('#overlay .dialogue-choices > button');
+  await expect(answers).toHaveCount(2);
+  expect(
+    await answers.evaluateAll((found) => found.map((node) => getComputedStyle(node).animationName)),
+  ).toEqual(['none', 'none']);
+});
+
 // On a phone what is in the traveler's hands stood in a box that ran under the answer's frame, and
 // on a large one it was that box alone that made Ruth's talk scroll.
 test('what is carried is a plain line clear of the answers on a phone', async ({
