@@ -4181,6 +4181,30 @@
     gap: 8px;
   }
 }
+/* So do the volumes in large words: in a narrow window's half a page "Master volume" and "All game
+   audio" were broken over four lines beside the groove. It runs the column's width beneath them. */
+@container settings-column (max-width: 308px) {
+  :root[data-text-size='large'] #ui .setting-row:has(.audio-control) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  :root[data-text-size='large'] #ui .audio-control {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    gap: 10px;
+  }
+  /* Room for "100%", so a groove starts where the others do whatever it says. */
+  :root[data-text-size='large'] #ui .audio-control output {
+    flex: none;
+    width: 32px;
+  }
+  :root[data-text-size='large'] #ui .audio-control input[type='range'] {
+    flex: 1;
+    width: auto;
+  }
+}
 
 /* Large words need more of the screen than small ones: held to the same height, Simon's last answer
    was always cut by the window's foot, however tall the screen. */

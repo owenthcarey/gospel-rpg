@@ -201,3 +201,39 @@ test('the settings window fills both its columns to much the same length', async
   );
   expect(Math.abs(lengths[0]! - lengths[1]!)).toBeLessThanOrEqual(150);
 });
+
+/** Half a narrow window's page broke "Master volume" and "All game audio" over four lines. */
+test('large words keep their lines beside the volumes in a narrow window', async ({ page }) => {
+  await ready(page);
+  await dismiss(page);
+  for (const width of [360, 641, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (!(await page.locator('.settings-grid').isVisible()))
+      await page.locator('.toolbar [data-action="settings"]').first().click();
+    await page.locator('[data-setting="textSize"]').selectOption('large');
+    await page.locator('#audio-volume').fill('1');
+    await page.locator('#audio-musicVolume').fill('0');
+    await expect(async () => {
+      const rows = await page.locator('.setting-row:has(.audio-control)').evaluateAll((all) =>
+        all.map((row) => {
+          const words = row.querySelector('span')!.getBoundingClientRect(),
+            groove = row.querySelector('input')!.getBoundingClientRect();
+          return {
+            words: words.height,
+            beneath: groove.bottom > words.bottom,
+            left: Math.round(groove.left),
+            width: groove.width,
+          };
+        }),
+      );
+      expect(rows).toHaveLength(4);
+      // A title over its caption: one line of each, but for the one caption that takes two.
+      for (const row of rows.slice(0, 3)) expect(row.words, `${width}`).toBeLessThan(56);
+      for (const row of rows) {
+        expect(row.beneath).toBe(true);
+        expect(row.width).toBeGreaterThan(180);
+        expect(row.left).toBe(rows[0]!.left);
+      }
+    }).toPass({ timeout: 10_000 });
+  }
+});

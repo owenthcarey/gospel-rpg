@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large words keep their lines beside the volumes · 2027-01-01
+
+**Before:** With Reading size at Large, a window from 641 to 768px wide set Settings in two narrow columns, and the words beside each volume were squeezed by its groove: “Master / volume / All game / audio”, and captions over three lines.
+
+**After:** In a column that narrow each groove runs the column’s width beneath its words, its value at its left, and every groove starts at the same place.
+
+**Seen:** Settings at large and standard sizes at nine window widths from 360 to 1280px. At 641px the page is 60px shorter than it was, and at 768px 72px longer; standard text is laid out as before.
+
+**Test:** `settings-refresh.spec.ts` measures the words and the grooves at 360, 641 and 768px.
+
 ## Nothing grows in the shore road where it runs on · 2027-01-01
 
 **Before:** Capernaum’s road was drawn on over the hills past the last corner it used to end at, and what stood on the hillside there was left where it was: a cypress in the middle of the road, 2.5 m past that corner, and tufts of grass about it. The test for trees in the roads, and the grass itself, kept off the roads only as far as they once went. In “Into the deep” another cypress stood in the lane between two homes, and in “Through the roof” an olive’s trunk was on the edge of the back lane.
