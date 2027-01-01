@@ -970,10 +970,12 @@ test('work at the landing is seen whole on a small laptop', async ({ page, isMob
       [1100, 700],
       [1280, 720],
       [1024, 768],
+      [900, 700],
     ] as const;
   for (const [place, sizes] of [
+    ['harbor-entrance', low],
     ['harbor-water', low],
-    ['harbor-nets', low],
+    ['harbor-nets', [...low, [900, 700]]],
     ['harbor-plank', taller],
   ] as const) {
     await visit(page, place);

@@ -3649,7 +3649,7 @@
 
 /* A bench with a plan ran past a laptop's window for its two folded headings alone. Under a mouse
    the rows stand closer there. */
-@media (min-width: 1001px) and (min-height: 560px) and (max-height: 780px) and (pointer: fine) {
+@media (min-width: 641px) and (min-height: 560px) and (max-height: 780px) and (pointer: fine) {
   :root:not([data-text-size='large']) #ui .work-panel {
     /* A folded heading brings its own margin; an unfolded one's last button needs the panel's. */
     & .work-body:not(:has(> details[open])) {
@@ -3677,6 +3677,32 @@
     & details > summary {
       min-height: 0;
       padding-block: 8px;
+    }
+  }
+}
+/* The landing's entrance still ran on for the last of them in the lowest of these windows, where
+   the head and the foot give up a little as well. */
+@media (min-width: 641px) and (min-height: 560px) and (max-height: 700px) and (pointer: fine) {
+  :root:not([data-text-size='large']) #ui .work-panel {
+    & .work-header {
+      padding-block: 8px;
+    }
+    & .work-actions {
+      row-gap: 4px;
+    }
+    & .work-action > button {
+      min-height: 34px;
+      padding-block: 5px;
+    }
+    & .work-footer {
+      padding-block: 8px;
+    }
+    & .work-footer .secondary-button {
+      min-height: 36px;
+      padding-block: 6px;
+    }
+    & details > summary {
+      padding-block: 6px;
     }
   }
 }

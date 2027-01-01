@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The landing’s work is seen whole in a half-screen and a low window · 2027-01-01
+
+**Before:** The rows of a work panel were drawn closer only in the full desktop frame. Beside another window, at 900×700, the cargo’s work scrolled by 23px and the plank’s by 129px. At the landing’s entrance a small laptop’s window, 1280×631 or 1366×641, was 24 or 14px short.
+
+**After:** With a mouse they are drawn closer from 641px wide, and in a window up to 700px tall the panel’s head, foot and rows give up a few pixels more. All of these are in view.
+
+**Seen:** Every talk and bench in ten saved journeys at twelve window sizes and both reading sizes. At 1366×641 and 1280×631 the plank’s work, with three things to do, still runs 18 and 28px past, and says so.
+
+**Test:** `panel-room.spec.ts` opens the entrance, the cargo and the plank at these sizes.
+
 ## The radar points the way · 2027-01-01
 
 **Before:** The radar reaches 24m from the traveler. A next stop further off was not on it, and nothing on it said which way to go.
