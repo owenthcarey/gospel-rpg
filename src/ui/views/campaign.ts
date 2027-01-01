@@ -64,8 +64,8 @@ export function campaignQuest(s: GameState): string | undefined {
 }
 export function campaignSummary(s: GameState, filter: JournalFilter = 'all'): string {
   if (filter !== 'all' && !neighborhoodChapters.some((id) => id === filter)) return '';
-  if (s.episode.stage !== 'complete')
-    return '<p class="content-note">Chapter II opens after your reflection in Into the deep.</p>';
+  // Before its time, a story's page is the one card every locked story has (`lockedStory`).
+  if (s.episode.stage !== 'complete') return '';
   return `<section class="campaign-stories" aria-label="Neighborhood stories">${neighborhoodChapters
     .filter((id) => filter === 'all' || filter === id)
     .map((id) => {

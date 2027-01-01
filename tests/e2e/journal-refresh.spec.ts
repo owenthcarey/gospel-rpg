@@ -409,3 +409,30 @@ test('a story’s page keeps its parts apart and in line', async ({ page }) => {
   }));
   expect(width).toBeLessThan(across * 0.8);
 });
+
+test('a story opened before its time says which it is and what it waits for', async ({ page }) => {
+  const save = await readFile('tests/fixtures/saves/v2-complete-prelude.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await dismiss(page);
+  await page.locator('.toolbar [data-action="journal"]').click();
+  await page
+    .locator('#overlay [data-action="journal-category"][data-value="stories"]')
+    .first()
+    .click();
+  const stories = page.locator('#overlay [data-journal-filter]');
+  for (const [id, title] of [
+    ['table', 'A table for neighbors'],
+    ['crossing', 'A sheltered way'],
+    ['home', 'The way home'],
+    ['storm', 'Peace, be still'],
+  ] as const) {
+    await stories.selectOption(id);
+    const card = page.locator('#overlay .campaign-stories article');
+    await expect(card.getByRole('heading', { name: title })).toBeVisible();
+    await expect(card.locator('.status-pill')).toHaveText('unavailable');
+    await expect(card).toContainText('Available after your reflection in');
+  }
+  // An account's words wait for nothing, as the page's own note says.
+  await page.locator('#overlay [data-action="transcript"][data-value="storm"]').click();
+  await expect(page.locator('#overlay .transcript-beat').first()).toBeVisible();
+});

@@ -45,8 +45,7 @@ export function statusStories(s: GameState, status: StoryStatusFilter, filter: s
   return `<p class="story-points">Story points: <strong>${points}</strong> of ${STORY_TRACKS.length}</p><section class="connection-stories story-register" aria-label="Stories by status">${ids.map((id) => `<article data-story-status="${storyStatus(s, id)}"><header><span class="eyebrow">${esc(chapters[id].label)}</span><h3>${esc(chapters[id].title)}</h3></header>${statusPill(storyStatus(s, id))}<div class="story-actions">${button('Open story', 'open-story', id)}${chapters[id].available(s) ? trackButton(s, id) : ''}</div></article>`).join('') || `<p class="connection-empty">${status === 'active' ? 'No stories are in progress. Available stories offer places to begin.' : status === 'completed' ? 'No completed stories match this view. Your journey is still unfolding.' : 'No stories match this view. Choose All statuses to see the whole journey.'}</p>`}</section>`;
 }
 export function homeSummary(s: GameState): string {
-  if (!homeAvailable(s))
-    return `<section class="home-summary"><p class="eyebrow">OPTIONAL · ORIGINAL CLOSING INTERLUDE</p><h3>The way home</h3>${statusPill('unavailable')}<p>Return visits with Leah, Hannah and Miriam become available after your Chapter IV reflection.</p></section>`;
+  if (!homeAvailable(s)) return '';
   const { reflection } = s.connection.home;
   // Only the faces still to visit are named; with none left, the line under the visits says so.
   const lead = reflection

@@ -61,9 +61,8 @@ export function roadSummary(s: GameState, filter: JournalFilter): string {
   return `<section class="campaign-stories road-stories" aria-label="Beyond Capernaum">${roadChapters
     .filter((id) => filter === 'all' || filter === id)
     .map((id) => {
-      const ch = chapters[id],
-        available = ch.available(s);
-      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3>${statusPill(storyStatus(s, id))}<p>${available ? esc(roadGoal({ ...s, tracking: id })!.text) : 'Available after your reflection in Through the roof.'}</p>${available ? storySteps(roadGoal({ ...s, tracking: id })!) : ''}${available ? trackButton(s, id) : ''}</article>`;
+      const ch = chapters[id];
+      return `<article><span class="eyebrow">${esc(ch.label)}</span><h3>${esc(ch.title)}</h3>${statusPill(storyStatus(s, id))}<p>${esc(roadGoal({ ...s, tracking: id })!.text)}</p>${storySteps(roadGoal({ ...s, tracking: id })!)}${trackButton(s, id)}</article>`;
     })
     .join(
       '',

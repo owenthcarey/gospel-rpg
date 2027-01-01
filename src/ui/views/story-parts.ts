@@ -27,6 +27,32 @@ export function statusPill(
   return `<span class="status-pill" data-status="${status}">${esc(words)}</span>`;
 }
 
+/** The story each one waits for. The first chapter, Ezra's morning and the landing wait for none. */
+export const OPENS_AFTER: Partial<Record<StoryTrack, StoryTrack>> = {
+  roof: 'main',
+  neighbors: 'main',
+  table: 'main',
+  belonging: 'main',
+  rest: 'main',
+  nain: 'roof',
+  trail: 'roof',
+  company: 'roof',
+  spring: 'roof',
+  shelter: 'roof',
+  storm: 'nain',
+  crossing: 'nain',
+  home: 'storm',
+};
+/**
+ * A story opened before its time: its name, its status and what it waits for, in one card for
+ * all. An account's words can be read at any time, so its transcript is offered here too.
+ */
+export function lockedStory(id: StoryTrack): string {
+  const chapter = chapters[id];
+  const transcript = id === 'roof' || id === 'nain' || id === 'storm' ? id : undefined;
+  return `<section class="campaign-stories" aria-label="${esc(chapter.title)}"><article><span class="eyebrow">${esc(chapter.label)}</span><h3>${esc(chapter.title)}</h3>${statusPill('unavailable')}<p>Available after your reflection in ${esc(chapters[OPENS_AFTER[id] ?? 'main'].title)}.</p></article></section>${transcript ? `<div class="story-actions">${transcriptButton(chapter.title, transcript)}</div>` : ''}`;
+}
+
 /**
  * What a finished story's card offers. The way on comes first, to the next chapter or, once the
  * last is read, to the way home it opens; the memories wait among the opened steps. With the

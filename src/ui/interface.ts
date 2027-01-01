@@ -76,7 +76,7 @@ import {
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
 import { items, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
-import { statusPill, trackButton } from './views/story-parts';
+import { lockedStory, statusPill, trackButton } from './views/story-parts';
 import {
   arrangeLabels,
   measureLabels,
@@ -3355,6 +3355,10 @@ export class Interface {
     this.journalCategory = category;
     this.journalFilter = filter;
     const matches = (id: string) => filter === 'all' || filter === id;
+    const summary =
+      filter !== 'all' && storyStatus(state, filter) === 'unavailable'
+        ? lockedStory(filter)
+        : `${matches('home') ? homeSummary(state) : ''}${matches('main') ? `<div class="journal-summary"><span class="chapter-icon">${icon('leaf')}</span><div><h3>A place by the water</h3><p>${esc(preludeObjective(state))}</p></div>${state.quest === 'complete' ? statusPill('complete') : statusPill('in-progress', 'Chapter I')}</div>${state.quest === 'complete' ? `<div class="story-actions"><button class="secondary-button" data-action="prelude-reading">${icon('journal')}Optional reading · Luke 5:4</button></div>` : ''}${episodeSummary(state)}` : ''}${matches('village') ? this.villageSummary(state) : ''}${campaignSummary(state, filter)}${roadSummary(state, filter)}${harborSummary(state, filter)}${galileeSummary(state, filter)}${lakeSummary(state, filter)}${matches('belonging') ? threadEvidence(state) : ''}`;
     const content =
       category === 'overview'
         ? journeyOverview(state)
@@ -3366,7 +3370,7 @@ export class Interface {
               ? memoryEntries(state, filter)
               : status !== 'all' || filter === 'all'
                 ? statusStories(state, status, filter)
-                : `${matches('home') && (filter === 'home' || state.lake.chapter.stage === 'complete') ? homeSummary(state) : ''}${matches('main') ? `<div class="journal-summary"><span class="chapter-icon">${icon('leaf')}</span><div><h3>A place by the water</h3><p>${esc(preludeObjective(state))}</p></div>${state.quest === 'complete' ? statusPill('complete') : statusPill('in-progress', 'Chapter I')}</div>${state.quest === 'complete' ? `<div class="story-actions"><button class="secondary-button" data-action="prelude-reading">${icon('journal')}Optional reading · Luke 5:4</button></div>` : ''}${episodeSummary(state)}` : ''}${matches('village') ? this.villageSummary(state) : ''}${campaignSummary(state, filter)}${roadSummary(state, filter)}${harborSummary(state, filter)}${galileeSummary(state, filter)}${lakeSummary(state, filter)}${matches('belonging') ? threadEvidence(state) : ''}<h2 class="recent-memories">Recent memories</h2>${memoryEntries(state, filter, 3)}<div class="story-actions"><button class="secondary-button" data-action="journal-category" data-value="memories">Read all memories</button></div>`;
+                : `${summary}<h2 class="recent-memories">Recent memories</h2>${memoryEntries(state, filter, 3)}<div class="story-actions"><button class="secondary-button" data-action="journal-category" data-value="memories">Read all memories</button></div>`;
     this.show(
       'journal',
       this.panelShell(

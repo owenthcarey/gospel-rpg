@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A locked story says which story it is · 2027-01-01
+
+**Before:** Every story can be opened in the journal before its time. Seven of the thirteen that wait for another showed a single small line, “Chapter II opens after your reflection in Into the deep.” or “Across the lake opens after your reflection at Nain.”, with nothing to say which story had been opened. The other six showed a card, worded in three ways.
+
+**After:** All thirteen show one card: the story’s name, “Unavailable” and the story it waits for. The three Gospel accounts among them offer their transcripts there too, which the page’s own note says can be read in Stories.
+
+**Seen:** Nine of the pages before and six after, side by side in a browser.
+
+**Test:** `journal-refresh.spec.ts`, “a story opened before its time says which it is and what it waits for”, which fails on the old code; `locked-stories.test.ts` holds the story each one names to the rule that opens it, in every saved journey.
+
 ## Every story ends the same way · 2027-01-01
 
 **Before:** Each finished story adds a closing page to the journal. Ten of their last lines showed the quill and lit the Journal tab; those of Amos’s walk, the table, the bench, the spring, the resting place and the first errand showed the scroll and did not. “Company on the road” ended “You sit a while together.”, without the word “complete” that ends the rest.
