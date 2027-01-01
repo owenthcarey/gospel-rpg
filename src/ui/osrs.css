@@ -730,6 +730,26 @@
     color: #fff;
   }
 }
+/* The place's name keeps to the corner of an upright window, as it does on a desktop: standing in
+   from it, the name lay across the corner of a returning traveler's longer box. Where the window
+   is too low for both, the box has the room, as on a phone. */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1000px),
+  (orientation: portrait) and (min-width: 700px) and (pointer: coarse) {
+  :root #ui .welcome-location {
+    right: 10px;
+    bottom: 10px;
+  }
+}
+@media (orientation: portrait) and (max-width: 799px) and (max-height: 1023px) {
+  :root #ui .welcome-location {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 799px) and (max-height: 1099px) {
+  :root[data-text-size='large'] #ui .welcome-location {
+    display: none;
+  }
+}
 /* An upright window has no room beside the box, so it stands in the middle at its own width. It was
    set to one side on a tablet, and between a phone and a tablet it stretched while its words kept
    to the left of it. Auto margins, where a transform could leave it between two pixels. */

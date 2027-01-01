@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The title’s place name stands clear of its box · 2027-01-01
+
+**Before:** In an upright window from 700 to 799px wide, the plaque “Capernaum · The shores of Galilee” stood in from the corner of the title view and lay across the lower corner of the box, and further up it for a returning traveler, whose box is longer.
+
+**After:** The plaque keeps 10px from the corner, as it does on a desktop, and a tablet held upright has room for both. In a lower window that narrow it gives way to the box, as it does on a phone.
+
+**Seen:** The title at 162 window sizes from 360×640 to 1440×1366: for a new traveler, and for a returning one with “Where you left off” open, at both reading sizes, and a returning one again on a touch screen, whose larger buttons make the box taller. The two never meet.
+
+**Test:** `opening.spec.ts` compares the two boxes at five upright sizes, with the recap closed and open.
+
 ## A beach is heard underfoot, and a road to its end · 2027-01-01
 
 **Before:** The reed landing and the sheltered cove have beaches of sand, but a step on either sounded of grass: only Capernaum’s beach was known to the footsteps. In the lanes the cross road’s last two metres at each side sounded of grass too, since the footsteps knew the road only as far as it once went.

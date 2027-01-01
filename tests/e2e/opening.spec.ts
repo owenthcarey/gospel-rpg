@@ -512,6 +512,44 @@ test('a returning traveler’s card shows its buttons, or says that more waits b
   await expect(more).toBeHidden();
 });
 
+// The plaque naming the place lay across the lower corner of the box in an upright window.
+test('the title’s place name stands clear of a returning traveler’s box', async ({ page }) => {
+  const save = readFileSync('tests/fixtures/saves/v9-ready-to-cross.json', 'utf8');
+  await ready(page, parseSave(JSON.parse(save)).state);
+  await page.reload();
+  const card = page.locator('.welcome-card'),
+    place = page.locator('.welcome-location');
+  await expect(card.locator('.welcome-recap')).toBeVisible({ timeout: 60_000 });
+  for (const opened of [false, true]) {
+    if (opened) await card.getByText('Where you left off').click();
+    for (const [width, height] of [
+      [700, 760],
+      [700, 900],
+      [740, 1000],
+      [768, 1024],
+      [820, 1180],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect(async () => {
+        const boxes = await page.evaluate(() =>
+          ['.welcome-card', '.welcome-location'].map((part) => {
+            const { left, right, top, bottom } = document
+              .querySelector(part)!
+              .getBoundingClientRect();
+            return { left, right, top, bottom };
+          }),
+        );
+        const [box, name] = boxes as [(typeof boxes)[0], (typeof boxes)[0]];
+        const across = Math.min(box.right, name.right) - Math.max(box.left, name.left),
+          down = Math.min(box.bottom, name.bottom) - Math.max(box.top, name.top);
+        expect(across > 0 && down > 0, `${width}×${height} ${opened}`).toBe(false);
+      }).toPass({ timeout: 10_000 });
+      // A tablet has the room, and keeps the name.
+      if (height >= 1024) await expect(place).toBeVisible();
+    }
+  }
+});
+
 // In the window a laptop's browser leaves, the card was 11 to 32px too tall, and grew a scroll bar
 // and "More below" for the sake of them.
 test('a returning traveler’s card stands whole in a laptop’s window', async ({
