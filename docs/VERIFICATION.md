@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The Satchel tab lights for what is new in it · 2026-12-31
+
+**Before:** The Satchel tab flashes while something new waits in it, but it went by the mark on the notice, which a thing set down shares with a thing taken up. Setting the filled jug on the courtyard table left the tab flashing over empty hands until it was opened. Filling the jug also raised “+1 Item”, though it is the same jug.
+
+**After:** The tab and the “+1 Item” both go by what has come into the satchel or the hands. The tab goes dark when everything has been set down or handed over, and when another journey is begun or loaded.
+
+**Seen:** In a browser, the jug set on the courtyard table: the tab flashed before, and does not now. Taking up the mended net still lights it.
+
+**Test:** `tab-flash.spec.ts`, “a thing set down never lights the Satchel tab”, which fails on the old code; `gains.test.ts` for the count.
+
 ## Water sounds only where there is water · 2026-12-31
 
 **Before:** Every reach of the hand played the jug’s splash: looking over a resting place, moving Eliab’s nets and jars, trying his crossing and making room in the gathering. Ruth’s two clues, her pouch known by its stitching, the spring’s two observations, Tamar’s recollection and the landmark it leads to, and the visits after “Through the roof” and “At the gate” were noted in silence, where the same things on the lake, at the landing and for the two road markers ring a chime. “Peace, be still” opened with that chime, and the other three accounts with nothing.

@@ -66,6 +66,7 @@ import { ActionQueue } from './game/action-queue';
 import { GameAudio } from './scene/audio';
 import { feedbackForEvent } from './content/audio/feedback';
 import type { ActionMotion } from './content/campaign/actions';
+import { gained } from './game/gains';
 import { GameRuntime } from './scene/runtime';
 import { bindThroughNames } from './scene/through-names';
 import { SCENE_IDS } from './game/episode/types';
@@ -441,14 +442,7 @@ async function apply(event: GameEvent): Promise<void> {
   const notice = noticeFor(event, previous, state);
   if (notice) ui.outcome(notice);
   // Drops celebrate what was actually gained, never what a notice happens to mention.
-  if (!state.connection.replay) {
-    const memories = state.journal.filter((id) => !previous.journal.includes(id)).length;
-    const items =
-      state.inventory.filter((id) => !previous.inventory.includes(id)).length +
-      Number(!!state.campaign.carrying && state.campaign.carrying !== previous.campaign.carrying) +
-      Number(state.episode.carrying && !previous.episode.carrying);
-    ui.gains(memories, items);
-  }
+  if (!state.connection.replay) ui.gains(gained(previous, state));
   if (completed) {
     // The plaque naming a place just reached would lie over the scroll's own heading.
     chapterCard.hide();

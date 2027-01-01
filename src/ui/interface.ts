@@ -21,6 +21,7 @@ import { leadsMenu, leftMenu, menuPosition, stepLine } from '../game/gestures';
 import { BackCloses } from './back';
 import { gameKey, keyCap, learnKeyCaps, type KeyboardLayout, type PlacedKey } from '../game/keys';
 import type { ReadingRect } from '../game/presence';
+import type { gained } from '../game/gains';
 import { accounts, isPresenting, presentationState } from '../game/connection/accounts';
 import { routePlan, type RoutePlan } from '../game/connection/routes';
 import {
@@ -945,9 +946,12 @@ export class Interface {
   /**
    * A journey begun, loaded or imported over one already under way starts its chatbox and its
    * Messages afresh, as a new login does. The lines of the journey it replaced stayed above
-   * its own, and a second new journey read "Welcome to Capernaum. (×2)".
+   * its own, and a second new journey read "Welcome to Capernaum. (×2)". A tab lit for the old
+   * journey's finds goes dark with them.
    */
   clearMessages(): void {
+    this.flashTab('journal', false);
+    this.flashTab('inventory', false);
     this.messageHistory.clear();
     this.unreadMessages = 0;
     this.updateMessageCount();
@@ -1548,9 +1552,9 @@ export class Interface {
   toast(message: string, kind: ToastKind = toastKind(message)): void {
     this.messageHistory.add(message, kind);
     this.renderChat();
-    // New memories and items flash their tab until it is opened, as tutorial tabs do.
+    // New memories flash their tab until it is opened, as tutorial tabs do; `gains` does the same
+    // for the satchel, as a notice marked with a bag may be of something set down.
     if (kind === 'memory' && this.panel !== 'journal') this.flashTab('journal', true);
-    if (kind === 'item' && this.panel !== 'inventory') this.flashTab('inventory', true);
     this.unreadMessages = Math.min(40, this.unreadMessages + 1);
     this.updateMessageCount();
     clearTimeout(this.toastTimer);
@@ -2572,7 +2576,10 @@ export class Interface {
       .map((node) => node.getBoundingClientRect());
   }
   /** New memories and items, counted from the journey itself, rise as drops. */
-  gains(memories: number, items: number): void {
+  gains({ memories, items, emptied }: ReturnType<typeof gained>): void {
+    if (items > 0 && this.panel !== 'inventory') this.flashTab('inventory', true);
+    // What was new has been set down or handed over unlooked at: nothing waits in the satchel.
+    else if (emptied) this.flashTab('inventory', false);
     if (memories > 0) this.drop('journal', `+${memories} Memor${memories === 1 ? 'y' : 'ies'}`);
     if (items > 0) this.drop('satchel', `+${items} Item${items === 1 ? '' : 's'}`);
   }
