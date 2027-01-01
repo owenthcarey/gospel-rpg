@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Grass grows all over Capernaum’s lanes · 2027-01-01
+
+**Before:** The lanes’ tufts, flowers and shrubs fell by chance in a way that left 9 of their 28 open blocks of ground bare, the whole south-west among them, where no other place has more than 2 such blocks.
+
+**After:** The lanes have a scatter of their own, which leaves no block bare. They stay a little sparser than open country, being trodden more.
+
+**Seen:** The lanes from four places close to, and from far off and low on two sides, at the highest quality.
+
+**Test:** `world-in-light.test.ts` counts the bare blocks in all six open places the traveler walks.
+
 ## Roads have easy edges, and the ground about the accounts runs on · 2027-01-01
 
 **Before:** A worn way’s edge moved by chance at every 0.7 m and in proportion to its width, so the widest roads, in the lanes and about the house of “Through the roof”, had edges like a saw’s. In that account the mottled grass stopped on a straight line 18 m out, with flat green past it, and the street stopped there as well.

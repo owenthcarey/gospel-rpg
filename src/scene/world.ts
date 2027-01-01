@@ -68,7 +68,12 @@ import { StageEnvironment } from './environment/stage';
 import { regionHorizon, regionRim } from './environment/horizon';
 import { FADING_FOLIAGE, stylePlugin, WIND_SHAPES, type StylePlugin } from './environment/matte';
 import { ScenerySightline, SEEN_WHOLE } from './environment/occlusion';
-import { GroundCover, coverPlacements, type CoverOptions } from './environment/cover';
+import {
+  GroundCover,
+  coverPlacements,
+  regionScatter,
+  type CoverOptions,
+} from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
 import { CropField, inField } from './environment/field';
 import { ThreshingFloor } from './environment/floor';
@@ -943,9 +948,8 @@ export class World {
     const hearths = layout.decor.filter((d) => d.asset === 'campfire');
     return {
       radius: 26,
-      seed: region.length,
+      ...regionScatter(region),
       height,
-      density: region === 'capernaum-lanes' ? 0.6 : 1,
       pathDistance: (p) => pathDistance(p, paths),
       allowed: (p) => {
         if ((coastDistance(region, p) ?? -Infinity) > -LAKE_BEACH) return false;

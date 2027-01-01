@@ -15,7 +15,9 @@ import {
   stormProfile,
   environmentFor,
 } from '../../src/content/environment';
-import { coverPlacements } from '../../src/scene/environment/cover';
+import { coverPlacements, regionScatter } from '../../src/scene/environment/cover';
+import { regionWays } from '../../src/content/ways';
+import { pathDistance } from '../../src/content/terrain';
 import { GROUND_COVER } from '../../src/content/assets';
 import { regions } from '../../src/content/regions';
 import { campaignLayout } from '../../src/content/campaign/layouts';
@@ -225,6 +227,48 @@ describe('RFC-011 ground cover', () => {
     const lowTotal = GROUND_COVER.reduce((n, id) => n + low[id].length, 0);
     expect(lowTotal).toBeLessThan(total);
     expect(lowTotal).toBeLessThanOrEqual(800);
+  });
+
+  /** A third of the lanes' open blocks had not a tuft on them, the whole south-west among them. */
+  it('leaves no region with more than a block or two of bare grass', () => {
+    for (const region of [
+      'capernaum-lanes',
+      'galilean-road',
+      'nain-gate',
+      'roadside-farm',
+      'reed-landing',
+      'sheltered-cove',
+    ]) {
+      const ways = regionWays(region),
+        homes = campaignLayout(region)!.decor.filter((d) => d.asset.startsWith('house'));
+      const open = (p: { x: number; z: number }) =>
+        pathDistance(p, ways) >= 0.9 && !homes.some((h) => Math.hypot(h.x - p.x, h.z - p.z) < 3.2);
+      const placed = coverPlacements(
+        {
+          radius: 26,
+          ...regionScatter(region),
+          height: () => 0,
+          pathDistance: (p) => pathDistance(p, ways),
+          allowed: open,
+        },
+        'high',
+      );
+      const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+      let blocks = 0,
+        bare = 0;
+      for (let x = -24; x < 24; x += 8)
+        for (let z = -24; z < 24; z += 8) {
+          let ground = 0;
+          for (let i = 0.5; i < 8; i++)
+            for (let j = 0.5; j < 8; j++) if (open({ x: x + i, z: z + j })) ground++;
+          if (ground < 20) continue;
+          blocks++;
+          const grown = plants.filter((p) => p.x >= x && p.x < x + 8 && p.z >= z && p.z < z + 8);
+          if (grown.length < ground * 0.04) bare++;
+        }
+      expect(blocks, region).toBeGreaterThan(20);
+      expect(bare, region).toBeLessThanOrEqual(2);
+    }
   });
 });
 

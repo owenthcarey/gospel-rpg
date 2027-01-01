@@ -27,6 +27,12 @@ const WEIGHTS: Record<(typeof GROUND_COVER)[number], number> = {
   shrub: 0.06,
   pebbles: 0.08,
 };
+/**
+ * How a region's scatter is thrown, and how thick: the lanes are trodden more than open country.
+ * Theirs has a throw of its own, for the one their name gave left a third of their grass bare.
+ */
+export const regionScatter = (region: string): { seed: number; density: number } =>
+  region === 'capernaum-lanes' ? { seed: 7, density: 0.7 } : { seed: region.length, density: 1 };
 const CAPS = { high: 2600, low: 420 };
 /** Plants big enough to point at answer Examine; tufts and pebbles are the ground itself. */
 const EXAMINED: ReadonlySet<string> = new Set(['shrub', 'flowers']);
