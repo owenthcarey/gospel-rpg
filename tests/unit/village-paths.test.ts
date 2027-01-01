@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildings, isLand, obstacles, trees } from '../../src/content/region';
 import { VILLAGE_PATHS, pathDistance } from '../../src/content/terrain';
 import { footingAt } from '../../src/content/audio/footing';
-import { regionWays } from '../../src/content/ways';
+import { regionWays, villageWays } from '../../src/content/ways';
 import { capernaumScenery } from '../../src/content/harbor/scenery';
 import { districtLayout } from '../../src/content/campaign/layouts';
 import { gateways } from '../../src/content/campaign/places';
@@ -47,17 +47,18 @@ describe('Capernaum’s footpaths', () => {
       for (let t = -1; t <= 1.001; t += 0.2)
         for (const p of [at(w! * t, d!), at(w! * t, -d!), at(w!, d! * t), at(-w!, d! * t)])
           expect(
-            pathDistance(p, VILLAGE_PATHS),
+            pathDistance(p, villageWays()),
             `${house.x},${house.z} ${JSON.stringify(p)}`,
           ).toBeGreaterThan(0);
     }
   });
 
   it('pass every tree by, the ones beyond the village too', () => {
-    // The main road is drawn on past its last corner: an olive stood in the middle of it there.
+    // The main road is drawn on past its last corner and out of sight over the hills: an olive
+    // stood in the middle of it there, and then, where it runs on to the north, a cypress.
     for (const tree of trees)
       expect(
-        pathDistance(tree, VILLAGE_PATHS),
+        pathDistance(tree, villageWays()),
         `${tree.asset} ${tree.x},${tree.z}`,
       ).toBeGreaterThan(0.2);
   });

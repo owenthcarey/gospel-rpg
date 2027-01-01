@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Nothing grows in the shore road where it runs on · 2027-01-01
+
+**Before:** Capernaum’s road was drawn on over the hills past the last corner it used to end at, and what stood on the hillside there was left where it was: a cypress in the middle of the road, 2.5 m past that corner, and tufts of grass about it. The test for trees in the roads, and the grass itself, kept off the roads only as far as they once went.
+
+**After:** The cypress stands on the grass between the road and the beach, and nothing grows on the road for as far as it is drawn.
+
+**Seen:** The village’s north end from two places close to, and the village from far off, low, on two sides, at the highest quality.
+
+**Test:** `village-paths.test.ts` holds every tree and house off the roads as drawn; `world-in-light.test.ts` holds the grass off them.
+
 ## The banks of the crossing are green with more than paint · 2027-01-01
 
 **Before:** Rowing over the lake, the traveler passed two long shores with a few trees and rocks on them and not a tuft of grass, then stepped out at landings that are full of it.

@@ -15,8 +15,13 @@ import {
   stormProfile,
   environmentFor,
 } from '../../src/content/environment';
-import { bankGrows, coverPlacements, regionScatter } from '../../src/scene/environment/cover';
-import { regionWays } from '../../src/content/ways';
+import {
+  bankGrows,
+  coverPlacements,
+  regionScatter,
+  villageScatter,
+} from '../../src/scene/environment/cover';
+import { regionWays, villageWays } from '../../src/content/ways';
 import { pathDistance } from '../../src/content/terrain';
 import { coastDistance } from '../../src/content/lake/coast';
 import { explorationAssets } from '../../src/content/inventories';
@@ -271,6 +276,19 @@ describe('RFC-011 ground cover', () => {
       expect(blocks, region).toBeGreaterThan(20);
       expect(bare, region).toBeLessThanOrEqual(2);
     }
+  });
+  /** Tufts grew in the shore road where it runs on past the village's last corners. */
+  it('keeps off Capernaum’s roads as far as they are drawn', () => {
+    const placed = coverPlacements(
+      villageScatter(
+        () => 0,
+        () => true,
+      ),
+      'high',
+    );
+    const plants = GROUND_COVER.flatMap((id) => placed[id].map((m) => m.getTranslation()));
+    expect(plants.filter((p) => p.z > 24).length).toBeGreaterThan(20);
+    for (const p of plants) expect(pathDistance(p, villageWays())).toBeGreaterThanOrEqual(0.9);
   });
   /** The banks the boat passes were bare, though the landings on them stand in grass. */
   it('covers both banks of the crossing, and neither the sand nor what stands there', () => {

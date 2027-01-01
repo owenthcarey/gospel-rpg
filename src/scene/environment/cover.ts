@@ -7,6 +7,9 @@ import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { Point } from '../../game/types';
 import { GROUND_COVER, type AssetId } from '../../content/assets';
 import { LAKE_BEACH, coastDistance } from '../../content/lake/coast';
+import { SAND_REACH, isLand, shoreline } from '../../content/region';
+import { pathDistance } from '../../content/terrain';
+import { villageWays } from '../../content/ways';
 import type { AssetLibrary } from '../assets';
 import { fbm } from '../presentation/ground';
 
@@ -41,6 +44,26 @@ const THROWS: Record<string, { seed: number; density: number }> = {
 };
 export const regionScatter = (region: string): { seed: number; density: number } =>
   THROWS[region] ?? { seed: region.length, density: 1 };
+/** Capernaum's own scatter, up the hillside and along the shore, off its roads to where they end. */
+export function villageScatter(
+  height: (p: Point) => number,
+  walkable: (p: Point) => boolean,
+): CoverOptions {
+  const ways = villageWays();
+  return {
+    center: { x: -14, z: 3 },
+    radius: 30,
+    seed: 3,
+    height,
+    pathDistance: (p) => pathDistance(p, ways),
+    allowed: (p) =>
+      p.x < shoreline(p.z) - SAND_REACH &&
+      p.x > -44 &&
+      p.z > -36 &&
+      p.z < 42 &&
+      (!isLand(p) || walkable(p)),
+  };
+}
 /** How near a plant comes to what stands on the crossing's banks and its islets. */
 const BANK_ROOM: Partial<Record<AssetId, number>> = {
   house: 3.4,

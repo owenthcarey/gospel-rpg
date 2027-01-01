@@ -73,6 +73,7 @@ import {
   coverPlacements,
   bankGrows,
   regionScatter,
+  villageScatter,
   type CoverOptions,
 } from './environment/cover';
 import { Butterflies, butterflyHomes } from './environment/butterflies';
@@ -167,7 +168,7 @@ import {
 import { distance, findPath, WalkGrid, type Obstacle } from '../game/pathfinding';
 import { newGame, type GameState, type Point, type Settings } from '../game/types';
 import { FollowCadence, PausedCadence } from './presentation/cadence';
-import { VILLAGE_PATHS, pathDistance } from '../content/terrain';
+import { pathDistance } from '../content/terrain';
 import {
   FRESH_RUN,
   RUN_SPEED,
@@ -936,20 +937,7 @@ export class World {
         allowed: (p) => bankGrows(p, this.layout!.decor),
       };
     const height = (p: Point) => groundHeight(region, p);
-    if (!this.layout)
-      return {
-        center: { x: -14, z: 3 },
-        radius: 30,
-        seed: 3,
-        height,
-        pathDistance: (p) => pathDistance(p, VILLAGE_PATHS),
-        allowed: (p) =>
-          p.x < shoreline(p.z) - SAND_REACH &&
-          p.x > -44 &&
-          p.z > -36 &&
-          p.z < 42 &&
-          (!isLand(p) || this.grid.walkable(p)),
-      };
+    if (!this.layout) return villageScatter(height, (p) => this.grid.walkable(p));
     const layout = this.layout;
     const bound = layout.bounds.max;
     const shore = isLakeRegion(region);
