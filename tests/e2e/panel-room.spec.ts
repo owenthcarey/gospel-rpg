@@ -775,6 +775,48 @@ for (const [save, words] of [
     }
   });
 
+// Large words were held to the height small ones are, so the window's foot cut the last answer's
+// box on a screen of any height.
+test('a story’s talk in large text is seen whole', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the classic frame');
+  const save = parseSave(
+    JSON.parse(readFileSync('tests/fixtures/saves/v2-complete-prelude.json', 'utf8')),
+  ).state;
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, save);
+  await page.getByRole('button', { name: 'Settings and saves' }).first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await visit(page, 'simon');
+  await expect(page.locator('.dialogue-choices > button')).toHaveCount(3);
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('#overlay .dialogue-box')
+            .evaluate((box) => Math.max(0, box.scrollHeight - box.clientHeight - 1)),
+        `${width}×${height}`,
+      )
+      .toBe(0);
+  }
+  // On a small laptop where the words come from may scroll, but no answer is cut.
+  await page.setViewportSize({ width: 1366, height: 641 });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          innerHeight - document.querySelector('.dialogue-choices')!.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBeGreaterThanOrEqual(4);
+});
+
 // "Select an Option" stood over an empty box for a third of a second while the story's answers
 // faded in. A neighbor's came at once.
 test('a story’s answers stand under their heading from the first', async ({ page }) => {

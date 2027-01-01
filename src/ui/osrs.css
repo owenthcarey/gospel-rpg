@@ -4087,6 +4087,17 @@
   }
 }
 
+/* Large words need more of the screen than small ones: held to the same height, Simon's last answer
+   was always cut by the window's foot, however tall the screen. */
+@media (min-width: 1001px) and (min-height: 560px) and (pointer: fine) {
+  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-box {
+    max-height: min(69dvh, 500px);
+  }
+  :root[data-text-size='large'] #ui .conversation-overlay .conversation-context {
+    --speech-height: min(69dvh, 500px);
+  }
+}
+
 /* The nearby prompt stood half behind a thing's docked narration, and on a tablet the hints'
    foot showed beneath a story's dialogue box; both answer again when the narration closes, as
    they do after a person's words. */

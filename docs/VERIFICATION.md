@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A talk in large text is seen whole · 2026-12-31
+
+**Before:** In the classic frame a talk in large text was held to the height a small one is. Simon’s, with three answers, needs 495px and had 432 at 1440×900 and 440 at 1920×1080, so the window’s foot cut the box its answers stand in.
+
+**After:** In large text a talk may take 500px, or 69% of a lower window.
+
+**Seen:** Simon’s talk in Chromium at 1440×900, 1280×800, 1280×720, 1600×900 and 1920×1080 is whole; at 1366×641 all three answers are, and the line under them scrolls. Nobody in the scene was covered. Of the 21 first talks in a third of the kept saves, those that scroll at 1440×789 fell from five to two, both of them Eliab’s with the landing’s plan.
+
+**Test:** `panel-room.spec.ts`, “a story’s talk in large text is seen whole”; it fails on the old styles.
+
 ## A story’s answers come with their heading · 2026-12-31
 
 **Before:** In the story’s own talks “Select an Option” stood over an empty box while the answers faded in, over 0.26s after a wait of 0.12s. A neighbor’s answers came at once.
