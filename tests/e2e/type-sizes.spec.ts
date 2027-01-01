@@ -1253,6 +1253,25 @@ test('the large reading size reaches a talk on every screen, words and answers a
   expect(new Set(short)).toEqual(new Set(['18px']));
 });
 
+// The rule had named talks with people alone, and a word about the well kept an 18px answer.
+test('the large reading size reaches a word about a thing, and its answer', async ({ page }) => {
+  await open(page, 'v1-arrival');
+  await page.locator('.toolbar [data-action="settings"]').first().click();
+  await page.locator('[data-setting="textSize"]').selectOption('large');
+  await dismiss(page);
+  await page
+    .locator('.world-label[data-value="well"]')
+    .first()
+    .evaluate((label) => (label as HTMLElement).click());
+  const box = page.locator('#overlay .dialogue-box');
+  await expect(box).toBeVisible({ timeout: 40_000 });
+  const words = '.dialogue-box :is(h2, .dialogue-text, .dialogue-choices button)';
+  expect(await sizes(page, words)).toEqual(['24px']);
+  // A phone held sideways has no height for it.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(() => sizes(page, words)).toEqual(['18px']);
+});
+
 /** On a phone, what was told around a neighbor's words stayed at 12px beside a speech twice it. */
 test('what is told around a neighbor’s words grows with them', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 390, height: 844 });

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## Large text reaches a word about a thing · 2026-12-31
+
+**Before:** With Reading size at Large, a talk with a person is set at 24px, answers and all. A word about the well, the olive trees or the drying rack was not: on a laptop its answer stayed at 18px under 24px words, and on a phone or a tablet choosing Large changed nothing in it.
+
+**After:** Both are set alike. A window too low for it, or the narrowest phone, keeps 18px for both.
+
+**Seen:** In Chromium at 1920×960, 1366×641, 1280×720, 1024×600, 900×560, 768×1024, 390×844, 360×640, 844×390 and 320×568, at the rack, the well and the olive grove: none of the three scrolls.
+
+**Test:** `type-sizes.spec.ts`, “the large reading size reaches a word about a thing, and its answer”, on both projects; both fail on the old styles.
+
 ## A long talk’s words keep clear of its scrollbar · 2026-12-31
 
 **Before:** In the classic frame a neighbor’s talk that scrolls had its bar inside the window’s margin, with nothing between: the answer’s frame touched the bar, and Neri’s words came within a pixel of it. Every other window’s page leaves 14 to 22px.

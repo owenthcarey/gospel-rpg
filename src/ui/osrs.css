@@ -3271,17 +3271,25 @@
 }
 /* The larger reading size reaches a talk on every screen with the height for it. On a phone or a
    tablet the ordinary speech had grown to the large one's size, and choosing Large changed
-   nothing there. A short window and the narrowest phone keep 18px, so that a talk opens on its
+   nothing there; nor did it in a word about a thing, whose answer stayed small on a laptop too.
+   A short window and the narrowest phone keep 18px, so that a talk opens on its
    speaker's name with an answer in reach. */
 @media (min-width: 341px) and (min-height: 541px) {
-  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-text:not(.scripture),
+  :root[data-text-size='large']
+    #ui
+    :is(.conversation-overlay, .dialogue-overlay)
+    .dialogue-text:not(.scripture),
   :root[data-text-size='large'] #ui .conversation-context .panel-lead {
     font-size: 24px;
     line-height: 1.25;
   }
-  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-box h2,
+  :root[data-text-size='large'] #ui :is(.conversation-overlay, .dialogue-overlay) .dialogue-box h2,
   :root[data-text-size='large'] #ui .conversation-context > .panel-header h2,
-  :root[data-text-size='large'] #ui .conversation-overlay .dialogue-choices button,
+  :root[data-text-size='large']
+    #ui
+    :is(.conversation-overlay, .dialogue-overlay)
+    .dialogue-choices
+    button,
   :root[data-text-size='large'] #ui .conversation-context .context-actions button,
   :root[data-text-size='large']
     #ui
