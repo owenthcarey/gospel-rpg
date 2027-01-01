@@ -1,7 +1,13 @@
 import type { ScreenRect } from '../../game/presence';
 import { frameSubject } from '../presentation/framing';
 import { ShotDirector, turnsBack } from '../presentation/shots';
-import { backdropTerrain, paintGround, wayHeight, wornPaths } from '../presentation/ground';
+import {
+  backdropTerrain,
+  paintGround,
+  scatterHeight,
+  wayHeight,
+  wornPaths,
+} from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { ThreshingFloor } from '../environment/floor';
@@ -56,8 +62,17 @@ const TOWN_SCENERY: readonly Decor[] = TOWN.decor
  * corners lie three metres apart.
  */
 const TOWN_RESERVE = { minX: -30, maxX: 30, minZ: -21, maxZ: 27 };
+/** Whether a plant has room here: none grows in the town's walls, its gate or its houses. */
+const clearOfTown = (p: Point): boolean =>
+  !TOWN_SCENERY.some(({ asset, x, z, rotation }) => {
+    const dx = Math.abs(p.x - x),
+      dz = Math.abs(p.z - z);
+    if (asset === 'town_gate') return dx < 5.5 && dz < 1.4;
+    if (asset === 'low_wall') return rotation ? dx < 0.6 && dz < 1.8 : dx < 1.8 && dz < 0.6;
+    return Math.hypot(dx, dz) < (asset.startsWith('house') ? 3.6 : 0.9);
+  });
 /** The town's own ways, but for the road up to the gate: here it is wide enough for two crowds. */
-const TOWN_WAYS: [Point, Point, number][] = [
+export const TOWN_WAYS: [Point, Point, number][] = [
   // The road they come by runs on out of sight over the land before the town.
   [{ x: 0, z: -50 }, { x: 0, z: GATE }, 4.2],
   ...TOWN.paths.map(([a, b, width]): [Point, Point, number] => [
@@ -254,12 +269,13 @@ export class NainRegion implements RegionView {
     for (const i of MULTITUDE.keys())
       make('road-neighbor-' + i, i % 3 === 1 ? 'hannah' : 'villager');
     this.cover = new GroundCover(this.library, {
-      radius: 20,
-      seed: 13,
-      height: () => 0,
+      center: { x: 0, z: 3 },
+      radius: 26,
+      seed: 7,
+      height: (p) => scatterHeight(p, { reserve: TOWN_RESERVE }),
       pathDistance: (p) => pathDistance(p, TOWN_WAYS),
       allowed: (p) =>
-        p.z < 4.8 &&
+        clearOfTown(p) &&
         !this.floors.some(
           ({ floor }) => Math.hypot(p.x - floor.x, p.z - floor.z) < floor.radius + 0.6,
         ),

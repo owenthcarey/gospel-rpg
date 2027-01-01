@@ -124,6 +124,12 @@ export function shorelineBank(
 
 /** Metres from one swell of a worn way's edge to the next. */
 const EDGE_WAVE = 2.4;
+/** A corner of a painted face. */
+interface Corner {
+  x: number;
+  y: number;
+  z: number;
+}
 /** Irregular paths use solid painted bands in one mesh, with their existing footprint and heights. */
 export function wornPaths(
   scene: Scene,
@@ -155,16 +161,8 @@ export function wornPaths(
       return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < width * 0.38;
     });
   /** One flat-coloured face, its corners not shared, so no band blurs into the next. */
-  const face = (corners: { x: number; y: number; z: number }[], color: Color3, tread: boolean) => {
+  const face = (corners: Corner[], color: Color3, tread: boolean) => {
     const indices = tread ? treads : edges;
-    if (
-      !tread &&
-      buried(
-        corners.reduce((sum, p) => sum + p.x, 0) / corners.length,
-        corners.reduce((sum, p) => sum + p.z, 0) / corners.length,
-      )
-    )
-      return;
     // Wound as the strips are, so every face's normal points up.
     const [p, q, r] = corners as [(typeof corners)[0], (typeof corners)[0], (typeof corners)[0]];
     if ((q.z - p.z) * (r.x - p.x) - (q.x - p.x) * (r.z - p.z) > 0)
@@ -176,6 +174,28 @@ export function wornPaths(
     }
     indices.push(base, base + 1, base + 2);
     if (corners.length === 4) indices.push(base + 2, base + 1, base + 3);
+  };
+  /**
+   * A stretch of edge, in pieces where it runs under another way's tread, and only those pieces
+   * left out that lie under it whole. Left out by its middle, it took its near corners with it,
+   * and grass showed through the trodden ground where two ways met.
+   */
+  const edge = (corners: readonly [Corner, Corner, Corner, Corner], color: Color3) => {
+    const under = corners.filter((p) => buried(p.x, p.z)).length;
+    if (under === 4) return;
+    if (!under) return face([...corners], color, false);
+    const [p, q, r, s] = corners;
+    const between = (from: Corner, to: Corner, t: number): Corner => ({
+      x: from.x + (to.x - from.x) * t,
+      y: from.y + (to.y - from.y) * t,
+      z: from.z + (to.z - from.z) * t,
+    });
+    const pieces = 4;
+    for (let n = 0; n < pieces; n++) {
+      const [t, u] = [n / pieces, (n + 1) / pieces];
+      const piece = [between(p, q, t), between(p, q, u), between(r, s, t), between(r, s, u)];
+      if (!piece.every((c) => buried(c.x, c.z))) face(piece, color, false);
+    }
   };
   const shades = colors.map((hex) => Color3.FromHexString(hex));
   const middle = Color3.Lerp(shades[0]!, shades[1]!, 0.35),
@@ -216,7 +236,12 @@ export function wornPaths(
     }
     for (let i = 0; i < count; i++)
       for (let j = 0; j < 4; j++) {
-        const quad = [rows[i]![j]!, rows[i + 1]![j]!, rows[i]![j + 1]!, rows[i + 1]![j + 1]!];
+        const quad: [Corner, Corner, Corner, Corner] = [
+          rows[i]![j]!,
+          rows[i + 1]![j]!,
+          rows[i]![j + 1]!,
+          rows[i + 1]![j + 1]!,
+        ];
         const x = (quad[0]!.x + quad[3]!.x) / 2,
           z = (quad[0]!.z + quad[3]!.z) / 2;
         // Duplicate boundary vertices so color interpolation cannot blur one band into another.
@@ -225,7 +250,8 @@ export function wornPaths(
         const color = (tread ? middle : edgeShade).scale(
           0.98 + noise(Math.floor(x / 3), Math.floor(z / 3)) * 0.04,
         );
-        face(quad, color, tread);
+        if (tread) face(quad, color, true);
+        else edge(quad, color);
       }
     if (!rounded) continue;
     // Each end is swept round in a half circle from its last row's own edges, the bands keeping
@@ -258,7 +284,7 @@ export function wornPaths(
       const shade = 0.98 + noise(Math.floor(centre.x / 3), Math.floor(centre.z / 3)) * 0.04;
       for (let k = 0; k < steps; k++) {
         face([centre, rim(k, 1), rim(k + 1, 1)], middle.scale(shade), true);
-        face([rim(k, 1), rim(k, 2), rim(k + 1, 1), rim(k + 1, 2)], edgeShade.scale(shade), false);
+        edge([rim(k, 1), rim(k + 1, 1), rim(k, 2), rim(k + 1, 2)], edgeShade.scale(shade));
       }
     }
   }
@@ -931,6 +957,9 @@ export function backdropHeight(
   const { outside, hills } = backdropRise(p, options);
   return (options.base?.(p) ?? 0) + hills - (outside > 0 ? 0.02 : 0.12);
 }
+/** The height a plant stands at: level in the reserve, and past it up the backdrop's hills. */
+export const scatterHeight = (p: Point, options: BackdropShape): number =>
+  Math.max(0, backdropHeight(p, options));
 /**
  * The height a way is drawn at: the region's own ground inside the reserve, and past it the
  * backdrop's hills it climbs, lifted a little clear of their coarse facets as it goes, from

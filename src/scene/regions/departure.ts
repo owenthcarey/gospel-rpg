@@ -69,7 +69,7 @@ const COVE: readonly Standing[] = [
   { asset: 'cove_headland', x: 17, z: 0.4, scale: 2 },
   { asset: 'rock', x: 27, z: -1, scale: 2 },
 ];
-const WAYS: [Point, Point, number][] = [
+export const WAYS: [Point, Point, number][] = [
   [{ x: -7, z: 2.6 }, { x: -7.4, z: 7.4 }, 2.2],
   [{ x: -14, z: 7 }, { x: 0.5, z: 7.2 }, 1.8],
 ];

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The accounts stand in grass like the places they happen in · 2027-01-01
+
+**Before:** In “At the gate” no plant grew inside Nain’s walls, though the traveler walks the same town among tufts and flowers. In “Into the deep” and “Through the roof” the grass stopped on a straight line behind the nearest homes, with flat paint beyond. And where two worn ways met, an edge that ran under the other way was left out by its middle and took its corners with it, so flecks of green, from 0.01 to 0.06 m² each, showed in the trodden ground at six crossings: two in Capernaum, two on the road, and one in each of those two accounts. A seventh, at Nain, lay between two ways’ rounded ends.
+
+**After:** The three accounts are planted as far as the places the traveler walks, up the rising land behind, with no block of open ground bare and nothing growing in a wall or a house. An edge under another way is left out piece by piece, so every crossing is whole.
+
+**Seen:** All the scenes of the three accounts at the highest quality; six crossings in Capernaum, on the road, at Nain and at the farm from close to, with no dark line across any of them; the Nain reference picture, which was renewed.
+
+**Test:** `account-grass.test.ts` counts the bare blocks in all three accounts and looks for plants in Nain’s walls and houses; `worn-ways.test.ts` looks for shut-in flecks among every way in the game, 8 cm at a time.
+
 ## Grass grows all over Capernaum’s lanes · 2027-01-01
 
 **Before:** The lanes’ tufts, flowers and shrubs fell by chance in a way that left 9 of their 28 open blocks of ground bare, the whole south-west among them, where no other place has more than 2 such blocks.

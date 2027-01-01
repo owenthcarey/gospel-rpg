@@ -7,7 +7,13 @@ import { dryHold } from '../presentation/hold';
 import type { LinesMesh } from '@babylonjs/core/Meshes/linesMesh';
 import { handGrip, pullOar } from '../presentation/attachments';
 import { bankReach, bankReeds } from '../../content/lake/coast';
-import { backdropTerrain, shoreGround, shorelineBank, wornPaths } from '../presentation/ground';
+import {
+  backdropTerrain,
+  scatterHeight,
+  shoreGround,
+  shorelineBank,
+  wornPaths,
+} from '../presentation/ground';
 import { StageEnvironment } from '../environment/stage';
 import { GroundCover } from '../environment/cover';
 import { Wake } from '../environment/wake';
@@ -207,7 +213,7 @@ const SHORE_VILLAGE: readonly Standing[] = [
   { asset: 'crate', x: -14.9, z: 1.2, scale: 0.8 },
 ];
 /** The way along the shore, worn along the line where sand meets green, and those up between the homes. */
-const SHORE_WAYS: [Point, Point, number][] = [
+export const SHORE_WAYS: [Point, Point, number][] = [
   [{ x: -16, z: -40 }, { x: -16.2, z: -13 }, 2.2],
   [{ x: -16.2, z: -13 }, { x: -15.8, z: -1 }, 2.2],
   [{ x: -15.8, z: -1 }, { x: -16.3, z: 10 }, 2.2],
@@ -216,6 +222,8 @@ const SHORE_WAYS: [Point, Point, number][] = [
   [{ x: -16.1, z: -9.4 }, { x: -29, z: -7.4 }, 1.4],
   [{ x: -16.2, z: 7.6 }, { x: -29, z: 10 }, 1.4],
 ];
+/** The fine ground of the shore: past it the land rises in the backdrop's broad hills. */
+const SHORE_RESERVE = { minX: -42, maxX: 60, minZ: -42, maxZ: 42 };
 /** A place and heading, in the lake's own frame or a boat's. */
 interface Placing {
   position: Vector3;
@@ -365,7 +373,7 @@ export class LakeRegion implements RegionView {
     });
     this.stage.attachWater(this.water);
     // Sand along the water and the village's green inland of it, as at Capernaum's landing.
-    const reserve = { minX: -42, maxX: 60, minZ: -42, maxZ: 42 };
+    const reserve = SHORE_RESERVE;
     const shore = { edge: () => SHORE, beach: SAND_REACH };
     const land = shoreGround(this.scene, 'lake-shore', {
       reserve: { ...reserve, maxX: SHORE },
@@ -496,9 +504,9 @@ export class LakeRegion implements RegionView {
     for (const [asset, models] of village) this.library.batch(asset, models);
     this.cover = new GroundCover(this.library, {
       center: { x: -27, z: 2 },
-      radius: 15,
-      seed: 9,
-      height: () => 0,
+      radius: 26,
+      seed: 36,
+      height: (p) => scatterHeight(p, { reserve: SHORE_RESERVE }),
       pathDistance: (p) => pathDistance(p, SHORE_WAYS),
       allowed: (p) =>
         p.x < SHORE - SAND_REACH - 0.3 &&

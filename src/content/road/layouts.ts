@@ -398,7 +398,7 @@ export const roadLayouts: Record<RoadRegion, ExplorationLayout> = {
     paths: [
       [{ x: 0, z: -15 }, { x: 0, z: 9 }, 2.7],
       [{ x: -6, z: 3 }, { x: 9, z: 3 }, 2.2],
-      [{ x: 9, z: 3 }, { x: 9, z: 5 }, 2.2],
+      [{ x: 9, z: 3 }, { x: 9, z: 5 }, 2.15],
       // The street runs on through the town to a lane along the far houses, and a worn
       // way leads from it to each near door.
       [{ x: 0, z: 9 }, { x: 0, z: 14.2 }, 2.2],

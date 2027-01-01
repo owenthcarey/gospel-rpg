@@ -5,6 +5,7 @@ import {
   backdropTerrain,
   flagstoneFloor,
   paintGround,
+  scatterHeight,
   wayHeight,
   wornPaths,
 } from '../presentation/ground';
@@ -170,7 +171,7 @@ const HOUSE_STORES = houseLayout.decor.filter(
 /** The fine ground about the house: past it the land rises in the backdrop's broad hills. */
 const HOUSE_RESERVE = { minX: -18, maxX: 18, minZ: -18, maxZ: 18 };
 /** The street before the door, the lane the four come up, and the ways round to the neighbors. */
-const HOUSE_LANES: [Point, Point, number][] = [
+export const HOUSE_LANES: [Point, Point, number][] = [
   [{ x: 0, z: -6.4 }, { x: 0, z: -8.8 }, 2.6],
   // The street and the lane that leaves it run on out of sight over the land about the house.
   [{ x: -46, z: -8.9 }, { x: 46, z: -8.9 }, 3.4],
@@ -430,9 +431,9 @@ export class RoofRegion implements RegionView {
     }
     for (const [i, { at }] of FLOOR_CROWD.entries()) make('floor-listener-' + i, 'villager', ...at);
     this.cover = new GroundCover(this.library, {
-      radius: 17,
-      seed: 17,
-      height: () => 0,
+      radius: 26,
+      seed: 7,
+      height: (p) => scatterHeight(p, { reserve: HOUSE_RESERVE }),
       density: 0.7,
       pathDistance: (p) => pathDistance(p, HOUSE_LANES),
       allowed: (p) =>
