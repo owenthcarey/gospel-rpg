@@ -289,7 +289,5 @@ it('names each way into a Gospel account in a plain line, not by its chapter’s
     .filter((label) => label.startsWith('Witness '));
   expect(ways.length).toBeGreaterThanOrEqual(3);
   for (const label of ways) for (const title of titles) expect(label).not.toContain(title);
-  expect(worldActions.find((a) => a.id === 'roof-enter')?.label).toBe(
-    'Witness the account in the house',
-  );
+  expect(worldActions.find((a) => a.id === 'roof-enter')?.label).toBe('Witness Mark’s account');
 });

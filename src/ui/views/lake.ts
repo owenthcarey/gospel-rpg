@@ -28,7 +28,13 @@ import type { JournalFilter } from './journal';
 import { storySteps } from './steps';
 import { ownWords } from '../speech';
 import { escapeHtml as esc, icon } from '../icons';
-import { followButton, statusPill, trackButton, transcriptButton } from './story-parts';
+import {
+  followButton,
+  sourceCaption,
+  statusPill,
+  trackButton,
+  transcriptButton,
+} from './story-parts';
 
 /** The steering keys as this keyboard prints them: WASD on an English one. */
 const steeringKeys = () => (['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const).map(keyCap).join('');
@@ -124,7 +130,7 @@ export function lakeContext(id: string, s: GameState): { title: string; body: st
         ? '“Welcome back. There is room beside the shelter if you would like to rest. I am glad you found your way here.”'
         : '“The landing is tucked behind the stone. Boats find a quiet place here. The path to the lookout stays open.”',
   };
-  let body = `<p class="caption-source">${p.kind === 'person' ? 'Original dialogue' : 'Original narration'} · An imagined shore</p><p class="panel-lead">${esc(ownWords(text[id] ?? 'A place along the crossing.'))}</p>`;
+  let body = `${sourceCaption(p.kind === 'person', 'An imagined shore')}<p class="panel-lead">${esc(ownWords(text[id] ?? 'A place along the crossing.'))}</p>`;
   // A landmark studied or a shore remembered says so, as the road's markers do, rather than only
   // losing its button.
   if (

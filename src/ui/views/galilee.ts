@@ -29,7 +29,7 @@ import { heldReturn } from '../../game/life/objectives';
 import { chapters, storyStatus } from '../../content/campaign/chapters';
 import type { JournalFilter } from './journal';
 import { escapeHtml as esc } from '../icons';
-import { followButton, statusPill, trackButton } from './story-parts';
+import { followButton, sourceCaption, statusPill, trackButton } from './story-parts';
 import { restSupplyStatus } from './item-status';
 import { storySteps } from './steps';
 import { itemArtwork } from '../item-art';
@@ -112,7 +112,7 @@ export function galileeContext(
     !!blocker && blockers.filter((other) => other === blocker).length > 1;
   return {
     title: place.name,
-    body: `<div class="galilee-work"><p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'} · ${spring ? 'A SPRING FOR TRAVELERS' : 'ROOM UNDER THE OLIVES'}</p><p class="panel-lead">${esc(galileeText(id, s))}</p>${aside ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
+    body: `<div class="galilee-work">${sourceCaption(place.kind === 'person', chapters[spring ? 'spring' : 'shelter'].title)}<p class="panel-lead">${esc(galileeText(id, s))}</p>${aside ? `<aside class="held-notice"><p>${esc(held.text)}</p>${button('Find the return point', 'travel', held.target)}</aside>` : ''}${spring && p.stage !== 'not-started' ? channelPlan(s) : ''}${id === 'rest-shade' || id === 'rest-breeze' ? restPlan(s, id === 'rest-shade' ? 'shade' : 'breeze') : ''}<div class="context-actions">${actions
       .map((a, i) => {
         const blocker = blockers[i];
         return `<div>${button(a.label, 'galilee-action', a.id, !!blocker)}${blocker && !shared(blocker) ? `<p class="action-blocker">${esc(blocker)}</p>` : ''}</div>`;

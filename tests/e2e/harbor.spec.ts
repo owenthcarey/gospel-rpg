@@ -93,7 +93,7 @@ test('southern work survives export and reload, supports keyboard inspection and
   await visit(page, 'harbor-jars');
   await act(page, 'cargo-jars');
   await page.locator('[data-action="work-inspect"]').click();
-  await expect(page.getByRole('dialog')).toContainText('ORIGINAL NARRATION');
+  await expect(page.getByRole('dialog')).toContainText('Original narration');
   await page.locator('[data-action="work-open"]').click();
   await visit(page, 'harbor-entrance');
   await act(page, 'test');

@@ -30,7 +30,13 @@ import { gospelControls } from './gospel';
 import { storySteps } from './steps';
 import { ownWords } from '../speech';
 import { escapeHtml as esc, icon } from '../icons';
-import { followButton, statusPill, trackButton, transcriptButton } from './story-parts';
+import {
+  followButton,
+  sourceCaption,
+  statusPill,
+  trackButton,
+  transcriptButton,
+} from './story-parts';
 const button = (label: string, action: string, value = '', primary = false) =>
   `<button class="${primary ? 'primary-button' : 'secondary-button'}" data-action="${action}" data-value="${esc(value)}">${esc(label)} ${icon('arrow')}</button>`;
 
@@ -133,9 +139,9 @@ export function roadContext(id: string, s: GameState): { title: string; body: st
     !!offered.length ||
     (id === 'tamar' && t.stage !== 'complete') ||
     (id === 'neri' && c.stage !== 'complete');
-  let body = `<p class="eyebrow">ORIGINAL ${p.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p>`;
+  let body = sourceCaption(p.kind === 'person');
   if (evidence) {
-    body += `${markerStudy(evidence)}<p class="panel-lead">${esc(trailEvidence[evidence].detail)}</p>${t.evidence.includes(evidence) ? '<p class="remembered-detail">Noted in your journal.</p>' : t.stage === 'exploring' ? button('Note this marker', 'road-evidence', evidence, true) : t.stage === 'complete' ? '<p>Tamar has found the place she remembered; this marker stands as it did.</p>' : '<p>These details may help someone remember a place along the road. Tamar is nearby.</p>'}`;
+    body += `${markerStudy(evidence)}<p class="panel-lead">${esc(trailEvidence[evidence].detail)}</p>${t.evidence.includes(evidence) ? '<p class="remembered-detail">Noted in your journal.</p>' : t.stage === 'exploring' ? `<div class="context-actions">${button('Note this marker', 'road-evidence', evidence, true)}</div>` : t.stage === 'complete' ? '<p>Tamar has found the place she remembered; this marker stands as it did.</p>' : '<p>These details may help someone remember a place along the road. Tamar is nearby.</p>'}`;
   } else
     body += `<p class="panel-lead">${esc(ownWords(roadProse(id, s) + (asking ? '' : ' ' + galileeAcknowledgement(id, s))))}</p>`;
   body += `<div class="context-actions">${offered

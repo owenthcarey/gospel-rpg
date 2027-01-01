@@ -4,6 +4,10 @@ import type { StoryTrack } from '../../game/campaign/types';
 import type { GameState } from '../../game/types';
 import { escapeHtml as esc, icon } from '../icons';
 
+/** Whose words a page's are, said the same way over every neighbor's and place's. */
+export function sourceCaption(person: boolean, about = ''): string {
+  return `<p class="caption-source">Original ${person ? 'dialogue' : 'narration'}${about ? ` · ${esc(about)}` : ''}</p>`;
+}
 /** What the quest card calls a story above its title: its chapter, or an optional story. */
 export function questKind(id: StoryTrack): string {
   const chapter = chapters[id];

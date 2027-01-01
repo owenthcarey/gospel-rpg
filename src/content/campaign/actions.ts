@@ -36,7 +36,7 @@ export const worldActions: readonly WorldAction[] = [
     verb: 'Listen',
     // Named for where it is witnessed, as the lake's is, rather than by its chapter's title
     // set capitalised in the middle of the line.
-    label: 'Witness the account in the house',
+    label: 'Witness Mark’s account',
     notice: 'Through the roof · Mark 2:1–12',
     available: (s) => ['exploring', 'witnessing'].includes(s.campaign.roof.stage),
     requirement: 'Available during Chapter II. Neighborhood help is optional.',

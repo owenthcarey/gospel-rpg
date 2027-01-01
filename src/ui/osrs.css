@@ -3496,9 +3496,6 @@
     margin-right: -20px;
     padding: 6px 20px 14px 0;
   }
-  :root #ui .conversation-context > .panel-body .eyebrow {
-    text-align: center;
-  }
   /* The speech window is low, and a plan at one and a half always lost its last row beneath the
      fold. Drawn at one to one, in a window a little taller, it is seen whole under the words.
      Large text keeps the larger letters. */

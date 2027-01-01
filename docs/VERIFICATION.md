@@ -410,13 +410,15 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
-## The road’s pages are captioned like the rest · 2027-01-01
+## Every place’s window is captioned alike · 2027-01-01
 
-**Before:** Pages in the lanes and across the lake are headed “ORIGINAL CONVERSATION” or “ORIGINAL NARRATION”, and those of the spring and the olives add their story’s name. On the road, at the farm and at Nain each also said “ARTISTIC INTERPRETATION”, over Tamar’s and Neri’s talk as much as over two stones, though the viewpoints of the two other accounts told from a region do not.
+**Before:** The opening, the transcripts, the talks and the lake’s places say whose words they are in one quiet line, “Original narration” or “Original dialogue”. The windows of places on land said it in bold capitals standing hard on the words beneath, “ORIGINAL NARRATION”, and on the road, at the farm and at Nain with “ARTISTIC INTERPRETATION” after it. Of the three viewpoints an account is told from, the gathering house alone did not offer the account’s transcript, and its button read “Witness the account in the house” where the others say “Witness Mark’s account” and “Witness Luke’s account”. “Note this marker” was the one main button that did not fill its row.
 
-**After:** The road’s pages carry the same caption. The accounts’ own words on what is dramatized are unchanged.
+**After:** One line over every place’s words, with the story’s name after it at the spring, the olives and the landing, as before. The gathering house offers its transcript and names its account, and the road markers’ button fills its row.
 
-**Test:** `page-captions.test.ts` reads the caption of every neighbor and place in every saved journey and fails on the old code.
+**Seen:** Leah’s and Hannah’s talks and the three viewpoints in a browser, before and after.
+
+**Test:** `page-captions.test.ts` reads every neighbor’s and place’s page in every saved journey, and the transcript at each viewpoint; both fail on the old code.
 
 ## Ezra’s morning wears the other stories’ card · 2027-01-01
 

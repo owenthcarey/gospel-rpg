@@ -4016,28 +4016,15 @@ export class Interface {
   }
   /**
    * A neighbor's words say where they come from on the line under them, as Simon's do in the
-   * story's own dialogue, rather than in a heading of each region's own style above the speech.
+   * story's own dialogue, rather than in a caption above the speech.
    */
   private footProvenance(): void {
     const surface = this.overlay.querySelector<HTMLElement>('.conversation-context');
-    const source = [
-      ...(surface?.querySelectorAll<HTMLElement>(
-        '.panel-body .eyebrow, .panel-body .caption-source',
-      ) ?? []),
-    ].find((el) => /^original\b/i.test(el.textContent?.trim() ?? ''));
+    const source = surface?.querySelector<HTMLElement>('.panel-body .caption-source');
     if (!surface || !source) return;
-    const text = source
-      .textContent!.split('·')
-      .map((part) => part.trim())
-      // Shouted headings read in sentence case; a line already written so keeps its names.
-      .map((part) => (part === part.toUpperCase() ? part[0] + part.slice(1).toLowerCase() : part))
-      .join(' · ')
-      .replace(/^Original conversation\b/, 'Original dialogue');
     const foot = document.createElement('div');
-    foot.className =
-      'dialogue-source conversation-source' +
-      (source.classList.contains('caption-source') ? ' caption-source' : '');
-    foot.innerHTML = `${icon('quote')}<span>${esc(text)}</span>`;
+    foot.className = 'dialogue-source conversation-source caption-source';
+    foot.innerHTML = `${icon('quote')}<span>${esc(source.textContent!.trim())}</span>`;
     const home = source.closest('.home-encounter');
     source.remove();
     (home ?? surface.querySelector('.panel-body'))?.append(foot);

@@ -59,7 +59,7 @@ it.each([
       expect(text).toContain(fact);
       const context = harborContext(id, state)!;
       expect(context.body).toContain(text);
-      expect(context.body).toContain('ORIGINAL NARRATION');
+      expect(context.body).toContain('Original narration · A clear way to the water');
       expect(dialogueFor(id, state)).toMatchObject({ text, provenance: 'Original narration' });
       for (const view of [context.body, workSurface(state, id)]) {
         expect(view).toContain(ropePlan);

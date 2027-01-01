@@ -204,7 +204,7 @@ describe('Words that keep up with the work', () => {
     const inside = action(gateway(district(), 'to-house'), 'roof-enter');
     expect(says(inside)).toContain('Your place in Mark’s account is kept');
     const view = (s: GameState) => contextView('house-viewpoint', at(s, 'house-viewpoint'))!.body;
-    expect(view(gateway(district(), 'to-house'))).toContain('Witness the account in the house');
+    expect(view(gateway(district(), 'to-house'))).toContain('Witness Mark’s account');
     expect(view(transition(inside, { type: 'roof-leave' }))).toContain('>Resume Mark’s account ');
     let s = witnessed();
     expect(says(s)).toContain('Spend time with Ruth, Hannah and the room you remember. Then');

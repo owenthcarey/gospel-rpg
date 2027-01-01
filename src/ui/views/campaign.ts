@@ -44,6 +44,7 @@ import {
   followButton,
   questKind,
   questSource,
+  sourceCaption,
   statusPill,
   trackButton,
   transcriptButton,
@@ -182,7 +183,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
           );
   return {
     title: place.name,
-    body: `<p class="eyebrow">ORIGINAL ${place.kind === 'person' ? 'CONVERSATION' : 'NARRATION'}</p><p class="panel-lead">${esc(ownWords(prose + (asking ? '' : ' ' + galileeAcknowledgement(id, s))))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available
+    body: `${sourceCaption(place.kind === 'person')}<p class="panel-lead">${esc(ownWords(prose + (asking ? '' : ' ' + galileeAcknowledgement(id, s))))}</p>${s.campaign.carrying ? `<p class="held-notice">In your hands: ${esc(itemLabel(heldItems[s.campaign.carrying].name))}</p>` : ''}<div class="context-actions">${available
       .map((a) =>
         button(
           a.id === 'roof-enter' && s.campaign.roof.stage === 'witnessing'
@@ -195,7 +196,7 @@ export function contextView(id: string, s: GameState): { title: string; body: st
       )
       .join(
         '',
-      )}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}`,
+      )}${reflection ? ROOF_REFLECTIONS.map((id) => button(roofReflections[id].title, 'roof-reflect', id, true)).join('') : ''}</div>${blocked.map((a) => `<p class="action-blocker"><strong>${esc(a.label)}</strong><br>${esc(actionBlocker(a, s) ?? a.requirement)}</p>`).join('')}${noteText ? `<article class="context-note"><h3>${esc(noteText.title)}</h3><p>${esc(noteText.text)}</p>${noteText.reference ? `<p class="reference-tag">${esc(noteText.reference)}</p>` : ''}${s.campaign.notes.includes(note!) ? '<p>Remembered in your journal.</p>' : button('Remember this place', 'neighbor-note', note)}</article>` : ''}${!available.length && !reflection && actionNote ? `<p class="content-note">${esc(actionNote)}</p>` : ''}${id === 'house-viewpoint' ? button('Read the complete transcript', 'transcript', 'roof') : ''}`,
   };
 }
 export function roofControls(s: GameState, paused: boolean): string {

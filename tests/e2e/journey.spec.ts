@@ -160,7 +160,8 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await choice(page, 'Give Simon');
   await travel(page, 'jesus');
   await choice(page, 'Stay a moment and listen');
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  // The first errand done, the card goes on to the chapter's own nine steps.
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.locator('.toolbar [data-action="journal"]').click();
   await page.getByRole('button', { name: 'Memories', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'A first errand done' })).toBeVisible();
@@ -181,16 +182,16 @@ test('a traveler completes the chapter, saves, reloads, and exports', async ({ p
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   // Loading leaves the journey just begun, so the slot asks before it does.
   await pressTwice(page.locator('[data-action="load-slot"][data-value="slot-1"]'));
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.getByRole('button', { name: 'Settings and saves' }).click();
   await page
     .locator('#import-save')
     .setInputFiles({ name: 'journey.json', mimeType: 'application/json', buffer: exported });
   await expect(page.locator('#toast')).toContainText('imported journey');
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await page.reload();
   await page.getByRole('button', { name: 'Continue your journey' }).click();
-  await expect(page.locator('#quest-card')).toContainText('COMPLETE');
+  await expect(page.locator('#quest-card')).toContainText('0 / 9');
   await travel(page, 'shore');
   await choice(page, 'Remember this');
   await page.locator('.toolbar [data-action="journal"]').click();

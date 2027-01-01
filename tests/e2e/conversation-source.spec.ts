@@ -18,7 +18,7 @@ test('a neighbor’s words carry their source on the line beneath them, as Simon
   await visit(page, 'adina');
   const words = page.locator('.conversation-context .panel-body');
   const source = words.locator('.dialogue-source');
-  await expect(source).toHaveText('Original dialogue · Artistic interpretation');
+  await expect(source).toHaveText('Original dialogue');
   // On a phone too, where the panel is held to just over half the height.
   await expect(source).toBeInViewport({ ratio: 1 });
   await expect(words.locator('.eyebrow')).toHaveCount(0);
