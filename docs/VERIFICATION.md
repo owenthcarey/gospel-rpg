@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The radar points the way · 2027-01-01
+
+**Before:** The radar reaches 24m from the traveler. A next stop further off was not on it, and nothing on it said which way to go.
+
+**After:** A yellow arrow stands just inside the rim and points to it, as the classic minimap’s does, and turns with the map. It steps inward where the compass, the map’s orb or the run orb would cover it, and goes once the stop’s own mark is in view.
+
+**Seen:** In eight saved journeys on the shore, the road, the reed landing and the lake, on a desktop’s radar and a phone’s.
+
+**Test:** `minimap.spec.ts` turns the view four times with a stop out of reach, then loads one within it; `minimap.test.ts` covers where the arrow stands.
+
 ## The next stop is easy to find on the map · 2027-01-01
 
 **Before:** The tracked story’s next stop was a tan dot in a pale ring. Next stops are mostly on roads, which are tan: at Nain’s gate, on the Galilean road and at the farm it was the hardest mark on the map to find, and the one most looked for: the two colours stood at 1.02 to 1.
