@@ -47,11 +47,8 @@ export const stormReflections = {
     text: 'I remember the disciples’ question: who then is this? I can read the whole account again whenever I wish.',
   },
 } as const;
-const original = (title: string, text: string): JournalEntry => ({
-  title,
-  text,
-  reference: 'Original traveler story',
-});
+/** No reference: the journal marks it a traveler's own memory, as it does every other story's. */
+const original = (title: string, text: string): JournalEntry => ({ title, text });
 export const lakeJournal: Record<string, JournalEntry> = {
   'storm-invitation': original(
     'Across the lake',
@@ -89,14 +86,22 @@ export const lakeJournal: Record<string, JournalEntry> = {
     'Peace, be still',
     'I followed Mark’s account, returned to the cove and chose a memory. The lake lies calm now, and the boat waits to carry me back across.',
   ),
-  'crossing-invitation': original('A sheltered way', joelRecollection),
+  'crossing-invitation': original(
+    'A sheltered way',
+    'Joel shared his recollection: “' +
+      joelRecollection +
+      '” I can look for the reeds and the split rock from the boat in either order.',
+  ),
   ...Object.fromEntries(
     Object.entries(lakeEvidence).map(([id, entry]) => [
       'crossing-evidence-' + id,
       original(entry.title, entry.text),
     ]),
   ),
-  'crossing-interpreted': original('Beyond the headland', interpretations.sheltered.text),
+  'crossing-interpreted': original(
+    'Beyond the headland',
+    'The reeds and the rock agree. The way leads around the headland to the sheltered cove, where the landing faces inward.',
+  ),
   'crossing-arrived': original(
     'The sheltered landing',
     'The inward-facing berth lies behind the headland, as Joel recalled. I can return across the lake to share what I found.',
@@ -111,7 +116,7 @@ export const lakeJournal: Record<string, JournalEntry> = {
   ),
   'crossing-complete': original(
     'A sheltered way remembered',
-    'I can cross back to either landing by boat whenever I wish.',
+    'The reeds, the split rock and the cove lie just where Joel remembered them, and I can row out to them whenever I like.',
   ),
   'lake-note-reed-shore': original(
     'Reeds beside open water',

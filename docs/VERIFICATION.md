@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake’s pages are in the traveler’s voice · 2027-01-01
+
+**Before:** The journal is the traveler’s own account, but two pages of “A sheltered way” gave orders: Joel’s recollection was printed without his name (“Look for the place protected by the stone…”), and “Beyond the headland” said to “dock at the sheltered cove” long after the traveler had. The lake’s pages were tagged “Original traveler story” among Memories tagged “Original traveler memory”, and the recap printed that tag where it prints a reference to Scripture.
+
+**After:** “Joel shared his recollection: “…””, as Tamar’s page reads; the headland’s page says where the way leads; and only pages with a reference to Scripture carry one.
+
+**Seen:** Every page of the journal, read in the order a journey writes them.
+
+**Test:** `journal-voice.test.ts`, two tests over all pages, which fail on the old code.
+
 ## The way home keeps its visits in the chatbox · 2027-01-01
 
 **Before:** Each of the three return visits on the way home writes a page in the journal. It was the one memory that left no line in the chatbox and did not light the Journal tab.
