@@ -322,6 +322,26 @@ test('a scene’s reading steps away from a side panel opened in its place, and 
 });
 
 /**
+ * In the classic frame the satchel opens in the same corner, and there half of the scene's page
+ * showed beside it, out of use.
+ */
+test('a scene’s reading steps away from the docked satchel too', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The satchel docks in the classic frame');
+  const save = await readFile('tests/fixtures/saves/v7-nain-checkpoint.json', 'utf8');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await ready(page, importSave(save).state);
+  const reading = page.locator('#scene-controls');
+  await expect(reading).toBeVisible();
+  for (const name of ['emotes', 'inventory']) {
+    await page.locator(`.toolbar [data-action="${name}"]`).click();
+    await expect(reading, name).toHaveCSS('visibility', 'hidden');
+    await page.keyboard.press('Escape');
+    await expect(reading, name).toHaveCSS('visibility', 'visible');
+    await expect(reading.locator('.scene-continue'), name).toBeFocused();
+  }
+});
+
+/**
  * A gesture refused with full hands answers in a notice. On a phone held wide the panel covers
  * the column notices stand in, so the answer came up underneath the gestures; under a phone's
  * sheet that reaches past the middle of the screen it was lifted onto the tabs instead.

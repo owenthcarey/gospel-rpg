@@ -81,7 +81,7 @@ export function routePlan(
               : leg.startsWith('board-')
                 ? '. Board when you are ready.'
                 : '. Cross when you are ready.')
-          : 'Your destination is in this region.',
+          : 'It is close by.',
       };
     }
     for (const gate of gateways.filter(

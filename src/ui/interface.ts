@@ -2742,8 +2742,11 @@ export class Interface {
     // the reader has scrolled away from is left where it is.
     if (inSight && !this.wholeWithin(row!, open!))
       row!.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    // A scene waits while the satchel is open, but it stands in the same corner there, and half of
+    // the scene's page showed beside it, out of use.
+    const cornered = this.panel === 'inventory' && this.classicFrame.matches;
     const box = (
-      open ?? (this.satchelBeside ? this.overlay.querySelector('.panel') : undefined)
+      open ?? (cornered ? this.overlay.querySelector('.panel') : undefined)
     )?.getBoundingClientRect();
     // A task's panel and a scene's reading leave the frame in use, so a side panel can open
     // with them, and from the tabs of a desktop frame it opens in the very place they stand.

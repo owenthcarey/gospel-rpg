@@ -260,7 +260,7 @@ describe('active walk status', () => {
     expect(guidance.textContent).toMatch(/^(.* · )?Approaching the landing$/);
     stand(frame, 270);
     expect(travel.hidden).toBe(false);
-    expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
+    expect(guidance.textContent).toBe('Olive grove · It is close by.');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
   });
@@ -282,7 +282,7 @@ describe('active walk status', () => {
     expect(resume.hidden).toBe(true);
     // A route left standing is offered soon enough.
     stand(frame, 270);
-    expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
+    expect(guidance.textContent).toBe('Olive grove · It is close by.');
     expect(resume.hidden).toBe(false);
   });
 
@@ -317,7 +317,7 @@ describe('active walk status', () => {
     expect(resume.disabled).toBe(false);
     ui.setWorldPaused(true);
     expect(travel.hidden).toBe(false);
-    expect(guidance.textContent).toBe('Olive grove · Your destination is in this region.');
+    expect(guidance.textContent).toBe('Olive grove · It is close by.');
     expect(resume.hidden).toBe(false);
     // With no walk under way, the control only clears the saved route, and names it.
     expect(cancel.textContent).toBe('Cancel route');

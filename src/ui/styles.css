@@ -1350,6 +1350,7 @@ kbd {
 #ui .toast-text,
 #ui .settings-note,
 #ui .setting-row small,
+#ui #travel-status > span,
 #ui .control-hints > span {
   text-wrap: balance;
 }
