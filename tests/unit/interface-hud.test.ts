@@ -26,6 +26,7 @@ import {
 } from '../../src/ui/cinematic';
 import { openingCards } from '../../src/content/opening';
 import { chapters } from '../../src/content/campaign/chapters';
+import { roadActions } from '../../src/content/road/actions';
 import { examinations } from '../../src/content/examine';
 import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
@@ -206,6 +207,34 @@ describe('journal ribbons', () => {
       expect(action, id).toBeDefined();
       expect(toastKind(action!.notice), id).toBe(kind);
     }
+  });
+  it('marks the answers to one question alike', () => {
+    const kind = (id: string) =>
+      toastKind([...lifeActions, ...roadActions, ...worldActions].find((a) => a.id === id)!.notice);
+    for (const id of ['life-method-lashing', 'life-method-brace'])
+      expect(kind(id), id).toBe('story');
+    for (const id of ['company-accept', 'walk-accept', 'table-accept'])
+      expect(kind(id), id).toBe('story');
+    for (const text of [
+      'The cargo has moved. Check the open approach in the landing plan.',
+      'The landing plan has a plainer hint for you.',
+      'The plank is at the north crossing. Test it when you are ready.',
+    ])
+      expect(toastKind(text), text).toBe('story');
+    // A journey taken up again wears the mark it was put away with.
+    for (const text of [
+      'Your journey has been saved to Journey 1.',
+      'Your autosave has been restored.',
+      'Journey 1 has been restored.',
+    ])
+      expect(toastKind(text), text).toBe('save');
+    // Still a place: where a boat may be steered, and the turns of a road.
+    expect(
+      toastKind(
+        'Choose a point on the water or a map destination to steer. Approach a landing to dock.',
+      ),
+    ).toBe('place');
+    expect(toastKind('The view has been restored.')).toBe('story');
   });
   it('maps every kind to an icon in the set', () => {
     for (const kind of TOAST_KINDS) expect(iconNames).toContain(TOAST_ICONS[kind]);

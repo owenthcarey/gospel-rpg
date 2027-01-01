@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The answers to one question wear one mark · 2026-12-31
+
+**Before:** Choosing a rope lashing for the landing bench showed a place’s pin, and choosing a wooden brace the story’s scroll. Neri’s choice of routes showed the pin where Amos’s and Hannah’s showed the scroll. At Eliab’s landing a moved cargo showed the pin and a moved plank the scroll. A journey loaded again showed the scroll, where one saved or imported showed the disk.
+
+**After:** The choices and the landing’s work show the scroll. A loaded journey shows the disk.
+
+**Seen:** The mark inferred for every authored notice of the lanes, the farm, the road and the neighbors, listed side by side.
+
+**Test:** `interface-hud.test.ts`, “marks the answers to one question alike”, which fails on the old code.
+
 ## A story taken up wears the story’s mark · 2026-12-31
 
 **Before:** A notice’s mark is inferred from its words. “Story tracked · A way remembered.” showed the quill of a memory written down, as did “Village story begun · An ordinary morning…”, and “Into the deep · Make room on the shore.” showed a place’s pin. Every other story tracked shows the scroll.

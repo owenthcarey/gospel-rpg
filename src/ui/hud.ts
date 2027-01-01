@@ -145,7 +145,8 @@ export function toastKind(message: string): ToastKind {
     )
   )
     return 'warning';
-  if (/\bsaved?\b|export|import/.test(text)) return 'save';
+  if (/\bsaved?\b|export|import|^(?:your autosave|journey \d) has been restored/.test(text))
+    return 'save';
   // A story taken up is a story's notice, whatever its title speaks of: "A way remembered" showed
   // the mark of a memory written down, and the shore's second errand a place's.
   if (/^(?:(?:main |village )?story (?:tracked|begun)|chapter begun|into the deep) · /.test(text))
@@ -158,6 +159,10 @@ export function toastKind(message: string): ToastKind {
     return 'memory';
   // What a look at the resting place finds wanting puts nothing in the satchel.
   if (/^still needed here:/.test(text)) return 'place';
+  // A choice offered or made belongs to its story, as its fellow does: the lashing with the brace,
+  // Neri's two routes with Amos's. So does work on Eliab's landing, whose plan only names a place.
+  if (/^(?:a rope lashing ·|choose the |the (?:cargo has moved|landing plan))/.test(text))
+    return 'story';
   // A thing taken up, filled, set down or put back, whichever it is. Eliab's plank and cargo are
   // moved about his landing and never carried.
   if (
