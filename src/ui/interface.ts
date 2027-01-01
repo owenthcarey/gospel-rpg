@@ -3802,9 +3802,14 @@ export class Interface {
     const cue = this.sceneControls.querySelector<HTMLElement>('.scene-more');
     if (reading) shadeEdges(reading, moreBelow(reading));
     if (!reading || !cue) return;
-    // In the smallest windows the whole leaf scrolls, its ways on after its words.
+    // In the smallest windows the whole leaf scrolls, its ways on after its words. Large text lets
+    // it scroll in any window, but where the leaf has room it is still the reading that does: the
+    // leaf was asked there, and had nothing below.
+    const leaf = this.sceneControls;
     const page =
-      getComputedStyle(this.sceneControls).overflowY === 'auto' ? this.sceneControls : reading;
+      getComputedStyle(leaf).overflowY === 'auto' && leaf.scrollHeight > leaf.clientHeight + 1
+        ? leaf
+        : reading;
     const below = moreBelow(page);
     const scripture = reading.querySelector('.scene-scripture');
     const unseen =

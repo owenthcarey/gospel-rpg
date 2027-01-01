@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A scene in large text shows all it holds, or says more is below · 2027-01-01
+
+**Before:** With Reading size at Large, a Gospel scene’s “Describe this scene” could show as a sliver of its box above the button that goes on, and “More below” was not shown. Large text lets the whole panel scroll, and the cue asked the panel, which had room, rather than the reading inside it, which did not. A replay’s four quiet links stood in two rows 44px tall, in a window used with a mouse too.
+
+**After:** The cue asks whichever of the two scrolls. With a mouse the links’ rows are 28px tall, and the reading has the room; a finger still has its 44px.
+
+**Seen:** Every scene of the four accounts at eleven window sizes from 641×900 to 1440×900, at both reading sizes, measured before and after. Wherever a scene’s words ran past by 40px or less, the cue now shows; the two places it does not had only blank margin below.
+
+**Test:** `scene-fold.spec.ts` replays “Asleep on the cushion” in large text at three window sizes.
+
 ## The title’s place name stands clear of its box · 2027-01-01
 
 **Before:** In an upright window from 700 to 799px wide, the plaque “Capernaum · The shores of Galilee” stood in from the corner of the title view and lay across the lower corner of the box, and further up it for a returning traveler, whose box is longer.

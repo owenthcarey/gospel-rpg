@@ -5126,6 +5126,18 @@
   }
 }
 
+/* A mouse needs no finger's 44px: two rows of quiet links took the room of four lines, and left
+   the scene's description a sliver over the way on. */
+@media (min-width: 641px) and (min-height: 541px) and (pointer: fine) {
+  :root #ui .scene-secondary {
+    row-gap: 2px;
+  }
+  :root #ui .scene-secondary button {
+    min-height: 28px;
+    padding-block: 4px;
+  }
+}
+
 /* At the larger reading size a phone's work panel grew its two side tools with the words, and
    "Read the full inspection" ran to three lines at 320px. The longer name takes the wider share
    and keeps to two, and a short phone's title is the size of the words, so the work has the

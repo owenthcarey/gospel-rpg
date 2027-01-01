@@ -1,7 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { parseSave } from '../../src/persistence/schema';
-import { dismiss, holdNotices, ready, settled, visit } from '../helpers/connection-browser';
+import { completedJourney } from '../helpers/connection';
+import {
+  dismiss,
+  holdNotices,
+  library,
+  ready,
+  settled,
+  visit,
+} from '../helpers/connection-browser';
 
 /** Visible lines of the reading that its fold cuts through, as the reading stands now. */
 const cutLines = (page: Page) =>
@@ -633,5 +641,40 @@ test('a small laptop reads the last scene at the gate whole', async ({ page, isM
       .toBeLessThanOrEqual(1);
     // The words keep their size: only the frame about them is closer.
     await expect(page.locator('#scene-controls .scene-continue')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+// In large text only a sliver of "Describe this scene" stood over the way on, and nothing said so.
+test('a scene in large text shows its description’s heading, or says that more waits below', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a desktop window');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await ready(page, completedJourney());
+  await dismiss(page);
+  await library(page);
+  await page
+    .locator('#overlay [data-action="replay-open"]')
+    .filter({ hasText: 'Asleep on the cushion' })
+    .click();
+  await settled(page);
+  await page.evaluate(() => (document.documentElement.dataset.textSize = 'large'));
+  const below = () =>
+    page.evaluate(() => {
+      const reading = document.querySelector<HTMLElement>('#scene-controls .scene-reading')!,
+        note = reading.querySelector('.scene-observation')!;
+      const fold = reading.getBoundingClientRect().top + reading.clientTop + reading.clientHeight;
+      return note.getBoundingClientRect().bottom > fold + 1;
+    });
+  const more = page.locator('#scene-controls .scene-more');
+  for (const [width, height, whole] of [
+    [1024, 768, true],
+    [1100, 700, true],
+    [1280, 600, false],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(below, { message: `${width}×${height}` }).toBe(!whole);
+    await expect(more)[whole ? 'toBeHidden' : 'toBeVisible']();
   }
 });
