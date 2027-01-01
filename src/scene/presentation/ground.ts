@@ -6,7 +6,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Point } from '../../game/types';
 import { noise } from '../../game/presence';
-import { coastDistance } from '../../content/lake/coast';
+import { coastDistance, SHORE_SHELF } from '../../content/lake/coast';
 import type { PathSegment } from '../../content/ways';
 
 export interface GroundReserve {
@@ -566,13 +566,16 @@ export const roadLakeRise = (p: Point): number =>
 export function crossingBankHeight(p: Point): number {
   const inland = Math.max(0, Math.abs(p.x) - 26);
   // Height follows the distance to the coast, so the water line crosses each cell where the
-  // shader's own coast is, inside its foam, rather than stepping along the grid. Inland it
-  // rises evenly over more than a cell's diagonal, so no cell the waterline crosses holds the
-  // turn to level ground.
+  // shader's own coast is, inside its foam, rather than stepping along the grid. It keeps one
+  // slope for more than a cell's diagonal either side, so no cell the waterline crosses holds
+  // the turn to level ground or the drop into deep water.
   const c = coastDistance('galilee-water', p)!;
-  const beach = c < 0 ? -0.04 + 0.1 * Math.min(1, -c / 1.8) : Math.max(-0.4, -0.04 - c * 0.3);
-  // It comes down to the beach at either end of a bank as well as along the crossing.
-  const end = Math.min(1, Math.max(0, -c / 4));
+  const beach =
+    -0.04 -
+    (0.1 / 1.8) * Math.max(-1.8, Math.min(c, SHORE_SHELF)) -
+    0.3 * Math.min(1, Math.max(0, c - SHORE_SHELF));
+  // It comes down to the back of the beach at either end of a bank as well as along the crossing.
+  const end = Math.min(1, Math.max(0, (-c - 1.8) / 4));
   // Past what stands on the banks.
   const back =
     Math.min(1, Math.max(0, (Math.abs(p.x) - 36) / 40)) * Math.min(1, Math.max(0, -c / 16));

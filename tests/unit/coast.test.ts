@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { boxDistance, crossingBankHeight, smoothUnion } from '../../src/scene/presentation/ground';
-import { SHORE_FALL, SHORE_WATER, coastDistance, shoreFloor } from '../../src/content/lake/coast';
+import {
+  CROSSING_BANKS,
+  SHORE_FALL,
+  SHORE_SHELF,
+  SHORE_WATER,
+  coastDistance,
+  shoreFloor,
+} from '../../src/content/lake/coast';
 import { groundHeight } from '../../src/content/campaign/layouts';
+import { OPEN_WATER } from '../../src/content/lake/hulls';
+import type { Point } from '../../src/game/types';
 
 const landing = { x: 0, z: 3, halfX: 14, halfZ: 11 };
 const beyond = { x: 0, z: 513, halfX: 1000, halfZ: 500 };
@@ -47,6 +56,7 @@ describe('The landing shores have one rounded coast', () => {
    */
   it('falls evenly to the water exactly at the coast, wider than a cell is across', () => {
     expect(SHORE_FALL).toBeGreaterThan(Math.SQRT2);
+    expect(SHORE_SHELF).toBeGreaterThan(1.2 * Math.SQRT2);
     for (const region of ['reed-landing', 'sheltered-cove'])
       for (let x = -20; x <= 20; x += 0.37)
         for (let z = -16; z <= 20; z += 0.41) {
@@ -86,5 +96,52 @@ describe('The landing shores have one rounded coast', () => {
     expect(near).toBeGreaterThan(10_000);
     const world = readFileSync('src/scene/world.ts', 'utf8');
     expect(world).toMatch(/y: afloat \? OPEN_WATER : SHORE_WATER/);
+  });
+
+  /**
+   * The lake bed turned down at the coast itself, four times as steep as the land, so the edges
+   * of the floor's cells met the water up to half a metre inland of the coast, each by its own
+   * amount: the shallows at the reed landing ended in saw teeth along the grid.
+   */
+  it('meets the water along the coast itself, cell by cell', () => {
+    const shores = [
+      ...(['reed-landing', 'sheltered-cove'] as const).map((region) => ({
+        region,
+        level: SHORE_WATER,
+        height: (p: Point) => shoreFloor(region, p),
+        // The regional floor: 100 m in 100 cells.
+        floor: { x: 0, z: 0, width: 100, depth: 100, cells: 100 },
+      })),
+      ...CROSSING_BANKS.map((floor) => ({
+        region: 'galilee-water',
+        level: OPEN_WATER,
+        height: crossingBankHeight,
+        floor,
+      })),
+    ];
+    for (const { region, level, height, floor } of shores) {
+      let met = 0;
+      const check = (a: Point, b: Point) => {
+        const from = height(a) - level,
+          to = height(b) - level;
+        if (from * to >= 0) return;
+        const t = from / (from - to);
+        const p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+        expect(Math.abs(coastDistance(region, p)!), `${region} ${p.x},${p.z}`).toBeLessThan(0.25);
+        met++;
+      };
+      const at = (i: number, j: number) => ({
+        x: floor.x + (i / floor.cells - 0.5) * floor.width,
+        z: floor.z + (j / floor.cells - 0.5) * floor.depth,
+      });
+      for (let i = 0; i < floor.cells; i++)
+        for (let j = 0; j < floor.cells; j++) {
+          // A ground's cell is two triangles: its sides and one diagonal.
+          check(at(i, j), at(i + 1, j));
+          check(at(i, j), at(i, j + 1));
+          check(at(i + 1, j), at(i, j + 1));
+        }
+      expect(met, region).toBeGreaterThan(50);
+    }
   });
 });

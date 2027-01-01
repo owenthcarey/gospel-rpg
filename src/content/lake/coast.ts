@@ -58,6 +58,18 @@ export const CROSSING_LAND: readonly LandBox[] = [
 ];
 
 /**
+ * The floors laid for that land, each so many cells across and along. The great banks reach to
+ * 18 m from the middle, past the furthest the coast's wobble brings the land, and back under the
+ * first of the hills. The islet and the strand are small and tightly rounded, so their cells are.
+ */
+export const CROSSING_BANKS = [
+  { x: -55, z: 0, width: 74, depth: 110, cells: 92 },
+  { x: 55, z: 0, width: 74, depth: 110, cells: 92 },
+  { x: -5, z: 3, width: 12, depth: 11, cells: 24 },
+  { x: 10.7, z: 7, width: 10, depth: 16, cells: 32 },
+] as const;
+
+/**
  * Signed distance from the water's edge in a lake region, negative on land; undefined for a
  * region without lake water. The same coast the water shader draws.
  */
@@ -78,15 +90,24 @@ export const SHORE_WATER = -0.12;
 /** Metres inland over which the shores' land falls to the water's level at the coast. */
 export const SHORE_FALL = 1.6;
 /**
+ * Metres out from the coast over which the lake bed keeps the land's own slope before it drops
+ * away: more than any shore's floor cell is across. Turning down at the coast itself, the bed
+ * drew the waterline up to half a metre inland of it, in teeth along the grid.
+ */
+export const SHORE_SHELF = 1.75;
+/**
  * The ground at the landing and the cove: level land, falling gently over the last
- * `SHORE_FALL` metres to the water's level exactly at the coast, then more steeply into the
- * lake. The fall is wider than the floor's cells are across, so every cell the waterline
- * crosses lies on one even slope and the water's edge follows the coast rather than the grid.
+ * `SHORE_FALL` metres to the water's level exactly at the coast, on at that slope over the
+ * shelf, then more steeply into the lake. Either side is wider than the floor's cells are
+ * across, so every cell the waterline crosses lies on one even slope and the water's edge
+ * follows the coast rather than the grid.
  */
 export function shoreFloor(region: string, p: Point): number {
   const out = coastDistance(region, p)!;
-  if (out <= 0) return Math.min(0, SHORE_WATER * (1 + out / SHORE_FALL));
-  return SHORE_WATER - 0.43 * Math.min(1, out / 1.5);
+  const slope = SHORE_WATER / SHORE_FALL;
+  if (out <= 0) return Math.min(0, SHORE_WATER + slope * out);
+  const drop = Math.min(1, Math.max(0, out - SHORE_SHELF) / 1.5);
+  return SHORE_WATER + slope * Math.min(out, SHORE_SHELF) - 0.3 * drop;
 }
 
 /**

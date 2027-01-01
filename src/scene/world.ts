@@ -14,6 +14,7 @@ import {
   SHORE_BLEND,
   SHORE_LAND,
   SHORE_WATER,
+  CROSSING_BANKS,
   coastDistance,
 } from '../content/lake/coast';
 import {
@@ -959,17 +960,10 @@ export class World {
       // The banks, the islet and the headland's strand share the water shader's irregular
       // coast, so foam meets real land.
       const coast = (p: Point) => coastDistance('galilee-water', p)!;
-      for (const [x, z, width, depth] of [
-        // Reaching to 18 m from the middle, past the furthest the coast's wobble brings the land.
-        // Their far sides reach under the first of the hills.
-        [-55, 0, 74, 110],
-        [55, 0, 74, 110],
-        [-5, 3, 12, 11],
-        [10.7, 7, 10, 16],
-      ] as const) {
+      for (const { x, z, width, depth, cells } of CROSSING_BANKS) {
         const bank = CreateGround(
           'crossing-bank',
-          { width, height: depth, subdivisions: Math.round(Math.max(width, depth) / 1.2) },
+          { width, height: depth, subdivisions: cells },
           this.scene,
         );
         bank.position.set(x, 0, z);

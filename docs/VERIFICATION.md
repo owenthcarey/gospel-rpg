@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The lake meets its shores along one clean line · 2027-01-01
+
+**Before:** At the reed landing, the cove and every shore of the crossing the shallows ended in saw teeth along the grid, and the pale band at the water’s edge was twice as wide in one place as in the next. The land fell to the water on one even slope, but the lake bed turned down four times as steeply at the coast itself, so each cell of the floor that the waterline crossed was bent there and met the water by its own amount: up to 0.53 m inland of the coast at the landing and 0.48 m on the crossing.
+
+**After:** The bed keeps the land’s slope for 1.75 m out from the coast, more than any cell is across, and only then drops away. The landing’s waterline keeps within 0.05 m of its coast. The islet and the headland’s strand, which are small and tightly rounded, have cells of half a metre or less; the great banks’ rise begins behind the beach at their far ends instead of at the water.
+
+**Seen:** The reed landing, the cove, the islet, the strand and the east bank at the highest quality, before and after.
+
+**Test:** `coast.test.ts` crosses each cell of all six floors with the water and measures how far from the coast it meets; it fails on the old bed.
+
 ## A note says which page it wrote · 2027-01-01
 
 **Before:** Looking closely at a place answered “A new memory has been added to your journal.”, “An observation has been added to your journal.” or “A neighborhood memory has been added to your journal.”, and never which. At the reed landing, “Remember the open shore” answered “You stand a while by the landing.” The map’s list goes on to say “Noted in your journal” of the road’s markers, the lake’s shores and Ruth’s clues; the landing, the boat, the nets, the threshold, the roof beams, the oven and the longer way went on asking to be looked at. A place noted in the lanes said “Remembered in your journal.” in the small print of its own text, where the road and the lake say “Noted in your journal.” in green.
