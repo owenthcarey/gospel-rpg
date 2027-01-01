@@ -218,6 +218,8 @@ describe('journal ribbons', () => {
     for (const text of [
       'The cargo has moved. Check the open approach in the landing plan.',
       'The landing plan has a plainer hint for you.',
+      'The north passage is clear. The plank spans the wet strip and both approaches are open.',
+      'The jar cargo blocks the southern approach. Move it into its storage bay.',
       'The plank is at the north crossing. Test it when you are ready.',
     ])
       expect(toastKind(text), text).toBe('story');

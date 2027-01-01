@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A visit after an account says whom or where · 2026-12-31
+
+**Before:** Each account is followed by a few visits. Listening to Adina answered “You take a quiet moment. Your journal has been updated.”, as did standing at the gate and sitting in the courtyard, and all three at the cove “Your lake memory is in the journal.” Miriam’s and Ezra’s visits were noted without the chime the others ring. At Eliab’s landing a clear passage, and one his cargo blocks, showed a place’s pin where the rest of the work shows the scroll.
+
+**After:** “Adina’s company remembered.” and “Dalia’s welcome remembered.”, as Ruth’s, Hannah’s, Miriam’s and Ezra’s already read, and “You stand a while by the gate.”, “by the landing.” or “by the lookout.” at the places. All of them chime, and the landing’s work shows the scroll.
+
+**Seen:** Every notice, mark and sound of a journey played through the game’s own rules, listed in order.
+
+**Test:** `visit-notices.test.ts`, two tests over all eleven visits, which fail on the old code.
+
 ## The Satchel tab lights for what is new in it · 2026-12-31
 
 **Before:** The Satchel tab flashes while something new waits in it, but it went by the mark on the notice, which a thing set down shares with a thing taken up. Setting the filled jug on the courtyard table left the tab flashing over empty hands until it was opened. Filling the jug also raised “+1 Item”, though it is the same jug.

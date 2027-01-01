@@ -240,7 +240,7 @@ test('a place with nothing more to say or offer gives the world back after its a
   await page.getByRole('button', { name: 'Spend a quiet moment here', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('#game-canvas')).toBeFocused();
-  await expect(page.locator('.chat-log li').last()).toContainText('Your lake memory');
+  await expect(page.locator('.chat-log li').last()).toContainText('by the lookout');
 
   // A clue says something new once it is remembered, and stays to be read.
   await open(at(action(completedRoof(), 'life-thread-accept'), 'thread-clue'));

@@ -62,7 +62,13 @@ export const roadActions: readonly RoadAction[] = [
         : id === 'courtyard'
           ? 'Spend a quiet moment here'
           : 'Listen to Adina',
-    notice: 'You take a quiet moment. Your journal has been updated.',
+    // Each says what the traveler did there; a neighbor is named, as Ruth and Hannah are.
+    notice:
+      id === 'gate'
+        ? 'You stand a while by the gate. Your journal has been updated.'
+        : id === 'courtyard'
+          ? 'You take a quiet moment. Your journal has been updated.'
+          : 'Adina’s company remembered.',
     available: (s: GameState) => aftermath(s) && !s.road.chapter.aftermath.includes(id),
   })),
 ];

@@ -19,6 +19,8 @@ export function motionSound(motion: ActionMotion, event?: GameEvent): SoundEffec
 }
 /** Something noted on the way: a clue, an observation, or a visit after an account. */
 const NOTED = [
+  'talk-miriam',
+  'talk-ezra',
   'life-clue-water',
   'life-clue-cloth',
   'life-identify',

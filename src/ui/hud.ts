@@ -161,7 +161,11 @@ export function toastKind(message: string): ToastKind {
   if (/^still needed here:/.test(text)) return 'place';
   // A choice offered or made belongs to its story, as its fellow does: the lashing with the brace,
   // Neri's two routes with Amos's. So does work on Eliab's landing, whose plan only names a place.
-  if (/^(?:a rope lashing ·|choose the |the (?:cargo has moved|landing plan))/.test(text))
+  if (
+    /^(?:a rope lashing ·|choose the |the (?:cargo has moved|landing plan|(?:net|jar) cargo|(?:north|south) passage))/.test(
+      text,
+    )
+  )
     return 'story';
   // A thing taken up, filled, set down or put back, whichever it is. Eliab's plank and cargo are
   // moved about his landing and never carried.

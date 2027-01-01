@@ -82,7 +82,9 @@ export function noticeFor(
           ? 'Joel’s recollection is in your journal. Look for the reeds and the split rock from the boat.'
           : event.id === 'arrive'
             ? 'The sheltered landing fits both clues. Return to Joel when you are ready.'
-            : 'Your lake memory is in the journal.';
+            : event.id === 'after-neighbor'
+              ? 'Dalia’s welcome remembered.'
+              : `You stand a while by the ${event.id === 'after-lookout' ? 'lookout' : 'landing'}. Your journal has been updated.`;
     case 'lake-interpret':
       return state.lake.trail.stage === 'interpreted' && previous.lake.trail.stage !== 'interpreted'
         ? 'Both clues point to the sheltered cove. Pass the headland and dock there.'

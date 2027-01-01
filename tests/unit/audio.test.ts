@@ -187,6 +187,8 @@ describe('music direction', () => {
     ].map((id) => ({ type: 'campaign-action', id }));
     for (const event of [
       ...noted,
+      { type: 'episode-action', id: 'talk-miriam' },
+      { type: 'episode-action', id: 'talk-ezra' },
       { type: 'galilee-action', id: 'spring-note-source' },
       { type: 'galilee-action', id: 'spring-note-basins' },
       { type: 'harbor-action', id: 'observe-water' },
