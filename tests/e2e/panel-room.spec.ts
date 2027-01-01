@@ -950,7 +950,8 @@ test('the courtyard table is read whole on a small laptop, and on a phone', asyn
 });
 
 // At the landing's cargo and its wet stone the plan was in view, and the page ran 26 to 52px on for
-// two folded headings.
+// two folded headings. At the plank, with three things to do, it ran 24 to 75px on in the windows
+// a little taller, where the rows had not been drawn closer.
 test('work at the landing is seen whole on a small laptop', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone reads it on its own fold');
   await page.setViewportSize({ width: 1280, height: 631 });
@@ -960,15 +961,25 @@ test('work at the landing is seen whole on a small laptop', async ({ page, isMob
       .state,
   );
   await dismiss(page);
-  for (const place of ['harbor-water', 'harbor-nets']) {
-    await visit(page, place);
-    const work = page.locator('#overlay .work-panel');
-    await expect(work.locator('.harbor-plan')).toBeVisible();
-    for (const [width, height] of [
+  const low = [
       [1280, 631],
       [1366, 641],
       [1280, 701],
-    ] as const) {
+    ] as const,
+    taller = [
+      [1100, 700],
+      [1280, 720],
+      [1024, 768],
+    ] as const;
+  for (const [place, sizes] of [
+    ['harbor-water', low],
+    ['harbor-nets', low],
+    ['harbor-plank', taller],
+  ] as const) {
+    await visit(page, place);
+    const work = page.locator('#overlay .work-panel');
+    await expect(work.locator('.harbor-plan')).toBeVisible();
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await expect
         .poll(
@@ -981,6 +992,19 @@ test('work at the landing is seen whole on a small laptop', async ({ page, isMob
     }
     await page.setViewportSize({ width: 1280, height: 631 });
   }
+  // Its places unfolded, the last one stands clear of the panel's foot.
+  await page.locator('#overlay .work-targets > summary').click();
+  await expect
+    .poll(() =>
+      page.locator('#overlay .work-body').evaluate((body) => {
+        body.scrollTop = body.scrollHeight;
+        const last = body.querySelector('.work-target-list > :last-child')!;
+        return Math.round(
+          body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
+        );
+      }),
+    )
+    .toBeGreaterThanOrEqual(8);
 });
 
 /** Tamar's account scrolled for 9 pixels there, and the markers on her road for 6 and 34. */

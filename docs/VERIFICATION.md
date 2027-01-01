@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## The plank’s work is seen whole on a laptop · 2027-01-01
+
+**Before:** At the landing’s crossing plank, where there are three things to do, the work panel ran 24px past its window at 1100×700, 75px at 1280×720 and 30px at 1024×768, and its foot cut the last folded heading. Its rows were drawn closer only in windows up to 700px tall.
+
+**After:** They are drawn closer up to 780px, and a little closer still, and the panel gives up the blank margin under its last heading. All of it is in view at those three sizes, with no scroll bar.
+
+**Seen:** Six pieces of work, at the landing, the spring and the farm, at eleven window sizes and both reading sizes. At 1366×641 the plank’s still runs 55px past, and says so.
+
+**Test:** `panel-room.spec.ts` opens the plank’s work at the three sizes.
+
 ## A scene in large text shows all it holds, or says more is below · 2027-01-01
 
 **Before:** With Reading size at Large, a Gospel scene’s “Describe this scene” could show as a sliver of its box above the button that goes on, and “More below” was not shown. Large text lets the whole panel scroll, and the cue asked the panel, which had room, rather than the reading inside it, which did not. A replay’s four quiet links stood in two rows 44px tall, in a window used with a mouse too.

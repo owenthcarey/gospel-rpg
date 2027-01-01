@@ -3645,12 +3645,19 @@
   }
 }
 
-/* A bench with a plan ran past a small laptop's window for its two folded headings alone. Under a
-   mouse the rows stand closer there. */
-@media (min-width: 1001px) and (min-height: 560px) and (max-height: 700px) and (pointer: fine) {
+/* A bench with a plan ran past a laptop's window for its two folded headings alone. Under a mouse
+   the rows stand closer there. */
+@media (min-width: 1001px) and (min-height: 560px) and (max-height: 780px) and (pointer: fine) {
   :root:not([data-text-size='large']) #ui .work-panel {
+    /* A folded heading brings its own margin; an unfolded one's last button needs the panel's. */
+    & .work-body:not(:has(> details[open])) {
+      padding-bottom: 0;
+    }
     & .work-state {
-      padding-block: 8px;
+      padding-block: 6px;
+    }
+    & .work-actions {
+      row-gap: 5px;
     }
     & .work-action > button {
       min-height: 36px;
