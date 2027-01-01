@@ -340,6 +340,23 @@ test('the local map’s key names only the marks on it', async ({ page }) => {
   }
 });
 
+// "Choose a person or place to approach it" stood over the lake's list and the reed landing's,
+// which hold places alone.
+test('a map speaks of people only where there are some', async ({ page }) => {
+  for (const [save, title, lead] of [
+    ['v9-afloat.json', 'LOCAL PLACES', 'Choose a place to approach it. Your boat'],
+    ['v11-reed-rock-crossing-low.json', 'LOCAL PLACES', 'Choose a place to approach it. Your t'],
+    // Both of the farm's people have a story to begin, and are people all the same.
+    ['v10-return-visits.json', 'LOCAL PEOPLE AND PLACES', 'Choose a person or place to approach'],
+  ] as const) {
+    await ready(page, await fixture(save));
+    await dismiss(page);
+    await page.locator('.toolbar [data-action="map"], .topbar [data-action="map"]').first().click();
+    await expect(page.locator('#overlay .panel-header .eyebrow'), save).toHaveText(title);
+    await expect(page.locator('#overlay .directory-lead'), save).toContainText(lead);
+  }
+});
+
 // On a tall screen the list stopped at the height a laptop leaves it, with half the road's places
 // out of sight above empty parchment.
 test('a tall screen’s map lists more places, with its key clear of a notice', async ({ page }) => {

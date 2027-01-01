@@ -3558,6 +3558,7 @@ export class Interface {
     // The key names only the marks this map has: out on the lake there is nobody to speak with, and
     // the pale ring stands only while this place holds the tracked story's next stop.
     const marked = activeInteractables(state);
+    const peopled = marked.some((p) => p.kind === 'person');
     // A story's blue dot stands in place of its person's or its place's own.
     const begins = (id: string) => starts.has(id) && !nextStop(id);
     const own = marked.filter((p) => !begins(p.id));
@@ -3579,8 +3580,8 @@ export class Interface {
     showMap(
       this.panelShell(
         regions[state.region].title,
-        'LOCAL PEOPLE AND PLACES',
-        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a person or place to approach it. ${state.region === 'galilee-water' ? 'Your boat' : 'Your traveler'} will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north" aria-hidden="true">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label"><span>Sea of</span> <span>Galilee</span></span>' : ''}</div><div class="map-destination-column"><div class="map-destinations">${activeInteractables(
+        peopled ? 'LOCAL PEOPLE AND PLACES' : 'LOCAL PLACES',
+        `<nav class="map-tabs" aria-label="Map views"><button class="secondary-button" data-action="local-map" aria-pressed="true">Local destinations</button><button class="secondary-button" data-action="journey-map" aria-pressed="false">Journey map</button></nav><p class="panel-lead directory-lead">Choose a ${peopled ? 'person or place' : 'place'} to approach it. ${state.region === 'galilee-water' ? 'Your boat' : 'Your traveler'} will follow a clear route.</p><div class="map-layout"><div class="large-map">${this.mapSvg(true, state.position, state)}<span class="large-map-north" aria-hidden="true">N ${icon('arrow')}</span>${state.region === 'capernaum' ? '<span class="lake-label"><span>Sea of</span> <span>Galilee</span></span>' : ''}</div><div class="map-destination-column"><div class="map-destinations">${activeInteractables(
           state,
         )
           .map(

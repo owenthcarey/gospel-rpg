@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A map speaks of people only where there are some · 2026-12-31
+
+**Before:** Every local map was headed “Local people and places” and asked the traveler to “Choose a person or place”. Out on the lake and at the reed landing there are only places.
+
+**After:** There they read “Local places” and “Choose a place to approach it.” The other maps are unchanged.
+
+**Seen:** The lake’s and the reed landing’s maps with the old words, in Chromium’s phone emulation; the new words were read by the test.
+
+**Test:** `campaign-map.spec.ts`, “a map speaks of people only where there are some”, on both projects; both fail on the old code.
+
 ## Dark surfaces scroll on a stone bar under a finger · 2026-12-31
 
 **Before:** Under a mouse every bar is stone. Under a finger all of them were the parchment’s tan, so a pale strip stood beside the work on a phone, the list of actions held sideways, the opened story card and the title card.
