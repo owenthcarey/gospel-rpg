@@ -4130,9 +4130,13 @@
     line-height: 16px;
   }
 }
-:root[data-text-size='large'] #ui .settings-note {
+/* The page that offers large text is set in it too: what each choice is called and does. */
+:root[data-text-size='large'] #ui :is(.settings-note, .setting-row, .setting-row small) {
   font-size: 18px;
   line-height: 24px;
+}
+:root[data-text-size='large'] #ui .setting-row output {
+  font-size: 12px;
 }
 
 /* Large words need more of the screen than small ones: held to the same height, Simon's last answer

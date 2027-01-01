@@ -1349,6 +1349,7 @@ kbd {
    rather than "begin." alone, and "Tap a name" over "to speak." */
 #ui .toast-text,
 #ui .settings-note,
+#ui .setting-row small,
 #ui .control-hints > span {
   text-wrap: balance;
 }

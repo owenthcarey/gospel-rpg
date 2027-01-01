@@ -476,7 +476,9 @@ test('large reading reaches notices, the notes beside the saved journeys and the
   await page.getByRole('button', { name: 'Settings and saves' }).first().click();
   await page.locator('[data-setting="textSize"]').selectOption('large');
   await expect.poll(letters, 'in a window').toBe('18px/24px');
-  expect(await sizes(page, '.settings-note')).toEqual(['18px']);
+  expect(await sizes(page, '.settings-note, .setting-row > span, .setting-row small')).toEqual([
+    '18px',
+  ]);
   await page.keyboard.press('Escape');
   await expect(page.locator('#overlay .panel')).toHaveCount(0);
   await expect.poll(letters, 'over the world').toBe('18px/24px');
