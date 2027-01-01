@@ -240,7 +240,9 @@ test('a small window held wide keeps the reading panel at the side, its Scriptur
         '.topbar',
       ].map(box);
       return {
-        atTheSide: panel!.left > innerWidth * 0.35 && panel!.top < bar!.bottom + 40,
+        // Most of the height under the bar: along the foot it had a little over half of it.
+        atTheSide:
+          panel!.left > innerWidth * 0.35 && panel!.height > (innerHeight - bar!.bottom) * 0.75,
         scriptureInView: scripture!.top + 24 < reading!.bottom,
         noticeBeside: toast!.right <= panel!.left,
       };
