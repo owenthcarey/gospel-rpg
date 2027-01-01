@@ -414,11 +414,11 @@ A save slot named the chapter it had completed, or the Gospel scene it was pause
 
 **Before:** The jetty at the reed landing and at the cove, which Examine calls “a wooden jetty reaching out over the water”, stood wholly ashore, its end half a metre short of the lake, and the boat behind it lay with its stern on the sand. On its boards, and on the village jetty’s, the traveler stood on the ground beneath, in the planks to the ankles with the ring hidden under them. The reed landing’s beds of reeds stood in straight rows beside a coast that wanders: seven of nine were on dry sand, up to 1.4 m from the water, each on a dark slab of mud. A duck could put its bill through one.
 
-**After:** The jetty stands out over the shallows on piles that go down into the bed, can be walked to its end, and has the boat afloat beyond it; the boat is boarded from the boards. Feet, the ring, the yellow marker and the route’s dots all lie on a jetty’s boards, with a step up to them. Each bed of reeds finds the water’s edge nearest its place and lies along the shore there, its mud half under water, and the ducks keep a metre and a half from it.
+**After:** The jetty stands out over the shallows on piles that go down into the bed, can be walked to its end, and has the boat afloat beyond it; the boat is boarded from the boards. Feet, the ring, the yellow marker and the route’s dots all lie on a jetty’s boards, with a step up to them. Each bed of reeds finds the water’s edge nearest its place and lies along the shore there, its mud half under water, and the ducks keep a metre and a half from it. On the crossing, Capernaum’s stage had stopped short of its beach with a strip of lake between; a second length of boards now runs on to the sand.
 
 **Seen:** The traveler on the boards and on the path, the boat, the reeds on all three sides of the landing and the cove’s one bed, at the highest quality.
 
-**Test:** `decks.test.ts`, with `lake.test.ts` for the reeds and `landing-pier.test.ts` for the piles.
+**Test:** `decks.test.ts`, with `lake.test.ts` for the reeds, `landing-pier.test.ts` for the piles and `moored-clearance.test.ts` for the crossing.
 
 ## The lake meets its shores along one clean line · 2027-01-01
 

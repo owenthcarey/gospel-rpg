@@ -62,6 +62,9 @@ export const lakeLayouts: Record<LakeRegion, ExplorationLayout> = {
         rotation: Math.PI / 2,
         interactionId: 'dock-capernaum',
       },
+      // The berth is further out here than at the others, so a second length of boards runs on
+      // from the stage to the beach.
+      { asset: 'landing_pier', x: -22.75, z: -13, rotation: Math.PI / 2 },
       {
         asset: 'landing_pier',
         x: 20.65,

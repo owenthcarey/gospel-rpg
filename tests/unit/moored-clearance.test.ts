@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { modelVertices } from '../helpers/glb';
+import { coastDistance } from '../../src/content/lake/coast';
 import { LANDINGS } from '../../src/game/lake/navigation';
 import { TravelerBoat } from '../../src/scene/actors/boat';
 import { lakeLayouts } from '../../src/content/lake/layouts';
@@ -32,4 +33,17 @@ describe('A boat at its berth lies clear of the landing stage', () => {
     // Close enough to step ashore from: the stern rests at the end of the boards.
     expect(gap).toBeLessThan(0.25);
   });
+
+  it.each(Object.entries(LANDINGS))(
+    'with boards all the way to the beach at %s',
+    (_, { water }) => {
+      const own = stages.filter((d) => Math.abs(d.z - water.z) < 0.5);
+      const xs = own.map((d) => Math.abs(d.x)).sort((a, b) => a - b);
+      // Capernaum's stopped short, a strip of lake between its boards and the sand.
+      const foot = Math.sign(water.x) * (xs.at(-1)! + stage);
+      expect(coastDistance('galilee-water', { x: foot, z: own[0]!.z })).toBeLessThan(-0.4);
+      // A second length begins where the first ends.
+      for (const [i, x] of xs.entries()) if (i) expect(x - xs[i - 1]!).toBeCloseTo(2.1, 2);
+    },
+  );
 });
