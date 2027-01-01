@@ -133,7 +133,7 @@ describe('journal ribbons', () => {
     );
     expect(toastKind('The journey could not load. Try again.')).toBe('warning');
     expect(toastKind('Your imported journey is ready.')).toBe('save');
-    expect(toastKind('A new memory has been added to your journal.')).toBe('memory');
+    expect(toastKind('Added to your journal · One lake, many names.')).toBe('memory');
     expect(toastKind('Supplies delivered · Jesus is waiting by the water.')).toBe('item');
     expect(toastKind('You have arrived together. Speak with Amos.')).toBe('place');
     expect(toastKind('Chapter begun · A place by the water.')).toBe('story');

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A note says which page it wrote · 2027-01-01
+
+**Before:** Looking closely at a place answered “A new memory has been added to your journal.”, “An observation has been added to your journal.” or “A neighborhood memory has been added to your journal.”, and never which. At the reed landing, “Remember the open shore” answered “You stand a while by the landing.” The map’s list goes on to say “Noted in your journal” of the road’s markers, the lake’s shores and Ruth’s clues; the landing, the boat, the nets, the threshold, the roof beams, the oven and the longer way went on asking to be looked at. A place noted in the lanes said “Remembered in your journal.” in the small print of its own text, where the road and the lake say “Noted in your journal.” in green.
+
+**After:** “Added to your journal · The work before the bread.”, by the title the page has there, for all fourteen. The seven places say “Noted in your journal” on the map with the same title, as do the well, the olives and the shore, and a noted place in the lanes says so as the others do.
+
+**Seen:** The oven noted, and the bakehouse’s map after it, in a desktop and a phone browser.
+
+**Test:** `noted-places.test.ts` writes each page and checks the notice, the map and the window against its title; all three cases fail on the old code.
+
 ## Every place’s window is captioned alike · 2027-01-01
 
 **Before:** The opening, the transcripts, the talks and the lake’s places say whose words they are in one quiet line, “Original narration” or “Original dialogue”. The windows of places on land said it in bold capitals standing hard on the words beneath, “ORIGINAL NARRATION”, and on the road, at the farm and at Nain with “ARTISTIC INTERPRETATION” after it. Of the three viewpoints an account is told from, the gathering house alone did not offer the account’s transcript, and its button read “Witness the account in the house” where the others say “Witness Mark’s account” and “Witness Luke’s account”. “Note this marker” was the one main button that did not fill its row.

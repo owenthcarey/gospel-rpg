@@ -10,7 +10,7 @@ import { isLakeRegion } from '../../game/lake/types';
 import { allGalileePlaces, galileePlaceRegion, localGalileePlaces } from '../galilee/places';
 import type { Interactable } from '../region';
 import type { GameState, Point } from '../../game/types';
-import type { ExplorationRegion, RegionId } from '../../game/campaign/types';
+import type { ExplorationRegion, NeighborNote, RegionId } from '../../game/campaign/types';
 import { lifePlaces } from '../life/places';
 import {
   roadGateways,
@@ -328,6 +328,13 @@ function lifeRole(p: Interactable, state: GameState): Interactable {
   }
   return p;
 }
+/** Places there only to be looked at, and the title each has in the journal once it is noted. */
+const LANE_NOTES: Record<string, readonly [NeighborNote, string]> = {
+  'house-note': ['threshold', 'Across a threshold'],
+  'beam-note': ['roof-beams', 'Above the room'],
+  'oven-note': ['oven', 'The work before the bread'],
+  'lane-note': ['lane', 'The longer way'],
+};
 export function localNeighborhoodPlaces(state: GameState): Interactable[] {
   if (state.episode.stage !== 'complete') return [];
   const home = homeAvailable(state) ? homePlaces.filter((p) => p.region === state.region) : [];
@@ -392,6 +399,9 @@ export function localNeighborhoodPlaces(state: GameState): Interactable[] {
           };
         if (p.id === 'amos-waypoint') return { ...p, ...WALK_ROUTES[walk.route!][walk.step]! };
         if (p.id === 'passage' && walk.gateOpen) return { ...p, role: 'The passage is open' };
+        const note = LANE_NOTES[p.id];
+        if (note && state.campaign.notes.includes(note[0]))
+          return { ...p, role: `Noted in your journal · ${note[1]}` };
         // Once witnessed, the room is a place to remember the account rather than to begin it.
         if (
           p.id === 'house-viewpoint' &&

@@ -5,6 +5,7 @@ import { localNeighborhoodPlaces, allNeighborhoodPlaces } from './campaign/place
 import type { Obstacle } from '../game/pathfinding';
 import type { GameState, Point } from '../game/types';
 import { hasReturned } from '../game/episode/progress';
+import type { NoteId } from '../game/episode/types';
 import { villagePresentation } from '../game/episode/presentation';
 import { BENCH_FOOTPRINT } from './life/places';
 import { crateFootprints } from './crate-footprints';
@@ -253,6 +254,12 @@ export const episodePlaces: Interactable[] = [
     z: -9,
   },
 ];
+/** The shore's observations, and the title each has in the journal once it is noted. */
+const SHORE_NOTES: Record<string, readonly [NoteId, string]> = {
+  landing: ['landing', 'Where land meets water'],
+  'boat-study': ['boat', 'A boat at rest'],
+  'net-study': ['net', 'Cord and patient hands'],
+};
 export const allInteractables = [
   ...interactables,
   ...episodePlaces,
@@ -295,6 +302,10 @@ export function activeInteractables(state: GameState): Interactable[] {
           return { ...p, role: 'Coiled beside its post · The path is clear' };
         if (p.id === 'gathering' && state.episode.preparations.includes('gathering'))
           return { ...p, verb: 'Look-at', role: 'Room made · A place to listen' };
+        // An observation already noted says so, as a marker on the road does.
+        const note = SHORE_NOTES[p.id];
+        if (note && state.episode.notes.includes(note[0]))
+          return { ...p, role: `Noted in your journal · ${note[1]}` };
         return p;
       }),
   ];

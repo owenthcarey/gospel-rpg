@@ -39,6 +39,9 @@
   text-align: left;
   white-space: normal;
 }
+.context-note > .remembered-detail {
+  margin-top: 10px;
+}
 .context-note {
   border-top: 1px solid var(--line);
   padding-top: 16px;

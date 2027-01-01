@@ -9,6 +9,7 @@ import { channelName, DIRECTIONS, ports, traceWater } from '../game/galilee/chan
 import { checkArrangement, REST_LAYOUTS } from '../game/galilee/arrangement';
 import { mainTitle } from '../game/episode/objectives';
 import { trackedChapter } from './campaign/chapters';
+import { journalEntries } from './story';
 import type { HomeVisit } from '../game/connection/types';
 
 /** Who each return visit on the way home is with. */
@@ -17,6 +18,12 @@ const HOME_NEIGHBORS: Record<HomeVisit, string> = {
   table: 'Hannah',
   shore: 'Miriam',
 };
+
+/** The page an event has just written in the journal, by the title it is found under there. */
+function written(previous: GameState, state: GameState): string | undefined {
+  const page = state.journal.find((id) => !previous.journal.includes(id));
+  return page && `Added to your journal · ${journalEntries[page]!.title}.`;
+}
 
 /** The visible physical motion an accepted event plays, if any. Cosmetic only. */
 export function motionFor(
@@ -92,7 +99,9 @@ export function noticeFor(
             ? 'The sheltered landing fits both clues. Return to Joel when you are ready.'
             : event.id === 'after-neighbor'
               ? 'Dalia’s welcome remembered.'
-              : `You stand a while by the ${event.id === 'after-lookout' ? 'lookout' : 'landing'}. Your journal has been updated.`;
+              : event.id.startsWith('after-')
+                ? `You stand a while by the ${event.id === 'after-lookout' ? 'lookout' : 'landing'}. Your journal has been updated.`
+                : written(previous, state);
     case 'lake-interpret':
       return state.lake.trail.stage === 'interpreted' && previous.lake.trail.stage !== 'interpreted'
         ? 'Both clues point to the sheltered cove. Pass the headland and dock there.'
@@ -137,13 +146,13 @@ export function noticeFor(
         ? 'You have arrived together. Speak with Amos.'
         : undefined;
     case 'neighbor-note':
-      return 'A neighborhood memory has been added to your journal.';
+      return written(previous, state);
     case 'episode-action':
       return actionFor(event.id).notice;
     case 'start-episode':
       return 'Into the deep · Make room on the shore.';
     case 'episode-note':
-      return 'An observation has been added to your journal.';
+      return written(previous, state);
     case 'reflect':
       return 'Into the deep complete · Your reflection is in the journal.';
     case 'leave-scene':
@@ -172,9 +181,7 @@ export function noticeFor(
         ? 'Supplies delivered · Jesus is waiting by the water.'
         : undefined;
     case 'discover':
-      return previous.discoveries.includes(event.id)
-        ? undefined
-        : 'A new memory has been added to your journal.';
+      return written(previous, state);
     case 'listen':
       return previous.quest === 'delivered'
         ? 'A place by the water complete · Speak with Simon about the morning.'

@@ -74,7 +74,7 @@ import {
   type Interactable,
 } from '../content/region';
 import { MAP_REACH, MAP_WATER, reachRect } from './layout-map';
-import { items, type Dialogue } from '../content/story';
+import { items, journalEntries, type Dialogue } from '../content/story';
 import { nearbyActions } from './views/actions';
 import { followButton, lockedStory, statusPill, trackButton } from './views/story-parts';
 import {
@@ -3616,7 +3616,7 @@ export class Interface {
         )
           .map(
             (p) =>
-              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${esc(namesAction(p.name) ? p.name : menuName(p.name))}<small>${state.discoveries.some((id) => id === p.id) ? 'Remembered in your journal' : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : wholeParts(homeRole(p.id, state) ?? p.role)}</small></span>${icon('arrow')}</button>`,
+              `<button data-action="travel" data-value="${p.id}"${nextStop(p.id) ? ' class="next-stop"' : ''}>${destinationMarker(p, state, starts)}<span>${esc(namesAction(p.name) ? p.name : menuName(p.name))}<small>${state.discoveries.some((id) => id === p.id) ? wholeParts(`Noted in your journal · ${journalEntries[p.id]!.title}`) : nextStop(p.id) ? 'Next stop' : starts.has(p.id) ? 'A story to begin' : wholeParts(homeRole(p.id, state) ?? p.role)}</small></span>${icon('arrow')}</button>`,
           )
           .join(
             '',
