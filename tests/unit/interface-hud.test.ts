@@ -25,6 +25,7 @@ import {
   type ColdOpenState,
 } from '../../src/ui/cinematic';
 import { openingCards } from '../../src/content/opening';
+import { chapters } from '../../src/content/campaign/chapters';
 import { examinations } from '../../src/content/examine';
 import { sceneryExaminations } from '../../src/content/scenery-examine';
 import { icon, iconNames } from '../../src/ui/icons';
@@ -133,6 +134,18 @@ describe('journal ribbons', () => {
     expect(toastKind('Supplies delivered · Jesus is waiting by the water.')).toBe('item');
     expect(toastKind('You have arrived together. Speak with Amos.')).toBe('place');
     expect(toastKind('Chapter begun · A place by the water.')).toBe('story');
+    // A story's own title, or where it is played, never changes the mark.
+    for (const title of [
+      ...Object.values(chapters).map((chapter) => chapter.title),
+      'A place by the water',
+    ])
+      for (const which of ['Story', 'Main story'])
+        expect(toastKind(`${which} tracked · ${title}.`), title).toBe('story');
+    expect(
+      toastKind('Village story begun · An ordinary morning. Find your next stop in the journal.'),
+    ).toBe('story');
+    expect(toastKind('Into the deep · Make room on the shore.')).toBe('story');
+    expect(toastKind('Into the deep complete · Your reflection is in the journal.')).toBe('memory');
   });
   it('uses item feedback for authored jug, handle and table operations', () => {
     for (const id of [

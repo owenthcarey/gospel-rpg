@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A story taken up wears the story’s mark · 2026-12-31
+
+**Before:** A notice’s mark is inferred from its words. “Story tracked · A way remembered.” showed the quill of a memory written down, as did “Village story begun · An ordinary morning…”, and “Into the deep · Make room on the shore.” showed a place’s pin. Every other story tracked shows the scroll.
+
+**After:** All of them show the scroll. A story’s completion, which writes a memory, keeps the quill.
+
+**Seen:** The mark inferred for all sixteen stories when tracked, before and after.
+
+**Test:** `interface-hud.test.ts`, the test of a notice’s kind, which fails on the old code.
+
 ## The words about guidance have their column’s width · 2026-12-31
 
 **Before:** In Settings, wherever the page has two columns, the words under “Exploration guidance” stood beside a menu as wide as its longest choice: at 700px wide they had 102px of 303, and in large text ran to eleven lines. The songs’ names stayed at 12px in large text.

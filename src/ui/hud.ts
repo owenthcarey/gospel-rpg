@@ -146,6 +146,10 @@ export function toastKind(message: string): ToastKind {
   )
     return 'warning';
   if (/\bsaved?\b|export|import/.test(text)) return 'save';
+  // A story taken up is a story's notice, whatever its title speaks of: "A way remembered" showed
+  // the mark of a memory written down, and the shore's second errand a place's.
+  if (/^(?:(?:main |village )?story (?:tracked|begun)|chapter begun|into the deep) · /.test(text))
+    return 'story';
   if (
     /journal|memory|memories|remembered|reflection|observation|you note|both (?:markers|landmarks) found/.test(
       text,
