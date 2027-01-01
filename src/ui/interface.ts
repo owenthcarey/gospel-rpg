@@ -1221,8 +1221,10 @@ export class Interface {
       resume.dataset.pauseDisabled = String(!plan?.available);
       resume.disabled = true;
     } else resume.disabled = !plan?.available;
-    if (this.routeGuidance.textContent !== travelText) {
-      this.routeGuidance.textContent = travelText;
+    // Where it wraps, the dot ends the place's line rather than beginning the next (keepWhole).
+    const travelLine = travelText.replaceAll(' · ', '\u00a0· ');
+    if (this.routeGuidance.textContent !== travelLine) {
+      this.routeGuidance.textContent = travelLine;
       this.routeGuidance.title = travelText;
       this.routeGuidance.scrollTop = 0;
       if (this.routeCueFrame === undefined)

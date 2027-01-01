@@ -145,6 +145,46 @@ test('a saved route’s two answers stand together in its box', async ({ page })
   }
 });
 
+/** Broken over two lines, "The scoop rack" had "· It is close by." under it. */
+test('no line of a saved route begins with the dot between its parts', async ({
+  page,
+  isMobile,
+}) => {
+  const state = parseSave(
+    JSON.parse(await readFile('tests/fixtures/saves/v8-channel-prepared.json', 'utf8')),
+  ).state;
+  await ready(page, {
+    ...state,
+    connection: { ...state.connection, route: { target: 'spring-tools' } },
+  });
+  await dismiss(page);
+  await settled(page);
+  const words = page.locator('#travel-status .travel-guidance');
+  await expect(words).toHaveText('The scoop rack · It is close by.');
+  const broken = [];
+  for (const width of [1366, 1100, 1024, 820, 768, 480, 390, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const line = await words.evaluate((node) => {
+      const text = node.firstChild as Text;
+      const at = text.data.indexOf('·');
+      const top = (from: number) => {
+        const range = document.createRange();
+        range.setStart(text, from);
+        range.setEnd(text, from + 1);
+        return Math.round(range.getBoundingClientRect().top);
+      };
+      return {
+        starts: top(at) > top(at - 2) + 4,
+        wraps: top(text.length - 1) > top(0) + 4,
+      };
+    });
+    expect(line.starts, `${width}px wide`).toBe(false);
+    if (line.wraps) broken.push(width);
+  }
+  // By touch it does wrap at some of them, so the dot has been tried.
+  if (isMobile) expect(broken.length).toBeGreaterThan(0);
+});
+
 /** On the lake the box offered "Resume route" and, beside it, "Cancel course". */
 test('afloat a saved route’s two answers both speak of a course', async ({ page }) => {
   const state = parseSave(

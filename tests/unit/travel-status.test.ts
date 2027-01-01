@@ -257,10 +257,10 @@ describe('active walk status', () => {
     expect(resume.hidden).toBe(true);
     // A leading article falls to lowercase mid-sentence.
     frame({ x: -7, z: -5 }, 'landing');
-    expect(guidance.textContent).toMatch(/^(.* · )?Approaching the landing$/);
+    expect(guidance.textContent).toMatch(/^(.*\u00a0· )?Approaching the landing$/);
     stand(frame, 270);
     expect(travel.hidden).toBe(false);
-    expect(guidance.textContent).toBe('Olive grove · It is close by.');
+    expect(guidance.textContent).toBe('Olive grove\u00a0· It is close by.');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
   });
@@ -282,7 +282,7 @@ describe('active walk status', () => {
     expect(resume.hidden).toBe(true);
     // A route left standing is offered soon enough.
     stand(frame, 270);
-    expect(guidance.textContent).toBe('Olive grove · It is close by.');
+    expect(guidance.textContent).toBe('Olive grove\u00a0· It is close by.');
     expect(resume.hidden).toBe(false);
   });
 
@@ -311,13 +311,13 @@ describe('active walk status', () => {
   it('keeps a saved destination resumable during an anonymous walk and after its interruption', () => {
     const { ui, frame, travel, resume, cancel, guidance } = studio(savedRoute());
     frame({ x: -12, z: -3 });
-    expect(guidance.textContent).toBe('Olive grove · Walking to chosen point');
+    expect(guidance.textContent).toBe('Olive grove\u00a0· Walking to chosen point');
     expect(cancel.textContent).toBe('Cancel walk');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(false);
     ui.setWorldPaused(true);
     expect(travel.hidden).toBe(false);
-    expect(guidance.textContent).toBe('Olive grove · It is close by.');
+    expect(guidance.textContent).toBe('Olive grove\u00a0· It is close by.');
     expect(resume.hidden).toBe(false);
     // With no walk under way, the control only clears the saved route, and names it.
     expect(cancel.textContent).toBe('Cancel route');
@@ -328,7 +328,7 @@ describe('active walk status', () => {
     const { frame, travel, resume, guidance } = studio(plan);
     stand(frame, 270);
     expect(travel.hidden).toBe(false);
-    expect(guidance.textContent).toBe('Olive grove · There is no open route.');
+    expect(guidance.textContent).toBe('Olive grove\u00a0· There is no open route.');
     expect(resume.hidden).toBe(false);
     expect(resume.disabled).toBe(true);
   });

@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A saved route’s dot ends its line · 2026-12-31
+
+**Before:** On a touch tablet 1024px wide the saved route’s bar broke as “The scoop rack” over “· It is close by.”, the second line starting with the dot. Windows, notices and the chatbox already kept the dot at the end of the first line.
+
+**After:** The route’s bar does too.
+
+**Seen:** In Chromium by touch and with a mouse at eight widths from 360 to 1366px. With a mouse that line did not wrap at any of them.
+
+**Test:** `route-recap.spec.ts`, the new test that no line begins with the dot, which fails on the old code by touch at 1024px; `travel-status.test.ts` checks the words.
+
 ## A large tablet names its own gesture · 2026-12-31
 
 **Before:** On a touch screen over 1200px wide, the row at the foot said “Right-drag to look”, while Help on the same screen says “Drag with two fingers”. While that row said “Tap a name to speak.”, both hints broke over two lines.
