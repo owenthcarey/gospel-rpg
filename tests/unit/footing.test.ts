@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { campaignLayout } from '../../src/content/campaign/layouts';
+import { LAKE_BEACH, coastDistance } from '../../src/content/lake/coast';
 import { footingAt } from '../../src/content/audio/footing';
 import { soundEffects } from '../../src/content/audio/effects';
 import { GameAudio } from '../../src/scene/audio';
@@ -20,6 +22,25 @@ describe('footsteps sound like what they land on', () => {
     expect(footingAt('reed-landing', { x: 0, z: -8 })).toBe('wood');
     expect(footingAt('reed-landing', { x: 0, z: -4 })).toBe('earth');
     expect(footingAt('reed-landing', { x: 8, z: 4 })).toBe('grass');
+  });
+
+  // The landing's and the cove's beaches sounded of grass, and so did the last of the lanes'
+  // cross road, past where its corners stood before it was carried on out of sight.
+  it('hears each lake shore’s sand, and a road for as far as it is drawn', () => {
+    for (const region of ['reed-landing', 'sheltered-cove'])
+      for (let x = -13.5; x <= 13.5; x += 0.5)
+        for (let z = -13.5; z <= 13.5; z += 0.5) {
+          const p = { x, z },
+            heard = footingAt(region, p);
+          if (!campaignLayout(region)!.terrain(p) || heard === 'wood' || heard === 'earth')
+            continue;
+          expect(heard, `${region} ${x},${z}`).toBe(
+            coastDistance(region, p)! > -LAKE_BEACH ? 'sand' : 'grass',
+          );
+        }
+    expect(footingAt('sheltered-cove', { x: -13.5, z: -7.5 })).toBe('sand');
+    for (const x of [-14, -13, 13, 14])
+      expect(footingAt('capernaum-lanes', { x, z: 5 }), `${x}`).toBe('earth');
   });
 
   it('turns a jetty with its placement', () => {

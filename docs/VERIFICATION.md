@@ -410,6 +410,16 @@ Once Chapter III was finished the story card moved on to Chapter IV, yet the jou
 
 A save slot named the chapter it had completed, or the Gospel scene it was paused in, only from Chapter II on. A save in the middle of Luke 5's account, or just after the calling, showed only its place. Chapter I now reads as the later chapters do, for example "Lake of Gennesaret · The net goes down" or "Capernaum · Chapter I complete". The slot's summary moved from a nested expression into `slotProgress`. `tests/unit/slot-progress.test.ts` covers a save from each chapter.
 
+## A beach is heard underfoot, and a road to its end · 2027-01-01
+
+**Before:** The reed landing and the sheltered cove have beaches of sand, but a step on either sounded of grass: only Capernaum’s beach was known to the footsteps. In the lanes the cross road’s last two metres at each side sounded of grass too, since the footsteps knew the road only as far as it once went.
+
+**After:** A step sounds of the ground as it is drawn, sand on every shore and earth on every road to the edge of the walkable land. The way down to a jetty is worn through its beach, and sounds of earth.
+
+**Seen:** Every half metre a traveler can stand on in the six outdoor places beyond the village was compared with its drawn ground: 78 points of sand at each of the two landings, and 66 of road in the lanes, had sounded of grass. Nobody has listened to it through a speaker.
+
+**Test:** `footing.test.ts` walks both shores and the ends of the lanes’ road.
+
 ## The map’s key is read whole in half a screen’s window · 2027-01-01
 
 **Before:** With Reading size at Large, in a window 641 to 767px wide and 900px tall, the local map’s page ran 13 to 27px past its foot, which cut the key’s second line through, and “More below” was not shown. A window grows into place as it opens, and the cue measured the contents at that smaller size against the page at its full one, so a little past the foot was counted as in view.
